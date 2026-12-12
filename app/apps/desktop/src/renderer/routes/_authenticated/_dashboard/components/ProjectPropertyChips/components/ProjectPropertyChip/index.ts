@@ -1,1 +1,0 @@
-export { ProjectPropertyChip } from "./ProjectPropertyChip";

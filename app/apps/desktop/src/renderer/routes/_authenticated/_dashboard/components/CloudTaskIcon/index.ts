@@ -1,1 +1,0 @@
-export { CloudTaskIcon } from "./CloudTaskIcon";

@@ -1,1 +1,0 @@
-export { SolarCheckCircleIcon } from "./SolarCheckCircleIcon";

@@ -14,10 +14,6 @@ import {
 	useState,
 } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
-import {
-	StatusIcon,
-	type StatusType,
-} from "renderer/routes/_authenticated/_dashboard/tasks/components/TasksView/components/shared/StatusIcon";
 import type { RecordMentionItem } from "../../types";
 
 export interface RecordMentionListRef {
@@ -26,7 +22,6 @@ export interface RecordMentionListRef {
 
 const GROUPS: { kind: RecordMentionItem["kind"]; title: ReactNode }[] = [
 	{ kind: "person", title: <Trans>People</Trans> },
-	{ kind: "task", title: <Trans>Tasks</Trans> },
 	{ kind: "pull_request", title: <Trans>Pull requests</Trans> },
 ];
 
@@ -40,22 +35,6 @@ function MentionRow({ item }: { item: RecordMentionItem }) {
 						size={20}
 					/>
 					<span className="truncate">{item.name}</span>
-				</>
-			);
-		case "task":
-			return (
-				<>
-					<span className="flex size-5 shrink-0 items-center justify-center">
-						<StatusIcon
-							type={item.status.type as StatusType}
-							color={item.status.color}
-							progress={item.status.progressPercent ?? undefined}
-						/>
-					</span>
-					<span className="shrink-0 font-mono text-muted-foreground">
-						{item.slug}
-					</span>
-					<span className="truncate">{item.title}</span>
 				</>
 			);
 		case "pull_request":

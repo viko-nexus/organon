@@ -27,8 +27,6 @@ const CLOUD_ONLY: Record<string, string> = {
 		"the paywall shows below a paid plan; the local plan is Pro",
 	"components/SidebarCardSlot/cards/usePaymentFailedCard/usePaymentFailedCard.ts":
 		"shows only when a payment lapsed; the local plan never lapses",
-	"routes/_authenticated/_dashboard/tasks/components/TasksView/components/LinearCTA/LinearCTA.tsx":
-		"Linear shows when the task tracker is Linear (Organon's is its own) or a channel has a Linear project, which only the cloud API answers",
 };
 
 function sourceFiles(dir: string): string[] {

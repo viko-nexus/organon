@@ -1,1 +1,0 @@
-export { RecordLabelChip } from "./RecordLabelChip";

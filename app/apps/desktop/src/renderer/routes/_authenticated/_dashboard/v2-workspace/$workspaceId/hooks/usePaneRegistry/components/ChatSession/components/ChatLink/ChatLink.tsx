@@ -30,8 +30,8 @@ function openInApp(
 	navigate: UseNavigateResult<string>,
 ): void {
 	switch (link.kind) {
+		// Tasks were removed with the cloud (D-80); old task links open nothing.
 		case "task":
-			void navigate({ to: "/tasks/$taskId", params: { taskId: link.taskId } });
 			return;
 		case "automation":
 			void navigate({

@@ -1,1 +1,0 @@
-export { LabelFilter } from "./LabelFilter";

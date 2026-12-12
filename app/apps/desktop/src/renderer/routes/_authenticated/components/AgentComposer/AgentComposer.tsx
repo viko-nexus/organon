@@ -11,7 +11,6 @@ import { useAttachmentPreview } from "./hooks/useAttachmentPreview";
 import { useComposerDictation } from "./hooks/useComposerDictation";
 import { usePageMentionProvider } from "./hooks/usePageMentionProvider";
 import { usePluginMentionProvider } from "./hooks/usePluginMentionProvider";
-import { useTrackerMentionProvider } from "./hooks/useTrackerMentionProvider";
 
 const NO_COMMANDS: PromptInputCommand[] = [];
 const NO_PROVIDERS: ComposerMentionProvider[] = [];
@@ -45,17 +44,11 @@ export function AgentComposer({
 }: AgentComposerProps) {
 	const pluginProvider = usePluginMentionProvider();
 	const pageProvider = usePageMentionProvider();
-	const trackerProvider = useTrackerMentionProvider();
 	const composerDictation = useComposerDictation();
 	const attachmentPreview = useAttachmentPreview();
 	const providers = useMemo(
-		() => [
-			pluginProvider,
-			pageProvider,
-			...(trackerProvider ? [trackerProvider] : []),
-			...mentionProviders,
-		],
-		[pluginProvider, pageProvider, trackerProvider, mentionProviders],
+		() => [pluginProvider, pageProvider, ...mentionProviders],
+		[pluginProvider, pageProvider, mentionProviders],
 	);
 	return (
 		<>

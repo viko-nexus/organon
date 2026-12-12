@@ -20,6 +20,10 @@ export const DEAD_KEYS: DeadKey[] = [
 	{ key: "chat-tabs", match: "exact" },
 	{ key: "channel-panels-v1", match: "exact" },
 	{ key: "channels-emoji-skin-tone", match: "exact" },
+	// Tasks were removed (D-80 step 3)
+	{ key: "tasks-filter-state", match: "exact" },
+	{ key: "lastSelectedV2IssueBatchAgent", match: "exact" },
+	{ key: "lastSelectedV2TaskBatchAgent", match: "exact" },
 	// New workspace composer width; the resize handles were removed
 	{ key: "new-workspace-width", match: "exact" },
 	// The Usage page's leaderboard card; Organon has no public leaderboard

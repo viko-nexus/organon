@@ -72,9 +72,6 @@ msgstr "({aliveCount} berjalan)"
 msgid "(Coming Soon)"
 msgstr "(Segera Hadir)"
 
-msgid "(edited)"
-msgstr "(diedit)"
-
 msgid "(no output)"
 msgstr "(tidak ada keluaran)"
 
@@ -222,11 +219,6 @@ msgstr "{0, plural, one {Komentar masuk ke agen ini} other {Komentar masuk ke ag
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {Tidak bisa menghapus # workspace} other {Tidak bisa menghapus # workspace}}"
 
-#. placeholder {0}: issues.length
-#. placeholder {0}: tasks.length
-msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
-msgstr "{0, plural, one {Membuat # workspace...} other {Membuat # workspace...}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Hapus # otomatisasi secara permanen?} other {Hapus # otomatisasi secara permanen?}}"
@@ -259,10 +251,6 @@ msgstr "{0, plural, one {Gagal menutup # port} other {Gagal menutup # port}}"
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {# otomatisasinya pindah ke Tanpa grup. Otomatisasinya tetap ada.} other {# otomatisasinya pindah ke Tanpa grup. Otomatisasinya tetap ada.}}"
 
-#. placeholder {0}: issues.length
-msgid "{0, plural, one {Linear issue} other {Linear issues}}"
-msgstr "{0, plural, one {issue Linear} other {issue Linear}}"
-
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
 msgstr "{0, plural, one {Pindahkan # workspace terpilih ke grup} other {Pindahkan # workspace terpilih ke grup}}"
@@ -282,11 +270,6 @@ msgstr "{0, plural, one {# otomatisasi dipulihkan. Yang dijeda tetap dijeda.} ot
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {# otomatisasi dipulihkan} other {# otomatisasi dipulihkan}}"
-
-#. placeholder {0}: issues.length
-#. placeholder {0}: tasks.length
-msgid "{0, plural, one {Run # Workspace} other {Run # Workspaces}}"
-msgstr "{0, plural, one {Jalankan # Workspace} other {Jalankan # Workspace}}"
 
 #. placeholder {0}: mine.length
 msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
@@ -397,10 +380,6 @@ msgstr "{0} dari {1} check gagal"
 msgid "{0} of {1} checks running"
 msgstr "{0} dari {1} check berjalan"
 
-#. placeholder {0}: issues.length
-msgid "{0} of {totalCount}"
-msgstr "{0} dari {totalCount}"
-
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
 msgstr "Opsi {0}"
@@ -452,69 +431,6 @@ msgstr "{0}% dari semua token · {1} token"
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% dari total biaya · {1} token · * pada tarif daftar API"
-
-msgid "{actor} added the label {label}"
-msgstr "{actor} menambahkan label {label}"
-
-msgid "{actor} added the task to {to}"
-msgstr "{actor} menambahkan tugas ke {to}"
-
-msgid "{actor} assigned the task to {to}"
-msgstr "{actor} menugaskan tugas ke {to}"
-
-msgid "{actor} assigned themselves"
-msgstr "{actor} menugaskan dirinya sendiri"
-
-msgid "{actor} changed the priority from {from} to {to}"
-msgstr "{actor} mengubah prioritas dari {from} menjadi {to}"
-
-msgid "{actor} cleared the status"
-msgstr "{actor} menghapus status"
-
-msgid "{actor} created the task"
-msgstr "{actor} membuat tugas"
-
-msgid "{actor} edited the description"
-msgstr "{actor} mengedit deskripsi"
-
-msgid "{actor} linked the workspace {workspace}"
-msgstr "{actor} menautkan workspace {workspace}"
-
-msgid "{actor} moved the task from {from} to {to}"
-msgstr "{actor} memindahkan tugas dari {from} ke {to}"
-
-msgid "{actor} removed the assignee"
-msgstr "{actor} menghapus penerima tugas"
-
-msgid "{actor} removed the channel"
-msgstr "{actor} menghapus saluran"
-
-msgid "{actor} removed the label {label}"
-msgstr "{actor} menghapus label {label}"
-
-msgid "{actor} removed the priority"
-msgstr "{actor} menghapus prioritas"
-
-msgid "{actor} removed the project"
-msgstr "{actor} menghapus proyek"
-
-msgid "{actor} removed the task from {from}"
-msgstr "{actor} menghapus tugas dari {from}"
-
-msgid "{actor} renamed the task to {title}"
-msgstr "{actor} mengganti nama tugas menjadi {title}"
-
-msgid "{actor} set the priority to {to}"
-msgstr "{actor} menetapkan prioritas ke {to}"
-
-msgid "{actor} set the status to {to}"
-msgstr "{actor} menetapkan status ke {to}"
-
-msgid "{actor} unassigned {from}"
-msgstr "{actor} membatalkan penugasan {from}"
-
-msgid "{actor} unlinked the workspace {workspace}"
-msgstr "{actor} melepas tautan workspace {workspace}"
 
 msgid "{actual} so far · ~{projected} projected"
 msgstr "{actual} sejauh ini · ~{projected} diperkirakan"
@@ -582,9 +498,6 @@ msgstr "{count, plural, other {Tambahkan # pull request ke antrean merge?}}"
 
 msgid "{count, plural, one {added a commit} other {added # commits}}"
 msgstr "{count, plural, one {menambahkan satu commit} other {menambahkan # commit}}"
-
-msgid "{count, plural, one {Created # workspace} other {Created # workspaces}}"
-msgstr "{count, plural, one {Membuat # workspace} other {Membuat # workspace}}"
 
 msgid "{count, plural, one {Delete # Workspace} other {Delete # Workspaces}}"
 msgstr "{count, plural, one {Hapus # Workspace} other {Hapus # Workspace}}"
@@ -989,9 +902,6 @@ msgstr "{toolName} dihentikan"
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Semua # check lulus} other {Semua # check lulus}}"
 
-msgid "{totalCount, plural, one {GitHub issue} other {GitHub issues}}"
-msgstr "{totalCount, plural, one {issue GitHub} other {issue GitHub}}"
-
 msgid "{totalImported, plural, one {Imported # custom theme} other {Imported # custom themes}}"
 msgstr "{totalImported, plural, one {Mengimpor # tema kustom} other {Mengimpor # tema kustom}}"
 
@@ -1314,10 +1224,6 @@ msgstr "Tambah"
 msgid "Add {0} account"
 msgstr "Tambah akun {0}"
 
-#. placeholder {0}: issue.identifier
-msgid "Add {0} to workspace"
-msgstr "Tambahkan {0} ke workspace"
-
 msgid "Add {localizedName}?"
 msgstr "Tambahkan {localizedName}?"
 
@@ -1327,26 +1233,17 @@ msgstr "Tambahkan {name}"
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Tambahkan #{prNumber} ke antrean merge?"
 
-msgid "Add a description…"
-msgstr "Tambahkan deskripsi…"
-
 msgid "Add a filter"
 msgstr "Tambah filter"
 
 msgid "Add a lifecycle run script in Project Settings or mark a terminal script as the workspace run."
 msgstr "Tambahkan skrip run lifecycle di Pengaturan Proyek atau tandai sebuah skrip terminal sebagai run workspace."
 
-msgid "Add a project to see GitHub issues."
-msgstr "Tambahkan proyek untuk melihat issue GitHub."
-
 msgid "Add a project to see pull requests."
 msgstr "Tambahkan proyek untuk melihat pull request."
 
 msgid "Add a service"
 msgstr "Tambahkan layanan"
-
-msgid "Add a short summary…"
-msgstr "Tambahkan ringkasan singkat…"
 
 msgid "Add account"
 msgstr "Tambah akun"
@@ -1362,9 +1259,6 @@ msgstr "menambah agen"
 
 msgid "Add an email account"
 msgstr "Tambahkan akun email"
-
-msgid "Add an environment in Settings before creating a cloud workspace"
-msgstr "Tambahkan environment di Pengaturan sebelum membuat workspace cloud"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Hubungkan akun lain, atau putuskan yang tidak lagi kamu pakai."
@@ -1395,13 +1289,6 @@ msgstr "Tambah file, aplikasi, dan lainnya (@)"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Tambahkan Gmail, Yahoo, atau email domain Anda sendiri. Organon memeriksa email baru di latar belakang tanpa membuka halaman web."
-
-#. placeholder {0}: issue.issueNumber
-msgid "Add issue #{0} to workspace"
-msgstr "Tambahkan issue #{0} ke workspace"
-
-msgid "Add label"
-msgstr "Tambah label"
 
 msgid "Add listening agent"
 msgstr "Tambahkan agen pendengar"
@@ -1481,14 +1368,8 @@ msgstr "Tambahkan ke favorit"
 msgid "Add to merge queue"
 msgstr "Tambahkan ke antrean merge"
 
-msgid "Add to project"
-msgstr "Tambahkan ke proyek"
-
 msgid "Add to queue"
 msgstr "Masukkan ke antrean"
-
-msgid "Add to workspace"
-msgstr "Tambahkan ke workspace"
 
 msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
 msgstr "Tambahkan WhatsApp, Telegram, atau Google Chat. Masing-masing membuka versi web-nya, dan Anda cukup masuk sekali, seperti di browser."
@@ -1626,9 +1507,6 @@ msgstr "Semua {0} check lulus"
 msgid "All {versionCount} versions and their content are removed. Anyone with the link loses access."
 msgstr "Semua {versionCount} versi beserta isinya dihapus. Siapa pun yang punya tautannya kehilangan akses."
 
-msgid "All assignees"
-msgstr "Semua penerima tugas"
-
 msgid "All authors"
 msgstr "Semua penulis"
 
@@ -1662,9 +1540,6 @@ msgstr "Semua di tab saat ini (panel terbagi)"
 
 msgid "All inboxes"
 msgstr "Semua kotak masuk"
-
-msgid "All labels"
-msgstr "Semua label"
 
 msgid "All mail"
 msgstr "Semua email"
@@ -1717,9 +1592,6 @@ msgstr "Semua sesi dipertahankan sepanjang upgrade."
 msgid "All sessions were closed and a fresh daemon is running."
 msgstr "Semua sesi ditutup dan daemon baru sedang berjalan."
 
-msgid "All tasks"
-msgstr "Semua tugas"
-
 msgid "All teams"
 msgstr "Semua tim"
 
@@ -1764,9 +1636,6 @@ msgstr "Sudah dipindahkan ke organisasi lain. Beralih ke organisasi itu untuk me
 
 msgid "Already brought over to another organization. Switch to it to see this workspace."
 msgstr "Sudah dipindahkan ke organisasi lain. Beralih ke organisasi itu untuk melihat workspace ini."
-
-msgid "Already in tasks"
-msgstr "Sudah ada di tugas"
 
 msgid "Also delete local branch"
 msgstr "Hapus juga branch lokal"
@@ -2037,15 +1906,6 @@ msgstr "Bertanya sebelum edit dan perintah"
 msgid "Asks only for risky actions"
 msgstr "Hanya bertanya untuk tindakan berisiko"
 
-msgid "Assign to…"
-msgstr "Tugaskan ke…"
-
-msgid "Assigned to me"
-msgstr "Ditugaskan kepada saya"
-
-msgid "Assignee"
-msgstr "Penerima tugas"
-
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Paling banyak {AUTO_TOPUP_MONTHLY_LIMIT} kali isi ulang per bulan, jadi hingga {monthlyMax} per bulan."
 
@@ -2207,14 +2067,8 @@ msgstr "Kembali ke otomatisasi"
 msgid "Back to current"
 msgstr "Kembali ke versi saat ini"
 
-msgid "Back to GitHub issues"
-msgstr "Kembali ke issue GitHub"
-
 msgid "Back to its repository's folder"
 msgstr "Kembalikan ke folder repositorinya"
-
-msgid "Back to Linear"
-msgstr "Kembali ke Linear"
 
 msgid "Back to main chat"
 msgstr "Kembali ke obrolan utama"
@@ -2230,9 +2084,6 @@ msgstr "Proses latar belakang"
 
 msgid "Background terminal memory"
 msgstr "Memori terminal latar belakang"
-
-msgid "Backlog"
-msgstr "Backlog"
 
 msgid "Bar"
 msgstr "Batang"
@@ -2315,9 +2166,6 @@ msgstr "Biru"
 
 msgid "Board"
 msgstr "Papan"
-
-msgid "Board view"
-msgstr "Tampilan papan"
 
 msgid "Bold"
 msgstr "Tebal"
@@ -2449,10 +2297,6 @@ msgstr "Beli seharga {total}"
 msgid "Buy GB-hours"
 msgstr "Beli GB-jam"
 
-#. placeholder {0}: data.author
-msgid "by {0}"
-msgstr "oleh {0}"
-
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Dengan masuk, Anda menyetujui <0>Ketentuan Layanan</0> dan <1>Kebijakan Privasi</1> kami"
 
@@ -2537,10 +2381,6 @@ msgstr "Batalkan lanjutan otomatis"
 msgid "Canceled"
 msgstr "Dibatalkan"
 
-msgctxt "project state"
-msgid "Canceled"
-msgstr "Dibatalkan"
-
 msgid "Canceling..."
 msgstr "Membatalkan..."
 
@@ -2599,9 +2439,6 @@ msgstr "Rantai Pemikiran"
 msgid "Change"
 msgstr "Ubah"
 
-msgid "Change assignee"
-msgstr "Ubah penerima tugas"
-
 msgid "Change avatar"
 msgstr "Ganti avatar"
 
@@ -2610,9 +2447,6 @@ msgstr "Ubah lokasi"
 
 msgid "Change model"
 msgstr "Ganti model"
-
-msgid "Change or add labels…"
-msgstr "Ubah atau tambah label…"
 
 msgid "Change organization logo"
 msgstr "Ganti logo organisasi"
@@ -2625,9 +2459,6 @@ msgstr "Ganti password"
 
 msgid "Change preview"
 msgstr "Pratinjau perubahan"
-
-msgid "Change priority"
-msgstr "Ubah prioritas"
 
 msgid "Change project icon and color"
 msgstr "Ganti ikon dan warna proyek"
@@ -2643,10 +2474,6 @@ msgstr "Ubah server"
 
 msgid "Change state"
 msgstr "Ubah status"
-
-#. placeholder {0}: issue.state.name
-msgid "Change status from {0}"
-msgstr "Ubah status (saat ini: {0})"
 
 #. placeholder {0}: organizationRoleName(role)
 msgid "Change to {0}"
@@ -2752,15 +2579,6 @@ msgctxt "pull request status"
 msgid "Checking"
 msgstr "Memeriksa"
 
-msgid "Checking agents…"
-msgstr "Memeriksa agen…"
-
-msgid "Checking environments…"
-msgstr "Memeriksa environment…"
-
-msgid "Checking host…"
-msgstr "Memeriksa host…"
-
 msgid "Checking MCP servers…"
 msgstr "Memeriksa server MCP…"
 
@@ -2808,9 +2626,6 @@ msgstr "Pilih direktori induk"
 
 msgid "Choose a photo for {email}"
 msgstr "Pilih foto untuk {email}"
-
-msgid "Choose a project from GitHub issues before opening an issue."
-msgstr "Pilih proyek dari issue GitHub sebelum membuka sebuah issue."
 
 msgid "Choose a project to search its issues"
 msgstr "Pilih proyek untuk mencari issue-nya"
@@ -2877,9 +2692,6 @@ msgstr "Bersihkan data penjelajahan"
 
 msgid "Clear data"
 msgstr "Bersihkan data"
-
-msgid "Clear date"
-msgstr "Hapus tanggal"
 
 msgid "Clear filter"
 msgstr "Hapus filter"
@@ -3212,9 +3024,6 @@ msgstr "Hanya perintah"
 msgid "Comment"
 msgstr "Komentar"
 
-msgid "Comment actions"
-msgstr "Tindakan komentar"
-
 msgid "Comment not found"
 msgstr "Komentar tidak ditemukan"
 
@@ -3258,10 +3067,6 @@ msgstr "Padatkan sekarang"
 msgid "Compare"
 msgstr "Bandingkan"
 
-msgid "Completed"
-msgstr "Selesai"
-
-msgctxt "project state"
 msgid "Completed"
 msgstr "Selesai"
 
@@ -3342,9 +3147,6 @@ msgstr "Hubungkan GitHub di Pengaturan untuk bertindak pada pull request atas na
 msgid "Connect GitHub to see review comments as yourself."
 msgstr "Hubungkan GitHub untuk melihat komentar review atas nama Anda sendiri."
 
-msgid "Connect Linear"
-msgstr "Hubungkan Linear"
-
 msgid "Connect repos and sync pull requests."
 msgstr "Hubungkan repo dan sinkronkan pull request."
 
@@ -3360,9 +3162,6 @@ msgstr "Hubungkan akun GitHub Anda untuk menambahkan repositori; sinkronisasi me
 
 msgid "Connect your Linear account before tracking tasks in Linear."
 msgstr "Hubungkan akun Linear Anda sebelum melacak tugas di Linear."
-
-msgid "Connect your Linear account to browse, update and start work on Linear issues from Organon."
-msgstr "Hubungkan akun Linear Anda untuk menelusuri, memperbarui, dan mulai mengerjakan issue Linear dari Organon."
 
 msgid "Connect your Linear account to use Linear here."
 msgstr "Hubungkan akun Linear Anda untuk menggunakan Linear di sini."
@@ -3585,9 +3384,6 @@ msgstr "Salin detail kesalahan"
 msgid "Copy failed"
 msgstr "Gagal menyalin"
 
-msgid "Copy ID"
-msgstr "Salin ID"
-
 msgid "Copy image"
 msgstr "Salin gambar"
 
@@ -3646,9 +3442,6 @@ msgstr "Salin alamat Berbagi Layar"
 msgid "Copy summary"
 msgstr "Salin ringkasan"
 
-msgid "Copy task ID"
-msgstr "Salin ID tugas"
-
 msgid "Copy terminal ID"
 msgstr "Salin ID terminal"
 
@@ -3657,9 +3450,6 @@ msgstr "Salin path workspace ke clipboard"
 
 msgid "Copy this session as a prompt to paste into another agent"
 msgstr "Salin sesi ini sebagai prompt untuk ditempel ke agen lain"
-
-msgid "Copy Title"
-msgstr "Salin Judul"
 
 msgid "Copy URL"
 msgstr "Salin URL"
@@ -4071,9 +3861,6 @@ msgstr "Tidak bisa menyimpan"
 msgid "Couldn't save edits"
 msgstr "Tidak bisa menyimpan suntingan"
 
-msgid "Couldn't save the change"
-msgstr "Tidak dapat menyimpan perubahan"
-
 msgid "Couldn't save the instructions for Claude"
 msgstr "Gagal menyimpan instruksi untuk Claude"
 
@@ -4173,23 +3960,11 @@ msgstr "CPU: {cpu} terpakai"
 msgid "Create"
 msgstr "Buat"
 
-msgid "Create \"{newLabel}\""
-msgstr "Buat \"{newLabel}\""
-
 msgid "Create a new API key for external integrations like Claude Desktop or Claude Code."
 msgstr "Buat kunci API baru untuk integrasi eksternal seperti Claude Desktop atau Claude Code."
 
-msgid "Create a new issue in Linear."
-msgstr "Buat issue baru di Linear."
-
 msgid "Create a new project by cloning a repository or local path."
 msgstr "Buat proyek baru dengan meng-clone repositori atau path lokal."
-
-msgid "Create a new task from the desktop tasks view."
-msgstr "Buat tugas baru dari tampilan tugas desktop."
-
-msgid "Create a project to group tasks and cloud workspaces."
-msgstr "Buat proyek untuk mengelompokkan tugas dan workspace cloud."
 
 msgid "Create a team"
 msgstr "Buat sebuah tim"
@@ -4205,12 +3980,6 @@ msgstr "Gagal membuat: {message}"
 
 msgid "Create group <0>\"{name}\"</0>"
 msgstr "Buat grup <0>\"{name}\"</0>"
-
-msgid "Create issue"
-msgstr "Buat issue"
-
-msgid "Create Linear issue"
-msgstr "Buat issue Linear"
 
 msgid "Create new group"
 msgstr "Buat grup baru"
@@ -4228,26 +3997,11 @@ msgstr "Buat PR"
 msgid "Create PR failed: {0}"
 msgstr "Gagal membuat PR: {0}"
 
-msgid "Create project"
-msgstr "Buat proyek"
-
-msgid "Create project \"{newName}\""
-msgstr "Buat proyek \"{newName}\""
-
-msgid "Create project…"
-msgstr "Buat proyek…"
-
 msgid "Create pull request"
 msgstr "Buat pull request"
 
 msgid "Create stack"
 msgstr "Buat stack"
-
-msgid "Create task"
-msgstr "Buat tugas"
-
-msgid "Create Task"
-msgstr "Buat Tugas"
 
 msgid "Create team"
 msgstr "Buat tim"
@@ -4274,18 +4028,10 @@ msgctxt "file change"
 msgid "Created"
 msgstr "Dibuat"
 
-#. placeholder {0}: issue.identifier
-#. placeholder {0}: result.task.slug
-msgid "Created {0}"
-msgstr "Membuat {0}"
-
 #. placeholder {0}: formatDate(key.createdAt)
 #. placeholder {1}: formatDate(key.lastRequest)
 msgid "Created {0} · Last used {1}"
 msgstr "Dibuat {0} · Terakhir dipakai {1}"
-
-msgid "Created {createdAgo}"
-msgstr "Dibuat {createdAgo}"
 
 msgid "Created {createdAtLabel}"
 msgstr "Dibuat {createdAtLabel}"
@@ -4293,17 +4039,11 @@ msgstr "Dibuat {createdAtLabel}"
 msgid "Created {createdAtLabel} by {creatorLabel}"
 msgstr "Dibuat {createdAtLabel} oleh {creatorLabel}"
 
-msgid "Created {createdDate}"
-msgstr "Dibuat {createdDate}"
-
 msgid "Created {createdDirs} folders in {where}"
 msgstr "Membuat {createdDirs} folder di {where}"
 
 msgid "Created 1 folder in {where}"
 msgstr "Membuat 1 folder di {where}"
-
-msgid "Created by <0/> · {createdAgo}"
-msgstr "Dibuat oleh <0/> · {createdAgo}"
 
 msgid "Created team \"{trimmedName}\""
 msgstr "Membuat tim \"{trimmedName}\""
@@ -4594,12 +4334,6 @@ msgstr "Hapus tim"
 msgid "Delete this"
 msgstr "Hapus ini"
 
-msgid "Delete this comment?"
-msgstr "Hapus komentar ini?"
-
-msgid "Delete this task?"
-msgstr "Hapus tugas ini?"
-
 msgid "Delete this view?"
 msgstr "Hapus tampilan ini?"
 
@@ -4665,9 +4399,6 @@ msgstr "dihapus atau tidak tersedia, pilih yang lain"
 
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "Proyek yang dihapus dapat dipulihkan selama 30 hari, bersama workspace yang ikut terhapus. Setelah itu proyek dihapus permanen; folder repositori dan worktree dengan perubahan yang belum di-commit tetap ada di disk."
-
-msgid "Deleted user"
-msgstr "Pengguna dihapus"
 
 msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
 msgstr "Workspace terhapus, tapi tidak bisa menyelesaikan pembaruan sidebar"
@@ -5117,9 +4848,6 @@ msgstr "Edit Skrip Run"
 msgid "Edit script"
 msgstr "Edit skrip"
 
-msgid "Edit your comment…"
-msgstr "Edit komentar Anda…"
-
 msgid "Edited"
 msgstr "Diedit"
 
@@ -5518,17 +5246,11 @@ msgstr "Gagal membuat otomatisasi"
 msgid "Failed to create item"
 msgstr "Gagal membuat item"
 
-msgid "Failed to create Linear issue"
-msgstr "Gagal membuat issue Linear"
-
 msgid "Failed to create organization"
 msgstr "Gagal membuat organisasi"
 
 msgid "Failed to create page"
 msgstr "Gagal membuat halaman"
-
-msgid "Failed to create task"
-msgstr "Gagal membuat tugas"
 
 msgid "Failed to create team"
 msgstr "Gagal membuat tim"
@@ -5929,9 +5651,6 @@ msgstr "Filter workspace…"
 msgid "Filter, or type a skill name to add"
 msgstr "Saring, atau ketik nama skill untuk ditambahkan"
 
-msgid "Filter…"
-msgstr "Saring…"
-
 msgid "Filters"
 msgstr "Filter"
 
@@ -5941,14 +5660,8 @@ msgstr "Filter, {activeFilterCount} aktif"
 msgid "Find"
 msgstr "Cari"
 
-msgid "Find a person…"
-msgstr "Cari orang…"
-
 msgid "Find a small bug and fix it…"
 msgstr "Cari bug kecil dan perbaiki…"
-
-msgid "Find a team…"
-msgstr "Cari tim…"
 
 msgid "Find and fix a small bug"
 msgstr "Cari dan perbaiki bug kecil"
@@ -6649,9 +6362,6 @@ msgstr "Saya sudah masuk"
 msgid "Icon"
 msgstr "Ikon"
 
-msgid "Icons"
-msgstr "Ikon"
-
 msgid "ID"
 msgstr "ID"
 
@@ -6757,9 +6467,6 @@ msgstr "Impor pengaturan dari browser lain"
 msgid "import the project"
 msgstr "mengimpor proyek"
 
-msgid "Import to tasks"
-msgstr "Impor ke tugas"
-
 msgid "Import untracked worktrees"
 msgstr "Impor worktree yang belum terlacak"
 
@@ -6782,12 +6489,6 @@ msgstr "Mengimpor {imported} dari {0} worktree: {1}"
 
 msgid "Imported {joinedMessages}"
 msgstr "Mengimpor {joinedMessages}"
-
-msgid "Imported from Linear"
-msgstr "Diimpor dari Linear"
-
-msgid "Imported to tasks"
-msgstr "Diimpor ke tugas"
 
 msgid "Importing..."
 msgstr "Mengimpor..."
@@ -6813,10 +6514,6 @@ msgstr "Dalam mode manual, Organon tidak melakukan login untuk agen ini. Minta s
 
 msgid "In progress"
 msgstr "Sedang dikerjakan"
-
-msgctxt "project state"
-msgid "In progress"
-msgstr "Sedang berjalan"
 
 msgid "In review"
 msgstr "Dalam review"
@@ -6998,20 +6695,8 @@ msgstr "sudah masuk."
 msgid "Issue"
 msgstr "Issue"
 
-msgid "Issue not found."
-msgstr "Issue tidak ditemukan."
-
-msgid "Issue title"
-msgstr "Judul issue"
-
-msgid "Issue URL must match {repoMismatch}."
-msgstr "URL issue harus cocok dengan {repoMismatch}."
-
 msgid "It can:"
 msgstr "Ekstensi ini dapat:"
-
-msgid "It can't be brought back."
-msgstr "Komentar ini tidak bisa dikembalikan."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "Menyalin cookie dari profil \"{profileName}\" Anda ke browser di dalam aplikasi. Agen lalu dapat bertindak di situs tempat Anda masuk."
@@ -7028,9 +6713,6 @@ msgstr "Agar bisa di-merge, ia harus masuk lagi dan lolos pemeriksaannya."
 msgid "Italic"
 msgstr "Miring"
 
-msgid "Its comments and history go with it."
-msgstr "Komentar dan riwayatnya ikut terhapus."
-
 msgid "Its connected accounts were disconnected."
 msgstr "Akun yang terhubung telah diputuskan."
 
@@ -7039,9 +6721,6 @@ msgstr "Branch dan salinan file tersendiri"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "Plugin-pluginnya muncul setelah sinkronisasi selesai."
-
-msgid "Its replies go with it."
-msgstr "Balasannya ikut terhapus."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Workspace dan terminalnya tidak tersedia sampai layanan ini dimulai ulang. Pakai menu tray Organon > Host Service > Restart."
@@ -7148,13 +6827,6 @@ msgstr "Pengetahuan"
 msgid "Label"
 msgstr "Label"
 
-msgctxt "task label filter"
-msgid "Label"
-msgstr "Label"
-
-msgid "Labels"
-msgstr "Label"
-
 msgid "Language"
 msgstr "Bahasa"
 
@@ -7234,20 +6906,11 @@ msgstr "Jalankan skrip terminal ini setiap kali tab terminal baru dibuka."
 msgid "Layout"
 msgstr "Tata letak"
 
-msgid "Lead"
-msgstr "Pemimpin"
-
 msgid "Leaf"
 msgstr "Daun"
 
 msgid "Leave a comment"
 msgstr "Tinggalkan komentar"
-
-msgid "Leave a comment…"
-msgstr "Tinggalkan komentar…"
-
-msgid "Leave a reply…"
-msgstr "Tulis balasan…"
 
 msgid "Leave and delete"
 msgstr "Keluar dan hapus"
@@ -7368,9 +7031,6 @@ msgstr "Integrasi Linear"
 msgid "Linear is limiting requests. Try again in a few minutes."
 msgstr "Linear membatasi permintaan. Coba lagi dalam beberapa menit."
 
-msgid "Linear issues"
-msgstr "Issue Linear"
-
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
 #. placeholder {1}: m.endLine
@@ -7392,12 +7052,6 @@ msgstr "Link by Stripe"
 
 msgid "Link copied"
 msgstr "Tautan disalin"
-
-msgid "Link task"
-msgstr "Tautkan tugas"
-
-msgid "Linked {slug} to workspace"
-msgstr "{slug} ditautkan ke workspace"
 
 msgid "Links in Mail and Messages"
 msgstr "Link di Mail dan Messages"
@@ -7500,26 +7154,11 @@ msgstr "Memuat detail GitHub"
 msgid "Loading groups…"
 msgstr "Memuat grup…"
 
-msgid "Loading issue…"
-msgstr "Memuat issue…"
-
-msgid "Loading issues…"
-msgstr "Memuat issue…"
-
 msgid "Loading link preview"
 msgstr "Memuat pratinjau tautan"
 
-msgid "Loading members..."
-msgstr "Memuat anggota..."
-
 msgid "Loading more..."
 msgstr "Memuat lagi..."
-
-msgid "Loading more…"
-msgstr "Memuat lagi…"
-
-msgid "Loading project…"
-msgstr "Memuat proyek…"
 
 msgid "Loading projects…"
 msgstr "Memuat proyek…"
@@ -7965,12 +7604,6 @@ msgstr "Milik saya"
 msgid "Minimal reasoning effort"
 msgstr "Upaya penalaran minimal"
 
-msgid "Minimize"
-msgstr "Perkecil"
-
-msgid "Minimize GitHub issues"
-msgstr "Perkecil issue GitHub"
-
 msgid "Minimum contrast"
 msgstr "Kontras minimum"
 
@@ -8053,10 +7686,6 @@ msgstr "Tindakan {0} lainnya"
 
 msgid "More actions"
 msgstr "Aksi lainnya"
-
-#. placeholder {0}: issue.identifier
-msgid "More actions for {0}"
-msgstr "Tindakan lain untuk {0}"
 
 msgid "More create options"
 msgstr "Opsi pembuatan lainnya"
@@ -8283,9 +7912,6 @@ msgstr "Nama grup baru…"
 msgid "New group…"
 msgstr "Grup baru…"
 
-msgid "New issue"
-msgstr "Issue baru"
-
 msgid "New mail notifications"
 msgstr "Notifikasi email baru"
 
@@ -8300,9 +7926,6 @@ msgstr "Password baru"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Orang baru akan menerima undangan email untuk bergabung ke {organizationName}. Mereka akan melihatnya setelah bergabung."
-
-msgid "New project"
-msgstr "Proyek baru"
 
 msgid "New session"
 msgstr "Sesi baru"
@@ -8324,9 +7947,6 @@ msgstr "Tab Baru"
 
 msgid "New tab + panes"
 msgstr "Tab baru + panel"
-
-msgid "New task"
-msgstr "Tugas baru"
 
 msgid "New terminal"
 msgstr "Terminal baru"
@@ -8459,9 +8079,6 @@ msgstr "Belum ada kunci API."
 msgid "No archived automations"
 msgstr "Tidak ada otomatisasi yang diarsipkan"
 
-msgid "No assignee"
-msgstr "Tanpa penerima tugas"
-
 msgid "No authors found."
 msgstr "Tidak ada penulis ditemukan."
 
@@ -8495,9 +8112,6 @@ msgstr "Tidak ditemukan Chrome, Brave, Arc, atau browser Chromium lainnya."
 msgid "No Claude or Codex usage found on this machine yet. Join now and you'll appear once you've used an agent."
 msgstr "Belum ada penggunaan Claude atau Codex di mesin ini. Gabung sekarang dan Anda akan muncul setelah memakai agen."
 
-msgid "No color"
-msgstr "Tanpa warna"
-
 msgid "No comment body"
 msgstr "Tidak ada isi komentar"
 
@@ -8527,9 +8141,6 @@ msgstr "Belum ada unduhan"
 
 msgid "No emoji found"
 msgstr "Emoji tidak ditemukan"
-
-msgid "No environments found."
-msgstr "Environment tidak ditemukan."
 
 msgid "No extended thinking"
 msgstr "Tanpa extended thinking"
@@ -8585,29 +8196,14 @@ msgstr "Belum ada host."
 msgid "No icon"
 msgstr "Tanpa ikon"
 
-msgid "No icons match."
-msgstr "Tidak ada ikon yang cocok."
-
 msgid "No installed agent can be opened as a chat"
 msgstr "Tidak ada agen terpasang yang bisa dibuka sebagai chat"
 
 msgid "No Internet Connection"
 msgstr "Tidak Ada Koneksi Internet"
 
-msgid "No issues found."
-msgstr "Tidak ada issue ditemukan."
-
 msgid "No known creators"
 msgstr "Tidak ada pembuat yang diketahui"
-
-msgid "No labels"
-msgstr "Tanpa label"
-
-msgid "No labels found."
-msgstr "Label tidak ditemukan."
-
-msgid "No lead"
-msgstr "Tanpa pemimpin"
 
 msgid "No listening agents"
 msgstr "Tidak ada agen pendengar"
@@ -8639,9 +8235,6 @@ msgstr "Tidak ada yang cocok"
 msgid "No matching issues"
 msgstr "Tidak ada issue yang cocok"
 
-msgid "No matching Linear issues"
-msgstr "Tidak ada issue Linear yang cocok"
-
 msgid "No matching MCP servers"
 msgstr "Tidak ada server MCP yang cocok"
 
@@ -8656,9 +8249,6 @@ msgstr "Tidak ada halaman yang cocok"
 
 msgid "No matching pull requests"
 msgstr "Tidak ada pull request yang cocok"
-
-msgid "No matching tasks"
-msgstr "Tidak ada tugas yang cocok"
 
 msgid "No MCP servers found"
 msgstr "Tidak ada server MCP"
@@ -8680,9 +8270,6 @@ msgstr "Tidak ada nama tersimpan"
 
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "Tidak ada yang cocok di {organizationName}. Ketik email lengkap untuk mengundang orang baru."
-
-msgid "No open issues."
-msgstr "Tidak ada issue terbuka."
 
 msgid "No open pull requests."
 msgstr "Tidak ada pull request terbuka."
@@ -8711,9 +8298,6 @@ msgstr "Tidak ada metode pembayaran tersimpan"
 msgid "No pending invitations"
 msgstr "Tidak ada undangan tertunda"
 
-msgid "No people found."
-msgstr "Tidak ada orang ditemukan."
-
 msgid "No plugins available yet."
 msgstr "Belum ada plugin yang tersedia."
 
@@ -8730,17 +8314,11 @@ msgstr "Tidak ada PR untuk branch ini"
 msgid "No prefix"
 msgstr "Tanpa prefix"
 
-msgid "No priority"
-msgstr "Tanpa prioritas"
-
 msgid "No project"
 msgstr "Tanpa proyek"
 
 msgid "No project<0>session</0>"
 msgstr "Tanpa proyek<0>sesi</0>"
-
-msgid "No projects"
-msgstr "Tidak ada proyek"
 
 msgid "No projects available."
 msgstr "Tidak ada proyek tersedia."
@@ -8825,12 +8403,6 @@ msgstr "Tanpa panggilan ringkasan: chat baru mulai dari bagian terakhir percakap
 
 msgid "no tags"
 msgstr "tanpa tag"
-
-msgid "No tasks found"
-msgstr "Tidak ada tugas ditemukan"
-
-msgid "No tasks found."
-msgstr "Tidak ada tugas ditemukan."
 
 msgid "No tax identifier on file"
 msgstr "Tidak ada identitas pajak tersimpan"
@@ -8966,9 +8538,6 @@ msgstr "Belum Anda review"
 
 msgid "Not running."
 msgstr "Tidak berjalan."
-
-msgid "not set up"
-msgstr "belum disiapkan"
 
 msgid "Not set up on {hostName}"
 msgstr "Belum disiapkan di {hostName}"
@@ -9369,9 +8938,6 @@ msgstr "Buka di {app}"
 msgid "Open in app"
 msgstr "Buka di aplikasi"
 
-msgid "Open in browser"
-msgstr "Buka di browser"
-
 msgid "Open in Browser"
 msgstr "Buka di Browser"
 
@@ -9411,9 +8977,6 @@ msgstr "Buka di Finder"
 msgid "Open in GitHub"
 msgstr "Buka di GitHub"
 
-msgid "Open in Linear"
-msgstr "Buka di Linear"
-
 msgid "Open in new tab"
 msgstr "Buka di tab baru"
 
@@ -9437,16 +9000,6 @@ msgstr "Buka di browser Anda"
 
 msgid "Open in…"
 msgstr "Buka di…"
-
-#. placeholder {0}: issue.issueNumber
-msgid "Open issue #{0} in browser"
-msgstr "Buka issue #{0} di browser"
-
-msgid "Open issue in GitHub"
-msgstr "Buka issue di GitHub"
-
-msgid "Open issue in Linear"
-msgstr "Buka issue di Linear"
 
 msgid "Open Link as New Split"
 msgstr "Buka Tautan sebagai Panel Baru"
@@ -9919,10 +9472,6 @@ msgstr "Jeda otomatisasi"
 msgid "Paused"
 msgstr "Dijeda"
 
-msgctxt "project state"
-msgid "Paused"
-msgstr "Dijeda"
-
 msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
 msgstr "{name} ({size} GB) dijeda agar Mac tetap bisa dipakai. Berjalan lagi saat memori lega."
 
@@ -10065,10 +9614,6 @@ msgstr "Paket dipulihkan"
 
 msgid "Plan updated"
 msgstr "Paket diperbarui"
-
-msgctxt "project state"
-msgid "Planned"
-msgstr "Direncanakan"
 
 msgid "Plans"
 msgstr "Paket"
@@ -10238,9 +9783,6 @@ msgstr "Workspace Sebelumnya"
 msgid "Print"
 msgstr "Cetak"
 
-msgid "Priority"
-msgstr "Prioritas"
-
 msgid "Priority support"
 msgstr "Dukungan prioritas"
 
@@ -10305,9 +9847,6 @@ msgstr "Proyek tidak ditemukan di organisasi ini"
 
 msgid "Project not found."
 msgstr "Proyek tidak ditemukan."
-
-msgid "Project not set up on this host"
-msgstr "Proyek belum disiapkan di host ini"
 
 msgid "Project not trusted in Codex"
 msgstr "Proyek tidak dipercaya di Codex"
@@ -10377,9 +9916,6 @@ msgstr "Argumen khusus prompt"
 
 msgid "Prompts you submit will show up here."
 msgstr "Prompt yang Anda kirim akan muncul di sini."
-
-msgid "Properties"
-msgstr "Properti"
 
 msgid "Provide either id or slug"
 msgstr "Berikan id atau slug"
@@ -10546,9 +10082,6 @@ msgstr "RAM {percent}% ({level})"
 msgid "RAM back to {percent}%"
 msgstr "RAM kembali ke {percent}%"
 
-msgid "Random icon"
-msgstr "Ikon acak"
-
 msgid "Rank your agent usage against other engineers. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "Peringkatkan penggunaan agen Anda terhadap engineer lain. Hanya jumlah token dan nama model, tanpa nama repo, path file, atau prompt."
 
@@ -10679,9 +10212,6 @@ msgstr "Hubungkan ulang"
 msgid "Reconnect {name}"
 msgstr "Hubungkan ulang {name}"
 
-msgid "Reconnect Linear"
-msgstr "Hubungkan ulang Linear"
-
 msgid "Reconnect required"
 msgstr "Perlu dihubungkan ulang"
 
@@ -10708,12 +10238,6 @@ msgstr "Segarkan"
 
 msgid "Refresh 9Router usage"
 msgstr "Muat ulang pemakaian 9Router"
-
-msgid "Refresh GitHub issues"
-msgstr "Segarkan issue GitHub"
-
-msgid "Refresh Linear issues"
-msgstr "Segarkan issue Linear"
 
 msgid "Refresh metrics"
 msgstr "Segarkan metrik"
@@ -11337,9 +10861,6 @@ msgstr "Memulihkan..."
 msgid "Restoring…"
 msgstr "Memulihkan…"
 
-msgid "Results"
-msgstr "Hasil"
-
 msgid "Resume"
 msgstr "Lanjutkan"
 
@@ -11529,9 +11050,6 @@ msgstr "Jalankan ini di terminal pada host ini dan tempel kunci Anda saat dimint
 
 msgid "Run in a terminal on this host:"
 msgstr "Jalankan ini di terminal pada host ini:"
-
-msgid "Run in Workspace"
-msgstr "Jalankan di Workspace"
 
 msgid "run issues in workspaces"
 msgstr "menjalankan issue di workspace"
@@ -11762,9 +11280,6 @@ msgstr "Cari container"
 msgid "Search containers by name or image"
 msgstr "Cari container berdasarkan nama atau image"
 
-msgid "Search environments..."
-msgstr "Cari environment..."
-
 msgid "Search files"
 msgstr "Cari file"
 
@@ -11780,12 +11295,6 @@ msgstr "Cari file…"
 msgid "Search fonts..."
 msgstr "Cari font..."
 
-msgid "Search GitHub issues"
-msgstr "Cari issue GitHub"
-
-msgid "Search GitHub issues…"
-msgstr "Cari issue GitHub…"
-
 msgid "Search history"
 msgstr "Cari riwayat"
 
@@ -11794,15 +11303,6 @@ msgstr "Cari di {frameTitle}…"
 
 msgid "Search issues…"
 msgstr "Cari issue…"
-
-msgid "Search labels..."
-msgstr "Cari label..."
-
-msgid "Search Linear"
-msgstr "Cari di Linear"
-
-msgid "Search Linear…"
-msgstr "Cari di Linear…"
 
 msgid "Search mail"
 msgstr "Cari email"
@@ -11815,9 +11315,6 @@ msgstr "Cari model"
 
 msgid "Search pages"
 msgstr "Cari halaman"
-
-msgid "Search people..."
-msgstr "Cari orang..."
 
 msgid "Search plugins"
 msgstr "Cari plugin"
@@ -11848,12 +11345,6 @@ msgstr "Cari pengaturan..."
 
 msgid "Search sites…"
 msgstr "Cari situs…"
-
-msgid "Search tasks"
-msgstr "Cari tugas"
-
-msgid "Search tasks…"
-msgstr "Cari tugas…"
 
 msgid "Search text in the active chat"
 msgstr "Cari teks di chat aktif"
@@ -11922,9 +11413,6 @@ msgstr "Pilih sebuah proyek"
 msgid "Select a project first"
 msgstr "Pilih proyek dulu"
 
-msgid "Select a project to see GitHub issues."
-msgstr "Pilih proyek untuk melihat issue GitHub."
-
 msgid "Select a project to see pull requests."
 msgstr "Pilih proyek untuk melihat pull request."
 
@@ -11970,14 +11458,8 @@ msgstr "Pilih Direktori"
 msgid "Select email from {sender}"
 msgstr "Pilih email dari {sender}"
 
-msgid "Select environment"
-msgstr "Pilih environment"
-
 msgid "Select every run"
 msgstr "Pilih semua run"
-
-msgid "Select issue"
-msgstr "Pilih issue"
 
 msgid "Select method"
 msgstr "Pilih metode"
@@ -12009,26 +11491,17 @@ msgstr "Pilih repositori"
 msgid "Select run"
 msgstr "Pilih run"
 
-msgid "Select task"
-msgstr "Pilih tugas"
-
 msgid "Select terminal script directory"
 msgstr "Pilih direktori skrip terminal"
 
 msgid "Select worktree location"
 msgstr "Pilih lokasi worktree"
 
-msgid "Selected agent is not available on this host"
-msgstr "Agen yang dipilih tidak tersedia di host ini"
-
 msgid "Selected agent isn't a terminal agent"
 msgstr "Agen yang dipilih bukan agen terminal"
 
 msgid "Selected automations"
 msgstr "Otomatisasi terpilih"
-
-msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
-msgstr "Issue yang dipilih tersebar di beberapa repositori. Pilih issue dari satu repositori untuk menjalankannya."
 
 msgid "Selected workspace actions"
 msgstr "Aksi workspace terpilih"
@@ -12154,9 +11627,6 @@ msgstr "Setel warna grup"
 #. placeholder {0}: i18n._(glyph.label)
 msgid "Set icon to {0}"
 msgstr "Setel ikon menjadi {0}"
-
-msgid "Set project…"
-msgstr "Tetapkan proyek…"
 
 msgid "Set Run"
 msgstr "Setel Run"
@@ -12343,9 +11813,6 @@ msgstr "Tampilkan di grafik"
 msgid "Show in folder"
 msgstr "Tampilkan di folder"
 
-msgid "Show items in all states"
-msgstr "Tampilkan item di semua status"
-
 msgid "Show keyboard shortcuts"
 msgstr "Tampilkan pintasan keyboard"
 
@@ -12372,9 +11839,6 @@ msgstr "Tampilkan selengkapnya"
 
 msgid "Show on Sidebar"
 msgstr "Tampilkan di Sidebar"
-
-msgid "Show open items"
-msgstr "Tampilkan item yang terbuka"
 
 msgid "Show password"
 msgstr "Tampilkan password"
@@ -12813,10 +12277,6 @@ msgstr "Star yang didapat per hari"
 msgid "Stars gained per week"
 msgstr "Star yang didapat per minggu"
 
-msgctxt "project date"
-msgid "Start"
-msgstr "Mulai"
-
 msgid "Start 9Router with Organon"
 msgstr "Jalankan 9Router bersama Organon"
 
@@ -12874,9 +12334,6 @@ msgstr "Memulai…"
 #. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
 msgid "Starts {0}"
 msgstr "Mulai {0}"
-
-msgid "State"
-msgstr "Status"
 
 msgid "Status"
 msgstr "Status"
@@ -13167,9 +12624,6 @@ msgstr "Satu tab per perintah"
 msgid "Tab to fill"
 msgstr "Tab untuk mengisi"
 
-msgid "Table view"
-msgstr "Tampilan tabel"
-
 msgid "tables"
 msgstr "tabel"
 
@@ -13182,30 +12636,17 @@ msgstr "Sudah dipakai"
 msgid "Takes effect in new agent sessions."
 msgstr "Berlaku pada sesi agen yang baru."
 
-msgctxt "project date"
-msgid "Target"
-msgstr "Target"
-
 msgid "Target agent"
 msgstr "Agen tujuan"
 
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId tidak cocok dengan host workspace"
 
-msgid "Task"
-msgstr "Tugas"
-
-msgid "Task ID copied"
-msgstr "ID tugas disalin"
-
 msgid "Task interrupted"
 msgstr "Tugas terhenti"
 
 msgid "Task key"
 msgstr "Kunci tugas"
-
-msgid "Task layout"
-msgstr "Tata letak tugas"
 
 msgid "Task Management"
 msgstr "Manajemen Tugas"
@@ -13215,9 +12656,6 @@ msgstr "Tugas tidak ditemukan"
 
 msgid "Task synced to Linear"
 msgstr "Tugas disinkronkan ke Linear"
-
-msgid "Task title"
-msgstr "Judul tugas"
 
 msgid "Task tracker updated"
 msgstr "Pelacak tugas diperbarui"
@@ -13785,9 +13223,6 @@ msgstr "Ini lebih lama dari biasanya. Sesinya mungkin sudah siap. Memuat ulang b
 msgid "This is taking longer than usual. The workspace may already be ready. Reloading can pick it up."
 msgstr "Ini lebih lama dari biasanya. Workspace-nya mungkin sudah siap. Memuat ulang bisa menampilkannya."
 
-msgid "This issue link is invalid."
-msgstr "Tautan issue ini tidak valid."
-
 msgid "This key is not in ~/.ssh."
 msgstr "Key ini tidak ada di ~/.ssh."
 
@@ -13850,9 +13285,6 @@ msgstr "Port ini masih dipakai"
 
 msgid "This preview is too large to show."
 msgstr "Pratinjau ini terlalu besar untuk ditampilkan."
-
-msgid "This project is no longer available on your devices."
-msgstr "Proyek ini sudah tidak tersedia di perangkat Anda."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Proyek ini masih memakai config.json lama. File itu tetap berfungsi; konversikan ke config.toml untuk memakai bagian-bagian baru."
@@ -14038,9 +13470,6 @@ msgstr "Ambang batas"
 msgid "Tip"
 msgstr "Kiat"
 
-msgid "Title"
-msgstr "Judul"
-
 msgid "To"
 msgstr "Ke"
 
@@ -14061,9 +13490,6 @@ msgstr "Kepada: {toList}"
 
 msgid "Today"
 msgstr "Hari ini"
-
-msgid "Todo"
-msgstr "Todo"
 
 msgid "Toggle left sidebar"
 msgstr "Alihkan sidebar kiri"
@@ -14308,9 +13734,6 @@ msgstr "Tidak bisa mentranskripsi audio"
 msgid "Unable to transcribe this recording"
 msgstr "Tidak bisa mentranskripsi rekaman ini"
 
-msgid "Unassigned"
-msgstr "Belum ditugaskan"
-
 msgid "Unavailable"
 msgstr "Tidak tersedia"
 
@@ -14421,9 +13844,6 @@ msgstr "Workspace tidak dikenal"
 
 msgid "Unlimited"
 msgstr "Tanpa batas"
-
-msgid "Unlink task"
-msgstr "Lepaskan tautan tugas"
 
 msgid "Unmute notifications"
 msgstr "Nyalakan notifikasi"
@@ -14594,9 +14014,6 @@ msgstr "Waktu aktif"
 
 msgid "Uptime SLA"
 msgstr "SLA uptime"
-
-msgid "Urgent"
-msgstr "Mendesak"
 
 msgid "URL copied"
 msgstr "URL disalin"

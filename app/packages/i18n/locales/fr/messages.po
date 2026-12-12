@@ -72,9 +72,6 @@ msgstr "({aliveCount} en cours)"
 msgid "(Coming Soon)"
 msgstr "(Bientôt disponible)"
 
-msgid "(edited)"
-msgstr "(modifié)"
-
 msgid "(no output)"
 msgstr "(aucune sortie)"
 
@@ -222,11 +219,6 @@ msgstr "{0, plural, one {Les commentaires sont envoyés à cet agent} other {Les
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {Impossible de supprimer # espace de travail} other {Impossible de supprimer # espaces de travail}}"
 
-#. placeholder {0}: issues.length
-#. placeholder {0}: tasks.length
-msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
-msgstr "{0, plural, one {Création de # espace de travail...} other {Création de # espaces de travail...}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Supprimer définitivement # automatisation ?} other {Supprimer définitivement # automatisations ?}}"
@@ -259,10 +251,6 @@ msgstr "{0, plural, one {Échec de la fermeture de # port} other {Échec de la f
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {Son automatisation (#) passe dans « Aucun groupe ». L’automatisation est conservée.} other {Ses # automatisations passent dans « Aucun groupe ». Les automatisations sont conservées.}}"
 
-#. placeholder {0}: issues.length
-msgid "{0, plural, one {Linear issue} other {Linear issues}}"
-msgstr "{0, plural, one {issue Linear} other {issues Linear}}"
-
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
 msgstr "{0, plural, one {Déplacer # espace de travail sélectionné vers un groupe} other {Déplacer # espaces de travail sélectionnés vers un groupe}}"
@@ -282,11 +270,6 @@ msgstr "{0, plural, one {# automatisation restaurée. Celles en pause restent en
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {# automatisation restaurée} other {# automatisations restaurées}}"
-
-#. placeholder {0}: issues.length
-#. placeholder {0}: tasks.length
-msgid "{0, plural, one {Run # Workspace} other {Run # Workspaces}}"
-msgstr "{0, plural, one {Exécuter # espace de travail} other {Exécuter # espaces de travail}}"
 
 #. placeholder {0}: mine.length
 msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
@@ -397,10 +380,6 @@ msgstr "{0} vérifications sur {1} ont échoué"
 msgid "{0} of {1} checks running"
 msgstr "{0} vérifications sur {1} en cours"
 
-#. placeholder {0}: issues.length
-msgid "{0} of {totalCount}"
-msgstr "{0} sur {totalCount}"
-
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
 msgstr "Options de {0}"
@@ -452,69 +431,6 @@ msgstr "{0} % de tous les tokens · {1} tokens"
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0} % du coût total · {1} tokens · * aux tarifs publics de l'API"
-
-msgid "{actor} added the label {label}"
-msgstr "{actor} a ajouté le libellé {label}"
-
-msgid "{actor} added the task to {to}"
-msgstr "{actor} a ajouté la tâche à {to}"
-
-msgid "{actor} assigned the task to {to}"
-msgstr "{actor} a attribué la tâche à {to}"
-
-msgid "{actor} assigned themselves"
-msgstr "{actor} s’est attribué la tâche"
-
-msgid "{actor} changed the priority from {from} to {to}"
-msgstr "{actor} a changé la priorité de {from} à {to}"
-
-msgid "{actor} cleared the status"
-msgstr "{actor} a retiré le statut"
-
-msgid "{actor} created the task"
-msgstr "{actor} a créé la tâche"
-
-msgid "{actor} edited the description"
-msgstr "{actor} a modifié la description"
-
-msgid "{actor} linked the workspace {workspace}"
-msgstr "{actor} a lié l’espace de travail {workspace}"
-
-msgid "{actor} moved the task from {from} to {to}"
-msgstr "{actor} a déplacé la tâche de {from} à {to}"
-
-msgid "{actor} removed the assignee"
-msgstr "{actor} a retiré la personne assignée"
-
-msgid "{actor} removed the channel"
-msgstr "{actor} a retiré le canal"
-
-msgid "{actor} removed the label {label}"
-msgstr "{actor} a retiré le libellé {label}"
-
-msgid "{actor} removed the priority"
-msgstr "{actor} a retiré la priorité"
-
-msgid "{actor} removed the project"
-msgstr "{actor} a retiré le projet"
-
-msgid "{actor} removed the task from {from}"
-msgstr "{actor} a retiré la tâche de {from}"
-
-msgid "{actor} renamed the task to {title}"
-msgstr "{actor} a renommé la tâche en {title}"
-
-msgid "{actor} set the priority to {to}"
-msgstr "{actor} a défini la priorité sur {to}"
-
-msgid "{actor} set the status to {to}"
-msgstr "{actor} a défini le statut sur {to}"
-
-msgid "{actor} unassigned {from}"
-msgstr "{actor} a retiré l’attribution de {from}"
-
-msgid "{actor} unlinked the workspace {workspace}"
-msgstr "{actor} a délié l’espace de travail {workspace}"
 
 msgid "{actual} so far · ~{projected} projected"
 msgstr "{actual} à ce jour · ~{projected} projetées"
@@ -582,9 +498,6 @@ msgstr "{count, plural, one {Ajouter # pull request à la file de fusion ?} othe
 
 msgid "{count, plural, one {added a commit} other {added # commits}}"
 msgstr "{count, plural, one {a ajouté un commit} other {a ajouté # commits}}"
-
-msgid "{count, plural, one {Created # workspace} other {Created # workspaces}}"
-msgstr "{count, plural, one {# espace de travail créé} other {# espaces de travail créés}}"
 
 msgid "{count, plural, one {Delete # Workspace} other {Delete # Workspaces}}"
 msgstr "{count, plural, one {Supprimer # espace de travail} other {Supprimer # espaces de travail}}"
@@ -989,9 +902,6 @@ msgstr "{toolName} interrompu"
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {La vérification a réussi} other {Les # vérifications ont toutes réussi}}"
 
-msgid "{totalCount, plural, one {GitHub issue} other {GitHub issues}}"
-msgstr "{totalCount, plural, one {issue GitHub} other {issues GitHub}}"
-
 msgid "{totalImported, plural, one {Imported # custom theme} other {Imported # custom themes}}"
 msgstr "{totalImported, plural, one {# thème personnalisé importé} other {# thèmes personnalisés importés}}"
 
@@ -1314,10 +1224,6 @@ msgstr "Ajouter"
 msgid "Add {0} account"
 msgstr "Ajouter un compte {0}"
 
-#. placeholder {0}: issue.identifier
-msgid "Add {0} to workspace"
-msgstr "Ajouter {0} à un espace de travail"
-
 msgid "Add {localizedName}?"
 msgstr "Ajouter {localizedName} ?"
 
@@ -1327,26 +1233,17 @@ msgstr "Ajouter {name}"
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Ajouter #{prNumber} à la file de fusion ?"
 
-msgid "Add a description…"
-msgstr "Ajoutez une description…"
-
 msgid "Add a filter"
 msgstr "Ajouter un filtre"
 
 msgid "Add a lifecycle run script in Project Settings or mark a terminal script as the workspace run."
 msgstr "Ajoutez un script d'exécution de cycle de vie dans les paramètres du projet ou désignez un script de terminal comme exécution de l'espace de travail."
 
-msgid "Add a project to see GitHub issues."
-msgstr "Ajoutez un projet pour voir les issues GitHub."
-
 msgid "Add a project to see pull requests."
 msgstr "Ajoutez un projet pour voir les pull requests."
 
 msgid "Add a service"
 msgstr "Ajouter un service"
-
-msgid "Add a short summary…"
-msgstr "Ajoutez un bref résumé…"
 
 msgid "Add account"
 msgstr "Ajouter un compte"
@@ -1362,9 +1259,6 @@ msgstr "ajouter un agent"
 
 msgid "Add an email account"
 msgstr "Ajouter un compte e-mail"
-
-msgid "Add an environment in Settings before creating a cloud workspace"
-msgstr "Ajoutez un environnement dans les Paramètres avant de créer un espace de travail cloud"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Connectez un autre compte, ou déconnectez-en un que vous n'utilisez plus."
@@ -1395,13 +1289,6 @@ msgstr "Ajouter des fichiers, des applis, et plus (@)"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Ajoutez Gmail, Yahoo ou l'e-mail de votre propre domaine. Organon vérifie les nouveaux messages en arrière-plan sans garder de page web ouverte."
-
-#. placeholder {0}: issue.issueNumber
-msgid "Add issue #{0} to workspace"
-msgstr "Ajouter l'issue #{0} à un espace de travail"
-
-msgid "Add label"
-msgstr "Ajouter un libellé"
 
 msgid "Add listening agent"
 msgstr "Ajouter un agent à l’écoute"
@@ -1481,14 +1368,8 @@ msgstr "Ajouter aux favoris"
 msgid "Add to merge queue"
 msgstr "Ajouter à la file de fusion"
 
-msgid "Add to project"
-msgstr "Ajouter à un projet"
-
 msgid "Add to queue"
 msgstr "Mettre en file"
-
-msgid "Add to workspace"
-msgstr "Ajouter à un espace de travail"
 
 msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
 msgstr "Ajoutez WhatsApp, Telegram ou Google Chat. Chacun ouvre sa version web, et vous ne vous connectez qu'une fois, comme dans un navigateur."
@@ -1626,9 +1507,6 @@ msgstr "Les {0} vérifications ont réussi"
 msgid "All {versionCount} versions and their content are removed. Anyone with the link loses access."
 msgstr "Les {versionCount} versions et leur contenu sont supprimés. Toute personne disposant du lien perd l'accès."
 
-msgid "All assignees"
-msgstr "Tous les assignés"
-
 msgid "All authors"
 msgstr "Tous les auteurs"
 
@@ -1662,9 +1540,6 @@ msgstr "Tout dans l'onglet actuel (volets fractionnés)"
 
 msgid "All inboxes"
 msgstr "Toutes les boîtes de réception"
-
-msgid "All labels"
-msgstr "Toutes les étiquettes"
 
 msgid "All mail"
 msgstr "Tous les e-mails"
@@ -1717,9 +1592,6 @@ msgstr "Toutes les sessions ont été préservées pendant la mise à niveau."
 msgid "All sessions were closed and a fresh daemon is running."
 msgstr "Toutes les sessions ont été fermées et un démon neuf est en cours d'exécution."
 
-msgid "All tasks"
-msgstr "Toutes les tâches"
-
 msgid "All teams"
 msgstr "Toutes les équipes"
 
@@ -1764,9 +1636,6 @@ msgstr "Déjà transféré dans une autre organisation. Passez à celle-ci pour 
 
 msgid "Already brought over to another organization. Switch to it to see this workspace."
 msgstr "Déjà transféré dans une autre organisation. Passez à celle-ci pour voir cet espace de travail."
-
-msgid "Already in tasks"
-msgstr "Déjà dans les tâches"
 
 msgid "Also delete local branch"
 msgstr "Supprimer aussi la branche locale"
@@ -2037,15 +1906,6 @@ msgstr "Demande avant modifications et commandes"
 msgid "Asks only for risky actions"
 msgstr "Demande seulement si c'est risqué"
 
-msgid "Assign to…"
-msgstr "Assigner à…"
-
-msgid "Assigned to me"
-msgstr "Assignées à moi"
-
-msgid "Assignee"
-msgstr "Assigné"
-
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Au maximum {AUTO_TOPUP_MONTHLY_LIMIT} recharges par mois, soit jusqu'à {monthlyMax} par mois."
 
@@ -2207,14 +2067,8 @@ msgstr "Retour aux automatisations"
 msgid "Back to current"
 msgstr "Revenir à la version actuelle"
 
-msgid "Back to GitHub issues"
-msgstr "Retour aux issues GitHub"
-
 msgid "Back to its repository's folder"
 msgstr "Revenir au dossier de son dépôt"
-
-msgid "Back to Linear"
-msgstr "Retour à Linear"
 
 msgid "Back to main chat"
 msgstr "Revenir à la discussion principale"
@@ -2230,9 +2084,6 @@ msgstr "Processus en arrière-plan"
 
 msgid "Background terminal memory"
 msgstr "Mémoire des terminaux en arrière-plan"
-
-msgid "Backlog"
-msgstr "Backlog"
 
 msgid "Bar"
 msgstr "Barre"
@@ -2315,9 +2166,6 @@ msgstr "Bleu"
 
 msgid "Board"
 msgstr "Kanban"
-
-msgid "Board view"
-msgstr "Vue kanban"
 
 msgid "Bold"
 msgstr "Gras"
@@ -2449,10 +2297,6 @@ msgstr "Acheter pour {total}"
 msgid "Buy GB-hours"
 msgstr "Acheter des Go-heures"
 
-#. placeholder {0}: data.author
-msgid "by {0}"
-msgstr "par {0}"
-
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "En vous connectant, vous acceptez nos <0>Conditions d'utilisation</0> et notre <1>Politique de confidentialité</1>"
 
@@ -2537,10 +2381,6 @@ msgstr "Annuler la reprise automatique"
 msgid "Canceled"
 msgstr "Annulées"
 
-msgctxt "project state"
-msgid "Canceled"
-msgstr "Annulé"
-
 msgid "Canceling..."
 msgstr "Annulation..."
 
@@ -2599,9 +2439,6 @@ msgstr "Chaîne de raisonnement"
 msgid "Change"
 msgstr "Modifier"
 
-msgid "Change assignee"
-msgstr "Changer l'assigné"
-
 msgid "Change avatar"
 msgstr "Changer d'avatar"
 
@@ -2610,9 +2447,6 @@ msgstr "Changer l'emplacement"
 
 msgid "Change model"
 msgstr "Changer de modèle"
-
-msgid "Change or add labels…"
-msgstr "Modifier ou ajouter des libellés…"
 
 msgid "Change organization logo"
 msgstr "Changer le logo de l'organisation"
@@ -2625,9 +2459,6 @@ msgstr "Changer le mot de passe"
 
 msgid "Change preview"
 msgstr "Aperçu des modifications"
-
-msgid "Change priority"
-msgstr "Changer la priorité"
 
 msgid "Change project icon and color"
 msgstr "Changer l'icône et la couleur du projet"
@@ -2643,10 +2474,6 @@ msgstr "Modifier les serveurs"
 
 msgid "Change state"
 msgstr "Changer l'état"
-
-#. placeholder {0}: issue.state.name
-msgid "Change status from {0}"
-msgstr "Changer le statut (actuel : {0})"
 
 #. placeholder {0}: organizationRoleName(role)
 msgid "Change to {0}"
@@ -2752,15 +2579,6 @@ msgctxt "pull request status"
 msgid "Checking"
 msgstr "Vérification"
 
-msgid "Checking agents…"
-msgstr "Vérification des agents…"
-
-msgid "Checking environments…"
-msgstr "Vérification des environnements…"
-
-msgid "Checking host…"
-msgstr "Vérification de l'hôte…"
-
 msgid "Checking MCP servers…"
 msgstr "Vérification des serveurs MCP…"
 
@@ -2808,9 +2626,6 @@ msgstr "Choisir un répertoire parent"
 
 msgid "Choose a photo for {email}"
 msgstr "Choisir une photo pour {email}"
-
-msgid "Choose a project from GitHub issues before opening an issue."
-msgstr "Choisissez un projet dans Issues GitHub avant d'ouvrir une issue."
 
 msgid "Choose a project to search its issues"
 msgstr "Choisissez un projet pour rechercher dans ses issues"
@@ -2877,9 +2692,6 @@ msgstr "Effacer les données de navigation"
 
 msgid "Clear data"
 msgstr "Effacer les données"
-
-msgid "Clear date"
-msgstr "Effacer la date"
 
 msgid "Clear filter"
 msgstr "Effacer le filtre"
@@ -3212,9 +3024,6 @@ msgstr "Commandes seulement"
 msgid "Comment"
 msgstr "Commenter"
 
-msgid "Comment actions"
-msgstr "Actions du commentaire"
-
 msgid "Comment not found"
 msgstr "Commentaire introuvable"
 
@@ -3260,10 +3069,6 @@ msgstr "Comparer"
 
 msgid "Completed"
 msgstr "Terminée"
-
-msgctxt "project state"
-msgid "Completed"
-msgstr "Terminé"
 
 msgid "Config file contents"
 msgstr "Contenu du fichier de configuration"
@@ -3342,9 +3147,6 @@ msgstr "Connectez GitHub dans les Paramètres pour agir sur les pull requests en
 msgid "Connect GitHub to see review comments as yourself."
 msgstr "Connectez GitHub pour voir les commentaires de revue en votre nom."
 
-msgid "Connect Linear"
-msgstr "Connecter Linear"
-
 msgid "Connect repos and sync pull requests."
 msgstr "Connectez des dépôts et synchronisez les pull requests."
 
@@ -3360,9 +3162,6 @@ msgstr "Connectez votre compte GitHub pour ajouter un dépôt ; les synchronisat
 
 msgid "Connect your Linear account before tracking tasks in Linear."
 msgstr "Connectez votre compte Linear avant de suivre les tâches dans Linear."
-
-msgid "Connect your Linear account to browse, update and start work on Linear issues from Organon."
-msgstr "Connectez votre compte Linear pour parcourir, mettre à jour et démarrer le travail sur des issues Linear depuis Organon."
 
 msgid "Connect your Linear account to use Linear here."
 msgstr "Connectez votre compte Linear pour utiliser Linear ici."
@@ -3585,9 +3384,6 @@ msgstr "Copier les détails de l'erreur"
 msgid "Copy failed"
 msgstr "Échec de la copie"
 
-msgid "Copy ID"
-msgstr "Copier l'ID"
-
 msgid "Copy image"
 msgstr "Copier l’image"
 
@@ -3646,9 +3442,6 @@ msgstr "Copier l'adresse de partage d'écran"
 msgid "Copy summary"
 msgstr "Copier le résumé"
 
-msgid "Copy task ID"
-msgstr "Copier l’ID de la tâche"
-
 msgid "Copy terminal ID"
 msgstr "Copier l'ID du terminal"
 
@@ -3657,9 +3450,6 @@ msgstr "Copier le chemin de l'espace de travail dans le presse-papiers"
 
 msgid "Copy this session as a prompt to paste into another agent"
 msgstr "Copier cette session comme prompt à coller dans un autre agent"
-
-msgid "Copy Title"
-msgstr "Copier le titre"
 
 msgid "Copy URL"
 msgstr "Copier l'URL"
@@ -4071,9 +3861,6 @@ msgstr "Échec de l'enregistrement"
 msgid "Couldn't save edits"
 msgstr "Impossible d'enregistrer les modifications"
 
-msgid "Couldn't save the change"
-msgstr "Impossible d’enregistrer la modification"
-
 msgid "Couldn't save the instructions for Claude"
 msgstr "Impossible d’enregistrer les instructions pour Claude"
 
@@ -4173,23 +3960,11 @@ msgstr "CPU : {cpu} utilisé"
 msgid "Create"
 msgstr "Créer"
 
-msgid "Create \"{newLabel}\""
-msgstr "Créer « {newLabel} »"
-
 msgid "Create a new API key for external integrations like Claude Desktop or Claude Code."
 msgstr "Créez une nouvelle clé API pour des intégrations externes comme Claude Desktop ou Claude Code."
 
-msgid "Create a new issue in Linear."
-msgstr "Créer une nouvelle issue dans Linear."
-
 msgid "Create a new project by cloning a repository or local path."
 msgstr "Créez un projet en clonant un dépôt ou un chemin local."
-
-msgid "Create a new task from the desktop tasks view."
-msgstr "Créez une tâche depuis la vue des tâches du bureau."
-
-msgid "Create a project to group tasks and cloud workspaces."
-msgstr "Créez un projet pour regrouper des tâches et des espaces de travail cloud."
 
 msgid "Create a team"
 msgstr "Créer une équipe"
@@ -4205,12 +3980,6 @@ msgstr "Échec de la création : {message}"
 
 msgid "Create group <0>\"{name}\"</0>"
 msgstr "Créer le groupe <0>« {name} »</0>"
-
-msgid "Create issue"
-msgstr "Créer l'issue"
-
-msgid "Create Linear issue"
-msgstr "Créer une issue Linear"
 
 msgid "Create new group"
 msgstr "Créer un nouveau groupe"
@@ -4228,26 +3997,11 @@ msgstr "Créer une PR"
 msgid "Create PR failed: {0}"
 msgstr "Échec de la création de la PR : {0}"
 
-msgid "Create project"
-msgstr "Créer le projet"
-
-msgid "Create project \"{newName}\""
-msgstr "Créer le projet « {newName} »"
-
-msgid "Create project…"
-msgstr "Créer un projet…"
-
 msgid "Create pull request"
 msgstr "Créer la pull request"
 
 msgid "Create stack"
 msgstr "Créer une pile"
-
-msgid "Create task"
-msgstr "Créer la tâche"
-
-msgid "Create Task"
-msgstr "Créer une tâche"
 
 msgid "Create team"
 msgstr "Créer une équipe"
@@ -4274,18 +4028,10 @@ msgctxt "file change"
 msgid "Created"
 msgstr "Créé"
 
-#. placeholder {0}: issue.identifier
-#. placeholder {0}: result.task.slug
-msgid "Created {0}"
-msgstr "{0} créée"
-
 #. placeholder {0}: formatDate(key.createdAt)
 #. placeholder {1}: formatDate(key.lastRequest)
 msgid "Created {0} · Last used {1}"
 msgstr "Créée le {0} · Dernière utilisation {1}"
-
-msgid "Created {createdAgo}"
-msgstr "Créé {createdAgo}"
 
 msgid "Created {createdAtLabel}"
 msgstr "Créé {createdAtLabel}"
@@ -4293,17 +4039,11 @@ msgstr "Créé {createdAtLabel}"
 msgid "Created {createdAtLabel} by {creatorLabel}"
 msgstr "Créé {createdAtLabel} par {creatorLabel}"
 
-msgid "Created {createdDate}"
-msgstr "Créée {createdDate}"
-
 msgid "Created {createdDirs} folders in {where}"
 msgstr "{createdDirs} dossiers créés dans {where}"
 
 msgid "Created 1 folder in {where}"
 msgstr "1 dossier créé dans {where}"
-
-msgid "Created by <0/> · {createdAgo}"
-msgstr "Créé par <0/> · {createdAgo}"
 
 msgid "Created team \"{trimmedName}\""
 msgstr "Équipe « {trimmedName} » créée"
@@ -4594,12 +4334,6 @@ msgstr "Supprimer l'équipe"
 msgid "Delete this"
 msgstr "Supprimer ceci"
 
-msgid "Delete this comment?"
-msgstr "Supprimer ce commentaire ?"
-
-msgid "Delete this task?"
-msgstr "Supprimer cette tâche ?"
-
 msgid "Delete this view?"
 msgstr "Supprimer cette vue ?"
 
@@ -4665,9 +4399,6 @@ msgstr "supprimé ou indisponible, choisissez-en un autre"
 
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "Les projets supprimés peuvent être restaurés pendant 30 jours, avec les espaces de travail supprimés en même temps. Ensuite, ils sont effacés ; le dossier du dépôt et les worktrees contenant des modifications non validées restent sur le disque."
-
-msgid "Deleted user"
-msgstr "Utilisateur supprimé"
 
 msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
 msgstr "Espaces de travail supprimés, mais impossible de terminer la mise à jour de la barre latérale"
@@ -5117,9 +4848,6 @@ msgstr "Modifier le script d'exécution"
 msgid "Edit script"
 msgstr "Modifier le script"
 
-msgid "Edit your comment…"
-msgstr "Modifiez votre commentaire…"
-
 msgid "Edited"
 msgstr "Modifié"
 
@@ -5518,17 +5246,11 @@ msgstr "Échec de la création de l'automatisation"
 msgid "Failed to create item"
 msgstr "Échec de la création de l'élément"
 
-msgid "Failed to create Linear issue"
-msgstr "Impossible de créer l'issue Linear"
-
 msgid "Failed to create organization"
 msgstr "Échec de la création de l'organisation"
 
 msgid "Failed to create page"
 msgstr "Échec de la création de la page"
-
-msgid "Failed to create task"
-msgstr "Échec de la création de la tâche"
 
 msgid "Failed to create team"
 msgstr "Échec de la création de l'équipe"
@@ -5929,9 +5651,6 @@ msgstr "Filtrer les espaces de travail…"
 msgid "Filter, or type a skill name to add"
 msgstr "Filtrez, ou saisissez le nom d'une compétence à ajouter"
 
-msgid "Filter…"
-msgstr "Filtrer…"
-
 msgid "Filters"
 msgstr "Filtres"
 
@@ -5941,14 +5660,8 @@ msgstr "Filtres, {activeFilterCount} actifs"
 msgid "Find"
 msgstr "Rechercher"
 
-msgid "Find a person…"
-msgstr "Rechercher une personne…"
-
 msgid "Find a small bug and fix it…"
 msgstr "Trouve un petit bug et corrige-le…"
-
-msgid "Find a team…"
-msgstr "Rechercher une équipe…"
 
 msgid "Find and fix a small bug"
 msgstr "Trouver et corriger un petit bug"
@@ -6649,9 +6362,6 @@ msgstr "Je me suis connecté"
 msgid "Icon"
 msgstr "Icône"
 
-msgid "Icons"
-msgstr "Icônes"
-
 msgid "ID"
 msgstr "ID"
 
@@ -6757,9 +6467,6 @@ msgstr "Importer les paramètres depuis un autre navigateur"
 msgid "import the project"
 msgstr "importer le projet"
 
-msgid "Import to tasks"
-msgstr "Importer dans les tâches"
-
 msgid "Import untracked worktrees"
 msgstr "Importer les worktrees non suivis"
 
@@ -6783,12 +6490,6 @@ msgstr "{imported} worktrees importés sur {0} : {1}"
 msgid "Imported {joinedMessages}"
 msgstr "Importé {joinedMessages}"
 
-msgid "Imported from Linear"
-msgstr "Importée depuis Linear"
-
-msgid "Imported to tasks"
-msgstr "Importée dans les tâches"
-
 msgid "Importing..."
 msgstr "Import en cours..."
 
@@ -6811,10 +6512,6 @@ msgstr "Dans la fenêtre d'Apple, cliquez sur Installer. Cela prend quelques min
 msgid "In manual mode, Organon doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
 msgstr "En mode manuel, Organon ne connecte pas cet agent. Faites-le reconnecter par votre script puis continuez, ou désactivez le mode manuel dans les paramètres des agents."
 
-msgid "In progress"
-msgstr "En cours"
-
-msgctxt "project state"
 msgid "In progress"
 msgstr "En cours"
 
@@ -6998,20 +6695,8 @@ msgstr "est connecté."
 msgid "Issue"
 msgstr "Issue"
 
-msgid "Issue not found."
-msgstr "Issue introuvable."
-
-msgid "Issue title"
-msgstr "Titre de l'issue"
-
-msgid "Issue URL must match {repoMismatch}."
-msgstr "L'URL de l'issue doit correspondre à {repoMismatch}."
-
 msgid "It can:"
 msgstr "Elle peut :"
-
-msgid "It can't be brought back."
-msgstr "Il ne pourra pas être restauré."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "Cette opération copie les cookies de votre profil « {profileName} » dans le navigateur intégré. Les agents peuvent alors agir sur les sites où vous êtes connecté."
@@ -7028,9 +6713,6 @@ msgstr "Pour être fusionnée, elle doit rejoindre la file à nouveau et réussi
 msgid "Italic"
 msgstr "Italique"
 
-msgid "Its comments and history go with it."
-msgstr "Ses commentaires et son historique seront aussi supprimés."
-
 msgid "Its connected accounts were disconnected."
 msgstr "Ses comptes connectés ont été déconnectés."
 
@@ -7039,9 +6721,6 @@ msgstr "Sa propre branche et sa propre copie des fichiers"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "Ses plugins apparaissent à la fin de la synchronisation."
-
-msgid "Its replies go with it."
-msgstr "Ses réponses seront aussi supprimées."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Ses espaces de travail et terminaux sont indisponibles jusqu'à son redémarrage. Utilisez le menu de la barre d'état Organon > Service hôte > Redémarrer."
@@ -7148,13 +6827,6 @@ msgstr "Connaissances"
 msgid "Label"
 msgstr "Libellé"
 
-msgctxt "task label filter"
-msgid "Label"
-msgstr "Étiquette"
-
-msgid "Labels"
-msgstr "Labels"
-
 msgid "Language"
 msgstr "Langue"
 
@@ -7234,20 +6906,11 @@ msgstr "Lancer ce script de terminal à chaque ouverture d'un nouvel onglet de t
 msgid "Layout"
 msgstr "Disposition"
 
-msgid "Lead"
-msgstr "Responsable"
-
 msgid "Leaf"
 msgstr "Feuille"
 
 msgid "Leave a comment"
 msgstr "Laisser un commentaire"
-
-msgid "Leave a comment…"
-msgstr "Laissez un commentaire…"
-
-msgid "Leave a reply…"
-msgstr "Répondre…"
 
 msgid "Leave and delete"
 msgstr "Quitter et supprimer"
@@ -7368,9 +7031,6 @@ msgstr "Intégration Linear"
 msgid "Linear is limiting requests. Try again in a few minutes."
 msgstr "Linear limite les requêtes. Réessayez dans quelques minutes."
 
-msgid "Linear issues"
-msgstr "Issues Linear"
-
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
 #. placeholder {1}: m.endLine
@@ -7392,12 +7052,6 @@ msgstr "Link by Stripe"
 
 msgid "Link copied"
 msgstr "Lien copié"
-
-msgid "Link task"
-msgstr "Lier une tâche"
-
-msgid "Linked {slug} to workspace"
-msgstr "{slug} lié à l'espace de travail"
 
 msgid "Links in Mail and Messages"
 msgstr "Liens dans Mail et Messages"
@@ -7500,26 +7154,11 @@ msgstr "Chargement des détails GitHub"
 msgid "Loading groups…"
 msgstr "Chargement des groupes…"
 
-msgid "Loading issue…"
-msgstr "Chargement de l'issue…"
-
-msgid "Loading issues…"
-msgstr "Chargement des issues…"
-
 msgid "Loading link preview"
 msgstr "Chargement de l’aperçu du lien"
 
-msgid "Loading members..."
-msgstr "Chargement des membres..."
-
 msgid "Loading more..."
 msgstr "Chargement..."
-
-msgid "Loading more…"
-msgstr "Chargement…"
-
-msgid "Loading project…"
-msgstr "Chargement du projet…"
 
 msgid "Loading projects…"
 msgstr "Chargement des projets…"
@@ -7965,12 +7604,6 @@ msgstr "Les miennes"
 msgid "Minimal reasoning effort"
 msgstr "Effort de raisonnement minimal"
 
-msgid "Minimize"
-msgstr "Réduire"
-
-msgid "Minimize GitHub issues"
-msgstr "Réduire les issues GitHub"
-
 msgid "Minimum contrast"
 msgstr "Contraste minimal"
 
@@ -8053,10 +7686,6 @@ msgstr "Plus d'actions {0}"
 
 msgid "More actions"
 msgstr "Plus d'actions"
-
-#. placeholder {0}: issue.identifier
-msgid "More actions for {0}"
-msgstr "Plus d'actions pour {0}"
 
 msgid "More create options"
 msgstr "Plus d'options de création"
@@ -8283,9 +7912,6 @@ msgstr "Nom du nouveau groupe…"
 msgid "New group…"
 msgstr "Nouveau groupe…"
 
-msgid "New issue"
-msgstr "Nouvelle issue"
-
 msgid "New mail notifications"
 msgstr "Notifications de nouveaux e-mails"
 
@@ -8300,9 +7926,6 @@ msgstr "Nouveau mot de passe"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Les nouvelles personnes reçoivent une invitation par e-mail à rejoindre {organizationName}. Elles y auront accès une fois inscrites."
-
-msgid "New project"
-msgstr "Nouveau projet"
 
 msgid "New session"
 msgstr "Nouvelle session"
@@ -8324,9 +7947,6 @@ msgstr "Nouvel onglet"
 
 msgid "New tab + panes"
 msgstr "Nouvel onglet + volets"
-
-msgid "New task"
-msgstr "Nouvelle tâche"
 
 msgid "New terminal"
 msgstr "Nouveau terminal"
@@ -8459,9 +8079,6 @@ msgstr "Aucune clé API pour l'instant."
 msgid "No archived automations"
 msgstr "Aucune automatisation archivée"
 
-msgid "No assignee"
-msgstr "Aucun assigné"
-
 msgid "No authors found."
 msgstr "Aucun auteur trouvé."
 
@@ -8495,9 +8112,6 @@ msgstr "Aucun navigateur Chrome, Brave, Arc ou autre navigateur Chromium n'a ét
 msgid "No Claude or Codex usage found on this machine yet. Join now and you'll appear once you've used an agent."
 msgstr "Aucune utilisation de Claude ou Codex trouvée sur cette machine pour l'instant. Rejoignez maintenant et vous apparaîtrez dès que vous aurez utilisé un agent."
 
-msgid "No color"
-msgstr "Aucune couleur"
-
 msgid "No comment body"
 msgstr "Aucun contenu de commentaire"
 
@@ -8527,9 +8141,6 @@ msgstr "Aucun téléchargement pour l'instant"
 
 msgid "No emoji found"
 msgstr "Aucun emoji trouvé"
-
-msgid "No environments found."
-msgstr "Aucun environnement trouvé."
 
 msgid "No extended thinking"
 msgstr "Pas de réflexion étendue"
@@ -8585,29 +8196,14 @@ msgstr "Aucun hôte pour l'instant."
 msgid "No icon"
 msgstr "Aucune icône"
 
-msgid "No icons match."
-msgstr "Aucune icône ne correspond."
-
 msgid "No installed agent can be opened as a chat"
 msgstr "Aucun agent installé ne peut être ouvert en chat"
 
 msgid "No Internet Connection"
 msgstr "Aucune connexion internet"
 
-msgid "No issues found."
-msgstr "Aucune issue trouvée."
-
 msgid "No known creators"
 msgstr "Aucun créateur connu"
-
-msgid "No labels"
-msgstr "Aucun label"
-
-msgid "No labels found."
-msgstr "Aucune étiquette trouvée."
-
-msgid "No lead"
-msgstr "Aucun responsable"
 
 msgid "No listening agents"
 msgstr "Aucun agent à l’écoute"
@@ -8639,9 +8235,6 @@ msgstr "Aucun résultat"
 msgid "No matching issues"
 msgstr "Aucune issue correspondante"
 
-msgid "No matching Linear issues"
-msgstr "Aucune issue Linear correspondante"
-
 msgid "No matching MCP servers"
 msgstr "Aucun serveur MCP correspondant"
 
@@ -8656,9 +8249,6 @@ msgstr "Aucune page correspondante"
 
 msgid "No matching pull requests"
 msgstr "Aucune pull request correspondante"
-
-msgid "No matching tasks"
-msgstr "Aucune tâche correspondante"
 
 msgid "No MCP servers found"
 msgstr "Aucun serveur MCP trouvé"
@@ -8680,9 +8270,6 @@ msgstr "Aucun nom enregistré"
 
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "Personne dans {organizationName} ne correspond. Saisissez une adresse e-mail complète pour inviter une nouvelle personne."
-
-msgid "No open issues."
-msgstr "Aucune issue ouverte."
 
 msgid "No open pull requests."
 msgstr "Aucune pull request ouverte."
@@ -8711,9 +8298,6 @@ msgstr "Aucun moyen de paiement enregistré"
 msgid "No pending invitations"
 msgstr "Aucune invitation en attente"
 
-msgid "No people found."
-msgstr "Aucune personne trouvée."
-
 msgid "No plugins available yet."
 msgstr "Aucun plugin disponible pour le moment."
 
@@ -8730,17 +8314,11 @@ msgstr "Aucune PR pour cette branche"
 msgid "No prefix"
 msgstr "Aucun préfixe"
 
-msgid "No priority"
-msgstr "Aucune priorité"
-
 msgid "No project"
 msgstr "Aucun projet"
 
 msgid "No project<0>session</0>"
 msgstr "Aucun projet<0>session</0>"
-
-msgid "No projects"
-msgstr "Aucun projet"
 
 msgid "No projects available."
 msgstr "Aucun projet disponible."
@@ -8825,12 +8403,6 @@ msgstr "Sans appel de résumé : le nouveau chat repart de la dernière partie d
 
 msgid "no tags"
 msgstr "aucun tag"
-
-msgid "No tasks found"
-msgstr "Aucune tâche trouvée"
-
-msgid "No tasks found."
-msgstr "Aucune tâche trouvée."
 
 msgid "No tax identifier on file"
 msgstr "Aucun identifiant fiscal enregistré"
@@ -8966,9 +8538,6 @@ msgstr "Non revues par vous"
 
 msgid "Not running."
 msgstr "Arrêté."
-
-msgid "not set up"
-msgstr "non configuré"
 
 msgid "Not set up on {hostName}"
 msgstr "Non configuré sur {hostName}"
@@ -9369,9 +8938,6 @@ msgstr "Ouvrir dans {app}"
 msgid "Open in app"
 msgstr "Ouvrir dans l’application"
 
-msgid "Open in browser"
-msgstr "Ouvrir dans le navigateur"
-
 msgid "Open in Browser"
 msgstr "Ouvrir dans le navigateur"
 
@@ -9411,9 +8977,6 @@ msgstr "Ouvrir dans le Finder"
 msgid "Open in GitHub"
 msgstr "Ouvrir dans GitHub"
 
-msgid "Open in Linear"
-msgstr "Ouvrir dans Linear"
-
 msgid "Open in new tab"
 msgstr "Ouvrir dans un nouvel onglet"
 
@@ -9437,16 +9000,6 @@ msgstr "Ouvrir dans votre navigateur"
 
 msgid "Open in…"
 msgstr "Ouvrir dans…"
-
-#. placeholder {0}: issue.issueNumber
-msgid "Open issue #{0} in browser"
-msgstr "Ouvrir l'issue #{0} dans le navigateur"
-
-msgid "Open issue in GitHub"
-msgstr "Ouvrir l'issue dans GitHub"
-
-msgid "Open issue in Linear"
-msgstr "Ouvrir l'issue dans Linear"
 
 msgid "Open Link as New Split"
 msgstr "Ouvrir le lien dans un nouveau volet"
@@ -9919,10 +9472,6 @@ msgstr "Mettre l'automatisation en pause"
 msgid "Paused"
 msgstr "En pause"
 
-msgctxt "project state"
-msgid "Paused"
-msgstr "En pause"
-
 msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
 msgstr "{name} ({size} Go) mis en pause pour que le Mac reste utilisable. Il reprend quand la mémoire se libère."
 
@@ -10065,10 +9614,6 @@ msgstr "Forfait rétabli"
 
 msgid "Plan updated"
 msgstr "Forfait mis à jour"
-
-msgctxt "project state"
-msgid "Planned"
-msgstr "Planifié"
 
 msgid "Plans"
 msgstr "Forfaits"
@@ -10238,9 +9783,6 @@ msgstr "Espace de travail précédent"
 msgid "Print"
 msgstr "Imprimer"
 
-msgid "Priority"
-msgstr "Priorité"
-
 msgid "Priority support"
 msgstr "Support prioritaire"
 
@@ -10305,9 +9847,6 @@ msgstr "Projet introuvable dans cette organisation"
 
 msgid "Project not found."
 msgstr "Projet introuvable."
-
-msgid "Project not set up on this host"
-msgstr "Projet non configuré sur cet hôte"
 
 msgid "Project not trusted in Codex"
 msgstr "Projet non approuvé dans Codex"
@@ -10377,9 +9916,6 @@ msgstr "Arguments réservés au prompt"
 
 msgid "Prompts you submit will show up here."
 msgstr "Les prompts que vous soumettez apparaîtront ici."
-
-msgid "Properties"
-msgstr "Propriétés"
 
 msgid "Provide either id or slug"
 msgstr "Fournissez soit un id, soit un slug"
@@ -10546,9 +10082,6 @@ msgstr "RAM à {percent} % ({level})"
 msgid "RAM back to {percent}%"
 msgstr "RAM revenue à {percent} %"
 
-msgid "Random icon"
-msgstr "Icône aléatoire"
-
 msgid "Rank your agent usage against other engineers. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "Comparez votre utilisation des agents à celle d'autres ingénieurs. Uniquement le nombre de tokens et les noms de modèles, aucun nom de dépôt, chemin de fichier ni prompt."
 
@@ -10679,9 +10212,6 @@ msgstr "Se reconnecter"
 msgid "Reconnect {name}"
 msgstr "Reconnecter {name}"
 
-msgid "Reconnect Linear"
-msgstr "Reconnecter Linear"
-
 msgid "Reconnect required"
 msgstr "Reconnexion requise"
 
@@ -10708,12 +10238,6 @@ msgstr "Actualiser"
 
 msgid "Refresh 9Router usage"
 msgstr "Actualiser l'utilisation de 9Router"
-
-msgid "Refresh GitHub issues"
-msgstr "Actualiser les issues GitHub"
-
-msgid "Refresh Linear issues"
-msgstr "Actualiser les issues Linear"
 
 msgid "Refresh metrics"
 msgstr "Actualiser les métriques"
@@ -11337,9 +10861,6 @@ msgstr "Rétablissement..."
 msgid "Restoring…"
 msgstr "Restauration…"
 
-msgid "Results"
-msgstr "Résultats"
-
 msgid "Resume"
 msgstr "Reprendre"
 
@@ -11529,9 +11050,6 @@ msgstr "Exécutez ceci dans un terminal sur cet hôte et collez votre clé quand
 
 msgid "Run in a terminal on this host:"
 msgstr "Exécutez ceci dans un terminal sur cet hôte :"
-
-msgid "Run in Workspace"
-msgstr "Exécuter dans un espace de travail"
 
 msgid "run issues in workspaces"
 msgstr "exécuter les issues dans des espaces de travail"
@@ -11762,9 +11280,6 @@ msgstr "Rechercher des conteneurs"
 msgid "Search containers by name or image"
 msgstr "Rechercher des conteneurs par nom ou image"
 
-msgid "Search environments..."
-msgstr "Rechercher des environnements..."
-
 msgid "Search files"
 msgstr "Rechercher des fichiers"
 
@@ -11780,12 +11295,6 @@ msgstr "Rechercher des fichiers…"
 msgid "Search fonts..."
 msgstr "Rechercher des polices..."
 
-msgid "Search GitHub issues"
-msgstr "Rechercher des issues GitHub"
-
-msgid "Search GitHub issues…"
-msgstr "Rechercher des issues GitHub…"
-
 msgid "Search history"
 msgstr "Rechercher dans l'historique"
 
@@ -11794,15 +11303,6 @@ msgstr "Rechercher dans {frameTitle}…"
 
 msgid "Search issues…"
 msgstr "Rechercher des issues…"
-
-msgid "Search labels..."
-msgstr "Rechercher des étiquettes..."
-
-msgid "Search Linear"
-msgstr "Rechercher dans Linear"
-
-msgid "Search Linear…"
-msgstr "Rechercher dans Linear…"
 
 msgid "Search mail"
 msgstr "Rechercher dans les e-mails"
@@ -11815,9 +11315,6 @@ msgstr "Rechercher des modèles"
 
 msgid "Search pages"
 msgstr "Rechercher des pages"
-
-msgid "Search people..."
-msgstr "Rechercher des personnes..."
 
 msgid "Search plugins"
 msgstr "Rechercher des plugins"
@@ -11848,12 +11345,6 @@ msgstr "Rechercher dans les paramètres..."
 
 msgid "Search sites…"
 msgstr "Rechercher des sites…"
-
-msgid "Search tasks"
-msgstr "Rechercher des tâches"
-
-msgid "Search tasks…"
-msgstr "Rechercher des tâches…"
 
 msgid "Search text in the active chat"
 msgstr "Rechercher du texte dans le chat actif"
@@ -11922,9 +11413,6 @@ msgstr "Sélectionnez un projet"
 msgid "Select a project first"
 msgstr "Sélectionnez d'abord un projet"
 
-msgid "Select a project to see GitHub issues."
-msgstr "Sélectionnez un projet pour voir les issues GitHub."
-
 msgid "Select a project to see pull requests."
 msgstr "Sélectionnez un projet pour voir les pull requests."
 
@@ -11970,14 +11458,8 @@ msgstr "Sélectionner un dossier"
 msgid "Select email from {sender}"
 msgstr "Sélectionner l'e-mail de {sender}"
 
-msgid "Select environment"
-msgstr "Sélectionner un environnement"
-
 msgid "Select every run"
 msgstr "Sélectionner toutes les exécutions"
-
-msgid "Select issue"
-msgstr "Sélectionner l'issue"
 
 msgid "Select method"
 msgstr "Sélectionner une méthode"
@@ -12009,26 +11491,17 @@ msgstr "Sélectionner des dépôts"
 msgid "Select run"
 msgstr "Sélectionner l'exécution"
 
-msgid "Select task"
-msgstr "Sélectionner la tâche"
-
 msgid "Select terminal script directory"
 msgstr "Sélectionner le répertoire du script de terminal"
 
 msgid "Select worktree location"
 msgstr "Sélectionner l'emplacement des worktrees"
 
-msgid "Selected agent is not available on this host"
-msgstr "L'agent sélectionné n'est pas disponible sur cet hôte"
-
 msgid "Selected agent isn't a terminal agent"
 msgstr "L'agent sélectionné n'est pas un agent de terminal"
 
 msgid "Selected automations"
 msgstr "Automatisations sélectionnées"
-
-msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
-msgstr "Les issues sélectionnées proviennent de plusieurs dépôts. Sélectionnez des issues d'un seul dépôt pour les exécuter."
 
 msgid "Selected workspace actions"
 msgstr "Actions sur les espaces de travail sélectionnés"
@@ -12154,9 +11627,6 @@ msgstr "Définir la couleur du groupe"
 #. placeholder {0}: i18n._(glyph.label)
 msgid "Set icon to {0}"
 msgstr "Définir l'icône sur {0}"
-
-msgid "Set project…"
-msgstr "Définir le projet…"
 
 msgid "Set Run"
 msgstr "Définir l'exécution"
@@ -12343,9 +11813,6 @@ msgstr "Afficher dans le graphique"
 msgid "Show in folder"
 msgstr "Afficher dans le dossier"
 
-msgid "Show items in all states"
-msgstr "Afficher les éléments dans tous les états"
-
 msgid "Show keyboard shortcuts"
 msgstr "Afficher les raccourcis clavier"
 
@@ -12372,9 +11839,6 @@ msgstr "Afficher plus"
 
 msgid "Show on Sidebar"
 msgstr "Afficher dans la barre latérale"
-
-msgid "Show open items"
-msgstr "Afficher les éléments ouverts"
 
 msgid "Show password"
 msgstr "Afficher le mot de passe"
@@ -12813,10 +12277,6 @@ msgstr "Étoiles gagnées par jour"
 msgid "Stars gained per week"
 msgstr "Étoiles gagnées par semaine"
 
-msgctxt "project date"
-msgid "Start"
-msgstr "Début"
-
 msgid "Start 9Router with Organon"
 msgstr "Démarrer 9Router avec Organon"
 
@@ -12874,9 +12334,6 @@ msgstr "Démarrage…"
 #. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
 msgid "Starts {0}"
 msgstr "Commence le {0}"
-
-msgid "State"
-msgstr "État"
 
 msgid "Status"
 msgstr "Statut"
@@ -13167,9 +12624,6 @@ msgstr "Un onglet par commande"
 msgid "Tab to fill"
 msgstr "Tab pour compléter"
 
-msgid "Table view"
-msgstr "Vue tableau"
-
 msgid "tables"
 msgstr "tableaux"
 
@@ -13182,30 +12636,17 @@ msgstr "Déjà pris"
 msgid "Takes effect in new agent sessions."
 msgstr "Prend effet dans les nouvelles sessions d'agent."
 
-msgctxt "project date"
-msgid "Target"
-msgstr "Échéance"
-
 msgid "Target agent"
 msgstr "Agent cible"
 
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId ne correspond pas à l'hôte de l'espace de travail"
 
-msgid "Task"
-msgstr "Tâche"
-
-msgid "Task ID copied"
-msgstr "ID de la tâche copié"
-
 msgid "Task interrupted"
 msgstr "Tâche interrompue"
 
 msgid "Task key"
 msgstr "Clé de tâche"
-
-msgid "Task layout"
-msgstr "Disposition des tâches"
 
 msgid "Task Management"
 msgstr "Gestion des tâches"
@@ -13215,9 +12656,6 @@ msgstr "Tâche introuvable"
 
 msgid "Task synced to Linear"
 msgstr "Tâche synchronisée avec Linear"
-
-msgid "Task title"
-msgstr "Titre de la tâche"
 
 msgid "Task tracker updated"
 msgstr "Suivi des tâches mis à jour"
@@ -13785,9 +13223,6 @@ msgstr "Cela prend plus de temps que d'habitude. La session est peut-être déj�
 msgid "This is taking longer than usual. The workspace may already be ready. Reloading can pick it up."
 msgstr "Cela prend plus de temps que d'habitude. L'espace de travail est peut-être déjà prêt. Recharger peut le récupérer."
 
-msgid "This issue link is invalid."
-msgstr "Ce lien d'issue est invalide."
-
 msgid "This key is not in ~/.ssh."
 msgstr "Cette clé n’est pas dans ~/.ssh."
 
@@ -13850,9 +13285,6 @@ msgstr "Ce port est toujours utilisé"
 
 msgid "This preview is too large to show."
 msgstr "Cet aperçu est trop volumineux pour être affiché."
-
-msgid "This project is no longer available on your devices."
-msgstr "Ce projet n'est plus disponible sur vos appareils."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Ce projet utilise encore l'ancien config.json. Il fonctionne toujours ; convertissez-le en config.toml pour utiliser les nouvelles sections."
@@ -14038,9 +13470,6 @@ msgstr "Seuil"
 msgid "Tip"
 msgstr "Astuce"
 
-msgid "Title"
-msgstr "Titre"
-
 msgid "To"
 msgstr "Vers"
 
@@ -14061,9 +13490,6 @@ msgstr "À : {toList}"
 
 msgid "Today"
 msgstr "Aujourd'hui"
-
-msgid "Todo"
-msgstr "À faire"
 
 msgid "Toggle left sidebar"
 msgstr "Afficher/masquer la barre latérale gauche"
@@ -14308,9 +13734,6 @@ msgstr "Impossible de transcrire l'audio"
 msgid "Unable to transcribe this recording"
 msgstr "Impossible de transcrire cet enregistrement"
 
-msgid "Unassigned"
-msgstr "Non assignée"
-
 msgid "Unavailable"
 msgstr "Indisponible"
 
@@ -14421,9 +13844,6 @@ msgstr "Espace de travail inconnu"
 
 msgid "Unlimited"
 msgstr "Illimité"
-
-msgid "Unlink task"
-msgstr "Dissocier la tâche"
 
 msgid "Unmute notifications"
 msgstr "Réactiver les notifications"
@@ -14594,9 +14014,6 @@ msgstr "Temps de fonctionnement"
 
 msgid "Uptime SLA"
 msgstr "SLA de disponibilité"
-
-msgid "Urgent"
-msgstr "Urgente"
 
 msgid "URL copied"
 msgstr "URL copiée"

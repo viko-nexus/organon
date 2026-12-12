@@ -7,10 +7,6 @@ import {
 	usePullRequestsFilterStore,
 } from "renderer/routes/_authenticated/_dashboard/pull-requests/stores/pullRequestsFilterStore";
 import {
-	tasksSearchFromFilters,
-	useTasksFilterStore,
-} from "renderer/routes/_authenticated/_dashboard/tasks/stores/tasks-filter-state";
-import {
 	getUsageLastSection,
 	usageSectionPath,
 } from "renderer/routes/_authenticated/settings/usage/utils/usageLastSection";
@@ -58,24 +54,6 @@ export function useDashboardNavigation() {
 			navigate({
 				to: "/automations/runs",
 				search: { status: "failed", scope: "mine" },
-			}),
-
-		isTasksOpen: !!matchRoute({ to: "/tasks", fuzzy: true }),
-		openTasks: () =>
-			gateFeature(GATED_FEATURES.TASKS, () => {
-				const tasksFilters = useTasksFilterStore.getState();
-				navigate({
-					to: "/tasks",
-					search: tasksSearchFromFilters({
-						tab: tasksFilters.tab,
-						assignee: tasksFilters.assignee,
-						label: tasksFilters.label,
-						search: tasksFilters.search,
-						typeTab: tasksFilters.typeTab,
-						projectFilters: tasksFilters.projectFilters,
-						includeClosedIssues: tasksFilters.includeClosedIssues,
-					}),
-				});
 			}),
 
 		isPullRequestsOpen: !!matchRoute({ to: "/pull-requests", fuzzy: true }),

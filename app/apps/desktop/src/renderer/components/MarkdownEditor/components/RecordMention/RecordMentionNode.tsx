@@ -1,4 +1,3 @@
-import { useNavigate } from "@tanstack/react-router";
 import { mergeAttributes, Node } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import {
@@ -17,18 +16,13 @@ const TASK_PREFIX = "organon://tasks/";
 const PULL_REQUEST_URL = /^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+/;
 
 function RecordMentionChip({ node }: NodeViewProps) {
-	const navigate = useNavigate();
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const kind = node.attrs.kind as MentionKind;
 	const id = String(node.attrs.id ?? "");
 	const label = String(node.attrs.label ?? "");
 
 	const open = () => {
-		if (kind === "task") {
-			void navigate({ to: "/tasks/$taskId", params: { taskId: id } });
-		} else if (kind === "pull_request") {
-			openUrl.mutate(id);
-		}
+		if (kind === "pull_request") openUrl.mutate(id);
 	};
 
 	const chipClass =

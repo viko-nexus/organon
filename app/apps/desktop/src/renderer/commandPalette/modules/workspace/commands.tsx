@@ -2,7 +2,6 @@ import { msg } from "@lingui/core/macro";
 import {
 	ArchiveIcon,
 	FileIcon,
-	LinkIcon,
 	PlusIcon,
 	Trash2Icon,
 	ZapIcon,
@@ -12,7 +11,6 @@ import { useQuickCreateWorkspaceIntent } from "renderer/stores/quick-create-work
 import { useRemoveFromSidebarIntent } from "renderer/stores/remove-workspace-from-sidebar-intent";
 import { useFrameStackStore } from "../../core/frames";
 import type { Command, CommandProvider } from "../../core/types";
-import { LinkTaskFrame } from "../../ui/LinkTask/LinkTaskFrame";
 import { QuickOpenFrame } from "../../ui/QuickOpen";
 
 const quickOpenCommand: Command = {
@@ -70,16 +68,6 @@ export const workspaceProvider: CommandProvider = {
 			},
 			quickCreate,
 			quickOpenCommand,
-			{
-				id: "workspace.linkTask",
-				title: msg({
-					message: "Link task",
-				}),
-				section: "workspace",
-				icon: LinkIcon,
-				keywords: ["issue", "linear"],
-				renderFrame: () => <LinkTaskFrame workspaceId={workspace.id} />,
-			},
 		];
 
 		if (workspace.projectId) {

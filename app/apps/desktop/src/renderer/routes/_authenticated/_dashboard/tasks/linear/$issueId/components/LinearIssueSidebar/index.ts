@@ -1,1 +1,0 @@
-export { LinearIssueSidebar } from "./LinearIssueSidebar";

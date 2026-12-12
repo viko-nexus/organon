@@ -145,10 +145,6 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["keyboard-preferences"],
 	],
 	[
-		"src/renderer/routes/_authenticated/_dashboard/tasks/stores/tasks-filter-state.ts",
-		["tasks-filter-state"],
-	],
-	[
 		"src/renderer/routes/_authenticated/_dashboard/pull-requests/stores/pullRequestsFilterStore/pullRequestsFilterStore.ts",
 		["pull-requests-filter-state"],
 	],
@@ -225,14 +221,6 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	[
 		"src/renderer/routes/_authenticated/_dashboard/components/AgentSessionPicker/hooks/useAgentSessionTarget/useAgentSessionTarget.ts",
 		["lastSelectedDiffCommentNewAgentConfigId"],
-	],
-	[
-		"src/renderer/routes/_authenticated/_dashboard/tasks/components/TasksView/components/TasksTopBar/components/RunIssuesInWorkspacePopover/RunIssuesInWorkspacePopover.tsx",
-		["lastSelectedV2IssueBatchAgent"],
-	],
-	[
-		"src/renderer/routes/_authenticated/_dashboard/tasks/components/RunInWorkspacePopoverV2/RunInWorkspacePopoverV2.tsx",
-		["lastSelectedV2TaskBatchAgent"],
 	],
 	[
 		"src/renderer/routes/_authenticated/components/DaemonAutoUpdateFailureDialog/DaemonAutoUpdateFailureDialog.tsx",

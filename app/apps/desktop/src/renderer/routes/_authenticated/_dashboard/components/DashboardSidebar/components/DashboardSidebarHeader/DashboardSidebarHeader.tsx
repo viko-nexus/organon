@@ -8,7 +8,6 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { GoGitPullRequest } from "react-icons/go";
-import { HiOutlineClipboardDocumentList } from "react-icons/hi2";
 import {
 	LuClock,
 	LuFileText,
@@ -236,32 +235,6 @@ export function DashboardSidebarHeader({
 							)}
 						</TooltipContent>
 					</Tooltip>
-
-					{SHOW_CLOUD_NAV && (
-						<Tooltip delayDuration={300}>
-							<TooltipTrigger asChild>
-								<button
-									type="button"
-									onClick={navigation.openTasks}
-									aria-label={t({
-										message: "Tasks",
-									})}
-									aria-current={navigation.isTasksOpen ? "page" : undefined}
-									className={cn(
-										"flex size-7 items-center justify-center rounded-md transition-colors",
-										navigation.isTasksOpen
-											? "bg-fill-selected text-muted-foreground"
-											: "text-muted-foreground hover:bg-fill-hover",
-									)}
-								>
-									<HiOutlineClipboardDocumentList className="size-3.5" />
-								</button>
-							</TooltipTrigger>
-							<TooltipContent side="right">
-								<Trans>Tasks</Trans>
-							</TooltipContent>
-						</Tooltip>
-					)}
 
 					<Tooltip delayDuration={300}>
 						<TooltipTrigger asChild>
@@ -598,28 +571,6 @@ export function DashboardSidebarHeader({
 					</button>
 				)}
 			</div>
-
-			{SHOW_CLOUD_NAV && (
-				<button
-					type="button"
-					onClick={navigation.openTasks}
-					aria-label={t({
-						message: "Tasks",
-					})}
-					aria-current={navigation.isTasksOpen ? "page" : undefined}
-					className={cn(
-						"flex h-7 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium transition-colors",
-						navigation.isTasksOpen
-							? "bg-fill-selected text-foreground"
-							: "text-muted-foreground hover:bg-fill-hover hover:text-foreground",
-					)}
-				>
-					<HiOutlineClipboardDocumentList className="size-4 shrink-0 text-muted-foreground" />
-					<span className="flex-1 text-left">
-						<Trans>Tasks</Trans>
-					</span>
-				</button>
-			)}
 
 			<button
 				type="button"
