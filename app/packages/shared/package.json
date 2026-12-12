@@ -5,6 +5,7 @@
 	"type": "module",
 	"exports": {
 		"./agent-cli-install": "./src/agent-cli-install.ts",
+		"./provider-key": "./src/provider-key.ts",
 		"./browser-api-url": "./src/browser-api-url.ts",
 		"./agent-routines": {
 			"types": "./src/agent-routines.ts",

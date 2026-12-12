@@ -152,6 +152,28 @@ describe("gatewayModelConfig", () => {
 		return { calls, fetchModels };
 	};
 
+	it("asks a custom provider's gateway with its keychain key, not the placeholder", async () => {
+		const { calls, fetchModels } = answering({ data: [{ id: "m-1" }] });
+		const accounts: string[] = [];
+		await gatewayModelConfig(
+			{
+				ANTHROPIC_BASE_URL: "http://custom.test",
+				ANTHROPIC_AUTH_TOKEN: "organon-keychain",
+				ORGANON_PROVIDER_KEY: "acct-1",
+			},
+			fetchModels,
+			Date.now,
+			async (account) => {
+				accounts.push(account);
+				return "sk-real";
+			},
+		);
+		expect(accounts).toEqual(["acct-1"]);
+		expect(calls).toEqual([
+			{ url: "http://custom.test/v1/models", auth: "Bearer sk-real" },
+		]);
+	});
+
 	it("lists a gateway's models as claude-agent-acp's allowlist, once per ten minutes", async () => {
 		const { calls, fetchModels } = answering({
 			data: [{ id: "cc/claude-opus-4-8" }, { id: "codex" }, { id: "" }, {}],

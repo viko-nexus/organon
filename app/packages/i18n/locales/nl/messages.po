@@ -303,6 +303,10 @@ msgstr "{0} → {1} in behandeling"
 msgid "{0} actions"
 msgstr "Acties voor {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} toegevoegd."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} aftakking"
@@ -1281,6 +1285,9 @@ msgstr "Commando toevoegen"
 msgid "Add custom audio"
 msgstr "Eigen audio toevoegen"
 
+msgid "Add custom provider"
+msgstr "Eigen provider toevoegen"
+
 msgid "Add description..."
 msgstr "Beschrijving toevoegen..."
 
@@ -1660,6 +1667,9 @@ msgstr "Een agent, uitgevoerd door de providers die je hieronder kiest"
 
 msgid "An Anthropic API key."
 msgstr "Een Anthropic-API-sleutel."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Een Anthropic-compatibel endpoint, uitgevoerd met Claude Code. De sleutel staat in de macOS-sleutelhanger."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Een automatisering kan alleen een cloudwerkruimte gebruiken die je zelf hebt aangemaakt"
@@ -4161,6 +4171,9 @@ msgstr "Eigen provider"
 msgid "Custom provider…"
 msgstr "Aangepaste provider…"
 
+msgid "Custom providers"
+msgstr "Eigen providers"
+
 msgid "Custom themes"
 msgstr "Eigen thema's"
 
@@ -4422,6 +4435,9 @@ msgstr "Verwijdert het {0}-profiel, de opgeslagen login op deze machine en de lo
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Verwijdert deze host, de toegang en de werkruimtes. Bestanden op de machine blijven staan."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Verwijdert deze provider, zijn rollen en zijn API-sleutel uit de sleutelhanger. Lopende agents gaan door tot ze stoppen."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Wachtwoord invoeren"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Voer het dashboardwachtwoord van {serverUrl} in om het quotum van de accounts te zien."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Voer de basis-URL van de provider in, beginnend met https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Vul de servers in van de instellingenpagina van je e-mailprovider."
@@ -6046,6 +6065,9 @@ msgstr "GitHub-gebruikersnaam…"
 
 msgid "Give me an example"
 msgstr "Geef een voorbeeld"
+
+msgid "Give the provider a name."
+msgstr "Geef de provider een naam."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Geef je sleutel een duidelijke naam zodat je weet waar hij wordt gebruikt."
@@ -7653,6 +7675,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model (optional)"
+msgstr "Model (optioneel)"
+
 msgid "Model context usage"
 msgstr "Contextgebruik van model"
 
@@ -8365,9 +8390,6 @@ msgstr "Nog geen projecten."
 
 msgid "No prompts found."
 msgstr "Geen prompts gevonden."
-
-msgid "No provider matches."
-msgstr "Geen provider komt overeen."
 
 msgid "No pull requests found."
 msgstr "Geen pull requests gevonden."
@@ -9479,6 +9501,9 @@ msgstr "Plak een link"
 msgid "Paste an API key instead"
 msgstr "In plaats daarvan een API-sleutel plakken"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Plak de API-sleutel ongewijzigd, zonder spaties."
+
 msgid "Path"
 msgstr "Pad"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Verwijderen"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "{0} verwijderen"
 
@@ -14109,6 +14134,9 @@ msgstr "Gebruiken voor nieuwe agents"
 
 msgid "Use global default"
 msgstr "Globale standaard gebruiken"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Gebruik https://. Gewoon http:// mag alleen voor deze Mac."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Gebruik letters, cijfers, punt, streepje of underscore, zonder spaties."

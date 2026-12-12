@@ -303,6 +303,10 @@ msgstr "{0} → {1} 保留中"
 msgid "{0} actions"
 msgstr "{0}の操作"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} を追加しました。"
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} の分岐"
@@ -1281,6 +1285,9 @@ msgstr "コマンドを追加"
 msgid "Add custom audio"
 msgstr "カスタム音声を追加"
 
+msgid "Add custom provider"
+msgstr "カスタムプロバイダーを追加"
+
 msgid "Add description..."
 msgstr "説明を追加..."
 
@@ -1660,6 +1667,9 @@ msgstr "下で選んだプロバイダーが実行するエージェント"
 
 msgid "An Anthropic API key."
 msgstr "AnthropicのAPIキー。"
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Claude Code で実行する Anthropic 互換のエンドポイント。キーは macOS キーチェーンに保存されます。"
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "オートメーションで使用できるのは、自分が作成したクラウドワークスペースのみです"
@@ -4161,6 +4171,9 @@ msgstr "カスタムプロバイダー"
 msgid "Custom provider…"
 msgstr "カスタムプロバイダー…"
 
+msgid "Custom providers"
+msgstr "カスタムプロバイダー"
+
 msgid "Custom themes"
 msgstr "カスタムテーマ"
 
@@ -4422,6 +4435,9 @@ msgstr "このマシンの{0}プロファイル、保存済みサインイン、
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "このホストとそのアクセス権、ワークスペースを削除します。マシン上のファイルは残ります。"
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "このプロバイダー、そのロール、キーチェーン内の API キーを削除します。実行中のエージェントは停止するまで動き続けます。"
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "パスワードを入力"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "{serverUrl} のアカウントのクォータを見るには、ダッシュボードのパスワードを入力してください。"
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "https:// で始まるプロバイダーのベース URL を入力してください。"
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "メール プロバイダーの設定ページに記載されたサーバーを入力してください。"
@@ -6046,6 +6065,9 @@ msgstr "GitHubユーザー名…"
 
 msgid "Give me an example"
 msgstr "例を挙げて"
+
+msgid "Give the provider a name."
+msgstr "プロバイダーに名前を付けてください。"
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "どこで使うキーか分かる名前を付けてください。"
@@ -7653,6 +7675,9 @@ msgstr "モデル"
 msgid "Model"
 msgstr "モデル"
 
+msgid "Model (optional)"
+msgstr "モデル(任意)"
+
 msgid "Model context usage"
 msgstr "モデルのコンテキスト使用量"
 
@@ -8365,9 +8390,6 @@ msgstr "プロジェクトはまだありません。"
 
 msgid "No prompts found."
 msgstr "プロンプトが見つかりません。"
-
-msgid "No provider matches."
-msgstr "一致するプロバイダーはありません。"
 
 msgid "No pull requests found."
 msgstr "プルリクエストが見つかりません。"
@@ -9479,6 +9501,9 @@ msgstr "リンクを貼り付け"
 msgid "Paste an API key instead"
 msgstr "代わりにAPIキーを貼り付ける"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "API キーをそのまま、スペースなしで貼り付けてください。"
+
 msgid "Path"
 msgstr "パス"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "削除"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "{0}を削除"
 
@@ -14109,6 +14134,9 @@ msgstr "新規エージェントに使用"
 
 msgid "Use global default"
 msgstr "グローバルのデフォルトを使用"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "https:// を使用してください。http:// はこの Mac のみ許可されます。"
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "英字、数字、ドット、ハイフン、アンダースコアを使い、スペースは使わないでください。"

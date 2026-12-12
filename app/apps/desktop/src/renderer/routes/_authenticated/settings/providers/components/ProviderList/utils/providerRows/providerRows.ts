@@ -20,10 +20,9 @@ export interface ProviderRow {
 	accounts: number;
 }
 
-/** OpenBot's Providers list: signed-in providers under Connected, the rest under Other. */
+/** OpenBot's Providers list: signed-in providers under Connected, the rest under Other; 9Router sits with the custom providers. */
 export function providerRows(
 	accounts: ReadonlyArray<Pick<UsageAccount, "agent">>,
-	hasNineRouter: boolean,
 	query = "",
 ): { connected: ProviderRow[]; other: ProviderRow[] } {
 	const rows: ProviderRow[] = visibleQuotaAgents(accounts).map((agent) => ({
@@ -31,15 +30,8 @@ export function providerRows(
 		label: QUOTA_AGENT_LABELS[agent],
 		accounts: accounts.filter((account) => account.agent === agent).length,
 	}));
-	const nineRouter: ProviderRow = {
-		id: "9router",
-		label: "9Router",
-		accounts: hasNineRouter ? 1 : 0,
-	};
 	const needle = query.trim().toLowerCase();
-	const shown = [...rows, nineRouter].filter((row) =>
-		row.label.toLowerCase().includes(needle),
-	);
+	const shown = rows.filter((row) => row.label.toLowerCase().includes(needle));
 	return {
 		connected: shown.filter((row) => row.accounts > 0),
 		other: shown.filter((row) => row.accounts === 0),

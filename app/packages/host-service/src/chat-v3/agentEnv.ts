@@ -1,5 +1,11 @@
+import { execFile } from "node:child_process";
 import { delimiter } from "node:path";
+import { promisify } from "node:util";
 import { getBinDir } from "@organon/agent-setup";
+import {
+	PROVIDER_KEY_ENV,
+	PROVIDER_KEYCHAIN_SERVICE,
+} from "@organon/shared/provider-key";
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { workspaces } from "../db/schema";
@@ -107,6 +113,29 @@ export async function buildChatAgentEnv(options: {
 	});
 }
 
+const execFileAsync = promisify(execFile);
+
+/** A custom provider's key, as the claude wrapper reads it (D-96). */
+async function readKeychainKey(account: string): Promise<string | undefined> {
+	try {
+		const { stdout } = await execFileAsync(
+			"/usr/bin/security",
+			[
+				"find-generic-password",
+				"-s",
+				PROVIDER_KEYCHAIN_SERVICE,
+				"-a",
+				account,
+				"-w",
+			],
+			{ timeout: 5_000 },
+		);
+		return stdout.trim() || undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 const GATEWAY_MODELS_TTL_MS = 10 * 60_000;
 /** A gateway that did not answer is asked again after this, not on every chat start. */
 const GATEWAY_FAILURE_TTL_MS = 30_000;
@@ -123,10 +152,15 @@ export async function gatewayModelConfig(
 	env: Record<string, string>,
 	fetchModels: typeof fetch = fetch,
 	now: () => number = Date.now,
+	readProviderKey: (
+		account: string,
+	) => Promise<string | undefined> = readKeychainKey,
 ): Promise<string | null> {
 	const base = env.ANTHROPIC_BASE_URL?.replace(/\/+$/, "");
 	if (!base || env.CLAUDE_MODEL_CONFIG) return null;
-	const token = env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_API_KEY;
+	const token = env[PROVIDER_KEY_ENV]
+		? await readProviderKey(env[PROVIDER_KEY_ENV])
+		: env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_API_KEY;
 	const key = `${base}\n${token ?? ""}`;
 	const cached = gatewayModels.get(key);
 	const ttl = cached?.config ? GATEWAY_MODELS_TTL_MS : GATEWAY_FAILURE_TTL_MS;

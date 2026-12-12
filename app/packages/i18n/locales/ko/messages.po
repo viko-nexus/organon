@@ -303,6 +303,10 @@ msgstr "{0} → {1} 대기 중"
 msgid "{0} actions"
 msgstr "{0} 작업"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0}을(를) 추가했습니다."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} 분기"
@@ -1281,6 +1285,9 @@ msgstr "명령 추가"
 msgid "Add custom audio"
 msgstr "사용자 지정 오디오 추가"
 
+msgid "Add custom provider"
+msgstr "사용자 지정 공급자 추가"
+
 msgid "Add description..."
 msgstr "설명 추가..."
 
@@ -1660,6 +1667,9 @@ msgstr "아래에서 선택한 제공자가 실행하는 에이전트"
 
 msgid "An Anthropic API key."
 msgstr "Anthropic API 키."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Claude Code로 실행되는 Anthropic 호환 엔드포인트입니다. 키는 macOS 키체인에 보관됩니다."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "자동화는 내가 만든 클라우드 워크스페이스만 사용할 수 있습니다"
@@ -4161,6 +4171,9 @@ msgstr "사용자 지정 제공사"
 msgid "Custom provider…"
 msgstr "사용자 지정 제공자…"
 
+msgid "Custom providers"
+msgstr "사용자 지정 공급자"
+
 msgid "Custom themes"
 msgstr "사용자 지정 테마"
 
@@ -4422,6 +4435,9 @@ msgstr "이 머신에서 {0} 프로필, 저장된 로그인, 로컬 Codex 세션
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "이 호스트와 그 접근 권한, 워크스페이스를 삭제합니다. 컴퓨터의 파일은 그대로 남습니다."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "이 공급자, 해당 역할, 키체인의 API 키를 삭제합니다. 실행 중인 에이전트는 멈출 때까지 계속 실행됩니다."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "비밀번호 입력"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "{serverUrl}의 계정 할당량을 보려면 대시보드 비밀번호를 입력하세요."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "https://로 시작하는 공급자의 기본 URL을 입력하세요."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "이메일 제공업체의 설정 페이지에 있는 서버를 입력하세요."
@@ -6046,6 +6065,9 @@ msgstr "GitHub 사용자 이름…"
 
 msgid "Give me an example"
 msgstr "예시를 보여주세요"
+
+msgid "Give the provider a name."
+msgstr "공급자 이름을 입력하세요."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "어디에 사용하는 키인지 알 수 있도록 설명이 담긴 이름을 지정하세요."
@@ -7653,6 +7675,9 @@ msgstr "모델"
 msgid "Model"
 msgstr "모델"
 
+msgid "Model (optional)"
+msgstr "모델(선택 사항)"
+
 msgid "Model context usage"
 msgstr "모델 컨텍스트 사용량"
 
@@ -8365,9 +8390,6 @@ msgstr "아직 프로젝트가 없습니다."
 
 msgid "No prompts found."
 msgstr "프롬프트를 찾을 수 없습니다."
-
-msgid "No provider matches."
-msgstr "일치하는 공급자가 없습니다."
 
 msgid "No pull requests found."
 msgstr "풀 리퀘스트를 찾을 수 없습니다."
@@ -9479,6 +9501,9 @@ msgstr "링크 붙여넣기"
 msgid "Paste an API key instead"
 msgstr "대신 API 키 붙여 넣기"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "API 키를 공백 없이 그대로 붙여넣으세요."
+
 msgid "Path"
 msgstr "경로"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "제거"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "{0} 제거"
 
@@ -14109,6 +14134,9 @@ msgstr "새 에이전트에 사용"
 
 msgid "Use global default"
 msgstr "전역 기본값 사용"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "https://를 사용하세요. 일반 http://는 이 Mac에서만 허용됩니다."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "공백 없이 문자, 숫자, 점, 하이픈 또는 밑줄을 사용하세요."

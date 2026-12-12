@@ -303,6 +303,10 @@ msgstr "{0} → {1} đang chờ"
 msgid "{0} actions"
 msgstr "Hành động {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "Đã thêm {0}."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "nhánh {0}"
@@ -1281,6 +1285,9 @@ msgstr "Thêm lệnh"
 msgid "Add custom audio"
 msgstr "Thêm âm thanh riêng"
 
+msgid "Add custom provider"
+msgstr "Thêm nhà cung cấp tùy chỉnh"
+
 msgid "Add description..."
 msgstr "Thêm mô tả..."
 
@@ -1660,6 +1667,9 @@ msgstr "Một agent, được chạy bởi các nhà cung cấp bạn chọn bê
 
 msgid "An Anthropic API key."
 msgstr "Một khóa API Anthropic."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Một endpoint tương thích Anthropic, chạy bằng Claude Code. Khóa được lưu trong Chuỗi khóa macOS."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Tự động hóa chỉ có thể dùng workspace cloud do bạn tạo"
@@ -4161,6 +4171,9 @@ msgstr "Nhà cung cấp tùy chỉnh"
 msgid "Custom provider…"
 msgstr "Nhà cung cấp tùy chỉnh…"
 
+msgid "Custom providers"
+msgstr "Nhà cung cấp tùy chỉnh"
+
 msgid "Custom themes"
 msgstr "Theme tùy chỉnh"
 
@@ -4422,6 +4435,9 @@ msgstr "Xóa hồ sơ {0}, lần đăng nhập đã lưu của nó trên máy n�
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Xóa host này, quyền truy cập và các workspace của nó. Tệp trên máy vẫn giữ nguyên."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Xóa nhà cung cấp này, các vai trò của nó và khóa API khỏi Chuỗi khóa. Các tác nhân đang chạy trên nó vẫn chạy đến khi dừng."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Nhập mật khẩu"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Nhập mật khẩu bảng điều khiển của {serverUrl} để xem hạn mức các tài khoản."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Nhập URL gốc của nhà cung cấp, bắt đầu bằng https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Nhập các máy chủ từ trang cài đặt của nhà cung cấp email."
@@ -6046,6 +6065,9 @@ msgstr "Tên người dùng GitHub…"
 
 msgid "Give me an example"
 msgstr "Cho tôi một ví dụ"
+
+msgid "Give the provider a name."
+msgstr "Đặt tên cho nhà cung cấp."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Đặt tên gợi nhớ để biết khóa này dùng ở đâu."
@@ -7653,6 +7675,9 @@ msgstr "mô hình"
 msgid "Model"
 msgstr "Mô hình"
 
+msgid "Model (optional)"
+msgstr "Mô hình (tùy chọn)"
+
 msgid "Model context usage"
 msgstr "Mức dùng ngữ cảnh của mô hình"
 
@@ -8365,9 +8390,6 @@ msgstr "Chưa có dự án nào."
 
 msgid "No prompts found."
 msgstr "Không tìm thấy prompt nào."
-
-msgid "No provider matches."
-msgstr "Không có nhà cung cấp nào khớp."
 
 msgid "No pull requests found."
 msgstr "Không tìm thấy pull request nào."
@@ -9479,6 +9501,9 @@ msgstr "Dán liên kết"
 msgid "Paste an API key instead"
 msgstr "Dán khóa API thay thế"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Dán khóa API nguyên văn, không có khoảng trắng."
+
 msgid "Path"
 msgstr "Đường dẫn"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Gỡ"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "Gỡ {0}"
 
@@ -14109,6 +14134,9 @@ msgstr "Dùng cho agent mới"
 
 msgid "Use global default"
 msgstr "Dùng mặc định toàn cục"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Dùng https://. http:// thường chỉ được phép cho máy Mac này."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Dùng chữ cái, chữ số, dấu chấm, gạch ngang hoặc gạch dưới, không có khoảng trắng."

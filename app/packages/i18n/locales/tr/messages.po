@@ -303,6 +303,10 @@ msgstr "{0} → {1} bekliyor"
 msgid "{0} actions"
 msgstr "{0} eylemleri"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} eklendi."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} dalı"
@@ -1281,6 +1285,9 @@ msgstr "Komut ekle"
 msgid "Add custom audio"
 msgstr "Özel ses ekle"
 
+msgid "Add custom provider"
+msgstr "Özel sağlayıcı ekle"
+
 msgid "Add description..."
 msgstr "Açıklama ekleyin..."
 
@@ -1660,6 +1667,9 @@ msgstr "Aşağıda seçtiğiniz sağlayıcıların çalıştırdığı bir ajan"
 
 msgid "An Anthropic API key."
 msgstr "Bir Anthropic API anahtarı."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Claude Code ile çalıştırılan, Anthropic uyumlu bir uç nokta. Anahtar macOS Anahtar Zinciri'nde tutulur."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Bir otomasyon yalnızca sizin oluşturduğunuz bir bulut çalışma alanını kullanabilir"
@@ -4161,6 +4171,9 @@ msgstr "Özel sağlayıcı"
 msgid "Custom provider…"
 msgstr "Özel sağlayıcı…"
 
+msgid "Custom providers"
+msgstr "Özel sağlayıcılar"
+
 msgid "Custom themes"
 msgstr "Özel temalar"
 
@@ -4422,6 +4435,9 @@ msgstr "{0} profilini, bu makinedeki kayıtlı oturumunu ve yerel Codex oturum g
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Bu host'u, erişimini ve çalışma alanlarını siler. Makinedeki dosyalar kalır."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Bu sağlayıcıyı, rollerini ve API anahtarını Anahtar Zinciri'nden siler. Üzerinde çalışan ajanlar durana kadar sürer."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Parola gir"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Hesaplarının kotasını görmek için {serverUrl} pano parolasını girin."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Sağlayıcının https:// ile başlayan temel URL'sini girin."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "E-posta sağlayıcınızın ayarlar sayfasındaki sunucuları girin."
@@ -6046,6 +6065,9 @@ msgstr "GitHub kullanıcı adı…"
 
 msgid "Give me an example"
 msgstr "Bana bir örnek ver"
+
+msgid "Give the provider a name."
+msgstr "Sağlayıcıya bir ad verin."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Nerede kullanıldığını hatırlamak için anahtarınıza açıklayıcı bir ad verin."
@@ -7653,6 +7675,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model (optional)"
+msgstr "Model (isteğe bağlı)"
+
 msgid "Model context usage"
 msgstr "Model bağlam kullanımı"
 
@@ -8365,9 +8390,6 @@ msgstr "Henüz proje yok."
 
 msgid "No prompts found."
 msgstr "İstem bulunamadı."
-
-msgid "No provider matches."
-msgstr "Eşleşen sağlayıcı yok."
 
 msgid "No pull requests found."
 msgstr "Pull request bulunamadı."
@@ -9479,6 +9501,9 @@ msgstr "Bağlantı yapıştır"
 msgid "Paste an API key instead"
 msgstr "Bunun yerine bir API anahtarı yapıştır"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "API anahtarını boşluk olmadan olduğu gibi yapıştırın."
+
 msgid "Path"
 msgstr "Yol"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Kaldır"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "{0} kişisini kaldır"
 
@@ -14109,6 +14134,9 @@ msgstr "Yeni ajanlar için kullan"
 
 msgid "Use global default"
 msgstr "Genel varsayılanı kullan"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "https:// kullanın. Düz http:// yalnızca bu Mac için izinlidir."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Boşluk olmadan harf, rakam, nokta, tire veya alt çizgi kullanın."

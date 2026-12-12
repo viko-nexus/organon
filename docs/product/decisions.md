@@ -1951,3 +1951,25 @@ on screen or not.
 
 Evidence: owner's reply in chat, 2026-12-12; runtime size and agent launch in phase 20.
 
+
+## D-96 · 2026-12-12 · Custom provider keys live in the macOS Keychain
+
+A custom provider (phase 19 step 7) is Claude Code pointed at an Anthropic-compatible endpoint,
+as 9Router is. The owner chose to keep its API key in the login keychain and to start with
+Claude Code only.
+
+- **Where the key is:** a keychain item, service `Organon provider`, account = a random id. The
+  Rust host writes it (`providers.saveKey`, through `security -i` on stdin so the key is never in
+  a process list) and removes it (`providers.deleteKey`).
+- **Where it is not:** host.db and its backups hold only the account id
+  (`ORGANON_PROVIDER_KEY`) and a placeholder token, so Claude Code never sends its own login to
+  the provider when no wrapper runs.
+- **How it reaches the agent:** the `claude` wrapper reads the key at launch and exports
+  `ANTHROPIC_AUTH_TOKEN`. Terminals, the presets bar and chat all start the wrapper, so the key
+  is never in a terminal's scrollback or shell history. With no key the launch stops.
+- **TypeScript part:** reading the key for a gateway's model list stays in host-service's
+  `gatewayModelConfig` until the agent runtime moves to Rust (D-95).
+- **Not done:** Codex and other CLIs; a page per custom provider.
+
+Evidence: owner's answers in chat, 2026-12-12; the keychain write, read and delete were tried on
+this Mac with a test item, then removed.

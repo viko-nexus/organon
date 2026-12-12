@@ -303,6 +303,10 @@ msgstr "{0} → {1} pendiente"
 msgid "{0} actions"
 msgstr "Acciones de {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} añadido."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "rama de {0}"
@@ -1281,6 +1285,9 @@ msgstr "Añadir comando"
 msgid "Add custom audio"
 msgstr "Añadir audio propio"
 
+msgid "Add custom provider"
+msgstr "Añadir proveedor personalizado"
+
 msgid "Add description..."
 msgstr "Añadir descripción..."
 
@@ -1660,6 +1667,9 @@ msgstr "Un agente, ejecutado por los proveedores que elijas abajo"
 
 msgid "An Anthropic API key."
 msgstr "Una clave de API de Anthropic."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Un endpoint compatible con Anthropic, ejecutado con Claude Code. La clave se guarda en el Llavero de macOS."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Una automatización solo puede usar un espacio de trabajo en la nube que hayas creado tú"
@@ -4161,6 +4171,9 @@ msgstr "Proveedor personalizado"
 msgid "Custom provider…"
 msgstr "Proveedor personalizado…"
 
+msgid "Custom providers"
+msgstr "Proveedores personalizados"
+
 msgid "Custom themes"
 msgstr "Temas personalizados"
 
@@ -4422,6 +4435,9 @@ msgstr "Elimina el perfil {0}, su sesión guardada en esta máquina y su histori
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Elimina este host, su acceso y sus espacios de trabajo. Los archivos de la máquina se conservan."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Elimina este proveedor, sus roles y su clave de API del Llavero. Los agentes que lo usan siguen hasta que terminen."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Introducir contraseña"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Introduce la contraseña del panel de {serverUrl} para ver la cuota de sus cuentas."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Introduce la URL base del proveedor, empezando por https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Introduce los servidores de la página de ajustes de tu proveedor de correo."
@@ -6046,6 +6065,9 @@ msgstr "Nombre de usuario de GitHub…"
 
 msgid "Give me an example"
 msgstr "Dame un ejemplo"
+
+msgid "Give the provider a name."
+msgstr "Ponle un nombre al proveedor."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Ponle un nombre descriptivo a tu clave para recordar dónde se usa."
@@ -7653,6 +7675,9 @@ msgstr "modelo"
 msgid "Model"
 msgstr "Modelo"
 
+msgid "Model (optional)"
+msgstr "Modelo (opcional)"
+
 msgid "Model context usage"
 msgstr "Uso del contexto del modelo"
 
@@ -8365,9 +8390,6 @@ msgstr "Aún no hay proyectos."
 
 msgid "No prompts found."
 msgstr "No se encontraron prompts."
-
-msgid "No provider matches."
-msgstr "Ningún proveedor coincide."
 
 msgid "No pull requests found."
 msgstr "No se encontraron pull requests."
@@ -9479,6 +9501,9 @@ msgstr "Pega un enlace"
 msgid "Paste an API key instead"
 msgstr "Pegar una clave de API en su lugar"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Pega la clave de API tal cual, sin espacios."
+
 msgid "Path"
 msgstr "Ruta"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Quitar"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "Quitar a {0}"
 
@@ -14109,6 +14134,9 @@ msgstr "Usar para los agentes nuevos"
 
 msgid "Use global default"
 msgstr "Usar el valor global predeterminado"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Usa https://. http:// simple solo se permite para este Mac."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Usa letras, dígitos, punto, guion o guion bajo, sin espacios."
