@@ -703,32 +703,32 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
                 run: |ctx, call, _| Box::pin(roles::remove(ctx, call)),
             })
         }
-        "agentProfiles.list" if ctx.app_home().is_some() => Some(Procedure {
+        "agentProfiles.list" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: Some(5_000),
             run: |ctx, _, _| Box::pin(agent_profiles::list(ctx)),
         }),
-        "agentProfiles.get" if ctx.app_home().is_some() => Some(Procedure {
+        "agentProfiles.get" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: Some(5_000),
             run: |ctx, call, _| Box::pin(agent_profiles::get(ctx, call)),
         }),
-        "agentProfiles.create" if ctx.app_home().is_some() => Some(Procedure {
+        "agentProfiles.create" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_profiles::create_agent(ctx, call)),
         }),
-        "agentProfiles.update" if ctx.app_home().is_some() => Some(Procedure {
+        "agentProfiles.update" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_profiles::update_agent(ctx, call)),
         }),
-        "agentProfiles.delete" if ctx.app_home().is_some() => Some(Procedure {
+        "agentProfiles.delete" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_profiles::delete_agent(ctx, call)),
         }),
-        "agentProfiles.seedDefault" if ctx.app_home().is_some() => Some(Procedure {
+        "agentProfiles.seedDefault" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_profiles::seed(ctx, call)),

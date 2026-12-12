@@ -1,15 +1,13 @@
-//! `agentProfiles.*`: agent profiles after OpenBot (phase 19 step 1, D-91). One folder per agent
-//! under `~/.organon/agents/<id>/` holds `agent.json`. Only this host answers these; host-service
-//! declares them for the typed client and refuses when this host is off.
+//! `agentProfiles.*`: agent profiles after OpenBot (phase 19, D-91, D-94). Each profile is one row
+//! of `agent_profiles`, shaped as OpenBot's `projection_agents`: the whole profile as JSON with its
+//! id, list order and last change beside it, and OpenBot's field names. Only this host answers
+//! these; host-service declares them for the typed client and refuses when this host is off.
 
-use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
-
+use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-use super::{Answer, Ctx};
-use crate::node_path;
+use super::{Answer, Ctx, read_db, write_db};
 use crate::trpc::{Call, Output, procedure_error};
 
 pub(super) const DEFAULT_ID: &str = "default";
@@ -20,15 +18,6 @@ const TITLE_MAX: usize = 120;
 const DESCRIPTION_MAX: usize = 2_000;
 const BACKUP_MAX: usize = 8;
 const REF_MAX: usize = 200;
-
-/// One writer at a time, so two saves cannot interleave a read and a write.
-static WRITE: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
-
-fn root(ctx: &Ctx) -> Option<PathBuf> {
-    ctx.app_home()
-        .filter(|dir| node_path::is_absolute(dir))
-        .map(|dir| Path::new(&dir).join("agents"))
-}
 
 fn is_id(id: &str) -> bool {
     (1..=64).contains(&id.len())
@@ -64,6 +53,7 @@ fn reference(value: &Value) -> Option<Value> {
     }
 }
 
+/// OpenBot's `AgentBackupModels`: `{automatic, order}` of at most 8 `AgentBackupModelChoice`.
 fn backup_models(value: &Value) -> Option<Value> {
     if value.is_null() {
         return Some(Value::Null);
@@ -82,7 +72,7 @@ fn backup_models(value: &Value) -> Option<Value> {
             let v = reference(entry.get(key)?).filter(|v| !v.is_null())?;
             out.insert(key.into(), v);
         }
-        for key in ["accountId", "effort"] {
+        for key in ["providerAccountId", "reasoningEffort"] {
             out.insert(
                 key.into(),
                 reference(entry.get(key).unwrap_or(&Value::Null))?,
@@ -103,7 +93,7 @@ fn fields(input: &Map<String, Value>) -> Option<Map<String, Value>> {
                 .filter(|v| v.as_str().is_some_and(|s| !crate::js::trim(s).is_empty())),
             "title" => text(value, TITLE_MAX),
             "description" => text(value, DESCRIPTION_MAX),
-            "provider" | "model" | "effort" | "accountId" => reference(value),
+            "provider" | "model" | "reasoningEffort" | "providerAccountId" => reference(value),
             "backupModels" => backup_models(value),
             "access" => value
                 .as_str()
@@ -123,7 +113,7 @@ fn fields(input: &Map<String, Value>) -> Option<Map<String, Value>> {
 fn blank(id: &str, name: &str, now: i64) -> Map<String, Value> {
     json!({
         "id": id, "name": name, "title": "", "description": "",
-        "provider": null, "model": null, "effort": null, "accountId": null,
+        "provider": null, "model": null, "reasoningEffort": null, "providerAccountId": null,
         "backupModels": null, "access": "full", "busyMessageMode": "steer",
         "createdAt": now, "updatedAt": now,
     })
@@ -136,397 +126,405 @@ fn default_agent() -> Map<String, Value> {
     blank(DEFAULT_ID, "Default", 0)
 }
 
-fn file(root: &Path, id: &str) -> PathBuf {
-    root.join(id).join("agent.json")
-}
-
 #[derive(Debug, PartialEq)]
 enum Read {
     Missing,
+    /// `agent_json` that is not this agent's object (a hand edit); never overwritten.
     Broken,
     Found(Map<String, Value>),
 }
 
-fn read(root: &Path, id: &str) -> Read {
-    match std::fs::read(file(root, id)) {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Read::Missing,
-        Err(_) => Read::Broken,
-        Ok(bytes) => match serde_json::from_slice::<Value>(&bytes) {
-            Ok(Value::Object(map)) if map.get("id").and_then(Value::as_str) == Some(id) => {
-                Read::Found(map)
-            }
-            _ => Read::Broken,
-        },
+fn parse(id: &str, text: &str) -> Read {
+    match serde_json::from_str::<Value>(text) {
+        Ok(Value::Object(map)) if map.get("id").and_then(Value::as_str) == Some(id) => {
+            Read::Found(map)
+        }
+        _ => Read::Broken,
     }
 }
 
-fn write(root: &Path, agent: &Map<String, Value>) -> Result<(), ()> {
-    let id = agent.get("id").and_then(Value::as_str).ok_or(())?;
-    let mut text = serde_json::to_string_pretty(agent).map_err(|_| ())?;
-    text.push('\n');
-    super::claude_roles::write_text_atomic(&file(root, id).to_string_lossy(), &text)
+fn read(conn: &Connection, id: &str) -> rusqlite::Result<Read> {
+    let text: Option<String> = conn
+        .query_row(
+            "select agent_json from agent_profiles where agent_id = ?1",
+            [id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    Ok(text.map_or(Read::Missing, |t| parse(id, &t)))
 }
 
-/// Every agent, the default first, then by creation; folders whose `agent.json` cannot be read
+fn write(
+    conn: &Connection,
+    agent: &Map<String, Value>,
+    order: Option<i64>,
+) -> rusqlite::Result<()> {
+    let id = agent.get("id").and_then(Value::as_str).unwrap_or_default();
+    let updated = agent
+        .get("updatedAt")
+        .and_then(Value::as_i64)
+        .unwrap_or_default();
+    let text = Value::Object(agent.clone()).to_string();
+    match order {
+        Some(order) => conn.execute(
+            "insert into agent_profiles (agent_id, sort_order, agent_json, updated_at) values (?1, ?2, ?3, ?4)",
+            params![id, order, text, updated],
+        ),
+        None => conn.execute(
+            "update agent_profiles set agent_json = ?2, updated_at = ?3 where agent_id = ?1",
+            params![id, text, updated],
+        ),
+    }
+    .map(|_| ())
+}
+
+/// Every agent, the default first, then in list order; rows whose `agent_json` cannot be read
 /// are named in `broken`, never rewritten.
-fn list_all(root: &Path) -> Result<Value, ()> {
+fn list_all(conn: &Connection) -> rusqlite::Result<Value> {
+    let mut statement = conn.prepare(
+        "select agent_id, agent_json from agent_profiles order by agent_id != 'default', sort_order, agent_id",
+    )?;
+    let rows = statement.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
     let mut agents = Vec::new();
     let mut broken = Vec::new();
-    let entries = match std::fs::read_dir(root) {
-        Ok(entries) => Some(entries),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(_) => return Err(()),
-    };
-    if let Some(entries) = entries {
-        for entry in entries.flatten() {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if !is_id(&name) || !entry.path().is_dir() {
-                continue;
-            }
-            match read(root, &name) {
-                Read::Found(agent) => agents.push(agent),
-                Read::Broken => broken.push(name),
-                Read::Missing => {}
-            }
+    for row in rows {
+        let (id, text) = row?;
+        match parse(&id, &text) {
+            Read::Found(agent) => agents.push(Value::Object(agent)),
+            _ => broken.push(id),
         }
     }
-    if !agents
-        .iter()
-        .any(|a| a.get("id").and_then(Value::as_str) == Some(DEFAULT_ID))
-        && !broken.iter().any(|b| b == DEFAULT_ID)
-    {
-        agents.push(default_agent());
+    let has_default =
+        agents.iter().any(|a| a["id"] == DEFAULT_ID) || broken.iter().any(|b| b == DEFAULT_ID);
+    if !has_default {
+        agents.insert(0, Value::Object(default_agent()));
     }
-    let key = |a: &Map<String, Value>| {
-        let id = a
-            .get("id")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_owned();
-        let created = a
-            .get("createdAt")
-            .and_then(Value::as_i64)
-            .unwrap_or_default();
-        (id != DEFAULT_ID, created, id)
-    };
-    agents.sort_by_key(key);
-    broken.sort();
     Ok(json!({ "agents": agents, "broken": broken }))
 }
-
-/// `None`: the original answers (input refused); `Err`: the file could not be written.
-type Done = Option<Result<Outcome, ()>>;
 
 enum Outcome {
     Value(Value),
     Refused(&'static str, String),
 }
 
-fn create(root: &Path, input: &Map<String, Value>, now: i64) -> Done {
-    let fields = fields(input)?;
-    let name = fields.get("name")?.as_str()?.to_owned();
-    let _guard = WRITE.lock().ok()?;
-    let mut id = new_id();
-    while root.join(&id).exists() {
-        id = new_id();
-    }
-    let mut agent = blank(&id, &name, now);
-    agent.extend(fields);
-    Some(write(root, &agent).map(|()| Outcome::Value(Value::Object(agent))))
-}
-
-fn update(root: &Path, input: &Map<String, Value>, now: i64) -> Done {
-    let id = input.get("id")?.as_str().filter(|id| is_id(id))?.to_owned();
-    let mut patch = input.clone();
-    patch.remove("id");
-    let patch = fields(&patch)?;
-    let _guard = WRITE.lock().ok()?;
-    let mut agent = match read(root, &id) {
-        Read::Found(agent) => agent,
-        Read::Missing if id == DEFAULT_ID => blank(DEFAULT_ID, "Default", now),
-        Read::Missing => return Some(Ok(Outcome::Refused("NOT_FOUND", format!("No agent {id}")))),
-        Read::Broken => return Some(Ok(broken(&id))),
-    };
-    agent.extend(patch);
-    agent.insert("updatedAt".into(), json!(now));
-    Some(write(root, &agent).map(|()| Outcome::Value(Value::Object(agent))))
-}
-
 fn broken(id: &str) -> Outcome {
     Outcome::Refused(
         "CONFLICT",
-        format!("The agent.json of {id} cannot be read; fix or delete that file by hand"),
+        format!("The stored profile of {id} cannot be read; fix or delete its row by hand"),
     )
 }
 
-fn delete(root: &Path, input: &Map<String, Value>) -> Done {
-    let id = input.get("id")?.as_str().filter(|id| is_id(id))?.to_owned();
+fn create(conn: &Connection, fields: Map<String, Value>, now: i64) -> rusqlite::Result<Outcome> {
+    let name = fields
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_owned();
+    let mut id = new_id();
+    while read(conn, &id)? != Read::Missing {
+        id = new_id();
+    }
+    let order: i64 = conn.query_row(
+        "select coalesce(max(sort_order), 0) + 1 from agent_profiles",
+        [],
+        |r| r.get(0),
+    )?;
+    let mut agent = blank(&id, &name, now);
+    agent.extend(fields);
+    write(conn, &agent, Some(order))?;
+    Ok(Outcome::Value(Value::Object(agent)))
+}
+
+fn update(
+    conn: &Connection,
+    id: &str,
+    patch: Map<String, Value>,
+    now: i64,
+) -> rusqlite::Result<Outcome> {
+    let (mut agent, order) = match read(conn, id)? {
+        Read::Found(agent) => (agent, None),
+        Read::Missing if id == DEFAULT_ID => (blank(DEFAULT_ID, "Default", now), Some(0)),
+        Read::Missing => return Ok(Outcome::Refused("NOT_FOUND", format!("No agent {id}"))),
+        Read::Broken => return Ok(broken(id)),
+    };
+    agent.extend(patch);
+    agent.insert("updatedAt".into(), json!(now));
+    write(conn, &agent, order)?;
+    Ok(Outcome::Value(Value::Object(agent)))
+}
+
+fn delete(conn: &Connection, id: &str) -> rusqlite::Result<Outcome> {
     if id == DEFAULT_ID {
-        return Some(Ok(Outcome::Refused(
+        return Ok(Outcome::Refused(
             "BAD_REQUEST",
             "The default agent cannot be deleted".into(),
-        )));
+        ));
     }
-    let _guard = WRITE.lock().ok()?;
-    if read(root, &id) == Read::Missing {
-        return Some(Ok(Outcome::Refused("NOT_FOUND", format!("No agent {id}"))));
+    // shortcut: only the row goes; once instructions and skills live in ~/.organon/agents/<id>
+    // (phase 19 steps 7 and 9), delete removes that folder too.
+    match conn.execute("delete from agent_profiles where agent_id = ?1", [id])? {
+        0 => Ok(Outcome::Refused("NOT_FOUND", format!("No agent {id}"))),
+        _ => Ok(Outcome::Value(json!({ "id": id }))),
     }
-    Some(
-        std::fs::remove_dir_all(root.join(&id))
-            .map(|()| Outcome::Value(json!({ "id": id })))
-            .map_err(|_| ()),
-    )
 }
 
 /// The default agent's backup order, copied once from the renderer's fallback list: a default
 /// that was saved already is returned as it is.
-fn seed_default(root: &Path, input: &Map<String, Value>, now: i64) -> Done {
-    let backups = backup_models(input.get("backupModels")?)?;
-    let _guard = WRITE.lock().ok()?;
-    match read(root, DEFAULT_ID) {
-        Read::Found(agent) => Some(Ok(Outcome::Value(Value::Object(agent)))),
-        Read::Broken => Some(Ok(broken(DEFAULT_ID))),
+fn seed_default(conn: &Connection, backups: Value, now: i64) -> rusqlite::Result<Outcome> {
+    match read(conn, DEFAULT_ID)? {
+        Read::Found(agent) => Ok(Outcome::Value(Value::Object(agent))),
+        Read::Broken => Ok(broken(DEFAULT_ID)),
         Read::Missing => {
             let mut agent = blank(DEFAULT_ID, "Default", now);
             agent.insert("backupModels".into(), backups);
-            Some(write(root, &agent).map(|()| Outcome::Value(Value::Object(agent))))
+            write(conn, &agent, Some(0))?;
+            Ok(Outcome::Value(Value::Object(agent)))
         }
     }
 }
 
-fn answer(outcome: Done, path: &str) -> Answer {
+fn answer(outcome: Option<Outcome>, path: &str) -> Answer {
     match outcome {
         None => Answer::Original,
-        Some(Err(())) => {
-            let (shape, meta) =
-                procedure_error("INTERNAL_SERVER_ERROR", "Could not save the agent", path);
-            Answer::Error(shape, meta)
-        }
-        Some(Ok(Outcome::Value(v))) => Answer::Value(Output::json(v)),
-        Some(Ok(Outcome::Refused(code, message))) => {
+        Some(Outcome::Value(v)) => Answer::Value(Output::json(v)),
+        Some(Outcome::Refused(code, message)) => {
             let (shape, meta) = procedure_error(code, &message, path);
             Answer::Error(shape, meta)
         }
     }
 }
 
-/// Runs `job` on the agents folder off the async threads; the original answers when this host
-/// has no absolute home folder or the input is refused.
-async fn run(ctx: Ctx, call: Call, job: fn(&Path, &Map<String, Value>, i64) -> Done) -> Answer {
-    let (Some(root), Some(input)) = (root(&ctx), super::input::object(&call)) else {
-        return Answer::Original;
-    };
-    let now = super::agent_configs::now_ms();
-    let outcome = tokio::task::spawn_blocking(move || job(&root, &input, now))
-        .await
-        .unwrap_or(Some(Err(())));
-    answer(outcome, &call.path)
+fn input(call: &Call) -> Option<Map<String, Value>> {
+    super::input::object(call)
+}
+
+fn id_of(input: &Map<String, Value>) -> Option<String> {
+    input
+        .get("id")?
+        .as_str()
+        .filter(|id| is_id(id))
+        .map(str::to_owned)
 }
 
 pub async fn list(ctx: Ctx) -> Answer {
-    let Some(root) = root(&ctx) else {
-        return Answer::Original;
-    };
-    let listed = tokio::task::spawn_blocking(move || list_all(&root))
-        .await
-        .unwrap_or(Err(()));
-    match listed {
-        Ok(v) => Answer::Value(Output::json(v)),
-        Err(()) => {
-            let (shape, meta) = procedure_error(
-                "INTERNAL_SERVER_ERROR",
-                "Could not read the agents folder",
-                "agentProfiles.list",
-            );
-            Answer::Error(shape, meta)
-        }
-    }
+    let listed = read_db(&ctx, list_all).await;
+    answer(listed.map(Outcome::Value), "agentProfiles.list")
 }
 
 pub async fn get(ctx: Ctx, call: Call) -> Answer {
-    run(ctx, call, |root, input, _| {
-        let id = input.get("id")?.as_str().filter(|id| is_id(id))?;
-        Some(Ok(match read(root, id) {
+    let Some(id) = input(&call).as_ref().and_then(id_of) else {
+        return Answer::Original;
+    };
+    let outcome = read_db(&ctx, move |conn| {
+        Ok(match read(conn, &id)? {
             Read::Found(agent) => Outcome::Value(Value::Object(agent)),
             Read::Missing if id == DEFAULT_ID => Outcome::Value(Value::Object(default_agent())),
             Read::Missing => Outcome::Refused("NOT_FOUND", format!("No agent {id}")),
-            Read::Broken => broken(id),
-        }))
+            Read::Broken => broken(&id),
+        })
     })
-    .await
+    .await;
+    answer(outcome, &call.path)
 }
 
 pub async fn create_agent(ctx: Ctx, call: Call) -> Answer {
-    run(ctx, call, create).await
+    let Some(fields) = input(&call).as_ref().and_then(fields) else {
+        return Answer::Original;
+    };
+    if !fields.contains_key("name") {
+        return Answer::Original;
+    }
+    let now = super::agent_configs::now_ms();
+    answer(
+        write_db(&ctx, move |tx| create(tx, fields, now)).await,
+        &call.path,
+    )
 }
 
 pub async fn update_agent(ctx: Ctx, call: Call) -> Answer {
-    run(ctx, call, update).await
+    let Some(mut input) = input(&call) else {
+        return Answer::Original;
+    };
+    let Some(id) = id_of(&input) else {
+        return Answer::Original;
+    };
+    input.remove("id");
+    let Some(patch) = fields(&input) else {
+        return Answer::Original;
+    };
+    let now = super::agent_configs::now_ms();
+    answer(
+        write_db(&ctx, move |tx| update(tx, &id, patch, now)).await,
+        &call.path,
+    )
 }
 
 pub async fn delete_agent(ctx: Ctx, call: Call) -> Answer {
-    run(ctx, call, |root, input, _| delete(root, input)).await
+    let Some(id) = input(&call).as_ref().and_then(id_of) else {
+        return Answer::Original;
+    };
+    answer(write_db(&ctx, move |tx| delete(tx, &id)).await, &call.path)
 }
 
 pub async fn seed(ctx: Ctx, call: Call) -> Answer {
-    run(ctx, call, seed_default).await
+    let Some(backups) = input(&call)
+        .as_ref()
+        .and_then(|i| backup_models(i.get("backupModels")?))
+    else {
+        return Answer::Original;
+    };
+    let now = super::agent_configs::now_ms();
+    answer(
+        write_db(&ctx, move |tx| seed_default(tx, backups, now)).await,
+        &call.path,
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn input(v: Value) -> Map<String, Value> {
-        v.as_object().cloned().unwrap_or_default()
+    /// A database with the table as migration 0044 makes it.
+    fn db() -> Connection {
+        let conn = Connection::open_in_memory().expect("open");
+        conn.execute_batch(include_str!(
+            "../../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+        ))
+        .expect("table");
+        conn
     }
 
-    fn value(outcome: Done) -> Value {
+    fn fields_of(v: Value) -> Map<String, Value> {
+        fields(v.as_object().expect("object")).expect("valid")
+    }
+
+    fn value(outcome: rusqlite::Result<Outcome>) -> Value {
         match outcome {
-            Some(Ok(Outcome::Value(v))) => v,
+            Ok(Outcome::Value(v)) => v,
             _ => panic!("not a value"),
         }
     }
 
-    fn refused(outcome: Done) -> &'static str {
+    fn refused(outcome: rusqlite::Result<Outcome>) -> &'static str {
         match outcome {
-            Some(Ok(Outcome::Refused(code, _))) => code,
+            Ok(Outcome::Refused(code, _)) => code,
             _ => panic!("not refused"),
         }
     }
 
     #[test]
-    fn an_empty_folder_lists_the_default_agent() {
-        let dir = tempfile::tempdir().expect("dir");
-        let listed = list_all(dir.path()).expect("list");
+    fn an_empty_table_lists_the_default_agent() {
+        let conn = db();
+        let listed = list_all(&conn).expect("list");
         assert_eq!(listed["agents"][0]["id"], "default");
         assert_eq!(listed["agents"].as_array().map(Vec::len), Some(1));
-        // Reading writes nothing.
-        assert!(!dir.path().join("default").exists());
+        let rows: i64 = conn
+            .query_row("select count(*) from agent_profiles", [], |r| r.get(0))
+            .expect("count");
+        assert_eq!(rows, 0, "reading writes nothing");
     }
 
     #[test]
     fn an_agent_is_created_updated_and_deleted() {
-        let dir = tempfile::tempdir().expect("dir");
+        let conn = db();
         let made = value(create(
-            dir.path(),
-            &input(json!({ "name": "Coder", "title": "Writes code" })),
+            &conn,
+            fields_of(json!({ "name": "Coder", "title": "Writes code" })),
             5,
         ));
         let id = made["id"].as_str().expect("id").to_owned();
         assert_eq!(made["access"], "full");
-        assert_eq!(made["createdAt"], 5);
+        let second = value(create(&conn, fields_of(json!({ "name": "Tester" })), 6));
 
-        let order =
-            json!({ "automatic": true, "order": [{ "provider": "codex", "model": "gpt-5" }] });
-        let changed = value(update(
-            dir.path(),
-            &input(json!({ "id": id, "backupModels": order, "extra": 1 })),
-            9,
-        ));
+        let order = json!({ "automatic": true, "order": [{ "provider": "codex", "model": "gpt-5", "reasoningEffort": "high" }] });
+        let patch = fields_of(json!({ "backupModels": order, "extra": 1 }));
+        let changed = value(update(&conn, &id, patch, 9));
         assert_eq!(
-            changed["backupModels"]["order"][0]["accountId"],
+            changed["backupModels"]["order"][0]["providerAccountId"],
             Value::Null
+        );
+        assert_eq!(
+            changed["backupModels"]["order"][0]["reasoningEffort"],
+            "high"
         );
         assert_eq!(changed["title"], "Writes code");
         assert_eq!(changed["updatedAt"], 9);
         assert!(changed.get("extra").is_none());
 
-        let listed = list_all(dir.path()).expect("list");
-        assert_eq!(listed["agents"][1]["id"], id.as_str());
+        let listed = list_all(&conn).expect("list");
+        let ids: Vec<&str> = listed["agents"]
+            .as_array()
+            .expect("agents")
+            .iter()
+            .filter_map(|a| a["id"].as_str())
+            .collect();
+        assert_eq!(
+            ids,
+            ["default", id.as_str(), second["id"].as_str().expect("id")]
+        );
 
-        value(delete(dir.path(), &input(json!({ "id": id }))));
-        assert!(!dir.path().join(&id).exists());
-        assert_eq!(
-            refused(delete(dir.path(), &input(json!({ "id": id })))),
-            "NOT_FOUND"
-        );
-        assert_eq!(
-            refused(delete(dir.path(), &input(json!({ "id": "default" })))),
-            "BAD_REQUEST"
-        );
+        value(delete(&conn, &id));
+        assert_eq!(refused(delete(&conn, &id)), "NOT_FOUND");
+        assert_eq!(refused(delete(&conn, "default")), "BAD_REQUEST");
+        assert_eq!(refused(update(&conn, &id, Map::new(), 10)), "NOT_FOUND");
     }
 
     #[test]
-    fn input_past_the_limits_goes_to_the_original() {
-        let dir = tempfile::tempdir().expect("dir");
-        assert!(create(dir.path(), &input(json!({ "name": "x".repeat(81) })), 0).is_none());
-        assert!(create(dir.path(), &input(json!({ "name": "  " })), 0).is_none());
+    fn input_past_the_limits_is_refused() {
+        let check = |v: Value| fields(v.as_object().expect("object"));
+        assert!(check(json!({ "name": "x".repeat(81) })).is_none());
+        assert!(check(json!({ "name": "  " })).is_none());
         let nine = vec![json!({ "provider": "p", "model": "m" }); 9];
-        let order = json!({ "automatic": false, "order": nine });
-        assert!(
-            create(
-                dir.path(),
-                &input(json!({ "name": "a", "backupModels": order })),
-                0
-            )
-            .is_none()
-        );
-        assert!(
-            create(
-                dir.path(),
-                &input(json!({ "name": "a", "access": "root" })),
-                0
-            )
-            .is_none()
-        );
-        assert!(update(dir.path(), &input(json!({ "id": "../x" })), 0).is_none());
+        assert!(check(json!({ "backupModels": { "automatic": false, "order": nine } })).is_none());
+        assert!(check(json!({ "access": "root" })).is_none());
+        assert!(!is_id("../x"));
     }
 
     #[test]
-    fn the_default_is_seeded_once() {
-        let dir = tempfile::tempdir().expect("dir");
+    fn the_default_is_seeded_once_and_can_be_updated() {
+        let conn = db();
         let first =
             json!({ "automatic": true, "order": [{ "provider": "claude", "model": "opus" }] });
-        let second = json!({ "automatic": false, "order": [] });
-        let seeded = value(seed_default(
-            dir.path(),
-            &input(json!({ "backupModels": first })),
-            1,
-        ));
+        let seeded = value(seed_default(&conn, first, 1));
         assert_eq!(seeded["backupModels"]["automatic"], true);
         let again = value(seed_default(
-            dir.path(),
-            &input(json!({ "backupModels": second })),
+            &conn,
+            json!({ "automatic": false, "order": [] }),
             2,
         ));
         assert_eq!(again["backupModels"]["automatic"], true);
+        let renamed = value(update(
+            &conn,
+            DEFAULT_ID,
+            fields_of(json!({ "title": "Fallback" })),
+            3,
+        ));
+        assert_eq!(renamed["title"], "Fallback");
     }
 
     #[test]
-    fn an_agents_path_that_is_not_a_folder_is_an_error() {
-        let dir = tempfile::tempdir().expect("dir");
-        std::fs::write(dir.path().join("agents"), "").expect("write");
-        assert!(list_all(&dir.path().join("agents")).is_err());
-    }
-
-    #[test]
-    fn a_broken_file_is_reported_and_never_overwritten() {
-        let dir = tempfile::tempdir().expect("dir");
-        std::fs::create_dir_all(dir.path().join("default")).expect("mkdir");
-        std::fs::write(dir.path().join("default/agent.json"), "{ not json").expect("write");
-        let listed = list_all(dir.path()).expect("list");
+    fn a_broken_row_is_reported_and_never_overwritten() {
+        let conn = db();
+        conn.execute(
+            "insert into agent_profiles values ('default', 0, '{\"id\":\"other\"}', 1)",
+            [],
+        )
+        .expect("insert");
+        let listed = list_all(&conn).expect("list");
         assert_eq!(listed["broken"], json!(["default"]));
         assert_eq!(listed["agents"], json!([]));
         assert_eq!(
-            refused(update(
-                dir.path(),
-                &input(json!({ "id": "default", "title": "t" })),
-                1
-            )),
+            refused(update(&conn, DEFAULT_ID, Map::new(), 2)),
             "CONFLICT"
         );
-        let backups = json!({ "automatic": true, "order": [] });
-        assert_eq!(
-            refused(seed_default(
-                dir.path(),
-                &input(json!({ "backupModels": backups })),
-                1
-            )),
-            "CONFLICT"
-        );
-        assert_eq!(
-            std::fs::read_to_string(dir.path().join("default/agent.json")).expect("read"),
-            "{ not json"
+        assert_eq!(refused(seed_default(&conn, Value::Null, 2)), "CONFLICT");
+        // The table refuses text that is not JSON at all.
+        assert!(
+            conn.execute(
+                "update agent_profiles set agent_json = '{ no' where agent_id = 'default'",
+                []
+            )
+            .is_err()
         );
     }
 }

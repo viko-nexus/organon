@@ -3,7 +3,9 @@ import type {
 	AgentIdentityId,
 } from "@organon/shared/agent-catalog";
 import type { BranchPrefixMode } from "@organon/shared/workspace-launch";
+import { sql } from "drizzle-orm";
 import {
+	check,
 	index,
 	integer,
 	primaryKey,
@@ -451,3 +453,23 @@ export const mobileLastDevices = sqliteTable("mobile_last_devices", {
 	deviceKey: text("device_key").notNull(),
 	pickedAt: integer("picked_at").notNull(),
 });
+
+/**
+ * Agent profiles after OpenBot's `projection_agents` (phase 19, D-94): the whole profile as JSON,
+ * with its id, list order and last change beside it. Only the Rust host reads and writes it.
+ */
+export const agentProfiles = sqliteTable(
+	"agent_profiles",
+	{
+		agentId: text("agent_id").primaryKey(),
+		sortOrder: integer("sort_order").notNull(),
+		agentJson: text("agent_json").notNull(),
+		updatedAt: integer("updated_at").notNull(),
+	},
+	(table) => [
+		check(
+			"agent_profiles_agent_json_valid",
+			sql`json_valid(${table.agentJson})`,
+		),
+	],
+);

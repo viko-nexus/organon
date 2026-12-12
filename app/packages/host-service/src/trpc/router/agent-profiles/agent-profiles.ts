@@ -2,9 +2,9 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 
-// The Rust host answers these (app-rs agent_profiles.rs, phase 19 step 1). This router only
-// declares them for the typed client; a call reaches it when the Rust host is off or handed the
-// call on (no absolute home folder, or input it could not read).
+// The Rust host answers these from the agent_profiles table (app-rs agent_profiles.rs,
+// D-94). This router only declares them for the typed client; a call reaches it when the
+// Rust host is off or handed the call on (no database, or input it could not read).
 function needsRustHost(): never {
 	throw new TRPCError({
 		code: "NOT_IMPLEMENTED",
@@ -23,8 +23,8 @@ const backupModelsSchema = z
 				z.object({
 					provider: reference,
 					model: reference,
-					accountId: reference.nullable().optional(),
-					effort: reference.nullable().optional(),
+					providerAccountId: reference.nullable().optional(),
+					reasoningEffort: reference.nullable().optional(),
 				}),
 			)
 			.max(8),
@@ -41,8 +41,8 @@ const profileFields = {
 	description: z.string().max(2_000),
 	provider: reference.nullable(),
 	model: reference.nullable(),
-	effort: reference.nullable(),
-	accountId: reference.nullable(),
+	reasoningEffort: reference.nullable(),
+	providerAccountId: reference.nullable(),
 	backupModels: backupModelsSchema,
 	access: z.enum(["full", "workspace"]),
 	busyMessageMode: z.enum(["steer", "queue"]),
@@ -55,8 +55,8 @@ export interface AgentProfile {
 	description: string;
 	provider: string | null;
 	model: string | null;
-	effort: string | null;
-	accountId: string | null;
+	reasoningEffort: string | null;
+	providerAccountId: string | null;
 	backupModels: z.infer<typeof backupModelsSchema>;
 	access: "full" | "workspace";
 	busyMessageMode: "steer" | "queue";

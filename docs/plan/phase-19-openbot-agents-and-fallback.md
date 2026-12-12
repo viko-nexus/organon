@@ -154,7 +154,9 @@ in the dev app.
 5. [ ] Go back after the reset.
 
 **Step 1 design (2026-12-12, approved by the owner, built in [#258](https://github.com/viko-nexus/organon/pull/258))**
-- **Storage: files, no host database table.** One folder per agent, `~/.organon/agents/<id>/`, with
+- **Storage** (replaced 2026-12-12 by D-94: one row per agent in the `agent_profiles` table,
+  shaped as OpenBot's `projection_agents`, with OpenBot's field names `reasoningEffort` and
+  `providerAccountId`; done in [#261](https://github.com/viko-nexus/organon/pull/261)). First design: files, no host database table. One folder per agent, `~/.organon/agents/<id>/`, with
   `agent.json` (name, title, description, provider, model, effort, account, `backupModels`, `access`,
   `busyMessageMode`); later steps add `instructions.md` and `skills/` beside it. This is OpenBot's
   per-agent folder, kept out of project folders (D-83), and needs no migration of `host.db`.
