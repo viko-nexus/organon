@@ -1,6 +1,6 @@
 # Phase 20 · The agent runtime moves to the Rust host
 
-**Status: approved 2026-12-12 ([D-95](../product/decisions.md#d-95--2026-12-12--the-agent-runtime-moves-to-the-rust-host)). Not started.**
+**Status: approved 2026-12-12 ([D-95](../product/decisions.md#d-95--2026-12-12--the-agent-runtime-moves-to-the-rust-host)). Step 1 spike done 2026-12-12 ([D-99](../product/decisions.md#d-99--2026-12-12--the-rust-acp-client-is-hand-written-json-rpc-over-tokio-not-the-agent-client-protocol-crate)).**
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
 host, for every chat, on screen or not (option A of 2026-12-12).
@@ -37,9 +37,10 @@ the rest to host-service (`Answer::Original`), and `record`/`replay` check both 
 A session is owned by one host from start to end, so a session never moves between hosts
 mid-turn.
 
-1. [ ] **Spike.** A Rust ACP client drives `agy acp` and `gemini --acp` for one prompt and one turn,
+1. [x] **Spike.** A Rust ACP client drives `agy acp` and `gemini --acp` for one prompt and one turn,
    then the Claude translator; measure memory against today's runtime. Decide whether the
-   `agent-client-protocol` crate is used or the messages are written by hand.
+   `agent-client-protocol` crate is used or the messages are written by hand. Done 2026-12-12
+   ([`1db24f444`](https://github.com/viko-nexus/organon/commit/1db24f444), [D-99](../product/decisions.md#d-99--2026-12-12--the-rust-acp-client-is-hand-written-json-rpc-over-tokio-not-the-agent-client-protocol-crate)).
 2. [ ] **Read side.** `chat.db` reads: session lists, history, the stream replay of a closed
    session.
 3. [ ] **New sessions in Rust** for the native-ACP agents (Gemini, OpenCode, Antigravity): launch,
@@ -66,3 +67,20 @@ journal compared before and after (D-61's performance rule).
   ACP message they send (steering, async tasks, permission prompts).
 - Size: about 17,000 lines of TypeScript, several phase 13 waves of work (estimate, not counted
   in detail).
+
+## Step 1 spike results (2026-12-12, D-99)
+
+Example: [`app-rs/crates/host/examples/acp_spike.rs`](https://github.com/viko-nexus/organon/blob/1db24f444/app-rs/crates/host/examples/acp_spike.rs#L1-L388) (release binary: 1.4 MB unstripped, 1.0 MB stripped; 0 new crates; `cargo clippy -- -D warnings` and all 268 `app-rs` tests pass).
+
+| Target | Result | Protocol & updates | Wall time | `acp_spike` memory (`/usr/bin/time -l`) |
+|---|---|---|---|---|
+| `agy acp` | `end_turn`, reply `"OK"` | v1 (`Antigravity ACP Server`), 5 updates | 5.91s (`5509` ms) | 1.72 MB peak footprint (`ru_maxrss` 210.2 MB incl. child `agy`) |
+| `gemini --acp` | `initialize` ok; `session/new` rejected by Google ("no longer supported for Gemini Code Assist for individuals") | — | 3.07s | 2.55 MB max RSS, 1.31 MB peak footprint |
+| `claude-agent-acp` via Organon (`ELECTRON_RUN_AS_NODE=1`, `claude` 2.1.326) | `initialize` + `session/new` ok; `session/prompt` returned account 5-hour limit error | v1 | 2.16s | 3.27 MB max RSS, 2.05 MB peak footprint |
+
+Running host comparison on this Mac (`ps -axo pid,rss,command`, 2026-12-12):
+- `host-service.js`: 173 MB RSS (observed up to 286 MB earlier in the session).
+- `organon-next-host serve`: 17.6 MB RSS (20.4 MB earlier).
+- `claude-agent-acp` (Node translator process): 87.8 MB RSS (128 MB earlier).
+
+Decision ([D-99](../product/decisions.md#d-99--2026-12-12--the-rust-acp-client-is-hand-written-json-rpc-over-tokio-not-the-agent-client-protocol-crate)): use hand-written newline-delimited JSON-RPC over Tokio + `serde_json`, not `agent-client-protocol` 5.9.0 (73 crates in its subtree, separate `v1`/`v2` builders and unstable `v2`, strict schemas vs Organon's loose v1+v2 and `_meta` extensions).

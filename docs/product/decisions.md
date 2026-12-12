@@ -2003,3 +2003,13 @@ The owner answered the questions of the role proposal in
 - **The set:** Developer, Product, Business Analyst, Tester and Deployer stay as they are.
 
 Evidence: owner's reply in chat, 2026-12-12.
+
+## D-99 · 2026-12-12 · The Rust ACP client is hand-written JSON-RPC over Tokio, not the `agent-client-protocol` crate
+
+The phase 20 step 1 spike ([`acp_spike.rs`](https://github.com/viko-nexus/organon/blob/1db24f444/app-rs/crates/host/examples/acp_spike.rs#L1-L388)) tested a minimal hand-written newline-delimited JSON-RPC 2.0 client over `tokio::process` against real agents on this Mac and compared it with `agent-client-protocol` 5.9.0 from crates.io:
+
+- **Zero new dependencies vs 73 crates:** the hand-written client uses `tokio`, `serde`, `serde_json` and `anyhow`, already in [`app-rs/crates/host/Cargo.toml`](https://github.com/viko-nexus/organon/blob/1db24f444/app-rs/crates/host/Cargo.toml#L9-L26). `agent-client-protocol` 5.9.0 (with `unstable_protocol_v2`) pulls 73 crates into its dependency subtree (`agent-client-protocol-schema` 1.25.0, `darling`, `derive_more`, `strum`, `serde_with`, `futures-concurrency`, `futures-lite`, `uuid`), and its `process`/`stdio` features pull a second async runtime (`async-io`, `async-process`, `blocking`) alongside Tokio.
+- **Protocol v1 + v2 duality and Organon extensions:** Organon's adapter ([`acpAdapter.ts`](https://github.com/viko-nexus/organon/blob/1db24f444/app/packages/chat-runtime/src/harness/acp/acpAdapter.ts#L1029-L1054)) sends a unified `initialize` carrying both v2 (`info`, `capabilities`) and v1 (`clientCapabilities`) fields, negotiates `protocolVersion` dynamically, accepts unknown fields loosely ([`wire.ts`](https://github.com/viko-nexus/organon/blob/1db24f444/app/packages/chat-runtime/src/harness/acp/wire.ts#L4-L8)) and uses Organon `_meta` and extension methods (`_session/steering`, `_sh.organon/subagent/background`, `AIR_CLIENT_META`). By contrast, `agent-client-protocol` splits `Client.v1()` and `Client.v2()` into separate builders, separate schemas (v2 gated behind `unstable_protocol_v2`), and different session APIs.
+- **Size:** the stripped release `acp_spike` binary is 1.0 MB (1.4 MB unstripped) with 1.3–2.0 MB peak memory footprint, vs 173–286 MB RSS for the running Node `host-service.js` and 17.6–20.4 MB RSS for `organon-next-host serve`.
+
+Evidence: spike measurements in [phase 20](../plan/phase-20-rust-agent-runtime.md#step-1-spike-results-2026-12-12-d-99) and `agent-client-protocol` 5.9.0 evaluated from crates.io on 2026-12-12.
