@@ -6,21 +6,21 @@ ad-hoc.
 
 ```bash
 cd app
-bun run build:organon             # builds apps/desktop/release/mac-arm64/Organon.app
-bun run build:organon --install   # also copies it to /Applications/Organon.app
+ORGANON_RELEASE_DIR=release-candidate bun run build:organon
+# Candidate: apps/desktop/release-candidate/mac-arm64/Organon.app
 ```
 
 - The script ([app/scripts/build-organon.sh](../../app/scripts/build-organon.sh)) runs
   `bun install`, `compile:app` and `electron-builder --dir`, with production defaults: the dev
   `.env` is ignored (`ORGANON_IGNORE_DOTENV=1`), so the app serves its API on
   `http://127.0.0.1:4890` and keeps its data in `~/.organon`.
-- It stops if Organon is running from the folder it is about to replace. Quit Organon first.
-  Organon's terminal daemon keeps running after the window closes; `--install` stops it when it
-  holds no terminals, and stops the build when it still does.
-- With `--install`, the copy in the build folder is removed afterwards, so Spotlight and Launchpad
-  show one Organon only.
-- `ORGANON_RELEASE_DIR=release-next bun run build:organon` builds into
-  `apps/desktop/release-next/` instead, which lets a new build finish while the old one runs.
+- The script refuses to replace a running bundle. Before quitting or installing, follow the
+  [installation gate](#installation-gate). The terminal daemon can outlive the window;
+  `--install` stops it only if it holds no terminals and refuses to proceed otherwise.
+- `--install` rebuilds, replaces the installed app, and removes the build copy. It does not install
+  an already verified candidate or make a rollback copy. Do not use it for the gated rollout below.
+- Use a separate `ORGANON_RELEASE_DIR` to build while the installed app runs. The build replaces
+  that output directory, so do not reuse a directory containing a candidate you still need.
 - `compile:app` also builds the Rust front door (`organon-next-host`, D-60) from `app-rs/` in
   release mode, with two jobs, and ships it in `Resources/resources/bin`
   ([scripts/build-next-host.ts](../../app/apps/desktop/scripts/build-next-host.ts)). Without
@@ -28,6 +28,21 @@ bun run build:organon --install   # also copies it to /Applications/Organon.app
   on an installed build, create `~/.organon/next-front-door-off` and restart Organon.
 - Your projects, workspaces and settings live in `~/.organon` and survive a rebuild. On first start
   after a build, new local database migrations run by themselves.
+
+## Installation gate
+
+1. Build a separate candidate from the merged revision. Verify the local signature, record hashes
+   of `app.asar` and the bundled Rust host when present, and run the [privacy scan](#no-build-machine-paths-in-the-app)
+   on the candidate. Do not install a candidate that fails these checks.
+2. Before quitting the installed app, confirm authorization, owner presence, idle chats, and no
+   terminals that installation would interrupt. Preserve the current bundle as a rollback copy
+   outside the directory being replaced. If any gate cannot be verified, defer installation.
+3. Quit Organon normally, confirm it and its idle terminal daemon have stopped, then copy the
+   verified candidate to `/Applications/Organon.app` and reopen it. Do not rebuild during this step.
+4. After installation, verify the signature and compare installed hashes with the candidate. Check
+   the local desktop API and host. Run the affected UI or CLI journey when the phase requires it.
+   If installation verification fails, restore the previous bundle and verify it. Record what
+   passed, what was not checked, and where the rollback bundle is kept in the phase notes.
 
 ## No build-machine paths in the app
 
