@@ -6,6 +6,12 @@ and per-agent backups supersede parts of the settings UI. Live verification gaps
 closed by the redesign. The owner's original concept: the provider fallback list in
 Settings › Providers is the one list that decides which provider and login a chat uses.
 
+**Current disposition:** superseded on 2026-12-12. This is the historical global-list implementation.
+[D-91](../product/decisions.md#d-91--2026-12-12--agents-and-fallback-follow-openbot-in-the-rust-host)
+replaces global fallback as the target with per-agent fallback. Track shared installed provider UI
+checks in [phase 17](phase-17-chat-provider-dropdown.md#acceptance), and runtime fallback in
+[phase 20 step 5](phase-20-rust-agent-runtime.md#how).
+
 ## The concept
 
 - The fallback list holds one entry per provider login and per 9Router upstream, for example:
@@ -171,7 +177,8 @@ and actionable-error markers. These are packaging checks, not installed-app E2E.
 journey were blocked when this candidate was checked. The later merge in
 [#224](https://github.com/viko-nexus/organon/pull/224) does not establish either live result.
 
-**Still pending:** installed-app E2E with evidence for new 9Router · Codex chat, move to
+**Open in [phase 17](phase-17-chat-provider-dropdown.md#acceptance), not tracked twice here:**
+installed-app E2E with evidence for new 9Router · Codex chat, move to
 9Router · Claude, correct active-entry dot and move notice, and restoration of any test data.
 Install must wait for the owner to be at the Mac. No live data or credentials were touched by
 these isolated-worktree tests.
@@ -244,7 +251,7 @@ All fixtures/cache entries were removed. Before/after sidebar/workspace SHA-256 
 No real chats were closed, moved, or read; only identity/lifecycle metadata was inspected. The dev
 app was stopped. Installed-app verification must use the owner's existing two-project layout.
 
-## Not verified yet
+## Historical verification limits
 
 - How each new-chat entry point picks its agent today (composer, New Workspace, CLI).
 - Whether a 9Router family alias (`codex`, `claude`) already falls back inside 9Router.

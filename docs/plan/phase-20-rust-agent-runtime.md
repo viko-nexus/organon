@@ -3,8 +3,8 @@
 **Status (2026-12-12): [ACP spike](https://github.com/viko-nexus/organon/pull/276) done;
 [read side](https://github.com/viko-nexus/organon/pull/277) installed and
 [verified](https://github.com/viko-nexus/organon/pull/279). The Step 3
-[transport build](https://github.com/viko-nexus/organon/pull/280) is installed; Antigravity chat
-sessions still run in Node.**
+[isolated child-environment build](https://github.com/viko-nexus/organon/pull/300) is
+[installed and recorded](https://github.com/viko-nexus/organon/pull/301); production chat still runs in Node.**
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
 host, for every chat, on screen or not (option A of 2026-12-12).
@@ -125,15 +125,19 @@ mid-turn.
      was installed and reopened by LaunchServices at 20:02 WITA. At 20:04, both bundle hashes
      matched, one window was visible, and the desktop API and Rust chat list returned HTTP 200.
      The previous bundle remains available for rollback. The native path stays disabled in production.
-   - [ ] Verify two real Antigravity turns, reconnect, cancel, and Node fallback before cutover.
+   - [ ] **Antigravity live gate:** verify two real turns, reconnect, cancel, and Node fallback before cutover.
      The real 2026-12-12 run through the isolated path was blocked by provider quota. The earlier
      transport-only run also hit quota on its second prompt despite `stopReason: end_turn`.
      Neither is a two-turn live pass. Production launch parity, full approval parity, and direct
      CLI/pane-close routing remain unimplemented; the desktop still uses the Node runtime.
+   - [ ] **OpenCode:** verify its ACP launch, turns, approval, resume, and fallback before enabling it.
+   - [ ] **Gemini:** revisit live account support. The rejected `session/new` in the spike does not
+     count as acceptance. Leave Node routing unchanged until a supported account passes.
 4. [ ] **Claude, Codex and Pi** through their translators.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
+   Verify resume for each supported provider; this is also the open resume check from [phase 14](phase-14-owner-review-2026-12-01.md).
 6a. [ ] **Agents take effect in chats (phase 19 step 8 rest, D-98):** an agent's Instructions
    and Rules (permissions) go into its chats; the phase 4 roles become agents (name, title,
    instructions from `agents/<role>.md`, rules from `roles/<role>.settings.json`); the Deployer's

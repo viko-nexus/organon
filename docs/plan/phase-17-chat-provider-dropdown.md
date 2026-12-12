@@ -51,7 +51,7 @@ Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather t
 
 - [ ] Test a linked provider preset, a user script and the built-in Organon CLI. Provider buttons
   are absent from the bar; scripts/CLI remain; provider/role launch remains reachable in a menu.
-- [ ] Observe failure, then filter rendering only. Keep stored presets, visibility and ordering
+- [x] Filter rendering only ([#228](https://github.com/viko-nexus/organon/pull/228)). Keep stored presets, visibility and ordering
   intact. Do not rewrite launch behavior for existing scripts or roles.
 - [x] Rename the bar/menu wording to shortcuts where it still refers to mixed script/CLI content;
   update translations through the normal extraction flow, not manual message IDs.
@@ -65,10 +65,10 @@ Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather t
 
 - [ ] Test labels for native login, 9Router Codex and 9Router Claude, automatic/manual accepted
   moves, rejected moves and legacy panes without an entry key. Keep saved conversation title.
-- [ ] Observe failing assertions. Reuse one provider-label resolver for both title surfaces; use
+- [x] Observe failing title assertions and reuse one provider-label resolver for both title surfaces ([#228](https://github.com/viko-nexus/organon/pull/228)); use
   entry identity and configured label, not model-name guessing. Preserve subagent breadcrumbs.
-- [ ] Ensure title overrides do not mask active provider identity while the saved chat name stays
-  recoverable through history/menu. Do not alter generic pane title behavior for terminal/files.
+- [x] Implement provider identity precedence and preserve the saved title ([#228](https://github.com/viko-nexus/organon/pull/228)).
+  The manual rename and history/menu journey is still part of installed acceptance.
 - [x] Run targeted title/switch/fallback/fork tests; commit this deliverable.
 
 ## Task 4 · Verification and shipping
@@ -182,6 +182,10 @@ Private screenshots and evidence are in `~/.organon/phase17-evidence/`, not publ
 Still pending: successful real switch to an available different provider after the final patch,
 full-UI automatic fallback/role launch/manual rename checks, and narrow right-side chat
 (including installed UI). The remaining E2E run must not mark these as passed from helper tests.
+
+Use this acceptance pass for provider identity, dropdown, and sidebar checks still relevant from
+[phase 16](phase-16-one-provider-list.md). Runtime move and fallback policy are tracked in
+[phase 20 step 5](phase-20-rust-agent-runtime.md#how); do not require the old global fallback policy.
 
 ## Acceptance
 

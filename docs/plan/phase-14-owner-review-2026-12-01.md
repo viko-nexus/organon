@@ -5,6 +5,10 @@ and follow-ups, through [the idle-agent check](https://github.com/viko-nexus/org
 The live cache guard and per-provider agent resume checks remain open. Decision for item 1:
 [D-83](../product/decisions.md).
 
+**Remaining acceptance:** verify the installed cache-guard behavior here (also referenced by
+[phase 9](phase-09-token-methodology.md)). Provider-by-provider resume is a cutover check in
+[phase 20](phase-20-rust-agent-runtime.md#step-3-execution-order), not a second implementation task.
+
 ## Findings
 
 | # | Area | Finding | Status |

@@ -2013,3 +2013,25 @@ The phase 20 step 1 spike ([`acp_spike.rs`](https://github.com/viko-nexus/organo
 - **Size:** the stripped release `acp_spike` binary is 1.0 MB (1.4 MB unstripped) with 1.3–2.0 MB peak memory footprint, vs 173–286 MB RSS for the running Node `host-service.js` and 17.6–20.4 MB RSS for `organon-next-host serve`.
 
 Evidence: spike measurements in [phase 20](../plan/phase-20-rust-agent-runtime.md#step-1-spike-results-2026-12-12-d-99) and `agent-client-protocol` 5.9.0 evaluated from crates.io on 2026-12-12.
+
+## D-100 · 2026-12-12 · One active home for each roadmap item
+
+The owner approved grouping the [roadmap](../plan/phase-00-roadmap.md#phases-in-order) by disposition
+without changing phase numbers or deleting history. Mark moved, superseded, and archived items
+closed in their old phase, with a label so a checked box does not imply delivery or verification.
+Keep unresolved verification in its destination phase.
+
+- [Phases 4](../plan/phase-04-role-agents.md#steps) and [8](../plan/phase-08-role-prompts-v2.md#progress)
+  are historical rollout and prompt records. The November trial closed without a recorded verdict.
+  Validate effective prompts and role approvals in [phase 20.6a](../plan/phase-20-rust-agent-runtime.md#how),
+  under D-98. The review pipeline, workspace role picker and board remain separate ideas.
+- Archive [phase 10](../plan/phase-10-openbot-ideas.md) as an ideas catalogue. Keep
+  [phase 11](../plan/phase-11-commercial-release.md) deferred; no sale was approved.
+- Close the old global fallback design in [phase 16](../plan/phase-16-one-provider-list.md). Keep
+  applicable provider UI verification in [phase 17](../plan/phase-17-chat-provider-dropdown.md#acceptance)
+  and runtime fallback in [phase 20.5](../plan/phase-20-rust-agent-runtime.md#how), under D-91 and D-95.
+- Keep live cache-guard verification in [phase 14](../plan/phase-14-owner-review-2026-12-01.md#item-7-local-handoff-and-cache-guard-2026-12-02)
+  and per-provider resume in [phase 20](../plan/phase-20-rust-agent-runtime.md#how).
+  [Phase 2](../plan/phase-02-local-automations.md) remains shipped, not superseded by Team Chat.
+
+Evidence: owner approval in chat on 2026-12-12 and the [updated roadmap](../plan/phase-00-roadmap.md#phases-in-order).

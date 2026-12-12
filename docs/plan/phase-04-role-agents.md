@@ -1,8 +1,8 @@
 # Phase 4 · Role agents
 
 **Status:** steps 1–3 done 2026-11-18 in [#9](https://github.com/viko-nexus/organon/pull/9)
-(decision D-20); the one-week trial (step 4) runs 2026-11-19 to 2026-11-26. Step 1 of the
-[roadmap](phase-00-roadmap.md#phase-4--role-agents): role agents without changing Organon's code.
+(D-20). Archived 2026-12-12 under [D-100](../product/decisions.md#d-100--2026-12-12--one-active-home-for-each-roadmap-item).
+The terminal roles still run until [phase 20 step 6a](phase-20-rust-agent-runtime.md#how) replaces them.
 
 ## Goal
 
@@ -338,18 +338,21 @@ Typical flow:
         confirmation for this command. Do you want to proceed?"; answered No, it did not run.
       - Not checked: launching a role from inside an Organon workspace. That would have meant opening
         an agent in one of the owner's real projects; the first trial use covers it.
-- [ ] 4. One-week trial, 2026-11-19 to 2026-11-26.
-      - All five roles on real work, at least two tasks each, in Organon and at least one other
-        project.
-      - Each use is logged in the trial log below.
-- [ ] 5. Review the week and decide on roadmap step 2: build, postpone or drop. Record the decision
-      in `docs/product/decisions.md`.
+- [x] 4. **Archived, not verified** (2026-12-12): November one-week trial. The trial log has no
+      recorded verdict. Revalidate effective instructions and approval in [20.6a](phase-20-rust-agent-runtime.md#how).
+- [x] 5. **Archived, not shipped** (2026-12-12): the trial-based decision on a rule-driven review
+      pipeline, workspace role picker, and board. Keep these as separate ideas outside Team Chat.
 
 ## Success criteria
 
 - No merge, deploy or server action ran without the owner's yes.
 - No role changed a file outside its rules.
 - Gates that fired wrongly, or were missed, are logged and their patterns fixed.
+
+**Current disposition:** the November trial has no recorded verdict here. The five role agents
+migrate under [D-98](../product/decisions.md#d-98--2026-12-12--the-phase-4-roles-become-agents-in-phase-20)
+and [phase 20 step 6a](phase-20-rust-agent-runtime.md#how). That migration does not deliver
+the original review pipeline, workspace role picker, or board.
 
 ## Trial log
 

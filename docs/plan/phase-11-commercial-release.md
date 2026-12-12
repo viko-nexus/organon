@@ -16,6 +16,10 @@ features are done. Moving to the new repo carries the MIT notice of the upstream
 third-party notice along (hard rule 3), and renames the app id, URL protocol and home folder again,
 with a way to bring the owner's data across.
 
+**Current disposition:** deferred. Organon remains personal and is not distributed.
+The separate Organon Next app assumed below was replaced by the [in-place Rust host](phase-13-rust-host-cleanup.md).
+Before reconsidering distribution, revisit the sign-in plan and review [OpenBot licensing under D-92](../product/decisions.md#d-92--2026-12-12--openbot-code-and-prompts-may-be-copied-settings-follow-openbot).
+
 ## The owner's choices (2026-11-24)
 
 - **Buyers:** developers, worldwide.
@@ -109,8 +113,9 @@ Each item must be done, or decided, before Organon is sold.
 
 ## Order
 
-- [ ] 1. Organon Next, and stages A and B of [phase-10-openbot-ideas.md](phase-10-openbot-ideas.md), in this repo: the app
-      must be light, stable and complete first.
+- [x] 1. **Superseded** (2026-12-12): do not require the separate Organon Next app or all stages
+      from the [historical ideas catalogue](phase-10-openbot-ideas.md). Revisit release criteria only
+      if the go decision is made.
 - [ ] 2. Choose the brand, then create the new organisation and repo.
 - [ ] 3. The prerequisites above.
 - [ ] 4. A free beta with a few developers.

@@ -2,7 +2,7 @@
 
 **Status: installed 2026-12-04 in [#229](https://github.com/viko-nexus/organon/pull/229).**
 Core installed journeys and the independent safety review passed. The installed full-editor
-async Save/CLI-close journeys and narrow layout checks remain open.
+pending Save timing and the exact two-Files CLI-close case remain open.
 The owner requested one Files tab under each local workspace:
 file-tree clicks, chat path links and CLI path opens reuse it. Closing a file clears the content
 view, not the Files tab or tree. The owner asked to continue after phase 17 installation.
@@ -41,11 +41,11 @@ Relevant source under `app/apps/desktop/src/renderer/routes/_authenticated/_dash
 `hooks/usePaneRegistry/components/FilesTreePane/`, `hooks/usePaneRegistry/components/FileViewLayout/`.
 CLI renderer operation: `app/apps/desktop/src/renderer/routes/_authenticated/utils/runPaneLayoutOp/`.
 
-- [ ] Map every caller through CodeGraph before editing, including existing dirty/position paths.
+- [x] **Archived process step:** the UI shipped in [#229](https://github.com/viko-nexus/organon/pull/229).
+  This does not certify that every caller was mapped before the first edit.
 - [x] Test repeated tree/chat/CLI opens: one stable tab/pane ID, file A replaced by B, line/column
   retained, existing Files pane reused, modifiers do not grow tab count, chat/browser untouched.
-- [ ] Run specific tests and observe assertion failures before production edits. If isolated
-  dependencies block tests, send a test-only commit for parent red verification first.
+- [x] Targeted assertion-red and passing regressions are recorded under [implementation verification](#verification-and-owner-directed-release--2026-12-04) ([#229](https://github.com/viko-nexus/organon/pull/229)).
 - [x] Implement the shared operation with the smallest compatible pane representation. Keep a
   selected-file resolver shared by tree/editor/title/path consumers rather than duplicating casts.
 - [x] Run targeted helper/layout tests; commit the independently testable opening change.
@@ -58,8 +58,8 @@ Relevant callers: `hooks/usePaneRegistry/usePaneRegistry.tsx`, `hooks/useDirtyTa
 - [x] Add tests: content close resets to empty Files view with same tab/tree; keyboard/tab close
   follows the same safe reset; dirty cancel does nothing; save succeeds then navigates; failed save
   or conflict prevents reset/replacement; Don't Save reloads/discards only after confirmation.
-- [ ] Observe red tests. Reuse the project's confirmation and document save/reload behavior; do
-  not add a second editor cache or bypass close checks for CLI opens.
+- [x] Reuse the existing confirmation and document save/reload behavior; targeted red/green
+  safety regressions are recorded below ([#231](https://github.com/viko-nexus/organon/pull/231)).
 - [x] Ensure concurrent open requests cannot let an older dialog overwrite a newer selection.
 - [ ] Verify legacy file panes still close safely without auto-deleting other panes. Commit.
 
@@ -135,9 +135,8 @@ log. No second installation was performed.
   restoration had already been proved before stopping the development app.
 - [x] Independent safety review completed 2026-12-04 after the initial OAuth blocker. Findings
   and fixes are recorded below and shipped in [#231](https://github.com/viko-nexus/organon/pull/231).
-- [ ] Exact narrow-breakpoint measurements and complete resize lifecycle: owner reported normal
-  behavior and screenshots show tree/content at the tested size, but no measured below-420px pass
-  is claimed. Real-UI async race coverage remains narrower than the helper tests.
+- Narrow layout was not measured in the December 4 pass. The later installed resize check and
+  remaining asynchronous coverage are recorded below.
 
 Private evidence is kept under the local Organon data directory as `phase18-evidence` and
 `install-229`; no public evidence URL exists. Product feedback that Files and Terminal tabs are
@@ -151,6 +150,25 @@ hard to distinguish was recorded as a separate proposal, not implemented in this
   from the local API and host. The owner confirmed the installed tab bar, 2026-12-06.
 The separate reported missing-image path remains undiagnosed. The phase is not marked fully complete
 while the installed UI coverage limits above remain.
+
+## Remaining installed acceptance · 2026-12-12
+
+- [x] Installed resize pass: on December 12, a native drag narrowed the scratch Files pane from
+  about 622 to 335 window points and back. Alpha stayed open; the tree collapsed at narrow width
+  and returned at the original width. AX bounds and screenshots agree.
+- [ ] Pending Save modal in the full editor: opening Beta from dirty Alpha prompted for Save.
+  Save persisted the exact Alpha edit, left Beta bytes unchanged, and opened Beta. The local
+  save completed before a pending-state snapshot, so Escape/outside-click while pending remains open.
+- [ ] CLI close with dirty main-area Files and a second Files view in the sidebar: the installed
+  CLI reused the existing main Files view instead of creating a second one. With Changes in the
+  sidebar, the exact-ID close request showed a confirmation; Cancel preserved the unsaved Beta edit,
+  disk bytes, and exact pane layout. The CLI reported a timeout, not a confirmed close or cancellation.
+  The original two-Files case remains covered by the focused regression, not by installed E2E.
+
+Native evidence: Cua Driver 0.73.7 ran against the installed app in a generated workspace. The
+scratch window and workspace were removed. An initial drag affected the shared divider while
+another workspace was active; the divider was restored to the same measured screen position before
+continuing in the scratch window. No owner file was edited. Screenshots are private and local.
 
 ## Safety review fixes · 2026-12-04
 

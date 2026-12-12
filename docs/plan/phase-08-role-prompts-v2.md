@@ -50,11 +50,14 @@ Every role prompt has these parts, in this order:
 - [x] The owner reviews the drafts: approved 2026-11-27 (D-79).
 - [x] Replace each `persona` in `role-defaults.ts`, with a test that every persona has the ten
       parts (2026-11-27, [#167](https://github.com/viko-nexus/organon/pull/167)).
-- [ ] Update each installed role: Organon never overwrites a role file the owner changed, so each
-      is updated with Settings › Agent commands › Claude › the role › **Reset to default**, one role
-      at a time.
-- [ ] Record the change in the phase 4 trial log, so the next trial compares version 1 with
-      version 2.
+- [x] **Superseded** (2026-12-12): do not reset all installed roles. Preserve owner edits and
+      validate each effective prompt in [20.6a](phase-20-rust-agent-runtime.md#how).
+- [x] **Archived, not verified** (2026-12-12): the November version-comparison trial is no longer
+      an active gate. The prompts below remain reference material.
+
+The version 2 prompts are input to [phase 20 step 6a](phase-20-rust-agent-runtime.md#how).
+The installed role reset and November trial are historical checks, not proof of migration.
+Keep owner-edited files intact; review the effective prompt when migrating each role.
 
 ## Drafts
 

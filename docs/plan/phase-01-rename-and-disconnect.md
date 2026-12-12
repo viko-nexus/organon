@@ -162,7 +162,7 @@ the host service naming the workspace. The dev build output has no upstream host
       the stub listens on a `localhost` port, inside the desktop main process, backed by the local
       SQLite database. No Docker, Postgres, Neon proxy or Redis: those only serve upstream's
       `apps/api`, which Organon does not run (D-07).
-- [ ] Keep the stopped `organon-organon-dev` Docker stack while writing the stub, to compare its
+- Historical setup note: keep the stopped `organon-organon-dev` Docker stack while writing the stub, to compare its
       answers with the real API. Remove it with `.paradev/teardown.local.sh` once step 4 is done.
 
 Done 2026-11-18 (D-15): the local account lives in `<app home>/local-identity.json` rather than
