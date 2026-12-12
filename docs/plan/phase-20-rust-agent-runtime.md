@@ -1,6 +1,9 @@
 # Phase 20 · The agent runtime moves to the Rust host
 
-**Status: approved 2026-12-12 ([D-95](../product/decisions.md#d-95--2026-12-12--the-agent-runtime-moves-to-the-rust-host)). Step 1 spike done 2026-12-12 ([D-99](../product/decisions.md#d-99--2026-12-12--the-rust-acp-client-is-hand-written-json-rpc-over-tokio-not-the-agent-client-protocol-crate)).**
+**Status (2026-12-12): [ACP spike](https://github.com/viko-nexus/organon/pull/276) done;
+[read side](https://github.com/viko-nexus/organon/pull/277) installed and
+[verified](https://github.com/viko-nexus/organon/pull/279). Step 3 transport work is in progress;
+the installed app still runs Antigravity sessions in Node.**
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
 host, for every chat, on screen or not (option A of 2026-12-12).
@@ -32,8 +35,8 @@ How each agent runs ([acpCatalogue.ts](https://github.com/viko-nexus/organon/blo
 
 ## How
 
-The phase 13 way, behind the front door: the Rust host answers a chat call when it can and hands
-the rest to host-service (`Answer::Original`), and `record`/`replay` check both answer the same.
+The Rust front door answers supported chat reads and sends other calls to host-service. Tests
+compare the plain-JSON chat tRPC responses with the Node router and exercise WebSocket fallback.
 A session is owned by one host from start to end, so a session never moves between hosts
 mid-turn.
 
@@ -57,8 +60,20 @@ mid-turn.
      These snapshots reflect different workloads and do not establish a performance trend.
 3. [ ] **New sessions in Rust** for the native-ACP agents (Gemini, OpenCode, Antigravity): launch,
    prompt, stream, cancel, close, with host-service still serving the others.
+   - [x] Extract the ACP stdio transport and reuse it in the spike. Four subprocess tests cover
+     two turns, cancel, permission refusal, EOF, and an interrupted pipe write. The transport
+     is not yet used by the front door.
+   - [ ] Reserve ownership before returning a session ID; persist it for restart and route both
+     plain-JSON tRPC and WebSocket by owner. Audit the direct Node callers in CLI session and
+     pane-close routes, and prevent Node startup recovery from settling Rust-owned journals.
+   - [ ] Use the existing workspace and Antigravity launch settings, preserve approval semantics,
+     and implement the journal, turn lifecycle, and live stream. Only use Node fallback before
+     a Rust session is accepted; never retry a Rust-owned mutation on Node.
+   - [ ] Verify two real Antigravity turns, reconnect, cancel, and Node fallback before cutover.
+     The 2026-12-12 transport smoke returned `OK` on the first turn; the second hit the account
+     quota despite returning `stopReason: end_turn`. This is not a two-turn pass.
 4. [ ] **Claude, Codex and Pi** through their translators.
-5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 6 are
+5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
 6a. [ ] **Agents take effect in chats (phase 19 step 8 rest, D-98):** an agent's Instructions

@@ -4,6 +4,7 @@
 //! to the original host-service behind it. `record` checks both answer the same, and `effects`
 //! that both change the same rows, files and events.
 
+pub mod acp_stdio;
 pub mod bridge;
 mod chat_db;
 mod chat_reads;

@@ -1,8 +1,8 @@
 # Phase 13 · Rust host: finish the port and retire the Node host-service
 
-> **2026-12-12, D-95:** the agent runtime no longer stays TypeScript; it moves to the Rust host in
-> [phase 20](phase-20-rust-agent-runtime.md). Lines below that keep `chat-runtime` in its own
-> TypeScript process are replaced by that, except the ACP translators of Claude, Codex and Pi.
+The [phase 20 plan](phase-20-rust-agent-runtime.md) is authoritative for chat and agent execution
+(D-95). The Rust read side is installed ([#277](https://github.com/viko-nexus/organon/pull/277));
+Node still owns live sessions and writes. The port map tracks what can still reach Node.
 
 Status: **approved 2026-11-26** ("setuju semua, lanjut wave 3"), with the four open points below
 as recommended ([D-78](../product/decisions.md)). Wave 3 survey done, and the owner
@@ -69,21 +69,21 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
      `settings.branchPrefix.gitInfo`. For these three, first check which server each reaches
      (hard rule 1).
 4. **Wave 6: agents.**
-   - `chat-runtime` moves out of host-service into its own TypeScript process, started by the
-     desktop and driven by the Rust host.
-   - Then `agents`, `agentJobs`, `terminalAgents`, `agentTooling`, `usage`, `linkPreview`,
-     `sessions` and `/chat-v3`.
+   - [Phase 20](phase-20-rust-agent-runtime.md) moves `chat-runtime` into Rust. Packaged ACP
+     translators stay as Node child processes.
+   - Track the other agent-facing routes (`agents`, `agentJobs`, `terminalAgents`, `agentTooling`,
+     `usage`, `linkPreview`, `sessions`) independently in the [coverage map](../../app-rs/MAP.md).
 5. **Cloud-only code.** `sandbox`, `teleport`, `mobile` and `/desktop` are checked for whether
    Organon's UI reaches them. Each is listed with evidence and left out only with the owner's yes
    (D-58).
-6. **Milestone B: a second trial.** Every call is answered in Rust except the agent runtime's.
-   Three working days, with Milestone A's criteria:
+6. **Milestone B: a second trial.** Start after the Rust agent runtime no longer needs the
+   TypeScript chat runtime. Three working days, with Milestone A's criteria:
    - no 5xx or panic;
    - no freeze;
    - memory measured;
    - a fallback rate near 0%.
 7. **Retire host-service.**
-   - The desktop starts the Rust host and the agent runtime only.
+   - The desktop starts the Rust host, which owns the agent runtime.
    - The ported TypeScript code is deleted from `app/packages/host-service`.
    - The tRPC router types stay as the contract the UI, the CLI and `workspace-client` compile
      against (open point A).
@@ -155,7 +155,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   scratch copies only (D-59).
 - **Wave 4 terminals.** The pty daemon keeps terminals alive across restarts, and a mistake there
   ends running agents and shells. 4b gets its own E2E with long-running terminals.
-- **Wave 6 process split.** Moving `chat-runtime` out of host-service changes how chats start and
+- **Agent runtime migration.** Moving `chat-runtime` into Rust changes how chats start and
   stop. It is tested with every agent the owner uses before Milestone B.
 - **The Mac's memory.** The desktop's `tsc` peaks near 5 GB (AGENTS.md), and `cargo` builds are
   heavy too. One heavy build at a time.

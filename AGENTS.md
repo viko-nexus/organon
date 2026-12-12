@@ -7,20 +7,17 @@ for our own use only and is never sold or distributed.
 
 This file is the working procedure for every coding agent and for people. `CLAUDE.md` imports it.
 
-**Status (2026-11-18): phase 1 done.** Organon builds and runs under its own name beside the
-official upstream app, signs in locally and calls no upstream server (hard rules 1 and 6). It is a
-hard fork (D-14); the code lives in `app/`.
+**Current status (2026-12-12).** The installed Organon app runs the Rust front door in place.
+[Phase 20](docs/plan/phase-20-rust-agent-runtime.md) steps 1 and 2 are done: the
+[ACP spike](https://github.com/viko-nexus/organon/pull/276) and the
+[read-side cutover](https://github.com/viko-nexus/organon/pull/277). Node still owns agent
+execution, chat writes, and live subscriptions. The next implementation is
+[native ACP sessions, starting with Antigravity](docs/plan/phase-20-rust-agent-runtime.md#step-3-execution-order).
 
-**Phase 2, local automations, done 2026-11-18** in [#4](https://github.com/viko-nexus/organon/pull/4) (D-18).
-**Phase 3, remote access (D-19), merged 2026-11-18** in [#8](https://github.com/viko-nexus/organon/pull/8):
-Screen Sharing over Cloudflare Mesh or Tailscale; a session from a second device is still to be
-tested. **Phase 4, role agents (D-20), in trial**: five roles merged in
-[#9](https://github.com/viko-nexus/organon/pull/9), tried on real work 2026-11-19 to 2026-11-26
-([docs/plan/phase-04-role-agents.md](docs/plan/phase-04-role-agents.md)). Project folders in the sidebar
-are done (D-16). Phase 1's record
-is [docs/plan/phase-01-rename-and-disconnect.md](docs/plan/phase-01-rename-and-disconnect.md). The
-roadmap is [docs/plan/phase-00-roadmap.md](docs/plan/phase-00-roadmap.md) and decisions are logged in
-[docs/product/decisions.md](docs/product/decisions.md).
+[Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
+Agents page and chat panel. The five [terminal roles](roles/README.md) remain until Instructions,
+Rules and role migration land in phase 20 step 6a. For open work, use the
+[roadmap](docs/plan/phase-00-roadmap.md) and the [decision log](docs/product/decisions.md).
 
 ---
 
@@ -30,7 +27,7 @@ roadmap is [docs/plan/phase-00-roadmap.md](docs/plan/phase-00-roadmap.md) and de
 |---|---|
 | `app/` | Application source: a Bun + Turborepo monorepo (Electron desktop, host service, CLI, packages). |
 | `app/AGENTS.md`, `app/CLAUDE.md` | Code conventions for inside `app/`, inherited from upstream. |
-| `app-rs/` | Organon Next, the Rust + TypeScript rebuild beside `app/` (D-55 to D-57): a Cargo workspace, starting with the host in `crates/host`. |
+| `app-rs/` | The in-place Rust host behind the front door: a Cargo workspace with the host in `crates/host` (D-78, D-95). |
 | `docs/` | Plans, decisions, research, technical notes. Index: [docs/README.md](docs/README.md). The rebuild's docs are in `docs/app-rs/`. |
 
 ## Hard rules

@@ -1,8 +1,9 @@
 # Phase 14 · Owner review findings, 2026-12-01
 
-The owner's review rounds on 2026-12-01 gave eleven items, approved the same day ("setuju",
-"oke"). Items 1 to 5 are UI fixes that ship in one build and install; items 6 to 11 follow in
-this order. Decision for item 1: [D-83](../product/decisions.md).
+The owner's original findings were addressed in [the UI fixes](https://github.com/viko-nexus/organon/pull/181)
+and follow-ups, through [the idle-agent check](https://github.com/viko-nexus/organon/pull/187).
+The live cache guard and per-provider agent resume checks remain open. Decision for item 1:
+[D-83](../product/decisions.md).
 
 ## Findings
 

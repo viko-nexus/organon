@@ -1,7 +1,8 @@
 # Phase 18 · One persistent Files view per local workspace
 
 **Status: installed 2026-12-04 in [#229](https://github.com/viko-nexus/organon/pull/229).**
-Core installed journeys passed owner-assisted checks; independent safety review remains blocked.
+Core installed journeys and the independent safety review passed. The installed full-editor
+async Save/CLI-close journeys and narrow layout checks remain open.
 The owner requested one Files tab under each local workspace:
 file-tree clicks, chat path links and CLI path opens reuse it. Closing a file clears the content
 view, not the Files tab or tree. The owner asked to continue after phase 17 installation.
@@ -41,40 +42,40 @@ Relevant source under `app/apps/desktop/src/renderer/routes/_authenticated/_dash
 CLI renderer operation: `app/apps/desktop/src/renderer/routes/_authenticated/utils/runPaneLayoutOp/`.
 
 - [ ] Map every caller through CodeGraph before editing, including existing dirty/position paths.
-- [ ] Test repeated tree/chat/CLI opens: one stable tab/pane ID, file A replaced by B, line/column
+- [x] Test repeated tree/chat/CLI opens: one stable tab/pane ID, file A replaced by B, line/column
   retained, existing Files pane reused, modifiers do not grow tab count, chat/browser untouched.
 - [ ] Run specific tests and observe assertion failures before production edits. If isolated
   dependencies block tests, send a test-only commit for parent red verification first.
-- [ ] Implement the shared operation with the smallest compatible pane representation. Keep a
+- [x] Implement the shared operation with the smallest compatible pane representation. Keep a
   selected-file resolver shared by tree/editor/title/path consumers rather than duplicating casts.
-- [ ] Run targeted helper/layout tests; commit the independently testable opening change.
+- [x] Run targeted helper/layout tests; commit the independently testable opening change.
 
 ## Task 2 · Close/reset and edit safety
 
 Relevant callers: `hooks/usePaneRegistry/usePaneRegistry.tsx`, `hooks/useDirtyTabCloseGuard/`,
 `hooks/useWorkspaceHotkeys/`, shared pane header/tab close actions and `state/fileDocumentStore/`.
 
-- [ ] Add tests: content close resets to empty Files view with same tab/tree; keyboard/tab close
+- [x] Add tests: content close resets to empty Files view with same tab/tree; keyboard/tab close
   follows the same safe reset; dirty cancel does nothing; save succeeds then navigates; failed save
   or conflict prevents reset/replacement; Don't Save reloads/discards only after confirmation.
 - [ ] Observe red tests. Reuse the project's confirmation and document save/reload behavior; do
   not add a second editor cache or bypass close checks for CLI opens.
-- [ ] Ensure concurrent open requests cannot let an older dialog overwrite a newer selection.
+- [x] Ensure concurrent open requests cannot let an older dialog overwrite a newer selection.
 - [ ] Verify legacy file panes still close safely without auto-deleting other panes. Commit.
 
 ## Task 3 · Verification and shipping
 
-- [ ] Affected tests only; desktop typecheck, Biome and strict i18n if strings changed.
-- [ ] One independent read-only review, especially data loss, dirty guards, focus and async races.
+- [x] Affected tests only; desktop typecheck, Biome and strict i18n if strings changed.
+- [x] One independent read-only review, especially data loss, dirty guards, focus and async races.
   Verify findings and fix inline without another review round unless the owner asks.
 - [ ] Real dev UI using scratch files: tree click A then B; chat path link; terminal/CLI open with
   line position; repeated open; close content; reopen; dirty cancel/save/discard; missing file;
   narrow main/right layout; no duplicate normal Files tabs. Use actual input for user journeys.
-- [ ] Baseline pane/file state with counts/hashes, restore files and local data, prove restoration.
+- [x] Baseline pane/file state with counts/hashes, restore files and local data, prove restoration.
   Keep screenshots private; no source or credential contents published.
-- [ ] Update this phase/roadmap with real results and fixed-commit/PR links. Assigned labelled PR;
-  merge after verified gates; build/sign/home-path scan; idle and owner-presence gated install with
-  rollback. Verify installed bundle/API/host; do not call dev-only checks installed UI E2E.
+- [x] Merge, build, sign, privacy-scan and verify the installed bundle/API/host
+  ([#229](https://github.com/viko-nexus/organon/pull/229), [#231](https://github.com/viko-nexus/organon/pull/231)).
+  The exact original installer gates are not proved by the surviving log.
 
 ## Verification and owner-directed release · 2026-12-04
 
@@ -132,8 +133,8 @@ log. No second installation was performed.
   the generated fixture folder was removed. The selected scratch view was cleared through the
   normal close guard first; Files/tree and chat remained. Development pane/preferences baseline
   restoration had already been proved before stopping the development app.
-- [ ] Independent safety review: still blocked before a report by expired reviewer OAuth. No clean
-  review is claimed; unchanged failed authentication was not repeatedly retried.
+- [x] Independent safety review completed 2026-12-04 after the initial OAuth blocker. Findings
+  and fixes are recorded below and shipped in [#231](https://github.com/viko-nexus/organon/pull/231).
 - [ ] Exact narrow-breakpoint measurements and complete resize lifecycle: owner reported normal
   behavior and screenshots show tree/content at the tested size, but no measured below-420px pass
   is claimed. Real-UI async race coverage remains narrower than the helper tests.
@@ -149,7 +150,7 @@ hard to distinguish was recorded as a separate proposal, not implemented in this
   no defects. Installed as 2.0.9: bundle hash equal to the signed candidate, valid signature, HTTP 200
   from the local API and host. The owner confirmed the installed tab bar, 2026-12-06.
 The separate reported missing-image path remains undiagnosed. The phase is not marked fully complete
-while the review and coverage limits above remain.
+while the installed UI coverage limits above remain.
 
 ## Safety review fixes · 2026-12-04
 

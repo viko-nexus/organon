@@ -143,7 +143,7 @@ React with `@organon/ui` and every host part in Rust.
 Host steps are Rust (D-91). Each step gets its tests and one review round; each UI step is checked
 in the dev app.
 
-**A. Agents and fallback (host)** (since D-95, steps 2 to 6 are built in the Rust agent runtime
+**A. Agents and fallback (host)** (since D-95, steps 2 to 5 are built in the Rust agent runtime
 of [phase 20](phase-20-rust-agent-runtime.md), its step 5)
 1. [x] (2026-12-12, [#258](https://github.com/viko-nexus/organon/pull/258); chat binding and seeding moved to step 2) Agent store in the Rust host: `name`, `title`, `description`, provider, model, effort, account,
    `backupModels {automatic, order ≤ 8}`, `access`, `busyMessageMode`; a default agent whose order is
@@ -177,17 +177,24 @@ of [phase 20](phase-20-rust-agent-runtime.md), its step 5)
 - Nothing changes on screen yet; the fallback still runs the old way until step 2.
 
 **B. Settings design**
-6. [ ] (icons and the Agents group done 2026-12-12, [#264](https://github.com/viko-nexus/organon/pull/264); the row components come with the pages that use them, steps 7 and 8) Greek icon set and settings shell: the style, the nav icons (Providers, Agents, Memory,
-   Skills), an **Agents** nav group, React versions of OpenBot's link group, link row, nav row,
-   detail header and breadcrumb.
+6. [ ] **Settings shell.**
+   - [x] Greek icons and Agents navigation group, 2026-12-12 ([#264](https://github.com/viko-nexus/organon/pull/264)).
+   - [ ] Confirm the full shared settings component set (link group/row, nav row, detail header,
+     breadcrumb); the shipped pages do not by themselves verify that whole set.
 7. [x] (first part 2026-12-12, [#265](https://github.com/viko-nexus/organon/pull/265): the list with Connected / Other and search, a page per provider with its accounts; second part 2026-12-12, [#266](https://github.com/viko-nexus/organon/pull/266): Runtime (CLI path, version, floor, fix command, answered by the Rust host as `providers.diagnostics`) and Models cards; removing an account already sits on the page, so delete comes with custom providers; third part 2026-12-12, [#268](https://github.com/viko-nexus/organon/pull/268): custom providers (Claude Code with an Anthropic-compatible endpoint, key in the macOS Keychain, D-96) with add and remove, and 9Router in that list; default provider row and fallback switch removal: [#269](https://github.com/viko-nexus/organon/pull/269)) Providers page: list (default provider, Connected / Other, search, status) and detail
    (accounts, diagnostics, models, use, delete), reusing today's usage data; custom providers and
    where 9Router goes.
-8. [ ] (first part 2026-12-12, [#272](https://github.com/viko-nexus/organon/pull/272): Settings › Agents with name, title, description, Brain = provider, model and effort, create and delete; Instructions and Rules remain in [phase 20 step 6a](phase-20-rust-agent-runtime.md#how); third part 2026-12-12, [#274](https://github.com/viko-nexus/organon/pull/274): Backup models with "Ask before switching" in the agent panel, used by that agent's chats at a usage limit; second part 2026-12-12, [#273](https://github.com/viko-nexus/organon/pull/273): "Chat with an agent" in a chat's title menu opens a new chat on the agent's provider, model and effort, named after it, and "Agent settings" opens the same panel beside that chat) Agents page and side panel (both, D-93), one shared component: list, avatar, Name/Title/Description, **Brain** picker, **Backup
-   models** subpage with Ask first (replaces the global fallback setting), Instructions view/edit,
-   Rules rows Organon can honour, Delete. Phase 4 roles become agents.
+8. **Agents page and shared chat panel (D-93).**
+   - [x] Agent list, avatar, Name/Title/Description, Brain picker, create and delete, 2026-12-12
+     ([#272](https://github.com/viko-nexus/organon/pull/272)).
+   - [x] Chat title actions: Chat with an agent and Agent settings, 2026-12-12
+     ([#273](https://github.com/viko-nexus/organon/pull/273)).
+   - [x] Per-agent backup models with Ask before switching, 2026-12-12
+     ([#274](https://github.com/viko-nexus/organon/pull/274)).
+   - **Moved, not done:** Instructions, Rules and migration of the five terminal roles are tracked
+     in [phase 20 step 6a](phase-20-rust-agent-runtime.md#how). Do not count them as shipped.
 
-### Proposal: the phase 4 roles become agents (2026-12-12, for the owner to decide)
+### Decided: the phase 4 roles become agents in phase 20 (2026-12-12)
 
 Today (D-20) the five roles (Developer, Product, Business Analyst, Tester, Deployer) are Claude
 Code agents: an agent file `~/.claude/agents/<role>.md` (instructions), a rules file
@@ -226,7 +233,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
 
 **D. Later**
 12. [ ] Account pools (Fill first / Spread) and usage-read pacing.
-13. [ ] Delegation: moved to [phase 21](phase-21-team-chat.md), team chat (D-97).
+13. **Moved, not done:** Delegation is tracked in [phase 21](phase-21-team-chat.md), team chat (D-97).
 
 Not planned: a per-agent memory layer (D-91 item 4); OpenBot's marketplace service.
 

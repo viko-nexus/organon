@@ -7,7 +7,7 @@ moves chat reads before it moves agent processes. Electron and React stay in `ap
 | Doc | What it holds |
 |---|---|
 | [analysis.md](analysis.md) | What the code is made of, measured with rust-anything, and which features are safe in Rust, need a spike, or have no equivalent in WebKit. |
-| [host-port-plan.md](host-port-plan.md) | How host-service moves to Rust behind a front door, wave by wave, each wave proved by recording the original and replaying against Rust. Wave 0 is done. |
+| [host-port-plan.md](host-port-plan.md) | How host-service moves to Rust behind a front door, wave by wave, each wave checked against the original. Current progress is in [phase 13](../plan/phase-13-rust-host-cleanup.md) and the [coverage map](../../app-rs/MAP.md). |
 | [milestone-a.md](milestone-a.md) | Organon running on the Rust front door: the risks closed before going live, the launcher, and a three-day trial. |
 | [spike-host-service.md](spike-host-service.md) | The first spike: workspaces, refs, watchers and events in Rust, measured beside Organon's host-service (about 4.4 MB against 195 to 267 MB, for a slice of the work). |
 | [browser-engine.md](browser-engine.md) | How Chromium stays inside the app with the browser pane, agent control and extensions: Tauri, CEF and Electron compared. Recommends a thin Electron shell with a Rust core. |
@@ -17,7 +17,10 @@ Decisions: [D-55](../product/decisions.md#d-55--2026-11-22--a-rust--typescript-r
 [D-57](../product/decisions.md#d-57--2026-11-22--organon-next-is-an-electron-shell-with-a-rust-core)
 and [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 
-## Name and ids
+## Historical name and ids proposal
+
+[D-78](../product/decisions.md) superseded the separate-app rollout below. The installed app
+keeps the Organon name and data directory; `organon-next-host` is its bundled host binary.
 
 Decided by the owner on 2026-11-22 (D-57): "Organon Next".
 
