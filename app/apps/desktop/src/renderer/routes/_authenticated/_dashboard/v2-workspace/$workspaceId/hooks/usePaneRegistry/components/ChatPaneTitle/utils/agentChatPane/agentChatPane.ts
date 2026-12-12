@@ -11,10 +11,13 @@ export function agentChatPane(
 		AgentProfile,
 		"id" | "name" | "provider" | "model" | "reasoningEffort"
 	>,
-	configs: ReadonlyArray<Pick<HostAgentConfig, "id" | "presetId">>,
+	configs: ReadonlyArray<Pick<HostAgentConfig, "id" | "presetId" | "parentId">>,
 	fallback: { id: string; configId?: string },
 ): { titleOverride: string; data: ChatPaneData } {
-	const config = configs.find((entry) => entry.id === profile.provider);
+	// A role is not a provider, even if its id was saved as one.
+	const config = configs.find(
+		(entry) => entry.id === profile.provider && !entry.parentId,
+	);
 	const agent = config
 		? { id: config.presetId, configId: config.id }
 		: fallback;

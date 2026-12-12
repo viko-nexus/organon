@@ -12,9 +12,12 @@ import {
 
 /** "Chat with an agent": the agents of Settings › Agents, each opening a new chat for it. */
 export function AgentChatMenuItems({
+	disabled,
 	hostUrl,
 	onSelect,
 }: {
+	/** While the providers are not read yet, an agent's provider cannot be found. */
+	disabled: boolean;
 	hostUrl: string | null;
 	onSelect: (agent: AgentProfile) => void;
 }) {
@@ -28,7 +31,11 @@ export function AgentChatMenuItems({
 				{t({ message: "Chat with an agent" })}
 			</DropdownMenuLabel>
 			{agents.map((agent) => (
-				<DropdownMenuItem key={agent.id} onSelect={() => onSelect(agent)}>
+				<DropdownMenuItem
+					key={agent.id}
+					disabled={disabled}
+					onSelect={() => onSelect(agent)}
+				>
 					<AgentAvatar
 						id={agent.id}
 						name={agent.name}

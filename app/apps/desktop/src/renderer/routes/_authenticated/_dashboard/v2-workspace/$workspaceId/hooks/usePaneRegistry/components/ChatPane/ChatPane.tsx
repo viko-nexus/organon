@@ -259,6 +259,9 @@ export function ChatPane({
 						...(chatModelId ? { chatModelId } : {}),
 						...(chatEffortId ? { chatEffortId } : {}),
 						...(chatModeId ? { chatModeId } : {}),
+						...(latest.current.agentProfileId
+							? { agentProfileId: latest.current.agentProfileId }
+							: {}),
 						pendingPrompt: prompt,
 					}),
 				);

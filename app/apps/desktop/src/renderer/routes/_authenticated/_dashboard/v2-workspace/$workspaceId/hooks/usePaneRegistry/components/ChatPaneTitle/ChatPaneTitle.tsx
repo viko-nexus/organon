@@ -112,6 +112,9 @@ export function ChatPaneTitle({
 						terminalId: crypto.randomUUID(),
 						sessionId: null,
 						agent: freshChatAgent({ id: agentId, configId: agentConfigId }),
+						...(data.agentProfileId
+							? { agentProfileId: data.agentProfileId }
+							: {}),
 					} satisfies ChatPaneData,
 				},
 			],
@@ -245,6 +248,7 @@ export function ChatPaneTitle({
 							</DropdownMenuItem>
 							{agentId && (
 								<AgentChatMenuItems
+									disabled={!agentConfigs}
 									hostUrl={hostUrl}
 									onSelect={openAgentChat}
 								/>
