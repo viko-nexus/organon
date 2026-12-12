@@ -939,6 +939,9 @@ msgstr "{used} de {size} tokens"
 msgid "{used} used"
 msgstr "{used} usado"
 
+msgid "{value} (not available)"
+msgstr "{value} (no disponible)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "Límite {windowLabel}: {percent} usado"
 
@@ -1492,6 +1495,9 @@ msgstr "Agentes"
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Los agentes no pueden acceder a las herramientas de {0}"
+
+msgid "Agents could not be loaded."
+msgstr "No se pudieron cargar los agentes."
 
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Agentes que se ejecutan en {providerLabel}; se eligen con la flecha junto a {providerLabel} en la barra del espacio de trabajo. Elige dónde se ejecuta un agente en su propia página."
@@ -2188,6 +2194,9 @@ msgstr "Negrita"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "GB-horas compradas restantes: {prepaid}"
+
+msgid "Brain"
+msgstr "Cerebro"
 
 msgid "Branch"
 msgstr "Rama"
@@ -4281,6 +4290,7 @@ msgstr "¿Eliminar \"{projectName}\"?"
 msgid "Delete “{title}”?"
 msgstr "¿Eliminar “{title}”?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "¿Eliminar {0}?"
@@ -6755,6 +6765,9 @@ msgstr "Su propia rama y su propia copia de los archivos"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "Sus plugins aparecen cuando termina la sincronización."
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "Se eliminan sus ajustes. Los chats que ya hizo se mantienen."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Sus espacios de trabajo y terminales no estarán disponibles hasta que se reinicie: usa el menú de la bandeja de Organon > Host Service > Reiniciar."
@@ -13134,6 +13147,10 @@ msgstr "Predeterminado del tema"
 msgid "Theme file too large"
 msgstr "El archivo de tema es demasiado grande"
 
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "Estos agentes no se pudieron leer y no se muestran: {0}"
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Están enlazados por rama base, así que cada uno se fusiona en el que tiene debajo. Un stack de GitHub los fusiona en un solo paso."
 
@@ -13534,6 +13551,9 @@ msgstr "Umbral"
 
 msgid "Tip"
 msgstr "Consejo"
+
+msgid "Title"
+msgstr "Título"
 
 msgid "To"
 msgstr "A"

@@ -933,6 +933,9 @@ msgstr "{used} з {size} токенів"
 msgid "{used} used"
 msgstr "Використано {used}"
 
+msgid "{value} (not available)"
+msgstr "{value} (недоступно)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "Ліміт «{windowLabel}»: використано {percent}"
 
@@ -1486,6 +1489,9 @@ msgstr "Агенти"
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Агенти не мають доступу до інструментів {0}"
+
+msgid "Agents could not be loaded."
+msgstr "Не вдалося завантажити агентів."
 
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Агенти, що працюють у {providerLabel}; вибираються стрілкою поруч із {providerLabel} на панелі робочого простору. Де працює агент, вибирається на його сторінці."
@@ -2182,6 +2188,9 @@ msgstr "Жирний"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "Залишок куплених ГБ-годин: {prepaid}"
+
+msgid "Brain"
+msgstr "Мозок"
 
 msgid "Branch"
 msgstr "Гілка"
@@ -4275,6 +4284,7 @@ msgstr "Видалити «{projectName}»?"
 msgid "Delete “{title}”?"
 msgstr "Видалити «{title}»?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "Видалити {0}?"
@@ -6749,6 +6759,9 @@ msgstr "Власна гілка й власна копія файлів"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "Його плагіни з'являться, коли синхронізація завершиться."
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "Його налаштування видаляються. Уже проведені чати залишаються."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Його робочі простори й термінали недоступні, доки він не перезапуститься. Скористайтеся меню Organon у треї > Host Service > Перезапустити."
@@ -13128,6 +13141,10 @@ msgstr "Як у темі"
 msgid "Theme file too large"
 msgstr "Файл теми завеликий"
 
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "Цих агентів не вдалося прочитати, їх не показано: {0}"
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Вони пов'язані базовою гілкою, тож кожен зливається в той, що нижче. Стек GitHub зливає їх за один крок."
 
@@ -13528,6 +13545,9 @@ msgstr "Поріг"
 
 msgid "Tip"
 msgstr "Порада"
+
+msgid "Title"
+msgstr "Посада"
 
 msgid "To"
 msgstr "Куди"

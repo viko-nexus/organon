@@ -939,6 +939,9 @@ msgstr "{used} of {size} tokens"
 msgid "{used} used"
 msgstr "{used} used"
 
+msgid "{value} (not available)"
+msgstr "{value} (not available)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} limit {percent} used"
 
@@ -1492,6 +1495,9 @@ msgstr "Agents"
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Agents cannot reach {0}'s tools"
+
+msgid "Agents could not be loaded."
+msgstr "Agents could not be loaded."
 
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
@@ -2188,6 +2194,9 @@ msgstr "Bold"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "Bought GB-hours left: {prepaid}"
+
+msgid "Brain"
+msgstr "Brain"
 
 msgid "Branch"
 msgstr "Branch"
@@ -4281,6 +4290,7 @@ msgstr "Delete \"{projectName}\"?"
 msgid "Delete “{title}”?"
 msgstr "Delete “{title}”?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "Delete {0}?"
@@ -6755,6 +6765,9 @@ msgstr "Its own branch and copy of the files"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "Its plugins appear when the sync finishes."
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "Its settings are removed. Chats it already ran stay as they are."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
@@ -13134,6 +13147,10 @@ msgstr "Theme default"
 msgid "Theme file too large"
 msgstr "Theme file too large"
 
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "These agents could not be read and are not shown: {0}"
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 
@@ -13534,6 +13551,9 @@ msgstr "Threshold"
 
 msgid "Tip"
 msgstr "Tip"
+
+msgid "Title"
+msgstr "Title"
 
 msgid "To"
 msgstr "To"

@@ -939,6 +939,9 @@ msgstr "{used} / {size} token"
 msgid "{used} used"
 msgstr "{used} kullanıldı"
 
+msgid "{value} (not available)"
+msgstr "{value} (kullanılamıyor)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} sınırı: {percent} kullanıldı"
 
@@ -1492,6 +1495,9 @@ msgstr "Ajanlar"
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Ajanlar {0} araçlarına erişemiyor"
+
+msgid "Agents could not be loaded."
+msgstr "Ajanlar yüklenemedi."
 
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "{providerLabel} üzerinde çalışan ajanlar; çalışma alanı çubuğunda {providerLabel} yanındaki oktan seçilir. Bir ajanın nerede çalışacağını kendi sayfasında seçin."
@@ -2188,6 +2194,9 @@ msgstr "Kalın"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "Kalan satın alınmış GB-saat: {prepaid}"
+
+msgid "Brain"
+msgstr "Beyin"
 
 msgid "Branch"
 msgstr "Dal"
@@ -4281,6 +4290,7 @@ msgstr "\"{projectName}\" silinsin mi?"
 msgid "Delete “{title}”?"
 msgstr "“{title}” silinsin mi?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "{0} silinsin mi?"
@@ -6755,6 +6765,9 @@ msgstr "Kendi dalı ve dosyaların kendi kopyası"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "Eklentileri eşitleme bitince görünür."
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "Ayarları kaldırılır. Daha önce yürüttüğü sohbetler kalır."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Yeniden başlayana kadar çalışma alanları ve terminalleri kullanılamaz. Organon tepsi menüsünde Host hizmeti > Yeniden başlat yolunu kullanın."
@@ -13134,6 +13147,10 @@ msgstr "Tema varsayılanı"
 msgid "Theme file too large"
 msgstr "Tema dosyası çok büyük"
 
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "Bu ajanlar okunamadı ve gösterilmiyor: {0}"
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Bunlar temel dal üzerinden bağlı, bu yüzden her biri altındakine birleştirilir. Bir GitHub stack'i hepsini tek adımda birleştirir."
 
@@ -13534,6 +13551,9 @@ msgstr "Eşik"
 
 msgid "Tip"
 msgstr "İpucu"
+
+msgid "Title"
+msgstr "Unvan"
 
 msgid "To"
 msgstr "Hedef"

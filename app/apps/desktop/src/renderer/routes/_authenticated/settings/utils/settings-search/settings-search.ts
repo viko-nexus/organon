@@ -69,6 +69,7 @@ export const SETTING_ITEM_ID = {
 	MAIL_NOTIFICATIONS: "mail-notifications",
 	MAIL_IMAGES: "mail-images",
 	MEMORY_ENTRIES: "memory-entries",
+	AGENT_PROFILES: "agent-profiles",
 	SERVERS_ENABLE: "servers-enable",
 	SERVERS_LIST: "servers-list",
 
@@ -1120,6 +1121,14 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		description:
 			"Images from the internet can tell the sender you opened their email",
 		keywords: ["mail", "email", "images", "tracking", "privacy", "remote"],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENT_PROFILES,
+		section: "agentProfiles",
+		title: "Agents",
+		description:
+			"Each agent's name, title, description, provider, model and effort",
+		keywords: ["agent", "agents", "brain", "model", "effort", "persona"],
 	},
 	{
 		id: SETTING_ITEM_ID.MEMORY_ENTRIES,

@@ -939,6 +939,9 @@ msgstr "{used} / {size} 个 token"
 msgid "{used} used"
 msgstr "已使用 {used}"
 
+msgid "{value} (not available)"
+msgstr "{value}(不可用)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} 限额：已使用 {percent}"
 
@@ -1492,6 +1495,9 @@ msgstr "智能体"
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "智能体无法访问 {0} 的工具"
+
+msgid "Agents could not be loaded."
+msgstr "无法加载智能体。"
 
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "在 {providerLabel} 上运行的代理，可在工作区栏中 {providerLabel} 旁的箭头里选择。在代理自己的页面上选择它在哪里运行。"
@@ -2188,6 +2194,9 @@ msgstr "加粗"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "已购 GB 小时剩余：{prepaid}"
+
+msgid "Brain"
+msgstr "大脑"
 
 msgid "Branch"
 msgstr "分支"
@@ -4281,6 +4290,7 @@ msgstr "删除“{projectName}”？"
 msgid "Delete “{title}”?"
 msgstr "删除“{title}”？"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "删除{0}？"
@@ -6755,6 +6765,9 @@ msgstr "独立的分支和文件副本"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "同步完成后，其插件会显示出来。"
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "其设置会被删除。已运行的聊天保持不变。"
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "在它重启之前，其工作区和终端都不可用，请使用Organon托盘菜单 > 主机服务 > 重启。"
@@ -13134,6 +13147,10 @@ msgstr "主题默认值"
 msgid "Theme file too large"
 msgstr "主题文件过大"
 
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "无法读取以下智能体,未显示:{0}"
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "它们通过基础分支相连，因此每一个都会合并到它下面的那一个。GitHub 堆栈可一步合并全部。"
 
@@ -13534,6 +13551,9 @@ msgstr "阈值"
 
 msgid "Tip"
 msgstr "提示"
+
+msgid "Title"
+msgstr "头衔"
 
 msgid "To"
 msgstr "到"

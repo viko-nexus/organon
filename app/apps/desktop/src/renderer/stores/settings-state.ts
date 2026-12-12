@@ -14,6 +14,7 @@ export type SettingsSection =
 	| "servers"
 	| "usage"
 	| "providers"
+	| "agentProfiles"
 	| "keyboard"
 	| "behavior"
 	| "browser"

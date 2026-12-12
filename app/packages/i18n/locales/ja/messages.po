@@ -939,6 +939,9 @@ msgstr "{size} トークン中 {used}"
 msgid "{used} used"
 msgstr "{used} 使用済み"
 
+msgid "{value} (not available)"
+msgstr "{value}(利用できません)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} の上限: {percent} 使用済み"
 
@@ -1492,6 +1495,9 @@ msgstr "エージェント"
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "エージェントは {0} のツールにアクセスできません"
+
+msgid "Agents could not be loaded."
+msgstr "エージェントを読み込めませんでした。"
 
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "{providerLabel} で動くエージェントです。ワークスペースバーの {providerLabel} の横の矢印から選びます。エージェントをどこで動かすかは、そのエージェントのページで選びます。"
@@ -2188,6 +2194,9 @@ msgstr "太字"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "購入済み GB 時間の残り: {prepaid}"
+
+msgid "Brain"
+msgstr "頭脳"
 
 msgid "Branch"
 msgstr "ブランチ"
@@ -4281,6 +4290,7 @@ msgstr "「{projectName}」を削除しますか?"
 msgid "Delete “{title}”?"
 msgstr "「{title}」を削除しますか?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "{0}を削除しますか?"
@@ -6755,6 +6765,9 @@ msgstr "独自のブランチとファイルのコピー"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "同期が完了するとプラグインが表示されます。"
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "設定が削除されます。これまでのチャットはそのまま残ります。"
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "再起動するまで、そのワークスペースとターミナルは利用できません。Organonのトレイメニューから「ホストサービス」>「再起動」を実行してください。"
@@ -13134,6 +13147,10 @@ msgstr "テーマのデフォルト"
 msgid "Theme file too large"
 msgstr "テーマファイルが大きすぎます"
 
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "これらのエージェントは読み込めないため表示されません: {0}"
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "これらはベースブランチでつながっているため、それぞれが 1 つ下のものにマージされます。GitHub スタックなら 1 回でまとめてマージできます。"
 
@@ -13534,6 +13551,9 @@ msgstr "しきい値"
 
 msgid "Tip"
 msgstr "ヒント"
+
+msgid "Title"
+msgstr "肩書き"
 
 msgid "To"
 msgstr "移動先"
