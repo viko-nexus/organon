@@ -112,6 +112,10 @@ mid-turn.
    - [x] Limit the isolated ACP child environment to basic CLI settings and trusted workspace
      metadata, 2026-12-12 ([implementation](https://github.com/viko-nexus/organon/commit/aadd01ede4bc74eb7608a533e4528552094619d2)).
      Subprocess tests verify that host credentials are not inherited. This is not full launch parity.
+     The signed [#300 build](https://github.com/viko-nexus/organon/pull/300) was installed and
+     verified at 22:19 WITA. Both bundle hashes matched, the signature passed, and the desktop API
+     and Rust chat list returned HTTP 200. The installed UI was not checked. The previous bundle is
+     kept for rollback.
    - [ ] Reuse Antigravity environment and agent settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
