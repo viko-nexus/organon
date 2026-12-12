@@ -58,3 +58,33 @@ rm -r organon.iconset
 
 `rsvg-convert` does not draw text on a path, so render the stamp in a browser or with Quick Look
 (`qlmanage -t -s 400 -o png organon-stamp.svg`).
+
+## Icons (draft, 2026-12-12)
+
+A first set of Greek-symbol interface icons for the settings pages of
+[phase 19](../plan/phase-19-openbot-agents-and-fallback.md), drawn for D-92. They follow the mark:
+one colour (`currentColor`), no fill, round line ends, on a 24 px grid with a 1.75 stroke, so they sit
+beside the Lucide utility icons the app already uses. Waiting for the owner's review.
+
+| File | Meaning | Motif |
+|---|---|---|
+| [providers.svg](icons/providers.svg) | Providers | Amphora |
+| [agents.svg](icons/agents.svg) | Agents | Corinthian helmet |
+| [memory.svg](icons/memory.svg) | Memory | Scroll |
+| [skills.svg](icons/skills.svg) | Skills | Laurel wreath |
+| [model.svg](icons/model.svg) | Model (Brain) | Owl of Athena |
+| [backup-models.svg](icons/backup-models.svg) | Backup models | Meander arrows |
+| [instructions.svg](icons/instructions.svg) | Instructions | Stele |
+| [permissions.svg](icons/permissions.svg) | Permissions | Aspis shield |
+| [advanced.svg](icons/advanced.svg) | Advanced, settings | Ionic column |
+| [usage.svg](icons/usage.svg) | Usage | Hourglass |
+| [routines.svg](icons/routines.svg) | Routines | Sundial |
+| [apps.svg](icons/apps.svg) | Apps | Temple |
+| [notify.svg](icons/notify.svg) | Notify | Salpinx (herald trumpet) |
+| [custom-provider.svg](icons/custom-provider.svg) | Custom provider | Anvil of Hephaestus |
+| [api-key.svg](icons/api-key.svg) | API key | Key with a meander bow |
+| [marketplace.svg](icons/marketplace.svg) | Marketplace | Stoa |
+| [files.svg](icons/files.svg) | Files | Pithos (storage jar) |
+
+[icons/preview.png](icons/preview.png) shows each icon at 24 px and enlarged. Plain utility glyphs
+(chevrons, plus, trash, close, search, pencil) stay Lucide, and provider logos stay their brands'.

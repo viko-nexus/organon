@@ -1898,3 +1898,20 @@ OpenBot's [NOTICE](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725
 The owner decided to go ahead.
 
 Evidence: owner's reply in chat, 2026-12-12.
+
+## D-93 · 2026-12-12 · Agent settings in two places; memory review moves to the Rust host
+
+The owner answered the round 2 questions of
+[phase 19](../plan/phase-19-openbot-agents-and-fallback.md#questions-for-the-owner-round-2-answered-2026-12-12-d-93):
+
+1. **Agent settings live in both places**: a side panel next to the chat, as OpenBot has it, and a
+   page under Settings › Agents with the list on the left and the same panel content on the right.
+   Both edit the same agent store.
+2. **A Greek icon set is drawn first** and shown to the owner before the settings pages are built
+   (draft in [docs/brand](../brand/README.md#icons-draft-2026-12-12)).
+3. **The memory review moves to the Rust host**, and skill learning is built there, not in
+   host-service's TypeScript review. This applies hard rule 7 to the review that
+   [D-89](#d-89--2026-12-06--self-learning-memory-runs-on-its-own-as-hermes-does) put in host-service;
+   its behaviour (every 10 user prompts, safety gate, approval for changes) stays.
+
+Evidence: owner's reply in chat, 2026-12-12.

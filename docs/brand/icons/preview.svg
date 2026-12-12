@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="490" viewBox="0 0 900 490" font-family="Helvetica, Arial, sans-serif"><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="16" y="26" font-size="16" fill="#16181D" font-weight="bold">Organon Greek icon set, draft 2026-12-12 (24 px grid, stroke 1.75)</text>
+<g transform="translate(43 52) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4"/><path d="M10.5 3v2.2C7.4 6.6 6.1 9.6 6.5 13c.5 4 3 7 5.5 8 2.5-1 5-4 5.5-8 .4-3.4-.9-6.4-4-7.8V3"/><path d="M10.5 6.2C8.2 5.6 6.8 7 7.3 9"/><path d="M13.5 6.2c2.3-.6 3.7.8 3.2 2.8"/><path d="M7 12.5h10"/></g>
+<g transform="translate(8 52)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4"/><path d="M10.5 3v2.2C7.4 6.6 6.1 9.6 6.5 13c.5 4 3 7 5.5 8 2.5-1 5-4 5.5-8 .4-3.4-.9-6.4-4-7.8V3"/><path d="M10.5 6.2C8.2 5.6 6.8 7 7.3 9"/><path d="M13.5 6.2c2.3-.6 3.7.8 3.2 2.8"/><path d="M7 12.5h10"/></g>
+<text x="75.0" y="140" font-size="12" text-anchor="middle" fill="#16181D">Providers</text>
+<text x="75.0" y="156" font-size="11" text-anchor="middle" fill="#6B7280">Amphora</text>
+<g transform="translate(193 52) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5h6"/><path d="M12 2.5V5"/><path d="M5 20v-8a7 7 0 0 1 14 0v8h-4"/><path d="M5 20h4"/><path d="M7.5 12.5H11V20"/><path d="M16.5 12.5H13V20"/></g>
+<g transform="translate(158 52)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5h6"/><path d="M12 2.5V5"/><path d="M5 20v-8a7 7 0 0 1 14 0v8h-4"/><path d="M5 20h4"/><path d="M7.5 12.5H11V20"/><path d="M16.5 12.5H13V20"/></g>
+<text x="225.0" y="140" font-size="12" text-anchor="middle" fill="#16181D">Agents</text>
+<text x="225.0" y="156" font-size="11" text-anchor="middle" fill="#6B7280">Corinthian helmet</text>
+<g transform="translate(343 52) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h11a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4z"/><path d="M7 16h11a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4z"/><path d="M7 8v8"/><path d="M16 8v8"/><path d="M9.5 11h4"/><path d="M9.5 13.5h4"/></g>
+<g transform="translate(308 52)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h11a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4z"/><path d="M7 16h11a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4z"/><path d="M7 8v8"/><path d="M16 8v8"/><path d="M9.5 11h4"/><path d="M9.5 13.5h4"/></g>
+<text x="375.0" y="140" font-size="12" text-anchor="middle" fill="#16181D">Memory</text>
+<text x="375.0" y="156" font-size="11" text-anchor="middle" fill="#6B7280">Scroll</text>
+<g transform="translate(493 52) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20.5C6 17.5 4.5 12.5 6 6"/><path d="M13 20.5c5-3 6.5-8 5-14.5"/><path d="M6.2 8.6c-1.6-.3-2.4-1.4-2.4-2.6 1.4 0 2.3.9 2.4 2.6z"/><path d="M6.8 12.6c-1.7 0-2.8-.9-3.1-2.1 1.5-.2 2.6.6 3.1 2.1z"/><path d="M8.6 16.2c-1.6.4-2.9-.2-3.5-1.3 1.4-.6 2.7-.2 3.5 1.3z"/><path d="M17.8 8.6c1.6-.3 2.4-1.4 2.4-2.6-1.4 0-2.3.9-2.4 2.6z"/><path d="M17.2 12.6c1.7 0 2.8-.9 3.1-2.1-1.5-.2-2.6.6-3.1 2.1z"/><path d="M15.4 16.2c1.6.4 2.9-.2 3.5-1.3-1.4-.6-2.7-.2-3.5 1.3z"/></g>
+<g transform="translate(458 52)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20.5C6 17.5 4.5 12.5 6 6"/><path d="M13 20.5c5-3 6.5-8 5-14.5"/><path d="M6.2 8.6c-1.6-.3-2.4-1.4-2.4-2.6 1.4 0 2.3.9 2.4 2.6z"/><path d="M6.8 12.6c-1.7 0-2.8-.9-3.1-2.1 1.5-.2 2.6.6 3.1 2.1z"/><path d="M8.6 16.2c-1.6.4-2.9-.2-3.5-1.3 1.4-.6 2.7-.2 3.5 1.3z"/><path d="M17.8 8.6c1.6-.3 2.4-1.4 2.4-2.6-1.4 0-2.3.9-2.4 2.6z"/><path d="M17.2 12.6c1.7 0 2.8-.9 3.1-2.1-1.5-.2-2.6.6-3.1 2.1z"/><path d="M15.4 16.2c1.6.4 2.9-.2 3.5-1.3-1.4-.6-2.7-.2-3.5 1.3z"/></g>
+<text x="525.0" y="140" font-size="12" text-anchor="middle" fill="#16181D">Skills</text>
+<text x="525.0" y="156" font-size="11" text-anchor="middle" fill="#6B7280">Laurel wreath</text>
+<g transform="translate(643 52) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5 8 8.5C6.6 10 6 12 6 14c0 4 2.7 7 6 7s6-3 6-7c0-2-.6-4-2-5.5l2-3c-2 .8-4 1.3-6 1.3S8 6.3 6 5.5z"/><circle cx="9.5" cy="12" r="2"/><circle cx="14.5" cy="12" r="2"/><path d="M11.2 14.8 12 16.2l.8-1.4"/></g>
+<g transform="translate(608 52)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5 8 8.5C6.6 10 6 12 6 14c0 4 2.7 7 6 7s6-3 6-7c0-2-.6-4-2-5.5l2-3c-2 .8-4 1.3-6 1.3S8 6.3 6 5.5z"/><circle cx="9.5" cy="12" r="2"/><circle cx="14.5" cy="12" r="2"/><path d="M11.2 14.8 12 16.2l.8-1.4"/></g>
+<text x="675.0" y="140" font-size="12" text-anchor="middle" fill="#16181D">Model (Brain)</text>
+<text x="675.0" y="156" font-size="11" text-anchor="middle" fill="#6B7280">Owl of Athena</text>
+<g transform="translate(793 52) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10.5V8h11"/><path d="m15 5 3 3-3 3"/><path d="M7 10.5h2.5"/><path d="M17 13.5V16H6"/><path d="m9 13-3 3 3 3"/><path d="M17 13.5h-2.5"/></g>
+<g transform="translate(758 52)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10.5V8h11"/><path d="m15 5 3 3-3 3"/><path d="M7 10.5h2.5"/><path d="M17 13.5V16H6"/><path d="m9 13-3 3 3 3"/><path d="M17 13.5h-2.5"/></g>
+<text x="825.0" y="140" font-size="12" text-anchor="middle" fill="#16181D">Backup models</text>
+<text x="825.0" y="156" font-size="11" text-anchor="middle" fill="#6B7280">Meander arrows</text>
+<g transform="translate(43 202) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V7.5L12 3l6 4.5V20"/><path d="M4.5 20.5h15"/><path d="M9 10.5h6"/><path d="M9 13.5h6"/><path d="M9 16.5h4"/></g>
+<g transform="translate(8 202)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V7.5L12 3l6 4.5V20"/><path d="M4.5 20.5h15"/><path d="M9 10.5h6"/><path d="M9 13.5h6"/><path d="M9 16.5h4"/></g>
+<text x="75.0" y="290" font-size="12" text-anchor="middle" fill="#16181D">Instructions</text>
+<text x="75.0" y="306" font-size="11" text-anchor="middle" fill="#6B7280">Stele</text>
+<g transform="translate(193 202) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5"/><path d="m9.8 12.1 1.6 1.6 3-3.2"/></g>
+<g transform="translate(158 202)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5"/><path d="m9.8 12.1 1.6 1.6 3-3.2"/></g>
+<text x="225.0" y="290" font-size="12" text-anchor="middle" fill="#16181D">Permissions</text>
+<text x="225.0" y="306" font-size="11" text-anchor="middle" fill="#6B7280">Aspis shield</text>
+<g transform="translate(343 202) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14"/><path d="M5 5c0 2 2.5 2.6 3 1"/><path d="M19 5c0 2-2.5 2.6-3 1"/><path d="M7 7.5h10"/><path d="M9 7.5v11"/><path d="M12 7.5v11"/><path d="M15 7.5v11"/><path d="M7 18.5h10"/><path d="M5.5 21h13"/></g>
+<g transform="translate(308 202)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14"/><path d="M5 5c0 2 2.5 2.6 3 1"/><path d="M19 5c0 2-2.5 2.6-3 1"/><path d="M7 7.5h10"/><path d="M9 7.5v11"/><path d="M12 7.5v11"/><path d="M15 7.5v11"/><path d="M7 18.5h10"/><path d="M5.5 21h13"/></g>
+<text x="375.0" y="290" font-size="12" text-anchor="middle" fill="#16181D">Advanced / Settings</text>
+<text x="375.0" y="306" font-size="11" text-anchor="middle" fill="#6B7280">Ionic column</text>
+<g transform="translate(493 202) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10"/><path d="M7 21h10"/><path d="M8 3c0 4 4 6 4 9s-4 5-4 9"/><path d="M16 3c0 4-4 6-4 9s4 5 4 9"/><path d="M10 18.5h4"/></g>
+<g transform="translate(458 202)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10"/><path d="M7 21h10"/><path d="M8 3c0 4 4 6 4 9s-4 5-4 9"/><path d="M16 3c0 4-4 6-4 9s4 5 4 9"/><path d="M10 18.5h4"/></g>
+<text x="525.0" y="290" font-size="12" text-anchor="middle" fill="#16181D">Usage</text>
+<text x="525.0" y="306" font-size="11" text-anchor="middle" fill="#6B7280">Hourglass (clepsydra)</text>
+<g transform="translate(643 202) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="m12 18 3.5-6"/><path d="M12 11v2.2"/><path d="m7.05 13.05 1.6 1.6"/><path d="M5 18h2.2"/></g>
+<g transform="translate(608 202)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="m12 18 3.5-6"/><path d="M12 11v2.2"/><path d="m7.05 13.05 1.6 1.6"/><path d="M5 18h2.2"/></g>
+<text x="675.0" y="290" font-size="12" text-anchor="middle" fill="#16181D">Routines</text>
+<text x="675.0" y="306" font-size="11" text-anchor="middle" fill="#6B7280">Sundial</text>
+<g transform="translate(793 202) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 12 4l9 5z"/><path d="M6 11v6.5"/><path d="M10 11v6.5"/><path d="M14 11v6.5"/><path d="M18 11v6.5"/><path d="M4.5 18h15"/><path d="M3.5 20.5h17"/></g>
+<g transform="translate(758 202)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 12 4l9 5z"/><path d="M6 11v6.5"/><path d="M10 11v6.5"/><path d="M14 11v6.5"/><path d="M18 11v6.5"/><path d="M4.5 18h15"/><path d="M3.5 20.5h17"/></g>
+<text x="825.0" y="290" font-size="12" text-anchor="middle" fill="#16181D">Apps</text>
+<text x="825.0" y="306" font-size="11" text-anchor="middle" fill="#6B7280">Temple</text>
+<g transform="translate(43 352) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v3"/><path d="M4 12h10"/><path d="M14 12l6-4v8z"/></g>
+<g transform="translate(8 352)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v3"/><path d="M4 12h10"/><path d="M14 12l6-4v8z"/></g>
+<text x="75.0" y="440" font-size="12" text-anchor="middle" fill="#16181D">Notify</text>
+<text x="75.0" y="456" font-size="11" text-anchor="middle" fill="#6B7280">Salpinx (herald trumpet)</text>
+<g transform="translate(193 352) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13c0 2.5-2 4-4.5 4H11v4"/><path d="M16 7c2.2 0 4 .6 5 1.6"/><path d="M8.5 11H8C5.5 11 3 9.5 3 7"/><path d="M8.5 11v4"/><path d="M6.5 19 8 15h5l1.5 4z"/><path d="M5 21h11"/></g>
+<g transform="translate(158 352)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13c0 2.5-2 4-4.5 4H11v4"/><path d="M16 7c2.2 0 4 .6 5 1.6"/><path d="M8.5 11H8C5.5 11 3 9.5 3 7"/><path d="M8.5 11v4"/><path d="M6.5 19 8 15h5l1.5 4z"/><path d="M5 21h11"/></g>
+<text x="225.0" y="440" font-size="12" text-anchor="middle" fill="#16181D">Custom provider</text>
+<text x="225.0" y="456" font-size="11" text-anchor="middle" fill="#6B7280">Anvil of Hephaestus</text>
+<g transform="translate(343 352) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h6.5v6.5H3.5z"/><path d="M5.5 6.5h2.5V9"/><path d="M10 7.75h10.5"/><path d="M17.5 7.75v3"/><path d="M20.5 7.75v4"/></g>
+<g transform="translate(308 352)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h6.5v6.5H3.5z"/><path d="M5.5 6.5h2.5V9"/><path d="M10 7.75h10.5"/><path d="M17.5 7.75v3"/><path d="M20.5 7.75v4"/></g>
+<text x="375.0" y="440" font-size="12" text-anchor="middle" fill="#16181D">API key</text>
+<text x="375.0" y="456" font-size="11" text-anchor="middle" fill="#6B7280">Key with meander bow</text>
+<g transform="translate(493 352) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h19"/><path d="M3.5 8 5 5h14l1.5 3"/><path d="M5 10v8"/><path d="M9.5 10v8"/><path d="M14.5 10v8"/><path d="M19 10v8"/><path d="M2.5 20.5h19"/></g>
+<g transform="translate(458 352)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h19"/><path d="M3.5 8 5 5h14l1.5 3"/><path d="M5 10v8"/><path d="M9.5 10v8"/><path d="M14.5 10v8"/><path d="M19 10v8"/><path d="M2.5 20.5h19"/></g>
+<text x="525.0" y="440" font-size="12" text-anchor="middle" fill="#16181D">Marketplace</text>
+<text x="525.0" y="456" font-size="11" text-anchor="middle" fill="#6B7280">Stoa</text>
+<g transform="translate(643 352) scale(2.7)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8"/><path d="M9 4v1.6C6.2 7 5 10 5.5 13.5c.5 4 3 7 6.5 7.5 3.5-.5 6-3.5 6.5-7.5.5-3.5-.7-6.5-3.5-7.9V4"/><path d="M7 11c1.7 1 3.3 1 5 0s3.3-1 5 0"/></g>
+<g transform="translate(608 352)" fill="none" stroke="#16181D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8"/><path d="M9 4v1.6C6.2 7 5 10 5.5 13.5c.5 4 3 7 6.5 7.5 3.5-.5 6-3.5 6.5-7.5.5-3.5-.7-6.5-3.5-7.9V4"/><path d="M7 11c1.7 1 3.3 1 5 0s3.3-1 5 0"/></g>
+<text x="675.0" y="440" font-size="12" text-anchor="middle" fill="#16181D">Files</text>
+<text x="675.0" y="456" font-size="11" text-anchor="middle" fill="#6B7280">Pithos (storage jar)</text>
+</svg>
