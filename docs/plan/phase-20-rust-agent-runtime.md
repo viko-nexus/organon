@@ -88,6 +88,10 @@ mid-turn.
      The signed build reopened Organon at 20:24 WITA and was verified at 20:26. Both hashes
      matched, one desktop window was visible, and the desktop API and Rust chat list returned
      HTTP 200. The previous bundle is available for rollback.
+   - [x] Confirm the Antigravity `accept-edits` startup mode before creating a Rust-owned session,
+     2026-12-12 ([#293](https://github.com/viko-nexus/organon/pull/293)). The isolated fixture tests
+     the config-option exchange and Node fallback with no Rust row when the mode is not confirmed.
+     Legacy mode lists and delayed config-option updates remain outside this isolated path.
    - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
