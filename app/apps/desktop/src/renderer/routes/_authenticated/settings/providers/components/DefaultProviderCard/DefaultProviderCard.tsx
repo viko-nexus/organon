@@ -22,10 +22,14 @@ const LAST_USED = "last-used";
 export function DefaultProviderCard({ hostUrl }: { hostUrl: string | null }) {
 	const { t } = useLingui();
 	const { data: configs } = useV2AgentConfigs(hostUrl);
-	const [value, setValue] = useState(readDefaultChatAgent() ?? LAST_USED);
+	const [stored, setStored] = useState(readDefaultChatAgent());
 	const choices = chatProviderChoices(configs ?? [], (presetId) =>
 		Boolean(acpHarnessForPreset(presetId)),
 	);
+	// A default that no longer opens as a chat is skipped by the launcher too.
+	const value = choices.some((choice) => choice.presetId === stored)
+		? (stored as string)
+		: LAST_USED;
 
 	return (
 		<div className="flex items-center justify-between gap-6 rounded-lg border border-border px-4 py-3">
@@ -40,8 +44,9 @@ export function DefaultProviderCard({ hostUrl }: { hostUrl: string | null }) {
 			<Select
 				value={value}
 				onValueChange={(next) => {
-					setValue(next);
-					saveDefaultChatAgent(next === LAST_USED ? null : next);
+					const presetId = next === LAST_USED ? undefined : next;
+					setStored(presetId);
+					saveDefaultChatAgent(presetId ?? null);
 				}}
 			>
 				<SelectTrigger
