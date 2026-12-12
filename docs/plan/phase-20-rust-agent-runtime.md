@@ -69,6 +69,9 @@ mid-turn.
    - [x] Persist Rust ownership and typed session events in the shared journal, 2026-12-12
      ([#282](https://github.com/viko-nexus/organon/pull/282)). Node reads the current cursor but
      cannot settle, close, or purge Rust-owned rows. The tests use temporary databases.
+     The signed retry was installed and reopened the same day at 19:17 WITA. Both bundle
+     hashes matched; one Organon window was visible, and the desktop API and existing Rust
+     chat list returned HTTP 200. The previous bundle is available for rollback.
    - [ ] Reserve ownership on create and route plain-JSON tRPC and WebSocket by owner. Check the
      CLI session and pane-close paths that currently call Node directly. No production session
      uses the Rust writer yet.
