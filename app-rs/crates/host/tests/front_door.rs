@@ -303,8 +303,15 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
     let addr = spawn(router_with_native_chat(door, "fixture".into(), dir.path().to_path_buf(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
 read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
 read -r new; printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native"}}'
-read -r first; printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"one"}}}}' '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
-read -r second; printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"two"}}}}'
+read -r first
+printf '%s\n' '{"jsonrpc":"2.0","method":"session/request_permission","params":{"sessionId":"native","options":[{"optionId":"fake","name":"Fake","kind":"allow_once"}]}}'
+printf '%s\n' '{"jsonrpc":"2.0","id":"permission-1","method":"session/request_permission","params":{"sessionId":"native","toolCall":{"title":"Test permission"},"options":[{"optionId":"yes","name":"Allow once","kind":"allow_once"},{"optionId":"no","name":"Deny","kind":"reject_once"}]}}'
+read -r decision; case "$decision" in *'"id":"permission-1"'*'"optionId":"yes"'*) ;; *) exit 7 ;; esac
+printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"one"}}}}' '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+read -r second
+printf '%s\n' '{"jsonrpc":"2.0","id":42,"method":"session/request_permission","params":{"sessionId":"native","options":[{"optionId":"yes","name":"Allow once","kind":"allow_once"}]}}'
+read -r decision; case "$decision" in *'"id":42'*'"outcome":"cancelled"'*) ;; *) exit 8 ;; esac
+printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"two"}}}}'
 read -r cancel; case "$cancel" in *session/cancel*) ;; *) exit 2 ;; esac
 printf '%s\n' '{"jsonrpc":"2.0","id":4,"result":{"stopReason":"cancelled"}}'
 read -r closed || true
@@ -389,6 +396,25 @@ read -r closed || true
         {
             live_item = event["event"]["item"]["id"].clone();
         }
+        assert_ne!(event["event"]["item"]["options"][0]["optionId"], "fake");
+        if event["event"]["item"]["kind"] == "approval_request"
+            && event["event"]["item"]["status"] == "pending"
+        {
+            let approval = event["event"]["item"]["id"].clone();
+            let decision = |option: &str| json!({"sessionId":id,"commandId":"62345678-1234-4234-8234-123456789abc","approvalId":approval,"decision":{"type":"option","optionId":option}});
+            assert_eq!(
+                call("respondToApproval", decision("not-offered")).await.0,
+                StatusCode::CONFLICT
+            );
+            assert_eq!(
+                call("respondToApproval", decision("yes")).await.0,
+                StatusCode::OK
+            );
+            assert_eq!(
+                call("respondToApproval", decision("yes")).await.0,
+                StatusCode::CONFLICT
+            );
+        }
         if event["delta"]["append"] == "one" {
             assert_eq!(event["delta"]["itemId"], live_item);
             saw_text = true;
@@ -424,6 +450,12 @@ read -r closed || true
         "two"
     );
     let turn = next(&mut reconnected).await["event"]["turn"]["id"].clone();
+    loop {
+        if next(&mut reconnected).await["event"]["session"]["status"] == "awaiting_input" {
+            break;
+        }
+    }
+    let mut saw_stale = false;
     assert_eq!(
         call(
             "cancelTurn",
@@ -434,10 +466,13 @@ read -r closed || true
         StatusCode::OK
     );
     loop {
-        if next(&mut reconnected).await["event"]["turn"]["status"] == "interrupted" {
+        let event = next(&mut reconnected).await;
+        saw_stale |= event["event"]["item"]["status"] == "stale";
+        if event["event"]["turn"]["status"] == "interrupted" {
             break;
         }
     }
+    assert!(saw_stale);
     assert_eq!(
         call("closeSession", json!({"sessionId":id,"userClosed":true}))
             .await

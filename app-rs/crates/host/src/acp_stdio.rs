@@ -97,6 +97,14 @@ pub struct AcpStdio {
 
 impl AcpStdio {
     pub fn spawn(command: &mut Command) -> Result<Self> {
+        Self::spawn_inner(command, false)
+    }
+
+    pub(crate) fn spawn_interactive(command: &mut Command) -> Result<Self> {
+        Self::spawn_inner(command, true)
+    }
+
+    fn spawn_inner(command: &mut Command, interactive: bool) -> Result<Self> {
         let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -124,7 +132,7 @@ impl AcpStdio {
                 let Ok(frame) = serde_json::from_slice::<Value>(&bytes) else {
                     break;
                 };
-                if dispatch(&reader_wire, frame).await.is_err() {
+                if dispatch(&reader_wire, frame, interactive).await.is_err() {
                     break;
                 }
             }
@@ -174,6 +182,16 @@ impl AcpStdio {
             .await
     }
 
+    pub(crate) async fn answer_permission(&self, id: &Value, option: Option<&str>) -> Result<()> {
+        let outcome = match option {
+            Some(id) => json!({"outcome":"selected","optionId":id}),
+            None => json!({"outcome":"cancelled"}),
+        };
+        self.wire
+            .send(json!({"jsonrpc":"2.0","id":id,"result":{"outcome":outcome}}))
+            .await
+    }
+
     pub async fn close(&mut self) -> Result<()> {
         self.wire.disconnect();
         self.reader.abort();
@@ -211,13 +229,23 @@ async fn read_frame(reader: &mut (impl AsyncBufRead + Unpin), frame: &mut Vec<u8
     }
 }
 
-async fn dispatch(wire: &Wire, frame: Value) -> Result<()> {
+async fn dispatch(wire: &Wire, frame: Value, interactive: bool) -> Result<()> {
     if frame["jsonrpc"] != "2.0" {
         bail!("invalid ACP frame version");
     }
     let id = frame.get("id");
     match (frame.get("method").and_then(Value::as_str), id) {
         (Some(method), Some(id)) if id.is_string() || id.is_number() => {
+            if interactive
+                && method == "session/request_permission"
+                && wire
+                    .pending()
+                    .updates
+                    .as_ref()
+                    .is_some_and(|tx| tx.send(Arc::new(frame.clone())).is_ok())
+            {
+                return Ok(());
+            }
             let response = if method == "session/request_permission" {
                 json!({"jsonrpc":"2.0", "id":id, "result":{"outcome":{"outcome":"cancelled"}}})
             } else {
@@ -225,6 +253,7 @@ async fn dispatch(wire: &Wire, frame: Value) -> Result<()> {
             };
             wire.send(response).await?;
         }
+        (Some("session/request_permission"), None) => {}
         (Some(_), None) => {
             if let Some(updates) = &wire.pending().updates {
                 let _ = updates.send(Arc::new(frame));

@@ -47,6 +47,11 @@ enum Work {
         turn: String,
         reply: Reply,
     },
+    Approval {
+        id: String,
+        decision: Value,
+        reply: Reply,
+    },
     Close {
         user: bool,
         reply: Reply,
@@ -114,7 +119,7 @@ impl NativeChat {
         );
         let mut cmd = Command::new(&self.command);
         cmd.args(&self.args).current_dir(&self.cwd);
-        let acp = AcpStdio::spawn(&mut cmd)?;
+        let acp = AcpStdio::spawn_interactive(&mut cmd)?;
         let init = acp.request("initialize", json!({"protocolVersion":1,"clientCapabilities":{"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false}}), START).await?;
         ensure!(
             init["protocolVersion"] == 1,
@@ -210,6 +215,14 @@ impl NativeChat {
                     reply: tx,
                 }
             }
+            "respondToApproval" => {
+                command_id(input)?;
+                Work::Approval {
+                    id: string(input, "approvalId")?.into(),
+                    decision: input["decision"].clone(),
+                    reply: tx,
+                }
+            }
             "closeSession" => Work::Close {
                 user: match input.get("userClosed") {
                     Some(v) => v.as_bool().context("Invalid userClosed")?,
@@ -281,7 +294,13 @@ async fn run(
         let work = tokio::select! {
             work = commands.recv() => work,
             event = notifications.recv() => {
-                if matches!(event, Err(broadcast::error::RecvError::Closed)) { failed = true; break; }
+                match event {
+                    Ok(frame) if frame["method"]=="session/request_permission" => {
+                        if acp.answer_permission(&frame["id"],None).await.is_err() {failed=true;break;}
+                    }
+                    Err(_) => {failed=true;break;}
+                    _=>{}
+                }
                 continue;
             }
         };
@@ -346,7 +365,8 @@ async fn run(
                 let result = drive_turn(
                     &acp,
                     &native_id,
-                    &session.id,
+                    &db,
+                    &session,
                     &turn,
                     text,
                     &mut notifications,
@@ -383,6 +403,9 @@ async fn run(
                 if failed {
                     break;
                 }
+            }
+            Some(Work::Approval { reply, .. }) => {
+                let _ = reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));
             }
             Some(Work::Cancel { reply, .. }) => {
                 let _ = reply.send(Ok(Value::Null));
@@ -427,7 +450,8 @@ struct TurnResult {
 async fn drive_turn(
     acp: &AcpStdio,
     native_id: &str,
-    session: &str,
+    db: &std::path::Path,
+    session: &Arc<Session>,
     turn: &str,
     text: String,
     notifications: &mut broadcast::Receiver<Arc<Value>>,
@@ -443,6 +467,7 @@ async fn drive_turn(
     tokio::pin!(request);
     let mut close = None;
     let mut cancel = false;
+    let mut approval: Option<Approval> = None;
     let mut deadline = Box::pin(tokio::time::sleep(TURN));
     let mut chunk = |frame: &Value| -> Result<()> {
         let input = &frame["params"];
@@ -459,7 +484,7 @@ async fn drive_turn(
                 "Native response exceeded size limit"
             );
             reply.push_str(text);
-            let _=events.send(json!({"v":1,"sessionId":session,"ts":now(),"delta":{"type":"text","itemId":format!("reply:{turn}"),"append":text}}));
+            let _=events.send(json!({"v":1,"sessionId":session.id,"ts":now(),"delta":{"type":"text","itemId":format!("reply:{turn}"),"append":text}}));
         }
         Ok(())
     };
@@ -469,7 +494,12 @@ async fn drive_turn(
                 let mut drained = Ok(());
                 loop {
                     match notifications.try_recv() {
-                        Ok(frame) => if let Err(e)=chunk(&frame) {drained=Err(e);break},
+                        Ok(frame) => {
+                            let result = if frame["method"]=="session/request_permission" {
+                                acp.answer_permission(&frame["id"],None).await
+                            } else {chunk(&frame)};
+                            if let Err(e)=result {drained=Err(e);break}
+                        },
                         Err(broadcast::error::TryRecvError::Lagged(_)) => {
                             drained=Err(anyhow::anyhow!("Native ACP update stream lagged"));break;
                         }
@@ -484,13 +514,53 @@ async fn drive_turn(
                 };
             }
             frame=notifications.recv()=>{
-                match frame {Ok(v)=>if let Err(e)=chunk(&v){break TextTurnOutcome::Failed(e.to_string());},Err(_)=>break TextTurnOutcome::Failed("Native ACP update stream interrupted".into())}
+                match frame {
+                    Ok(v) if v["method"]=="session/request_permission" => {
+                        let new = if !cancel && approval.is_none() {Approval::parse(&v,native_id)}else{None};
+                        if let Some(new)=new {
+                            if new.record(db,session,turn,events).await.is_err() {
+                                let _=acp.answer_permission(&v["id"],None).await;
+                                break TextTurnOutcome::Failed("Permission could not be recorded".into());
+                            }
+                            approval=Some(new);
+                        } else if acp.answer_permission(&v["id"],None).await.is_err() {
+                            break TextTurnOutcome::Failed("Permission could not be cancelled".into());
+                        }
+                    }
+                    Ok(v)=>if let Err(e)=chunk(&v){break TextTurnOutcome::Failed(e.to_string());},
+                    Err(_)=>break TextTurnOutcome::Failed("Native ACP update stream interrupted".into()),
+                }
             }
             work=commands.recv()=>{
                 let (send_cancel,response) = match work {
                     Some(Work::Prompt{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Native turn is already running")));continue;}
                     Some(Work::Cancel{turn:expected,reply}) if expected==turn=>(!cancel,Some(reply)),
                     Some(Work::Cancel{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Turn is not active")));continue;}
+                    Some(Work::Approval{id,decision,reply})=>{
+                        let Some(pending)=approval.as_mut().filter(|a|a.item["id"]==id && !cancel) else {
+                            let _=reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));continue;
+                        };
+                        let Ok(option)=pending.option(&decision) else {
+                            let _=reply.send(Err(anyhow::anyhow!("Unknown approval option")));continue;
+                        };
+                        let Some(mut pending)=approval.take() else {continue;};
+                        let result = async {
+                            acp.answer_permission(&pending.request,option.as_deref()).await?;
+                            pending.item["status"]=json!("answered");
+                            pending.item["decision"]=decision;
+                            pending.item["completedAtMs"]=json!(now());
+                            pending.record(db,session,turn,events).await?;
+                            Ok(Value::Null)
+                        }.await;
+                        if result.is_err() {
+                            if let Some(item)=pending.item.as_object_mut(){item.remove("decision");}
+                            let _=pending.mark_stale(db,session,turn,events).await;
+                            let _=reply.send(result);
+                            break TextTurnOutcome::Failed("Permission response failed".into());
+                        }
+                        let _=reply.send(result);
+                        continue;
+                    }
                     Some(Work::Close{user,reply}) if close.is_none()=>{close=Some((user,reply));(!cancel,None)}
                     Some(Work::Close{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Close already requested")));continue;}
                     None=>break TextTurnOutcome::Interrupted,
@@ -498,6 +568,9 @@ async fn drive_turn(
                 let result=if send_cancel {
                     cancel=true;
                     deadline.as_mut().reset(tokio::time::Instant::now()+Duration::from_secs(5));
+                    if let Some(pending)=approval.take() {
+                        let _=pending.stale(db,session,turn,events,acp).await;
+                    }
                     acp.notify("session/cancel",json!({"sessionId":native_id})).await
                 } else {Ok(())};
                 let ok=result.is_ok();
@@ -507,9 +580,116 @@ async fn drive_turn(
             _=&mut deadline=>break TextTurnOutcome::Failed("Native ACP turn timed out".into()),
         }
     };
+    if let Some(pending) = approval {
+        let _ = pending.stale(db, session, turn, events, acp).await;
+    }
     TurnResult {
         text: reply,
         outcome,
         close,
+    }
+}
+
+struct Approval {
+    request: Value,
+    item: Value,
+}
+
+impl Approval {
+    fn parse(frame: &Value, native: &str) -> Option<Self> {
+        use std::collections::HashSet;
+        let params = &frame["params"];
+        if !(frame["id"].is_string() || frame["id"].is_number()) || params["sessionId"] != native {
+            return None;
+        }
+        let options = params["options"].as_array()?;
+        if !(1..=16).contains(&options.len()) {
+            return None;
+        }
+        let mut ids = HashSet::new();
+        let mut choices = Vec::new();
+        for option in options {
+            let id = string(option, "optionId").ok()?;
+            let label = string(option, "name").ok()?;
+            let kind = option["kind"].as_str()?;
+            if !matches!(
+                kind,
+                "allow_once" | "allow_always" | "reject_once" | "reject_always"
+            ) || !ids.insert(id)
+            {
+                return None;
+            }
+            choices.push(json!({"optionId":id,"label":label,"kind":kind}));
+        }
+        let title = params["toolCall"]["title"]
+            .as_str()
+            .filter(|s| !s.is_empty() && s.len() <= 512)
+            .unwrap_or("Permission required");
+        Some(Self {
+            request: frame["id"].clone(),
+            item: json!({"id":crate::js::random_uuid()?,"kind":"approval_request","targetItemId":null,"title":title,"options":choices,"status":"pending","startedAtMs":now()}),
+        })
+    }
+
+    fn option(&self, decision: &Value) -> Result<Option<String>> {
+        match decision["type"].as_str() {
+            Some("cancel") => Ok(None),
+            Some("option") => {
+                let id = string(decision, "optionId")?;
+                ensure!(
+                    self.item["options"]
+                        .as_array()
+                        .is_some_and(|options| options.iter().any(|o| o["optionId"] == id)),
+                    "Option was not offered"
+                );
+                Ok(Some(id.to_owned()))
+            }
+            _ => bail!("Select an offered permission option"),
+        }
+    }
+
+    async fn record(
+        &self,
+        db: &std::path::Path,
+        session: &Arc<Session>,
+        turn: &str,
+        events: &broadcast::Sender<Value>,
+    ) -> Result<()> {
+        let handle = session.clone();
+        let turn = turn.to_owned();
+        let item = self.item.clone();
+        publish(
+            events,
+            write(db.to_path_buf(), move |j| {
+                j.record_approval(&handle, &turn, item, now())
+            })
+            .await?,
+        );
+        Ok(())
+    }
+
+    async fn stale(
+        mut self,
+        db: &std::path::Path,
+        session: &Arc<Session>,
+        turn: &str,
+        events: &broadcast::Sender<Value>,
+        acp: &AcpStdio,
+    ) -> Result<()> {
+        let result = self.mark_stale(db, session, turn, events).await;
+        let sent = acp.answer_permission(&self.request, None).await;
+        result.and(sent)
+    }
+
+    async fn mark_stale(
+        &mut self,
+        db: &std::path::Path,
+        session: &Arc<Session>,
+        turn: &str,
+        events: &broadcast::Sender<Value>,
+    ) -> Result<()> {
+        self.item["status"] = json!("stale");
+        self.item["completedAtMs"] = json!(now());
+        self.record(db, session, turn, events).await
     }
 }
