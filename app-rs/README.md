@@ -1,7 +1,7 @@
 # app-rs
 
-The Rust + TypeScript rebuild of Organon: a separate app, built beside `app/` to match it feature
-for feature (D-55). Organon in `app/` stays TypeScript and is not migrated.
+The Rust host for Organon. It replaces host-service in place, behind the front door; React and
+Electron stay in `app/` ([D-78 and D-95](../docs/product/decisions.md)).
 
 Organon Next: a thin Electron shell, a Rust core and the React + Vite UI (D-57). Docs:
 [docs/app-rs/](../docs/app-rs/README.md).

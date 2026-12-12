@@ -1,11 +1,8 @@
 # app-rs docs
 
-Docs for the Rust + TypeScript rebuild of Organon, built in [`app-rs/`](../../app-rs/README.md)
-beside `app/`. It is not a migration: Organon in `app/` stays TypeScript and stays the app in use
-until the rebuild matches it (D-55).
-
-Status, 2026-11-22: the architecture and the name are decided (D-57). The first spike, part of
-host-service in Rust, is done; nothing else is built.
+Docs for the [Organon Rust host](../../app-rs/README.md). It replaces host-service in place
+([phase 13](../plan/phase-13-rust-host-cleanup.md)); the [agent runtime migration](../plan/phase-20-rust-agent-runtime.md)
+moves chat reads before it moves agent processes. Electron and React stay in `app/`.
 
 | Doc | What it holds |
 |---|---|

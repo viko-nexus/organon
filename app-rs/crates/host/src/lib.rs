@@ -5,6 +5,8 @@
 //! that both change the same rows, files and events.
 
 pub mod bridge;
+mod chat_db;
+mod chat_reads;
 pub mod db;
 pub mod effects;
 pub mod front_door;

@@ -466,6 +466,20 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		upgradeWebSocket,
 	});
 	registerChatV3Routes({ app, db, mount: chatV3, upgradeWebSocket });
+	app.get("/front-door/chat-live", async (c) => {
+		if (!(await providers.hostAuth.validate(c.req.raw))) {
+			return c.json({ error: "Unauthorized" }, 401);
+		}
+		const live = chatV3.existingRuntime()?.live.list() ?? [];
+		return c.json(
+			Object.fromEntries(
+				live.map(({ sessionId, terminalId }) => [
+					sessionId,
+					terminalId ?? null,
+				]),
+			),
+		);
+	});
 	registerFrontDoorBridge({ app, db, eventBus, hostAuth: providers.hostAuth });
 
 	// tRPC answers a streamed batch before it has read the request body, and

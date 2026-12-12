@@ -42,7 +42,10 @@ mid-turn.
    `agent-client-protocol` crate is used or the messages are written by hand. Done 2026-12-12
    ([`1db24f444`](https://github.com/viko-nexus/organon/commit/1db24f444), [D-99](../product/decisions.md#d-99--2026-12-12--the-rust-acp-client-is-hand-written-json-rpc-over-tokio-not-the-agent-client-protocol-crate)).
 2. [ ] **Read side.** `chat.db` reads: session lists, history, the stream replay of a closed
-   session.
+   session. The local implementation reads a SQLite snapshot without creating or migrating the
+   database. Node initializes the chat runtime, supplies live metadata, and subscribes from the last Rust replay cursor so a
+   settling or resumed chat can still publish. Unsupported calls and replay resets stay with Node.
+   Release, installed-app verification, and resource comparison are pending.
 3. [ ] **New sessions in Rust** for the native-ACP agents (Gemini, OpenCode, Antigravity): launch,
    prompt, stream, cancel, close, with host-service still serving the others.
 4. [ ] **Claude, Codex and Pi** through their translators.

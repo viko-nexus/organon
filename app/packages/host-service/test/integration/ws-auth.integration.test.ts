@@ -35,6 +35,17 @@ describe("websocket route auth", () => {
 		expect([404, 426]).toContain(res.status);
 	});
 
+	test("the chat live-state bridge requires bearer auth", async () => {
+		const url = "http://host-service.test/front-door/chat-live";
+		const denied = await host.fetch(`${url}?token=${host.psk}`);
+		expect(denied.status).toBe(401);
+		const allowed = await host.fetch(url, {
+			headers: { Authorization: `Bearer ${host.psk}` },
+		});
+		expect(allowed.status).toBe(200);
+		expect(await allowed.json()).toEqual({});
+	});
+
 	test("/terminal/* rejects requests without auth", async () => {
 		const res = await host.fetch(
 			"http://host-service.test/terminal/some-id?workspaceId=ws-1",
