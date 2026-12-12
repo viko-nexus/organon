@@ -3496,6 +3496,9 @@ msgstr "無法變更此外掛的取得對象"
 msgid "Could not change who has access"
 msgstr "無法變更有存取權限的人"
 
+msgid "Could not check this CLI."
+msgstr "無法檢查此 CLI。"
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "無法檢查是否已安裝 LibreOffice。"
 
@@ -5711,6 +5714,9 @@ msgstr "第一次使用？請在 <0>ChatGPT 設定</0>中開啟裝置代碼登�
 msgid "Fit"
 msgstr "符合視窗"
 
+msgid "Fix"
+msgstr "修正"
+
 msgid "Fix CI failures"
 msgstr "修復CI失敗"
 
@@ -7650,6 +7656,9 @@ msgstr "模型"
 msgid "Model context usage"
 msgstr "模型上下文用量"
 
+msgid "Models"
+msgstr "模型"
+
 msgid "Models used"
 msgstr "使用的模型"
 
@@ -7816,6 +7825,10 @@ msgstr "切換到側邊欄中的上一個工作區"
 
 msgid "Navigation"
 msgstr "導航"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "需要 {0} 或更新版本"
 
 msgid "Needs a retry"
 msgstr "需要重試"
@@ -10174,6 +10187,9 @@ msgstr "正在讀取本地用量…"
 msgid "Reading…"
 msgstr "讀取中…"
 
+msgid "Ready"
+msgstr "就緒"
+
 msgid "Ready for review"
 msgstr "待審查"
 
@@ -11146,6 +11162,9 @@ msgstr "未找到線上主機的執行"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "過去 7 天內啟動了工作區的執行"
+
+msgid "Runtime"
+msgstr "執行環境"
 
 msgid "Rupiah per US dollar"
 msgstr "每美元兌換的印尼盾"
@@ -12861,6 +12880,9 @@ msgstr "變更立即生效。您只需支付本期剩餘時間的差額。"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "聊天保持不變。自本輪以來被任何人編輯過的檔案將保持不動並列出。"
+
+msgid "The CLI picks its own model."
+msgstr "CLI 會自行選擇模型。"
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "雲端工作區應該已經啟動，但沒有及時回應。下次執行時會重試。"

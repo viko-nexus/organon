@@ -11,6 +11,7 @@ import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { z } from "zod";
 import { UsageView } from "../../usage/components/UsageView";
 import { PROVIDER_IDS } from "../components/ProviderList";
+import { ProviderRuntime } from "./components/ProviderRuntime";
 
 export const Route = createFileRoute(
 	"/_authenticated/settings/providers/$provider/",
@@ -53,6 +54,9 @@ function ProviderPage() {
 					<h2 className="text-xl font-semibold">{label}</h2>
 				</div>
 			</div>
+			{provider !== "9router" && (
+				<ProviderRuntime hostUrl={activeHostUrl} provider={provider} />
+			)}
 			<UsageView
 				hostUrl={activeHostUrl}
 				only={provider}

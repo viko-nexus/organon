@@ -20,6 +20,7 @@ import { panesRouter } from "./panes";
 import { portsRouter } from "./ports";
 import { projectRouter } from "./project";
 import { promptSuggestionsRouter } from "./prompt-suggestions";
+import { providersRouter } from "./providers";
 import { pullRequestsRouter } from "./pull-requests";
 import { sessionsRouter } from "./sessions";
 import { settingsRouter } from "./settings";
@@ -52,6 +53,7 @@ export const appRouter = router({
 	linkPreview: linkPreviewRouter,
 	memory: memoryRouter,
 	notifications: notificationsRouter,
+	providers: providersRouter,
 	pullRequests: pullRequestsRouter,
 	project: projectRouter,
 	tagFolders: tagFoldersRouter,

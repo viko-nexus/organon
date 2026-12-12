@@ -3490,6 +3490,9 @@ msgstr "Не вдалося змінити, хто отримує цей пла�
 msgid "Could not change who has access"
 msgstr "Не вдалося змінити, хто має доступ"
 
+msgid "Could not check this CLI."
+msgstr "Не вдалося перевірити цей CLI."
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "Не вдалося перевірити, чи встановлено LibreOffice."
 
@@ -5705,6 +5708,9 @@ msgstr "Уперше? Увімкніть вхід за кодом пристро
 msgid "Fit"
 msgstr "За розміром"
 
+msgid "Fix"
+msgstr "Виправлення"
+
 msgid "Fix CI failures"
 msgstr "Виправляти збої CI"
 
@@ -7644,6 +7650,9 @@ msgstr "Модель"
 msgid "Model context usage"
 msgstr "Використання контексту моделі"
 
+msgid "Models"
+msgstr "Моделі"
+
 msgid "Models used"
 msgstr "Використані моделі"
 
@@ -7810,6 +7819,10 @@ msgstr "Перейти до попереднього робочого прост
 
 msgid "Navigation"
 msgstr "Навігація"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "Потрібна версія {0} або новіша"
 
 msgid "Needs a retry"
 msgstr "Потрібна повторна спроба"
@@ -10168,6 +10181,9 @@ msgstr "Читання даних про локальне використанн
 msgid "Reading…"
 msgstr "Читання…"
 
+msgid "Ready"
+msgstr "Готово"
+
 msgid "Ready for review"
 msgstr "Готово до рев'ю"
 
@@ -11140,6 +11156,9 @@ msgstr "Запуски, які не знайшли хоста в мережі"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Запуски, які запустили свій робочий простір за останні 7 днів"
+
+msgid "Runtime"
+msgstr "Середовище виконання"
 
 msgid "Rupiah per US dollar"
 msgstr "Рупій за долар США"
@@ -12855,6 +12874,9 @@ msgstr "Зміна діє вже зараз. За решту цього пері
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Чат залишиться без змін. Файли, які будь-хто змінив після цього ходу, не зачіпаються й показуються в списку."
+
+msgid "The CLI picks its own model."
+msgstr "CLI сам вибирає модель."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Хмарний робочий простір мав запуститися, але не відповів вчасно. Наступний запуск спробує знову."

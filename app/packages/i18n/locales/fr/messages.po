@@ -3496,6 +3496,9 @@ msgstr "Impossible de changer qui reçoit ce plugin"
 msgid "Could not change who has access"
 msgstr "Impossible de modifier les personnes ayant accès"
 
+msgid "Could not check this CLI."
+msgstr "Impossible de vérifier cette CLI."
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "Impossible de vérifier si LibreOffice est installé."
 
@@ -5711,6 +5714,9 @@ msgstr "Première fois ? Activez la connexion par code d'appareil dans les <0>pa
 msgid "Fit"
 msgstr "Ajuster"
 
+msgid "Fix"
+msgstr "Correctif"
+
 msgid "Fix CI failures"
 msgstr "Corriger les échecs CI"
 
@@ -7650,6 +7656,9 @@ msgstr "Modèle"
 msgid "Model context usage"
 msgstr "Utilisation du contexte du modèle"
 
+msgid "Models"
+msgstr "Modèles"
+
 msgid "Models used"
 msgstr "Modèles utilisés"
 
@@ -7816,6 +7825,10 @@ msgstr "Aller à l'espace de travail précédent dans la barre latérale"
 
 msgid "Navigation"
 msgstr "Navigation"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "Nécessite {0} ou plus récent"
 
 msgid "Needs a retry"
 msgstr "À relancer"
@@ -10174,6 +10187,9 @@ msgstr "Lecture de votre utilisation locale…"
 msgid "Reading…"
 msgstr "Lecture…"
 
+msgid "Ready"
+msgstr "Prêt"
+
 msgid "Ready for review"
 msgstr "Prêt pour la revue"
 
@@ -11146,6 +11162,9 @@ msgstr "Exécutions qui n'ont trouvé aucun hôte en ligne"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Exécutions ayant démarré leur espace de travail au cours des 7 derniers jours"
+
+msgid "Runtime"
+msgstr "Environnement d'exécution"
 
 msgid "Rupiah per US dollar"
 msgstr "Roupies par dollar américain"
@@ -12861,6 +12880,9 @@ msgstr "Le changement s'applique tout de suite. Vous payez seulement la différe
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Le chat reste tel quel. Les fichiers modifiés depuis ce tour, par qui que ce soit, ne sont pas touchés et sont listés."
+
+msgid "The CLI picks its own model."
+msgstr "La CLI choisit son propre modèle."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "L'espace de travail cloud aurait dû démarrer, mais n'a pas répondu à temps. La prochaine exécution réessaiera."
