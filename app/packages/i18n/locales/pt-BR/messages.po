@@ -8200,6 +8200,9 @@ msgstr "sem histórico"
 msgid "No history yet"
 msgstr "Nenhum histórico ainda"
 
+msgid "No host connection."
+msgstr "Sem conexão com o host."
+
 msgid "No host is available for this port"
 msgstr "Nenhum host disponível para esta porta"
 

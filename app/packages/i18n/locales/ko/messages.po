@@ -8200,6 +8200,9 @@ msgstr "기록 없음"
 msgid "No history yet"
 msgstr "아직 기록이 없습니다"
 
+msgid "No host connection."
+msgstr "호스트에 연결되어 있지 않습니다."
+
 msgid "No host is available for this port"
 msgstr "이 포트에 사용할 수 있는 호스트가 없습니다"
 

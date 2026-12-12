@@ -26,6 +26,8 @@ export function ProviderRuntime({
 			});
 		},
 		staleTime: 60_000,
+		// A refusal means the Rust host is off: retrying will not change that.
+		retry: false,
 	});
 	const models = getAgentModelSupport(provider)?.models ?? [];
 	const cli = diagnostics.data;
@@ -36,7 +38,11 @@ export function ProviderRuntime({
 				<h3 className="font-medium">
 					<Trans>Runtime</Trans>
 				</h3>
-				{diagnostics.isPending ? (
+				{!hostUrl ? (
+					<span className="text-muted-foreground">
+						<Trans>No host connection.</Trans>
+					</span>
+				) : diagnostics.isPending ? (
 					<span className="text-muted-foreground">
 						<Trans>Checking…</Trans>
 					</span>
@@ -54,6 +60,8 @@ export function ProviderRuntime({
 						>
 							{!cli.path ? (
 								<Trans>Not installed</Trans>
+							) : !cli.version ? (
+								<Trans>Version unknown</Trans>
 							) : cli.supported ? (
 								<Trans>Ready</Trans>
 							) : (

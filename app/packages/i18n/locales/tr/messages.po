@@ -8200,6 +8200,9 @@ msgstr "geçmiş yok"
 msgid "No history yet"
 msgstr "Henüz geçmiş yok"
 
+msgid "No host connection."
+msgstr "Ana makine bağlantısı yok."
+
 msgid "No host is available for this port"
 msgstr "Bu port için kullanılabilir host yok"
 

@@ -8200,6 +8200,9 @@ msgstr "無歷史記錄"
 msgid "No history yet"
 msgstr "暫無歷史"
 
+msgid "No host connection."
+msgstr "未連線到主機。"
+
 msgid "No host is available for this port"
 msgstr "此埠沒有可用的主機"
 

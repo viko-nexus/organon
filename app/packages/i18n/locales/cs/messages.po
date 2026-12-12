@@ -8200,6 +8200,9 @@ msgstr "žádná historie"
 msgid "No history yet"
 msgstr "Zatím žádná historie"
 
+msgid "No host connection."
+msgstr "Žádné připojení k hostiteli."
+
 msgid "No host is available for this port"
 msgstr "Pro tento port není dostupný žádný host"
 

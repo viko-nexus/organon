@@ -8200,6 +8200,9 @@ msgstr "nessuna cronologia"
 msgid "No history yet"
 msgstr "Ancora nessuna cronologia"
 
+msgid "No host connection."
+msgstr "Nessuna connessione all'host."
+
 msgid "No host is available for this port"
 msgstr "Nessun host disponibile per questa porta"
 

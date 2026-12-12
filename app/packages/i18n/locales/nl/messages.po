@@ -8200,6 +8200,9 @@ msgstr "geen geschiedenis"
 msgid "No history yet"
 msgstr "Nog geen geschiedenis"
 
+msgid "No host connection."
+msgstr "Geen verbinding met de host."
+
 msgid "No host is available for this port"
 msgstr "Er is geen host beschikbaar voor deze poort"
 

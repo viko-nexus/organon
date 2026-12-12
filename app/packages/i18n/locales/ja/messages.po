@@ -8200,6 +8200,9 @@ msgstr "履歴なし"
 msgid "No history yet"
 msgstr "履歴はまだありません"
 
+msgid "No host connection."
+msgstr "ホストに接続されていません。"
+
 msgid "No host is available for this port"
 msgstr "このポートに利用できるホストがありません"
 

@@ -8194,6 +8194,9 @@ msgstr "немає історії"
 msgid "No history yet"
 msgstr "Історії ще немає"
 
+msgid "No host connection."
+msgstr "Немає з'єднання з хостом."
+
 msgid "No host is available for this port"
 msgstr "Для цього порту немає доступного хоста"
 

@@ -8200,6 +8200,9 @@ msgstr "tanpa riwayat"
 msgid "No history yet"
 msgstr "Belum ada riwayat"
 
+msgid "No host connection."
+msgstr "Tidak ada koneksi ke host."
+
 msgid "No host is available for this port"
 msgstr "Tidak ada host yang tersedia untuk port ini"
 

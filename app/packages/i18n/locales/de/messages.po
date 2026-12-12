@@ -8200,6 +8200,9 @@ msgstr "kein Verlauf"
 msgid "No history yet"
 msgstr "Noch kein Verlauf"
 
+msgid "No host connection."
+msgstr "Keine Verbindung zum Host."
+
 msgid "No host is available for this port"
 msgstr "Für diesen Port ist kein Host verfügbar"
 

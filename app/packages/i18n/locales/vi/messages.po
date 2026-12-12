@@ -8200,6 +8200,9 @@ msgstr "không có lịch sử"
 msgid "No history yet"
 msgstr "Chưa có lịch sử"
 
+msgid "No host connection."
+msgstr "Không có kết nối tới máy chủ."
+
 msgid "No host is available for this port"
 msgstr "Không có host nào khả dụng cho cổng này"
 
