@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuChevronRight, LuSearch } from "react-icons/lu";
@@ -8,9 +8,8 @@ import {
 } from "renderer/assets/app-icons/preset-icons";
 import { GreekIcon } from "renderer/components/icons/GreekIcon";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
-import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { dedupeUsageAccounts } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/dedupeUsageAccounts";
-import { isNineRouterConfig } from "renderer/routes/_authenticated/utils/providerEntries";
+import { CustomProviders } from "../CustomProviders";
 import { type ProviderRow, providerRows } from "./utils/providerRows";
 
 /** OpenBot's Providers list: Connected, then Other providers, each row opening its page. */
@@ -19,19 +18,12 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 	const isDark = useIsDarkTheme();
 	const [query, setQuery] = useState("");
 	const { data: accounts } = useHostUsageQuota(hostUrl);
-	const { data: configs } = useV2AgentConfigs(hostUrl);
 	const { connected, other } = providerRows(
 		dedupeUsageAccounts(accounts ?? []),
-		(configs ?? []).some(isNineRouterConfig),
 		query,
 	);
 
 	const summary = (row: ProviderRow) => {
-		if (row.id === "9router") {
-			return row.accounts > 0
-				? t({ message: "Set up as an agent" })
-				: t({ message: "Not set up" });
-		}
 		if (row.accounts === 0) return t({ message: "Not signed in" });
 		const count = row.accounts;
 		return count === 1
@@ -45,8 +37,7 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 				<h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
 				<ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
 					{rows.map((row) => {
-						const icon =
-							row.id === "9router" ? null : getPresetIcon(row.id, isDark);
+						const icon = getPresetIcon(row.id, isDark);
 						return (
 							<li key={row.id}>
 								<Link
@@ -92,11 +83,7 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 			</div>
 			{section(t({ message: "Connected" }), connected)}
 			{section(t({ message: "Other providers" }), other)}
-			{connected.length === 0 && other.length === 0 && (
-				<p className="text-sm text-muted-foreground">
-					<Trans>No provider matches.</Trans>
-				</p>
-			)}
+			<CustomProviders hostUrl={hostUrl} query={query} />
 		</div>
 	);
 }

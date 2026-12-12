@@ -1,0 +1,133 @@
+//! `providers.saveKey` and `providers.deleteKey`: a custom provider's API key, kept in the login
+//! keychain and never in host.db (phase 19 step 7, D-96). The item is named after the agent
+//! config it belongs to; the claude wrapper reads it at launch with `security
+//! find-generic-password`. Only this host answers these; host-service declares them for the
+//! typed client.
+
+use std::process::Stdio;
+use std::time::Duration;
+
+use serde_json::json;
+use tokio::io::AsyncWriteExt;
+
+use super::Answer;
+use crate::trpc::{Call, Output, procedure_error};
+
+/// The keychain service every provider key is saved under; the account is the config id.
+pub(super) const SERVICE: &str = "Organon provider";
+const SECURITY: &str = "/usr/bin/security";
+const TIMEOUT: Duration = Duration::from_secs(10);
+/// `security delete-generic-password`'s exit code when there is no such item.
+const NOT_FOUND: i32 = 44;
+
+/// An agent config id: host-service makes them with `randomUUID()`.
+fn is_account(id: &str) -> bool {
+    (1..=64).contains(&id.len())
+        && id.as_bytes()[0].is_ascii_alphanumeric()
+        && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+}
+
+/// The characters API keys use. Nothing `security -i` would read as a separator or a quote,
+/// so the key can be written on its command line without quoting.
+fn is_key(key: &str) -> bool {
+    (1..=1024).contains(&key.len())
+        && !key.starts_with('-')
+        && key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._~+/=:-".contains(&b))
+}
+
+fn string(call: &Call, key: &str) -> Option<String> {
+    super::input::object(call)?
+        .get(key)?
+        .as_str()
+        .map(str::to_owned)
+}
+
+/// `security -i` reads its command from stdin, so the key never shows in a process list.
+fn add_command(account: &str, key: &str) -> String {
+    format!("add-generic-password -U -s \"{SERVICE}\" -a {account} -w {key}\n")
+}
+
+async fn security(args: &[&str], stdin: Option<String>) -> Option<std::process::Output> {
+    let mut command = tokio::process::Command::new(SECURITY);
+    command
+        .args(args)
+        .stdin(if stdin.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true);
+    let mut child = command.spawn().ok()?;
+    if let (Some(text), Some(mut pipe)) = (stdin, child.stdin.take()) {
+        pipe.write_all(text.as_bytes()).await.ok()?;
+        drop(pipe);
+    }
+    tokio::time::timeout(TIMEOUT, child.wait_with_output())
+        .await
+        .ok()?
+        .ok()
+}
+
+fn failed(call: &Call, message: &str) -> Answer {
+    let (shape, meta) = procedure_error("INTERNAL_SERVER_ERROR", message, &call.path);
+    Answer::Error(shape, meta)
+}
+
+fn ok() -> Answer {
+    Answer::Value(Output::json(json!({ "ok": true })))
+}
+
+pub async fn save(call: Call) -> Answer {
+    let (Some(account), Some(key)) = (string(&call, "configId"), string(&call, "key")) else {
+        return Answer::Original;
+    };
+    // Input zod refuses is the original's to refuse, in its words.
+    if !is_account(&account) || !is_key(&key) {
+        return Answer::Original;
+    }
+    match security(&["-i"], Some(add_command(&account, &key))).await {
+        Some(out) if out.status.success() && out.stderr.is_empty() => ok(),
+        _ => failed(&call, "Could not save the key in the Keychain."),
+    }
+}
+
+pub async fn delete(call: Call) -> Answer {
+    let Some(account) = string(&call, "configId").filter(|id| is_account(id)) else {
+        return Answer::Original;
+    };
+    let args = ["delete-generic-password", "-s", SERVICE, "-a", &account];
+    match security(&args, None).await {
+        Some(out) if out.status.success() || out.status.code() == Some(NOT_FOUND) => ok(),
+        _ => failed(&call, "Could not remove the key from the Keychain."),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_api_keys_and_refuses_what_would_break_the_command() {
+        assert!(is_key("sk-or-v1-0123456789abcdef"));
+        assert!(is_key("abc.DEF_ghi~+/=:-"));
+        for bad in ["", "two words", "a\"b", "a'b", "a\\b", "a\nb", "a\tb", "é"] {
+            assert!(!is_key(bad), "{bad:?}");
+        }
+        assert!(!is_key(&"a".repeat(1025)));
+        assert!(!is_key("-w") && is_key("a-w"));
+        assert!(is_account("3f2c9a1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f"));
+        assert!(!is_account("x y") && !is_account("") && !is_account("-s\"x") && !is_account("-a"));
+    }
+
+    #[test]
+    fn writes_one_command_line() {
+        assert_eq!(
+            add_command("id-1", "k.1"),
+            "add-generic-password -U -s \"Organon provider\" -a id-1 -w k.1\n"
+        );
+    }
+}

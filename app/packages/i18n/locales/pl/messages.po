@@ -303,6 +303,10 @@ msgstr "{0} → {1} oczekuje"
 msgid "{0} actions"
 msgstr "Akcje {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "Dodano {0}."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "gałąź {0}"
@@ -1281,6 +1285,9 @@ msgstr "Dodaj polecenie"
 msgid "Add custom audio"
 msgstr "Dodaj własny dźwięk"
 
+msgid "Add custom provider"
+msgstr "Dodaj własnego dostawcę"
+
 msgid "Add description..."
 msgstr "Dodaj opis..."
 
@@ -1660,6 +1667,9 @@ msgstr "Agent uruchamiany przez dostawców wybranych poniżej"
 
 msgid "An Anthropic API key."
 msgstr "Klucz API Anthropic."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Endpoint zgodny z Anthropic, uruchamiany przez Claude Code. Klucz jest przechowywany w pęku kluczy macOS."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Automatyzacja może używać tylko obszaru roboczego w chmurze, który utworzyłeś"
@@ -4161,6 +4171,9 @@ msgstr "Własny dostawca"
 msgid "Custom provider…"
 msgstr "Własny dostawca…"
 
+msgid "Custom providers"
+msgstr "Własni dostawcy"
+
 msgid "Custom themes"
 msgstr "Własne motywy"
 
@@ -4422,6 +4435,9 @@ msgstr "Usuwa profil {0}, jego zapisane logowanie na tej maszynie oraz lokalną 
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Usuwa tego hosta, dostęp do niego i jego obszary robocze. Pliki na maszynie zostają."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Usuwa tego dostawcę, jego role i klucz API z pęku kluczy. Działający na nim agenci pracują, dopóki się nie zatrzymają."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Wpisz hasło"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Wpisz hasło do panelu {serverUrl}, aby zobaczyć limity jego kont."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Wpisz bazowy URL dostawcy, zaczynający się od https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Wpisz serwery ze strony ustawień swojego dostawcy poczty."
@@ -6046,6 +6065,9 @@ msgstr "Nazwa użytkownika GitHub…"
 
 msgid "Give me an example"
 msgstr "Podaj przykład"
+
+msgid "Give the provider a name."
+msgstr "Nadaj dostawcy nazwę."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Nadaj kluczowi opisową nazwę, aby pamiętać, gdzie jest używany."
@@ -7653,6 +7675,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model (optional)"
+msgstr "Model (opcjonalnie)"
+
 msgid "Model context usage"
 msgstr "Zużycie kontekstu modelu"
 
@@ -8365,9 +8390,6 @@ msgstr "Brak projektów."
 
 msgid "No prompts found."
 msgstr "Nie znaleziono promptów."
-
-msgid "No provider matches."
-msgstr "Żaden dostawca nie pasuje."
 
 msgid "No pull requests found."
 msgstr "Nie znaleziono pull requestów."
@@ -9479,6 +9501,9 @@ msgstr "Wklej link"
 msgid "Paste an API key instead"
 msgstr "Zamiast tego wklej klucz API"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Wklej klucz API bez zmian, bez spacji."
+
 msgid "Path"
 msgstr "Ścieżka"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Usuń"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "Usuń {0}"
 
@@ -14109,6 +14134,9 @@ msgstr "Używaj dla nowych agentów"
 
 msgid "Use global default"
 msgstr "Użyj domyślnego globalnego"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Użyj https://. Zwykłe http:// jest dozwolone tylko dla tego Maca."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Użyj liter, cyfr, kropki, myślnika lub podkreślenia, bez spacji."

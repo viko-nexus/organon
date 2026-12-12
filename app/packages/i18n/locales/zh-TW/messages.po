@@ -303,6 +303,10 @@ msgstr "{0} → {1}待更新"
 msgid "{0} actions"
 msgstr "{0}的操作"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "已新增 {0}。"
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} 分支"
@@ -1281,6 +1285,9 @@ msgstr "新增命令"
 msgid "Add custom audio"
 msgstr "新增自訂音訊"
 
+msgid "Add custom provider"
+msgstr "新增自訂供應商"
+
 msgid "Add description..."
 msgstr "新增描述..."
 
@@ -1660,6 +1667,9 @@ msgstr "由下方所選提供者執行的代理"
 
 msgid "An Anthropic API key."
 msgstr "Anthropic API 金鑰。"
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "透過 Claude Code 執行的 Anthropic 相容端點。金鑰儲存在 macOS 鑰匙圈中。"
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "自動化只能使用你建立的雲端工作區"
@@ -4161,6 +4171,9 @@ msgstr "自訂提供商"
 msgid "Custom provider…"
 msgstr "自訂提供者…"
 
+msgid "Custom providers"
+msgstr "自訂供應商"
+
 msgid "Custom themes"
 msgstr "自訂主題"
 
@@ -4422,6 +4435,9 @@ msgstr "刪除本機上的{0}配置檔案、其已儲存的登入以及本地Cod
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "刪除該主機、其存取權限及其工作區。機器上的檔案會保留。"
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "刪除此供應商、其角色以及鑰匙圈中的 API 金鑰。正在使用它的代理會繼續執行直到停止。"
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "輸入密碼"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "輸入 {serverUrl} 的控制台密碼以查看其帳號配額。"
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "輸入供應商的基礎 URL,以 https:// 開頭。"
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "請輸入電子郵件服務商設定頁面上的伺服器。"
@@ -6046,6 +6065,9 @@ msgstr "GitHub使用者名稱…"
 
 msgid "Give me an example"
 msgstr "給我一個範例"
+
+msgid "Give the provider a name."
+msgstr "為供應商命名。"
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "給金鑰起一個描述性的名稱，方便記住它用在哪裡。"
@@ -7653,6 +7675,9 @@ msgstr "模型"
 msgid "Model"
 msgstr "模型"
 
+msgid "Model (optional)"
+msgstr "模型(選填)"
+
 msgid "Model context usage"
 msgstr "模型上下文用量"
 
@@ -8365,9 +8390,6 @@ msgstr "暫無專案。"
 
 msgid "No prompts found."
 msgstr "未找到提示詞。"
-
-msgid "No provider matches."
-msgstr "沒有符合的提供者。"
 
 msgid "No pull requests found."
 msgstr "未找到拉取請求。"
@@ -9479,6 +9501,9 @@ msgstr "貼上連結"
 msgid "Paste an API key instead"
 msgstr "改為貼上 API 金鑰"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "照原樣貼上 API 金鑰,不要有空格。"
+
 msgid "Path"
 msgstr "路徑"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "移除"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "移除{0}"
 
@@ -14109,6 +14134,9 @@ msgstr "用於新代理程式"
 
 msgid "Use global default"
 msgstr "使用全域性預設值"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "請使用 https://。一般 http:// 僅允許用於這台 Mac。"
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "請使用字母、數字、點、連字號或底線，不要有空格。"

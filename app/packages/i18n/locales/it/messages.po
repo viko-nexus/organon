@@ -303,6 +303,10 @@ msgstr "{0} → {1} in attesa"
 msgid "{0} actions"
 msgstr "Azioni di {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} aggiunto."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "ramo di {0}"
@@ -1281,6 +1285,9 @@ msgstr "Aggiungi comando"
 msgid "Add custom audio"
 msgstr "Aggiungi un audio personalizzato"
 
+msgid "Add custom provider"
+msgstr "Aggiungi provider personalizzato"
+
 msgid "Add description..."
 msgstr "Aggiungi una descrizione..."
 
@@ -1660,6 +1667,9 @@ msgstr "Un agente, eseguito dai provider che scegli qui sotto"
 
 msgid "An Anthropic API key."
 msgstr "Una chiave API di Anthropic."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Un endpoint compatibile con Anthropic, eseguito con Claude Code. La chiave è conservata nel Portachiavi di macOS."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Un'automazione può usare solo un workspace cloud che hai creato tu"
@@ -4161,6 +4171,9 @@ msgstr "Provider personalizzato"
 msgid "Custom provider…"
 msgstr "Provider personalizzato…"
 
+msgid "Custom providers"
+msgstr "Provider personalizzati"
+
 msgid "Custom themes"
 msgstr "Temi personalizzati"
 
@@ -4422,6 +4435,9 @@ msgstr "Elimina il profilo {0}, il suo accesso salvato su questa macchina e la c
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Elimina questo host, i suoi accessi e i suoi workspace. I file sulla macchina restano."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Elimina questo provider, i suoi ruoli e la sua chiave API dal Portachiavi. Gli agenti in esecuzione continuano finché non si fermano."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Inserisci password"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Inserisci la password della dashboard di {serverUrl} per vedere la quota dei suoi account."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Inserisci l'URL di base del provider, che inizia con https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Inserisci i server indicati nella pagina impostazioni del tuo provider email."
@@ -6046,6 +6065,9 @@ msgstr "Nome utente GitHub…"
 
 msgid "Give me an example"
 msgstr "Fammi un esempio"
+
+msgid "Give the provider a name."
+msgstr "Dai un nome al provider."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Dai alla chiave un nome descrittivo per ricordare dove viene usata."
@@ -7653,6 +7675,9 @@ msgstr "modello"
 msgid "Model"
 msgstr "Modello"
 
+msgid "Model (optional)"
+msgstr "Modello (facoltativo)"
+
 msgid "Model context usage"
 msgstr "Utilizzo del contesto del modello"
 
@@ -8365,9 +8390,6 @@ msgstr "Ancora nessun progetto."
 
 msgid "No prompts found."
 msgstr "Nessun prompt trovato."
-
-msgid "No provider matches."
-msgstr "Nessun provider corrisponde."
 
 msgid "No pull requests found."
 msgstr "Nessuna pull request trovata."
@@ -9479,6 +9501,9 @@ msgstr "Incolla un link"
 msgid "Paste an API key instead"
 msgstr "Incolla invece una chiave API"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Incolla la chiave API così com'è, senza spazi."
+
 msgid "Path"
 msgstr "Percorso"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Rimuovi"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "Rimuovi {0}"
 
@@ -14109,6 +14134,9 @@ msgstr "Usa per i nuovi agenti"
 
 msgid "Use global default"
 msgstr "Usa il valore predefinito globale"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Usa https://. Il semplice http:// è consentito solo per questo Mac."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Usa lettere, cifre, punto, trattino o trattino basso, senza spazi."

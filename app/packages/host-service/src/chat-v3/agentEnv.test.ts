@@ -152,6 +152,47 @@ describe("gatewayModelConfig", () => {
 		return { calls, fetchModels };
 	};
 
+	it("asks a custom provider's gateway with its keychain key, not the placeholder", async () => {
+		const { calls, fetchModels } = answering({ data: [{ id: "m-1" }] });
+		const accounts: string[] = [];
+		await gatewayModelConfig(
+			{
+				ANTHROPIC_BASE_URL: "https://custom.test",
+				ANTHROPIC_AUTH_TOKEN: "organon-keychain",
+				ORGANON_PROVIDER_KEY: "acct-1",
+			},
+			fetchModels,
+			Date.now,
+			async (account) => {
+				accounts.push(account);
+				return "sk-real";
+			},
+		);
+		expect(accounts).toEqual(["acct-1"]);
+		expect(calls).toEqual([
+			{ url: "https://custom.test/v1/models", auth: "Bearer sk-real" },
+		]);
+	});
+
+	it("never reads a provider key for a plain-http gateway off this Mac", async () => {
+		const { calls, fetchModels } = answering({ data: [{ id: "m-1" }] });
+		let read = false;
+		await gatewayModelConfig(
+			{
+				ANTHROPIC_BASE_URL: "http://remote.test",
+				ORGANON_PROVIDER_KEY: "acct-1",
+			},
+			fetchModels,
+			Date.now,
+			async () => {
+				read = true;
+				return "sk-real";
+			},
+		);
+		expect(read).toBe(false);
+		expect(calls[0]?.auth).toBeUndefined();
+	});
+
 	it("lists a gateway's models as claude-agent-acp's allowlist, once per ten minutes", async () => {
 		const { calls, fetchModels } = answering({
 			data: [{ id: "cc/claude-opus-4-8" }, { id: "codex" }, { id: "" }, {}],

@@ -303,6 +303,10 @@ msgstr "{0} → {1} ausstehend"
 msgid "{0} actions"
 msgstr "Aktionen für {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} hinzugefügt."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} Zweig"
@@ -1281,6 +1285,9 @@ msgstr "Befehl hinzufügen"
 msgid "Add custom audio"
 msgstr "Eigenes Audio hinzufügen"
 
+msgid "Add custom provider"
+msgstr "Eigenen Anbieter hinzufügen"
+
 msgid "Add description..."
 msgstr "Beschreibung hinzufügen..."
 
@@ -1660,6 +1667,9 @@ msgstr "Ein Agent, ausgeführt von den unten gewählten Anbietern"
 
 msgid "An Anthropic API key."
 msgstr "Ein Anthropic-API-Schlüssel."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Ein Anthropic-kompatibler Endpunkt, ausgeführt mit Claude Code. Der Schlüssel liegt im macOS-Schlüsselbund."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Eine Automatisierung kann nur einen Cloud-Arbeitsbereich verwenden, den du erstellt hast"
@@ -4161,6 +4171,9 @@ msgstr "Eigener Anbieter"
 msgid "Custom provider…"
 msgstr "Eigener Anbieter…"
 
+msgid "Custom providers"
+msgstr "Eigene Anbieter"
+
 msgid "Custom themes"
 msgstr "Eigene Themes"
 
@@ -4422,6 +4435,9 @@ msgstr "Löscht das Profil {0}, dessen gespeicherte Anmeldung auf diesem Rechner
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Löscht diesen Host, seine Zugriffsrechte und seine Arbeitsbereiche. Dateien auf dem Rechner bleiben erhalten."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Löscht diesen Anbieter, seine Rollen und seinen API-Schlüssel aus dem Schlüsselbund. Laufende Agenten darauf arbeiten weiter, bis sie enden."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Passwort eingeben"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Gib das Dashboard-Passwort von {serverUrl} ein, um das Kontingent seiner Konten zu sehen."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Gib die Basis-URL des Anbieters ein, beginnend mit https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Geben Sie die Server von der Einstellungsseite Ihres E-Mail-Anbieters ein."
@@ -6046,6 +6065,9 @@ msgstr "GitHub-Benutzername…"
 
 msgid "Give me an example"
 msgstr "Gib mir ein Beispiel"
+
+msgid "Give the provider a name."
+msgstr "Gib dem Anbieter einen Namen."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Gib deinem Schlüssel einen sprechenden Namen, damit du weißt, wo er genutzt wird."
@@ -7653,6 +7675,9 @@ msgstr "Modell"
 msgid "Model"
 msgstr "Modell"
 
+msgid "Model (optional)"
+msgstr "Modell (optional)"
+
 msgid "Model context usage"
 msgstr "Kontextnutzung des Modells"
 
@@ -8365,9 +8390,6 @@ msgstr "Noch keine Projekte."
 
 msgid "No prompts found."
 msgstr "Keine Prompts gefunden."
-
-msgid "No provider matches."
-msgstr "Kein Anbieter passt."
 
 msgid "No pull requests found."
 msgstr "Keine Pull Requests gefunden."
@@ -9479,6 +9501,9 @@ msgstr "Link einfügen"
 msgid "Paste an API key instead"
 msgstr "Stattdessen einen API-Schlüssel einfügen"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Füge den API-Schlüssel unverändert ein, ohne Leerzeichen."
+
 msgid "Path"
 msgstr "Pfad"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Entfernen"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "{0} entfernen"
 
@@ -14109,6 +14134,9 @@ msgstr "Für neue Agenten verwenden"
 
 msgid "Use global default"
 msgstr "Globalen Standard verwenden"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Verwende https://. Einfaches http:// ist nur für diesen Mac erlaubt."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Verwenden Sie Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich, ohne Leerzeichen."

@@ -1,4 +1,5 @@
 import { hasShellSyntax } from "@organon/shared/agent-prompt-launch";
+import { PROVIDER_KEY_ENV } from "@organon/shared/provider-key";
 import { joinCommandArgsWithEnv, parseLaunchCommandString } from "./argv";
 
 export interface AgentLaunchConfig {
@@ -65,11 +66,15 @@ export function findLinkedAgent<TAgent extends AgentLaunchConfig>(
 	agentId: string | undefined,
 ): TAgent | null {
 	if (!agents || !agentId) return null;
-	// A built-in preset id names the provider; its roles share that id.
+	// A built-in preset id names the provider; its roles share that id. A custom provider
+	// shares Claude's id too, but only its own id may launch it.
+	const byPreset = agents.filter(
+		(agent) => agent.presetId === agentId && !agent.env?.[PROVIDER_KEY_ENV],
+	);
 	return (
 		agents.find((agent) => agent.id === agentId) ??
-		agents.find((agent) => agent.presetId === agentId && !agent.parentId) ??
-		agents.find((agent) => agent.presetId === agentId) ??
+		byPreset.find((agent) => !agent.parentId) ??
+		byPreset[0] ??
 		null
 	);
 }

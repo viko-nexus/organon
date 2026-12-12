@@ -303,6 +303,10 @@ msgstr "čeká {0} → {1}"
 msgid "{0} actions"
 msgstr "Akce {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} přidán."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} větev"
@@ -1281,6 +1285,9 @@ msgstr "Přidat příkaz"
 msgid "Add custom audio"
 msgstr "Přidat vlastní zvuk"
 
+msgid "Add custom provider"
+msgstr "Přidat vlastního poskytovatele"
+
 msgid "Add description..."
 msgstr "Přidat popis..."
 
@@ -1660,6 +1667,9 @@ msgstr "Agent, kterého spouštějí poskytovatelé vybraní níže"
 
 msgid "An Anthropic API key."
 msgstr "Klíč API od Anthropic."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Endpoint kompatibilní s Anthropic, spouštěný přes Claude Code. Klíč je uložen v Klíčence macOS."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Automatizace může používat jen cloudový pracovní prostor, který jste vytvořili"
@@ -4161,6 +4171,9 @@ msgstr "Vlastní poskytovatel"
 msgid "Custom provider…"
 msgstr "Vlastní poskytovatel…"
 
+msgid "Custom providers"
+msgstr "Vlastní poskytovatelé"
+
 msgid "Custom themes"
 msgstr "Vlastní motivy"
 
@@ -4422,6 +4435,9 @@ msgstr "Smaže profil {0}, jeho uložené přihlášení na tomto počítači a 
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Smaže tohoto hosta, přístup k němu i jeho pracovní prostory. Soubory na počítači zůstanou."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Smaže tohoto poskytovatele, jeho role a jeho API klíč z Klíčenky. Běžící agenti na něm pokračují, dokud neskončí."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Zadat heslo"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Zadejte heslo k nástěnce {serverUrl}, abyste viděli kvóty jeho účtů."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Zadejte základní URL poskytovatele začínající https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Zadejte servery ze stránky nastavení vašeho poskytovatele e-mailu."
@@ -6046,6 +6065,9 @@ msgstr "GitHub uživatelské jméno…"
 
 msgid "Give me an example"
 msgstr "Uveď příklad"
+
+msgid "Give the provider a name."
+msgstr "Pojmenujte poskytovatele."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Pojmenujte klíč popisně, ať víte, kde se používá."
@@ -7653,6 +7675,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model (optional)"
+msgstr "Model (volitelné)"
+
 msgid "Model context usage"
 msgstr "Využití kontextu modelu"
 
@@ -8365,9 +8390,6 @@ msgstr "Zatím žádné projekty."
 
 msgid "No prompts found."
 msgstr "Nenalezeny žádné prompty."
-
-msgid "No provider matches."
-msgstr "Žádný poskytovatel neodpovídá."
 
 msgid "No pull requests found."
 msgstr "Nenalezeny žádné pull requesty."
@@ -9479,6 +9501,9 @@ msgstr "Vložte odkaz"
 msgid "Paste an API key instead"
 msgstr "Místo toho vložit klíč API"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Vložte API klíč přesně, bez mezer."
+
 msgid "Path"
 msgstr "Cesta"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Odebrat"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "Odebrat {0}"
 
@@ -14109,6 +14134,9 @@ msgstr "Použít pro nové agenty"
 
 msgid "Use global default"
 msgstr "Použít globální výchozí"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Použijte https://. Prosté http:// je povoleno jen pro tento Mac."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Použijte písmena, číslice, tečku, pomlčku nebo podtržítko, bez mezer."

@@ -303,6 +303,10 @@ msgstr "{0} → {1} en attente"
 msgid "{0} actions"
 msgstr "Actions de {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} ajouté."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "branche de {0}"
@@ -1281,6 +1285,9 @@ msgstr "Ajouter une commande"
 msgid "Add custom audio"
 msgstr "Ajouter un son personnalisé"
 
+msgid "Add custom provider"
+msgstr "Ajouter un fournisseur personnalisé"
+
 msgid "Add description..."
 msgstr "Ajouter une description..."
 
@@ -1660,6 +1667,9 @@ msgstr "Un agent, exécuté par les fournisseurs choisis ci-dessous"
 
 msgid "An Anthropic API key."
 msgstr "Une clé API Anthropic."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Un point d'accès compatible Anthropic, exécuté avec Claude Code. La clé est conservée dans le trousseau macOS."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Une automatisation ne peut utiliser qu'un espace de travail cloud que vous avez créé"
@@ -4161,6 +4171,9 @@ msgstr "Fournisseur personnalisé"
 msgid "Custom provider…"
 msgstr "Fournisseur personnalisé…"
 
+msgid "Custom providers"
+msgstr "Fournisseurs personnalisés"
+
 msgid "Custom themes"
 msgstr "Thèmes personnalisés"
 
@@ -4422,6 +4435,9 @@ msgstr "Supprime le profil {0}, sa connexion enregistrée sur cette machine et s
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Supprime cet hôte, ses accès et ses espaces de travail. Les fichiers présents sur la machine sont conservés."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Supprime ce fournisseur, ses rôles et sa clé d'API du trousseau. Les agents qui l'utilisent continuent jusqu'à leur arrêt."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Saisir le mot de passe"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Saisissez le mot de passe du tableau de bord de {serverUrl} pour voir le quota de ses comptes."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Saisissez l'URL de base du fournisseur, commençant par https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Saisissez les serveurs indiqués dans les paramètres de votre fournisseur de messagerie."
@@ -6046,6 +6065,9 @@ msgstr "Nom d'utilisateur GitHub…"
 
 msgid "Give me an example"
 msgstr "Donne-moi un exemple"
+
+msgid "Give the provider a name."
+msgstr "Donnez un nom au fournisseur."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Donnez à votre clé un nom explicite pour vous rappeler où elle est utilisée."
@@ -7653,6 +7675,9 @@ msgstr "modèle"
 msgid "Model"
 msgstr "Modèle"
 
+msgid "Model (optional)"
+msgstr "Modèle (facultatif)"
+
 msgid "Model context usage"
 msgstr "Utilisation du contexte du modèle"
 
@@ -8365,9 +8390,6 @@ msgstr "Aucun projet pour l'instant."
 
 msgid "No prompts found."
 msgstr "Aucun prompt trouvé."
-
-msgid "No provider matches."
-msgstr "Aucun fournisseur ne correspond."
 
 msgid "No pull requests found."
 msgstr "Aucune pull request trouvée."
@@ -9479,6 +9501,9 @@ msgstr "Collez un lien"
 msgid "Paste an API key instead"
 msgstr "Coller plutôt une clé API"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Collez la clé d'API telle quelle, sans espaces."
+
 msgid "Path"
 msgstr "Chemin"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Retirer"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "Retirer {0}"
 
@@ -14109,6 +14134,9 @@ msgstr "Utiliser pour les nouveaux agents"
 
 msgid "Use global default"
 msgstr "Utiliser la valeur globale par défaut"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Utilisez https://. Le simple http:// n'est autorisé que pour ce Mac."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Utilisez des lettres, chiffres, points, tirets ou traits de soulignement, sans espaces."

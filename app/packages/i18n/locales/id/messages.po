@@ -303,6 +303,10 @@ msgstr "{0} → {1} tertunda"
 msgid "{0} actions"
 msgstr "Aksi {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} ditambahkan."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "cabang {0}"
@@ -1281,6 +1285,9 @@ msgstr "Tambah perintah"
 msgid "Add custom audio"
 msgstr "Tambah audio kustom"
 
+msgid "Add custom provider"
+msgstr "Tambah provider custom"
+
 msgid "Add description..."
 msgstr "Tambah deskripsi..."
 
@@ -1660,6 +1667,9 @@ msgstr "Agen yang dijalankan oleh provider yang Anda pilih di bawah"
 
 msgid "An Anthropic API key."
 msgstr "Kunci API Anthropic."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Endpoint yang kompatibel dengan Anthropic, dijalankan dengan Claude Code. Key disimpan di Keychain macOS."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Otomatisasi hanya bisa menggunakan workspace cloud yang kamu buat"
@@ -4161,6 +4171,9 @@ msgstr "Penyedia kustom"
 msgid "Custom provider…"
 msgstr "Provider kustom…"
 
+msgid "Custom providers"
+msgstr "Provider custom"
+
 msgid "Custom themes"
 msgstr "Tema kustom"
 
@@ -4422,6 +4435,9 @@ msgstr "Menghapus profil {0}, sesi masuknya yang tersimpan di mesin ini, dan riw
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Menghapus host ini, aksesnya, dan workspace-nya. File di mesin itu tetap ada."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Menghapus provider ini, perannya, dan API key-nya dari Keychain. Agent yang sedang memakainya tetap jalan sampai berhenti."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4989,6 +5005,9 @@ msgstr "Masukkan kata sandi"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Masukkan kata sandi dasbor {serverUrl} untuk melihat kuota akun-akunnya."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Masukkan base URL provider, diawali https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Masukkan server dari halaman pengaturan penyedia email Anda."
@@ -6046,6 +6065,9 @@ msgstr "Username GitHub…"
 
 msgid "Give me an example"
 msgstr "Beri contoh"
+
+msgid "Give the provider a name."
+msgstr "Beri nama provider ini."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Beri nama deskriptif agar Anda ingat kunci ini dipakai di mana."
@@ -7653,6 +7675,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model (optional)"
+msgstr "Model (opsional)"
+
 msgid "Model context usage"
 msgstr "Penggunaan konteks model"
 
@@ -8365,9 +8390,6 @@ msgstr "Belum ada proyek."
 
 msgid "No prompts found."
 msgstr "Tidak ada prompt ditemukan."
-
-msgid "No provider matches."
-msgstr "Tidak ada provider yang cocok."
 
 msgid "No pull requests found."
 msgstr "Tidak ada pull request ditemukan."
@@ -9479,6 +9501,9 @@ msgstr "Tempel tautan"
 msgid "Paste an API key instead"
 msgstr "Tempel kunci API saja"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Tempel API key apa adanya, tanpa spasi."
+
 msgid "Path"
 msgstr "Path"
 
@@ -10368,8 +10393,8 @@ msgid "Remove"
 msgstr "Hapus"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "Hapus {0}"
 
@@ -14109,6 +14134,9 @@ msgstr "Pakai untuk agen baru"
 
 msgid "Use global default"
 msgstr "Pakai bawaan global"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Gunakan https://. http:// biasa hanya boleh untuk Mac ini."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Gunakan huruf, angka, titik, tanda hubung, atau garis bawah, tanpa spasi."

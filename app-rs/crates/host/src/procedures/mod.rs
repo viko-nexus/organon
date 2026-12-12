@@ -26,6 +26,7 @@ mod project;
 mod project_clone;
 mod project_create;
 mod project_settings;
+mod provider_keys;
 mod providers;
 mod pull_request_rows;
 mod pull_requests;
@@ -302,6 +303,8 @@ pub fn is_mutation(path: &str) -> bool {
     matches!(
         path,
         "agentProfiles.create"
+            | "providers.saveKey"
+            | "providers.deleteKey"
             | "agentProfiles.update"
             | "agentProfiles.delete"
             | "agentProfiles.seedDefault"
@@ -733,6 +736,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_profiles::seed(ctx, call)),
+        }),
+        "providers.saveKey" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, _| Box::pin(provider_keys::save(call)),
+        }),
+        "providers.deleteKey" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, _| Box::pin(provider_keys::delete(call)),
         }),
         "providers.diagnostics" => Some(Procedure {
             protected: true,

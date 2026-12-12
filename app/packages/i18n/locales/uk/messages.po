@@ -297,6 +297,10 @@ msgstr "{0} → {1} в очікуванні"
 msgid "{0} actions"
 msgstr "Дії {0}"
 
+#. placeholder {0}: input.name.trim()
+msgid "{0} added."
+msgstr "{0} додано."
+
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "гілка {0}"
@@ -1275,6 +1279,9 @@ msgstr "Додати команду"
 msgid "Add custom audio"
 msgstr "Додати власний звук"
 
+msgid "Add custom provider"
+msgstr "Додати власного провайдера"
+
 msgid "Add description..."
 msgstr "Додайте опис..."
 
@@ -1654,6 +1661,9 @@ msgstr "Агент, якого запускають вибрані нижче п
 
 msgid "An Anthropic API key."
 msgstr "Ключ API Anthropic."
+
+msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
+msgstr "Сумісна з Anthropic адреса, що запускається через Claude Code. Ключ зберігається у в'язці ключів macOS."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Автоматизація може використовувати лише хмарний робочий простір, який створили ви"
@@ -4155,6 +4165,9 @@ msgstr "Власний провайдер"
 msgid "Custom provider…"
 msgstr "Власний провайдер…"
 
+msgid "Custom providers"
+msgstr "Власні провайдери"
+
 msgid "Custom themes"
 msgstr "Власні теми"
 
@@ -4416,6 +4429,9 @@ msgstr "Видаляє профіль {0}, збережений вхід для 
 
 msgid "Deletes this host, its access, and its workspaces. Files on the machine stay."
 msgstr "Видаляє цей хост, доступ до нього та його робочі простори. Файли на комп'ютері залишаться."
+
+msgid "Deletes this provider, its roles, and its API key from the Keychain. Running agents on it keep going until they stop."
+msgstr "Видаляє цього провайдера, його ролі та його API-ключ із в'язки ключів. Запущені на ньому агенти працюють, доки не зупиняться."
 
 msgctxt "file change"
 msgid "Deleting"
@@ -4983,6 +4999,9 @@ msgstr "Ввести пароль"
 
 msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
 msgstr "Введіть пароль панелі {serverUrl}, щоб побачити квоти його облікових записів."
+
+msgid "Enter the provider's base URL, starting with https://."
+msgstr "Введіть базовий URL провайдера, що починається з https://."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Вкажіть сервери зі сторінки налаштувань вашого поштового провайдера."
@@ -6040,6 +6059,9 @@ msgstr "Ім'я користувача GitHub…"
 
 msgid "Give me an example"
 msgstr "Наведи приклад"
+
+msgid "Give the provider a name."
+msgstr "Дайте провайдеру назву."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Дайте ключу зрозумілу назву, щоб пам'ятати, де він використовується."
@@ -7647,6 +7669,9 @@ msgstr "модель"
 msgid "Model"
 msgstr "Модель"
 
+msgid "Model (optional)"
+msgstr "Модель (необов'язково)"
+
 msgid "Model context usage"
 msgstr "Використання контексту моделі"
 
@@ -8359,9 +8384,6 @@ msgstr "Проєктів ще немає."
 
 msgid "No prompts found."
 msgstr "Промптів не знайдено."
-
-msgid "No provider matches."
-msgstr "Немає відповідних провайдерів."
 
 msgid "No pull requests found."
 msgstr "Пул-реквестів не знайдено."
@@ -9473,6 +9495,9 @@ msgstr "Вставте посилання"
 msgid "Paste an API key instead"
 msgstr "Натомість вставити ключ API"
 
+msgid "Paste the API key as it is, with no spaces."
+msgstr "Вставте API-ключ як є, без пробілів."
+
 msgid "Path"
 msgstr "Шлях"
 
@@ -10362,8 +10387,8 @@ msgid "Remove"
 msgstr "Видалити"
 
 #. placeholder {0}: attachment.filename
+#. placeholder {0}: config.label
 #. placeholder {0}: member.name
-#. placeholder {0}: source.repo
 msgid "Remove {0}"
 msgstr "Видалити {0}"
 
@@ -14103,6 +14128,9 @@ msgstr "Використовувати для нових агентів"
 
 msgid "Use global default"
 msgstr "Використовувати глобальне значення за замовчуванням"
+
+msgid "Use https://. Plain http:// is allowed only for this Mac."
+msgstr "Використовуйте https://. Звичайний http:// дозволено лише для цього Mac."
 
 msgid "Use letters, digits, dot, dash or underscore, without spaces."
 msgstr "Використовуйте літери, цифри, крапку, дефіс або підкреслення, без пробілів."

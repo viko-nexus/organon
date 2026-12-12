@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+	PROVIDER_KEY_ENV,
+	PROVIDER_KEYCHAIN_SERVICE,
+} from "@organon/shared/provider-key";
+import {
 	buildDefaultAccountResolver,
 	buildWrapperScript,
 	createWrapper,
@@ -309,6 +313,35 @@ export function getOpenCodeTuiPluginContent(notifyPath: string): string {
 }
 
 /**
+ * A custom provider's launch names its keychain item, not its key; the key is read here so it
+ * never sits in host.db, a terminal's scrollback or shell history. With no key the launch
+ * stops, because Claude Code would otherwise send its own login to the provider.
+ */
+export function buildProviderKeyResolver(
+	security = "/usr/bin/security",
+): string {
+	return `if [ -n "$${PROVIDER_KEY_ENV}" ]; then
+  case "$ANTHROPIC_BASE_URL" in
+    https://*|http://localhost|http://localhost:*|http://localhost/*|http://127.0.0.1|http://127.0.0.1:*|http://127.0.0.1/*) ;;
+    *)
+      printf '%s\\n' 'Organon: this provider key is sent only to an https:// address or to this Mac.' >&2
+      exit 1
+      ;;
+  esac
+  unset ANTHROPIC_API_KEY
+  organon_provider_key="$(${security} find-generic-password -s '${PROVIDER_KEYCHAIN_SERVICE}' -a "$${PROVIDER_KEY_ENV}" -w 2>/dev/null)"
+  if [ -z "$organon_provider_key" ]; then
+    printf '%s\\n' 'Organon: this provider has no API key in the Keychain. Add the provider again in Settings, Providers.' >&2
+    exit 1
+  fi
+  export ANTHROPIC_AUTH_TOKEN="$organon_provider_key"
+  unset organon_provider_key ${PROVIDER_KEY_ENV}
+fi
+
+`;
+}
+
+/**
  * Wrapper for Claude: forwards ORGANON_* env vars into the agent process
  * tree and follows the Usage-tab account switch at launch time. Hooks live
  * in ~/.claude/settings.json (createClaudeSettingsJson).
@@ -316,10 +349,12 @@ export function getOpenCodeTuiPluginContent(notifyPath: string): string {
 export function createClaudeWrapper(): void {
 	const script = buildWrapperScript("claude", `exec "$REAL_BIN" "$@"`, {
 		agentId: "claude",
-		beforeLaunch: buildDefaultAccountResolver(
-			"CLAUDE_CONFIG_DIR",
-			"default-claude-config-dir",
-		),
+		beforeLaunch:
+			buildProviderKeyResolver() +
+			buildDefaultAccountResolver(
+				"CLAUDE_CONFIG_DIR",
+				"default-claude-config-dir",
+			),
 	});
 	createWrapper("claude", script);
 }
