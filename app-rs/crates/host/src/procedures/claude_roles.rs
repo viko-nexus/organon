@@ -368,7 +368,7 @@ fn read_text(path: &str) -> Result<Option<String>, ()> {
 }
 
 /// `writeTextAtomic`: a temporary file beside it, mode 0644 under the umask, then a rename.
-fn write_text_atomic(path: &str, text: &str) -> Result<(), ()> {
+pub(super) fn write_text_atomic(path: &str, text: &str) -> Result<(), ()> {
     use std::io::Write;
     use std::os::unix::fs::OpenOptionsExt;
     let target = Path::new(path);
