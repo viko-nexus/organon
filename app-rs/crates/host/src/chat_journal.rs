@@ -211,6 +211,39 @@ impl ChatJournal {
         )
     }
 
+    pub(crate) fn record_approval(
+        &mut self,
+        session: &Session,
+        turn: &str,
+        item: Value,
+        now: i64,
+    ) -> Result<Vec<Value>> {
+        let (tx, mut row) = self.open_session(session)?;
+        let active: Option<String> = tx.query_row(
+            "select json_extract(event_json,'$.turn.id') from chat_journal where session_id=?1 and epoch=?2
+             and json_extract(event_json,'$.type')='turn' order by seq desc limit 1",
+            params![row.session_id,row.epoch], |event|event.get(0),
+        ).optional()?;
+        ensure!(
+            active.as_deref() == Some(turn)
+                && matches!(row.status.as_str(), "running" | "awaiting_input"),
+            "turn is not active"
+        );
+        row.status = if item["status"] == "pending" {
+            "awaiting_input"
+        } else {
+            "running"
+        }
+        .into();
+        let state = session_event(&row);
+        append_events(
+            tx,
+            &row,
+            now,
+            vec![json!({"type":"item","turnId":turn,"item":item}), state],
+        )
+    }
+
     pub fn finish_text_turn(
         &mut self,
         session: &Session,
@@ -220,7 +253,10 @@ impl ChatJournal {
         outcome: TextTurnOutcome,
     ) -> Result<Vec<Value>> {
         let (tx, mut row) = self.open_session(session)?;
-        ensure!(row.status == "running", "chat is not running");
+        ensure!(
+            matches!(row.status.as_str(), "running" | "awaiting_input"),
+            "chat is not running"
+        );
         let (id, started_at, status): (String, i64, String) = tx
             .query_row(
                 "select json_extract(event_json, '$.turn.id'),
