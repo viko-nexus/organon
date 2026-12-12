@@ -8,6 +8,7 @@ import { fileViewDecision } from "./fileViewDecision";
 export function confirmFileViewChange(
 	workspaceId: string,
 	filePath: string,
+	isCurrent = () => true,
 ): boolean | Promise<boolean> {
 	const document = getDocument(workspaceId, filePath);
 	if (!document?.dirty) return true;
@@ -28,10 +29,11 @@ export function confirmFileViewChange(
 					label: i18n._(msg({ message: "Save" })),
 					onClick: async () => {
 						resolve(
-							await fileViewDecision(
-								getDocument(workspaceId, filePath),
-								"save",
-							),
+							isCurrent() &&
+								(await fileViewDecision(
+									getDocument(workspaceId, filePath),
+									"save",
+								)),
 						);
 					},
 				},
@@ -40,10 +42,11 @@ export function confirmFileViewChange(
 					variant: "secondary",
 					onClick: async () => {
 						resolve(
-							await fileViewDecision(
-								getDocument(workspaceId, filePath),
-								"discard",
-							),
+							isCurrent() &&
+								(await fileViewDecision(
+									getDocument(workspaceId, filePath),
+									"discard",
+								)),
 						);
 					},
 				},

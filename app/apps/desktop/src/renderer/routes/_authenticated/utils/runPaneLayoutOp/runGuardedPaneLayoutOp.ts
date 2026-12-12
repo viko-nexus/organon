@@ -16,13 +16,18 @@ import {
 	type PaneLayoutSlot,
 } from "renderer/stores/v2-pane-layout-stores";
 import { runPaneLayoutOp } from "./runPaneLayoutOp";
+import { PaneLayoutOpError } from "./utils/applyPaneLayoutOp";
 
 /** Mutating file requests from the CLI use the same dirty guard as tree/chat opens. */
 export async function runGuardedPaneLayoutOp(
 	collections: Pick<AppCollections, "v2WorkspaceLocalState">,
 	workspaceId: string,
 	op: PaneLayoutOp,
+	isCurrent: () => boolean,
 ): Promise<PaneLayoutOpResult> {
+	const expired = () =>
+		new PaneLayoutOpError("PRECONDITION_FAILED", "The layout request expired.");
+	if (!isCurrent()) throw expired();
 	const read = (slot: PaneLayoutSlot) => {
 		const store = getV2PaneLayoutStore(workspaceId, slot);
 		// Collection reads already heal persisted pane structure, as runPaneLayoutOp expects.
@@ -62,11 +67,17 @@ export async function runGuardedPaneLayoutOp(
 	const owner = store ?? collections.v2WorkspaceLocalState;
 	await guardFileViewChange(
 		owner,
-		() => confirmFileViewChange(workspaceId, path),
+		() => confirmFileViewChange(workspaceId, path, isCurrent),
 		() => {
+			if (!isCurrent()) throw expired();
 			if (read(slot).current?.pane.data !== current.pane.data) return;
 			result = runPaneLayoutOp(collections, workspaceId, op);
 		},
 	);
-	return result ?? runPaneLayoutOp(collections, workspaceId, { type: "list" });
+	if (result) return result;
+	if (!isCurrent()) throw expired();
+	throw new PaneLayoutOpError(
+		"PRECONDITION_FAILED",
+		"The layout change was not applied.",
+	);
 }

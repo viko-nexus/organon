@@ -302,6 +302,50 @@ test("an agent lists and uses panes after hidden-pane eviction unloaded them", a
 	}
 });
 
+test("pane close sends a deadline and returns cancellation instead of a successful layout", async () => {
+	const bridge = getBrowserBridgeInfo();
+	if (!bridge) throw new Error("the bridge did not start");
+	const rendererId = 992;
+	let deadline: number | undefined;
+	const renderer = (request: PaneLayoutRendererRequest) => {
+		deadline = request.deadline;
+		paneLayoutRequests.respond(
+			{
+				requestId: request.requestId,
+				error: {
+					code: "PRECONDITION_FAILED",
+					message: "The layout change was not applied.",
+				},
+			},
+			rendererId,
+		);
+	};
+	paneLayoutRequests.addSubscriber(rendererId);
+	paneLayoutRequests.on("request", renderer);
+	try {
+		const started = Date.now();
+		const response = await fetch(`${bridge.endpoint}/pane-layout`, {
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${bridge.secret}`,
+				"content-type": "application/json",
+			},
+			body: JSON.stringify({
+				workspaceId: "ws-bridge",
+				op: { type: "close", paneId: "main-files" },
+			}),
+		});
+		expect(deadline).toBeGreaterThan(started);
+		expect(response.status).toBe(412);
+		expect(await response.json()).toEqual({
+			error: "The layout change was not applied.",
+		});
+	} finally {
+		paneLayoutRequests.off("request", renderer);
+		paneLayoutRequests.removeSubscriber(rendererId);
+	}
+});
+
 test("before a desktop window is ready, an agent is told to retry, not that its pane is gone", async () => {
 	const bridge = getBrowserBridgeInfo();
 	if (!bridge) throw new Error("the bridge did not start");
