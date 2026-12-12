@@ -144,7 +144,7 @@ Host steps are Rust (D-91). Each step gets its tests and one review round; each 
 in the dev app.
 
 **A. Agents and fallback (host)**
-1. [ ] Agent store in the Rust host: `name`, `title`, `description`, provider, model, effort, account,
+1. [x] (2026-12-12, [#258](https://github.com/viko-nexus/organon/pull/258); chat binding and seeding moved to step 2) Agent store in the Rust host: `name`, `title`, `description`, provider, model, effort, account,
    `backupModels {automatic, order ≤ 8}`, `access`, `busyMessageMode`; a default agent whose order is
    copied once from today's global list; each chat records its agent.
 2. [ ] Move decision in the Rust host: holds (limit re-checked every 15 min, failed entry skipped
@@ -153,7 +153,7 @@ in the dev app.
 4. [ ] Continue after work: the handoff carries the last steps.
 5. [ ] Go back after the reset.
 
-**Step 1 design (2026-12-12, waits for the owner's yes)**
+**Step 1 design (2026-12-12, approved by the owner, built in [#258](https://github.com/viko-nexus/organon/pull/258))**
 - **Storage: files, no host database table.** One folder per agent, `~/.organon/agents/<id>/`, with
   `agent.json` (name, title, description, provider, model, effort, account, `backupModels`, `access`,
   `busyMessageMode`); later steps add `instructions.md` and `skills/` beside it. This is OpenBot's
