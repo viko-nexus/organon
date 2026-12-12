@@ -92,6 +92,9 @@ mid-turn.
      2026-12-12 ([#293](https://github.com/viko-nexus/organon/pull/293)). The isolated fixture tests
      the config-option exchange and Node fallback with no Rust row when the mode is not confirmed.
      Legacy mode lists and delayed config-option updates remain outside this isolated path.
+     The signed build reopened Organon at 21:01 WITA and was verified at 21:02. Both bundle hashes
+     matched, one app window was visible, and the desktop API and Rust chat list returned HTTP 200.
+     The previous bundle remains available for rollback.
    - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
