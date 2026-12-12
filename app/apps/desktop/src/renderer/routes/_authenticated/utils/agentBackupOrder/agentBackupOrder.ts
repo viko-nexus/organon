@@ -5,6 +5,8 @@ type BackupItem = NonNullable<AgentProfile["backupModels"]>["order"][number];
 const NINE_ROUTER = "9router";
 /** The model of an entry that names none: the provider's own default. */
 const DEFAULT_MODEL = "default";
+/** The system login (`claude:`): its selection is empty, which the agent store refuses. */
+const SYSTEM_LOGIN = "system-login";
 
 /**
  * An agent's backup models as provider list keys (D-88): `claude:<login>`, `9router:<model>`, or a
@@ -16,6 +18,7 @@ export function backupItemKey(item: BackupItem): string {
 			? `${NINE_ROUTER}:${item.model}`
 			: NINE_ROUTER;
 	}
+	if (item.providerAccountId === SYSTEM_LOGIN) return `${item.provider}:`;
 	return item.providerAccountId
 		? `${item.provider}:${item.providerAccountId}`
 		: item.provider;
@@ -28,7 +31,11 @@ export function backupItemFromKey(key: string): BackupItem {
 	if (provider === NINE_ROUTER) {
 		return { provider, model: detail ?? DEFAULT_MODEL };
 	}
-	return { provider, model: DEFAULT_MODEL, providerAccountId: detail };
+	return {
+		provider,
+		model: DEFAULT_MODEL,
+		providerAccountId: detail === "" ? SYSTEM_LOGIN : detail,
+	};
 }
 
 /** The keys an agent's chats fall back along, or null when the agent has none of its own. */

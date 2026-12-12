@@ -850,10 +850,13 @@ export function SessionView({
 		fallbackRetry,
 	]);
 
+	// One click per limit: a second would start a second move.
+	const offeredSwitchFor = useRef<string | null | undefined>(undefined);
 	// What the automatic move does, when the person chooses it on the notice.
 	const switchToFallback = () => {
 		const fallback = agentSwitch?.fallback;
-		if (!fallback) return;
+		if (!fallback || offeredSwitchFor.current === limitKey) return;
+		offeredSwitchFor.current = limitKey;
 		void agentSwitch.onSwitch(
 			fallback.presetId,
 			null,

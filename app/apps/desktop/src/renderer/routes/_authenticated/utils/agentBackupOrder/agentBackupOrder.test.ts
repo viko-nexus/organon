@@ -9,6 +9,7 @@ describe("agentBackupOrder", () => {
 	test("provider list keys survive a round trip", () => {
 		for (const key of [
 			"codex",
+			"claude:",
 			"claude:/Users/x/.claude-work",
 			"9router",
 			"9router:cc/claude-opus-4-8",
@@ -16,6 +17,11 @@ describe("agentBackupOrder", () => {
 		]) {
 			expect(backupItemKey(backupItemFromKey(key))).toBe(key);
 		}
+	});
+
+	test("no account the agent store refuses: the system login is named, not empty", () => {
+		expect(backupItemFromKey("claude:").providerAccountId).toBe("system-login");
+		expect(backupItemFromKey("codex").providerAccountId).toBeNull();
 	});
 
 	test("keys keep the stored order; none means the provider list decides", () => {

@@ -38,6 +38,7 @@ export function useProviderEntries(
 				accounts: accounts ?? [],
 				nineRouter: nineRouter?.state === "ok" ? nineRouter.accounts : [],
 				configs: configs ?? [],
+				expand: !agentOrder,
 			}),
 		[agentOrder, fallback.order, accounts, nineRouter, configs],
 	);

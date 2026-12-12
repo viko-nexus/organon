@@ -492,7 +492,11 @@ export function AcpChatPane({
 		() => agentBackupKeys(agentBackups),
 		[agentBackups],
 	);
-	const askFirst = agentOrder !== null && agentBackups?.automatic === false;
+	// An agent chat whose agent is not read (loading, gone, host off) asks rather than moving alone.
+	const askFirst = agentProfileId
+		? !agentProfile ||
+			(agentOrder !== null && agentBackups?.automatic === false)
+		: false;
 	const { enabled: fallbackEnabled, entries: providerList } =
 		useProviderEntries(hostUrl, agentOrder);
 	const { data: usageQuota } = useHostUsageQuota(hostUrl);
