@@ -71,6 +71,32 @@ Rules and role migration land in phase 20 step 6a. For open work, use the
 - Organon is a hard fork (D-14): upstream changes are no longer merged. Upstream fixes worth having
   are read on the `upstream` remote and ported by hand.
 
+## Task delivery checklist
+
+This checklist applies to all coding agents. For review-only or discussion-only requests, stop at
+findings or recommendations; do not change files or publish anything unless asked.
+
+1. **Read first.** Check Git status. Read the [roadmap](docs/plan/phase-00-roadmap.md), the relevant
+   phase in [plans](docs/plan/), the applicable [product decisions](docs/product/decisions.md), and
+   the relevant guides from the [docs index](docs/README.md). Use the active destination phase for
+   moved work. Preserve unrelated local changes and work on a short branch.
+2. **Implement and verify.** Keep the change scoped. Run focused tests and checks for changed
+   behavior, then review the diff. Use one independent review round when required by the phase or
+   QA procedure. Record failures and anything not verified; fixture results are not installed-app
+   evidence.
+3. **Update docs.** Update the active phase and roadmap as needed. Tick completed tasks with the
+   date and evidence link. Label moved, superseded, and archived items; leave unverified acceptance
+   open. Record new decisions in the [decision log](docs/product/decisions.md).
+4. **Review and merge.** When authorized, commit only the intended changes, push to `origin`, and
+   open a PR to `main` with an assignee and label. Check review findings and verify both PR fields
+   before merging. Merge only with owner authorization; keep any role-specific approval gates.
+5. **Build, install, and verify.** For an authorized app rollout, build and verify a signed
+   candidate from the merged revision using the [build runbook](docs/tech/build.md). Install only
+   with authorization, the owner present, all chats idle, and a rollback bundle available. If a
+   gate is not met, leave the installed app alone. Verify the installed signature, bundle hashes,
+   local API, and host; exercise the affected UI or CLI when required and record the result. Skip
+   build and install for documentation-only changes that do not affect the app.
+
 ## Git and pull requests
 
 - `main` is our version. Work on short branches: `feat/<name>`, `fix/<name>`. Branch names, commits and code comments in English.
