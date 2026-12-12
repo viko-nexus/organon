@@ -47,6 +47,8 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
       (installed 2026-12-04, [#229](https://github.com/viko-nexus/organon/pull/229);
       core owner-assisted installed checks passed; independent review blocked by OAuth,
       exact narrow-breakpoint verification remains open).
+- [ ] 19 · [Agents and provider fallback the OpenBot way](phase-19-openbot-agents-and-fallback.md)
+      (draft 2026-12-12; waits for the owner's answers).
 
 ## Phase 0 · Repository (done 2026-11-17)
 
