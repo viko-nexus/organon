@@ -143,16 +143,17 @@ React with `@organon/ui` and every host part in Rust.
 Host steps are Rust (D-91). Each step gets its tests and one review round; each UI step is checked
 in the dev app.
 
-**A. Agents and fallback (host)** (since D-95, steps 2 to 5 are built in the Rust agent runtime
-of [phase 20](phase-20-rust-agent-runtime.md), its step 5)
+**A. Agents and fallback (host)** (D-95: steps 2 to 5 below are historical requirements;
+track and close their implementation only in [phase 20 step 5](phase-20-rust-agent-runtime.md#how).
+Backup-model settings in step 8 are shipped, not proof of runtime fallback.)
 1. [x] (2026-12-12, [#258](https://github.com/viko-nexus/organon/pull/258); chat binding and seeding moved to step 2) Agent store in the Rust host: `name`, `title`, `description`, provider, model, effort, account,
    `backupModels {automatic, order ≤ 8}`, `access`, `busyMessageMode`; a default agent whose order is
    copied once from today's global list; each chat records its agent.
-2. [ ] Move decision in the Rust host: holds (limit re-checked every 15 min, failed entry skipped
+2. [x] **Moved, not shipped** (2026-12-12): Move decision in the Rust host: holds (limit re-checked every 15 min, failed entry skipped
    10 min, failed login held), one rerun per message per entry, next ready backup.
-3. [ ] Fallback on provider errors (rate limit, 5xx, network, timeout, auth, billing).
-4. [ ] Continue after work: the handoff carries the last steps.
-5. [ ] Go back after the reset.
+3. [x] **Moved, not shipped** (2026-12-12): Fallback on provider errors (rate limit, 5xx, network, timeout, auth, billing).
+4. [x] **Moved, not shipped** (2026-12-12): Continue after work: the handoff carries the last steps.
+5. [x] **Moved, not shipped** (2026-12-12): Go back after the reset.
 
 **Step 1 design (2026-12-12, approved by the owner, built in [#258](https://github.com/viko-nexus/organon/pull/258))**
 - **Storage** (replaced 2026-12-12 by D-94: one row per agent in the `agent_profiles` table,
@@ -233,7 +234,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
 
 **D. Later**
 12. [ ] Account pools (Fill first / Spread) and usage-read pacing.
-13. **Moved, not done:** Delegation is tracked in [phase 21](phase-21-team-chat.md), team chat (D-97).
+13. [x] **Moved, not started** (2026-12-12): Delegation is tracked in [phase 21](phase-21-team-chat.md), team chat (D-97).
 
 Not planned: a per-agent memory layer (D-91 item 4); OpenBot's marketplace service.
 

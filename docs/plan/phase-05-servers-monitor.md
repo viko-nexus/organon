@@ -1,8 +1,11 @@
-# Servers: monitor and maintain VPSes and containers (proposal)
+# Phase 5 · Servers: monitoring and alerts
 
 Status: **phase 1 (MVP) built 2026-11-21**, with ring gauges, session sparklines and health
 pills added at the owner's request. Phases 2 (containers, alerts) and 3 (security checks,
 actions) are not started.
+
+**Current disposition:** monitoring, container health and alerts are built. Security checks
+and confirmed maintenance actions remain open under [Phases](#phases).
 
 ## Goals (from the owner)
 

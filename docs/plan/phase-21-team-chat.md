@@ -24,23 +24,24 @@ license notice.
 
 - **Has:** agent profiles in the `agent_profiles` table (phase 19 step 1, D-94); chats that run one
   agent each through ACP (`chat-runtime`, host-service `chat-v3`); the `organon` CLI, which agents
-  can call; providers, custom providers and fallback (phase 19 step 7).
+  can call; provider settings and the Agents page, including backup-model settings
+  ([phase 19 steps 7 and 8](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order)).
 - **Lacks:** a chat with several agents; a host that runs several agents at once and moves tasks
-  and results between them while no window shows the chat; tools for agents to hand out work; the
-  Agents page where the agents of a team are set up (phase 19 step 8).
+  and results between them while no window shows the chat; delegation tools, channel member
+  selection, and coordinator instructions.
 
 ## Order (why it comes after phase 20)
 
 Hand-offs must go on while the chat is not on screen and after a restart, so the coordinator lives
 in the host. The agent runtime moves to the Rust host in phase 20 (D-95). Building the coordinator
-in TypeScript first would mean writing it twice. So: phase 19 step 8 (Agents page), then phase 20,
-then this phase.
+in TypeScript first would mean writing it twice. The Agents page is shipped. Implementation
+starts after [phase 20](phase-20-rust-agent-runtime.md) under [D-97](../product/decisions.md#d-97--2026-12-12--team-chat-is-its-own-phase-after-the-rust-runtime).
 
 ## Steps
 
 1. [ ] **Data:** `channels`, `channel_members`, `channel_tasks` and `channel_messages` in the host
-   database (Rust migrations), shaped as OpenBot's contracts; one channel per Organon workspace to
-   start.
+   database (Rust migrations), shaped as OpenBot's contracts. Proposed first scope: one channel per
+   Organon workspace, pending the choice below.
 2. [ ] **Coordinator in the Rust host:** runs a member agent's turn for a task, records task states,
    passes results to the owner, cancels runs; limits on concurrent agents (this Mac has 16 GB).
 3. [ ] **Agent tools:** `channel_assign`, `channel_transfer`, `channel_result`, `channel_reply`,
@@ -52,7 +53,8 @@ then this phase.
 6. [ ] **Orchestrator agent:** a default agent profile with OpenBot's coordinator instructions,
    and channel members chosen from the Agents page.
 7. [ ] **Trial** on real work (the owner's Chronicle TPM flow is the example), then decide what to
-   keep.
+   keep. Prove tasks recover after a host restart, Stop does not publish a successful result,
+   and replay or retry does not publish a result twice.
 
 ## Questions for the owner (before step 1)
 

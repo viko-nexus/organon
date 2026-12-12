@@ -5,12 +5,18 @@ Started 2026-11-24. The owner and Claude go through features seen in OpenBot
 one at a time, against Organon's current state. Performance comes first: an idea that keeps a
 process or a connection running all the time needs a reason that outweighs its cost.
 
+**Current disposition:** historical ideas catalogue, not a second implementation queue.
+Providers, Agents, avatars and job titles are tracked in [phase 19](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order);
+self-learning memory in [phase 15](phase-15-self-learning-memory.md); delegation in
+[phase 21](phase-21-team-chat.md). [D-92](../product/decisions.md#d-92--2026-12-12--openbot-code-and-prompts-may-be-copied-settings-follow-openbot)
+replaces D-61’s ideas-only rule for personal use, subject to OpenBot’s license and `NOTICE`.
+The order below is the historical proposal, not the active roadmap.
+
 ## Ground rules
 
 - OpenBot is licensed under PolyForm Noncommercial 1.0.0
-  ([LICENSE](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/LICENSE)),
-  and Organon is used for business work. We take ideas and write our own code. We copy no OpenBot
-  code, catalog entries, agent prompts or assets.
+  ([LICENSE](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/LICENSE)).
+  Follow D-92 for personal use; do not assume the license covers anticipated commercial use.
 - OpenBot's blob avatars come from `@norbert_bodziony/bloub` 0.7.0 (MIT), which describes itself as
   "SVG recreation of the x.ai bot avatar". We do not use it; Organon gets its own look.
 
@@ -416,24 +422,25 @@ Related work done since the review: per-project usage and costs in rupiah
 ([#117](https://github.com/viko-nexus/organon/pull/117)), the new-chat hint
 ([#118](https://github.com/viko-nexus/organon/pull/118)) and the token measures
 ([#120](https://github.com/viko-nexus/organon/pull/120)), all in [phase 9](phase-09-token-methodology.md).
-None of the items below is started yet.
+The checklist below was closed as a queue on 2026-12-12. **Archived** does not mean built;
+**Moved** identifies the phase that now tracks that work.
 
 **Stage A — light, mostly screen work** (after the Milestone A trial ends):
-- [ ] 1. Status pill (item 1) and the "Needs you" sidebar group (item 7).
-- [ ] 2. Avatars and job titles (item 9).
-- [ ] 3. Interface size slider and app font (item 5).
-- [ ] 4. Skills tab with GitHub import (item 10).
-- [ ] 5. Release notes and version display (item 2); the first release waits for the trial decision.
+- [x] 1. **Archived:** Status pill (item 1) and the "Needs you" sidebar group (item 7).
+- [x] 2. **Shipped:** agent avatars and titles in [#272](https://github.com/viko-nexus/organon/pull/272).
+- [x] 3. **Archived:** Interface size slider and app font (item 5).
+- [x] 4. **Moved:** per-agent skills work is tracked in [phase 19 steps 9–10](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order). This does not mark the GitHub import shipped.
+- [x] 5. **Archived:** Release notes and version display (item 2); the first release waits for the trial decision.
       About shows 0.0.0 since 2026-11-27 ([#167](https://github.com/viko-nexus/organon/pull/167), D-79).
 
 **Stage B — bigger features:**
-- [ ] 1. Workflow canvas, first version (item 7) — the owner's main need.
-- [ ] 2. Telegram bot, then the WhatsApp bot with its risk notice (item 11).
-- [ ] 3. Marketplace per provider (item 8).
-- [ ] 4. Personality, memory setting and Storage page (item 6).
-- [ ] 5. Bundled Computer Use (item 5).
-- [ ] 6. Our own agent prompts for the templates (item 9).
+- [x] 1. **Archived:** Workflow canvas, first version (item 7) — the owner's main need.
+- [x] 2. **Archived:** Telegram bot, then the WhatsApp bot with its risk notice (item 11).
+- [x] 3. **Archived:** Marketplace per provider (item 8).
+- [x] 4. **Partly moved:** self-learning memory is tracked in [phase 15](phase-15-self-learning-memory.md). Personality and the Storage page remain archived ideas.
+- [x] 5. **Archived:** Bundled Computer Use (item 5).
+- [x] 6. **Archived:** Our own agent prompts for the templates (item 9).
 
 **Stage C — after Organon Next:**
-- [ ] 1. Servers that keep agents running (item 4).
-- [ ] 2. A mobile web page served by the host (item 3).
+- [x] 1. **Archived:** Servers that keep agents running (item 4).
+- [x] 2. **Archived:** A mobile web page served by the host (item 3).

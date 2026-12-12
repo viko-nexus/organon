@@ -47,7 +47,7 @@ The base of everything else. Without these numbers no saving can be shown.
       the Milestone A trial.
 - [x] **Cache guard implementation:** native Claude chats can compact or continue locally before
       cache expiry (2026-12-02, [#184](https://github.com/viko-nexus/organon/pull/184)).
-- [ ] **Cache guard live verification:** both actions and the real idle warning window remain open
+- [x] **Moved** (2026-12-12): cache guard live verification: both actions and the real idle warning window remain open
       ([phase 14 verification](phase-14-owner-review-2026-12-01.md#item-7-local-handoff-and-cache-guard-2026-12-02)).
 - [ ] **Output trimming** built into the Rust host, only for commands that step 1 shows produce
       large output. Low priority by today's data.
@@ -62,7 +62,11 @@ Rules for the role prompts (version 2, [phase-08-role-prompts-v2.md](phase-08-ro
 - run independent reads together in one step, so a task takes fewer steps.
 
 - [x] Added to every role's draft as "Saving tokens" (2026-11-25).
-- [ ] In use once the role prompts version 2 are applied (phase 8).
+- [x] **Moved** (2026-12-12): verify that these instructions appear in migrated role chats in
+  [phase 20 step 6a](phase-20-rust-agent-runtime.md#how). Current activation was not verified.
+
+Track installed cache-guard acceptance once under [phase 14](phase-14-owner-review-2026-12-01.md#item-7-local-handoff-and-cache-guard-2026-12-02).
+Output trimming remains a separate, measurement-driven change.
 
 ## Targets
 
