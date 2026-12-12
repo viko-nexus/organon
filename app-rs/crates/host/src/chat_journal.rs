@@ -42,10 +42,11 @@ pub enum TextTurnOutcome {
 pub struct ChatJournal(Connection);
 
 // Keep this namespace in step with chat-runtime/src/ownership.ts.
-fn rust_owned(id: &str) -> bool {
-    let Some(uuid) = id.strip_prefix("rust:") else {
-        return false;
-    };
+pub(crate) fn rust_owned(id: &str) -> bool {
+    id.strip_prefix("rust:").is_some_and(uuid_shape)
+}
+
+pub(crate) fn uuid_shape(uuid: &str) -> bool {
     uuid.len() == 36
         && uuid.bytes().enumerate().all(|(index, byte)| {
             if matches!(index, 8 | 13 | 18 | 23) {
@@ -90,6 +91,37 @@ impl ChatJournal {
              values (?1, ?2, ?3, ?4, 'starting', ?5, null)",
             params![session.id, scope, harness, session.epoch, now],
         )?;
+        Ok(session)
+    }
+
+    pub(crate) fn create_ready(
+        &mut self,
+        scope: &str,
+        harness: &str,
+        now: i64,
+        native_id: String,
+    ) -> Result<Session> {
+        ensure!(
+            !scope.is_empty() && !harness.is_empty() && !native_id.is_empty(),
+            "missing session fields"
+        );
+        let session = Session {
+            id: format!(
+                "rust:{}",
+                js::random_uuid().context("could not mint session ID")?
+            ),
+            epoch: js::random_uuid().context("could not mint journal epoch")?,
+        };
+        let tx = self
+            .0
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute(
+            "insert into chat_sessions_local (session_id,scope_id,harness,epoch,status,updated_at,closed_at,harness_session_id) values (?1,?2,?3,?4,'idle',?5,null,?6)",
+            params![session.id, scope, harness, session.epoch, now, native_id],
+        )?;
+        let row =
+            chat_db::read_session_row(&tx, &session.id)?.context("missing new chat session")?;
+        append_events(tx, &row, now, vec![session_event(&row)])?;
         Ok(session)
     }
 
@@ -155,6 +187,30 @@ impl ChatJournal {
         Ok((turn, append_events(tx, &row, now, events)?))
     }
 
+    pub(crate) fn begin_reply(
+        &mut self,
+        session: &Session,
+        turn: &str,
+        now: i64,
+    ) -> Result<Vec<Value>> {
+        let (tx, row) = self.open_session(session)?;
+        ensure!(row.status == "running", "chat is not running");
+        let active: Option<String> = tx.query_row(
+            "select json_extract(event_json,'$.turn.id') from chat_journal where session_id=?1 and epoch=?2
+             and json_extract(event_json,'$.type')='turn' order by seq desc limit 1",
+            params![row.session_id,row.epoch], |event|event.get(0),
+        ).optional()?;
+        ensure!(active.as_deref() == Some(turn), "turn is not active");
+        append_events(
+            tx,
+            &row,
+            now,
+            vec![json!({"type":"item","turnId":turn,"item":{
+                "id":format!("reply:{turn}"),"kind":"agent_message","text":"","startedAtMs":now
+            }})],
+        )
+    }
+
     pub fn finish_text_turn(
         &mut self,
         session: &Session,
@@ -185,10 +241,16 @@ impl ChatJournal {
         };
         let mut events = Vec::with_capacity(3);
         let now = now.max(started_at);
-        if !reply.is_empty() {
-            let id = js::random_uuid().context("could not mint item ID")?;
+        let item_id = format!("reply:{turn}");
+        let has_item: bool = tx.query_row(
+            "select exists(select 1 from chat_journal where session_id=?1 and epoch=?2
+             and json_extract(event_json,'$.item.id')=?3)",
+            params![row.session_id, row.epoch, item_id],
+            |event| event.get(0),
+        )?;
+        if !reply.is_empty() || has_item {
             events.push(json!({"type":"item","turnId":turn,"item":{
-                "id":id,"kind":"agent_message","text":reply,
+                "id":item_id,"kind":"agent_message","text":reply,
                 "startedAtMs":started_at,"completedAtMs":now
             }}));
         }
