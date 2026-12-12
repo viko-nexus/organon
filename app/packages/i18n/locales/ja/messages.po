@@ -1279,6 +1279,9 @@ msgstr "添付ファイルを追加"
 msgid "Add back"
 msgstr "戻す"
 
+msgid "Add backup model"
+msgstr "予備モデルを追加"
+
 msgid "Add command"
 msgstr "コマンドを追加"
 
@@ -1898,6 +1901,9 @@ msgstr "メンバーにこのチャンネルへの追加を依頼してくださ
 msgid "Ask AI"
 msgstr "AI に聞く"
 
+msgid "Ask before switching"
+msgstr "切り替える前に確認"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "プロセスが実行中のターミナル、タブ、ポートを閉じる前に確認します"
 
@@ -2106,6 +2112,9 @@ msgstr "バックグラウンドプロセス"
 
 msgid "Background terminal memory"
 msgstr "バックグラウンドターミナルのメモリ"
+
+msgid "Backup models"
+msgstr "予備モデル"
 
 msgid "Bar"
 msgstr "バー"
@@ -7768,6 +7777,9 @@ msgstr "{defaultName} を移動"
 msgid "Move {name} to background"
 msgstr "{name} をバックグラウンドに移動"
 
+msgid "Move down"
+msgstr "下へ移動"
+
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "メインのタブと右サイドバーの間でフォーカスを移動し、サイドバーが閉じている場合は開きます"
 
@@ -7788,6 +7800,9 @@ msgstr "右側に移動"
 
 msgid "Move to Tab"
 msgstr "タブに移動"
+
+msgid "Move up"
+msgstr "上へ移動"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "「{name}」を {group} へ移動しました"
@@ -10410,7 +10425,7 @@ msgstr "削除"
 
 #. placeholder {0}: attachment.filename
 #. placeholder {0}: config.label
-#. placeholder {0}: member.name
+#. placeholder {0}: labelOf(key)
 msgid "Remove {0}"
 msgstr "{0}を削除"
 
@@ -12581,6 +12596,10 @@ msgstr "サインインを切り替え"
 msgid "Switch sign-in…"
 msgstr "サインインを切り替え…"
 
+#. placeholder {0}: switchOffer.label
+msgid "Switch to {0}"
+msgstr "{0} に切り替え"
+
 msgid "Switch to {planName}"
 msgstr "{planName} に変更"
 
@@ -14526,6 +14545,9 @@ msgstr "サイドバーの検出ポートバッジをクリックしたときの
 
 msgid "Where the repository and new worktrees live on this host."
 msgstr "このホスト上でリポジトリと新規ワークツリーを置く場所。"
+
+msgid "Where this agent's chats continue when a usage limit is reached, in this order."
+msgstr "使用上限に達したとき、このエージェントのチャットがこの順に続く先。"
 
 msgid "Where this terminal script is available."
 msgstr "このターミナルスクリプトを利用できる範囲。"

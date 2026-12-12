@@ -1279,6 +1279,9 @@ msgstr "Dodaj załącznik"
 msgid "Add back"
 msgstr "Dodaj ponownie"
 
+msgid "Add backup model"
+msgstr "Dodaj model zapasowy"
+
 msgid "Add command"
 msgstr "Dodaj polecenie"
 
@@ -1898,6 +1901,9 @@ msgstr "Poproś członka, aby dodał Cię do tego kanału"
 msgid "Ask AI"
 msgstr "Zapytaj AI"
 
+msgid "Ask before switching"
+msgstr "Pytaj przed przełączeniem"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Pytaj przed zamknięciem terminala, karty lub portu, w którym nadal działa proces"
 
@@ -2106,6 +2112,9 @@ msgstr "Procesy w tle"
 
 msgid "Background terminal memory"
 msgstr "Pamięć terminali w tle"
+
+msgid "Backup models"
+msgstr "Modele zapasowe"
 
 msgid "Bar"
 msgstr "Kreska"
@@ -7768,6 +7777,9 @@ msgstr "Przenieś {defaultName}"
 msgid "Move {name} to background"
 msgstr "Przenieś {name} w tło"
 
+msgid "Move down"
+msgstr "Przesuń w dół"
+
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "Przenieś fokus między głównymi kartami a prawym paskiem bocznym i otwórz pasek, jeśli jest zamknięty"
 
@@ -7788,6 +7800,9 @@ msgstr "Przenieś na prawą stronę"
 
 msgid "Move to Tab"
 msgstr "Przenieś do karty"
+
+msgid "Move up"
+msgstr "Przesuń w górę"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "Przeniesiono „{name}” do grupy {group}"
@@ -10410,7 +10425,7 @@ msgstr "Usuń"
 
 #. placeholder {0}: attachment.filename
 #. placeholder {0}: config.label
-#. placeholder {0}: member.name
+#. placeholder {0}: labelOf(key)
 msgid "Remove {0}"
 msgstr "Usuń {0}"
 
@@ -12581,6 +12596,10 @@ msgstr "Zmień logowanie"
 msgid "Switch sign-in…"
 msgstr "Zmień logowanie…"
 
+#. placeholder {0}: switchOffer.label
+msgid "Switch to {0}"
+msgstr "Przełącz na {0}"
+
 msgid "Switch to {planName}"
 msgstr "Przejdź na {planName}"
 
@@ -14526,6 +14545,9 @@ msgstr "Gdzie otwierają się plakietki wykrytych portów na pasku bocznym po kl
 
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Gdzie na tym hoście znajduje się repozytorium i nowe worktree."
+
+msgid "Where this agent's chats continue when a usage limit is reached, in this order."
+msgstr "Gdzie czaty tego agenta są kontynuowane po osiągnięciu limitu użycia, w tej kolejności."
 
 msgid "Where this terminal script is available."
 msgstr "Gdzie ten skrypt terminala jest dostępny."

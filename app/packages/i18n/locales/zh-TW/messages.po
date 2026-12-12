@@ -1279,6 +1279,9 @@ msgstr "新增附件"
 msgid "Add back"
 msgstr "加回"
 
+msgid "Add backup model"
+msgstr "新增備用模型"
+
 msgid "Add command"
 msgstr "新增命令"
 
@@ -1898,6 +1901,9 @@ msgstr "請讓成員將你加入此頻道"
 msgid "Ask AI"
 msgstr "詢問 AI"
 
+msgid "Ask before switching"
+msgstr "切換前詢問"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "關閉仍有程序在執行的終端機、分頁或連接埠前先詢問"
 
@@ -2106,6 +2112,9 @@ msgstr "背景處理程序"
 
 msgid "Background terminal memory"
 msgstr "背景終端記憶體"
+
+msgid "Backup models"
+msgstr "備用模型"
 
 msgid "Bar"
 msgstr "豎線"
@@ -7768,6 +7777,9 @@ msgstr "移動 {defaultName}"
 msgid "Move {name} to background"
 msgstr "將 {name} 移到背景"
 
+msgid "Move down"
+msgstr "下移"
+
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "在主要分頁與右側邊欄之間移動焦點，若側邊欄已關閉則將其開啟"
 
@@ -7788,6 +7800,9 @@ msgstr "移到右側"
 
 msgid "Move to Tab"
 msgstr "移動到分頁"
+
+msgid "Move up"
+msgstr "上移"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "已將「{name}」移動到 {group}"
@@ -10410,7 +10425,7 @@ msgstr "移除"
 
 #. placeholder {0}: attachment.filename
 #. placeholder {0}: config.label
-#. placeholder {0}: member.name
+#. placeholder {0}: labelOf(key)
 msgid "Remove {0}"
 msgstr "移除{0}"
 
@@ -12581,6 +12596,10 @@ msgstr "切換登入"
 msgid "Switch sign-in…"
 msgstr "切換登入…"
 
+#. placeholder {0}: switchOffer.label
+msgid "Switch to {0}"
+msgstr "切換到 {0}"
+
 msgid "Switch to {planName}"
 msgstr "切換到 {planName}"
 
@@ -14526,6 +14545,9 @@ msgstr "點選側邊欄中檢測到的埠標記時開啟的位置。"
 
 msgid "Where the repository and new worktrees live on this host."
 msgstr "儲存庫和新建worktree在此主機上的位置。"
+
+msgid "Where this agent's chats continue when a usage limit is reached, in this order."
+msgstr "達到使用上限時,此代理的聊天依此順序繼續的位置。"
 
 msgid "Where this terminal script is available."
 msgstr "此終端指令碼在哪些地方可用。"

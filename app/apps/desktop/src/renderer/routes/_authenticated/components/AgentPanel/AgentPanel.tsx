@@ -12,6 +12,7 @@ import {
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { AgentAvatar } from "../AgentAvatar";
+import { BackupModels } from "./components/BackupModels";
 import { TextRow } from "./components/TextRow";
 import { brainChoices } from "./utils/brainChoices";
 
@@ -29,6 +30,7 @@ type Patch = Partial<
 		| "model"
 		| "reasoningEffort"
 		| "providerAccountId"
+		| "backupModels"
 	>
 >;
 
@@ -157,6 +159,11 @@ export function AgentPanel({
 					choices.efforts.length === 0,
 				)}
 			</section>
+			<BackupModels
+				hostUrl={hostUrl}
+				value={agent.backupModels}
+				onSave={(backupModels) => onSave({ backupModels })}
+			/>
 			{onDelete && (
 				<div>
 					<Button variant="destructive" size="sm" onClick={onDelete}>

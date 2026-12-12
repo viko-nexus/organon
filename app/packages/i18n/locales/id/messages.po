@@ -1279,6 +1279,9 @@ msgstr "Tambah Lampiran"
 msgid "Add back"
 msgstr "Tambahkan lagi"
 
+msgid "Add backup model"
+msgstr "Tambah model cadangan"
+
 msgid "Add command"
 msgstr "Tambah perintah"
 
@@ -1898,6 +1901,9 @@ msgstr "Minta anggota untuk menambahkan Anda ke kanal ini"
 msgid "Ask AI"
 msgstr "Tanya AI"
 
+msgid "Ask before switching"
+msgstr "Tanya sebelum pindah"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Tanyakan sebelum menutup terminal, tab, atau port yang masih menjalankan proses"
 
@@ -2106,6 +2112,9 @@ msgstr "Proses latar belakang"
 
 msgid "Background terminal memory"
 msgstr "Memori terminal latar belakang"
+
+msgid "Backup models"
+msgstr "Model cadangan"
 
 msgid "Bar"
 msgstr "Batang"
@@ -7768,6 +7777,9 @@ msgstr "Pindahkan {defaultName}"
 msgid "Move {name} to background"
 msgstr "Pindahkan {name} ke latar belakang"
 
+msgid "Move down"
+msgstr "Turunkan"
+
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "Pindahkan fokus antara tab utama dan sidebar kanan, lalu buka sidebar jika tertutup"
 
@@ -7788,6 +7800,9 @@ msgstr "Pindahkan ke kanan"
 
 msgid "Move to Tab"
 msgstr "Pindahkan ke Tab"
+
+msgid "Move up"
+msgstr "Naikkan"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\" dipindahkan ke {group}"
@@ -10410,7 +10425,7 @@ msgstr "Hapus"
 
 #. placeholder {0}: attachment.filename
 #. placeholder {0}: config.label
-#. placeholder {0}: member.name
+#. placeholder {0}: labelOf(key)
 msgid "Remove {0}"
 msgstr "Hapus {0}"
 
@@ -12581,6 +12596,10 @@ msgstr "Ganti sesi masuk"
 msgid "Switch sign-in…"
 msgstr "Ganti sesi masuk…"
 
+#. placeholder {0}: switchOffer.label
+msgid "Switch to {0}"
+msgstr "Pindah ke {0}"
+
 msgid "Switch to {planName}"
 msgstr "Pindah ke {planName}"
 
@@ -14526,6 +14545,9 @@ msgstr "Ke mana badge port yang terdeteksi di sidebar terbuka saat diklik."
 
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Di mana repositori dan worktree baru berada di host ini."
+
+msgid "Where this agent's chats continue when a usage limit is reached, in this order."
+msgstr "Tempat chat agent ini berlanjut saat batas pemakaian tercapai, sesuai urutan ini."
 
 msgid "Where this terminal script is available."
 msgstr "Di mana skrip terminal ini tersedia."

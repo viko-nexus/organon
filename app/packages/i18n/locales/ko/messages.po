@@ -1279,6 +1279,9 @@ msgstr "첨부 파일 추가"
 msgid "Add back"
 msgstr "다시 추가"
 
+msgid "Add backup model"
+msgstr "백업 모델 추가"
+
 msgid "Add command"
 msgstr "명령 추가"
 
@@ -1898,6 +1901,9 @@ msgstr "멤버에게 이 채널에 추가해 달라고 요청하세요"
 msgid "Ask AI"
 msgstr "AI에게 묻기"
 
+msgid "Ask before switching"
+msgstr "전환 전에 묻기"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "프로세스가 아직 실행 중인 터미널, 탭 또는 포트를 닫기 전에 확인합니다"
 
@@ -2106,6 +2112,9 @@ msgstr "백그라운드 프로세스"
 
 msgid "Background terminal memory"
 msgstr "백그라운드 터미널 메모리"
+
+msgid "Backup models"
+msgstr "백업 모델"
 
 msgid "Bar"
 msgstr "막대"
@@ -7768,6 +7777,9 @@ msgstr "{defaultName} 이동"
 msgid "Move {name} to background"
 msgstr "{name}을(를) 백그라운드로 이동"
 
+msgid "Move down"
+msgstr "아래로 이동"
+
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "메인 탭과 오른쪽 사이드바 사이에서 포커스를 옮기고, 사이드바가 닫혀 있으면 엽니다"
 
@@ -7788,6 +7800,9 @@ msgstr "오른쪽으로 이동"
 
 msgid "Move to Tab"
 msgstr "탭으로 이동"
+
+msgid "Move up"
+msgstr "위로 이동"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\"을(를) {group}(으)로 이동했습니다"
@@ -10410,7 +10425,7 @@ msgstr "제거"
 
 #. placeholder {0}: attachment.filename
 #. placeholder {0}: config.label
-#. placeholder {0}: member.name
+#. placeholder {0}: labelOf(key)
 msgid "Remove {0}"
 msgstr "{0} 제거"
 
@@ -12581,6 +12596,10 @@ msgstr "로그인 전환"
 msgid "Switch sign-in…"
 msgstr "로그인 전환…"
 
+#. placeholder {0}: switchOffer.label
+msgid "Switch to {0}"
+msgstr "{0}(으)로 전환"
+
 msgid "Switch to {planName}"
 msgstr "{planName}(으)로 변경"
 
@@ -14526,6 +14545,9 @@ msgstr "사이드바의 감지된 포트 배지를 클릭했을 때 열리는 �
 
 msgid "Where the repository and new worktrees live on this host."
 msgstr "이 호스트에서 리포지토리와 새 worktree가 자리 잡는 위치입니다."
+
+msgid "Where this agent's chats continue when a usage limit is reached, in this order."
+msgstr "사용 한도에 도달했을 때 이 에이전트의 채팅이 이 순서로 이어지는 곳."
 
 msgid "Where this terminal script is available."
 msgstr "이 터미널 스크립트를 사용할 수 있는 범위입니다."

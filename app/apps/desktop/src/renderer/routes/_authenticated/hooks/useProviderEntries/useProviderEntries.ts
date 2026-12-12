@@ -12,8 +12,14 @@ import { nineRouterAgentServerUrl } from "shared/nine-router";
 /** As often as the quota rings poll; the main process keeps a reading as long. */
 const NINE_ROUTER_STALE_MS = 5 * 60_000;
 
-/** The provider list of Settings › Providers on this host, with each entry's quota. */
-export function useProviderEntries(hostUrl: string | null) {
+/**
+ * The provider list of Settings › Providers on this host, with each entry's quota. An agent's own
+ * backup order, when given, replaces the list's order and is always on.
+ */
+export function useProviderEntries(
+	hostUrl: string | null,
+	agentOrder: readonly string[] | null = null,
+) {
 	const fallback = useV2UserPreferences().preferences.chatProviderFallback;
 	const { data: accounts } = useHostUsageQuota(hostUrl);
 	const { data: configs } = useV2AgentConfigs(hostUrl);
@@ -28,12 +34,12 @@ export function useProviderEntries(hostUrl: string | null) {
 	const entries = useMemo(
 		() =>
 			providerEntries({
-				order: fallback.order,
+				order: agentOrder ?? fallback.order,
 				accounts: accounts ?? [],
 				nineRouter: nineRouter?.state === "ok" ? nineRouter.accounts : [],
 				configs: configs ?? [],
 			}),
-		[fallback.order, accounts, nineRouter, configs],
+		[agentOrder, fallback.order, accounts, nineRouter, configs],
 	);
-	return { enabled: fallback.enabled, entries };
+	return { enabled: agentOrder ? true : fallback.enabled, entries };
 }

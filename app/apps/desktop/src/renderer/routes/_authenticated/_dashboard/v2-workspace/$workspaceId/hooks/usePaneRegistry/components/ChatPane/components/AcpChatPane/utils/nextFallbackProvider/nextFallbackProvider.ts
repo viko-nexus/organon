@@ -43,10 +43,14 @@ export function nextFallbackProvider<
 	currentKey: string,
 	currentAccount?: string,
 	left: ReadonlySet<string> = new Set(),
+	/** An agent's own backup list need not hold the provider the chat started on. */
+	fromTopWhenUnlisted = false,
 ): T | null {
 	const at = entries.findIndex((entry) => entry.key === currentKey);
-	if (at < 0) return null;
-	for (const entry of [...entries.slice(at + 1), ...entries.slice(0, at)]) {
+	if (at < 0 && !fromTopWhenUnlisted) return null;
+	const ring =
+		at < 0 ? entries : [...entries.slice(at + 1), ...entries.slice(0, at)];
+	for (const entry of ring) {
 		if (!entry.launch || entry.exhausted || left.has(entry.key)) continue;
 		if (currentAccount && entry.launch.account === currentAccount) continue;
 		return entry;

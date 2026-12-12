@@ -1279,6 +1279,9 @@ msgstr "Add Attachment"
 msgid "Add back"
 msgstr "Add back"
 
+msgid "Add backup model"
+msgstr "Add backup model"
+
 msgid "Add command"
 msgstr "Add command"
 
@@ -1898,6 +1901,9 @@ msgstr "Ask a member to add you to this channel"
 msgid "Ask AI"
 msgstr "Ask AI"
 
+msgid "Ask before switching"
+msgstr "Ask before switching"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Ask before you close a terminal, tab, or port that still has a process running in it"
 
@@ -2106,6 +2112,9 @@ msgstr "Background processes"
 
 msgid "Background terminal memory"
 msgstr "Background terminal memory"
+
+msgid "Backup models"
+msgstr "Backup models"
 
 msgid "Bar"
 msgstr "Bar"
@@ -7768,6 +7777,9 @@ msgstr "Move {defaultName}"
 msgid "Move {name} to background"
 msgstr "Move {name} to background"
 
+msgid "Move down"
+msgstr "Move down"
+
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 
@@ -7788,6 +7800,9 @@ msgstr "Move to Right Side"
 
 msgid "Move to Tab"
 msgstr "Move to Tab"
+
+msgid "Move up"
+msgstr "Move up"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "Moved \"{name}\" to {group}"
@@ -10410,7 +10425,7 @@ msgstr "Remove"
 
 #. placeholder {0}: attachment.filename
 #. placeholder {0}: config.label
-#. placeholder {0}: member.name
+#. placeholder {0}: labelOf(key)
 msgid "Remove {0}"
 msgstr "Remove {0}"
 
@@ -12581,6 +12596,10 @@ msgstr "Switch sign-in"
 msgid "Switch sign-in…"
 msgstr "Switch sign-in…"
 
+#. placeholder {0}: switchOffer.label
+msgid "Switch to {0}"
+msgstr "Switch to {0}"
+
 msgid "Switch to {planName}"
 msgstr "Switch to {planName}"
 
@@ -14526,6 +14545,9 @@ msgstr "Where detected-port badges in the sidebar open when clicked."
 
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Where the repository and new worktrees live on this host."
+
+msgid "Where this agent's chats continue when a usage limit is reached, in this order."
+msgstr "Where this agent's chats continue when a usage limit is reached, in this order."
 
 msgid "Where this terminal script is available."
 msgstr "Where this terminal script is available."
