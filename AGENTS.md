@@ -56,9 +56,12 @@ roadmap is [docs/plan/phase-00-roadmap.md](docs/plan/phase-00-roadmap.md) and de
 7. **Organon moves to a Rust host in place; no separate rebuild app** (D-78, which replaces the
    separate-app part of D-55 and D-57). The Rust host in `app-rs/` answers host-service's calls
    behind the front door (D-58, D-60), wave by wave, until host-service retires
-   ([phase 13](docs/plan/phase-13-rust-host-cleanup.md)). The UI stays React + Vite TypeScript, the
-   shell stays Electron, and the agent runtime stays a TypeScript process. Rules 1 to 6 apply to
-   the Rust code as well. Analysis: [docs/app-rs/](docs/app-rs/README.md).
+   ([phase 13](docs/plan/phase-13-rust-host-cleanup.md)). The UI stays React + Vite TypeScript and
+   the shell stays Electron. The agent runtime (`chat-runtime` and host-service's `chat-v3`) moves
+   to the Rust host as well (D-95, [phase 20](docs/plan/phase-20-rust-agent-runtime.md)); only the
+   agents' own ACP translators that ship as npm packages (Claude, Codex, Pi) stay Node processes,
+   started and driven by the Rust host. New host and chat logic is written in `app-rs`. Rules 1
+   to 6 apply to the Rust code as well. Analysis: [docs/app-rs/](docs/app-rs/README.md).
 
 ## Working in `app/`
 

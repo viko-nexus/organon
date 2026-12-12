@@ -1932,3 +1932,22 @@ The owner answered how agents relate to chats and where agent profiles are store
    `agent_json`). The per-agent folder stays for instructions and skills.
 
 Evidence: owner's replies in chat, 2026-12-12.
+
+## D-95 · 2026-12-12 · The agent runtime moves to the Rust host
+
+The owner chose option A: the agent runtime moves into the Rust host now, as
+[phase 20](../plan/phase-20-rust-agent-runtime.md), and phase 19's fallback steps 2 to 6 are built
+on it, so moves, handoffs and the return to the first provider run in the host for every chat,
+on screen or not.
+
+- **Replaces** the "agents stay in a TypeScript process" part of
+  [D-57](#d-57--2026-11-22--organon-next-is-an-electron-shell-with-a-rust-core) and D-56, and
+  the same words in [D-78](#d-78--2026-11-26--phase-13-approved-finish-the-rust-host-in-organon-and-retire-host-service)
+  and hard rule 7.
+- **Stays Node:** the ACP translators that ship as npm packages (Claude, Codex, Pi), started and
+  driven by the Rust host as host-service does today. The renderer's chat UI does not change.
+- **Why:** with the runtime in TypeScript, the Rust host could decide a move but not carry it
+  out; a chat not on screen would not move (phase 19 step 2 review, 2026-12-12).
+
+Evidence: owner's reply in chat, 2026-12-12; runtime size and agent launch in phase 20.
+
