@@ -529,6 +529,81 @@ printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"configId":"m
 }
 
 #[tokio::test]
+async fn native_launch_accepts_legacy_and_delayed_mode_options() {
+    use organon_next_host::front_door::router_with_native_chat;
+    for (startup, expected, response) in [
+        (
+            r#"'{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","modes":{"currentModeId":"default","availableModes":[{"id":"accept-edits","name":"Approve edits"}]}}}'"#,
+            "session/set_mode",
+            r#"'{"jsonrpc":"2.0","id":3,"result":{}}'"#,
+        ),
+        (
+            concat!(
+                r#"'{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"foreign","update":{"sessionUpdate":"config_option_update","configOptions":[{"id":"foreign-mode","category":"mode","currentValue":"accept-edits"}]}}}' "#,
+                r#"'{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"config_option_update","configOptions":[{"id":"mode","category":"mode","currentValue":"default","options":[{"value":"accept-edits"}]}]}}}' "#,
+                r#"'{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","modes":{}}}'"#,
+            ),
+            "session/set_config_option",
+            r#"'{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"id":"mode","category":"mode","currentValue":"accept-edits"}]}}'"#,
+        ),
+    ] {
+        let dir = chat_fixture();
+        let db = dir.path().join("host.db");
+        let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+        let door = FrontDoor::new(
+            format!("http://{original}"),
+            "s3cret".into(),
+            Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+            vec![],
+        );
+        let script = format!(
+            r#"
+read -r init; printf '%s\n' '{{"jsonrpc":"2.0","id":1,"result":{{"protocolVersion":1}}}}'
+read -r new
+printf '%s\n' '{{"jsonrpc":"2.0","id":"startup-permission","method":"session/request_permission","params":{{}}}}'
+read -r denied; case "$denied" in *'"id":"startup-permission"'*'"outcome":"cancelled"'*) ;; *) exit 10 ;; esac
+printf '%s\n' {startup}
+read -r mode; case "$mode" in *'"method":"{expected}"'*'"sessionId":"native"'*'"accept-edits"'*) ;; *) exit 11 ;; esac
+printf '%s\n' {response}
+read -r closed || true
+"#
+        );
+        let host = spawn(router_with_native_chat(
+            door,
+            "fixture".into(),
+            dir.path().into(),
+            "/bin/sh".into(),
+            vec!["-eu".into(), "-c".into(), script],
+        ))
+        .await;
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(5))
+            .build()
+            .unwrap();
+        let send = |name, body: Value| {
+            client
+                .post(format!("http://{host}/chat-v3/trpc/{name}"))
+                .bearer_auth("s3cret")
+                .header("content-type", "application/json")
+                .body(body.to_string())
+                .send()
+        };
+        let result = send("createSession", json!({"harness":"agy-acp","workspaceId":"fixture","commandId":"12345678-1234-4234-8234-123456789abc"})).await.unwrap();
+        assert_eq!(result.status(), StatusCode::OK, "{expected}");
+        let body: Value = serde_json::from_slice(&result.bytes().await.unwrap()).unwrap();
+        let id = body["result"]["data"]["sessionId"].as_str().unwrap();
+        assert!(id.starts_with("rust:"));
+        assert_eq!(
+            send("closeSession", json!({"sessionId":id}))
+                .await
+                .unwrap()
+                .status(),
+            StatusCode::OK
+        );
+    }
+}
+
+#[tokio::test]
 #[ignore = "requires a signed-in Antigravity account with quota"]
 async fn real_antigravity_two_turns_through_native_routes() {
     use organon_next_host::front_door::router_with_native_chat;
