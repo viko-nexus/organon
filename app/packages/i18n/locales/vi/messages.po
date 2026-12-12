@@ -3496,6 +3496,9 @@ msgstr "Không thể thay đổi ai nhận plugin này"
 msgid "Could not change who has access"
 msgstr "Không thể thay đổi người có quyền truy cập"
 
+msgid "Could not check this CLI."
+msgstr "Không thể kiểm tra CLI này."
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "Không thể kiểm tra LibreOffice đã được cài đặt hay chưa."
 
@@ -5711,6 +5714,9 @@ msgstr "Lần đầu? Bật đăng nhập bằng mã thiết bị trong <0>cài 
 msgid "Fit"
 msgstr "Vừa khung"
 
+msgid "Fix"
+msgstr "Cách khắc phục"
+
 msgid "Fix CI failures"
 msgstr "Sửa lỗi CI"
 
@@ -7650,6 +7656,9 @@ msgstr "Mô hình"
 msgid "Model context usage"
 msgstr "Mức dùng ngữ cảnh của mô hình"
 
+msgid "Models"
+msgstr "Mô hình"
+
 msgid "Models used"
 msgstr "Mô hình đã dùng"
 
@@ -7816,6 +7825,10 @@ msgstr "Chuyển tới workspace trước trong thanh bên"
 
 msgid "Navigation"
 msgstr "Điều hướng"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "Cần {0} trở lên"
 
 msgid "Needs a retry"
 msgstr "Cần chạy lại"
@@ -8186,6 +8199,9 @@ msgstr "không có lịch sử"
 
 msgid "No history yet"
 msgstr "Chưa có lịch sử"
+
+msgid "No host connection."
+msgstr "Không có kết nối tới máy chủ."
 
 msgid "No host is available for this port"
 msgstr "Không có host nào khả dụng cho cổng này"
@@ -10174,6 +10190,9 @@ msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
 msgid "Reading…"
 msgstr "Đang đọc…"
 
+msgid "Ready"
+msgstr "Sẵn sàng"
+
 msgid "Ready for review"
 msgstr "Sẵn sàng review"
 
@@ -11146,6 +11165,9 @@ msgstr "Các lượt chạy không tìm được host trực tuyến"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Các lần chạy đã khởi động workspace của chúng trong 7 ngày qua"
+
+msgid "Runtime"
+msgstr "Môi trường chạy"
 
 msgid "Rupiah per US dollar"
 msgstr "Rupiah trên mỗi đô la Mỹ"
@@ -12861,6 +12883,9 @@ msgstr "Thay đổi có hiệu lực ngay. Bạn chỉ trả phần chênh lệc
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Chat vẫn giữ nguyên. Các tệp đã được bất kỳ ai sửa kể từ lượt này sẽ được giữ nguyên và liệt kê."
+
+msgid "The CLI picks its own model."
+msgstr "CLI tự chọn mô hình."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Workspace cloud lẽ ra đã khởi động nhưng không phản hồi kịp. Lần chạy tiếp theo sẽ thử lại."

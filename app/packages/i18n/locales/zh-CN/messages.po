@@ -3496,6 +3496,9 @@ msgstr "无法更改此插件的获取对象"
 msgid "Could not change who has access"
 msgstr "无法更改有访问权限的人"
 
+msgid "Could not check this CLI."
+msgstr "无法检查此 CLI。"
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "无法检查是否已安装 LibreOffice。"
 
@@ -5711,6 +5714,9 @@ msgstr "首次使用？请在 <0>ChatGPT 设置</0>中开启设备代码登录�
 msgid "Fit"
 msgstr "适应窗口"
 
+msgid "Fix"
+msgstr "修复"
+
 msgid "Fix CI failures"
 msgstr "修复CI失败"
 
@@ -7650,6 +7656,9 @@ msgstr "模型"
 msgid "Model context usage"
 msgstr "模型上下文用量"
 
+msgid "Models"
+msgstr "模型"
+
 msgid "Models used"
 msgstr "使用的模型"
 
@@ -7816,6 +7825,10 @@ msgstr "切换到侧边栏中的上一个工作区"
 
 msgid "Navigation"
 msgstr "导航"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "需要 {0} 或更高版本"
 
 msgid "Needs a retry"
 msgstr "需要重试"
@@ -8186,6 +8199,9 @@ msgstr "无历史记录"
 
 msgid "No history yet"
 msgstr "暂无历史"
+
+msgid "No host connection."
+msgstr "未连接到主机。"
 
 msgid "No host is available for this port"
 msgstr "此端口没有可用的主机"
@@ -10174,6 +10190,9 @@ msgstr "正在读取本地用量…"
 msgid "Reading…"
 msgstr "读取中…"
 
+msgid "Ready"
+msgstr "就绪"
+
 msgid "Ready for review"
 msgstr "待审查"
 
@@ -11146,6 +11165,9 @@ msgstr "未找到在线主机的运行"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "过去 7 天内启动了工作区的运行"
+
+msgid "Runtime"
+msgstr "运行时"
 
 msgid "Rupiah per US dollar"
 msgstr "每美元兑换的印尼盾"
@@ -12861,6 +12883,9 @@ msgstr "变更立即生效。您只需支付本期剩余时间的差价。"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "聊天保持不变。自本轮以来被任何人编辑过的文件将保持不动并列出。"
+
+msgid "The CLI picks its own model."
+msgstr "CLI 会自行选择模型。"
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "云端工作区本应已启动，但没有及时响应。下次运行时会重试。"

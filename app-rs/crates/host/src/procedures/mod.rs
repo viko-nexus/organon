@@ -26,6 +26,7 @@ mod project;
 mod project_clone;
 mod project_create;
 mod project_settings;
+mod providers;
 mod pull_request_rows;
 mod pull_requests;
 mod roles;
@@ -732,6 +733,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_profiles::seed(ctx, call)),
+        }),
+        "providers.diagnostics" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, _| Box::pin(providers::diagnostics(call)),
         }),
         "settings.claudeRoles.get" if ctx.claude_config_dir().is_some() => Some(Procedure {
             protected: true,

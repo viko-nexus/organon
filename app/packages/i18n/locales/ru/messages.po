@@ -3496,6 +3496,9 @@ msgstr "Не удалось изменить, кто получает этот �
 msgid "Could not change who has access"
 msgstr "Не удалось изменить, у кого есть доступ"
 
+msgid "Could not check this CLI."
+msgstr "Не удалось проверить этот CLI."
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "Не удалось проверить, установлен ли LibreOffice."
 
@@ -5711,6 +5714,9 @@ msgstr "Впервые? Включите вход по коду устройст
 msgid "Fit"
 msgstr "По размеру"
 
+msgid "Fix"
+msgstr "Исправление"
+
 msgid "Fix CI failures"
 msgstr "Чинить падения CI"
 
@@ -7650,6 +7656,9 @@ msgstr "Модель"
 msgid "Model context usage"
 msgstr "Использование контекста модели"
 
+msgid "Models"
+msgstr "Модели"
+
 msgid "Models used"
 msgstr "Использованные модели"
 
@@ -7816,6 +7825,10 @@ msgstr "Перейти к предыдущей рабочей области в 
 
 msgid "Navigation"
 msgstr "Навигация"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "Нужна версия {0} или новее"
 
 msgid "Needs a retry"
 msgstr "Требует повтора"
@@ -8186,6 +8199,9 @@ msgstr "нет истории"
 
 msgid "No history yet"
 msgstr "Истории пока нет"
+
+msgid "No host connection."
+msgstr "Нет подключения к хосту."
 
 msgid "No host is available for this port"
 msgstr "Для этого порта нет доступного хоста"
@@ -10174,6 +10190,9 @@ msgstr "Чтение локальной статистики…"
 msgid "Reading…"
 msgstr "Чтение…"
 
+msgid "Ready"
+msgstr "Готово"
+
 msgid "Ready for review"
 msgstr "Готово к ревью"
 
@@ -11146,6 +11165,9 @@ msgstr "Запуски, не нашедшие хост в сети"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Запуски, которые за последние 7 дней запустили своё рабочее пространство"
+
+msgid "Runtime"
+msgstr "Среда выполнения"
 
 msgid "Rupiah per US dollar"
 msgstr "Рупий за доллар США"
@@ -12861,6 +12883,9 @@ msgstr "Изменение вступает в силу сразу. Вы пла�
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Чат остаётся как есть. Файлы, которые кто-либо изменил после этого хода, не трогаются и перечисляются."
+
+msgid "The CLI picks its own model."
+msgstr "CLI сам выбирает модель."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Облачная рабочая область должна была запуститься, но не ответила вовремя. Следующий запуск попробует снова."

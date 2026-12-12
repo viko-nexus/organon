@@ -3496,6 +3496,9 @@ msgstr "Kan niet wijzigen wie deze plugin krijgt"
 msgid "Could not change who has access"
 msgstr "Kan niet wijzigen wie toegang heeft"
 
+msgid "Could not check this CLI."
+msgstr "Deze CLI kon niet worden gecontroleerd."
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "Kan niet controleren of LibreOffice is geïnstalleerd."
 
@@ -5711,6 +5714,9 @@ msgstr "Eerste keer? Zet inloggen met apparaatcode aan in de <0>ChatGPT-instelli
 msgid "Fit"
 msgstr "Passend"
 
+msgid "Fix"
+msgstr "Oplossing"
+
 msgid "Fix CI failures"
 msgstr "CI-fouten fixen"
 
@@ -7650,6 +7656,9 @@ msgstr "Model"
 msgid "Model context usage"
 msgstr "Contextgebruik van model"
 
+msgid "Models"
+msgstr "Modellen"
+
 msgid "Models used"
 msgstr "Gebruikte modellen"
 
@@ -7816,6 +7825,10 @@ msgstr "Naar de vorige werkruimte in de zijbalk gaan"
 
 msgid "Navigation"
 msgstr "Navigatie"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "Vereist {0} of nieuwer"
 
 msgid "Needs a retry"
 msgstr "Moet opnieuw worden geprobeerd"
@@ -8186,6 +8199,9 @@ msgstr "geen geschiedenis"
 
 msgid "No history yet"
 msgstr "Nog geen geschiedenis"
+
+msgid "No host connection."
+msgstr "Geen verbinding met de host."
 
 msgid "No host is available for this port"
 msgstr "Er is geen host beschikbaar voor deze poort"
@@ -10174,6 +10190,9 @@ msgstr "Je lokale gebruik wordt gelezen…"
 msgid "Reading…"
 msgstr "Bezig met lezen…"
 
+msgid "Ready"
+msgstr "Gereed"
+
 msgid "Ready for review"
 msgstr "Klaar voor review"
 
@@ -11146,6 +11165,9 @@ msgstr "Runs die geen host online vonden"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Uitvoeringen die hun workspace in de afgelopen 7 dagen hebben gestart"
+
+msgid "Runtime"
+msgstr "Runtime"
 
 msgid "Rupiah per US dollar"
 msgstr "Roepia per Amerikaanse dollar"
@@ -12861,6 +12883,9 @@ msgstr "De wijziging gaat nu in. Je betaalt alleen het verschil voor de rest van
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "De chat blijft zoals hij is. Bestanden die sinds deze beurt door wie dan ook zijn bewerkt, blijven ongemoeid en worden vermeld."
+
+msgid "The CLI picks its own model."
+msgstr "De CLI kiest zelf een model."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "De cloudwerkruimte had gestart moeten zijn, maar reageerde niet op tijd. De volgende run probeert het opnieuw."

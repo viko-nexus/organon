@@ -3496,6 +3496,9 @@ msgstr "이 플러그인을 받을 대상을 변경할 수 없습니다"
 msgid "Could not change who has access"
 msgstr "접근 권한이 있는 사람을 변경할 수 없습니다"
 
+msgid "Could not check this CLI."
+msgstr "이 CLI를 확인할 수 없습니다."
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "LibreOffice가 설치되어 있는지 확인할 수 없습니다."
 
@@ -5711,6 +5714,9 @@ msgstr "처음이신가요? <0>ChatGPT 설정</0>에서 기기 코드 로그인�
 msgid "Fit"
 msgstr "맞춤"
 
+msgid "Fix"
+msgstr "해결 방법"
+
 msgid "Fix CI failures"
 msgstr "CI 실패 수정"
 
@@ -7650,6 +7656,9 @@ msgstr "모델"
 msgid "Model context usage"
 msgstr "모델 컨텍스트 사용량"
 
+msgid "Models"
+msgstr "모델"
+
 msgid "Models used"
 msgstr "사용한 모델"
 
@@ -7816,6 +7825,10 @@ msgstr "사이드바에서 이전 워크스페이스로 이동합니다"
 
 msgid "Navigation"
 msgstr "탐색"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "{0} 이상이 필요합니다"
 
 msgid "Needs a retry"
 msgstr "재시도 필요"
@@ -8186,6 +8199,9 @@ msgstr "기록 없음"
 
 msgid "No history yet"
 msgstr "아직 기록이 없습니다"
+
+msgid "No host connection."
+msgstr "호스트에 연결되어 있지 않습니다."
 
 msgid "No host is available for this port"
 msgstr "이 포트에 사용할 수 있는 호스트가 없습니다"
@@ -10174,6 +10190,9 @@ msgstr "로컬 사용량을 읽는 중…"
 msgid "Reading…"
 msgstr "읽는 중…"
 
+msgid "Ready"
+msgstr "준비됨"
+
 msgid "Ready for review"
 msgstr "리뷰 준비됨"
 
@@ -11146,6 +11165,9 @@ msgstr "온라인 호스트를 찾지 못한 실행"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "지난 7일 동안 워크스페이스를 시작한 실행"
+
+msgid "Runtime"
+msgstr "런타임"
 
 msgid "Rupiah per US dollar"
 msgstr "미국 달러당 루피아"
@@ -12861,6 +12883,9 @@ msgstr "변경은 바로 적용됩니다. 남은 기간에 대한 차액만 결�
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "채팅은 그대로 유지됩니다. 이 턴 이후 누군가 편집한 파일은 그대로 두고 목록에 표시합니다."
+
+msgid "The CLI picks its own model."
+msgstr "CLI가 모델을 직접 선택합니다."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "클라우드 워크스페이스가 시작되었어야 하지만 제시간에 응답하지 않았습니다. 다음 실행에서 다시 시도합니다."

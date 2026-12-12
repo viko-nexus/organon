@@ -3496,6 +3496,9 @@ msgstr "Nepodařilo se změnit, kdo tento plugin dostane"
 msgid "Could not change who has access"
 msgstr "Nepodařilo se změnit, kdo má přístup"
 
+msgid "Could not check this CLI."
+msgstr "Toto CLI nelze zkontrolovat."
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "Nelze ověřit, zda je LibreOffice nainstalován."
 
@@ -5711,6 +5714,9 @@ msgstr "Poprvé? Zapněte přihlášení kódem zařízení v <0>nastavení Chat
 msgid "Fit"
 msgstr "Přizpůsobit"
 
+msgid "Fix"
+msgstr "Oprava"
+
 msgid "Fix CI failures"
 msgstr "Opravovat selhání CI"
 
@@ -7650,6 +7656,9 @@ msgstr "Model"
 msgid "Model context usage"
 msgstr "Využití kontextu modelu"
 
+msgid "Models"
+msgstr "Modely"
+
 msgid "Models used"
 msgstr "Použité modely"
 
@@ -7816,6 +7825,10 @@ msgstr "Přejít na předchozí pracovní prostor v postranním panelu"
 
 msgid "Navigation"
 msgstr "Navigace"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "Vyžaduje {0} nebo novější"
 
 msgid "Needs a retry"
 msgstr "Vyžaduje opakování"
@@ -8186,6 +8199,9 @@ msgstr "žádná historie"
 
 msgid "No history yet"
 msgstr "Zatím žádná historie"
+
+msgid "No host connection."
+msgstr "Žádné připojení k hostiteli."
 
 msgid "No host is available for this port"
 msgstr "Pro tento port není dostupný žádný host"
@@ -10174,6 +10190,9 @@ msgstr "Načítám vaše lokální využití…"
 msgid "Reading…"
 msgstr "Načítání…"
 
+msgid "Ready"
+msgstr "Připraveno"
+
 msgid "Ready for review"
 msgstr "Připraveno k revizi"
 
@@ -11146,6 +11165,9 @@ msgstr "Běhy, které nenašly hostitele online"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Spuštění, která v posledních 7 dnech spustila svůj workspace"
+
+msgid "Runtime"
+msgstr "Běhové prostředí"
 
 msgid "Rupiah per US dollar"
 msgstr "Rupie za americký dolar"
@@ -12861,6 +12883,9 @@ msgstr "Změna platí hned. Platíte jen rozdíl za zbytek období."
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Chat zůstane, jak je. Soubory, které kdokoli upravil od tohoto tahu, zůstanou beze změny a budou vypsány."
+
+msgid "The CLI picks its own model."
+msgstr "CLI si vybírá model samo."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Cloudový pracovní prostor se měl spustit, ale neodpověděl včas. Další běh to zkusí znovu."

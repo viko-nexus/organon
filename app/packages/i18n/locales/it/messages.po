@@ -3496,6 +3496,9 @@ msgstr "Impossibile cambiare chi riceve questo plugin"
 msgid "Could not change who has access"
 msgstr "Impossibile modificare chi ha accesso"
 
+msgid "Could not check this CLI."
+msgstr "Impossibile verificare questa CLI."
+
 msgid "Could not check whether LibreOffice is installed."
 msgstr "Impossibile verificare se LibreOffice è installato."
 
@@ -5711,6 +5714,9 @@ msgstr "Prima volta? Attiva l'accesso con codice dispositivo nelle <0>impostazio
 msgid "Fit"
 msgstr "Adatta"
 
+msgid "Fix"
+msgstr "Correzione"
+
 msgid "Fix CI failures"
 msgstr "Correggi i fallimenti CI"
 
@@ -7650,6 +7656,9 @@ msgstr "Modello"
 msgid "Model context usage"
 msgstr "Utilizzo del contesto del modello"
 
+msgid "Models"
+msgstr "Modelli"
+
 msgid "Models used"
 msgstr "Modelli usati"
 
@@ -7816,6 +7825,10 @@ msgstr "Vai al workspace precedente nella barra laterale"
 
 msgid "Navigation"
 msgstr "Navigazione"
+
+#. placeholder {0}: cli.minVersion
+msgid "Needs {0} or newer"
+msgstr "Richiede {0} o successiva"
 
 msgid "Needs a retry"
 msgstr "Da riprovare"
@@ -8186,6 +8199,9 @@ msgstr "nessuna cronologia"
 
 msgid "No history yet"
 msgstr "Ancora nessuna cronologia"
+
+msgid "No host connection."
+msgstr "Nessuna connessione all'host."
 
 msgid "No host is available for this port"
 msgstr "Nessun host disponibile per questa porta"
@@ -10174,6 +10190,9 @@ msgstr "Lettura dell'utilizzo locale…"
 msgid "Reading…"
 msgstr "Lettura…"
 
+msgid "Ready"
+msgstr "Pronto"
+
 msgid "Ready for review"
 msgstr "Pronto per la revisione"
 
@@ -11146,6 +11165,9 @@ msgstr "Esecuzioni che non hanno trovato un host online"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Esecuzioni che hanno avviato il loro workspace negli ultimi 7 giorni"
+
+msgid "Runtime"
+msgstr "Runtime"
 
 msgid "Rupiah per US dollar"
 msgstr "Rupie per dollaro USA"
@@ -12861,6 +12883,9 @@ msgstr "Il cambio inizia subito. Paghi solo la differenza per il resto del perio
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "La chat resta com'è. I file modificati dopo questo turno, da chiunque, non vengono toccati e sono elencati."
+
+msgid "The CLI picks its own model."
+msgstr "La CLI sceglie il proprio modello."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Il workspace cloud avrebbe dovuto avviarsi, ma non ha risposto in tempo. La prossima esecuzione riproverà."
