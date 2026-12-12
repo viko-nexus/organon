@@ -239,6 +239,54 @@ async fn chat_get_items_uses_the_plain_json_batch_contract() {
 }
 
 #[tokio::test]
+async fn rust_text_turn_replays_through_the_existing_chat_route() {
+    use organon_next_host::chat_journal::{
+        ChatJournal, SessionState, SessionStatus, TextTurnOutcome,
+    };
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let mut journal = ChatJournal::open(&db).unwrap();
+    let session = journal.create("fixture", "agy-acp", 1).unwrap();
+    journal
+        .append(
+            &session,
+            2,
+            &[SessionState {
+                status: SessionStatus::Idle,
+                harness_session_id: Some("fixture-native".into()),
+            }],
+        )
+        .unwrap();
+    let (turn, _) = journal
+        .begin_text_turn(&session, 3, "fixture-client", "prompt")
+        .unwrap();
+    journal
+        .finish_text_turn(&session, &turn, 4, "response", TextTurnOutcome::Completed)
+        .unwrap();
+    journal.close(&session, 5, true).unwrap();
+    let addr = front_door_with(None, |key| {
+        (key == "HOST_DB_PATH").then(|| db.display().to_string())
+    })
+    .await;
+    let client = reqwest::Client::new();
+    let mut url = reqwest::Url::parse(&format!("http://{addr}/chat-v3/trpc/getItems")).unwrap();
+    url.query_pairs_mut().append_pair(
+        "input",
+        &json!({"sessionId":session.id,"nestedSubagents":true}).to_string(),
+    );
+    let response = client.get(url).bearer_auth("s3cret").send().await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let data: Value = serde_json::from_slice(&response.bytes().await.unwrap()).unwrap();
+    let page = &data["result"]["data"];
+    assert_eq!(page["ok"], true);
+    let events = page["envelopes"].as_array().unwrap();
+    assert_eq!(events.len(), 7);
+    assert_eq!(events[1]["event"]["item"]["content"][0]["text"], "prompt");
+    assert_eq!(events[4]["event"]["item"]["text"], "response");
+    assert_eq!(events[5]["event"]["turn"]["status"], "completed");
+}
+
+#[tokio::test]
 async fn chat_open_stream_and_stale_cursor_go_to_node() {
     let dir = chat_fixture();
     let conn = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();

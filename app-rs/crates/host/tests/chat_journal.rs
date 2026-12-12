@@ -1,4 +1,4 @@
-use organon_next_host::chat_journal::{ChatJournal, SessionState, SessionStatus};
+use organon_next_host::chat_journal::{ChatJournal, SessionState, SessionStatus, TextTurnOutcome};
 use rusqlite::Connection;
 use serde_json::json;
 
@@ -126,4 +126,115 @@ fn invalid_event_rolls_back_the_whole_append() {
     assert_eq!(status, "starting");
     let events = journal.append(&session, 3, &[running]).unwrap();
     assert_eq!(events[0]["cursor"]["seq"], 1);
+}
+
+#[test]
+fn text_turns_keep_cursor_order_across_reopen_and_reject_double_settlement() {
+    let (dir, connection) = fixture();
+    let database = dir.path().join("host.db");
+    let mut journal = ChatJournal::open(&database).unwrap();
+    let session = journal.create("workspace", "agy-acp", 1).unwrap();
+    let state = SessionState {
+        status: SessionStatus::Idle,
+        harness_session_id: Some("native".into()),
+    };
+    journal.append(&session, 2, &[state]).unwrap();
+    let (first, start) = journal
+        .begin_text_turn(&session, 3, "client-one", "first")
+        .unwrap();
+    assert_eq!(
+        start[0]["event"]["item"]["content"],
+        json!([{"type":"text","text":"first"}])
+    );
+    assert_eq!(start[0]["event"]["item"]["clientId"], "client-one");
+    assert_eq!(start[1]["event"]["turn"]["status"], "running");
+    assert_eq!(start[2]["event"]["session"]["status"], "running");
+    let mut reopened = ChatJournal::open(&database).unwrap();
+    assert!(
+        reopened
+            .append(
+                &session,
+                4,
+                &[SessionState {
+                    status: SessionStatus::Idle,
+                    harness_session_id: None
+                }]
+            )
+            .is_err()
+    );
+    assert!(
+        reopened
+            .begin_text_turn(&session, 4, "client-two", "second")
+            .is_err()
+    );
+    assert!(journal.close(&session, 4, true).is_err());
+    let complete = reopened
+        .finish_text_turn(&session, &first, 5, "reply", TextTurnOutcome::Completed)
+        .unwrap();
+    assert_eq!(complete[0]["cursor"]["seq"], 5);
+    assert_eq!(complete[0]["event"]["item"]["text"], "reply");
+    assert_eq!(complete[1]["event"]["turn"]["status"], "completed");
+    assert_eq!(
+        complete[2]["event"]["session"]["harnessSessionId"],
+        "native"
+    );
+    assert!(
+        journal
+            .finish_text_turn(&session, &first, 6, "duplicate", TextTurnOutcome::Completed)
+            .is_err()
+    );
+    let (second, _) = journal
+        .begin_text_turn(&session, 7, "client-two", "second")
+        .unwrap();
+    let cancelled = journal
+        .finish_text_turn(&session, &second, 8, "", TextTurnOutcome::Interrupted)
+        .unwrap();
+    assert_eq!(cancelled[0]["event"]["turn"]["status"], "interrupted");
+    assert_eq!(cancelled[1]["event"]["session"]["status"], "idle");
+    assert_eq!(cancelled[1]["cursor"]["seq"], 12);
+    journal.close(&session, 9, true).unwrap();
+    let count: i64 = connection
+        .query_row("select count(*) from chat_journal", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(count, 12);
+}
+
+#[test]
+fn failed_turn_keeps_partial_reply_and_failure_in_the_transcript() {
+    let (dir, _) = fixture();
+    let mut journal = ChatJournal::open(&dir.path().join("host.db")).unwrap();
+    let session = journal.create("workspace", "agy-acp", 1).unwrap();
+    journal
+        .append(
+            &session,
+            2,
+            &[SessionState {
+                status: SessionStatus::Idle,
+                harness_session_id: None,
+            }],
+        )
+        .unwrap();
+    let (turn, _) = journal
+        .begin_text_turn(&session, 3, "client", "prompt")
+        .unwrap();
+    let events = journal
+        .finish_text_turn(
+            &session,
+            &turn,
+            4,
+            "partial",
+            TextTurnOutcome::Failed("agent exited".into()),
+        )
+        .unwrap();
+    assert_eq!(events[0]["event"]["item"]["text"], "partial");
+    assert_eq!(
+        events[1]["event"]["turn"]["error"]["message"],
+        "agent exited"
+    );
+    assert_eq!(events[2]["event"]["session"]["status"], "dead");
+    assert!(
+        journal
+            .begin_text_turn(&session, 5, "client-2", "retry")
+            .is_err()
+    );
 }
