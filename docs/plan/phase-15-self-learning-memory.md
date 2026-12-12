@@ -169,7 +169,9 @@ and a review ran with no new message; fixed in stage 1 tasks below.
   `~/.organon/events.jsonl`: 2 added to a project, 2 held for approval).
 - [x] Quota check before a review: the review is skipped, and `memory_review_skipped` is logged, when
   the provider's default account has a quota window at 100% in the cached usage reading (no extra
-  provider call). A quota that cannot be read does not stop the review. 2026-12-09, PR link on merge.
+  provider call). A quota that cannot be read does not stop the review. Merged 2026-12-09 in
+  [#248](https://github.com/viko-nexus/organon/pull/248), included in the verified
+  [#277 installation](https://github.com/viko-nexus/organon/pull/279).
 
 ### Known limits after the review fixes (2026-12-09)
 

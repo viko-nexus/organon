@@ -14,11 +14,15 @@
 | [plan/phase-09-token-methodology.md](plan/phase-09-token-methodology.md) | Agreed 2026-11-25: save tokens with Organon's own features (measure, slim the context, guide the agents), measured on the usage data (D-64). |
 | [plan/phase-10-openbot-ideas.md](plan/phase-10-openbot-ideas.md) | Agreed 2026-11-24: which OpenBot features Organon takes as ideas, with its own code, and in what order (D-61, D-62). |
 | [plan/phase-11-commercial-release.md](plan/phase-11-commercial-release.md) | Proposed 2026-11-24, not started: selling Organon to developers worldwide, payments through a Merchant of Record, and what must be done first (D-63). |
-| [plan/phase-14-owner-review-2026-12-01.md](plan/phase-14-owner-review-2026-12-01.md) | The owner's review of 2026-12-01: eleven items, UI fixes 1–5 first, with the worktree audit and E2E results. |
+| [plan/phase-14-owner-review-2026-12-01.md](plan/phase-14-owner-review-2026-12-01.md) | The owner's review of 2026-12-01: original fixes, follow-up findings, and remaining verification. |
+| [plan/phase-15-self-learning-memory.md](plan/phase-15-self-learning-memory.md) | Automatic memory review: stage 1 is installed; recall and approval E2E remain open. |
+| [plan/phase-19-openbot-agents-and-fallback.md](plan/phase-19-openbot-agents-and-fallback.md) | Providers and Agents settings, backup models, and deferred runtime and skills work. |
+| [plan/phase-20-rust-agent-runtime.md](plan/phase-20-rust-agent-runtime.md) | Rust chat read side installed; next: native ACP sessions, starting with Antigravity. |
+| [plan/phase-21-team-chat.md](plan/phase-21-team-chat.md) | Team chat and orchestration, planned after the Rust agent runtime. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
 | [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |
-| [app-rs/README.md](app-rs/README.md) | Organon Next, the Rust + TypeScript rebuild beside Organon (D-55 to D-58): analysis, browser engine, name and ids, the first spike, and the plan for moving host-service to Rust. |
+| [app-rs/README.md](app-rs/README.md) | The in-place Rust host: port plan, Milestone A, and historical architecture research. |
 | [research/right-panel-spike.md](research/right-panel-spike.md) | Whether Servers, Mail and Messages can get a right-side Session panel; deferred, with what it would take. |
 | [tech/build.md](tech/build.md) | How to build Organon.app and install it in /Applications. |
 | [tech/dev-run.md](tech/dev-run.md) | How to run Organon in development: no database, Docker or account. |

@@ -6,7 +6,7 @@ owner has used the earlier one and still wants the next.
 ## Phases in order
 
 Every plan in this folder is a numbered phase, in the order it was or will be developed. Organon
-Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (Milestone A trial
+now runs in place behind the front door ([Rust host docs](../app-rs/README.md); Milestone A trial
 2026-11-24 to 2026-11-26: [passed](../app-rs/milestone-a.md#verdict-passed-2026-11-26)).
 
 - [x] 00 · Repository and this roadmap (done 2026-11-17).
@@ -31,30 +31,31 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [x] 12 · [Plain folders with files and chat](phase-12-plain-folder-workspaces.md) (done
       2026-11-26, [#144](https://github.com/viko-nexus/organon/pull/144)–[#148](https://github.com/viko-nexus/organon/pull/148); design in [D-77](../product/decisions.md)).
 - [ ] 13 · [Rust host: finish the port and retire the Node host-service](phase-13-rust-host-cleanup.md)
-      (approved 2026-11-26, D-78; wave 3 done, #151–#161 and #169; wave 4 stopped after 4-2,
-      [#173](https://github.com/viko-nexus/organon/pull/173); wave 5 in progress, 5-1
-      [#176](https://github.com/viko-nexus/organon/pull/176) and 5-2 [#178](https://github.com/viko-nexus/organon/pull/178)).
-- [ ] 14 · [Owner review findings, 2026-12-01](phase-14-owner-review-2026-12-01.md) (items 1–5,
-      UI fixes, in one build; items 6–10 next: provider switch, local handoff, sleeping webviews
-      and agents).
-- [ ] 15 · [Self-learning memory, after Hermes Agent](phase-15-self-learning-memory.md) (approved
-      2026-12-03, D-86: stage 1 first, cheaper review model by quota, global + per-project memory).
+      (wave 3 shipped; wave 4 paused after [#173](https://github.com/viko-nexus/organon/pull/173);
+      wave 5's independent reads ended with [#193](https://github.com/viko-nexus/organon/pull/193).
+      Live parts, PR runtime, and Node retirement remain; chat migration is in phase 20).
+- [ ] 14 · [Owner review findings, 2026-12-01](phase-14-owner-review-2026-12-01.md)
+      (original items addressed; verify cache guard live and agent resume per provider).
+- [ ] 15 · [Self-learning memory, after Hermes Agent](phase-15-self-learning-memory.md)
+      (automatic stage 1 and quota pre-check installed; approval and fresh-chat recall E2E remain).
 - [ ] 16 · [One provider list: chat default, picker, rings and fallback](phase-16-one-provider-list.md)
-      (approved 2026-12-04, D-88).
+      (implementation merged in [#224](https://github.com/viko-nexus/organon/pull/224);
+      real provider-switch/fallback and sidebar verification remain).
 - [ ] 17 · [Chat provider dropdown and active provider identity](phase-17-chat-provider-dropdown.md)
       (installed 2026-12-04, [#228](https://github.com/viko-nexus/organon/pull/228); full installed UI verification pending).
 - [ ] 18 · [One persistent Files view per local workspace](phase-18-single-files-view.md)
       (installed 2026-12-04, [#229](https://github.com/viko-nexus/organon/pull/229);
-      core owner-assisted installed checks passed; independent review blocked by OAuth,
-      exact narrow-breakpoint verification remains open).
+      core owner-assisted installed checks and independent safety review completed; narrow layout
+      and installed async Save/CLI-close verification remain).
 - [ ] 19 · [Agents and provider fallback the OpenBot way](phase-19-openbot-agents-and-fallback.md)
-      (approved 2026-12-12, D-91 to D-94; steps 1 and the agent table done, #258, #261; step 7
-      done for now, #265, #266, #268, #269, #270; steps 2 to 6 wait for phase 20).
+      (agent store and Providers/Agents settings shipped, including
+      [backup models](https://github.com/viko-nexus/organon/pull/274); runtime fallback and role
+      migration move to phase 20; skills and learning remain).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
       (D-95; step 1 spike done 2026-12-12, D-99; step 2 installed and verified 2026-12-12,
       [#277](https://github.com/viko-nexus/organon/pull/277); step 3 starts with Antigravity).
 - [ ] 21 · [Team chat: an orchestrator agent hands work to other agents](phase-21-team-chat.md)
-      (approved 2026-12-12, D-97; after phase 19 step 8 and phase 20; not started).
+      (approved 2026-12-12, D-97; after phase 20 and the Agents page; not started).
 
 ## Phase 0 · Repository (done 2026-11-17)
 

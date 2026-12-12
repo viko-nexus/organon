@@ -45,9 +45,10 @@ The base of everything else. Without these numbers no saving can be shown.
 
 - [x] **Token hint and "Continue in a new chat"** (2026-11-25, [#118](https://github.com/viko-nexus/organon/pull/118)). Installed after
       the Milestone A trial.
-- [ ] **Cache guard:** a large chat left idle near cache expiry is offered a compact or a new chat
-      before the cache expires (an idea from OpenBot). Step 1 already shows cache writes at 17–34%
-      of the priced cost per workspace (7 days to 2026-11-25), so this is next once installed.
+- [x] **Cache guard implementation:** native Claude chats can compact or continue locally before
+      cache expiry (2026-12-02, [#184](https://github.com/viko-nexus/organon/pull/184)).
+- [ ] **Cache guard live verification:** both actions and the real idle warning window remain open
+      ([phase 14 verification](phase-14-owner-review-2026-12-01.md#item-7-local-handoff-and-cache-guard-2026-12-02)).
 - [ ] **Output trimming** built into the Rust host, only for commands that step 1 shows produce
       large output. Low priority by today's data.
 

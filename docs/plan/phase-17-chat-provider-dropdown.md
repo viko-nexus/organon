@@ -1,7 +1,8 @@
 # Phase 17 · Chat provider dropdown and active provider identity
 
 **Status: approved 2026-12-04.** The owner approved the design after reviewing the existing
-provider bar and model picker. Implementation has not yet been verified.
+provider bar and model picker. [#228](https://github.com/viko-nexus/organon/pull/228) was
+installed on 2026-12-04; targeted checks passed and full installed UI verification remains open.
 
 **Goal:** Choose the provider inside each chat without a duplicate provider launcher bar, and
 show the provider that actually runs the chat in its tab and panel header.
@@ -40,7 +41,7 @@ and its colocated test; extract a component in a colocated folder only if the dr
 - [x] Replace provider tab rendering with one labelled dropdown. Keep favorites available and model
   rows/search/keyboard shortcuts working. A change uses the existing switch callback, not a new
   runtime operation. The confirmed active entry remains the source of truth while a switch waits.
-- [ ] Run targeted model panel/pill tests and Biome; commit this deliverable.
+- [x] Run targeted model panel/pill tests and Biome; commit this deliverable.
 
 ## Task 2 · Remove duplicate provider buttons without losing script/role access
 
@@ -52,9 +53,9 @@ Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather t
   are absent from the bar; scripts/CLI remain; provider/role launch remains reachable in a menu.
 - [ ] Observe failure, then filter rendering only. Keep stored presets, visibility and ordering
   intact. Do not rewrite launch behavior for existing scripts or roles.
-- [ ] Rename the bar/menu wording to shortcuts where it still refers to mixed script/CLI content;
+- [x] Rename the bar/menu wording to shortcuts where it still refers to mixed script/CLI content;
   update translations through the normal extraction flow, not manual message IDs.
-- [ ] Run specific tests; commit this deliverable.
+- [x] Run specific tests; commit this deliverable.
 
 ## Task 3 · Active provider identity in tab and chat header
 
@@ -68,21 +69,20 @@ Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather t
   entry identity and configured label, not model-name guessing. Preserve subagent breadcrumbs.
 - [ ] Ensure title overrides do not mask active provider identity while the saved chat name stays
   recoverable through history/menu. Do not alter generic pane title behavior for terminal/files.
-- [ ] Run targeted title/switch/fallback/fork tests; commit this deliverable.
+- [x] Run targeted title/switch/fallback/fork tests; commit this deliverable.
 
 ## Task 4 · Verification and shipping
 
-- [ ] Run affected tests only, strict i18n, Biome and one desktop typecheck.
-- [ ] One independent read-only review of connected flows; verify and fix real findings inline.
+- [x] Run affected tests only, strict i18n, Biome and one desktop typecheck.
+- [x] One independent read-only review of connected flows; verify and fix real findings inline.
 - [ ] Real dev-app E2E: provider buttons absent; scripts/CLI present; dropdown keyboard/mouse
   selection; provider label changes on manual move and fallback; failed move preserves identity;
   native login and 9Router upstream distinctions; preserved title/history; narrow main/right chat.
   Baseline state, record screenshots/numeric evidence, restore and prove hashes/counts.
-- [ ] Keep upstream OAuth blockers explicit. A synthetic usage-limit fixture is not a live
+- [x] Keep upstream OAuth blockers explicit. A synthetic usage-limit fixture is not a live
   provider-limit test. Do not claim every provider works from a passing UI switch.
-- [ ] Update this phase and roadmap with evidence and fixed-commit/PR links; open an assigned,
-  labelled PR; merge when verified; build/sign/privacy-check; install only after idle chats and
-  owner presence. Recheck the installed bundle/API/host and actual UI when available.
+- [x] Build, merge and install, 2026-12-04 ([#228](https://github.com/viko-nexus/organon/pull/228)).
+- [ ] Complete the remaining installed UI journeys listed below.
 
 ## Implementation verification record · 2026-12-04
 
@@ -180,8 +180,8 @@ and after SHA-256 `ac6b8ac658563809b1f4e820f93cbd8f25727fcb68379461e4426b833a00b
 Private screenshots and evidence are in `~/.organon/phase17-evidence/`, not published.
 
 Still pending: successful real switch to an available different provider after the final patch,
-full-UI automatic fallback/role launch/manual rename checks, narrow right-side chat, and installed
-application verification. The remaining E2E run must not mark these as passed from helper tests.
+full-UI automatic fallback/role launch/manual rename checks, and narrow right-side chat
+(including installed UI). The remaining E2E run must not mark these as passed from helper tests.
 
 ## Acceptance
 

@@ -1,6 +1,9 @@
 # Phase 16 · One provider list: chat default, picker, rings and fallback
 
-**Status: approved 2026-12-04 (D-88).** The owner's concept: the provider fallback list in
+**Status: merged 2026-12-04 ([#224](https://github.com/viko-nexus/organon/pull/224), D-88).**
+This records the original shared provider-list design. The [Providers redesign](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order)
+and per-agent backups supersede parts of the settings UI. Live verification gaps below are not
+closed by the redesign. The owner's original concept: the provider fallback list in
 Settings › Providers is the one list that decides which provider and login a chat uses.
 
 ## The concept
@@ -164,9 +167,9 @@ certificate and identifier `com.vikonexus.organon`. A recursive binary scan foun
 matches**. The bundle contains the provider identity, queued-switch, gateway-token, move-notice
 and actionable-error markers. These are packaging checks, not installed-app E2E.
 
-**Release gate:** Claude upstream OAuth renewal and a real automatic-limit fallback journey remain
-blocked. No merge or unattended install is claimed. The owner's absence does not count as approval
-to answer authentication prompts.
+**Candidate verification limit:** Claude upstream OAuth renewal and a real automatic-limit fallback
+journey were blocked when this candidate was checked. The later merge in
+[#224](https://github.com/viko-nexus/organon/pull/224) does not establish either live result.
 
 **Still pending:** installed-app E2E with evidence for new 9Router · Codex chat, move to
 9Router · Claude, correct active-entry dot and move notice, and restoration of any test data.
