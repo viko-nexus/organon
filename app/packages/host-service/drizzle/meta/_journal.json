@@ -309,6 +309,13 @@
       "when": 1795695587206,
       "tag": "0043_workspace_branch_nullable",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "6",
+      "when": 1797046232747,
+      "tag": "0044_add_agent_profiles",
+      "breakpoints": true
     }
   ]
 }
