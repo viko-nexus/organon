@@ -135,7 +135,7 @@ React with `@organon/ui` and every host part in Rust.
    plugin marketplace stays the catalog.
 4. **Account pools and usage-read pacing** are OpenBot logic too; they come after the fallback,
    because they need per-account usage reads on the host.
-5. **The Greek icon style is not defined yet**: the only drawing is the lyre mark in
+5. **The Greek icon style was not defined** (a first set is now drafted, D-93): the only drawing was the lyre mark in
    [docs/brand/README.md](https://github.com/viko-nexus/organon/blob/2cafaf39e/docs/brand/README.md). It has to be set before the first page.
 
 ## Steps (one PR each, in order)
@@ -160,7 +160,7 @@ in the dev app.
 7. [ ] Providers page: list (default provider, Connected / Other, search, status) and detail
    (accounts, diagnostics, models, use, delete), reusing today's usage data; custom providers and
    where 9Router goes.
-8. [ ] Agents page and panel: list, avatar, Name/Title/Description, **Brain** picker, **Backup
+8. [ ] Agents page and side panel (both, D-93), one shared component: list, avatar, Name/Title/Description, **Brain** picker, **Backup
    models** subpage with Ask first (replaces the global fallback setting), Instructions view/edit,
    Rules rows Organon can honour, Delete. Phase 4 roles become agents.
 
@@ -169,8 +169,9 @@ in the dev app.
    changes) and making each CLI see it (Claude plugin proof first, then Codex and Antigravity lists).
 10. [ ] Skills dialog (All / Local / Enabled, switch, ⋯ menu, Create skill) and the local library
     with revisions; the copied `skill-creator` skill with `organon` CLI commands.
-11. [ ] Skill learning in the 10-prompt memory review (Automatic / Ask first / Off) with OpenBot's
-    prompts; a **Learning** card on the Memory page.
+11. [ ] Memory review moves to the Rust host (D-93), same behaviour as D-89; then skill learning in
+    it (Automatic / Ask first / Off) with OpenBot's prompts, and a **Learning** card on the Memory
+    page.
 
 **D. Later**
 12. [ ] Account pools (Fill first / Spread) and usage-read pacing.
@@ -187,10 +188,9 @@ Not planned: a per-agent memory layer (D-91 item 4); OpenBot's marketplace servi
 4. Memory review stays every 10 prompts.
 5. The fallback lives in the Rust host.
 
-## Questions for the owner, round 2 (open)
+## Questions for the owner, round 2 (answered 2026-12-12, D-93)
 
-1. Agent settings: a side panel next to the chat (OpenBot), a page under Settings › Agents, or both?
-2. Greek icons: may I draw a first set (SVG, line style matching the lyre mark) for review before
-   the pages?
-3. Skill learning runs in the memory review, which is TypeScript today: add it there now, or wait
-   until the review moves to the Rust host?
+1. Agent settings: both, a side panel next to the chat and a Settings › Agents page.
+2. Greek icons: draw a first set for review first (draft in
+   [docs/brand](../brand/README.md#icons-draft-2026-12-12)).
+3. The memory review moves to the Rust host, and skill learning is built there.
