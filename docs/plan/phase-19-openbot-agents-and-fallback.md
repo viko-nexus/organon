@@ -229,8 +229,8 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
 10. [ ] Skills dialog (All / Local / Enabled, switch, ⋯ menu, Create skill) and the local library
     with revisions; the copied `skill-creator` skill with `organon` CLI commands.
 11. [ ] Memory review moves to the Rust host (D-93), same behaviour as D-89; then skill learning in
-    it (Automatic / Ask first / Off) with OpenBot's prompts, and a **Learning** card on the Memory
-    page.
+    it (Automatic / Ask first / Off) with OpenBot's prompts. Choose the control surface in this
+    step; [D-101](../product/decisions.md#d-101--2026-12-13--memory-updates-in-chat-with-an-opt-in) removes the standalone Memory page.
 
 **D. Later**
 12. [ ] Account pools (Fill first / Spread) and usage-read pacing.

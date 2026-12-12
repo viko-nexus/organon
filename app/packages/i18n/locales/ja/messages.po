@@ -1465,9 +1465,6 @@ msgstr "遅延後（3秒）"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "返信のたびに、小さなモデルが次のメッセージを提案します。Tab キーで使用できます。"
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "チャットでメッセージを10件送るたびに、Organon はそのチャットのエージェントに小さいモデルで、覚えておく価値があることを尋ねます。新しい事実はすぐに保存され、チャット開始時にエージェントへ渡されます。保存済みの事実の変更や削除は、ここで承認を待ちます。"
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "その後は、次のメッセージで {tokens} トークンを通常料金で読み直します。"
 
@@ -1822,9 +1819,6 @@ msgstr "ターミナル、チャットメッセージ、タスクのブラウザ
 msgid "Apply"
 msgstr "適用"
 
-msgid "Approve"
-msgstr "承認"
-
 msgid "Approve edits"
 msgstr "編集を承認"
 
@@ -2020,6 +2014,9 @@ msgstr "自動アップデートはmacOSとLinuxでのみ利用できます。"
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName}のワークスペースのセットアップを自動化"
+
+msgid "Automatically update memory"
+msgstr "メモリを自動更新"
 
 msgid "Automation"
 msgstr "オートメーション"
@@ -2469,9 +2466,6 @@ msgstr "証明書エラー"
 
 msgid "Chain of Thought"
 msgstr "思考プロセス"
-
-msgid "Change"
-msgstr "変更"
 
 msgid "Change avatar"
 msgstr "アバターを変更"
@@ -6100,9 +6094,6 @@ msgstr "どこで使うキーか分かる名前を付けてください。"
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "GitHub リポジトリから組織独自のプラグインを追加できます。各プラグインを誰に提供するかを選べます。"
 
-msgid "Global"
-msgstr "グローバル"
-
 msgid "Globe"
 msgstr "地球"
 
@@ -7564,6 +7555,10 @@ msgstr "メモリ節約"
 msgid "Memory share"
 msgstr "メモリシェア"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "メモリを更新しました（{0}件）。"
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "メモリ: {memoryTotal} 中 {memoryUsed} 使用中"
 
@@ -8646,9 +8641,6 @@ msgstr "何もありません。"
 
 msgid "Nothing needs a retry"
 msgstr "再実行が必要なものはありません"
-
-msgid "Nothing saved yet."
-msgstr "まだ何も保存されていません。"
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "まだ開く内容がありません。先にメッセージを送信してください。"
@@ -10356,9 +10348,6 @@ msgstr "このエージェントのグローバル設定にライフサイクル
 msgid "Reinstall {name}"
 msgstr "{name} を再インストール"
 
-msgid "Reject"
-msgstr "却下"
-
 msgid "Relative path copied"
 msgstr "相対パスをコピーしました"
 
@@ -11011,6 +11000,9 @@ msgstr "サイドバーに表示"
 
 msgid "Review"
 msgstr "レビュー"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "チャットを確認し、安全なメモリの更新を自動で保存します。"
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "続行するか判断する前に、各失敗を確認してください。"
@@ -14389,9 +14381,6 @@ msgstr "サインインを待機中…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "サブエージェントの最初のメッセージを待っています…"
-
-msgid "Waiting for your approval"
-msgstr "承認待ち"
 
 msgid "Waiting on background work"
 msgstr "バックグラウンド処理を待っています"

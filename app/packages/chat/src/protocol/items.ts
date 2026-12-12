@@ -282,6 +282,7 @@ export const noticeSchema = z.looseObject({
 	kind: z.literal("notice"),
 	noticeKind: z.enum(["compaction", "config_change", "error", "info"]),
 	text: z.string().optional(),
+	memoryUpdates: z.number().int().positive().max(10).optional(),
 });
 export type Notice = z.infer<typeof noticeSchema>;
 

@@ -42,7 +42,6 @@ export type SettingsRoute =
 	| "/settings/ringtones"
 	| "/settings/messages"
 	| "/settings/mail"
-	| "/settings/memory"
 	| "/settings/servers"
 	| "/settings/usage"
 	| "/settings/providers"
@@ -200,15 +199,6 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				icon: greekIcon("agents"),
 				keywords: ["agent", "agents", "brain", "model", "title", "description"],
 				fullWidth: true,
-			},
-			{
-				id: "/settings/memory",
-				section: "memory",
-				label: msg({
-					message: "Memory",
-				}),
-				icon: greekIcon("memory"),
-				keywords: ["memory", "remember", "learning", "hermes", "approve"],
 			},
 		],
 	},

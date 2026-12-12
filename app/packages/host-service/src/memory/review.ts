@@ -42,7 +42,7 @@ const MAX_RUNNING_REVIEWS = 1;
  * and that chat is reviewed again at its next 10th turn.
  */
 export function createTurnCounter(
-	review: (sessionId: string) => Promise<void>,
+	review: (sessionId: string, turnId: string) => Promise<void>,
 	every = REVIEW_EVERY_TURNS,
 ) {
 	let running = 0;
@@ -70,7 +70,7 @@ export function createTurnCounter(
 			running += 1;
 			let started: Promise<void>;
 			try {
-				started = review(sessionId);
+				started = review(sessionId, envelope.event.turnId);
 			} catch (error) {
 				started = Promise.reject(error);
 			}

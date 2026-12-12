@@ -1,0 +1,1 @@
+export { MemoryAutoUpdateSetting } from "./MemoryAutoUpdateSetting";

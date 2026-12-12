@@ -1465,9 +1465,6 @@ msgstr "Po zpoždění (3s)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Po každé odpovědi malý model navrhne vaši další zprávu. Stiskněte Tab pro její použití."
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "Po každých 10 zprávách, které v chatu odešlete, se Organon zeptá agenta tohoto chatu, na jeho malém modelu, co stojí za zapamatování. Nová fakta se uloží hned a předají se agentům při zahájení chatu. Změny a odstranění uložených faktů zde čekají na vaše schválení."
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Poté další zpráva znovu načte {tokens} tokenů za plnou cenu."
 
@@ -1822,9 +1819,6 @@ msgstr "Platí pro URL v terminálech, zprávách chatu a prohlížečích úkol
 msgid "Apply"
 msgstr "Použít"
 
-msgid "Approve"
-msgstr "Schválit"
-
 msgid "Approve edits"
 msgstr "Schvalovat úpravy"
 
@@ -2020,6 +2014,9 @@ msgstr "Automatické aktualizace jsou dostupné jen na macOS a Linuxu."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Zautomatizujte nastavení pracovního prostoru pro {projectName}"
+
+msgid "Automatically update memory"
+msgstr "Automaticky aktualizovat paměť"
 
 msgid "Automation"
 msgstr "Automatizace"
@@ -2469,9 +2466,6 @@ msgstr "Chyba certifikátu"
 
 msgid "Chain of Thought"
 msgstr "Řetězec úvah"
-
-msgid "Change"
-msgstr "Změna"
 
 msgid "Change avatar"
 msgstr "Změnit avatar"
@@ -6100,9 +6094,6 @@ msgstr "Pojmenujte klíč popisně, ať víte, kde se používá."
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Dejte své organizaci vlastní pluginy z repozitáře na GitHubu. U každého určíte, kdo ho dostane."
 
-msgid "Global"
-msgstr "Globální"
-
 msgid "Globe"
 msgstr "Zeměkoule"
 
@@ -7564,6 +7555,10 @@ msgstr "Úspora paměti"
 msgid "Memory share"
 msgstr "Podíl paměti"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "Paměť aktualizována ({0})."
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "Paměť: využito {memoryUsed} z {memoryTotal}"
 
@@ -8646,9 +8641,6 @@ msgstr "Nic tu není."
 
 msgid "Nothing needs a retry"
 msgstr "Není co opakovat"
-
-msgid "Nothing saved yet."
-msgstr "Zatím nic uloženo."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Zatím není co otevřít. Nejdřív pošlete zprávu."
@@ -10356,9 +10348,6 @@ msgstr "Zaregistruje lifecycle hooky do globální konfigurace tohoto agenta, ab
 msgid "Reinstall {name}"
 msgstr "Znovu nainstalovat {name}"
 
-msgid "Reject"
-msgstr "Zamítnout"
-
 msgid "Relative path copied"
 msgstr "Relativní cesta zkopírována"
 
@@ -11011,6 +11000,9 @@ msgstr "Zobrazit v postranním panelu"
 
 msgid "Review"
 msgstr "Revize"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "Kontrolujte chaty a automaticky ukládejte bezpečné změny paměti."
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "Než se rozhodnete pokračovat, projděte si každé selhání."
@@ -14389,9 +14381,6 @@ msgstr "Čeká se na přihlášení…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Čekání na první zprávu subagenta…"
-
-msgid "Waiting for your approval"
-msgstr "Čeká na vaše schválení"
 
 msgid "Waiting on background work"
 msgstr "Čeká se na práci na pozadí"

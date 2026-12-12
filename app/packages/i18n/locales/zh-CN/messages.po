@@ -1465,9 +1465,6 @@ msgstr "延迟后（3 秒）"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "每次回复后，小模型会建议你的下一条消息。按 Tab 使用。"
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "你在聊天中每发送 10 条消息，Organon 会让该聊天的智能体用其小模型判断哪些内容值得记住。新事实会立即保存，并在聊天开始时提供给智能体。对已保存事实的修改和删除会在这里等待你的批准。"
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "之后，下一条消息将以全价重新读取 {tokens} 个令牌。"
 
@@ -1822,9 +1819,6 @@ msgstr "适用于终端、聊天消息和任务浏览器中的URL。"
 msgid "Apply"
 msgstr "应用"
 
-msgid "Approve"
-msgstr "批准"
-
 msgid "Approve edits"
 msgstr "批准编辑"
 
@@ -2020,6 +2014,9 @@ msgstr "自动更新仅在macOS和Linux上可用。"
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "为{projectName}自动化工作区初始化"
+
+msgid "Automatically update memory"
+msgstr "自动更新记忆"
 
 msgid "Automation"
 msgstr "自动化"
@@ -2469,9 +2466,6 @@ msgstr "证书错误"
 
 msgid "Chain of Thought"
 msgstr "思维链"
-
-msgid "Change"
-msgstr "修改"
 
 msgid "Change avatar"
 msgstr "更换头像"
@@ -6100,9 +6094,6 @@ msgstr "给密钥起一个描述性的名称，方便记住它用在哪里。"
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "从 GitHub 仓库为你的组织添加专属插件。由你决定每个插件提供给谁。"
 
-msgid "Global"
-msgstr "全局"
-
 msgid "Globe"
 msgstr "地球"
 
@@ -7564,6 +7555,10 @@ msgstr "内存节省"
 msgid "Memory share"
 msgstr "内存占比"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "已更新记忆（{0} 项）。"
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "内存：已使用 {memoryUsed}，共 {memoryTotal}"
 
@@ -8646,9 +8641,6 @@ msgstr "这里没有内容。"
 
 msgid "Nothing needs a retry"
 msgstr "没有需要重试的运行"
-
-msgid "Nothing saved yet."
-msgstr "尚未保存任何内容。"
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "暂无可打开的内容。请先发送一条消息。"
@@ -10356,9 +10348,6 @@ msgstr "在该智能体的全局配置中注册生命周期钩子，以便Organo
 msgid "Reinstall {name}"
 msgstr "重新安装 {name}"
 
-msgid "Reject"
-msgstr "拒绝"
-
 msgid "Relative path copied"
 msgstr "已复制相对路径"
 
@@ -11011,6 +11000,9 @@ msgstr "在侧边栏中显示"
 
 msgid "Review"
 msgstr "审查"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "检查聊天并自动保存安全的记忆更新。"
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "在决定是否继续之前，请逐个查看失败原因。"
@@ -14389,9 +14381,6 @@ msgstr "等待登录…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "正在等待子智能体的第一条消息…"
-
-msgid "Waiting for your approval"
-msgstr "等待你的批准"
 
 msgid "Waiting on background work"
 msgstr "正在等待后台任务"

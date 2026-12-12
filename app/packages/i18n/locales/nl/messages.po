@@ -1465,9 +1465,6 @@ msgstr "Na vertraging (3 s)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Na elk antwoord stelt een klein model je volgende bericht voor. Druk op Tab om het te gebruiken."
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "Na elke 10 berichten die je in een chat stuurt, vraagt Organon de agent van die chat, met zijn kleine model, wat het onthouden waard is. Nieuwe feiten worden meteen opgeslagen en aan agents gegeven wanneer een chat start. Wijzigingen en verwijderingen van opgeslagen feiten wachten hier op je goedkeuring."
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Daarna leest het volgende bericht {tokens} tokens opnieuw tegen de volle prijs."
 
@@ -1822,9 +1819,6 @@ msgstr "Geldt voor URL's in terminals, chatberichten en taakbrowsers."
 msgid "Apply"
 msgstr "Toepassen"
 
-msgid "Approve"
-msgstr "Goedkeuren"
-
 msgid "Approve edits"
 msgstr "Bewerkingen goedkeuren"
 
@@ -2020,6 +2014,9 @@ msgstr "Automatische updates zijn alleen beschikbaar op macOS en Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatiseer het instellen van werkruimtes voor {projectName}"
+
+msgid "Automatically update memory"
+msgstr "Geheugen automatisch bijwerken"
 
 msgid "Automation"
 msgstr "Automatisering"
@@ -2469,9 +2466,6 @@ msgstr "Certificaatfout"
 
 msgid "Chain of Thought"
 msgstr "Gedachtegang"
-
-msgid "Change"
-msgstr "Wijziging"
 
 msgid "Change avatar"
 msgstr "Avatar wijzigen"
@@ -6100,9 +6094,6 @@ msgstr "Geef je sleutel een duidelijke naam zodat je weet waar hij wordt gebruik
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Geef je organisatie eigen plugins uit een GitHub-repository. Jij kiest wie elke plugin krijgt."
 
-msgid "Global"
-msgstr "Globaal"
-
 msgid "Globe"
 msgstr "Wereldbol"
 
@@ -7564,6 +7555,10 @@ msgstr "Geheugenbesparing"
 msgid "Memory share"
 msgstr "Geheugenaandeel"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "Geheugen bijgewerkt ({0})."
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "Geheugen: {memoryUsed} van {memoryTotal} in gebruik"
 
@@ -8646,9 +8641,6 @@ msgstr "Hier is niets."
 
 msgid "Nothing needs a retry"
 msgstr "Niets hoeft opnieuw te worden geprobeerd"
-
-msgid "Nothing saved yet."
-msgstr "Nog niets opgeslagen."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Nog niets om te openen. Stuur eerst een bericht."
@@ -10356,9 +10348,6 @@ msgstr "Registreert lifecycle-hooks in de globale configuratie van deze agent zo
 msgid "Reinstall {name}"
 msgstr "{name} opnieuw installeren"
 
-msgid "Reject"
-msgstr "Afwijzen"
-
 msgid "Relative path copied"
 msgstr "Relatief pad gekopieerd"
 
@@ -11011,6 +11000,9 @@ msgstr "Tonen in zijbalk"
 
 msgid "Review"
 msgstr "Review"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "Controleer chats en sla veilige geheugenwijzigingen automatisch op."
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "Bekijk elke fout voordat je besluit door te gaan."
@@ -14389,9 +14381,6 @@ msgstr "Wachten op login…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Wachten op het eerste bericht van de subagent…"
-
-msgid "Waiting for your approval"
-msgstr "Wacht op je goedkeuring"
 
 msgid "Waiting on background work"
 msgstr "Wacht op achtergrondwerk"

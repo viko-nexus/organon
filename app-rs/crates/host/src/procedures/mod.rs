@@ -356,6 +356,7 @@ pub fn is_mutation(path: &str) -> bool {
             | "settings.agentConfigs.resetToDefaults"
             | "settings.branchPrefix.set"
             | "settings.chatRetention.set"
+            | "memory.autoUpdate.set"
             | "settings.claudeInstructions.set"
             | "settings.claudeInstructions.reset"
             | "settings.worktreeLocation.set"
@@ -791,6 +792,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(settings::branch_prefix_set(ctx, call)),
+        }),
+        "memory.autoUpdate.get" if ctx.app_home().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(settings::memory_auto_update(ctx, call, false)),
+        }),
+        "memory.autoUpdate.set" if ctx.app_home().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(settings::memory_auto_update(ctx, call, true)),
         }),
         "settings.chatRetention.get" if with_db => Some(Procedure {
             protected: true,

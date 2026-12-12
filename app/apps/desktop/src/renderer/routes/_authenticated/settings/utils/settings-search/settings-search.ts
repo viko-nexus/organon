@@ -68,7 +68,7 @@ export const SETTING_ITEM_ID = {
 	MAIL_ACCOUNTS: "mail-accounts",
 	MAIL_NOTIFICATIONS: "mail-notifications",
 	MAIL_IMAGES: "mail-images",
-	MEMORY_ENTRIES: "memory-entries",
+	BEHAVIOR_MEMORY_AUTO_UPDATE: "behavior-memory-auto-update",
 	AGENT_PROFILES: "agent-profiles",
 	SERVERS_ENABLE: "servers-enable",
 	SERVERS_LIST: "servers-list",
@@ -1131,12 +1131,11 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		keywords: ["agent", "agents", "brain", "model", "effort", "persona"],
 	},
 	{
-		id: SETTING_ITEM_ID.MEMORY_ENTRIES,
-		section: "memory",
-		title: "Memory",
-		description:
-			"What agents remember between chats, and changes waiting for approval",
-		keywords: ["memory", "remember", "learning", "approve", "facts"],
+		id: SETTING_ITEM_ID.BEHAVIOR_MEMORY_AUTO_UPDATE,
+		section: "behavior",
+		title: "Automatically update memory",
+		description: "Review chats and save safe memory updates automatically.",
+		keywords: ["memory", "remember", "learning", "automatic"],
 	},
 	{
 		id: SETTING_ITEM_ID.SERVERS_ENABLE,

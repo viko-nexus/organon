@@ -1465,9 +1465,6 @@ msgstr "延遲後（3 秒）"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "每次回覆後，小型模型會建議你的下一則訊息。按 Tab 使用。"
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "你在聊天中每傳送 10 則訊息，Organon 會請該聊天的代理以其小型模型判斷哪些內容值得記住。新事實會立即儲存，並在聊天開始時提供給代理。對已儲存事實的修改與刪除會在這裡等待你的核准。"
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "之後，下一則訊息會以全價重新讀取 {tokens} 個權杖。"
 
@@ -1822,9 +1819,6 @@ msgstr "適用於終端、聊天訊息和任務瀏覽器中的URL。"
 msgid "Apply"
 msgstr "應用"
 
-msgid "Approve"
-msgstr "核准"
-
 msgid "Approve edits"
 msgstr "批准編輯"
 
@@ -2020,6 +2014,9 @@ msgstr "自動更新僅在macOS和Linux上可用。"
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "為{projectName}自動化工作區初始化"
+
+msgid "Automatically update memory"
+msgstr "自動更新記憶"
 
 msgid "Automation"
 msgstr "自動化"
@@ -2469,9 +2466,6 @@ msgstr "證書錯誤"
 
 msgid "Chain of Thought"
 msgstr "思維鏈"
-
-msgid "Change"
-msgstr "修改"
 
 msgid "Change avatar"
 msgstr "更換頭像"
@@ -6100,9 +6094,6 @@ msgstr "給金鑰起一個描述性的名稱，方便記住它用在哪裡。"
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "從 GitHub 儲存庫為你的組織加入專屬外掛。由你決定每個外掛提供給誰。"
 
-msgid "Global"
-msgstr "全域"
-
 msgid "Globe"
 msgstr "地球"
 
@@ -7564,6 +7555,10 @@ msgstr "記憶體節省"
 msgid "Memory share"
 msgstr "記憶體佔比"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "已更新記憶（{0} 項）。"
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "記憶體：已使用 {memoryUsed}，共 {memoryTotal}"
 
@@ -8646,9 +8641,6 @@ msgstr "這裡沒有內容。"
 
 msgid "Nothing needs a retry"
 msgstr "沒有需要重試的執行"
-
-msgid "Nothing saved yet."
-msgstr "尚未儲存任何內容。"
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "目前沒有可開啟的內容。請先傳送一則訊息。"
@@ -10356,9 +10348,6 @@ msgstr "在該代理程式的全域性配置中註冊生命週期鉤子，以便
 msgid "Reinstall {name}"
 msgstr "重新安裝 {name}"
 
-msgid "Reject"
-msgstr "拒絕"
-
 msgid "Relative path copied"
 msgstr "已複製相對路徑"
 
@@ -11011,6 +11000,9 @@ msgstr "在側邊欄中顯示"
 
 msgid "Review"
 msgstr "審查"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "檢查對話並自動儲存安全的記憶更新。"
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "在決定是否繼續之前，請逐個檢視失敗原因。"
@@ -14389,9 +14381,6 @@ msgstr "等待登入…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "正在等待子代理程式的第一則訊息…"
-
-msgid "Waiting for your approval"
-msgstr "等待你的核准"
 
 msgid "Waiting on background work"
 msgstr "正在等待背景工作"

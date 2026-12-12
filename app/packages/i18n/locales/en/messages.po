@@ -1465,9 +1465,6 @@ msgstr "After delay (3s)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "After each reply, a small model suggests your next message. Press Tab to use it."
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "After that, the next message re-reads {tokens} tokens at full price."
 
@@ -1822,9 +1819,6 @@ msgstr "Applies to URLs in terminals, chat messages, and task browsers."
 msgid "Apply"
 msgstr "Apply"
 
-msgid "Approve"
-msgstr "Approve"
-
 msgid "Approve edits"
 msgstr "Approve edits"
 
@@ -2020,6 +2014,9 @@ msgstr "Auto-updates are only available on macOS and Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automate workspace setup for {projectName}"
+
+msgid "Automatically update memory"
+msgstr "Automatically update memory"
 
 msgid "Automation"
 msgstr "Automation"
@@ -2469,9 +2466,6 @@ msgstr "Certificate Error"
 
 msgid "Chain of Thought"
 msgstr "Chain of Thought"
-
-msgid "Change"
-msgstr "Change"
 
 msgid "Change avatar"
 msgstr "Change avatar"
@@ -6100,9 +6094,6 @@ msgstr "Give your key a descriptive name to remember where it's used."
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 
-msgid "Global"
-msgstr "Global"
-
 msgid "Globe"
 msgstr "Globe"
 
@@ -7564,6 +7555,10 @@ msgstr "Memory saver"
 msgid "Memory share"
 msgstr "Memory share"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "Memory updated ({0})."
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "Memory: {memoryUsed} of {memoryTotal} in use"
 
@@ -8646,9 +8641,6 @@ msgstr "Nothing here."
 
 msgid "Nothing needs a retry"
 msgstr "Nothing needs a retry"
-
-msgid "Nothing saved yet."
-msgstr "Nothing saved yet."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Nothing to open yet. Send a message first."
@@ -10356,9 +10348,6 @@ msgstr "Registers lifecycle hooks in this agent's global config so Organon can s
 msgid "Reinstall {name}"
 msgstr "Reinstall {name}"
 
-msgid "Reject"
-msgstr "Reject"
-
 msgid "Relative path copied"
 msgstr "Relative path copied"
 
@@ -11011,6 +11000,9 @@ msgstr "Reveal in sidebar"
 
 msgid "Review"
 msgstr "Review"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "Review chats and save safe memory updates automatically."
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "Review each failure before deciding whether to continue."
@@ -14389,9 +14381,6 @@ msgstr "Waiting for sign-in…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Waiting for the subagent's first message…"
-
-msgid "Waiting for your approval"
-msgstr "Waiting for your approval"
 
 msgid "Waiting on background work"
 msgstr "Waiting on background work"

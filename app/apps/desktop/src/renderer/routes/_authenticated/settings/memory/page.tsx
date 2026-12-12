@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { MemorySettings } from "./components/MemorySettings";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/settings/memory/")({
-	component: MemorySettings,
+	beforeLoad: () => {
+		throw redirect({ to: "/settings/behavior", replace: true });
+	},
 });

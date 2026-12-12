@@ -1,7 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { presetForAnyHarness } from "@organon/chat/core";
 import type { DurableEnvelope } from "@organon/chat/protocol";
 import type { ChatRuntime } from "@organon/chat-runtime";
-import type { DesktopNotification } from "@organon/shared/desktop-notification";
 import { appendFeatureEvent } from "@organon/shared/feature-events";
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../db";
@@ -64,7 +64,7 @@ function readEnvelopes(
 
 export type ReviewOutcome = {
 	added: string[];
-	pending: number;
+	updated: number;
 	rejected: number;
 };
 
@@ -78,61 +78,75 @@ function writeQuietly(write: () => WriteResult): WriteResult {
 	}
 }
 
-/** Applies proposals: additions are saved at once, changes and removals wait. */
+/** Apply new proposals only; the legacy approval queue is not used or modified here. */
 export function applyProposals(
 	store: MemoryStore,
 	proposals: Proposal[],
 	projectId: string | null,
-	sessionId: string,
 ): ReviewOutcome {
-	const outcome: ReviewOutcome = { added: [], pending: 0, rejected: 0 };
+	const outcome: ReviewOutcome = { added: [], updated: 0, rejected: 0 };
 	for (const proposal of proposals) {
-		if (proposal.store === "project" && !projectId) {
-			outcome.rejected += 1;
-			continue;
-		}
-		const scope: MemoryScope =
-			proposal.store === "project" && projectId
-				? { kind: "project", projectId }
-				: { kind: "global" };
-		const similar =
-			proposal.action === "add"
-				? nearDuplicate(proposal.text, [
-						...store.entries({ kind: "global" }),
-						...(projectId ? store.entries({ kind: "project", projectId }) : []),
-					])
-				: null;
-		const heldFor =
-			proposal.action === "add"
-				? similar
-					? `Close to a saved entry: ${similar.slice(0, 200)}`
-					: approvalReason(proposal.text)
-				: null;
-		const savesNow = proposal.action === "add" && heldFor === null;
-		const result = writeQuietly(() =>
-			proposal.action === "add"
-				? savesNow
-					? store.add(scope, proposal.text)
-					: store.propose({
-							scope,
-							action: "add",
-							oldText: "",
-							newText: proposal.text,
-							reason: heldFor ?? undefined,
-							sessionId,
-						})
-				: store.propose({
-						scope,
-						action: proposal.action,
-						oldText: proposal.old,
-						newText: proposal.action === "replace" ? proposal.text : undefined,
-						reason: proposal.reason,
-						sessionId,
-					}),
-		);
+		const result = writeQuietly(() => {
+			if (proposal.store === "project" && !projectId)
+				return { ok: false, error: "missing project" };
+			const scope: MemoryScope =
+				proposal.store === "project" && projectId
+					? { kind: "project", projectId }
+					: { kind: "global" };
+			const sameScope = (other: MemoryScope) =>
+				other.kind === scope.kind &&
+				(other.kind === "global" ||
+					(scope.kind === "project" && other.projectId === scope.projectId));
+			if (
+				store
+					.pending()
+					.some(
+						(pending) =>
+							sameScope(pending.scope) &&
+							((proposal.action !== "remove" &&
+								pending.newText?.trim() === proposal.text.trim()) ||
+								(proposal.action !== "add" &&
+									pending.oldText === proposal.old)),
+					)
+			)
+				return { ok: false, error: "legacy pending change" };
+			if (proposal.action !== "remove") {
+				const entries = [
+					...store
+						.entries({ kind: "global" })
+						.filter(
+							(entry) =>
+								proposal.action !== "replace" ||
+								scope.kind !== "global" ||
+								entry !== proposal.old,
+						),
+					...(projectId
+						? store
+								.entries({ kind: "project", projectId })
+								.filter(
+									(entry) =>
+										proposal.action !== "replace" ||
+										scope.kind !== "project" ||
+										entry !== proposal.old,
+								)
+						: []),
+				];
+				if (
+					approvalReason(proposal.text) ||
+					nearDuplicate(proposal.text, entries)
+				)
+					return { ok: false, error: "not safe for automatic update" };
+			}
+			if (proposal.action === "add") return store.add(scope, proposal.text);
+			return store.updateExact(
+				scope,
+				proposal.old,
+				proposal.action === "replace" ? proposal.text : undefined,
+			);
+		});
 		if (!result.ok) outcome.rejected += 1;
-		else if (savesNow) outcome.added.push(proposal.text);
-		else outcome.pending += 1;
+		else if (proposal.action === "add") outcome.added.push(proposal.text);
+		else outcome.updated += 1;
 	}
 	return outcome;
 }
@@ -145,8 +159,8 @@ export function applyProposals(
 export function createMemoryReviewer(options: {
 	db: HostDb;
 	runtime: () => ChatRuntime;
-	notify: (notification: DesktopNotification) => Promise<unknown>;
 	store?: MemoryStore;
+	enabled?: () => boolean;
 	run?: typeof runHeadlessAgent;
 	/** Whether this agent's provider is at its quota limit. */
 	atLimit?: (agent: string) => Promise<boolean>;
@@ -161,7 +175,10 @@ export function createMemoryReviewer(options: {
 				resolveHostAgentConfig(options.db, agent)?.presetId ?? agent,
 			));
 
-	async function review(sessionId: string): Promise<void> {
+	const enabled = options.enabled ?? (() => store.autoUpdatesEnabled());
+
+	async function review(sessionId: string, turnId: string): Promise<void> {
+		if (!enabled()) return;
 		const runtime = options.runtime();
 		const row = runtime.sessions.get(sessionId);
 		if (!row) return;
@@ -180,6 +197,7 @@ export function createMemoryReviewer(options: {
 			);
 			return;
 		}
+		if (!enabled()) return;
 		const command = resolveNonInteractiveCommand(
 			options.db,
 			agent,
@@ -201,36 +219,33 @@ export function createMemoryReviewer(options: {
 			}),
 			{ label: "memoryReview", timeoutMs: REVIEW_TIMEOUT_MS },
 		);
-		if (output === null) return;
-		const outcome = applyProposals(
-			store,
-			parseProposals(output),
-			projectId,
-			sessionId,
-		);
+		if (output === null || !enabled()) return;
+		const current = runtime.sessions.get(sessionId);
+		if (!current || current.epoch !== row.epoch || current.closedAt) return;
+		const outcome = applyProposals(store, parseProposals(output), projectId);
 		appendFeatureEvent(process.env.ORGANON_HOME_DIR, "memory_reviewed", {
 			agent,
 			added: outcome.added.length,
-			pending: outcome.pending,
+			updated: outcome.updated,
 			rejected: outcome.rejected,
 		});
-		const lines = [
-			...outcome.added.map((text) => `Saved: ${text}`),
-			...(outcome.pending > 0
-				? [
-						`${outcome.pending} change(s) wait for your approval in Settings › Memory.`,
-					]
-				: []),
-		];
-		if (lines.length === 0) return;
-		await options
-			.notify({
-				title:
-					outcome.pending > 0 ? "Memory needs your approval" : "Memory updated",
-				body: lines.join("\n").slice(0, 2_000),
-				sound: false,
-			})
-			.catch(() => undefined);
+		const count = outcome.added.length + outcome.updated;
+		if (!count) return;
+		const now = Date.now();
+		runtime.subscriptions.publish(
+			runtime.journal.appendEnvelope(sessionId, {
+				type: "item",
+				turnId,
+				item: {
+					id: randomUUID(),
+					kind: "notice",
+					noticeKind: "info",
+					startedAtMs: now,
+					completedAtMs: now,
+					memoryUpdates: count,
+				},
+			}),
+		);
 	}
 
 	return createTurnCounter(review);
