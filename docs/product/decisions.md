@@ -1989,3 +1989,17 @@ agents in one chat, with a "Waiting for sub-tasks" card) and agreed to build it 
 
 Evidence: owner's reply in chat, 2026-12-12; OpenBot code read at commit 5464e57, linked in the
 phase file.
+
+## D-98 · 2026-12-12 · The phase 4 roles become agents in phase 20
+
+The owner answered the questions of the role proposal in
+[phase 19](../plan/phase-19-openbot-agents-and-fallback.md#proposal-the-phase-4-roles-become-agents-2026-12-12-for-the-owner-to-decide):
+
+- **When:** in phase 20, with an agent's Instructions and Rules, so a role agent follows its
+  instructions in chat from the first day ([phase 20 step 6a](../plan/phase-20-rust-agent-runtime.md)).
+- **Role rows:** after the move, the role rows under the Claude provider are removed
+  (D-20's terminal role launch is replaced by the agent).
+- **Deployer:** its stop-for-a-yes applies in chat as well as in its terminal.
+- **The set:** Developer, Product, Business Analyst, Tester and Deployer stay as they are.
+
+Evidence: owner's reply in chat, 2026-12-12.

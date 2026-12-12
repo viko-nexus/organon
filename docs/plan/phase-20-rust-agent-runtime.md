@@ -48,6 +48,10 @@ mid-turn.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 6 are
    built here.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
+6a. [ ] **Agents take effect in chats (phase 19 step 8 rest, D-98):** an agent's Instructions
+   and Rules (permissions) go into its chats; the phase 4 roles become agents (name, title,
+   instructions from `agents/<role>.md`, rules from `roles/<role>.settings.json`); the Deployer's
+   stop-for-a-yes applies in chat too; then the role rows under the Claude provider are removed.
 7. [ ] **host-service's `chat-v3` retires**; phase 13's milestone B then needs no TypeScript agent
    runtime.
 
