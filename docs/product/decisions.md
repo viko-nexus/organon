@@ -1908,7 +1908,7 @@ The owner answered the round 2 questions of
    page under Settings › Agents with the list on the left and the same panel content on the right.
    Both edit the same agent store.
 2. **A Greek icon set is drawn first** and shown to the owner before the settings pages are built
-   (draft in [docs/brand](../brand/README.md#icons-draft-2026-12-12)).
+   (draft in [docs/brand](../brand/README.md#icons-approved-2026-12-12)).
 3. **The memory review moves to the Rust host**, and skill learning is built there, not in
    host-service's TypeScript review. This applies hard rule 7 to the review that
    [D-89](#d-89--2026-12-06--self-learning-memory-runs-on-its-own-as-hermes-does) put in host-service;

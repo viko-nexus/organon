@@ -59,12 +59,14 @@ rm -r organon.iconset
 `rsvg-convert` does not draw text on a path, so render the stamp in a browser or with Quick Look
 (`qlmanage -t -s 400 -o png organon-stamp.svg`).
 
-## Icons (draft, 2026-12-12)
+## Icons (approved 2026-12-12)
 
 A first set of Greek-symbol interface icons for the settings pages of
 [phase 19](../plan/phase-19-openbot-agents-and-fallback.md), drawn for D-92. They follow the mark:
 one colour (`currentColor`), no fill, round line ends, on a 24 px grid with a 1.75 stroke, so they sit
-beside the Lucide utility icons the app already uses. Waiting for the owner's review.
+beside the Lucide utility icons the app already uses. Approved by the owner on 2026-12-12. In the
+app they are `GreekIcon` (`app/apps/desktop/src/renderer/components/icons/GreekIcon`), whose paths
+are generated from these files and kept equal by its test.
 
 | File | Meaning | Motif |
 |---|---|---|
