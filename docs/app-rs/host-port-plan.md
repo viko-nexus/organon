@@ -82,7 +82,7 @@ report to the owner before the next wave starts.
 | 3 | Git writes and workspaces: stage, commit, push, checkout, `workspaceCreation`, `workspaceCleanup`, `project` | Writes to repositories; recorded against scratch repositories. |
 | 4 | Live parts: `/events`, terminals and the pty daemon, the `ports` subscription, `/fwd`, the browser bridge | Streams and processes; needs the runtime from waves 1 to 3. |
 | 5 | GitHub and pull requests: `pullRequests`, `github`, the PR runtime | Calls `gh` and GitHub; recorded with care for rate limits. |
-| 6 | Agents: `/chat-v3`, `agents`, `sessions`, `agentJobs`, `terminalAgents`, `agentTooling`, `usage` | The agent runtime stays TypeScript (D-56); Rust drives it. |
+| 6 | Agents: `/chat-v3`, `agents`, `sessions`, `agentJobs`, `terminalAgents`, `agentTooling`, `usage` | The agent runtime moves to Rust (D-95, phase 20; was D-56); only the npm ACP translators stay Node. |
 
 **Checked before porting, owner decides:** `sandbox`, `teleport`, `mobile` and `/desktop`. They
 are ported only if Organon's UI reaches them; anything unreachable is listed with evidence and

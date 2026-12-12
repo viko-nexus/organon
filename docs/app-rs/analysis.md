@@ -119,7 +119,7 @@ is not: it is Electron APIs behind tRPC.
 | UI | React 19 + Vite in Electron's Chromium | The same React + Vite code, in Chromium |
 | UI ↔ core | `trpc-electron` | Shell calls stay on Electron IPC; core calls go to the Rust core over HTTP and WebSocket, behind clients with the same shape |
 | Workspaces, git, terminals, files | host-service on Node | Rust (tokio, axum) |
-| Agents (Claude, Codex, Pi) | `chat-runtime` inside host-service, on Node | `chat-runtime` unchanged, in its own TypeScript process ([browser-engine.md](browser-engine.md#recommendation-option-5)) |
+| Agents (Claude, Codex, Pi) | `chat-runtime` inside host-service, on Node | Ported to the Rust host (D-95, phase 20); was "unchanged, in its own TypeScript process" ([browser-engine.md](browser-engine.md#recommendation-option-5)) |
 | Local database | SQLite through `better-sqlite3` + Drizzle | SQLite through `rusqlite`, a new schema layer |
 
 ## Feature by feature
@@ -198,7 +198,7 @@ recommended Electron shell.
    with a Rust core that answers one host-service route. Measure RAM against Organon.
 2. **host-service in Rust,** route by route, each checked against recordings of Organon's
    host-service.
-3. **Agents:** `chat-runtime` in its own TypeScript process, driven by the Rust core.
+3. **Agents:** `chat-runtime` in its own TypeScript process, driven by the Rust core (replaced 2026-12-12 by D-95: ported to the Rust host in phase 20).
 4. **The remaining main-process features,** from the safe list first.
 
 ## Owner's answers, 2026-11-22 (D-56)

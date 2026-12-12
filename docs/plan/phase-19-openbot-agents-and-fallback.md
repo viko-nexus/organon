@@ -143,7 +143,8 @@ React with `@organon/ui` and every host part in Rust.
 Host steps are Rust (D-91). Each step gets its tests and one review round; each UI step is checked
 in the dev app.
 
-**A. Agents and fallback (host)**
+**A. Agents and fallback (host)** (since D-95, steps 2 to 6 are built in the Rust agent runtime
+of [phase 20](phase-20-rust-agent-runtime.md), its step 5)
 1. [x] (2026-12-12, [#258](https://github.com/viko-nexus/organon/pull/258); chat binding and seeding moved to step 2) Agent store in the Rust host: `name`, `title`, `description`, provider, model, effort, account,
    `backupModels {automatic, order ≤ 8}`, `access`, `busyMessageMode`; a default agent whose order is
    copied once from today's global list; each chat records its agent.

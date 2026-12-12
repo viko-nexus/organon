@@ -12,5 +12,8 @@ It is imported here in full and is binding.
 - Code inside `app/` also comes with upstream's `app/CLAUDE.md`. Where it conflicts with
   `AGENTS.md`, `AGENTS.md` wins.
 - Do not use the Playwright MCP unless the user asks for testing or a browser-only error shows up.
+- Host and chat logic goes to the Rust host in `app-rs/` (hard rule 7, D-95): the agent runtime
+  moves there in phase 20. Build Rust with `~/.rustup/toolchains/stable-aarch64-apple-darwin/bin`
+  on `PATH` (cargo is not on the default `PATH`), one build at a time.
 - The official upstream app on this laptop (hard rule 6 in `AGENTS.md`) installs its own hooks into `~/.claude/settings.json`
   (`notify.sh`, `artifact-guard.sh`). Leave them alone unless the owner asks.

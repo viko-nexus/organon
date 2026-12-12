@@ -1,5 +1,9 @@
 # Phase 13 · Rust host: finish the port and retire the Node host-service
 
+> **2026-12-12, D-95:** the agent runtime no longer stays TypeScript; it moves to the Rust host in
+> [phase 20](phase-20-rust-agent-runtime.md). Lines below that keep `chat-runtime` in its own
+> TypeScript process are replaced by that, except the ACP translators of Claude, Codex and Pi.
+
 Status: **approved 2026-11-26** ("setuju semua, lanjut wave 3"), with the four open points below
 as recommended ([D-78](../product/decisions.md)). Wave 3 survey done, and the owner
 answered its two questions the same day ([host-port-plan.md](../app-rs/host-port-plan.md#wave-3-git-writes-projects-and-workspaces)).
