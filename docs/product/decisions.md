@@ -1818,6 +1818,9 @@ the chat as a short line. 9Router upstreams are picked by model name (the server
 `codex`, `claude`, `glm`, `mimo`, checked 2026-12-04 with the owner's permission). Plan:
 [phase 16](../plan/phase-16-one-provider-list.md).
 
+Replaced in part by [D-91](#d-91--2026-12-12--agents-and-fallback-follow-openbot-in-the-rust-host)
+(2026-12-12): a chat moves along its agent's backup order; this list becomes the default agent's order.
+
 ## D-89 · 2026-12-06 · Self-learning memory runs on its own, as Hermes does
 
 The owner replaced item 1 of [D-86](#d-86--2026-12-03--self-learning-memory-stage-1-first-review-model-by-quota-two-memory-layers):
@@ -1850,3 +1853,24 @@ The owner answered the two open questions of the
 2. Memory entries are listed, removed, approved and rejected on a Memory page in Settings.
 
 Evidence: owner's reply in chat, 2026-12-09.
+
+## D-91 · 2026-12-12 · Agents and fallback follow OpenBot, in the Rust host
+
+The owner answered the five questions of the
+[phase 19 plan](../plan/phase-19-openbot-agents-and-fallback.md#questions-for-the-owner):
+
+1. **The fallback list is per agent, exactly as in OpenBot.** Each agent has its own provider,
+   model and backup order (at most 8 entries, "automatic" or "ask first"). This replaces the single
+   global list of [D-88](#d-88--2026-12-04--the-fallback-list-is-the-one-provider-list) as the
+   source of a chat's moves; today's global list becomes the backup order of a default agent that
+   every chat without another agent uses.
+2. **A chat goes back** to the provider it left once that provider's limit has reset, at the cost
+   of one handoff per move.
+3. **A chat continues on the backup after the agent has already done work**, with the work so far
+   in the handoff; a tool step may run twice.
+4. **The memory review stays every 10 user prompts** ([D-89](#d-89--2026-12-06--self-learning-memory-runs-on-its-own-as-hermes-does)).
+   A per-agent memory layer was not asked for and is not planned.
+5. **The fallback order, holds and move decision live in the Rust host** (hard rule 7), not in
+   the renderer and not in host-service.
+
+Evidence: OpenBot at commit 74c84ab, as read in phase 19; owner's reply in chat, 2026-12-12.

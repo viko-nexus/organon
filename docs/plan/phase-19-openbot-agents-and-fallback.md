@@ -1,6 +1,6 @@
 # Phase 19 · Agents and provider fallback the OpenBot way
 
-**Status: draft, 2026-12-12. Waits for the owner's answers to the questions at the end.**
+**Status: approved 2026-12-12 ([D-91](../product/decisions.md#d-91--2026-12-12--agents-and-fallback-follow-openbot-in-the-rust-host)). Not started.**
 The owner asked on 2026-12-12 to study how [OpenBot](https://github.com/nightly-labs/openbot) sets
 up and uses providers and agents (title, description, instructions, skills, memory, provider,
 fallback), and to adopt it in Organon. Where the two conflict, OpenBot is the reference.
@@ -51,7 +51,7 @@ As in D-61 and [phase 10](phase-10-openbot-ideas.md), we copy behaviour, not cod
    self-contained. The agent profile depends on roles reaching chat, which they do not today.
 2. **The move must leave the renderer.** Per-role orders, background chats and the memory review's
    provider choice (D-90 limit) all need the order and the decision on the host. Hard rule 7 puts
-   new host logic in the Rust host; that decides where steps 3 and 6 land.
+   new host logic in the Rust host; the owner confirmed that (D-91).
 3. **Instructions and skills cannot live in the workspace folder.** OpenBot gives each agent its own
    workspace. Organon's workspace is the owner's project folder (D-83), so an agent's `AGENTS.md`
    or `.claude/skills` there would edit the owner's repos. Keep them under
@@ -64,38 +64,40 @@ As in D-61 and [phase 10](phase-10-openbot-ideas.md), we copy behaviour, not cod
 6. **Continuing after work can repeat a tool step.** The handoff already asks the agent to check git
    and file state first; keep that and show the move line.
 
-## Steps (one PR each, smallest first)
+## Steps (one PR each, in order)
 
-1. [ ] **Fallback on provider errors before any output**: rate limit, 5xx/overloaded, network,
-   timeout; auth holds the login. 10-minute skip, one rerun per message per entry. Files:
-   `chat-runtime/src/harness/turnFailure`, `acpAdapter.ts`, `SessionView.tsx`,
-   `nextFallbackProvider.ts`. Test: classification table tests, `nextFallbackProvider.test.ts`,
-   E2E with the fake harness.
-2. [ ] **Ask-first mode**: `mode: "auto" | "ask"` replaces `enabled` (old values healed); in Ask mode
-   the usage-limit card lists the next entries. Test: schema heal tests, card unit test.
-3. [ ] **Move the order and the move decision to the host** (TypeScript or Rust, owner decision 5),
-   so background chats move too. One-time copy from the renderer setting. Test: router and
-   migration tests, a background-chat E2E.
-4. [ ] **Go back after the reset**: remember `returnTo`; move back when the reset passed, quota is
-   under 100% and the chat is idle; a manual pick clears it. Behind a setting. Test: unit test of
-   the return rule, E2E with a fake limit.
-5. [ ] **Continue after work** for the step 1 causes, with the last steps in the handoff. Test:
-   `session-handoff.test.ts`, fake-harness E2E.
-6. [ ] **Agent profile in chat**: `title` and `description` on roles; instructions in
-   `~/.organon/agents/<role>/instructions.md`, injected for Claude, Codex and Antigravity up to a
-   set limit; a role can be picked for a chat. Settings › Agents edits them.
-7. [ ] **Per-role provider, model and backup order** (needs a D-88 decision): a role overrides the
-   global list with its own `{automatic, order ≤ 8}`; chats without a role keep the global list.
-8. [ ] **Per-agent memory layer** (needs a D-86/D-89 decision): an agent scope beside global and
-   project, an essential/searchable flag, later a `remember` tool.
-9. [ ] **Per-agent skills** under `~/.organon/agents/<role>/skills`, after phase 15's skill review.
-10. [ ] **Delegation**: `list_agents` and `send_message` through the `organon` CLI, after step 6.
+The owner's answers (D-91) set the order: the per-agent order and the move decision go to the Rust
+host first, so every later step builds on one place. Each step gets its tests and one review round.
 
-## Questions for the owner
+1. [ ] **Agents in the Rust host.** A store for agent profiles (`name`, `title`, `description`,
+   provider, model, effort, account, `backupModels {automatic, order ≤ 8}`) with a default agent
+   whose backup order is copied once from today's renderer setting (D-88 list). Chats record their
+   agent; a chat without one uses the default. Routes behind the front door (D-58, D-60).
+2. [ ] **The move decision in the Rust host.** Holds per entry (usage limit re-checked every
+   15 minutes, a failed entry skipped for 10 minutes, a failed login holds the whole login), one
+   rerun per message per entry, and the "next ready backup" rule. The renderer only shows the move
+   line and starts the handoff the host asks for, so a chat that is not on screen moves too.
+3. [ ] **Fallback on provider errors**: the chat runtime classifies rate limit, 5xx/overloaded,
+   network, timeout, auth and billing failures and reports them to the host like a usage limit.
+4. [ ] **Ask first**: with `automatic` off, the usage-limit card lists the agent's ready backups.
+5. [ ] **Continue after work** (D-91 item 3): the handoff carries the last steps and tells the
+   agent to check git and file state before repeating anything.
+6. [ ] **Go back after the reset** (D-91 item 2): remember `returnTo`; move back when the reset has
+   passed, the usage read confirms it and the chat is idle; a manual pick clears it.
+7. [ ] **Agent profiles in Settings and in chat**: edit name, title, description, provider, model
+   and backups; instructions in `~/.organon/agents/<agent>/instructions.md`, injected for Claude,
+   Codex and Antigravity up to a set limit; pick an agent for a chat. Phase 4's Claude roles become
+   agents.
+8. [ ] **Per-agent skills** under `~/.organon/agents/<agent>/skills`, after phase 15's skill review.
+9. [ ] **Delegation**: `list_agents` and `send_message` through the `organon` CLI, after step 7.
 
-1. Fallback order: per role (OpenBot), one global list (D-88), or both with the global list as the
-   default?
-2. Go back to the first provider after the reset, at the cost of a handoff per move?
-3. Continue on the backup after the agent already did work (a tool step may run twice)?
-4. Memory: add a per-agent layer? Review every 10 prompts (D-89) or 20 (OpenBot)?
-5. The host-side fallback (step 3): TypeScript host now, or the Rust host (hard rule 7)?
+Not planned: a per-agent memory layer (D-91 item 4); memory stays global plus per project, reviewed
+every 10 prompts.
+
+## Questions for the owner (answered 2026-12-12, D-91)
+
+1. Fallback order per agent, exactly as OpenBot.
+2. Go back after the reset: yes.
+3. Continue after work: yes.
+4. Memory review stays every 10 prompts.
+5. The fallback lives in the Rust host.
