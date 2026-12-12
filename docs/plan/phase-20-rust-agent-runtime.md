@@ -45,7 +45,10 @@ mid-turn.
    session. The local implementation reads a SQLite snapshot without creating or migrating the
    database. Node initializes the chat runtime, supplies live metadata, and subscribes from the last Rust replay cursor so a
    settling or resumed chat can still publish. Unsupported calls and replay resets stay with Node.
-   Release, installed-app verification, and resource comparison are pending.
+   - [x] Implementation and fixture verification, 2026-12-12 ([#277](https://github.com/viko-nexus/organon/pull/277)).
+     The tRPC differential test matched all six responses. The independent review attempt was
+     rate-limited; the local review covered startup recovery, authentication, and replay bounds.
+   - [ ] Install, verify the running build, and compare its resource journal to the previous build.
 3. [ ] **New sessions in Rust** for the native-ACP agents (Gemini, OpenCode, Antigravity): launch,
    prompt, stream, cancel, close, with host-service still serving the others.
 4. [ ] **Claude, Codex and Pi** through their translators.
@@ -61,6 +64,17 @@ mid-turn.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
+
+## Step 3 execution order
+
+1. Start with Antigravity (`agy acp`), the native agent that completed a prompt in step 1. Add
+   Rust-owned session creation and agent lifecycle behind the front door without changing the UI
+   contract. Give each session one owner and route its prompt, stream, cancel, and close to that owner.
+2. Exercise first and second turns, reconnect, cancel, close, launcher failure, and Node fallback
+   with a temporary database. Then run a real Antigravity smoke test and compare host resources.
+3. Add OpenCode and Gemini behind the same ownership path after checking their actual ACP behavior.
+   Do not count Gemini's rejected `session/new` as a passing live test. Claude, Codex, and Pi remain
+   in Node until step 4.
 
 ## Risks
 
