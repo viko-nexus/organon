@@ -210,11 +210,10 @@ Recommendation: move them **in phase 20**, together with Instructions and Rules.
 agent made now would carry only a name, and a chat with it would not follow the Developer
 instructions, which would mislead. Until then the roles keep working as they do.
 
-Questions:
-1. After the move, do the role rows under the Claude provider go away, or stay as the terminal
-   way to start the same agent?
-2. Should the Deployer's stop-for-a-yes also apply in chat, not only in its terminal?
-3. Are the five roles still the right set, or should some merge or be renamed first?
+Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-12-12--the-phase-4-roles-become-agents-in-phase-20)):
+1. After the move, the role rows under the Claude provider are **removed**.
+2. The Deployer's stop-for-a-yes applies **in chat too**, not only in its terminal.
+3. The five roles stay as they are (not changed by the owner's answer).
 
 **C. Skills**
 9. [ ] Per-agent skill store in Rust (`skills/`, lock with hashes, disabled, limit 32, keep user
