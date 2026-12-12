@@ -51,7 +51,8 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
       (approved 2026-12-12, D-91 to D-94; steps 1 and the agent table done, #258, #261; step 7
       done for now, #265, #266, #268, #269, #270; steps 2 to 6 wait for phase 20).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
-      (approved 2026-12-12, D-95; step 1 spike done 2026-12-12, D-99).
+      (D-95; step 1 spike done 2026-12-12, D-99; step 2 implementation merged in
+      [#277](https://github.com/viko-nexus/organon/pull/277), installed verification pending).
 - [ ] 21 · [Team chat: an orchestrator agent hands work to other agents](phase-21-team-chat.md)
       (approved 2026-12-12, D-97; after phase 19 step 8 and phase 20; not started).
 
