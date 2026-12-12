@@ -42,6 +42,8 @@ export function runMigrations(
 	db: MigrationDatabase,
 	migrationsFolder: string,
 	hooks: {
+		/** Runs when something is to be applied, before the write lock is taken. */
+		onPending?: () => void;
 		/** Runs under the write lock, before any migration. */
 		onLocked?: () => void;
 		/** Runs before COMMIT; throwing rolls the whole batch back. */
@@ -68,6 +70,7 @@ export function runMigrations(
 		);
 	};
 	if (pendingNow().length === 0) return;
+	hooks.onPending?.();
 
 	// Read again under the write lock: the Rust host migrates the same database at the same
 	// start, and the set read above may be stale by now.
