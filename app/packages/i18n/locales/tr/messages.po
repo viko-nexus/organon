@@ -143,14 +143,6 @@ msgstr "{0, plural, one {# geçmiş öğesi} other {# geçmiş öğesi}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# oturum bilgisi} other {# oturum bilgisi}}"
 
-#. placeholder {0}: thread.unreadCount
-msgid "{0, plural, one {# new reply} other {# new replies}}"
-msgstr "{0, plural, other {# yeni yanıt}}"
-
-#. placeholder {0}: actorIds.length
-msgid "{0, plural, one {# other} other {# others}}"
-msgstr "{0, plural, one {# kişi daha} other {# kişi daha}}"
-
 #. placeholder {0}: summary.pending
 msgid "{0, plural, one {# pending} other {# pending}}"
 msgstr "{0, plural, one {# beklemede} other {# beklemede}}"
@@ -167,11 +159,6 @@ msgstr "{0, plural, one {# proje seçildi.} other {# proje seçildi.}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# pull request} other {# pull request}}"
-
-#. placeholder {0}: data.replies.length
-#. placeholder {0}: message.replyCount
-msgid "{0, plural, one {# reply} other {# replies}}"
-msgstr "{0, plural, other {# yanıt}}"
 
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# repository} other {# repositories}}"
@@ -341,10 +328,6 @@ msgstr "{0} dalı"
 msgid "{0} cannot be signed in this way yet."
 msgstr "{0} henüz bu şekilde oturum açamıyor."
 
-#. placeholder {0}: creator.name
-msgid "{0} created this channel on {created}."
-msgstr "{0} bu kanalı {created} tarihinde oluşturdu."
-
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: variables.name
 msgid "{0} disabled"
@@ -417,10 +400,6 @@ msgstr "{1} kontrolden {0} tanesi çalışıyor"
 #. placeholder {0}: issues.length
 msgid "{0} of {totalCount}"
 msgstr "{totalCount} içinden {0}"
-
-#. placeholder {0}: creator.name
-msgid "{0} on {created}"
-msgstr "{0}, {created}"
 
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
@@ -592,9 +571,6 @@ msgstr "{count, plural, one {# yorum} other {# yorum}}"
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# dosya} other {# dosya}}"
 
-msgid "{count, plural, one {# new message} other {# new messages}}"
-msgstr "{count, plural, other {# yeni mesaj}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# arama} other {# arama}}"
 
@@ -742,9 +718,6 @@ msgstr "{formerName} artık {productName}!"
 
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} kullanım sınırına ulaştı, bu yüzden bu sohbet burada devam ediyor."
-
-msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
-msgstr "{hidden, plural, other {# yanıt daha göster}}"
 
 msgid "{hidden, plural, one {Show # reply} other {Show # replies}}"
 msgstr "{hidden, plural, one {# yanıtı göster} other {# yanıtı göster}}"
@@ -1049,30 +1022,6 @@ msgstr "{used} / {size} token"
 msgid "{used} used"
 msgstr "{used} kullanıldı"
 
-msgid "{user} and {others} joined and left."
-msgstr "{user} ve {others} katıldı ve ayrıldı."
-
-msgid "{user} and {others} joined."
-msgstr "{user} ve {others} katıldı."
-
-msgid "{user} and {others} left."
-msgstr "{user} ve {others} ayrıldı."
-
-msgid "{user} and {others} rejoined."
-msgstr "{user} ve {others} yeniden katıldı."
-
-msgid "{user} joined and left."
-msgstr "{user} katıldı ve ayrıldı."
-
-msgid "{user} joined."
-msgstr "{user} katıldı."
-
-msgid "{user} left."
-msgstr "{user} ayrıldı."
-
-msgid "{user} rejoined."
-msgstr "{user} yeniden katıldı."
-
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} sınırı: {percent} kullanıldı"
 
@@ -1133,9 +1082,6 @@ msgstr "⇧ tık"
 
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> bu sistemde kurulu değil. Sıradaki kullanılabilir yazı tipine geçiliyor."
-
-msgid "<0>{who}</0> reacted with {shortcode}"
-msgstr "<0>{who}</0> {shortcode} ile tepki verdi"
 
 msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
 msgstr "<0>~/.claude/.credentials.json</0> veya bir <1>apiKeyHelper</1>"
@@ -1237,9 +1183,6 @@ msgstr "Ağ geçidi API anahtarıyla oturum açmış durumda."
 msgid "A host must have at least one owner."
 msgstr "Bir host'un en az bir sahibi olmalıdır."
 
-msgid "a message from {authorName}"
-msgstr "{authorName} kişisinden bir mesaj"
-
 msgid "A new version of Organon is required to continue. Please update to the latest version."
 msgstr "Devam etmek için Organon'in yeni bir sürümü gerekiyor. Lütfen en son sürüme güncelleyin."
 
@@ -1286,18 +1229,11 @@ msgstr "Görev anahtarı 1 ila 5 harf veya rakamdan oluşur ve bir harfle başla
 msgid "a teammate"
 msgstr "bir takım arkadaşı"
 
-#. placeholder {0}: routine.room.name
-msgid "A thread in #{0}"
-msgstr "#{0} içinde bir ileti dizisi"
-
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Kuruluşunuz için benzersiz bir tanımlayıcı (addan otomatik oluşturulur)"
 
 msgid "Aa"
 msgstr "Aa"
-
-msgid "About"
-msgstr "Hakkımızda"
 
 msgid "About {displayName}"
 msgstr "{displayName} Hakkında"
@@ -1365,9 +1301,6 @@ msgstr "Etkin oturumlar"
 msgid "Active, {memoryMb} MB"
 msgstr "Etkin, {memoryMb} MB"
 
-msgid "Activities"
-msgstr "Etkinlikler"
-
 msgid "Activity"
 msgstr "Etkinlik"
 
@@ -1393,9 +1326,6 @@ msgstr "{name} ekle"
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber} birleştirme kuyruğuna eklensin mi?"
-
-msgid "Add a description"
-msgstr "Açıklama ekle"
 
 msgid "Add a description…"
 msgstr "Açıklama ekleyin…"
@@ -1451,9 +1381,6 @@ msgstr "Komut ekle"
 msgid "Add custom audio"
 msgstr "Özel ses ekle"
 
-msgid "Add Description"
-msgstr "Açıklama Ekle"
-
 msgid "Add description..."
 msgstr "Açıklama ekleyin..."
 
@@ -1468,9 +1395,6 @@ msgstr "Dosya, uygulama ve daha fazlasını ekleyin (@)"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Gmail, Yahoo veya kendi alan adınızdaki e-postayı ekleyin. Organon, bir web sayfasını açık tutmadan yeni postaları arka planda denetler."
-
-msgid "Add instructions"
-msgstr "Talimat ekle"
 
 #. placeholder {0}: issue.issueNumber
 msgid "Add issue #{0} to workspace"
@@ -1497,9 +1421,6 @@ msgstr "Kişi ekle"
 msgid "Add people or teams by name or email"
 msgstr "Ad veya e-posta ile kişi ya da takım ekleyin"
 
-msgid "Add People to Channel"
-msgstr "Kanala Kişi Ekle"
-
 msgid "Add photos or files"
 msgstr "Fotoğraf veya dosya ekle"
 
@@ -1518,9 +1439,6 @@ msgstr "İstem ekleyin, örn. $sentry içinde çökmeleri ara"
 msgid "Add provider"
 msgstr "Sağlayıcı ekle"
 
-msgid "Add reaction…"
-msgstr "Tepki ekle…"
-
 msgid "Add repository"
 msgstr "Depo ekle"
 
@@ -1535,9 +1453,6 @@ msgstr "Yığını birleştirme kuyruğuna ekle"
 
 msgid "Add tag…"
 msgstr "Etiket ekle…"
-
-msgid "Add task"
-msgstr "Görev ekle"
 
 msgid "Add tax ID"
 msgstr "Vergi kimliği ekle"
@@ -1557,12 +1472,6 @@ msgstr "/automation istemi mesajınıza geri eklensin mi?"
 msgid "Add the repositories in {folderName}?"
 msgstr "{folderName} içindeki depolar eklensin mi?"
 
-msgid "Add them"
-msgstr "Ekle"
-
-msgid "Add to channel"
-msgstr "Kanala ekle"
-
 msgid "Add to Dictionary"
 msgstr "Sözlüğe ekle"
 
@@ -1580,9 +1489,6 @@ msgstr "Kuyruğa ekle"
 
 msgid "Add to workspace"
 msgstr "Çalışma alanına ekle"
-
-msgid "Add what it does"
-msgstr "Ne yaptığını ekle"
 
 msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
 msgstr "WhatsApp, Telegram veya Google Chat ekleyin. Her biri web sürümünü açar ve tarayıcıdaki gibi bir kez oturum açarsınız."
@@ -1763,14 +1669,8 @@ msgstr "Tüm etiketler"
 msgid "All mail"
 msgstr "Tüm postalar"
 
-msgid "All messages"
-msgstr "Tüm mesajlar"
-
 msgid "All models"
 msgstr "Tüm modeller"
-
-msgid "All new messages"
-msgstr "Tüm yeni mesajlar"
 
 msgid "All of the organization's data will be permanently deleted. This cannot be undone."
 msgstr "Kuruluşun tüm verileri kalıcı olarak silinecek. Bu geri alınamaz."
@@ -1874,33 +1774,6 @@ msgstr "Yerel dalı da sil"
 msgid "Also delete local branches"
 msgstr "Yerel dalları da sil"
 
-msgid "Also edit the channel and its members"
-msgstr "Kanalı ve üyelerini de düzenleyebilir"
-
-msgid "Also, {user} and {others} joined and left."
-msgstr "Ayrıca {user} ve {others} katıldı ve ayrıldı."
-
-msgid "Also, {user} and {others} joined."
-msgstr "Ayrıca {user} ve {others} katıldı."
-
-msgid "Also, {user} and {others} left."
-msgstr "Ayrıca {user} ve {others} ayrıldı."
-
-msgid "Also, {user} and {others} rejoined."
-msgstr "Ayrıca {user} ve {others} yeniden katıldı."
-
-msgid "Also, {user} joined and left."
-msgstr "Ayrıca {user} katıldı ve ayrıldı."
-
-msgid "Also, {user} joined."
-msgstr "Ayrıca {user} katıldı."
-
-msgid "Also, {user} left."
-msgstr "Ayrıca {user} ayrıldı."
-
-msgid "Also, {user} rejoined."
-msgstr "Ayrıca {user} yeniden katıldı."
-
 msgid "Always on"
 msgstr "Her zaman açık"
 
@@ -1924,9 +1797,6 @@ msgstr "Yüklenmeye hazır bir güncelleme var."
 
 msgid "and {more} more"
 msgstr "ve {more} tane daha"
-
-msgid "Animals & Nature"
-msgstr "Hayvanlar ve Doğa"
 
 msgid "Animate the active terminal cursor."
 msgstr "Etkin terminal imlecini canlandır."
@@ -1954,12 +1824,6 @@ msgstr "Aşağıdaki terminalde parola gibi soruları yanıtla."
 
 msgid "Answered"
 msgstr "Yanıtlandı"
-
-msgid "Answered {who} in #{channel}"
-msgstr "#{channel} kanalında {who} kişisini yanıtladı"
-
-msgid "Answered you in #{channel}"
-msgstr "#{channel} kanalında sizi yanıtladı"
 
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic bu API anahtarını reddetti."
@@ -2091,18 +1955,8 @@ msgstr "Arşivle"
 msgid "Archive {environmentName}?"
 msgstr "{environmentName} arşivlensin mi?"
 
-msgid "Archive {name}?"
-msgstr "{name} arşivlensin mi?"
-
-#. placeholder {0}: channel.name
-msgid "Archive #{0}?"
-msgstr "#{0} arşivlensin mi?"
-
 msgid "Archive automation"
 msgstr "Otomasyonu arşivle"
-
-msgid "Archive channel"
-msgstr "Kanalı arşivle"
 
 msgid "Archive environment"
 msgstr "Ortamı arşivle"
@@ -2344,9 +2198,6 @@ msgstr "Sizden inceleme bekliyor"
 msgid "Awaiting review from you or your team"
 msgstr "Sizden veya takımınızdan inceleme bekliyor"
 
-msgid "Away"
-msgstr "Uzakta"
-
 msgid "Back"
 msgstr "Geri"
 
@@ -2473,9 +2324,6 @@ msgstr "Kalın"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "Kalan satın alınmış GB-saat: {prepaid}"
-
-msgid "Bounce the Dock icon"
-msgstr "Dock simgesini zıplat"
 
 msgid "Branch"
 msgstr "Dal"
@@ -2634,9 +2482,6 @@ msgstr "Düzenleyebilir"
 
 msgid "Can merge without conflicts"
 msgstr "Çakışma olmadan birleştirilebilir"
-
-msgid "Can only be viewed or joined by invitation"
-msgstr "Yalnızca davetle görüntülenebilir veya katılınabilir"
 
 msgid "Can view"
 msgstr "Görüntüleyebilir"
@@ -2834,26 +2679,8 @@ msgstr "Değişiklikler kaydedildi"
 msgid "Changing..."
 msgstr "Değiştiriliyor..."
 
-msgid "Channel"
-msgstr "Kanal"
-
-msgid "Channel details"
-msgstr "Kanal ayrıntıları"
-
-msgid "Channel Manager"
-msgstr "Kanal Yöneticisi"
-
-msgid "Channel name"
-msgstr "Kanal adı"
-
 msgid "Channel not found"
 msgstr "Kanal bulunamadı"
-
-msgid "Channel options"
-msgstr "Kanal seçenekleri"
-
-msgid "Channels"
-msgstr "Kanallar"
 
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Satın alınan GB-saatler azaldığında kayıtlı kartınızdan daha fazla GB-saat için ücret alır."
@@ -3018,9 +2845,6 @@ msgstr "Uygulama içi tarayıcıdan neyin temizleneceğini seçin."
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Yorumlardan, tasarım modundan ve Pages üzerinden başlatılan ajanların nerede açılacağını seçin."
 
-msgid "Choose your default skin tone"
-msgstr "Varsayılan ten rengini seç"
-
 msgid "Choosing this removes any credential saved here for {label}."
 msgstr "Bunu seçmek, burada {label} için kayıtlı tüm kimlik bilgilerini kaldırır."
 
@@ -3163,9 +2987,6 @@ msgstr "{displayName}'i kapat"
 msgid "Close {label}"
 msgstr "{label} kapat"
 
-msgid "Close {label} tab"
-msgstr "{label} sekmesini kapat"
-
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "#{0} kapatılsın mı?"
@@ -3219,9 +3040,6 @@ msgstr "Geçerli çalışma alanını kapat veya sil"
 msgid "Close other apps using the microphone"
 msgstr "Mikrofonu kullanan diğer uygulamaları kapatın"
 
-msgid "Close other tabs"
-msgstr "Diğer sekmeleri kapat"
-
 msgid "Close Others"
 msgstr "Diğerlerini kapat"
 
@@ -3261,9 +3079,6 @@ msgstr "Sekmeyi kapat"
 
 msgid "Close Tab"
 msgstr "Sekmeyi kapat"
-
-msgid "Close tabs to the right"
-msgstr "Sağdaki sekmeleri kapat"
 
 msgid "Close terminal"
 msgstr "Terminali kapat"
@@ -3610,9 +3425,6 @@ msgstr "Bağlayıcılar risk taşır"
 msgid "Consider alternatives"
 msgstr "Alternatifleri değerlendir"
 
-msgid "Contact information"
-msgstr "İletişim bilgileri"
-
 msgid "Contact Us"
 msgstr "Bize ulaşın"
 
@@ -3791,9 +3603,6 @@ msgstr "Bağlantıyı kopyala"
 msgid "Copy Link"
 msgstr "Bağlantıyı kopyala"
 
-msgid "Copy link address"
-msgstr "Bağlantı adresini kopyala"
-
 msgid "Copy Link Address"
 msgstr "Bağlantı adresini kopyala"
 
@@ -3812,9 +3621,6 @@ msgstr "Markdown'ı kopyala"
 
 msgid "Copy message"
 msgstr "Mesajı kopyala"
-
-msgid "Copy name"
-msgstr "Adı kopyala"
 
 msgid "Copy on select"
 msgstr "Seçince kopyala"
@@ -4090,9 +3896,6 @@ msgstr "Beceri güncellenemedi"
 msgid "serverError.plugins.credentialUnverified"
 msgstr "Kimlik bilgisi doğrulanamadı: {reason}"
 
-msgid "Couldn't add them to the channel"
-msgstr "Kanala eklenemediler"
-
 msgid "Couldn't add this repo"
 msgstr "Bu depo eklenemedi"
 
@@ -4107,9 +3910,6 @@ msgstr "Konuşma çatallanamadı"
 
 msgid "Couldn't change the memory"
 msgstr "Bellek değiştirilemedi"
-
-msgid "Couldn't change the routine"
-msgstr "Rutin değiştirilemedi"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "Bu üyeyi kaldırmanın nelere etki edeceği kontrol edilemedi"
@@ -4137,9 +3937,6 @@ msgstr "Görsel kopyalanamadı"
 
 msgid "Couldn't create stack"
 msgstr "Yığın oluşturulamadı"
-
-msgid "Couldn't create the channel"
-msgstr "Kanal oluşturulamadı"
 
 msgid "Couldn't create workspace"
 msgstr "Çalışma alanı oluşturulamadı"
@@ -4187,9 +3984,6 @@ msgstr "Katkıda bulunanlar yüklenemedi. Bunun yerine bir kullanıcı adı yaz�
 
 msgid "Couldn't load earlier messages. Retry"
 msgstr "Önceki mesajlar yüklenemedi. Yeniden dene"
-
-msgid "Couldn't load its activity"
-msgstr "Etkinliği yüklenemedi"
 
 msgid "Couldn't load pages"
 msgstr "Sayfalar yüklenemedi"
@@ -4280,14 +4074,8 @@ msgstr "Düzenlemeler kaydedilemedi"
 msgid "Couldn't save the change"
 msgstr "Değişiklik kaydedilemedi"
 
-msgid "Couldn't save the Dev"
-msgstr "Dev kaydedilemedi"
-
 msgid "Couldn't save the instructions for Claude"
 msgstr "Claude talimatları kaydedilemedi"
-
-msgid "Couldn't save the routine"
-msgstr "Rutin kaydedilemedi"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Seçiminiz kaydedilemedi. Tekrar deneyin."
@@ -4302,15 +4090,6 @@ msgid "Couldn't send comment"
 msgstr "Yorum gönderilemedi"
 
 msgid "Couldn't send reply"
-msgstr "Yanıt gönderilemedi"
-
-msgid "Couldn't send the message"
-msgstr "Mesaj gönderilemedi"
-
-msgid "Couldn't send the message. Attach the files again."
-msgstr "Mesaj gönderilemedi. Dosyaları yeniden ekleyin."
-
-msgid "Couldn't send the reply"
 msgstr "Yanıt gönderilemedi"
 
 msgid "Couldn't send to agent"
@@ -4396,12 +4175,6 @@ msgstr "Oluştur"
 
 msgid "Create \"{newLabel}\""
 msgstr "\"{newLabel}\" oluştur"
-
-msgid "Create a channel"
-msgstr "Kanal oluştur"
-
-msgid "Create a Dev"
-msgstr "Dev oluştur"
 
 msgid "Create a new API key for external integrations like Claude Desktop or Claude Code."
 msgstr "Claude Desktop veya Claude Code gibi harici entegrasyonlar için yeni bir API anahtarı oluşturun."
@@ -4511,9 +4284,6 @@ msgstr "{0} oluşturuldu"
 msgid "Created {0} · Last used {1}"
 msgstr "Oluşturulma {0} · Son kullanım {1}"
 
-msgid "Created {created}"
-msgstr "{created} tarihinde oluşturuldu"
-
 msgid "Created {createdAgo}"
 msgstr "{createdAgo} oluşturuldu"
 
@@ -4531,9 +4301,6 @@ msgstr "{where} konumunda {createdDirs} klasör oluşturuldu"
 
 msgid "Created 1 folder in {where}"
 msgstr "{where} konumunda 1 klasör oluşturuldu"
-
-msgid "Created by"
-msgstr "Oluşturan"
 
 msgid "Created by <0/> · {createdAgo}"
 msgstr "Oluşturan: <0/> · {createdAgo}"
@@ -4648,12 +4415,6 @@ msgstr "Özel sağlayıcı…"
 msgid "Custom themes"
 msgstr "Özel temalar"
 
-msgid "Customize"
-msgstr "Özelleştir"
-
-msgid "Customize {devName}"
-msgstr "{devName} öğesini özelleştir"
-
 msgid "Customize how Organon looks on your device"
 msgstr "Organon'in cihazınızda nasıl göründüğünü özelleştirin"
 
@@ -4694,9 +4455,6 @@ msgstr "Koyu tema"
 msgid "Dashboard password"
 msgstr "Pano parolası"
 
-msgid "Date"
-msgstr "Tarih"
-
 msgid "Date created"
 msgstr "Oluşturulma tarihi"
 
@@ -4705,9 +4463,6 @@ msgstr "Tarih: {when}"
 
 msgid "Day"
 msgstr "Gün"
-
-msgid "Day of the month"
-msgstr "Ayın günü"
 
 msgid "Day One"
 msgstr "Birinci gün"
@@ -4723,9 +4478,6 @@ msgstr "varsayılan"
 
 msgid "Default"
 msgstr "Varsayılan"
-
-msgid "Default ({fallback})"
-msgstr "Varsayılan ({fallback})"
 
 msgid "Default branch"
 msgstr "Varsayılan dal"
@@ -4768,7 +4520,6 @@ msgid "Delete “{title}”?"
 msgstr "“{title}” silinsin mi?"
 
 #. placeholder {0}: organization.name
-#. placeholder {0}: routine.title
 msgid "Delete {0}?"
 msgstr "{0} silinsin mi?"
 
@@ -4810,9 +4561,6 @@ msgstr "Host'u sil"
 msgid "Delete image"
 msgstr "Görseli sil"
 
-msgid "Delete message"
-msgstr "Mesajı sil"
-
 msgid "Delete organization"
 msgstr "Kuruluşu sil"
 
@@ -4830,9 +4578,6 @@ msgstr "Projeyi sil…"
 
 msgid "Delete provider"
 msgstr "Sağlayıcıyı sil"
-
-msgid "Delete routine"
-msgstr "Rutini sil"
 
 msgid "Delete script"
 msgstr "Betiği sil"
@@ -5010,9 +4755,6 @@ msgstr "Fiziksel konumunuzu algılama"
 msgid "Dev"
 msgstr "Geliştirme"
 
-msgid "Dev options"
-msgstr "Dev seçenekleri"
-
 msgid "Developed by {author}"
 msgstr "Geliştiren: {author}"
 
@@ -5027,9 +4769,6 @@ msgstr "Cihaz: {selectedLabel}"
 
 msgid "Devices"
 msgstr "Cihazlar"
-
-msgid "Devs"
-msgstr "Devs"
 
 msgid "DevTools"
 msgstr "DevTools"
@@ -5066,9 +4805,6 @@ msgstr "Doğrudan sohbetler ve gruplar"
 
 msgid "Direct chats only"
 msgstr "Yalnızca doğrudan sohbetler"
-
-msgid "Direct messages"
-msgstr "Doğrudan mesajlar"
 
 msgid "Direct mode"
 msgstr "Doğrudan mod"
@@ -5327,9 +5063,6 @@ msgstr "örn. Mühendislik"
 msgid "e.g. My cloud reviews"
 msgstr "ör. Bulut incelemelerim"
 
-msgid "e.g. plan-budget"
-msgstr "ör. plan-budget"
-
 msgid "Each in its own new tab"
 msgstr "Her biri kendi yeni sekmesinde"
 
@@ -5363,17 +5096,8 @@ msgstr "Düzenle"
 msgid "Edit address"
 msgstr "Adresi düzenle"
 
-msgid "Edit Channel Name"
-msgstr "Kanal Adını Düzenle"
-
 msgid "Edit comment"
 msgstr "Yorumu düzenle"
-
-msgid "Edit description"
-msgstr "Açıklamayı düzenle"
-
-msgid "Edit Description"
-msgstr "Açıklamayı Düzenle"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Dosyaları sormadan düzenle; komutlardan önce sor"
@@ -5386,9 +5110,6 @@ msgstr "Mesajı düzenle"
 
 msgid "Edit queued message"
 msgstr "Kuyruktaki mesajı düzenle"
-
-msgid "Edit routine"
-msgstr "Rutini düzenle"
 
 msgid "Edit Run Script"
 msgstr "Çalıştırma betiğini düzenle"
@@ -5493,9 +5214,6 @@ msgstr "Uzaktan erişimi etkinleştirin ve Organon çalışırken bu bilgisayar�
 msgid "Enable skill"
 msgstr "Beceriyi etkinleştir"
 
-msgid "End repeat"
-msgstr "Tekrarın sonu"
-
 msgid "Ensure no regression"
 msgstr "Regresyon olmadığından emin ol"
 
@@ -5565,9 +5283,6 @@ msgstr "kapatmak için esc"
 msgid "esc to exit"
 msgstr "çıkmak için esc"
 
-msgid "Event"
-msgstr "Olay"
-
 msgid "Event triggered"
 msgstr "Olay tetiklendi"
 
@@ -5576,12 +5291,6 @@ msgstr "Her {day}"
 
 msgid "Every {day} at {time}"
 msgstr "Her {day} saat {time}"
-
-msgid "Every channel and thread you follow."
-msgstr "Takip ettiğiniz tüm kanallar ve ileti dizileri."
-
-msgid "Every day"
-msgstr "Her gün"
 
 msgid "Every file changed again since this turn, so nothing was undone."
 msgstr "Her dosya bu turdan sonra yeniden değişti, bu yüzden hiçbir şey geri alınmadı."
@@ -5725,9 +5434,6 @@ msgstr "İhtiyaç duyuldukça satın alınan ek GB-saat"
 
 msgid "Extra usage limit reached"
 msgstr "Ek kullanım sınırına ulaşıldı"
-
-msgid "Eyes"
-msgstr "Gözler"
 
 msgid "failed"
 msgstr "başarısız"
@@ -6247,9 +5953,6 @@ msgstr "Takım bul…"
 msgid "Find and fix a small bug"
 msgstr "Küçük bir hata bul ve düzelt"
 
-msgid "Find another reaction"
-msgstr "Başka tepki bul"
-
 msgid "Find in Changes"
 msgstr "Değişikliklerde bul"
 
@@ -6274,9 +5977,6 @@ msgstr "Bu sohbette bul"
 msgid "Find is not available for this page"
 msgstr "Bu sayfada arama kullanılamıyor"
 
-msgid "Find people and Devs"
-msgstr "Kişileri ve Dev'leri bul"
-
 msgid "Finder"
 msgstr "Finder"
 
@@ -6297,9 +5997,6 @@ msgstr "CI hatalarını düzelt"
 
 msgid "Fix findings"
 msgstr "Bulguları düzelt"
-
-msgid "Flags"
-msgstr "Bayraklar"
 
 msgid "Flame"
 msgstr "Alev"
@@ -6358,15 +6055,6 @@ msgstr "Klasör görünümü"
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Yeni worktree'lere checkout edilecek klasörler; her satıra bir tane, depo köküne göre. Kökteki dosyalar her zaman dahildir. Boş bırakılırsa her şey checkout edilir."
 
-msgid "Follow thread"
-msgstr "İleti dizisini takip et"
-
-msgid "Followed up with {who} in #{channel}"
-msgstr "#{channel} kanalında {who} ile devam etti"
-
-msgid "Followed up with you in #{channel}"
-msgstr "#{channel} kanalında sizinle devam etti"
-
 msgid "Font family"
 msgstr "Yazı tipi ailesi"
 
@@ -6375,18 +6063,6 @@ msgstr "Yazı tipi boyutu"
 
 msgid "Font weight"
 msgstr "Yazı tipi kalınlığı"
-
-msgid "Food & Drink"
-msgstr "Yiyecek ve İçecek"
-
-msgid "For 1 hour"
-msgstr "1 saatliğine"
-
-msgid "For 2 hours"
-msgstr "2 saatliğine"
-
-msgid "For 30 minutes"
-msgstr "30 dakikalığına"
 
 msgid "For a project, open the importer to link it."
 msgstr "Bir proje için bağlamak üzere içe aktarıcıyı açın."
@@ -6469,9 +6145,6 @@ msgstr "Herkes için ücretsiz"
 msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
 msgstr "50 kullanıcıya kadar ücretsiz. Cloudflare One Client'ı iki bilgisayara da kurun ve Zero Trust kuruluşunuza kaydedin."
 
-msgid "Frequently Used"
-msgstr "Sık Kullanılanlar"
-
 msgid "From"
 msgstr "Kaynak"
 
@@ -6553,9 +6226,6 @@ msgstr "Oluşturuluyor..."
 msgid "Get an API key"
 msgstr "API anahtarı alın"
 
-msgid "Get channel details"
-msgstr "Kanal ayrıntılarını gör"
-
 msgid "Get extensions"
 msgstr "Uzantı ekle"
 
@@ -6579,9 +6249,6 @@ msgstr "Pro’dan en iyi şekilde yararlanın"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} kuruluşuna katılma daveti alır"
-
-msgid "Getting Work Done"
-msgstr "İş Bitirme"
 
 msgid "Git & worktrees"
 msgstr "Git ve worktree'ler"
@@ -6821,9 +6488,6 @@ msgstr "Kenar çubuğundan gizle"
 msgid "Hide log"
 msgstr "Günlüğü gizle"
 
-msgid "Hide panel"
-msgstr "Paneli gizle"
-
 msgid "Hide password"
 msgstr "Parolayı gizle"
 
@@ -6943,9 +6607,6 @@ msgstr "~/.ssh/config ve Include dosyalarındaki sunucular. Burada eklediğiniz 
 msgid "Hourly"
 msgstr "Saatlik"
 
-msgid "Hours between runs"
-msgstr "Çalıştırmalar arasındaki saat"
-
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "{label} bulut çalışma alanlarında nasıl kimlik doğrular."
 
@@ -6957,9 +6618,6 @@ msgstr "Nasıl çalışmak istersiniz?"
 
 msgid "How grouped commands open."
 msgstr "Gruplanmış komutların nasıl açılacağı."
-
-msgid "How it should work and what to avoid"
-msgstr "Nasıl çalışmalı ve nelerden kaçınmalı"
 
 msgid "How many hidden terminals stay fully loaded ({MIN_TERMINAL_PARKED_RUNTIME_CAP}–{MAX_TERMINAL_PARKED_RUNTIME_CAP}); older ones keep running but reload their last 1,000 lines when reopened"
 msgstr "Kaç gizli terminalin tam yüklü kalacağı ({MIN_TERMINAL_PARKED_RUNTIME_CAP}–{MAX_TERMINAL_PARKED_RUNTIME_CAP}); daha eskileri çalışmaya devam eder ancak yeniden açıldığında son 1.000 satırı yükler"
@@ -7011,9 +6669,6 @@ msgstr "Boşta"
 
 msgid "If you're enjoying Organon so far, a GitHub star helps other developers discover it."
 msgstr "Organon'den şimdiye kadar memnunsanız, bir GitHub yıldızı diğer geliştiricilerin onu keşfetmesine yardımcı olur."
-
-msgid "Ignore @channel and @here"
-msgstr "@channel ve @here yoksay"
 
 msgid "Image"
 msgstr "Görsel"
@@ -7181,9 +6836,6 @@ msgstr "Sonraki sohbetinizde"
 msgid "Inbox"
 msgstr "Gelen kutusu"
 
-msgid "Include a preview of the message"
-msgstr "Mesajın önizlemesini göster"
-
 msgid "Include the Linear ticket id from the prompt in the branch name (e.g. bin-344-fix-login). Prefix branches with fix/ or feat/ based on the task."
 msgstr "Dal adına istemdeki Linear bilet kimliğini ekle (örn. bin-344-fix-login). Göreve göre dallara fix/ veya feat/ ön eki koy."
 
@@ -7295,9 +6947,6 @@ msgstr "Entegrasyonlar"
 msgid "Internet Disconnected"
 msgstr "İnternet bağlantısı kesildi"
 
-msgid "Interval"
-msgstr "Aralık"
-
 msgid "Invalid hostId"
 msgstr "Geçersiz hostId"
 
@@ -7370,17 +7019,11 @@ msgstr "\"{profileName}\" profilinizdeki çerezleri uygulama içi tarayıcıya k
 msgid "It keeps the title from your prompt."
 msgstr "İsteminizdeki başlık korunur."
 
-msgid "It loses all its access at once. Its chats and the work it made are kept."
-msgstr "Tüm erişimini hemen kaybeder. Sohbetleri ve yaptığı işler korunur."
-
 msgid "It may have been deleted, or it belongs to another organization."
 msgstr "Silinmiş olabilir veya başka bir kuruluşa ait olabilir."
 
 msgid "It must join again and pass its checks to merge."
 msgstr "Birleştirilmesi için yeniden katılması ve kontrollerini geçmesi gerekir."
-
-msgid "It's private, so you'll need an invitation to rejoin."
-msgstr "Özel olduğu için yeniden katılmak için davet gerekir."
 
 msgid "Italic"
 msgstr "İtalik"
@@ -7415,9 +7058,6 @@ msgstr "JetBrains"
 msgid "Join"
 msgstr "Katıl"
 
-msgid "Join channel"
-msgstr "Kanala katıl"
-
 msgid "Join Discord"
 msgstr "Discord'a katıl"
 
@@ -7430,42 +7070,14 @@ msgstr "Lider tablosuna katıl"
 msgid "Joined"
 msgstr "Katılım"
 
-#. placeholder {0}: formatDate(member.createdAt, { month: "long", year: "numeric" })
-msgid "Joined {0}"
-msgstr "Katılma: {0}"
-
-msgid "joined {channel} along with {others}."
-msgstr "{others} ile birlikte {channel} kanalına katıldı."
-
-msgid "joined {channel}."
-msgstr "{channel} kanalına katıldı."
-
-msgid "joined and left {channel} along with {others}."
-msgstr "{others} ile birlikte {channel} kanalına katıldı ve ayrıldı."
-
-msgid "joined and left {channel}."
-msgstr "{channel} kanalına katıldı ve ayrıldı."
-
 msgid "Joining…"
 msgstr "Katılınıyor…"
-
-msgid "Jump"
-msgstr "Git"
-
-msgid "Jump to a specific date"
-msgstr "Belirli bir tarihe git"
 
 msgid "Jump to user message {position}"
 msgstr "{position} numaralı kullanıcı mesajına git"
 
-msgid "Jump to…"
-msgstr "Git…"
-
 msgid "Just me"
 msgstr "Yalnızca ben"
-
-msgid "Just mentions"
-msgstr "Yalnızca bahsetmeler"
 
 msgid "just now"
 msgstr "az önce"
@@ -7574,15 +7186,8 @@ msgstr "Her ayın son günü"
 msgid "Last day of each month at {time}"
 msgstr "Her ayın son günü saat {time}"
 
-msgid "Last month"
-msgstr "Geçen ay"
-
 msgid "Last reading. Refreshes when Antigravity next runs."
 msgstr "Son okuma. Antigravity bir sonraki çalıştığında yenilenir."
-
-#. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
-msgid "Last reply {0}"
-msgstr "Son yanıt {0}"
 
 msgid "Last run"
 msgstr "Son çalıştırma"
@@ -7601,9 +7206,6 @@ msgstr "Son görülme: {lastSeen}"
 
 msgid "Last used"
 msgstr "Son kullanılan"
-
-msgid "Last week"
-msgstr "Geçen hafta"
 
 msgid "Latency"
 msgstr "Gecikme"
@@ -7638,13 +7240,6 @@ msgstr "Lider"
 msgid "Leaf"
 msgstr "Yaprak"
 
-msgid "Leave"
-msgstr "Ayrıl"
-
-#. placeholder {0}: channel.name
-msgid "Leave #{0}?"
-msgstr "#{0} kanalından ayrılınsın mı?"
-
 msgid "Leave a comment"
 msgstr "Yorum bırak"
 
@@ -7656,9 +7251,6 @@ msgstr "Yanıt yaz…"
 
 msgid "Leave and delete"
 msgstr "Ayrıl ve sil"
-
-msgid "Leave channel"
-msgstr "Kanaldan ayrıl"
 
 msgid "Leave comment mode"
 msgstr "Yorum modundan çık"
@@ -7696,12 +7288,6 @@ msgstr "Ayrılınıyor..."
 msgctxt "agent position"
 msgid "Left"
 msgstr "Sol"
-
-msgid "left {channel} along with {others}."
-msgstr "{others} ile birlikte {channel} kanalından ayrıldı."
-
-msgid "left {channel}."
-msgstr "{channel} kanalından ayrıldı."
 
 msgid "Left alone, changed since this turn: {skippedNames}"
 msgstr "Dokunulmadı, bu turdan sonra değişti: {skippedNames}"
@@ -7784,9 +7370,6 @@ msgstr "Linear istekleri sınırlıyor. Birkaç dakika sonra tekrar dene."
 
 msgid "Linear issues"
 msgstr "Linear issue'ları"
-
-msgid "Linear project"
-msgstr "Linear projesi"
 
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
@@ -8128,9 +7711,6 @@ msgstr "Kuruluşunuzun marka görünümünü ve üyelerini yönetin."
 msgid "Managed"
 msgstr "Yönetilen"
 
-msgid "Managed by"
-msgstr "Yöneten"
-
 msgid "Managed by your organization admin."
 msgstr "Kuruluş yöneticiniz tarafından yönetiliyor."
 
@@ -8149,9 +7729,6 @@ msgstr "manuel oturum açma"
 msgid "Manual sign-in"
 msgstr "Manuel oturum açma"
 
-msgid "Mark all read"
-msgstr "Tümünü okundu işaretle"
-
 msgid "Mark as read"
 msgstr "Okundu olarak işaretle"
 
@@ -8166,12 +7743,6 @@ msgstr "Okunmadı olarak işaretle"
 
 msgid "Mark as viewed"
 msgstr "Görüldü olarak işaretle"
-
-msgid "Mark everything as read?"
-msgstr "Her şey okundu olarak işaretlensin mi?"
-
-msgid "Mark unread"
-msgstr "Okunmadı olarak işaretle"
 
 msgid "Markdown"
 msgstr "Markdown"
@@ -8355,15 +7926,8 @@ msgstr "Birleştiriliyor…"
 msgid "Message"
 msgstr "Mesaj"
 
-msgid "Message {name}"
-msgstr "{name} adlı kişiye mesaj gönder"
-
 msgid "Message {name}…"
 msgstr "Mesaj gönder: {name}…"
-
-#. placeholder {0}: channel.name
-msgid "Message #{0}"
-msgstr "#{0} kanalına mesaj"
 
 msgid "Message not found"
 msgstr "Mesaj bulunamadı"
@@ -8385,9 +7949,6 @@ msgstr "Mesaj hizmetleri"
 
 msgid "Messages settings"
 msgstr "Mesaj ayarları"
-
-msgid "Messages with these words notify you like a mention. Separate them with commas."
-msgstr "Bu kelimeleri içeren mesajlar seni bir bahsetme gibi bilgilendirir. Kelimeleri virgülle ayır."
 
 msgid "Messages, {messagesUnread} unread"
 msgstr "Mesajlar, {messagesUnread} okunmamış"
@@ -8566,17 +8127,11 @@ msgstr "Bu depoyu birden fazla proje kullanıyor ({0}). Bu cihazda kurmak için 
 msgid "Multiple projects use this repository ({0}). Open the project you want from settings to set it up on this device."
 msgstr "Bu depoyu birden fazla proje kullanıyor ({0}). Bu cihazda kurmak için istediğiniz projeyi ayarlardan açın."
 
-msgid "Mute channel"
-msgstr "Kanalı sessize al"
-
 msgid "Mute notifications"
 msgstr "Bildirimleri sustur"
 
 msgid "My Agent"
 msgstr "Ajanım"
-
-msgid "My keywords"
-msgstr "Anahtar kelimelerim"
 
 msgid "My Tasks"
 msgstr "Görevlerim"
@@ -8664,9 +8219,6 @@ msgctxt "changed file badge"
 msgid "new"
 msgstr "yeni"
 
-msgid "New"
-msgstr "Yeni"
-
 msgctxt "badge on a page published since the menu was last opened"
 msgid "New"
 msgstr "Yeni"
@@ -8739,9 +8291,6 @@ msgstr "Yeni posta bildirimleri"
 
 msgid "New message"
 msgstr "Yeni mesaj"
-
-msgid "New messages"
-msgstr "Yeni mesajlar"
 
 msgid "New page"
 msgstr "Yeni sayfa"
@@ -8855,9 +8404,6 @@ msgstr "Sonraki çalışma alanı"
 msgid "Nice approach"
 msgstr "Güzel yaklaşım"
 
-msgid "Nicely done"
-msgstr "Harika iş"
-
 msgid "No"
 msgstr "Hayır"
 
@@ -8930,12 +8476,6 @@ msgstr "Değişiklik yok"
 
 msgid "No changes to display."
 msgstr "Gösterilecek değişiklik yok."
-
-msgid "No channel"
-msgstr "Kanal yok"
-
-msgid "No channels"
-msgstr "Kanal yok"
 
 msgid "No chats found"
 msgstr "Sohbet bulunamadı"
@@ -9138,17 +8678,8 @@ msgstr "Henüz mesaj yok"
 msgid "No name on file"
 msgstr "Kayıtlı ad yok"
 
-msgid "No one can post in it, and it leaves everyone's sidebar."
-msgstr "Kimse buraya yazamaz ve herkesin kenar çubuğundan kalkar."
-
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "{organizationName} içinde eşleşen kimse yok. Yeni birini davet etmek için tam bir e-posta adresi yazın."
-
-msgid "No one matches"
-msgstr "Eşleşen kimse yok"
-
-msgid "No one to mention"
-msgstr "Bahsedilecek kimse yok"
 
 msgid "No open issues."
 msgstr "Açık issue yok."
@@ -9301,9 +8832,6 @@ msgstr "Görev bulunamadı"
 msgid "No tasks found."
 msgstr "Görev bulunamadı."
 
-msgid "No tasks in this channel yet."
-msgstr "Bu kanalda henüz görev yok."
-
 msgid "No tax identifier on file"
 msgstr "Kayıtlı vergi kimliği yok"
 
@@ -9324,15 +8852,6 @@ msgstr "Tema bulunamadı."
 
 msgid "No themes were imported"
 msgstr "Hiçbir tema içe aktarılmadı"
-
-msgid "No threads or tasks match"
-msgstr "Eşleşen konu veya görev yok"
-
-msgid "No threads or tasks yet"
-msgstr "Henüz konu veya görev yok"
-
-msgid "No threads yet"
-msgstr "Henüz ileti dizisi yok"
 
 msgid "No triggers"
 msgstr "Tetikleyici yok"
@@ -9418,9 +8937,6 @@ msgstr "Bulunamadı"
 msgid "Not granted"
 msgstr "Verilmedi"
 
-msgid "Not in channel"
-msgstr "Kanalda değil"
-
 msgid "Not included"
 msgstr "Dahil değil"
 
@@ -9475,9 +8991,6 @@ msgstr "Henüz eşitlenmedi"
 msgid "Note"
 msgstr "Not"
 
-msgid "Nothing"
-msgstr "Hiçbiri"
-
 msgid "Nothing here yet."
 msgstr "Burada henüz bir şey yok."
 
@@ -9496,14 +9009,8 @@ msgstr "Henüz açılacak bir şey yok. Önce bir mesaj gönderin."
 msgid "Nothing was missed"
 msgstr "Hiçbir şey kaçırılmadı"
 
-msgid "Nothing yet"
-msgstr "Henüz bir şey yok"
-
 msgid "Notice"
 msgstr "Bildirim"
-
-msgid "Notification schedule"
-msgstr "Bildirim programı"
 
 msgid "Notification sound"
 msgstr "Bildirim sesi"
@@ -9513,15 +9020,6 @@ msgstr "Bildirim sesleri"
 
 msgid "Notifications"
 msgstr "Bildirimler"
-
-msgid "Notify every online member in this channel"
-msgstr "Bu kanaldaki tüm çevrimiçi üyeleri bilgilendir"
-
-msgid "Notify everyone in this channel"
-msgstr "Bu kanaldaki herkesi bilgilendir"
-
-msgid "Notify me about"
-msgstr "Bana şunlar için bildir"
 
 msgid "Notify me about server problems"
 msgstr "Sunucu sorunlarında bana bildir"
@@ -9541,9 +9039,6 @@ msgstr "Şimdi {0} çalışıyor (önceki: {1}). Tüm oturumlar kapatıldı."
 
 msgid "Numbered list"
 msgstr "Numaralı liste"
-
-msgid "Objects"
-msgstr "Nesneler"
 
 msgid "Off"
 msgstr "Kapalı"
@@ -9581,9 +9076,6 @@ msgstr "{offScopeHostName} üzerinde, burada çalışmaz"
 msgid "On {when}, {sender} wrote:"
 msgstr "{when} tarihinde {sender} yazdı:"
 
-msgid "On a date"
-msgstr "Bir tarihte"
-
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Mac'te Git, Apple'ın Command Line Tools paketiyle birlikte gelir."
 
@@ -9598,9 +9090,6 @@ msgstr "Pencere değiştiğinde"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "Açık. Özel ağdaki başka bir bilgisayar bağlanabilir."
-
-msgid "Once"
-msgstr "Bir kez"
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "Her satıra bir komut. Gruplanmış bir terminal betiği başlatmak için birden fazla ekleyin."
@@ -9716,9 +9205,6 @@ msgstr "Bu sayfayı yalnızca oluşturan kişi değiştirebilir"
 msgid "Only the thread's author or the page's owner can delete it"
 msgstr "Konuyu yalnızca yazarı veya sayfanın sahibi silebilir"
 
-msgid "Only visible to you"
-msgstr "Yalnızca sen görebilirsin"
-
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "Sadece kenar çubuğundan mı kaldırmak istiyorsun? Bunun yerine gizle. Başka kimse etkilenmez."
 
@@ -9806,12 +9292,6 @@ msgstr "Değişiklikleri aç"
 
 msgid "Open Changes"
 msgstr "Değişiklikleri aç"
-
-msgid "Open channel"
-msgstr "Kanalı aç"
-
-msgid "Open channel details"
-msgstr "Kanal ayrıntılarını aç"
 
 msgid "Open Chat"
 msgstr "Sohbeti aç"
@@ -9952,9 +9432,6 @@ msgstr "Bölünmüş bölmede aç"
 msgid "Open in tab"
 msgstr "Sekmede aç"
 
-msgid "Open in Tasks"
-msgstr "Görevlerde aç"
-
 msgid "Open in your browser"
 msgstr "Tarayıcınızda açın"
 
@@ -9970,9 +9447,6 @@ msgstr "Issue'yu GitHub'da aç"
 
 msgid "Open issue in Linear"
 msgstr "Issue'yu Linear'da aç"
-
-msgid "Open link"
-msgstr "Bağlantıyı aç"
 
 msgid "Open Link as New Split"
 msgstr "Bağlantıyı yeni bölmede aç"
@@ -10309,9 +9783,6 @@ msgstr "Çıktı"
 msgid "Output truncated"
 msgstr "Çıktı kısaltıldı"
 
-msgid "Outside these hours, channels do not notify you."
-msgstr "Bu saatlerin dışında kanallar sana bildirim göndermez."
-
 msgid "Over {limit}"
 msgstr "{limit} üzeri"
 
@@ -10445,9 +9916,6 @@ msgstr "Duraklat"
 msgid "Pause automation"
 msgstr "Otomasyonu duraklat"
 
-msgid "Pause notifications"
-msgstr "Bildirimleri duraklat"
-
 msgid "Paused"
 msgstr "Duraklatıldı"
 
@@ -10460,10 +9928,6 @@ msgstr "Mac kullanılabilir kalsın diye {name} ({size} GB) duraklatıldı. Bell
 
 msgid "Paused to keep the Mac usable"
 msgstr "Mac kullanılabilir kalsın diye duraklatıldı"
-
-#. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
-msgid "Paused until {0}"
-msgstr "{0} saatine kadar duraklatıldı"
 
 msgid "Paused when Organon closed"
 msgstr "Organon kapanınca duraklatıldı"
@@ -10780,14 +10244,8 @@ msgstr "Öncelik"
 msgid "Priority support"
 msgstr "Öncelikli destek"
 
-msgid "Private"
-msgstr "Özel"
-
 msgid "Private network"
 msgstr "Özel ağ"
-
-msgid "Private: only specific people"
-msgstr "Gizli: yalnızca belirli kişiler"
 
 msgid "Pro"
 msgstr "Pro"
@@ -10932,14 +10390,8 @@ msgstr "Sağlayıcı"
 msgid "Providers"
 msgstr "Sağlayıcılar"
 
-msgid "Public"
-msgstr "Herkese açık"
-
 msgid "Public leaderboard"
 msgstr "Herkese açık lider tablosu"
-
-msgid "Public: anyone in <0>{organizationName}</0>"
-msgstr "Herkese açık: <0>{organizationName}</0> içindeki herkes"
 
 msgid "Publish new versions, rename and share"
 msgstr "Yeni sürümler yayımlayabilir, yeniden adlandırabilir ve paylaşabilir"
@@ -11118,9 +10570,6 @@ msgstr "Organon rölesi üzerinden bu Mac'e her yerden erişin veya bulut çalı
 msgid "Reachable again"
 msgstr "Yeniden erişilebilir"
 
-msgid "React with {name}"
-msgstr "{name} ile tepki ver"
-
 msgid "Read"
 msgstr "Okundu"
 
@@ -11145,9 +10594,6 @@ msgstr "{site} üzerindeki verilerinizi okuma ve değiştirme"
 
 msgid "Read and plan without changing anything"
 msgstr "Hiçbir şeyi değiştirmeden oku ve planla"
-
-msgid "Read and post messages"
-msgstr "Mesajları okuma ve gönderme"
 
 msgid "Read announcement"
 msgstr "Duyuruyu oku"
@@ -11179,12 +10625,6 @@ msgstr "Yerel kullanımınız okunuyor…"
 
 msgid "Reading…"
 msgstr "Okunuyor…"
-
-msgid "Reads and posts"
-msgstr "Okur ve paylaşır"
-
-msgid "Ready"
-msgstr "Hazır"
 
 msgid "Ready for review"
 msgstr "İncelemeye hazır"
@@ -11305,18 +10745,6 @@ msgstr "{name} öğesini yeniden yükle"
 msgid "Reject"
 msgstr "Reddet"
 
-msgid "rejoined {channel} by invitation from {inviter}, along with {others}."
-msgstr "{inviter} tarafından davet edilerek {others} ile birlikte {channel} kanalına yeniden katıldı."
-
-msgid "rejoined {channel} by invitation from {inviter}."
-msgstr "{inviter} tarafından davet edilerek {channel} kanalına yeniden katıldı."
-
-msgid "rejoined {channel}, along with {others}."
-msgstr "{others} ile birlikte {channel} kanalına yeniden katıldı."
-
-msgid "rejoined {channel}."
-msgstr "{channel} kanalına yeniden katıldı."
-
 msgid "Relative path copied"
 msgstr "Göreli yol kopyalandı"
 
@@ -11425,9 +10853,6 @@ msgstr "Eki kaldır"
 
 msgid "Remove filter"
 msgstr "Filtreyi kaldır"
-
-msgid "Remove from channel"
-msgstr "Kanaldan çıkar"
 
 msgid "Remove from favorites"
 msgstr "Favorilerden kaldır"
@@ -11571,9 +10996,6 @@ msgstr "Oturumu yeniden adlandır"
 msgid "rename the branch"
 msgstr "dalı yeniden adlandırma"
 
-msgid "Rename this channel"
-msgstr "Bu kanalı yeniden adlandır"
-
 msgid "Rename workspace"
 msgstr "Çalışma alanını yeniden adlandır"
 
@@ -11611,12 +11033,6 @@ msgstr "Yeniden açılıyor…"
 msgid "reorder agents"
 msgstr "ajanları yeniden sıralama"
 
-msgid "Repeat"
-msgstr "Tekrarla"
-
-msgid "Repeat routine"
-msgstr "Rutini tekrarla"
-
 msgid "Replace"
 msgstr "Değiştir"
 
@@ -11635,32 +11051,17 @@ msgstr "{where} konumunda {replaced} dosya değiştirildi"
 msgid "Replaced 1 file in {where}"
 msgstr "{where} konumunda 1 dosya değiştirildi"
 
-msgid "Replied to your DM"
-msgstr "Doğrudan mesajınızı yanıtladı"
-
 msgid "Reply"
 msgstr "Yanıtla"
 
 msgid "Reply all"
 msgstr "Tümünü yanıtla"
 
-msgid "Reply in thread"
-msgstr "Konu içinde yanıtla"
-
 msgid "Reply to thread…"
 msgstr "Konuya yanıt verin…"
 
-msgid "Reply…"
-msgstr "Yanıtla…"
-
-msgid "Replying in a thread"
-msgstr "Bir başlıkta yanıtlıyor"
-
 msgid "Replying to {replyingTo}"
 msgstr "{replyingTo} kullanıcısına yanıt"
-
-msgid "Replying to a DM"
-msgstr "Doğrudan mesajı yanıtlıyor"
 
 msgid "repo"
 msgstr "depo"
@@ -11772,9 +11173,6 @@ msgstr "{countdown} sonra sıfırlanır · {absolute}"
 
 msgid "Resets now"
 msgstr "Şimdi sıfırlanıyor"
-
-msgid "Resize panel"
-msgstr "Panel boyutunu değiştir"
 
 msgid "Resolve all"
 msgstr "Tümünü çöz"
@@ -11954,9 +11352,6 @@ msgstr "Sıfırlanınca devam et"
 msgid "Resume automation"
 msgstr "Otomasyonu sürdür"
 
-msgid "Resume notifications"
-msgstr "Bildirimleri sürdür"
-
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "{0} sürdürülüyor…"
@@ -12064,10 +11459,6 @@ msgstr "Rol"
 msgid "Role changed to {newRoleName}"
 msgstr "Rol {newRoleName} olarak değiştirildi"
 
-#. placeholder {0}: member.name
-msgid "Role for {0}"
-msgstr "{0} için rol"
-
 msgid "Role reset to default"
 msgstr "Rol varsayılana sıfırlandı"
 
@@ -12092,17 +11483,8 @@ msgstr "{label} ajanını kendi işlettiğiniz bir sağlayıcı üzerinden, elin
 msgid "Routine not found"
 msgstr "Rutin bulunamadı"
 
-msgid "Routine options"
-msgstr "Rutin seçenekleri"
-
-msgid "Routines"
-msgstr "Rutinler"
-
 msgid "Row actions"
 msgstr "Satır eylemleri"
-
-msgid "Rule"
-msgstr "Kural"
 
 msgid "Run"
 msgstr "Çalıştır"
@@ -12217,9 +11599,6 @@ msgstr "Makinenizde yerel bir komut çalıştırır"
 msgid "Runs appear here once an automation fires."
 msgstr "Bir otomasyon tetiklendiğinde çalıştırmalar burada görünür."
 
-msgid "Runs in"
-msgstr "Çalıştığı yer"
-
 msgid "Runs inside the Organon app on that device, so updating it means updating the app there."
 msgstr "O cihazdaki Organon uygulamasının içinde çalışır; bu yüzden güncellemek, oradaki uygulamayı güncellemek demektir."
 
@@ -12261,9 +11640,6 @@ msgstr "Kaydet ve devam et"
 
 msgid "Save as view"
 msgstr "Görünüm olarak kaydet"
-
-msgid "Save Changes"
-msgstr "Değişiklikleri Kaydet"
 
 msgid "Save edits"
 msgstr "Düzenlemeleri kaydet"
@@ -12361,9 +11737,6 @@ msgstr "{0} sitede ara…"
 
 msgid "Search all chats…"
 msgstr "Tüm sohbetlerde ara…"
-
-msgid "Search all emoji"
-msgstr "Tüm emojilerde ara"
 
 msgid "Search and open files in the current workspace"
 msgstr "Geçerli çalışma alanında dosya ara ve aç"
@@ -12467,9 +11840,6 @@ msgstr "Pull request ara…"
 msgid "Search repositories..."
 msgstr "Depolarda ara..."
 
-msgid "Search results"
-msgstr "Arama sonuçları"
-
 msgid "Search reviewers…"
 msgstr "İnceleyen ara…"
 
@@ -12499,9 +11869,6 @@ msgstr "Değişiklik farkında metin ara"
 
 msgid "Search text in the rendered file viewer"
 msgstr "İşlenmiş dosya görüntüleyicide metin ara"
-
-msgid "Search threads and tasks"
-msgstr "Konu ve görev ara"
 
 msgid "Search triggers..."
 msgstr "Tetikleyici ara..."
@@ -12777,12 +12144,6 @@ msgstr "Oturumlar"
 msgid "Sessions · top {0} by cost"
 msgstr "Oturumlar · maliyete göre ilk {0}"
 
-msgid "Set a notification schedule"
-msgstr "Bildirim programı ayarla"
-
-msgid "Set channel…"
-msgstr "Kanal ayarla…"
-
 #. placeholder {0}: color.name
 msgid "Set color to {0}"
 msgstr "Rengi şuna ayarla: {0}"
@@ -12847,9 +12208,6 @@ msgstr "Kurulum durdu. Nedeni aşağıdaki çıktıda."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Birden fazla GitHub hesabı bağlı. Bağlantısını kesmek istediğiniz hesabı web uygulamasında seçin veya CLI'yi güncelleyin."
-
-msgid "Shape"
-msgstr "Şekil"
 
 msgid "shapes or form controls"
 msgstr "şekiller veya form denetimleri"
@@ -13011,9 +12369,6 @@ msgstr "Mesajlar'ı kenar çubuğunda göster"
 
 msgid "Show more"
 msgstr "Daha fazla göster"
-
-msgid "Show older"
-msgstr "Daha eskileri göster"
 
 msgid "Show on Sidebar"
 msgstr "Kenar çubuğunda göster"
@@ -13215,9 +12570,6 @@ msgstr "Beceriler"
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Beceriler Organon eklentisiyle gelir ve kullandığınız her ajanda otomatik olarak güncel tutulur. Önizlemek için birine tıklayın."
 
-msgid "Skin Tone"
-msgstr "Ten Rengi"
-
 msgid "Skip"
 msgstr "Atla"
 
@@ -13257,9 +12609,6 @@ msgstr "dilimleyiciler"
 msgid "Slug"
 msgstr "Slug"
 
-msgid "Smileys & People"
-msgstr "Suratlar ve İnsanlar"
-
 msgid "Snapshot the worktree before and after each chat turn, so its card lists every changed file, shell edits included, and can undo them. Each prompt waits for its snapshot first."
 msgstr "Her sohbet turundan önce ve sonra worktree'nin anlık görüntüsünü alır; böylece kartı, kabukta yapılan düzenlemeler dahil değişen her dosyayı listeler ve bunları geri alabilir. Her istem önce kendi anlık görüntüsünü bekler."
 
@@ -13288,13 +12637,6 @@ msgstr "Bazı v1 öğeleri aktarılamadı"
 msgid "Some v1 work needs your attention"
 msgstr "v1 çalışmalarınızın bir kısmı ilgi bekliyor"
 
-msgid "someone"
-msgstr "birisi"
-
-msgid "Someone"
-msgstr "Biri"
-
-msgctxt "reaction tooltip"
 msgid "Someone"
 msgstr "Biri"
 
@@ -13549,12 +12891,6 @@ msgstr "Yüklü kalır, böylece mesajlar hemen gelir. En çok belleği kullanı
 msgid "Steer"
 msgstr "Yönlendir"
 
-msgid "Step 1 of 2"
-msgstr "Adım 1/2"
-
-msgid "Step 2 of 2"
-msgstr "Adım 2/2"
-
 msgid "Steps per prompt"
 msgstr "Prompt başına adım"
 
@@ -13686,9 +13022,6 @@ msgstr "Destek hız sınırlaması yapılandırılmamış"
 msgid "Support the project with a GitHub star"
 msgstr "Projeyi bir GitHub yıldızıyla destekleyin"
 
-msgid "Surprise me"
-msgstr "Şaşırt beni"
-
 msgid "Switch account"
 msgstr "Hesap değiştir"
 
@@ -13786,9 +13119,6 @@ msgstr "Çalışma alanı değiştir"
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} tarihinde {nextPlanName} planına geçer."
 
-msgid "Symbols"
-msgstr "Semboller"
-
 msgid "Sync issues bidirectionally with Linear."
 msgstr "Issue'ları Linear ile çift yönlü eşitleyin."
 
@@ -13851,12 +13181,6 @@ msgstr "Alınmış"
 
 msgid "Takes effect in new agent sessions."
 msgstr "Yeni ajan oturumlarında geçerli olur."
-
-msgid "Taking a look…"
-msgstr "Bakıyorum…"
-
-msgid "Talk to it"
-msgstr "Onunla konuş"
 
 msgctxt "project date"
 msgid "Target"
@@ -14292,9 +13616,6 @@ msgstr "Başlık, bu sayfanın listelendiği her yerde ve bağlantı önizlemesi
 msgid "The update can also:"
 msgstr "Güncelleme ayrıca şunları yapabilir:"
 
-msgid "The very beginning"
-msgstr "En başı"
-
 msgid "The workspace is not ready yet. Try again."
 msgstr "Çalışma alanı henüz hazır değil. Yeniden deneyin."
 
@@ -14464,9 +13785,6 @@ msgstr "Bu normalden uzun sürüyor. Oturum zaten hazır olabilir. Yeniden yükl
 msgid "This is taking longer than usual. The workspace may already be ready. Reloading can pick it up."
 msgstr "Bu normalden uzun sürüyor. Çalışma alanı zaten hazır olabilir. Yeniden yüklemek onu getirebilir."
 
-msgid "This is the very beginning of the {name} channel."
-msgstr "Bu, {name} kanalının en başı."
-
 msgid "This issue link is invalid."
 msgstr "Bu issue bağlantısı geçersiz."
 
@@ -14490,9 +13808,6 @@ msgstr "Bu makine boyutu kuruluşunuz için kullanılamıyor. Başka bir boyut s
 
 msgid "This message is too long"
 msgstr "Bu mesaj çok uzun"
-
-msgid "This message was deleted"
-msgstr "Bu mesaj silindi"
 
 msgid "This model isn't available"
 msgstr "Bu model kullanılamıyor"
@@ -14663,9 +13978,6 @@ msgstr "#{prNumber}, rebase ile {base} dalına birleştirilecek."
 msgid "This will merge #{prNumber} into {base} using squash."
 msgstr "#{prNumber}, squash ile {base} dalına birleştirilecek."
 
-msgid "This will permanently delete the routine and stop future runs."
-msgstr "Rutin kalıcı olarak silinir ve gelecekteki çalıştırmalar durdurulur."
-
 msgid "This will permanently delete this file. This action cannot be undone."
 msgstr "Bu işlem, bu dosyayı kalıcı olarak siler. Bu işlem geri alınamaz."
 
@@ -14714,38 +14026,20 @@ msgstr "Kapsamlı akıl yürütme çabası"
 msgid "Thought for a few seconds"
 msgstr "Birkaç saniye düşündü"
 
-msgid "Thread"
-msgstr "Konu"
-
-msgid "Thread in #{channelName}"
-msgstr "#{channelName} içinde konu"
-
 msgid "Thread not found"
 msgstr "Konu bulunamadı"
 
 msgid "threaded comments"
 msgstr "yazışmalı açıklamalar"
 
-msgid "Threads"
-msgstr "Konular"
-
 msgid "Threshold"
 msgstr "Eşik"
-
-msgid "Time"
-msgstr "Zaman"
-
-msgid "Time zone"
-msgstr "Saat dilimi"
 
 msgid "Tip"
 msgstr "İpucu"
 
 msgid "Title"
 msgstr "Başlık"
-
-msgid "to"
-msgstr "-"
 
 msgid "To"
 msgstr "Hedef"
@@ -14881,9 +14175,6 @@ msgstr "Yazıya dökülüyor"
 
 msgid "Transcribing…"
 msgstr "Yazıya dökülüyor…"
-
-msgid "Travel & Places"
-msgstr "Seyahat ve Yerler"
 
 msgid "Tree view"
 msgstr "Ağaç görünümü"
@@ -15057,9 +14348,6 @@ msgstr "Bu karttaki dosya değişiklikleri geri alınsın mı?"
 msgid "Undo the last archived workspace or closed chats"
 msgstr "Son arşivlenen çalışma alanını veya kapatılan sohbetleri geri al"
 
-msgid "Unfollow thread"
-msgstr "İleti dizisini takip etmeyi bırak"
-
 msgid "Ungroup"
 msgstr "Gruptan çıkar"
 
@@ -15137,9 +14425,6 @@ msgstr "Sınırsız"
 msgid "Unlink task"
 msgstr "Görevin bağlantısını kaldır"
 
-msgid "Unmute channel"
-msgstr "Kanalın sesini aç"
-
 msgid "Unmute notifications"
 msgstr "Bildirimlerin sesini aç"
 
@@ -15185,12 +14470,6 @@ msgstr "Hazırlanmamış"
 #. placeholder {0}: item.kind
 msgid "Unsupported item \"{0}\""
 msgstr "Desteklenmeyen öğe \"{0}\""
-
-msgid "Until I open the app"
-msgstr "Uygulamayı açana kadar"
-
-msgid "Until tomorrow"
-msgstr "Yarına kadar"
 
 msgid "Untitled"
 msgstr "Adsız"
@@ -15519,9 +14798,6 @@ msgstr "{name} temasını görüntüle"
 msgid "View all"
 msgstr "Tümünü görüntüle"
 
-msgid "View all members of this channel"
-msgstr "Bu kanalın tüm üyelerini gör"
-
 #. placeholder {0}: comment.authorLogin
 msgid "View comment by {0}"
 msgstr "{0} kişisinin yorumunu görüntüle"
@@ -15544,9 +14820,6 @@ msgstr "Görünüm adı"
 msgid "View on GitHub"
 msgstr "GitHub'da görüntüle"
 
-msgid "View profile"
-msgstr "Profili görüntüle"
-
 msgid "View stack {stackNumber}, pull request {position} of {size}"
 msgstr "Yığın {stackNumber} görüntüle, pull request {position} / {size}"
 
@@ -15559,9 +14832,6 @@ msgstr "Kullanımı görüntüle"
 msgctxt "stack layer"
 msgid "Viewing"
 msgstr "Görüntüleniyor"
-
-msgid "Visibility"
-msgstr "Görünürlük"
 
 msgid "Volume"
 msgstr "Ses düzeyi"
@@ -15604,18 +14874,6 @@ msgstr "uyarı"
 
 msgid "Warning"
 msgstr "Uyarı"
-
-msgid "was added to {channel} by {inviter}, along with {others}."
-msgstr "{inviter} tarafından {others} ile birlikte {channel} kanalına eklendi."
-
-msgid "was added to {channel} by {inviter}."
-msgstr "{inviter} tarafından {channel} kanalına eklendi."
-
-msgid "was added to this conversation by {inviter}."
-msgstr "{inviter} tarafından bu sohbete eklendi."
-
-msgid "was removed from this conversation by {inviter}."
-msgstr "{inviter} tarafından bu sohbetten çıkarıldı."
 
 msgid "We check it with the provider before we save it."
 msgstr "Kaydetmeden önce sağlayıcıyla kontrol ediyoruz."
@@ -15707,9 +14965,6 @@ msgstr "Ne yapmak istiyorsunuz?"
 msgid "What general access allows"
 msgstr "Genel erişimin izin verdikleri"
 
-msgid "What it does"
-msgstr "Ne yapar"
-
 msgid "What should run automatically?"
 msgstr "Ne otomatik çalışmalı?"
 
@@ -15727,9 +14982,6 @@ msgstr "Yazıldıkları öğe artık sayfada olmadığı için işaretleri yok."
 
 msgid "What would you like to know?"
 msgstr "Ne öğrenmek istersiniz?"
-
-msgid "When a channel notifies you"
-msgstr "Bir kanal seni bilgilendirdiğinde"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Bir hesap bundan fazla önbellekle uyandığında önce önbelleği temizlenir. Oturum ve sohbetler kalır."
@@ -15798,9 +15050,6 @@ msgstr "{0} dk {1} sn'dir çalışıyor"
 
 msgid "Working for {seconds}s"
 msgstr "{seconds} sn'dir çalışıyor"
-
-msgid "Working on a mention"
-msgstr "Bir bahsetme üzerinde çalışıyor"
 
 msgid "workspace"
 msgstr "çalışma alanı"
@@ -15942,10 +15191,6 @@ msgstr "siz"
 msgid "You"
 msgstr "Siz"
 
-msgctxt "reaction tooltip"
-msgid "You"
-msgstr "Sen"
-
 msgid "You appear to be offline"
 msgstr "Çevrimdışı görünüyorsunuz"
 
@@ -15991,9 +15236,6 @@ msgstr "Tek sahip olarak kuruluştan ayrılamazsınız"
 msgid "You control the access"
 msgstr "Erişimi siz kontrol edersiniz"
 
-msgid "You created this channel on {created}."
-msgstr "Bu kanalı {created} tarihinde oluşturdunuz."
-
 msgid "You declined the {plugin} authorization request."
 msgstr "{plugin} yetkilendirme isteğini reddettiniz."
 
@@ -16002,9 +15244,6 @@ msgstr "Bu host'a erişiminiz yok"
 
 msgid "You don't have permission to remove this member"
 msgstr "Bu üyeyi kaldırma izniniz yok"
-
-msgid "You mentioned {names}, but they're not in #{channelName}. Add them to the channel?"
-msgstr "{names} kişisinden bahsettin, ancak #{channelName} kanalında değiller. Kanala eklensinler mi?"
 
 msgid "You need to be part of an organization to use integrations."
 msgstr "Entegrasyonları kullanmak için bir kuruluşun parçası olmanız gerekir."
@@ -16051,9 +15290,6 @@ msgstr "Giriş yaptınız"
 
 msgid "You're up to date!"
 msgstr "Her şey güncel!"
-
-msgid "You're viewing #{channelName}"
-msgstr "#{channelName} kanalını görüntülüyorsunuz"
 
 msgid "Your account is managed by your organization. Contact your admin to create a new organization."
 msgstr "Hesabınız kuruluşunuz tarafından yönetiliyor. Yeni bir kuruluş oluşturmak için yöneticinizle iletişime geçin."

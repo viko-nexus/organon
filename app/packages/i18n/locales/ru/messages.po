@@ -143,14 +143,6 @@ msgstr "{0, plural, one {# запись истории} few {# записи ис
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# логин} few {# логина} many {# логинов} other {# логина}}"
 
-#. placeholder {0}: thread.unreadCount
-msgid "{0, plural, one {# new reply} other {# new replies}}"
-msgstr "{0, plural, one {# новый ответ} few {# новых ответа} many {# новых ответов} other {# нового ответа}}"
-
-#. placeholder {0}: actorIds.length
-msgid "{0, plural, one {# other} other {# others}}"
-msgstr "{0, plural, one {ещё # участник} few {ещё # участника} many {ещё # участников} other {ещё # участника}}"
-
 #. placeholder {0}: summary.pending
 msgid "{0, plural, one {# pending} other {# pending}}"
 msgstr "{0, plural, one {# в ожидании} few {# в ожидании} many {# в ожидании} other {# в ожидании}}"
@@ -167,11 +159,6 @@ msgstr "{0, plural, one {Выбран # проект.} few {Выбрано # п�
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# пул-реквест} few {# пул-реквеста} many {# пул-реквестов} other {# пул-реквеста}}"
-
-#. placeholder {0}: data.replies.length
-#. placeholder {0}: message.replyCount
-msgid "{0, plural, one {# reply} other {# replies}}"
-msgstr "{0, plural, one {# ответ} few {# ответа} many {# ответов} other {# ответа}}"
 
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# repository} other {# repositories}}"
@@ -341,10 +328,6 @@ msgstr "ветвь {0}"
 msgid "{0} cannot be signed in this way yet."
 msgstr "{0} пока нельзя подключить таким способом."
 
-#. placeholder {0}: creator.name
-msgid "{0} created this channel on {created}."
-msgstr "{0} создал(а) этот канал {created}."
-
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: variables.name
 msgid "{0} disabled"
@@ -417,10 +400,6 @@ msgstr "{0} из {1} проверок выполняется"
 #. placeholder {0}: issues.length
 msgid "{0} of {totalCount}"
 msgstr "{0} из {totalCount}"
-
-#. placeholder {0}: creator.name
-msgid "{0} on {created}"
-msgstr "{0}, {created}"
 
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
@@ -592,9 +571,6 @@ msgstr "{count, plural, one {# комментарий} few {# комментар
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}"
 
-msgid "{count, plural, one {# new message} other {# new messages}}"
-msgstr "{count, plural, one {# новое сообщение} few {# новых сообщения} many {# новых сообщений} other {# нового сообщения}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# поиск} few {# поиска} many {# поисков} other {# поиска}}"
 
@@ -742,9 +718,6 @@ msgstr "{formerName} теперь называется {productName}!"
 
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} достиг лимита использования, поэтому этот чат продолжается здесь."
-
-msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
-msgstr "{hidden, plural, one {Показать ещё # ответ} few {Показать ещё # ответа} many {Показать ещё # ответов} other {Показать ещё # ответа}}"
 
 msgid "{hidden, plural, one {Show # reply} other {Show # replies}}"
 msgstr "{hidden, plural, one {Показать # ответ} few {Показать # ответа} many {Показать # ответов} other {Показать # ответа}}"
@@ -1049,30 +1022,6 @@ msgstr "{used} из {size} токенов"
 msgid "{used} used"
 msgstr "Использовано {used}"
 
-msgid "{user} and {others} joined and left."
-msgstr "{user} и {others} присоединились и вышли."
-
-msgid "{user} and {others} joined."
-msgstr "{user} и {others} присоединились."
-
-msgid "{user} and {others} left."
-msgstr "{user} и {others} вышли."
-
-msgid "{user} and {others} rejoined."
-msgstr "{user} и {others} снова присоединились."
-
-msgid "{user} joined and left."
-msgstr "{user} присоединился(-ась) и вышел(-ла)."
-
-msgid "{user} joined."
-msgstr "{user} присоединился(-ась)."
-
-msgid "{user} left."
-msgstr "{user} вышел(-ла)."
-
-msgid "{user} rejoined."
-msgstr "{user} снова присоединился(-ась)."
-
 msgid "{windowLabel} limit {percent} used"
 msgstr "Лимит «{windowLabel}»: использовано {percent}"
 
@@ -1133,9 +1082,6 @@ msgstr "⇧ клик"
 
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> не установлен в системе. Используется следующий доступный шрифт."
-
-msgid "<0>{who}</0> reacted with {shortcode}"
-msgstr "<0>{who}</0> отреагировал(а) {shortcode}"
 
 msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
 msgstr "<0>~/.claude/.credentials.json</0> или <1>apiKeyHelper</1>"
@@ -1237,9 +1183,6 @@ msgstr "Шлюз авторизован с помощью ключа API."
 msgid "A host must have at least one owner."
 msgstr "У хоста должен быть хотя бы один владелец."
 
-msgid "a message from {authorName}"
-msgstr "сообщение от {authorName}"
-
 msgid "A new version of Organon is required to continue. Please update to the latest version."
 msgstr "Чтобы продолжить, нужна новая версия Organon. Обновитесь до последней версии."
 
@@ -1286,18 +1229,11 @@ msgstr "Ключ задач — от 1 до 5 букв или цифр, перв
 msgid "a teammate"
 msgstr "участник команды"
 
-#. placeholder {0}: routine.room.name
-msgid "A thread in #{0}"
-msgstr "Ветка в #{0}"
-
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Уникальный идентификатор организации (генерируется из названия)"
 
 msgid "Aa"
 msgstr "Aa"
-
-msgid "About"
-msgstr "О нас"
 
 msgid "About {displayName}"
 msgstr "О программе {displayName}"
@@ -1365,9 +1301,6 @@ msgstr "Активные сессии"
 msgid "Active, {memoryMb} MB"
 msgstr "Активен, {memoryMb} МБ"
 
-msgid "Activities"
-msgstr "Активности"
-
 msgid "Activity"
 msgstr "Активность"
 
@@ -1393,9 +1326,6 @@ msgstr "Добавить {name}"
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Добавить #{prNumber} в очередь объединения?"
-
-msgid "Add a description"
-msgstr "Добавить описание"
 
 msgid "Add a description…"
 msgstr "Добавьте описание…"
@@ -1451,9 +1381,6 @@ msgstr "Добавить команду"
 msgid "Add custom audio"
 msgstr "Добавить свой звук"
 
-msgid "Add Description"
-msgstr "Добавить описание"
-
 msgid "Add description..."
 msgstr "Добавьте описание..."
 
@@ -1468,9 +1395,6 @@ msgstr "Добавить файлы, приложения и другое (@)"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Добавьте Gmail, Yahoo или почту на своём домене. Organon проверяет новую почту в фоне, не держа открытой веб-страницу."
-
-msgid "Add instructions"
-msgstr "Добавить инструкции"
 
 #. placeholder {0}: issue.issueNumber
 msgid "Add issue #{0} to workspace"
@@ -1497,9 +1421,6 @@ msgstr "Добавить людей"
 msgid "Add people or teams by name or email"
 msgstr "Добавьте людей или команды по имени или email"
 
-msgid "Add People to Channel"
-msgstr "Добавить людей в канал"
-
 msgid "Add photos or files"
 msgstr "Добавить фото или файлы"
 
@@ -1518,9 +1439,6 @@ msgstr "Добавьте промпт, например: найди падени
 msgid "Add provider"
 msgstr "Добавить провайдера"
 
-msgid "Add reaction…"
-msgstr "Добавить реакцию…"
-
 msgid "Add repository"
 msgstr "Добавить репозиторий"
 
@@ -1535,9 +1453,6 @@ msgstr "Добавить стек в очередь объединения"
 
 msgid "Add tag…"
 msgstr "Добавить тег…"
-
-msgid "Add task"
-msgstr "Добавить задачу"
 
 msgid "Add tax ID"
 msgstr "Добавить налоговый номер"
@@ -1557,12 +1472,6 @@ msgstr "Вернуть промпт /automation в ваше сообщение?"
 msgid "Add the repositories in {folderName}?"
 msgstr "Добавить репозитории из {folderName}?"
 
-msgid "Add them"
-msgstr "Добавить их"
-
-msgid "Add to channel"
-msgstr "Добавить в канал"
-
 msgid "Add to Dictionary"
 msgstr "Добавить в словарь"
 
@@ -1580,9 +1489,6 @@ msgstr "В очередь"
 
 msgid "Add to workspace"
 msgstr "Добавить в рабочую область"
-
-msgid "Add what it does"
-msgstr "Добавить, что он делает"
 
 msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
 msgstr "Добавьте WhatsApp, Telegram или Google Chat. Каждый сервис открывает свою веб-версию, а входите вы один раз, как в браузере."
@@ -1763,14 +1669,8 @@ msgstr "Все метки"
 msgid "All mail"
 msgstr "Все письма"
 
-msgid "All messages"
-msgstr "Все сообщения"
-
 msgid "All models"
 msgstr "Все модели"
-
-msgid "All new messages"
-msgstr "Все новые сообщения"
 
 msgid "All of the organization's data will be permanently deleted. This cannot be undone."
 msgstr "Все данные организации будут безвозвратно удалены. Это нельзя отменить."
@@ -1874,33 +1774,6 @@ msgstr "Также удалить локальную ветку"
 msgid "Also delete local branches"
 msgstr "Также удалить локальные ветки"
 
-msgid "Also edit the channel and its members"
-msgstr "Также может изменять канал и его участников"
-
-msgid "Also, {user} and {others} joined and left."
-msgstr "Также {user} и {others} присоединились и вышли."
-
-msgid "Also, {user} and {others} joined."
-msgstr "Также {user} и {others} присоединились."
-
-msgid "Also, {user} and {others} left."
-msgstr "Также {user} и {others} вышли."
-
-msgid "Also, {user} and {others} rejoined."
-msgstr "Также {user} и {others} снова присоединились."
-
-msgid "Also, {user} joined and left."
-msgstr "Также {user} присоединился(-ась) и вышел(-ла)."
-
-msgid "Also, {user} joined."
-msgstr "Также {user} присоединился(-ась)."
-
-msgid "Also, {user} left."
-msgstr "Также {user} вышел(-ла)."
-
-msgid "Also, {user} rejoined."
-msgstr "Также {user} снова присоединился(-ась)."
-
 msgid "Always on"
 msgstr "Всегда включён"
 
@@ -1924,9 +1797,6 @@ msgstr "Обновление готово к установке."
 
 msgid "and {more} more"
 msgstr "и ещё {more}"
-
-msgid "Animals & Nature"
-msgstr "Животные и природа"
 
 msgid "Animate the active terminal cursor."
 msgstr "Анимировать курсор активного терминала."
@@ -1954,12 +1824,6 @@ msgstr "Отвечайте на вопросы в терминале ниже, �
 
 msgid "Answered"
 msgstr "Отвечено"
-
-msgid "Answered {who} in #{channel}"
-msgstr "Ответил(а) {who} в #{channel}"
-
-msgid "Answered you in #{channel}"
-msgstr "Ответил(а) вам в #{channel}"
 
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic отклонил этот ключ API."
@@ -2091,18 +1955,8 @@ msgstr "Архивировать"
 msgid "Archive {environmentName}?"
 msgstr "Архивировать {environmentName}?"
 
-msgid "Archive {name}?"
-msgstr "Архивировать {name}?"
-
-#. placeholder {0}: channel.name
-msgid "Archive #{0}?"
-msgstr "Архивировать #{0}?"
-
 msgid "Archive automation"
 msgstr "Архивировать автоматизацию"
-
-msgid "Archive channel"
-msgstr "Архивировать канал"
 
 msgid "Archive environment"
 msgstr "Архивировать окружение"
@@ -2344,9 +2198,6 @@ msgstr "Ожидает вашего ревью"
 msgid "Awaiting review from you or your team"
 msgstr "Ожидает ревью от вас или вашей команды"
 
-msgid "Away"
-msgstr "Отошёл"
-
 msgid "Back"
 msgstr "Назад"
 
@@ -2473,9 +2324,6 @@ msgstr "Жирный"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "Осталось купленных ГБ-часов: {prepaid}"
-
-msgid "Bounce the Dock icon"
-msgstr "Подпрыгивание значка в Dock"
 
 msgid "Branch"
 msgstr "Ветка"
@@ -2634,9 +2482,6 @@ msgstr "Может редактировать"
 
 msgid "Can merge without conflicts"
 msgstr "Можно объединить без конфликтов"
-
-msgid "Can only be viewed or joined by invitation"
-msgstr "Просмотр и вход только по приглашению"
 
 msgid "Can view"
 msgstr "Может просматривать"
@@ -2834,26 +2679,8 @@ msgstr "Изменения сохранены"
 msgid "Changing..."
 msgstr "Смена..."
 
-msgid "Channel"
-msgstr "Канал"
-
-msgid "Channel details"
-msgstr "Сведения о канале"
-
-msgid "Channel Manager"
-msgstr "Менеджер канала"
-
-msgid "Channel name"
-msgstr "Название канала"
-
 msgid "Channel not found"
 msgstr "Канал не найден"
-
-msgid "Channel options"
-msgstr "Параметры канала"
-
-msgid "Channels"
-msgstr "Каналы"
 
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Списывает с сохранённой карты оплату за новые ГБ-часы, когда купленные ГБ-часы заканчиваются."
@@ -3018,9 +2845,6 @@ msgstr "Выберите, что очистить во встроенном бр
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Выберите, где открывать агентов, запущенных из комментариев, режима дизайна и Pages."
 
-msgid "Choose your default skin tone"
-msgstr "Выберите оттенок кожи по умолчанию"
-
 msgid "Choosing this removes any credential saved here for {label}."
 msgstr "При выборе этого варианта все сохранённые здесь учётные данные {label} будут удалены."
 
@@ -3163,9 +2987,6 @@ msgstr "Закрыть {displayName}"
 msgid "Close {label}"
 msgstr "Закрыть {label}"
 
-msgid "Close {label} tab"
-msgstr "Закрыть вкладку {label}"
-
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "Закрыть #{0}?"
@@ -3219,9 +3040,6 @@ msgstr "Закрыть или удалить текущую рабочую об�
 msgid "Close other apps using the microphone"
 msgstr "Закройте другие приложения, использующие микрофон"
 
-msgid "Close other tabs"
-msgstr "Закрыть другие вкладки"
-
 msgid "Close Others"
 msgstr "Закрыть остальные"
 
@@ -3261,9 +3079,6 @@ msgstr "Закрыть вкладку"
 
 msgid "Close Tab"
 msgstr "Закрыть вкладку"
-
-msgid "Close tabs to the right"
-msgstr "Закрыть вкладки справа"
 
 msgid "Close terminal"
 msgstr "Закрыть терминал"
@@ -3610,9 +3425,6 @@ msgstr "Коннекторы несут риск"
 msgid "Consider alternatives"
 msgstr "Рассмотри альтернативы"
 
-msgid "Contact information"
-msgstr "Контактная информация"
-
 msgid "Contact Us"
 msgstr "Связаться с нами"
 
@@ -3791,9 +3603,6 @@ msgstr "Скопировать ссылку"
 msgid "Copy Link"
 msgstr "Скопировать ссылку"
 
-msgid "Copy link address"
-msgstr "Копировать адрес ссылки"
-
 msgid "Copy Link Address"
 msgstr "Скопировать адрес ссылки"
 
@@ -3812,9 +3621,6 @@ msgstr "Скопировать Markdown"
 
 msgid "Copy message"
 msgstr "Скопировать сообщение"
-
-msgid "Copy name"
-msgstr "Копировать название"
 
 msgid "Copy on select"
 msgstr "Копировать при выделении"
@@ -4090,9 +3896,6 @@ msgstr "Не удалось обновить навык"
 msgid "serverError.plugins.credentialUnverified"
 msgstr "Не удалось проверить учётные данные: {reason}"
 
-msgid "Couldn't add them to the channel"
-msgstr "Не удалось добавить их в канал"
-
 msgid "Couldn't add this repo"
 msgstr "Не удалось добавить репозиторий"
 
@@ -4107,9 +3910,6 @@ msgstr "Не удалось ответвить разговор"
 
 msgid "Couldn't change the memory"
 msgstr "Не удалось изменить память"
-
-msgid "Couldn't change the routine"
-msgstr "Не удалось изменить рутину"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "Не удалось проверить, на что повлияет удаление этого участника"
@@ -4137,9 +3937,6 @@ msgstr "Не удалось скопировать изображение"
 
 msgid "Couldn't create stack"
 msgstr "Не удалось создать стек"
-
-msgid "Couldn't create the channel"
-msgstr "Не удалось создать канал"
 
 msgid "Couldn't create workspace"
 msgstr "Не удалось создать рабочую область"
@@ -4187,9 +3984,6 @@ msgstr "Не удалось загрузить контрибьюторов. В�
 
 msgid "Couldn't load earlier messages. Retry"
 msgstr "Не удалось загрузить более ранние сообщения. Повторить"
-
-msgid "Couldn't load its activity"
-msgstr "Не удалось загрузить активность"
 
 msgid "Couldn't load pages"
 msgstr "Не удалось загрузить страницы"
@@ -4280,14 +4074,8 @@ msgstr "Не удалось сохранить правки"
 msgid "Couldn't save the change"
 msgstr "Не удалось сохранить изменение"
 
-msgid "Couldn't save the Dev"
-msgstr "Не удалось сохранить Dev"
-
 msgid "Couldn't save the instructions for Claude"
 msgstr "Не удалось сохранить инструкции для Claude"
-
-msgid "Couldn't save the routine"
-msgstr "Не удалось сохранить рутину"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Не удалось сохранить выбор. Попробуйте ещё раз."
@@ -4302,15 +4090,6 @@ msgid "Couldn't send comment"
 msgstr "Не удалось отправить комментарий"
 
 msgid "Couldn't send reply"
-msgstr "Не удалось отправить ответ"
-
-msgid "Couldn't send the message"
-msgstr "Не удалось отправить сообщение"
-
-msgid "Couldn't send the message. Attach the files again."
-msgstr "Не удалось отправить сообщение. Прикрепите файлы ещё раз."
-
-msgid "Couldn't send the reply"
 msgstr "Не удалось отправить ответ"
 
 msgid "Couldn't send to agent"
@@ -4396,12 +4175,6 @@ msgstr "Создать"
 
 msgid "Create \"{newLabel}\""
 msgstr "Создать «{newLabel}»"
-
-msgid "Create a channel"
-msgstr "Создать канал"
-
-msgid "Create a Dev"
-msgstr "Создать Dev"
 
 msgid "Create a new API key for external integrations like Claude Desktop or Claude Code."
 msgstr "Создайте новый ключ API для внешних интеграций вроде Claude Desktop или Claude Code."
@@ -4511,9 +4284,6 @@ msgstr "Создана {0}"
 msgid "Created {0} · Last used {1}"
 msgstr "Создан {0} · использован {1}"
 
-msgid "Created {created}"
-msgstr "Создан {created}"
-
 msgid "Created {createdAgo}"
 msgstr "Создано {createdAgo}"
 
@@ -4531,9 +4301,6 @@ msgstr "В {where} создано папок: {createdDirs}"
 
 msgid "Created 1 folder in {where}"
 msgstr "В {where} создана 1 папка"
-
-msgid "Created by"
-msgstr "Кем создано"
 
 msgid "Created by <0/> · {createdAgo}"
 msgstr "Создатель: <0/> · {createdAgo}"
@@ -4648,12 +4415,6 @@ msgstr "Свой провайдер…"
 msgid "Custom themes"
 msgstr "Свои темы"
 
-msgid "Customize"
-msgstr "Настроить"
-
-msgid "Customize {devName}"
-msgstr "Настроить {devName}"
-
 msgid "Customize how Organon looks on your device"
 msgstr "Настройте внешний вид Organon на своём устройстве"
 
@@ -4694,9 +4455,6 @@ msgstr "Тёмная тема"
 msgid "Dashboard password"
 msgstr "Пароль панели"
 
-msgid "Date"
-msgstr "Дата"
-
 msgid "Date created"
 msgstr "Дате создания"
 
@@ -4705,9 +4463,6 @@ msgstr "Дата: {when}"
 
 msgid "Day"
 msgstr "День"
-
-msgid "Day of the month"
-msgstr "День месяца"
 
 msgid "Day One"
 msgstr "Первый день"
@@ -4723,9 +4478,6 @@ msgstr "по умолчанию"
 
 msgid "Default"
 msgstr "По умолчанию"
-
-msgid "Default ({fallback})"
-msgstr "По умолчанию ({fallback})"
 
 msgid "Default branch"
 msgstr "Ветка по умолчанию"
@@ -4768,7 +4520,6 @@ msgid "Delete “{title}”?"
 msgstr "Удалить «{title}»?"
 
 #. placeholder {0}: organization.name
-#. placeholder {0}: routine.title
 msgid "Delete {0}?"
 msgstr "Удалить {0}?"
 
@@ -4810,9 +4561,6 @@ msgstr "Удалить хост"
 msgid "Delete image"
 msgstr "Удалить изображение"
 
-msgid "Delete message"
-msgstr "Удалить сообщение"
-
 msgid "Delete organization"
 msgstr "Удалить организацию"
 
@@ -4830,9 +4578,6 @@ msgstr "Удалить проект…"
 
 msgid "Delete provider"
 msgstr "Удалить провайдера"
-
-msgid "Delete routine"
-msgstr "Удалить рутину"
 
 msgid "Delete script"
 msgstr "Удалить скрипт"
@@ -5010,9 +4755,6 @@ msgstr "Определять ваше местоположение"
 msgid "Dev"
 msgstr "Dev"
 
-msgid "Dev options"
-msgstr "Параметры Dev"
-
 msgid "Developed by {author}"
 msgstr "Разработчик: {author}"
 
@@ -5027,9 +4769,6 @@ msgstr "Устройство: {selectedLabel}"
 
 msgid "Devices"
 msgstr "Устройства"
-
-msgid "Devs"
-msgstr "Devs"
 
 msgid "DevTools"
 msgstr "DevTools"
@@ -5066,9 +4805,6 @@ msgstr "Личные чаты и группы"
 
 msgid "Direct chats only"
 msgstr "Только личные чаты"
-
-msgid "Direct messages"
-msgstr "Личные сообщения"
 
 msgid "Direct mode"
 msgstr "Прямой режим"
@@ -5327,9 +5063,6 @@ msgstr "например: Разработка"
 msgid "e.g. My cloud reviews"
 msgstr "напр. Мои облачные ревью"
 
-msgid "e.g. plan-budget"
-msgstr "например, plan-budget"
-
 msgid "Each in its own new tab"
 msgstr "Каждая в своей новой вкладке"
 
@@ -5363,17 +5096,8 @@ msgstr "Изменить"
 msgid "Edit address"
 msgstr "Изменить адрес"
 
-msgid "Edit Channel Name"
-msgstr "Изменить название канала"
-
 msgid "Edit comment"
 msgstr "Изменить комментарий"
-
-msgid "Edit description"
-msgstr "Изменить описание"
-
-msgid "Edit Description"
-msgstr "Изменить описание"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Править файлы без вопросов; спрашивать перед командами"
@@ -5386,9 +5110,6 @@ msgstr "Изменить сообщение"
 
 msgid "Edit queued message"
 msgstr "Изменить сообщение в очереди"
-
-msgid "Edit routine"
-msgstr "Изменить рутину"
 
 msgid "Edit Run Script"
 msgstr "Изменить скрипт запуска"
@@ -5493,9 +5214,6 @@ msgstr "Включите удалённый доступ и не перевод�
 msgid "Enable skill"
 msgstr "Включить навык"
 
-msgid "End repeat"
-msgstr "Окончание повторов"
-
 msgid "Ensure no regression"
 msgstr "Убедись, что нет регрессии"
 
@@ -5565,9 +5283,6 @@ msgstr "esc — закрыть"
 msgid "esc to exit"
 msgstr "esc — выход"
 
-msgid "Event"
-msgstr "Событие"
-
 msgid "Event triggered"
 msgstr "По событию"
 
@@ -5576,12 +5291,6 @@ msgstr "Каждую неделю: {day}"
 
 msgid "Every {day} at {time}"
 msgstr "Каждую неделю: {day}, в {time}"
-
-msgid "Every channel and thread you follow."
-msgstr "Все каналы и ветки, на которые вы подписаны."
-
-msgid "Every day"
-msgstr "Каждый день"
 
 msgid "Every file changed again since this turn, so nothing was undone."
 msgstr "Все файлы изменились снова после этого хода, поэтому ничего не отменено."
@@ -5725,9 +5434,6 @@ msgstr "Дополнительные ГБ-часы по мере необход�
 
 msgid "Extra usage limit reached"
 msgstr "Достигнут лимит дополнительного использования"
-
-msgid "Eyes"
-msgstr "Глаза"
 
 msgid "failed"
 msgstr "ошибка"
@@ -6247,9 +5953,6 @@ msgstr "Найти команду…"
 msgid "Find and fix a small bug"
 msgstr "Найти и исправить мелкий баг"
 
-msgid "Find another reaction"
-msgstr "Найти другую реакцию"
-
 msgid "Find in Changes"
 msgstr "Найти в изменениях"
 
@@ -6274,9 +5977,6 @@ msgstr "Найти в этом чате"
 msgid "Find is not available for this page"
 msgstr "Поиск недоступен для этой страницы"
 
-msgid "Find people and Devs"
-msgstr "Найти людей и Dev"
-
 msgid "Finder"
 msgstr "Finder"
 
@@ -6297,9 +5997,6 @@ msgstr "Чинить падения CI"
 
 msgid "Fix findings"
 msgstr "Исправить замечания"
-
-msgid "Flags"
-msgstr "Флаги"
 
 msgid "Flame"
 msgstr "Пламя"
@@ -6358,15 +6055,6 @@ msgstr "Вид папок"
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Папки для выгрузки в новые worktree, по одной в строке, относительно корня репозитория. Файлы в корне включаются всегда. Пусто — выгружается всё."
 
-msgid "Follow thread"
-msgstr "Подписаться на ветку"
-
-msgid "Followed up with {who} in #{channel}"
-msgstr "Продолжил(а) с {who} в #{channel}"
-
-msgid "Followed up with you in #{channel}"
-msgstr "Продолжил(а) с вами в #{channel}"
-
 msgid "Font family"
 msgstr "Гарнитура"
 
@@ -6375,18 +6063,6 @@ msgstr "Размер шрифта"
 
 msgid "Font weight"
 msgstr "Насыщенность шрифта"
-
-msgid "Food & Drink"
-msgstr "Еда и напитки"
-
-msgid "For 1 hour"
-msgstr "На 1 час"
-
-msgid "For 2 hours"
-msgstr "На 2 часа"
-
-msgid "For 30 minutes"
-msgstr "На 30 минут"
 
 msgid "For a project, open the importer to link it."
 msgstr "Для проекта откройте импортёр, чтобы связать его."
@@ -6469,9 +6145,6 @@ msgstr "Бесплатно для всех"
 msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
 msgstr "Бесплатно до 50 пользователей. Установите Cloudflare One Client на оба компьютера и зарегистрируйте их в своей организации Zero Trust."
 
-msgid "Frequently Used"
-msgstr "Часто используемые"
-
 msgid "From"
 msgstr "Откуда"
 
@@ -6553,9 +6226,6 @@ msgstr "Генерация..."
 msgid "Get an API key"
 msgstr "Получить ключ API"
 
-msgid "Get channel details"
-msgstr "Открыть сведения о канале"
-
 msgid "Get extensions"
 msgstr "Добавить расширения"
 
@@ -6579,9 +6249,6 @@ msgstr "Используйте Pro по максимуму"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Получит приглашение в {organizationName}"
-
-msgid "Getting Work Done"
-msgstr "Для работы"
 
 msgid "Git & worktrees"
 msgstr "Git и worktree"
@@ -6821,9 +6488,6 @@ msgstr "Скрыть с боковой панели"
 msgid "Hide log"
 msgstr "Скрыть лог"
 
-msgid "Hide panel"
-msgstr "Скрыть панель"
-
 msgid "Hide password"
 msgstr "Скрыть пароль"
 
@@ -6943,9 +6607,6 @@ msgstr "Хосты из ~/.ssh/config и его файлов Include. Серве
 msgid "Hourly"
 msgstr "Ежечасно"
 
-msgid "Hours between runs"
-msgstr "Часов между запусками"
-
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Как {label} проходит аутентификацию в облачных рабочих областях."
 
@@ -6957,9 +6618,6 @@ msgstr "Как вы хотите работать?"
 
 msgid "How grouped commands open."
 msgstr "Как открываются сгруппированные команды."
-
-msgid "How it should work and what to avoid"
-msgstr "Как работать и чего избегать"
 
 msgid "How many hidden terminals stay fully loaded ({MIN_TERMINAL_PARKED_RUNTIME_CAP}–{MAX_TERMINAL_PARKED_RUNTIME_CAP}); older ones keep running but reload their last 1,000 lines when reopened"
 msgstr "Сколько скрытых терминалов остаются полностью загруженными ({MIN_TERMINAL_PARKED_RUNTIME_CAP}–{MAX_TERMINAL_PARKED_RUNTIME_CAP}); более старые продолжают работать, но при повторном открытии подгружают последние 1 000 строк"
@@ -7011,9 +6669,6 @@ msgstr "Простаивает"
 
 msgid "If you're enjoying Organon so far, a GitHub star helps other developers discover it."
 msgstr "Если Organon вам нравится, звезда на GitHub поможет другим разработчикам его найти."
-
-msgid "Ignore @channel and @here"
-msgstr "Игнорировать @channel и @here"
 
 msgid "Image"
 msgstr "Изображение"
@@ -7181,9 +6836,6 @@ msgstr "В следующем чате"
 msgid "Inbox"
 msgstr "Входящие"
 
-msgid "Include a preview of the message"
-msgstr "Показывать текст сообщения"
-
 msgid "Include the Linear ticket id from the prompt in the branch name (e.g. bin-344-fix-login). Prefix branches with fix/ or feat/ based on the task."
 msgstr "Включай id тикета Linear из промпта в имя ветки (например, bin-344-fix-login). Ставь префикс fix/ или feat/ в зависимости от задачи."
 
@@ -7295,9 +6947,6 @@ msgstr "Интеграции"
 msgid "Internet Disconnected"
 msgstr "Нет подключения к интернету"
 
-msgid "Interval"
-msgstr "Интервал"
-
 msgid "Invalid hostId"
 msgstr "Некорректный hostId"
 
@@ -7370,17 +7019,11 @@ msgstr "Cookie из вашего профиля «{profileName}» копирую
 msgid "It keeps the title from your prompt."
 msgstr "Останется название из вашего запроса."
 
-msgid "It loses all its access at once. Its chats and the work it made are kept."
-msgstr "Он сразу теряет весь доступ. Его чаты и сделанная работа сохраняются."
-
 msgid "It may have been deleted, or it belongs to another organization."
 msgstr "Возможно, она удалена или принадлежит другой организации."
 
 msgid "It must join again and pass its checks to merge."
 msgstr "Чтобы его объединить, нужно снова добавить его в очередь и пройти проверки."
-
-msgid "It's private, so you'll need an invitation to rejoin."
-msgstr "Это закрытый канал, поэтому для повторного входа понадобится приглашение."
 
 msgid "Italic"
 msgstr "Курсив"
@@ -7415,9 +7058,6 @@ msgstr "JetBrains"
 msgid "Join"
 msgstr "Присоединиться"
 
-msgid "Join channel"
-msgstr "Присоединиться к каналу"
-
 msgid "Join Discord"
 msgstr "Присоединиться к Discord"
 
@@ -7430,42 +7070,14 @@ msgstr "Присоединиться к рейтингу"
 msgid "Joined"
 msgstr "Присоединился"
 
-#. placeholder {0}: formatDate(member.createdAt, { month: "long", year: "numeric" })
-msgid "Joined {0}"
-msgstr "Присоединился(ась) {0}"
-
-msgid "joined {channel} along with {others}."
-msgstr "присоединился(-ась) к {channel}, как и {others}."
-
-msgid "joined {channel}."
-msgstr "присоединился(-ась) к {channel}."
-
-msgid "joined and left {channel} along with {others}."
-msgstr "присоединился(-ась) к {channel} и вышел(-ла), как и {others}."
-
-msgid "joined and left {channel}."
-msgstr "присоединился(-ась) к {channel} и вышел(-ла)."
-
 msgid "Joining…"
 msgstr "Присоединение…"
-
-msgid "Jump"
-msgstr "Перейти"
-
-msgid "Jump to a specific date"
-msgstr "Перейти к определённой дате"
 
 msgid "Jump to user message {position}"
 msgstr "Перейти к сообщению пользователя {position}"
 
-msgid "Jump to…"
-msgstr "Перейти к…"
-
 msgid "Just me"
 msgstr "Только мои"
-
-msgid "Just mentions"
-msgstr "Только упоминания"
 
 msgid "just now"
 msgstr "только что"
@@ -7574,15 +7186,8 @@ msgstr "В последний день каждого месяца"
 msgid "Last day of each month at {time}"
 msgstr "В последний день каждого месяца в {time}"
 
-msgid "Last month"
-msgstr "Прошлый месяц"
-
 msgid "Last reading. Refreshes when Antigravity next runs."
 msgstr "Последнее измерение. Обновится при следующем запуске Antigravity."
-
-#. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
-msgid "Last reply {0}"
-msgstr "Последний ответ {0}"
 
 msgid "Last run"
 msgstr "Последний запуск"
@@ -7601,9 +7206,6 @@ msgstr "Последний раз в сети: {lastSeen}"
 
 msgid "Last used"
 msgstr "Использовался последним"
-
-msgid "Last week"
-msgstr "Прошлая неделя"
 
 msgid "Latency"
 msgstr "Задержка"
@@ -7638,13 +7240,6 @@ msgstr "Руководитель"
 msgid "Leaf"
 msgstr "Лист"
 
-msgid "Leave"
-msgstr "Покинуть"
-
-#. placeholder {0}: channel.name
-msgid "Leave #{0}?"
-msgstr "Покинуть #{0}?"
-
 msgid "Leave a comment"
 msgstr "Оставить комментарий"
 
@@ -7656,9 +7251,6 @@ msgstr "Напишите ответ…"
 
 msgid "Leave and delete"
 msgstr "Выйти и удалить"
-
-msgid "Leave channel"
-msgstr "Покинуть канал"
 
 msgid "Leave comment mode"
 msgstr "Выйти из режима комментариев"
@@ -7696,12 +7288,6 @@ msgstr "Выход..."
 msgctxt "agent position"
 msgid "Left"
 msgstr "Слева"
-
-msgid "left {channel} along with {others}."
-msgstr "покинул(а) {channel}, как и {others}."
-
-msgid "left {channel}."
-msgstr "покинул(а) {channel}."
 
 msgid "Left alone, changed since this turn: {skippedNames}"
 msgstr "Не тронуты, изменены после этого хода: {skippedNames}"
@@ -7784,9 +7370,6 @@ msgstr "Linear ограничивает число запросов. Повто�
 
 msgid "Linear issues"
 msgstr "Задачи Linear"
-
-msgid "Linear project"
-msgstr "Проект Linear"
 
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
@@ -8128,9 +7711,6 @@ msgstr "Управление брендингом и участниками ва
 msgid "Managed"
 msgstr "Управляемый"
 
-msgid "Managed by"
-msgstr "Управляет"
-
 msgid "Managed by your organization admin."
 msgstr "Управляется администратором вашей организации."
 
@@ -8149,9 +7729,6 @@ msgstr "ручной вход"
 msgid "Manual sign-in"
 msgstr "Ручной вход"
 
-msgid "Mark all read"
-msgstr "Отметить всё как прочитанное"
-
 msgid "Mark as read"
 msgstr "Отметить как прочитанное"
 
@@ -8166,12 +7743,6 @@ msgstr "Отметить как непрочитанное"
 
 msgid "Mark as viewed"
 msgstr "Отметить как просмотренный"
-
-msgid "Mark everything as read?"
-msgstr "Отметить всё как прочитанное?"
-
-msgid "Mark unread"
-msgstr "Отметить как непрочитанное"
 
 msgid "Markdown"
 msgstr "Markdown"
@@ -8355,15 +7926,8 @@ msgstr "Объединение…"
 msgid "Message"
 msgstr "Сообщение"
 
-msgid "Message {name}"
-msgstr "Написать {name}"
-
 msgid "Message {name}…"
 msgstr "Сообщение для {name}…"
-
-#. placeholder {0}: channel.name
-msgid "Message #{0}"
-msgstr "Сообщение в #{0}"
 
 msgid "Message not found"
 msgstr "Сообщение не найдено"
@@ -8385,9 +7949,6 @@ msgstr "Сервисы сообщений"
 
 msgid "Messages settings"
 msgstr "Настройки сообщений"
-
-msgid "Messages with these words notify you like a mention. Separate them with commas."
-msgstr "Сообщения с этими словами уведомляют вас как упоминание. Разделяйте их запятыми."
 
 msgid "Messages, {messagesUnread} unread"
 msgstr "Сообщения, непрочитанных: {messagesUnread}"
@@ -8566,17 +8127,11 @@ msgstr "Этот репозиторий используют несколько 
 msgid "Multiple projects use this repository ({0}). Open the project you want from settings to set it up on this device."
 msgstr "Этот репозиторий используют несколько проектов ({0}). Откройте нужный проект из настроек, чтобы настроить его на этом устройстве."
 
-msgid "Mute channel"
-msgstr "Отключить уведомления канала"
-
 msgid "Mute notifications"
 msgstr "Отключить уведомления"
 
 msgid "My Agent"
 msgstr "Мой агент"
-
-msgid "My keywords"
-msgstr "Мои ключевые слова"
 
 msgid "My Tasks"
 msgstr "Мои задачи"
@@ -8664,9 +8219,6 @@ msgctxt "changed file badge"
 msgid "new"
 msgstr "новый"
 
-msgid "New"
-msgstr "Новое"
-
 msgctxt "badge on a page published since the menu was last opened"
 msgid "New"
 msgstr "Новая"
@@ -8739,9 +8291,6 @@ msgstr "Уведомления о новой почте"
 
 msgid "New message"
 msgstr "Новое сообщение"
-
-msgid "New messages"
-msgstr "Новые сообщения"
 
 msgid "New page"
 msgstr "Новая страница"
@@ -8855,9 +8404,6 @@ msgstr "Следующая рабочая область"
 msgid "Nice approach"
 msgstr "Хороший подход"
 
-msgid "Nicely done"
-msgstr "Отлично сделано"
-
 msgid "No"
 msgstr "Нет"
 
@@ -8930,12 +8476,6 @@ msgstr "Изменений нет"
 
 msgid "No changes to display."
 msgstr "Нет изменений для показа."
-
-msgid "No channel"
-msgstr "Без канала"
-
-msgid "No channels"
-msgstr "Нет каналов"
 
 msgid "No chats found"
 msgstr "Чаты не найдены"
@@ -9138,17 +8678,8 @@ msgstr "Сообщений пока нет"
 msgid "No name on file"
 msgstr "Имя не указано"
 
-msgid "No one can post in it, and it leaves everyone's sidebar."
-msgstr "Никто не сможет в нём писать, и он исчезнет из боковой панели у всех."
-
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "В {organizationName} никто не найден. Введите полный email, чтобы пригласить нового человека."
-
-msgid "No one matches"
-msgstr "Никого не найдено"
-
-msgid "No one to mention"
-msgstr "Некого упомянуть"
 
 msgid "No open issues."
 msgstr "Нет открытых задач."
@@ -9301,9 +8832,6 @@ msgstr "Задачи не найдены"
 msgid "No tasks found."
 msgstr "Задачи не найдены."
 
-msgid "No tasks in this channel yet."
-msgstr "В этом канале пока нет задач."
-
 msgid "No tax identifier on file"
 msgstr "Налоговый номер не указан"
 
@@ -9324,15 +8852,6 @@ msgstr "Темы не найдены."
 
 msgid "No themes were imported"
 msgstr "Ни одна тема не импортирована"
-
-msgid "No threads or tasks match"
-msgstr "Нет подходящих веток и задач"
-
-msgid "No threads or tasks yet"
-msgstr "Пока нет веток и задач"
-
-msgid "No threads yet"
-msgstr "Веток пока нет"
 
 msgid "No triggers"
 msgstr "Нет триггеров"
@@ -9418,9 +8937,6 @@ msgstr "Не найдено"
 msgid "Not granted"
 msgstr "Не выдано"
 
-msgid "Not in channel"
-msgstr "Не в канале"
-
 msgid "Not included"
 msgstr "Не входит"
 
@@ -9475,9 +8991,6 @@ msgstr "Ещё не синхронизировано"
 msgid "Note"
 msgstr "Примечание"
 
-msgid "Nothing"
-msgstr "Ничего"
-
 msgid "Nothing here yet."
 msgstr "Здесь пока пусто."
 
@@ -9496,14 +9009,8 @@ msgstr "Пока нечего открывать. Сначала отправь�
 msgid "Nothing was missed"
 msgstr "Ничего не пропущено"
 
-msgid "Nothing yet"
-msgstr "Пока ничего"
-
 msgid "Notice"
 msgstr "Уведомление"
-
-msgid "Notification schedule"
-msgstr "Расписание уведомлений"
 
 msgid "Notification sound"
 msgstr "Звук уведомления"
@@ -9513,15 +9020,6 @@ msgstr "Звуки уведомлений"
 
 msgid "Notifications"
 msgstr "Уведомления"
-
-msgid "Notify every online member in this channel"
-msgstr "Уведомить всех участников канала в сети"
-
-msgid "Notify everyone in this channel"
-msgstr "Уведомить всех в этом канале"
-
-msgid "Notify me about"
-msgstr "Уведомлять меня о"
 
 msgid "Notify me about server problems"
 msgstr "Сообщать о проблемах серверов"
@@ -9541,9 +9039,6 @@ msgstr "Сейчас работает {0} (было {1}). Все сессии з
 
 msgid "Numbered list"
 msgstr "Нумерованный список"
-
-msgid "Objects"
-msgstr "Предметы"
 
 msgid "Off"
 msgstr "Выкл."
@@ -9581,9 +9076,6 @@ msgstr "на {offScopeHostName}, здесь не запустится"
 msgid "On {when}, {sender} wrote:"
 msgstr "{when} {sender} написал(а):"
 
-msgid "On a date"
-msgstr "В дату"
-
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "На Mac Git входит в состав Command Line Tools от Apple."
 
@@ -9598,9 +9090,6 @@ msgstr "При смене окна"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "Включено. Другой компьютер в частной сети может подключиться."
-
-msgid "Once"
-msgstr "Один раз"
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "По одной команде в строке. Добавьте несколько, чтобы запустить групповой скрипт терминала."
@@ -9716,9 +9205,6 @@ msgstr "Изменить эту страницу может только тот,
 msgid "Only the thread's author or the page's owner can delete it"
 msgstr "Удалить может только автор ветки или владелец страницы"
 
-msgid "Only visible to you"
-msgstr "Видно только вам"
-
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "Хотите просто убрать его из боковой панели? Скройте его. Это никого больше не затронет."
 
@@ -9806,12 +9292,6 @@ msgstr "Открыть изменения"
 
 msgid "Open Changes"
 msgstr "Открыть изменения"
-
-msgid "Open channel"
-msgstr "Открыть канал"
-
-msgid "Open channel details"
-msgstr "Открыть сведения о канале"
 
 msgid "Open Chat"
 msgstr "Открыть чат"
@@ -9952,9 +9432,6 @@ msgstr "Открыть в разделённой панели"
 msgid "Open in tab"
 msgstr "Открыть во вкладке"
 
-msgid "Open in Tasks"
-msgstr "Открыть в задачах"
-
 msgid "Open in your browser"
 msgstr "Открыть в браузере"
 
@@ -9970,9 +9447,6 @@ msgstr "Открыть задачу на GitHub"
 
 msgid "Open issue in Linear"
 msgstr "Открыть задачу в Linear"
-
-msgid "Open link"
-msgstr "Открыть ссылку"
 
 msgid "Open Link as New Split"
 msgstr "Открыть ссылку в новой панели"
@@ -10309,9 +9783,6 @@ msgstr "Вывод"
 msgid "Output truncated"
 msgstr "Вывод обрезан"
 
-msgid "Outside these hours, channels do not notify you."
-msgstr "Вне этих часов каналы вас не уведомляют."
-
 msgid "Over {limit}"
 msgstr "Больше {limit}"
 
@@ -10445,9 +9916,6 @@ msgstr "Приостановить"
 msgid "Pause automation"
 msgstr "Приостановить автоматизацию"
 
-msgid "Pause notifications"
-msgstr "Приостановить уведомления"
-
 msgid "Paused"
 msgstr "Приостановлена"
 
@@ -10460,10 +9928,6 @@ msgstr "{name} ({size} ГБ) приостановлен, чтобы Mac оста
 
 msgid "Paused to keep the Mac usable"
 msgstr "Приостановлено, чтобы Mac оставался рабочим"
-
-#. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
-msgid "Paused until {0}"
-msgstr "Приостановлено до {0}"
 
 msgid "Paused when Organon closed"
 msgstr "Приостановлено при закрытии Organon"
@@ -10780,14 +10244,8 @@ msgstr "Приоритет"
 msgid "Priority support"
 msgstr "Приоритетная поддержка"
 
-msgid "Private"
-msgstr "Приватный"
-
 msgid "Private network"
 msgstr "Частная сеть"
-
-msgid "Private: only specific people"
-msgstr "Закрытый: только определённые люди"
 
 msgid "Pro"
 msgstr "Pro"
@@ -10932,14 +10390,8 @@ msgstr "Провайдер"
 msgid "Providers"
 msgstr "Провайдеры"
 
-msgid "Public"
-msgstr "Публичный"
-
 msgid "Public leaderboard"
 msgstr "Публичный рейтинг"
-
-msgid "Public: anyone in <0>{organizationName}</0>"
-msgstr "Открытый: все в <0>{organizationName}</0>"
 
 msgid "Publish new versions, rename and share"
 msgstr "Публиковать новые версии, переименовывать и делиться"
@@ -11118,9 +10570,6 @@ msgstr "Достучитесь до этого Mac откуда угодно ч�
 msgid "Reachable again"
 msgstr "Снова доступен"
 
-msgid "React with {name}"
-msgstr "Отреагировать {name}"
-
 msgid "Read"
 msgstr "Прочитано"
 
@@ -11145,9 +10594,6 @@ msgstr "Просматривать и изменять ваши данные н�
 
 msgid "Read and plan without changing anything"
 msgstr "Читать и планировать, ничего не меняя"
-
-msgid "Read and post messages"
-msgstr "Читать и писать сообщения"
 
 msgid "Read announcement"
 msgstr "Читать анонс"
@@ -11179,12 +10625,6 @@ msgstr "Чтение локальной статистики…"
 
 msgid "Reading…"
 msgstr "Чтение…"
-
-msgid "Reads and posts"
-msgstr "Читает и пишет"
-
-msgid "Ready"
-msgstr "Готов"
 
 msgid "Ready for review"
 msgstr "Готово к ревью"
@@ -11305,18 +10745,6 @@ msgstr "Переустановить {name}"
 msgid "Reject"
 msgstr "Отклонить"
 
-msgid "rejoined {channel} by invitation from {inviter}, along with {others}."
-msgstr "снова присоединился(-ась) к {channel} по приглашению пользователя {inviter}, как и {others}."
-
-msgid "rejoined {channel} by invitation from {inviter}."
-msgstr "снова присоединился(-ась) к {channel} по приглашению пользователя {inviter}."
-
-msgid "rejoined {channel}, along with {others}."
-msgstr "снова присоединился(-ась) к {channel}, как и {others}."
-
-msgid "rejoined {channel}."
-msgstr "снова присоединился(-ась) к {channel}."
-
 msgid "Relative path copied"
 msgstr "Относительный путь скопирован"
 
@@ -11425,9 +10853,6 @@ msgstr "Удалить вложение"
 
 msgid "Remove filter"
 msgstr "Убрать фильтр"
-
-msgid "Remove from channel"
-msgstr "Удалить из канала"
 
 msgid "Remove from favorites"
 msgstr "Удалить из избранного"
@@ -11571,9 +10996,6 @@ msgstr "Переименовать сессию"
 msgid "rename the branch"
 msgstr "переименовать ветку"
 
-msgid "Rename this channel"
-msgstr "Переименовать канал"
-
 msgid "Rename workspace"
 msgstr "Переименовать рабочую область"
 
@@ -11611,12 +11033,6 @@ msgstr "Повторное открытие…"
 msgid "reorder agents"
 msgstr "изменить порядок агентов"
 
-msgid "Repeat"
-msgstr "Повтор"
-
-msgid "Repeat routine"
-msgstr "Повторять рутину"
-
 msgid "Replace"
 msgstr "Заменить"
 
@@ -11635,32 +11051,17 @@ msgstr "В {where} заменено файлов: {replaced}"
 msgid "Replaced 1 file in {where}"
 msgstr "В {where} заменён 1 файл"
 
-msgid "Replied to your DM"
-msgstr "Ответил(а) на ваше личное сообщение"
-
 msgid "Reply"
 msgstr "Ответить"
 
 msgid "Reply all"
 msgstr "Ответить всем"
 
-msgid "Reply in thread"
-msgstr "Ответить в ветке"
-
 msgid "Reply to thread…"
 msgstr "Ответить в ветке…"
 
-msgid "Reply…"
-msgstr "Ответить…"
-
-msgid "Replying in a thread"
-msgstr "Отвечает в ветке"
-
 msgid "Replying to {replyingTo}"
 msgstr "Ответ для {replyingTo}"
-
-msgid "Replying to a DM"
-msgstr "Отвечает на личное сообщение"
 
 msgid "repo"
 msgstr "репозиторий"
@@ -11772,9 +11173,6 @@ msgstr "Сброс через {countdown} · {absolute}"
 
 msgid "Resets now"
 msgstr "Сброс сейчас"
-
-msgid "Resize panel"
-msgstr "Изменить размер панели"
 
 msgid "Resolve all"
 msgstr "Закрыть все"
@@ -11954,9 +11352,6 @@ msgstr "Продолжить после сброса"
 msgid "Resume automation"
 msgstr "Возобновить автоматизацию"
 
-msgid "Resume notifications"
-msgstr "Возобновить уведомления"
-
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "Возобновление {0}…"
@@ -12064,10 +11459,6 @@ msgstr "Роль"
 msgid "Role changed to {newRoleName}"
 msgstr "Роль изменена на {newRoleName}"
 
-#. placeholder {0}: member.name
-msgid "Role for {0}"
-msgstr "Роль для {0}"
-
 msgid "Role reset to default"
 msgstr "Роль сброшена к значениям по умолчанию"
 
@@ -12092,17 +11483,8 @@ msgstr "Направьте {label} через провайдера, которо
 msgid "Routine not found"
 msgstr "Рутина не найдена"
 
-msgid "Routine options"
-msgstr "Параметры рутины"
-
-msgid "Routines"
-msgstr "Регулярные задачи"
-
 msgid "Row actions"
 msgstr "Действия со строкой"
-
-msgid "Rule"
-msgstr "Правило"
 
 msgid "Run"
 msgstr "Запустить"
@@ -12217,9 +11599,6 @@ msgstr "Запускает локальную команду на вашей м�
 msgid "Runs appear here once an automation fires."
 msgstr "Запуски появятся здесь, как только сработает автоматизация."
 
-msgid "Runs in"
-msgstr "Где работает"
-
 msgid "Runs inside the Organon app on that device, so updating it means updating the app there."
 msgstr "Работает внутри приложения Organon на том устройстве, поэтому для обновления нужно обновить приложение там."
 
@@ -12261,9 +11640,6 @@ msgstr "Сохранить и продолжить"
 
 msgid "Save as view"
 msgstr "Сохранить как вид"
-
-msgid "Save Changes"
-msgstr "Сохранить изменения"
 
 msgid "Save edits"
 msgstr "Сохранить правки"
@@ -12361,9 +11737,6 @@ msgstr "Поиск среди {0} сайтов…"
 
 msgid "Search all chats…"
 msgstr "Искать во всех чатах…"
-
-msgid "Search all emoji"
-msgstr "Искать все эмодзи"
 
 msgid "Search and open files in the current workspace"
 msgstr "Найти и открыть файлы в текущей рабочей области"
@@ -12467,9 +11840,6 @@ msgstr "Поиск пул-реквестов…"
 msgid "Search repositories..."
 msgstr "Поиск репозиториев..."
 
-msgid "Search results"
-msgstr "Результаты поиска"
-
 msgid "Search reviewers…"
 msgstr "Поиск рецензентов…"
 
@@ -12499,9 +11869,6 @@ msgstr "Искать текст в diff изменений"
 
 msgid "Search text in the rendered file viewer"
 msgstr "Искать текст в просмотрщике файлов"
-
-msgid "Search threads and tasks"
-msgstr "Поиск веток и задач"
 
 msgid "Search triggers..."
 msgstr "Поиск триггеров..."
@@ -12777,12 +12144,6 @@ msgstr "Сессии"
 msgid "Sessions · top {0} by cost"
 msgstr "Сессии · топ {0} по стоимости"
 
-msgid "Set a notification schedule"
-msgstr "Задать расписание уведомлений"
-
-msgid "Set channel…"
-msgstr "Выбрать канал…"
-
 #. placeholder {0}: color.name
 msgid "Set color to {0}"
 msgstr "Установить цвет {0}"
@@ -12847,9 +12208,6 @@ msgstr "Настройка остановлена. Причина указана
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Подключено несколько аккаунтов GitHub. Выберите, какой отключить, в веб-приложении или обновите CLI."
-
-msgid "Shape"
-msgstr "Форма"
 
 msgid "shapes or form controls"
 msgstr "фигуры или элементы управления формы"
@@ -13011,9 +12369,6 @@ msgstr "Показывать «Сообщения» на боковой пане
 
 msgid "Show more"
 msgstr "Показать больше"
-
-msgid "Show older"
-msgstr "Показать более ранние"
 
 msgid "Show on Sidebar"
 msgstr "Показать на боковой панели"
@@ -13215,9 +12570,6 @@ msgstr "Навыки"
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Навыки поставляются с плагином Organon и автоматически поддерживаются в актуальном состоянии во всех ваших агентах. Нажмите на навык, чтобы посмотреть его."
 
-msgid "Skin Tone"
-msgstr "Оттенок кожи"
-
 msgid "Skip"
 msgstr "Пропустить"
 
@@ -13257,9 +12609,6 @@ msgstr "срезы"
 msgid "Slug"
 msgstr "Slug"
 
-msgid "Smileys & People"
-msgstr "Смайлики и люди"
-
 msgid "Snapshot the worktree before and after each chat turn, so its card lists every changed file, shell edits included, and can undo them. Each prompt waits for its snapshot first."
 msgstr "Делать снимок worktree до и после каждого хода чата, чтобы его карточка показывала каждый изменённый файл, включая правки из оболочки, и могла их отменить. Каждый промпт сначала ждёт свой снимок."
 
@@ -13288,13 +12637,6 @@ msgstr "Некоторые элементы из v1 не перенесены"
 msgid "Some v1 work needs your attention"
 msgstr "Часть вашей работы из v1 требует внимания"
 
-msgid "someone"
-msgstr "кто-то"
-
-msgid "Someone"
-msgstr "Кто-то"
-
-msgctxt "reaction tooltip"
 msgid "Someone"
 msgstr "Кто-то"
 
@@ -13549,12 +12891,6 @@ msgstr "Остаётся загруженным, поэтому сообщени
 msgid "Steer"
 msgstr "Направить"
 
-msgid "Step 1 of 2"
-msgstr "Шаг 1 из 2"
-
-msgid "Step 2 of 2"
-msgstr "Шаг 2 из 2"
-
 msgid "Steps per prompt"
 msgstr "Шагов на промпт"
 
@@ -13686,9 +13022,6 @@ msgstr "Ограничение частоты обращений в поддер
 msgid "Support the project with a GitHub star"
 msgstr "Поддержите проект звездой на GitHub"
 
-msgid "Surprise me"
-msgstr "Удиви меня"
-
 msgid "Switch account"
 msgstr "Сменить аккаунт"
 
@@ -13786,9 +13119,6 @@ msgstr "Сменить рабочую область"
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Переход на {nextPlanName} {0}."
 
-msgid "Symbols"
-msgstr "Символы"
-
 msgid "Sync issues bidirectionally with Linear."
 msgstr "Двусторонняя синхронизация задач с Linear."
 
@@ -13851,12 +13181,6 @@ msgstr "Занят"
 
 msgid "Takes effect in new agent sessions."
 msgstr "Вступает в силу в новых сессиях агентов."
-
-msgid "Taking a look…"
-msgstr "Смотрю…"
-
-msgid "Talk to it"
-msgstr "Связаться"
 
 msgctxt "project date"
 msgid "Target"
@@ -14292,9 +13616,6 @@ msgstr "Заголовок отображается везде, где указ�
 msgid "The update can also:"
 msgstr "После обновления расширение также сможет:"
 
-msgid "The very beginning"
-msgstr "Самое начало"
-
 msgid "The workspace is not ready yet. Try again."
 msgstr "Рабочая область ещё не готова. Повторите."
 
@@ -14464,9 +13785,6 @@ msgstr "Это занимает больше времени, чем обычно
 msgid "This is taking longer than usual. The workspace may already be ready. Reloading can pick it up."
 msgstr "Это занимает больше времени, чем обычно. Возможно, рабочая область уже готова. Перезагрузка может её подхватить."
 
-msgid "This is the very beginning of the {name} channel."
-msgstr "Это самое начало канала {name}."
-
 msgid "This issue link is invalid."
 msgstr "Эта ссылка на задачу недействительна."
 
@@ -14490,9 +13808,6 @@ msgstr "Этот размер машины недоступен для ваше�
 
 msgid "This message is too long"
 msgstr "Сообщение слишком длинное"
-
-msgid "This message was deleted"
-msgstr "Это сообщение удалено"
 
 msgid "This model isn't available"
 msgstr "Эта модель недоступна"
@@ -14663,9 +13978,6 @@ msgstr "#{prNumber} будет объединён в {base} с помощью re
 msgid "This will merge #{prNumber} into {base} using squash."
 msgstr "#{prNumber} будет объединён в {base} с помощью squash."
 
-msgid "This will permanently delete the routine and stop future runs."
-msgstr "Рутина будет удалена навсегда, а будущие запуски остановлены."
-
 msgid "This will permanently delete this file. This action cannot be undone."
 msgstr "Это безвозвратно удалит этот файл. Действие нельзя отменить."
 
@@ -14714,38 +14026,20 @@ msgstr "Тщательные рассуждения"
 msgid "Thought for a few seconds"
 msgstr "Думал несколько секунд"
 
-msgid "Thread"
-msgstr "Ветка"
-
-msgid "Thread in #{channelName}"
-msgstr "Ветка в #{channelName}"
-
 msgid "Thread not found"
 msgstr "Ветка обсуждения не найдена"
 
 msgid "threaded comments"
 msgstr "цепочки примечаний"
 
-msgid "Threads"
-msgstr "Ветки"
-
 msgid "Threshold"
 msgstr "Порог"
-
-msgid "Time"
-msgstr "Время"
-
-msgid "Time zone"
-msgstr "Часовой пояс"
 
 msgid "Tip"
 msgstr "Совет"
 
 msgid "Title"
 msgstr "Название"
-
-msgid "to"
-msgstr "до"
 
 msgid "To"
 msgstr "Куда"
@@ -14881,9 +14175,6 @@ msgstr "Расшифровка"
 
 msgid "Transcribing…"
 msgstr "Расшифровка…"
-
-msgid "Travel & Places"
-msgstr "Путешествия и места"
 
 msgid "Tree view"
 msgstr "Вид дерева"
@@ -15057,9 +14348,6 @@ msgstr "Отменить изменения файлов в этой карто�
 msgid "Undo the last archived workspace or closed chats"
 msgstr "Отменить последнюю архивацию рабочей области или закрытие чатов"
 
-msgid "Unfollow thread"
-msgstr "Отписаться от ветки"
-
 msgid "Ungroup"
 msgstr "Убрать из группы"
 
@@ -15137,9 +14425,6 @@ msgstr "Без ограничений"
 msgid "Unlink task"
 msgstr "Отвязать задачу"
 
-msgid "Unmute channel"
-msgstr "Включить уведомления канала"
-
 msgid "Unmute notifications"
 msgstr "Включить уведомления"
 
@@ -15185,12 +14470,6 @@ msgstr "Не проиндексировано"
 #. placeholder {0}: item.kind
 msgid "Unsupported item \"{0}\""
 msgstr "Неподдерживаемый элемент «{0}»"
-
-msgid "Until I open the app"
-msgstr "Пока я не открою приложение"
-
-msgid "Until tomorrow"
-msgstr "До завтра"
 
 msgid "Untitled"
 msgstr "Без названия"
@@ -15519,9 +14798,6 @@ msgstr "Посмотреть {name}"
 msgid "View all"
 msgstr "Смотреть все"
 
-msgid "View all members of this channel"
-msgstr "Показать всех участников канала"
-
 #. placeholder {0}: comment.authorLogin
 msgid "View comment by {0}"
 msgstr "Посмотреть комментарий от {0}"
@@ -15544,9 +14820,6 @@ msgstr "Название вида"
 msgid "View on GitHub"
 msgstr "Посмотреть на GitHub"
 
-msgid "View profile"
-msgstr "Открыть профиль"
-
 msgid "View stack {stackNumber}, pull request {position} of {size}"
 msgstr "Открыть стек {stackNumber}, пул-реквест {position} из {size}"
 
@@ -15559,9 +14832,6 @@ msgstr "Посмотреть использование"
 msgctxt "stack layer"
 msgid "Viewing"
 msgstr "Открыт"
-
-msgid "Visibility"
-msgstr "Видимость"
 
 msgid "Volume"
 msgstr "Громкость"
@@ -15604,18 +14874,6 @@ msgstr "предупреждение"
 
 msgid "Warning"
 msgstr "Предупреждение"
-
-msgid "was added to {channel} by {inviter}, along with {others}."
-msgstr "добавлен(а) в {channel} пользователем {inviter}, как и {others}."
-
-msgid "was added to {channel} by {inviter}."
-msgstr "добавлен(а) в {channel} пользователем {inviter}."
-
-msgid "was added to this conversation by {inviter}."
-msgstr "добавлен(а) в эту беседу пользователем {inviter}."
-
-msgid "was removed from this conversation by {inviter}."
-msgstr "удалён(а) из этой беседы пользователем {inviter}."
 
 msgid "We check it with the provider before we save it."
 msgstr "Мы проверим его у провайдера перед сохранением."
@@ -15707,9 +14965,6 @@ msgstr "Что нужно сделать?"
 msgid "What general access allows"
 msgstr "Что разрешает общий доступ"
 
-msgid "What it does"
-msgstr "Чем занимается"
-
 msgid "What should run automatically?"
 msgstr "Что должно запускаться автоматически?"
 
@@ -15727,9 +14982,6 @@ msgstr "Того, к чему они были написаны, больше н�
 
 msgid "What would you like to know?"
 msgstr "Что вы хотите узнать?"
-
-msgid "When a channel notifies you"
-msgstr "Когда канал вас уведомляет"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Если при пробуждении у аккаунта кеша больше этого, сначала очищается кеш. Вход и чаты сохраняются."
@@ -15798,9 +15050,6 @@ msgstr "В работе {0} мин {1} с"
 
 msgid "Working for {seconds}s"
 msgstr "В работе {seconds} с"
-
-msgid "Working on a mention"
-msgstr "Работает над упоминанием"
 
 msgid "workspace"
 msgstr "рабочая область"
@@ -15942,10 +15191,6 @@ msgstr "вы"
 msgid "You"
 msgstr "Вы"
 
-msgctxt "reaction tooltip"
-msgid "You"
-msgstr "Вы"
-
 msgid "You appear to be offline"
 msgstr "Похоже, вы офлайн"
 
@@ -15991,9 +15236,6 @@ msgstr "Вы не можете покинуть организацию, так �
 msgid "You control the access"
 msgstr "Вы контролируете доступ"
 
-msgid "You created this channel on {created}."
-msgstr "Вы создали этот канал {created}."
-
 msgid "You declined the {plugin} authorization request."
 msgstr "Вы отклонили запрос на авторизацию {plugin}."
 
@@ -16002,9 +15244,6 @@ msgstr "У вас нет доступа к этому хосту"
 
 msgid "You don't have permission to remove this member"
 msgstr "У вас нет прав удалить этого участника"
-
-msgid "You mentioned {names}, but they're not in #{channelName}. Add them to the channel?"
-msgstr "Вы упомянули {names}, но их нет в #{channelName}. Добавить их в канал?"
 
 msgid "You need to be part of an organization to use integrations."
 msgstr "Чтобы пользоваться интеграциями, нужно состоять в организации."
@@ -16051,9 +15290,6 @@ msgstr "Вы вошли в систему"
 
 msgid "You're up to date!"
 msgstr "У вас последняя версия!"
-
-msgid "You're viewing #{channelName}"
-msgstr "Вы просматриваете #{channelName}"
 
 msgid "Your account is managed by your organization. Contact your admin to create a new organization."
 msgstr "Вашим аккаунтом управляет ваша организация. Обратитесь к администратору, чтобы создать новую организацию."

@@ -143,14 +143,6 @@ msgstr "{0, plural, one {#件の履歴} other {#件の履歴}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#件のログイン情報} other {#件のログイン情報}}"
 
-#. placeholder {0}: thread.unreadCount
-msgid "{0, plural, one {# new reply} other {# new replies}}"
-msgstr "{0, plural, other {# 件の新しい返信}}"
-
-#. placeholder {0}: actorIds.length
-msgid "{0, plural, one {# other} other {# others}}"
-msgstr "{0, plural, other {他 # 人}}"
-
 #. placeholder {0}: summary.pending
 msgid "{0, plural, one {# pending} other {# pending}}"
 msgstr "{0, plural, one {#件保留中} other {#件保留中}}"
@@ -167,11 +159,6 @@ msgstr "{0, plural, one {#件のプロジェクトを選択中。} other {#件�
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, other {# 件のプルリクエスト}}"
-
-#. placeholder {0}: data.replies.length
-#. placeholder {0}: message.replyCount
-msgid "{0, plural, one {# reply} other {# replies}}"
-msgstr "{0, plural, other {# 件の返信}}"
 
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# repository} other {# repositories}}"
@@ -341,10 +328,6 @@ msgstr "{0} の分岐"
 msgid "{0} cannot be signed in this way yet."
 msgstr "{0}はまだこの方法ではサインインできません。"
 
-#. placeholder {0}: creator.name
-msgid "{0} created this channel on {created}."
-msgstr "{0} が {created} にこのチャンネルを作成しました。"
-
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: variables.name
 msgid "{0} disabled"
@@ -417,10 +400,6 @@ msgstr "{1}件中{0}件のチェックが実行中です"
 #. placeholder {0}: issues.length
 msgid "{0} of {totalCount}"
 msgstr "{totalCount}件中{0}件目"
-
-#. placeholder {0}: creator.name
-msgid "{0} on {created}"
-msgstr "{0}（{created}）"
 
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
@@ -592,9 +571,6 @@ msgstr "{count, plural, one {#件のコメント} other {#件のコメント}}"
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {#件のファイル} other {#件のファイル}}"
 
-msgid "{count, plural, one {# new message} other {# new messages}}"
-msgstr "{count, plural, other {# 件の新着メッセージ}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {#件の検索} other {#件の検索}}"
 
@@ -742,9 +718,6 @@ msgstr "{formerName} は {productName} になりました！"
 
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} が使用上限に達したため、このチャットはここで続きます。"
-
-msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
-msgstr "{hidden, plural, other {さらに # 件の返信を表示}}"
 
 msgid "{hidden, plural, one {Show # reply} other {Show # replies}}"
 msgstr "{hidden, plural, one {#件の返信を表示} other {#件の返信を表示}}"
@@ -1049,30 +1022,6 @@ msgstr "{size} トークン中 {used}"
 msgid "{used} used"
 msgstr "{used} 使用済み"
 
-msgid "{user} and {others} joined and left."
-msgstr "{user} と {others} が参加して退出しました。"
-
-msgid "{user} and {others} joined."
-msgstr "{user} と {others} が参加しました。"
-
-msgid "{user} and {others} left."
-msgstr "{user} と {others} が退出しました。"
-
-msgid "{user} and {others} rejoined."
-msgstr "{user} と {others} が再参加しました。"
-
-msgid "{user} joined and left."
-msgstr "{user} が参加して退出しました。"
-
-msgid "{user} joined."
-msgstr "{user} が参加しました。"
-
-msgid "{user} left."
-msgstr "{user} が退出しました。"
-
-msgid "{user} rejoined."
-msgstr "{user} が再参加しました。"
-
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} の上限: {percent} 使用済み"
 
@@ -1133,9 +1082,6 @@ msgstr "⇧クリック"
 
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0>はこのシステムにインストールされていません。次に利用可能なフォントにフォールバックします。"
-
-msgid "<0>{who}</0> reacted with {shortcode}"
-msgstr "<0>{who}</0> が {shortcode} でリアクションしました"
 
 msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
 msgstr "<0>~/.claude/.credentials.json</0> または <1>apiKeyHelper</1>"
@@ -1237,9 +1183,6 @@ msgstr "ゲートウェイは API キーでサインインします。"
 msgid "A host must have at least one owner."
 msgstr "ホストには少なくとも1人のオーナーが必要です。"
 
-msgid "a message from {authorName}"
-msgstr "{authorName}からのメッセージ"
-
 msgid "A new version of Organon is required to continue. Please update to the latest version."
 msgstr "続行するには新しいバージョンのOrganonが必要です。最新バージョンに更新してください。"
 
@@ -1286,18 +1229,11 @@ msgstr "タスクキーは英字で始まる 1〜5 文字の英数字です。"
 msgid "a teammate"
 msgstr "チームメンバー"
 
-#. placeholder {0}: routine.room.name
-msgid "A thread in #{0}"
-msgstr "#{0} のスレッド"
-
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織の一意の識別子(名前から自動生成)"
 
 msgid "Aa"
 msgstr "Aa"
-
-msgid "About"
-msgstr "会社概要"
 
 msgid "About {displayName}"
 msgstr "{displayName}について"
@@ -1365,9 +1301,6 @@ msgstr "アクティブなセッション"
 msgid "Active, {memoryMb} MB"
 msgstr "アクティブ、{memoryMb} MB"
 
-msgid "Activities"
-msgstr "アクティビティ"
-
 msgid "Activity"
 msgstr "アクティビティ"
 
@@ -1393,9 +1326,6 @@ msgstr "{name} を追加"
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber} をマージキューに追加しますか?"
-
-msgid "Add a description"
-msgstr "説明を追加"
 
 msgid "Add a description…"
 msgstr "説明を追加…"
@@ -1451,9 +1381,6 @@ msgstr "コマンドを追加"
 msgid "Add custom audio"
 msgstr "カスタム音声を追加"
 
-msgid "Add Description"
-msgstr "説明を追加"
-
 msgid "Add description..."
 msgstr "説明を追加..."
 
@@ -1468,9 +1395,6 @@ msgstr "ファイルやアプリなどを追加(@)"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Gmail、Yahoo、独自ドメインのメールを追加できます。Organon はウェブページを開いたままにせず、バックグラウンドで新着メールを確認します。"
-
-msgid "Add instructions"
-msgstr "指示を追加"
 
 #. placeholder {0}: issue.issueNumber
 msgid "Add issue #{0} to workspace"
@@ -1497,9 +1421,6 @@ msgstr "ユーザーを追加"
 msgid "Add people or teams by name or email"
 msgstr "名前またはメールアドレスでユーザーやチームを追加"
 
-msgid "Add People to Channel"
-msgstr "チャンネルにメンバーを追加"
-
 msgid "Add photos or files"
 msgstr "写真やファイルを追加"
 
@@ -1518,9 +1439,6 @@ msgstr "プロンプトを追加 例: $sentryでクラッシュを探す"
 msgid "Add provider"
 msgstr "プロバイダーを追加"
 
-msgid "Add reaction…"
-msgstr "リアクションを追加…"
-
 msgid "Add repository"
 msgstr "リポジトリを追加"
 
@@ -1535,9 +1453,6 @@ msgstr "スタックをマージキューに追加"
 
 msgid "Add tag…"
 msgstr "タグを追加…"
-
-msgid "Add task"
-msgstr "タスクを追加"
 
 msgid "Add tax ID"
 msgstr "税IDを追加"
@@ -1557,12 +1472,6 @@ msgstr "/automation のプロンプトをメッセージに戻しますか？"
 msgid "Add the repositories in {folderName}?"
 msgstr "{folderName} 内のリポジトリを追加しますか？"
 
-msgid "Add them"
-msgstr "追加する"
-
-msgid "Add to channel"
-msgstr "チャンネルに追加"
-
 msgid "Add to Dictionary"
 msgstr "辞書に追加"
 
@@ -1580,9 +1489,6 @@ msgstr "キューに追加"
 
 msgid "Add to workspace"
 msgstr "ワークスペースに追加"
-
-msgid "Add what it does"
-msgstr "役割を追加"
 
 msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
 msgstr "WhatsApp、Telegram、Google Chat を追加できます。それぞれウェブ版を開き、ブラウザと同じように一度ログインするだけです。"
@@ -1763,14 +1669,8 @@ msgstr "すべてのラベル"
 msgid "All mail"
 msgstr "すべてのメール"
 
-msgid "All messages"
-msgstr "すべてのメッセージ"
-
 msgid "All models"
 msgstr "すべてのモデル"
-
-msgid "All new messages"
-msgstr "すべての新着メッセージ"
 
 msgid "All of the organization's data will be permanently deleted. This cannot be undone."
 msgstr "組織のすべてのデータが完全に削除されます。この操作は元に戻せません。"
@@ -1874,33 +1774,6 @@ msgstr "ローカルブランチも削除"
 msgid "Also delete local branches"
 msgstr "ローカルブランチも削除"
 
-msgid "Also edit the channel and its members"
-msgstr "チャンネルとメンバーも編集できます"
-
-msgid "Also, {user} and {others} joined and left."
-msgstr "また、{user} と {others} が参加して退出しました。"
-
-msgid "Also, {user} and {others} joined."
-msgstr "また、{user} と {others} が参加しました。"
-
-msgid "Also, {user} and {others} left."
-msgstr "また、{user} と {others} が退出しました。"
-
-msgid "Also, {user} and {others} rejoined."
-msgstr "また、{user} と {others} が再参加しました。"
-
-msgid "Also, {user} joined and left."
-msgstr "また、{user} が参加して退出しました。"
-
-msgid "Also, {user} joined."
-msgstr "また、{user} が参加しました。"
-
-msgid "Also, {user} left."
-msgstr "また、{user} が退出しました。"
-
-msgid "Also, {user} rejoined."
-msgstr "また、{user} が再参加しました。"
-
 msgid "Always on"
 msgstr "常にオン"
 
@@ -1924,9 +1797,6 @@ msgstr "アップデートをインストールする準備ができました。
 
 msgid "and {more} more"
 msgstr "ほか {more} 件"
-
-msgid "Animals & Nature"
-msgstr "動物と自然"
 
 msgid "Animate the active terminal cursor."
 msgstr "アクティブなターミナルカーソルをアニメーションします。"
@@ -1954,12 +1824,6 @@ msgstr "パスワードなど、下のターミナルでの質問に答えてく
 
 msgid "Answered"
 msgstr "回答済み"
-
-msgid "Answered {who} in #{channel}"
-msgstr "#{channel} で {who} に回答しました"
-
-msgid "Answered you in #{channel}"
-msgstr "#{channel} であなたに回答しました"
 
 msgid "Anthropic rejected this API key."
 msgstr "AnthropicがこのAPIキーを拒否しました。"
@@ -2091,18 +1955,8 @@ msgstr "アーカイブ"
 msgid "Archive {environmentName}?"
 msgstr "{environmentName} をアーカイブしますか？"
 
-msgid "Archive {name}?"
-msgstr "{name} をアーカイブしますか？"
-
-#. placeholder {0}: channel.name
-msgid "Archive #{0}?"
-msgstr "#{0} をアーカイブしますか？"
-
 msgid "Archive automation"
 msgstr "オートメーションをアーカイブ"
-
-msgid "Archive channel"
-msgstr "チャンネルをアーカイブ"
 
 msgid "Archive environment"
 msgstr "環境をアーカイブ"
@@ -2344,9 +2198,6 @@ msgstr "自分のレビュー待ち"
 msgid "Awaiting review from you or your team"
 msgstr "自分またはチームのレビュー待ち"
 
-msgid "Away"
-msgstr "離席中"
-
 msgid "Back"
 msgstr "戻る"
 
@@ -2473,9 +2324,6 @@ msgstr "太字"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "購入済み GB 時間の残り: {prepaid}"
-
-msgid "Bounce the Dock icon"
-msgstr "Dockアイコンを弾ませる"
 
 msgid "Branch"
 msgstr "ブランチ"
@@ -2634,9 +2482,6 @@ msgstr "編集可"
 
 msgid "Can merge without conflicts"
 msgstr "コンフリクトなしでマージできます"
-
-msgid "Can only be viewed or joined by invitation"
-msgstr "招待された人のみ表示・参加できます"
 
 msgid "Can view"
 msgstr "閲覧可"
@@ -2834,26 +2679,8 @@ msgstr "変更を保存しました"
 msgid "Changing..."
 msgstr "変更中..."
 
-msgid "Channel"
-msgstr "チャンネル"
-
-msgid "Channel details"
-msgstr "チャンネルの詳細"
-
-msgid "Channel Manager"
-msgstr "チャンネル管理者"
-
-msgid "Channel name"
-msgstr "チャンネル名"
-
 msgid "Channel not found"
 msgstr "チャンネルが見つかりません"
-
-msgid "Channel options"
-msgstr "チャンネルのオプション"
-
-msgid "Channels"
-msgstr "チャンネル"
 
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "購入した GB 時間が少なくなると、保存済みのカードに追加の GB 時間を請求します。"
@@ -3018,9 +2845,6 @@ msgstr "アプリ内ブラウザから消去する項目を選択してくださ
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "コメント、デザインモード、Pages から起動したエージェントを開く場所を選択します。"
 
-msgid "Choose your default skin tone"
-msgstr "デフォルトの肌の色を選択"
-
 msgid "Choosing this removes any credential saved here for {label}."
 msgstr "これを選ぶと、ここに保存されている {label} の認証情報は削除されます。"
 
@@ -3163,9 +2987,6 @@ msgstr "{displayName}を閉じる"
 msgid "Close {label}"
 msgstr "{label} を閉じる"
 
-msgid "Close {label} tab"
-msgstr "{label} タブを閉じる"
-
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "#{0}をクローズしますか?"
@@ -3219,9 +3040,6 @@ msgstr "現在のワークスペースを閉じるか削除する"
 msgid "Close other apps using the microphone"
 msgstr "マイクを使用中の他のアプリを閉じてください"
 
-msgid "Close other tabs"
-msgstr "他のタブを閉じる"
-
 msgid "Close Others"
 msgstr "他を閉じる"
 
@@ -3261,9 +3079,6 @@ msgstr "タブを閉じる"
 
 msgid "Close Tab"
 msgstr "タブを閉じる"
-
-msgid "Close tabs to the right"
-msgstr "右側のタブを閉じる"
 
 msgid "Close terminal"
 msgstr "ターミナルを閉じる"
@@ -3610,9 +3425,6 @@ msgstr "コネクタにはリスクがあります"
 msgid "Consider alternatives"
 msgstr "代替案を検討して"
 
-msgid "Contact information"
-msgstr "連絡先"
-
 msgid "Contact Us"
 msgstr "お問い合わせ"
 
@@ -3791,9 +3603,6 @@ msgstr "リンクをコピー"
 msgid "Copy Link"
 msgstr "リンクをコピー"
 
-msgid "Copy link address"
-msgstr "リンクのアドレスをコピー"
-
 msgid "Copy Link Address"
 msgstr "リンクアドレスをコピー"
 
@@ -3812,9 +3621,6 @@ msgstr "Markdownをコピー"
 
 msgid "Copy message"
 msgstr "メッセージをコピー"
-
-msgid "Copy name"
-msgstr "名前をコピー"
 
 msgid "Copy on select"
 msgstr "選択でコピー"
@@ -4090,9 +3896,6 @@ msgstr "スキルを更新できませんでした"
 msgid "serverError.plugins.credentialUnverified"
 msgstr "認証情報を確認できませんでした: {reason}"
 
-msgid "Couldn't add them to the channel"
-msgstr "チャンネルに追加できませんでした"
-
 msgid "Couldn't add this repo"
 msgstr "このリポジトリを追加できませんでした"
 
@@ -4107,9 +3910,6 @@ msgstr "会話を分岐できませんでした"
 
 msgid "Couldn't change the memory"
 msgstr "メモリを変更できませんでした"
-
-msgid "Couldn't change the routine"
-msgstr "ルーティンを変更できませんでした"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "このメンバーの削除による影響を確認できませんでした"
@@ -4137,9 +3937,6 @@ msgstr "画像をコピーできませんでした"
 
 msgid "Couldn't create stack"
 msgstr "スタックを作成できませんでした"
-
-msgid "Couldn't create the channel"
-msgstr "チャンネルを作成できませんでした"
 
 msgid "Couldn't create workspace"
 msgstr "ワークスペースを作成できませんでした"
@@ -4187,9 +3984,6 @@ msgstr "コントリビューターを読み込めませんでした。ユーザ
 
 msgid "Couldn't load earlier messages. Retry"
 msgstr "以前のメッセージを読み込めませんでした。再試行"
-
-msgid "Couldn't load its activity"
-msgstr "アクティビティを読み込めませんでした"
 
 msgid "Couldn't load pages"
 msgstr "ページを読み込めませんでした"
@@ -4280,14 +4074,8 @@ msgstr "編集を保存できませんでした"
 msgid "Couldn't save the change"
 msgstr "変更を保存できませんでした"
 
-msgid "Couldn't save the Dev"
-msgstr "Devを保存できませんでした"
-
 msgid "Couldn't save the instructions for Claude"
 msgstr "Claudeへの指示を保存できませんでした"
-
-msgid "Couldn't save the routine"
-msgstr "ルーティンを保存できませんでした"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "選択を保存できませんでした。もう一度お試しください。"
@@ -4302,15 +4090,6 @@ msgid "Couldn't send comment"
 msgstr "コメントを送信できませんでした"
 
 msgid "Couldn't send reply"
-msgstr "返信を送信できませんでした"
-
-msgid "Couldn't send the message"
-msgstr "メッセージを送信できませんでした"
-
-msgid "Couldn't send the message. Attach the files again."
-msgstr "メッセージを送信できませんでした。ファイルをもう一度添付してください。"
-
-msgid "Couldn't send the reply"
 msgstr "返信を送信できませんでした"
 
 msgid "Couldn't send to agent"
@@ -4396,12 +4175,6 @@ msgstr "作成"
 
 msgid "Create \"{newLabel}\""
 msgstr "「{newLabel}」を作成"
-
-msgid "Create a channel"
-msgstr "チャンネルを作成"
-
-msgid "Create a Dev"
-msgstr "Devを作成"
 
 msgid "Create a new API key for external integrations like Claude Desktop or Claude Code."
 msgstr "Claude DesktopやClaude Codeなどの外部連携用に新しいAPIキーを作成します。"
@@ -4511,9 +4284,6 @@ msgstr "{0}を作成しました"
 msgid "Created {0} · Last used {1}"
 msgstr "作成 {0} · 最終使用 {1}"
 
-msgid "Created {created}"
-msgstr "{created} に作成"
-
 msgid "Created {createdAgo}"
 msgstr "{createdAgo}に作成"
 
@@ -4531,9 +4301,6 @@ msgstr "{createdDirs}件のフォルダを{where}に作成しました"
 
 msgid "Created 1 folder in {where}"
 msgstr "1件のフォルダを{where}に作成しました"
-
-msgid "Created by"
-msgstr "作成者"
 
 msgid "Created by <0/> · {createdAgo}"
 msgstr "作成者 <0/> · {createdAgo}"
@@ -4648,12 +4415,6 @@ msgstr "カスタムプロバイダー…"
 msgid "Custom themes"
 msgstr "カスタムテーマ"
 
-msgid "Customize"
-msgstr "カスタマイズ"
-
-msgid "Customize {devName}"
-msgstr "{devName} をカスタマイズ"
-
 msgid "Customize how Organon looks on your device"
 msgstr "デバイスでのOrganonの見た目をカスタマイズ"
 
@@ -4694,9 +4455,6 @@ msgstr "ダークテーマ"
 msgid "Dashboard password"
 msgstr "ダッシュボードのパスワード"
 
-msgid "Date"
-msgstr "日付"
-
 msgid "Date created"
 msgstr "作成日"
 
@@ -4705,9 +4463,6 @@ msgstr "日付: {when}"
 
 msgid "Day"
 msgstr "日"
-
-msgid "Day of the month"
-msgstr "日にち"
 
 msgid "Day One"
 msgstr "デイワン"
@@ -4723,9 +4478,6 @@ msgstr "デフォルト"
 
 msgid "Default"
 msgstr "デフォルト"
-
-msgid "Default ({fallback})"
-msgstr "デフォルト ({fallback})"
 
 msgid "Default branch"
 msgstr "デフォルトブランチ"
@@ -4768,7 +4520,6 @@ msgid "Delete “{title}”?"
 msgstr "「{title}」を削除しますか?"
 
 #. placeholder {0}: organization.name
-#. placeholder {0}: routine.title
 msgid "Delete {0}?"
 msgstr "{0}を削除しますか?"
 
@@ -4810,9 +4561,6 @@ msgstr "ホストを削除"
 msgid "Delete image"
 msgstr "画像を削除"
 
-msgid "Delete message"
-msgstr "メッセージを削除"
-
 msgid "Delete organization"
 msgstr "組織を削除"
 
@@ -4830,9 +4578,6 @@ msgstr "プロジェクトを削除…"
 
 msgid "Delete provider"
 msgstr "プロバイダーを削除"
-
-msgid "Delete routine"
-msgstr "ルーティンを削除"
 
 msgid "Delete script"
 msgstr "スクリプトを削除"
@@ -5010,9 +4755,6 @@ msgstr "現在地を検出する"
 msgid "Dev"
 msgstr "開発"
 
-msgid "Dev options"
-msgstr "Devのオプション"
-
 msgid "Developed by {author}"
 msgstr "開発元: {author}"
 
@@ -5027,9 +4769,6 @@ msgstr "デバイス: {selectedLabel}"
 
 msgid "Devices"
 msgstr "デバイス"
-
-msgid "Devs"
-msgstr "Devs"
 
 msgid "DevTools"
 msgstr "DevTools"
@@ -5066,9 +4805,6 @@ msgstr "個別チャットとグループ"
 
 msgid "Direct chats only"
 msgstr "個別チャットのみ"
-
-msgid "Direct messages"
-msgstr "ダイレクトメッセージ"
 
 msgid "Direct mode"
 msgstr "ダイレクトモード"
@@ -5327,9 +5063,6 @@ msgstr "例: Engineering"
 msgid "e.g. My cloud reviews"
 msgstr "例: クラウドのレビュー"
 
-msgid "e.g. plan-budget"
-msgstr "例: plan-budget"
-
 msgid "Each in its own new tab"
 msgstr "それぞれ新しいタブで"
 
@@ -5363,17 +5096,8 @@ msgstr "編集"
 msgid "Edit address"
 msgstr "アドレスを編集"
 
-msgid "Edit Channel Name"
-msgstr "チャンネル名を編集"
-
 msgid "Edit comment"
 msgstr "コメントを編集"
-
-msgid "Edit description"
-msgstr "説明を編集"
-
-msgid "Edit Description"
-msgstr "説明を編集"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "ファイルは確認なしで編集し、コマンドは事前に確認"
@@ -5386,9 +5110,6 @@ msgstr "メッセージを編集"
 
 msgid "Edit queued message"
 msgstr "キューのメッセージを編集"
-
-msgid "Edit routine"
-msgstr "ルーティンを編集"
 
 msgid "Edit Run Script"
 msgstr "実行スクリプトを編集"
@@ -5493,9 +5214,6 @@ msgstr "リモートアクセスを有効にし、Organonを起動したまま�
 msgid "Enable skill"
 msgstr "スキルを有効にする"
 
-msgid "End repeat"
-msgstr "繰り返しの終了"
-
 msgid "Ensure no regression"
 msgstr "デグレがないことを確認して"
 
@@ -5565,9 +5283,6 @@ msgstr "escで閉じる"
 msgid "esc to exit"
 msgstr "escで終了"
 
-msgid "Event"
-msgstr "イベント"
-
 msgid "Event triggered"
 msgstr "イベントトリガー"
 
@@ -5576,12 +5291,6 @@ msgstr "毎週{day}"
 
 msgid "Every {day} at {time}"
 msgstr "毎週{day} {time}"
-
-msgid "Every channel and thread you follow."
-msgstr "フォロー中のすべてのチャンネルとスレッド。"
-
-msgid "Every day"
-msgstr "毎日"
 
 msgid "Every file changed again since this turn, so nothing was undone."
 msgstr "このターンの後にすべてのファイルが再び変更されたため、何も取り消していません。"
@@ -5725,9 +5434,6 @@ msgstr "必要に応じて購入できる追加 GB 時間"
 
 msgid "Extra usage limit reached"
 msgstr "追加使用量の上限に達しました"
-
-msgid "Eyes"
-msgstr "目"
 
 msgid "failed"
 msgstr "失敗"
@@ -6247,9 +5953,6 @@ msgstr "チームを検索…"
 msgid "Find and fix a small bug"
 msgstr "小さなバグを見つけて修正"
 
-msgid "Find another reaction"
-msgstr "他のリアクションを探す"
-
 msgid "Find in Changes"
 msgstr "変更内を検索"
 
@@ -6274,9 +5977,6 @@ msgstr "このチャット内を検索"
 msgid "Find is not available for this page"
 msgstr "このページでは検索を使用できません"
 
-msgid "Find people and Devs"
-msgstr "メンバーと Dev を検索"
-
 msgid "Finder"
 msgstr "Finder"
 
@@ -6297,9 +5997,6 @@ msgstr "CIの失敗を修正"
 
 msgid "Fix findings"
 msgstr "指摘を修正"
-
-msgid "Flags"
-msgstr "旗"
 
 msgid "Flame"
 msgstr "炎"
@@ -6358,15 +6055,6 @@ msgstr "フォルダ表示"
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "新しいワークツリーにチェックアウトするフォルダを、リポジトリルートからの相対パスで1行に1つずつ。ルートのファイルは常に含まれます。空欄ですべてをチェックアウトします。"
 
-msgid "Follow thread"
-msgstr "スレッドをフォロー"
-
-msgid "Followed up with {who} in #{channel}"
-msgstr "#{channel} で {who} へのフォローアップを行いました"
-
-msgid "Followed up with you in #{channel}"
-msgstr "#{channel} であなたへのフォローアップを行いました"
-
 msgid "Font family"
 msgstr "フォントファミリー"
 
@@ -6375,18 +6063,6 @@ msgstr "フォントサイズ"
 
 msgid "Font weight"
 msgstr "フォントウェイト"
-
-msgid "Food & Drink"
-msgstr "食べ物と飲み物"
-
-msgid "For 1 hour"
-msgstr "1時間"
-
-msgid "For 2 hours"
-msgstr "2時間"
-
-msgid "For 30 minutes"
-msgstr "30分"
 
 msgid "For a project, open the importer to link it."
 msgstr "プロジェクトの場合は、インポーターを開いてリンクしてください。"
@@ -6469,9 +6145,6 @@ msgstr "誰でも無料"
 msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
 msgstr "50 ユーザーまで無料です。両方のコンピュータに Cloudflare One Client をインストールし、Zero Trust 組織に登録してください。"
 
-msgid "Frequently Used"
-msgstr "よく使う絵文字"
-
 msgid "From"
 msgstr "移動元"
 
@@ -6553,9 +6226,6 @@ msgstr "生成中..."
 msgid "Get an API key"
 msgstr "APIキーを取得"
 
-msgid "Get channel details"
-msgstr "チャンネルの詳細を表示"
-
 msgid "Get extensions"
 msgstr "拡張機能を入手"
 
@@ -6579,9 +6249,6 @@ msgstr "Proを最大限に活用する"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName}への招待が届きます"
-
-msgid "Getting Work Done"
-msgstr "仕事に役立つ"
 
 msgid "Git & worktrees"
 msgstr "Gitとワークツリー"
@@ -6821,9 +6488,6 @@ msgstr "サイドバーから非表示"
 msgid "Hide log"
 msgstr "ログを隠す"
 
-msgid "Hide panel"
-msgstr "パネルを隠す"
-
 msgid "Hide password"
 msgstr "パスワードを隠す"
 
@@ -6943,9 +6607,6 @@ msgstr "~/.ssh/config とその Include ファイルのホストです。ここ�
 msgid "Hourly"
 msgstr "毎時"
 
-msgid "Hours between runs"
-msgstr "実行の間隔（時間）"
-
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "クラウドワークスペースでの {label} の認証方法。"
 
@@ -6957,9 +6618,6 @@ msgstr "どのように作業しますか？"
 
 msgid "How grouped commands open."
 msgstr "グループ化されたコマンドの開き方。"
-
-msgid "How it should work and what to avoid"
-msgstr "作業の進め方と避けること"
 
 msgid "How many hidden terminals stay fully loaded ({MIN_TERMINAL_PARKED_RUNTIME_CAP}–{MAX_TERMINAL_PARKED_RUNTIME_CAP}); older ones keep running but reload their last 1,000 lines when reopened"
 msgstr "完全に読み込まれたまま保持する非表示ターミナルの数({MIN_TERMINAL_PARKED_RUNTIME_CAP}–{MAX_TERMINAL_PARKED_RUNTIME_CAP})。それより古いものは動き続けますが、再表示時に直近1,000行を再読み込みします"
@@ -7011,9 +6669,6 @@ msgstr "アイドル"
 
 msgid "If you're enjoying Organon so far, a GitHub star helps other developers discover it."
 msgstr "Organonを気に入っていただけたら、GitHubスターが他の開発者の発見につながります。"
-
-msgid "Ignore @channel and @here"
-msgstr "@channel と @here を無視"
 
 msgid "Image"
 msgstr "画像"
@@ -7181,9 +6836,6 @@ msgstr "次のチャットから"
 msgid "Inbox"
 msgstr "受信トレイ"
 
-msgid "Include a preview of the message"
-msgstr "メッセージのプレビューを表示"
-
 msgid "Include the Linear ticket id from the prompt in the branch name (e.g. bin-344-fix-login). Prefix branches with fix/ or feat/ based on the task."
 msgstr "プロンプトのLinearチケットIDをブランチ名に含める(例: bin-344-fix-login)。タスクに応じてブランチにfix/またはfeat/を付ける。"
 
@@ -7295,9 +6947,6 @@ msgstr "連携"
 msgid "Internet Disconnected"
 msgstr "インターネットが切断されています"
 
-msgid "Interval"
-msgstr "間隔"
-
 msgid "Invalid hostId"
 msgstr "hostIdが不正です"
 
@@ -7370,17 +7019,11 @@ msgstr "\"{profileName}\" プロファイルの Cookie をアプリ内ブラウ�
 msgid "It keeps the title from your prompt."
 msgstr "プロンプトから付けたタイトルのままになります。"
 
-msgid "It loses all its access at once. Its chats and the work it made are kept."
-msgstr "すべてのアクセス権がただちに失われます。チャットと作成した成果物は残ります。"
-
 msgid "It may have been deleted, or it belongs to another organization."
 msgstr "削除されたか、別の組織に属している可能性があります。"
 
 msgid "It must join again and pass its checks to merge."
 msgstr "マージするには、もう一度キューに入れてチェックに合格する必要があります。"
-
-msgid "It's private, so you'll need an invitation to rejoin."
-msgstr "非公開のため、再参加するには招待が必要です。"
 
 msgid "Italic"
 msgstr "斜体"
@@ -7415,9 +7058,6 @@ msgstr "JetBrains"
 msgid "Join"
 msgstr "参加"
 
-msgid "Join channel"
-msgstr "チャンネルに参加"
-
 msgid "Join Discord"
 msgstr "Discordに参加"
 
@@ -7430,42 +7070,14 @@ msgstr "リーダーボードに参加"
 msgid "Joined"
 msgstr "参加日"
 
-#. placeholder {0}: formatDate(member.createdAt, { month: "long", year: "numeric" })
-msgid "Joined {0}"
-msgstr "{0} に参加"
-
-msgid "joined {channel} along with {others}."
-msgstr "{others} と一緒に {channel} に参加しました。"
-
-msgid "joined {channel}."
-msgstr "{channel} に参加しました。"
-
-msgid "joined and left {channel} along with {others}."
-msgstr "{others} と一緒に {channel} に参加して退出しました。"
-
-msgid "joined and left {channel}."
-msgstr "{channel} に参加して退出しました。"
-
 msgid "Joining…"
 msgstr "参加中…"
-
-msgid "Jump"
-msgstr "移動"
-
-msgid "Jump to a specific date"
-msgstr "特定の日付に移動"
 
 msgid "Jump to user message {position}"
 msgstr "ユーザーメッセージ{position}に移動"
 
-msgid "Jump to…"
-msgstr "移動先…"
-
 msgid "Just me"
 msgstr "自分のみ"
-
-msgid "Just mentions"
-msgstr "メンションのみ"
 
 msgid "just now"
 msgstr "たった今"
@@ -7574,15 +7186,8 @@ msgstr "毎月末日"
 msgid "Last day of each month at {time}"
 msgstr "毎月末日 {time}"
 
-msgid "Last month"
-msgstr "先月"
-
 msgid "Last reading. Refreshes when Antigravity next runs."
 msgstr "最後の読み取り。次回 Antigravity の実行時に更新されます。"
-
-#. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
-msgid "Last reply {0}"
-msgstr "最後の返信 {0}"
 
 msgid "Last run"
 msgstr "最終実行"
@@ -7601,9 +7206,6 @@ msgstr "最終確認: {lastSeen}"
 
 msgid "Last used"
 msgstr "前回使用"
-
-msgid "Last week"
-msgstr "先週"
 
 msgid "Latency"
 msgstr "レイテンシ"
@@ -7638,13 +7240,6 @@ msgstr "リード"
 msgid "Leaf"
 msgstr "葉"
 
-msgid "Leave"
-msgstr "退出"
-
-#. placeholder {0}: channel.name
-msgid "Leave #{0}?"
-msgstr "#{0} から退出しますか？"
-
 msgid "Leave a comment"
 msgstr "コメントを残す"
 
@@ -7656,9 +7251,6 @@ msgstr "返信を入力…"
 
 msgid "Leave and delete"
 msgstr "退出して削除"
-
-msgid "Leave channel"
-msgstr "チャンネルから退出"
 
 msgid "Leave comment mode"
 msgstr "コメントモードを終了"
@@ -7696,12 +7288,6 @@ msgstr "退出中..."
 msgctxt "agent position"
 msgid "Left"
 msgstr "左"
-
-msgid "left {channel} along with {others}."
-msgstr "{others} と一緒に {channel} から退出しました。"
-
-msgid "left {channel}."
-msgstr "{channel} から退出しました。"
 
 msgid "Left alone, changed since this turn: {skippedNames}"
 msgstr "このターンの後に変更されたため、そのままにしました: {skippedNames}"
@@ -7784,9 +7370,6 @@ msgstr "Linearがリクエストを制限しています。数分後にもう一
 
 msgid "Linear issues"
 msgstr "Linear issue"
-
-msgid "Linear project"
-msgstr "Linear プロジェクト"
 
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
@@ -8128,9 +7711,6 @@ msgstr "組織のブランディングとメンバーを管理します。"
 msgid "Managed"
 msgstr "管理対象"
 
-msgid "Managed by"
-msgstr "管理者"
-
 msgid "Managed by your organization admin."
 msgstr "組織の管理者によって管理されています。"
 
@@ -8149,9 +7729,6 @@ msgstr "手動サインイン"
 msgid "Manual sign-in"
 msgstr "手動サインイン"
 
-msgid "Mark all read"
-msgstr "すべて既読にする"
-
 msgid "Mark as read"
 msgstr "既読にする"
 
@@ -8166,12 +7743,6 @@ msgstr "未読にする"
 
 msgid "Mark as viewed"
 msgstr "確認済みにする"
-
-msgid "Mark everything as read?"
-msgstr "すべて既読にしますか？"
-
-msgid "Mark unread"
-msgstr "未読にする"
 
 msgid "Markdown"
 msgstr "Markdown"
@@ -8355,15 +7926,8 @@ msgstr "マージ中…"
 msgid "Message"
 msgstr "メッセージ"
 
-msgid "Message {name}"
-msgstr "{name} にメッセージを送信"
-
 msgid "Message {name}…"
 msgstr "{name} へのメッセージ…"
-
-#. placeholder {0}: channel.name
-msgid "Message #{0}"
-msgstr "#{0} へのメッセージ"
 
 msgid "Message not found"
 msgstr "メッセージが見つかりません"
@@ -8385,9 +7949,6 @@ msgstr "メッセージサービス"
 
 msgid "Messages settings"
 msgstr "メッセージの設定"
-
-msgid "Messages with these words notify you like a mention. Separate them with commas."
-msgstr "これらの語句を含むメッセージはメンションと同様に通知されます。カンマで区切って入力してください。"
 
 msgid "Messages, {messagesUnread} unread"
 msgstr "メッセージ、未読 {messagesUnread} 件"
@@ -8566,17 +8127,11 @@ msgstr "複数のプロジェクトがこのリポジトリ({0})を使用して�
 msgid "Multiple projects use this repository ({0}). Open the project you want from settings to set it up on this device."
 msgstr "複数のプロジェクトがこのリポジトリ({0})を使用しています。このデバイスでセットアップするには、設定から目的のプロジェクトを開いてください。"
 
-msgid "Mute channel"
-msgstr "チャンネルをミュート"
-
 msgid "Mute notifications"
 msgstr "通知をミュート"
 
 msgid "My Agent"
 msgstr "マイエージェント"
-
-msgid "My keywords"
-msgstr "マイキーワード"
 
 msgid "My Tasks"
 msgstr "マイタスク"
@@ -8664,9 +8219,6 @@ msgctxt "changed file badge"
 msgid "new"
 msgstr "新規"
 
-msgid "New"
-msgstr "新着"
-
 msgctxt "badge on a page published since the menu was last opened"
 msgid "New"
 msgstr "新着"
@@ -8739,9 +8291,6 @@ msgstr "新着メールの通知"
 
 msgid "New message"
 msgstr "新しいメッセージ"
-
-msgid "New messages"
-msgstr "新着メッセージ"
 
 msgid "New page"
 msgstr "新しいページ"
@@ -8855,9 +8404,6 @@ msgstr "次のワークスペース"
 msgid "Nice approach"
 msgstr "良いアプローチ"
 
-msgid "Nicely done"
-msgstr "よくできました"
-
 msgid "No"
 msgstr "いいえ"
 
@@ -8930,12 +8476,6 @@ msgstr "変更なし"
 
 msgid "No changes to display."
 msgstr "表示する変更がありません。"
-
-msgid "No channel"
-msgstr "チャンネルなし"
-
-msgid "No channels"
-msgstr "チャンネルがありません"
 
 msgid "No chats found"
 msgstr "チャットが見つかりません"
@@ -9138,17 +8678,8 @@ msgstr "メッセージはまだありません"
 msgid "No name on file"
 msgstr "登録された名前はありません"
 
-msgid "No one can post in it, and it leaves everyone's sidebar."
-msgstr "誰も投稿できなくなり、全員のサイドバーから消えます。"
-
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "{organizationName}に一致するユーザーはいません。新しいユーザーを招待するには、メールアドレスをすべて入力してください。"
-
-msgid "No one matches"
-msgstr "一致するメンバーはいません"
-
-msgid "No one to mention"
-msgstr "メンションできる人がいません"
 
 msgid "No open issues."
 msgstr "オープンなissueはありません。"
@@ -9301,9 +8832,6 @@ msgstr "タスクが見つかりません"
 msgid "No tasks found."
 msgstr "タスクが見つかりません。"
 
-msgid "No tasks in this channel yet."
-msgstr "このチャンネルにはまだタスクがありません。"
-
 msgid "No tax identifier on file"
 msgstr "登録された税IDはありません"
 
@@ -9324,15 +8852,6 @@ msgstr "テーマが見つかりません。"
 
 msgid "No themes were imported"
 msgstr "インポートされたテーマはありません"
-
-msgid "No threads or tasks match"
-msgstr "一致するスレッドやタスクはありません"
-
-msgid "No threads or tasks yet"
-msgstr "スレッドやタスクはまだありません"
-
-msgid "No threads yet"
-msgstr "スレッドはまだありません"
 
 msgid "No triggers"
 msgstr "トリガーなし"
@@ -9418,9 +8937,6 @@ msgstr "見つかりません"
 msgid "Not granted"
 msgstr "未許可"
 
-msgid "Not in channel"
-msgstr "チャンネル外"
-
 msgid "Not included"
 msgstr "含まれない"
 
@@ -9475,9 +8991,6 @@ msgstr "未同期"
 msgid "Note"
 msgstr "メモ"
 
-msgid "Nothing"
-msgstr "なし"
-
 msgid "Nothing here yet."
 msgstr "まだ何もありません。"
 
@@ -9496,14 +9009,8 @@ msgstr "まだ開く内容がありません。先にメッセージを送信し
 msgid "Nothing was missed"
 msgstr "未実行はありません"
 
-msgid "Nothing yet"
-msgstr "まだありません"
-
 msgid "Notice"
 msgstr "お知らせ"
-
-msgid "Notification schedule"
-msgstr "通知スケジュール"
 
 msgid "Notification sound"
 msgstr "通知サウンド"
@@ -9513,15 +9020,6 @@ msgstr "通知サウンド"
 
 msgid "Notifications"
 msgstr "通知"
-
-msgid "Notify every online member in this channel"
-msgstr "このチャンネルのオンラインのメンバー全員に通知"
-
-msgid "Notify everyone in this channel"
-msgstr "このチャンネルの全員に通知"
-
-msgid "Notify me about"
-msgstr "通知の対象"
 
 msgid "Notify me about server problems"
 msgstr "サーバーの問題を通知する"
@@ -9541,9 +9039,6 @@ msgstr "現在{0}が動作しています(以前は{1})。すべてのセッシ�
 
 msgid "Numbered list"
 msgstr "番号付きリスト"
-
-msgid "Objects"
-msgstr "物"
 
 msgid "Off"
 msgstr "オフ"
@@ -9581,9 +9076,6 @@ msgstr "{offScopeHostName}上、ここでは実行されません"
 msgid "On {when}, {sender} wrote:"
 msgstr "{when}、{sender} さんが書きました:"
 
-msgid "On a date"
-msgstr "指定日"
-
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Macでは、GitはAppleのCommand Line Toolsに含まれています。"
 
@@ -9598,9 +9090,6 @@ msgstr "ウィンドウ変更時"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "オンです。プライベートネットワーク上の別のコンピュータから接続できます。"
-
-msgid "Once"
-msgstr "1回"
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "1行に1コマンド。複数追加するとグループ化されたターミナルスクリプトとして起動します。"
@@ -9716,9 +9205,6 @@ msgstr "このページを変更できるのは作成者のみです"
 msgid "Only the thread's author or the page's owner can delete it"
 msgstr "スレッドを削除できるのはスレッドの投稿者かページのオーナーのみです"
 
-msgid "Only visible to you"
-msgstr "あなただけに表示されています"
-
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "サイドバーから外したいだけですか？代わりに非表示にしてください。他のユーザーには影響しません。"
 
@@ -9806,12 +9292,6 @@ msgstr "変更を開く"
 
 msgid "Open Changes"
 msgstr "変更を開く"
-
-msgid "Open channel"
-msgstr "チャンネルを開く"
-
-msgid "Open channel details"
-msgstr "チャンネルの詳細を開く"
 
 msgid "Open Chat"
 msgstr "チャットを開く"
@@ -9952,9 +9432,6 @@ msgstr "分割ペインで開く"
 msgid "Open in tab"
 msgstr "タブで開く"
 
-msgid "Open in Tasks"
-msgstr "タスクで開く"
-
 msgid "Open in your browser"
 msgstr "ブラウザで開く"
 
@@ -9970,9 +9447,6 @@ msgstr "GitHubでissueを開く"
 
 msgid "Open issue in Linear"
 msgstr "Linearでissueを開く"
-
-msgid "Open link"
-msgstr "リンクを開く"
 
 msgid "Open Link as New Split"
 msgstr "リンクを新規分割で開く"
@@ -10309,9 +9783,6 @@ msgstr "出力"
 msgid "Output truncated"
 msgstr "出力は省略されました"
 
-msgid "Outside these hours, channels do not notify you."
-msgstr "この時間外はチャンネルから通知されません。"
-
 msgid "Over {limit}"
 msgstr "{limit} 超"
 
@@ -10445,9 +9916,6 @@ msgstr "一時停止"
 msgid "Pause automation"
 msgstr "オートメーションを一時停止"
 
-msgid "Pause notifications"
-msgstr "通知を一時停止"
-
 msgid "Paused"
 msgstr "一時停止中"
 
@@ -10460,10 +9928,6 @@ msgstr "Mac を使える状態に保つため {name}（{size} GB）を一時停�
 
 msgid "Paused to keep the Mac usable"
 msgstr "Mac を使える状態に保つため一時停止中"
-
-#. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
-msgid "Paused until {0}"
-msgstr "{0}まで一時停止中"
 
 msgid "Paused when Organon closed"
 msgstr "Organon の終了時に一時停止しました"
@@ -10780,14 +10244,8 @@ msgstr "優先度"
 msgid "Priority support"
 msgstr "優先サポート"
 
-msgid "Private"
-msgstr "プライベート"
-
 msgid "Private network"
 msgstr "プライベートネットワーク"
-
-msgid "Private: only specific people"
-msgstr "非公開：特定のメンバーのみ"
 
 msgid "Pro"
 msgstr "Pro"
@@ -10932,14 +10390,8 @@ msgstr "プロバイダー"
 msgid "Providers"
 msgstr "プロバイダー"
 
-msgid "Public"
-msgstr "パブリック"
-
 msgid "Public leaderboard"
 msgstr "公開リーダーボード"
-
-msgid "Public: anyone in <0>{organizationName}</0>"
-msgstr "公開：<0>{organizationName}</0> の全員"
 
 msgid "Publish new versions, rename and share"
 msgstr "新しいバージョンの公開、名前の変更、共有"
@@ -11118,9 +10570,6 @@ msgstr "Organonリレー経由でどこからでもこのMacに接続でき、�
 msgid "Reachable again"
 msgstr "再び接続できます"
 
-msgid "React with {name}"
-msgstr "{name} でリアクション"
-
 msgid "Read"
 msgstr "読み取り"
 
@@ -11145,9 +10594,6 @@ msgstr "{site} 上にある自分のデータの読み取りと変更"
 
 msgid "Read and plan without changing anything"
 msgstr "何も変更せずに読み取りと計画のみ"
-
-msgid "Read and post messages"
-msgstr "メッセージの閲覧と投稿"
 
 msgid "Read announcement"
 msgstr "お知らせを読む"
@@ -11179,12 +10625,6 @@ msgstr "ローカルの使用量を読み取り中…"
 
 msgid "Reading…"
 msgstr "読み取り中…"
-
-msgid "Reads and posts"
-msgstr "閲覧・投稿"
-
-msgid "Ready"
-msgstr "準備完了"
 
 msgid "Ready for review"
 msgstr "レビュー可能"
@@ -11305,18 +10745,6 @@ msgstr "{name} を再インストール"
 msgid "Reject"
 msgstr "却下"
 
-msgid "rejoined {channel} by invitation from {inviter}, along with {others}."
-msgstr "{inviter} の招待で {others} と一緒に {channel} に再参加しました。"
-
-msgid "rejoined {channel} by invitation from {inviter}."
-msgstr "{inviter} の招待で {channel} に再参加しました。"
-
-msgid "rejoined {channel}, along with {others}."
-msgstr "{others} と一緒に {channel} に再参加しました。"
-
-msgid "rejoined {channel}."
-msgstr "{channel} に再参加しました。"
-
 msgid "Relative path copied"
 msgstr "相対パスをコピーしました"
 
@@ -11425,9 +10853,6 @@ msgstr "添付ファイルを削除"
 
 msgid "Remove filter"
 msgstr "フィルターを削除"
-
-msgid "Remove from channel"
-msgstr "チャンネルから削除"
 
 msgid "Remove from favorites"
 msgstr "お気に入りから削除"
@@ -11571,9 +10996,6 @@ msgstr "セッションの名前を変更"
 msgid "rename the branch"
 msgstr "ブランチ名を変更する"
 
-msgid "Rename this channel"
-msgstr "このチャンネルの名前を変更"
-
 msgid "Rename workspace"
 msgstr "ワークスペースの名前を変更"
 
@@ -11611,12 +11033,6 @@ msgstr "再オープン中…"
 msgid "reorder agents"
 msgstr "エージェントを並べ替える"
 
-msgid "Repeat"
-msgstr "繰り返し"
-
-msgid "Repeat routine"
-msgstr "ルーティンを繰り返す"
-
 msgid "Replace"
 msgstr "置き換える"
 
@@ -11635,32 +11051,17 @@ msgstr "{replaced}件のファイルを{where}で置き換えました"
 msgid "Replaced 1 file in {where}"
 msgstr "1件のファイルを{where}で置き換えました"
 
-msgid "Replied to your DM"
-msgstr "あなたのダイレクトメッセージに返信しました"
-
 msgid "Reply"
 msgstr "返信"
 
 msgid "Reply all"
 msgstr "全員に返信"
 
-msgid "Reply in thread"
-msgstr "スレッドで返信"
-
 msgid "Reply to thread…"
 msgstr "スレッドに返信…"
 
-msgid "Reply…"
-msgstr "返信…"
-
-msgid "Replying in a thread"
-msgstr "スレッドで返信中"
-
 msgid "Replying to {replyingTo}"
 msgstr "{replyingTo} に返信"
-
-msgid "Replying to a DM"
-msgstr "ダイレクトメッセージに返信中"
 
 msgid "repo"
 msgstr "リポジトリ"
@@ -11772,9 +11173,6 @@ msgstr "{countdown}後にリセット · {absolute}"
 
 msgid "Resets now"
 msgstr "今すぐリセット"
-
-msgid "Resize panel"
-msgstr "パネルのサイズを変更"
 
 msgid "Resolve all"
 msgstr "すべて解決"
@@ -11954,9 +11352,6 @@ msgstr "リセット時に再開"
 msgid "Resume automation"
 msgstr "オートメーションを再開"
 
-msgid "Resume notifications"
-msgstr "通知を再開"
-
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "{0}を再開中…"
@@ -12064,10 +11459,6 @@ msgstr "ロール"
 msgid "Role changed to {newRoleName}"
 msgstr "ロールを{newRoleName}に変更しました"
 
-#. placeholder {0}: member.name
-msgid "Role for {0}"
-msgstr "{0} の役割"
-
 msgid "Role reset to default"
 msgstr "ロールをデフォルトに戻しました"
 
@@ -12092,17 +11483,8 @@ msgstr "自分で運用するプロバイダーと自分が持つ認証情報を
 msgid "Routine not found"
 msgstr "ルーティンが見つかりません"
 
-msgid "Routine options"
-msgstr "ルーティンのオプション"
-
-msgid "Routines"
-msgstr "ルーチン"
-
 msgid "Row actions"
 msgstr "行の操作"
-
-msgid "Rule"
-msgstr "ルール"
 
 msgid "Run"
 msgstr "実行"
@@ -12217,9 +11599,6 @@ msgstr "マシン上でローカルコマンドを実行します"
 msgid "Runs appear here once an automation fires."
 msgstr "オートメーションが起動すると、ここに実行が表示されます。"
 
-msgid "Runs in"
-msgstr "実行場所"
-
 msgid "Runs inside the Organon app on that device, so updating it means updating the app there."
 msgstr "そのデバイスのOrganonアプリ内で動作しているため、更新するにはそのデバイスのアプリを更新する必要があります。"
 
@@ -12261,9 +11640,6 @@ msgstr "保存して続行"
 
 msgid "Save as view"
 msgstr "ビューとして保存"
-
-msgid "Save Changes"
-msgstr "変更を保存"
 
 msgid "Save edits"
 msgstr "編集を保存"
@@ -12361,9 +11737,6 @@ msgstr "{0}件のサイトを検索…"
 
 msgid "Search all chats…"
 msgstr "すべてのチャットを検索…"
-
-msgid "Search all emoji"
-msgstr "すべての絵文字を検索"
 
 msgid "Search and open files in the current workspace"
 msgstr "現在のワークスペース内のファイルを検索して開く"
@@ -12467,9 +11840,6 @@ msgstr "プルリクエストを検索…"
 msgid "Search repositories..."
 msgstr "リポジトリを検索..."
 
-msgid "Search results"
-msgstr "検索結果"
-
 msgid "Search reviewers…"
 msgstr "レビュアーを検索…"
 
@@ -12499,9 +11869,6 @@ msgstr "変更の差分内でテキストを検索する"
 
 msgid "Search text in the rendered file viewer"
 msgstr "レンダリングされたファイルビューア内でテキストを検索する"
-
-msgid "Search threads and tasks"
-msgstr "スレッドとタスクを検索"
 
 msgid "Search triggers..."
 msgstr "トリガーを検索..."
@@ -12777,12 +12144,6 @@ msgstr "セッション"
 msgid "Sessions · top {0} by cost"
 msgstr "セッション · コスト上位{0}件"
 
-msgid "Set a notification schedule"
-msgstr "通知スケジュールを設定"
-
-msgid "Set channel…"
-msgstr "チャンネルを設定…"
-
 #. placeholder {0}: color.name
 msgid "Set color to {0}"
 msgstr "色を{0}に設定"
@@ -12847,9 +12208,6 @@ msgstr "設定が停止しました。理由は下の出力に表示されてい
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "複数の GitHub アカウントが接続されています。Web アプリで接続を解除するアカウントを選ぶか、CLI を更新してください。"
-
-msgid "Shape"
-msgstr "形"
 
 msgid "shapes or form controls"
 msgstr "図形またはフォーム コントロール"
@@ -13011,9 +12369,6 @@ msgstr "サイドバーにメッセージを表示"
 
 msgid "Show more"
 msgstr "もっと見る"
-
-msgid "Show older"
-msgstr "以前のものを表示"
 
 msgid "Show on Sidebar"
 msgstr "サイドバーに表示"
@@ -13215,9 +12570,6 @@ msgstr "スキル"
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "スキルはOrganonプラグインに同梱され、使用するすべてのエージェントで自動的に最新の状態に保たれます。クリックしてプレビューできます。"
 
-msgid "Skin Tone"
-msgstr "肌の色"
-
 msgid "Skip"
 msgstr "スキップ"
 
@@ -13257,9 +12609,6 @@ msgstr "スライサー"
 msgid "Slug"
 msgstr "スラッグ"
 
-msgid "Smileys & People"
-msgstr "スマイリーと人"
-
 msgid "Snapshot the worktree before and after each chat turn, so its card lists every changed file, shell edits included, and can undo them. Each prompt waits for its snapshot first."
 msgstr "チャットの各ターンの前後でワークツリーのスナップショットを作成し、カードに変更されたすべてのファイル（シェルによる編集を含む）を表示して元に戻せるようにします。各プロンプトは先にスナップショットの完了を待ちます。"
 
@@ -13288,13 +12637,6 @@ msgstr "一部の v1 項目を移行できませんでした"
 msgid "Some v1 work needs your attention"
 msgstr "一部の v1 の作業に対応が必要です"
 
-msgid "someone"
-msgstr "誰か"
-
-msgid "Someone"
-msgstr "誰か"
-
-msgctxt "reaction tooltip"
 msgid "Someone"
 msgstr "誰か"
 
@@ -13549,12 +12891,6 @@ msgstr "読み込んだままにするため、メッセージがすぐに届き
 msgid "Steer"
 msgstr "軌道修正"
 
-msgid "Step 1 of 2"
-msgstr "ステップ 1/2"
-
-msgid "Step 2 of 2"
-msgstr "ステップ 2/2"
-
 msgid "Steps per prompt"
 msgstr "プロンプトあたりのステップ"
 
@@ -13686,9 +13022,6 @@ msgstr "サポートのレート制限が設定されていません"
 msgid "Support the project with a GitHub star"
 msgstr "GitHubスターでプロジェクトを応援"
 
-msgid "Surprise me"
-msgstr "おまかせ"
-
 msgid "Switch account"
 msgstr "アカウントを切り替え"
 
@@ -13786,9 +13119,6 @@ msgstr "ワークスペースを切り替え"
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} に {nextPlanName} に切り替わります。"
 
-msgid "Symbols"
-msgstr "記号"
-
 msgid "Sync issues bidirectionally with Linear."
 msgstr "Linearとissueを双方向に同期します。"
 
@@ -13851,12 +13181,6 @@ msgstr "使用済み"
 
 msgid "Takes effect in new agent sessions."
 msgstr "新しいエージェントセッションから有効になります。"
-
-msgid "Taking a look…"
-msgstr "確認中…"
-
-msgid "Talk to it"
-msgstr "話しかける"
 
 msgctxt "project date"
 msgid "Target"
@@ -14292,9 +13616,6 @@ msgstr "タイトルはこのページが一覧表示される場所すべてと
 msgid "The update can also:"
 msgstr "この更新では次の操作も可能になります:"
 
-msgid "The very beginning"
-msgstr "最初"
-
 msgid "The workspace is not ready yet. Try again."
 msgstr "ワークスペースの準備がまだできていません。もう一度お試しください。"
 
@@ -14464,9 +13785,6 @@ msgstr "通常より時間がかかっています。セッションはすでに
 msgid "This is taking longer than usual. The workspace may already be ready. Reloading can pick it up."
 msgstr "通常より時間がかかっています。ワークスペースはすでに準備できているかもしれません。再読み込みで表示される場合があります。"
 
-msgid "This is the very beginning of the {name} channel."
-msgstr "ここが {name} チャンネルの始まりです。"
-
 msgid "This issue link is invalid."
 msgstr "このissueリンクは無効です。"
 
@@ -14490,9 +13808,6 @@ msgstr "このマシンサイズは組織で利用できません。別のサイ
 
 msgid "This message is too long"
 msgstr "このメッセージは長すぎます"
-
-msgid "This message was deleted"
-msgstr "このメッセージは削除されました"
 
 msgid "This model isn't available"
 msgstr "このモデルは利用できません"
@@ -14663,9 +13978,6 @@ msgstr "#{prNumber} をリベースで {base} にマージします。"
 msgid "This will merge #{prNumber} into {base} using squash."
 msgstr "#{prNumber} をスカッシュで {base} にマージします。"
 
-msgid "This will permanently delete the routine and stop future runs."
-msgstr "ルーティンは完全に削除され、今後の実行は停止します。"
-
 msgid "This will permanently delete this file. This action cannot be undone."
 msgstr "このファイルを完全に削除します。この操作は元に戻せません。"
 
@@ -14714,38 +14026,20 @@ msgstr "徹底的な推論"
 msgid "Thought for a few seconds"
 msgstr "数秒間思考しました"
 
-msgid "Thread"
-msgstr "スレッド"
-
-msgid "Thread in #{channelName}"
-msgstr "#{channelName} のスレッド"
-
 msgid "Thread not found"
 msgstr "スレッドが見つかりません"
 
 msgid "threaded comments"
 msgstr "スレッド コメント"
 
-msgid "Threads"
-msgstr "スレッド"
-
 msgid "Threshold"
 msgstr "しきい値"
-
-msgid "Time"
-msgstr "時間"
-
-msgid "Time zone"
-msgstr "タイムゾーン"
 
 msgid "Tip"
 msgstr "ヒント"
 
 msgid "Title"
 msgstr "タイトル"
-
-msgid "to"
-msgstr "〜"
 
 msgid "To"
 msgstr "移動先"
@@ -14881,9 +14175,6 @@ msgstr "文字起こし中"
 
 msgid "Transcribing…"
 msgstr "文字起こし中…"
-
-msgid "Travel & Places"
-msgstr "旅行と場所"
 
 msgid "Tree view"
 msgstr "ツリー表示"
@@ -15057,9 +14348,6 @@ msgstr "このカードのファイル変更を取り消しますか？"
 msgid "Undo the last archived workspace or closed chats"
 msgstr "直前のワークスペースのアーカイブまたはチャットのクローズを元に戻す"
 
-msgid "Unfollow thread"
-msgstr "スレッドのフォローを解除"
-
 msgid "Ungroup"
 msgstr "グループ解除"
 
@@ -15137,9 +14425,6 @@ msgstr "無制限"
 msgid "Unlink task"
 msgstr "タスクのリンクを解除"
 
-msgid "Unmute channel"
-msgstr "チャンネルのミュートを解除"
-
 msgid "Unmute notifications"
 msgstr "通知のミュートを解除"
 
@@ -15185,12 +14470,6 @@ msgstr "未ステージ"
 #. placeholder {0}: item.kind
 msgid "Unsupported item \"{0}\""
 msgstr "未対応のアイテム「{0}」"
-
-msgid "Until I open the app"
-msgstr "アプリを開くまで"
-
-msgid "Until tomorrow"
-msgstr "明日まで"
 
 msgid "Untitled"
 msgstr "無題"
@@ -15519,9 +14798,6 @@ msgstr "{name}を見る"
 msgid "View all"
 msgstr "すべて表示"
 
-msgid "View all members of this channel"
-msgstr "このチャンネルのメンバーをすべて表示"
-
 #. placeholder {0}: comment.authorLogin
 msgid "View comment by {0}"
 msgstr "{0}のコメントを表示"
@@ -15544,9 +14820,6 @@ msgstr "ビュー名"
 msgid "View on GitHub"
 msgstr "GitHubで表示"
 
-msgid "View profile"
-msgstr "プロフィールを表示"
-
 msgid "View stack {stackNumber}, pull request {position} of {size}"
 msgstr "スタック {stackNumber} を表示、プルリクエスト {position}/{size}"
 
@@ -15559,9 +14832,6 @@ msgstr "使用量を表示"
 msgctxt "stack layer"
 msgid "Viewing"
 msgstr "表示中"
-
-msgid "Visibility"
-msgstr "公開範囲"
 
 msgid "Volume"
 msgstr "音量"
@@ -15604,18 +14874,6 @@ msgstr "警告"
 
 msgid "Warning"
 msgstr "警告"
-
-msgid "was added to {channel} by {inviter}, along with {others}."
-msgstr "{inviter} により {others} と一緒に {channel} に追加されました。"
-
-msgid "was added to {channel} by {inviter}."
-msgstr "{inviter} により {channel} に追加されました。"
-
-msgid "was added to this conversation by {inviter}."
-msgstr "{inviter} によりこの会話に追加されました。"
-
-msgid "was removed from this conversation by {inviter}."
-msgstr "{inviter} によりこの会話から削除されました。"
 
 msgid "We check it with the provider before we save it."
 msgstr "保存する前にプロバイダーで確認します。"
@@ -15707,9 +14965,6 @@ msgstr "何をしますか?"
 msgid "What general access allows"
 msgstr "一般的なアクセスで許可される操作"
 
-msgid "What it does"
-msgstr "役割"
-
 msgid "What should run automatically?"
 msgstr "何を自動で実行しますか？"
 
@@ -15727,9 +14982,6 @@ msgstr "これらが書かれた対象はページ上に存在しないため、
 
 msgid "What would you like to know?"
 msgstr "何を知りたいですか?"
-
-msgid "When a channel notifies you"
-msgstr "チャンネルから通知されるとき"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "アカウントの起動時にキャッシュがこれを超えていると、先にキャッシュを消去します。ログインとチャットはそのままです。"
@@ -15798,9 +15050,6 @@ msgstr "作業時間 {0}分{1}秒"
 
 msgid "Working for {seconds}s"
 msgstr "作業時間 {seconds}秒"
-
-msgid "Working on a mention"
-msgstr "メンションに対応中"
 
 msgid "workspace"
 msgstr "ワークスペース"
@@ -15942,10 +15191,6 @@ msgstr "自分"
 msgid "You"
 msgstr "あなた"
 
-msgctxt "reaction tooltip"
-msgid "You"
-msgstr "あなた"
-
 msgid "You appear to be offline"
 msgstr "オフラインのようです"
 
@@ -15991,9 +15236,6 @@ msgstr "唯一のオーナーは組織から退出できません"
 msgid "You control the access"
 msgstr "アクセス権はあなたが管理します"
 
-msgid "You created this channel on {created}."
-msgstr "{created} にこのチャンネルを作成しました。"
-
 msgid "You declined the {plugin} authorization request."
 msgstr "{plugin} の認可リクエストを拒否しました。"
 
@@ -16002,9 +15244,6 @@ msgstr "このホストへのアクセス権がありません"
 
 msgid "You don't have permission to remove this member"
 msgstr "このメンバーを削除する権限がありません"
-
-msgid "You mentioned {names}, but they're not in #{channelName}. Add them to the channel?"
-msgstr "{names}をメンションしましたが、#{channelName} のメンバーではありません。チャンネルに追加しますか？"
 
 msgid "You need to be part of an organization to use integrations."
 msgstr "連携を使うには組織に所属している必要があります。"
@@ -16051,9 +15290,6 @@ msgstr "サインインしました"
 
 msgid "You're up to date!"
 msgstr "最新の状態です!"
-
-msgid "You're viewing #{channelName}"
-msgstr "#{channelName} を表示しています"
 
 msgid "Your account is managed by your organization. Contact your admin to create a new organization."
 msgstr "アカウントは組織によって管理されています。新しい組織を作成するには管理者に連絡してください。"

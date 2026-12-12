@@ -1,7 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { SiLinear } from "react-icons/si";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
 import { ProjectPicker } from "renderer/routes/_authenticated/_dashboard/components/ProjectPicker";
 import { PropertyRow } from "renderer/routes/_authenticated/_dashboard/components/PropertyRow";
@@ -11,7 +9,6 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/components/RecordLabels";
 import type { TaskProjectValue, TaskRecord } from "../../../../types";
 import { AssigneeProperty } from "./components/AssigneeProperty";
-import { ChannelProperty } from "./components/ChannelProperty";
 import { PriorityProperty } from "./components/PriorityProperty";
 import { StatusProperty } from "./components/StatusProperty";
 
@@ -40,8 +37,6 @@ export function TaskRecordSide({
 	onSetProject,
 	onCreateProject,
 }: TaskRecordSideProps) {
-	const channelsEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	return (
 		<aside className="space-y-4 px-3 py-[18px] text-[13px]">
 			<CloudSection title={<Trans>Properties</Trans>}>
@@ -62,11 +57,6 @@ export function TaskRecordSide({
 						onCreateProject={onCreateProject}
 					/>
 				</PropertyRow>
-				{channelsEnabled && (
-					<PropertyRow label={<Trans>Channel</Trans>}>
-						<ChannelProperty taskId={task.id} />
-					</PropertyRow>
-				)}
 				{importSource && (
 					<a
 						href={importSource.externalUrl}

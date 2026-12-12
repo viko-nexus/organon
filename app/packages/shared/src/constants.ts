@@ -149,8 +149,6 @@ export const V2_NEW_USER_V1_EXPERIMENT_START = "2026-06-08T06:59:00.000Z";
 export const V2_NEW_USER_V2_DEFAULT_START = "2026-07-09T17:00:00.000Z";
 
 export const FEATURE_FLAGS = {
-	/** In-app channels in the desktop sidebar. */
-	CHANNELS: "channels",
 	/**
 	 * The redesigned desktop shell: icon rail, title-bar tabs, inset content
 	 * card, pane cards and the inline home composer. Read once per launch, so

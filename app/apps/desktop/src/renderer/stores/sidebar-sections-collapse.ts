@@ -1,10 +1,7 @@
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
 
-export type SidebarSectionKey =
-	| "pinned"
-	| "sessions"
-	| "workspaces";
+export type SidebarSectionKey = "pinned" | "sessions" | "workspaces";
 
 const SIDEBAR_SECTIONS_COLLAPSE_STORAGE_KEY = "sidebar-workspaces-collapse";
 
