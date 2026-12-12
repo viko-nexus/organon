@@ -63,10 +63,27 @@ impl FrontDoor {
             .get(header::AUTHORIZATION)
             .and_then(|v| v.to_str().ok())
             .and_then(|v| v.strip_prefix("Bearer "));
-        token.is_some_and(|t| {
-            let (a, b) = (self.secret.as_bytes(), t.as_bytes());
-            a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
-        })
+        token.is_some_and(|t| self.matches_secret(t))
+    }
+
+    fn matches_secret(&self, token: &str) -> bool {
+        let (a, b) = (self.secret.as_bytes(), token.as_bytes());
+        a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+    }
+
+    // Node owns startup migrations and recovery of interrupted turns.
+    async fn chat_live(&self) -> Option<crate::chat_reads::LiveSessions> {
+        let response = self
+            .client
+            .get(format!("{}/front-door/chat-live", self.upstream))
+            .bearer_auth(&self.secret)
+            .timeout(std::time::Duration::from_secs(2))
+            .send()
+            .await
+            .ok()?
+            .error_for_status()
+            .ok()?;
+        serde_json::from_slice(&response.bytes().await.ok()?).ok()
     }
 
     /// Hono's `cors()` as host-service configures it: a list of origins.
@@ -133,6 +150,7 @@ impl FrontDoor {
 pub fn router(door: Arc<FrontDoor>) -> Router {
     Router::new()
         .route("/next/stats", get(stats))
+        .route("/chat-v3/trpc/{*paths}", any(chat_trpc))
         .route("/trpc/{*paths}", any(trpc_route))
         .fallback(any(fallback))
         .with_state(door)
@@ -279,6 +297,66 @@ async fn proxy_http(
         )
             .into_response(),
     }
+}
+
+async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
+    if request.method() != Method::GET
+        || is_websocket(request.headers())
+        || !door.authenticated(request.headers())
+        || request.headers().contains_key("trpc-accept")
+        || request.headers().contains_key(header::CONTENT_TYPE)
+        || request.headers().get(header::ACCEPT).is_some_and(|value| {
+            value.as_bytes() == b"application/jsonl" || value.as_bytes() == b"text/event-stream"
+        })
+    {
+        return fallback(State(door), request).await;
+    }
+    let uri = request.uri().clone();
+    let answer = async {
+        let paths = uri.path().strip_prefix("/chat-v3/trpc/")?;
+        let url = reqwest::Url::parse(&format!("http://localhost{uri}")).ok()?;
+        let mut batch = false;
+        let mut raw_input = None;
+        for (key, value) in url.query_pairs() {
+            match key.as_ref() {
+                "batch" if !batch && value == "1" => batch = true,
+                "input" if raw_input.is_none() => raw_input = Some(value),
+                _ => return None,
+            }
+        }
+        let paths = percent_encoding::percent_decode_str(paths)
+            .decode_utf8()
+            .ok()?;
+        let input: Value = serde_json::from_str(&raw_input?).ok()?;
+        let mut queries = Vec::new();
+        if batch {
+            for (index, path) in paths.split(',').enumerate() {
+                queries.push(crate::chat_reads::Query::parse(
+                    path,
+                    input.get(index.to_string())?.clone(),
+                )?);
+            }
+        } else {
+            queries.push(crate::chat_reads::Query::parse(&paths, input)?);
+        }
+        let live = door.chat_live().await?;
+        let count = queries.len() as u64;
+        let answer =
+            crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live, batch).await?;
+        door.rust_calls.fetch_add(count, Ordering::Relaxed);
+        Some(answer)
+    }
+    .await;
+    let Some(answer) = answer else {
+        return fallback(State(door), request).await;
+    };
+    let mut response = axum::Json(answer).into_response();
+    response.headers_mut().insert(
+        header::VARY,
+        HeaderValue::from_static("trpc-accept, accept, Origin"),
+    );
+    door.cors_headers(request.headers(), response.headers_mut());
+    response
 }
 
 async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
@@ -546,12 +624,75 @@ async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Respo
         .to_owned();
     if is_websocket {
         return match WebSocketUpgrade::from_request_parts(&mut parts, &door).await {
-            Ok(upgrade) => proxy_ws(&door, &path_and_query, &parts.headers, upgrade).await,
+            Ok(upgrade) => {
+                if let Some((resume_path, replay)) =
+                    chat_stream_prefix(&door, &parts.uri, &parts.headers).await
+                    && let Ok((upstream, protocol)) =
+                        connect_ws(&door, &resume_path, &parts.headers).await
+                {
+                    return upgrade_ws(upgrade, upstream, protocol, replay);
+                }
+                proxy_ws(&door, &path_and_query, &parts.headers, upgrade).await
+            }
             Err(rejection) => rejection.into_response(),
         };
     }
     let body = reqwest::Body::wrap_stream(body.into_data_stream());
     proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await
+}
+
+async fn chat_stream_prefix(
+    door: &FrontDoor,
+    uri: &axum::http::Uri,
+    headers: &HeaderMap,
+) -> Option<(String, Vec<serde_json::Value>)> {
+    use crate::chat_db;
+
+    let path = uri.path();
+    let id = path
+        .strip_prefix("/chat-v3/sessions/")?
+        .strip_suffix("/stream")?;
+    if id.is_empty() || id.contains('/') {
+        return None;
+    }
+    let id = percent_encoding::percent_decode_str(id)
+        .decode_utf8()
+        .ok()?
+        .into_owned();
+    let mut url = reqwest::Url::parse(&format!("http://localhost{uri}")).ok()?;
+    let mut params = BTreeMap::new();
+    for (key, value) in url.query_pairs() {
+        if params
+            .insert(key.into_owned(), value.into_owned())
+            .is_some()
+        {
+            return None;
+        }
+    }
+    if !door.authenticated(headers)
+        && !params
+            .get("token")
+            .is_some_and(|token| !token.is_empty() && door.matches_secret(token))
+    {
+        return None;
+    }
+    let since = match params.get("since") {
+        Some(raw) => Some(chat_db::parse_cursor(raw)?),
+        None => None,
+    };
+    let nested = params
+        .get("nestedSubagents")
+        .is_some_and(|value| value == "1");
+    door.chat_live().await?;
+    let replay = chat_db::read_chat_db(door.ctx.db_path.as_deref(), move |conn| {
+        chat_db::replay_closed_stream(conn, &id, since.as_ref(), nested)
+    })
+    .await??;
+    let cursor: chat_db::Cursor =
+        serde_json::from_value(replay.last()?.get("cursor")?.clone()).ok()?;
+    params.insert("since".into(), format!("{}:{}", cursor.epoch, cursor.seq));
+    url.query_pairs_mut().clear().extend_pairs(params);
+    Some((format!("{}?{}", path, url.query()?), replay))
 }
 
 const WS_FORWARDED: [&str; 4] = [
@@ -567,32 +708,8 @@ async fn proxy_ws(
     headers: &HeaderMap,
     upgrade: WebSocketUpgrade,
 ) -> Response {
-    let url = format!(
-        "{}{}",
-        door.upstream.replacen("http", "ws", 1),
-        path_and_query
-    );
-    let Ok(mut request) = url.into_client_request() else {
-        return StatusCode::BAD_GATEWAY.into_response();
-    };
-    for (name, value) in headers.iter() {
-        if WS_FORWARDED.contains(&name.as_str()) || name.as_str().starts_with("x-organon-") {
-            request.headers_mut().insert(name.clone(), value.clone());
-        }
-    }
-    match tokio_tungstenite::connect_async(request).await {
-        Ok((upstream, response)) => {
-            let protocol = response
-                .headers()
-                .get(header::SEC_WEBSOCKET_PROTOCOL)
-                .and_then(|v| v.to_str().ok())
-                .map(str::to_owned);
-            let upgrade = match protocol {
-                Some(protocol) => upgrade.protocols([protocol]),
-                None => upgrade,
-            };
-            upgrade.on_upgrade(move |client| pump(client, upstream))
-        }
+    match connect_ws(door, path_and_query, headers).await {
+        Ok((upstream, protocol)) => upgrade_ws(upgrade, upstream, protocol, Vec::new()),
         Err(tungstenite::Error::Http(response)) => StatusCode::from_u16(response.status().as_u16())
             .unwrap_or(StatusCode::BAD_GATEWAY)
             .into_response(),
@@ -602,6 +719,56 @@ async fn proxy_ws(
         )
             .into_response(),
     }
+}
+
+async fn connect_ws(
+    door: &FrontDoor,
+    path_and_query: &str,
+    headers: &HeaderMap,
+) -> Result<(Upstream, Option<String>), tungstenite::Error> {
+    let url = format!(
+        "{}{}",
+        door.upstream.replacen("http", "ws", 1),
+        path_and_query
+    );
+    let mut request = url.into_client_request()?;
+    for (name, value) in headers.iter() {
+        if WS_FORWARDED.contains(&name.as_str()) || name.as_str().starts_with("x-organon-") {
+            request.headers_mut().insert(name.clone(), value.clone());
+        }
+    }
+    let (upstream, response) = tokio_tungstenite::connect_async(request).await?;
+    let protocol = response
+        .headers()
+        .get(header::SEC_WEBSOCKET_PROTOCOL)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned);
+    Ok((upstream, protocol))
+}
+
+fn upgrade_ws(
+    upgrade: WebSocketUpgrade,
+    upstream: Upstream,
+    protocol: Option<String>,
+    replay: Vec<Value>,
+) -> Response {
+    let upgrade = match protocol {
+        Some(protocol) => upgrade.protocols([protocol]),
+        None => upgrade,
+    };
+    // Keep Node subscribed from the last replayed cursor: a closed session can still settle or resume.
+    upgrade.on_upgrade(move |mut client| async move {
+        for envelope in replay {
+            if client
+                .send(ws::Message::Text(envelope.to_string().into()))
+                .await
+                .is_err()
+            {
+                return;
+            }
+        }
+        pump(client, upstream).await;
+    })
 }
 
 type Upstream =

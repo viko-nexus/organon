@@ -99,6 +99,27 @@ async fn front_door_with_version(version: Option<&str>) -> String {
 async fn front_door_with(version: Option<&str>, env: impl Fn(&str) -> Option<String>) -> String {
     let original = Router::new()
         .route("/trpc/{*paths}", any(fake_trpc))
+        .route(
+            "/front-door/chat-live",
+            get(|| async { axum::Json(json!({ "closed": "terminal" })) }),
+        )
+        .route(
+            "/chat-v3/sessions/{session_id}/stream",
+            get(|request: Request| async move {
+                let (mut parts, _) = request.into_parts();
+                let query = parts.uri.query().unwrap_or_default().to_owned();
+                if !query.contains("token=s3cret") {
+                    return StatusCode::UNAUTHORIZED.into_response();
+                }
+                use axum::extract::FromRequestParts;
+                WebSocketUpgrade::from_request_parts(&mut parts, &())
+                    .await
+                    .unwrap()
+                    .on_upgrade(move |mut socket| async move {
+                        let _ = socket.send(Message::Text(query.into())).await;
+                    })
+            }),
+        )
         .route("/plain", get(|| async { "from the original" }))
         .route(
             "/echo",
@@ -142,6 +163,129 @@ fn json_of(outcome: &Outcome) -> Value {
         Outcome::Result(Output::Value { json, .. }) => json.clone(),
         other => panic!("not a value: {other:?}"),
     }
+}
+
+fn chat_fixture() -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    let conn = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    for migration in [
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0000_natural_wolverine.sql"
+        ),
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0001_session_closed_at.sql"
+        ),
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0003_session_closed_by_user.sql"
+        ),
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0004_session_agent_config.sql"
+        ),
+    ] {
+        conn.execute_batch(migration).unwrap();
+    }
+    conn.execute_batch(
+        "INSERT INTO chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at, closed_at)
+         VALUES ('closed', 'workspace', 'test', 'epoch', 'idle', 10, 10);
+         INSERT INTO chat_journal VALUES ('closed', 'epoch', 1, 10,
+           '{\"type\":\"session\",\"session\":{\"status\":\"idle\",\"harness\":\"test\"}}');",
+    )
+    .unwrap();
+    dir
+}
+
+#[tokio::test]
+async fn chat_get_items_uses_the_plain_json_batch_contract() {
+    let dir = chat_fixture();
+    let addr = front_door_with(None, |name| {
+        (name == "HOST_DB_PATH").then(|| dir.path().join("host.db").display().to_string())
+    })
+    .await;
+    let client = reqwest::Client::new();
+    let url = format!(
+        "http://{addr}/chat-v3/trpc/getItems?batch=1&input=%7B%220%22%3A%7B%22sessionId%22%3A%22closed%22%7D%7D"
+    );
+    let response = client.get(&url).bearer_auth("s3cret").send().await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let output: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+    assert_eq!(output[0]["result"]["data"]["ok"], true);
+    assert_eq!(
+        output[0]["result"]["data"]["envelopes"][0]["cursor"]["seq"],
+        1
+    );
+    assert_eq!(output[0]["result"]["data"]["nextBefore"], Value::Null);
+    let unauthorized = client.get(&url).send().await.unwrap();
+    assert_eq!(unauthorized.status(), StatusCode::NOT_FOUND);
+    let mut mixed =
+        reqwest::Url::parse(&format!("http://{addr}/chat-v3/trpc/getItems,getQueue")).unwrap();
+    mixed
+        .query_pairs_mut()
+        .append_pair("batch", "1")
+        .append_pair(
+            "input",
+            r#"{"0":{"sessionId":"closed"},"1":{"sessionId":"closed"}}"#,
+        );
+    let invalid = client
+        .get(mixed)
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(invalid.status(), StatusCode::NOT_FOUND);
+    std::fs::remove_file(dir.path().join("chat.db")).unwrap();
+    let missing = client.get(&url).bearer_auth("s3cret").send().await.unwrap();
+    assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+    assert!(!dir.path().join("chat.db").exists());
+}
+
+#[tokio::test]
+async fn chat_open_stream_and_stale_cursor_go_to_node() {
+    let dir = chat_fixture();
+    let conn = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    conn.execute_batch(
+        "INSERT INTO chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at)
+             VALUES ('open', 'workspace', 'test', 'epoch', 'idle', 10);
+         INSERT INTO chat_journal VALUES ('open', 'epoch', 1, 10,
+           '{\"type\":\"session\",\"session\":{\"status\":\"idle\",\"harness\":\"test\"}}');",
+    )
+    .unwrap();
+    let addr = front_door_with(None, |name| {
+        (name == "HOST_DB_PATH").then(|| dir.path().join("host.db").display().to_string())
+    })
+    .await;
+    for (id, query) in [
+        ("open", "token=s3cret"),
+        ("closed", "token=s3cret&since=stale%3A0"),
+    ] {
+        let url = format!("ws://{addr}/chat-v3/sessions/{id}/stream?{query}");
+        let (mut socket, _) = tokio_tungstenite::connect_async(url).await.unwrap();
+        assert_eq!(
+            socket.next().await.unwrap().unwrap().into_text().unwrap(),
+            query
+        );
+    }
+    let unauthorized =
+        tokio_tungstenite::connect_async(format!("ws://{addr}/chat-v3/sessions/closed/stream"))
+            .await;
+    assert!(
+        matches!(unauthorized, Err(tokio_tungstenite::tungstenite::Error::Http(response)) if response.status() == StatusCode::UNAUTHORIZED)
+    );
+}
+
+#[tokio::test]
+async fn chat_closed_stream_replays_before_following_node() {
+    let dir = chat_fixture();
+    let addr = front_door_with(None, |name| {
+        (name == "HOST_DB_PATH").then(|| dir.path().join("host.db").display().to_string())
+    })
+    .await;
+    let url = format!("ws://{addr}/chat-v3/sessions/closed/stream?token=s3cret");
+    let (mut socket, _) = tokio_tungstenite::connect_async(url).await.unwrap();
+    let next = socket.next().await.unwrap().unwrap().into_text().unwrap();
+    let event: Value = serde_json::from_str(&next).unwrap();
+    assert_eq!(event["cursor"], json!({ "epoch": "epoch", "seq": 1 }));
+    let next = socket.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(next.contains("since=epoch%3A1"), "{next}");
 }
 
 #[tokio::test]

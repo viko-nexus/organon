@@ -68,5 +68,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 |---|---|---|
 | 0 | every other HTTP route and WebSocket | proxied to the original |
 | 4 | `/events`, `/terminal/*`, `/fwd`, `/browser/*` | open |
-| 6 | `/chat-v3/*` | open |
+| 20.2 | `/chat-v3/trpc` | Rust reads lists, session metadata, pages, outlines, and item bodies; Node owns live metadata and fallback |
+| 20.2 | `/chat-v3/sessions/:sessionId/stream` | Rust replays stored events for closed sessions; Node handles resets and continues the stream |
+| 20.3+ | Other `/chat-v3/*` calls | proxied to the original |
 | ? | `/desktop/*` (cloud sandboxes only) | check reachability first |
