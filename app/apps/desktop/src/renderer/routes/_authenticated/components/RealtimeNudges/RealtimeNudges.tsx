@@ -1,13 +1,4 @@
 import { parseBoxPressureMessage } from "@organon/shared/box-pressure";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
-import {
-	ORG_PRESENCE_AWAY_AFTER_MS,
-	ORG_PRESENCE_PING,
-	ORG_PRESENCE_PING_MS,
-	type OrgPresenceReport,
-	type OrgPresenceStatus,
-	parseOrgPresenceMessage,
-} from "@organon/shared/org-presence";
 import {
 	parseRealtimeNudgeMessage,
 	REALTIME_NUDGE_KINDS,
@@ -21,9 +12,7 @@ import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { ensureFreshJwt } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { useBoxPressureStore } from "renderer/stores/box-pressure";
-import { useOrgPresenceStore } from "renderer/stores/org-presence";
 
 /**
  * One socket per window to the realtime Worker. The API sends a nudge after
@@ -33,17 +22,12 @@ import { useOrgPresenceStore } from "renderer/stores/org-presence";
  * was down are gone. Rendered inside the providers: the subscription needs
  * the active organization.
  *
- * With channels on, the same socket carries presence: the window pings so
- * the hub can drop it if it goes silent, reports away after ten minutes
- * without input, and hears who else in the organization has a window open.
- * The hub only sends presence to windows that report it. It also sends the
- * cloud boxes under pressure: the whole set on open, then each change.
+ * The same socket carries the cloud boxes under pressure: the whole set on
+ * open, then each change.
  */
 export function RealtimeNudges() {
 	const organizationId = useActiveOrganizationId();
 	const utils = cloudTrpc.useUtils();
-	const reportsPresence =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 
 	useEffect(() => {
 		if (!organizationId) return;
@@ -107,52 +91,14 @@ export function RealtimeNudges() {
 			minReconnectionDelay: 1_000,
 			maxReconnectionDelay: 30_000,
 		});
-		let status: OrgPresenceStatus = "active";
-		let lastInput = Date.now();
-		const report = () => {
-			if (!reportsPresence) return;
-			const message: OrgPresenceReport = { type: "presence", status };
-			socket.send(JSON.stringify(message));
-		};
-		const onInput = () => {
-			lastInput = Date.now();
-			if (status === "active") return;
-			status = "active";
-			report();
-		};
-		const checkAway = () => {
-			if (status === "away") return;
-			if (Date.now() - lastInput < ORG_PRESENCE_AWAY_AFTER_MS) return;
-			status = "away";
-			report();
-		};
-		const inputEvents = reportsPresence
-			? ["pointerdown", "pointermove", "keydown", "focus"]
-			: [];
-		for (const name of inputEvents) {
-			window.addEventListener(name, onInput, { passive: true });
-		}
-		const ping = reportsPresence
-			? setInterval(() => socket.send(ORG_PRESENCE_PING), ORG_PRESENCE_PING_MS)
-			: undefined;
-		const awayCheck = reportsPresence
-			? setInterval(checkAway, ORG_PRESENCE_PING_MS)
-			: undefined;
-
 		// The first open follows the queries' own initial fetch; only a reopen
 		// can have missed something.
 		let opened = false;
 		socket.addEventListener("open", () => {
-			report();
 			if (opened) invalidate(REALTIME_NUDGE_KINDS);
 			opened = true;
 		});
 		socket.addEventListener("message", (event) => {
-			const presence = parseOrgPresenceMessage(event.data);
-			if (presence) {
-				useOrgPresenceStore.getState().setUsers(presence.users);
-				return;
-			}
 			const boxPressure = parseBoxPressureMessage(event.data);
 			if (boxPressure) {
 				useBoxPressureStore.getState().apply(boxPressure);
@@ -164,14 +110,10 @@ export function RealtimeNudges() {
 			invalidate(message.kinds);
 		});
 		return () => {
-			for (const name of inputEvents) window.removeEventListener(name, onInput);
-			clearInterval(ping);
-			clearInterval(awayCheck);
-			useOrgPresenceStore.getState().setUsers({});
 			useBoxPressureStore.getState().clear();
 			socket.close(1000, "unsubscribed");
 		};
-	}, [organizationId, utils, reportsPresence]);
+	}, [organizationId, utils]);
 
 	return null;
 }

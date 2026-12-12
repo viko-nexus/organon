@@ -44,7 +44,7 @@ const showNativeInputSchema = z.object({
 			source: v2NotificationSourceSchema,
 		})
 		.optional(),
-	/** An app route the click opens, e.g. `/channels/<id>`. */
+	/** An app route the click opens. */
 	clickPath: z.string().startsWith("/").optional(),
 	/** macOS and Windows: removable with `Notification.remove()`. */
 	id: z.string().min(1).optional(),

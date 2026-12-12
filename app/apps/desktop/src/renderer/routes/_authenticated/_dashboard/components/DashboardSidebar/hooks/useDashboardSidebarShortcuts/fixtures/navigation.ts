@@ -133,8 +133,6 @@ beforeEach(() => {
 	useDeletingWorkspacesStore.setState({ deletingIds: new Set() });
 	useSidebarSectionsCollapseStore.setState({
 		collapsed: {
-			channels: false,
-			devs: false,
 			pinned: false,
 			sessions: false,
 			workspaces: false,
@@ -219,8 +217,6 @@ test("leaves a collapsed Projects section collapsed for a pinned target", async 
 	currentWorkspaceId = "project-workspace";
 	useSidebarSectionsCollapseStore.setState({
 		collapsed: {
-			channels: false,
-			devs: false,
 			pinned: false,
 			sessions: false,
 			workspaces: true,

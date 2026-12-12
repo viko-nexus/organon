@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@organon/shared/constants";
-import { PiChatsCircle, PiClockClockwise } from "react-icons/pi";
+import { PiClockClockwise } from "react-icons/pi";
 import { TbGitPullRequest, TbNote, TbSmartHome } from "react-icons/tb";
 import { VscExtensions } from "react-icons/vsc";
 import { UpdatesPill } from "renderer/components/UpdatesPill";
@@ -20,8 +20,6 @@ export const NAVIGATION_RAIL_WIDTH = 52;
 export function NavigationRail() {
 	const { t } = useLingui();
 	const navigation = useDashboardNavigation();
-	const isChannelsEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	const isPluginsEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS);
 	const { myFailedCount } = useFailedAutomations();
 
@@ -37,15 +35,6 @@ export function NavigationRail() {
 				isActive={navigation.isHomeOpen}
 				onClick={navigation.openHome}
 			/>
-			{isChannelsEnabled && (
-				<RailButton
-					label={t({ message: "Chat" })}
-					icon={PiChatsCircle}
-					isIconFilled
-					isActive={navigation.isChannelsOpen}
-					onClick={navigation.openChannels}
-				/>
-			)}
 			<RailButton
 				label={t({ message: "Pages" })}
 				icon={TbNote}
