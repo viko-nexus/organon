@@ -1299,7 +1299,7 @@ front door", "3 hari kerja").
 The owner and Claude went through eleven OpenBot features one at a time, against Organon's current
 state. What was agreed for each is in [phase-10-openbot-ideas.md](../plan/phase-10-openbot-ideas.md).
 
-- **Ideas, not code.** OpenBot is licensed under PolyForm Noncommercial 1.0.0
+- **Ideas, not code** (replaced by [D-92](#d-92--2026-12-12--openbot-code-and-prompts-may-be-copied-settings-follow-openbot) on 2026-12-12). OpenBot is licensed under PolyForm Noncommercial 1.0.0
   ([LICENSE](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/LICENSE)),
   and Organon is used for business work. We copy no OpenBot code, catalog entries, agent prompts
   or assets, and we write our own code for each idea.
@@ -1874,3 +1874,27 @@ The owner answered the five questions of the
    the renderer and not in host-service.
 
 Evidence: OpenBot at commit 74c84ab, as read in phase 19; owner's reply in chat, 2026-12-12.
+
+## D-92 · 2026-12-12 · OpenBot code and prompts may be copied; settings follow OpenBot
+
+The owner replaced the "ideas, not code" part of
+[D-61](#d-61--2026-11-24--take-ideas-from-openbot-not-its-code):
+
+1. **Organon is personal and never sold**, so OpenBot code and prompts may be copied into Organon.
+   Copied code keeps OpenBot's licence terms and its `NOTICE` copyright line beside it, as the
+   licence's distribution terms ask
+   ([LICENSE L19](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/LICENSE#L19)).
+2. **Components and icons are not copied as is.** Components are rebuilt or adapted with
+   `@organon/ui`; icons are adapted or drawn in Organon's Greek-symbol style.
+3. **The Settings pages for providers, agents and skills follow OpenBot's design and layout**, and
+   providers, agents and skills follow OpenBot's logic, inside the limits of D-83 (nothing is
+   written into a project folder unless the owner asks) and D-91 item 4 (memory).
+
+Caveat told to the owner: the licence's personal-use grant covers use "without any anticipated
+commercial application"
+([LICENSE L37](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/LICENSE#L37));
+using Organon for paid client work may fall outside it. A commercial licence is offered in
+OpenBot's [NOTICE](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/NOTICE).
+The owner decided to go ahead.
+
+Evidence: owner's reply in chat, 2026-12-12.
