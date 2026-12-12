@@ -2,8 +2,6 @@ import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
 
 export type SidebarSectionKey =
-	| "channels"
-	| "devs"
 	| "pinned"
 	| "sessions"
 	| "workspaces";
@@ -21,8 +19,6 @@ export const useSidebarSectionsCollapseStore =
 			persist(
 				(set) => ({
 					collapsed: {
-						channels: false,
-						devs: false,
 						pinned: false,
 						sessions: false,
 						workspaces: false,
@@ -45,16 +41,14 @@ export const useSidebarSectionsCollapseStore =
 							const state = persisted as { isCollapsed?: boolean };
 							return {
 								collapsed: {
-									channels: false,
-									devs: false,
 									pinned: false,
 									sessions: false,
 									workspaces: state.isCollapsed ?? false,
 								},
 							};
 						}
-						// A key added after v1 is absent and reads as expanded; a stale
-						// "cloud" key from before D-80 is never read.
+						// A key added after v1 is absent and reads as expanded; stale
+						// "cloud", "channels" and "devs" keys from before D-80 are never read.
 						return persisted as SidebarSectionsCollapseState;
 					},
 				},

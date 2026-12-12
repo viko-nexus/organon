@@ -16,6 +16,10 @@ export const DEAD_KEYS: DeadKey[] = [
 	{ key: "hiring-banner-v1", match: "exact" },
 	// Cloud rows' sidebar placement; cloud workspaces were removed (D-80 step 3)
 	{ key: "cloud-sidebar", match: "exact" },
+	// Channels and Devs were removed (D-80 step 3)
+	{ key: "chat-tabs", match: "exact" },
+	{ key: "channel-panels-v1", match: "exact" },
+	{ key: "channels-emoji-skin-tone", match: "exact" },
 	// New workspace composer width; the resize handles were removed
 	{ key: "new-workspace-width", match: "exact" },
 	// The Usage page's leaderboard card; Organon has no public leaderboard

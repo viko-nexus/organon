@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { Button } from "@organon/ui/button";
 import { Label } from "@organon/ui/label";
 import { Switch } from "@organon/ui/switch";
@@ -7,7 +6,6 @@ import { cn } from "@organon/ui/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiArrowPath, HiCheck, HiPlay, HiPlus, HiStop } from "react-icons/hi2";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import {
@@ -23,7 +21,6 @@ import {
 	SETTING_ITEM_ID,
 	type SettingItemId,
 } from "../../../utils/settings-search";
-import { ChannelNotificationSettings } from "./components/ChannelNotificationSettings";
 import { VolumeDropdown } from "./components/VolumeDropdown";
 
 function formatDuration(seconds: number): string {
@@ -127,8 +124,6 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 		visibleItems,
 	);
 
-	const channelsEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	const selectedRingtoneId = useSelectedRingtoneId();
 	const setRingtone = useSetRingtone();
 	const [playingId, setPlayingId] = useState<string | null>(null);
@@ -353,8 +348,6 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 						</div>
 					</div>
 				)}
-
-				{channelsEnabled && !searchQuery && <ChannelNotificationSettings />}
 			</div>
 		</div>
 	);

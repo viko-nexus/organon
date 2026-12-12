@@ -5,7 +5,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { OverflowFadeContainer } from "@organon/ui/overflow-fade-container";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
@@ -22,10 +21,8 @@ import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useHotkeyDisplay } from "renderer/hotkeys";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { QuotaRings } from "renderer/routes/_authenticated/_dashboard/components/QuotaRings";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
-import { useIsChatSection } from "renderer/routes/_authenticated/_dashboard/hooks/useIsChatSection";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
@@ -33,9 +30,7 @@ import { useSidebarProjectHighlightStore } from "renderer/stores/sidebar-project
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
 import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
-import { DashboardSidebarChannelsSection } from "./components/DashboardSidebarChannelsSection";
 import { DashboardSidebarCollapsedFolder } from "./components/DashboardSidebarCollapsedFolder";
-import { DashboardSidebarDevsSection } from "./components/DashboardSidebarDevsSection";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
 import { DashboardSidebarGroupStatus } from "./components/DashboardSidebarGroupStatus";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
@@ -186,8 +181,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	isCollapsed = false,
 }: DashboardSidebarProps) {
 	const { t } = useLingui();
-	const isChannelsEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	const {
 		groups,
 		chatProjectIds,
@@ -222,7 +215,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const v2RouteMatch = matchRoute({ to: "/v2-workspace/$workspaceId" });
 	const activeV2WorkspaceId = v2RouteMatch ? v2RouteMatch.workspaceId : null;
 	const isOrganonShell = useOrganonShell();
-	const isChatSection = useIsChatSection();
 	const workspacesListCollapsed = useSidebarSectionsCollapseStore(
 		(s) => s.collapsed.workspaces,
 	);
@@ -994,26 +986,16 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 								{isOrganonShell ? (
 									!isCollapsed && (
 										<div className="flex h-full flex-col">
-											{!isChatSection && <DashboardSidebarShellHeader />}
+											<DashboardSidebarShellHeader />
 											<OverflowFadeContainer
 												fadeEdges={["top", "bottom"]}
 												className="flex-1 overflow-y-auto hide-scrollbar"
 											>
-												{isChannelsEnabled && isChatSection && (
-													<>
-														<DashboardSidebarChannelsSection />
-														<DashboardSidebarDevsSection />
-													</>
-												)}
-												{!isChatSection && (
-													<>
-														<DashboardSidebarGithubNotice
-															status={githubStatus}
-															isCollapsed={isCollapsed}
-														/>
-														{workspaceList}
-													</>
-												)}
+												<DashboardSidebarGithubNotice
+													status={githubStatus}
+													isCollapsed={isCollapsed}
+												/>
+												{workspaceList}
 											</OverflowFadeContainer>
 											{cardSlot}
 										</div>
@@ -1030,12 +1012,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 												status={githubStatus}
 												isCollapsed={isCollapsed}
 											/>
-											{isChannelsEnabled && !isCollapsed && (
-												<>
-													<DashboardSidebarChannelsSection />
-													<DashboardSidebarDevsSection />
-												</>
-											)}
 											{workspaceList}
 										</OverflowFadeContainer>
 										{cardSlot}
