@@ -10,10 +10,10 @@ import {
 	SelectValue,
 } from "@organon/ui/select";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
-import type { AgentProfile } from "../../hooks/useAgentProfiles";
-import { brainChoices } from "../../utils/brainChoices";
+import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { AgentAvatar } from "../AgentAvatar";
 import { TextRow } from "./components/TextRow";
+import { brainChoices } from "./utils/brainChoices";
 
 const DEFAULT = "default";
 // OpenBot's limits (agent_profiles.rs NAME_MAX, TITLE_MAX, DESCRIPTION_MAX).

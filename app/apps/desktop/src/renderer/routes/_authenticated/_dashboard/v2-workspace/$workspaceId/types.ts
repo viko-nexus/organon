@@ -137,6 +137,8 @@ export interface ChatPaneData {
 	lastMove?: ChatMove;
 	/** The chat's moves, oldest first, the newest 20 kept. */
 	moves?: ChatMove[];
+	/** The agent (Settings › Agents) this chat was opened for; its settings open beside the chat. */
+	agentProfileId?: string;
 	/** A Organon agent's session: the pane reads it from the agent session store, not the host. */
 	agentSession?: { id: string; agentName: string };
 }

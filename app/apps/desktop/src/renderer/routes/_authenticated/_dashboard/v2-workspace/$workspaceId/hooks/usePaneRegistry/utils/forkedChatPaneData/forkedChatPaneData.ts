@@ -17,5 +17,6 @@ export function forkedChatPaneData(
 		...(chatEffortId ? { chatEffortId } : {}),
 		...(chatModeId ? { chatModeId } : {}),
 		...(chatTitle ? { chatTitle } : {}),
+		...(source.agentProfileId ? { agentProfileId: source.agentProfileId } : {}),
 	};
 }

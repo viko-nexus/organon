@@ -2519,6 +2519,9 @@ msgstr "Mengubah setelan terkait privasi"
 msgid "Changes"
 msgstr "Perubahan"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "Perubahan berlaku untuk chat yang dibuka untuk agent ini mulai sekarang."
+
 msgid "Changes open target"
 msgstr "Tempat membuka perubahan"
 
@@ -2566,6 +2569,9 @@ msgstr "Layanan chat"
 
 msgid "Chat session not found"
 msgstr "Sesi chat tidak ditemukan"
+
+msgid "Chat with an agent"
+msgstr "Chat dengan agent"
 
 msgid "Chats"
 msgstr "Obrolan"
@@ -13189,6 +13195,9 @@ msgstr "Agen ini tidak bisa berjalan di workspace cloud"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Agen ini sudah tidak ada di perangkat yang dipilih (agennya mungkin telah direset). Run akan gagal sampai Anda memilih yang baru."
+
+msgid "This agent no longer exists."
+msgstr "Agent ini sudah tidak ada."
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "Agen ini hanya menampilkan obrolan yang disimpan di Organon."

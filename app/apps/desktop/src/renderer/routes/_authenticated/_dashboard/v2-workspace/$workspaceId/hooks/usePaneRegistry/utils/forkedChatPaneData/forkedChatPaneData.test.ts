@@ -11,6 +11,7 @@ test("a fork keeps the agent and chat settings but not the agent session or prom
 				chatModelId: "opus",
 				chatModeId: "plan",
 				chatTitle: "Fix the build",
+				agentProfileId: "a1",
 				pendingPrompt: "not carried",
 			},
 			{ sessionId: "s-fork", terminalId: "t-fork" },
@@ -22,6 +23,7 @@ test("a fork keeps the agent and chat settings but not the agent session or prom
 		chatModelId: "opus",
 		chatModeId: "plan",
 		chatTitle: "Fix the build",
+		agentProfileId: "a1",
 	});
 });
 

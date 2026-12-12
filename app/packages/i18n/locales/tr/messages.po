@@ -2519,6 +2519,9 @@ msgstr "Gizlilikle ilgili ayarlarınızı değiştirme"
 msgid "Changes"
 msgstr "Değişiklikler"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "Değişiklikler bundan sonra bu ajan için açılan sohbetlere uygulanır."
+
 msgid "Changes open target"
 msgstr "Değişiklikleri açma hedefi"
 
@@ -2566,6 +2569,9 @@ msgstr "Sohbet hizmetleri"
 
 msgid "Chat session not found"
 msgstr "Sohbet oturumu bulunamadı"
+
+msgid "Chat with an agent"
+msgstr "Bir ajanla sohbet et"
 
 msgid "Chats"
 msgstr "Sohbetler"
@@ -13189,6 +13195,9 @@ msgstr "Bu ajan bir bulut çalışma alanında çalışamaz"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Bu ajan seçili cihazda artık yok (ajanları sıfırlanmış olabilir). Yeni bir tane seçene kadar çalıştırmalar başarısız olacak."
+
+msgid "This agent no longer exists."
+msgstr "Bu ajan artık yok."
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "Bu ajan yalnızca Organon'de kaydedilen sohbetleri gösterir."

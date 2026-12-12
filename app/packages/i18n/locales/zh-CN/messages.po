@@ -2519,6 +2519,9 @@ msgstr "更改您的隐私相关设置"
 msgid "Changes"
 msgstr "更改"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "更改从现在起适用于为此智能体打开的聊天。"
+
 msgid "Changes open target"
 msgstr "更改视图打开位置"
 
@@ -2566,6 +2569,9 @@ msgstr "聊天服务"
 
 msgid "Chat session not found"
 msgstr "未找到聊天会话"
+
+msgid "Chat with an agent"
+msgstr "与智能体聊天"
 
 msgid "Chats"
 msgstr "聊天"
@@ -13189,6 +13195,9 @@ msgstr "此智能体无法在云端工作区中运行"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "所选设备上已不存在这个智能体（它的智能体可能被重置过）。在你选择新的智能体之前，运行都会失败。"
+
+msgid "This agent no longer exists."
+msgstr "此智能体已不存在。"
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "此智能体仅显示保存在 Organon 中的聊天。"

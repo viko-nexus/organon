@@ -9,7 +9,15 @@ import {
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
 import { cn } from "@organon/ui/utils";
-import { ArrowLeft, ChevronDown, Pencil, Plus, Search } from "lucide-react";
+import { useWorkspaceClient } from "@organon/workspace-client";
+import {
+	ArrowLeft,
+	ChevronDown,
+	Pencil,
+	Plus,
+	Search,
+	SlidersHorizontal,
+} from "lucide-react";
 import {
 	type MouseEvent,
 	type ReactNode,
@@ -17,12 +25,14 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { RenameDialog } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/RenameDialog";
 import type {
 	ChatPaneData,
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import { freshChatAgent } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/freshChatAgent";
+import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import type { StoreApi } from "zustand/vanilla";
 import type { SurfaceForkSource } from "../../hooks/useSurfaceFork";
 import { useSurfaceForkSource } from "../../hooks/useSurfaceForkSource";
@@ -34,14 +44,17 @@ import { onOpenChatHistory } from "../../utils/chatHistoryOpen";
 import { ForkMenuItems } from "../ForkMenuItems";
 import { StopHeaderEvents } from "../StopHeaderEvents";
 import { UsageWarningDot } from "../UsageWarningDot";
+import { AgentChatMenuItems } from "./components/AgentChatMenuItems";
+import { AgentSettingsSheet } from "./components/AgentSettingsSheet";
 import { ChatHistoryPicker } from "./components/ChatHistoryPicker";
 import { RecentChatsMenuItems } from "./components/RecentChatsMenuItems";
 import { SubagentBreadcrumb } from "./components/SubagentBreadcrumb";
 import { useForkChatIntoChat } from "./hooks/useForkChatIntoChat";
+import { agentChatPane } from "./utils/agentChatPane";
 
 const NO_PATH: readonly SubagentCrumb[] = [];
 
-type AfterMenuClose = "history" | "rename";
+type AfterMenuClose = "history" | "rename" | "agent";
 
 function stopHeaderClick(event: MouseEvent) {
 	event.stopPropagation();
@@ -73,6 +86,9 @@ export function ChatPaneTitle({
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [historyOpen, setHistoryOpen] = useState(false);
 	const [renaming, setRenaming] = useState(false);
+	const [agentSettingsOpen, setAgentSettingsOpen] = useState(false);
+	const { hostUrl } = useWorkspaceClient();
+	const { data: agentConfigs } = useV2AgentConfigs(hostUrl);
 	// The menu's focus return would close a popover opened from it, so the
 	// history search waits for the menu to close; rename follows the same path.
 	const afterMenuClose = useRef<AfterMenuClose | null>(null);
@@ -96,9 +112,25 @@ export function ChatPaneTitle({
 						terminalId: crypto.randomUUID(),
 						sessionId: null,
 						agent: freshChatAgent({ id: agentId, configId: agentConfigId }),
+						...(data.agentProfileId
+							? { agentProfileId: data.agentProfileId }
+							: {}),
 					} satisfies ChatPaneData,
 				},
 			],
+		});
+	};
+
+	const openAgentChat = (profile: AgentProfile) => {
+		const current = freshChatAgent(data.agent);
+		if (!current) return;
+		const { titleOverride, data: paneData } = agentChatPane(
+			profile,
+			agentConfigs ?? [],
+			current,
+		);
+		context.store.getState().addTab({
+			panes: [{ kind: "chat-v3", titleOverride, data: paneData }],
 		});
 	};
 
@@ -167,6 +199,7 @@ export function ChatPaneTitle({
 								afterMenuClose.current = null;
 								event.preventDefault();
 								if (next === "history") setHistoryOpen(true);
+								else if (next === "agent") setAgentSettingsOpen(true);
 								else setRenaming(true);
 							}}
 						>
@@ -195,6 +228,16 @@ export function ChatPaneTitle({
 									<Trans>New chat</Trans>
 								</DropdownMenuItem>
 							)}
+							{data.agentProfileId && (
+								<DropdownMenuItem
+									onSelect={() => {
+										afterMenuClose.current = "agent";
+									}}
+								>
+									<SlidersHorizontal />
+									<Trans>Agent settings</Trans>
+								</DropdownMenuItem>
+							)}
 							<DropdownMenuItem
 								onSelect={() => {
 									afterMenuClose.current = "rename";
@@ -203,6 +246,13 @@ export function ChatPaneTitle({
 								<Pencil />
 								<Trans>Rename chat</Trans>
 							</DropdownMenuItem>
+							{agentId && (
+								<AgentChatMenuItems
+									disabled={!agentConfigs}
+									hostUrl={hostUrl}
+									onSelect={openAgentChat}
+								/>
+							)}
 							<DropdownMenuSeparator />
 							<RecentChatsMenuItems
 								current={data}
@@ -236,6 +286,16 @@ export function ChatPaneTitle({
 					</StopHeaderEvents>
 				</DropdownMenu>
 			</ChatHistoryPicker>
+			{data.agentProfileId && (
+				<StopHeaderEvents>
+					<AgentSettingsSheet
+						agentId={data.agentProfileId}
+						hostUrl={hostUrl}
+						open={agentSettingsOpen}
+						onOpenChange={setAgentSettingsOpen}
+					/>
+				</StopHeaderEvents>
+			)}
 			{renaming && (
 				<StopHeaderEvents>
 					<RenameDialog

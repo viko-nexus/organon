@@ -2519,6 +2519,9 @@ msgstr "Alterar suas configurações de privacidade"
 msgid "Changes"
 msgstr "Alterações"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "As mudanças valem a partir de agora para chats abertos para este agente."
+
 msgid "Changes open target"
 msgstr "Destino ao abrir alterações"
 
@@ -2566,6 +2569,9 @@ msgstr "Serviços de chat"
 
 msgid "Chat session not found"
 msgstr "Sessão de chat não encontrada"
+
+msgid "Chat with an agent"
+msgstr "Conversar com um agente"
 
 msgid "Chats"
 msgstr "Chats"
@@ -13189,6 +13195,9 @@ msgstr "Este agente não pode ser executado em uma área de trabalho na nuvem"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Este agente não existe mais no dispositivo selecionado (os agentes podem ter sido redefinidos). As execuções vão falhar até você escolher outro."
+
+msgid "This agent no longer exists."
+msgstr "Este agente não existe mais."
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "Este agente mostra apenas chats salvos no Organon."

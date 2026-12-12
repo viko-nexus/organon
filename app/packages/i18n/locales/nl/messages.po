@@ -2519,6 +2519,9 @@ msgstr "Je privacyinstellingen wijzigen"
 msgid "Changes"
 msgstr "Wijzigingen"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "Wijzigingen gelden vanaf nu voor chats die voor deze agent worden geopend."
+
 msgid "Changes open target"
 msgstr "Openingsdoel voor wijzigingen"
 
@@ -2566,6 +2569,9 @@ msgstr "Chatdiensten"
 
 msgid "Chat session not found"
 msgstr "Chatsessie niet gevonden"
+
+msgid "Chat with an agent"
+msgstr "Chatten met een agent"
 
 msgid "Chats"
 msgstr "Chats"
@@ -13189,6 +13195,9 @@ msgstr "Deze agent kan niet in een cloudwerkruimte draaien"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Deze agent bestaat niet meer op het gekozen apparaat (de agents zijn mogelijk gereset). Runs mislukken totdat je een nieuwe kiest."
+
+msgid "This agent no longer exists."
+msgstr "Deze agent bestaat niet meer."
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "Deze agent toont alleen chats die in Organon zijn opgeslagen."
