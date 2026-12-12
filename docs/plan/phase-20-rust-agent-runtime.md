@@ -84,10 +84,14 @@ mid-turn.
    - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
+   - [x] Verify the isolated front-door path, 2026-12-12 ([#288](https://github.com/viko-nexus/organon/pull/288)).
+     The fixture passed two prompts, reconnect from a durable cursor, cancel, close, duplicate
+     request handling, unauthorized WebSocket rejection, and Node fallback. The signed build
+     was installed and reopened by LaunchServices at 20:02 WITA. At 20:04, both bundle hashes
+     matched, one window was visible, and the desktop API and Rust chat list returned HTTP 200.
+     The previous bundle remains available for rollback. The native path stays disabled in production.
    - [ ] Verify two real Antigravity turns, reconnect, cancel, and Node fallback before cutover.
-     An isolated front-door fixture passed two prompts, reconnect from a durable cursor, cancel,
-     close, duplicate request handling, unauthorized WebSocket rejection, and Node fallback.
-     The real 2026-12-12 run through that path was blocked by provider quota. The earlier
+     The real 2026-12-12 run through the isolated path was blocked by provider quota. The earlier
      transport-only run also hit quota on its second prompt despite `stopReason: end_turn`.
      Neither is a two-turn live pass. Production launch parity, user approvals, and direct
      CLI/pane-close routing remain unimplemented; the desktop still uses the Node runtime.
