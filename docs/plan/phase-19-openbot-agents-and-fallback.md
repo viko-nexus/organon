@@ -198,8 +198,7 @@ of [phase 20](phase-20-rust-agent-runtime.md), its step 5)
 
 **D. Later**
 12. [ ] Account pools (Fill first / Spread) and usage-read pacing.
-13. [ ] Delegation: `list_agents`, `send_message`, `create_agent` (starts on the caller's provider)
-    through the `organon` CLI.
+13. [ ] Delegation: moved to [phase 21](phase-21-team-chat.md), team chat (D-97).
 
 Not planned: a per-agent memory layer (D-91 item 4); OpenBot's marketplace service.
 

@@ -48,9 +48,12 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
       core owner-assisted installed checks passed; independent review blocked by OAuth,
       exact narrow-breakpoint verification remains open).
 - [ ] 19 · [Agents and provider fallback the OpenBot way](phase-19-openbot-agents-and-fallback.md)
-      (approved 2026-12-12, D-91 to D-94; steps 1 and the agent table done, #258, #261; steps 2 to 6 wait for phase 20).
+      (approved 2026-12-12, D-91 to D-94; steps 1 and the agent table done, #258, #261; step 7
+      done for now, #265, #266, #268, #269, #270; steps 2 to 6 wait for phase 20).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
       (approved 2026-12-12, D-95; not started).
+- [ ] 21 · [Team chat: an orchestrator agent hands work to other agents](phase-21-team-chat.md)
+      (approved 2026-12-12, D-97; after phase 19 step 8 and phase 20; not started).
 
 ## Phase 0 · Repository (done 2026-11-17)
 
