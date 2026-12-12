@@ -81,6 +81,10 @@ mid-turn.
      19:31 WITA: signature and both bundle hashes matched, LaunchServices reopened Organon
      with one visible window, and the desktop API and Rust chat list returned HTTP 200.
      The release does not activate Rust-owned production turns.
+   - [x] Handle one explicit ACP permission choice at a time in the isolated path, 2026-12-12
+     ([#290](https://github.com/viko-nexus/organon/pull/290)). The fixture covers an offered
+     choice, rejection of unknown and duplicate answers, malformed requests, and cancellation
+     without granting a pending request. No provider calls or production routing changes.
    - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
@@ -93,7 +97,7 @@ mid-turn.
    - [ ] Verify two real Antigravity turns, reconnect, cancel, and Node fallback before cutover.
      The real 2026-12-12 run through the isolated path was blocked by provider quota. The earlier
      transport-only run also hit quota on its second prompt despite `stopReason: end_turn`.
-     Neither is a two-turn live pass. Production launch parity, user approvals, and direct
+     Neither is a two-turn live pass. Production launch parity, full approval parity, and direct
      CLI/pane-close routing remain unimplemented; the desktop still uses the Node runtime.
 4. [ ] **Claude, Codex and Pi** through their translators.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
