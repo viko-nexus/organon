@@ -137,6 +137,7 @@ impl NativeChat {
             .filter(|s| !s.is_empty())
             .context("Native agent returned no session ID")?
             .to_owned();
+        confirm_start_mode(&acp, &agent_id, &result).await?;
         let workspace = self.workspace.clone();
         let id = agent_id.clone();
         let session = write(self.db.clone(), move |journal| {
@@ -257,6 +258,63 @@ impl NativeChat {
         }
         bail!("Native session is no longer live")
     }
+}
+
+// Match the Node Antigravity preset without accepting a different mode or guessing an option ID.
+const START_MODE: &str = "accept-edits";
+
+fn mode_option(response: &Value) -> Option<&Value> {
+    let mut modes = response
+        .get("configOptions")?
+        .as_array()?
+        .iter()
+        .filter(|option| {
+            option["category"] == "mode" && option.get("type").is_none_or(|kind| kind == "select")
+        });
+    let first = modes.next()?;
+    modes.next().is_none().then_some(first)
+}
+
+// shortcut: only synchronous ACP mode options, add legacy and delayed options before production routing.
+async fn confirm_start_mode(acp: &AcpStdio, native_id: &str, initial: &Value) -> Result<()> {
+    let mode = mode_option(initial).context("Native ACP has no unique mode option")?;
+    if mode["currentValue"] == START_MODE {
+        return Ok(());
+    }
+    let id = mode
+        .get("configId")
+        .or_else(|| mode.get("id"))
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+        .context("Native ACP mode has no config ID")?;
+    let offered = mode["options"].as_array().is_some_and(|options| {
+        options.iter().any(|entry| match entry.get("options") {
+            Some(group) => group
+                .as_array()
+                .is_some_and(|choices| choices.iter().any(|choice| choice["value"] == START_MODE)),
+            None => entry["value"] == START_MODE,
+        })
+    });
+    ensure!(offered, "Native ACP did not offer the required start mode");
+    let accepted = acp
+        .request(
+            "session/set_config_option",
+            json!({"sessionId":native_id,"configId":id,"value":START_MODE}),
+            START,
+        )
+        .await?;
+    ensure!(
+        mode_option(&accepted).is_some_and(|option| {
+            option
+                .get("configId")
+                .or_else(|| option.get("id"))
+                .and_then(Value::as_str)
+                == Some(id)
+                && option["currentValue"] == START_MODE
+        }),
+        "Native ACP did not confirm the required start mode"
+    );
+    Ok(())
 }
 
 pub(crate) fn string<'a>(input: &'a Value, key: &str) -> Result<&'a str> {
