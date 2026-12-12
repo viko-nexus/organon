@@ -109,6 +109,9 @@ mid-turn.
      The signed [#298 build](https://github.com/viko-nexus/organon/pull/298) reopened Organon at
      21:42 WITA and was verified at 21:43. Both bundle hashes matched, one window was visible, and
      the desktop API and Rust chat list returned HTTP 200. The previous bundle is kept for rollback.
+   - [x] Limit the isolated ACP child environment to basic CLI settings and trusted workspace
+     metadata, 2026-12-12 ([implementation](https://github.com/viko-nexus/organon/commit/aadd01ede4bc74eb7608a533e4528552094619d2)).
+     Subprocess tests verify that host credentials are not inherited. This is not full launch parity.
    - [ ] Reuse Antigravity environment and agent settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
