@@ -18,6 +18,7 @@ import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { readDefaultChatAgent } from "renderer/lib/default-chat-agent";
 import { recordFeatureEvent } from "renderer/lib/feature-events";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
@@ -396,7 +397,7 @@ export function AcpChatPane({
 		() =>
 			onNewChat
 				? () =>
-						void newChatEntry()
+						void newChatEntry(readDefaultChatAgent())
 							.then((entry) =>
 								entry?.launch
 									? onNewChat(entry.label, {

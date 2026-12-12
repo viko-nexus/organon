@@ -18,18 +18,27 @@ export interface ProviderRow {
 	id: ProviderId;
 	label: string;
 	accounts: number;
+	/** The account's email when there is exactly one, as OpenBot shows it. */
+	email?: string;
 }
 
-/** OpenBot's Providers list: signed-in providers under Connected, the rest under Other; 9Router sits with the custom providers. */
+/** OpenBot's Providers list: signed-in providers under Connected, the rest under Other. */
 export function providerRows(
-	accounts: ReadonlyArray<Pick<UsageAccount, "agent">>,
+	accounts: ReadonlyArray<
+		Pick<UsageAccount, "agent"> & { email?: string | null }
+	>,
 	query = "",
 ): { connected: ProviderRow[]; other: ProviderRow[] } {
-	const rows: ProviderRow[] = visibleQuotaAgents(accounts).map((agent) => ({
-		id: agent,
-		label: QUOTA_AGENT_LABELS[agent],
-		accounts: accounts.filter((account) => account.agent === agent).length,
-	}));
+	const rows: ProviderRow[] = visibleQuotaAgents(accounts).map((agent) => {
+		const own = accounts.filter((account) => account.agent === agent);
+		const email = own.length === 1 ? own[0]?.email : null;
+		return {
+			id: agent,
+			label: QUOTA_AGENT_LABELS[agent],
+			accounts: own.length,
+			...(email ? { email } : {}),
+		};
+	});
 	const needle = query.trim().toLowerCase();
 	const shown = rows.filter((row) => row.label.toLowerCase().includes(needle));
 	return {

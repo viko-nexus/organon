@@ -182,10 +182,12 @@ describe("settings search - plugins visibility", () => {
 });
 
 describe("settings search - providers", () => {
-	it('"fallback" and "accounts" find the Providers page, not General', () => {
-		const fallback = searchSettings("fallback");
-		expect(getIds(fallback)).toContain(SETTING_ITEM_ID.PROVIDERS_FALLBACK);
-		expect(fallback.some((item) => item.section === "behavior")).toBe(false);
+	it('"default provider", "custom provider" and "accounts" find the Providers page', () => {
+		for (const query of ["default provider", "custom provider"]) {
+			expect(getIds(searchSettings(query))).toContain(
+				SETTING_ITEM_ID.PROVIDERS_ACCOUNTS,
+			);
+		}
 		expect(getIds(searchSettings("accounts"))).toContain(
 			SETTING_ITEM_ID.PROVIDERS_ACCOUNTS,
 		);

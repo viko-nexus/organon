@@ -1078,9 +1078,6 @@ msgstr "Kênh cần có ít nhất một quản trị viên"
 msgid "A channel with this name already exists"
 msgstr "Đã có kênh với tên này"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
-msgstr "Cuộc trò chuyện chạm giới hạn sử dụng của nhà cung cấp sẽ tiếp tục ở nhà cung cấp kế tiếp trong danh sách này còn hạn mức, kèm cuộc hội thoại đến nay."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Tự động hóa trên cloud cần một environment hoặc một workspace cloud"
 
@@ -1667,6 +1664,9 @@ msgstr "Một agent, được chạy bởi các nhà cung cấp bạn chọn bê
 
 msgid "An Anthropic API key."
 msgstr "Một khóa API Anthropic."
+
+msgid "An Anthropic-compatible endpoint"
+msgstr "Một endpoint tương thích Anthropic"
 
 msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
 msgstr "Một endpoint tương thích Anthropic, chạy bằng Claude Code. Khóa được lưu trong Chuỗi khóa macOS."
@@ -4171,9 +4171,6 @@ msgstr "Nhà cung cấp tùy chỉnh"
 msgid "Custom provider…"
 msgstr "Nhà cung cấp tùy chỉnh…"
 
-msgid "Custom providers"
-msgstr "Nhà cung cấp tùy chỉnh"
-
 msgid "Custom themes"
 msgstr "Theme tùy chỉnh"
 
@@ -4255,6 +4252,9 @@ msgstr "Vị trí mặc định cho workspace worktree mới trên host này."
 
 msgid "Default model"
 msgstr "Mô hình mặc định"
+
+msgid "Default provider"
+msgstr "Nhà cung cấp mặc định"
 
 msgid "Default zoom"
 msgstr "Thu phóng mặc định"
@@ -7746,12 +7746,6 @@ msgstr "Chuyển {count} vào nhóm"
 msgid "Move {defaultName}"
 msgstr "Di chuyển {defaultName}"
 
-msgid "Move {label} down"
-msgstr "Chuyển {label} xuống"
-
-msgid "Move {label} up"
-msgstr "Chuyển {label} lên"
-
 msgid "Move {name} to background"
 msgstr "Chuyển {name} sang chạy nền"
 
@@ -7928,6 +7922,9 @@ msgstr "Cuộc trò chuyện mới"
 
 msgid "New Chat"
 msgstr "Chat mới"
+
+msgid "New chats start with this provider."
+msgstr "Các cuộc trò chuyện mới bắt đầu với nhà cung cấp này."
 
 msgid "New email"
 msgstr "Email mới"
@@ -8390,6 +8387,9 @@ msgstr "Chưa có dự án nào."
 
 msgid "No prompts found."
 msgstr "Không tìm thấy prompt nào."
+
+msgid "No provider matches."
+msgstr "Không có nhà cung cấp nào khớp."
 
 msgid "No pull requests found."
 msgstr "Không tìm thấy pull request nào."
@@ -12559,9 +12559,6 @@ msgstr "Hãy chuyển tổ chức hoặc đăng nhập lại để khởi độn
 msgid "Switch plan"
 msgstr "Đổi gói"
 
-msgid "Switch provider at a usage limit"
-msgstr "Đổi nhà cung cấp khi chạm giới hạn sử dụng"
-
 msgid "Switch sign-in"
 msgstr "Đổi đăng nhập"
 
@@ -12857,9 +12854,6 @@ msgstr "Nguồn plugin đó không tồn tại"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Nhà cung cấp 9Router chạy Claude Code qua 9Router, với các tài khoản bạn đăng nhập trong bảng điều khiển của nó."
-
-msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
-msgstr "Các tài khoản mà mỗi nhà cung cấp tác tử dùng để đăng nhập, và nhà cung cấp mà cuộc trò chuyện chuyển sang khi một bên hết hạn mức."
 
 msgid "the active organization"
 msgstr "tổ chức đang hoạt động"

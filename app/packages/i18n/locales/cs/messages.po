@@ -1078,9 +1078,6 @@ msgstr "Kanál musí mít alespoň jednoho správce"
 msgid "A channel with this name already exists"
 msgstr "Kanál s tímto názvem už existuje"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
-msgstr "Chat, který dosáhne limitu využití svého poskytovatele, pokračuje u dalšího poskytovatele v tomto seznamu, který má ještě kvótu, i s dosavadní konverzací."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Cloudová automatizace potřebuje prostředí nebo cloudový pracovní prostor"
 
@@ -1667,6 +1664,9 @@ msgstr "Agent, kterého spouštějí poskytovatelé vybraní níže"
 
 msgid "An Anthropic API key."
 msgstr "Klíč API od Anthropic."
+
+msgid "An Anthropic-compatible endpoint"
+msgstr "Endpoint kompatibilní s Anthropic"
 
 msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
 msgstr "Endpoint kompatibilní s Anthropic, spouštěný přes Claude Code. Klíč je uložen v Klíčence macOS."
@@ -4171,9 +4171,6 @@ msgstr "Vlastní poskytovatel"
 msgid "Custom provider…"
 msgstr "Vlastní poskytovatel…"
 
-msgid "Custom providers"
-msgstr "Vlastní poskytovatelé"
-
 msgid "Custom themes"
 msgstr "Vlastní motivy"
 
@@ -4255,6 +4252,9 @@ msgstr "Výchozí umístění nových pracovních prostorů s worktree na tomto 
 
 msgid "Default model"
 msgstr "Výchozí model"
+
+msgid "Default provider"
+msgstr "Výchozí poskytovatel"
 
 msgid "Default zoom"
 msgstr "Výchozí přiblížení"
@@ -7746,12 +7746,6 @@ msgstr "Přesunout {count} do skupiny"
 msgid "Move {defaultName}"
 msgstr "Přesunout {defaultName}"
 
-msgid "Move {label} down"
-msgstr "Posunout {label} dolů"
-
-msgid "Move {label} up"
-msgstr "Posunout {label} nahoru"
-
 msgid "Move {name} to background"
 msgstr "Přesunout {name} na pozadí"
 
@@ -7928,6 +7922,9 @@ msgstr "Nový chat"
 
 msgid "New Chat"
 msgstr "Nový chat"
+
+msgid "New chats start with this provider."
+msgstr "Nové chaty začínají s tímto poskytovatelem."
 
 msgid "New email"
 msgstr "Nový e-mail"
@@ -8390,6 +8387,9 @@ msgstr "Zatím žádné projekty."
 
 msgid "No prompts found."
 msgstr "Nenalezeny žádné prompty."
+
+msgid "No provider matches."
+msgstr "Žádný poskytovatel neodpovídá."
 
 msgid "No pull requests found."
 msgstr "Nenalezeny žádné pull requesty."
@@ -12559,9 +12559,6 @@ msgstr "Přepněte organizaci nebo se znovu přihlaste, aby se host service rest
 msgid "Switch plan"
 msgstr "Přepnout tarif"
 
-msgid "Switch provider at a usage limit"
-msgstr "Při limitu využití přepnout poskytovatele"
-
 msgid "Switch sign-in"
 msgstr "Přepnout přihlášení"
 
@@ -12857,9 +12854,6 @@ msgstr "Tento zdroj pluginů neexistuje"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Poskytovatel 9Router spouští Claude Code přes 9Router s účty, ke kterým se přihlásíte v jeho přehledu."
-
-msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
-msgstr "Účty, kterými se jednotliví poskytovatelé agentů přihlašují, a poskytovatel, na kterého chat přejde, když jeden dojde."
 
 msgid "the active organization"
 msgstr "aktivní organizaci"

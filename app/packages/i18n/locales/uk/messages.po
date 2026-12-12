@@ -1072,9 +1072,6 @@ msgstr "Каналу потрібен принаймні один адмініс
 msgid "A channel with this name already exists"
 msgstr "Канал із такою назвою вже існує"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
-msgstr "Чат, що досяг ліміту використання свого провайдера, продовжується в наступного провайдера в цьому списку, у якого ще є квота, разом із поточною розмовою."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Хмарній автоматизації потрібне середовище або хмарний робочий простір"
 
@@ -1661,6 +1658,9 @@ msgstr "Агент, якого запускають вибрані нижче п
 
 msgid "An Anthropic API key."
 msgstr "Ключ API Anthropic."
+
+msgid "An Anthropic-compatible endpoint"
+msgstr "Сумісна з Anthropic адреса"
 
 msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
 msgstr "Сумісна з Anthropic адреса, що запускається через Claude Code. Ключ зберігається у в'язці ключів macOS."
@@ -4165,9 +4165,6 @@ msgstr "Власний провайдер"
 msgid "Custom provider…"
 msgstr "Власний провайдер…"
 
-msgid "Custom providers"
-msgstr "Власні провайдери"
-
 msgid "Custom themes"
 msgstr "Власні теми"
 
@@ -4249,6 +4246,9 @@ msgstr "Розташування за замовчуванням для нови
 
 msgid "Default model"
 msgstr "Модель за замовчуванням"
+
+msgid "Default provider"
+msgstr "Провайдер за замовчуванням"
 
 msgid "Default zoom"
 msgstr "Масштаб за замовчуванням"
@@ -7740,12 +7740,6 @@ msgstr "Перемістити {count} до групи"
 msgid "Move {defaultName}"
 msgstr "Перемістити {defaultName}"
 
-msgid "Move {label} down"
-msgstr "Перемістити {label} вниз"
-
-msgid "Move {label} up"
-msgstr "Перемістити {label} вгору"
-
 msgid "Move {name} to background"
 msgstr "Перевести {name} у фоновий режим"
 
@@ -7922,6 +7916,9 @@ msgstr "Новий чат"
 
 msgid "New Chat"
 msgstr "Новий чат"
+
+msgid "New chats start with this provider."
+msgstr "Нові чати починаються з цим провайдером."
 
 msgid "New email"
 msgstr "Новий лист"
@@ -8384,6 +8381,9 @@ msgstr "Проєктів ще немає."
 
 msgid "No prompts found."
 msgstr "Промптів не знайдено."
+
+msgid "No provider matches."
+msgstr "Немає відповідних провайдерів."
 
 msgid "No pull requests found."
 msgstr "Пул-реквестів не знайдено."
@@ -12553,9 +12553,6 @@ msgstr "Змініть організацію або ввійдіть знову
 msgid "Switch plan"
 msgstr "Змінити тариф"
 
-msgid "Switch provider at a usage limit"
-msgstr "Змінювати провайдера при ліміті використання"
-
 msgid "Switch sign-in"
 msgstr "Змінити вхід"
 
@@ -12851,9 +12848,6 @@ msgstr "Такого джерела плагінів не існує"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Провайдер 9Router запускає Claude Code через 9Router з обліковими записами, у які ви входите в його панелі."
-
-msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
-msgstr "Облікові записи, з якими входить кожен провайдер агентів, і провайдер, на який переходить чат, коли ліміт одного вичерпано."
 
 msgid "the active organization"
 msgstr "активна організація"

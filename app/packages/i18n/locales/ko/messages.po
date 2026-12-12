@@ -1078,9 +1078,6 @@ msgstr "채널에는 관리자가 한 명 이상 있어야 합니다"
 msgid "A channel with this name already exists"
 msgstr "이 이름의 채널이 이미 있습니다"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
-msgstr "공급자의 사용 한도에 도달한 채팅은 지금까지의 대화를 가지고 이 목록에서 아직 할당량이 남은 다음 공급자에서 계속됩니다."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "클라우드 자동화에는 환경 또는 클라우드 워크스페이스가 필요합니다"
 
@@ -1667,6 +1664,9 @@ msgstr "아래에서 선택한 제공자가 실행하는 에이전트"
 
 msgid "An Anthropic API key."
 msgstr "Anthropic API 키."
+
+msgid "An Anthropic-compatible endpoint"
+msgstr "Anthropic 호환 엔드포인트"
 
 msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
 msgstr "Claude Code로 실행되는 Anthropic 호환 엔드포인트입니다. 키는 macOS 키체인에 보관됩니다."
@@ -4171,9 +4171,6 @@ msgstr "사용자 지정 제공사"
 msgid "Custom provider…"
 msgstr "사용자 지정 제공자…"
 
-msgid "Custom providers"
-msgstr "사용자 지정 공급자"
-
 msgid "Custom themes"
 msgstr "사용자 지정 테마"
 
@@ -4255,6 +4252,9 @@ msgstr "이 호스트에서 새 worktree 워크스페이스의 기본 위치입�
 
 msgid "Default model"
 msgstr "기본 모델"
+
+msgid "Default provider"
+msgstr "기본 공급자"
 
 msgid "Default zoom"
 msgstr "기본 확대/축소"
@@ -7746,12 +7746,6 @@ msgstr "{count}개를 그룹으로 이동"
 msgid "Move {defaultName}"
 msgstr "{defaultName} 이동"
 
-msgid "Move {label} down"
-msgstr "{label} 아래로 이동"
-
-msgid "Move {label} up"
-msgstr "{label} 위로 이동"
-
 msgid "Move {name} to background"
 msgstr "{name}을(를) 백그라운드로 이동"
 
@@ -7928,6 +7922,9 @@ msgstr "새 채팅"
 
 msgid "New Chat"
 msgstr "새 채팅"
+
+msgid "New chats start with this provider."
+msgstr "새 채팅은 이 공급자로 시작합니다."
 
 msgid "New email"
 msgstr "새 이메일"
@@ -8390,6 +8387,9 @@ msgstr "아직 프로젝트가 없습니다."
 
 msgid "No prompts found."
 msgstr "프롬프트를 찾을 수 없습니다."
+
+msgid "No provider matches."
+msgstr "일치하는 공급자가 없습니다."
 
 msgid "No pull requests found."
 msgstr "풀 리퀘스트를 찾을 수 없습니다."
@@ -12559,9 +12559,6 @@ msgstr "호스트 서비스를 다시 시작하려면 조직을 전환하거나 
 msgid "Switch plan"
 msgstr "플랜 전환"
 
-msgid "Switch provider at a usage limit"
-msgstr "사용 한도에서 공급자 전환"
-
 msgid "Switch sign-in"
 msgstr "로그인 전환"
 
@@ -12857,9 +12854,6 @@ msgstr "해당 플러그인 소스가 없습니다"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "9Router 공급자는 9Router 대시보드에서 로그인한 계정으로 9Router를 거쳐 Claude Code를 실행합니다."
-
-msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
-msgstr "각 에이전트 제공자가 로그인에 사용하는 계정과, 한도에 도달했을 때 채팅이 옮겨 가는 제공자입니다."
 
 msgid "the active organization"
 msgstr "활성 조직"
