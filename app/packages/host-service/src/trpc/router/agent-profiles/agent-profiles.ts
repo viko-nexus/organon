@@ -1,0 +1,86 @@
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { protectedProcedure, queryProcedure, router } from "../../index";
+
+// The Rust host answers these (app-rs agent_profiles.rs, phase 19 step 1). This router only
+// declares them for the typed client; a call reaches it when the Rust host is off or handed the
+// call on (no absolute home folder, or input it could not read).
+function needsRustHost(): never {
+	throw new TRPCError({
+		code: "NOT_IMPLEMENTED",
+		message: "Agents are kept by the Rust host, which did not take this call.",
+	});
+}
+
+const id = z.string().regex(/^[a-z0-9-]{1,64}$/);
+const reference = z.string().min(1).max(200);
+
+const backupModelsSchema = z
+	.object({
+		automatic: z.boolean(),
+		order: z
+			.array(
+				z.object({
+					provider: reference,
+					model: reference,
+					accountId: reference.nullable().optional(),
+					effort: reference.nullable().optional(),
+				}),
+			)
+			.max(8),
+	})
+	.nullable();
+
+// OpenBot's limits: name 80, title 120, description 2,000.
+const profileFields = {
+	name: z
+		.string()
+		.max(80)
+		.refine((name) => name.trim().length > 0),
+	title: z.string().max(120),
+	description: z.string().max(2_000),
+	provider: reference.nullable(),
+	model: reference.nullable(),
+	effort: reference.nullable(),
+	accountId: reference.nullable(),
+	backupModels: backupModelsSchema,
+	access: z.enum(["full", "workspace"]),
+	busyMessageMode: z.enum(["steer", "queue"]),
+};
+
+export interface AgentProfile {
+	id: string;
+	name: string;
+	title: string;
+	description: string;
+	provider: string | null;
+	model: string | null;
+	effort: string | null;
+	accountId: string | null;
+	backupModels: z.infer<typeof backupModelsSchema>;
+	access: "full" | "workspace";
+	busyMessageMode: "steer" | "queue";
+	createdAt: number;
+	updatedAt: number;
+}
+
+export const agentProfilesRouter = router({
+	list: queryProcedure.query((): { agents: AgentProfile[]; broken: string[] } =>
+		needsRustHost(),
+	),
+	get: queryProcedure
+		.input(z.object({ id }))
+		.query((): AgentProfile => needsRustHost()),
+	create: protectedProcedure
+		.input(z.object(profileFields).partial().required({ name: true }))
+		.mutation((): AgentProfile => needsRustHost()),
+	update: protectedProcedure
+		.input(z.object(profileFields).partial().extend({ id }))
+		.mutation((): AgentProfile => needsRustHost()),
+	delete: protectedProcedure
+		.input(z.object({ id }))
+		.mutation((): { id: string } => needsRustHost()),
+	seedDefault: protectedProcedure
+		.input(z.object({ backupModels: backupModelsSchema }))
+		.mutation((): AgentProfile => needsRustHost()),
+});

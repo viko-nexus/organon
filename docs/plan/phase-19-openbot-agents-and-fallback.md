@@ -162,9 +162,10 @@ in the dev app.
   global fallback list; the host cannot read the renderer's storage, so the renderer sends the list
   once (`agents.seedDefault`).
 - **Chat binding**: one new nullable column `agent_id` on `chat_sessions_local` (chat-runtime
-  migration 0005); a chat without one uses `default`.
-- **Procedures** `agents.list`, `agents.get`, `agents.create`, `agents.update`, `agents.delete`,
-  `agents.seedDefault`, answered by the Rust host. host-service declares them only for the typed
+  migration 0005); a chat without one uses `default`. Moved to step 2, its first reader, together
+  with the renderer's one-time `seedDefault` call.
+- **Procedures** `agentProfiles.list`, `.get`, `.create`, `.update`, `.delete` and `.seedDefault`
+  (`agents.*` is taken by `agents.run`), answered by the Rust host. host-service declares them only for the typed
   client (zod input, no logic) and answers `NOT_IMPLEMENTED` if the Rust host is off. This is the
   first procedure with no TypeScript original; it follows hard rule 7.
 - **Limits** copied from OpenBot: name 80, title 120, description 2,000, at most 8 backups.
