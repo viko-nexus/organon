@@ -1,0 +1,65 @@
+# Phase 21 · Team chat: an orchestrator agent hands work to other agents
+
+**Status: approved 2026-12-12 ([D-97](../product/decisions.md#d-97--2026-12-12--team-chat-is-its-own-phase-after-the-rust-runtime)). Not started.**
+The owner showed OpenBot's team chat on 2026-12-12: an orchestrator agent (VI-KO) splits a request,
+two agents (VI-PRO, VI-QA) work on their parts in the same chat under their own name and avatar, and
+a "Waiting for sub-tasks 0/2" card above the message box shows each one Working, with Stop. The owner
+asked for the same in Organon. It is the "one orchestrator agent that delegates" goal of D-94.
+
+`OB` below is `https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd`
+(OpenBot `main`, read 2026-12-12). Copying OpenBot code and prompts is allowed by D-92, with its
+license notice.
+
+## How OpenBot does it
+
+| Part | What it does | Evidence |
+|---|---|---|
+| Channel | A shared chat with members (people and agents). Each message has an author `member`, `agent` or `coordinator`, and the task it belongs to. | [ipc-chat-channels.ts L105-L140](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/packages/contracts/src/ipc-chat-channels.ts#L105-L140) |
+| Task | One unit of work: owner agent, parent and root task, instruction, expected result, dependencies, and the state `queued`, `running`, `waiting`, `paused`, `completed`, `failed` or `cancelled`. | same file, L105-L125 |
+| Tools the agents get | `channel_assign` gives a subtask and keeps ownership. `channel_transfer` hands the whole task over. `channel_result` publishes the result once. `channel_reply` asks another member a short question (2 replies per request). `channel_cancel` stops a run. Plus memory, members, instructions and routines. | [channel-tools.ts L28-L134](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/src/backend/channel-tools.ts#L28-L134), [channel-replies.ts L5](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/src/backend/channel-replies.ts#L5) |
+| Waiting card | Above the message box: "Waiting for sub-tasks", `done/total`, one row per agent with its task and Asked, Working, Replied, Failed or Stopped, and Stop. | [ConversationComposer.tsx L528-L540](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/src/renderer/src/features/conversation/ConversationComposer.tsx#L528-L540), [awaiting-replies.ts](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/src/renderer/src/awaiting-replies.ts), `chat.awaiting.*` in [chat.ts L97-L108](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/packages/i18n/src/messages/en/chat.ts#L97-L108) |
+| Conversation | Each agent's messages under its name and avatar; agents thinking together show as "VI-PRO and VI-QA · Checking the details…". | [channel-conversation.tsx](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/src/renderer/src/features/channels/channel-conversation.tsx), [channel-conversation-rows.ts](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/src/renderer/src/features/channels/channel-conversation-rows.ts) |
+
+## What Organon has and lacks (2026-12-12)
+
+- **Has:** agent profiles in the `agent_profiles` table (phase 19 step 1, D-94); chats that run one
+  agent each through ACP (`chat-runtime`, host-service `chat-v3`); the `organon` CLI, which agents
+  can call; providers, custom providers and fallback (phase 19 step 7).
+- **Lacks:** a chat with several agents; a host that runs several agents at once and moves tasks
+  and results between them while no window shows the chat; tools for agents to hand out work; the
+  Agents page where the agents of a team are set up (phase 19 step 8).
+
+## Order (why it comes after phase 20)
+
+Hand-offs must go on while the chat is not on screen and after a restart, so the coordinator lives
+in the host. The agent runtime moves to the Rust host in phase 20 (D-95). Building the coordinator
+in TypeScript first would mean writing it twice. So: phase 19 step 8 (Agents page), then phase 20,
+then this phase.
+
+## Steps
+
+1. [ ] **Data:** `channels`, `channel_members`, `channel_tasks` and `channel_messages` in the host
+   database (Rust migrations), shaped as OpenBot's contracts; one channel per Organon workspace to
+   start.
+2. [ ] **Coordinator in the Rust host:** runs a member agent's turn for a task, records task states,
+   passes results to the owner, cancels runs; limits on concurrent agents (this Mac has 16 GB).
+3. [ ] **Agent tools:** `channel_assign`, `channel_transfer`, `channel_result`, `channel_reply`,
+   `channel_cancel`, `channel_history` with OpenBot's descriptions, offered to agents as an MCP
+   server of the Rust host (or `organon` CLI commands, to be decided in step 3).
+4. [ ] **Team chat UI:** a chat pane that shows each member's messages under its name and avatar,
+   the coordinator's notes, and grouped thinking.
+5. [ ] **Waiting for sub-tasks card** above the message box, with per-agent state and Stop.
+6. [ ] **Orchestrator agent:** a default agent profile with OpenBot's coordinator instructions,
+   and channel members chosen from the Agents page.
+7. [ ] **Trial** on real work (the owner's Chronicle TPM flow is the example), then decide what to
+   keep.
+
+## Questions for the owner (before step 1)
+
+1. Is a channel one per workspace, or can a workspace have several team chats?
+2. Can people other than the owner be members (OpenBot has members), or agents only?
+3. How many agents may run at once on this Mac?
+
+## Not planned
+
+OpenBot's routines inside channels, its marketplace, and billing limits.

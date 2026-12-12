@@ -1973,3 +1973,19 @@ Claude Code only.
 
 Evidence: owner's answers in chat, 2026-12-12; the keychain write, read and delete were tried on
 this Mac with a test item, then removed.
+
+## D-97 · 2026-12-12 · Team chat is its own phase, after the Rust runtime
+
+The owner showed OpenBot's team chat (an orchestrator agent hands parts of a request to other
+agents in one chat, with a "Waiting for sub-tasks" card) and agreed to build it as
+[phase 21](../plan/phase-21-team-chat.md).
+
+- **Order:** after phase 19 step 8 (Agents page) and phase 20 (agent runtime in the Rust host,
+  D-95). Hand-offs must go on while the chat is not on screen, so the coordinator lives in the
+  host; building it in TypeScript first would mean writing it twice.
+- **Model:** OpenBot's channels, tasks and channel tools (`channel_assign`, `channel_result`,
+  `channel_reply`, …), copied under D-92.
+- **Replaces** the narrower "Delegation" step 13 of phase 19, which becomes part of phase 21.
+
+Evidence: owner's reply in chat, 2026-12-12; OpenBot code read at commit 5464e57, linked in the
+phase file.
