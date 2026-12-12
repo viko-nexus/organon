@@ -11,7 +11,13 @@ const KEY = ["agent-profiles"] as const;
 type ProfileFields = Partial<
 	Pick<
 		AgentProfile,
-		"name" | "title" | "description" | "provider" | "model" | "reasoningEffort"
+		| "name"
+		| "title"
+		| "description"
+		| "provider"
+		| "model"
+		| "reasoningEffort"
+		| "providerAccountId"
 	>
 >;
 
@@ -35,7 +41,8 @@ export function useAgentProfiles(hostUrl: string | null) {
 	const update = useMutation({
 		mutationFn: (input: { id: string } & ProfileFields) =>
 			client().update.mutate(input),
-		onSuccess: refresh,
+		// A failed save may mean the agent changed or went: read it again either way.
+		onSettled: refresh,
 	});
 	const remove = useMutation({
 		mutationFn: (id: string) => client().delete.mutate({ id }),

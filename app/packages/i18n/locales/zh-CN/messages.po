@@ -939,6 +939,9 @@ msgstr "{used} / {size} 个 token"
 msgid "{used} used"
 msgstr "已使用 {used}"
 
+msgid "{value} (not available)"
+msgstr "{value}(不可用)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} 限额：已使用 {percent}"
 
@@ -13143,6 +13146,10 @@ msgstr "主题默认值"
 
 msgid "Theme file too large"
 msgstr "主题文件过大"
+
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "无法读取以下智能体,未显示:{0}"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "它们通过基础分支相连，因此每一个都会合并到它下面的那一个。GitHub 堆栈可一步合并全部。"

@@ -939,6 +939,9 @@ msgstr "{used} / {size} token"
 msgid "{used} used"
 msgstr "{used} kullanıldı"
 
+msgid "{value} (not available)"
+msgstr "{value} (kullanılamıyor)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} sınırı: {percent} kullanıldı"
 
@@ -13143,6 +13146,10 @@ msgstr "Tema varsayılanı"
 
 msgid "Theme file too large"
 msgstr "Tema dosyası çok büyük"
+
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "Bu ajanlar okunamadı ve gösterilmiyor: {0}"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Bunlar temel dal üzerinden bağlı, bu yüzden her biri altındakine birleştirilir. Bir GitHub stack'i hepsini tek adımda birleştirir."

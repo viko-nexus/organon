@@ -939,6 +939,9 @@ msgstr "{used} / {size} token"
 msgid "{used} used"
 msgstr "Đã dùng {used}"
 
+msgid "{value} (not available)"
+msgstr "{value} (không khả dụng)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "Giới hạn {windowLabel}: đã dùng {percent}"
 
@@ -13143,6 +13146,10 @@ msgstr "Mặc định của theme"
 
 msgid "Theme file too large"
 msgstr "Tệp theme quá lớn"
+
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "Không đọc được các tác nhân này nên không hiển thị: {0}"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Chúng được liên kết qua nhánh gốc, nên mỗi cái được merge vào cái bên dưới nó. Stack của GitHub merge tất cả trong một bước."

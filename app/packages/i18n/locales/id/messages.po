@@ -939,6 +939,9 @@ msgstr "{used} dari {size} token"
 msgid "{used} used"
 msgstr "{used} terpakai"
 
+msgid "{value} (not available)"
+msgstr "{value} (tidak tersedia)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "Batas {windowLabel}: {percent} terpakai"
 
@@ -13143,6 +13146,10 @@ msgstr "Bawaan tema"
 
 msgid "Theme file too large"
 msgstr "File tema terlalu besar"
+
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "Agent ini tidak bisa dibaca dan tidak ditampilkan: {0}"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Ini terhubung melalui branch dasar, jadi masing-masing di-merge ke yang di bawahnya. Stack GitHub me-merge semuanya dalam satu langkah."

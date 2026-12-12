@@ -933,6 +933,9 @@ msgstr "{used} з {size} токенів"
 msgid "{used} used"
 msgstr "Використано {used}"
 
+msgid "{value} (not available)"
+msgstr "{value} (недоступно)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "Ліміт «{windowLabel}»: використано {percent}"
 
@@ -13137,6 +13140,10 @@ msgstr "Як у темі"
 
 msgid "Theme file too large"
 msgstr "Файл теми завеликий"
+
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "Цих агентів не вдалося прочитати, їх не показано: {0}"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Вони пов'язані базовою гілкою, тож кожен зливається в той, що нижче. Стек GitHub зливає їх за один крок."

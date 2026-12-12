@@ -30,6 +30,9 @@ export function AgentProfilesSettings() {
 	const agents = list.data?.agents ?? [];
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [deleting, setDeleting] = useState<AgentProfile | null>(null);
+	// Bumped when a save fails, so the panel's fields show the stored values again.
+	const [panelReset, setPanelReset] = useState(0);
+	const broken = list.data?.broken ?? [];
 	const selected =
 		agents.find((agent) => agent.id === selectedId) ?? agents[0] ?? null;
 	const fail = (error: unknown) => toast.error(errorMessage(error));
@@ -57,6 +60,13 @@ export function AgentProfilesSettings() {
 			{list.isError && (
 				<p role="alert" className="text-sm text-destructive">
 					{t({ message: "Agents could not be loaded." })}
+				</p>
+			)}
+			{broken.length > 0 && (
+				<p role="alert" className="text-sm text-destructive">
+					{t({
+						message: `These agents could not be read and are not shown: ${broken.join(", ")}`,
+					})}
 				</p>
 			)}
 			<div className="grid grid-cols-[220px_1fr] gap-6">
@@ -93,11 +103,19 @@ export function AgentProfilesSettings() {
 				</ul>
 				{selected && (
 					<AgentPanel
-						key={selected.id}
+						key={`${selected.id}-${panelReset}`}
 						agent={selected}
 						hostUrl={activeHostUrl}
 						onSave={(patch) =>
-							update.mutate({ id: selected.id, ...patch }, { onError: fail })
+							update.mutate(
+								{ id: selected.id, ...patch },
+								{
+									onError: (error) => {
+										setPanelReset((n) => n + 1);
+										fail(error);
+									},
+								},
+							)
 						}
 						onDelete={
 							selected.id === DEFAULT_ID

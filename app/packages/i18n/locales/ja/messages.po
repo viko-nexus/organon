@@ -939,6 +939,9 @@ msgstr "{size} トークン中 {used}"
 msgid "{used} used"
 msgstr "{used} 使用済み"
 
+msgid "{value} (not available)"
+msgstr "{value}(利用できません)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} の上限: {percent} 使用済み"
 
@@ -13143,6 +13146,10 @@ msgstr "テーマのデフォルト"
 
 msgid "Theme file too large"
 msgstr "テーマファイルが大きすぎます"
+
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "これらのエージェントは読み込めないため表示されません: {0}"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "これらはベースブランチでつながっているため、それぞれが 1 つ下のものにマージされます。GitHub スタックなら 1 回でまとめてマージできます。"

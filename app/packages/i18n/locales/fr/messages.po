@@ -939,6 +939,9 @@ msgstr "{used} sur {size} tokens"
 msgid "{used} used"
 msgstr "{used} utilisés"
 
+msgid "{value} (not available)"
+msgstr "{value} (indisponible)"
+
 msgid "{windowLabel} limit {percent} used"
 msgstr "Limite {windowLabel} : {percent} utilisés"
 
@@ -13143,6 +13146,10 @@ msgstr "Valeur par défaut du thème"
 
 msgid "Theme file too large"
 msgstr "Fichier de thème trop volumineux"
+
+#. placeholder {0}: broken.join(", ")
+msgid "These agents could not be read and are not shown: {0}"
+msgstr "Ces agents n'ont pas pu être lus et ne sont pas affichés : {0}"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Elles sont liées par leur branche de base : chacune est fusionnée dans celle du dessous. Un stack GitHub les fusionne en une seule étape."

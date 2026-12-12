@@ -22,7 +22,13 @@ const LIMITS = { name: 80, title: 120, description: 2_000 } as const;
 type Patch = Partial<
 	Pick<
 		AgentProfile,
-		"name" | "title" | "description" | "provider" | "model" | "reasoningEffort"
+		| "name"
+		| "title"
+		| "description"
+		| "provider"
+		| "model"
+		| "reasoningEffort"
+		| "providerAccountId"
 	>
 >;
 
@@ -49,7 +55,7 @@ export function AgentPanel({
 
 	const text = (field: "name" | "title" | "description", label: string) => (
 		<TextRow
-			key={`${agent.id}-${field}`}
+			key={`${agent.id}-${field}-${agent[field]}`}
 			id={`agent-${field}`}
 			label={label}
 			value={agent[field]}
@@ -73,7 +79,7 @@ export function AgentPanel({
 				{label}
 			</Label>
 			<Select
-				value={value && options.some((o) => o.id === value) ? value : DEFAULT}
+				value={value ?? DEFAULT}
 				onValueChange={(next) => onChange(next === DEFAULT ? null : next)}
 				disabled={disabled}
 			>
@@ -87,6 +93,11 @@ export function AgentPanel({
 							{option.label}
 						</SelectItem>
 					))}
+					{value && !options.some((option) => option.id === value) && (
+						<SelectItem value={value}>
+							{t({ message: `${value} (not available)` })}
+						</SelectItem>
+					)}
 				</SelectContent>
 			</Select>
 		</div>
@@ -122,7 +133,12 @@ export function AgentPanel({
 					agent.provider,
 					choices.providers,
 					(provider) =>
-						onSave({ provider, model: null, reasoningEffort: null }),
+						onSave({
+							provider,
+							model: null,
+							reasoningEffort: null,
+							providerAccountId: null,
+						}),
 				)}
 				{select(
 					"agent-model",
