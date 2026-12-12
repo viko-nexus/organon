@@ -1675,8 +1675,9 @@ local API, which answered `null`. The owner asked to remove the code too ("setuj
    and the environments UI (C2b) in [#206](https://github.com/viko-nexus/organon/pull/206); the
    sandbox host kind, the Desktop (VNC) pane and cloud attachments (C3a) in
    [#208](https://github.com/viko-nexus/organon/pull/208); host-service's sandbox run mode with its
-   CLI and Rust host mirrors (C3b) in [#209](https://github.com/viko-nexus/organon/pull/209).
-   Still to do: channels with tasks, automations' cloud target and the CLI's cloud workspace
+   CLI and Rust host mirrors (C3b) in [#209](https://github.com/viko-nexus/organon/pull/209);
+   Channels, Devs and the `CHANNELS` flag in [#250](https://github.com/viko-nexus/organon/pull/250)
+   (2026-12-12). Still to do: Tasks, automations' cloud target and the CLI's cloud workspace
    commands, and last the flag hook itself.
 
 ## D-81 · 2026-11-28 · A browser, files and terminal panel beside Mail and Messages
