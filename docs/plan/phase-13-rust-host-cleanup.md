@@ -184,5 +184,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
 - [x] Both hosts re-read what is applied under the write lock (`runMigrations.ts`), so the two
   never apply a migration twice while both run, and host-service now also rolls back a migration
   that adds a foreign key violation instead of committing it and failing after.
+- [x] Found after the install of 2026-12-12: the desktop starts the Rust host only once
+  host-service is healthy (`host-service-coordinator.ts`), so host-service always migrates first
+  and the Rust runner finds nothing to do. host-service now makes the same backup before it
+  migrates ([#262](https://github.com/viko-nexus/organon/pull/262)); the Rust runner takes over
+  when host-service retires.
 - [ ] New tables go through the same drizzle folder until host-service retires; then the folder
   and its authoring move to `app-rs`.

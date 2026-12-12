@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { runMigrations } from "@organon/shared/sqlite-migrations";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
+import { backUpDatabase } from "./backup";
 import * as schema from "./schema.ts";
 
 export type HostDb = ReturnType<typeof createDb>;
@@ -70,6 +71,23 @@ export function createDb(dbPath: string, migrationsFolder: string) {
 	// and, earlier, no cloud_synced_at/archived_at column.
 	// Let a failed migration throw — never serve a half-migrated DB.
 	runMigrations(db, migrationsFolder, {
+		// The desktop starts the Rust host only once this one is healthy, so this one migrates
+		// first and makes the backup the Rust host would make.
+		onPending: () => {
+			try {
+				const target = backUpDatabase(dbPath, (path) =>
+					sqlite.prepare("VACUUM INTO ?").run(path),
+				);
+				console.error(`[host-service:db] Backed up to ${target}`);
+			} catch (error) {
+				// A failed copy must not stop the host from starting; the migration itself is
+				// still all-or-nothing.
+				console.error(
+					"[host-service:db] Backup before migrating failed:",
+					error,
+				);
+			}
+		},
 		onLocked: () => {
 			before = violationCountsByConstraint(sqlite);
 		},
