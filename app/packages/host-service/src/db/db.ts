@@ -56,11 +56,12 @@ export function createDb(dbPath: string, migrationsFolder: string) {
 	// generated SQL behave as written; foreign_key_check then catches any
 	// violation a migration actually introduced.
 	sqlite.pragma("foreign_keys = OFF");
-	// Snapshot violations before migrating: long-lived DBs can carry legacy
-	// orphans (e.g. rows written/deleted by connections that never enabled
+	// Snapshot violations before migrating, under the write lock: long-lived DBs can carry
+	// legacy orphans (e.g. rows written/deleted by connections that never enabled
 	// enforcement). Failing startup on those bricks a DB that worked on the
-	// previous version — only violations a migration introduces are fatal.
-	const before = violationCountsByConstraint(sqlite);
+	// previous version — only violations a migration introduces are fatal, and
+	// they roll the batch back, as the Rust host's runner does.
+	let before = new Map<string, number>();
 	// Not drizzle's own migrator: it gates on the highest `created_at` already
 	// recorded rather than the set of them, so a migration whose journal `when`
 	// sorts below that watermark is skipped silently and stays skipped for the
@@ -68,16 +69,22 @@ export function createDb(dbPath: string, migrationsFolder: string) {
 	// with no workspace_tags/workspace_tag_settings table (HOST-SERVICE-53/54)
 	// and, earlier, no cloud_synced_at/archived_at column.
 	// Let a failed migration throw — never serve a half-migrated DB.
-	runMigrations(db, migrationsFolder);
+	runMigrations(db, migrationsFolder, {
+		onLocked: () => {
+			before = violationCountsByConstraint(sqlite);
+		},
+		beforeCommit: () => {
+			const introduced = [
+				...violationCountsByConstraint(sqlite).entries(),
+			].filter(([constraint, count]) => count > (before.get(constraint) ?? 0));
+			if (introduced.length > 0) {
+				throw new Error(
+					`[host-service:db] Migration at ${dbPath} introduced foreign key violation(s): ${JSON.stringify(introduced)}`,
+				);
+			}
+		},
+	});
 	const after = violationCountsByConstraint(sqlite);
-	const introduced = [...after.entries()].filter(
-		([constraint, count]) => count > (before.get(constraint) ?? 0),
-	);
-	if (introduced.length > 0) {
-		throw new Error(
-			`[host-service:db] Migration at ${dbPath} introduced foreign key violation(s): ${JSON.stringify(introduced)}`,
-		);
-	}
 	if (after.size > 0) {
 		console.error(
 			`[host-service:db] Pre-existing foreign key violation(s) survive at ${dbPath} (not introduced by migration, serving anyway): ${JSON.stringify([...after.entries()])}`,

@@ -41,6 +41,12 @@ const MIGRATIONS_TABLE = sql.identifier("__drizzle_migrations");
 export function runMigrations(
 	db: MigrationDatabase,
 	migrationsFolder: string,
+	hooks: {
+		/** Runs under the write lock, before any migration. */
+		onLocked?: () => void;
+		/** Runs before COMMIT; throwing rolls the whole batch back. */
+		beforeCommit?: () => void;
+	} = {},
 ): void {
 	const migrations = readMigrationFiles({ migrationsFolder });
 
@@ -52,19 +58,23 @@ export function runMigrations(
 		)`,
 	);
 
-	const recorded = db.all<{ created_at: number | string | null }>(
-		sql`SELECT created_at FROM ${MIGRATIONS_TABLE}`,
-	);
-	const applied = new Set(recorded.map((row) => Number(row.created_at)));
+	const pendingNow = () => {
+		const recorded = db.all<{ created_at: number | string | null }>(
+			sql`SELECT created_at FROM ${MIGRATIONS_TABLE}`,
+		);
+		const applied = new Set(recorded.map((row) => Number(row.created_at)));
+		return migrations.filter(
+			(migration) => !applied.has(migration.folderMillis),
+		);
+	};
+	if (pendingNow().length === 0) return;
 
-	const pending = migrations.filter(
-		(migration) => !applied.has(migration.folderMillis),
-	);
-	if (pending.length === 0) return;
-
-	db.run(sql`BEGIN`);
+	// Read again under the write lock: the Rust host migrates the same database at the same
+	// start, and the set read above may be stale by now.
+	db.run(sql`BEGIN IMMEDIATE`);
 	try {
-		for (const migration of pending) {
+		hooks.onLocked?.();
+		for (const migration of pendingNow()) {
 			for (const statement of migration.sql) {
 				db.run(sql.raw(statement));
 			}
@@ -72,6 +82,7 @@ export function runMigrations(
 				sql`INSERT INTO ${MIGRATIONS_TABLE} ("hash", "created_at") VALUES(${migration.hash}, ${migration.folderMillis})`,
 			);
 		}
+		hooks.beforeCommit?.();
 		db.run(sql`COMMIT`);
 	} catch (error) {
 		db.run(sql`ROLLBACK`);
