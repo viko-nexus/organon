@@ -1,3 +1,4 @@
+import { PROVIDER_KEY_ENV } from "@organon/shared/provider-key";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { hostAgentConfigs } from "../db/schema";
@@ -92,7 +93,8 @@ export function resolveHostAgentConfig(
 		return rowToConfig(effectiveAgentRow(byId, parent));
 	}
 
-	// A preset id names the provider, never one of its roles.
+	// A preset id names the provider, never one of its roles, and never a custom provider:
+	// those share Claude's preset id, and only their own id may send work to their endpoint.
 	const byPreset = db
 		.select()
 		.from(hostAgentConfigs)
@@ -103,8 +105,10 @@ export function resolveHostAgentConfig(
 			),
 		)
 		.orderBy(asc(hostAgentConfigs.displayOrder))
-		.get();
-	if (byPreset) return rowToConfig(byPreset);
+		.all()
+		.map(rowToConfig)
+		.find((config) => !config.env[PROVIDER_KEY_ENV]);
+	if (byPreset) return byPreset;
 
 	return null;
 }

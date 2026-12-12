@@ -115,6 +115,20 @@ export async function buildChatAgentEnv(options: {
 
 const execFileAsync = promisify(execFile);
 
+/** The claude wrapper's rule: a provider key goes only to https, or to this Mac. */
+function sendsKeySafely(base: string): boolean {
+	try {
+		const url = new URL(base);
+		return (
+			url.protocol === "https:" ||
+			(url.protocol === "http:" &&
+				(url.hostname === "localhost" || url.hostname === "127.0.0.1"))
+		);
+	} catch {
+		return false;
+	}
+}
+
 /** A custom provider's key, as the claude wrapper reads it (D-96). */
 async function readKeychainKey(account: string): Promise<string | undefined> {
 	try {
@@ -159,7 +173,9 @@ export async function gatewayModelConfig(
 	const base = env.ANTHROPIC_BASE_URL?.replace(/\/+$/, "");
 	if (!base || env.CLAUDE_MODEL_CONFIG) return null;
 	const token = env[PROVIDER_KEY_ENV]
-		? await readProviderKey(env[PROVIDER_KEY_ENV])
+		? sendsKeySafely(base)
+			? await readProviderKey(env[PROVIDER_KEY_ENV])
+			: undefined
 		: env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_API_KEY;
 	const key = `${base}\n${token ?? ""}`;
 	const cached = gatewayModels.get(key);

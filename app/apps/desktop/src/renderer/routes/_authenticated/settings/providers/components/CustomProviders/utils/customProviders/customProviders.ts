@@ -13,8 +13,8 @@ export interface CustomProviderInput {
 }
 
 /** Same rule as the host's `providers.saveKey`. */
-const API_KEY = /^[A-Za-z0-9._~+/=:-]{1,1024}$/;
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const API_KEY = /^[A-Za-z0-9._~+/=:][A-Za-z0-9._~+/=:-]{0,1023}$/;
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
 export type CustomProviderProblem = "name" | "url" | "insecure-url" | "key";
 

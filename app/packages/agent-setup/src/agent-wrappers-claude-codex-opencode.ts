@@ -321,6 +321,14 @@ export function buildProviderKeyResolver(
 	security = "/usr/bin/security",
 ): string {
 	return `if [ -n "$${PROVIDER_KEY_ENV}" ]; then
+  case "$ANTHROPIC_BASE_URL" in
+    https://*|http://localhost|http://localhost:*|http://localhost/*|http://127.0.0.1|http://127.0.0.1:*|http://127.0.0.1/*) ;;
+    *)
+      printf '%s\\n' 'Organon: this provider key is sent only to an https:// address or to this Mac.' >&2
+      exit 1
+      ;;
+  esac
+  unset ANTHROPIC_API_KEY
   organon_provider_key="$(${security} find-generic-password -s '${PROVIDER_KEYCHAIN_SERVICE}' -a "$${PROVIDER_KEY_ENV}" -w 2>/dev/null)"
   if [ -z "$organon_provider_key" ]; then
     printf '%s\\n' 'Organon: this provider has no API key in the Keychain. Add the provider again in Settings, Providers.' >&2

@@ -25,9 +25,11 @@ function needsRustHost(): never {
 
 // Mirrors app-rs provider_keys.rs: a config id, and the characters API keys use.
 const configId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/);
-const apiKey = z.string().regex(/^[A-Za-z0-9._~+/=:-]{1,1024}$/, {
-	message: "The key has characters API keys do not use.",
-});
+const apiKey = z
+	.string()
+	.regex(/^[A-Za-z0-9._~+/=:][A-Za-z0-9._~+/=:-]{0,1023}$/, {
+		message: "The key has characters API keys do not use.",
+	});
 
 // The Rust host answers these (app-rs providers.rs); this router only declares it for the
 // typed client. A call reaches it when the Rust host is off or has no login shell yet.

@@ -77,6 +77,18 @@ describe("agent launch command helpers", () => {
 		expect(findLinkedAgent(agents, "missing")).toBeNull();
 	});
 
+	it("never resolves a preset id to a custom provider", () => {
+		const custom = {
+			...agent,
+			id: "custom-uuid",
+			env: { ORGANON_PROVIDER_KEY: "acct-1" },
+		};
+		const claude = { ...agent, id: "claude-uuid", env: {} };
+		expect(findLinkedAgent([custom, claude], "claude")).toBe(claude);
+		expect(findLinkedAgent([custom], "claude")).toBeNull();
+		expect(findLinkedAgent([custom], "custom-uuid")).toBe(custom);
+	});
+
 	it("resolves a built-in preset id to the provider, not one of its roles", () => {
 		const provider = { ...agent, id: "claude-uuid", parentId: null };
 		const role = {

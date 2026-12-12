@@ -31,6 +31,7 @@ fn is_account(id: &str) -> bool {
 /// so the key can be written on its command line without quoting.
 fn is_key(key: &str) -> bool {
     (1..=1024).contains(&key.len())
+        && !key.starts_with('-')
         && key
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"._~+/=:-".contains(&b))
@@ -117,6 +118,7 @@ mod tests {
             assert!(!is_key(bad), "{bad:?}");
         }
         assert!(!is_key(&"a".repeat(1025)));
+        assert!(!is_key("-w") && is_key("a-w"));
         assert!(is_account("3f2c9a1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f"));
         assert!(!is_account("x y") && !is_account("") && !is_account("-s\"x") && !is_account("-a"));
     }
