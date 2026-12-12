@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
-use rusqlite::{Connection, TransactionBehavior, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -31,6 +31,12 @@ pub enum SessionStatus {
 pub struct SessionState {
     pub status: SessionStatus,
     pub harness_session_id: Option<String>,
+}
+
+pub enum TextTurnOutcome {
+    Completed,
+    Interrupted,
+    Failed(String),
 }
 
 pub struct ChatJournal(Connection);
@@ -93,6 +99,115 @@ impl ChatJournal {
         now: i64,
         states: &[SessionState],
     ) -> Result<Vec<Value>> {
+        let (tx, mut row) = self.open_session(session)?;
+        if matches!(row.status.as_str(), "running" | "awaiting_input") {
+            let active = tx
+                .query_row(
+                    "select json_extract(event_json, '$.turn.status') = 'running'
+                   from chat_journal where session_id=?1 and epoch=?2
+                    and json_extract(event_json, '$.type') = 'turn' order by seq desc limit 1",
+                    params![row.session_id, row.epoch],
+                    |event| event.get::<_, bool>(0),
+                )
+                .optional()?
+                .unwrap_or(false);
+            ensure!(
+                !active,
+                "settle the active turn before changing chat status"
+            );
+        }
+        let mut events = Vec::with_capacity(states.len());
+        for state in states {
+            row.status = serde_json::to_value(&state.status)?
+                .as_str()
+                .context("missing session status")?
+                .to_owned();
+            if let Some(id) = &state.harness_session_id {
+                ensure!(!id.is_empty(), "empty native session ID");
+                row.harness_session_id = Some(id.clone());
+            }
+            events.push(session_event(&row));
+        }
+        append_events(tx, &row, now, events)
+    }
+
+    pub fn begin_text_turn(
+        &mut self,
+        session: &Session,
+        now: i64,
+        client_id: &str,
+        text: &str,
+    ) -> Result<(String, Vec<Value>)> {
+        ensure!(!client_id.is_empty(), "missing prompt client ID");
+        let (tx, mut row) = self.open_session(session)?;
+        ensure!(row.status == "idle", "chat is not idle");
+        let turn = js::random_uuid().context("could not mint turn ID")?;
+        let item = js::random_uuid().context("could not mint item ID")?;
+        row.status = "running".into();
+        let events = vec![
+            json!({"type":"item", "turnId":turn, "item":{
+                "id":item,"kind":"user_message","clientId":client_id,"startedAtMs":now,
+                "content":[{"type":"text","text":text}]
+            }}),
+            json!({"type":"turn","turn":{"id":turn,"status":"running","startedAtMs":now}}),
+            session_event(&row),
+        ];
+        Ok((turn, append_events(tx, &row, now, events)?))
+    }
+
+    pub fn finish_text_turn(
+        &mut self,
+        session: &Session,
+        turn: &str,
+        now: i64,
+        reply: &str,
+        outcome: TextTurnOutcome,
+    ) -> Result<Vec<Value>> {
+        let (tx, mut row) = self.open_session(session)?;
+        ensure!(row.status == "running", "chat is not running");
+        let (id, started_at, status): (String, i64, String) = tx
+            .query_row(
+                "select json_extract(event_json, '$.turn.id'),
+                    json_extract(event_json, '$.turn.startedAtMs'),
+                    json_extract(event_json, '$.turn.status')
+               from chat_journal where session_id=?1 and epoch=?2
+                and json_extract(event_json, '$.type') = 'turn' order by seq desc limit 1",
+                params![row.session_id, row.epoch],
+                |event| Ok((event.get(0)?, event.get(1)?, event.get(2)?)),
+            )
+            .optional()?
+            .context("missing active turn")?;
+        ensure!(id == turn && status == "running", "turn is not active");
+        let (status, error) = match outcome {
+            TextTurnOutcome::Completed => ("completed", None),
+            TextTurnOutcome::Interrupted => ("interrupted", None),
+            TextTurnOutcome::Failed(message) => ("failed", Some(message)),
+        };
+        let mut events = Vec::with_capacity(3);
+        let now = now.max(started_at);
+        if !reply.is_empty() {
+            let id = js::random_uuid().context("could not mint item ID")?;
+            events.push(json!({"type":"item","turnId":turn,"item":{
+                "id":id,"kind":"agent_message","text":reply,
+                "startedAtMs":started_at,"completedAtMs":now
+            }}));
+        }
+        let mut settled = json!({"type":"turn","turn":{
+            "id":turn,"status":status,"startedAtMs":started_at,"completedAtMs":now
+        }});
+        if let Some(message) = error {
+            settled["turn"]["error"] = json!({"message":message});
+        }
+        row.status = if status == "failed" { "dead" } else { "idle" }.into();
+        events.push(settled);
+        events.push(session_event(&row));
+        append_events(tx, &row, now, events)
+    }
+
+    fn open_session(
+        &mut self,
+        session: &Session,
+    ) -> Result<(Transaction<'_>, chat_db::ChatSessionRow)> {
         ensure!(rust_owned(&session.id), "session is not owned by Rust");
         let tx = self
             .0
@@ -100,50 +215,7 @@ impl ChatJournal {
         let row = chat_db::read_session_row(&tx, &session.id)?.context("session not found")?;
         ensure!(row.epoch == session.epoch, "chat epoch changed");
         ensure!(!row.is_closed(), "chat is closed");
-        let mut seq = chat_db::latest_seq(&tx, &session.id, &session.epoch)?;
-        let mut status = row.status;
-        let mut native_id = row.harness_session_id;
-        let mut envelopes = Vec::with_capacity(states.len());
-        for state in states {
-            status = serde_json::to_value(&state.status)?
-                .as_str()
-                .context("missing session status")?
-                .to_owned();
-            if let Some(id) = &state.harness_session_id {
-                ensure!(!id.is_empty(), "empty native session ID");
-                native_id = Some(id.clone());
-            }
-            let mut event =
-                json!({"type":"session","session":{"status":status,"harness":row.harness}});
-            if let Some(id) = &native_id {
-                event["session"]["harnessSessionId"] = json!(id);
-            }
-            seq = seq
-                .checked_add(1)
-                .filter(|seq| *seq <= 9_007_199_254_740_991)
-                .context("chat sequence exhausted")?;
-            tx.execute(
-                "insert into chat_journal (session_id, epoch, seq, ts, event_json)
-                 values (?1, ?2, ?3, ?4, ?5)",
-                params![
-                    session.id,
-                    session.epoch,
-                    i64::try_from(seq)?,
-                    now,
-                    serde_json::to_string(&event)?
-                ],
-            )?;
-            envelopes.push(json!({"v":1,"sessionId":session.id,"cursor":{"epoch":session.epoch,"seq":seq},"ts":now,"event":event}));
-        }
-        if !states.is_empty() {
-            tx.execute(
-                "update chat_sessions_local set status=?1, harness_session_id=?2, updated_at=?3
-                  where session_id=?4 and epoch=?5",
-                params![status, native_id, now, session.id, session.epoch],
-            )?;
-        }
-        tx.commit()?;
-        Ok(envelopes)
+        Ok((tx, row))
     }
 
     pub fn close(&mut self, session: &Session, now: i64, by_user: bool) -> Result<()> {
@@ -153,10 +225,57 @@ impl ChatJournal {
             "update chat_sessions_local
                 set closed_at = case when coalesce(closed_at, 0) = 0 then ?1 else closed_at end,
                     closed_by_user = closed_by_user or ?2
-              where session_id = ?3 and epoch = ?4",
+              where session_id = ?3 and epoch = ?4 and status not in ('running', 'awaiting_input')",
             params![now, by_user, session.id, session.epoch],
         )?;
-        ensure!(rows == 1, "chat session or epoch not found");
+        ensure!(
+            rows == 1,
+            "chat session or epoch not found, or a turn is active"
+        );
         Ok(())
     }
+}
+
+fn session_event(row: &chat_db::ChatSessionRow) -> Value {
+    let mut event = json!({"type":"session","session":{"status":row.status,"harness":row.harness}});
+    if let Some(id) = &row.harness_session_id {
+        event["session"]["harnessSessionId"] = json!(id);
+    }
+    event
+}
+
+fn append_events(
+    tx: Transaction<'_>,
+    row: &chat_db::ChatSessionRow,
+    now: i64,
+    events: Vec<Value>,
+) -> Result<Vec<Value>> {
+    let mut seq = chat_db::latest_seq(&tx, &row.session_id, &row.epoch)?;
+    let mut envelopes = Vec::with_capacity(events.len());
+    for event in events {
+        seq = seq
+            .checked_add(1)
+            .filter(|seq| *seq <= 9_007_199_254_740_991)
+            .context("chat sequence exhausted")?;
+        tx.execute(
+            "insert into chat_journal (session_id, epoch, seq, ts, event_json) values (?1, ?2, ?3, ?4, ?5)",
+            params![row.session_id, row.epoch, i64::try_from(seq)?, now, serde_json::to_string(&event)?],
+        )?;
+        envelopes.push(json!({"v":1,"sessionId":row.session_id,"cursor":{"epoch":row.epoch,"seq":seq},"ts":now,"event":event}));
+    }
+    if !envelopes.is_empty() {
+        tx.execute(
+            "update chat_sessions_local set status=?1, harness_session_id=?2, updated_at=?3
+             where session_id=?4 and epoch=?5",
+            params![
+                row.status,
+                row.harness_session_id,
+                now,
+                row.session_id,
+                row.epoch
+            ],
+        )?;
+    }
+    tx.commit()?;
+    Ok(envelopes)
 }
