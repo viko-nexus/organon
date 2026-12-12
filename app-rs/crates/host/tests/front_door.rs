@@ -325,6 +325,7 @@ read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion"
 read -r new
 printf '%s\n' "$new" > child-started
 pwd -P > child-cwd
+printf '%s\n' "${ORGANON_WORKSPACE_ID-}" "${ORGANON_WORKSPACE_PATH-}" > child-workspace
 printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"default","options":[{"value":"accept-edits","name":"Approve edits"}]}]}}'
 read -r mode; case "$mode" in *'"method":"session/set_config_option"'*'"sessionId":"native"'*'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
 printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits","name":"Approve edits"}]}]}}'
@@ -371,6 +372,8 @@ read -r closed || true
     assert_eq!(frame["params"]["cwd"], json!(&cwd));
     let process_cwd = std::fs::read_to_string(cwd.join("child-cwd")).unwrap();
     assert_eq!(process_cwd.strip_suffix('\n'), cwd.to_str());
+    let child_workspace = std::fs::read_to_string(cwd.join("child-workspace")).unwrap();
+    assert_eq!(child_workspace, format!("fixture\n{}\n", cwd.display()));
     assert!(!dir.path().join("child-started").exists());
     assert_eq!(call("createSession", create).await.1, response);
     let mixed = client

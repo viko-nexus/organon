@@ -75,6 +75,44 @@ async fn write<T: Send + 'static>(
     tokio::task::spawn_blocking(move || action(&mut ChatJournal::open(&db)?)).await?
 }
 
+// shortcut: only inherit basic CLI settings for acceptance, reuse the full launch configuration before cutover.
+fn set_launch_env(
+    cmd: &mut Command,
+    parent: impl IntoIterator<Item = (std::ffi::OsString, std::ffi::OsString)>,
+    workspace: &str,
+    cwd: &std::path::Path,
+) {
+    const INHERITED: &[&str] = &[
+        "HOME",
+        "USER",
+        "LOGNAME",
+        "PATH",
+        "SHELL",
+        "TMPDIR",
+        "TMP",
+        "TEMP",
+        "LANG",
+        "LC_ALL",
+        "LC_CTYPE",
+        "TZ",
+        "XDG_CONFIG_HOME",
+        "XDG_CACHE_HOME",
+        "XDG_DATA_HOME",
+        "XDG_STATE_HOME",
+        "SSL_CERT_FILE",
+        "SSL_CERT_DIR",
+    ];
+    cmd.env_clear()
+        .envs(
+            parent
+                .into_iter()
+                .filter(|(key, _)| key.to_str().is_some_and(|key| INHERITED.contains(&key))),
+        )
+        .env("PWD", cwd)
+        .env("ORGANON_WORKSPACE_ID", workspace)
+        .env("ORGANON_WORKSPACE_PATH", cwd);
+}
+
 impl NativeChat {
     pub(crate) fn new(db: PathBuf, workspace: String, command: PathBuf, args: Vec<String>) -> Self {
         Self {
@@ -130,6 +168,7 @@ impl NativeChat {
         .await??;
         let mut cmd = Command::new(&self.command);
         cmd.args(&self.args).current_dir(&cwd);
+        set_launch_env(&mut cmd, std::env::vars_os(), &self.workspace, &cwd);
         let acp = AcpStdio::spawn(&mut cmd)?;
         // Subscribe before session/new; options can arrive before its response.
         let mut startup_updates = acp.subscribe();
@@ -805,5 +844,68 @@ impl Approval {
         self.item["status"] = json!("stale");
         self.item["completedAtMs"] = json!(now());
         self.record(db, session, turn, events).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn child_env_retains_cli_settings_but_not_host_credentials_or_inherited_identity() {
+        const DRIVER: &str = "ORGANON_FIXTURE_ENV_DRIVER";
+        if std::env::var_os(DRIVER).is_none() {
+            let result = Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "native_chat::tests::child_env_retains_cli_settings_but_not_host_credentials_or_inherited_identity",
+                ])
+                .env_clear()
+                .envs([
+                    (DRIVER, "1"),
+                    ("HOME", "/fixture/home"),
+                    ("PATH", "/fixture/bin"),
+                    ("LANG", "en_US.UTF-8"),
+                    ("HOST_SERVICE_SECRET", "fixture-secret"),
+                    ("AUTH_TOKEN", "fixture-token"),
+                    ("ORGANON_REFRESH_TOKEN", "fixture-refresh"),
+                    ("GOOGLE_API_KEY", "fixture-key"),
+                    ("ORGANON_WORKSPACE_ID", "other"),
+                    ("ORGANON_TERMINAL_ID", "other-terminal"),
+                    ("PWD", "/other"),
+                    ("ELECTRON_RUN_AS_NODE", "1"),
+                ])
+                .output().await.unwrap();
+            let stdout = String::from_utf8(result.stdout).unwrap();
+            assert!(
+                result.status.success() && stdout.contains("1 passed"),
+                "{stdout}"
+            );
+            return;
+        }
+        let mut cmd = Command::new("/usr/bin/env");
+        set_launch_env(
+            &mut cmd,
+            std::env::vars_os(),
+            "workspace",
+            std::path::Path::new("/fixture/worktree"),
+        );
+        let result = cmd.output().await.unwrap();
+        assert!(result.status.success());
+        let text = String::from_utf8(result.stdout).unwrap();
+        let actual: std::collections::BTreeSet<_> = text.lines().collect();
+        assert_eq!(
+            actual,
+            [
+                "HOME=/fixture/home",
+                "PATH=/fixture/bin",
+                "LANG=en_US.UTF-8",
+                "PWD=/fixture/worktree",
+                "ORGANON_WORKSPACE_ID=workspace",
+                "ORGANON_WORKSPACE_PATH=/fixture/worktree",
+            ]
+            .into_iter()
+            .collect()
+        );
     }
 }
