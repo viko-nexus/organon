@@ -9,6 +9,7 @@ import { durableEventSchema, withoutHiddenText } from "@organon/chat/protocol";
 import { and, eq, inArray } from "drizzle-orm";
 import type { ChatDb } from "../../db";
 import { chatJournal, chatSessionsLocal } from "../../db";
+import { assertNodeSession, isRustSession } from "../../ownership";
 import {
 	insertSessionRow,
 	readSessionRow,
@@ -16,7 +17,7 @@ import {
 	setHarnessSessionId,
 	writeSessionProjection,
 } from "../../projection";
-import { readSince } from "../../replay";
+import { latestSeq, readSince } from "../../replay";
 import type { ChatSessionInit } from "../epoch";
 import { mintEpoch, openEpoch } from "../epoch";
 import {
@@ -83,6 +84,7 @@ export class ChatJournal {
 	) {}
 
 	open(init: ChatSessionInit): OpenedSession {
+		assertNodeSession(init.sessionId);
 		const { epoch, minted } = openEpoch(this.db, init);
 		this.sessions.delete(init.sessionId);
 		const cache = this.cacheFor(init.sessionId, epoch);
@@ -100,6 +102,7 @@ export class ChatJournal {
 	}
 
 	appendEnvelope(sessionId: string, event: DurableEvent): DurableEnvelope {
+		assertNodeSession(sessionId);
 		const parsed = durableEventSchema.parse(event);
 		const cache = this.cacheFor(sessionId);
 		const seq = cache.lastSeq + 1;
@@ -193,6 +196,7 @@ export class ChatJournal {
 			.all();
 		const settled: string[] = [];
 		for (const { sessionId } of rows) {
+			if (isRustSession(sessionId)) continue;
 			try {
 				this.settleStranded(sessionId, {
 					atMs,
@@ -227,6 +231,7 @@ export class ChatJournal {
 	 * `replace` is not set.
 	 */
 	importSession({ session, events, replace }: ImportedSession): boolean {
+		if (isRustSession(session.sessionId)) return false;
 		const existing = readSessionRow(this.db, session.sessionId);
 		if (
 			!replace &&
@@ -324,6 +329,14 @@ export class ChatJournal {
 	}
 
 	cursor(sessionId: string): Cursor {
+		if (isRustSession(sessionId)) {
+			const row = readSessionRow(this.db, sessionId);
+			if (!row) throw new Error(`chat session ${sessionId} not found`);
+			return {
+				epoch: row.epoch,
+				seq: latestSeq(this.db, sessionId, row.epoch),
+			};
+		}
 		const cache = this.cacheFor(sessionId);
 		return { epoch: cache.epoch, seq: cache.lastSeq };
 	}
@@ -333,6 +346,7 @@ export class ChatJournal {
 	}
 
 	discard(sessionId: string): void {
+		assertNodeSession(sessionId);
 		const row = readSessionRow(this.db, sessionId);
 		this.sessions.delete(sessionId);
 		this.db.transaction(() => {
@@ -401,6 +415,7 @@ export class ChatJournal {
 	}
 
 	private cacheFor(sessionId: string, knownEpoch?: string): SessionCache {
+		assertNodeSession(sessionId);
 		const cached = this.sessions.get(sessionId);
 		if (cached) return cached;
 

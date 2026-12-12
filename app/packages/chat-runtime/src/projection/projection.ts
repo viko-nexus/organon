@@ -2,6 +2,7 @@ import type { SessionStatus } from "@organon/chat/protocol";
 import { and, desc, eq } from "drizzle-orm";
 import type { ChatDb, ChatSessionRow } from "../db";
 import { chatSessionsLocal } from "../db";
+import { assertNodeSession } from "../ownership";
 
 export type SessionRowInsert = typeof chatSessionsLocal.$inferInsert & {
 	closedAt: number | null;
@@ -90,6 +91,7 @@ export function markSessionClosed(
 	closedAt: number,
 	byUser = false,
 ): void {
+	assertNodeSession(sessionId);
 	db.update(chatSessionsLocal)
 		.set({ closedAt, ...(byUser ? { closedByUser: true } : {}) })
 		.where(eq(chatSessionsLocal.sessionId, sessionId))

@@ -7,6 +7,7 @@
 pub mod acp_stdio;
 pub mod bridge;
 mod chat_db;
+pub mod chat_journal;
 mod chat_reads;
 pub mod db;
 pub mod effects;
