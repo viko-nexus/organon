@@ -1459,9 +1459,6 @@ msgstr "Після затримки (3 с)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Після кожної відповіді невелика модель пропонує ваше наступне повідомлення. Натисніть Tab, щоб використати його."
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "Після кожних 10 повідомлень, які ви надсилаєте в чаті, Organon запитує агента цього чату, на його малій моделі, що варто запам'ятати. Нові факти зберігаються одразу й передаються агентам на початку чату. Зміни та видалення збережених фактів чекають тут на ваше схвалення."
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Після цього наступне повідомлення перечитає {tokens} токенів за повною ціною."
 
@@ -1816,9 +1813,6 @@ msgstr "Застосовується до URL у терміналах, пові�
 msgid "Apply"
 msgstr "Застосувати"
 
-msgid "Approve"
-msgstr "Схвалити"
-
 msgid "Approve edits"
 msgstr "Схвалювати редагування"
 
@@ -2014,6 +2008,9 @@ msgstr "Автооновлення доступні лише в macOS і Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Автоматизуйте налаштування робочих просторів для {projectName}"
+
+msgid "Automatically update memory"
+msgstr "Оновлювати пам’ять автоматично"
 
 msgid "Automation"
 msgstr "Автоматизація"
@@ -2463,9 +2460,6 @@ msgstr "Помилка сертифіката"
 
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
-
-msgid "Change"
-msgstr "Зміна"
 
 msgid "Change avatar"
 msgstr "Змінити аватар"
@@ -6094,9 +6088,6 @@ msgstr "Дайте ключу зрозумілу назву, щоб пам'ят�
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Додайте своїй організації власні плагіни з репозиторію GitHub. Ви вибираєте, хто отримає кожен із них."
 
-msgid "Global"
-msgstr "Глобально"
-
 msgid "Globe"
 msgstr "Глобус"
 
@@ -7558,6 +7549,10 @@ msgstr "Економія пам'яті"
 msgid "Memory share"
 msgstr "Частка пам'яті"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "Пам’ять оновлено ({0})."
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "Пам’ять: зайнято {memoryUsed} з {memoryTotal}"
 
@@ -8640,9 +8635,6 @@ msgstr "Тут нічого немає."
 
 msgid "Nothing needs a retry"
 msgstr "Нічого не потребує повторної спроби"
-
-msgid "Nothing saved yet."
-msgstr "Поки нічого не збережено."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Поки що нічого відкривати. Спершу надішліть повідомлення."
@@ -10350,9 +10342,6 @@ msgstr "Реєструє хуки життєвого циклу в глобал�
 msgid "Reinstall {name}"
 msgstr "Перевстановити {name}"
 
-msgid "Reject"
-msgstr "Відхилити"
-
 msgid "Relative path copied"
 msgstr "Відносний шлях скопійовано"
 
@@ -11005,6 +10994,9 @@ msgstr "Показати на бічній панелі"
 
 msgid "Review"
 msgstr "Рев'ю"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "Переглядайте чати й автоматично зберігайте безпечні зміни пам’яті."
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "Перегляньте кожну помилку, перш ніж вирішувати, чи продовжувати."
@@ -14383,9 +14375,6 @@ msgstr "Очікування входу…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Очікування першого повідомлення субагента…"
-
-msgid "Waiting for your approval"
-msgstr "Чекає на ваше схвалення"
 
 msgid "Waiting on background work"
 msgstr "Очікування фонових завдань"

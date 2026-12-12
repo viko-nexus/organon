@@ -37,8 +37,21 @@ function orThrow(write: () => WriteResult) {
 	return { success: true as const };
 }
 
-/** Settings › Memory: what the review saved, and the changes that wait (D-89, D-90). */
+/** Legacy memory endpoints remain for older clients; the opt-in is owned by Rust. */
+function rustRequired(): { enabled: boolean } {
+	throw new TRPCError({
+		code: "NOT_IMPLEMENTED",
+		message: "Memory updates require the Rust host.",
+	});
+}
+
 export const memoryRouter = router({
+	autoUpdate: router({
+		get: protectedProcedure.query(rustRequired),
+		set: protectedProcedure
+			.input(z.object({ enabled: z.boolean() }))
+			.mutation(rustRequired),
+	}),
 	list: protectedProcedure.query(({ ctx }) => {
 		const store = createMemoryStore();
 		const names = new Map(

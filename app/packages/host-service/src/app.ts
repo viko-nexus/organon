@@ -60,7 +60,6 @@ import {
 	sweepAttachmentStore,
 } from "./trpc/router/attachments/sweep";
 import { gitStatusStore } from "./trpc/router/git/utils/git-status-store";
-import { showDesktopNotification } from "./trpc/router/notifications/show-desktop-notification";
 import { provisionSelectedAccounts } from "./trpc/router/usage/account-provisioning";
 import { shareClaudeContextForWorktrees } from "./trpc/router/workspace-creation/shared/share-claude-context";
 import {
@@ -327,8 +326,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	const memoryReviewer = createMemoryReviewer({
 		db,
 		runtime: () => chatV3.runtime(),
-		notify: (notification) =>
-			showDesktopNotification(chatAgentContext, notification),
 	});
 	const chatV3 = createChatV3Mount({
 		db,

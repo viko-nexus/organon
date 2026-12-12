@@ -1465,9 +1465,6 @@ msgstr "지연 후(3초)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "답변이 끝날 때마다 작은 모델이 다음 메시지를 제안합니다. Tab 키를 눌러 사용하세요."
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "채팅에서 메시지를 10개 보낼 때마다 Organon은 해당 채팅의 에이전트에게 작은 모델로 기억할 만한 내용을 묻습니다. 새 사실은 즉시 저장되고 채팅을 시작할 때 에이전트에게 전달됩니다. 저장된 사실의 변경과 삭제는 여기에서 승인을 기다립니다."
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "그 후에는 다음 메시지가 {tokens}개 토큰을 정가로 다시 읽습니다."
 
@@ -1822,9 +1819,6 @@ msgstr "터미널, 채팅 메시지, 작업 브라우저의 URL에 적용됩니�
 msgid "Apply"
 msgstr "적용"
 
-msgid "Approve"
-msgstr "승인"
-
 msgid "Approve edits"
 msgstr "편집 승인"
 
@@ -2020,6 +2014,9 @@ msgstr "자동 업데이트는 macOS와 Linux에서만 사용할 수 있습니�
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName}의 워크스페이스 설정 자동화"
+
+msgid "Automatically update memory"
+msgstr "메모리 자동 업데이트"
 
 msgid "Automation"
 msgstr "자동화"
@@ -2469,9 +2466,6 @@ msgstr "인증서 오류"
 
 msgid "Chain of Thought"
 msgstr "생각의 흐름"
-
-msgid "Change"
-msgstr "변경"
 
 msgid "Change avatar"
 msgstr "아바타 변경"
@@ -6100,9 +6094,6 @@ msgstr "어디에 사용하는 키인지 알 수 있도록 설명이 담긴 이�
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "GitHub 저장소에서 조직만의 플러그인을 추가하세요. 각 플러그인을 누가 받을지 선택할 수 있습니다."
 
-msgid "Global"
-msgstr "전역"
-
 msgid "Globe"
 msgstr "지구본"
 
@@ -7564,6 +7555,10 @@ msgstr "메모리 절약"
 msgid "Memory share"
 msgstr "메모리 점유율"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "메모리가 업데이트되었습니다({0}건)."
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "메모리: {memoryTotal} 중 {memoryUsed} 사용 중"
 
@@ -8646,9 +8641,6 @@ msgstr "아무것도 없습니다."
 
 msgid "Nothing needs a retry"
 msgstr "재시도가 필요한 항목이 없습니다"
-
-msgid "Nothing saved yet."
-msgstr "아직 저장된 내용이 없습니다."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "아직 열 내용이 없습니다. 먼저 메시지를 보내세요."
@@ -10356,9 +10348,6 @@ msgstr "이 에이전트의 전역 구성에 라이프사이클 훅을 등록해
 msgid "Reinstall {name}"
 msgstr "{name} 다시 설치"
 
-msgid "Reject"
-msgstr "거부"
-
 msgid "Relative path copied"
 msgstr "상대 경로 복사됨"
 
@@ -11011,6 +11000,9 @@ msgstr "사이드바에서 표시"
 
 msgid "Review"
 msgstr "리뷰"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "채팅을 검토하고 안전한 메모리 변경을 자동으로 저장합니다."
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "계속할지 결정하기 전에 각 실패를 확인하세요."
@@ -14389,9 +14381,6 @@ msgstr "로그인 대기 중…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "서브 에이전트의 첫 메시지를 기다리는 중…"
-
-msgid "Waiting for your approval"
-msgstr "승인 대기 중"
 
 msgid "Waiting on background work"
 msgstr "백그라운드 작업을 기다리는 중"

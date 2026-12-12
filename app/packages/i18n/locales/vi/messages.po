@@ -1465,9 +1465,6 @@ msgstr "Sau khoảng trễ (3 giây)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Sau mỗi phản hồi, một mô hình nhỏ gợi ý tin nhắn tiếp theo của bạn. Nhấn Tab để dùng."
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "Sau mỗi 10 tin nhắn bạn gửi trong một cuộc trò chuyện, Organon hỏi tác tử của cuộc trò chuyện đó, bằng mô hình nhỏ của nó, điều gì đáng ghi nhớ. Dữ kiện mới được lưu ngay và được đưa cho tác tử khi bắt đầu trò chuyện. Các thay đổi và xóa dữ kiện đã lưu sẽ chờ bạn phê duyệt tại đây."
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Sau đó, tin nhắn tiếp theo sẽ đọc lại {tokens} token với giá đầy đủ."
 
@@ -1822,9 +1819,6 @@ msgstr "Áp dụng cho URL trong terminal, tin nhắn chat và trình duyệt c�
 msgid "Apply"
 msgstr "Áp dụng"
 
-msgid "Approve"
-msgstr "Phê duyệt"
-
 msgid "Approve edits"
 msgstr "Duyệt chỉnh sửa"
 
@@ -2020,6 +2014,9 @@ msgstr "Tự động cập nhật chỉ có trên macOS và Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Tự động thiết lập workspace cho {projectName}"
+
+msgid "Automatically update memory"
+msgstr "Tự động cập nhật bộ nhớ"
 
 msgid "Automation"
 msgstr "Tự động hóa"
@@ -2469,9 +2466,6 @@ msgstr "Lỗi chứng chỉ"
 
 msgid "Chain of Thought"
 msgstr "Chuỗi suy luận"
-
-msgid "Change"
-msgstr "Thay đổi"
 
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
@@ -6100,9 +6094,6 @@ msgstr "Đặt tên gợi nhớ để biết khóa này dùng ở đâu."
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Cung cấp cho tổ chức của bạn các plugin riêng từ một kho GitHub. Bạn chọn ai nhận từng plugin."
 
-msgid "Global"
-msgstr "Toàn cục"
-
 msgid "Globe"
 msgstr "Quả địa cầu"
 
@@ -7564,6 +7555,10 @@ msgstr "Tiết kiệm bộ nhớ"
 msgid "Memory share"
 msgstr "Tỷ lệ bộ nhớ"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "Đã cập nhật bộ nhớ ({0})."
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "Bộ nhớ: đang dùng {memoryUsed} / {memoryTotal}"
 
@@ -8646,9 +8641,6 @@ msgstr "Không có gì ở đây."
 
 msgid "Nothing needs a retry"
 msgstr "Không có gì cần chạy lại"
-
-msgid "Nothing saved yet."
-msgstr "Chưa lưu gì."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Chưa có gì để mở. Hãy gửi tin nhắn trước."
@@ -10356,9 +10348,6 @@ msgstr "Đăng ký các hook vòng đời vào cấu hình toàn cục của age
 msgid "Reinstall {name}"
 msgstr "Cài lại {name}"
 
-msgid "Reject"
-msgstr "Từ chối"
-
 msgid "Relative path copied"
 msgstr "Đã sao chép đường dẫn tương đối"
 
@@ -11011,6 +11000,9 @@ msgstr "Hiện trong thanh bên"
 
 msgid "Review"
 msgstr "Review"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "Xem lại cuộc trò chuyện và tự động lưu các cập nhật bộ nhớ an toàn."
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "Xem lại từng lỗi trước khi quyết định có tiếp tục hay không."
@@ -14389,9 +14381,6 @@ msgstr "Đang chờ đăng nhập…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Đang chờ tin nhắn đầu tiên của agent con…"
-
-msgid "Waiting for your approval"
-msgstr "Đang chờ bạn phê duyệt"
 
 msgid "Waiting on background work"
 msgstr "Đang chờ tác vụ nền"

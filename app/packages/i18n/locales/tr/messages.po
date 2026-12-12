@@ -1465,9 +1465,6 @@ msgstr "Gecikmeden sonra (3 sn)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Her yanıttan sonra küçük bir model bir sonraki mesajınızı önerir. Kullanmak için Tab'a basın."
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "Bir sohbette gönderdiğiniz her 10 mesajdan sonra Organon, o sohbetin ajanına küçük modeliyle neyin hatırlanmaya değer olduğunu sorar. Yeni bilgiler hemen kaydedilir ve bir sohbet başladığında ajanlara verilir. Kaydedilmiş bilgilerin değişiklikleri ve silinmeleri burada onayınızı bekler."
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Bundan sonra sonraki mesaj {tokens} jetonu tam fiyatla yeniden okur."
 
@@ -1822,9 +1819,6 @@ msgstr "Terminallerdeki, sohbet mesajlarındaki ve görev tarayıcılarındaki U
 msgid "Apply"
 msgstr "Uygula"
 
-msgid "Approve"
-msgstr "Onayla"
-
 msgid "Approve edits"
 msgstr "Düzenlemeleri onayla"
 
@@ -2020,6 +2014,9 @@ msgstr "Otomatik güncellemeler yalnızca macOS ve Linux'ta kullanılabilir."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName} için çalışma alanı kurulumunu otomatikleştirin"
+
+msgid "Automatically update memory"
+msgstr "Belleği otomatik güncelle"
 
 msgid "Automation"
 msgstr "Otomasyon"
@@ -2469,9 +2466,6 @@ msgstr "Sertifika hatası"
 
 msgid "Chain of Thought"
 msgstr "Düşünce zinciri"
-
-msgid "Change"
-msgstr "Değişiklik"
 
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
@@ -6100,9 +6094,6 @@ msgstr "Nerede kullanıldığını hatırlamak için anahtarınıza açıklayıc
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Kuruluşunuza bir GitHub deposundan kendi eklentilerini verin. Her birini kimin alacağını siz seçersiniz."
 
-msgid "Global"
-msgstr "Genel"
-
 msgid "Globe"
 msgstr "Küre"
 
@@ -7564,6 +7555,10 @@ msgstr "Bellek tasarrufu"
 msgid "Memory share"
 msgstr "Bellek payı"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "Bellek güncellendi ({0})."
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "Bellek: {memoryTotal} içinden {memoryUsed} kullanımda"
 
@@ -8646,9 +8641,6 @@ msgstr "Burada bir şey yok."
 
 msgid "Nothing needs a retry"
 msgstr "Yeniden denenecek bir şey yok"
-
-msgid "Nothing saved yet."
-msgstr "Henüz kaydedilmiş bir şey yok."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Henüz açılacak bir şey yok. Önce bir mesaj gönderin."
@@ -10356,9 +10348,6 @@ msgstr "Organon'in durum gösterebilmesi ve bildirim gönderebilmesi için bu aj
 msgid "Reinstall {name}"
 msgstr "{name} öğesini yeniden yükle"
 
-msgid "Reject"
-msgstr "Reddet"
-
 msgid "Relative path copied"
 msgstr "Göreli yol kopyalandı"
 
@@ -11011,6 +11000,9 @@ msgstr "Kenar çubuğunda göster"
 
 msgid "Review"
 msgstr "İnceleme"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "Sohbetleri inceleyin ve güvenli bellek güncellemelerini otomatik kaydedin."
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "Devam edip etmemeye karar vermeden önce her hatayı inceleyin."
@@ -14389,9 +14381,6 @@ msgstr "Oturum açma bekleniyor…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Alt ajanın ilk mesajı bekleniyor…"
-
-msgid "Waiting for your approval"
-msgstr "Onayınızı bekliyor"
 
 msgid "Waiting on background work"
 msgstr "Arka plan işi bekleniyor"

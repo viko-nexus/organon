@@ -1,8 +1,18 @@
+import { Database } from "bun:sqlite";
 import { afterEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { DurableEnvelope } from "@organon/chat/protocol";
+import {
+	type DurableEnvelope,
+	isDurableEnvelope,
+} from "@organon/chat/protocol";
+import { createChatRuntime } from "@organon/chat-runtime";
+import { createBunChatDb } from "@organon/chat-runtime/testing";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+import type { HostDb } from "../db";
+import * as schema from "../db/schema";
 import { agyMemoryMeta, codexMemoryEnv } from "./inject";
 import {
 	approvalReason,
@@ -162,10 +172,9 @@ describe("near duplicates", () => {
 					},
 				],
 				"p1",
-				"s1",
 			);
-			expect(outcome).toEqual({ added: [], pending: 1, rejected: 0 });
-			expect(store.pending()[0]?.reason).toStartWith("Close to a saved entry");
+			expect(outcome).toEqual({ added: [], updated: 0, rejected: 1 });
+			expect(store.pending()).toHaveLength(0);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}
@@ -257,7 +266,93 @@ describe("proposals", () => {
 			rmSync(dir, { recursive: true, force: true });
 	});
 
-	it("saves additions at once, holds changes for approval, and refuses project memory with no project", () => {
+	it("applies safe exact updates without approving existing pending entries", () => {
+		const dir = mkdtempSync(join(tmpdir(), "memory-"));
+		dirs.push(dir);
+		const store = createMemoryStore(dir);
+		const scope = { kind: "global" } as const;
+		store.add(scope, "Owner uses zsh.");
+		store.add(scope, "Owner prefers dark mode.");
+		store.propose({
+			scope,
+			action: "add",
+			oldText: "",
+			newText: "Owner uses Vim.",
+		});
+		const pending = store.pending();
+		const result = applyProposals(
+			store,
+			[
+				{
+					action: "replace",
+					store: "global",
+					old: "Owner uses zsh.",
+					text: "Owner uses fish.",
+				},
+				{ action: "remove", store: "global", old: "dark mode" },
+				{
+					action: "add",
+					store: "global",
+					text: "Docs are at https://example.com/setup.",
+				},
+			],
+			null,
+		);
+		expect(result).toEqual({ added: [], updated: 1, rejected: 2 });
+		expect(store.entries(scope)).toEqual([
+			"Owner uses fish.",
+			"Owner prefers dark mode.",
+		]);
+		expect(store.pending()).toEqual(pending);
+	});
+
+	it("keeps rejected and pending targets and rejects a replacement that splits into entries", () => {
+		const dir = mkdtempSync(join(tmpdir(), "memory-"));
+		dirs.push(dir);
+		const store = createMemoryStore(dir);
+		const scope = { kind: "global" } as const;
+		for (const text of [
+			"Owner uses zsh.",
+			"Owner prefers dark mode.",
+			"Owner prefers plain text.",
+		])
+			store.add(scope, text);
+		store.propose({ scope, action: "remove", oldText: "Owner uses zsh." });
+		const rejected = store.pending()[0];
+		if (!rejected) throw new Error("Missing staged removal");
+		store.reject(rejected.id);
+		store.propose({
+			scope,
+			action: "remove",
+			oldText: "Owner prefers dark mode.",
+		});
+		const before = store.entries(scope);
+		const pending = store.pending();
+		const outcome = applyProposals(
+			store,
+			[
+				{
+					action: "replace",
+					store: "global",
+					old: "Owner uses zsh.",
+					text: "Owner uses fish.",
+				},
+				{ action: "remove", store: "global", old: "Owner prefers dark mode." },
+				{
+					action: "replace",
+					store: "global",
+					old: "Owner prefers plain text.",
+					text: "Owner uses Vim.\n§\nOwner uses keymaps.",
+				},
+			],
+			null,
+		);
+		expect(outcome).toEqual({ added: [], updated: 0, rejected: 3 });
+		expect(store.entries(scope)).toEqual(before);
+		expect(store.pending()).toEqual(pending);
+	});
+
+	it("applies safe additions and refuses ambiguous removals or project memory without a project", () => {
 		const dir = mkdtempSync(join(tmpdir(), "memory-"));
 		dirs.push(dir);
 		const store = createMemoryStore(dir);
@@ -279,21 +374,20 @@ describe("proposals", () => {
 				},
 			],
 			null,
-			"s1",
 		);
 		expect(outcome).toEqual({
 			added: ["Owner replies in Indonesian."],
-			pending: 1,
-			rejected: 2,
+			updated: 0,
+			rejected: 3,
 		});
 		expect(store.entries({ kind: "global" })).toEqual([
 			"Owner uses zsh.",
 			"Owner replies in Indonesian.",
 		]);
-		expect(store.pending()).toHaveLength(1);
+		expect(store.pending()).toHaveLength(0);
 	});
 
-	it("holds an addition with a link, a command or a path for approval, and saves it once approved", () => {
+	it("rejects automatic additions that contain links, commands or paths", () => {
 		const dir = mkdtempSync(join(tmpdir(), "memory-"));
 		dirs.push(dir);
 		const store = createMemoryStore(dir);
@@ -328,16 +422,10 @@ describe("proposals", () => {
 				text,
 			})),
 			null,
-			"s1",
 		);
-		expect(outcome).toEqual({ added: [], pending: 6, rejected: 0 });
+		expect(outcome).toEqual({ added: [], updated: 0, rejected: 6 });
 		expect(store.entries({ kind: "global" })).toEqual([]);
-		const first = store.pending()[0];
-		expect(first?.action).toBe("add");
-		expect(store.approve(first?.id ?? "").ok).toBe(true);
-		expect(store.entries({ kind: "global" })).toEqual([
-			"Docs are at https://example.com/setup.",
-		]);
+		expect(store.pending()).toEqual([]);
 	});
 });
 
@@ -369,11 +457,10 @@ describe("one bad item", () => {
 				},
 			],
 			"p1",
-			"s1",
 		);
 		expect(outcome).toEqual({
 			added: ["Owner replies in Indonesian."],
-			pending: 0,
+			updated: 0,
 			rejected: 1,
 		});
 	});
@@ -403,7 +490,7 @@ describe("quota", () => {
 							get: () => ({ harness: "claude-acp", scopeId: "w1" }),
 						},
 					}) as never,
-				notify: async () => undefined,
+				enabled: () => true,
 				store: createMemoryStore(dir),
 				run: async () => {
 					ran += 1;
@@ -420,6 +507,89 @@ describe("quota", () => {
 			expect(checked).toEqual(["claude"]);
 			expect(ran).toBe(0);
 		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+});
+
+describe("memory update flow", () => {
+	it("skips reviews when off and publishes a durable count-only notice after opt-in", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "memory-flow-"));
+		const sqlite = new Database(":memory:");
+		const db = drizzle(sqlite, { schema });
+		const notices: unknown[] = [];
+		let note = (_event: DurableEnvelope) => {};
+		const runtime = createChatRuntime({
+			dataDir: dir,
+			openDatabase: createBunChatDb,
+			onAppend: (e) => {
+				note(e);
+			},
+		});
+		try {
+			migrate(db, { migrationsFolder: join(import.meta.dir, "../../drizzle") });
+			const sessionId = "00000000-0000-4000-8000-000000000001";
+			runtime.journal.open({ sessionId, scopeId: "w1", harness: "claude-acp" });
+			const store = createMemoryStore(dir);
+			let calls = 0;
+			const counter = createMemoryReviewer({
+				db: db as unknown as HostDb,
+				runtime: () => runtime,
+				store,
+				atLimit: async () => false,
+				run: async () => {
+					calls += 1;
+					return JSON.stringify({
+						proposals: [
+							{
+								action: "add",
+								store: "global",
+								text: "Owner prefers short paragraphs.",
+							},
+						],
+					});
+				},
+			});
+			note = counter.note;
+			runtime.subscribe(
+				sessionId,
+				{ deltas: [] },
+				{
+					send: (envelope) => {
+						if (
+							isDurableEnvelope(envelope) &&
+							envelope.event.type === "item" &&
+							envelope.event.item.kind === "notice"
+						)
+							notices.push(envelope.event);
+					},
+					close: () => {},
+				},
+			);
+			const turns = (start: number) => {
+				for (let i = start; i < start + 10; i++)
+					runtime.journal.append(sessionId, user(sessionId, `p${i}`).event);
+			};
+			turns(0);
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(calls).toBe(0);
+			writeFileSync(join(dir, "auto-update"), "true");
+			turns(10);
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(calls).toBe(1);
+			expect(store.promptBlock(null)).toContain(
+				"Owner prefers short paragraphs.",
+			);
+			const last = notices.at(-1);
+			expect(last).toMatchObject({
+				type: "item",
+				turnId: "t",
+				item: { kind: "notice", memoryUpdates: 1 },
+			});
+			expect(JSON.stringify(last)).not.toContain("short paragraphs");
+		} finally {
+			await runtime.dispose();
+			sqlite.close();
 			rmSync(dir, { recursive: true, force: true });
 		}
 	});

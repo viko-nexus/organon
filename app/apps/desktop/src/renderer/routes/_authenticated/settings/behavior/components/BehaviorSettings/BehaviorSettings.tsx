@@ -26,6 +26,7 @@ import { ChatRetentionSetting } from "./components/ChatRetentionSetting";
 import { ClaudeInstructionsSetting } from "./components/ClaudeInstructionsSetting";
 import { GithubStarRow } from "./components/GithubStarRow";
 import { KeepPagesLoadedSetting } from "./components/KeepPagesLoadedSetting";
+import { MemoryAutoUpdateSetting } from "./components/MemoryAutoUpdateSetting";
 import { NineRouterSetting } from "./components/NineRouterSetting";
 import { PromptSuggestionsSetting } from "./components/PromptSuggestionsSetting";
 
@@ -182,6 +183,11 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 					SETTING_ITEM_ID.BEHAVIOR_KEEP_PAGES_LOADED,
 					visibleItems,
 				) && <KeepPagesLoadedSetting />}
+
+				{isItemVisible(
+					SETTING_ITEM_ID.BEHAVIOR_MEMORY_AUTO_UPDATE,
+					visibleItems,
+				) && <MemoryAutoUpdateSetting />}
 
 				{isItemVisible(
 					SETTING_ITEM_ID.BEHAVIOR_CHAT_RETENTION,

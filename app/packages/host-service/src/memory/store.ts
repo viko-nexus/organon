@@ -122,6 +122,7 @@ function withLock<T>(path: string, run: () => T): T {
 /** Why `content` may not be saved, or null when it may. */
 export function rejectReason(content: string): string | null {
 	if (!content.trim()) return "empty";
+	if (content.includes(ENTRY_DELIMITER)) return "contains entry delimiter";
 	const threats = scanForThreats(content);
 	return threats.length > 0 ? `blocked: ${threats.join(", ")}` : null;
 }
@@ -199,6 +200,9 @@ export function createMemoryStore(dir: string = memoryDir()) {
 					error: "the entry changed or was removed since this was proposed",
 				};
 			}
+			if (newText !== undefined && entries.includes(newText.trim())) {
+				return { ok: false, error: "duplicate" };
+			}
 			const next = entries.flatMap((entry) =>
 				entry === oldText
 					? newText === undefined
@@ -214,6 +218,22 @@ export function createMemoryStore(dir: string = memoryDir()) {
 	}
 
 	return {
+		autoUpdatesEnabled(): boolean {
+			return readRaw(join(dir, "auto-update")).trim() === "true";
+		},
+
+		updateExact(
+			scope: MemoryScope,
+			oldText: string,
+			newText?: string,
+		): WriteResult {
+			if (newText !== undefined && isDismissed("add", newText))
+				return { ok: false, error: "dismissed" };
+			if (isDismissed("remove", oldText))
+				return { ok: false, error: "dismissed" };
+			return replaceEntry(scope, oldText, newText);
+		},
+
 		entries(scope: MemoryScope): string[] {
 			return parseEntries(readRaw(fileFor(dir, scope)));
 		},

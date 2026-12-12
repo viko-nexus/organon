@@ -1465,9 +1465,6 @@ msgstr "Después de un retraso (3s)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Después de cada respuesta, un modelo pequeño sugiere tu próximo mensaje. Pulsa Tab para usarlo."
 
-msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
-msgstr "Cada 10 mensajes que envías en un chat, Organon pregunta al agente de ese chat, con su modelo pequeño, qué vale la pena recordar. Los hechos nuevos se guardan al instante y se dan a los agentes al iniciar un chat. Los cambios y eliminaciones de hechos guardados esperan aquí tu aprobación."
-
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Después, el siguiente mensaje vuelve a leer {tokens} tokens a precio completo."
 
@@ -1822,9 +1819,6 @@ msgstr "Se aplica a las URL en terminales, mensajes de chat y navegadores de tar
 msgid "Apply"
 msgstr "Aplicar"
 
-msgid "Approve"
-msgstr "Aprobar"
-
 msgid "Approve edits"
 msgstr "Aprobar ediciones"
 
@@ -2020,6 +2014,9 @@ msgstr "Las actualizaciones automáticas solo están disponibles en macOS y Linu
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatiza la preparación de espacios de trabajo para {projectName}"
+
+msgid "Automatically update memory"
+msgstr "Actualizar la memoria automáticamente"
 
 msgid "Automation"
 msgstr "Automatización"
@@ -2469,9 +2466,6 @@ msgstr "Error de certificado"
 
 msgid "Chain of Thought"
 msgstr "Cadena de razonamiento"
-
-msgid "Change"
-msgstr "Cambio"
 
 msgid "Change avatar"
 msgstr "Cambiar el avatar"
@@ -6100,9 +6094,6 @@ msgstr "Ponle un nombre descriptivo a tu clave para recordar dónde se usa."
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Dale a tu organización sus propios plugins desde un repositorio de GitHub. Tú eliges quién recibe cada uno."
 
-msgid "Global"
-msgstr "Global"
-
 msgid "Globe"
 msgstr "Globo"
 
@@ -7564,6 +7555,10 @@ msgstr "Ahorro de memoria"
 msgid "Memory share"
 msgstr "Porcentaje de memoria"
 
+#. placeholder {0}: item.memoryUpdates
+msgid "Memory updated ({0})."
+msgstr "Memoria actualizada ({0})."
+
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "Memoria: {memoryUsed} de {memoryTotal} en uso"
 
@@ -8646,9 +8641,6 @@ msgstr "Aquí no hay nada."
 
 msgid "Nothing needs a retry"
 msgstr "Nada necesita reintento"
-
-msgid "Nothing saved yet."
-msgstr "Aún no hay nada guardado."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Aún no hay nada que abrir. Envía un mensaje primero."
@@ -10356,9 +10348,6 @@ msgstr "Registra hooks de ciclo de vida en la configuración global de este agen
 msgid "Reinstall {name}"
 msgstr "Reinstalar {name}"
 
-msgid "Reject"
-msgstr "Rechazar"
-
 msgid "Relative path copied"
 msgstr "Ruta relativa copiada"
 
@@ -11011,6 +11000,9 @@ msgstr "Mostrar en la barra lateral"
 
 msgid "Review"
 msgstr "Revisión"
+
+msgid "Review chats and save safe memory updates automatically."
+msgstr "Revisa los chats y guarda automáticamente los cambios seguros en la memoria."
 
 msgid "Review each failure before deciding whether to continue."
 msgstr "Revisa cada fallo antes de decidir si continuar."
@@ -14389,9 +14381,6 @@ msgstr "Esperando el inicio de sesión…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Esperando el primer mensaje del subagente…"
-
-msgid "Waiting for your approval"
-msgstr "Esperando tu aprobación"
 
 msgid "Waiting on background work"
 msgstr "Esperando el trabajo en segundo plano"

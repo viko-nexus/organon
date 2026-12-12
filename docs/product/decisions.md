@@ -2035,3 +2035,13 @@ Keep unresolved verification in its destination phase.
   [Phase 2](../plan/phase-02-local-automations.md) remains shipped, not superseded by Team Chat.
 
 Evidence: owner approval in chat on 2026-12-12 and the [updated roadmap](../plan/phase-00-roadmap.md#phases-in-order).
+
+## D-101 · 2026-12-13 · Memory updates in chat with an opt-in
+
+Replace D-90's Settings Memory page and D-89's manual review queue UI. Show an informational
+notice in the originating chat after a memory write, with no Approve or Reject card. Put one
+opt-in control in Settings › General. Off is the default and pauses automatic updates, without
+removing already saved memory or bypassing filters on recall. On authorizes future safe reviews,
+not retroactive approval of pending entries. Keep existing stored data and the safety gate.
+
+Evidence: owner decision in chat on 2026-12-13 and the [Phase 15 revision](../plan/phase-15-self-learning-memory.md#approved-revision-memory-updates-in-chat).

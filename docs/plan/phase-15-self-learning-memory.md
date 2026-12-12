@@ -10,6 +10,33 @@ Source read: hermes-agent at
 [`82d59654`](https://github.com/nousresearch/hermes-agent/tree/82d59654ddc805afa47f9a05fdb413fd0e07e186)
 (cloned read-only to `~/.organon/scratch/research/hermes-agent`; nothing from it was run).
 
+## Approved revision: memory updates in chat
+
+**2026-12-13 ([D-101](../product/decisions.md#d-101--2026-12-13--memory-updates-in-chat-with-an-opt-in)).** Remove the standalone Memory page and approval cards. Keep one opt-in in Settings › General.
+
+| Reference | Observed behavior |
+|---|---|
+| OpenBot | Has [Memory and Learning settings](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/src/renderer/src/features/servers/ServerMemorySection.tsx#L18-L81) for host capabilities, limits, review, skill learning, and browsing memory. Separately, it formats changes as a [system conversation message](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/src/backend/agent/memory-changes-message.ts#L12-L35). The settings component is not evidence that OpenBot uses Organon's approval queue. |
+| Paradev | No dedicated persistent agent-memory Settings route or self-learning equivalent was found in the checked [desktop Settings tree](https://github.com/paradevai/paradev/tree/e94456455950ab55e3c3ee709c76a91f83aa2d14/apps/desktop/src/renderer/routes/_authenticated/settings) and [chat runtime](https://github.com/paradevai/paradev/tree/e94456455950ab55e3c3ee709c76a91f83aa2d14/packages/chat-runtime). Its similarly named [memory plan](https://github.com/paradevai/paradev/blob/e94456455950ab55e3c3ee709c76a91f83aa2d14/plans/20261117-host-service-memory.md#L1-L15) concerns process RSS and heap, not learned facts. This is a source snapshot, not a claim about all releases. |
+| Hermes | Desktop has a [Memory section](https://github.com/nousresearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/src/app/settings/constants.ts#L774) and [Memory Layers](https://github.com/nousresearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/src/app/settings/memory/memory-layers.tsx#L160-L186) for configuration. Its [memory guide](https://github.com/nousresearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/website/docs/user-guide/features/memory.md#L329-L367) documents inline approval and staged `/memory pending`, `/memory approve`, and `/memory reject` commands. It does not require users to visit Settings for those approvals. |
+
+**Behavior:** When automatic updates are off (default), skip the background review and keep using
+saved memory in new chats. When on, run the existing bounded, quota-aware review and apply only
+safe new proposals. Keep all safety filters, reject suspect or duplicate proposals, require an
+exact current entry for replacement or removal, and never drain the legacy pending queue. Keep
+saved and pending data intact on upgrade. Show a count-only system notice in the originating chat
+only when something is committed; no approval cards or notification containing memory text.
+
+- [x] Implemented 2026-12-13: Rust-owned opt-in, General settings, legacy route redirect, and
+  a durable, localized chat notice. Existing memory injection is unchanged.
+- [x] Verified 2026-12-13: 37 focused host tests, including a temporary real chat database,
+  trigger and live subscriber, plus Rust preference persistence and legacy-queue preservation.
+- [ ] Verify the installed UI and fresh-chat recall with Claude, Codex, and Antigravity; record
+  provider limits separately. Use a disposable dataset and verify cleanup.
+
+Runtime injection migration remains in [phase 20](phase-20-rust-agent-runtime.md#how). Review
+worker migration and skill learning remain in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
+
 ## What Hermes does
 
 | Part | How | Evidence |
@@ -163,9 +190,9 @@ and a review ran with no new message; fixed in stage 1 tasks below.
   2026-12-09 20:50 (asar `4f881814…` matches the candidate; signature, local API and host PASS).
 - [x] Desktop `tsc` on main after the Memory page changes: clean, exit 0, at
   [`21ea7d8e`](https://github.com/viko-nexus/organon/commit/21ea7d8e8) on 2026-12-10 (peak 3.2 GB).
-- [ ] E2E on the installed app: a pending change approved, memory seen by a new Claude, Codex and
-  Antigravity chat. First real review seen 2026-12-09 20:08 (`memory_reviewed` in
-  `~/.organon/events.jsonl`: 2 added to a project, 2 held for approval).
+- [x] **Superseded, not verified** (2026-12-13): the manual approval UI journey is replaced by
+  [opt-in and recall acceptance](#approved-revision-memory-updates-in-chat). Fresh-chat recall
+  remains open. The first recorded review added two entries and staged two on 2026-12-09.
 - [x] Quota check before a review: the review is skipped, and `memory_review_skipped` is logged, when
   the provider's default account has a quota window at 100% in the cached usage reading (no extra
   provider call). A quota that cannot be read does not stop the review. Merged 2026-12-09 in
@@ -189,7 +216,7 @@ and a review ran with no new message; fixed in stage 1 tasks below.
 - **One review at a time** on the host. A 10th turn that comes while another review runs is
   skipped; that chat is reviewed again at its next 10th turn.
 
-**Migration boundary:** verify installed Stage 1 approval and recall here. Runtime injection
+**Migration boundary:** verify installed opt-in, chat notices, and recall here. Runtime injection
 moves in [phase 20 step 6](phase-20-rust-agent-runtime.md#how); the review worker move and skill
 learning are tracked in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
 

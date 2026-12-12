@@ -263,6 +263,85 @@ pub async fn branch_prefix_set(ctx: Ctx, call: Call) -> Answer {
 
 // ── chatRetention ────────────────────────────────────────────────────
 
+/// Node's existing review worker reads this host-wide preference until phase 19 moves it to Rust.
+pub async fn memory_auto_update(ctx: Ctx, call: Call, write: bool) -> Answer {
+    let Some(home) = ctx.app_home() else {
+        return Answer::Original;
+    };
+    let path = std::path::Path::new(&home).join("memory/auto-update");
+    let selected = if write {
+        let Some(enabled) = input(&call).and_then(|input| input.get("enabled")?.as_bool()) else {
+            return Answer::Original;
+        };
+        Some(enabled)
+    } else {
+        None
+    };
+    match tokio::task::spawn_blocking(move || memory_auto_update_file(&path, selected)).await {
+        Ok(Ok(enabled)) => answer(json!({"enabled": enabled})),
+        _ => {
+            let (shape, meta) = procedure_error(
+                "INTERNAL_SERVER_ERROR",
+                "Could not access memory update preference",
+                &call.path,
+            );
+            Answer::Error(shape, meta)
+        }
+    }
+}
+
+fn memory_auto_update_file(
+    path: &std::path::Path,
+    selected: Option<bool>,
+) -> std::io::Result<bool> {
+    use std::io::{Error, ErrorKind, Write};
+    use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+    let Some(enabled) = selected else {
+        return match std::fs::read_to_string(path) {
+            Ok(text) => Ok(text.trim() == "true"),
+            Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+            Err(error) => Err(error),
+        };
+    };
+    let parent = path
+        .parent()
+        .ok_or_else(|| Error::other("Missing memory directory"))?;
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(parent)?;
+    let id = js::random_uuid().ok_or_else(|| Error::other("Could not mint temporary name"))?;
+    let temporary = parent.join(format!(".auto-update-{id}"));
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&temporary)?;
+    let result = file
+        .write_all(if enabled { b"true" } else { b"false" })
+        .and_then(|()| file.sync_all())
+        .and_then(|()| std::fs::rename(&temporary, path));
+    if result.is_err() {
+        let _ = std::fs::remove_file(temporary);
+    }
+    result.map(|()| enabled)
+}
+
+#[test]
+fn memory_auto_update_defaults_off_and_only_changes_the_preference() -> std::io::Result<()> {
+    let dir = tempfile::tempdir()?;
+    let preference = dir.path().join("auto-update");
+    let pending = dir.path().join("pending.json");
+    std::fs::write(&pending, "legacy bytes")?;
+    assert!(!memory_auto_update_file(&preference, None)?);
+    assert!(memory_auto_update_file(&preference, Some(true))?);
+    assert!(memory_auto_update_file(&preference, None)?);
+    assert!(!memory_auto_update_file(&preference, Some(false))?);
+    assert!(!memory_auto_update_file(&preference, None)?);
+    assert_eq!(std::fs::read_to_string(pending)?, "legacy bytes");
+    Ok(())
+}
+
 pub async fn chat_retention_get(ctx: Ctx) -> Answer {
     let Some(days) = column(&ctx, "chat_retention_days", false).await else {
         return Answer::Original;
