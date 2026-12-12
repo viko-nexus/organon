@@ -176,6 +176,7 @@ export function ChatPane({
 			}}
 			pendingPrompts={pendingPrompts}
 			launchPrompt={data.launchPrompt}
+			agentProfileId={data.agentProfileId}
 			modelId={data.chatModelId}
 			effortId={data.chatEffortId}
 			modeId={data.chatModeId}

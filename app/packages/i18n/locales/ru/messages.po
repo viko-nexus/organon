@@ -1279,6 +1279,9 @@ msgstr "Добавить вложение"
 msgid "Add back"
 msgstr "Вернуть"
 
+msgid "Add backup model"
+msgstr "Добавить запасную модель"
+
 msgid "Add command"
 msgstr "Добавить команду"
 
@@ -1898,6 +1901,9 @@ msgstr "Попросите участника добавить вас в это�
 msgid "Ask AI"
 msgstr "Спросить ИИ"
 
+msgid "Ask before switching"
+msgstr "Спрашивать перед сменой"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Спрашивать перед закрытием терминала, вкладки или порта, в котором ещё работает процесс"
 
@@ -2106,6 +2112,9 @@ msgstr "Фоновые процессы"
 
 msgid "Background terminal memory"
 msgstr "Память фоновых терминалов"
+
+msgid "Backup models"
+msgstr "Запасные модели"
 
 msgid "Bar"
 msgstr "Полоска"
@@ -7768,6 +7777,9 @@ msgstr "Переместить {defaultName}"
 msgid "Move {name} to background"
 msgstr "Перевести {name} в фон"
 
+msgid "Move down"
+msgstr "Вниз"
+
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "Перемещать фокус между основными вкладками и правой боковой панелью и открывать панель, если она закрыта"
 
@@ -7788,6 +7800,9 @@ msgstr "Переместить вправо"
 
 msgid "Move to Tab"
 msgstr "Переместить во вкладку"
+
+msgid "Move up"
+msgstr "Вверх"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "«{name}» перемещена в {group}"
@@ -10410,7 +10425,7 @@ msgstr "Удалить"
 
 #. placeholder {0}: attachment.filename
 #. placeholder {0}: config.label
-#. placeholder {0}: member.name
+#. placeholder {0}: labelOf(key)
 msgid "Remove {0}"
 msgstr "Удалить {0}"
 
@@ -12581,6 +12596,10 @@ msgstr "Сменить вход"
 msgid "Switch sign-in…"
 msgstr "Сменить вход…"
 
+#. placeholder {0}: switchOffer.label
+msgid "Switch to {0}"
+msgstr "Переключиться на {0}"
+
 msgid "Switch to {planName}"
 msgstr "Перейти на {planName}"
 
@@ -14526,6 +14545,9 @@ msgstr "Куда ведут значки обнаруженных портов �
 
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Где на этом хосте находятся репозиторий и новые worktree."
+
+msgid "Where this agent's chats continue when a usage limit is reached, in this order."
+msgstr "Где продолжаются чаты этого агента при достижении лимита, в этом порядке."
 
 msgid "Where this terminal script is available."
 msgstr "Где доступен этот скрипт терминала."

@@ -13,6 +13,7 @@ import {
 import { cn } from "@organon/ui/utils";
 import { useRouter } from "@tanstack/react-router";
 import {
+	ArrowRightLeft,
 	ArrowUpRight,
 	Check,
 	ChevronDown,
@@ -73,7 +74,10 @@ export function UsageLimitNotice({
 	sessionAccount,
 	onRespond,
 	onSwitchAccount,
+	switchOffer,
 }: {
+	/** An agent that asks before switching: the backup to move to, offered here. */
+	switchOffer?: { label: string; onSwitch: () => void } | undefined;
 	sessionAccount?: TerminalAgentBinding["account"];
 	limit: UsageLimit;
 	onRespond: (action: UsageLimitAction) => void;
@@ -156,6 +160,16 @@ export function UsageLimitNotice({
 						hostUrl={hostUrl ?? null}
 						onSwitch={onSwitchAccount}
 					/>
+				)}
+				{switchOffer && (
+					<button
+						className={PILL_TRIGGER_CLASS}
+						onClick={switchOffer.onSwitch}
+						type="button"
+					>
+						<ArrowRightLeft className="size-3.5" />
+						{t({ message: `Switch to ${switchOffer.label}` })}
+					</button>
 				)}
 				{resuming ? (
 					<button

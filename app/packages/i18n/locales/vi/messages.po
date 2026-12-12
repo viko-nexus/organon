@@ -1279,6 +1279,9 @@ msgstr "Thêm tệp đính kèm"
 msgid "Add back"
 msgstr "Thêm lại"
 
+msgid "Add backup model"
+msgstr "Thêm mô hình dự phòng"
+
 msgid "Add command"
 msgstr "Thêm lệnh"
 
@@ -1898,6 +1901,9 @@ msgstr "Hãy nhờ một thành viên thêm bạn vào kênh này"
 msgid "Ask AI"
 msgstr "Hỏi AI"
 
+msgid "Ask before switching"
+msgstr "Hỏi trước khi chuyển"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Hỏi trước khi đóng terminal, tab hoặc cổng vẫn còn tiến trình đang chạy"
 
@@ -2106,6 +2112,9 @@ msgstr "Tiến trình nền"
 
 msgid "Background terminal memory"
 msgstr "Bộ nhớ terminal chạy nền"
+
+msgid "Backup models"
+msgstr "Mô hình dự phòng"
 
 msgid "Bar"
 msgstr "Thanh"
@@ -7768,6 +7777,9 @@ msgstr "Di chuyển {defaultName}"
 msgid "Move {name} to background"
 msgstr "Chuyển {name} sang chạy nền"
 
+msgid "Move down"
+msgstr "Chuyển xuống"
+
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "Di chuyển tiêu điểm giữa các tab chính và thanh bên phải, và mở thanh bên nếu đang đóng"
 
@@ -7788,6 +7800,9 @@ msgstr "Chuyển sang bên phải"
 
 msgid "Move to Tab"
 msgstr "Chuyển sang tab"
+
+msgid "Move up"
+msgstr "Chuyển lên"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "Đã chuyển \"{name}\" vào {group}"
@@ -10410,7 +10425,7 @@ msgstr "Gỡ"
 
 #. placeholder {0}: attachment.filename
 #. placeholder {0}: config.label
-#. placeholder {0}: member.name
+#. placeholder {0}: labelOf(key)
 msgid "Remove {0}"
 msgstr "Gỡ {0}"
 
@@ -12581,6 +12596,10 @@ msgstr "Đổi đăng nhập"
 msgid "Switch sign-in…"
 msgstr "Đổi đăng nhập…"
 
+#. placeholder {0}: switchOffer.label
+msgid "Switch to {0}"
+msgstr "Chuyển sang {0}"
+
 msgid "Switch to {planName}"
 msgstr "Chuyển sang {planName}"
 
@@ -14526,6 +14545,9 @@ msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở th
 
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Nơi repository và các worktree mới nằm trên host này."
+
+msgid "Where this agent's chats continue when a usage limit is reached, in this order."
+msgstr "Nơi các cuộc trò chuyện của tác nhân này tiếp tục khi đạt giới hạn sử dụng, theo thứ tự này."
 
 msgid "Where this terminal script is available."
 msgstr "Nơi script terminal này khả dụng."

@@ -157,3 +157,20 @@ describe("currentFallbackKey", () => {
 		);
 	});
 });
+
+describe("nextFallbackProvider for an agent's own list", () => {
+	const list = [
+		{ key: "codex", exhausted: false, launch: {} },
+		{ key: "agy", exhausted: false, launch: {} },
+	];
+
+	it("starts from the top when the chat's provider is not in the list", () => {
+		expect(
+			nextFallbackProvider(list, "claude", undefined, new Set(), true)?.key,
+		).toBe("codex");
+	});
+
+	it("stays put for the provider list when the chat's provider is not in it", () => {
+		expect(nextFallbackProvider(list, "claude")).toBeNull();
+	});
+});

@@ -1279,6 +1279,9 @@ msgstr "Ek ekle"
 msgid "Add back"
 msgstr "Geri ekle"
 
+msgid "Add backup model"
+msgstr "Yedek model ekle"
+
 msgid "Add command"
 msgstr "Komut ekle"
 
@@ -1898,6 +1901,9 @@ msgstr "Bir üyeden sizi bu kanala eklemesini isteyin"
 msgid "Ask AI"
 msgstr "Yapay zekâya sor"
 
+msgid "Ask before switching"
+msgstr "Geçmeden önce sor"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "İçinde hâlâ çalışan bir işlem olan bir terminali, sekmeyi veya portu kapatmadan önce sor"
 
@@ -2106,6 +2112,9 @@ msgstr "Arka plan işlemleri"
 
 msgid "Background terminal memory"
 msgstr "Arka plan terminal belleği"
+
+msgid "Backup models"
+msgstr "Yedek modeller"
 
 msgid "Bar"
 msgstr "Çubuk"
@@ -7768,6 +7777,9 @@ msgstr "{defaultName} öğesini taşı"
 msgid "Move {name} to background"
 msgstr "{name} öğesini arka plana taşı"
 
+msgid "Move down"
+msgstr "Aşağı taşı"
+
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "Odağı ana sekmeler ile sağ kenar çubuğu arasında taşı ve kapalıysa kenar çubuğunu aç"
 
@@ -7788,6 +7800,9 @@ msgstr "Sağ tarafa taşı"
 
 msgid "Move to Tab"
 msgstr "Sekmeye taşı"
+
+msgid "Move up"
+msgstr "Yukarı taşı"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\", {group} grubuna taşındı"
@@ -10410,7 +10425,7 @@ msgstr "Kaldır"
 
 #. placeholder {0}: attachment.filename
 #. placeholder {0}: config.label
-#. placeholder {0}: member.name
+#. placeholder {0}: labelOf(key)
 msgid "Remove {0}"
 msgstr "{0} kişisini kaldır"
 
@@ -12581,6 +12596,10 @@ msgstr "Oturumu değiştir"
 msgid "Switch sign-in…"
 msgstr "Oturumu değiştir…"
 
+#. placeholder {0}: switchOffer.label
+msgid "Switch to {0}"
+msgstr "{0} sağlayıcısına geç"
+
 msgid "Switch to {planName}"
 msgstr "{planName} planına geç"
 
@@ -14526,6 +14545,9 @@ msgstr "Kenar çubuğundaki algılanan port rozetlerine tıklandığında nerede
 
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Deponun ve yeni worktree'lerin bu host'ta nerede bulunacağı."
+
+msgid "Where this agent's chats continue when a usage limit is reached, in this order."
+msgstr "Kullanım sınırına ulaşıldığında bu ajanın sohbetlerinin bu sırayla devam ettiği yer."
 
 msgid "Where this terminal script is available."
 msgstr "Bu terminal betiğinin nerede kullanılabilir olduğu."

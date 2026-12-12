@@ -18,6 +18,7 @@ type ProfileFields = Partial<
 		| "model"
 		| "reasoningEffort"
 		| "providerAccountId"
+		| "backupModels"
 	>
 >;
 

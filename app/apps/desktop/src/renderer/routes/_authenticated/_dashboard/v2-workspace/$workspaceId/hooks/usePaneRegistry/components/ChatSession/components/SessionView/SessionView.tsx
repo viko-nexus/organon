@@ -206,6 +206,8 @@ export function SessionView({
 			key: string;
 			presetId: string;
 			label: string;
+			/** The agent asks before switching: offered on the limit notice, not done alone. */
+			askFirst?: boolean;
 		};
 		onSwitch: (
 			presetId: string,
@@ -805,6 +807,7 @@ export function SessionView({
 			!limitKey ||
 			pendingLimitKey.current !== limitKey ||
 			!fallback ||
+			fallback.askFirst ||
 			held ||
 			limit?.resumeAtReset
 		)
@@ -846,6 +849,30 @@ export function SessionView({
 		agentLabel,
 		fallbackRetry,
 	]);
+
+	// One click per limit: a second would start a second move.
+	const offeredSwitchFor = useRef<string | null | undefined>(undefined);
+	// What the automatic move does, when the person chooses it on the notice.
+	const switchToFallback = () => {
+		const fallback = agentSwitch?.fallback;
+		if (!fallback || offeredSwitchFor.current === limitKey) return;
+		offeredSwitchFor.current = limitKey;
+		void agentSwitch.onSwitch(
+			fallback.presetId,
+			null,
+			buildChatHandoffTranscript(
+				timelineRef.current,
+				snapshotRef.current,
+				agentLabel ?? "Agent",
+			),
+			snapshotRef.current.session?.modeId,
+			{
+				key: fallback.key,
+				reason: "usage_limit",
+				queued: queuedRef.current.map((prompt) => prompt.content),
+			},
+		);
+	};
 
 	const showsUsageLimit = Boolean(usageLimit) && !held;
 	useRecordFeatureEventOnce(
@@ -1042,6 +1069,14 @@ export function SessionView({
 								}}
 								onSwitchAccount={usageLimit.onSwitchAccount}
 								sessionAccount={usageLimit.sessionAccount}
+								switchOffer={
+									agentSwitch?.fallback?.askFirst
+										? {
+												label: agentSwitch.fallback.label,
+												onSwitch: switchToFallback,
+											}
+										: undefined
+								}
 							/>
 						) : cacheWarning &&
 							sessionUsage &&

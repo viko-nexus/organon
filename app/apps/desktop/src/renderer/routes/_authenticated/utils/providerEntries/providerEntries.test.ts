@@ -110,6 +110,19 @@ describe("providerEntries", () => {
 		]);
 	});
 
+	it("keeps an agent's own list exactly as named, without the other logins", () => {
+		const entries = providerEntries({
+			order: ["claude:/team", "codex", "claude:/team"],
+			accounts: [login(null, "a@x.test"), login("/team", "b@x.test")],
+			configs: CONFIGS,
+			expand: false,
+		});
+		expect(entries.map((entry) => entry.key)).toEqual([
+			"claude:/team",
+			"codex",
+		]);
+	});
+
 	it("keeps an old saved order working when 9Router cannot be read", () => {
 		const entries = providerEntries({
 			order: ["claude", "9router", "9router:mimo"],

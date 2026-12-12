@@ -21,8 +21,10 @@ import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { readDefaultChatAgent } from "renderer/lib/default-chat-agent";
 import { recordFeatureEvent } from "renderer/lib/feature-events";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { useAgentProfiles } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/settings/usage/hooks/useSetDefaultUsageAccount";
+import { agentBackupKeys } from "renderer/routes/_authenticated/utils/agentBackupOrder";
 import {
 	fallbackAccountKey,
 	switchableAccounts,
@@ -144,6 +146,7 @@ export function AcpChatPane({
 	modelId,
 	effortId,
 	modeId,
+	agentProfileId,
 }: {
 	workspaceId: string;
 	terminalId: string;
@@ -182,6 +185,8 @@ export function AcpChatPane({
 	modelId?: string;
 	effortId?: string;
 	modeId?: string;
+	/** The agent the chat was opened for; its backup models replace the provider list's order. */
+	agentProfileId?: string;
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
@@ -479,8 +484,21 @@ export function AcpChatPane({
 		retry: false,
 	});
 
+	const agentProfile = useAgentProfiles(
+		agentProfileId ? hostUrl : null,
+	).list.data?.agents.find((profile) => profile.id === agentProfileId);
+	const agentBackups = agentProfile?.backupModels;
+	const agentOrder = useMemo(
+		() => agentBackupKeys(agentBackups),
+		[agentBackups],
+	);
+	// An agent chat whose agent is not read (loading, gone, host off) asks rather than moving alone.
+	const askFirst = agentProfileId
+		? !agentProfile ||
+			(agentOrder !== null && agentBackups?.automatic === false)
+		: false;
 	const { enabled: fallbackEnabled, entries: providerList } =
-		useProviderEntries(hostUrl);
+		useProviderEntries(hostUrl, agentOrder);
 	const { data: usageQuota } = useHostUsageQuota(hostUrl);
 	const setDefaultAccount = useSetDefaultUsageAccount(hostUrl).mutateAsync;
 	const bindings = useTerminalAgentBindings(workspaceId);
@@ -621,6 +639,7 @@ export function AcpChatPane({
 					currentKey,
 					currentAccountKey,
 					leftFallbackKeys(terminalId),
+					agentOrder !== null,
 				)
 			: null;
 		// The tabs are the provider list's entries, in its order.
@@ -712,6 +731,7 @@ export function AcpChatPane({
 							key: fallback.key,
 							presetId: fallback.launch.presetId,
 							label: fallback.label,
+							...(askFirst ? { askFirst } : {}),
 						},
 					}
 				: {}),
@@ -859,6 +879,8 @@ export function AcpChatPane({
 	}, [
 		agent,
 		agentConfigs,
+		agentOrder,
+		askFirst,
 		fallbackEnabled,
 		hostUrl,
 		installedPresetIds,

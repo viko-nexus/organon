@@ -183,9 +183,38 @@ of [phase 20](phase-20-rust-agent-runtime.md), its step 5)
 7. [ ] (first part 2026-12-12, [#265](https://github.com/viko-nexus/organon/pull/265): the list with Connected / Other and search, a page per provider with its accounts; second part 2026-12-12, PR link below: Runtime (CLI path, version, floor, fix command, answered by the Rust host as `providers.diagnostics`) and Models cards; removing an account already sits on the page, so delete comes with custom providers; third part 2026-12-12: custom providers (Claude Code with an Anthropic-compatible endpoint, key in the macOS Keychain, D-96) with add and remove, and 9Router in that list; still to come: the default provider row once agents carry the provider in phase 20) Providers page: list (default provider, Connected / Other, search, status) and detail
    (accounts, diagnostics, models, use, delete), reusing today's usage data; custom providers and
    where 9Router goes.
-8. [ ] (first part 2026-12-12: Settings › Agents with name, title, description, Brain = provider, model and effort, create and delete; the owner chose to build Instructions and Backup models with phase 20, when they can take effect; second part 2026-12-12: "Chat with an agent" in a chat's title menu opens a new chat on the agent's provider, model and effort, named after it, and "Agent settings" opens the same panel beside that chat) Agents page and side panel (both, D-93), one shared component: list, avatar, Name/Title/Description, **Brain** picker, **Backup
+8. [ ] (first part 2026-12-12: Settings › Agents with name, title, description, Brain = provider, model and effort, create and delete; the owner chose to build Instructions and Backup models with phase 20, when they can take effect; third part 2026-12-12: Backup models with "Ask before switching" in the agent panel, used by that agent's chats at a usage limit; second part 2026-12-12: "Chat with an agent" in a chat's title menu opens a new chat on the agent's provider, model and effort, named after it, and "Agent settings" opens the same panel beside that chat) Agents page and side panel (both, D-93), one shared component: list, avatar, Name/Title/Description, **Brain** picker, **Backup
    models** subpage with Ask first (replaces the global fallback setting), Instructions view/edit,
    Rules rows Organon can honour, Delete. Phase 4 roles become agents.
+
+### Proposal: the phase 4 roles become agents (2026-12-12, for the owner to decide)
+
+Today (D-20) the five roles (Developer, Product, Business Analyst, Tester, Deployer) are Claude
+Code agents: an agent file `~/.claude/agents/<role>.md` (instructions), a rules file
+`roles/<role>.settings.json` (permissions; the Deployer stops for a yes), and a role row under the
+Claude provider ([roles.rs](https://github.com/viko-nexus/organon/blob/main/app-rs/crates/host/src/procedures/roles.rs),
+[claude_roles.rs](https://github.com/viko-nexus/organon/blob/main/app-rs/crates/host/src/procedures/claude_roles.rs)),
+launched in a terminal as `claude --agent <role>`.
+
+Proposed mapping, after OpenBot's agent fields:
+
+| Role today | Agent |
+|---|---|
+| Role name and its one-line purpose | Name and Title |
+| `agents/<role>.md` body | Instructions (built in phase 20, when chats can take them) |
+| `roles/<role>.settings.json` permissions | Rules › Permissions (phase 20) |
+| Provider = Claude | Brain: Claude, model and effort as today |
+| Terminal launch `claude --agent <role>` | Kept: the agent's terminal launch, unchanged |
+
+Recommendation: move them **in phase 20**, together with Instructions and Rules. A "Developer"
+agent made now would carry only a name, and a chat with it would not follow the Developer
+instructions, which would mislead. Until then the roles keep working as they do.
+
+Questions:
+1. After the move, do the role rows under the Claude provider go away, or stay as the terminal
+   way to start the same agent?
+2. Should the Deployer's stop-for-a-yes also apply in chat, not only in its terminal?
+3. Are the five roles still the right set, or should some merge or be renamed first?
 
 **C. Skills**
 9. [ ] Per-agent skill store in Rust (`skills/`, lock with hashes, disabled, limit 32, keep user

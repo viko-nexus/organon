@@ -98,8 +98,11 @@ export function providerEntries({
 	accounts,
 	nineRouter = [],
 	configs,
+	expand = true,
 }: {
 	order: readonly string[];
+	/** False for an agent's own list: its entries are exactly the ones it names. */
+	expand?: boolean;
 	/** The host's logins with their quota, as `usage.quota` lists them. */
 	accounts: ReadonlyArray<
 		FallbackAccount & {
@@ -119,12 +122,14 @@ export function providerEntries({
 }): ProviderEntry[] {
 	const logins = switchableAccounts(accounts);
 	const upstreams = nineRouter.filter((account) => account.windows.length > 0);
-	const keys = expandFallbackOrder(order, [
-		...logins,
-		...[...new Set(upstreams.map((account) => account.provider))].map(
-			(provider) => ({ agent: NINE_ROUTER_KEY, selection: provider }),
-		),
-	]);
+	const keys = !expand
+		? [...new Set(order)]
+		: expandFallbackOrder(order, [
+				...logins,
+				...[...new Set(upstreams.map((account) => account.provider))].map(
+					(provider) => ({ agent: NINE_ROUTER_KEY, selection: provider }),
+				),
+			]);
 	const exhausted = exhaustedProviders(accounts);
 	const nineRouterConfig = configs.find(isNineRouterConfig);
 	const nineRouterLabel = nineRouterConfig?.label ?? "9Router";
