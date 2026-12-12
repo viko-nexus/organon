@@ -85,6 +85,9 @@ mid-turn.
      ([#290](https://github.com/viko-nexus/organon/pull/290)). The fixture covers an offered
      choice, rejection of unknown and duplicate answers, malformed requests, and cancellation
      without granting a pending request. No provider calls or production routing changes.
+     The signed build reopened Organon at 20:24 WITA and was verified at 20:26. Both hashes
+     matched, one desktop window was visible, and the desktop API and Rust chat list returned
+     HTTP 200. The previous bundle is available for rollback.
    - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
