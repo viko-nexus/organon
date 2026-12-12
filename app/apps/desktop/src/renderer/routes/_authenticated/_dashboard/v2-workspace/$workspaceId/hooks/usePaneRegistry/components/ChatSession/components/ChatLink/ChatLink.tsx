@@ -26,13 +26,10 @@ const UNFURLED_LINK_CLASSNAME =
 	"rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-foreground no-underline box-decoration-clone transition-colors hover:bg-foreground/[0.12] hover:text-foreground hover:no-underline";
 
 function openInApp(
-	link: Exclude<OrganonAppLink, { kind: "page" }>,
+	link: Exclude<OrganonAppLink, { kind: "page" | "task" }>,
 	navigate: UseNavigateResult<string>,
 ): void {
 	switch (link.kind) {
-		// Tasks were removed with the cloud (D-80); old task links open nothing.
-		case "task":
-			return;
 		case "automation":
 			void navigate({
 				to: "/automations/$automationId",
@@ -87,6 +84,8 @@ export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
 
 	const webUrl = env.NEXT_PUBLIC_WEB_URL;
 	const appLink = isLocalPath ? null : parseOrganonAppLink(href, webUrl);
+	// Tasks were removed with the cloud (D-80); an old task link shows as text.
+	if (appLink?.kind === "task") return <>{props.children}</>;
 	const unfurl = unfurlLink(href, isLocalPath, webUrl);
 	const workItem = isLocalPath ? null : parseGithubWorkItemUrl(href);
 	const websitePreview = !isLocalPath && !appLink && isWebLink(href);

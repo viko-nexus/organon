@@ -16,8 +16,8 @@ describe("parseDeepLinkPath", () => {
 	});
 
 	it("returns an empty search without a query", () => {
-		expect(parseDeepLinkPath("/tasks/my-slug")).toEqual({
-			to: "/tasks/my-slug",
+		expect(parseDeepLinkPath("/plugins/my-plugin")).toEqual({
+			to: "/plugins/my-plugin",
 			search: {},
 		});
 	});

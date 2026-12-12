@@ -201,7 +201,7 @@ async function processDeepLink(url: string): Promise<void> {
 	console.log("[main] Processing deep link:", url);
 
 	// Non-auth deep links: extract path and navigate in renderer
-	// e.g. organon://tasks/my-slug -> /tasks/my-slug
+	// e.g. organon://plugins/x -> /plugins/x
 	const path = `/${url.slice(url.indexOf("://") + 3)}`;
 	focusMainWindow();
 
