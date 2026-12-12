@@ -7773,12 +7773,6 @@ msgstr "Chuyển sang tab"
 msgid "Moved \"{name}\" to {group}"
 msgstr "Đã chuyển \"{name}\" vào {group}"
 
-msgid "Moved to {to}"
-msgstr "Đã chuyển sang {to}"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "Đã chuyển sang {to} — {from} đã đạt giới hạn"
-
 msgid "Multi-select"
 msgstr "Chọn nhiều"
 
@@ -9978,6 +9972,9 @@ msgstr "Hãy cung cấp id hoặc slug"
 
 msgid "Provider"
 msgstr "Nhà cung cấp"
+
+msgid "Provider switches"
+msgstr "Chuyển nhà cung cấp"
 
 msgid "Providers"
 msgstr "Nhà cung cấp"
@@ -12637,6 +12634,9 @@ msgstr "Chuyển workspace"
 msgid "Switch Workspace"
 msgstr "Chuyển workspace"
 
+msgid "Switched to {to}."
+msgstr "Đã chuyển sang {to}."
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Chuyển sang {nextPlanName} vào {0}."
@@ -14097,6 +14097,9 @@ msgstr "Dữ liệu sử dụng đã cũ"
 
 msgid "Usage limit reached"
 msgstr "Đã đạt giới hạn sử dụng"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "Đã đạt giới hạn sử dụng. Đã chuyển sang {to}."
 
 msgid "Usage sections"
 msgstr "Các mục mức sử dụng"

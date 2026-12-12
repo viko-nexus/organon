@@ -7773,12 +7773,6 @@ msgstr "Přesunout na kartu"
 msgid "Moved \"{name}\" to {group}"
 msgstr "„{name}“ přesunuto do skupiny {group}"
 
-msgid "Moved to {to}"
-msgstr "Přesunuto na {to}"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "Přesunuto na {to} — {from} dosáhl limitu"
-
 msgid "Multi-select"
 msgstr "Výběr více možností"
 
@@ -9978,6 +9972,9 @@ msgstr "Zadejte buď id, nebo slug"
 
 msgid "Provider"
 msgstr "Poskytovatel"
+
+msgid "Provider switches"
+msgstr "Přepnutí poskytovatele"
 
 msgid "Providers"
 msgstr "Poskytovatelé"
@@ -12637,6 +12634,9 @@ msgstr "Přepnout pracovní prostor"
 msgid "Switch Workspace"
 msgstr "Přepnout pracovní prostor"
 
+msgid "Switched to {to}."
+msgstr "Přepnuto na {to}."
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Přejde na {nextPlanName} dne {0}."
@@ -14097,6 +14097,9 @@ msgstr "Údaje o využití jsou zastaralé"
 
 msgid "Usage limit reached"
 msgstr "Dosažen limit využití"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "Limit využití dosažen. Přepnuto na {to}."
 
 msgid "Usage sections"
 msgstr "Sekce využití"

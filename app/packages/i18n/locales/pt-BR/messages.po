@@ -7773,12 +7773,6 @@ msgstr "Mover para a aba"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\" movida para {group}"
 
-msgid "Moved to {to}"
-msgstr "Movido para {to}"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "Movido para {to} — {from} atingiu o limite"
-
 msgid "Multi-select"
 msgstr "Múltipla escolha"
 
@@ -9978,6 +9972,9 @@ msgstr "Forneça id ou slug"
 
 msgid "Provider"
 msgstr "Provedor"
+
+msgid "Provider switches"
+msgstr "Trocas de provedor"
 
 msgid "Providers"
 msgstr "Provedores"
@@ -12637,6 +12634,9 @@ msgstr "Trocar de área de trabalho"
 msgid "Switch Workspace"
 msgstr "Trocar de área de trabalho"
 
+msgid "Switched to {to}."
+msgstr "Trocado para {to}."
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Muda para {nextPlanName} em {0}."
@@ -14097,6 +14097,9 @@ msgstr "Os dados de uso estão desatualizados"
 
 msgid "Usage limit reached"
 msgstr "Limite de uso atingido"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "Limite de uso atingido. Trocado para {to}."
 
 msgid "Usage sections"
 msgstr "Seções de uso"

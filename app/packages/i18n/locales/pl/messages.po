@@ -7773,12 +7773,6 @@ msgstr "Przenieś do karty"
 msgid "Moved \"{name}\" to {group}"
 msgstr "Przeniesiono „{name}” do grupy {group}"
 
-msgid "Moved to {to}"
-msgstr "Przeniesiono do {to}"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "Przeniesiono do {to} — {from} osiągnął limit"
-
 msgid "Multi-select"
 msgstr "Wielokrotny wybór"
 
@@ -9978,6 +9972,9 @@ msgstr "Podaj id albo slug"
 
 msgid "Provider"
 msgstr "Dostawca"
+
+msgid "Provider switches"
+msgstr "Zmiany dostawcy"
 
 msgid "Providers"
 msgstr "Dostawcy"
@@ -12637,6 +12634,9 @@ msgstr "Przełącz obszar roboczy"
 msgid "Switch Workspace"
 msgstr "Przełącz obszar roboczy"
 
+msgid "Switched to {to}."
+msgstr "Przełączono na {to}."
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Zmiana na {nextPlanName} dnia {0}."
@@ -14097,6 +14097,9 @@ msgstr "Dane o wykorzystaniu są nieaktualne"
 
 msgid "Usage limit reached"
 msgstr "Osiągnięto limit użycia"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "Osiągnięto limit użycia. Przełączono na {to}."
 
 msgid "Usage sections"
 msgstr "Sekcje zużycia"

@@ -7773,12 +7773,6 @@ msgstr "Pindahkan ke Tab"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\" dipindahkan ke {group}"
 
-msgid "Moved to {to}"
-msgstr "Dipindahkan ke {to}"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "Dipindahkan ke {to} — {from} mencapai batasnya"
-
 msgid "Multi-select"
 msgstr "Pilih banyak"
 
@@ -9978,6 +9972,9 @@ msgstr "Berikan id atau slug"
 
 msgid "Provider"
 msgstr "Penyedia"
+
+msgid "Provider switches"
+msgstr "Perpindahan provider"
 
 msgid "Providers"
 msgstr "Provider"
@@ -12637,6 +12634,9 @@ msgstr "Ganti workspace"
 msgid "Switch Workspace"
 msgstr "Ganti workspace"
 
+msgid "Switched to {to}."
+msgstr "Pindah ke {to}."
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Beralih ke {nextPlanName} pada {0}."
@@ -14097,6 +14097,9 @@ msgstr "Data penggunaan sudah tidak mutakhir"
 
 msgid "Usage limit reached"
 msgstr "Batas penggunaan tercapai"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "Batas pemakaian tercapai. Pindah ke {to}."
 
 msgid "Usage sections"
 msgstr "Bagian penggunaan"

@@ -7773,12 +7773,6 @@ msgstr "탭으로 이동"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\"을(를) {group}(으)로 이동했습니다"
 
-msgid "Moved to {to}"
-msgstr "{to}(으)로 이동했습니다"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "{to}(으)로 이동했습니다 — {from}이(가) 한도에 도달했습니다"
-
 msgid "Multi-select"
 msgstr "다중 선택"
 
@@ -9978,6 +9972,9 @@ msgstr "id 또는 슬러그 중 하나를 제공하세요"
 
 msgid "Provider"
 msgstr "제공업체"
+
+msgid "Provider switches"
+msgstr "공급자 전환"
 
 msgid "Providers"
 msgstr "제공자"
@@ -12637,6 +12634,9 @@ msgstr "워크스페이스 전환"
 msgid "Switch Workspace"
 msgstr "워크스페이스 전환"
 
+msgid "Switched to {to}."
+msgstr "{to}(으)로 전환했습니다."
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0}에 {nextPlanName}(으)로 전환됩니다."
@@ -14097,6 +14097,9 @@ msgstr "사용량 정보가 오래되었습니다"
 
 msgid "Usage limit reached"
 msgstr "사용량 한도에 도달했습니다"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "사용 한도에 도달했습니다. {to}(으)로 전환했습니다."
 
 msgid "Usage sections"
 msgstr "사용량 섹션"
