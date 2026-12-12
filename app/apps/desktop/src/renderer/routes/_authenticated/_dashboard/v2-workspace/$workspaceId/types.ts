@@ -98,11 +98,13 @@ export interface EarlierChat {
 	label: string;
 }
 
-/** A chat's move to another provider or login, shown as one line above it. */
+/** A chat's move to another provider or login, shown as a notice above it. */
 export interface ChatMove {
 	to: string;
 	from: string;
 	reason?: "usage_limit";
+	/** When it moved; absent on moves saved before notices had times. */
+	at?: number;
 }
 
 export interface ChatPaneData {
@@ -131,8 +133,10 @@ export interface ChatPaneData {
 	chatTitle?: string;
 	/** Chats this pane ran before switching provider, oldest first; shown read-only above. */
 	earlierChats?: EarlierChat[];
-	/** The chat's last move to another provider or login. */
+	/** The chat's last move, as older builds saved it; read as the only move when `moves` is absent. */
 	lastMove?: ChatMove;
+	/** The chat's moves, oldest first, the newest 20 kept. */
+	moves?: ChatMove[];
 	/** A Organon agent's session: the pane reads it from the agent session store, not the host. */
 	agentSession?: { id: string; agentName: string };
 }

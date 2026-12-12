@@ -7773,12 +7773,6 @@ msgstr "移動到分頁"
 msgid "Moved \"{name}\" to {group}"
 msgstr "已將「{name}」移動到 {group}"
 
-msgid "Moved to {to}"
-msgstr "已移至 {to}"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "已移至 {to} — {from} 已達上限"
-
 msgid "Multi-select"
 msgstr "多選"
 
@@ -9978,6 +9972,9 @@ msgstr "請提供id或slug"
 
 msgid "Provider"
 msgstr "供應商"
+
+msgid "Provider switches"
+msgstr "供應商切換"
 
 msgid "Providers"
 msgstr "提供者"
@@ -12637,6 +12634,9 @@ msgstr "切換工作區"
 msgid "Switch Workspace"
 msgstr "切換工作區"
 
+msgid "Switched to {to}."
+msgstr "已切換到 {to}。"
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "將於 {0} 切換至 {nextPlanName}。"
@@ -14097,6 +14097,9 @@ msgstr "用量資料已過期"
 
 msgid "Usage limit reached"
 msgstr "已達到使用上限"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "已達使用上限。已切換到 {to}。"
 
 msgid "Usage sections"
 msgstr "用量分區"

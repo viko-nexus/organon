@@ -7773,12 +7773,6 @@ msgstr "Verplaatsen naar tabblad"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\" verplaatst naar {group}"
 
-msgid "Moved to {to}"
-msgstr "Verplaatst naar {to}"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "Verplaatst naar {to} — {from} heeft zijn limiet bereikt"
-
 msgid "Multi-select"
 msgstr "Meerdere keuzes"
 
@@ -9978,6 +9972,9 @@ msgstr "Geef een id of een slug op"
 
 msgid "Provider"
 msgstr "Provider"
+
+msgid "Provider switches"
+msgstr "Providerwissels"
 
 msgid "Providers"
 msgstr "Providers"
@@ -12637,6 +12634,9 @@ msgstr "Van werkruimte wisselen"
 msgid "Switch Workspace"
 msgstr "Van werkruimte wisselen"
 
+msgid "Switched to {to}."
+msgstr "Overgeschakeld naar {to}."
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Gaat op {0} over naar {nextPlanName}."
@@ -14097,6 +14097,9 @@ msgstr "De gebruiksgegevens zijn verouderd"
 
 msgid "Usage limit reached"
 msgstr "Gebruikslimiet bereikt"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "Gebruikslimiet bereikt. Overgeschakeld naar {to}."
 
 msgid "Usage sections"
 msgstr "Onderdelen van gebruik"

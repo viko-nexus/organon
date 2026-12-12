@@ -7773,12 +7773,6 @@ msgstr "Move to Tab"
 msgid "Moved \"{name}\" to {group}"
 msgstr "Moved \"{name}\" to {group}"
 
-msgid "Moved to {to}"
-msgstr "Moved to {to}"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "Moved to {to} — {from} reached its limit"
-
 msgid "Multi-select"
 msgstr "Multi-select"
 
@@ -9978,6 +9972,9 @@ msgstr "Provide either id or slug"
 
 msgid "Provider"
 msgstr "Provider"
+
+msgid "Provider switches"
+msgstr "Provider switches"
 
 msgid "Providers"
 msgstr "Providers"
@@ -12637,6 +12634,9 @@ msgstr "Switch workspace"
 msgid "Switch Workspace"
 msgstr "Switch Workspace"
 
+msgid "Switched to {to}."
+msgstr "Switched to {to}."
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Switches to {nextPlanName} on {0}."
@@ -14097,6 +14097,9 @@ msgstr "Usage is out of date"
 
 msgid "Usage limit reached"
 msgstr "Usage limit reached"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "Usage limit reached. Switched to {to}."
 
 msgid "Usage sections"
 msgstr "Usage sections"

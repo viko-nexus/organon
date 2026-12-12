@@ -7773,12 +7773,6 @@ msgstr "タブに移動"
 msgid "Moved \"{name}\" to {group}"
 msgstr "「{name}」を {group} へ移動しました"
 
-msgid "Moved to {to}"
-msgstr "{to} に移動しました"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "{to} に移動しました — {from} が上限に達しました"
-
 msgid "Multi-select"
 msgstr "複数選択"
 
@@ -9978,6 +9972,9 @@ msgstr "idまたはslugのいずれかを指定してください"
 
 msgid "Provider"
 msgstr "プロバイダー"
+
+msgid "Provider switches"
+msgstr "プロバイダーの切り替え"
 
 msgid "Providers"
 msgstr "プロバイダー"
@@ -12637,6 +12634,9 @@ msgstr "ワークスペースを切り替え"
 msgid "Switch Workspace"
 msgstr "ワークスペースを切り替え"
 
+msgid "Switched to {to}."
+msgstr "{to} に切り替えました。"
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} に {nextPlanName} に切り替わります。"
@@ -14097,6 +14097,9 @@ msgstr "使用状況が古くなっています"
 
 msgid "Usage limit reached"
 msgstr "使用量の上限に達しました"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "使用上限に達しました。{to} に切り替えました。"
 
 msgid "Usage sections"
 msgstr "使用量セクション"

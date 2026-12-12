@@ -19,8 +19,10 @@ import type { OpenDiff } from "../ChatSession/providers/ChatPaneActionsProvider"
 import { AcpChatPane } from "./components/AcpChatPane";
 import { EarlierChats } from "./components/AcpChatPane/components/EarlierChats";
 import { AgentChatPane } from "./components/AgentChatPane";
+import { MoveNotices } from "./components/MoveNotices";
 import { useOpenChatLink } from "./hooks/useOpenChatLink";
 import { useOpenChatPage } from "./hooks/useOpenChatPage";
+import { paneMoves, withMove } from "./utils/chatMoves";
 import {
 	pendingChatPrompts,
 	prependChatPrompts,
@@ -197,8 +199,12 @@ export function ChatPane({
 				});
 				ctx.actions.updateData(latest.current);
 			}}
-			onMoved={(lastMove) => {
-				latest.current = { ...latest.current, lastMove };
+			onMoved={(move) => {
+				const { lastMove: _older, ...rest } = latest.current;
+				latest.current = {
+					...rest,
+					moves: withMove(paneMoves(latest.current), move, Date.now()),
+				};
 				ctx.actions.updateData(latest.current);
 			}}
 			onOpenAgentChat={({
@@ -283,7 +289,8 @@ export function ChatPane({
 		<>
 			{/* One tree with or without the line above, so a move does not remount the chat. */}
 			<div className="flex h-full min-h-0 w-full min-w-0 flex-col">
-				<EarlierChats chats={data.earlierChats ?? []} move={data.lastMove} />
+				<EarlierChats chats={data.earlierChats ?? []} />
+				<MoveNotices moves={paneMoves(data)} />
 				<div className="min-h-0 flex-1">{acpPane}</div>
 			</div>
 			<LinkHoverHint hoverLabel={null} hoverPosition={null} clickHint={hint} />

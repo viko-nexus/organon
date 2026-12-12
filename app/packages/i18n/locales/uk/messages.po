@@ -7767,12 +7767,6 @@ msgstr "Перемістити у вкладку"
 msgid "Moved \"{name}\" to {group}"
 msgstr "«{name}» переміщено до {group}"
 
-msgid "Moved to {to}"
-msgstr "Перенесено до {to}"
-
-msgid "Moved to {to} — {from} reached its limit"
-msgstr "Перенесено до {to} — {from} досяг ліміту"
-
 msgid "Multi-select"
 msgstr "Множинний вибір"
 
@@ -9972,6 +9966,9 @@ msgstr "Укажіть id або slug"
 
 msgid "Provider"
 msgstr "Провайдер"
+
+msgid "Provider switches"
+msgstr "Зміни провайдера"
 
 msgid "Providers"
 msgstr "Провайдери"
@@ -12631,6 +12628,9 @@ msgstr "Змінити робочий простір"
 msgid "Switch Workspace"
 msgstr "Змінити робочий простір"
 
+msgid "Switched to {to}."
+msgstr "Перемкнено на {to}."
+
 #. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Тариф зміниться на {nextPlanName} {0}."
@@ -14091,6 +14091,9 @@ msgstr "Дані про використання застаріли"
 
 msgid "Usage limit reached"
 msgstr "Досягнуто ліміту використання"
+
+msgid "Usage limit reached. Switched to {to}."
+msgstr "Досягнуто ліміту використання. Перемкнено на {to}."
 
 msgid "Usage sections"
 msgstr "Розділи використання"
