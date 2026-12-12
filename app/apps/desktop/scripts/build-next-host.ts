@@ -83,6 +83,12 @@ function main() {
 		: join(workspaceDir, "target");
 	mkdirSync(dirname(outfile), { recursive: true });
 	copyFileSync(join(targetDir, target, "release", binary), outfile);
+	// The profile's strip runs rust-objcopy, which fails without a word when
+	// it cannot load libLLVM (2026-12-12); its debug map names build paths.
+	const strip = spawnSync("/usr/bin/strip", ["-S", outfile], {
+		stdio: "inherit",
+	});
+	if (strip.status !== 0) throw new Error("[next-host] strip -S failed");
 	console.log(`[next-host] built ${outfile} for ${target}`);
 }
 
