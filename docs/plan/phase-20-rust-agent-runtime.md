@@ -102,7 +102,11 @@ mid-turn.
      reopened Organon at 21:24 WITA and was verified at 21:25. Both bundle hashes matched, one window
      was visible, and the desktop API and Rust chat list returned HTTP 200. The previous bundle
      remains available for rollback. Production routing is unchanged.
-   - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and connect the
+   - [x] Resolve the isolated ACP working directory from the registered workspace, 2026-12-12
+     ([implementation](https://github.com/viko-nexus/organon/commit/d339dfaa1adcd298b1154d9046e51a51b39a4399)).
+     Fixtures verify the process and `session/new` use the same stored path and that a missing
+     workspace or directory falls back before spawning a process or claiming ownership.
+   - [ ] Reuse Antigravity environment and agent settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
    - [x] Verify the isolated front-door path, 2026-12-12 ([#288](https://github.com/viko-nexus/organon/pull/288)).
