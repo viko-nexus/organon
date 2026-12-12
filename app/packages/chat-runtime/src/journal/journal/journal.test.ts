@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DurableEnvelope } from "@organon/chat/protocol";
 import { gt } from "drizzle-orm";
-import { CHAT_DB_FILENAME, chatJournal } from "../../db";
+import { CHAT_DB_FILENAME, chatJournal, chatSessionsLocal } from "../../db";
 import { type ChatRuntime, createChatRuntime } from "../../index";
 import { readSince } from "../../replay";
 import {
@@ -26,6 +26,62 @@ describe("ChatJournal", () => {
 
 	beforeEach(() => {
 		runtime = createTestRuntime();
+	});
+
+	test("leaves a Rust-owned session untouched while keeping its history readable", async () => {
+		const sessionId = "rust:12345678-1234-4234-8234-123456789abc";
+		const epoch = "fixture-epoch";
+		const row = {
+			...init(),
+			sessionId,
+			epoch,
+			status: "running" as const,
+			updatedAt: 1,
+			closedAt: null,
+		};
+		runtime.db.insert(chatSessionsLocal).values(row).run();
+		runtime.db
+			.insert(chatJournal)
+			.values({
+				sessionId,
+				epoch,
+				seq: 1,
+				ts: 1,
+				eventJson: JSON.stringify({ type: "session", session: sessionState() }),
+			})
+			.run();
+		expect(runtime.journal.settleAllStranded(2)).toEqual([]);
+		expect(runtime.purgeInactive({ before: 3 })).toBe(0);
+		await expect(runtime.commands.closeSession({ sessionId })).rejects.toThrow(
+			"owned by the Rust host",
+		);
+		expect(() => runtime.journal.open(row)).toThrow("owned by the Rust host");
+		expect(() =>
+			runtime.journal.append(sessionId, {
+				type: "session",
+				session: sessionState(),
+			}),
+		).toThrow("owned by the Rust host");
+		expect(() => runtime.journal.discard(sessionId)).toThrow(
+			"owned by the Rust host",
+		);
+		expect(runtime.sessions.get(sessionId)).toMatchObject(row);
+		expect(runtime.journal.cursor(sessionId)).toEqual({ epoch, seq: 1 });
+		runtime.db
+			.insert(chatJournal)
+			.values({
+				sessionId,
+				epoch,
+				seq: 2,
+				ts: 2,
+				eventJson: JSON.stringify({
+					type: "session",
+					session: sessionState({ status: "idle" }),
+				}),
+			})
+			.run();
+		expect(runtime.journal.cursor(sessionId)).toEqual({ epoch, seq: 2 });
+		await runtime.dispose();
 	});
 
 	test("open mints an epoch and creates the projection row", () => {

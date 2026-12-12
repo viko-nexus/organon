@@ -2,6 +2,7 @@ import { eq, lt } from "drizzle-orm";
 import type { ChatDb } from "../db";
 import { chatSessionsLocal, chatSyncState } from "../db";
 import type { ChatJournal } from "../journal";
+import { isRustSession } from "../ownership";
 import type { LiveSessionRegistry } from "../sessions";
 import type { SubagentItems } from "../stream";
 
@@ -33,7 +34,12 @@ export function purgeInactiveSessions(
 		.where(lt(chatSessionsLocal.updatedAt, options.before))
 		.all()
 		.map((row) => row.sessionId)
-		.filter((sessionId) => !live.get(sessionId) && !options.keep?.(sessionId));
+		.filter(
+			(sessionId) =>
+				!isRustSession(sessionId) &&
+				!live.get(sessionId) &&
+				!options.keep?.(sessionId),
+		);
 	for (const sessionId of expired) {
 		journal.discard(sessionId);
 		subagentItems.forget(sessionId);
