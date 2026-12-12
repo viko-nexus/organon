@@ -1493,6 +1493,9 @@ msgstr "에이전트"
 msgid "Agents cannot reach {0}'s tools"
 msgstr "에이전트가 {0}의 도구에 접근할 수 없습니다"
 
+msgid "Agents could not be loaded."
+msgstr "에이전트를 불러올 수 없습니다."
+
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "{providerLabel}에서 실행되는 에이전트로, 워크스페이스 바에서 {providerLabel} 옆 화살표로 선택합니다. 에이전트를 어디서 실행할지는 해당 에이전트 페이지에서 정합니다."
 
@@ -2188,6 +2191,9 @@ msgstr "굵게"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "구매한 GB 시간 잔여: {prepaid}"
+
+msgid "Brain"
+msgstr "두뇌"
 
 msgid "Branch"
 msgstr "브랜치"
@@ -4281,6 +4287,7 @@ msgstr "\"{projectName}\"을(를) 삭제할까요?"
 msgid "Delete “{title}”?"
 msgstr "“{title}”을(를) 삭제할까요?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "{0}을(를) 삭제할까요?"
@@ -6755,6 +6762,9 @@ msgstr "독립된 브랜치와 파일 사본"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "동기화가 끝나면 플러그인이 표시됩니다."
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "설정이 삭제됩니다. 이미 진행한 채팅은 그대로 남습니다."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "다시 시작할 때까지 해당 워크스페이스와 터미널을 사용할 수 없습니다. Organon 트레이 메뉴 > 호스트 서비스 > 다시 시작을 사용하세요."
@@ -13534,6 +13544,9 @@ msgstr "기준값"
 
 msgid "Tip"
 msgstr "팁"
+
+msgid "Title"
+msgstr "직함"
 
 msgid "To"
 msgstr "새 위치"

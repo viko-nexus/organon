@@ -1493,6 +1493,9 @@ msgstr "Agents"
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Agents kunnen de tools van {0} niet bereiken"
 
+msgid "Agents could not be loaded."
+msgstr "Agents konden niet worden geladen."
+
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Agents die op {providerLabel} draaien, gekozen via de pijl naast {providerLabel} in de werkruimtebalk. Kies op de pagina van een agent waar die draait."
 
@@ -2188,6 +2191,9 @@ msgstr "Vet"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "Gekochte GB-uren over: {prepaid}"
+
+msgid "Brain"
+msgstr "Brein"
 
 msgid "Branch"
 msgstr "Branch"
@@ -4281,6 +4287,7 @@ msgstr "\"{projectName}\" verwijderen?"
 msgid "Delete “{title}”?"
 msgstr "“{title}” verwijderen?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "{0} verwijderen?"
@@ -6755,6 +6762,9 @@ msgstr "Een eigen branch en een eigen kopie van de bestanden"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "De plugins verschijnen zodra de synchronisatie klaar is."
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "De instellingen worden verwijderd. Eerdere chats blijven bestaan."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "De werkruimtes en terminals zijn niet beschikbaar tot de service opnieuw start. Gebruik het Organon-menu in de menubalk > Hostservice > Opnieuw starten."
@@ -13534,6 +13544,9 @@ msgstr "Drempel"
 
 msgid "Tip"
 msgstr "Tip"
+
+msgid "Title"
+msgstr "Titel"
 
 msgid "To"
 msgstr "Naar"

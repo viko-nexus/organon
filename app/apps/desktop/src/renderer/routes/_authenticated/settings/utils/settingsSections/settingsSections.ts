@@ -46,6 +46,7 @@ export type SettingsRoute =
 	| "/settings/servers"
 	| "/settings/usage"
 	| "/settings/providers"
+	| "/settings/agent-profiles"
 	| "/settings/keyboard"
 	| "/settings/behavior"
 	| "/settings/browser"
@@ -188,6 +189,16 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 					"codex",
 					"9router",
 				],
+				fullWidth: true,
+			},
+			{
+				id: "/settings/agent-profiles",
+				section: "agentProfiles",
+				label: msg({
+					message: "Agents",
+				}),
+				icon: greekIcon("agents"),
+				keywords: ["agent", "agents", "brain", "model", "title", "description"],
 				fullWidth: true,
 			},
 			{

@@ -1493,6 +1493,9 @@ msgstr "Agenti"
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Agenti nemají přístup k nástrojům {0}"
 
+msgid "Agents could not be loaded."
+msgstr "Agenty nelze načíst."
+
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Agenti, kteří běží na {providerLabel}; vybírají se šipkou vedle {providerLabel} v liště pracovního prostoru. Kde agent běží, zvolíte na jeho stránce."
 
@@ -2188,6 +2191,9 @@ msgstr "Tučné"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "Zbývající zakoupené GB-hodiny: {prepaid}"
+
+msgid "Brain"
+msgstr "Mozek"
 
 msgid "Branch"
 msgstr "Větev"
@@ -4281,6 +4287,7 @@ msgstr "Smazat „{projectName}“?"
 msgid "Delete “{title}”?"
 msgstr "Smazat „{title}“?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "Smazat {0}?"
@@ -6755,6 +6762,9 @@ msgstr "Vlastní větev a vlastní kopie souborů"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "Jeho pluginy se objeví po dokončení synchronizace."
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "Jeho nastavení se odstraní. Chaty, které už proběhly, zůstanou."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Její pracovní prostory a terminály nebudou dostupné, dokud se nerestartuje. Použijte nabídku Organon na liště > Host Service > Restart."
@@ -13534,6 +13544,9 @@ msgstr "Práh"
 
 msgid "Tip"
 msgstr "Tip"
+
+msgid "Title"
+msgstr "Titul"
 
 msgid "To"
 msgstr "Do"

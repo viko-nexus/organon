@@ -1487,6 +1487,9 @@ msgstr "Агенти"
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Агенти не мають доступу до інструментів {0}"
 
+msgid "Agents could not be loaded."
+msgstr "Не вдалося завантажити агентів."
+
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Агенти, що працюють у {providerLabel}; вибираються стрілкою поруч із {providerLabel} на панелі робочого простору. Де працює агент, вибирається на його сторінці."
 
@@ -2182,6 +2185,9 @@ msgstr "Жирний"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "Залишок куплених ГБ-годин: {prepaid}"
+
+msgid "Brain"
+msgstr "Мозок"
 
 msgid "Branch"
 msgstr "Гілка"
@@ -4275,6 +4281,7 @@ msgstr "Видалити «{projectName}»?"
 msgid "Delete “{title}”?"
 msgstr "Видалити «{title}»?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "Видалити {0}?"
@@ -6749,6 +6756,9 @@ msgstr "Власна гілка й власна копія файлів"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "Його плагіни з'являться, коли синхронізація завершиться."
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "Його налаштування видаляються. Уже проведені чати залишаються."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Його робочі простори й термінали недоступні, доки він не перезапуститься. Скористайтеся меню Organon у треї > Host Service > Перезапустити."
@@ -13528,6 +13538,9 @@ msgstr "Поріг"
 
 msgid "Tip"
 msgstr "Порада"
+
+msgid "Title"
+msgstr "Посада"
 
 msgid "To"
 msgstr "Куди"

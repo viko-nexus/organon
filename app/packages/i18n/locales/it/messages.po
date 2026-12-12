@@ -1493,6 +1493,9 @@ msgstr "Agenti"
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Gli agenti non possono raggiungere gli strumenti di {0}"
 
+msgid "Agents could not be loaded."
+msgstr "Impossibile caricare gli agenti."
+
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Agenti eseguiti su {providerLabel}, scelti dalla freccia accanto a {providerLabel} nella barra dell'area di lavoro. Scegli dove viene eseguito un agente nella sua pagina."
 
@@ -2188,6 +2191,9 @@ msgstr "Grassetto"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "GB-ore acquistate rimanenti: {prepaid}"
+
+msgid "Brain"
+msgstr "Cervello"
 
 msgid "Branch"
 msgstr "Branch"
@@ -4281,6 +4287,7 @@ msgstr "Eliminare \"{projectName}\"?"
 msgid "Delete “{title}”?"
 msgstr "Eliminare “{title}”?"
 
+#. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "Eliminare {0}?"
@@ -6755,6 +6762,9 @@ msgstr "Un branch e una copia dei file tutti suoi"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "I suoi plugin compaiono al termine della sincronizzazione."
+
+msgid "Its settings are removed. Chats it already ran stay as they are."
+msgstr "Le sue impostazioni vengono rimosse. Le chat già svolte restano."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "I suoi workspace e terminali non sono disponibili finché non si riavvia. Usa il menu della barra di stato di Organon > Servizio host > Riavvia."
@@ -13534,6 +13544,9 @@ msgstr "Soglia"
 
 msgid "Tip"
 msgstr "Suggerimento"
+
+msgid "Title"
+msgstr "Titolo"
 
 msgid "To"
 msgstr "A"
