@@ -2,8 +2,9 @@
 
 **Status (2026-12-12): [ACP spike](https://github.com/viko-nexus/organon/pull/276) done;
 [read side](https://github.com/viko-nexus/organon/pull/277) installed and
-[verified](https://github.com/viko-nexus/organon/pull/279). Step 3 transport work is in progress;
-the installed app still runs Antigravity sessions in Node.**
+[verified](https://github.com/viko-nexus/organon/pull/279). The Step 3
+[transport build](https://github.com/viko-nexus/organon/pull/280) is installed; Antigravity chat
+sessions still run in Node.**
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
 host, for every chat, on screen or not (option A of 2026-12-12).
@@ -61,8 +62,10 @@ mid-turn.
 3. [ ] **New sessions in Rust** for the native-ACP agents (Gemini, OpenCode, Antigravity): launch,
    prompt, stream, cancel, close, with host-service still serving the others.
    - [x] Extract the ACP stdio transport and reuse it in the spike. Four subprocess tests cover
-     two turns, cancel, permission refusal, EOF, and an interrupted pipe write. The transport
-     is not yet used by the front door.
+     two turns, cancel, permission refusal, EOF, and an interrupted pipe write. Installed and
+     verified 2026-12-12 ([#280](https://github.com/viko-nexus/organon/pull/280)): signature and
+     bundle hashes match; the desktop API and the existing Rust chat list route answered.
+     This release does not use the new transport in the front door.
    - [ ] Reserve ownership before returning a session ID; persist it for restart and route both
      plain-JSON tRPC and WebSocket by owner. Audit the direct Node callers in CLI session and
      pane-close routes, and prevent Node startup recovery from settling Rust-owned journals.
