@@ -382,7 +382,11 @@ pub(super) fn write_text_atomic(path: &str, text: &str) -> Result<(), ()> {
         .truncate(true)
         .mode(0o644)
         .open(&temp)
-        .and_then(|mut file| file.write_all(text.as_bytes()))
+        .and_then(|mut file| {
+            file.write_all(text.as_bytes())?;
+            // Flushed before the rename, so a power loss cannot leave an empty file in its place.
+            file.sync_all()
+        })
         .and_then(|()| std::fs::rename(&temp, target));
     if written.is_err() {
         // The original then leaves its own temporary file; this one would be one more.

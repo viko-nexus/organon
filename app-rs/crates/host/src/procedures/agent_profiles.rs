@@ -99,9 +99,8 @@ fn fields(input: &Map<String, Value>) -> Option<Map<String, Value>> {
     let mut out = Map::new();
     for (key, value) in input {
         let checked = match key.as_str() {
-            "name" => {
-                text(value, NAME_MAX).filter(|v| v.as_str().is_some_and(|s| !s.trim().is_empty()))
-            }
+            "name" => text(value, NAME_MAX)
+                .filter(|v| v.as_str().is_some_and(|s| !crate::js::trim(s).is_empty())),
             "title" => text(value, TITLE_MAX),
             "description" => text(value, DESCRIPTION_MAX),
             "provider" | "model" | "effort" | "accountId" => reference(value),
@@ -170,10 +169,15 @@ fn write(root: &Path, agent: &Map<String, Value>) -> Result<(), ()> {
 
 /// Every agent, the default first, then by creation; folders whose `agent.json` cannot be read
 /// are named in `broken`, never rewritten.
-fn list_all(root: &Path) -> Value {
+fn list_all(root: &Path) -> Result<Value, ()> {
     let mut agents = Vec::new();
     let mut broken = Vec::new();
-    if let Ok(entries) = std::fs::read_dir(root) {
+    let entries = match std::fs::read_dir(root) {
+        Ok(entries) => Some(entries),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(_) => return Err(()),
+    };
+    if let Some(entries) = entries {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
             if !is_id(&name) || !entry.path().is_dir() {
@@ -207,7 +211,7 @@ fn list_all(root: &Path) -> Value {
     };
     agents.sort_by_key(key);
     broken.sort();
-    json!({ "agents": agents, "broken": broken })
+    Ok(json!({ "agents": agents, "broken": broken }))
 }
 
 /// `None`: the original answers (input refused); `Err`: the file could not be written.
@@ -222,7 +226,10 @@ fn create(root: &Path, input: &Map<String, Value>, now: i64) -> Done {
     let fields = fields(input)?;
     let name = fields.get("name")?.as_str()?.to_owned();
     let _guard = WRITE.lock().ok()?;
-    let id = new_id();
+    let mut id = new_id();
+    while root.join(&id).exists() {
+        id = new_id();
+    }
     let mut agent = blank(&id, &name, now);
     agent.extend(fields);
     Some(write(root, &agent).map(|()| Outcome::Value(Value::Object(agent))))
@@ -248,7 +255,7 @@ fn update(root: &Path, input: &Map<String, Value>, now: i64) -> Done {
 fn broken(id: &str) -> Outcome {
     Outcome::Refused(
         "CONFLICT",
-        format!("The agent.json of {id} cannot be read; fix or remove it first"),
+        format!("The agent.json of {id} cannot be read; fix or delete that file by hand"),
     )
 }
 
@@ -320,9 +327,19 @@ pub async fn list(ctx: Ctx) -> Answer {
     let Some(root) = root(&ctx) else {
         return Answer::Original;
     };
-    match tokio::task::spawn_blocking(move || list_all(&root)).await {
+    let listed = tokio::task::spawn_blocking(move || list_all(&root))
+        .await
+        .unwrap_or(Err(()));
+    match listed {
         Ok(v) => Answer::Value(Output::json(v)),
-        Err(_) => Answer::Original,
+        Err(()) => {
+            let (shape, meta) = procedure_error(
+                "INTERNAL_SERVER_ERROR",
+                "Could not read the agents folder",
+                "agentProfiles.list",
+            );
+            Answer::Error(shape, meta)
+        }
     }
 }
 
@@ -380,7 +397,7 @@ mod tests {
     #[test]
     fn an_empty_folder_lists_the_default_agent() {
         let dir = tempfile::tempdir().expect("dir");
-        let listed = list_all(dir.path());
+        let listed = list_all(dir.path()).expect("list");
         assert_eq!(listed["agents"][0]["id"], "default");
         assert_eq!(listed["agents"].as_array().map(Vec::len), Some(1));
         // Reading writes nothing.
@@ -414,7 +431,7 @@ mod tests {
         assert_eq!(changed["updatedAt"], 9);
         assert!(changed.get("extra").is_none());
 
-        let listed = list_all(dir.path());
+        let listed = list_all(dir.path()).expect("list");
         assert_eq!(listed["agents"][1]["id"], id.as_str());
 
         value(delete(dir.path(), &input(json!({ "id": id }))));
@@ -476,11 +493,18 @@ mod tests {
     }
 
     #[test]
+    fn an_agents_path_that_is_not_a_folder_is_an_error() {
+        let dir = tempfile::tempdir().expect("dir");
+        std::fs::write(dir.path().join("agents"), "").expect("write");
+        assert!(list_all(&dir.path().join("agents")).is_err());
+    }
+
+    #[test]
     fn a_broken_file_is_reported_and_never_overwritten() {
         let dir = tempfile::tempdir().expect("dir");
         std::fs::create_dir_all(dir.path().join("default")).expect("mkdir");
         std::fs::write(dir.path().join("default/agent.json"), "{ not json").expect("write");
-        let listed = list_all(dir.path());
+        let listed = list_all(dir.path()).expect("list");
         assert_eq!(listed["broken"], json!(["default"]));
         assert_eq!(listed["agents"], json!([]));
         assert_eq!(

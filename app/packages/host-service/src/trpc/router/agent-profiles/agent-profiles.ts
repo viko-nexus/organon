@@ -3,11 +3,12 @@ import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 
 // The Rust host answers these (app-rs agent_profiles.rs, phase 19 step 1). This router only
-// declares them for the typed client, so a call that reaches it means the Rust host is off.
+// declares them for the typed client; a call reaches it when the Rust host is off or handed the
+// call on (no absolute home folder, or input it could not read).
 function needsRustHost(): never {
 	throw new TRPCError({
 		code: "NOT_IMPLEMENTED",
-		message: "Agents need the Rust host, which is turned off.",
+		message: "Agents are kept by the Rust host, which did not take this call.",
 	});
 }
 
