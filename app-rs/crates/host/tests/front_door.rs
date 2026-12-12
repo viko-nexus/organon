@@ -287,6 +287,293 @@ async fn rust_text_turn_replays_through_the_existing_chat_route() {
 }
 
 #[tokio::test]
+async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
+    use organon_next_host::front_door::router_with_native_chat;
+    use std::time::Duration;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let addr = spawn(router_with_native_chat(door, "fixture".into(), dir.path().to_path_buf(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
+read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read -r new; printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native"}}'
+read -r first; printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"one"}}}}' '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+read -r second; printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"two"}}}}'
+read -r cancel; case "$cancel" in *session/cancel*) ;; *) exit 2 ;; esac
+printf '%s\n' '{"jsonrpc":"2.0","id":4,"result":{"stopReason":"cancelled"}}'
+read -r closed || true
+"#.into()])).await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{addr}/chat-v3/trpc/{name}?batch=1"))
+            .bearer_auth("s3cret")
+            .header("Content-Type", "application/json")
+            .body(json!({"0":input}).to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            (response.status(), response.text().await.unwrap())
+        }
+    };
+    let create_id = "12345678-1234-4234-8234-123456789abc";
+    let (status, _) = call(
+        "createSession",
+        json!({"commandId":create_id,"workspaceId":"other","harness":"agy-acp"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT);
+    let create = json!({"commandId":create_id,"workspaceId":"fixture","harness":"agy-acp"});
+    let (status, response) = call("createSession", create.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    let created: Value = serde_json::from_str(&response).unwrap();
+    let id = created[0]["result"]["data"]["sessionId"].as_str().unwrap();
+    assert!(id.starts_with("rust:"));
+    assert_eq!(call("createSession", create).await.1, response);
+    let mixed = client
+        .post(format!(
+            "http://{addr}/chat-v3/trpc/closeSession,closeSession?batch=1"
+        ))
+        .bearer_auth("s3cret")
+        .header("Content-Type", "application/json")
+        .body(json!({"0":{"sessionId":"node"},"1":{"sessionId":id}}).to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(mixed.status(), StatusCode::CONFLICT);
+    let unauthorized =
+        tokio_tungstenite::connect_async(format!("ws://{addr}/chat-v3/sessions/{id}/stream")).await;
+    assert!(
+        matches!(unauthorized,Err(tokio_tungstenite::tungstenite::Error::Http(res)) if res.status()==StatusCode::UNAUTHORIZED)
+    );
+    let (mut stream, _) = tokio_tungstenite::connect_async(format!(
+        "ws://{addr}/chat-v3/sessions/{id}/stream?token=s3cret&deltas=text"
+    ))
+    .await
+    .unwrap();
+    async fn next<
+        S: StreamExt<
+                Item = Result<
+                    tokio_tungstenite::tungstenite::Message,
+                    tokio_tungstenite::tungstenite::Error,
+                >,
+            > + Unpin,
+    >(
+        stream: &mut S,
+    ) -> Value {
+        let result = tokio::time::timeout(Duration::from_secs(3), stream.next())
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap();
+        serde_json::from_str(&result.into_text().unwrap()).unwrap()
+    }
+    assert_eq!(
+        next(&mut stream).await["event"]["session"]["status"],
+        "idle"
+    );
+    let prompt = |command_id, client_id| json!({"sessionId":id,"commandId":command_id,"clientId":client_id,"content":[{"type":"text","text":"hello"}]});
+    let first = prompt("22345678-1234-4234-8234-123456789abc", "one");
+    let (status, first_result) = call("prompt", first.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    let mut saw_text = false;
+    let mut live_item = Value::Null;
+    let cursor = loop {
+        let event = next(&mut stream).await;
+        if event["event"]["item"]["kind"] == "agent_message" && event["event"]["item"]["text"] == ""
+        {
+            live_item = event["event"]["item"]["id"].clone();
+        }
+        if event["delta"]["append"] == "one" {
+            assert_eq!(event["delta"]["itemId"], live_item);
+            saw_text = true;
+        }
+        if event["event"]["session"]["status"] == "idle" {
+            break event["cursor"].clone();
+        }
+    };
+    assert!(saw_text);
+    assert_eq!(call("prompt", first).await.1, first_result);
+    stream.close(None).await.unwrap();
+    assert_eq!(
+        call(
+            "prompt",
+            prompt("32345678-1234-4234-8234-123456789abc", "two")
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    let since = format!(
+        "{}%3A{}",
+        cursor["epoch"].as_str().unwrap(),
+        cursor["seq"].as_u64().unwrap()
+    );
+    let (mut reconnected, _) = tokio_tungstenite::connect_async(format!(
+        "ws://{addr}/chat-v3/sessions/{id}/stream?token=s3cret&since={since}"
+    ))
+    .await
+    .unwrap();
+    assert_eq!(
+        next(&mut reconnected).await["event"]["item"]["clientId"],
+        "two"
+    );
+    let turn = next(&mut reconnected).await["event"]["turn"]["id"].clone();
+    assert_eq!(
+        call(
+            "cancelTurn",
+            json!({"sessionId":id,"commandId":"42345678-1234-4234-8234-123456789abc","turnId":turn})
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    loop {
+        if next(&mut reconnected).await["event"]["turn"]["status"] == "interrupted" {
+            break;
+        }
+    }
+    assert_eq!(
+        call("closeSession", json!({"sessionId":id,"userClosed":true}))
+            .await
+            .0,
+        StatusCode::OK
+    );
+    assert_ne!(
+        call(
+            "prompt",
+            prompt("52345678-1234-4234-8234-123456789abc", "late")
+        )
+        .await
+        .0,
+        StatusCode::IM_A_TEAPOT
+    );
+}
+
+#[tokio::test]
+#[ignore = "requires a signed-in Antigravity account with quota"]
+async fn real_antigravity_two_turns_through_native_routes() {
+    use organon_next_host::front_door::router_with_native_chat;
+    use std::{path::PathBuf, time::Duration};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let work = tempfile::tempdir().unwrap();
+    let command = PathBuf::from(
+        std::env::var_os("TEST_AGY_BIN").expect("set TEST_AGY_BIN to the installed agy binary"),
+    );
+    assert!(command.is_absolute());
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "fixture".into(),
+        work.path().into(),
+        command,
+        vec!["acp".into()],
+    ))
+    .await;
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(40))
+        .build()
+        .unwrap();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            serde_json::from_slice::<Value>(&response.bytes().await.unwrap()).unwrap()
+        }
+    };
+    let created = call("createSession", json!({"harness":"agy-acp","workspaceId":"fixture","commandId":"12345678-1234-4234-8234-123456789abc"})).await;
+    let id = created["result"]["data"]["sessionId"].as_str().unwrap();
+    let mut since = String::new();
+    let mut results = Vec::new();
+    let steps = [
+        ("22345678-1234-4234-8234-123456789abc", "OK"),
+        ("32345678-1234-4234-8234-123456789abc", "AGAIN"),
+    ];
+    for (command_id, word) in steps {
+        let (mut socket, _) = tokio_tungstenite::connect_async(format!(
+            "ws://{host}/chat-v3/sessions/{id}/stream?token=s3cret{since}"
+        ))
+        .await
+        .unwrap();
+        if since.is_empty() {
+            let _ = tokio::time::timeout(Duration::from_secs(5), socket.next())
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap();
+        }
+        call("prompt",json!({"sessionId":id,"commandId":command_id,"clientId":command_id,"content":[{"type":"text","text":format!("Reply with the word {word} only.")}]})).await;
+        let result = tokio::time::timeout(Duration::from_secs(50), async {
+            let mut reply = String::new();
+            let mut turn = String::new();
+            while let Some(Ok(frame)) = socket.next().await {
+                let event: Value = serde_json::from_str(&frame.into_text().unwrap()).unwrap();
+                if event["event"]["item"]["kind"] == "agent_message" {
+                    reply.push_str(event["event"]["item"]["text"].as_str().unwrap());
+                }
+                if let Some(status) = event["event"]["turn"]["status"].as_str() {
+                    turn = status.to_owned();
+                }
+                if matches!(
+                    event["event"]["session"]["status"].as_str(),
+                    Some("idle" | "dead")
+                ) {
+                    let c = &event["cursor"];
+                    since = format!(
+                        "&since={}%3A{}",
+                        c["epoch"].as_str().unwrap(),
+                        c["seq"].as_u64().unwrap()
+                    );
+                    return (turn, reply);
+                }
+            }
+            (turn, reply)
+        })
+        .await
+        .unwrap_or_default();
+        results.push((word, result));
+        if results
+            .last()
+            .is_some_and(|(word, (turn, reply))| turn != "completed" || reply.trim() != *word)
+        {
+            break;
+        }
+    }
+    call("closeSession", json!({"sessionId":id,"userClosed":true})).await;
+    for (word, (outcome, reply)) in &results {
+        let limited =
+            reply.to_lowercase().contains("quota") || reply.to_lowercase().contains("usage limit");
+        assert!(
+            !limited,
+            "Provider quota blocked real Antigravity acceptance"
+        );
+        assert_eq!(outcome, "completed");
+        assert!(
+            reply.trim() == *word,
+            "Antigravity did not return the expected fixed response"
+        );
+    }
+    assert_eq!(results.len(), 2);
+}
+
+#[tokio::test]
 async fn chat_open_stream_and_stale_cursor_go_to_node() {
     let dir = chat_fixture();
     let conn = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();

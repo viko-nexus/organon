@@ -156,6 +156,204 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
         .with_state(door)
 }
 
+/// Acceptance harness: only new plain-text Antigravity chats in one explicitly supplied
+/// workspace are eligible. The production router does not install these handlers.
+pub fn router_with_native_chat(
+    door: Arc<FrontDoor>,
+    workspace: String,
+    cwd: std::path::PathBuf,
+    command: std::path::PathBuf,
+    args: Vec<String>,
+) -> Router {
+    let Some(db) = door.ctx.db_path.clone() else {
+        return router(door);
+    };
+    let native = Arc::new(crate::native_chat::NativeChat::new(
+        db, workspace, cwd, command, args,
+    ));
+    Router::new()
+        .route("/next/stats", get(stats))
+        .route("/chat-v3/trpc/{*paths}", any(native_trpc))
+        .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
+        .route("/trpc/{*paths}", any(trpc_route))
+        .fallback(any(fallback))
+        .layer(axum::Extension(native))
+        .with_state(door)
+}
+
+async fn native_trpc(
+    State(door): State<Arc<FrontDoor>>,
+    axum::Extension(native): axum::Extension<Arc<crate::native_chat::NativeChat>>,
+    request: Request,
+) -> Response {
+    use crate::native_chat::command_id;
+    if request.method() != Method::POST || !door.authenticated(request.headers()) {
+        return chat_trpc(State(door), request).await;
+    }
+    let (parts, body) = request.into_parts();
+    let raw_name = parts
+        .uri
+        .path()
+        .strip_prefix("/chat-v3/trpc/")
+        .unwrap_or_default();
+    let name = percent_encoding::percent_decode_str(raw_name).decode_utf8_lossy();
+    let batch = trpc::is_batch(parts.uri.query());
+    let supported = !parts.headers.contains_key("trpc-accept")
+        && parts
+            .headers
+            .get(header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|v| v.split(';').next() == Some("application/json"))
+        && (parts.uri.query() == Some("batch=1") || parts.uri.query().is_none());
+    let body = match read_body(body, 2 * 1024 * 1024).await {
+        Ok(Read::Whole(body)) => body,
+        Ok(Read::TooLarge(_)) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+    };
+    let payload = serde_json::from_slice::<Value>(&body).ok();
+    let input = payload
+        .as_ref()
+        .and_then(|v| if batch { v.get("0") } else { Some(v) });
+    let owned = |value: &Value| {
+        [
+            "sessionId",
+            "sourceSessionId",
+            "resumeSessionId",
+            "continueSessionId",
+        ]
+        .iter()
+        .filter_map(|key| value[*key].as_str())
+        .chain(value["resume"]["replacesSessionId"].as_str())
+        .any(crate::chat_journal::rust_owned)
+    };
+    let contains_owned = payload.as_ref().is_some_and(|value| {
+        owned(value) || value.as_object().is_some_and(|obj| obj.values().any(owned))
+    });
+    let result = if contains_owned {
+        Some(
+            match input.and_then(|v| v["sessionId"].as_str().map(|id| (v, id))) {
+                Some((v, id))
+                    if supported && !name.contains(',') && crate::chat_journal::rust_owned(id) =>
+                {
+                    native.command(id, &name, v).await
+                }
+                _ => Err(anyhow::anyhow!(
+                    "Unsupported request for a Rust-owned session"
+                )),
+            },
+        )
+    } else if let Some(input) = input
+        && supported
+        && name == "createSession"
+        && input["harness"] == "agy-acp"
+        && input["workspaceId"] == native.workspace
+        && input.as_object().is_some_and(|v| v.len() == 3)
+    {
+        match command_id(input) {
+            Ok(id) => native.clone().create(id.to_owned()).await.ok().map(Ok),
+            Err(_) => None,
+        }
+    } else {
+        None
+    };
+    let Some(result) = result else {
+        return chat_trpc(State(door), Request::from_parts(parts, Body::from(body))).await;
+    };
+    door.rust_calls.fetch_add(1, Ordering::Relaxed);
+    let (status, data) = match result {
+        Ok(value) => (StatusCode::OK, json!({"result":{"data":value}})),
+        Err(error) => (
+            StatusCode::CONFLICT,
+            json!({"error":{"message":error.to_string(),"code":-32009,"data":{"code":"CONFLICT","httpStatus":409,"path":name}}}),
+        ),
+    };
+    let mut response =
+        (status, axum::Json(if batch { json!([data]) } else { data })).into_response();
+    door.cors_headers(&parts.headers, response.headers_mut());
+    response
+}
+
+async fn native_ws(
+    State(door): State<Arc<FrontDoor>>,
+    axum::Extension(native): axum::Extension<Arc<crate::native_chat::NativeChat>>,
+    axum::extract::Path(id): axum::extract::Path<String>,
+    request: Request,
+) -> Response {
+    use crate::chat_db::{self, PageResult, ReplayResult};
+    if !crate::chat_journal::rust_owned(&id) {
+        return fallback(State(door), request).await;
+    }
+    let (mut parts, _) = request.into_parts();
+    let Ok(url) = reqwest::Url::parse(&format!("http://localhost{}", parts.uri)) else {
+        return StatusCode::BAD_REQUEST.into_response();
+    };
+    let mut query = BTreeMap::new();
+    for (key, value) in url.query_pairs() {
+        if query.insert(key, value).is_some() {
+            return StatusCode::BAD_REQUEST.into_response();
+        }
+    }
+    if !door.authenticated(&parts.headers)
+        && !query
+            .get("token")
+            .is_some_and(|t| !t.is_empty() && door.matches_secret(t))
+    {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let since = match query.get("since") {
+        Some(v) => match chat_db::parse_cursor(v) {
+            Some(c) => Some(c),
+            None => return StatusCode::BAD_REQUEST.into_response(),
+        },
+        None => None,
+    };
+    let text_deltas = query
+        .get("deltas")
+        .is_some_and(|value| value.split(',').any(|v| v == "text"));
+    let mut live = native.subscribe(&id).await;
+    let session = id.clone();
+    let replay = chat_db::read_chat_db(door.ctx.db_path.as_deref(), move |conn| {
+        if let Some(cursor) = since {
+            return match chat_db::read_since(conn, &session, &cursor)? {
+                ReplayResult::Ok(envelopes) => Ok(Some(envelopes)),
+                ReplayResult::Reset => Ok(None),
+            };
+        }
+        match chat_db::read_page(conn, &session, None, 200)? {
+            PageResult::Ok { envelopes, .. } => Ok(Some(envelopes)),
+            PageResult::Reset => Ok(None),
+        }
+    })
+    .await
+    .flatten();
+    match WebSocketUpgrade::from_request_parts(&mut parts,&door).await {
+        Ok(upgrade)=>upgrade.on_upgrade(move |mut socket|async move {
+            let Some(replay)=replay else {
+                let _=socket.send(ws::Message::Text(json!({"v":1,"sessionId":id,"ts":crate::native_chat::now(),"reset":{"reason":"journal_missing"}}).to_string().into())).await;
+                return;
+            };
+            let mut high=0;
+            for event in replay {
+                high=event["cursor"]["seq"].as_u64().unwrap_or(high);
+                if socket.send(ws::Message::Text(event.to_string().into())).await.is_err(){return;}
+            }
+            let Some(ref mut live)=live else {while let Some(Ok(msg))=socket.recv().await {if matches!(msg,ws::Message::Close(_)){return;}}return;};
+            loop {
+                tokio::select! {
+                    message=socket.recv()=>if !matches!(message,Some(Ok(msg)) if !matches!(msg,ws::Message::Close(_))){return;},
+                    event=live.recv()=>{
+                        let Ok(event)=event else {return;};
+                        if let Some(seq)=event["cursor"]["seq"].as_u64(){if seq<=high {continue} high=seq;}
+                        else if !text_deltas {continue;}
+                        if socket.send(ws::Message::Text(event.to_string().into())).await.is_err(){return;}
+                    }
+                }
+            }
+        }),
+        Err(e)=>e.into_response(),
+    }
+}
+
 async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Response {
     if !door.authenticated(&headers) {
         return StatusCode::UNAUTHORIZED.into_response();
@@ -312,6 +510,10 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
         return fallback(State(door), request).await;
     }
     let uri = request.uri().clone();
+    let request_native = request
+        .extensions()
+        .get::<Arc<crate::native_chat::NativeChat>>()
+        .cloned();
     let answer = async {
         let paths = uri.path().strip_prefix("/chat-v3/trpc/")?;
         let url = reqwest::Url::parse(&format!("http://localhost{uri}")).ok()?;
@@ -339,7 +541,12 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
         } else {
             queries.push(crate::chat_reads::Query::parse(&paths, input)?);
         }
-        let live = door.chat_live().await?;
+        let mut live = door.chat_live().await?;
+        if let Some(native) = request_native {
+            for id in native.live_ids().await {
+                live.insert(id, None);
+            }
+        }
         let count = queries.len() as u64;
         let answer =
             crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live, batch).await?;
