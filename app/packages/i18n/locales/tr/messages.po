@@ -1078,9 +1078,6 @@ msgstr "Bir kanalın en az bir yöneticisi olmalıdır"
 msgid "A channel with this name already exists"
 msgstr "Bu adda bir kanal zaten var"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
-msgstr "Sağlayıcısının kullanım sınırına ulaşan bir sohbet, şimdiye kadarki konuşmayla birlikte bu listede hâlâ kotası olan bir sonraki sağlayıcıda devam eder."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Bulut otomasyonu için bir ortam veya bulut çalışma alanı gerekir"
 
@@ -1667,6 +1664,9 @@ msgstr "Aşağıda seçtiğiniz sağlayıcıların çalıştırdığı bir ajan"
 
 msgid "An Anthropic API key."
 msgstr "Bir Anthropic API anahtarı."
+
+msgid "An Anthropic-compatible endpoint"
+msgstr "Anthropic uyumlu bir uç nokta"
 
 msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
 msgstr "Claude Code ile çalıştırılan, Anthropic uyumlu bir uç nokta. Anahtar macOS Anahtar Zinciri'nde tutulur."
@@ -4171,9 +4171,6 @@ msgstr "Özel sağlayıcı"
 msgid "Custom provider…"
 msgstr "Özel sağlayıcı…"
 
-msgid "Custom providers"
-msgstr "Özel sağlayıcılar"
-
 msgid "Custom themes"
 msgstr "Özel temalar"
 
@@ -4255,6 +4252,9 @@ msgstr "Bu host'taki yeni worktree çalışma alanları için varsayılan konum.
 
 msgid "Default model"
 msgstr "Varsayılan model"
+
+msgid "Default provider"
+msgstr "Varsayılan sağlayıcı"
 
 msgid "Default zoom"
 msgstr "Varsayılan yakınlaştırma"
@@ -7746,12 +7746,6 @@ msgstr "{count} öğeyi gruba taşı"
 msgid "Move {defaultName}"
 msgstr "{defaultName} öğesini taşı"
 
-msgid "Move {label} down"
-msgstr "{label} öğesini aşağı taşı"
-
-msgid "Move {label} up"
-msgstr "{label} öğesini yukarı taşı"
-
 msgid "Move {name} to background"
 msgstr "{name} öğesini arka plana taşı"
 
@@ -7928,6 +7922,9 @@ msgstr "Yeni sohbet"
 
 msgid "New Chat"
 msgstr "Yeni sohbet"
+
+msgid "New chats start with this provider."
+msgstr "Yeni sohbetler bu sağlayıcıyla başlar."
 
 msgid "New email"
 msgstr "Yeni e-posta"
@@ -8390,6 +8387,9 @@ msgstr "Henüz proje yok."
 
 msgid "No prompts found."
 msgstr "İstem bulunamadı."
+
+msgid "No provider matches."
+msgstr "Eşleşen sağlayıcı yok."
 
 msgid "No pull requests found."
 msgstr "Pull request bulunamadı."
@@ -12559,9 +12559,6 @@ msgstr "Host hizmetini yeniden başlatmak için kuruluş değiştirin veya yenid
 msgid "Switch plan"
 msgstr "Plan değiştir"
 
-msgid "Switch provider at a usage limit"
-msgstr "Kullanım sınırında sağlayıcıyı değiştir"
-
 msgid "Switch sign-in"
 msgstr "Oturumu değiştir"
 
@@ -12857,9 +12854,6 @@ msgstr "Bu eklenti kaynağı yok"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "9Router sağlayıcısı, panelinde oturum açtığınız hesaplarla Claude Code’u 9Router üzerinden çalıştırır."
-
-msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
-msgstr "Her ajan sağlayıcısının oturum açtığı hesaplar ve biri tükendiğinde sohbetin geçtiği sağlayıcı."
 
 msgid "the active organization"
 msgstr "etkin kuruluş"

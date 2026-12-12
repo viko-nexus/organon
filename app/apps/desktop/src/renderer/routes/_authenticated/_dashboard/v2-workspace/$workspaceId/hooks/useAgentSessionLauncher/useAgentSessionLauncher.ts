@@ -12,6 +12,7 @@ import {
 	useV2AgentConfigs,
 	v2AgentConfigsQueryOptions,
 } from "renderer/hooks/useV2AgentConfigs";
+import { readDefaultChatAgent } from "renderer/lib/default-chat-agent";
 import { terminalQueryColors } from "renderer/lib/terminal/terminal-query-colors";
 import type { StoreApi } from "zustand/vanilla";
 import type {
@@ -147,9 +148,12 @@ export function useAgentSessionLauncher({
 		const chatPresetIds = configs
 			.map((config) => config.presetId)
 			.filter((presetId) => acpHarnessForPreset(presetId));
-		const presetId = [readLastChatAgent(), "claude", ...chatPresetIds].find(
-			(candidate) => candidate && chatPresetIds.includes(candidate),
-		);
+		const presetId = [
+			readDefaultChatAgent(),
+			readLastChatAgent(),
+			"claude",
+			...chatPresetIds,
+		].find((candidate) => candidate && chatPresetIds.includes(candidate));
 		if (!presetId) {
 			toast.error(t({ message: "No installed agent can be opened as a chat" }));
 			return null;

@@ -1078,9 +1078,6 @@ msgstr "Un canal necesita al menos un administrador"
 msgid "A channel with this name already exists"
 msgstr "Ya existe un canal con este nombre"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
-msgstr "Un chat que alcanza el límite de uso de su proveedor continúa en el siguiente proveedor de esta lista que aún tiene cuota, con la conversación hasta ahora."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Una automatización en la nube necesita un entorno o un espacio de trabajo en la nube"
 
@@ -1667,6 +1664,9 @@ msgstr "Un agente, ejecutado por los proveedores que elijas abajo"
 
 msgid "An Anthropic API key."
 msgstr "Una clave de API de Anthropic."
+
+msgid "An Anthropic-compatible endpoint"
+msgstr "Un endpoint compatible con Anthropic"
 
 msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
 msgstr "Un endpoint compatible con Anthropic, ejecutado con Claude Code. La clave se guarda en el Llavero de macOS."
@@ -4171,9 +4171,6 @@ msgstr "Proveedor personalizado"
 msgid "Custom provider…"
 msgstr "Proveedor personalizado…"
 
-msgid "Custom providers"
-msgstr "Proveedores personalizados"
-
 msgid "Custom themes"
 msgstr "Temas personalizados"
 
@@ -4255,6 +4252,9 @@ msgstr "Ubicación predeterminada de los espacios de trabajo con worktree nuevos
 
 msgid "Default model"
 msgstr "Modelo predeterminado"
+
+msgid "Default provider"
+msgstr "Proveedor predeterminado"
 
 msgid "Default zoom"
 msgstr "Zoom predeterminado"
@@ -7746,12 +7746,6 @@ msgstr "Mover {count} a un grupo"
 msgid "Move {defaultName}"
 msgstr "Mover {defaultName}"
 
-msgid "Move {label} down"
-msgstr "Bajar {label}"
-
-msgid "Move {label} up"
-msgstr "Subir {label}"
-
 msgid "Move {name} to background"
 msgstr "Mover {name} a segundo plano"
 
@@ -7928,6 +7922,9 @@ msgstr "Nuevo chat"
 
 msgid "New Chat"
 msgstr "Nuevo chat"
+
+msgid "New chats start with this provider."
+msgstr "Los chats nuevos empiezan con este proveedor."
 
 msgid "New email"
 msgstr "Correo nuevo"
@@ -8390,6 +8387,9 @@ msgstr "Aún no hay proyectos."
 
 msgid "No prompts found."
 msgstr "No se encontraron prompts."
+
+msgid "No provider matches."
+msgstr "Ningún proveedor coincide."
 
 msgid "No pull requests found."
 msgstr "No se encontraron pull requests."
@@ -12559,9 +12559,6 @@ msgstr "Cambia de organización o vuelve a iniciar sesión para reiniciar el ser
 msgid "Switch plan"
 msgstr "Cambiar de plan"
 
-msgid "Switch provider at a usage limit"
-msgstr "Cambiar de proveedor al llegar al límite de uso"
-
 msgid "Switch sign-in"
 msgstr "Cambiar de sesión"
 
@@ -12857,9 +12854,6 @@ msgstr "Esa fuente de plugins no existe"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "El proveedor 9Router ejecuta Claude Code a través de 9Router, con las cuentas en las que inicias sesión en su panel."
-
-msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
-msgstr "Las cuentas con las que inicia sesión cada proveedor de agentes y el proveedor al que pasa un chat cuando uno se agota."
 
 msgid "the active organization"
 msgstr "la organización activa"

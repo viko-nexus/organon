@@ -9,7 +9,7 @@ import {
 	isItemVisible,
 	SETTING_ITEM_ID,
 } from "../utils/settings-search";
-import { ProviderFallbackSetting } from "./components/ProviderFallbackSetting";
+import { DefaultProviderCard } from "./components/DefaultProviderCard";
 import { PROVIDER_IDS, ProviderList } from "./components/ProviderList";
 
 export const Route = createFileRoute("/_authenticated/settings/providers/")({
@@ -47,20 +47,10 @@ function ProvidersPage() {
 				<h2 className="text-xl font-semibold">
 					<Trans>Providers</Trans>
 				</h2>
-				<p className="mt-1 max-w-prose text-sm text-muted-foreground">
-					<Trans>
-						The accounts each agent provider signs in with, and the provider a
-						chat moves to when one runs out.
-					</Trans>
-				</p>
 			</div>
-			{isItemVisible(SETTING_ITEM_ID.PROVIDERS_FALLBACK, visibleItems) && (
-				<div className="mx-auto w-full max-w-5xl px-6 pt-6">
-					<ProviderFallbackSetting hostUrl={activeHostUrl} />
-				</div>
-			)}
 			{isItemVisible(SETTING_ITEM_ID.PROVIDERS_ACCOUNTS, visibleItems) && (
-				<div className="mx-auto w-full max-w-5xl px-6 py-6">
+				<div className="mx-auto w-full max-w-5xl space-y-5 px-6 py-6">
+					<DefaultProviderCard hostUrl={activeHostUrl} />
 					<ProviderList hostUrl={activeHostUrl} />
 				</div>
 			)}

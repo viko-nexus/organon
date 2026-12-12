@@ -1078,9 +1078,6 @@ msgstr "Kanal memerlukan setidaknya satu admin"
 msgid "A channel with this name already exists"
 msgstr "Kanal dengan nama ini sudah ada"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
-msgstr "Chat yang mencapai batas pemakaian penyedianya berlanjut di penyedia berikutnya dalam daftar ini yang masih punya kuota, dengan percakapan sejauh ini."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Otomatisasi cloud memerlukan environment atau workspace cloud"
 
@@ -1667,6 +1664,9 @@ msgstr "Agen yang dijalankan oleh provider yang Anda pilih di bawah"
 
 msgid "An Anthropic API key."
 msgstr "Kunci API Anthropic."
+
+msgid "An Anthropic-compatible endpoint"
+msgstr "Endpoint yang kompatibel dengan Anthropic"
 
 msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
 msgstr "Endpoint yang kompatibel dengan Anthropic, dijalankan dengan Claude Code. Key disimpan di Keychain macOS."
@@ -4171,9 +4171,6 @@ msgstr "Penyedia kustom"
 msgid "Custom provider…"
 msgstr "Provider kustom…"
 
-msgid "Custom providers"
-msgstr "Provider custom"
-
 msgid "Custom themes"
 msgstr "Tema kustom"
 
@@ -4255,6 +4252,9 @@ msgstr "Lokasi bawaan untuk workspace worktree baru di host ini."
 
 msgid "Default model"
 msgstr "Model bawaan"
+
+msgid "Default provider"
+msgstr "Provider default"
 
 msgid "Default zoom"
 msgstr "Zoom bawaan"
@@ -7746,12 +7746,6 @@ msgstr "Pindahkan {count} ke Grup"
 msgid "Move {defaultName}"
 msgstr "Pindahkan {defaultName}"
 
-msgid "Move {label} down"
-msgstr "Pindahkan {label} ke bawah"
-
-msgid "Move {label} up"
-msgstr "Pindahkan {label} ke atas"
-
 msgid "Move {name} to background"
 msgstr "Pindahkan {name} ke latar belakang"
 
@@ -7928,6 +7922,9 @@ msgstr "Obrolan baru"
 
 msgid "New Chat"
 msgstr "Chat Baru"
+
+msgid "New chats start with this provider."
+msgstr "Chat baru dimulai dengan provider ini."
 
 msgid "New email"
 msgstr "Email baru"
@@ -8390,6 +8387,9 @@ msgstr "Belum ada proyek."
 
 msgid "No prompts found."
 msgstr "Tidak ada prompt ditemukan."
+
+msgid "No provider matches."
+msgstr "Tidak ada provider yang cocok."
 
 msgid "No pull requests found."
 msgstr "Tidak ada pull request ditemukan."
@@ -12559,9 +12559,6 @@ msgstr "Ganti organisasi atau masuk lagi untuk memulai ulang layanan host."
 msgid "Switch plan"
 msgstr "Ganti paket"
 
-msgid "Switch provider at a usage limit"
-msgstr "Ganti penyedia saat batas pemakaian tercapai"
-
 msgid "Switch sign-in"
 msgstr "Ganti sesi masuk"
 
@@ -12857,9 +12854,6 @@ msgstr "Sumber plugin itu tidak ada"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Provider 9Router menjalankan Claude Code lewat 9Router, dengan akun yang Anda login-kan di dashboard-nya."
-
-msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
-msgstr "Akun yang dipakai tiap provider agen untuk masuk, dan provider tujuan chat saat satu provider habis."
 
 msgid "the active organization"
 msgstr "organisasi aktif"

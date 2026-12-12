@@ -1078,9 +1078,6 @@ msgstr "頻道至少需要一位管理員"
 msgid "A channel with this name already exists"
 msgstr "已有同名頻道"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
-msgstr "達到供應商使用上限的聊天會帶著目前的對話，在此清單中下一個仍有額度的供應商上繼續。"
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "雲端自動化需要一個環境或一個雲端工作區"
 
@@ -1667,6 +1664,9 @@ msgstr "由下方所選提供者執行的代理"
 
 msgid "An Anthropic API key."
 msgstr "Anthropic API 金鑰。"
+
+msgid "An Anthropic-compatible endpoint"
+msgstr "Anthropic 相容端點"
 
 msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
 msgstr "透過 Claude Code 執行的 Anthropic 相容端點。金鑰儲存在 macOS 鑰匙圈中。"
@@ -4171,9 +4171,6 @@ msgstr "自訂提供商"
 msgid "Custom provider…"
 msgstr "自訂提供者…"
 
-msgid "Custom providers"
-msgstr "自訂供應商"
-
 msgid "Custom themes"
 msgstr "自訂主題"
 
@@ -4255,6 +4252,9 @@ msgstr "此主機上新建worktree工作區的預設位置。"
 
 msgid "Default model"
 msgstr "預設模型"
+
+msgid "Default provider"
+msgstr "預設供應商"
 
 msgid "Default zoom"
 msgstr "預設縮放"
@@ -7746,12 +7746,6 @@ msgstr "將{count}個移動到群組"
 msgid "Move {defaultName}"
 msgstr "移動 {defaultName}"
 
-msgid "Move {label} down"
-msgstr "將 {label} 下移"
-
-msgid "Move {label} up"
-msgstr "將 {label} 上移"
-
 msgid "Move {name} to background"
 msgstr "將 {name} 移到背景"
 
@@ -7928,6 +7922,9 @@ msgstr "新聊天"
 
 msgid "New Chat"
 msgstr "新建聊天"
+
+msgid "New chats start with this provider."
+msgstr "新聊天會使用此供應商開始。"
 
 msgid "New email"
 msgstr "新郵件"
@@ -8390,6 +8387,9 @@ msgstr "暫無專案。"
 
 msgid "No prompts found."
 msgstr "未找到提示詞。"
+
+msgid "No provider matches."
+msgstr "沒有符合的提供者。"
 
 msgid "No pull requests found."
 msgstr "未找到拉取請求。"
@@ -12559,9 +12559,6 @@ msgstr "請切換組織或重新登入以重啟主機服務。"
 msgid "Switch plan"
 msgstr "切換方案"
 
-msgid "Switch provider at a usage limit"
-msgstr "達到使用上限時切換供應商"
-
 msgid "Switch sign-in"
 msgstr "切換登入"
 
@@ -12857,9 +12854,6 @@ msgstr "該外掛來源不存在"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "9Router 提供者透過 9Router 執行 Claude Code，使用你在其控制台中登入的帳號。"
-
-msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
-msgstr "每個代理提供者登入所用的帳戶，以及某個提供者用盡時聊天切換到的提供者。"
 
 msgid "the active organization"
 msgstr "目前組織"

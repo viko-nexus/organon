@@ -1078,9 +1078,6 @@ msgstr "チャンネルには少なくとも 1 人の管理者が必要です"
 msgid "A channel with this name already exists"
 msgstr "この名前のチャンネルはすでに存在します"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
-msgstr "プロバイダーの使用上限に達したチャットは、これまでの会話を引き継いで、このリストでまだ枠が残っている次のプロバイダーで続きます。"
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "クラウドオートメーションには環境またはクラウドワークスペースが必要です"
 
@@ -1667,6 +1664,9 @@ msgstr "下で選んだプロバイダーが実行するエージェント"
 
 msgid "An Anthropic API key."
 msgstr "AnthropicのAPIキー。"
+
+msgid "An Anthropic-compatible endpoint"
+msgstr "Anthropic 互換のエンドポイント"
 
 msgid "An Anthropic-compatible endpoint, run with Claude Code. The key is kept in the macOS Keychain."
 msgstr "Claude Code で実行する Anthropic 互換のエンドポイント。キーは macOS キーチェーンに保存されます。"
@@ -4171,9 +4171,6 @@ msgstr "カスタムプロバイダー"
 msgid "Custom provider…"
 msgstr "カスタムプロバイダー…"
 
-msgid "Custom providers"
-msgstr "カスタムプロバイダー"
-
 msgid "Custom themes"
 msgstr "カスタムテーマ"
 
@@ -4255,6 +4252,9 @@ msgstr "このホストの新規ワークツリーワークスペースの既定
 
 msgid "Default model"
 msgstr "デフォルトのモデル"
+
+msgid "Default provider"
+msgstr "デフォルトのプロバイダー"
 
 msgid "Default zoom"
 msgstr "デフォルトのズーム"
@@ -7746,12 +7746,6 @@ msgstr "{count}件をグループへ移動"
 msgid "Move {defaultName}"
 msgstr "{defaultName} を移動"
 
-msgid "Move {label} down"
-msgstr "{label} を下へ移動"
-
-msgid "Move {label} up"
-msgstr "{label} を上へ移動"
-
 msgid "Move {name} to background"
 msgstr "{name} をバックグラウンドに移動"
 
@@ -7928,6 +7922,9 @@ msgstr "新しいチャット"
 
 msgid "New Chat"
 msgstr "新規チャット"
+
+msgid "New chats start with this provider."
+msgstr "新しいチャットはこのプロバイダーで始まります。"
 
 msgid "New email"
 msgstr "新規メール"
@@ -8390,6 +8387,9 @@ msgstr "プロジェクトはまだありません。"
 
 msgid "No prompts found."
 msgstr "プロンプトが見つかりません。"
+
+msgid "No provider matches."
+msgstr "一致するプロバイダーはありません。"
 
 msgid "No pull requests found."
 msgstr "プルリクエストが見つかりません。"
@@ -12559,9 +12559,6 @@ msgstr "組織を切り替えるか、サインインし直してホストサー
 msgid "Switch plan"
 msgstr "プランを切り替え"
 
-msgid "Switch provider at a usage limit"
-msgstr "使用上限でプロバイダーを切り替える"
-
 msgid "Switch sign-in"
 msgstr "サインインを切り替え"
 
@@ -12857,9 +12854,6 @@ msgstr "そのプラグインソースは存在しません"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "9Routerプロバイダは、9Routerのダッシュボードでログインしたアカウントを使って、9Router経由でClaude Codeを実行します。"
-
-msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
-msgstr "各エージェントプロバイダーがサインインに使うアカウントと、上限に達したときにチャットが移るプロバイダー。"
 
 msgid "the active organization"
 msgstr "アクティブな組織"

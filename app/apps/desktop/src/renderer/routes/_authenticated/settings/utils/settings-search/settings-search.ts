@@ -38,7 +38,6 @@ export const SETTING_ITEM_ID = {
 	USAGE_RESOURCES: "usage-resources",
 
 	PROVIDERS_ACCOUNTS: "providers-accounts",
-	PROVIDERS_FALLBACK: "providers-fallback",
 
 	KEYBOARD_SHORTCUTS: "keyboard-shortcuts",
 	BEHAVIOR_OPEN_AT_LOGIN: "behavior-open-at-login",
@@ -639,6 +638,8 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		description:
 			"Add, switch and remove the accounts each agent provider signs in with",
 		keywords: [
+			"default provider",
+			"custom provider",
 			"accounts",
 			"sign-in",
 			"login",
@@ -817,25 +818,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"always on",
 			"link",
 			"laptop",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.PROVIDERS_FALLBACK,
-		section: "providers",
-		title: "Switch provider at a usage limit",
-		description:
-			"A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far.",
-		keywords: [
-			"chat",
-			"provider",
-			"limit",
-			"usage",
-			"quota",
-			"fallback",
-			"claude",
-			"codex",
-			"9router",
-			"antigravity",
 		],
 	},
 	{
