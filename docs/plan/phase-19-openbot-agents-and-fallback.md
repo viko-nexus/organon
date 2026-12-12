@@ -7,7 +7,9 @@ fallback), and to adopt it in Organon. Where the two conflict, OpenBot is the re
 
 **License.** OpenBot is PolyForm Noncommercial
 ([LICENSE](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/LICENSE)).
-As in D-61 and [phase 10](phase-10-openbot-ideas.md), we copy behaviour, not code, prompts or text.
+Since [D-92](../product/decisions.md#d-92--2026-12-12--openbot-code-and-prompts-may-be-copied-settings-follow-openbot)
+OpenBot code and prompts may be copied, with its LICENSE and `Required Notice:` lines beside them;
+components are rebuilt with `@organon/ui` and icons drawn in Organon's Greek-symbol style.
 
 `OB` below is `https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0`;
 `OR` is `https://github.com/viko-nexus/organon/blob/e58ebd6d4`.
@@ -64,35 +66,118 @@ As in D-61 and [phase 10](phase-10-openbot-ideas.md), we copy behaviour, not cod
 6. **Continuing after work can repeat a tool step.** The handoff already asks the agent to check git
    and file state first; keep that and show the move line.
 
+## Second review, 2026-12-12: settings design and skills
+
+The owner added on 2026-12-12 that OpenBot's **settings design and layout** for providers, agents
+and skills, and its **logic for skills**, must come to Organon too (D-92).
+
+**What can be copied.** Two facts limit copying to text and plain logic:
+- OpenBot's UI is SolidJS 2 with Kobalte and `lucide-solid`, not React
+  ([package.json L42, L80, L793](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/package.json#L793)), so no `.tsx` file fits Organon's React app.
+- OpenBot's backend is built on the `effect` library
+  ([local-skill-library.ts L8](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/src/main/local-skill-library.ts#L8)); Organon has no `effect`
+  dependency, and the host logic goes to Rust anyway (D-91).
+
+So we copy prompts, English copy, limit values and small plain-TS helpers, and rebuild every page in
+React with `@organon/ui` and every host part in Rust.
+
+### OpenBot's settings layout
+
+| Surface | Layout | Evidence |
+|---|---|---|
+| Settings nav | Groups with labels; "Providers" on top, then the **Agents** group (Agent defaults, Memory, …). Every row saves at once; only one page has an "Unsaved changes" bar. | [ServerSettingsModal.tsx L294-314](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/src/renderer/src/features/servers/ServerSettingsModal.tsx#L294-L314) |
+| Providers list | "Default provider" card, then **Connected** (search, "Update all") and **Other providers**; each row: logo, name, summary, status badge, chevron. | [ProviderSettingsPage.tsx L294-419](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/packages/ui/src/features/settings/ProviderSettingsPage.tsx#L294-L419) |
+| Provider detail | Header with status and "N agents use it" → **Accounts** (add, pool switch, Fill first / Spread, account rows with ⋯ menu and low-usage badge) → API key → Runtime and Diagnostics → Models → Use → Delete. | [ProviderSettingsPage.tsx L553-672](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/packages/ui/src/features/settings/ProviderSettingsPage.tsx#L553-L672) |
+| Custom providers | Endpoints list and a dialog (ID, name, base URL, key, models, headers, presets). | [CustomProviderDialog.tsx](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/packages/ui/src/features/custom-providers/CustomProviderDialog.tsx) |
+| Agent settings | A side panel **next to the chat**, not a Settings page: avatar, Name (80), Title (120), Description (2,000); groups **Brain** (provider, model, account, effort; Backup models), **Knows** (Instructions, Memories, Skills, Files), **Does**, **Rules** (Permissions, Advanced). | [AgentSettingsPanel.tsx L1001-1430](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/packages/ui/src/features/conversation/AgentSettingsPanel.tsx#L1001-L1430), [agentSettings.ts L102-105](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/packages/i18n/src/messages/en/agentSettings.ts#L102-L105) |
+| Backup models | Subpage: "Ask before switching" switch, numbered order (≤ 8) with Up, Down, Remove and a skip reason per entry, "Add backup model". | [BackupModels.tsx L227-407](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/packages/ui/src/features/conversation/BackupModels.tsx#L227-L407) |
+| Instructions | Read view, then Edit with explicit Save/Cancel, 32,000 limit, conflict message if the agent changed the file. | [AgentInstructionsView.tsx L92-263](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/packages/ui/src/features/conversation/AgentInstructionsView.tsx#L92-L263) |
+| Skills | Dialog from the agent's Knows row: All / Local / Enabled tabs, Create skill, rows with a switch and ⋯ (Update, Repair, Uninstall), limit notice of 32. | [AgentSkillsModal.tsx L351-680](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/src/renderer/src/features/conversation/AgentSkillsModal.tsx#L351-L680) |
+| Memory | Cards **Memories** (limit, review interval) and **Learning** (Skill learning: Automatic / Ask first / Off). | [ServerMemorySection.tsx L33-78](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/src/renderer/src/features/servers/ServerMemorySection.tsx#L33-L78) |
+
+### OpenBot's skill logic
+
+- **Format**: a folder with `SKILL.md` (Agent Skills spec), `name` = folder name, description ≤ 1,024.
+- **Per agent**: copied into the agent workspace's `.agents/skills` and `.claude/skills`
+  ([agent-providers.ts L51](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/packages/contracts/src/agent-providers.ts#L51)), with a lock file of
+  hashes; disabled skills move aside; at most **32** per agent
+  ([input-limits.ts L24](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/packages/contracts/src/input-limits.ts#L24)); a user-changed copy is
+  never overwritten or deleted.
+- **Revisions**: an immutable local library; `revise` needs the expected revision.
+- **How each CLI sees them**: Codex reads `.agents/skills`; Claude gets a local plugin whose `skills`
+  link points at the folder; Antigravity gets a list (name, short description, `SKILL.md` path) in
+  its instructions ([developer-instructions.ts L767-788](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/src/backend/agent/developer-instructions.ts#L767-L788)).
+- **Skill learning** rides on the memory review: one skill per review, update before create, a
+  writer prompt (description ≤ 500, body ≤ 12,000), secret redaction, Automatic / Ask first / Off
+  ([skill-learning.ts L56-108](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/src/backend/agent/skill-learning.ts#L56-L108)).
+
+### Organon today, for the same parts
+
+- Settings: Providers ([providers/page.tsx](https://github.com/viko-nexus/organon/blob/2cafaf39e/app/apps/desktop/src/renderer/routes/_authenticated/settings/providers/page.tsx#L23-L60))
+  shows the global fallback list and the usage cards; Agents
+  ([V2AgentsSettings.tsx](https://github.com/viko-nexus/organon/blob/2cafaf39e/app/apps/desktop/src/renderer/routes/_authenticated/settings/agents/components/V2AgentsSettings/V2AgentsSettings.tsx#L93))
+  mixes roles and CLI presets; Memory has the approval queue. No skills page.
+- Skills are global: bundled skills go to `~/.claude/skills/organon/` and `~/.agents/skills/`
+  ([managed-skills.ts L400-551](https://github.com/viko-nexus/organon/blob/2cafaf39e/app/packages/agent-setup/src/managed-skills.ts#L400-L551));
+  no per-agent store, lock, revisions or limit.
+- The Rust host already has agent and role procedures to build on
+  ([procedures/mod.rs L342-354](https://github.com/viko-nexus/organon/blob/2cafaf39e/app-rs/crates/host/src/procedures/mod.rs#L342-L354)).
+
+### My review of these findings
+
+1. **Agent files stay out of project folders** (D-83 wins over OpenBot): instructions and skills
+   live in `~/.organon/agents/<agent>/` (`instructions.md`, `skills/`, `skills-lock.json`).
+2. **Claude per-agent skills are the riskiest part.** OpenBot passes a local plugin through the
+   Claude SDK `plugins` option; whether Organon's ACP adapter passes `plugins` on is unverified. If it
+   does not, Claude gets the skill list in its instructions, which the model may ignore. Step 9 starts
+   with a small proof.
+3. **OpenBot's marketplace is served by `openbot.run`**; Organon will not call it. Organon's own
+   plugin marketplace stays the catalog.
+4. **Account pools and usage-read pacing** are OpenBot logic too; they come after the fallback,
+   because they need per-account usage reads on the host.
+5. **The Greek icon style is not defined yet**: the only drawing is the lyre mark in
+   [docs/brand/README.md](https://github.com/viko-nexus/organon/blob/2cafaf39e/docs/brand/README.md). It has to be set before the first page.
+
 ## Steps (one PR each, in order)
 
-The owner's answers (D-91) set the order: the per-agent order and the move decision go to the Rust
-host first, so every later step builds on one place. Each step gets its tests and one review round.
+Host steps are Rust (D-91). Each step gets its tests and one review round; each UI step is checked
+in the dev app.
 
-1. [ ] **Agents in the Rust host.** A store for agent profiles (`name`, `title`, `description`,
-   provider, model, effort, account, `backupModels {automatic, order ≤ 8}`) with a default agent
-   whose backup order is copied once from today's renderer setting (D-88 list). Chats record their
-   agent; a chat without one uses the default. Routes behind the front door (D-58, D-60).
-2. [ ] **The move decision in the Rust host.** Holds per entry (usage limit re-checked every
-   15 minutes, a failed entry skipped for 10 minutes, a failed login holds the whole login), one
-   rerun per message per entry, and the "next ready backup" rule. The renderer only shows the move
-   line and starts the handoff the host asks for, so a chat that is not on screen moves too.
-3. [ ] **Fallback on provider errors**: the chat runtime classifies rate limit, 5xx/overloaded,
-   network, timeout, auth and billing failures and reports them to the host like a usage limit.
-4. [ ] **Ask first**: with `automatic` off, the usage-limit card lists the agent's ready backups.
-5. [ ] **Continue after work** (D-91 item 3): the handoff carries the last steps and tells the
-   agent to check git and file state before repeating anything.
-6. [ ] **Go back after the reset** (D-91 item 2): remember `returnTo`; move back when the reset has
-   passed, the usage read confirms it and the chat is idle; a manual pick clears it.
-7. [ ] **Agent profiles in Settings and in chat**: edit name, title, description, provider, model
-   and backups; instructions in `~/.organon/agents/<agent>/instructions.md`, injected for Claude,
-   Codex and Antigravity up to a set limit; pick an agent for a chat. Phase 4's Claude roles become
-   agents.
-8. [ ] **Per-agent skills** under `~/.organon/agents/<agent>/skills`, after phase 15's skill review.
-9. [ ] **Delegation**: `list_agents` and `send_message` through the `organon` CLI, after step 7.
+**A. Agents and fallback (host)**
+1. [ ] Agent store in the Rust host: `name`, `title`, `description`, provider, model, effort, account,
+   `backupModels {automatic, order ≤ 8}`, `access`, `busyMessageMode`; a default agent whose order is
+   copied once from today's global list; each chat records its agent.
+2. [ ] Move decision in the Rust host: holds (limit re-checked every 15 min, failed entry skipped
+   10 min, failed login held), one rerun per message per entry, next ready backup.
+3. [ ] Fallback on provider errors (rate limit, 5xx, network, timeout, auth, billing).
+4. [ ] Continue after work: the handoff carries the last steps.
+5. [ ] Go back after the reset.
 
-Not planned: a per-agent memory layer (D-91 item 4); memory stays global plus per project, reviewed
-every 10 prompts.
+**B. Settings design**
+6. [ ] Greek icon set and settings shell: the style, the nav icons (Providers, Agents, Memory,
+   Skills), an **Agents** nav group, React versions of OpenBot's link group, link row, nav row,
+   detail header and breadcrumb.
+7. [ ] Providers page: list (default provider, Connected / Other, search, status) and detail
+   (accounts, diagnostics, models, use, delete), reusing today's usage data; custom providers and
+   where 9Router goes.
+8. [ ] Agents page and panel: list, avatar, Name/Title/Description, **Brain** picker, **Backup
+   models** subpage with Ask first (replaces the global fallback setting), Instructions view/edit,
+   Rules rows Organon can honour, Delete. Phase 4 roles become agents.
+
+**C. Skills**
+9. [ ] Per-agent skill store in Rust (`skills/`, lock with hashes, disabled, limit 32, keep user
+   changes) and making each CLI see it (Claude plugin proof first, then Codex and Antigravity lists).
+10. [ ] Skills dialog (All / Local / Enabled, switch, ⋯ menu, Create skill) and the local library
+    with revisions; the copied `skill-creator` skill with `organon` CLI commands.
+11. [ ] Skill learning in the 10-prompt memory review (Automatic / Ask first / Off) with OpenBot's
+    prompts; a **Learning** card on the Memory page.
+
+**D. Later**
+12. [ ] Account pools (Fill first / Spread) and usage-read pacing.
+13. [ ] Delegation: `list_agents`, `send_message`, `create_agent` (starts on the caller's provider)
+    through the `organon` CLI.
+
+Not planned: a per-agent memory layer (D-91 item 4); OpenBot's marketplace service.
 
 ## Questions for the owner (answered 2026-12-12, D-91)
 
@@ -101,3 +186,11 @@ every 10 prompts.
 3. Continue after work: yes.
 4. Memory review stays every 10 prompts.
 5. The fallback lives in the Rust host.
+
+## Questions for the owner, round 2 (open)
+
+1. Agent settings: a side panel next to the chat (OpenBot), a page under Settings › Agents, or both?
+2. Greek icons: may I draw a first set (SVG, line style matching the lyre mark) for review before
+   the pages?
+3. Skill learning runs in the memory review, which is TypeScript today: add it there now, or wait
+   until the review moves to the Rust host?
