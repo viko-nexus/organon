@@ -153,6 +153,25 @@ in the dev app.
 4. [ ] Continue after work: the handoff carries the last steps.
 5. [ ] Go back after the reset.
 
+**Step 1 design (2026-12-12, waits for the owner's yes)**
+- **Storage: files, no host database table.** One folder per agent, `~/.organon/agents/<id>/`, with
+  `agent.json` (name, title, description, provider, model, effort, account, `backupModels`, `access`,
+  `busyMessageMode`); later steps add `instructions.md` and `skills/` beside it. This is OpenBot's
+  per-agent folder, kept out of project folders (D-83), and needs no migration of `host.db`.
+- **Default agent** `default`: made on first read. Its backup order is copied once from today's
+  global fallback list; the host cannot read the renderer's storage, so the renderer sends the list
+  once (`agents.seedDefault`).
+- **Chat binding**: one new nullable column `agent_id` on `chat_sessions_local` (chat-runtime
+  migration 0005); a chat without one uses `default`.
+- **Procedures** `agents.list`, `agents.get`, `agents.create`, `agents.update`, `agents.delete`,
+  `agents.seedDefault`, answered by the Rust host. host-service declares them only for the typed
+  client (zod input, no logic) and answers `NOT_IMPLEMENTED` if the Rust host is off. This is the
+  first procedure with no TypeScript original; it follows hard rule 7.
+- **Limits** copied from OpenBot: name 80, title 120, description 2,000, at most 8 backups.
+- **Tests**: Rust unit tests for the store (create, update, limits, default seeding, a broken
+  `agent.json` is reported, not overwritten) and one host-service test for the declaration.
+- Nothing changes on screen yet; the fallback still runs the old way until step 2.
+
 **B. Settings design**
 6. [ ] Greek icon set and settings shell: the style, the nav icons (Providers, Agents, Memory,
    Skills), an **Agents** nav group, React versions of OpenBot's link group, link row, nav row,
