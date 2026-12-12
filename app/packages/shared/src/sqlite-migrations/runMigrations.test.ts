@@ -156,6 +156,27 @@ describe("runMigrations", () => {
 		expect(() => runMigrations(drizzle(sqlite), folder)).not.toThrow();
 	});
 
+	test("reads what is applied only after taking the write lock", () => {
+		const migrationsFolder = writeMigrations([CREATE_WORKTREES]);
+		const sqlite = open();
+		const db = drizzle(sqlite);
+		const order: string[] = [];
+		const traced = {
+			run: (query: Parameters<typeof db.run>[0]) => {
+				if (JSON.stringify(query).includes("BEGIN IMMEDIATE"))
+					order.push("lock");
+				return db.run(query);
+			},
+			all: <T>(query: Parameters<typeof db.all>[0]) => {
+				order.push("read");
+				return db.all<T>(query);
+			},
+		};
+		runMigrations(traced, migrationsFolder);
+		expect(order).toEqual(["lock", "read"]);
+		expect(columns(sqlite, "worktrees")).toEqual(["id", "path"]);
+	});
+
 	test("rolls the whole batch back when one migration fails", () => {
 		const sqlite = open();
 		const poison: Entry = {

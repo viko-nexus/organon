@@ -15,6 +15,7 @@ pub mod git_env;
 pub mod github_remote;
 pub mod host;
 pub mod js;
+pub mod migrate;
 pub mod node_path;
 pub mod procedures;
 pub mod project_config;

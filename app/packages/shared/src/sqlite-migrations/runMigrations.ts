@@ -52,18 +52,17 @@ export function runMigrations(
 		)`,
 	);
 
-	const recorded = db.all<{ created_at: number | string | null }>(
-		sql`SELECT created_at FROM ${MIGRATIONS_TABLE}`,
-	);
-	const applied = new Set(recorded.map((row) => Number(row.created_at)));
-
-	const pending = migrations.filter(
-		(migration) => !applied.has(migration.folderMillis),
-	);
-	if (pending.length === 0) return;
-
-	db.run(sql`BEGIN`);
+	// Read the applied set inside a write lock: the Rust host migrates the same database at the
+	// same start, and a set read before the lock could re-run what it just applied.
+	db.run(sql`BEGIN IMMEDIATE`);
 	try {
+		const recorded = db.all<{ created_at: number | string | null }>(
+			sql`SELECT created_at FROM ${MIGRATIONS_TABLE}`,
+		);
+		const applied = new Set(recorded.map((row) => Number(row.created_at)));
+		const pending = migrations.filter(
+			(migration) => !applied.has(migration.folderMillis),
+		);
 		for (const migration of pending) {
 			for (const statement of migration.sql) {
 				db.run(sql.raw(statement));

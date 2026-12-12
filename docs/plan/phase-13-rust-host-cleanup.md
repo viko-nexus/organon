@@ -172,3 +172,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
     updates hard rule 7. The owner decides.
 - **D. Starting point.** Recommended: start with wave 3 now that phase 12 has settled the
   `project` and workspace behaviour it ports.
+
+## Host database migrations in the Rust host (D-94, 2026-12-12)
+
+- [x] The Rust host runs the host database's drizzle migrations at start, before it answers any
+  call (`app-rs/crates/host/src/migrate.rs`): the same folder, the same `__drizzle_migrations`
+  rows (set of `created_at`, drizzle's sha256), foreign keys off while migrating, and a rollback
+  when a migration adds a foreign key violation. A copy of the database goes to
+  `~/.organon/backups/host-<ms>.db` first when something is to be applied; the newest three stay.
+- [x] Both hosts take the write lock before reading what is applied
+  (`runMigrations.ts`), so the two never apply a migration twice while both run.
+- [ ] New tables go through the same drizzle folder until host-service retires; then the folder
+  and its authoring move to `app-rs`.

@@ -1,7 +1,7 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use organon_next_host::{db, front_door, git, host, procedures, record};
+use organon_next_host::{db, front_door, git, host, migrate, procedures, record};
 use serde_json::json;
 
 const USAGE: &str = "usage: organon-next-host [serve | spike | check-refs | record --calls F --out F [--effects F] | replay --cases F [--normalize F] [--effects F]]";
@@ -82,6 +82,7 @@ async fn serve() -> Result<()> {
     ctx.paths_not_unicode = ["HOST_MANIFEST_DIR", "ORGANON_HOME_DIR", "HOME"]
         .iter()
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
+    migrate_host_db(&ctx).await;
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
     watch_parent(env("HOST_PARENT_PID").as_deref());
@@ -93,6 +94,31 @@ async fn serve() -> Result<()> {
     // Dropping the runtime would wait for any blocking file work still running, with no limit;
     // nothing is left to finish once the server has stopped.
     std::process::exit(0)
+}
+
+/// The host database's migrations, before any call (phase 13). A failure is logged and the
+/// front door serves anyway: host-service runs the same migrations and reports its own failure,
+/// so this adds no new way for the host not to start.
+async fn migrate_host_db(ctx: &procedures::Ctx) {
+    let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("HOST_MIGRATIONS_FOLDER")) else {
+        return;
+    };
+    let backups = ctx
+        .app_home()
+        .map(|home| PathBuf::from(home).join("backups"));
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(0));
+    let run = tokio::task::spawn_blocking(move || {
+        migrate::migrate(Path::new(&db), Path::new(&folder), backups.as_deref(), now)
+    })
+    .await;
+    match run {
+        Ok(Ok(0)) => {}
+        Ok(Ok(count)) => println!("[front-door] applied {count} host database migration(s)"),
+        Ok(Err(error)) => eprintln!("[front-door] host database migration failed: {error:#}"),
+        Err(error) => eprintln!("[front-door] host database migration stopped: {error}"),
+    }
 }
 
 /// Ctrl-C, or the SIGTERM the desktop sends when it stops its host.

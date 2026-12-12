@@ -1915,3 +1915,20 @@ The owner answered the round 2 questions of
    its behaviour (every 10 user prompts, safety gate, approval for changes) stays.
 
 Evidence: owner's reply in chat, 2026-12-12.
+
+## D-94 · 2026-12-12 · An orchestrator agent is the goal; migrations move to the Rust host
+
+The owner answered how agents relate to chats and where agent profiles are stored:
+
+1. **Chats stay as they are**: per workspace, many per project. Each chat picks an agent
+   (the default when none); agents are reusable profiles, global or for one project. Only the
+   settings pages and the way providers, agents and skills work follow OpenBot.
+2. **The end goal is one orchestrator agent** that gives work to the other agents by their
+   title, description and skills, in the right project or workspace, and gets their results
+   back, as OpenBot's delegation does (`list_agents`, `send_message`, `create_agent`). Phase 19's
+   last step becomes this orchestrator.
+3. **The host database's migrations move to the Rust host** now (phase 13), and agent profiles
+   move from `agent.json` files into a table shaped as OpenBot's `projection_agents` (id, order,
+   `agent_json`). The per-agent folder stays for instructions and skills.
+
+Evidence: owner's replies in chat, 2026-12-12.
