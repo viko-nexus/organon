@@ -9993,6 +9993,9 @@ msgstr "Укажіть id або slug"
 msgid "Provider"
 msgstr "Провайдер"
 
+msgid "Provider agent"
+msgstr "Агент провайдера"
+
 msgid "Provider switches"
 msgstr "Зміни провайдера"
 
