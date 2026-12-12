@@ -66,12 +66,15 @@ mid-turn.
      verified 2026-12-12 ([#280](https://github.com/viko-nexus/organon/pull/280)): signature and
      bundle hashes match; the desktop API and the existing Rust chat list route answered.
      This release does not use the new transport in the front door.
-   - [ ] Reserve ownership before returning a session ID; persist it for restart and route both
-     plain-JSON tRPC and WebSocket by owner. Audit the direct Node callers in CLI session and
-     pane-close routes, and prevent Node startup recovery from settling Rust-owned journals.
-   - [ ] Use the existing workspace and Antigravity launch settings, preserve approval semantics,
-     and implement the journal, turn lifecycle, and live stream. Only use Node fallback before
-     a Rust session is accepted; never retry a Rust-owned mutation on Node.
+   - [x] Persist Rust ownership and typed session events in the shared journal, 2026-12-12
+     ([#282](https://github.com/viko-nexus/organon/pull/282)). Node reads the current cursor but
+     cannot settle, close, or purge Rust-owned rows. The tests use temporary databases.
+   - [ ] Reserve ownership on create and route plain-JSON tRPC and WebSocket by owner. Check the
+     CLI session and pane-close paths that currently call Node directly. No production session
+     uses the Rust writer yet.
+   - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and implement turn
+     and item journaling plus live streams. Fall back only before a Rust session is accepted;
+     never retry a Rust-owned mutation on Node.
    - [ ] Verify two real Antigravity turns, reconnect, cancel, and Node fallback before cutover.
      The 2026-12-12 transport smoke returned `OK` on the first turn; the second hit the account
      quota despite returning `stopReason: end_turn`. This is not a two-turn pass.
