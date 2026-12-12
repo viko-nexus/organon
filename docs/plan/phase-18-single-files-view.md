@@ -169,6 +169,11 @@ Native evidence: Cua Driver 0.73.7 ran against the installed app in a generated 
 scratch window and workspace were removed. An initial drag affected the shared divider while
 another workspace was active; the divider was restored to the same measured screen position before
 continuing in the scratch window. No owner file was edited. Screenshots are private and local.
+Local follow-up: the desktop bridge has a ten-second reply deadline. The renderer now returns a
+precondition failure for an unapplied guarded request instead of returning the unchanged layout as
+success. A late choice cannot start Save or Discard or close the pane; an in-flight Save can finish
+without closing it after expiry. Mounted Files fixtures exercised Cancel with two Files panes and
+a deferred Save with Escape/outside input. The fix is not installed; both installed checks stay open.
 
 ## Safety review fixes · 2026-12-04
 

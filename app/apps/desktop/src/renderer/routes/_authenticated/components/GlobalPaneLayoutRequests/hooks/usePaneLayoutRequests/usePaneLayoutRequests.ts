@@ -47,7 +47,7 @@ export function usePaneLayoutRequests() {
 		const subscription = electronTrpcClient.paneLayout.onRequest.subscribe(
 			undefined,
 			{
-				onData: async ({ requestId, workspaceId, op }) => {
+				onData: async ({ requestId, workspaceId, op, deadline }) => {
 					let reply: Parameters<
 						typeof electronTrpcClient.paneLayout.respond.mutate
 					>[0];
@@ -55,7 +55,12 @@ export function usePaneLayoutRequests() {
 						const { paneId, tabId, layout } =
 							op.type === "wakeBrowser"
 								? wakeBrowser(collections, workspaceId, op.paneId)
-								: await runGuardedPaneLayoutOp(collections, workspaceId, op);
+								: await runGuardedPaneLayoutOp(
+										collections,
+										workspaceId,
+										op,
+										() => Date.now() < deadline,
+									);
 						reply = { requestId, result: { paneId, tabId, layout } };
 					} catch (error) {
 						reply = {

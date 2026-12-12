@@ -26,6 +26,7 @@ export interface PaneLayoutRendererRequest {
 	workspaceId: string;
 	op: RendererPaneLayoutOp;
 	targetWebContentsId: number;
+	deadline: number;
 }
 
 export interface PaneLayoutReply {
@@ -107,6 +108,7 @@ class PaneLayoutRequests extends EventEmitter {
 			);
 		}
 		const requestId = randomUUID();
+		const deadline = Date.now() + REPLY_TIMEOUT_MS;
 		return new Promise<PaneLayoutOpResult>((resolve, reject) => {
 			const timer = setTimeout(() => {
 				this.pending.delete(requestId);
@@ -128,6 +130,7 @@ class PaneLayoutRequests extends EventEmitter {
 				workspaceId,
 				op,
 				targetWebContentsId,
+				deadline,
 			} satisfies PaneLayoutRendererRequest);
 		});
 	}
