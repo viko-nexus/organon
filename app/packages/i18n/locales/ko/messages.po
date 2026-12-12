@@ -556,6 +556,9 @@ msgstr "{count, plural, one {출처 #개 사용} other {출처 #개 사용}}"
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {도구 #개 사용} other {도구 #개 사용}}"
 
+msgid "{count} accounts"
+msgstr "계정 {count}개"
+
 msgid "{count} files are over {limit} and were not added"
 msgstr "파일 {count}개가 {limit}를 넘어 추가되지 않았습니다"
 
@@ -1022,6 +1025,9 @@ msgstr "$0"
 
 msgid "1"
 msgstr "1"
+
+msgid "1 account"
+msgstr "계정 1개"
 
 msgid "1 cookie · Forget this site"
 msgstr "쿠키 1개 · 이 사이트 잊기"
@@ -8344,6 +8350,9 @@ msgstr "아직 프로젝트가 없습니다."
 msgid "No prompts found."
 msgstr "프롬프트를 찾을 수 없습니다."
 
+msgid "No provider matches."
+msgstr "일치하는 공급자가 없습니다."
+
 msgid "No pull requests found."
 msgstr "풀 리퀘스트를 찾을 수 없습니다."
 
@@ -8538,6 +8547,9 @@ msgstr "내가 리뷰하지 않음"
 
 msgid "Not running."
 msgstr "실행 중이 아닙니다."
+
+msgid "Not set up"
+msgstr "설정되지 않음"
 
 msgid "Not set up on {hostName}"
 msgstr "{hostName}에 설정되지 않음"
@@ -9320,6 +9332,9 @@ msgstr "다른 호스트"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "다른 사람이 이 프로젝트를 사용 중입니다. 확인하려면 <0>{projectName}</0>을(를) 입력하세요."
+
+msgid "Other providers"
+msgstr "기타 공급자"
 
 msgid "Other ways to get Git"
 msgstr "Git을 설치하는 다른 방법"
@@ -11328,6 +11343,9 @@ msgstr "이전 프롬프트 검색..."
 msgid "Search projects..."
 msgstr "프로젝트 검색..."
 
+msgid "Search providers"
+msgstr "공급자 검색"
+
 msgid "Search pull requests"
 msgstr "풀 리퀘스트 검색"
 
@@ -11639,6 +11657,9 @@ msgstr "SSH로 호스트 설정"
 
 msgid "Set up an automation"
 msgstr "자동화 설정하기"
+
+msgid "Set up as an agent"
+msgstr "에이전트로 설정됨"
 
 msgid "Set up project on {hostName}"
 msgstr "{hostName}에 프로젝트 설정"

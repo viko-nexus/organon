@@ -430,15 +430,18 @@ function AccountCard({
 	);
 }
 
-/** Quota per provider account, with add, switch and remove (the Providers page). */
+/** Quota per provider account, with add, switch and remove (a provider's page). */
 export function UsageView({
 	hostUrl,
 	focusedAccountKey,
 	focusedAgent,
+	only,
 }: {
 	hostUrl: string | null;
 	focusedAccountKey?: string;
 	focusedAgent?: string;
+	/** One provider's section; every section when unset. */
+	only?: QuotaAgent | "9router";
 }) {
 	const focusRef = useRef<HTMLDivElement>(null);
 	const focusedOnce = useRef<string | null>(null);
@@ -626,81 +629,85 @@ export function UsageView({
 
 			{/* Sections render before the first quota read lands so Add account is
 			    reachable straight away; each shows its own placeholder meanwhile. */}
-			{visibleQuotaAgents(accounts).map((agent) => {
-				const agentAccounts = accounts.filter(
-					(account) => account.agent === agent,
-				);
-				const icon = getPresetIcon(agent, isDark);
-				return (
-					<section key={agent} className="flex flex-col gap-1.5">
-						<div className="flex items-center gap-1.5">
-							{icon && <img src={icon} alt="" className="size-3.5" />}
-							<span className="text-xs font-medium">
-								{QUOTA_AGENT_LABELS[agent]}
-							</span>
-							<AddAccountButton
-								agent={agent}
-								disabled={!hostUrl}
-								onAdd={() => {
-									if (isManagedAgent(agent)) openAddAgentAccount(agent);
-								}}
-							/>
-						</div>
-						{quotaQuery.isPending ? (
-							<div className="flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-2 text-[11px] text-muted-foreground">
-								<LuRefreshCw className="size-3 animate-spin" />
-								<Trans>Reading usage…</Trans>
+			{visibleQuotaAgents(accounts)
+				.filter((agent) => only === undefined || agent === only)
+				.map((agent) => {
+					const agentAccounts = accounts.filter(
+						(account) => account.agent === agent,
+					);
+					const icon = getPresetIcon(agent, isDark);
+					return (
+						<section key={agent} className="flex flex-col gap-1.5">
+							<div className="flex items-center gap-1.5">
+								{icon && <img src={icon} alt="" className="size-3.5" />}
+								<span className="text-xs font-medium">
+									{QUOTA_AGENT_LABELS[agent]}
+								</span>
+								<AddAccountButton
+									agent={agent}
+									disabled={!hostUrl}
+									onAdd={() => {
+										if (isManagedAgent(agent)) openAddAgentAccount(agent);
+									}}
+								/>
 							</div>
-						) : agentAccounts.length === 0 ? (
-							<div className="rounded-lg border border-dashed px-3 py-2 text-[11px] text-muted-foreground">
-								<Trans>
-									No {QUOTA_AGENT_LABELS[agent]} logins on this host. Sign in
-									and usage appears here.
-								</Trans>
-							</div>
-						) : (
-							<div className="grid gap-2 md:grid-cols-2">
-								{agentAccounts.map((account) => (
-									<div
-										key={account.accountKey}
-										ref={
-											account.accountKey === focusedAccountKey &&
-											(!focusedAgent || account.agent === focusedAgent)
-												? focusRef
-												: undefined
-										}
-										tabIndex={-1}
-										className={cn(
-											"rounded-lg outline-none",
-											account.accountKey === focusedAccountKey &&
-												(!focusedAgent || account.agent === focusedAgent) &&
-												"ring-2 ring-ring ring-offset-2 ring-offset-background",
-										)}
-									>
-										<AccountCard
-											account={account}
-											onMakeDefault={
-												isManagedAgent(account.agent)
-													? () => makeDefaultAccount(account)
-													: null
+							{quotaQuery.isPending ? (
+								<div className="flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-2 text-[11px] text-muted-foreground">
+									<LuRefreshCw className="size-3 animate-spin" />
+									<Trans>Reading usage…</Trans>
+								</div>
+							) : agentAccounts.length === 0 ? (
+								<div className="rounded-lg border border-dashed px-3 py-2 text-[11px] text-muted-foreground">
+									<Trans>
+										No {QUOTA_AGENT_LABELS[agent]} logins on this host. Sign in
+										and usage appears here.
+									</Trans>
+								</div>
+							) : (
+								<div className="grid gap-2 md:grid-cols-2">
+									{agentAccounts.map((account) => (
+										<div
+											key={account.accountKey}
+											ref={
+												account.accountKey === focusedAccountKey &&
+												(!focusedAgent || account.agent === focusedAgent)
+													? focusRef
+													: undefined
 											}
-											onSwitchSignIn={() => openSwitchSignIn(account)}
-											onRemove={() => setRemoveTarget(account)}
-											isSwitching={setDefault.isPending}
-											selectable={
-												isManagedAgent(agent) && agentAccounts.length > 1
-											}
-											hideEmails={hideEmails}
-										/>
-									</div>
-								))}
-							</div>
-						)}
-					</section>
-				);
-			})}
+											tabIndex={-1}
+											className={cn(
+												"rounded-lg outline-none",
+												account.accountKey === focusedAccountKey &&
+													(!focusedAgent || account.agent === focusedAgent) &&
+													"ring-2 ring-ring ring-offset-2 ring-offset-background",
+											)}
+										>
+											<AccountCard
+												account={account}
+												onMakeDefault={
+													isManagedAgent(account.agent)
+														? () => makeDefaultAccount(account)
+														: null
+												}
+												onSwitchSignIn={() => openSwitchSignIn(account)}
+												onRemove={() => setRemoveTarget(account)}
+												isSwitching={setDefault.isPending}
+												selectable={
+													isManagedAgent(agent) && agentAccounts.length > 1
+												}
+												hideEmails={hideEmails}
+											/>
+										</div>
+									))}
+								</div>
+							)}
+						</section>
+					);
+				})}
 
-			<NineRouterUsageSection hideEmails={hideEmails} />
+			{(only === undefined || only === "9router") && (
+				<NineRouterUsageSection hideEmails={hideEmails} />
+			)}
 
 			<RemoveAccountDialog
 				account={removeTarget}

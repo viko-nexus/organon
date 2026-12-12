@@ -556,6 +556,9 @@ msgstr "{count, plural, one {Użyto # źródła} few {Użyto # źródeł} many {
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {użyto # narzędzia} few {użyto # narzędzi} many {użyto # narzędzi} other {użyto # narzędzia}}"
 
+msgid "{count} accounts"
+msgstr "Konta: {count}"
+
 msgid "{count} files are over {limit} and were not added"
 msgstr "Pliki większe niż {limit} nie zostały dodane: {count}"
 
@@ -1022,6 +1025,9 @@ msgstr "$0"
 
 msgid "1"
 msgstr "1"
+
+msgid "1 account"
+msgstr "1 konto"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · zapomnij tę witrynę"
@@ -8344,6 +8350,9 @@ msgstr "Brak projektów."
 msgid "No prompts found."
 msgstr "Nie znaleziono promptów."
 
+msgid "No provider matches."
+msgstr "Żaden dostawca nie pasuje."
+
 msgid "No pull requests found."
 msgstr "Nie znaleziono pull requestów."
 
@@ -8538,6 +8547,9 @@ msgstr "Nieprzejrzane przez Ciebie"
 
 msgid "Not running."
 msgstr "Nie działa."
+
+msgid "Not set up"
+msgstr "Nie skonfigurowano"
 
 msgid "Not set up on {hostName}"
 msgstr "Nieskonfigurowany na {hostName}"
@@ -9320,6 +9332,9 @@ msgstr "Inne hosty"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "Inne osoby używają tego projektu. Wpisz <0>{projectName}</0>, aby potwierdzić."
+
+msgid "Other providers"
+msgstr "Inni dostawcy"
 
 msgid "Other ways to get Git"
 msgstr "Inne sposoby na zdobycie Git"
@@ -11328,6 +11343,9 @@ msgstr "Szukaj poprzednich promptów..."
 msgid "Search projects..."
 msgstr "Szukaj projektów..."
 
+msgid "Search providers"
+msgstr "Szukaj dostawców"
+
 msgid "Search pull requests"
 msgstr "Szukaj pull requestów"
 
@@ -11639,6 +11657,9 @@ msgstr "Skonfiguruj host przez SSH"
 
 msgid "Set up an automation"
 msgstr "Skonfiguruj automatyzację"
+
+msgid "Set up as an agent"
+msgstr "Skonfigurowano jako agenta"
 
 msgid "Set up project on {hostName}"
 msgstr "Skonfiguruj projekt na {hostName}"

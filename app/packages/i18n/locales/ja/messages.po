@@ -556,6 +556,9 @@ msgstr "{count, plural, one {#件のソースを使用} other {#件のソース�
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {#件のツールを使用} other {#件のツールを使用}}"
 
+msgid "{count} accounts"
+msgstr "{count} 件のアカウント"
+
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} 件のファイルが {limit} を超えているため追加されませんでした"
 
@@ -1022,6 +1025,9 @@ msgstr "$0"
 
 msgid "1"
 msgstr "1"
+
+msgid "1 account"
+msgstr "1 件のアカウント"
 
 msgid "1 cookie · Forget this site"
 msgstr "1件のCookie · このサイトを削除"
@@ -8344,6 +8350,9 @@ msgstr "プロジェクトはまだありません。"
 msgid "No prompts found."
 msgstr "プロンプトが見つかりません。"
 
+msgid "No provider matches."
+msgstr "一致するプロバイダーはありません。"
+
 msgid "No pull requests found."
 msgstr "プルリクエストが見つかりません。"
 
@@ -8538,6 +8547,9 @@ msgstr "自分がレビューしていない"
 
 msgid "Not running."
 msgstr "停止中です。"
+
+msgid "Not set up"
+msgstr "未設定"
 
 msgid "Not set up on {hostName}"
 msgstr "{hostName}ではセットアップされていません"
@@ -9320,6 +9332,9 @@ msgstr "その他のホスト"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "他のユーザーがこのプロジェクトを使用しています。確認のため <0>{projectName}</0> と入力してください。"
+
+msgid "Other providers"
+msgstr "その他のプロバイダー"
 
 msgid "Other ways to get Git"
 msgstr "Git を入手するほかの方法"
@@ -11328,6 +11343,9 @@ msgstr "以前のプロンプトを検索..."
 msgid "Search projects..."
 msgstr "プロジェクトを検索..."
 
+msgid "Search providers"
+msgstr "プロバイダーを検索"
+
 msgid "Search pull requests"
 msgstr "プルリクエストを検索"
 
@@ -11639,6 +11657,9 @@ msgstr "SSH でホストを設定"
 
 msgid "Set up an automation"
 msgstr "自動化を設定する"
+
+msgid "Set up as an agent"
+msgstr "エージェントとして設定済み"
 
 msgid "Set up project on {hostName}"
 msgstr "{hostName}でプロジェクトをセットアップ"
