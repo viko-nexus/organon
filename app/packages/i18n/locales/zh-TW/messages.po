@@ -556,6 +556,9 @@ msgstr "{count, plural, one {使用了#個來源} other {使用了#個來源}}"
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {使用了 # 個工具} other {使用了 # 個工具}}"
 
+msgid "{count} accounts"
+msgstr "{count} 個帳號"
+
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} 個檔案超過 {limit}，未新增"
 
@@ -1022,6 +1025,9 @@ msgstr "$0"
 
 msgid "1"
 msgstr "1"
+
+msgid "1 account"
+msgstr "1 個帳號"
 
 msgid "1 cookie · Forget this site"
 msgstr "1個cookie · 忘記此站點"
@@ -8344,6 +8350,9 @@ msgstr "暫無專案。"
 msgid "No prompts found."
 msgstr "未找到提示詞。"
 
+msgid "No provider matches."
+msgstr "沒有符合的提供者。"
+
 msgid "No pull requests found."
 msgstr "未找到拉取請求。"
 
@@ -8538,6 +8547,9 @@ msgstr "你還沒有審查"
 
 msgid "Not running."
 msgstr "未執行。"
+
+msgid "Not set up"
+msgstr "未設定"
 
 msgid "Not set up on {hostName}"
 msgstr "尚未在{hostName}上設定"
@@ -9320,6 +9332,9 @@ msgstr "其他主機"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "其他人正在使用此專案。輸入 <0>{projectName}</0> 以確認。"
+
+msgid "Other providers"
+msgstr "其他提供者"
 
 msgid "Other ways to get Git"
 msgstr "取得 Git 的其他方式"
@@ -11328,6 +11343,9 @@ msgstr "搜尋歷史提示詞..."
 msgid "Search projects..."
 msgstr "搜尋專案..."
 
+msgid "Search providers"
+msgstr "搜尋提供者"
+
 msgid "Search pull requests"
 msgstr "搜尋拉取請求"
 
@@ -11639,6 +11657,9 @@ msgstr "透過 SSH 設定主機"
 
 msgid "Set up an automation"
 msgstr "設定自動化"
+
+msgid "Set up as an agent"
+msgstr "已設為代理"
 
 msgid "Set up project on {hostName}"
 msgstr "在{hostName}上設定專案"

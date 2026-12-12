@@ -550,6 +550,9 @@ msgstr "{count, plural, one {Використано # джерело} few {Ви�
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {використано # інструмент} few {використано # інструменти} many {використано # інструментів} other {використано # інструмента}}"
 
+msgid "{count} accounts"
+msgstr "Облікових записів: {count}"
+
 msgid "{count} files are over {limit} and were not added"
 msgstr "Файли понад {limit} не додано: {count}"
 
@@ -1016,6 +1019,9 @@ msgstr "$0"
 
 msgid "1"
 msgstr "1"
+
+msgid "1 account"
+msgstr "1 обліковий запис"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 файл cookie · забути цей сайт"
@@ -8338,6 +8344,9 @@ msgstr "Проєктів ще немає."
 msgid "No prompts found."
 msgstr "Промптів не знайдено."
 
+msgid "No provider matches."
+msgstr "Немає відповідних провайдерів."
+
 msgid "No pull requests found."
 msgstr "Пул-реквестів не знайдено."
 
@@ -8532,6 +8541,9 @@ msgstr "Без вашого рев'ю"
 
 msgid "Not running."
 msgstr "Не запущено."
+
+msgid "Not set up"
+msgstr "Не налаштовано"
 
 msgid "Not set up on {hostName}"
 msgstr "Не налаштовано на {hostName}"
@@ -9314,6 +9326,9 @@ msgstr "Інші хости"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "Цей проєкт використовують інші люди. Введіть <0>{projectName}</0>, щоб підтвердити."
+
+msgid "Other providers"
+msgstr "Інші провайдери"
 
 msgid "Other ways to get Git"
 msgstr "Інші способи отримати Git"
@@ -11322,6 +11337,9 @@ msgstr "Пошук попередніх промптів..."
 msgid "Search projects..."
 msgstr "Пошук проєктів..."
 
+msgid "Search providers"
+msgstr "Пошук провайдерів"
+
 msgid "Search pull requests"
 msgstr "Пошук пул-реквестів"
 
@@ -11633,6 +11651,9 @@ msgstr "Налаштувати хост через SSH"
 
 msgid "Set up an automation"
 msgstr "Налаштуйте автоматизацію"
+
+msgid "Set up as an agent"
+msgstr "Налаштовано як агента"
 
 msgid "Set up project on {hostName}"
 msgstr "Налаштувати проєкт на {hostName}"

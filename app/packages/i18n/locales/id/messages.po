@@ -556,6 +556,9 @@ msgstr "{count, plural, one {Memakai # sumber} other {Memakai # sumber}}"
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {menggunakan # alat} other {menggunakan # alat}}"
 
+msgid "{count} accounts"
+msgstr "{count} akun"
+
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} file melebihi {limit} dan tidak ditambahkan"
 
@@ -1022,6 +1025,9 @@ msgstr "$0"
 
 msgid "1"
 msgstr "1"
+
+msgid "1 account"
+msgstr "1 akun"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · lupakan situs ini"
@@ -8344,6 +8350,9 @@ msgstr "Belum ada proyek."
 msgid "No prompts found."
 msgstr "Tidak ada prompt ditemukan."
 
+msgid "No provider matches."
+msgstr "Tidak ada provider yang cocok."
+
 msgid "No pull requests found."
 msgstr "Tidak ada pull request ditemukan."
 
@@ -8538,6 +8547,9 @@ msgstr "Belum Anda review"
 
 msgid "Not running."
 msgstr "Tidak berjalan."
+
+msgid "Not set up"
+msgstr "Belum disiapkan"
 
 msgid "Not set up on {hostName}"
 msgstr "Belum disiapkan di {hostName}"
@@ -9320,6 +9332,9 @@ msgstr "Host Lain"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "Orang lain sedang menggunakan proyek ini. Ketik <0>{projectName}</0> untuk mengonfirmasi."
+
+msgid "Other providers"
+msgstr "Provider lainnya"
 
 msgid "Other ways to get Git"
 msgstr "Cara lain mendapatkan Git"
@@ -11328,6 +11343,9 @@ msgstr "Cari prompt sebelumnya..."
 msgid "Search projects..."
 msgstr "Cari proyek..."
 
+msgid "Search providers"
+msgstr "Cari provider"
+
 msgid "Search pull requests"
 msgstr "Cari pull request"
 
@@ -11639,6 +11657,9 @@ msgstr "Siapkan host lewat SSH"
 
 msgid "Set up an automation"
 msgstr "Siapkan otomatisasi"
+
+msgid "Set up as an agent"
+msgstr "Disiapkan sebagai agent"
 
 msgid "Set up project on {hostName}"
 msgstr "Siapkan proyek di {hostName}"

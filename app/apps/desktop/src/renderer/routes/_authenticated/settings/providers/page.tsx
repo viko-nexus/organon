@@ -1,28 +1,38 @@
 import { Trans } from "@lingui/react/macro";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import { z } from "zod";
-import { UsageView } from "../usage/components/UsageView";
 import {
 	getMatchingItemsForSection,
 	isItemVisible,
 	SETTING_ITEM_ID,
 } from "../utils/settings-search";
 import { ProviderFallbackSetting } from "./components/ProviderFallbackSetting";
+import { PROVIDER_IDS, ProviderList } from "./components/ProviderList";
 
 export const Route = createFileRoute("/_authenticated/settings/providers/")({
 	validateSearch: z.object({
 		accountKey: z.string().optional(),
 		agent: z.string().optional(),
 	}),
+	// Links to one account (the quota rings) open that provider's page.
+	beforeLoad: ({ search }) => {
+		const provider = PROVIDER_IDS.find((id) => id === search.agent);
+		if (provider) {
+			throw redirect({
+				to: "/settings/providers/$provider",
+				params: { provider },
+				search: { accountKey: search.accountKey },
+			});
+		}
+	},
 	component: ProvidersPage,
 });
 
 function ProvidersPage() {
 	const { activeHostUrl } = useLocalHostService();
-	const { accountKey, agent } = Route.useSearch();
 	const searchQuery = useSettingsSearchQuery();
 	const visibleItems = useMemo(() => {
 		if (!searchQuery) return null;
@@ -50,11 +60,9 @@ function ProvidersPage() {
 				</div>
 			)}
 			{isItemVisible(SETTING_ITEM_ID.PROVIDERS_ACCOUNTS, visibleItems) && (
-				<UsageView
-					hostUrl={activeHostUrl}
-					focusedAccountKey={accountKey}
-					focusedAgent={agent}
-				/>
+				<div className="mx-auto w-full max-w-5xl px-6 py-6">
+					<ProviderList hostUrl={activeHostUrl} />
+				</div>
 			)}
 		</div>
 	);

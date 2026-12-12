@@ -556,6 +556,9 @@ msgstr "{count, plural, one {Used # source} other {Used # sources}}"
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {used # tool} other {used # tools}}"
 
+msgid "{count} accounts"
+msgstr "{count} accounts"
+
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} files are over {limit} and were not added"
 
@@ -1022,6 +1025,9 @@ msgstr "$0"
 
 msgid "1"
 msgstr "1"
+
+msgid "1 account"
+msgstr "1 account"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · Forget this site"
@@ -8344,6 +8350,9 @@ msgstr "No projects yet."
 msgid "No prompts found."
 msgstr "No prompts found."
 
+msgid "No provider matches."
+msgstr "No provider matches."
+
 msgid "No pull requests found."
 msgstr "No pull requests found."
 
@@ -8538,6 +8547,9 @@ msgstr "Not reviewed by you"
 
 msgid "Not running."
 msgstr "Not running."
+
+msgid "Not set up"
+msgstr "Not set up"
 
 msgid "Not set up on {hostName}"
 msgstr "Not set up on {hostName}"
@@ -9320,6 +9332,9 @@ msgstr "Other Hosts"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "Other people are using this project. Type <0>{projectName}</0> to confirm."
+
+msgid "Other providers"
+msgstr "Other providers"
 
 msgid "Other ways to get Git"
 msgstr "Other ways to get Git"
@@ -11328,6 +11343,9 @@ msgstr "Search previous prompts..."
 msgid "Search projects..."
 msgstr "Search projects..."
 
+msgid "Search providers"
+msgstr "Search providers"
+
 msgid "Search pull requests"
 msgstr "Search pull requests"
 
@@ -11639,6 +11657,9 @@ msgstr "Set up a host over SSH"
 
 msgid "Set up an automation"
 msgstr "Set up an automation"
+
+msgid "Set up as an agent"
+msgstr "Set up as an agent"
 
 msgid "Set up project on {hostName}"
 msgstr "Set up project on {hostName}"
