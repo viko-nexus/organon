@@ -302,18 +302,20 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
     );
     let addr = spawn(router_with_native_chat(door, "fixture".into(), dir.path().to_path_buf(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
 read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
-read -r new; printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native"}}'
+read -r new; printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"default","options":[{"value":"accept-edits","name":"Approve edits"}]}]}}'
+read -r mode; case "$mode" in *'"method":"session/set_config_option"'*'"sessionId":"native"'*'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
+printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits","name":"Approve edits"}]}]}}'
 read -r first
 printf '%s\n' '{"jsonrpc":"2.0","method":"session/request_permission","params":{"sessionId":"native","options":[{"optionId":"fake","name":"Fake","kind":"allow_once"}]}}'
 printf '%s\n' '{"jsonrpc":"2.0","id":"permission-1","method":"session/request_permission","params":{"sessionId":"native","toolCall":{"title":"Test permission"},"options":[{"optionId":"yes","name":"Allow once","kind":"allow_once"},{"optionId":"no","name":"Deny","kind":"reject_once"}]}}'
 read -r decision; case "$decision" in *'"id":"permission-1"'*'"optionId":"yes"'*) ;; *) exit 7 ;; esac
-printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"one"}}}}' '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"one"}}}}' '{"jsonrpc":"2.0","id":4,"result":{"stopReason":"end_turn"}}'
 read -r second
 printf '%s\n' '{"jsonrpc":"2.0","id":42,"method":"session/request_permission","params":{"sessionId":"native","options":[{"optionId":"yes","name":"Allow once","kind":"allow_once"}]}}'
 read -r decision; case "$decision" in *'"id":42'*'"outcome":"cancelled"'*) ;; *) exit 8 ;; esac
 printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"two"}}}}'
 read -r cancel; case "$cancel" in *session/cancel*) ;; *) exit 2 ;; esac
-printf '%s\n' '{"jsonrpc":"2.0","id":4,"result":{"stopReason":"cancelled"}}'
+printf '%s\n' '{"jsonrpc":"2.0","id":5,"result":{"stopReason":"cancelled"}}'
 read -r closed || true
 "#.into()])).await;
     let client = reqwest::Client::new();
@@ -488,6 +490,42 @@ read -r closed || true
         .0,
         StatusCode::IM_A_TEAPOT
     );
+}
+
+#[tokio::test]
+async fn unconfirmed_native_mode_falls_back_without_reserving_ownership() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(door, "fixture".into(), dir.path().into(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
+read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read -r new; printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","configOptions":[{"configId":"mode","category":"mode","name":"Mode","currentValue":"default","options":[{"name":"Edit","options":[{"value":"accept-edits","name":"Approve edits"}]}]}]}}'
+read -r mode; case "$mode" in *'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
+: > mode-requested
+printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"configId":"mode","category":"mode","name":"Mode","currentValue":"default"}]}}'
+"#.into()])).await;
+    let response = reqwest::Client::new().post(format!("http://{host}/chat-v3/trpc/createSession"))
+        .bearer_auth("s3cret").header("content-type","application/json")
+        .body(json!({"harness":"agy-acp","workspaceId":"fixture","commandId":"12345678-1234-4234-8234-123456789abc"}).to_string())
+        .send().await.unwrap();
+    assert_eq!(response.status(), StatusCode::IM_A_TEAPOT);
+    assert!(dir.path().join("mode-requested").is_file());
+    let conn = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let owned: i64 = conn
+        .query_row(
+            "select count(*) from chat_sessions_local where session_id like 'rust:%'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(owned, 0);
 }
 
 #[tokio::test]
