@@ -187,6 +187,19 @@ Use this acceptance pass for provider identity, dropdown, and sidebar checks sti
 [phase 16](phase-16-one-provider-list.md). Runtime move and fallback policy are tracked in
 [phase 20 step 5](phase-20-rust-agent-runtime.md#how); do not require the old global fallback policy.
 
+## Provider agent versus Organon agent
+
+The model picker's **Provider agent** row is the current session's `agent` option, sent by the
+provider. It does not list or change Organon profiles. Open a profile chat from **Chat with an
+agent** in the chat title menu; it reads [Settings › Agents](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
+Only the row label changes. Provider option IDs, entries, and selections are unchanged. Keep the
+legacy roles until [phase 20 step 6a](phase-20-rust-agent-runtime.md#how) preserves their instructions
+and approval rules.
+
+- [x] Label and localized catalogs verified, 2026-12-13: the focused picker regression failed
+  before the change and passed afterward. Six picker tests, desktop typecheck, Biome, and strict
+  i18n passed. Installed UI has not been checked on this change.
+
 ## Acceptance
 
 The user sees one provider selector in chat, no duplicate provider launch row, and a tab/header

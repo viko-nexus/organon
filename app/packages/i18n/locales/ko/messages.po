@@ -9999,6 +9999,9 @@ msgstr "id 또는 슬러그 중 하나를 제공하세요"
 msgid "Provider"
 msgstr "제공업체"
 
+msgid "Provider agent"
+msgstr "제공업체 에이전트"
+
 msgid "Provider switches"
 msgstr "공급자 전환"
 

@@ -9999,6 +9999,9 @@ msgstr "请提供id或slug"
 msgid "Provider"
 msgstr "提供商"
 
+msgid "Provider agent"
+msgstr "提供商代理"
+
 msgid "Provider switches"
 msgstr "提供方切换"
 

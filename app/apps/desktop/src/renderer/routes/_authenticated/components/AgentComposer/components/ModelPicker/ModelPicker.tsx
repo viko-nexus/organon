@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import type { SessionConfigOption } from "@organon/chat/protocol";
 import {
 	DropdownMenu,
@@ -247,7 +248,11 @@ export function ModelPicker({
 							<DropdownMenuSub key={option.id}>
 								<DropdownMenuSubTrigger className={TRAIT_ROW_CLASS}>
 									<span className="min-w-0 flex-1 truncate">
-										{option.label}
+										{option.id === "agent" && option.label === "Agent" ? (
+											<Trans>Provider agent</Trans>
+										) : (
+											option.label
+										)}
 									</span>
 									<span className="max-w-28 truncate text-muted-foreground">
 										{currentLabel(option)}

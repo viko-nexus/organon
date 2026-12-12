@@ -9999,6 +9999,9 @@ msgstr "Gib entweder id oder slug an"
 msgid "Provider"
 msgstr "Anbieter"
 
+msgid "Provider agent"
+msgstr "Anbieter-Agent"
+
 msgid "Provider switches"
 msgstr "Anbieterwechsel"
 

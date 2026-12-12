@@ -9999,6 +9999,9 @@ msgstr "Hãy cung cấp id hoặc slug"
 msgid "Provider"
 msgstr "Nhà cung cấp"
 
+msgid "Provider agent"
+msgstr "Tác nhân của nhà cung cấp"
+
 msgid "Provider switches"
 msgstr "Chuyển nhà cung cấp"
 
