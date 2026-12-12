@@ -98,7 +98,10 @@ mid-turn.
    - [x] Handle legacy ACP v1 mode lists and delayed mode updates in the isolated path, 2026-12-12
      ([implementation](https://github.com/viko-nexus/organon/commit/cf721a471cbdc430b31f12d515f80819adb1f6f7)).
      The fixture ignores updates for a different session, accepts a valid update when the legacy
-     list is empty, and cancels permission requests during startup. Production routing is unchanged.
+     list is empty, and cancels permission requests during startup. The signed [#296 build](https://github.com/viko-nexus/organon/pull/296)
+     reopened Organon at 21:24 WITA and was verified at 21:25. Both bundle hashes matched, one window
+     was visible, and the desktop API and Rust chat list returned HTTP 200. The previous bundle
+     remains available for rollback. Production routing is unchanged.
    - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
