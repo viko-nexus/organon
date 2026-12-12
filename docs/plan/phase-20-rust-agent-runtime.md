@@ -77,8 +77,10 @@ mid-turn.
      uses the Rust writer yet.
    - [x] Record text turn start, completion, interruption, and failure atomically in the Rust
      journal, 2026-12-12 ([#285](https://github.com/viko-nexus/organon/pull/285)). A front-door
-     fixture verifies the existing chat route can replay the prompt and reply. The release
-     does not activate Rust-owned production turns.
+     fixture verifies the existing chat route can replay the prompt and reply. Installed at
+     19:31 WITA: signature and both bundle hashes matched, LaunchServices reopened Organon
+     with one visible window, and the desktop API and Rust chat list returned HTTP 200.
+     The release does not activate Rust-owned production turns.
    - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
