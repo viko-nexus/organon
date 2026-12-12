@@ -177,7 +177,7 @@ of [phase 20](phase-20-rust-agent-runtime.md), its step 5)
 - Nothing changes on screen yet; the fallback still runs the old way until step 2.
 
 **B. Settings design**
-6. [ ] Greek icon set and settings shell: the style, the nav icons (Providers, Agents, Memory,
+6. [ ] (icons and the Agents group done 2026-12-12, [#264](https://github.com/viko-nexus/organon/pull/264); the row components come with the pages that use them, steps 7 and 8) Greek icon set and settings shell: the style, the nav icons (Providers, Agents, Memory,
    Skills), an **Agents** nav group, React versions of OpenBot's link group, link row, nav row,
    detail header and breadcrumb.
 7. [ ] Providers page: list (default provider, Connected / Other, search, status) and detail
@@ -215,5 +215,5 @@ Not planned: a per-agent memory layer (D-91 item 4); OpenBot's marketplace servi
 
 1. Agent settings: both, a side panel next to the chat and a Settings › Agents page.
 2. Greek icons: draw a first set for review first (draft in
-   [docs/brand](../brand/README.md#icons-draft-2026-12-12)).
+   [docs/brand](../brand/README.md#icons-approved-2026-12-12)).
 3. The memory review moves to the Rust host, and skill learning is built there.

@@ -3,7 +3,6 @@ import { msg } from "@lingui/core/macro";
 import type { ElementType } from "react";
 import {
 	HiOutlineAdjustmentsHorizontal,
-	HiOutlineArrowsRightLeft,
 	HiOutlineBeaker,
 	HiOutlineBell,
 	HiOutlineBuildingOffice2,
@@ -19,7 +18,6 @@ import {
 	HiOutlineFolder,
 	HiOutlineGlobeAlt,
 	HiOutlineKey,
-	HiOutlineLightBulb,
 	HiOutlineLockClosed,
 	HiOutlinePaintBrush,
 	HiOutlinePuzzlePiece,
@@ -30,6 +28,7 @@ import {
 	HiOutlineUserGroup,
 } from "react-icons/hi2";
 import { LuGitBranch, LuKeyboard, LuKeyRound, LuLink } from "react-icons/lu";
+import { greekIcon } from "renderer/components/icons/GreekIcon";
 import type { SettingsSection } from "renderer/stores/settings-state";
 import { CLOUD_ACCOUNT_SECTIONS } from "../settings-search";
 
@@ -142,15 +141,6 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				keywords: ["email", "gmail", "yahoo", "imap", "smtp"],
 			},
 			{
-				id: "/settings/memory",
-				section: "memory",
-				label: msg({
-					message: "Memory",
-				}),
-				icon: HiOutlineLightBulb,
-				keywords: ["memory", "remember", "learning", "hermes", "approve"],
-			},
-			{
 				id: "/settings/servers",
 				section: "servers",
 				label: msg({
@@ -170,12 +160,26 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				fullWidth: true,
 			},
 			{
+				id: "/settings/mobile",
+				section: "mobile",
+				label: msg({ message: "Mobile" }),
+				icon: HiOutlineDevicePhoneMobile,
+			},
+		],
+	},
+	// After OpenBot's settings: providers and what agents know, in one group (D-93).
+	{
+		label: msg({
+			message: "Agents",
+		}),
+		items: [
+			{
 				id: "/settings/providers",
 				section: "providers",
 				label: msg({
 					message: "Providers",
 				}),
-				icon: HiOutlineArrowsRightLeft,
+				icon: greekIcon("providers"),
 				keywords: [
 					"accounts",
 					"sign-in",
@@ -187,10 +191,13 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				fullWidth: true,
 			},
 			{
-				id: "/settings/mobile",
-				section: "mobile",
-				label: msg({ message: "Mobile" }),
-				icon: HiOutlineDevicePhoneMobile,
+				id: "/settings/memory",
+				section: "memory",
+				label: msg({
+					message: "Memory",
+				}),
+				icon: greekIcon("memory"),
+				keywords: ["memory", "remember", "learning", "hermes", "approve"],
 			},
 		],
 	},
