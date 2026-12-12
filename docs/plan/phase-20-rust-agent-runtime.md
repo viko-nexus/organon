@@ -75,9 +75,13 @@ mid-turn.
    - [ ] Reserve ownership on create and route plain-JSON tRPC and WebSocket by owner. Check the
      CLI session and pane-close paths that currently call Node directly. No production session
      uses the Rust writer yet.
-   - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and implement turn
-     and item journaling plus live streams. Fall back only before a Rust session is accepted;
-     never retry a Rust-owned mutation on Node.
+   - [x] Record text turn start, completion, interruption, and failure atomically in the Rust
+     journal, 2026-12-12 ([#285](https://github.com/viko-nexus/organon/pull/285)). A front-door
+     fixture verifies the existing chat route can replay the prompt and reply. The release
+     does not activate Rust-owned production turns.
+   - [ ] Reuse workspace and Antigravity launch settings, preserve approvals, and connect the
+     journal to the ACP process and live stream. Fall back only before a Rust session is
+     accepted; never retry a Rust-owned mutation on Node.
    - [ ] Verify two real Antigravity turns, reconnect, cancel, and Node fallback before cutover.
      The 2026-12-12 transport smoke returned `OK` on the first turn; the second hit the account
      quota despite returning `stopReason: end_turn`. This is not a two-turn pass.
