@@ -2519,6 +2519,9 @@ msgstr "變更你的隱私權相關設定"
 msgid "Changes"
 msgstr "更改"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "變更從現在起適用於為此代理開啟的聊天。"
+
 msgid "Changes open target"
 msgstr "變更檢視開啟位置"
 
@@ -2566,6 +2569,9 @@ msgstr "聊天服務"
 
 msgid "Chat session not found"
 msgstr "未找到聊天會話"
+
+msgid "Chat with an agent"
+msgstr "與代理聊天"
 
 msgid "Chats"
 msgstr "聊天"
@@ -13189,6 +13195,9 @@ msgstr "此代理程式無法在雲端工作區中執行"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "所選裝置上已不存在這個代理程式（它的代理程式可能被重置過）。在你選擇新的代理程式之前，執行都會失敗。"
+
+msgid "This agent no longer exists."
+msgstr "此代理已不存在。"
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "此代理僅顯示儲存在 Organon 中的聊天。"

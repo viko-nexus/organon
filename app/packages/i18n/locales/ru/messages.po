@@ -2519,6 +2519,9 @@ msgstr "Изменять настройки конфиденциальности
 msgid "Changes"
 msgstr "Изменения"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "Изменения действуют для чатов, открытых для этого агента с этого момента."
+
 msgid "Changes open target"
 msgstr "Куда открывать изменения"
 
@@ -2566,6 +2569,9 @@ msgstr "Сервисы чатов"
 
 msgid "Chat session not found"
 msgstr "Сессия чата не найдена"
+
+msgid "Chat with an agent"
+msgstr "Чат с агентом"
 
 msgid "Chats"
 msgstr "Чаты"
@@ -13189,6 +13195,9 @@ msgstr "Этот агент не может работать в облачной
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Этого агента больше нет на выбранном устройстве (возможно, его агенты были сброшены). Запуски будут падать, пока не выберете нового."
+
+msgid "This agent no longer exists."
+msgstr "Этого агента больше нет."
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "Этот агент показывает только чаты, сохранённые в Organon."

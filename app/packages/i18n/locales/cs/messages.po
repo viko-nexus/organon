@@ -2519,6 +2519,9 @@ msgstr "Měnit nastavení ochrany soukromí"
 msgid "Changes"
 msgstr "Změny"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "Změny platí pro chaty otevřené pro tohoto agenta od teď."
+
 msgid "Changes open target"
 msgstr "Cíl otevření změn"
 
@@ -2566,6 +2569,9 @@ msgstr "Chatovací služby"
 
 msgid "Chat session not found"
 msgstr "Relace chatu nenalezena"
+
+msgid "Chat with an agent"
+msgstr "Chat s agentem"
 
 msgid "Chats"
 msgstr "Chaty"
@@ -13189,6 +13195,9 @@ msgstr "Tento agent nemůže běžet v cloudovém pracovním prostoru"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Tento agent už na vybraném zařízení neexistuje (jeho agenti mohli být resetováni). Běhy budou selhávat, dokud nevyberete jiného."
+
+msgid "This agent no longer exists."
+msgstr "Tento agent už neexistuje."
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "Tento agent zobrazuje pouze chaty uložené v Organon."

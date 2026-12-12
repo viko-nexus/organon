@@ -15,10 +15,13 @@ import { toast } from "@organon/ui/sonner";
 import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
+import { AgentAvatar } from "renderer/routes/_authenticated/components/AgentAvatar";
+import { AgentPanel } from "renderer/routes/_authenticated/components/AgentPanel";
+import {
+	type AgentProfile,
+	useAgentProfiles,
+} from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { AgentAvatar } from "./components/AgentAvatar";
-import { AgentPanel } from "./components/AgentPanel";
-import { type AgentProfile, useAgentProfiles } from "./hooks/useAgentProfiles";
 
 const DEFAULT_ID = "default";
 

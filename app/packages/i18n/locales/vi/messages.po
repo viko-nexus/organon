@@ -2519,6 +2519,9 @@ msgstr "Thay đổi các tùy chọn cài đặt liên quan đến quyền riên
 msgid "Changes"
 msgstr "Thay đổi"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "Thay đổi áp dụng cho các cuộc trò chuyện mở cho tác nhân này từ bây giờ."
+
 msgid "Changes open target"
 msgstr "Vị trí mở thay đổi"
 
@@ -2566,6 +2569,9 @@ msgstr "Dịch vụ trò chuyện"
 
 msgid "Chat session not found"
 msgstr "Không tìm thấy phiên chat"
+
+msgid "Chat with an agent"
+msgstr "Trò chuyện với một tác nhân"
 
 msgid "Chats"
 msgstr "Cuộc trò chuyện"
@@ -13189,6 +13195,9 @@ msgstr "Agent này không thể chạy trong workspace cloud"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Agent này không còn tồn tại trên thiết bị đã chọn (agent trên đó có thể đã bị đặt lại). Các lần chạy sẽ thất bại cho đến khi bạn chọn agent khác."
+
+msgid "This agent no longer exists."
+msgstr "Tác nhân này không còn tồn tại."
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "Tác tử này chỉ hiển thị các cuộc trò chuyện được lưu trong Organon."

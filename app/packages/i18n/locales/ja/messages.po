@@ -2519,6 +2519,9 @@ msgstr "プライバシー関連の設定の変更"
 msgid "Changes"
 msgstr "変更"
 
+msgid "Changes apply to chats opened for this agent from now on."
+msgstr "変更は今後このエージェント用に開くチャットに適用されます。"
+
 msgid "Changes open target"
 msgstr "変更ビューの開き先"
 
@@ -2566,6 +2569,9 @@ msgstr "チャットサービス"
 
 msgid "Chat session not found"
 msgstr "チャットセッションが見つかりません"
+
+msgid "Chat with an agent"
+msgstr "エージェントとチャット"
 
 msgid "Chats"
 msgstr "チャット"
@@ -13189,6 +13195,9 @@ msgstr "このエージェントはクラウドワークスペースで実行で
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "選択したデバイスにこのエージェントは存在しません(エージェントがリセットされた可能性があります)。新しいエージェントを選ぶまで実行は失敗します。"
+
+msgid "This agent no longer exists."
+msgstr "このエージェントはもう存在しません。"
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "このエージェントは Organon に保存されたチャットのみ表示します。"
