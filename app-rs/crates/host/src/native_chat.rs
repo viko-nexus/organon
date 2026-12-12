@@ -21,7 +21,6 @@ use crate::{
 pub(crate) struct NativeChat {
     db: PathBuf,
     pub(crate) workspace: String,
-    cwd: PathBuf,
     command: PathBuf,
     args: Vec<String>,
     creates: Mutex<HashMap<String, Value>>,
@@ -77,17 +76,10 @@ async fn write<T: Send + 'static>(
 }
 
 impl NativeChat {
-    pub(crate) fn new(
-        db: PathBuf,
-        workspace: String,
-        cwd: PathBuf,
-        command: PathBuf,
-        args: Vec<String>,
-    ) -> Self {
+    pub(crate) fn new(db: PathBuf, workspace: String, command: PathBuf, args: Vec<String>) -> Self {
         Self {
             db,
             workspace,
-            cwd,
             command,
             args,
             creates: Mutex::default(),
@@ -117,8 +109,27 @@ impl NativeChat {
                     < MAX_SESSIONS,
             "Native chat acceptance limit reached"
         );
+        let db = self.db.clone();
+        let workspace = self.workspace.clone();
+        let cwd = tokio::task::spawn_blocking(move || {
+            let host = crate::db::open_read_only(&db)?;
+            let path: String = host
+                .query_row(
+                    "select worktree_path from workspaces where id = ?1",
+                    [&workspace],
+                    |row| row.get(0),
+                )
+                .context("Native chat workspace could not be read")?;
+            let cwd = PathBuf::from(path);
+            ensure!(
+                cwd.is_absolute() && cwd.is_dir(),
+                "Native chat workspace is not an existing absolute directory"
+            );
+            Ok::<_, anyhow::Error>(cwd)
+        })
+        .await??;
         let mut cmd = Command::new(&self.command);
-        cmd.args(&self.args).current_dir(&self.cwd);
+        cmd.args(&self.args).current_dir(&cwd);
         let acp = AcpStdio::spawn(&mut cmd)?;
         // Subscribe before session/new; options can arrive before its response.
         let mut startup_updates = acp.subscribe();
@@ -128,11 +139,7 @@ impl NativeChat {
             "Unsupported native ACP version"
         );
         let result = acp
-            .request(
-                "session/new",
-                json!({"cwd":self.cwd,"mcpServers":[]}),
-                START,
-            )
+            .request("session/new", json!({"cwd":cwd,"mcpServers":[]}), START)
             .await?;
         let agent_id = result["sessionId"]
             .as_str()

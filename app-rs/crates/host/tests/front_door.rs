@@ -194,6 +194,19 @@ fn chat_fixture() -> tempfile::TempDir {
     dir
 }
 
+fn register_chat_workspace(db: &std::path::Path, cwd: &std::path::Path) {
+    let conn = rusqlite::Connection::open(db).unwrap();
+    conn.execute_batch(
+        "create table workspaces (id text primary key, worktree_path text not null)",
+    )
+    .unwrap();
+    conn.execute(
+        "insert into workspaces values ('fixture', ?1)",
+        [cwd.to_str().unwrap()],
+    )
+    .unwrap();
+}
+
 #[tokio::test]
 async fn chat_get_items_uses_the_plain_json_batch_contract() {
     let dir = chat_fixture();
@@ -292,6 +305,13 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
     use std::time::Duration;
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
+    let cwd = dir
+        .path()
+        .canonicalize()
+        .unwrap()
+        .join("worktree \"quoted\" \\ path");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
     let original =
         spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
@@ -300,9 +320,12 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
     );
-    let addr = spawn(router_with_native_chat(door, "fixture".into(), dir.path().to_path_buf(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
+    let addr = spawn(router_with_native_chat(door, "fixture".into(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
 read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
-read -r new; printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"default","options":[{"value":"accept-edits","name":"Approve edits"}]}]}}'
+read -r new
+printf '%s\n' "$new" > child-started
+pwd -P > child-cwd
+printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"default","options":[{"value":"accept-edits","name":"Approve edits"}]}]}}'
 read -r mode; case "$mode" in *'"method":"session/set_config_option"'*'"sessionId":"native"'*'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
 printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits","name":"Approve edits"}]}]}}'
 read -r first
@@ -343,6 +366,12 @@ read -r closed || true
     let created: Value = serde_json::from_str(&response).unwrap();
     let id = created[0]["result"]["data"]["sessionId"].as_str().unwrap();
     assert!(id.starts_with("rust:"));
+    let frame: Value =
+        serde_json::from_slice(&std::fs::read(cwd.join("child-started")).unwrap()).unwrap();
+    assert_eq!(frame["params"]["cwd"], json!(&cwd));
+    let process_cwd = std::fs::read_to_string(cwd.join("child-cwd")).unwrap();
+    assert_eq!(process_cwd.strip_suffix('\n'), cwd.to_str());
+    assert!(!dir.path().join("child-started").exists());
     assert_eq!(call("createSession", create).await.1, response);
     let mixed = client
         .post(format!(
@@ -497,6 +526,7 @@ async fn unconfirmed_native_mode_falls_back_without_reserving_ownership() {
     use organon_next_host::front_door::router_with_native_chat;
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
+    register_chat_workspace(&db, dir.path());
     let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
         format!("http://{original}"),
@@ -504,7 +534,7 @@ async fn unconfirmed_native_mode_falls_back_without_reserving_ownership() {
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
     );
-    let host = spawn(router_with_native_chat(door, "fixture".into(), dir.path().into(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
+    let host = spawn(router_with_native_chat(door, "fixture".into(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
 read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
 read -r new; printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","configOptions":[{"configId":"mode","category":"mode","name":"Mode","currentValue":"default","options":[{"name":"Edit","options":[{"value":"accept-edits","name":"Approve edits"}]}]}]}}'
 read -r mode; case "$mode" in *'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
@@ -519,6 +549,66 @@ printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"configId":"m
     assert!(dir.path().join("mode-requested").is_file());
     let conn = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
     let owned: i64 = conn
+        .query_row(
+            "select count(*) from chat_sessions_local where session_id like 'rust:%'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(owned, 0);
+}
+
+#[tokio::test]
+async fn missing_native_worktree_falls_back_without_starting_a_child() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    register_chat_workspace(&db, &dir.path().join("gone"));
+    let original = spawn(
+        Router::new().fallback(|body: String| async move { (StatusCode::IM_A_TEAPOT, body) }),
+    )
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "fixture".into(),
+        "/bin/sh".into(),
+        vec![
+            "-c".into(),
+            ": > \"$1\"".into(),
+            "fixture".into(),
+            dir.path().join("launched").display().to_string(),
+        ],
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let body = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":"12345678-1234-4234-8234-123456789abc"}).to_string();
+    let host_db = rusqlite::Connection::open(&db).unwrap();
+    for missing_workspace in [false, true] {
+        if missing_workspace {
+            host_db
+                .execute("delete from workspaces where id = 'fixture'", [])
+                .unwrap();
+        }
+        let response = client
+            .post(format!("http://{host}/chat-v3/trpc/createSession"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(body.clone())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::IM_A_TEAPOT);
+        assert_eq!(response.text().await.unwrap(), body);
+        assert!(!dir.path().join("launched").exists());
+    }
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let owned: i64 = chat
         .query_row(
             "select count(*) from chat_sessions_local where session_id like 'rust:%'",
             [],
@@ -549,6 +639,7 @@ async fn native_launch_accepts_legacy_and_delayed_mode_options() {
     ] {
         let dir = chat_fixture();
         let db = dir.path().join("host.db");
+        register_chat_workspace(&db, dir.path());
         let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
         let door = FrontDoor::new(
             format!("http://{original}"),
@@ -571,7 +662,6 @@ read -r closed || true
         let host = spawn(router_with_native_chat(
             door,
             "fixture".into(),
-            dir.path().into(),
             "/bin/sh".into(),
             vec!["-eu".into(), "-c".into(), script],
         ))
@@ -611,6 +701,7 @@ async fn real_antigravity_two_turns_through_native_routes() {
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
     let work = tempfile::tempdir().unwrap();
+    register_chat_workspace(&db, work.path());
     let command = PathBuf::from(
         std::env::var_os("TEST_AGY_BIN").expect("set TEST_AGY_BIN to the installed agy binary"),
     );
@@ -625,7 +716,6 @@ async fn real_antigravity_two_turns_through_native_routes() {
     let host = spawn(router_with_native_chat(
         door,
         "fixture".into(),
-        work.path().into(),
         command,
         vec!["acp".into()],
     ))

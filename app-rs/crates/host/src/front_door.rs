@@ -157,11 +157,10 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
 }
 
 /// Acceptance harness: only new plain-text Antigravity chats in one explicitly supplied
-/// workspace are eligible. The production router does not install these handlers.
+/// registered workspace are eligible. The production router does not install these handlers.
 pub fn router_with_native_chat(
     door: Arc<FrontDoor>,
     workspace: String,
-    cwd: std::path::PathBuf,
     command: std::path::PathBuf,
     args: Vec<String>,
 ) -> Router {
@@ -169,7 +168,7 @@ pub fn router_with_native_chat(
         return router(door);
     };
     let native = Arc::new(crate::native_chat::NativeChat::new(
-        db, workspace, cwd, command, args,
+        db, workspace, command, args,
     ));
     Router::new()
         .route("/next/stats", get(stats))
