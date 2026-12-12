@@ -306,6 +306,8 @@ fn id_of(input: &Map<String, Value>) -> Option<String> {
         .map(str::to_owned)
 }
 
+// shortcut: without the table (migration 0044 not applied) every call goes to host-service,
+// which refuses; host-service then fails its own start on the same migration anyway.
 pub async fn list(ctx: Ctx) -> Answer {
     let listed = read_db(&ctx, list_all).await;
     answer(listed.map(Outcome::Value), "agentProfiles.list")
