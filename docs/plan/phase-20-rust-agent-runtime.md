@@ -41,14 +41,20 @@ mid-turn.
    then the Claude translator; measure memory against today's runtime. Decide whether the
    `agent-client-protocol` crate is used or the messages are written by hand. Done 2026-12-12
    ([`1db24f444`](https://github.com/viko-nexus/organon/commit/1db24f444), [D-99](../product/decisions.md#d-99--2026-12-12--the-rust-acp-client-is-hand-written-json-rpc-over-tokio-not-the-agent-client-protocol-crate)).
-2. [ ] **Read side.** `chat.db` reads: session lists, history, the stream replay of a closed
+2. [x] **Read side.** `chat.db` reads: session lists, history, and stream replay of a closed
    session. The local implementation reads a SQLite snapshot without creating or migrating the
-   database. Node initializes the chat runtime, supplies live metadata, and subscribes from the last Rust replay cursor so a
-   settling or resumed chat can still publish. Unsupported calls and replay resets stay with Node.
+   database. Node initializes the chat runtime, supplies live metadata, and subscribes from the
+   last Rust replay cursor so a settling or resumed chat can still publish. Unsupported calls
+   and replay resets stay with Node.
    - [x] Implementation and fixture verification, 2026-12-12 ([#277](https://github.com/viko-nexus/organon/pull/277)).
      The tRPC differential test matched all six responses. The independent review attempt was
      rate-limited; the local review covered startup recovery, authentication, and replay bounds.
-   - [ ] Install, verify the running build, and compare its resource journal to the previous build.
+   - [x] Installed and verified 2026-12-12 ([build #277](https://github.com/viko-nexus/organon/pull/277)).
+     Signature and bundled hashes matched. The desktop API, Rust session list and history reads,
+     and closed-session WebSocket replay passed. No visual UI check was run.
+   - [x] Resource snapshot comparison: desktop main 271 to 274 MB and Node host 195 to 164 MB
+     (resource journal, 09:39:38 and 10:11:32 UTC); Rust host RSS 15.7 to 52.8 MiB (`ps`).
+     These snapshots reflect different workloads and do not establish a performance trend.
 3. [ ] **New sessions in Rust** for the native-ACP agents (Gemini, OpenCode, Antigravity): launch,
    prompt, stream, cancel, close, with host-service still serving the others.
 4. [ ] **Claude, Codex and Pi** through their translators.
