@@ -17,12 +17,11 @@ export function MoveNotices({ moves }: { moves: readonly ChatMove[] }) {
 			className="shrink-0 py-1"
 		>
 			{moves.slice(-SHOWN).map((move, index) => {
+				const position = Math.max(moves.length - SHOWN, 0) + index;
 				const { to } = move;
 				return (
 					<li
-						// Moves are only appended, so the position is stable.
-						// biome-ignore lint/suspicious/noArrayIndexKey: append-only list
-						key={index}
+						key={`${position}-${move.at ?? ""}-${move.to}`}
 						className="flex justify-center gap-2 px-4 py-0.5 text-center text-xs text-muted-foreground"
 					>
 						<span>

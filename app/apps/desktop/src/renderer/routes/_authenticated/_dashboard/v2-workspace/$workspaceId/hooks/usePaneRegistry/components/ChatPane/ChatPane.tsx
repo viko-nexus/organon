@@ -200,9 +200,10 @@ export function ChatPane({
 				ctx.actions.updateData(latest.current);
 			}}
 			onMoved={(move) => {
-				const { lastMove: _older, ...rest } = latest.current;
+				// lastMove stays for builds that read only it.
 				latest.current = {
-					...rest,
+					...latest.current,
+					lastMove: move,
 					moves: withMove(paneMoves(latest.current), move, Date.now()),
 				};
 				ctx.actions.updateData(latest.current);
