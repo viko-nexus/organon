@@ -1,1 +1,0 @@
-export { PropertyRow } from "./PropertyRow";

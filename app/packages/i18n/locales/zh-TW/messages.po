@@ -72,9 +72,6 @@ msgstr "（{aliveCount}個執行中）"
 msgid "(Coming Soon)"
 msgstr "（即將推出）"
 
-msgid "(edited)"
-msgstr "（已編輯）"
-
 msgid "(no output)"
 msgstr "（無輸出）"
 
@@ -222,11 +219,6 @@ msgstr "{0, plural, one {評論將傳送給此代理程式} other {評論將傳�
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {無法刪除#個工作區} other {無法刪除#個工作區}}"
 
-#. placeholder {0}: issues.length
-#. placeholder {0}: tasks.length
-msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
-msgstr "{0, plural, one {正在建立#個工作區...} other {正在建立#個工作區...}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {永久刪除 # 個自動化？} other {永久刪除 # 個自動化？}}"
@@ -259,10 +251,6 @@ msgstr "{0, plural, one {關閉#個埠失敗} other {關閉#個埠失敗}}"
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {其中 # 個自動化將移到「無群組」。自動化本身會保留。} other {其中 # 個自動化將移到「無群組」。自動化本身會保留。}}"
 
-#. placeholder {0}: issues.length
-msgid "{0, plural, one {Linear issue} other {Linear issues}}"
-msgstr "{0, plural, one {Linear議題} other {Linear議題}}"
-
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
 msgstr "{0, plural, one {把選中的#個工作區移動到群組} other {把選中的#個工作區移動到群組}}"
@@ -282,11 +270,6 @@ msgstr "{0, plural, one {已恢復 # 個自動化。已暫停的仍保持暫停�
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {已恢復 # 個自動化} other {已恢復 # 個自動化}}"
-
-#. placeholder {0}: issues.length
-#. placeholder {0}: tasks.length
-msgid "{0, plural, one {Run # Workspace} other {Run # Workspaces}}"
-msgstr "{0, plural, one {執行#個工作區} other {執行#個工作區}}"
 
 #. placeholder {0}: mine.length
 msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
@@ -397,10 +380,6 @@ msgstr "{1}項檢查中有{0}項失敗"
 msgid "{0} of {1} checks running"
 msgstr "{1}項檢查中有{0}項在執行"
 
-#. placeholder {0}: issues.length
-msgid "{0} of {totalCount}"
-msgstr "{0}/{totalCount}"
-
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
 msgstr "{0}選項"
@@ -452,69 +431,6 @@ msgstr "佔全部token的{0}% · {1}個token"
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "佔總費用的{0}% · {1}個token · * 按API標價計算"
-
-msgid "{actor} added the label {label}"
-msgstr "{actor} 新增了標籤 {label}"
-
-msgid "{actor} added the task to {to}"
-msgstr "{actor} 將任務新增到 {to}"
-
-msgid "{actor} assigned the task to {to}"
-msgstr "{actor} 將任務指派給 {to}"
-
-msgid "{actor} assigned themselves"
-msgstr "{actor} 將任務指派給自己"
-
-msgid "{actor} changed the priority from {from} to {to}"
-msgstr "{actor} 將優先順序從 {from} 改為 {to}"
-
-msgid "{actor} cleared the status"
-msgstr "{actor} 清除了狀態"
-
-msgid "{actor} created the task"
-msgstr "{actor} 建立了任務"
-
-msgid "{actor} edited the description"
-msgstr "{actor} 編輯了描述"
-
-msgid "{actor} linked the workspace {workspace}"
-msgstr "{actor} 關聯了工作區 {workspace}"
-
-msgid "{actor} moved the task from {from} to {to}"
-msgstr "{actor} 將任務從 {from} 移到 {to}"
-
-msgid "{actor} removed the assignee"
-msgstr "{actor} 移除了負責人"
-
-msgid "{actor} removed the channel"
-msgstr "{actor} 移除了頻道"
-
-msgid "{actor} removed the label {label}"
-msgstr "{actor} 移除了標籤 {label}"
-
-msgid "{actor} removed the priority"
-msgstr "{actor} 移除了優先順序"
-
-msgid "{actor} removed the project"
-msgstr "{actor} 移除了專案"
-
-msgid "{actor} removed the task from {from}"
-msgstr "{actor} 將任務從 {from} 中移除"
-
-msgid "{actor} renamed the task to {title}"
-msgstr "{actor} 將任務重新命名為 {title}"
-
-msgid "{actor} set the priority to {to}"
-msgstr "{actor} 將優先順序設為 {to}"
-
-msgid "{actor} set the status to {to}"
-msgstr "{actor} 將狀態設為 {to}"
-
-msgid "{actor} unassigned {from}"
-msgstr "{actor} 取消了 {from} 的指派"
-
-msgid "{actor} unlinked the workspace {workspace}"
-msgstr "{actor} 取消關聯工作區 {workspace}"
 
 msgid "{actual} so far · ~{projected} projected"
 msgstr "目前{actual} · 預計約{projected}"
@@ -582,9 +498,6 @@ msgstr "{count, plural, other {將 # 個拉取請求加入合併佇列?}}"
 
 msgid "{count, plural, one {added a commit} other {added # commits}}"
 msgstr "{count, plural, one {新增了#個提交} other {新增了#個提交}}"
-
-msgid "{count, plural, one {Created # workspace} other {Created # workspaces}}"
-msgstr "{count, plural, one {已建立#個工作區} other {已建立#個工作區}}"
 
 msgid "{count, plural, one {Delete # Workspace} other {Delete # Workspaces}}"
 msgstr "{count, plural, one {刪除#個工作區} other {刪除#個工作區}}"
@@ -989,9 +902,6 @@ msgstr "{toolName}已中斷"
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#項檢查全部通過} other {#項檢查全部通過}}"
 
-msgid "{totalCount, plural, one {GitHub issue} other {GitHub issues}}"
-msgstr "{totalCount, plural, one {GitHub議題} other {GitHub議題}}"
-
 msgid "{totalImported, plural, one {Imported # custom theme} other {Imported # custom themes}}"
 msgstr "{totalImported, plural, one {已匯入#個自訂主題} other {已匯入#個自訂主題}}"
 
@@ -1314,10 +1224,6 @@ msgstr "新增"
 msgid "Add {0} account"
 msgstr "新增{0}帳戶"
 
-#. placeholder {0}: issue.identifier
-msgid "Add {0} to workspace"
-msgstr "將{0}新增到工作區"
-
 msgid "Add {localizedName}?"
 msgstr "要新增「{localizedName}」嗎？"
 
@@ -1327,26 +1233,17 @@ msgstr "新增 {name}"
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "將 #{prNumber} 加入合併佇列?"
 
-msgid "Add a description…"
-msgstr "新增描述…"
-
 msgid "Add a filter"
 msgstr "新增篩選條件"
 
 msgid "Add a lifecycle run script in Project Settings or mark a terminal script as the workspace run."
 msgstr "在專案設定中新增生命週期執行指令碼，或將某個終端指令碼標記為工作區執行命令。"
 
-msgid "Add a project to see GitHub issues."
-msgstr "新增專案以檢視GitHub議題。"
-
 msgid "Add a project to see pull requests."
 msgstr "新增一個專案來檢視拉取請求。"
 
 msgid "Add a service"
 msgstr "新增服務"
-
-msgid "Add a short summary…"
-msgstr "新增簡短摘要…"
 
 msgid "Add account"
 msgstr "新增帳戶"
@@ -1362,9 +1259,6 @@ msgstr "新增代理程式"
 
 msgid "Add an email account"
 msgstr "新增電子郵件帳號"
-
-msgid "Add an environment in Settings before creating a cloud workspace"
-msgstr "建立雲端工作區前，請先在設定中新增環境"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "連接其他帳號，或中斷不再使用的帳號。"
@@ -1395,13 +1289,6 @@ msgstr "新增檔案、應用等（@）"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "新增 Gmail、Yahoo 或你自有網域的電子郵件。Organon 會在背景檢查新郵件，不必一直開著網頁。"
-
-#. placeholder {0}: issue.issueNumber
-msgid "Add issue #{0} to workspace"
-msgstr "將議題#{0}新增到工作區"
-
-msgid "Add label"
-msgstr "新增標籤"
 
 msgid "Add listening agent"
 msgstr "新增監聽代理"
@@ -1481,14 +1368,8 @@ msgstr "加入最愛"
 msgid "Add to merge queue"
 msgstr "加入合併佇列"
 
-msgid "Add to project"
-msgstr "新增至專案"
-
 msgid "Add to queue"
 msgstr "加入佇列"
-
-msgid "Add to workspace"
-msgstr "新增到工作區"
 
 msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
 msgstr "新增 WhatsApp、Telegram 或 Google Chat。每個服務都會開啟其網頁版，像在瀏覽器中一樣只需登入一次。"
@@ -1626,9 +1507,6 @@ msgstr "{0}項檢查全部通過"
 msgid "All {versionCount} versions and their content are removed. Anyone with the link loses access."
 msgstr "全部{versionCount}個版本及其內容都會被移除。持有連結的人將失去存取權限。"
 
-msgid "All assignees"
-msgstr "全部負責人"
-
 msgid "All authors"
 msgstr "所有作者"
 
@@ -1662,9 +1540,6 @@ msgstr "全部在目前分頁（分屏窗格）"
 
 msgid "All inboxes"
 msgstr "所有收件匣"
-
-msgid "All labels"
-msgstr "所有標籤"
 
 msgid "All mail"
 msgstr "所有郵件"
@@ -1717,9 +1592,6 @@ msgstr "升級過程中所有會話都已保留。"
 msgid "All sessions were closed and a fresh daemon is running."
 msgstr "所有會話已關閉，全新的守護程式正在執行。"
 
-msgid "All tasks"
-msgstr "全部任務"
-
 msgid "All teams"
 msgstr "所有團隊"
 
@@ -1764,9 +1636,6 @@ msgstr "已移轉到另一個組織。切換到該組織即可查看此專案。
 
 msgid "Already brought over to another organization. Switch to it to see this workspace."
 msgstr "已移轉到另一個組織。切換到該組織即可查看此工作區。"
-
-msgid "Already in tasks"
-msgstr "已在任務中"
 
 msgid "Also delete local branch"
 msgstr "同時刪除本地分支"
@@ -2037,15 +1906,6 @@ msgstr "編輯和執行指令前詢問"
 msgid "Asks only for risky actions"
 msgstr "僅在有風險時詢問"
 
-msgid "Assign to…"
-msgstr "指派給…"
-
-msgid "Assigned to me"
-msgstr "指派給我"
-
-msgid "Assignee"
-msgstr "負責人"
-
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "每月最多加值 {AUTO_TOPUP_MONTHLY_LIMIT} 次，即每月最多 {monthlyMax}。"
 
@@ -2207,14 +2067,8 @@ msgstr "返回自動化"
 msgid "Back to current"
 msgstr "返回目前版本"
 
-msgid "Back to GitHub issues"
-msgstr "返回GitHub議題"
-
 msgid "Back to its repository's folder"
 msgstr "移回其儲存庫所在的資料夾"
-
-msgid "Back to Linear"
-msgstr "返回Linear"
 
 msgid "Back to main chat"
 msgstr "返回主聊天"
@@ -2230,9 +2084,6 @@ msgstr "背景處理程序"
 
 msgid "Background terminal memory"
 msgstr "背景終端記憶體"
-
-msgid "Backlog"
-msgstr "待規劃"
 
 msgid "Bar"
 msgstr "豎線"
@@ -2315,9 +2166,6 @@ msgstr "藍色"
 
 msgid "Board"
 msgstr "看板"
-
-msgid "Board view"
-msgstr "看板檢視"
 
 msgid "Bold"
 msgstr "粗體"
@@ -2449,10 +2297,6 @@ msgstr "以 {total} 購買"
 msgid "Buy GB-hours"
 msgstr "購買 GB 小時"
 
-#. placeholder {0}: data.author
-msgid "by {0}"
-msgstr "作者：{0}"
-
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "登入即表示你同意我們的<0>服務條款</0>和<1>隱私政策</1>"
 
@@ -2537,10 +2381,6 @@ msgstr "取消自動繼續"
 msgid "Canceled"
 msgstr "已取消"
 
-msgctxt "project state"
-msgid "Canceled"
-msgstr "已取消"
-
 msgid "Canceling..."
 msgstr "正在取消..."
 
@@ -2599,9 +2439,6 @@ msgstr "思維鏈"
 msgid "Change"
 msgstr "修改"
 
-msgid "Change assignee"
-msgstr "變更負責人"
-
 msgid "Change avatar"
 msgstr "更換頭像"
 
@@ -2610,9 +2447,6 @@ msgstr "更改位置"
 
 msgid "Change model"
 msgstr "更換模型"
-
-msgid "Change or add labels…"
-msgstr "變更或新增標籤…"
 
 msgid "Change organization logo"
 msgstr "更改組織logo"
@@ -2625,9 +2459,6 @@ msgstr "變更密碼"
 
 msgid "Change preview"
 msgstr "變更預覽"
-
-msgid "Change priority"
-msgstr "變更優先順序"
 
 msgid "Change project icon and color"
 msgstr "更改專案圖示和顏色"
@@ -2643,10 +2474,6 @@ msgstr "變更伺服器"
 
 msgid "Change state"
 msgstr "變更狀態"
-
-#. placeholder {0}: issue.state.name
-msgid "Change status from {0}"
-msgstr "變更狀態（目前：{0}）"
 
 #. placeholder {0}: organizationRoleName(role)
 msgid "Change to {0}"
@@ -2752,15 +2579,6 @@ msgctxt "pull request status"
 msgid "Checking"
 msgstr "檢查中"
 
-msgid "Checking agents…"
-msgstr "正在檢查代理程式…"
-
-msgid "Checking environments…"
-msgstr "正在檢查環境…"
-
-msgid "Checking host…"
-msgstr "正在檢查主機…"
-
 msgid "Checking MCP servers…"
 msgstr "正在檢查MCP伺服器…"
 
@@ -2808,9 +2626,6 @@ msgstr "選擇父目錄"
 
 msgid "Choose a photo for {email}"
 msgstr "為 {email} 選擇相片"
-
-msgid "Choose a project from GitHub issues before opening an issue."
-msgstr "開啟議題前，請先在GitHub議題中選擇一個專案。"
 
 msgid "Choose a project to search its issues"
 msgstr "選擇一個專案以搜尋其議題"
@@ -2877,9 +2692,6 @@ msgstr "清除瀏覽資料"
 
 msgid "Clear data"
 msgstr "清除資料"
-
-msgid "Clear date"
-msgstr "清除日期"
 
 msgid "Clear filter"
 msgstr "清除篩選"
@@ -3212,9 +3024,6 @@ msgstr "僅指令"
 msgid "Comment"
 msgstr "評論"
 
-msgid "Comment actions"
-msgstr "留言操作"
-
 msgid "Comment not found"
 msgstr "未找到評論"
 
@@ -3260,10 +3069,6 @@ msgstr "對比"
 
 msgid "Completed"
 msgstr "完成時間"
-
-msgctxt "project state"
-msgid "Completed"
-msgstr "已完成"
 
 msgid "Config file contents"
 msgstr "設定檔內容"
@@ -3342,9 +3147,6 @@ msgstr "在設定中連接 GitHub，以你自己的身分處理拉取請求"
 msgid "Connect GitHub to see review comments as yourself."
 msgstr "連接 GitHub，以你自己的身分查看審查留言。"
 
-msgid "Connect Linear"
-msgstr "連線Linear"
-
 msgid "Connect repos and sync pull requests."
 msgstr "連線儲存庫並同步拉取請求。"
 
@@ -3360,9 +3162,6 @@ msgstr "連結你的 GitHub 帳號才能新增存放庫；同步會使用你的�
 
 msgid "Connect your Linear account before tracking tasks in Linear."
 msgstr "請先連接你的 Linear 帳戶，再於 Linear 中管理任務。"
-
-msgid "Connect your Linear account to browse, update and start work on Linear issues from Organon."
-msgstr "連結你的Linear帳號後，即可在Organon中瀏覽、更新Linear議題並開始工作。"
 
 msgid "Connect your Linear account to use Linear here."
 msgstr "連結你的Linear帳號即可在此使用Linear。"
@@ -3585,9 +3384,6 @@ msgstr "複製錯誤詳情"
 msgid "Copy failed"
 msgstr "複製失敗"
 
-msgid "Copy ID"
-msgstr "複製ID"
-
 msgid "Copy image"
 msgstr "複製圖片"
 
@@ -3646,9 +3442,6 @@ msgstr "拷貝螢幕共享位址"
 msgid "Copy summary"
 msgstr "複製摘要"
 
-msgid "Copy task ID"
-msgstr "複製任務 ID"
-
 msgid "Copy terminal ID"
 msgstr "複製終端ID"
 
@@ -3657,9 +3450,6 @@ msgstr "將工作區路徑複製到剪貼簿"
 
 msgid "Copy this session as a prompt to paste into another agent"
 msgstr "將此工作階段複製為可貼給其他代理的提示"
-
-msgid "Copy Title"
-msgstr "複製標題"
 
 msgid "Copy URL"
 msgstr "複製URL"
@@ -4071,9 +3861,6 @@ msgstr "儲存失敗"
 msgid "Couldn't save edits"
 msgstr "無法儲存編輯"
 
-msgid "Couldn't save the change"
-msgstr "無法儲存變更"
-
 msgid "Couldn't save the instructions for Claude"
 msgstr "無法儲存給 Claude 的指示"
 
@@ -4173,23 +3960,11 @@ msgstr "CPU：已使用 {cpu}"
 msgid "Create"
 msgstr "建立"
 
-msgid "Create \"{newLabel}\""
-msgstr "建立「{newLabel}」"
-
 msgid "Create a new API key for external integrations like Claude Desktop or Claude Code."
 msgstr "為Claude Desktop或Claude Code等外部整合建立新的API金鑰。"
 
-msgid "Create a new issue in Linear."
-msgstr "在Linear中建立新議題。"
-
 msgid "Create a new project by cloning a repository or local path."
 msgstr "通過克隆儲存庫或本地路徑來建立新專案。"
-
-msgid "Create a new task from the desktop tasks view."
-msgstr "在桌面端任務檢視中建立新任務。"
-
-msgid "Create a project to group tasks and cloud workspaces."
-msgstr "建立專案，將任務與雲端工作區歸在一起。"
 
 msgid "Create a team"
 msgstr "建立團隊"
@@ -4205,12 +3980,6 @@ msgstr "建立失敗：{message}"
 
 msgid "Create group <0>\"{name}\"</0>"
 msgstr "建立群組<0>「{name}」</0>"
-
-msgid "Create issue"
-msgstr "建立議題"
-
-msgid "Create Linear issue"
-msgstr "建立Linear議題"
 
 msgid "Create new group"
 msgstr "建立新群組"
@@ -4228,26 +3997,11 @@ msgstr "建立PR"
 msgid "Create PR failed: {0}"
 msgstr "建立PR失敗：{0}"
 
-msgid "Create project"
-msgstr "建立專案"
-
-msgid "Create project \"{newName}\""
-msgstr "建立專案「{newName}」"
-
-msgid "Create project…"
-msgstr "建立專案…"
-
 msgid "Create pull request"
 msgstr "建立拉取請求"
 
 msgid "Create stack"
 msgstr "建立堆疊"
-
-msgid "Create task"
-msgstr "建立任務"
-
-msgid "Create Task"
-msgstr "建立任務"
 
 msgid "Create team"
 msgstr "建立團隊"
@@ -4274,18 +4028,10 @@ msgctxt "file change"
 msgid "Created"
 msgstr "已建立"
 
-#. placeholder {0}: issue.identifier
-#. placeholder {0}: result.task.slug
-msgid "Created {0}"
-msgstr "已建立{0}"
-
 #. placeholder {0}: formatDate(key.createdAt)
 #. placeholder {1}: formatDate(key.lastRequest)
 msgid "Created {0} · Last used {1}"
 msgstr "創建於{0} · 最後使用{1}"
-
-msgid "Created {createdAgo}"
-msgstr "建立於{createdAgo}"
 
 msgid "Created {createdAtLabel}"
 msgstr "創建於{createdAtLabel}"
@@ -4293,17 +4039,11 @@ msgstr "創建於{createdAtLabel}"
 msgid "Created {createdAtLabel} by {creatorLabel}"
 msgstr "由{creatorLabel}創建於{createdAtLabel}"
 
-msgid "Created {createdDate}"
-msgstr "創建於{createdDate}"
-
 msgid "Created {createdDirs} folders in {where}"
 msgstr "已在{where}建立{createdDirs}個資料夾"
 
 msgid "Created 1 folder in {where}"
 msgstr "已在{where}建立1個資料夾"
-
-msgid "Created by <0/> · {createdAgo}"
-msgstr "建立者 <0/> · {createdAgo}"
 
 msgid "Created team \"{trimmedName}\""
 msgstr "已建立團隊「{trimmedName}」"
@@ -4594,12 +4334,6 @@ msgstr "刪除團隊"
 msgid "Delete this"
 msgstr "刪除這裡"
 
-msgid "Delete this comment?"
-msgstr "刪除此留言？"
-
-msgid "Delete this task?"
-msgstr "刪除此任務？"
-
 msgid "Delete this view?"
 msgstr "要刪除此檢視嗎？"
 
@@ -4665,9 +4399,6 @@ msgstr "已刪除或不可用，請另選一個"
 
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "已刪除的專案可在 30 天內還原，連同一起刪除的工作區。之後將被移除；儲存庫資料夾和有未提交變更的工作樹會保留在磁碟上。"
-
-msgid "Deleted user"
-msgstr "已刪除的使用者"
 
 msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
 msgstr "工作區已刪除，但側邊欄沒能更新完"
@@ -5117,9 +4848,6 @@ msgstr "編輯執行指令碼"
 msgid "Edit script"
 msgstr "編輯指令碼"
 
-msgid "Edit your comment…"
-msgstr "編輯你的留言…"
-
 msgid "Edited"
 msgstr "已編輯"
 
@@ -5518,17 +5246,11 @@ msgstr "建立自動化失敗"
 msgid "Failed to create item"
 msgstr "建立項失敗"
 
-msgid "Failed to create Linear issue"
-msgstr "無法建立Linear議題"
-
 msgid "Failed to create organization"
 msgstr "建立組織失敗"
 
 msgid "Failed to create page"
 msgstr "建立頁面失敗"
-
-msgid "Failed to create task"
-msgstr "建立任務失敗"
 
 msgid "Failed to create team"
 msgstr "建立團隊失敗"
@@ -5929,9 +5651,6 @@ msgstr "篩選工作區…"
 msgid "Filter, or type a skill name to add"
 msgstr "篩選，或輸入要新增的技能名稱"
 
-msgid "Filter…"
-msgstr "篩選…"
-
 msgid "Filters"
 msgstr "篩選"
 
@@ -5941,14 +5660,8 @@ msgstr "篩選，{activeFilterCount}項生效"
 msgid "Find"
 msgstr "尋找"
 
-msgid "Find a person…"
-msgstr "尋找成員…"
-
 msgid "Find a small bug and fix it…"
 msgstr "找一個小bug並修好它…"
-
-msgid "Find a team…"
-msgstr "尋找團隊…"
 
 msgid "Find and fix a small bug"
 msgstr "找一個小bug並修好"
@@ -6649,9 +6362,6 @@ msgstr "我已登入"
 msgid "Icon"
 msgstr "圖示"
 
-msgid "Icons"
-msgstr "圖示"
-
 msgid "ID"
 msgstr "ID"
 
@@ -6757,9 +6467,6 @@ msgstr "從其他瀏覽器匯入設定"
 msgid "import the project"
 msgstr "匯入專案"
 
-msgid "Import to tasks"
-msgstr "匯入到任務"
-
 msgid "Import untracked worktrees"
 msgstr "匯入未追蹤的worktree"
 
@@ -6783,12 +6490,6 @@ msgstr "已匯入{0}個worktree中的{imported}個：{1}"
 msgid "Imported {joinedMessages}"
 msgstr "已匯入{joinedMessages}"
 
-msgid "Imported from Linear"
-msgstr "從 Linear 匯入"
-
-msgid "Imported to tasks"
-msgstr "已匯入到任務"
-
 msgid "Importing..."
 msgstr "正在匯入..."
 
@@ -6811,10 +6512,6 @@ msgstr "在 Apple 的視窗中按一下「安裝」。需要幾分鐘，完成�
 msgid "In manual mode, Organon doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
 msgstr "在手動模式下，Organon 不會為此代理程式登入。請讓你的腳本重新登入後繼續，或在代理程式設定中關閉手動模式。"
 
-msgid "In progress"
-msgstr "進行中"
-
-msgctxt "project state"
 msgid "In progress"
 msgstr "進行中"
 
@@ -6998,20 +6695,8 @@ msgstr "已登入。"
 msgid "Issue"
 msgstr "議題"
 
-msgid "Issue not found."
-msgstr "未找到議題。"
-
-msgid "Issue title"
-msgstr "議題標題"
-
-msgid "Issue URL must match {repoMismatch}."
-msgstr "議題URL必須匹配{repoMismatch}。"
-
 msgid "It can:"
 msgstr "它可以："
-
-msgid "It can't be brought back."
-msgstr "刪除後無法復原。"
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "將你的「{profileName}」設定檔中的 Cookie 複製到應用程式內建瀏覽器中。之後代理程式可以在你已登入的網站上執行操作。"
@@ -7028,9 +6713,6 @@ msgstr "要合併，它必須重新加入佇列並通過檢查。"
 msgid "Italic"
 msgstr "斜體"
 
-msgid "Its comments and history go with it."
-msgstr "其留言和歷史記錄也會一併刪除。"
-
 msgid "Its connected accounts were disconnected."
 msgstr "其已連接的帳號已中斷連線。"
 
@@ -7039,9 +6721,6 @@ msgstr "獨立的分支和檔案副本"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "同步完成後，其外掛會顯示出來。"
-
-msgid "Its replies go with it."
-msgstr "其回覆也會一併刪除。"
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "在它重啟之前，其工作區和終端都不可用，請使用Organon托盤選單 > 主機服務 > 重啟。"
@@ -7148,13 +6827,6 @@ msgstr "知識"
 msgid "Label"
 msgstr "名稱"
 
-msgctxt "task label filter"
-msgid "Label"
-msgstr "標籤"
-
-msgid "Labels"
-msgstr "標籤"
-
 msgid "Language"
 msgstr "語言"
 
@@ -7234,20 +6906,11 @@ msgstr "每當開啟新的終端分頁時啟動此終端指令碼。"
 msgid "Layout"
 msgstr "佈局"
 
-msgid "Lead"
-msgstr "負責人"
-
 msgid "Leaf"
 msgstr "葉子"
 
 msgid "Leave a comment"
 msgstr "留下留言"
-
-msgid "Leave a comment…"
-msgstr "留下評論…"
-
-msgid "Leave a reply…"
-msgstr "寫回覆…"
 
 msgid "Leave and delete"
 msgstr "退出並刪除"
@@ -7368,9 +7031,6 @@ msgstr "Linear整合"
 msgid "Linear is limiting requests. Try again in a few minutes."
 msgstr "Linear正在限制請求，請幾分鐘後再試。"
 
-msgid "Linear issues"
-msgstr "Linear議題"
-
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
 #. placeholder {1}: m.endLine
@@ -7392,12 +7052,6 @@ msgstr "Link by Stripe"
 
 msgid "Link copied"
 msgstr "連結已複製"
-
-msgid "Link task"
-msgstr "關聯任務"
-
-msgid "Linked {slug} to workspace"
-msgstr "已將{slug}關聯到工作區"
 
 msgid "Links in Mail and Messages"
 msgstr "郵件和訊息中的連結"
@@ -7500,26 +7154,11 @@ msgstr "正在載入 GitHub 詳細資料"
 msgid "Loading groups…"
 msgstr "正在載入群組…"
 
-msgid "Loading issue…"
-msgstr "正在載入議題…"
-
-msgid "Loading issues…"
-msgstr "正在載入議題…"
-
 msgid "Loading link preview"
 msgstr "正在載入連結預覽"
 
-msgid "Loading members..."
-msgstr "正在載入成員..."
-
 msgid "Loading more..."
 msgstr "正在載入更多..."
-
-msgid "Loading more…"
-msgstr "正在載入更多…"
-
-msgid "Loading project…"
-msgstr "正在載入專案…"
 
 msgid "Loading projects…"
 msgstr "正在載入專案…"
@@ -7965,12 +7604,6 @@ msgstr "我的"
 msgid "Minimal reasoning effort"
 msgstr "最少的推理投入"
 
-msgid "Minimize"
-msgstr "最小化"
-
-msgid "Minimize GitHub issues"
-msgstr "最小化GitHub議題"
-
 msgid "Minimum contrast"
 msgstr "最小對比度"
 
@@ -8053,10 +7686,6 @@ msgstr "{0} 的更多操作"
 
 msgid "More actions"
 msgstr "更多操作"
-
-#. placeholder {0}: issue.identifier
-msgid "More actions for {0}"
-msgstr "{0}的更多操作"
 
 msgid "More create options"
 msgstr "更多建立選項"
@@ -8283,9 +7912,6 @@ msgstr "新群組名稱…"
 msgid "New group…"
 msgstr "新增群組…"
 
-msgid "New issue"
-msgstr "新建議題"
-
 msgid "New mail notifications"
 msgstr "新郵件通知"
 
@@ -8300,9 +7926,6 @@ msgstr "新密碼"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "新成員會收到加入 {organizationName} 的電子郵件邀請，加入後即可看到。"
-
-msgid "New project"
-msgstr "新建專案"
 
 msgid "New session"
 msgstr "新建會話"
@@ -8324,9 +7947,6 @@ msgstr "新建分頁"
 
 msgid "New tab + panes"
 msgstr "新分頁+窗格"
-
-msgid "New task"
-msgstr "新建任務"
 
 msgid "New terminal"
 msgstr "新建終端"
@@ -8459,9 +8079,6 @@ msgstr "暫無API金鑰。"
 msgid "No archived automations"
 msgstr "沒有已歸檔的自動化"
 
-msgid "No assignee"
-msgstr "無負責人"
-
 msgid "No authors found."
 msgstr "未找到作者。"
 
@@ -8495,9 +8112,6 @@ msgstr "未找到Chrome、Brave、Arc或其他Chromium瀏覽器。"
 msgid "No Claude or Codex usage found on this machine yet. Join now and you'll appear once you've used an agent."
 msgstr "這臺機器上還沒有發現Claude或Codex的用量。現在加入，用過代理程式後你就會出現在榜單上。"
 
-msgid "No color"
-msgstr "無顏色"
-
 msgid "No comment body"
 msgstr "沒有評論正文"
 
@@ -8527,9 +8141,6 @@ msgstr "暫無下載"
 
 msgid "No emoji found"
 msgstr "未找到表情"
-
-msgid "No environments found."
-msgstr "找不到環境。"
 
 msgid "No extended thinking"
 msgstr "不使用擴充套件思考"
@@ -8585,29 +8196,14 @@ msgstr "暫無主機。"
 msgid "No icon"
 msgstr "無圖示"
 
-msgid "No icons match."
-msgstr "沒有符合的圖示。"
-
 msgid "No installed agent can be opened as a chat"
 msgstr "沒有已安裝的代理程式可以聊天形式開啟"
 
 msgid "No Internet Connection"
 msgstr "無網路連線"
 
-msgid "No issues found."
-msgstr "未找到議題。"
-
 msgid "No known creators"
 msgstr "沒有已知的建立者"
-
-msgid "No labels"
-msgstr "無標籤"
-
-msgid "No labels found."
-msgstr "找不到標籤。"
-
-msgid "No lead"
-msgstr "無負責人"
 
 msgid "No listening agents"
 msgstr "沒有監聽代理"
@@ -8639,9 +8235,6 @@ msgstr "沒有匹配項"
 msgid "No matching issues"
 msgstr "沒有符合的議題"
 
-msgid "No matching Linear issues"
-msgstr "沒有符合的Linear議題"
-
 msgid "No matching MCP servers"
 msgstr "沒有符合的MCP伺服器"
 
@@ -8656,9 +8249,6 @@ msgstr "沒有符合的頁面"
 
 msgid "No matching pull requests"
 msgstr "沒有符合的拉取請求"
-
-msgid "No matching tasks"
-msgstr "沒有符合的任務"
 
 msgid "No MCP servers found"
 msgstr "找不到MCP伺服器"
@@ -8680,9 +8270,6 @@ msgstr "未登記姓名"
 
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "{organizationName} 中沒有相符的人。輸入完整電子郵件地址即可邀請新成員。"
-
-msgid "No open issues."
-msgstr "沒有開啟的議題。"
 
 msgid "No open pull requests."
 msgstr "沒有開啟的拉取請求。"
@@ -8711,9 +8298,6 @@ msgstr "未登記支付方式"
 msgid "No pending invitations"
 msgstr "沒有待處理的邀請"
 
-msgid "No people found."
-msgstr "未找到成員。"
-
 msgid "No plugins available yet."
 msgstr "尚無可用的外掛。"
 
@@ -8730,17 +8314,11 @@ msgstr "此分支沒有PR"
 msgid "No prefix"
 msgstr "無字首"
 
-msgid "No priority"
-msgstr "無優先順序"
-
 msgid "No project"
 msgstr "無專案"
 
 msgid "No project<0>session</0>"
 msgstr "無專案<0>會話</0>"
-
-msgid "No projects"
-msgstr "沒有專案"
 
 msgid "No projects available."
 msgstr "沒有可用的專案。"
@@ -8825,12 +8403,6 @@ msgstr "不需摘要呼叫：新聊天直接從此對話的最後一部分開始
 
 msgid "no tags"
 msgstr "無標籤"
-
-msgid "No tasks found"
-msgstr "未找到任務"
-
-msgid "No tasks found."
-msgstr "未找到任務。"
 
 msgid "No tax identifier on file"
 msgstr "未登記稅務標識"
@@ -8966,9 +8538,6 @@ msgstr "你還沒有審查"
 
 msgid "Not running."
 msgstr "未執行。"
-
-msgid "not set up"
-msgstr "未設定"
 
 msgid "Not set up on {hostName}"
 msgstr "尚未在{hostName}上設定"
@@ -9369,9 +8938,6 @@ msgstr "在{app}中開啟"
 msgid "Open in app"
 msgstr "在應用程式中開啟"
 
-msgid "Open in browser"
-msgstr "在瀏覽器中開啟"
-
 msgid "Open in Browser"
 msgstr "在瀏覽器中開啟"
 
@@ -9411,9 +8977,6 @@ msgstr "在Finder中開啟"
 msgid "Open in GitHub"
 msgstr "在GitHub中開啟"
 
-msgid "Open in Linear"
-msgstr "在Linear中開啟"
-
 msgid "Open in new tab"
 msgstr "在新分頁開啟"
 
@@ -9437,16 +9000,6 @@ msgstr "在瀏覽器中開啟"
 
 msgid "Open in…"
 msgstr "開啟方式…"
-
-#. placeholder {0}: issue.issueNumber
-msgid "Open issue #{0} in browser"
-msgstr "在瀏覽器中開啟議題#{0}"
-
-msgid "Open issue in GitHub"
-msgstr "在GitHub中開啟議題"
-
-msgid "Open issue in Linear"
-msgstr "在Linear中開啟議題"
 
 msgid "Open Link as New Split"
 msgstr "在新拆分中開啟連結"
@@ -9919,10 +9472,6 @@ msgstr "暫停自動化"
 msgid "Paused"
 msgstr "已暫停"
 
-msgctxt "project state"
-msgid "Paused"
-msgstr "已暫停"
-
 msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
 msgstr "已暫停 {name}（{size} GB）以保持 Mac 可用。記憶體空出後會繼續執行。"
 
@@ -10065,10 +9614,6 @@ msgstr "方案已恢復"
 
 msgid "Plan updated"
 msgstr "方案已更新"
-
-msgctxt "project state"
-msgid "Planned"
-msgstr "已規劃"
 
 msgid "Plans"
 msgstr "方案"
@@ -10238,9 +9783,6 @@ msgstr "上一個工作區"
 msgid "Print"
 msgstr "列印"
 
-msgid "Priority"
-msgstr "優先順序"
-
 msgid "Priority support"
 msgstr "優先支援"
 
@@ -10305,9 +9847,6 @@ msgstr "在此組織中未找到該專案"
 
 msgid "Project not found."
 msgstr "找不到該專案。"
-
-msgid "Project not set up on this host"
-msgstr "專案未在此主機上設定"
 
 msgid "Project not trusted in Codex"
 msgstr "專案在Codex中未受信任"
@@ -10377,9 +9916,6 @@ msgstr "僅提示詞引數"
 
 msgid "Prompts you submit will show up here."
 msgstr "你提交過的提示詞會顯示在這裡。"
-
-msgid "Properties"
-msgstr "屬性"
 
 msgid "Provide either id or slug"
 msgstr "請提供id或slug"
@@ -10546,9 +10082,6 @@ msgstr "記憶體已達 {percent}%（{level}）"
 msgid "RAM back to {percent}%"
 msgstr "記憶體已回落到 {percent}%"
 
-msgid "Random icon"
-msgstr "隨機圖示"
-
 msgid "Rank your agent usage against other engineers. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "把你的代理程式用量與其他工程師排名比較。僅包含token數量和模型名稱，不含儲存庫名、檔案路徑或提示詞。"
 
@@ -10679,9 +10212,6 @@ msgstr "重新連線"
 msgid "Reconnect {name}"
 msgstr "重新連線 {name}"
 
-msgid "Reconnect Linear"
-msgstr "重新連線Linear"
-
 msgid "Reconnect required"
 msgstr "需要重新連線"
 
@@ -10708,12 +10238,6 @@ msgstr "重新整理"
 
 msgid "Refresh 9Router usage"
 msgstr "重新整理 9Router 用量"
-
-msgid "Refresh GitHub issues"
-msgstr "重新整理GitHub議題"
-
-msgid "Refresh Linear issues"
-msgstr "重新整理Linear議題"
 
 msgid "Refresh metrics"
 msgstr "重新整理指標"
@@ -11337,9 +10861,6 @@ msgstr "正在恢復..."
 msgid "Restoring…"
 msgstr "正在還原…"
 
-msgid "Results"
-msgstr "結果"
-
 msgid "Resume"
 msgstr "恢復"
 
@@ -11529,9 +11050,6 @@ msgstr "在此主機的終端中執行，出現提示時貼上你的金鑰："
 
 msgid "Run in a terminal on this host:"
 msgstr "在此主機的終端中執行："
-
-msgid "Run in Workspace"
-msgstr "在工作區中執行"
 
 msgid "run issues in workspaces"
 msgstr "在工作區中執行議題"
@@ -11762,9 +11280,6 @@ msgstr "搜尋容器"
 msgid "Search containers by name or image"
 msgstr "依名稱或映像搜尋容器"
 
-msgid "Search environments..."
-msgstr "搜尋環境..."
-
 msgid "Search files"
 msgstr "搜尋檔案"
 
@@ -11780,12 +11295,6 @@ msgstr "搜尋檔案…"
 msgid "Search fonts..."
 msgstr "搜尋字型..."
 
-msgid "Search GitHub issues"
-msgstr "搜尋GitHub議題"
-
-msgid "Search GitHub issues…"
-msgstr "搜尋GitHub議題…"
-
 msgid "Search history"
 msgstr "搜尋歷史"
 
@@ -11794,15 +11303,6 @@ msgstr "在{frameTitle}中搜尋…"
 
 msgid "Search issues…"
 msgstr "搜尋議題…"
-
-msgid "Search labels..."
-msgstr "搜尋標籤..."
-
-msgid "Search Linear"
-msgstr "搜尋Linear"
-
-msgid "Search Linear…"
-msgstr "搜尋Linear…"
 
 msgid "Search mail"
 msgstr "搜尋郵件"
@@ -11815,9 +11315,6 @@ msgstr "搜尋模型"
 
 msgid "Search pages"
 msgstr "搜尋頁面"
-
-msgid "Search people..."
-msgstr "搜尋成員..."
 
 msgid "Search plugins"
 msgstr "搜尋外掛"
@@ -11848,12 +11345,6 @@ msgstr "搜尋設定..."
 
 msgid "Search sites…"
 msgstr "搜尋站點…"
-
-msgid "Search tasks"
-msgstr "搜尋任務"
-
-msgid "Search tasks…"
-msgstr "搜尋任務…"
 
 msgid "Search text in the active chat"
 msgstr "在目前聊天中搜尋文字"
@@ -11922,9 +11413,6 @@ msgstr "請選擇專案"
 msgid "Select a project first"
 msgstr "請先選擇專案"
 
-msgid "Select a project to see GitHub issues."
-msgstr "選擇專案以檢視GitHub議題。"
-
 msgid "Select a project to see pull requests."
 msgstr "選擇一個專案來檢視拉取請求。"
 
@@ -11970,14 +11458,8 @@ msgstr "選擇目錄"
 msgid "Select email from {sender}"
 msgstr "選取來自 {sender} 的郵件"
 
-msgid "Select environment"
-msgstr "選擇環境"
-
 msgid "Select every run"
 msgstr "選擇所有執行"
-
-msgid "Select issue"
-msgstr "選擇議題"
 
 msgid "Select method"
 msgstr "選擇方式"
@@ -12009,26 +11491,17 @@ msgstr "選擇儲存庫"
 msgid "Select run"
 msgstr "選擇執行"
 
-msgid "Select task"
-msgstr "選擇任務"
-
 msgid "Select terminal script directory"
 msgstr "選擇終端指令碼目錄"
 
 msgid "Select worktree location"
 msgstr "選擇worktree位置"
 
-msgid "Selected agent is not available on this host"
-msgstr "所選代理程式在此主機上不可用"
-
 msgid "Selected agent isn't a terminal agent"
 msgstr "所選代理程式不是終端代理程式"
 
 msgid "Selected automations"
 msgstr "已選取的自動化"
-
-msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
-msgstr "所選議題跨越多個儲存庫。請選擇同一儲存庫中的議題後再執行。"
 
 msgid "Selected workspace actions"
 msgstr "選中工作區的操作"
@@ -12154,9 +11627,6 @@ msgstr "設定群組顏色"
 #. placeholder {0}: i18n._(glyph.label)
 msgid "Set icon to {0}"
 msgstr "將圖示設為{0}"
-
-msgid "Set project…"
-msgstr "設定專案…"
 
 msgid "Set Run"
 msgstr "設定執行命令"
@@ -12343,9 +11813,6 @@ msgstr "在圖表中顯示"
 msgid "Show in folder"
 msgstr "在資料夾中顯示"
 
-msgid "Show items in all states"
-msgstr "顯示所有狀態的條目"
-
 msgid "Show keyboard shortcuts"
 msgstr "顯示鍵盤快速鍵"
 
@@ -12372,9 +11839,6 @@ msgstr "顯示更多"
 
 msgid "Show on Sidebar"
 msgstr "顯示於側邊欄"
-
-msgid "Show open items"
-msgstr "只顯示開啟的條目"
 
 msgid "Show password"
 msgstr "顯示密碼"
@@ -12813,10 +12277,6 @@ msgstr "每日新增星標"
 msgid "Stars gained per week"
 msgstr "每週新增星標"
 
-msgctxt "project date"
-msgid "Start"
-msgstr "開始日期"
-
 msgid "Start 9Router with Organon"
 msgstr "隨 Organon 啟動 9Router"
 
@@ -12874,9 +12334,6 @@ msgstr "正在啟動…"
 #. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
 msgid "Starts {0}"
 msgstr "{0}開始"
-
-msgid "State"
-msgstr "狀態"
 
 msgid "Status"
 msgstr "狀態"
@@ -13167,9 +12624,6 @@ msgstr "每條命令一個分頁"
 msgid "Tab to fill"
 msgstr "按 Tab 填入"
 
-msgid "Table view"
-msgstr "表格檢視"
-
 msgid "tables"
 msgstr "表格"
 
@@ -13182,30 +12636,17 @@ msgstr "已被佔用"
 msgid "Takes effect in new agent sessions."
 msgstr "會在新的代理程式會話中生效。"
 
-msgctxt "project date"
-msgid "Target"
-msgstr "目標日期"
-
 msgid "Target agent"
 msgstr "目標代理程式"
 
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId與該工作區的主機不匹配"
 
-msgid "Task"
-msgstr "任務"
-
-msgid "Task ID copied"
-msgstr "已複製任務 ID"
-
 msgid "Task interrupted"
 msgstr "任務已中斷"
 
 msgid "Task key"
 msgstr "任務鍵"
-
-msgid "Task layout"
-msgstr "任務佈局"
 
 msgid "Task Management"
 msgstr "任務管理"
@@ -13215,9 +12656,6 @@ msgstr "未找到任務"
 
 msgid "Task synced to Linear"
 msgstr "任務已同步到Linear"
-
-msgid "Task title"
-msgstr "任務標題"
 
 msgid "Task tracker updated"
 msgstr "任務管理位置已更新"
@@ -13785,9 +13223,6 @@ msgstr "這比平時耗時更久。會話可能已經就緒。重新載入即可
 msgid "This is taking longer than usual. The workspace may already be ready. Reloading can pick it up."
 msgstr "這比平時耗時更久。工作區可能已經就緒。重新載入即可接上。"
 
-msgid "This issue link is invalid."
-msgstr "此議題連結無效。"
-
 msgid "This key is not in ~/.ssh."
 msgstr "此金鑰不在 ~/.ssh 中。"
 
@@ -13850,9 +13285,6 @@ msgstr "此埠仍在使用中"
 
 msgid "This preview is too large to show."
 msgstr "此預覽過大，無法顯示。"
-
-msgid "This project is no longer available on your devices."
-msgstr "這個專案在你的裝置上已不可用。"
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "此專案仍在使用舊的 config.json。它仍可正常運作；轉換為 config.toml 即可使用新的區段。"
@@ -14038,9 +13470,6 @@ msgstr "門檻"
 msgid "Tip"
 msgstr "提示"
 
-msgid "Title"
-msgstr "標題"
-
 msgid "To"
 msgstr "到"
 
@@ -14061,9 +13490,6 @@ msgstr "收件者：{toList}"
 
 msgid "Today"
 msgstr "今天"
-
-msgid "Todo"
-msgstr "待辦"
 
 msgid "Toggle left sidebar"
 msgstr "切換左側邊欄"
@@ -14308,9 +13734,6 @@ msgstr "無法轉寫音訊"
 msgid "Unable to transcribe this recording"
 msgstr "無法轉寫這段錄音"
 
-msgid "Unassigned"
-msgstr "未分配"
-
 msgid "Unavailable"
 msgstr "不可用"
 
@@ -14421,9 +13844,6 @@ msgstr "未知工作區"
 
 msgid "Unlimited"
 msgstr "無限"
-
-msgid "Unlink task"
-msgstr "取消連結任務"
 
 msgid "Unmute notifications"
 msgstr "取消靜音通知"
@@ -14594,9 +14014,6 @@ msgstr "運作時間"
 
 msgid "Uptime SLA"
 msgstr "可用性SLA"
-
-msgid "Urgent"
-msgstr "緊急"
 
 msgid "URL copied"
 msgstr "URL已複製"

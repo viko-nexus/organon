@@ -1,4 +1,3 @@
-import { useNavigate } from "@tanstack/react-router";
 import { mergeAttributes, Node } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import {
@@ -17,19 +16,10 @@ const TASK_PREFIX = "organon://tasks/";
 const PULL_REQUEST_URL = /^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+/;
 
 function RecordMentionChip({ node }: NodeViewProps) {
-	const navigate = useNavigate();
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const kind = node.attrs.kind as MentionKind;
 	const id = String(node.attrs.id ?? "");
 	const label = String(node.attrs.label ?? "");
-
-	const open = () => {
-		if (kind === "task") {
-			void navigate({ to: "/tasks/$taskId", params: { taskId: id } });
-		} else if (kind === "pull_request") {
-			openUrl.mutate(id);
-		}
-	};
 
 	const chipClass =
 		"inline-flex max-w-full items-baseline gap-1 rounded-sm bg-fill-hover px-1 align-bottom font-medium text-foreground";
@@ -40,18 +30,19 @@ function RecordMentionChip({ node }: NodeViewProps) {
 				<span contentEditable={false} className={chipClass}>
 					@{label}
 				</span>
+			) : kind === "task" ? (
+				<span contentEditable={false} className={chipClass}>
+					<HiOutlineClipboardDocumentList className="size-3.5 shrink-0 self-center text-muted-foreground" />
+					<span className="max-w-[24rem] truncate">{label}</span>
+				</span>
 			) : (
 				<button
 					type="button"
 					contentEditable={false}
-					onClick={open}
+					onClick={() => openUrl.mutate(id)}
 					className={`${chipClass} hover:bg-fill-selected`}
 				>
-					{kind === "task" ? (
-						<HiOutlineClipboardDocumentList className="size-3.5 shrink-0 self-center text-muted-foreground" />
-					) : (
-						<LuGitPullRequest className="size-3.5 shrink-0 self-center text-muted-foreground" />
-					)}
+					<LuGitPullRequest className="size-3.5 shrink-0 self-center text-muted-foreground" />
 					<span className="max-w-[24rem] truncate">{label}</span>
 				</button>
 			)}

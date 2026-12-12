@@ -18,8 +18,6 @@ function toAttrs(item: RecordMentionItem) {
 	switch (item.kind) {
 		case "person":
 			return { kind: "person", id: item.id, label: item.name };
-		case "task":
-			return { kind: "task", id: item.id, label: `${item.slug} ${item.title}` };
 		case "pull_request":
 			return {
 				kind: "pull_request",

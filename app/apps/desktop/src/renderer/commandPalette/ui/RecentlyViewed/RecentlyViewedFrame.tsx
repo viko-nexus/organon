@@ -16,11 +16,6 @@ import {
 	type RecentlyViewedEntry,
 	useRecentlyViewed,
 } from "renderer/routes/_authenticated/_dashboard/components/NavigationControls/components/HistoryDropdown/hooks/useRecentlyViewed";
-import { useRecentTasks } from "renderer/routes/_authenticated/_dashboard/components/NavigationControls/components/HistoryDropdown/hooks/useRecentTasks";
-import {
-	StatusIcon,
-	type StatusType,
-} from "renderer/routes/_authenticated/_dashboard/tasks/components/TasksView/components/shared/StatusIcon";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useFrameStackStore } from "../../core/frames";
 
@@ -67,18 +62,11 @@ export function RecentlyViewedFrame() {
 		[automations],
 	);
 
-	const taskData = useRecentTasks(recentEntries);
-
 	const filteredEntries = recentEntries.filter((entry) => {
 		if (entry.type === "workspace") {
 			return (workspaceData ?? []).some((w) => w.id === entry.entityId);
 		}
-		if (entry.type === "automation") {
-			return automationData.some((a) => a.id === entry.entityId);
-		}
-		return taskData.some(
-			(t) => t.id === entry.entityId || t.slug === entry.entityId,
-		);
+		return automationData.some((a) => a.id === entry.entityId);
 	});
 
 	const navigateTo = (path: string) => {
@@ -100,17 +88,6 @@ export function RecentlyViewedFrame() {
 			>
 				{filteredEntries.map((entry) => {
 					const isCurrent = entry.path === currentPath;
-					if (entry.type === "task") {
-						return (
-							<TaskRow
-								key={entry.path}
-								entry={entry}
-								isCurrent={isCurrent}
-								taskData={taskData}
-								onSelect={() => navigateTo(entry.path)}
-							/>
-						);
-					}
 					if (entry.type === "workspace") {
 						return (
 							<WorkspaceRow
@@ -219,66 +196,6 @@ function AutomationRow({
 				)}
 			>
 				{automation?.name ??
-					i18n._(
-						msg({
-							message: "Unknown",
-						}),
-					)}
-			</span>
-		</CommandItem>
-	);
-}
-
-function TaskRow({
-	entry,
-	isCurrent,
-	taskData,
-	onSelect,
-}: RowProps & {
-	taskData: {
-		id: string;
-		slug: string;
-		title: string;
-		statusColor: string;
-		statusType: string;
-		statusProgress: number | null;
-	}[];
-}) {
-	const { i18n } = useLingui();
-	const task = taskData.find(
-		(t) => t.id === entry.entityId || t.slug === entry.entityId,
-	);
-	return (
-		<CommandItem
-			value={`task ${entry.entityId} ${task?.slug ?? ""} ${task?.title ?? ""}`}
-			onSelect={onSelect}
-			className={cn("gap-2.5", isCurrent && "bg-accent/50")}
-		>
-			<span className="font-mono text-muted-foreground text-xs shrink-0 w-24 text-left line-clamp-1">
-				{task?.slug ??
-					i18n._(
-						msg({
-							message: "Task",
-						}),
-					)}
-			</span>
-			<span className="flex items-center justify-center w-4 shrink-0">
-				{task ? (
-					<StatusIcon
-						type={task.statusType as StatusType}
-						color={task.statusColor}
-						progress={task.statusProgress ?? undefined}
-						className="size-3.5"
-					/>
-				) : null}
-			</span>
-			<span
-				className={cn(
-					"truncate text-xs font-normal flex-1 min-w-0",
-					!task && "text-muted-foreground",
-				)}
-			>
-				{task?.title ??
 					i18n._(
 						msg({
 							message: "Unknown",

@@ -4,7 +4,7 @@ import { persistentHistory } from "renderer/lib/persistent-hash-history";
 
 export interface RecentlyViewedEntry {
 	path: string;
-	type: "workspace" | "task" | "automation";
+	type: "workspace" | "automation";
 	entityId: string;
 	timestamp: number;
 }
@@ -28,14 +28,6 @@ function parseResourceEntry(entry: {
 			path: `/v2-workspace/${wsMatch[1]}`,
 			type: "workspace",
 			entityId: wsMatch[1],
-			timestamp: entry.timestamp,
-		};
-	const taskMatch = pathname.match(/^\/tasks\/([^/]+)/);
-	if (taskMatch?.[1])
-		return {
-			path: `/tasks/${taskMatch[1]}`,
-			type: "task",
-			entityId: taskMatch[1],
 			timestamp: entry.timestamp,
 		};
 	const automationMatch = pathname.match(/^\/automations\/([^/]+)/);

@@ -1,1 +1,0 @@
-export { LabelCommand } from "./LabelCommand";

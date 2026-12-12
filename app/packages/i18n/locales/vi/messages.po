@@ -72,9 +72,6 @@ msgstr "(đang chạy {aliveCount})"
 msgid "(Coming Soon)"
 msgstr "(Sắp có)"
 
-msgid "(edited)"
-msgstr "(đã sửa)"
-
 msgid "(no output)"
 msgstr "(không có đầu ra)"
 
@@ -222,11 +219,6 @@ msgstr "{0, plural, one {Bình luận sẽ được gửi tới agent này} othe
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {Không thể xóa # workspace} other {Không thể xóa # workspace}}"
 
-#. placeholder {0}: issues.length
-#. placeholder {0}: tasks.length
-msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
-msgstr "{0, plural, one {Đang tạo # workspace...} other {Đang tạo # workspace...}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Xóa vĩnh viễn # tự động hóa?} other {Xóa vĩnh viễn # tự động hóa?}}"
@@ -259,10 +251,6 @@ msgstr "{0, plural, one {Không thể đóng # cổng} other {Không thể đón
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {# tự động hóa trong nhóm sẽ chuyển sang Không có nhóm. Bản thân tự động hóa vẫn được giữ.} other {# tự động hóa trong nhóm sẽ chuyển sang Không có nhóm. Bản thân tự động hóa vẫn được giữ.}}"
 
-#. placeholder {0}: issues.length
-msgid "{0, plural, one {Linear issue} other {Linear issues}}"
-msgstr "{0, plural, one {issue Linear} other {issue Linear}}"
-
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
 msgstr "{0, plural, one {Chuyển # workspace đã chọn vào một nhóm} other {Chuyển # workspace đã chọn vào một nhóm}}"
@@ -282,11 +270,6 @@ msgstr "{0, plural, one {Đã khôi phục # tự động hóa. Các tự độn
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {Đã khôi phục # tự động hóa} other {Đã khôi phục # tự động hóa}}"
-
-#. placeholder {0}: issues.length
-#. placeholder {0}: tasks.length
-msgid "{0, plural, one {Run # Workspace} other {Run # Workspaces}}"
-msgstr "{0, plural, one {Chạy # workspace} other {Chạy # workspace}}"
 
 #. placeholder {0}: mine.length
 msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
@@ -397,10 +380,6 @@ msgstr "{0} trong {1} check thất bại"
 msgid "{0} of {1} checks running"
 msgstr "{0} trong {1} check đang chạy"
 
-#. placeholder {0}: issues.length
-msgid "{0} of {totalCount}"
-msgstr "{0} trong {totalCount}"
-
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
 msgstr "Tùy chọn {0}"
@@ -452,69 +431,6 @@ msgstr "{0}% toàn bộ token · {1} token"
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% tổng chi phí · {1} token · * theo bảng giá API"
-
-msgid "{actor} added the label {label}"
-msgstr "{actor} đã thêm nhãn {label}"
-
-msgid "{actor} added the task to {to}"
-msgstr "{actor} đã thêm tác vụ vào {to}"
-
-msgid "{actor} assigned the task to {to}"
-msgstr "{actor} đã giao tác vụ cho {to}"
-
-msgid "{actor} assigned themselves"
-msgstr "{actor} đã tự nhận tác vụ"
-
-msgid "{actor} changed the priority from {from} to {to}"
-msgstr "{actor} đã đổi mức ưu tiên từ {from} sang {to}"
-
-msgid "{actor} cleared the status"
-msgstr "{actor} đã xóa trạng thái"
-
-msgid "{actor} created the task"
-msgstr "{actor} đã tạo tác vụ"
-
-msgid "{actor} edited the description"
-msgstr "{actor} đã chỉnh sửa mô tả"
-
-msgid "{actor} linked the workspace {workspace}"
-msgstr "{actor} đã liên kết không gian làm việc {workspace}"
-
-msgid "{actor} moved the task from {from} to {to}"
-msgstr "{actor} đã chuyển tác vụ từ {from} sang {to}"
-
-msgid "{actor} removed the assignee"
-msgstr "{actor} đã bỏ người được giao"
-
-msgid "{actor} removed the channel"
-msgstr "{actor} đã gỡ kênh"
-
-msgid "{actor} removed the label {label}"
-msgstr "{actor} đã xóa nhãn {label}"
-
-msgid "{actor} removed the priority"
-msgstr "{actor} đã bỏ mức ưu tiên"
-
-msgid "{actor} removed the project"
-msgstr "{actor} đã gỡ dự án"
-
-msgid "{actor} removed the task from {from}"
-msgstr "{actor} đã gỡ tác vụ khỏi {from}"
-
-msgid "{actor} renamed the task to {title}"
-msgstr "{actor} đã đổi tên tác vụ thành {title}"
-
-msgid "{actor} set the priority to {to}"
-msgstr "{actor} đã đặt mức ưu tiên thành {to}"
-
-msgid "{actor} set the status to {to}"
-msgstr "{actor} đã đặt trạng thái thành {to}"
-
-msgid "{actor} unassigned {from}"
-msgstr "{actor} đã bỏ giao cho {from}"
-
-msgid "{actor} unlinked the workspace {workspace}"
-msgstr "{actor} đã hủy liên kết không gian làm việc {workspace}"
 
 msgid "{actual} so far · ~{projected} projected"
 msgstr "{actual} đến hiện tại · dự kiến ~{projected}"
@@ -582,9 +498,6 @@ msgstr "{count, plural, other {Thêm # pull request vào hàng đợi merge?}}"
 
 msgid "{count, plural, one {added a commit} other {added # commits}}"
 msgstr "{count, plural, one {đã thêm một commit} other {đã thêm # commit}}"
-
-msgid "{count, plural, one {Created # workspace} other {Created # workspaces}}"
-msgstr "{count, plural, one {Đã tạo # workspace} other {Đã tạo # workspace}}"
 
 msgid "{count, plural, one {Delete # Workspace} other {Delete # Workspaces}}"
 msgstr "{count, plural, one {Xóa # workspace} other {Xóa # workspace}}"
@@ -989,9 +902,6 @@ msgstr "{toolName} bị gián đoạn"
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Cả # check đều đạt} other {Cả # check đều đạt}}"
 
-msgid "{totalCount, plural, one {GitHub issue} other {GitHub issues}}"
-msgstr "{totalCount, plural, one {issue GitHub} other {issue GitHub}}"
-
 msgid "{totalImported, plural, one {Imported # custom theme} other {Imported # custom themes}}"
 msgstr "{totalImported, plural, one {Đã nhập # theme tùy chỉnh} other {Đã nhập # theme tùy chỉnh}}"
 
@@ -1314,10 +1224,6 @@ msgstr "Thêm"
 msgid "Add {0} account"
 msgstr "Thêm tài khoản {0}"
 
-#. placeholder {0}: issue.identifier
-msgid "Add {0} to workspace"
-msgstr "Thêm {0} vào workspace"
-
 msgid "Add {localizedName}?"
 msgstr "Thêm {localizedName}?"
 
@@ -1327,26 +1233,17 @@ msgstr "Thêm {name}"
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Thêm #{prNumber} vào hàng đợi merge?"
 
-msgid "Add a description…"
-msgstr "Thêm mô tả…"
-
 msgid "Add a filter"
 msgstr "Thêm bộ lọc"
 
 msgid "Add a lifecycle run script in Project Settings or mark a terminal script as the workspace run."
 msgstr "Hãy thêm một script chạy vòng đời trong Cài đặt dự án hoặc đánh dấu một script terminal làm lệnh chạy của workspace."
 
-msgid "Add a project to see GitHub issues."
-msgstr "Thêm một dự án để xem issue GitHub."
-
 msgid "Add a project to see pull requests."
 msgstr "Thêm một dự án để xem pull request."
 
 msgid "Add a service"
 msgstr "Thêm dịch vụ"
-
-msgid "Add a short summary…"
-msgstr "Thêm tóm tắt ngắn…"
 
 msgid "Add account"
 msgstr "Thêm tài khoản"
@@ -1362,9 +1259,6 @@ msgstr "thêm một agent"
 
 msgid "Add an email account"
 msgstr "Thêm tài khoản email"
-
-msgid "Add an environment in Settings before creating a cloud workspace"
-msgstr "Thêm một environment trong Settings trước khi tạo workspace cloud"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Kết nối tài khoản khác, hoặc ngắt tài khoản bạn không còn dùng."
@@ -1395,13 +1289,6 @@ msgstr "Thêm tệp, ứng dụng và hơn thế (@)"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Thêm Gmail, Yahoo hoặc email trên tên miền riêng. Organon kiểm tra thư mới ở chế độ nền mà không cần mở trang web."
-
-#. placeholder {0}: issue.issueNumber
-msgid "Add issue #{0} to workspace"
-msgstr "Thêm issue #{0} vào workspace"
-
-msgid "Add label"
-msgstr "Thêm nhãn"
 
 msgid "Add listening agent"
 msgstr "Thêm tác nhân lắng nghe"
@@ -1481,14 +1368,8 @@ msgstr "Thêm vào mục yêu thích"
 msgid "Add to merge queue"
 msgstr "Thêm vào hàng đợi merge"
 
-msgid "Add to project"
-msgstr "Thêm vào dự án"
-
 msgid "Add to queue"
 msgstr "Thêm vào hàng đợi"
-
-msgid "Add to workspace"
-msgstr "Thêm vào workspace"
 
 msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
 msgstr "Thêm WhatsApp, Telegram hoặc Google Chat. Mỗi dịch vụ mở phiên bản web của nó và bạn chỉ cần đăng nhập một lần, như trong trình duyệt."
@@ -1626,9 +1507,6 @@ msgstr "Tất cả {0} check đã qua"
 msgid "All {versionCount} versions and their content are removed. Anyone with the link loses access."
 msgstr "Toàn bộ {versionCount} phiên bản và nội dung của chúng sẽ bị gỡ. Bất kỳ ai có liên kết đều mất quyền truy cập."
 
-msgid "All assignees"
-msgstr "Tất cả người phụ trách"
-
 msgid "All authors"
 msgstr "Tất cả tác giả"
 
@@ -1662,9 +1540,6 @@ msgstr "Tất cả trong tab hiện tại (chia khung)"
 
 msgid "All inboxes"
 msgstr "Tất cả hộp thư đến"
-
-msgid "All labels"
-msgstr "Tất cả nhãn"
 
 msgid "All mail"
 msgstr "Tất cả thư"
@@ -1717,9 +1592,6 @@ msgstr "Mọi phiên đều được giữ nguyên qua lần nâng cấp."
 msgid "All sessions were closed and a fresh daemon is running."
 msgstr "Đã đóng mọi phiên và một daemon mới đang chạy."
 
-msgid "All tasks"
-msgstr "Tất cả tác vụ"
-
 msgid "All teams"
 msgstr "Tất cả nhóm"
 
@@ -1764,9 +1636,6 @@ msgstr "Đã được chuyển sang một tổ chức khác. Hãy chuyển sang 
 
 msgid "Already brought over to another organization. Switch to it to see this workspace."
 msgstr "Đã được chuyển sang một tổ chức khác. Hãy chuyển sang tổ chức đó để xem không gian làm việc này."
-
-msgid "Already in tasks"
-msgstr "Đã có trong tác vụ"
 
 msgid "Also delete local branch"
 msgstr "Xóa luôn nhánh cục bộ"
@@ -2037,15 +1906,6 @@ msgstr "Hỏi trước khi sửa và chạy lệnh"
 msgid "Asks only for risky actions"
 msgstr "Chỉ hỏi với thao tác rủi ro"
 
-msgid "Assign to…"
-msgstr "Giao cho…"
-
-msgid "Assigned to me"
-msgstr "Giao cho tôi"
-
-msgid "Assignee"
-msgstr "Người phụ trách"
-
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Tối đa {AUTO_TOPUP_MONTHLY_LIMIT} lần nạp mỗi tháng, tức là tối đa {monthlyMax} mỗi tháng."
 
@@ -2207,14 +2067,8 @@ msgstr "Quay lại tự động hóa"
 msgid "Back to current"
 msgstr "Quay lại bản hiện tại"
 
-msgid "Back to GitHub issues"
-msgstr "Quay lại issue GitHub"
-
 msgid "Back to its repository's folder"
 msgstr "Trả về thư mục của kho mã"
-
-msgid "Back to Linear"
-msgstr "Quay lại Linear"
 
 msgid "Back to main chat"
 msgstr "Quay lại cuộc trò chuyện chính"
@@ -2230,9 +2084,6 @@ msgstr "Tiến trình nền"
 
 msgid "Background terminal memory"
 msgstr "Bộ nhớ terminal chạy nền"
-
-msgid "Backlog"
-msgstr "Backlog"
 
 msgid "Bar"
 msgstr "Thanh"
@@ -2315,9 +2166,6 @@ msgstr "Xanh dương"
 
 msgid "Board"
 msgstr "Bảng"
-
-msgid "Board view"
-msgstr "Xem dạng bảng"
 
 msgid "Bold"
 msgstr "Đậm"
@@ -2449,10 +2297,6 @@ msgstr "Mua với giá {total}"
 msgid "Buy GB-hours"
 msgstr "Mua GB-giờ"
 
-#. placeholder {0}: data.author
-msgid "by {0}"
-msgstr "bởi {0}"
-
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Khi đăng nhập, bạn đồng ý với <0>Điều khoản dịch vụ</0> và <1>Chính sách quyền riêng tư</1> của chúng tôi"
 
@@ -2537,10 +2381,6 @@ msgstr "Hủy tự động tiếp tục"
 msgid "Canceled"
 msgstr "Đã hủy"
 
-msgctxt "project state"
-msgid "Canceled"
-msgstr "Đã hủy"
-
 msgid "Canceling..."
 msgstr "Đang hủy..."
 
@@ -2599,9 +2439,6 @@ msgstr "Chuỗi suy luận"
 msgid "Change"
 msgstr "Thay đổi"
 
-msgid "Change assignee"
-msgstr "Đổi người phụ trách"
-
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
 
@@ -2610,9 +2447,6 @@ msgstr "Đổi vị trí"
 
 msgid "Change model"
 msgstr "Đổi mô hình"
-
-msgid "Change or add labels…"
-msgstr "Đổi hoặc thêm nhãn…"
 
 msgid "Change organization logo"
 msgstr "Đổi logo tổ chức"
@@ -2625,9 +2459,6 @@ msgstr "Đổi mật khẩu"
 
 msgid "Change preview"
 msgstr "Xem trước thay đổi"
-
-msgid "Change priority"
-msgstr "Đổi mức ưu tiên"
 
 msgid "Change project icon and color"
 msgstr "Đổi biểu tượng và màu của dự án"
@@ -2643,10 +2474,6 @@ msgstr "Đổi máy chủ"
 
 msgid "Change state"
 msgstr "Đổi trạng thái"
-
-#. placeholder {0}: issue.state.name
-msgid "Change status from {0}"
-msgstr "Đổi trạng thái (hiện tại: {0})"
 
 #. placeholder {0}: organizationRoleName(role)
 msgid "Change to {0}"
@@ -2752,15 +2579,6 @@ msgctxt "pull request status"
 msgid "Checking"
 msgstr "Đang kiểm tra"
 
-msgid "Checking agents…"
-msgstr "Đang kiểm tra agent…"
-
-msgid "Checking environments…"
-msgstr "Đang kiểm tra môi trường…"
-
-msgid "Checking host…"
-msgstr "Đang kiểm tra host…"
-
 msgid "Checking MCP servers…"
 msgstr "Đang kiểm tra server MCP…"
 
@@ -2808,9 +2626,6 @@ msgstr "Chọn một thư mục cha"
 
 msgid "Choose a photo for {email}"
 msgstr "Chọn ảnh cho {email}"
-
-msgid "Choose a project from GitHub issues before opening an issue."
-msgstr "Chọn một dự án trong mục Issue GitHub trước khi mở một issue."
 
 msgid "Choose a project to search its issues"
 msgstr "Chọn một dự án để tìm issue của dự án đó"
@@ -2877,9 +2692,6 @@ msgstr "Xóa dữ liệu duyệt web"
 
 msgid "Clear data"
 msgstr "Xóa dữ liệu"
-
-msgid "Clear date"
-msgstr "Xóa ngày"
 
 msgid "Clear filter"
 msgstr "Xóa bộ lọc"
@@ -3212,9 +3024,6 @@ msgstr "Chỉ lệnh"
 msgid "Comment"
 msgstr "Bình luận"
 
-msgid "Comment actions"
-msgstr "Thao tác bình luận"
-
 msgid "Comment not found"
 msgstr "Không tìm thấy bình luận"
 
@@ -3260,10 +3069,6 @@ msgstr "So sánh"
 
 msgid "Completed"
 msgstr "Hoàn tất"
-
-msgctxt "project state"
-msgid "Completed"
-msgstr "Đã hoàn thành"
 
 msgid "Config file contents"
 msgstr "Nội dung tệp cấu hình"
@@ -3342,9 +3147,6 @@ msgstr "Kết nối GitHub trong Cài đặt để thao tác với pull request 
 msgid "Connect GitHub to see review comments as yourself."
 msgstr "Kết nối GitHub để xem bình luận review dưới tên của bạn."
 
-msgid "Connect Linear"
-msgstr "Kết nối Linear"
-
 msgid "Connect repos and sync pull requests."
 msgstr "Kết nối repo và đồng bộ pull request."
 
@@ -3360,9 +3162,6 @@ msgstr "Kết nối tài khoản GitHub của bạn để thêm kho; việc đ�
 
 msgid "Connect your Linear account before tracking tasks in Linear."
 msgstr "Hãy kết nối tài khoản Linear của bạn trước khi theo dõi công việc trong Linear."
-
-msgid "Connect your Linear account to browse, update and start work on Linear issues from Organon."
-msgstr "Kết nối tài khoản Linear của bạn để duyệt, cập nhật và bắt đầu làm việc trên issue Linear ngay trong Organon."
 
 msgid "Connect your Linear account to use Linear here."
 msgstr "Kết nối tài khoản Linear của bạn để dùng Linear tại đây."
@@ -3585,9 +3384,6 @@ msgstr "Sao chép chi tiết lỗi"
 msgid "Copy failed"
 msgstr "Sao chép thất bại"
 
-msgid "Copy ID"
-msgstr "Sao chép ID"
-
 msgid "Copy image"
 msgstr "Sao chép hình ảnh"
 
@@ -3646,9 +3442,6 @@ msgstr "Sao chép địa chỉ Chia sẻ màn hình"
 msgid "Copy summary"
 msgstr "Sao chép tóm tắt"
 
-msgid "Copy task ID"
-msgstr "Sao chép ID tác vụ"
-
 msgid "Copy terminal ID"
 msgstr "Sao chép ID terminal"
 
@@ -3657,9 +3450,6 @@ msgstr "Sao chép đường dẫn workspace vào clipboard"
 
 msgid "Copy this session as a prompt to paste into another agent"
 msgstr "Sao chép phiên này thành lời nhắc để dán vào tác tử khác"
-
-msgid "Copy Title"
-msgstr "Sao chép tiêu đề"
 
 msgid "Copy URL"
 msgstr "Sao chép URL"
@@ -4071,9 +3861,6 @@ msgstr "Không lưu được"
 msgid "Couldn't save edits"
 msgstr "Không thể lưu chỉnh sửa"
 
-msgid "Couldn't save the change"
-msgstr "Không thể lưu thay đổi"
-
 msgid "Couldn't save the instructions for Claude"
 msgstr "Không thể lưu hướng dẫn cho Claude"
 
@@ -4173,23 +3960,11 @@ msgstr "CPU: đang dùng {cpu}"
 msgid "Create"
 msgstr "Tạo"
 
-msgid "Create \"{newLabel}\""
-msgstr "Tạo \"{newLabel}\""
-
 msgid "Create a new API key for external integrations like Claude Desktop or Claude Code."
 msgstr "Tạo khóa API mới cho các tích hợp bên ngoài như Claude Desktop hoặc Claude Code."
 
-msgid "Create a new issue in Linear."
-msgstr "Tạo issue mới trong Linear."
-
 msgid "Create a new project by cloning a repository or local path."
 msgstr "Tạo dự án mới bằng cách clone một repository hoặc đường dẫn cục bộ."
-
-msgid "Create a new task from the desktop tasks view."
-msgstr "Tạo tác vụ mới từ màn hình tác vụ trên máy tính."
-
-msgid "Create a project to group tasks and cloud workspaces."
-msgstr "Tạo dự án để nhóm các nhiệm vụ và không gian làm việc đám mây."
 
 msgid "Create a team"
 msgstr "Tạo một nhóm"
@@ -4205,12 +3980,6 @@ msgstr "Tạo thất bại: {message}"
 
 msgid "Create group <0>\"{name}\"</0>"
 msgstr "Tạo nhóm <0>\"{name}\"</0>"
-
-msgid "Create issue"
-msgstr "Tạo issue"
-
-msgid "Create Linear issue"
-msgstr "Tạo issue Linear"
 
 msgid "Create new group"
 msgstr "Tạo nhóm mới"
@@ -4228,26 +3997,11 @@ msgstr "Tạo PR"
 msgid "Create PR failed: {0}"
 msgstr "Tạo PR thất bại: {0}"
 
-msgid "Create project"
-msgstr "Tạo dự án"
-
-msgid "Create project \"{newName}\""
-msgstr "Tạo dự án \"{newName}\""
-
-msgid "Create project…"
-msgstr "Tạo dự án…"
-
 msgid "Create pull request"
 msgstr "Tạo pull request"
 
 msgid "Create stack"
 msgstr "Tạo stack"
-
-msgid "Create task"
-msgstr "Tạo tác vụ"
-
-msgid "Create Task"
-msgstr "Tạo tác vụ"
 
 msgid "Create team"
 msgstr "Tạo nhóm"
@@ -4274,18 +4028,10 @@ msgctxt "file change"
 msgid "Created"
 msgstr "Đã tạo"
 
-#. placeholder {0}: issue.identifier
-#. placeholder {0}: result.task.slug
-msgid "Created {0}"
-msgstr "Đã tạo {0}"
-
 #. placeholder {0}: formatDate(key.createdAt)
 #. placeholder {1}: formatDate(key.lastRequest)
 msgid "Created {0} · Last used {1}"
 msgstr "Tạo {0} · Dùng lần cuối {1}"
-
-msgid "Created {createdAgo}"
-msgstr "Đã tạo {createdAgo}"
 
 msgid "Created {createdAtLabel}"
 msgstr "Tạo {createdAtLabel}"
@@ -4293,17 +4039,11 @@ msgstr "Tạo {createdAtLabel}"
 msgid "Created {createdAtLabel} by {creatorLabel}"
 msgstr "Tạo {createdAtLabel} bởi {creatorLabel}"
 
-msgid "Created {createdDate}"
-msgstr "Tạo {createdDate}"
-
 msgid "Created {createdDirs} folders in {where}"
 msgstr "Đã tạo {createdDirs} thư mục trong {where}"
 
 msgid "Created 1 folder in {where}"
 msgstr "Đã tạo 1 thư mục trong {where}"
-
-msgid "Created by <0/> · {createdAgo}"
-msgstr "Tạo bởi <0/> · {createdAgo}"
 
 msgid "Created team \"{trimmedName}\""
 msgstr "Đã tạo nhóm \"{trimmedName}\""
@@ -4594,12 +4334,6 @@ msgstr "Xóa nhóm"
 msgid "Delete this"
 msgstr "Xóa phần này"
 
-msgid "Delete this comment?"
-msgstr "Xóa bình luận này?"
-
-msgid "Delete this task?"
-msgstr "Xóa tác vụ này?"
-
 msgid "Delete this view?"
 msgstr "Xóa chế độ xem này?"
 
@@ -4665,9 +4399,6 @@ msgstr "đã bị xóa hoặc không khả dụng, hãy chọn cái khác"
 
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "Dự án đã xóa có thể được khôi phục trong 30 ngày, cùng với các workspace bị xóa theo. Sau đó chúng sẽ bị xóa hẳn; thư mục repository và các worktree có thay đổi chưa commit vẫn được giữ trên ổ đĩa."
-
-msgid "Deleted user"
-msgstr "Người dùng đã xóa"
 
 msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
 msgstr "Đã xóa workspace, nhưng không cập nhật xong thanh bên"
@@ -5117,9 +4848,6 @@ msgstr "Sửa script chạy"
 msgid "Edit script"
 msgstr "Sửa script"
 
-msgid "Edit your comment…"
-msgstr "Sửa bình luận của bạn…"
-
 msgid "Edited"
 msgstr "Đã sửa"
 
@@ -5518,17 +5246,11 @@ msgstr "Không thể tạo tự động hóa"
 msgid "Failed to create item"
 msgstr "Không thể tạo mục"
 
-msgid "Failed to create Linear issue"
-msgstr "Không thể tạo issue Linear"
-
 msgid "Failed to create organization"
 msgstr "Không thể tạo tổ chức"
 
 msgid "Failed to create page"
 msgstr "Không thể tạo trang"
-
-msgid "Failed to create task"
-msgstr "Không thể tạo tác vụ"
 
 msgid "Failed to create team"
 msgstr "Không thể tạo nhóm"
@@ -5929,9 +5651,6 @@ msgstr "Lọc workspace…"
 msgid "Filter, or type a skill name to add"
 msgstr "Lọc, hoặc nhập tên skill để thêm"
 
-msgid "Filter…"
-msgstr "Lọc…"
-
 msgid "Filters"
 msgstr "Bộ lọc"
 
@@ -5941,14 +5660,8 @@ msgstr "Bộ lọc, {activeFilterCount} đang bật"
 msgid "Find"
 msgstr "Tìm"
 
-msgid "Find a person…"
-msgstr "Tìm người…"
-
 msgid "Find a small bug and fix it…"
 msgstr "Tìm một lỗi nhỏ và sửa nó…"
-
-msgid "Find a team…"
-msgstr "Tìm nhóm…"
 
 msgid "Find and fix a small bug"
 msgstr "Tìm và sửa một lỗi nhỏ"
@@ -6649,9 +6362,6 @@ msgstr "Tôi đã đăng nhập"
 msgid "Icon"
 msgstr "Biểu tượng"
 
-msgid "Icons"
-msgstr "Biểu tượng"
-
 msgid "ID"
 msgstr "ID"
 
@@ -6757,9 +6467,6 @@ msgstr "Nhập cài đặt từ trình duyệt khác"
 msgid "import the project"
 msgstr "nhập dự án"
 
-msgid "Import to tasks"
-msgstr "Nhập vào tác vụ"
-
 msgid "Import untracked worktrees"
 msgstr "Nhập các worktree chưa theo dõi"
 
@@ -6782,12 +6489,6 @@ msgstr "Đã nhập {imported} trong {0} worktree: {1}"
 
 msgid "Imported {joinedMessages}"
 msgstr "Đã nhập {joinedMessages}"
-
-msgid "Imported from Linear"
-msgstr "Được nhập từ Linear"
-
-msgid "Imported to tasks"
-msgstr "Đã nhập vào tác vụ"
 
 msgid "Importing..."
 msgstr "Đang nhập..."
@@ -6813,10 +6514,6 @@ msgstr "Ở chế độ thủ công, Organon không đăng nhập cho agent này
 
 msgid "In progress"
 msgstr "Đang làm"
-
-msgctxt "project state"
-msgid "In progress"
-msgstr "Đang thực hiện"
 
 msgid "In review"
 msgstr "Đang xem xét"
@@ -6998,20 +6695,8 @@ msgstr "đã đăng nhập."
 msgid "Issue"
 msgstr "Issue"
 
-msgid "Issue not found."
-msgstr "Không tìm thấy issue."
-
-msgid "Issue title"
-msgstr "Tiêu đề issue"
-
-msgid "Issue URL must match {repoMismatch}."
-msgstr "URL của issue phải khớp với {repoMismatch}."
-
 msgid "It can:"
 msgstr "Tiện ích có thể:"
-
-msgid "It can't be brought back."
-msgstr "Không thể khôi phục."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "Sao chép cookie từ hồ sơ \"{profileName}\" của bạn vào trình duyệt trong ứng dụng. Sau đó các agent có thể thao tác trên các trang bạn đã đăng nhập."
@@ -7028,9 +6713,6 @@ msgstr "Để merge, nó phải vào lại hàng đợi và vượt qua các ki�
 msgid "Italic"
 msgstr "Nghiêng"
 
-msgid "Its comments and history go with it."
-msgstr "Bình luận và lịch sử cũng bị xóa theo."
-
 msgid "Its connected accounts were disconnected."
 msgstr "Các tài khoản đã kết nối đã bị ngắt kết nối."
 
@@ -7039,9 +6721,6 @@ msgstr "Nhánh riêng và bản sao tệp riêng"
 
 msgid "Its plugins appear when the sync finishes."
 msgstr "Plugin của nó sẽ hiện khi đồng bộ xong."
-
-msgid "Its replies go with it."
-msgstr "Các câu trả lời cũng bị xóa theo."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Các workspace và terminal của nó không khả dụng cho đến khi khởi động lại. Dùng menu khay Organon > Host Service > Restart."
@@ -7148,13 +6827,6 @@ msgstr "Tri thức"
 msgid "Label"
 msgstr "Nhãn"
 
-msgctxt "task label filter"
-msgid "Label"
-msgstr "Nhãn"
-
-msgid "Labels"
-msgstr "Nhãn"
-
 msgid "Language"
 msgstr "Ngôn ngữ"
 
@@ -7234,20 +6906,11 @@ msgstr "Chạy script terminal này mỗi khi mở tab terminal mới."
 msgid "Layout"
 msgstr "Bố cục"
 
-msgid "Lead"
-msgstr "Người phụ trách"
-
 msgid "Leaf"
 msgstr "Chiếc lá"
 
 msgid "Leave a comment"
 msgstr "Để lại bình luận"
-
-msgid "Leave a comment…"
-msgstr "Để lại bình luận…"
-
-msgid "Leave a reply…"
-msgstr "Viết trả lời…"
 
 msgid "Leave and delete"
 msgstr "Rời và xóa"
@@ -7368,9 +7031,6 @@ msgstr "Tích hợp Linear"
 msgid "Linear is limiting requests. Try again in a few minutes."
 msgstr "Linear đang giới hạn yêu cầu. Hãy thử lại sau vài phút."
 
-msgid "Linear issues"
-msgstr "Issue Linear"
-
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
 #. placeholder {1}: m.endLine
@@ -7392,12 +7052,6 @@ msgstr "Link by Stripe"
 
 msgid "Link copied"
 msgstr "Đã sao chép liên kết"
-
-msgid "Link task"
-msgstr "Liên kết tác vụ"
-
-msgid "Linked {slug} to workspace"
-msgstr "Đã liên kết {slug} với workspace"
 
 msgid "Links in Mail and Messages"
 msgstr "Liên kết trong Mail và Tin nhắn"
@@ -7500,26 +7154,11 @@ msgstr "Đang tải chi tiết từ GitHub"
 msgid "Loading groups…"
 msgstr "Đang tải nhóm…"
 
-msgid "Loading issue…"
-msgstr "Đang tải issue…"
-
-msgid "Loading issues…"
-msgstr "Đang tải issue…"
-
 msgid "Loading link preview"
 msgstr "Đang tải bản xem trước liên kết"
 
-msgid "Loading members..."
-msgstr "Đang tải thành viên..."
-
 msgid "Loading more..."
 msgstr "Đang tải thêm..."
-
-msgid "Loading more…"
-msgstr "Đang tải thêm…"
-
-msgid "Loading project…"
-msgstr "Đang tải dự án…"
 
 msgid "Loading projects…"
 msgstr "Đang tải dự án…"
@@ -7965,12 +7604,6 @@ msgstr "Của tôi"
 msgid "Minimal reasoning effort"
 msgstr "Mức suy luận tối thiểu"
 
-msgid "Minimize"
-msgstr "Thu nhỏ"
-
-msgid "Minimize GitHub issues"
-msgstr "Thu nhỏ issue GitHub"
-
 msgid "Minimum contrast"
 msgstr "Độ tương phản tối thiểu"
 
@@ -8053,10 +7686,6 @@ msgstr "Thao tác khác của {0}"
 
 msgid "More actions"
 msgstr "Thêm hành động"
-
-#. placeholder {0}: issue.identifier
-msgid "More actions for {0}"
-msgstr "Thao tác khác cho {0}"
 
 msgid "More create options"
 msgstr "Thêm tùy chọn tạo"
@@ -8283,9 +7912,6 @@ msgstr "Tên nhóm mới…"
 msgid "New group…"
 msgstr "Nhóm mới…"
 
-msgid "New issue"
-msgstr "Issue mới"
-
 msgid "New mail notifications"
 msgstr "Thông báo thư mới"
 
@@ -8300,9 +7926,6 @@ msgstr "Mật khẩu mới"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Người mới sẽ nhận email mời tham gia {organizationName}. Họ sẽ thấy nội dung này sau khi tham gia."
-
-msgid "New project"
-msgstr "Dự án mới"
 
 msgid "New session"
 msgstr "Phiên mới"
@@ -8324,9 +7947,6 @@ msgstr "Tab mới"
 
 msgid "New tab + panes"
 msgstr "Tab mới + khung"
-
-msgid "New task"
-msgstr "Tác vụ mới"
 
 msgid "New terminal"
 msgstr "Terminal mới"
@@ -8459,9 +8079,6 @@ msgstr "Chưa có khóa API nào."
 msgid "No archived automations"
 msgstr "Không có tự động hóa nào đã lưu trữ"
 
-msgid "No assignee"
-msgstr "Không có người phụ trách"
-
 msgid "No authors found."
 msgstr "Không tìm thấy tác giả nào."
 
@@ -8495,9 +8112,6 @@ msgstr "Không tìm thấy Chrome, Brave, Arc hay trình duyệt Chromium nào k
 msgid "No Claude or Codex usage found on this machine yet. Join now and you'll appear once you've used an agent."
 msgstr "Chưa tìm thấy mức sử dụng Claude hay Codex nào trên máy này. Hãy tham gia ngay và bạn sẽ xuất hiện khi đã dùng một agent."
 
-msgid "No color"
-msgstr "Không màu"
-
 msgid "No comment body"
 msgstr "Không có nội dung bình luận"
 
@@ -8527,9 +8141,6 @@ msgstr "Chưa có lượt tải xuống nào"
 
 msgid "No emoji found"
 msgstr "Không tìm thấy emoji"
-
-msgid "No environments found."
-msgstr "Không tìm thấy environment nào."
 
 msgid "No extended thinking"
 msgstr "Không suy nghĩ mở rộng"
@@ -8585,29 +8196,14 @@ msgstr "Chưa có host nào."
 msgid "No icon"
 msgstr "Không có biểu tượng"
 
-msgid "No icons match."
-msgstr "Không có biểu tượng phù hợp."
-
 msgid "No installed agent can be opened as a chat"
 msgstr "Không có tác tử nào đã cài có thể mở dưới dạng chat"
 
 msgid "No Internet Connection"
 msgstr "Không có kết nối internet"
 
-msgid "No issues found."
-msgstr "Không tìm thấy issue nào."
-
 msgid "No known creators"
 msgstr "Không có người tạo nào được biết"
-
-msgid "No labels"
-msgstr "Không có nhãn"
-
-msgid "No labels found."
-msgstr "Không tìm thấy nhãn."
-
-msgid "No lead"
-msgstr "Không có người phụ trách"
 
 msgid "No listening agents"
 msgstr "Không có tác nhân lắng nghe"
@@ -8639,9 +8235,6 @@ msgstr "Không có kết quả khớp"
 msgid "No matching issues"
 msgstr "Không có issue phù hợp"
 
-msgid "No matching Linear issues"
-msgstr "Không có issue Linear phù hợp"
-
 msgid "No matching MCP servers"
 msgstr "Không có server MCP phù hợp"
 
@@ -8656,9 +8249,6 @@ msgstr "Không có trang phù hợp"
 
 msgid "No matching pull requests"
 msgstr "Không có pull request phù hợp"
-
-msgid "No matching tasks"
-msgstr "Không có tác vụ phù hợp"
 
 msgid "No MCP servers found"
 msgstr "Không tìm thấy server MCP"
@@ -8680,9 +8270,6 @@ msgstr "Chưa có tên nào được lưu"
 
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "Không có ai trong {organizationName} khớp. Nhập đầy đủ email để mời người mới."
-
-msgid "No open issues."
-msgstr "Không có issue nào đang mở."
 
 msgid "No open pull requests."
 msgstr "Không có pull request nào đang mở."
@@ -8711,9 +8298,6 @@ msgstr "Chưa có phương thức thanh toán nào được lưu"
 msgid "No pending invitations"
 msgstr "Không có lời mời nào đang chờ"
 
-msgid "No people found."
-msgstr "Không tìm thấy ai."
-
 msgid "No plugins available yet."
 msgstr "Chưa có plugin nào."
 
@@ -8730,17 +8314,11 @@ msgstr "Nhánh này chưa có PR"
 msgid "No prefix"
 msgstr "Không có tiền tố"
 
-msgid "No priority"
-msgstr "Không ưu tiên"
-
 msgid "No project"
 msgstr "Không có dự án"
 
 msgid "No project<0>session</0>"
 msgstr "Không có dự án<0>phiên</0>"
-
-msgid "No projects"
-msgstr "Không có dự án"
 
 msgid "No projects available."
 msgstr "Không có dự án nào."
@@ -8825,12 +8403,6 @@ msgstr "Không gọi tóm tắt: cuộc trò chuyện mới bắt đầu từ ph
 
 msgid "no tags"
 msgstr "không có thẻ"
-
-msgid "No tasks found"
-msgstr "Không tìm thấy tác vụ nào"
-
-msgid "No tasks found."
-msgstr "Không tìm thấy tác vụ nào."
 
 msgid "No tax identifier on file"
 msgstr "Chưa có mã số thuế nào được lưu"
@@ -8966,9 +8538,6 @@ msgstr "Bạn chưa review"
 
 msgid "Not running."
 msgstr "Không chạy."
-
-msgid "not set up"
-msgstr "chưa thiết lập"
 
 msgid "Not set up on {hostName}"
 msgstr "Chưa thiết lập trên {hostName}"
@@ -9369,9 +8938,6 @@ msgstr "Mở trong {app}"
 msgid "Open in app"
 msgstr "Mở trong ứng dụng"
 
-msgid "Open in browser"
-msgstr "Mở trong trình duyệt"
-
 msgid "Open in Browser"
 msgstr "Mở trong trình duyệt"
 
@@ -9411,9 +8977,6 @@ msgstr "Mở trong Finder"
 msgid "Open in GitHub"
 msgstr "Mở trong GitHub"
 
-msgid "Open in Linear"
-msgstr "Mở trong Linear"
-
 msgid "Open in new tab"
 msgstr "Mở ở tab mới"
 
@@ -9437,16 +9000,6 @@ msgstr "Mở trong trình duyệt"
 
 msgid "Open in…"
 msgstr "Mở trong…"
-
-#. placeholder {0}: issue.issueNumber
-msgid "Open issue #{0} in browser"
-msgstr "Mở issue #{0} trong trình duyệt"
-
-msgid "Open issue in GitHub"
-msgstr "Mở issue trong GitHub"
-
-msgid "Open issue in Linear"
-msgstr "Mở issue trong Linear"
 
 msgid "Open Link as New Split"
 msgstr "Mở liên kết ở khung chia mới"
@@ -9919,10 +9472,6 @@ msgstr "Tạm dừng tự động hóa"
 msgid "Paused"
 msgstr "Đã tạm dừng"
 
-msgctxt "project state"
-msgid "Paused"
-msgstr "Tạm dừng"
-
 msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
 msgstr "Đã tạm dừng {name} ({size} GB) để Mac vẫn dùng được. Sẽ chạy lại khi bộ nhớ trống."
 
@@ -10065,10 +9614,6 @@ msgstr "Đã khôi phục gói"
 
 msgid "Plan updated"
 msgstr "Đã cập nhật gói"
-
-msgctxt "project state"
-msgid "Planned"
-msgstr "Đã lên kế hoạch"
 
 msgid "Plans"
 msgstr "Gói"
@@ -10238,9 +9783,6 @@ msgstr "Workspace trước"
 msgid "Print"
 msgstr "In"
 
-msgid "Priority"
-msgstr "Ưu tiên"
-
 msgid "Priority support"
 msgstr "Hỗ trợ ưu tiên"
 
@@ -10305,9 +9847,6 @@ msgstr "Không tìm thấy dự án trong tổ chức này"
 
 msgid "Project not found."
 msgstr "Không tìm thấy dự án."
-
-msgid "Project not set up on this host"
-msgstr "Dự án chưa được thiết lập trên host này"
 
 msgid "Project not trusted in Codex"
 msgstr "Dự án chưa được tin cậy trong Codex"
@@ -10377,9 +9916,6 @@ msgstr "Tham số chỉ dùng với prompt"
 
 msgid "Prompts you submit will show up here."
 msgstr "Các prompt bạn gửi sẽ xuất hiện ở đây."
-
-msgid "Properties"
-msgstr "Thuộc tính"
 
 msgid "Provide either id or slug"
 msgstr "Hãy cung cấp id hoặc slug"
@@ -10546,9 +10082,6 @@ msgstr "RAM ở mức {percent}% ({level})"
 msgid "RAM back to {percent}%"
 msgstr "RAM đã về {percent}%"
 
-msgid "Random icon"
-msgstr "Biểu tượng ngẫu nhiên"
-
 msgid "Rank your agent usage against other engineers. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "Xếp hạng mức dùng agent của bạn so với các kỹ sư khác. Chỉ số token và tên mô hình, không có tên repo, đường dẫn tệp hay prompt."
 
@@ -10679,9 +10212,6 @@ msgstr "Kết nối lại"
 msgid "Reconnect {name}"
 msgstr "Kết nối lại {name}"
 
-msgid "Reconnect Linear"
-msgstr "Kết nối lại Linear"
-
 msgid "Reconnect required"
 msgstr "Cần kết nối lại"
 
@@ -10708,12 +10238,6 @@ msgstr "Làm mới"
 
 msgid "Refresh 9Router usage"
 msgstr "Làm mới mức sử dụng 9Router"
-
-msgid "Refresh GitHub issues"
-msgstr "Làm mới issue GitHub"
-
-msgid "Refresh Linear issues"
-msgstr "Làm mới issue Linear"
 
 msgid "Refresh metrics"
 msgstr "Làm mới số liệu"
@@ -11337,9 +10861,6 @@ msgstr "Đang khôi phục..."
 msgid "Restoring…"
 msgstr "Đang khôi phục…"
 
-msgid "Results"
-msgstr "Kết quả"
-
 msgid "Resume"
 msgstr "Tiếp tục"
 
@@ -11529,9 +11050,6 @@ msgstr "Chạy lệnh này trong terminal trên host này và dán khóa khi đ�
 
 msgid "Run in a terminal on this host:"
 msgstr "Chạy lệnh này trong terminal trên host này:"
-
-msgid "Run in Workspace"
-msgstr "Chạy trong workspace"
 
 msgid "run issues in workspaces"
 msgstr "chạy issue trong workspace"
@@ -11762,9 +11280,6 @@ msgstr "Tìm container"
 msgid "Search containers by name or image"
 msgstr "Tìm container theo tên hoặc image"
 
-msgid "Search environments..."
-msgstr "Tìm environment..."
-
 msgid "Search files"
 msgstr "Tìm tệp"
 
@@ -11780,12 +11295,6 @@ msgstr "Tìm tệp…"
 msgid "Search fonts..."
 msgstr "Tìm font..."
 
-msgid "Search GitHub issues"
-msgstr "Tìm issue GitHub"
-
-msgid "Search GitHub issues…"
-msgstr "Tìm issue GitHub…"
-
 msgid "Search history"
 msgstr "Tìm trong lịch sử"
 
@@ -11794,15 +11303,6 @@ msgstr "Tìm trong {frameTitle}…"
 
 msgid "Search issues…"
 msgstr "Tìm issue…"
-
-msgid "Search labels..."
-msgstr "Tìm kiếm nhãn..."
-
-msgid "Search Linear"
-msgstr "Tìm trong Linear"
-
-msgid "Search Linear…"
-msgstr "Tìm trong Linear…"
 
 msgid "Search mail"
 msgstr "Tìm thư"
@@ -11815,9 +11315,6 @@ msgstr "Tìm mô hình"
 
 msgid "Search pages"
 msgstr "Tìm trang"
-
-msgid "Search people..."
-msgstr "Tìm người..."
 
 msgid "Search plugins"
 msgstr "Tìm plugin"
@@ -11848,12 +11345,6 @@ msgstr "Tìm trong cài đặt..."
 
 msgid "Search sites…"
 msgstr "Tìm trang…"
-
-msgid "Search tasks"
-msgstr "Tìm tác vụ"
-
-msgid "Search tasks…"
-msgstr "Tìm tác vụ…"
 
 msgid "Search text in the active chat"
 msgstr "Tìm văn bản trong chat đang mở"
@@ -11922,9 +11413,6 @@ msgstr "Chọn một dự án"
 msgid "Select a project first"
 msgstr "Hãy chọn dự án trước"
 
-msgid "Select a project to see GitHub issues."
-msgstr "Chọn một dự án để xem issue GitHub."
-
 msgid "Select a project to see pull requests."
 msgstr "Chọn một dự án để xem pull request."
 
@@ -11970,14 +11458,8 @@ msgstr "Chọn thư mục"
 msgid "Select email from {sender}"
 msgstr "Chọn thư từ {sender}"
 
-msgid "Select environment"
-msgstr "Chọn environment"
-
 msgid "Select every run"
 msgstr "Chọn tất cả lần chạy"
-
-msgid "Select issue"
-msgstr "Chọn issue"
 
 msgid "Select method"
 msgstr "Chọn phương thức"
@@ -12009,26 +11491,17 @@ msgstr "Chọn repository"
 msgid "Select run"
 msgstr "Chọn lần chạy"
 
-msgid "Select task"
-msgstr "Chọn tác vụ"
-
 msgid "Select terminal script directory"
 msgstr "Chọn thư mục cho script terminal"
 
 msgid "Select worktree location"
 msgstr "Chọn vị trí worktree"
 
-msgid "Selected agent is not available on this host"
-msgstr "Agent đã chọn không khả dụng trên host này"
-
 msgid "Selected agent isn't a terminal agent"
 msgstr "Agent đã chọn không phải agent terminal"
 
 msgid "Selected automations"
 msgstr "Tự động hóa đã chọn"
-
-msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
-msgstr "Các issue đã chọn thuộc nhiều repository. Hãy chọn issue trong cùng một repository để chạy."
 
 msgid "Selected workspace actions"
 msgstr "Hành động cho workspace đã chọn"
@@ -12154,9 +11627,6 @@ msgstr "Đặt màu nhóm"
 #. placeholder {0}: i18n._(glyph.label)
 msgid "Set icon to {0}"
 msgstr "Đặt biểu tượng thành {0}"
-
-msgid "Set project…"
-msgstr "Đặt dự án…"
 
 msgid "Set Run"
 msgstr "Đặt lệnh chạy"
@@ -12343,9 +11813,6 @@ msgstr "Hiện trên biểu đồ"
 msgid "Show in folder"
 msgstr "Hiện trong thư mục"
 
-msgid "Show items in all states"
-msgstr "Hiện mục ở mọi trạng thái"
-
 msgid "Show keyboard shortcuts"
 msgstr "Hiện phím tắt"
 
@@ -12372,9 +11839,6 @@ msgstr "Hiện thêm"
 
 msgid "Show on Sidebar"
 msgstr "Hiển thị trên thanh bên"
-
-msgid "Show open items"
-msgstr "Chỉ hiện mục đang mở"
 
 msgid "Show password"
 msgstr "Hiện mật khẩu"
@@ -12813,10 +12277,6 @@ msgstr "Số star tăng mỗi ngày"
 msgid "Stars gained per week"
 msgstr "Số star tăng mỗi tuần"
 
-msgctxt "project date"
-msgid "Start"
-msgstr "Bắt đầu"
-
 msgid "Start 9Router with Organon"
 msgstr "Khởi động 9Router cùng Organon"
 
@@ -12874,9 +12334,6 @@ msgstr "Đang khởi động…"
 #. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
 msgid "Starts {0}"
 msgstr "Bắt đầu {0}"
-
-msgid "State"
-msgstr "Trạng thái"
 
 msgid "Status"
 msgstr "Trạng thái"
@@ -13167,9 +12624,6 @@ msgstr "Mỗi lệnh một tab"
 msgid "Tab to fill"
 msgstr "Tab để điền"
 
-msgid "Table view"
-msgstr "Xem dạng danh sách"
-
 msgid "tables"
 msgstr "bảng"
 
@@ -13182,30 +12636,17 @@ msgstr "Đã dùng"
 msgid "Takes effect in new agent sessions."
 msgstr "Có hiệu lực ở các phiên agent mới."
 
-msgctxt "project date"
-msgid "Target"
-msgstr "Mục tiêu"
-
 msgid "Target agent"
 msgstr "Agent đích"
 
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId không khớp với host của workspace"
 
-msgid "Task"
-msgstr "Tác vụ"
-
-msgid "Task ID copied"
-msgstr "Đã sao chép ID tác vụ"
-
 msgid "Task interrupted"
 msgstr "Tác vụ bị gián đoạn"
 
 msgid "Task key"
 msgstr "Khóa nhiệm vụ"
-
-msgid "Task layout"
-msgstr "Bố cục tác vụ"
 
 msgid "Task Management"
 msgstr "Quản lý tác vụ"
@@ -13215,9 +12656,6 @@ msgstr "Không tìm thấy tác vụ"
 
 msgid "Task synced to Linear"
 msgstr "Đã đồng bộ tác vụ sang Linear"
-
-msgid "Task title"
-msgstr "Tiêu đề tác vụ"
 
 msgid "Task tracker updated"
 msgstr "Đã cập nhật nơi theo dõi công việc"
@@ -13785,9 +13223,6 @@ msgstr "Việc này lâu hơn bình thường. Phiên có thể đã sẵn sàng
 msgid "This is taking longer than usual. The workspace may already be ready. Reloading can pick it up."
 msgstr "Việc này lâu hơn bình thường. Workspace có thể đã sẵn sàng. Tải lại có thể nhận được nó."
 
-msgid "This issue link is invalid."
-msgstr "Liên kết issue này không hợp lệ."
-
 msgid "This key is not in ~/.ssh."
 msgstr "Khóa này không có trong ~/.ssh."
 
@@ -13850,9 +13285,6 @@ msgstr "Cổng này vẫn đang được dùng"
 
 msgid "This preview is too large to show."
 msgstr "Bản xem trước này quá lớn để hiển thị."
-
-msgid "This project is no longer available on your devices."
-msgstr "Dự án này không còn khả dụng trên các thiết bị của bạn."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Dự án này vẫn dùng config.json cũ. Nó vẫn hoạt động; hãy chuyển sang config.toml để dùng các phần mới."
@@ -14038,9 +13470,6 @@ msgstr "Ngưỡng"
 msgid "Tip"
 msgstr "Mẹo"
 
-msgid "Title"
-msgstr "Tiêu đề"
-
 msgid "To"
 msgstr "Đến"
 
@@ -14061,9 +13490,6 @@ msgstr "Đến: {toList}"
 
 msgid "Today"
 msgstr "Hôm nay"
-
-msgid "Todo"
-msgstr "Cần làm"
 
 msgid "Toggle left sidebar"
 msgstr "Bật/tắt thanh bên trái"
@@ -14308,9 +13734,6 @@ msgstr "Không thể chuyển âm thanh thành văn bản"
 msgid "Unable to transcribe this recording"
 msgstr "Không thể chuyển bản ghi âm này thành văn bản"
 
-msgid "Unassigned"
-msgstr "Chưa giao"
-
 msgid "Unavailable"
 msgstr "Không khả dụng"
 
@@ -14421,9 +13844,6 @@ msgstr "Workspace không xác định"
 
 msgid "Unlimited"
 msgstr "Không giới hạn"
-
-msgid "Unlink task"
-msgstr "Bỏ liên kết nhiệm vụ"
 
 msgid "Unmute notifications"
 msgstr "Bật lại thông báo"
@@ -14594,9 +14014,6 @@ msgstr "Thời gian hoạt động"
 
 msgid "Uptime SLA"
 msgstr "SLA thời gian hoạt động"
-
-msgid "Urgent"
-msgstr "Khẩn cấp"
 
 msgid "URL copied"
 msgstr "Đã sao chép URL"

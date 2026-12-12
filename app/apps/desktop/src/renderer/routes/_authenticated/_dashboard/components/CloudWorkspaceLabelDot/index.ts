@@ -1,1 +1,0 @@
-export { CloudWorkspaceLabelDot } from "./CloudWorkspaceLabelDot";

@@ -14,7 +14,6 @@ import { useHotkeyDisplay } from "renderer/hotkeys";
 import type { DashboardSidebarWorkspace } from "../../../../types";
 import { ChecksList } from "./components/ChecksList";
 import { ChecksSummary } from "./components/ChecksSummary";
-import { LinkedTaskSection } from "./components/LinkedTaskSection";
 import { PullRequestStatusBadge } from "./components/PullRequestStatusBadge";
 import { ReviewStatus } from "./components/ReviewStatus";
 
@@ -40,7 +39,6 @@ export function DashboardSidebarWorkspaceHoverCardContent({
 		needsRebase,
 		behindCount,
 		createdAt,
-		taskId,
 	} = workspace;
 	const { keys: openPRDisplay } = useHotkeyDisplay("OPEN_PR");
 	const hasOpenPRShortcut = !(
@@ -119,8 +117,6 @@ export function DashboardSidebarWorkspaceHoverCardContent({
 					{formatDistanceToNow(createdAt, { addSuffix: true })}
 				</span>
 			</div>
-
-			{taskId && <LinkedTaskSection taskId={taskId} />}
 
 			{needsRebase && (
 				<div className="flex items-center gap-2 text-amber-500 text-xs bg-amber-500/10 px-2 py-1.5 rounded-md">

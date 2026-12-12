@@ -13,7 +13,6 @@ export const ENFORCED_DIRS: readonly string[] = [
 	"apps/desktop/src/renderer/routes/_authenticated/_dashboard/pages",
 	"apps/desktop/src/renderer/routes/_authenticated/_dashboard/plugins",
 	"apps/desktop/src/renderer/routes/_authenticated/_dashboard/pull-requests",
-	"apps/desktop/src/renderer/routes/_authenticated/_dashboard/tasks",
 	"apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspaces",
 	"apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal",
 	// settings — everything except `project/` ($projectId), the v1 counterpart

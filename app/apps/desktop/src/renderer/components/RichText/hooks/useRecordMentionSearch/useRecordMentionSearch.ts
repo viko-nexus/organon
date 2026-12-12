@@ -20,9 +20,6 @@ export function useRecordMentionSearch(): RecordMentionSearchFn | undefined {
 				...found.people.map(
 					(person): RecordMentionItem => ({ kind: "person", ...person }),
 				),
-				...found.tasks.map(
-					(task): RecordMentionItem => ({ kind: "task", ...task }),
-				),
 				...found.pullRequests.map(
 					(pullRequest): RecordMentionItem => ({
 						kind: "pull_request",
