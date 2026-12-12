@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 use std::process::Stdio;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
@@ -29,6 +29,7 @@ struct Wire {
     stdin: AsyncMutex<ChildStdin>,
     next_id: AtomicU64,
     pending: Mutex<Pending>,
+    interactive: AtomicBool,
 }
 
 impl Wire {
@@ -97,14 +98,6 @@ pub struct AcpStdio {
 
 impl AcpStdio {
     pub fn spawn(command: &mut Command) -> Result<Self> {
-        Self::spawn_inner(command, false)
-    }
-
-    pub(crate) fn spawn_interactive(command: &mut Command) -> Result<Self> {
-        Self::spawn_inner(command, true)
-    }
-
-    fn spawn_inner(command: &mut Command, interactive: bool) -> Result<Self> {
         let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -116,6 +109,7 @@ impl AcpStdio {
         let wire = Arc::new(Wire {
             stdin: AsyncMutex::new(child.stdin.take().context("missing ACP stdin")?),
             next_id: AtomicU64::new(1),
+            interactive: AtomicBool::new(false),
             pending: Mutex::new(Pending {
                 updates: Some(updates),
                 ..Pending::default()
@@ -132,7 +126,7 @@ impl AcpStdio {
                 let Ok(frame) = serde_json::from_slice::<Value>(&bytes) else {
                     break;
                 };
-                if dispatch(&reader_wire, frame, interactive).await.is_err() {
+                if dispatch(&reader_wire, frame).await.is_err() {
                     break;
                 }
             }
@@ -143,6 +137,10 @@ impl AcpStdio {
             wire,
             reader,
         })
+    }
+
+    pub(crate) fn enable_permissions(&self) {
+        self.wire.interactive.store(true, Ordering::Relaxed);
     }
 
     pub fn subscribe(&self) -> broadcast::Receiver<Arc<Value>> {
@@ -229,14 +227,14 @@ async fn read_frame(reader: &mut (impl AsyncBufRead + Unpin), frame: &mut Vec<u8
     }
 }
 
-async fn dispatch(wire: &Wire, frame: Value, interactive: bool) -> Result<()> {
+async fn dispatch(wire: &Wire, frame: Value) -> Result<()> {
     if frame["jsonrpc"] != "2.0" {
         bail!("invalid ACP frame version");
     }
     let id = frame.get("id");
     match (frame.get("method").and_then(Value::as_str), id) {
         (Some(method), Some(id)) if id.is_string() || id.is_number() => {
-            if interactive
+            if wire.interactive.load(Ordering::Relaxed)
                 && method == "session/request_permission"
                 && wire
                     .pending()

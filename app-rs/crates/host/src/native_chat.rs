@@ -119,7 +119,9 @@ impl NativeChat {
         );
         let mut cmd = Command::new(&self.command);
         cmd.args(&self.args).current_dir(&self.cwd);
-        let acp = AcpStdio::spawn_interactive(&mut cmd)?;
+        let acp = AcpStdio::spawn(&mut cmd)?;
+        // Subscribe before session/new; options can arrive before its response.
+        let mut startup_updates = acp.subscribe();
         let init = acp.request("initialize", json!({"protocolVersion":1,"clientCapabilities":{"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false}}), START).await?;
         ensure!(
             init["protocolVersion"] == 1,
@@ -137,7 +139,8 @@ impl NativeChat {
             .filter(|s| !s.is_empty())
             .context("Native agent returned no session ID")?
             .to_owned();
-        confirm_start_mode(&acp, &agent_id, &result).await?;
+        confirm_start_mode(&acp, &agent_id, &result, &mut startup_updates).await?;
+        drop(startup_updates);
         let workspace = self.workspace.clone();
         let id = agent_id.clone();
         let session = write(self.db.clone(), move |journal| {
@@ -275,9 +278,54 @@ fn mode_option(response: &Value) -> Option<&Value> {
     modes.next().is_none().then_some(first)
 }
 
-// shortcut: only synchronous ACP mode options, add legacy and delayed options before production routing.
-async fn confirm_start_mode(acp: &AcpStdio, native_id: &str, initial: &Value) -> Result<()> {
-    let mode = mode_option(initial).context("Native ACP has no unique mode option")?;
+async fn confirm_start_mode(
+    acp: &AcpStdio,
+    native_id: &str,
+    initial: &Value,
+    updates: &mut broadcast::Receiver<Arc<Value>>,
+) -> Result<()> {
+    let delayed;
+    let mode = if let Some(mode) = mode_option(initial) {
+        mode
+    } else if let Some(legacy) = initial.get("modes").filter(|legacy| {
+        legacy["currentModeId"] == START_MODE
+            || legacy["availableModes"]
+                .as_array()
+                .is_some_and(|modes| modes.iter().any(|mode| mode["id"] == START_MODE))
+    }) {
+        if legacy["currentModeId"] != START_MODE {
+            // ACP v1 confirms session/set_mode with a successful empty result.
+            let result = acp
+                .request(
+                    "session/set_mode",
+                    json!({"sessionId":native_id,"modeId":START_MODE}),
+                    START,
+                )
+                .await?;
+            ensure!(
+                result.is_object() || result.is_null(),
+                "Invalid legacy mode response"
+            );
+        }
+        return Ok(());
+    } else {
+        delayed = tokio::time::timeout(Duration::from_secs(1), async {
+            loop {
+                let frame = updates.recv().await?;
+                let params = &frame["params"];
+                if frame["method"] == "session/update"
+                    && params["sessionId"] == native_id
+                    && params["update"]["sessionUpdate"] == "config_option_update"
+                    && let Some(mode) = mode_option(&params["update"])
+                {
+                    return Ok::<_, broadcast::error::RecvError>(mode.clone());
+                }
+            }
+        })
+        .await
+        .context("Native ACP mode options did not arrive")??;
+        &delayed
+    };
     if mode["currentValue"] == START_MODE {
         return Ok(());
     }
@@ -346,6 +394,7 @@ async fn run(
 ) {
     let session = Arc::new(session);
     let mut notifications = acp.subscribe();
+    acp.enable_permissions();
     let mut accepted = HashMap::new();
     let mut failed = false;
     loop {
