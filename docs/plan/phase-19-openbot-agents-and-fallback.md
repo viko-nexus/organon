@@ -230,7 +230,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
      runs Claude ACP 0.107.0. A disposable `_meta.claudeCode.options.plugins` entry reached the
      synthetic CLI as `--plugin-dir`. This proves argument forwarding, not live skill discovery.
    - [x] Carry Organon profile identity to the host when opening and resuming chat (2026-12-13,
-     local; no PR yet). The optional `agentProfileId` travels separately from provider `agentConfigId`,
+     [#307](https://github.com/viko-nexus/organon/pull/307)). `agentProfileId` is separate from `agentConfigId`,
      persists in the chat row, and reaches the harness factory. The Node runtime rejects changes
      to an existing profile binding before reattaching or creating a session, with or without a
      replacement session ID. Legacy chats reopen without taking on a new profile. The Rust reader
