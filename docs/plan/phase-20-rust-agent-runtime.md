@@ -72,9 +72,19 @@ mid-turn.
      The signed retry was installed and reopened the same day at 19:17 WITA. Both bundle
      hashes matched; one Organon window was visible, and the desktop API and existing Rust
      chat list returned HTTP 200. The previous bundle is available for rollback.
-   - [ ] Reserve ownership on create and route plain-JSON tRPC and WebSocket by owner. Check the
-     CLI session and pane-close paths that currently call Node directly. No production session
-     uses the Rust writer yet.
+   - [x] Persist eligible isolated create decisions by `commandId`, 2026-12-13 (local; no PR yet).
+     The front door records Node fallback before forwarding. It commits the Rust receipt with the
+     session and journal, and refuses an unresolved receipt instead of retrying on either host.
+     The fixture reproduces a second Rust launch before the fix and verifies retries after router
+     recreation on both paths. The independent review also found a route-shape bypass. The fixture
+     reproduced both directions between a single create and a mixed batch; Node-forwarded creates
+     now reserve their receipt before forwarding, and a batch that conflicts with a Rust receipt
+     is refused. This does not restore a live ACP process after a restart.
+   - [ ] Extend ownership to all production create paths. Route plain-JSON tRPC and WebSocket by
+     owner, and check CLI session and pane-close paths that call Node directly. Node's in-memory
+     dedupe still cannot prevent a second Node session after a Node restart. Define receipt
+     retention and recovery for unresolved creates before enabling production. No production
+     session uses the Rust writer yet.
    - [x] Record text turn start, completion, interruption, and failure atomically in the Rust
      journal, 2026-12-12 ([#285](https://github.com/viko-nexus/organon/pull/285)). A front-door
      fixture verifies the existing chat route can replay the prompt and reply. Installed at
@@ -125,14 +135,27 @@ mid-turn.
      was installed and reopened by LaunchServices at 20:02 WITA. At 20:04, both bundle hashes
      matched, one window was visible, and the desktop API and Rust chat list returned HTTP 200.
      The previous bundle remains available for rollback. The native path stays disabled in production.
-   - [ ] **Antigravity live gate:** verify two real turns, reconnect, cancel, and Node fallback before cutover.
-     The real 2026-12-12 run through the isolated path was blocked by provider quota. The earlier
-     transport-only run also hit quota on its second prompt despite `stopReason: end_turn`.
-     Neither is a two-turn live pass. Production launch parity, full approval parity, and direct
-     CLI/pane-close routing remain unimplemented; the desktop still uses the Node runtime.
+     Local fixture follow-up, 2026-12-13: an eligible saved Antigravity config reaches the child
+     and its ID is recorded; missing or mismatched configs fall back to Node before spawn. Closed
+     `getItems` history replays pending/answered/stale approvals with stable IDs and no grant on
+     cancellation. An overlapping request does not displace the active approval. A locally
+     cancelled turn remains interrupted even if ACP returns `end_turn` (regression: `completed`
+     before the fix). Twenty Rust front-door tests and four Node account-resolution tests passed;
+     strict Clippy and Rust formatting checks passed. The live test ran separately. This is not full
+     launch or approval parity, and it does not activate production routing.
+   - [ ] **Antigravity live gate before cutover.** Track the checks separately:
+     - [x] Two real turns with a reconnect between them, 2026-12-13, with Gemini API-key
+       authentication and Gemini 3.8 Flash. See the [live smoke evidence](#antigravity-verification-without-blocking-on-quota).
+     - [ ] Cancel a live Antigravity turn and verify it stays interrupted. API-key mode is sufficient
+       for this protocol check; it does not require subscription quota.
+     - [ ] Verify pre-ownership fallback with the actual Node host. The local fixture only proves
+       the routing contract; it does not replace a live host round trip.
+     Production launch parity, full approval parity, and direct CLI/pane-close routing remain
+     open; the desktop still uses the Node runtime.
    - [ ] **OpenCode:** verify its ACP launch, turns, approval, resume, and fallback before enabling it.
-   - [ ] **Gemini:** revisit live account support. The rejected `session/new` in the spike does not
-     count as acceptance. Leave Node routing unchanged until a supported account passes.
+   - **Gemini CLI — deferred, not a blocker for the other providers.** The spike's `session/new`
+     was rejected for the available account. Keep existing routing for this CLI. Reopen its
+     native cutover only with a supported account; this is not the Antigravity Gemini API-key path.
 4. [ ] **Claude, Codex and Pi** through their translators.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
@@ -158,6 +181,50 @@ journal compared before and after (D-61's performance rule).
 3. Add OpenCode and Gemini behind the same ownership path after checking their actual ACP behavior.
    Do not count Gemini's rejected `session/new` as a passing live test. Claude, Codex, and Pi remain
    in Node until step 4.
+
+### Antigravity verification without blocking on quota
+
+- **CI:** [Native chat fixtures](../../.github/workflows/native-chat-fixtures.yml) use a local ACP
+  fixture and temporary databases, with no provider login or key. The suite covers create, replay,
+  reconnect, approvals, cancel, close, and pre-ownership Node fallback. Run the same tests locally:
+
+  ```sh
+  cd app-rs
+  cargo test --locked -p organon-next-host --test front_door
+  ```
+
+- **Live smoke:** run explicitly with the real `agy` binary in `TEST_AGY_BIN`. To test the
+  [Gemini API key mode](https://antigravity.google/docs/ide/extensions/acp/), load
+  `TEST_AGY_GEMINI_API_KEY` from a local secret store before running the command. The test passes
+  it in the ACP child's environment and selects `gemini-api-key`; it does not put the key in chat
+  input, RPC frames, launch arguments, or the fixture DB. Do not put the key in a shell command,
+  workflow secret, or tracked file. Use a test key with known quota and billing controls.
+  The 2026-12-13 API-key smoke reached the Gemini Developer API, but its default
+  `gemini-3.1-pro` returned HTTP 429 with a Free Tier limit of zero. The harness now selects
+  and confirms the first advertised, exact free-tier ID in this order: `gemini-3.8-flash`,
+  `gemini-3.6-flash`, `gemini-3.1-flash-lite`, `gemini-2.5-flash-lite`, or `gemini-2.5-flash`.
+  The installed ACP advertised 3.8 and 3.6, but not the earlier Flash-Lite IDs; before this update
+  the same fixture catalog reproduced HTTP 418 at creation. The two added IDs have a published
+  [Gemini API Free Tier](https://ai.google.dev/gemini-api/docs/pricing). The harness sends no prompt
+  if no listed model is offered or if the change is not confirmed. A free-tier listing does not guarantee quota in
+  the key's project; check [AI Studio rate limits](https://aistudio.google.com/rate-limit).
+  Local fixtures verify the selection. On 2026-12-13 the owner's terminal run passed the live
+  two-turn smoke with a reconnect between prompts, in 31.88 seconds. The local ACP log
+  (`acp-server-20261213_114421-17927.log`, lines 57–78) confirms API-key authentication,
+  selection of Gemini 3.8 Flash, and both prompts. This is API-key evidence only, not live
+  cancellation, Node fallback, subscription acceptance, or production cutover evidence.
+
+  ```sh
+  cd app-rs
+  TEST_AGY_BIN=/absolute/path/to/agy cargo test --locked -p organon-next-host --test front_door \
+    real_antigravity_two_turns_through_native_routes -- --ignored --exact
+  ```
+
+- **Subscription-only follow-up, deferred:** without `TEST_AGY_GEMINI_API_KEY`, the live test uses
+  the usual login. The 2026-12-12 trial and 2026-12-13 retry hit quota. The 2026-12-13 quota read
+  reported zero weekly Gemini quota and a reset of `2026-12-19T04:32:58Z`. Run after `agy usage --json`
+  shows headroom. This check does not block work on other providers or on the Rust runtime. Keep
+  the subscription path on Node until verified; the API-key pass does not verify it.
 
 ## Risks
 

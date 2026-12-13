@@ -41,6 +41,12 @@ pub enum TextTurnOutcome {
 
 pub struct ChatJournal(Connection);
 
+pub(crate) enum CreateReceipt {
+    Claimed,
+    Node,
+    Rust(Session),
+}
+
 // Keep this namespace in step with chat-runtime/src/ownership.ts.
 pub(crate) fn rust_owned(id: &str) -> bool {
     id.strip_prefix("rust:").is_some_and(uuid_shape)
@@ -94,15 +100,99 @@ impl ChatJournal {
         Ok(session)
     }
 
+    fn ensure_create_receipts(&self) -> Result<()> {
+        // This private table is used only by the isolated native router. Node's schema stays unchanged.
+        self.0.execute_batch(
+            "create table if not exists rust_chat_create_receipts (
+                command_id text primary key,
+                owner text not null check (owner in ('pending', 'node', 'rust')),
+                session_id text,
+                epoch text
+             )",
+        )?;
+        Ok(())
+    }
+
+    pub(crate) fn reserve_node_creates(&mut self, command_ids: &[String]) -> Result<()> {
+        self.ensure_create_receipts()?;
+        let tx = self
+            .0
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        for id in command_ids {
+            let owner: Option<String> = tx
+                .query_row(
+                    "select owner from rust_chat_create_receipts where command_id = ?1",
+                    [id],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            match owner.as_deref() {
+                None => {
+                    tx.execute(
+                        "insert into rust_chat_create_receipts (command_id, owner) values (?1, 'node')",
+                        [id],
+                    )?;
+                }
+                Some("node") => {}
+                _ => anyhow::bail!("Create is already owned by Rust or pending"),
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub(crate) fn claim_create(&mut self, command_id: &str) -> Result<CreateReceipt> {
+        self.ensure_create_receipts()?;
+        let tx = self
+            .0
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let receipt = tx
+            .query_row(
+                "select owner, session_id, epoch from rust_chat_create_receipts where command_id = ?1",
+                [command_id],
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?, row.get::<_, Option<String>>(2)?)),
+            )
+            .optional()?;
+        let receipt = match receipt {
+            Some((owner, _, _)) if owner == "node" => CreateReceipt::Node,
+            Some((owner, Some(id), Some(epoch))) if owner == "rust" => {
+                CreateReceipt::Rust(Session { id, epoch })
+            }
+            Some(_) => anyhow::bail!("Native create is pending or its outcome is unknown"),
+            None => {
+                tx.execute(
+                    "insert into rust_chat_create_receipts (command_id, owner) values (?1, 'pending')",
+                    [command_id],
+                )?;
+                CreateReceipt::Claimed
+            }
+        };
+        tx.commit()?;
+        Ok(receipt)
+    }
+
+    pub(crate) fn send_create_to_node(&self, command_id: &str) -> Result<()> {
+        ensure!(
+            self.0.execute(
+                "update rust_chat_create_receipts set owner = 'node' where command_id = ?1 and owner = 'pending'",
+                [command_id],
+            )? == 1,
+            "Native create no longer has a pending receipt"
+        );
+        Ok(())
+    }
+
     pub(crate) fn create_ready(
         &mut self,
         scope: &str,
-        harness: &str,
+        command_id: &str,
         now: i64,
         native_id: String,
+        agent_config_id: Option<String>,
     ) -> Result<Session> {
+        let harness = "agy-acp";
         ensure!(
-            !scope.is_empty() && !harness.is_empty() && !native_id.is_empty(),
+            !scope.is_empty() && !native_id.is_empty(),
             "missing session fields"
         );
         let session = Session {
@@ -115,9 +205,16 @@ impl ChatJournal {
         let tx = self
             .0
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        ensure!(
+            tx.execute(
+                "update rust_chat_create_receipts set owner = 'rust', session_id = ?2, epoch = ?3 where command_id = ?1 and owner = 'pending'",
+                params![command_id, session.id, session.epoch],
+            )? == 1,
+            "Native create no longer has a pending receipt"
+        );
         tx.execute(
-            "insert into chat_sessions_local (session_id,scope_id,harness,epoch,status,updated_at,closed_at,harness_session_id) values (?1,?2,?3,?4,'idle',?5,null,?6)",
-            params![session.id, scope, harness, session.epoch, now, native_id],
+            "insert into chat_sessions_local (session_id,scope_id,harness,epoch,status,updated_at,closed_at,harness_session_id,agent_config_id) values (?1,?2,?3,?4,'idle',?5,null,?6,?7)",
+            params![session.id, scope, harness, session.epoch, now, native_id, agent_config_id],
         )?;
         let row =
             chat_db::read_session_row(&tx, &session.id)?.context("missing new chat session")?;

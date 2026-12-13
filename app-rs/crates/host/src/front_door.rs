@@ -158,17 +158,23 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
 
 /// Acceptance harness: only new plain-text Antigravity chats in one explicitly supplied
 /// registered workspace are eligible. The production router does not install these handlers.
+/// An explicit test key goes only to the ACP child, never through the chat API.
 pub fn router_with_native_chat(
     door: Arc<FrontDoor>,
     workspace: String,
     command: std::path::PathBuf,
     args: Vec<String>,
+    gemini_api_key: Option<std::ffi::OsString>,
 ) -> Router {
     let Some(db) = door.ctx.db_path.clone() else {
         return router(door);
     };
     let native = Arc::new(crate::native_chat::NativeChat::new(
-        db, workspace, command, args,
+        db,
+        workspace,
+        command,
+        args,
+        gemini_api_key,
     ));
     Router::new()
         .route("/next/stats", get(stats))
@@ -246,11 +252,53 @@ async fn native_trpc(
         && name == "createSession"
         && input["harness"] == "agy-acp"
         && input["workspaceId"] == native.workspace
-        && input.as_object().is_some_and(|v| v.len() == 3)
+        && input.as_object().is_some_and(|fields| {
+            fields.keys().all(|key| {
+                matches!(
+                    key.as_str(),
+                    "commandId" | "workspaceId" | "harness" | "agentConfigId"
+                )
+            }) && fields
+                .get("agentConfigId")
+                .is_none_or(|id| id.as_str().is_some_and(|id| !id.is_empty()))
+        })
     {
         match command_id(input) {
-            Ok(id) => native.clone().create(id.to_owned()).await.ok().map(Ok),
+            Ok(id) => match native
+                .clone()
+                .create(
+                    id.to_owned(),
+                    input["agentConfigId"].as_str().map(str::to_owned),
+                )
+                .await
+            {
+                Ok(result) => result.map(Ok),
+                Err(_) => Some(Err(anyhow::anyhow!(
+                    "Native create ownership could not be confirmed"
+                ))),
+            },
             Err(_) => None,
+        }
+    } else if let Some(payload) = payload.as_ref() {
+        let creates = name
+            .split(',')
+            .enumerate()
+            .filter(|(_, procedure)| *procedure == "createSession")
+            .filter_map(|(index, _)| {
+                let value = if batch {
+                    payload.get(index.to_string())?
+                } else {
+                    payload
+                };
+                command_id(value).ok().map(str::to_owned)
+            })
+            .collect::<Vec<_>>();
+        if creates.is_empty() || native.reserve_node_creates(creates).await.is_ok() {
+            None
+        } else {
+            Some(Err(anyhow::anyhow!(
+                "Native create ownership could not be confirmed"
+            )))
         }
     } else {
         None
