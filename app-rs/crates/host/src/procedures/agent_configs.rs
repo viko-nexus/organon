@@ -135,6 +135,26 @@ pub(super) fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Ro
     .optional()
 }
 
+// shortcut: resolve only exact, standalone Antigravity configs until native chat supports preset aliases and roles.
+pub(crate) fn antigravity_chat_env(
+    conn: &Connection,
+    id: &str,
+) -> anyhow::Result<Map<String, Value>> {
+    let config = get_row(conn, id)?.filter(|row| row.preset_id == "agy" && row.parent().is_none());
+    let config = config.ok_or_else(|| anyhow::anyhow!("Not a saved Antigravity configuration"))?;
+    let program = config
+        .command
+        .split_whitespace()
+        .next()
+        .and_then(|command| command.rsplit(['/', '\\']).next())
+        .unwrap_or_default();
+    anyhow::ensure!(
+        !program.eq_ignore_ascii_case("omp") && !program.eq_ignore_ascii_case("omp.exe"),
+        "Not a saved Antigravity configuration"
+    );
+    Ok(parse_env(&config.env_json)?)
+}
+
 /// `disabledRoleKeys`.
 fn disabled_role_keys(conn: &Connection) -> rusqlite::Result<BTreeSet<String>> {
     conn.prepare("select \"key\" from \"host_roles\" where \"host_roles\".\"enabled\" = 0")?

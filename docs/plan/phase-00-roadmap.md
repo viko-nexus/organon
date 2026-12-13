@@ -29,8 +29,10 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
       (D-95; step 1 spike done 2026-12-12, D-99; step 2 installed and verified 2026-12-12,
       [#277](https://github.com/viko-nexus/organon/pull/277); isolated Antigravity launch progress
-      installed through [#300](https://github.com/viko-nexus/organon/pull/300). Production still
-      uses Node; live Antigravity acceptance is blocked by quota).
+      installed through [#300](https://github.com/viko-nexus/organon/pull/300). The isolated
+      [Antigravity API-key smoke](phase-20-rust-agent-runtime.md#antigravity-verification-without-blocking-on-quota)
+      passed two turns and reconnect on 2026-12-13. Live cancel and Node fallback checks remain
+      open. Subscription-only verification is deferred for that path. Production still uses Node).
 
 ### Awaiting verification
 

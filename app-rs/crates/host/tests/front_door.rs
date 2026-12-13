@@ -312,36 +312,79 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
         .join("worktree \"quoted\" \\ path");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let host = rusqlite::Connection::open(&db).unwrap();
+    for migration in [
+        include_str!("../../../../app/packages/host-service/drizzle/0004_mean_blacklash.sql"),
+        include_str!(
+            "../../../../app/packages/host-service/drizzle/0006_ambitious_princess_powerful.sql"
+        ),
+        include_str!("../../../../app/packages/host-service/drizzle/0007_host_agent_icon_id.sql"),
+        include_str!("../../../../app/packages/host-service/drizzle/0017_nappy_satana.sql"),
+        include_str!("../../../../app/packages/host-service/drizzle/0028_funny_gideon.sql"),
+        include_str!(
+            "../../../../app/packages/host-service/drizzle/0039_add_agent_config_parent.sql"
+        ),
+        include_str!("../../../../app/packages/host-service/drizzle/0040_add_host_roles.sql"),
+    ] {
+        host.execute_batch(migration).unwrap();
+    }
+    host.execute_batch(
+        r#"insert into host_agent_configs
+           (id, preset_id, label, command, prompt_transport, env_json, display_order, created_at, updated_at)
+           values ('saved-agy', 'agy', 'Saved Antigravity', 'agy', 'argv', '{"AGY_FIXTURE_SETTING":"profile value","ORGANON_WORKSPACE_ID":"wrong"}', 0, 0, 0),
+                  ('saved-codex', 'codex', 'Saved Codex', 'codex', 'argv', '{}', 1, 0, 0);"#,
+    ).unwrap();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/chat-live",
+                get(|| async { axum::Json(json!({})) }),
+            )
+            .fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") }),
+    )
+    .await;
     let door = FrontDoor::new(
         format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
     );
-    let addr = spawn(router_with_native_chat(door, "fixture".into(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
+    let start = || {
+        router_with_native_chat(door.clone(), "fixture".into(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
 read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+[ "${GEMINI_API_KEY-}" = fixture-gemini-key ]
+read -r auth; case "$auth" in *'"method":"authenticate"'*'"methodId":"gemini-api-key"'*) ;; *) exit 12 ;; esac
+case "$auth" in *fixture-gemini-key*) exit 13 ;; esac
+printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{}}'
 read -r new
 printf '%s\n' "$new" > child-started
 pwd -P > child-cwd
 printf '%s\n' "${ORGANON_WORKSPACE_ID-}" "${ORGANON_WORKSPACE_PATH-}" > child-workspace
-printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"default","options":[{"value":"accept-edits","name":"Approve edits"}]}]}}'
+printf '%s\n' "${AGY_FIXTURE_SETTING-}" > child-agent-config
+printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"default","options":[{"value":"accept-edits","name":"Approve edits"}]},{"id":"fixture-model","category":"model","type":"select","currentValue":"gemini-3.1-pro-low","options":[{"value":"gemini-3.1-pro-low"},{"group":"Flash","options":[{"value":"gemini-3.8-flash"}]}]}]}}'
 read -r mode; case "$mode" in *'"method":"session/set_config_option"'*'"sessionId":"native"'*'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
-printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits","name":"Approve edits"}]}]}}'
+printf '%s\n' '{"jsonrpc":"2.0","id":4,"result":{"configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits","name":"Approve edits"}]},{"id":"fixture-model","category":"model","type":"select","currentValue":"gemini-3.1-pro-low","options":[{"value":"gemini-3.8-flash"}]}]}}'
+read -r model; case "$model" in *'"method":"session/set_config_option"'*'"sessionId":"native"'*'"configId":"fixture-model"'*'"value":"gemini-3.8-flash"'*) ;; *) exit 14 ;; esac
+: > child-selected-flash
+printf '%s\n' '{"jsonrpc":"2.0","id":5,"result":{"configOptions":[{"id":"fixture-model","category":"model","type":"select","currentValue":"gemini-3.8-flash"}]}}'
 read -r first
 printf '%s\n' '{"jsonrpc":"2.0","method":"session/request_permission","params":{"sessionId":"native","options":[{"optionId":"fake","name":"Fake","kind":"allow_once"}]}}'
 printf '%s\n' '{"jsonrpc":"2.0","id":"permission-1","method":"session/request_permission","params":{"sessionId":"native","toolCall":{"title":"Test permission"},"options":[{"optionId":"yes","name":"Allow once","kind":"allow_once"},{"optionId":"no","name":"Deny","kind":"reject_once"}]}}'
+printf '%s\n' '{"jsonrpc":"2.0","id":"overlap","method":"session/request_permission","params":{"sessionId":"native","options":[{"optionId":"overlap","name":"Allow another operation","kind":"allow_once"}]}}'
+read -r decision; case "$decision" in *'"id":"overlap"'*'"outcome":"cancelled"'*) ;; *) exit 7 ;; esac
+printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"one"}}}}'
 read -r decision; case "$decision" in *'"id":"permission-1"'*'"optionId":"yes"'*) ;; *) exit 7 ;; esac
-printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"one"}}}}' '{"jsonrpc":"2.0","id":4,"result":{"stopReason":"end_turn"}}'
+printf '%s\n' '{"jsonrpc":"2.0","id":6,"result":{"stopReason":"end_turn"}}'
 read -r second
 printf '%s\n' '{"jsonrpc":"2.0","id":42,"method":"session/request_permission","params":{"sessionId":"native","options":[{"optionId":"yes","name":"Allow once","kind":"allow_once"}]}}'
 read -r decision; case "$decision" in *'"id":42'*'"outcome":"cancelled"'*) ;; *) exit 8 ;; esac
 printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"two"}}}}'
 read -r cancel; case "$cancel" in *session/cancel*) ;; *) exit 2 ;; esac
-printf '%s\n' '{"jsonrpc":"2.0","id":5,"result":{"stopReason":"cancelled"}}'
+printf '%s\n' '{"jsonrpc":"2.0","id":7,"result":{"stopReason":"end_turn"}}'
 read -r closed || true
-"#.into()])).await;
+"#.into()], Some("fixture-gemini-key".into()))
+    };
+    let addr = spawn(start()).await;
     let client = reqwest::Client::new();
     let call = |name: &str, input: Value| {
         let request = client
@@ -357,13 +400,26 @@ read -r closed || true
     let create_id = "12345678-1234-4234-8234-123456789abc";
     let (status, _) = call(
         "createSession",
-        json!({"commandId":create_id,"workspaceId":"other","harness":"agy-acp"}),
+        json!({"commandId":"92345678-1234-4234-8234-123456789abc","workspaceId":"other","harness":"agy-acp"}),
     )
     .await;
     assert_eq!(status, StatusCode::IM_A_TEAPOT);
-    let create = json!({"commandId":create_id,"workspaceId":"fixture","harness":"agy-acp"});
+    for (config, rejected_id) in [
+        ("missing", "72345678-1234-4234-8234-123456789abc"),
+        ("saved-codex", "82345678-1234-4234-8234-123456789abc"),
+    ] {
+        let (status, body) = call(
+            "createSession",
+            json!({"commandId":rejected_id,"workspaceId":"fixture","harness":"agy-acp","agentConfigId":config}),
+        )
+        .await;
+        assert_eq!((status, body.as_str()), (StatusCode::IM_A_TEAPOT, "node"));
+        assert!(!cwd.join("child-started").exists());
+    }
+    let create = json!({"commandId":create_id,"workspaceId":"fixture","harness":"agy-acp","agentConfigId":"saved-agy"});
     let (status, response) = call("createSession", create.clone()).await;
     assert_eq!(status, StatusCode::OK);
+    assert!(cwd.join("child-selected-flash").is_file());
     let created: Value = serde_json::from_str(&response).unwrap();
     let id = created[0]["result"]["data"]["sessionId"].as_str().unwrap();
     assert!(id.starts_with("rust:"));
@@ -374,8 +430,21 @@ read -r closed || true
     assert_eq!(process_cwd.strip_suffix('\n'), cwd.to_str());
     let child_workspace = std::fs::read_to_string(cwd.join("child-workspace")).unwrap();
     assert_eq!(child_workspace, format!("fixture\n{}\n", cwd.display()));
+    assert_eq!(
+        std::fs::read_to_string(cwd.join("child-agent-config")).unwrap(),
+        "profile value\n"
+    );
+    let saved_id: String = rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .query_row(
+            "select agent_config_id from chat_sessions_local where session_id = ?1",
+            [id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(saved_id, "saved-agy");
     assert!(!dir.path().join("child-started").exists());
-    assert_eq!(call("createSession", create).await.1, response);
+    assert_eq!(call("createSession", create.clone()).await.1, response);
     let mixed = client
         .post(format!(
             "http://{addr}/chat-v3/trpc/closeSession,closeSession?batch=1"
@@ -387,6 +456,17 @@ read -r closed || true
         .await
         .unwrap();
     assert_eq!(mixed.status(), StatusCode::CONFLICT);
+    let mixed_retry = client
+        .post(format!(
+            "http://{addr}/chat-v3/trpc/createSession,closeSession?batch=1"
+        ))
+        .bearer_auth("s3cret")
+        .header("Content-Type", "application/json")
+        .body(json!({"0":create,"1":{"sessionId":"node"}}).to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(mixed_retry.status(), StatusCode::CONFLICT);
     let unauthorized =
         tokio_tungstenite::connect_async(format!("ws://{addr}/chat-v3/sessions/{id}/stream")).await;
     assert!(
@@ -422,6 +502,7 @@ read -r closed || true
     let first = prompt("22345678-1234-4234-8234-123456789abc", "one");
     let (status, first_result) = call("prompt", first.clone()).await;
     assert_eq!(status, StatusCode::OK);
+    let mut approval = None;
     let mut saw_text = false;
     let mut live_item = Value::Null;
     let cursor = loop {
@@ -434,7 +515,18 @@ read -r closed || true
         if event["event"]["item"]["kind"] == "approval_request"
             && event["event"]["item"]["status"] == "pending"
         {
-            let approval = event["event"]["item"]["id"].clone();
+            assert!(
+                approval
+                    .replace(event["event"]["item"]["id"].clone())
+                    .is_none()
+            );
+        }
+        if event["delta"]["append"] == "one" {
+            assert_eq!(event["delta"]["itemId"], live_item);
+            saw_text = true;
+            let approval = approval
+                .take()
+                .expect("approval before overlap cancellation");
             let decision = |option: &str| json!({"sessionId":id,"commandId":"62345678-1234-4234-8234-123456789abc","approvalId":approval,"decision":{"type":"option","optionId":option}});
             assert_eq!(
                 call("respondToApproval", decision("not-offered")).await.0,
@@ -448,10 +540,6 @@ read -r closed || true
                 call("respondToApproval", decision("yes")).await.0,
                 StatusCode::CONFLICT
             );
-        }
-        if event["delta"]["append"] == "one" {
-            assert_eq!(event["delta"]["itemId"], live_item);
-            saw_text = true;
         }
         if event["event"]["session"]["status"] == "idle" {
             break event["cursor"].clone();
@@ -502,7 +590,9 @@ read -r closed || true
     loop {
         let event = next(&mut reconnected).await;
         saw_stale |= event["event"]["item"]["status"] == "stale";
-        if event["event"]["turn"]["status"] == "interrupted" {
+        let status = &event["event"]["turn"]["status"];
+        if status.is_string() {
+            assert_eq!(status, "interrupted", "a stopped turn must not complete");
             break;
         }
     }
@@ -522,6 +612,56 @@ read -r closed || true
         .0,
         StatusCode::IM_A_TEAPOT
     );
+    std::fs::remove_file(cwd.join("child-started")).unwrap();
+    let restarted = spawn(start()).await;
+    let retry = client
+        .post(format!(
+            "http://{restarted}/chat-v3/trpc/createSession?batch=1"
+        ))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(json!({"0":create}).to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(retry.status(), StatusCode::OK);
+    assert_eq!(
+        serde_json::from_str::<Value>(&retry.text().await.unwrap()).unwrap(),
+        created
+    );
+    assert!(
+        !cwd.join("child-started").exists(),
+        "retry must not start a second child"
+    );
+
+    let mut url = reqwest::Url::parse(&format!("http://{addr}/chat-v3/trpc/getItems")).unwrap();
+    url.query_pairs_mut().append_pair(
+        "input",
+        &json!({"sessionId":id,"nestedSubagents":true}).to_string(),
+    );
+    let history = client.get(url).bearer_auth("s3cret").send().await.unwrap();
+    assert_eq!(history.status(), StatusCode::OK);
+    let history: Value = serde_json::from_slice(&history.bytes().await.unwrap()).unwrap();
+    let approvals: Vec<_> = history["result"]["data"]["envelopes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|event| &event["event"]["item"])
+        .filter(|item| item["kind"] == "approval_request")
+        .collect();
+    assert_eq!(approvals.len(), 4);
+    assert_eq!(approvals[0]["status"], "pending");
+    assert_eq!(approvals[1]["status"], "answered");
+    assert_eq!(approvals[1]["id"], approvals[0]["id"]);
+    assert_eq!(
+        approvals[1]["decision"],
+        json!({"type":"option","optionId":"yes"})
+    );
+    assert_eq!(approvals[2]["status"], "pending");
+    assert_ne!(approvals[2]["id"], approvals[0]["id"]);
+    assert_eq!(approvals[3]["status"], "stale");
+    assert_eq!(approvals[3]["id"], approvals[2]["id"]);
+    assert!(approvals[3].get("decision").is_none());
 }
 
 #[tokio::test]
@@ -543,7 +683,7 @@ read -r new; printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"nativ
 read -r mode; case "$mode" in *'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
 : > mode-requested
 printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"configId":"mode","category":"mode","name":"Mode","currentValue":"default"}]}}'
-"#.into()])).await;
+"#.into()], None)).await;
     let response = reqwest::Client::new().post(format!("http://{host}/chat-v3/trpc/createSession"))
         .bearer_auth("s3cret").header("content-type","application/json")
         .body(json!({"harness":"agy-acp","workspaceId":"fixture","commandId":"12345678-1234-4234-8234-123456789abc"}).to_string())
@@ -577,18 +717,21 @@ async fn missing_native_worktree_falls_back_without_starting_a_child() {
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
     );
-    let host = spawn(router_with_native_chat(
-        door,
-        "fixture".into(),
-        "/bin/sh".into(),
-        vec![
-            "-c".into(),
-            ": > \"$1\"".into(),
+    let start = || {
+        router_with_native_chat(
+            door.clone(),
             "fixture".into(),
-            dir.path().join("launched").display().to_string(),
-        ],
-    ))
-    .await;
+            "/bin/sh".into(),
+            vec![
+                "-c".into(),
+                ": > \"$1\"".into(),
+                "fixture".into(),
+                dir.path().join("launched").display().to_string(),
+            ],
+            None,
+        )
+    };
+    let host = spawn(start()).await;
     let client = reqwest::Client::new();
     let body = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":"12345678-1234-4234-8234-123456789abc"}).to_string();
     let host_db = rusqlite::Connection::open(&db).unwrap();
@@ -610,6 +753,53 @@ async fn missing_native_worktree_falls_back_without_starting_a_child() {
         assert_eq!(response.text().await.unwrap(), body);
         assert!(!dir.path().join("launched").exists());
     }
+    host_db
+        .execute(
+            "insert into workspaces values ('fixture', ?1)",
+            [dir.path().to_str().unwrap()],
+        )
+        .unwrap();
+    let restarted = spawn(start()).await;
+    let mixed_id = "92345678-1234-4234-8234-123456789abc";
+    let mixed_create = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":mixed_id});
+    let mixed = client
+        .post(format!(
+            "http://{restarted}/chat-v3/trpc/closeSession,createSession?batch=1"
+        ))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(json!({"0":{"sessionId":"node"},"1":mixed_create}).to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(mixed.status(), StatusCode::IM_A_TEAPOT);
+    let retry = client
+        .post(format!("http://{restarted}/chat-v3/trpc/createSession"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(mixed_create.to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(retry.status(), StatusCode::IM_A_TEAPOT);
+    assert!(
+        !dir.path().join("launched").exists(),
+        "mixed batch create must stay on Node"
+    );
+    let response = client
+        .post(format!("http://{restarted}/chat-v3/trpc/createSession"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(body.clone())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::IM_A_TEAPOT);
+    assert_eq!(response.text().await.unwrap(), body);
+    assert!(
+        !dir.path().join("launched").exists(),
+        "retry must stay on Node"
+    );
     let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
     let owned: i64 = chat
         .query_row(
@@ -619,6 +809,25 @@ async fn missing_native_worktree_falls_back_without_starting_a_child() {
         )
         .unwrap();
     assert_eq!(owned, 0);
+
+    let pending_id = "22345678-1234-4234-8234-123456789abc";
+    chat.execute(
+        "insert into rust_chat_create_receipts (command_id, owner) values (?1, 'pending')",
+        [pending_id],
+    )
+    .unwrap();
+    let response = client
+        .post(format!("http://{restarted}/chat-v3/trpc/createSession"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(
+            json!({"harness":"agy-acp","workspaceId":"fixture","commandId":pending_id}).to_string(),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+    assert!(!dir.path().join("launched").exists());
 }
 
 #[tokio::test]
@@ -667,6 +876,7 @@ read -r closed || true
             "fixture".into(),
             "/bin/sh".into(),
             vec!["-eu".into(), "-c".into(), script],
+            None,
         ))
         .await;
         let client = reqwest::Client::builder()
@@ -697,7 +907,7 @@ read -r closed || true
 }
 
 #[tokio::test]
-#[ignore = "requires a signed-in Antigravity account with quota"]
+#[ignore = "live test: requires available Antigravity quota or TEST_AGY_GEMINI_API_KEY"]
 async fn real_antigravity_two_turns_through_native_routes() {
     use organon_next_host::front_door::router_with_native_chat;
     use std::{path::PathBuf, time::Duration};
@@ -709,6 +919,11 @@ async fn real_antigravity_two_turns_through_native_routes() {
         std::env::var_os("TEST_AGY_BIN").expect("set TEST_AGY_BIN to the installed agy binary"),
     );
     assert!(command.is_absolute());
+    let key = std::env::var_os("TEST_AGY_GEMINI_API_KEY");
+    assert!(
+        key.as_ref().is_none_or(|key| !key.is_empty()),
+        "empty test API key"
+    );
     let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
         format!("http://{original}"),
@@ -721,6 +936,7 @@ async fn real_antigravity_two_turns_through_native_routes() {
         "fixture".into(),
         command,
         vec!["acp".into()],
+        key,
     ))
     .await;
     let client = reqwest::Client::builder()

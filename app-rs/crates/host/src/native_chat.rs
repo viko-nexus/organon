@@ -15,7 +15,9 @@ use tokio::{
 
 use crate::{
     acp_stdio::AcpStdio,
-    chat_journal::{ChatJournal, Session, SessionState, SessionStatus, TextTurnOutcome},
+    chat_journal::{
+        ChatJournal, CreateReceipt, Session, SessionState, SessionStatus, TextTurnOutcome,
+    },
 };
 
 pub(crate) struct NativeChat {
@@ -23,7 +25,8 @@ pub(crate) struct NativeChat {
     pub(crate) workspace: String,
     command: PathBuf,
     args: Vec<String>,
-    creates: Mutex<HashMap<String, Value>>,
+    gemini_api_key: Option<std::ffi::OsString>,
+    creates: Mutex<()>,
     sessions: Mutex<HashMap<String, Live>>,
 }
 
@@ -114,42 +117,101 @@ fn set_launch_env(
 }
 
 impl NativeChat {
-    pub(crate) fn new(db: PathBuf, workspace: String, command: PathBuf, args: Vec<String>) -> Self {
+    pub(crate) fn new(
+        db: PathBuf,
+        workspace: String,
+        command: PathBuf,
+        args: Vec<String>,
+        gemini_api_key: Option<std::ffi::OsString>,
+    ) -> Self {
         Self {
             db,
             workspace,
             command,
             args,
+            gemini_api_key,
             creates: Mutex::default(),
             sessions: Mutex::default(),
         }
     }
 
-    pub(crate) async fn create(self: Arc<Self>, command_id: String) -> Result<Value> {
-        // A disconnected HTTP caller must not abandon ownership after SQLite commits.
-        tokio::spawn(async move { self.create_once(command_id).await }).await?
+    pub(crate) async fn reserve_node_creates(&self, command_ids: Vec<String>) -> Result<()> {
+        let _serial = self.creates.lock().await;
+        write(self.db.clone(), move |journal| {
+            journal.reserve_node_creates(&command_ids)
+        })
+        .await
     }
 
-    async fn create_once(&self, command_id: String) -> Result<Value> {
-        let mut creates = self.creates.lock().await;
-        if let Some(result) = creates.get(&command_id) {
-            return Ok(result.clone());
+    pub(crate) async fn create(
+        self: Arc<Self>,
+        command_id: String,
+        agent_config_id: Option<String>,
+    ) -> Result<Option<Value>> {
+        // A disconnected HTTP caller must not abandon ownership after SQLite commits.
+        tokio::spawn(async move { self.create_once(command_id, agent_config_id).await }).await?
+    }
+
+    async fn create_once(
+        &self,
+        command_id: String,
+        agent_config_id: Option<String>,
+    ) -> Result<Option<Value>> {
+        let _serial = self.creates.lock().await;
+        let lookup = command_id.clone();
+        match write(self.db.clone(), move |journal| {
+            journal.claim_create(&lookup)
+        })
+        .await?
+        {
+            CreateReceipt::Node => return Ok(None),
+            CreateReceipt::Rust(session) => {
+                return Ok(Some(json!({"sessionId":session.id,"epoch":session.epoch})));
+            }
+            CreateReceipt::Claimed => {}
         }
+        let Ok((acp, agent_id)) = self.launch(agent_config_id.clone()).await else {
+            write(self.db.clone(), move |journal| {
+                journal.send_create_to_node(&command_id)
+            })
+            .await?;
+            return Ok(None);
+        };
+        let workspace = self.workspace.clone();
+        let id = agent_id.clone();
+        let session = write(self.db.clone(), move |journal| {
+            journal.create_ready(&workspace, &command_id, now(), id, agent_config_id)
+        })
+        .await?;
+        let result = json!({"sessionId":session.id,"epoch":session.epoch});
+        let (send, recv) = mpsc::channel(16);
+        let (events, _) = broadcast::channel(128);
+        self.sessions.lock().await.insert(
+            session.id.clone(),
+            Live {
+                commands: send,
+                events: events.clone(),
+            },
+        );
+        tokio::spawn(run(self.db.clone(), session, acp, agent_id, recv, events));
+        Ok(Some(result))
+    }
+
+    async fn launch(&self, agent_config_id: Option<String>) -> Result<(AcpStdio, String)> {
         ensure!(
-            creates.len() < 512
-                && self
-                    .sessions
-                    .lock()
-                    .await
-                    .values()
-                    .filter(|s| !s.commands.is_closed())
-                    .count()
-                    < MAX_SESSIONS,
+            self.sessions
+                .lock()
+                .await
+                .values()
+                .filter(|s| !s.commands.is_closed())
+                .count()
+                < MAX_SESSIONS,
             "Native chat acceptance limit reached"
         );
         let db = self.db.clone();
         let workspace = self.workspace.clone();
-        let cwd = tokio::task::spawn_blocking(move || {
+        let config_id = agent_config_id.clone();
+        let (cwd, overlay) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let path: String = host
                 .query_row(
@@ -163,12 +225,28 @@ impl NativeChat {
                 cwd.is_absolute() && cwd.is_dir(),
                 "Native chat workspace is not an existing absolute directory"
             );
-            Ok::<_, anyhow::Error>(cwd)
+            let overlay = config_id
+                .as_deref()
+                .map(|id| crate::procedures::agent_configs::antigravity_chat_env(&host, id))
+                .transpose()?
+                .unwrap_or_default();
+            Ok::<_, anyhow::Error>((cwd, overlay))
         })
         .await??;
         let mut cmd = Command::new(&self.command);
         cmd.args(&self.args).current_dir(&cwd);
         set_launch_env(&mut cmd, std::env::vars_os(), &self.workspace, &cwd);
+        for (key, value) in overlay {
+            if key == "PWD" || key.starts_with("ORGANON_") {
+                continue;
+            }
+            if let Some(value) = value.as_str() {
+                cmd.env(key, value);
+            }
+        }
+        if let Some(key) = &self.gemini_api_key {
+            cmd.env("GEMINI_API_KEY", key);
+        }
         let acp = AcpStdio::spawn(&mut cmd)?;
         // Subscribe before session/new; options can arrive before its response.
         let mut startup_updates = acp.subscribe();
@@ -177,6 +255,10 @@ impl NativeChat {
             init["protocolVersion"] == 1,
             "Unsupported native ACP version"
         );
+        if self.gemini_api_key.is_some() {
+            acp.request("authenticate", json!({"methodId":"gemini-api-key"}), START)
+                .await?;
+        }
         let result = acp
             .request("session/new", json!({"cwd":cwd,"mcpServers":[]}), START)
             .await?;
@@ -186,26 +268,14 @@ impl NativeChat {
             .context("Native agent returned no session ID")?
             .to_owned();
         confirm_start_mode(&acp, &agent_id, &result, &mut startup_updates).await?;
-        drop(startup_updates);
-        let workspace = self.workspace.clone();
-        let id = agent_id.clone();
-        let session = write(self.db.clone(), move |journal| {
-            journal.create_ready(&workspace, "agy-acp", now(), id)
-        })
-        .await?;
-        let result = json!({"sessionId":session.id,"epoch":session.epoch});
-        let (send, recv) = mpsc::channel(16);
-        let (events, _) = broadcast::channel(128);
-        self.sessions.lock().await.insert(
-            session.id.clone(),
-            Live {
-                commands: send,
-                events: events.clone(),
-            },
-        );
-        creates.insert(command_id, result.clone());
-        tokio::spawn(run(self.db.clone(), session, acp, agent_id, recv, events));
-        Ok(result)
+        if self.gemini_api_key.is_some() {
+            let option = select_option(&result, "model")
+                .context("Native ACP did not advertise a model selector for API-key testing")?;
+            let model = api_key_smoke_model(option)
+                .context("Native ACP did not offer a supported Flash model for API-key testing")?;
+            confirm_selection(&acp, &agent_id, option, "model", model).await?;
+        }
+        Ok((acp, agent_id))
     }
 
     pub(crate) async fn subscribe(&self, id: &str) -> Option<broadcast::Receiver<Value>> {
@@ -312,13 +382,13 @@ impl NativeChat {
 // Match the Node Antigravity preset without accepting a different mode or guessing an option ID.
 const START_MODE: &str = "accept-edits";
 
-fn mode_option(response: &Value) -> Option<&Value> {
+fn select_option<'a>(response: &'a Value, category: &str) -> Option<&'a Value> {
     let mut modes = response
         .get("configOptions")?
         .as_array()?
         .iter()
         .filter(|option| {
-            option["category"] == "mode" && option.get("type").is_none_or(|kind| kind == "select")
+            option["category"] == category && option.get("type").is_none_or(|kind| kind == "select")
         });
     let first = modes.next()?;
     modes.next().is_none().then_some(first)
@@ -331,7 +401,7 @@ async fn confirm_start_mode(
     updates: &mut broadcast::Receiver<Arc<Value>>,
 ) -> Result<()> {
     let delayed;
-    let mode = if let Some(mode) = mode_option(initial) {
+    let mode = if let Some(mode) = select_option(initial, "mode") {
         mode
     } else if let Some(legacy) = initial.get("modes").filter(|legacy| {
         legacy["currentModeId"] == START_MODE
@@ -362,7 +432,7 @@ async fn confirm_start_mode(
                 if frame["method"] == "session/update"
                     && params["sessionId"] == native_id
                     && params["update"]["sessionUpdate"] == "config_option_update"
-                    && let Some(mode) = mode_option(&params["update"])
+                    && let Some(mode) = select_option(&params["update"], "mode")
                 {
                     return Ok::<_, broadcast::error::RecvError>(mode.clone());
                 }
@@ -372,41 +442,70 @@ async fn confirm_start_mode(
         .context("Native ACP mode options did not arrive")??;
         &delayed
     };
-    if mode["currentValue"] == START_MODE {
-        return Ok(());
-    }
-    let id = mode
+    confirm_selection(acp, native_id, mode, "mode", START_MODE).await
+}
+
+fn offered_values(option: &Value) -> impl Iterator<Item = &str> {
+    option["options"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .flat_map(|entry| {
+            entry["options"]
+                .as_array()
+                .map_or(std::slice::from_ref(entry), Vec::as_slice)
+        })
+        .filter_map(|choice| choice["value"].as_str())
+}
+
+// These exact Gemini Developer API IDs have a published free tier. A Pro model is never a fallback.
+fn api_key_smoke_model(option: &Value) -> Option<&'static str> {
+    [
+        "gemini-3.8-flash",
+        "gemini-3.6-flash",
+        "gemini-3.1-flash-lite",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-flash",
+    ]
+    .into_iter()
+    .find(|model| offered_values(option).any(|value| value == *model))
+}
+
+fn config_id(option: &Value) -> Option<&str> {
+    option
         .get("configId")
-        .or_else(|| mode.get("id"))
+        .or_else(|| option.get("id"))
         .and_then(Value::as_str)
         .filter(|id| !id.is_empty())
-        .context("Native ACP mode has no config ID")?;
-    let offered = mode["options"].as_array().is_some_and(|options| {
-        options.iter().any(|entry| match entry.get("options") {
-            Some(group) => group
-                .as_array()
-                .is_some_and(|choices| choices.iter().any(|choice| choice["value"] == START_MODE)),
-            None => entry["value"] == START_MODE,
-        })
-    });
-    ensure!(offered, "Native ACP did not offer the required start mode");
+}
+
+async fn confirm_selection(
+    acp: &AcpStdio,
+    native_id: &str,
+    option: &Value,
+    category: &str,
+    value: &str,
+) -> Result<()> {
+    if option["currentValue"] == value {
+        return Ok(());
+    }
+    let id = config_id(option).context("Native ACP select option has no config ID")?;
+    ensure!(
+        offered_values(option).any(|offered| offered == value),
+        "Native ACP did not offer the required startup selection"
+    );
     let accepted = acp
         .request(
             "session/set_config_option",
-            json!({"sessionId":native_id,"configId":id,"value":START_MODE}),
+            json!({"sessionId":native_id,"configId":id,"value":value}),
             START,
         )
         .await?;
     ensure!(
-        mode_option(&accepted).is_some_and(|option| {
-            option
-                .get("configId")
-                .or_else(|| option.get("id"))
-                .and_then(Value::as_str)
-                == Some(id)
-                && option["currentValue"] == START_MODE
+        select_option(&accepted, category).is_some_and(|option| {
+            config_id(option) == Some(id) && option["currentValue"] == value
         }),
-        "Native ACP did not confirm the required start mode"
+        "Native ACP did not confirm the required startup selection"
     );
     Ok(())
 }
@@ -660,6 +759,7 @@ async fn drive_turn(
                     }
                 }
                 break match answer.and_then(|v| drained.map(|()|v)) {
+                    Ok(_) if cancel => TextTurnOutcome::Interrupted,
                     Ok(v) if v["stopReason"]=="end_turn" || v["stopReason"]=="max_tokens" => TextTurnOutcome::Completed,
                     Ok(v) if v["stopReason"]=="cancelled" => TextTurnOutcome::Interrupted,
                     Ok(_) => TextTurnOutcome::Failed("Native agent did not complete the turn".into()),
@@ -851,6 +951,15 @@ impl Approval {
 mod tests {
     use super::*;
 
+    #[test]
+    fn api_key_smoke_never_picks_pro_or_an_unlisted_flash_variant() {
+        let option = json!({"options":[
+            {"value":"gemini-3.1-pro-low"},
+            {"value":"gemini-3.8-flash-high"}
+        ]});
+        assert_eq!(api_key_smoke_model(&option), None);
+    }
+
     #[tokio::test]
     async fn child_env_retains_cli_settings_but_not_host_credentials_or_inherited_identity() {
         const DRIVER: &str = "ORGANON_FIXTURE_ENV_DRIVER";
@@ -870,6 +979,8 @@ mod tests {
                     ("AUTH_TOKEN", "fixture-token"),
                     ("ORGANON_REFRESH_TOKEN", "fixture-refresh"),
                     ("GOOGLE_API_KEY", "fixture-key"),
+                    ("GEMINI_API_KEY", "ambient-fixture-key"),
+                    ("TEST_AGY_GEMINI_API_KEY", "test-fixture-key"),
                     ("ORGANON_WORKSPACE_ID", "other"),
                     ("ORGANON_TERMINAL_ID", "other-terminal"),
                     ("PWD", "/other"),

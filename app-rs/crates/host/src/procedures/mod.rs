@@ -4,7 +4,7 @@
 //! it does not validate itself, or a case it does not cover, so the original's own answer,
 //! errors included, is what the client gets.
 
-mod agent_configs;
+pub(crate) mod agent_configs;
 mod agent_profiles;
 mod attachments;
 mod claude_roles;
