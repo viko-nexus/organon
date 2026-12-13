@@ -4,8 +4,12 @@ Organon is built from this checkout on the Mac that runs it, for our own use onl
 with a local, self-signed certificate when one is in the keychain (see "Code signing" below), else
 ad-hoc.
 
+## Clean checkout
+
 ```bash
 cd app
+bun install --frozen-lockfile
+bun run --cwd apps/desktop generate:icons
 ORGANON_RELEASE_DIR=release-candidate bun run build:organon
 # Candidate: apps/desktop/release-candidate/mac-arm64/Organon.app
 ```
@@ -28,6 +32,22 @@ ORGANON_RELEASE_DIR=release-candidate bun run build:organon
   on an installed build, create `~/.organon/next-front-door-off` and restart Organon.
 - Your projects, workspaces and settings live in `~/.organon` and survive a rebuild. On first start
   after a build, new local database migrations run by themselves.
+
+## CLI bundle check
+
+The [CLI bundle workflow](../../.github/workflows/cli-bundle.yml) compiles and runs the CLI from a
+locked checkout on a GitHub-hosted Linux runner. It does not sign or install the Mac app.
+If hosted runner quota blocks it, run the equivalent check from `app/` in a clean checkout:
+
+```bash
+bun install --frozen-lockfile --ignore-scripts
+bun run --filter=@organon/i18n build
+bun run --cwd apps/desktop bundle:cli
+apps/desktop/dist/resources/bin/organon --version
+```
+
+Ink imports its optional DevTools peer during compilation. The CLI lists it as a locked build
+input so it does not depend on a package left by a previous install.
 
 ## Installation gate
 

@@ -1,0 +1,36 @@
+name: CLI bundle
+
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - '.github/workflows/cli-bundle.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/cli-bundle.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: app/package.json
+      - name: Install locked dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Bundle and smoke-test the CLI
+        working-directory: app
+        run: |
+          bun run --filter=@organon/i18n build
+          bun run --cwd apps/desktop bundle:cli
+          test "$(apps/desktop/dist/resources/bin/organon --version)" = "$(bun -p 'require("./packages/cli/package.json").version')"
