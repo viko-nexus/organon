@@ -59,6 +59,15 @@ function mapCommandError(runtime: ChatRuntime, error: unknown): unknown {
 			cause: error,
 		});
 	}
+	if (
+		error.message === "cannot resume a chat under a different agent profile"
+	) {
+		return new TRPCError({
+			code: "CONFLICT",
+			message: error.message,
+			cause: error,
+		});
+	}
 	const sessionId = NOT_RUNNING.exec(error.message)?.[1];
 	if (sessionId) {
 		return new TRPCError({

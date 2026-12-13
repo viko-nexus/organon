@@ -73,6 +73,25 @@ async function promptIdle(
 }
 
 describe("createChatRouter", () => {
+	test("rejects a different profile on resume as a conflict", async () => {
+		const { runtime, caller } = newCaller();
+		try {
+			const { sessionId } = await caller.createSession({
+				...createSessionInput(),
+				agentProfileId: "profile-a",
+			});
+			await expect(
+				caller.createSession({
+					...createSessionInput(),
+					agentProfileId: "profile-b",
+					resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+				}),
+			).rejects.toMatchObject({ code: "CONFLICT" });
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
 	test("reads and undoes a turn only in the worktree of the session's own workspace", async () => {
 		const { harnesses } = fakeHarnessRegistry(SCRIPT);
 		const asked: string[] = [];
