@@ -37,31 +37,77 @@ in the host. The agent runtime moves to the Rust host in phase 20 (D-95). Buildi
 in TypeScript first would mean writing it twice. The Agents page is shipped. Implementation
 starts after [phase 20](phase-20-rust-agent-runtime.md) under [D-97](../product/decisions.md#d-97--2026-12-12--team-chat-is-its-own-phase-after-the-rust-runtime).
 
+### Runtime readiness review · 2026-12-13
+
+| Required by Phase 21 | Organon on merged `main` | Readiness |
+|---|---|---|
+| Start member turns from Rust without a renderer | The [production entry point](https://github.com/viko-nexus/organon/blob/8638f16698c87a9c62c703c9174debd402dd5c38/app-rs/crates/host/src/main.rs#L85-L95) uses the regular front door. The [native router](https://github.com/viko-nexus/organon/blob/8638f16698c87a9c62c703c9174debd402dd5c38/app-rs/crates/host/src/front_door.rs#L150-L180) is an isolated acceptance harness. | Blocked on Phase 20 production execution. Do not ship a second coordinator in Node. |
+| Enforce each member's profile and permissions | [Profile binding](https://github.com/viko-nexus/organon/pull/307) persists the selected profile separately from the provider account. It is not execution of that profile's Instructions or Rules. | Blocked on [Phase 20 step 6a](phase-20-rust-agent-runtime.md#how). A lead must not grant its own permissions to a delegate. |
+| Recover member sessions and task results after restart | OpenBot keeps a [separate execution thread per channel/member](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/docs/architecture/channels-and-messaging.md#L323-L326), and [reconciles provider acceptance before retry](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/docs/architecture/channels-and-messaging.md#L722-L743). Organon's [native acceptance host](https://github.com/viko-nexus/organon/blob/8638f16698c87a9c62c703c9174debd402dd5c38/app-rs/crates/host/src/native_chat.rs#L21-L34) keeps its live process registry in memory. | A live registry and readable chat journal are not a restart-safe task scheduler. Keep E2E acceptance open until both the runtime and the channel coordinator are wired. |
+
+Keep all implementation and installed acceptance boxes open. A fixture-only prototype before Phase 20 would require an explicit sequencing decision and would not satisfy the live acceptance gate.
+
+## Settings and orchestration review · 2026-12-13
+
+Reference: [OpenBot `004a4d0`](https://github.com/nightly-labs/openbot/commit/004a4d0e91b32b230aaeae9b50267fc8bdd515ff) and the owner's screenshots. The screenshots show a configured coordinator and team; their names, role instructions, access choices, and provider accounts are examples, not OpenBot defaults. The proposed Organon scope below is not a new approved decision.
+
+### Layout and ownership
+
+| Surface | OpenBot evidence | Proposed Organon scope |
+|---|---|---|
+| Team chat | A channel in the chat list, with member identity in the transcript and an inline waiting card. The card is derived from task state, not from parsing chat text. [Channel view](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/src/renderer/src/features/channels/channel-conversation.tsx#L273-L305), [waiting states](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/src/renderer/src/awaiting-replies.ts#L122-L169) | One shared transcript, member avatar and name, quoted request on handoffs, grouped activity, progress above the composer, and a Settings side panel. Keep the first version inside the workspace. |
+| Channel Settings | Identity and instructions save on blur; a Browser selector, isolated-memory switch, Memories/Routines/Folders rows, context actions, then Members. A crown sets the lead on an existing member. [Editor](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/src/renderer/src/features/channels/ChannelEditor.tsx#L305-L492) | Ship channel name, instructions, member picker, lead crown, and routing explanation first. Preserve the grouped row layout. Show Browser, Memory, Folders, or context actions only when the corresponding host policy or operation is implemented. |
+| Agent Settings | Identity/description, Brain (model, account, effort, backups), voice and color, then Knows, Does, and Rules. Instructions opens a read view with explicit Edit/Save and conflict feedback. [Shared panel](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/packages/ui/src/features/conversation/AgentSettingsPanel.tsx#L1274-L1413), [Knows/Does](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/src/renderer/src/features/conversation/AgentSettingsPanel.tsx#L510-L615), [Instructions](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/packages/ui/src/features/conversation/AgentInstructionsView.tsx#L92-L263) | Reuse [phase 19 Agent Settings](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order) and [phase 20 Instructions and Rules](phase-20-rust-agent-runtime.md#how). The coordinator is an ordinary profile selected as lead per channel, not a separate provider or duplicated settings page. Backups and skills keep their existing phase owners. |
+
+Keep the screenshot's stable visual pattern: a narrow side panel, grouped rows with values or counts on the right, drill-down pages with Back, and destructive controls separated from routine settings. [Backup models](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/packages/ui/src/features/conversation/BackupModels.tsx#L255-L403) uses Ask before switching and a numbered order. [Permissions, Folders, and Advanced](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/packages/ui/src/features/conversation/AgentSettingsPanel.tsx#L1432-L1668) are agent-level pages, not grants from the coordinator. The screenshots show memory source selection separate from saved memories, and a skills dialog separate from the channel member picker. Do not copy a screenshot's Full access, computer-use toggle state, memory provider, or backup accounts as defaults.
+
+OpenBot's isolated memory keeps writes from the channel within the channel; existing agent memories can still enter it. It is not full isolation. OpenBot also lets channel folder grants affect a member's own chats, not just the channel. Do not copy that access expansion by default: use the workspace boundary, and scope any later grant to the channel turn. Browser permissions must be enforced by the host and fail closed on invalid or removed members, not just hidden in the UI. See [memory, folders, and browser rules](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/docs/architecture/channels-and-messaging.md#L674-L711). The screenshot's **New conversation**, **Compact context**, and **Delete history** are distinct actions, not one reset; defer them until session lifecycle and data-retention semantics are specified.
+
+### How the orchestrator issues work
+
+1. **Host chooses the initial owner.** OpenBot resolves explicit recipients, replies, and certain follow-ups without a model. For other messages, a separate tool-free routing session uses the lead's model and can select one or several members. An unclear request falls back to the lead. An explicit request for one member to coordinate goes to that member alone. The screenshot's profile instructions say to route unnamed requests to the coordinator; that text does not by itself guarantee that the platform router does so. [Routing and mentions](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/docs/architecture/channels-and-messaging.md#L323-L376).
+2. **Lead delegates a bounded brief.** `channel_assign` sends `recipientAgentId`, `task`, `expectedResult`, and `sourceMessageIds`, with optional dependencies and resources. The host validates membership, source messages, duplicate ownership, and dependency cycles. The parent retains ownership and waits; the handoff appears in the shared chat. `channel_transfer` changes the owner of the same task and ends the sender's turn. [Validation, persistence, handoff](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/src/backend/channel-service.ts#L3623-L3776).
+3. **Specialist works in its own channel session.** OpenBot keeps a separate execution thread per channel/member. The turn receives the assignment, expected result, channel rules, referenced messages, dependency results, and bounded history. It does not reuse the member's direct chat or treat peer output and memory as user instructions. `channel_reply` is a short clarification, not a substitute for assigning work. [Threads](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/docs/architecture/channels-and-messaging.md#L323-L326), [packet](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/src/backend/channel-history.ts#L635-L707), [replies](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/docs/architecture/channels-and-messaging.md#L485-L512).
+4. **Host delivers results and resumes the owner.** `channel_result` posts result text as an attributed message with a stable assignment-derived ID; the owner integrates child results and answers the user. OpenBot refuses a final result while required replies or results have not been delivered. [Result handler](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/src/backend/channel-service.ts#L3470-L3504). OpenBot limits automatic assignments to eight per root request and active assignments to two per channel. Stop pauses the task and its descendants; Continue resumes, Reassign changes the worker after the prior turn stops, and Cancel ends eligible runs. Operation IDs and task revisions prevent duplicate visible results; they do not make external side effects exactly-once. [Limits](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/docs/architecture/channels-and-messaging.md#L378-L383), [recovery and stop](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/docs/architecture/channels-and-messaging.md#L722-L743), [tool contracts](https://github.com/nightly-labs/openbot/blob/004a4d0e91b32b230aaeae9b50267fc8bdd515ff/src/backend/channel-tools.ts#L10-L78).
+
+**Recommended first slice:** deterministic lead-first routing for unnamed requests, with explicit recipient/reply as overrides, if the goal is the owner's coordinator-led team. This matches the configured workflow, not every OpenBot default. If parity means OpenBot's general automatic role selection, add the separate router after the lead-first flow is proven. Make the distinction visible in acceptance. Give the lead editable profile instructions for role boundaries and task briefs; put shared rules in Channel Instructions. The host enforces membership, worktree and tool access, and approval checks. A delegate must not inherit the lead's privileges or bypass a human approval. This phase supplies the coordination mechanism, not an automated security-audit workflow.
+
 ## Steps
 
-1. [ ] **Data:** `channels`, `channel_members`, `channel_tasks` and `channel_messages` in the host
-   database (Rust migrations), shaped as OpenBot's contracts. Proposed first scope: one channel per
-   Organon workspace, pending the choice below.
-2. [ ] **Coordinator in the Rust host:** runs a member agent's turn for a task, records task states,
-   passes results to the owner, cancels runs; limits on concurrent agents (this Mac has 16 GB).
-3. [ ] **Agent tools:** `channel_assign`, `channel_transfer`, `channel_result`, `channel_reply`,
-   `channel_cancel`, `channel_history` with OpenBot's descriptions, offered to agents as an MCP
-   server of the Rust host (or `organon` CLI commands, to be decided in step 3).
-4. [ ] **Team chat UI:** a chat pane that shows each member's messages under its name and avatar,
-   the coordinator's notes, and grouped thinking.
-5. [ ] **Waiting for sub-tasks card** above the message box, with per-agent state and Stop.
-6. [ ] **Orchestrator agent:** a default agent profile with OpenBot's coordinator instructions,
-   and channel members chosen from the Agents page.
-7. [ ] **Trial** on real work (the owner's Chronicle TPM flow is the example), then decide what to
-   keep. Prove tasks recover after a host restart, Stop does not publish a successful result,
-   and replay or retry does not publish a result twice.
+1. [ ] **Data in Rust:** persist workspace-scoped channel, instructions, member and lead IDs,
+   messages, tasks, attempts, revisions, and idempotency receipts. A lead must be a member. Keep
+   standalone chats independent from per-channel member sessions.
+2. [ ] **Initial routing and coordinator:** route named recipients and replies deterministically;
+   agree on the unnamed-message rule below. Schedule work without an open renderer, record
+   dependencies, and resume an owner after results settle. Apply a host-wide concurrency limit;
+   serialize overlapping writes or give writing members distinct worktrees.
+3. [ ] **Agent tools:** implement `channel_assign`, `channel_transfer`, `channel_result`, and
+   `channel_history`; add bounded replies and cancellation after the core round trip. Decide on
+   MCP or CLI transport at this step. Derive caller identity and scope from the host session, not
+   from model-provided IDs. Reject cross-channel reads, nonmember assignments, and dependency cycles.
+4. [ ] **Workspace team chat and Channel Settings:** reuse Organon settings components. Add
+   channel name and instructions, member selection from existing profiles, and lead crown. Show
+   author/avatar, quoted handoffs, and grouped activity in one conversation. Keep Agent Settings
+   separate; do not duplicate the profile editor.
+5. [ ] **Progress and recovery:** show Waiting for sub-tasks above the composer with per-task
+   status and Stop. Distinguish paused, failed and cancelled; none counts as a successful result.
+   On restart, reconcile recorded turns and do not automatically replay an unknown write outcome.
+6. [ ] **Coordinator setup:** document a reusable lead profile and member roster. The safe trial
+   uses a neutral read-only task: lead assigns two independent parts, both members return under
+   their own names, and the lead reports one combined result. No real account or work data is needed.
+7. [ ] **Acceptance:** verify role edits affect subsequent dispatches; an explicit address goes to
+   the correct member; closing the pane does not stop progress; Stop blocks late success; retry
+   does not publish twice; restart after a result does not redispatch that task; and a member cannot
+   read another workspace or act outside its permissions. Verify settings and status in a narrow pane.
 
 ## Questions for the owner (before step 1)
 
-1. Is a channel one per workspace, or can a workspace have several team chats?
-2. Can people other than the owner be members (OpenBot has members), or agents only?
-3. How many agents may run at once on this Mac?
+1. Is a channel one per workspace, or can a workspace have several team chats? Start with one in the UI if the trial needs only one.
+2. Can people other than the owner be members, or is the first version local owner plus agent profiles?
+3. How many workers may run at once on this Mac? Use OpenBot's two active assignments per channel as a trial reference, not an approved Organon default.
+4. For unnamed requests, should the lead always receive the request (the submitted team pattern), or should a routing model be allowed to send it directly to specialists (OpenBot's general behavior)?
 
-## Not planned
+## Not planned in the first slice
 
-OpenBot's routines inside channels, its marketplace, and billing limits.
+Channel routines, external memory providers, OpenBot marketplace and billing, channel-wide folder
+permission expansion, cross-channel delegation, and remote team membership before the local loop is proven.
