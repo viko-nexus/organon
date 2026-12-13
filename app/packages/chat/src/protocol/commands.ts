@@ -16,6 +16,11 @@ export const createSessionInputSchema = z.object({
 	harness: z.string().min(1),
 	/** The host agent config to launch with, so its env (account, config dir) applies. */
 	agentConfigId: z.string().min(1).optional(),
+	/** Organon profile, independent of the provider account configuration. */
+	agentProfileId: z
+		.string()
+		.regex(/^[a-z0-9-]{1,64}$/)
+		.optional(),
 	modeId: z.string().optional(),
 	modelId: z.string().optional(),
 	effortId: z.string().optional(),

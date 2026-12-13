@@ -13,6 +13,7 @@ export type ChatSessionInit = {
 	scopeId: string;
 	harness: string;
 	agentConfigId?: string | null;
+	agentProfileId?: string | null;
 	harnessSessionId?: string | null;
 	status?: SessionStatus;
 	title?: string | null;
@@ -37,6 +38,7 @@ export function openEpoch(db: ChatDb, init: ChatSessionInit): OpenedEpoch {
 			scopeId: init.scopeId,
 			harness: init.harness,
 			agentConfigId: init.agentConfigId ?? null,
+			agentProfileId: init.agentProfileId ?? null,
 			harnessSessionId: init.harnessSessionId ?? null,
 			epoch,
 			status: init.status ?? "starting",
@@ -60,6 +62,7 @@ export function openEpoch(db: ChatDb, init: ChatSessionInit): OpenedEpoch {
 		init.status ?? "starting",
 		Date.now(),
 		init.agentConfigId ?? null,
+		init.agentProfileId ?? row.agentProfileId ?? null,
 	);
 	return { epoch, minted: true };
 }

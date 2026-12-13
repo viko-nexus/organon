@@ -46,6 +46,106 @@ function runtimeWithStartedAgents(session: Partial<SessionState> = {}) {
 }
 
 describe("resuming chats after a restart", () => {
+	test("an explicit profile cannot resume under the account of a different profile", async () => {
+		const { runtime } = runtimeWithStartedAgents();
+		try {
+			const input = {
+				scopeId: "workspace-1",
+				cwd: "/tmp/workspace",
+				harness: FAKE_HARNESS,
+			};
+			const source = runtime.commands.createSession({
+				...input,
+				commandId: randomUUID(),
+				agentProfileId: "profile-a",
+				agentConfigId: "account-a",
+			});
+			await waitFor(
+				() => runtime.live.get(source.sessionId)?.state.status === "idle",
+			);
+			for (const replacesSessionId of [source.sessionId, undefined]) {
+				expect(() =>
+					runtime.commands.createSession({
+						...input,
+						commandId: randomUUID(),
+						agentProfileId: "profile-b",
+						resume: { harnessSessionId: "agent-1", replacesSessionId },
+					}),
+				).toThrow("different agent profile");
+			}
+			expect(runtime.sessions.listByScope(input.scopeId)).toHaveLength(1);
+			expect(runtime.live.get(source.sessionId)?.state.status).toBe("idle");
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test("reattaches a legacy profile pane without rebinding its existing chat", async () => {
+		const { runtime } = runtimeWithStartedAgents();
+		try {
+			const input = {
+				scopeId: "workspace-1",
+				cwd: "/tmp/workspace",
+				harness: FAKE_HARNESS,
+			};
+			const source = runtime.commands.createSession({
+				...input,
+				commandId: randomUUID(),
+			});
+			await waitFor(
+				() => runtime.live.get(source.sessionId)?.state.status === "idle",
+			);
+			const resumed = runtime.commands.createSession({
+				...input,
+				commandId: randomUUID(),
+				agentProfileId: "profile-a",
+				resume: { harnessSessionId: "agent-1" },
+			});
+			expect(resumed).toEqual(source);
+			expect(runtime.sessions.get(source.sessionId)?.agentProfileId).toBeNull();
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test("binds a profile independently of its provider and keeps it on resume", async () => {
+		const { runtime, started } = runtimeWithStartedAgents();
+		try {
+			const input = {
+				scopeId: "workspace-1",
+				cwd: "/tmp/workspace",
+				harness: FAKE_HARNESS,
+			};
+			const first = runtime.commands.createSession({
+				...input,
+				commandId: randomUUID(),
+				agentProfileId: "profile-a",
+			});
+			await waitFor(
+				() => runtime.live.get(first.sessionId)?.state.status === "idle",
+			);
+			expect(runtime.sessions.get(first.sessionId)?.agentProfileId).toBe(
+				"profile-a",
+			);
+			expect(started[0]?.agentProfileId).toBe("profile-a");
+			await runtime.commands.closeSession({ sessionId: first.sessionId });
+			const resumed = runtime.commands.createSession({
+				...input,
+				commandId: randomUUID(),
+				resume: {
+					harnessSessionId: "agent-1",
+					replacesSessionId: first.sessionId,
+				},
+			});
+			expect(runtime.sessions.get(resumed.sessionId)?.agentProfileId).toBe(
+				"profile-a",
+			);
+			expect(started.at(-1)?.agentProfileId).toBe("profile-a");
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
 	test("a running turn and the prompts queued behind it are unfinished", async () => {
 		const { runtime } = runtimeWithStartedAgents();
 		const { sessionId } = runtime.commands.createSession({

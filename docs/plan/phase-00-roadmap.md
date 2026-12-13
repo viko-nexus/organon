@@ -24,7 +24,8 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 - [ ] 19 · [Agents and provider fallback the OpenBot way](phase-19-openbot-agents-and-fallback.md)
       (agent store and Providers/Agents settings shipped, including
       [backup models](https://github.com/viko-nexus/organon/pull/274); runtime fallback and role
-      migration move to phase 20; skills and learning remain).
+      migration move to phase 20. [Chat profile binding](phase-19-openbot-agents-and-fallback.md#c-skills)
+      is the groundwork for skills; skill storage, discovery, and learning remain).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
       (D-95; step 1 spike done 2026-12-12, D-99; step 2 installed and verified 2026-12-12,
       [#277](https://github.com/viko-nexus/organon/pull/277); isolated Antigravity launch progress

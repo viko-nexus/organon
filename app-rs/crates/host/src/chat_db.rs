@@ -23,6 +23,8 @@ pub struct ChatSessionRow {
     pub harness: String,
     pub harness_session_id: Option<String>,
     pub agent_config_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent_profile_id: Option<String>,
     pub epoch: String,
     pub status: String,
     pub title: Option<String>,
@@ -240,18 +242,31 @@ fn row_to_session(row: &rusqlite::Row<'_>) -> rusqlite::Result<ChatSessionRow> {
         updated_at: row.get(9)?,
         closed_at: row.get(10)?,
         closed_by_user: read_bool(row, 11)?,
+        agent_profile_id: row.get(12)?,
     })
+}
+
+// The front door can read before Node has applied the additive chat migration.
+fn agent_profile_column(conn: &Connection) -> rusqlite::Result<&'static str> {
+    conn.query_row(
+        "select exists(select 1 from pragma_table_info('chat_sessions_local') where name = 'agent_profile_id')",
+        [],
+        |row| row.get::<_, bool>(0),
+    ).map(|exists| if exists { "agent_profile_id" } else { "null" })
 }
 
 pub fn read_session_row(
     conn: &Connection,
     session_id: &str,
 ) -> rusqlite::Result<Option<ChatSessionRow>> {
+    let profile = agent_profile_column(conn)?;
     conn.query_row(
-        "select session_id, scope_id, harness, harness_session_id, agent_config_id,
-                epoch, status, title, queued_count, updated_at, closed_at, closed_by_user
+        &format!(
+            "select session_id, scope_id, harness, harness_session_id, agent_config_id,
+                epoch, status, title, queued_count, updated_at, closed_at, closed_by_user, {profile}
            from chat_sessions_local
-          where session_id = ?1",
+          where session_id = ?1"
+        ),
         [session_id],
         row_to_session,
     )
@@ -264,9 +279,10 @@ pub fn list_sessions(
     query: Option<&str>,
     limit: usize,
 ) -> rusqlite::Result<Vec<ChatSessionRow>> {
-    let sql_base = "select session_id, scope_id, harness, harness_session_id, agent_config_id,
-                           epoch, status, title, queued_count, updated_at, closed_at, closed_by_user
-                      from chat_sessions_local";
+    let profile = agent_profile_column(conn)?;
+    let sql_base = format!("select session_id, scope_id, harness, harness_session_id, agent_config_id,
+                           epoch, status, title, queued_count, updated_at, closed_at, closed_by_user, {profile}
+                      from chat_sessions_local");
     let where_scope = if scope_id.is_some() {
         "where scope_id = ?1"
     } else {
@@ -728,4 +744,38 @@ pub fn replay_closed_stream(
         envelopes.retain(|env| !tree.hidden_from_flat_view(env));
     }
     Ok(Some(envelopes))
+}
+
+#[cfg(test)]
+mod profile_tests {
+    use super::*;
+
+    #[test]
+    fn chat_profile_binding_is_read_when_present_without_breaking_old_rows() -> rusqlite::Result<()>
+    {
+        let conn = Connection::open_in_memory()?;
+        conn.execute_batch("create table chat_sessions_local (session_id text, scope_id text, harness text, harness_session_id text, agent_config_id text, epoch text, status text, title text, queued_count integer, updated_at integer, closed_at integer, closed_by_user integer); insert into chat_sessions_local values ('session','w','agy-acp',null,null,'epoch','idle',null,0,1,null,0)")?;
+        let before = read_session_row(&conn, "session")?.unwrap();
+        assert_eq!(before.agent_profile_id, None);
+        assert!(
+            serde_json::to_value(before)
+                .unwrap()
+                .get("agentProfileId")
+                .is_none()
+        );
+        conn.execute_batch(include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0006_session_agent_profile.sql"
+        ))?;
+        conn.execute(
+            "update chat_sessions_local set agent_profile_id = 'profile-a'",
+            [],
+        )?;
+        let after = list_sessions(&conn, None, None, 1)?.pop().unwrap();
+        assert_eq!(after.agent_profile_id.as_deref(), Some("profile-a"));
+        assert_eq!(
+            serde_json::to_value(after).unwrap()["agentProfileId"],
+            "profile-a"
+        );
+        Ok(())
+    }
 }
