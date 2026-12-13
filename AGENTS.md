@@ -43,9 +43,9 @@ Rules and role migration land in phase 20 step 6a. For open work, use the
    replace it.
 4. **Private stays private.** Never push to the `upstream` remote, never open issues or PRs on
    paradevai/paradev from this work, never make the repo public.
-5. **GitHub Actions are disabled on the repo.** Upstream's workflows were removed in the hard fork.
-   Our own CI, when we want it, goes in a root `.github/workflows/`, and Actions are re-enabled only
-   after the owner says yes.
+5. **Only Organon's own CI.** Upstream's workflows were removed in the hard fork. The owner
+   authorized GitHub Actions on 2026-12-13 for the root [CLI bundle workflow](.github/workflows/cli-bundle.yml).
+   If hosted runner quota blocks it, run the same check manually. Signing and installation stay local.
 6. **Must run beside official Paradev.** The official app is installed on this laptop
    (`/Applications/Superset.app`, data in `~/.paradev`, its Claude Code hooks in
    `~/.claude/settings.json`). An Organon build must not share its app id, URL protocol, home
