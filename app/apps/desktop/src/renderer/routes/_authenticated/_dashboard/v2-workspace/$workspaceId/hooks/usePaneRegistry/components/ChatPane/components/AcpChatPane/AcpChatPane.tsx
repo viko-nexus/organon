@@ -237,7 +237,7 @@ export function AcpChatPane({
 		sessionId !== null,
 	);
 
-	const createKey = `${terminalId}:${agent?.id ?? ""}`;
+	const createKey = `${terminalId}:${agent?.id ?? ""}:${agentProfileId ?? ""}`;
 	useEffect(() => watchChatCreate(createKey), [createKey]);
 	const attaching = useRef(false);
 	const recoveryInFlight = useRef(false);
@@ -282,6 +282,7 @@ export function AcpChatPane({
 										workspaceId,
 										harness: resumeHarness,
 										terminalId,
+										...(agentProfileId ? { agentProfileId } : {}),
 										...(startModelId ? { modelId: startModelId } : {}),
 										...(effortId ? { effortId } : {}),
 										...(startModeId ? { modeId: startModeId } : {}),
@@ -333,6 +334,7 @@ export function AcpChatPane({
 		},
 		[
 			createKey,
+			agentProfileId,
 			wiring.transport,
 			workspaceId,
 			terminalId,

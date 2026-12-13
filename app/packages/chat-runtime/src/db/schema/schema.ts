@@ -32,6 +32,7 @@ export const chatSessionsLocal = sqliteTable(
 		harnessSessionId: text("harness_session_id"),
 		/** The host agent config the chat launched with; its env picks the account. */
 		agentConfigId: text("agent_config_id"),
+		agentProfileId: text("agent_profile_id"),
 		epoch: text().notNull(),
 		status: text().$type<SessionStatus>().notNull(),
 		title: text(),
@@ -55,7 +56,13 @@ export const chatSyncState = sqliteTable("chat_sync_state", {
 
 export type JournalRow = typeof chatJournal.$inferSelect;
 export type SyncStateRow = typeof chatSyncState.$inferSelect;
-export type ChatSessionRow = typeof chatSessionsLocal.$inferSelect;
+export type ChatSessionRow = Omit<
+	typeof chatSessionsLocal.$inferSelect,
+	"agentProfileId"
+> & {
+	/** Older hosts and older journal readers omit the additive profile field. */
+	agentProfileId?: string | null;
+};
 
 /** The model, effort and mode the user last picked for each harness. */
 export const chatSelections = sqliteTable(

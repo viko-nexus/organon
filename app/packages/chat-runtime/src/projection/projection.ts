@@ -52,12 +52,14 @@ export function resetSessionForEpoch(
 	status: SessionStatus,
 	updatedAt: number,
 	agentConfigId: string | null,
+	agentProfileId: string | null,
 ): void {
 	db.update(chatSessionsLocal)
 		.set({
 			epoch,
 			status,
 			agentConfigId,
+			agentProfileId,
 			title: null,
 			queuedCount: 0,
 			updatedAt,

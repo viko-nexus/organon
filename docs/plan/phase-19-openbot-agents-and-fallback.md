@@ -225,7 +225,17 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
 
 **C. Skills**
 9. [ ] Per-agent skill store in Rust (`skills/`, lock with hashes, disabled, limit 32, keep user
-   changes) and making each CLI see it (Claude plugin proof first, then Codex and Antigravity lists).
+   changes) and making each CLI see it.
+   - [x] Claude plugin transport proof, 2026-12-13: installed [#306](https://github.com/viko-nexus/organon/pull/306)
+     runs Claude ACP 0.107.0. A disposable `_meta.claudeCode.options.plugins` entry reached the
+     synthetic CLI as `--plugin-dir`. This proves argument forwarding, not live skill discovery.
+   - [x] Carry Organon profile identity to the host when opening and resuming chat (2026-12-13,
+     [#307](https://github.com/viko-nexus/organon/pull/307)). `agentProfileId` is separate from `agentConfigId`,
+     persists in the chat row, and reaches the harness factory. The Node runtime rejects changes
+     to an existing profile binding before reattaching or creating a session, with or without a
+     replacement session ID. Legacy chats reopen without taking on a new profile. The Rust reader
+     works before and after the additive migration. This does not install or discover skills.
+   - [ ] Verify actual skill discovery for Claude, Codex, and Antigravity with disposable profiles.
 10. [ ] Skills dialog (All / Local / Enabled, switch, ⋯ menu, Create skill) and the local library
     with revisions; the copied `skill-creator` skill with `organon` CLI commands.
 11. [ ] Memory review moves to the Rust host (D-93), same behaviour as D-89; then skill learning in

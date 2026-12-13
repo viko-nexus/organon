@@ -21,6 +21,7 @@ export type HarnessFactoryOptions = ChatSelections & {
 	harness: string;
 	/** The host agent config the harness launches with. */
 	agentConfigId?: string;
+	agentProfileId?: string;
 	cwd: string;
 	resume?: { harnessSessionId: string; quiet?: boolean };
 	terminalId?: string;

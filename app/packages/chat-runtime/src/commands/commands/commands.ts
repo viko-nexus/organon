@@ -457,11 +457,18 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 	/** A source chat on the default account passes `null`, so no other chat's config is inherited. */
 	const sourceAgentConfig = (
 		sourceSessionId: string | undefined,
-	): { agentConfigId?: string | null } => {
+	): { agentConfigId?: string | null; agentProfileId?: string } => {
 		const source = sourceSessionId
 			? options.sessions.get(sourceSessionId)
 			: null;
-		return source ? { agentConfigId: source.agentConfigId ?? null } : {};
+		return source
+			? {
+					agentConfigId: source.agentConfigId ?? null,
+					...(source.agentProfileId
+						? { agentProfileId: source.agentProfileId }
+						: {}),
+				}
+			: {};
 	};
 	const runsConfig = (
 		sessionId: string,
@@ -475,6 +482,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 	};
 	const openOnAgentSession = (
 		input: z.output<typeof createSessionCommandSchema>,
+		agentProfileId: string | null,
 	): ChatSessionRow[] => {
 		const harnessSessionId = input.resume?.harnessSessionId;
 		if (!harnessSessionId) return [];
@@ -484,7 +492,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				(row) =>
 					!row.closedAt &&
 					row.harness === input.harness &&
-					row.harnessSessionId === harnessSessionId,
+					row.harnessSessionId === harnessSessionId &&
+					row.agentProfileId === agentProfileId,
 			);
 	};
 
@@ -591,44 +600,50 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			});
 	};
 
-	/**
-	 * A resumed chat keeps the agent config it ran under, so it reopens on the
-	 * same account even when the caller only names the harness.
-	 */
-	const launchedAgentConfigId = (
-		input: z.output<typeof createSessionCommandSchema>,
-		replacedRow: ChatSessionRow | null,
-	): string | null => {
-		if (input.agentConfigId !== undefined) return input.agentConfigId;
-		if (!input.resume) return null;
-		if (
-			replacedRow?.scopeId === input.scopeId &&
-			replacedRow.harness === input.harness &&
-			replacedRow.harnessSessionId === input.resume.harnessSessionId
-		)
-			return replacedRow.agentConfigId ?? null;
-		return (
-			options.sessions.findByHarnessSession(
-				input.scopeId,
-				input.harness,
-				input.resume.harnessSessionId,
-			)?.agentConfigId ?? null
-		);
-	};
-
 	return {
 		createSession(input) {
 			const parsed = createSessionCommandSchema.parse(input);
 			return options.dedupe.run(`createSession:${parsed.commandId}`, () => {
+				const replaced = parsed.resume?.replacesSessionId;
+				const row = replaced ? options.sessions.get(replaced) : null;
+				const replacedRow = row?.scopeId === parsed.scopeId ? row : null;
+				const resumeSource = !parsed.resume
+					? null
+					: replacedRow?.harness === parsed.harness &&
+							replacedRow.harnessSessionId === parsed.resume.harnessSessionId
+						? replacedRow
+						: options.sessions.findByHarnessSession(
+								parsed.scopeId,
+								parsed.harness,
+								parsed.resume.harnessSessionId,
+							);
+				const source = resumeSource ?? replacedRow;
+				const agentProfileId = source
+					? (source.agentProfileId ?? null)
+					: (parsed.agentProfileId ?? null);
+				if (
+					(agentProfileId &&
+						parsed.agentProfileId !== undefined &&
+						parsed.agentProfileId !== agentProfileId) ||
+					(replacedRow?.agentProfileId &&
+						replacedRow.agentProfileId !== agentProfileId)
+				) {
+					throw new Error(
+						"cannot resume a chat under a different agent profile",
+					);
+				}
 				const pending = resumedFor(parsed);
-				// Recovery prompts stay with the account they were queued under.
+				// Recovery prompts stay with the profile and account they were queued under.
 				const resumed =
-					pending && runsConfig(pending.sessionId, parsed.agentConfigId)
+					pending &&
+					runsConfig(pending.sessionId, parsed.agentConfigId) &&
+					options.sessions.get(pending.sessionId)?.agentProfileId ===
+						agentProfileId
 						? pending
 						: null;
 				const handedOff = resumed && handOff(resumed);
 				if (handedOff) return handedOff;
-				const sharing = openOnAgentSession(parsed);
+				const sharing = openOnAgentSession(parsed, agentProfileId);
 				const alreadyRunning = sharing.find(
 					(row) =>
 						running(row.sessionId) &&
@@ -645,17 +660,17 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (!options.live.supports(parsed.harness)) {
 					throw new Error(`unknown harness ${parsed.harness}`);
 				}
-				const replaced = parsed.resume?.replacesSessionId;
-				const replacedRow = replaced ? options.sessions.get(replaced) : null;
-				const replay =
-					replaced && replacedRow?.scopeId === parsed.scopeId
-						? replaySession(replaced)
-						: null;
+				const replay = replacedRow
+					? replaySession(replacedRow.sessionId)
+					: null;
 				const continued =
 					replay?.ok && replacedRow?.harness === parsed.harness
 						? sessionSelections(replay.snapshot.session)
 						: null;
-				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
+				const agentConfigId =
+					parsed.agentConfigId === undefined
+						? (resumeSource?.agentConfigId ?? null)
+						: parsed.agentConfigId;
 				const { modeId: rememberedModeId, ...remembered } =
 					options.selections?.get(scope(parsed.harness, agentConfigId)) ?? {};
 				const selections: ChatSelections = {
@@ -675,6 +690,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					scopeId: parsed.scopeId,
 					harness: parsed.harness,
 					agentConfigId,
+					agentProfileId,
 				});
 				try {
 					options.live.create({
@@ -682,6 +698,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						scopeId: parsed.scopeId,
 						harness: parsed.harness,
 						...(agentConfigId ? { agentConfigId } : {}),
+						...(agentProfileId ? { agentProfileId } : {}),
 						cwd: parsed.cwd,
 						...selections,
 						resume: parsed.resume,
@@ -774,6 +791,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				scopeId: session.scopeId,
 				harness: session.harness,
 				harnessSessionId: input.harnessSessionId,
+				agentProfileId: session.agentProfileId,
+				agentConfigId: session.agentConfigId,
 			});
 			// Removes the dead entry at once, so `create` can take its id.
 			if (live) {
@@ -790,6 +809,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				sessionId: input.sessionId,
 				scopeId: session.scopeId,
 				harness: session.harness,
+				...(session.agentProfileId
+					? { agentProfileId: session.agentProfileId }
+					: {}),
 				cwd: input.cwd,
 				...selections,
 				// The history is already in the journal: replaying it again would show it twice.
@@ -958,6 +980,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				...(harness === source.harness && source.agentConfigId
 					? { agentConfigId: source.agentConfigId }
 					: {}),
+				...(source.agentProfileId
+					? { agentProfileId: source.agentProfileId }
+					: {}),
 				resume: { harnessSessionId: forked },
 				terminalId: parsed.terminalId ?? live.terminalId,
 			});
@@ -1011,6 +1036,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						scopeId: source.scopeId,
 						cwd: parsed.cwd,
 						harness: source.harness,
+						...(source.agentProfileId
+							? { agentProfileId: source.agentProfileId }
+							: {}),
 						...(source.agentConfigId
 							? { agentConfigId: source.agentConfigId }
 							: {}),
