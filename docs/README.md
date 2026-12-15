@@ -17,7 +17,7 @@
 | [plan/phase-14-owner-review-2026-12-01.md](plan/phase-14-owner-review-2026-12-01.md) | The owner's review of 2026-12-01: original fixes, follow-up findings, and remaining verification. |
 | [plan/phase-15-self-learning-memory.md](plan/phase-15-self-learning-memory.md) | Automatic memory review: stage 1 is installed; recall and approval E2E remain open. |
 | [plan/phase-19-openbot-agents-and-fallback.md](plan/phase-19-openbot-agents-and-fallback.md) | Providers and Agents settings, backup models, and deferred runtime and skills work. |
-| [plan/phase-20-rust-agent-runtime.md](plan/phase-20-rust-agent-runtime.md) | The Rust host runs Antigravity, OpenCode, Claude, Codex and Pi chats behind a switch that is off; next: status in the sidebar, then the host-run move to another provider (step 5). |
+| [plan/phase-20-rust-agent-runtime.md](plan/phase-20-rust-agent-runtime.md) | The Rust host runs Antigravity, OpenCode, Claude, Codex and Pi chats behind a switch that is off; next: memory review for Rust chats, then Antigravity on the switch. |
 | [plan/phase-21-team-chat.md](plan/phase-21-team-chat.md) | Team chat and orchestration, planned after the Rust agent runtime. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |

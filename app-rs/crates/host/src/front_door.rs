@@ -195,6 +195,7 @@ pub fn router_with_native_agents(
         gemini_api_key,
         door.ctx.app_home(),
         crate::procedures::attachments::root(&door.ctx),
+        door.ctx.bridge.clone(),
     ));
     tokio::spawn(native.clone().purge_daily());
     Router::new()

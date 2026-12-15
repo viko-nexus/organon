@@ -4,13 +4,16 @@ import { resolve } from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { Hono } from "hono";
+import { createChatAgentBridge } from "../chat-v3";
 import type { HostDb } from "../db";
 import * as schema from "../db/schema";
 import { projects, tagFolderSettings, workspaces } from "../db/schema";
 import type { EventBus } from "../events";
 import { emitProjectChanged } from "../projects/local-project-store";
 import { broadcastTagFolderScope } from "../tag-folders";
+import { TerminalAgentStore } from "../terminal-agents";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
+import type { HostServiceContext } from "../types";
 import {
 	emitWorkspaceChanged,
 	getLocalWorkspace,
@@ -99,6 +102,101 @@ describe("applyBridgeMessages", () => {
 		emitWorkspaceChanged({ db, eventBus: original.bus }, "created", workspace);
 		expect(result).toEqual({ applied: 3, missing: [] });
 		expect(viaBridge.sent).toEqual(original.sent);
+	});
+
+	it("gives a chat the Rust host runs the status and notification of its own chats", async () => {
+		const db = createTestDb();
+		seed(db);
+		const { bus, sent } = recordingBus();
+		const terminalAgentStore = new TerminalAgentStore();
+		const chatAgents = createChatAgentBridge({
+			db,
+			eventBus: bus,
+			terminalAgentStore,
+		} as unknown as HostServiceContext);
+		const sessionId = "rust:12345678-1234-4234-8234-123456789abc";
+		let seq = 0;
+		const send = (event: object) =>
+			applyBridgeMessages({ db, eventBus: bus, chatAgents }, [
+				{ kind: "chat", event: { workspaceId: "w1", ...event } } as never,
+			]);
+		const published = (event: object, queued = 0) =>
+			send({
+				type: "published",
+				queued,
+				envelope: {
+					v: 1,
+					sessionId,
+					cursor: { epoch: "e", seq: ++seq },
+					ts: 1,
+					event,
+				},
+			});
+		const status = (value: string) =>
+			published({
+				type: "session",
+				session: { status: value, harness: "agy-acp" },
+			});
+		const lifecycle = () =>
+			sent
+				.filter(({ method }) => method === "broadcastAgentLifecycle")
+				.map(
+					({ payload }) => payload as { eventType: string; preview?: string },
+				)
+				.map(({ eventType, preview }) => ({ eventType, preview }));
+
+		await send({
+			type: "started",
+			sessionId,
+			harness: "agy-acp",
+			terminalId: "t1",
+			resumed: "native",
+			login: null,
+			pid: null,
+		});
+		expect(terminalAgentStore.getChat("t1")).toMatchObject({
+			chatSessionId: sessionId,
+			agentSessionId: "native",
+		});
+		await status("running");
+		await published(
+			{
+				type: "item",
+				turnId: "t",
+				item: {
+					id: "r",
+					kind: "agent_message",
+					text: "Done.",
+					startedAtMs: 1,
+				},
+			},
+			2,
+		);
+		expect(terminalAgentStore.getChat("t1")?.queuedPrompts).toBe(2);
+		await published({
+			type: "item",
+			turnId: "q",
+			item: {
+				id: "q",
+				kind: "user_message",
+				clientId: "q",
+				startedAtMs: 0,
+				content: [],
+			},
+		});
+		expect(terminalAgentStore.getChat("t1")?.queuedPrompts).toBeUndefined();
+		await status("awaiting_input");
+		await status("idle");
+		expect(lifecycle()).toEqual([
+			{ eventType: "Start", preview: undefined },
+			{ eventType: "PermissionRequest", preview: undefined },
+			{ eventType: "Stop", preview: "Done." },
+		]);
+		expect(
+			sent.filter(({ method }) => method === "broadcastChatSessionsChanged"),
+		).toHaveLength(4);
+		await send({ type: "stopped", sessionId });
+		expect(terminalAgentStore.getChat("t1")).toBeUndefined();
 	});
 
 	it("sends a tag folder scope as the viewer who wrote it sees it", async () => {

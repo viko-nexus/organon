@@ -3915,11 +3915,25 @@ while read -r line; do
   esac
 done
 "#;
+    // What host-service hears of the chat, for the sidebar and notifications.
+    let reported: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
+    let heard = reported.clone();
     let original = spawn(
         Router::new()
             .route(
                 "/front-door/chat-live",
                 get(|| async { axum::Json(json!({})) }),
+            )
+            .route(
+                "/front-door/bridge",
+                axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let messages = body["messages"].as_array().cloned().unwrap_or_default();
+                    heard
+                        .lock()
+                        .unwrap()
+                        .extend(messages.iter().map(|m| m["event"].clone()));
+                    axum::Json(json!({}))
+                }),
             )
             .fallback(|| async { StatusCode::IM_A_TEAPOT }),
     )
@@ -4109,4 +4123,25 @@ done
     let stored = client.get(url).bearer_auth("s3cret").send().await.unwrap();
     let stored: Value = serde_json::from_str(&stored.text().await.unwrap()).unwrap();
     assert_eq!(stored["result"]["data"]["live"], true);
+    call("closeSession", json!({"sessionId":id})).await;
+    wait!(
+        reported
+            .lock()
+            .unwrap()
+            .last()
+            .is_some_and(|e| e["type"] == "stopped")
+    );
+    let reported = reported.lock().unwrap().clone();
+    assert_eq!(reported[0]["type"], "started");
+    assert_eq!(reported[0]["terminalId"], "terminal-1");
+    assert_eq!(reported[0]["resumed"], "native");
+    assert!(reported[0]["pid"].is_u64() && reported[0]["login"].is_null());
+    assert!(reported.iter().all(|e| e["workspaceId"] == "fixture"));
+    let seen = |key: &str, value: &str| {
+        reported
+            .iter()
+            .any(|e| e["envelope"]["event"]["session"][key] == value)
+    };
+    assert!(seen("status", "running") && seen("status", "idle") && seen("title", "Named chat"));
+    assert!(reported.iter().any(|e| e["queued"] == 2));
 }

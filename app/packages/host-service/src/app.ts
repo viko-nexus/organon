@@ -327,11 +327,12 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		db,
 		runtime: () => chatV3.runtime(),
 	});
+	const chatAgents = createChatAgentBridge(chatAgentContext);
 	const chatV3 = createChatV3Mount({
 		db,
 		api,
 		dbPath: config.dbPath,
-		agents: createChatAgentBridge(chatAgentContext),
+		agents: chatAgents,
 		onSessionChanged: ({ sessionId, scopeId, occurredAt }) => {
 			const row = chatV3.existingRuntime()?.sessions.get(sessionId);
 			if (row === null || row?.closedAt) memoryReviewer.forget(sessionId);
@@ -477,7 +478,13 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			),
 		);
 	});
-	registerFrontDoorBridge({ app, db, eventBus, hostAuth: providers.hostAuth });
+	registerFrontDoorBridge({
+		app,
+		db,
+		eventBus,
+		hostAuth: providers.hostAuth,
+		chatAgents,
+	});
 
 	// tRPC answers a streamed batch before it has read the request body, and
 	// a sandbox's ingress treats that early response as the end of the

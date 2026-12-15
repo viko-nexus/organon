@@ -70,7 +70,12 @@ function sameTasks(
 	);
 }
 
-export type ChatAgentBridge = LiveSessionObserver & {
+export type ChatAgentBridge = Omit<LiveSessionObserver, "published"> & {
+	/** Only the queue's length is read, so a chat the Rust host runs can report too. */
+	published(
+		envelope: Envelope,
+		session: Pick<LiveSession, "queuedCount">,
+	): void;
 	spawned(sessionId: string, pid: number): void;
 	accountCaptured(sessionId: string, account: SessionAccount): void;
 	/** A chat Organon closed mid-turn, shown as unseen until someone looks. */
@@ -227,7 +232,7 @@ export function createChatAgentBridge(
 			if (current(sessionId)) attach(chat);
 		},
 
-		published(envelope: Envelope, session: LiveSession) {
+		published(envelope, session) {
 			const chat = current(envelope.sessionId);
 			if (!chat) return;
 			if (session.queuedCount !== chat.queuedPrompts) {

@@ -185,6 +185,11 @@ impl AcpStdio {
         })
     }
 
+    /// The agent's process, while it runs.
+    pub fn pid(&self) -> Option<u32> {
+        self.child.id()
+    }
+
     /// Whether the agent's stdout ended: it exited or closed it. A write this client broke off
     /// also disconnects, but the agent did not exit then.
     pub fn exited(&self) -> bool {
