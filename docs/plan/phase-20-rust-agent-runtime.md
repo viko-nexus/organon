@@ -221,8 +221,15 @@ mid-turn.
        effort starts on the remembered ones when the agent offers them. Not yet: Node's fuzzy
        model-ID matching (`startOptionId`), waiting for options that arrive after `session/new`,
        and the remembered mode for interactive creates.
-     - [ ] Session mode, model and config options in the stream, with `setMode` and
-       `setConfigOption`.
+     - [x] Session mode, model and config options in the stream, with `setMode` and
+       `setConfigOption`, 2026-12-15 ([#326](https://github.com/viko-nexus/organon/pull/326)). A native chat's first session event carries
+       its `configOptions`, `modeId` and `availableModes` in Node's shape (or ACP v1 `modes`), and
+       every later session event keeps them, as Node's `emitSession` merges each change into the
+       state. `config_option_update` and `current_mode_update` update the state during and
+       between turns. `setConfigOption` and `setMode` call the agent, change the state only when
+       it takes the change, and remember the pick per agent scope (not plan or `agent-default`).
+       Options the agent's answer omits are kept, except effort levels after a model change;
+       Node replaces the list. Not yet: settings changes during a turn get a 409.
      - [ ] Tool calls in the stream, and approvals linked to their tool call.
      - [ ] Thoughts, plans and notices in the stream.
      - [ ] Prompt queue, and batched mutations on a Rust chat run in order.
