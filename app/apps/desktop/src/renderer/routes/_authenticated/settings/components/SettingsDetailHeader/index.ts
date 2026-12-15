@@ -1,0 +1,1 @@
+export { SettingsDetailHeader } from "./SettingsDetailHeader";

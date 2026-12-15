@@ -1,6 +1,5 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@organon/i18n";
-import { cn } from "@organon/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useHostsNeedingUpdateCount } from "renderer/hooks/host-version/useHostsNeedingUpdate";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
@@ -10,6 +9,7 @@ import {
 	isSettingsSectionVisible,
 	SETTINGS_SECTION_GROUPS,
 } from "../../utils/settingsSections";
+import { SettingsLinkGroup } from "../SettingsLinkGroup";
 import { settingsListItemClass } from "../SettingsListSidebar";
 
 interface GeneralSettingsProps {
@@ -34,10 +34,12 @@ export function GeneralSettings({ matchCounts }: GeneralSettingsProps) {
 				if (filteredItems.length === 0) return null;
 
 				return (
-					<div key={group.label.id} className={cn(groupIndex > 0 && "mt-4")}>
-						<h2 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.075em] px-3 mb-1">
-							{i18n._(group.label)}
-						</h2>
+					<SettingsLinkGroup
+						key={group.label.id}
+						title={i18n._(group.label)}
+						navigation
+						className={groupIndex > 0 ? "mt-4" : undefined}
+					>
 						<nav className="flex flex-col">
 							{filteredItems.map((section) => {
 								const isActive = !!matchRoute({
@@ -50,6 +52,7 @@ export function GeneralSettings({ matchCounts }: GeneralSettingsProps) {
 									<Link
 										key={section.id}
 										to={section.id}
+										aria-current={isActive ? "page" : undefined}
 										className={settingsListItemClass(
 											isActive,
 											"gap-2 px-3 text-left",
@@ -86,7 +89,7 @@ export function GeneralSettings({ matchCounts }: GeneralSettingsProps) {
 								);
 							})}
 						</nav>
-					</div>
+					</SettingsLinkGroup>
 				);
 			})}
 		</>
