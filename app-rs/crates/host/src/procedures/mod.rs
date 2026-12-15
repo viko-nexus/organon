@@ -32,7 +32,7 @@ mod pull_request_rows;
 mod pull_requests;
 mod roles;
 mod search;
-mod settings;
+pub(crate) mod settings;
 mod tag_folders;
 mod workspace;
 mod workspace_creation;

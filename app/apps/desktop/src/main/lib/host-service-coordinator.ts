@@ -1109,7 +1109,12 @@ export class HostServiceCoordinator extends EventEmitter {
 		if (frontDoor) {
 			const started = await this.startFrontDoor(organizationId, instance, {
 				binary: frontDoor,
-				env: frontDoorEnv(childEnv, { publicPort: port, hostPort }),
+				env: frontDoorEnv(childEnv, {
+					publicPort: port,
+					hostPort,
+					nodePath: process.execPath,
+					appPath: app.getAppPath(),
+				}),
 				secret,
 				isStartAllowed,
 			});

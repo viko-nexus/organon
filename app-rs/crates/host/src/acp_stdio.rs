@@ -132,7 +132,7 @@ impl AcpStdio {
             .kill_on_drop(true)
             .spawn()
             .context("start ACP child")?;
-        let (updates, _) = broadcast::channel(32);
+        let (updates, _) = broadcast::channel(1024);
         let wire = Arc::new(Wire {
             stdin: AsyncMutex::new(child.stdin.take().context("missing ACP stdin")?),
             next_id: AtomicU64::new(1),
@@ -357,9 +357,15 @@ async fn dispatch(wire: &Wire, frame: Value) -> Result<()> {
 
 fn rpc_error(error: &Value) -> RpcError {
     let message = error["message"].as_str().unwrap_or("ACP request failed");
-    let detail = match error["data"]["details"].as_str() {
-        Some(details) if !details.trim().is_empty() => format!("{message}: {details}"),
-        _ => message.to_owned(),
+    // codex-acp says "Internal error" and puts the reason, such as a usage limit, in `data.message`.
+    let given = |key: &str| {
+        error["data"][key]
+            .as_str()
+            .filter(|text| !text.trim().is_empty() && *text != message)
+    };
+    let detail = match given("details").or_else(|| given("message")) {
+        Some(details) => format!("{message}: {details}"),
+        None => message.to_owned(),
     };
     RpcError {
         code: error["code"].as_i64(),

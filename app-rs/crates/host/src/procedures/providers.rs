@@ -40,6 +40,8 @@ fn cli(provider: &str) -> Option<Cli> {
             Some("npm i -g opencode-ai@latest"),
         ),
         "agy" => ("agy", Some("1.5.13"), Some("agy update")),
+        // Chat runs pi too, ungated: no install was there to verify a floor against.
+        "pi" => ("pi", None, None),
         // Not a chat harness: no floor to check against.
         "grok" => ("grok", None, None),
         _ => return None,

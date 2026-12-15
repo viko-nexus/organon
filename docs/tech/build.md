@@ -30,6 +30,11 @@ ORGANON_RELEASE_DIR=release-candidate bun run build:organon
   ([scripts/build-next-host.ts](../../app/apps/desktop/scripts/build-next-host.ts)). Without
   `cargo` the build goes on and Organon runs host-service alone. To run without the front door
   on an installed build, create `~/.organon/next-front-door-off` and restart Organon.
+- `~/.organon/rust-chat-on` makes new chats run in the Rust host
+  ([D-102](../product/decisions.md#d-102--2026-12-16--rust-chats-go-live-per-agent-behind-a-file)).
+  It is read at start. Empty means Antigravity; otherwise it names agents (`agy`, `opencode`,
+  `claude`, `codex`, `pi`). Remove it and restart to send new chats to Node again. Chats that
+  already run in Rust cannot continue in Node.
 - Your projects, workspaces and settings live in `~/.organon` and survive a rebuild. On first start
   after a build, new local database migrations run by themselves.
 
@@ -63,6 +68,9 @@ input so it does not depend on a package left by a previous install.
    the local desktop API and host. Run the affected UI or CLI journey when the phase requires it.
    If installation verification fails, restore the previous bundle and verify it. Record what
    passed, what was not checked, and where the rollback bundle is kept in the phase notes.
+5. Free disk space ([D-103](../product/decisions.md#d-103--2026-12-16--every-change-ends-with-docs-cleanup-and-an-install)):
+   keep only the newest rollback bundle in `~/.organon/install-*`, with every log and script, and
+   delete the candidate's source checkout.
 
 ## No build-machine paths in the app
 

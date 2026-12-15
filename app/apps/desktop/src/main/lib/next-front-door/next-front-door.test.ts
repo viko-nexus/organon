@@ -34,7 +34,12 @@ describe("frontDoorEnv", () => {
 				HOST_SERVICE_PORT: "5001",
 				HOST_SERVICE_SECRET: "s",
 			},
-			{ publicPort: 5000, hostPort: 5001 },
+			{
+				publicPort: 5000,
+				hostPort: 5001,
+				nodePath: "/App/Contents/MacOS/Organon",
+				appPath: "/App/Contents/Resources/app.asar",
+			},
 		);
 		expect(env).toEqual({
 			HOME: "/Users/me",
@@ -43,6 +48,9 @@ describe("frontDoorEnv", () => {
 			HOST_SERVICE_SECRET: "s",
 			ORGANON_NEXT_HOST_PORT: "5000",
 			ORGANON_NEXT_UPSTREAM: "http://127.0.0.1:5001",
+			ORGANON_NEXT_NODE: "/App/Contents/MacOS/Organon",
+			ORGANON_NEXT_NODE_MODULES:
+				"/App/Contents/Resources/app.asar/node_modules",
 		});
 	});
 });

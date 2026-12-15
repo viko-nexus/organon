@@ -7,12 +7,11 @@ for our own use only and is never sold or distributed.
 
 This file is the working procedure for every coding agent and for people. `CLAUDE.md` imports it.
 
-**Current status (2026-12-12).** The installed Organon app runs the Rust front door in place.
-[Phase 20](docs/plan/phase-20-rust-agent-runtime.md) steps 1 and 2 are done: the
-[ACP spike](https://github.com/viko-nexus/organon/pull/276) and the
-[read-side cutover](https://github.com/viko-nexus/organon/pull/277). Node still owns agent
-execution, chat writes, and live subscriptions. The next implementation is
-[native ACP sessions, starting with Antigravity](docs/plan/phase-20-rust-agent-runtime.md#step-3-execution-order).
+**Current status (2026-12-16).** The installed Organon app runs the Rust front door in place.
+[Phase 20](docs/plan/phase-20-rust-agent-runtime.md): the Rust host can run Antigravity, OpenCode,
+Claude, Codex and Pi chats, but only for agents named in `~/.organon/rust-chat-on` (D-102). That
+file does not exist, so Node still runs every production chat. Next: usage limits and handoffs
+(step 5), and the live Antigravity check that lets the first agent on the switch.
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
 Agents page and chat panel. The five [terminal roles](roles/README.md) remain until Instructions,
@@ -87,15 +86,18 @@ findings or recommendations; do not change files or publish anything unless aske
 3. **Update docs.** Update the active phase and roadmap as needed. Tick completed tasks with the
    date and evidence link. Label moved, superseded, and archived items; leave unverified acceptance
    open. Record new decisions in the [decision log](docs/product/decisions.md).
-4. **Review and merge.** When authorized, commit only the intended changes, push to `origin`, and
-   open a PR to `main` with an assignee and label. Check review findings and verify both PR fields
-   before merging. Merge only with owner authorization; keep any role-specific approval gates.
-5. **Build, install, and verify.** For an authorized app rollout, build and verify a signed
-   candidate from the merged revision using the [build runbook](docs/tech/build.md). Install only
-   with authorization, the owner present, all chats idle, and a rollback bundle available. If a
-   gate is not met, leave the installed app alone. Verify the installed signature, bundle hashes,
-   local API, and host; exercise the affected UI or CLI when required and record the result. Skip
-   build and install for documentation-only changes that do not affect the app.
+4. **Review and merge.** Commit only the intended changes, push to `origin`, and open a PR to `main`
+   with an assignee and label. Check review findings, CI and both PR fields, then merge. The owner
+   gave standing authorization to merge, build and install (D-103); keep any role-specific approval
+   gates.
+5. **Clean up.** Free disk space: merged branches and worktrees, old installer bundles (keep the
+   newest rollback and all logs), build caches and stale logs. Prove each item is safe first. Never
+   delete chat or memory data, unpushed work, or LM Studio and its models.
+6. **Build, install, and verify.** Build and verify a signed candidate from the merged revision using
+   the [build runbook](docs/tech/build.md). Install only with the owner present, all chats idle, and
+   a rollback bundle available. If a gate is not met, leave the installed app alone and say so.
+   Verify the installed signature, bundle hashes, local API, and host; exercise the affected UI or
+   CLI when required and record the result. Skip build and install for documentation-only changes.
 
 ## Git and pull requests
 
