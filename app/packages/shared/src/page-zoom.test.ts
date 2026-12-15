@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { types } from "node:util";
 import { createContext, runInContext, Script } from "node:vm";
 import { PAGE_COMMENTS_RUNTIME_SOURCE } from "./page-comments-runtime";
 import {
@@ -61,6 +62,30 @@ describe("page viewport zoom", () => {
 	test("composes into valid frame and browser scripts", () => {
 		expect(() => new Script(PAGE_COMMENTS_RUNTIME_SOURCE)).not.toThrow();
 		expect(() => new Script(NEXT_PAGE_VIEWPORT_ZOOM_SCRIPT)).not.toThrow();
+	});
+	test("returns a native promise when the page replaced Promise (zone.js)", async () => {
+		const context = createContext({
+			document: { documentElement: { style: {} } },
+			innerWidth: 800,
+			innerHeight: 600,
+			addEventListener: () => {},
+		});
+		runInContext(
+			`const NativePromise = Promise;
+			globalThis.Promise = class ZoneAwarePromise {
+				constructor(executor) { this.inner = new NativePromise(executor); }
+				then(resolve, reject) { return this.inner.then(resolve, reject); }
+			};`,
+			context,
+		);
+		const result = runInContext(NEXT_PAGE_VIEWPORT_ZOOM_SCRIPT, context);
+		// Electron's executeJavaScript awaits only a native promise.
+		expect(types.isPromise(result)).toBe(true);
+		expect(await result).toMatchObject({ scale: 1 });
+		const next = runInContext(NEXT_PAGE_VIEWPORT_ZOOM_SCRIPT, context);
+		expect(
+			await Promise.race([next, Bun.sleep(5).then(() => "pending")]),
+		).toBe("pending");
 	});
 	test("preserves ordinary scrolling and requires host opt-in", () => {
 		const page = setup();
