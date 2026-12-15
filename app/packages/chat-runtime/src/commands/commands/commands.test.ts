@@ -2,6 +2,7 @@ import { describe, expect, spyOn, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { deriveTimeline, emptySnapshot, reduceMany } from "@organon/chat/core";
 import { type UserMessage, wrapHiddenText } from "@organon/chat/protocol";
+import { chatSessionsLocal } from "../../db";
 import type { FakeHarnessScript } from "../../harness/fake";
 import { FakeHarness } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";
@@ -48,6 +49,96 @@ function createSession(runtime: ChatRuntime, scopeId = "workspace-1") {
 }
 
 describe("chat commands", () => {
+	test("every command that changes a Rust-owned chat is refused before it runs", async () => {
+		const { runtime, adapterCount } = newRuntime();
+		const rust = `rust:${randomUUID()}`;
+		const owned = `Chat ${rust} is owned by the Rust host`;
+		const commandId = randomUUID();
+		const base = {
+			commandId,
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp",
+		};
+		const on = { commandId, sessionId: rust };
+		const c = runtime.commands as unknown as Record<
+			string,
+			(input: unknown) => unknown
+		>;
+		const throws: Array<[string, unknown]> = [
+			[
+				"createSession",
+				{ ...base, resume: { replacesSessionId: rust, harnessSessionId: "h" } },
+			],
+			["resumeSession", { ...base, sourceSessionId: rust }],
+			["continueSession", { ...base, sourceSessionId: rust }],
+			[
+				"prompt",
+				{ ...on, clientId: "c", content: [{ type: "text", text: "hi" }] },
+			],
+			["removeQueuedPrompt", { ...on, itemId: "i" }],
+			["steerQueuedPrompt", { ...on, itemId: "i" }],
+			["updateQueuedPrompt", { ...on, itemId: "i", content: [] }],
+			["resumeQueue", on],
+			["respondToUsageLimit", on],
+			["cancelTurn", { ...on, turnId: "t" }],
+			["respondToApproval", { ...on, approvalId: "a", decision: {} }],
+			["setMode", { ...on, modeId: "m" }],
+		];
+		for (const [name, input] of throws) {
+			expect(() => c[name]?.(input), name).toThrow(owned);
+		}
+		const rejects: Array<[string, unknown]> = [
+			["stopBackgroundTask", { ...on, taskId: "t" }],
+			["steerSubagent", { ...on, subagentId: "s" }],
+			["backgroundSubagent", { ...on, subagentId: "s" }],
+			["setConfigOption", { ...on, configId: "c", value: "v" }],
+			["closeSession", { sessionId: rust }],
+			["forkSession", { ...base, sessionId: rust }],
+			["rewindSession", { ...base, sessionId: rust }],
+			["undoTurnFiles", { ...on, turnId: "t", paths: [], cwd: "/tmp" }],
+		];
+		for (const [name, input] of rejects) {
+			const result = c[name]?.(input);
+			expect(result, name).toBeInstanceOf(Promise);
+			await expect(result, name).rejects.toThrow(owned);
+		}
+		expect(adapterCount()).toBe(0);
+		expect(
+			runtime.commands.listSessions({ scopeId: "workspace-1" } as never),
+		).toEqual([]);
+		await runtime.dispose();
+	});
+
+	test("a Node resume never takes or closes a Rust chat on the same provider session", () => {
+		const { runtime, adapterCount } = newRuntime();
+		const rust = `rust:${randomUUID()}`;
+		runtime.db
+			.insert(chatSessionsLocal)
+			.values({
+				sessionId: rust,
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				harnessSessionId: "provider-1",
+				epoch: "e",
+				status: "idle",
+				updatedAt: 1,
+				closedAt: null,
+			})
+			.run();
+		expect(() =>
+			runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp",
+				resume: { harnessSessionId: "provider-1" },
+			}),
+		).toThrow(`Chat ${rust} is owned by the Rust host`);
+		expect(runtime.sessions.get(rust)?.closedAt ?? null).toBeNull();
+		expect(adapterCount()).toBe(0);
+	});
+
 	test("closeSession reports the session's workspace once its agent stops", async () => {
 		const { harnesses } = fakeHarnessRegistry(SCRIPT);
 		const scopes: string[] = [];

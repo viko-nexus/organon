@@ -81,6 +81,11 @@ import type {
 } from "../../checkpoints";
 import type { ChatDb, ChatSessionRow } from "../../db";
 import type { ChatJournal } from "../../journal";
+import {
+	assertNodeSession,
+	isRustSession,
+	refuseRustSessions,
+} from "../../ownership";
 import type { ChatSessionStore } from "../../projection";
 import type { ChatResetReason, PageResult } from "../../replay";
 import { latestSeq, readPage, readSince } from "../../replay";
@@ -491,6 +496,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			.filter(
 				(row) =>
 					!row.closedAt &&
+					!isRustSession(row.sessionId) &&
 					row.harness === input.harness &&
 					row.harnessSessionId === harnessSessionId &&
 					row.agentProfileId === agentProfileId,
@@ -600,7 +606,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			});
 	};
 
-	return {
+	const commands: ChatCommands = {
 		createSession(input) {
 			const parsed = createSessionCommandSchema.parse(input);
 			return options.dedupe.run(`createSession:${parsed.commandId}`, () => {
@@ -617,6 +623,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								parsed.harness,
 								parsed.resume.harnessSessionId,
 							);
+				// Two hosts must not drive one provider session.
+				if (resumeSource) assertNodeSession(resumeSource.sessionId);
 				const source = resumeSource ?? replacedRow;
 				const agentProfileId = source
 					? (source.agentProfileId ?? null)
@@ -1232,7 +1240,36 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			};
 		},
 	};
+	return refuseRustSessions(commands, {
+		reads: READ_COMMANDS,
+		promises: PROMISE_COMMANDS,
+	});
 }
+
+// Typed to return a Promise, so a refusal rejects rather than throws.
+const PROMISE_COMMANDS = new Set<keyof ChatCommands>([
+	"stopBackgroundTask",
+	"steerSubagent",
+	"backgroundSubagent",
+	"setConfigOption",
+	"closeSession",
+	"closeScope",
+	"forkSession",
+	"rewindSession",
+	"undoTurnFiles",
+]);
+
+// Reads stay open for a Rust-owned chat; every other command is refused for one.
+const READ_COMMANDS = new Set<keyof ChatCommands>([
+	"getSession",
+	"getQueue",
+	"getItems",
+	"getOutline",
+	"getItemBodies",
+	"getTurnChanges",
+	"listSessions",
+	"discoverSessions",
+]);
 
 async function equivalentPaths(path: string): Promise<Set<string>> {
 	const paths = new Set([pathKey(path)]);
