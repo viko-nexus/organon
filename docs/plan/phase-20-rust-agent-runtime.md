@@ -186,6 +186,30 @@ mid-turn.
    - [ ] Reuse Antigravity environment and agent settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
+     A gap review on 2026-12-15 found that the desktop's create always falls back to Node, since
+     it sends `terminalId` and `rememberSelections` that the native create refuses, and that the
+     native turn keeps only text. Planned PRs, one per box:
+     - [x] Idle turn limit, 2026-12-15 ([#323](https://github.com/viko-nexus/organon/pull/323)). A turn failed after a fixed 120 seconds,
+       even while the agent streamed or a person was deciding an approval, and the failure marked
+       the chat dead. Now 120 seconds without a frame from the agent fails the turn; every frame
+       for the session restarts the count, a pending approval pauses it, and a cancel still
+       allows 5 seconds, however much the agent still streams. Frames for another session do
+       not count. Unit tests drive a turn against a stand-in agent with a 300 ms limit; removing
+       the reset, the approval pause, the session check or the cancel check fails a test. An
+       unanswered approval now holds the turn until the 24-hour prompt bound, as a person may be
+       away. Not verified: an agent that dies during an approval while a child of it keeps its
+       stdout open would also wait that long.
+     - [ ] Launch environment as Node builds it: login-shell snapshot and `~/.organon/bin` first
+       on `PATH`, keeping the credential test.
+     - [ ] Accept the desktop's create fields and apply model, effort and mode through
+       `set_config_option`, falling back before acceptance if the agent does not confirm them.
+     - [ ] Session mode, model and config options in the stream, with `setMode` and
+       `setConfigOption`.
+     - [ ] Tool calls in the stream, and approvals linked to their tool call.
+     - [ ] Thoughts, plans and notices in the stream.
+     - [ ] Prompt queue, and batched mutations on a Rust chat run in order.
+     - [ ] Memory `_meta`, client capabilities, stderr detail and turn error kinds.
+     - [ ] Settle Rust turns left running when the host stopped.
    - [x] Verify the isolated front-door path, 2026-12-12 ([#288](https://github.com/viko-nexus/organon/pull/288)).
      The fixture passed two prompts, reconnect from a durable cursor, cancel, close, duplicate
      request handling, unauthorized WebSocket rejection, and Node fallback. The signed build
