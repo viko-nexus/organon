@@ -22,6 +22,7 @@ pub mod js;
 mod memory;
 pub mod migrate;
 mod native_chat;
+pub use native_chat::NativeAgent;
 pub mod node_path;
 pub mod procedures;
 pub mod project_config;

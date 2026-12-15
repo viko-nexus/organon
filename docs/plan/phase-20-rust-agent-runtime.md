@@ -322,7 +322,24 @@ mid-turn.
        Node's command dedupe across a Node restart.
      Production launch parity, full approval parity, and direct CLI/pane-close routing remain
      open; the desktop still uses the Node runtime.
-   - [ ] **OpenCode:** verify its ACP launch, turns, approval, resume, and fallback before enabling it.
+   - [x] **OpenCode:** verify its ACP launch, turns, approval, resume, and fallback before enabling it,
+     2026-12-16 ([#334](https://github.com/viko-nexus/organon/pull/334)). The native router now takes a list of agents, each with
+     Node's harness entry: Antigravity keeps its `accept-edits` start mode, memory `_meta`,
+     saved configurations and API-key test path; OpenCode (`opencode acp`, Node's floor 1.15.5)
+     starts with no start mode and no memory, as in Node, and its login is `opencode auth login`.
+     A create for an agent the router does not start, or an OpenCode create naming a saved
+     configuration, goes to Node before launch. Live, with OpenCode 1.19.6 installed only in a
+     scratch folder with its own home (no account; its free models answer anonymously):
+     `initialize` reports protocol 1, `loadSession` and `resume`; `session/new` offers model and
+     `mode` (`build`, `plan`) options. Through the native routes
+     (`real_opencode_turns_approval_and_cancel_through_native_routes`, 15.4 s) two turns
+     completed, an edit that asked first was refused and no file was written, and a long turn
+     cancelled after 3 s settled `interrupted`. Direct probes cancelled during thinking and
+     during text and got `cancelled` at once; one earlier probe that cancelled at a fixed 6 s
+     got no answer within 60 s, with a reader that may have blocked, so that run proves
+     nothing either way. Resume is not checked: the Rust chat does not resume any agent yet
+     (step 6). OpenCode is not installed on this Mac, so production keeps it on Node. The
+     version floor Node checks (`resolveAgentCli`) is for the production wiring in the cutover.
    - **Gemini CLI — deferred, not a blocker for the other providers.** The spike's `session/new`
      was rejected for the available account. Keep existing routing for this CLI. Reopen its
      native cutover only with a supported account; this is not the Antigravity Gemini API-key path.

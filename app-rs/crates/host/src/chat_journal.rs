@@ -309,7 +309,7 @@ impl ChatJournal {
         start: crate::native_chat::Start,
         launched: &crate::native_chat::Launched,
     ) -> Result<Session> {
-        let harness = "agy-acp";
+        let harness = launched.harness.as_str();
         ensure!(
             !scope.is_empty() && !native_id.is_empty(),
             "missing session fields"
