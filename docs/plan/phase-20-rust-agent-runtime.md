@@ -222,7 +222,7 @@ mid-turn.
        model-ID matching (`startOptionId`), waiting for options that arrive after `session/new`,
        and the remembered mode for interactive creates.
      - [x] Session mode, model and config options in the stream, with `setMode` and
-       `setConfigOption`, 2026-12-15 (link pending). A native chat's first session event carries
+       `setConfigOption`, 2026-12-15 ([#326](https://github.com/viko-nexus/organon/pull/326)). A native chat's first session event carries
        its `configOptions`, `modeId` and `availableModes` in Node's shape (or ACP v1 `modes`), and
        every later session event keeps them, as Node's `emitSession` merges each change into the
        state. `config_option_update` and `current_mode_update` update the state during and
