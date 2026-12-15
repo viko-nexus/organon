@@ -341,7 +341,8 @@ mid-turn.
      (step 6). OpenCode is not installed on this Mac, so production keeps it on Node. The
      version floor Node checks (`resolveAgentCli`) is for the production wiring in the cutover.
    - [ ] **Production cutover behind a switch** (owner approved the plan 2026-12-16).
-     - [x] Wiring, switch off by default, 2026-12-16 (PR link pending). The installed front
+     - [x] Wiring, switch off by default, 2026-12-16
+       ([#335](https://github.com/viko-nexus/organon/pull/335)). The installed front
        door serves the plain router unless `~/.organon/rust-chat-on` exists when it starts;
        with it, new Antigravity chats run in the Rust host. The native router now serves every
        registered workspace: a create runs in the workspace it names (an unknown one goes to
