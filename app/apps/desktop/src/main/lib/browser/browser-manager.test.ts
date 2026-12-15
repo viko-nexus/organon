@@ -928,3 +928,67 @@ describe("right-click menu", () => {
 		expect(popup).toHaveBeenCalled();
 	});
 });
+
+describe("guest focus forwarding", () => {
+	test("a page that replaces Promise (zone.js) does not spin the mousedown wait", async () => {
+		const { wc, id } = makeWc();
+		// Main world: zone.js's ZoneAwarePromise isn't a native promise, so
+		// executeJavaScript resolves at once with the serialized object.
+		const mainWorld = mock(async () => ({ __zone_symbol__state: null }));
+		const isolatedWorld = mock(
+			(_worldId: number, _scripts: unknown[]) => new Promise(() => {}),
+		);
+		Object.assign(wc, {
+			executeJavaScript: mainWorld,
+			executeJavaScriptInIsolatedWorld: isolatedWorld,
+		});
+		let focused = 0;
+		const onFocused = () => {
+			focused += 1;
+		};
+		browserManager.on("pane-focused", onFocused);
+		try {
+			browserManager.register("pane-zone", id, "ws-1");
+			registered.push("pane-zone");
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(focused).toBe(0);
+			expect(mainWorld).not.toHaveBeenCalled();
+			// One wait for the next mousedown, still pending: no spin.
+			const waits = isolatedWorld.mock.calls.filter(
+				(call: unknown[]) => call[0] === 1998,
+			);
+			expect(waits).toHaveLength(1);
+		} finally {
+			browserManager.off("pane-focused", onFocused);
+		}
+	});
+
+	test("a click is forwarded once and a failed wait backs off instead of spinning", async () => {
+		const { wc, id } = makeWc();
+		const results: unknown[] = [true, undefined, undefined];
+		const isolatedWorld = mock((worldId: number, _scripts: unknown[]) =>
+			worldId === 1998 && results.length > 0
+				? Promise.resolve(results.shift())
+				: new Promise(() => {}),
+		);
+		Object.assign(wc, { executeJavaScriptInIsolatedWorld: isolatedWorld });
+		let focused = 0;
+		const onFocused = () => {
+			focused += 1;
+		};
+		browserManager.on("pane-focused", onFocused);
+		try {
+			browserManager.register("pane-click", id, "ws-1");
+			registered.push("pane-click");
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			expect(focused).toBe(1);
+			// true, then undefined: two calls, the third waits out the 100 ms back-off.
+			const waits = isolatedWorld.mock.calls.filter(
+				(call: unknown[]) => call[0] === 1998,
+			);
+			expect(waits).toHaveLength(2);
+		} finally {
+			browserManager.off("pane-focused", onFocused);
+		}
+	});
+});

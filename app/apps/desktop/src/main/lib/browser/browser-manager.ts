@@ -53,6 +53,10 @@ export interface PaneUnloadInfo {
 }
 
 const FORM_EDITS_WORLD_ID = 1999;
+// The mousedown wait runs here, not in the page's main world: a page that
+// replaces Promise (zone.js in Angular apps) would otherwise make
+// executeJavaScript resolve at once and spin the focus loop.
+const FOCUS_FORWARD_WORLD_ID = 1998;
 const UNLOAD_CHECK_TIMEOUT_MS = 500;
 // Comparing values with their defaults flags untouched selects, range and
 // color inputs, so record real edits instead. Runs in an isolated world: the
@@ -1380,14 +1384,21 @@ class BrowserManager extends EventEmitter {
 				if (wc.isDestroyed()) return;
 				let pressed: unknown;
 				try {
-					pressed = await wc.executeJavaScript(NEXT_MOUSEDOWN_SCRIPT);
+					pressed = await wc.executeJavaScriptInIsolatedWorld(
+						FOCUS_FORWARD_WORLD_ID,
+						[{ code: NEXT_MOUSEDOWN_SCRIPT }],
+					);
 				} catch {
-					// Script failed to run (mid-navigation, crashed renderer):
+					pressed = undefined;
+				}
+				if (pressed === false || cancelled || gen !== generation) return;
+				if (pressed !== true) {
+					// Script failed to run (mid-navigation, crashed renderer; an
+					// isolated world resolves undefined instead of rejecting):
 					// retry, but not in a hot spin.
 					await new Promise((resolve) => setTimeout(resolve, 100));
 					continue;
 				}
-				if (pressed === false || cancelled || gen !== generation) return;
 				this.emit(`pane-focus:${paneId}`);
 				this.emit("pane-focused", { paneId });
 			}
