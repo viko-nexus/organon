@@ -272,7 +272,8 @@ mid-turn.
        stderr as `detail`, and `loginCommand: "agy"` for `auth`. Not yet: a failed turn still
        ends the Rust chat (Node keeps it idle unless the agent exited), refusal and usage-limit
        handling, and the error notice Node adds to a failed turn.
-     - [x] Memory `_meta`, 2026-12-15 (PR link pending). A Rust chat starts with the owner's
+     - [x] Memory `_meta`, 2026-12-15
+       ([#332](https://github.com/viko-nexus/organon/pull/332)). A Rust chat starts with the owner's
        memory (D-89) as Node's does: `session/new` carries
        `_meta.antigravity.systemPrompt.append` with the same block `promptBlock` builds
        (global, then the workspace's project), read from `<app home>/memory` at each start.
