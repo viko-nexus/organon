@@ -9,7 +9,7 @@ create, prompt, queue, approvals, resume, attachments and retention. All of it i
 | 1 Spike, 2 read side | Done 2026-12-12, read side installed |
 | 3 Native agents | Antigravity and OpenCode done; Gemini deferred; switch installed, off |
 | 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338)); Claude verified live, Codex and Pi not |
-| 5 Usage limits and handoffs | Not started |
+| 5 Usage limits and handoffs | Limits and failed turns built; the host-run move is open |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
 | 6a Agents and roles in chats, 7 `chat-v3` retires | Not started |
 
@@ -277,9 +277,8 @@ mid-turn.
        error answer's `data.details`), a `kind` named as Node's `classifyTurnFailure` names it
        (an agent that exited without answering is `crashed`, as `acp agent closed` with no
        exit code; code -32000 is `auth`, -32002 `session_lost`), the
-       stderr as `detail`, and `loginCommand: "agy"` for `auth`. Not yet: a failed turn still
-       ends the Rust chat (Node keeps it idle unless the agent exited), refusal and usage-limit
-       handling, and the error notice Node adds to a failed turn.
+       stderr as `detail`, and `loginCommand: "agy"` for `auth`. A failed turn that
+       keeps the chat open, refusals, usage limits and the error notice followed in step 5.
      - [x] Memory `_meta`, 2026-12-15
        ([#332](https://github.com/viko-nexus/organon/pull/332)). A Rust chat starts with the owner's
        memory (D-89) as Node's does: `session/new` carries
@@ -366,6 +365,11 @@ mid-turn.
        and the installed signature, both bundle hashes, the desktop API, the Rust chat read and
        the profile migration passed, with `~/.organon/rust-chat-on` absent. The installed UI
        was not checked. Rollback bundle: `~/.organon/install-335/Organon-prev.app`.
+     - [ ] Before turning the switch on: a Rust chat reports to the sidebar. Node tells the desktop
+       when a chat starts, asks, stops or fails
+       ([chatAgentBridge.ts](https://github.com/viko-nexus/organon/blob/b24ca367bbf4e17ed7ecae5fc92438a74d80d44c/app/packages/host-service/src/chat-v3/chatAgentBridge.ts#L88-L145));
+       the Rust host does not yet, so such a chat would have no status, no notification and no
+       account in the app. Found 2026-12-16.
      - [ ] Before turning the switch on: a live subscription-login Antigravity check through
        the native routes (weekly quota resets 2026-12-19T04:32:58Z), with a resume after a
        restart, which step 6 adds.
@@ -388,11 +392,24 @@ mid-turn.
    - [ ] Pi verified live. `pi` is not installed on this Mac.
    - [ ] Before Claude or Codex go on the switch, what Node still does for them and Rust does not:
      questions with a form (`elicitation`, so Claude asks in text), sub-agent and background-task
-     views, steering a running turn, rewind and fork, turn checkpoints, the account shown on the
-     chat, and usage limits (step 5). Roles and gateway configurations such as 9Router stay with
+     views, steering a running turn, rewind and fork, turn checkpoints, and the account shown on the
+     chat. Roles and gateway configurations such as 9Router stay with
      Node.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
+   - [x] Usage limits and failed turns, as Node has them, 2026-12-16 (PR link pending). A limit is
+     read from Claude's rate-limit report, the reply, or the error, and shown with its reset time
+     and model. What waits in the queue stays until the person resumes it, or 30 seconds after the
+     reset when they asked for that. A turn the agent answered with an error no longer ends the
+     chat; a refusal ends the turn with a notice. The turn shows its tokens, context use and cost.
+     Codex's real refusal on this Mac is recognised as a usage limit.
+   - [x] Found on the way, 2026-12-16 (PR link pending): chat titles, the `/` command menu, the pane a
+     running chat is in, and `getQueue`, which an account switch needs to keep waiting prompts.
+   - [ ] The move to another provider runs in the host, for every chat, on screen or not (D-91): the
+     agent's backup order, holds, one rerun per message and entry, the handoff with the work so far,
+     and the way back after the reset. Today the open pane does it in the renderer, from the same
+     usage-limit state, so it can only work for a chat on screen. It needs a way to tell the desktop
+     that a chat moved.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
    Verify resume for each supported provider; this is also the open resume check from [phase 14](phase-14-owner-review-2026-12-01.md).
    - [x] Memory on `session/new` ([#332](https://github.com/viko-nexus/organon/pull/332)) and on

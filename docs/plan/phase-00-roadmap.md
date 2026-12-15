@@ -32,9 +32,12 @@ as indicated. It does not certify implementation or live acceptance for a moved 
         [#335](https://github.com/viko-nexus/organon/pull/335)), installed with its switch off ([#336](https://github.com/viko-nexus/organon/pull/336)).
       - In the host, mostly done: step 6, resume, attachments and retention ([#337](https://github.com/viko-nexus/organon/pull/337));
         step 4, Claude, Codex and Pi through their translators ([#338](https://github.com/viko-nexus/organon/pull/338)).
+      - Usage limits and failed turns, the first part of step 5 (PR link pending).
       - Open: turning Antigravity on (subscription and resume check after 2026-12-19), live Codex
-        (its account is limited until 2026-12-22) and Pi, steps 5, 6a and 7, and what step 4 lists
-        before Claude or Codex may run in Rust.
+        (its account is limited until 2026-12-22) and Pi, the rest of step 5 (the host moves a
+        limited chat to another provider), steps 6a and 7, and what step 4 lists before Claude or
+        Codex may run in Rust. Before any agent goes on the switch, Rust chats must report their
+        status to the sidebar.
       - Production chats still run in Node: `~/.organon/rust-chat-on` does not exist.
 
 ### Awaiting verification

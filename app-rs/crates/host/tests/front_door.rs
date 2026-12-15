@@ -3882,3 +3882,231 @@ done
         ))
     );
 }
+
+/// A failed turn leaves the chat open when the agent still answers, and a usage limit holds the
+/// queue until the person, or the promised reset, lets it go on.
+#[tokio::test]
+async fn native_chats_survive_a_failed_turn_and_wait_out_a_usage_limit() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let script = r#"
+reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$1"; }
+fail() { printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32603,"message":"%s"}}\n' "$id" "$1"; }
+update() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":%s}}\n' "$1"; }
+while read -r line; do
+  printf '%s\n' "$line" >> child-log
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) reply '{"protocolVersion":1}' ;;
+    *'"method":"session/new"'*) reply '{"sessionId":"native","modes":{"currentModeId":"accept-edits","availableModes":[{"id":"accept-edits","name":"Accept edits"}]}}'
+      update '{"sessionUpdate":"available_commands_update","availableCommands":[{"name":"plan","description":"Plan first","input":{"hint":"what"}},{"name":" "}]}' ;;
+    *broken*) fail 'fetch failed' ;;
+    *declined*) reply '{"stopReason":"refusal"}' ;;
+    *limited*) update '{"sessionUpdate":"usage_update","used":50,"size":200,"cost":{"amount":0.5,"currency":"USD"},"_meta":{"_claude/model":"opus","_claude/rateLimit":{"status":"rejected","resetsAt":1000,"rateLimitType":"five_hour"}}}'
+      sleep 0.3; fail 'refused' ;;
+    *'"method":"session/prompt"'*)
+      update '{"sessionUpdate":"session_info_update","title":"Named chat"}'
+      update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"pong"}}'
+      reply '{"stopReason":"end_turn","usage":{"inputTokens":10,"outputTokens":2,"cachedReadTokens":5}}' ;;
+  esac
+done
+"#;
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/chat-live",
+                get(|| async { axum::Json(json!({})) }),
+            )
+            .fallback(|| async { StatusCode::IM_A_TEAPOT }),
+    )
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{body}");
+            serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+        }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let created = call("createSession", json!({"harness":"agy-acp","workspaceId":"fixture","terminalId":"terminal-1","commandId":command(1)})).await;
+    let id = created["sessionId"].as_str().unwrap().to_owned();
+    let prompt = |n: u32, text: &str| {
+        call(
+            "prompt",
+            json!({"sessionId":id,"commandId":command(n),"clientId":format!("c-{n}"),"content":[{"type":"text","text":text}]}),
+        )
+    };
+    let answer = |n: u32, action: &str| {
+        call(
+            "respondToUsageLimit",
+            json!({"sessionId":id,"commandId":command(n),"action":action}),
+        )
+    };
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = || -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let state = || {
+        events()
+            .iter()
+            .rev()
+            .find(|e| e["type"] == "session")
+            .unwrap()["session"]
+            .clone()
+    };
+    let turns = |status: &str| -> Vec<Value> {
+        events()
+            .into_iter()
+            .filter(|e| e["turn"]["status"] == status)
+            .map(|e| e["turn"].clone())
+            .collect()
+    };
+    macro_rules! wait {
+        ($check:expr) => {{
+            let mut seen = false;
+            for _ in 0..150 {
+                if $check {
+                    seen = true;
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+            }
+            assert!(seen, "{}: {:#?}", stringify!($check), events().last());
+        }};
+    }
+
+    wait!(
+        state()["availableCommands"]
+            == json!([{"name":"plan","description":"Plan first","hint":"what"}])
+    );
+    prompt(2, "broken").await;
+    wait!(turns("failed").len() == 1);
+    assert_eq!(turns("failed")[0]["error"]["kind"], "network");
+    assert_eq!(state()["status"], "idle", "the agent still answers");
+    assert!(
+        events()
+            .iter()
+            .any(|e| e["item"]["noticeKind"] == "error" && e["item"]["text"] == "fetch failed")
+    );
+    prompt(3, "ping").await;
+    wait!(turns("completed").len() == 1);
+    assert_eq!(
+        turns("completed")[0]["usage"],
+        json!({"inputTokens":10,"outputTokens":2,"cachedInputTokens":5})
+    );
+    let title: String = chat
+        .query_row(
+            "select title from chat_sessions_local where session_id = ?1",
+            [&id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(title, "Named chat");
+    prompt(4, "declined").await;
+    wait!(turns("completed").len() == 2);
+    assert!(
+        events()
+            .iter()
+            .any(|e| e["item"]["text"] == "The agent declined to continue.")
+    );
+
+    // The account runs out while another prompt waits.
+    prompt(5, "limited").await;
+    prompt(6, "next").await;
+    wait!(turns("failed").len() == 2);
+    let refused = &turns("failed")[1];
+    assert_eq!(refused["error"]["kind"], "usage_limit");
+    assert_eq!(
+        refused["sessionUsage"],
+        json!({"contextUsed":50,"contextSize":200,"costUsd":0.5})
+    );
+    let held = state();
+    assert_eq!(held["status"], "idle");
+    assert_eq!(held["queuePausedByLimit"], true);
+    assert_eq!(held["usageLimit"]["resetsAtMs"], 1_000_000);
+    assert_eq!(held["usageLimit"]["window"], "five_hour");
+    assert_eq!(held["usageLimit"]["model"], "opus");
+    // A prompt sent meanwhile waits too, and the account switch can read what waits.
+    assert_eq!(prompt(7, "after").await["queued"], true);
+    let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/getQueue")).unwrap();
+    url.query_pairs_mut()
+        .append_pair("input", &json!({"sessionId":id}).to_string());
+    let queue = client.get(url).bearer_auth("s3cret").send().await.unwrap();
+    assert_eq!(queue.status(), StatusCode::OK);
+    let queue: Value = serde_json::from_str(&queue.text().await.unwrap()).unwrap();
+    let queue = &queue["result"]["data"];
+    assert_eq!(
+        (&queue["live"], &queue["paused"]),
+        (&json!(true), &json!(true))
+    );
+    let waiting: Vec<&Value> = queue["prompts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| &p["content"][0]["text"])
+        .collect();
+    assert_eq!(waiting, ["next", "after"]);
+
+    answer(8, "resume").await;
+    wait!(turns("completed").len() == 4);
+    assert!(state().get("usageLimit").is_none() && state()["queuePaused"] == false);
+
+    // With nothing waiting, a resume promised for the reset (long past here) says "Continue".
+    prompt(9, "limited").await;
+    wait!(turns("failed").len() == 3);
+    answer(10, "resume_at_reset").await;
+    wait!(turns("completed").len() == 5);
+    assert!(
+        std::fs::read_to_string(cwd.join("child-log"))
+            .unwrap()
+            .contains("Continue where you left off.")
+    );
+    // The context meter stays though this turn reported none.
+    assert_eq!(
+        turns("completed")[4]["sessionUsage"],
+        json!({"contextUsed":50,"contextSize":200,"costUsd":0.5})
+    );
+    // Dismissing only hides the limit.
+    prompt(11, "limited").await;
+    wait!(turns("failed").len() == 4);
+    answer(12, "dismiss").await;
+    assert!(state().get("usageLimit").is_none());
+    assert_eq!(turns("completed").len(), 5);
+
+    let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/getSession")).unwrap();
+    url.query_pairs_mut()
+        .append_pair("input", &json!({"sessionId":id}).to_string());
+    let stored = client.get(url).bearer_auth("s3cret").send().await.unwrap();
+    let stored: Value = serde_json::from_str(&stored.text().await.unwrap()).unwrap();
+    assert_eq!(stored["result"]["data"]["live"], true);
+}
