@@ -351,8 +351,13 @@ mid-turn.
        `resolveAgentCli` resolves it: Organon's wrapper in `~/.organon/bin` first, else the
        first on the login shell's `PATH`, refused below 1.5.13. Production uses the agent's
        own login; no API key.
-     - [ ] Install and verify the build with the switch off (owner present, chats idle,
-       rollback bundle).
+     - [x] Install and verify the build with the switch off, 2026-12-16
+       ([#335](https://github.com/viko-nexus/organon/pull/335) merge `6ac27b6f7`). The owner
+       authorized closing one idle terminal shell and interrupting one running Claude chat. The
+       candidate's signature, privacy scan and hashes passed; it was installed at 01:07 WITA,
+       and the installed signature, both bundle hashes, the desktop API, the Rust chat read and
+       the profile migration passed, with `~/.organon/rust-chat-on` absent. The installed UI
+       was not checked. Rollback bundle: `~/.organon/install-335/Organon-prev.app`.
      - [ ] Before turning the switch on: a live subscription-login Antigravity check through
        the native routes (weekly quota resets 2026-12-19T04:32:58Z), and the owner's decision
        on Rust chats that cannot resume after a restart until step 6.
