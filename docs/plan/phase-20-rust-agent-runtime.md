@@ -9,7 +9,7 @@ create, prompt, queue, approvals, resume, attachments and retention. All of it i
 | 1 Spike, 2 read side | Done 2026-12-12, read side installed |
 | 3 Native agents | Antigravity and OpenCode done; Gemini deferred; switch installed, off |
 | 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338)); Claude verified live, Codex and Pi not |
-| 5 Usage limits and handoffs | Limits and failed turns built; the host-run move is open |
+| 5 Usage limits and handoffs | Limits, failed turns and sidebar status built; the host-run move waits for step 4's gaps |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
 | 6a Agents and roles in chats, 7 `chat-v3` retires | Not started |
 
@@ -365,11 +365,15 @@ mid-turn.
        and the installed signature, both bundle hashes, the desktop API, the Rust chat read and
        the profile migration passed, with `~/.organon/rust-chat-on` absent. The installed UI
        was not checked. Rollback bundle: `~/.organon/install-335/Organon-prev.app`.
-     - [ ] Before turning the switch on: a Rust chat reports to the sidebar. Node tells the desktop
-       when a chat starts, asks, stops or fails
-       ([chatAgentBridge.ts](https://github.com/viko-nexus/organon/blob/b24ca367bbf4e17ed7ecae5fc92438a74d80d44c/app/packages/host-service/src/chat-v3/chatAgentBridge.ts#L88-L145));
-       the Rust host does not yet, so such a chat would have no status, no notification and no
-       account in the app. Found 2026-12-16.
+     - [x] A Rust chat reports to the sidebar, 2026-12-16 (PR link pending). The Rust host sends each
+       chat's start, state, replies, queue length and end over the front-door bridge, and
+       host-service's own `createChatAgentBridge` turns them into the same status, notification and
+       account its chats get. Lists refresh on a new title or state. Not yet: the port hints it
+       reads from streamed text.
+     - [ ] Before turning the switch on: the memory review follows Rust chats. It counts user turns
+       from Node's journal writes
+       ([runner.ts](https://github.com/viko-nexus/organon/blob/c28b65d5c3c7269798122a11dc53005bf77520ee/app/packages/host-service/src/memory/runner.ts#L150-L262)),
+       so a Rust chat reads the memory but never adds to it. Found 2026-12-16.
      - [ ] Before turning the switch on: a live subscription-login Antigravity check through
        the native routes (weekly quota resets 2026-12-19T04:32:58Z), with a resume after a
        restart, which step 6 adds.
@@ -392,8 +396,7 @@ mid-turn.
    - [ ] Pi verified live. `pi` is not installed on this Mac.
    - [ ] Before Claude or Codex go on the switch, what Node still does for them and Rust does not:
      questions with a form (`elicitation`, so Claude asks in text), sub-agent and background-task
-     views, steering a running turn, rewind and fork, turn checkpoints, and the account shown on the
-     chat. Roles and gateway configurations such as 9Router stay with
+     views, steering a running turn, rewind and fork, and turn checkpoints. Roles and gateway configurations such as 9Router stay with
      Node.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
@@ -408,8 +411,10 @@ mid-turn.
    - [ ] The move to another provider runs in the host, for every chat, on screen or not (D-91): the
      agent's backup order, holds, one rerun per message and entry, the handoff with the work so far,
      and the way back after the reset. Today the open pane does it in the renderer, from the same
-     usage-limit state, so it can only work for a chat on screen. It needs a way to tell the desktop
-     that a chat moved.
+     usage-limit state, so it can only work for a chat on screen. The bridge above can tell the
+     desktop that a chat moved. **Order (2026-12-16): after Claude and Codex can run in Rust.** The
+     host can only move chats it runs, and until the gaps in step 4 are closed that is Antigravity
+     and OpenCode, with neither of the owner's main agents to move from or to.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
    Verify resume for each supported provider; this is also the open resume check from [phase 14](phase-14-owner-review-2026-12-01.md).
    - [x] Memory on `session/new` ([#332](https://github.com/viko-nexus/organon/pull/332)) and on

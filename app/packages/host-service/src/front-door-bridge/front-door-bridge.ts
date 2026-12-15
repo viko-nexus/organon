@@ -1,6 +1,8 @@
+import { envelopeSchema, isDurableEnvelope } from "@organon/chat/protocol";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
+import type { ChatAgentBridge } from "../chat-v3";
 import type { HostDb } from "../db";
 import type { EventBus } from "../events";
 import {
@@ -10,6 +12,7 @@ import {
 import type { HostAuthProvider } from "../providers/host-auth";
 import { broadcastTagFolderScope } from "../tag-folders";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
+import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import {
 	emitWorkspaceChanged,
 	getLocalWorkspace,
@@ -24,6 +27,34 @@ import {
 } from "../workspaces/workspace-title-jobs";
 
 const id = z.string().min(1).max(200);
+
+/** What a chat the Rust host runs did, for `createChatAgentBridge` (phase 20). */
+const chatEventSchema = z.discriminatedUnion("type", [
+	z.object({
+		type: z.literal("started"),
+		sessionId: id,
+		workspaceId: id,
+		harness: id,
+		terminalId: id.nullable(),
+		resumed: id.nullable(),
+		/** The account the agent signs in with; null for one without accounts. */
+		login: z
+			.object({ agent: id, profile: z.string(), apiKey: z.boolean() })
+			.nullable(),
+		pid: z.number().int().positive().nullable(),
+	}),
+	z.object({
+		type: z.literal("published"),
+		workspaceId: id,
+		queued: z.number().int().nonnegative(),
+		envelope: envelopeSchema,
+	}),
+	z.object({
+		type: z.literal("stopped"),
+		sessionId: id,
+		workspaceId: id,
+	}),
+]);
 
 const messageSchema = z.discriminatedUnion("kind", [
 	z.object({
@@ -47,6 +78,7 @@ const messageSchema = z.discriminatedUnion("kind", [
 		scope: id,
 		userId: id.nullable(),
 	}),
+	z.object({ kind: z.literal("chat"), event: chatEventSchema }),
 ]);
 
 const bodySchema = z.object({ messages: z.array(messageSchema).max(100) });
@@ -68,7 +100,7 @@ export type BridgeMessage = z.infer<typeof messageSchema>;
  * branch.
  */
 export async function applyBridgeMessages(
-	ctx: { db: HostDb; eventBus: EventBus },
+	ctx: { db: HostDb; eventBus: EventBus; chatAgents?: ChatAgentBridge },
 	messages: BridgeMessage[],
 ): Promise<{ applied: number; missing: string[] }> {
 	let applied = 0;
@@ -129,9 +161,62 @@ export async function applyBridgeMessages(
 				);
 				applied++;
 				break;
+			case "chat":
+				if (ctx.chatAgents) applyChatEvent(ctx.chatAgents, message.event);
+				if (listingChanged(message.event)) {
+					ctx.eventBus.broadcastChatSessionsChanged({
+						workspaceId: message.event.workspaceId,
+						occurredAt: Date.now(),
+					});
+				}
+				applied++;
+				break;
 		}
 	}
 	return { applied, missing };
+}
+
+type ChatEvent = z.infer<typeof chatEventSchema>;
+
+function listingChanged(event: ChatEvent): boolean {
+	return (
+		event.type !== "published" ||
+		(isDurableEnvelope(event.envelope) &&
+			event.envelope.event.type === "session")
+	);
+}
+
+/** The calls a chat this process runs makes through its `LiveSessionObserver`. */
+function applyChatEvent(agents: ChatAgentBridge, event: ChatEvent): void {
+	switch (event.type) {
+		case "started":
+			agents.started({
+				sessionId: event.sessionId,
+				scopeId: event.workspaceId,
+				harness: event.harness,
+				cwd: "",
+				...(event.terminalId ? { terminalId: event.terminalId } : {}),
+				...(event.resumed
+					? { resume: { harnessSessionId: event.resumed } }
+					: {}),
+			});
+			if (event.pid) agents.spawned(event.sessionId, event.pid);
+			if (event.login) {
+				const { agent, profile, apiKey } = event.login;
+				void captureSessionAccount(agent, profile, apiKey)
+					.then((account) => {
+						if (account) agents.accountCaptured(event.sessionId, account);
+					})
+					.catch(() => undefined);
+			}
+			return;
+		case "published":
+			agents.published(event.envelope, { queuedCount: event.queued });
+			return;
+		case "stopped":
+			agents.stopped(event.sessionId);
+			return;
+	}
 }
 
 /**
@@ -144,11 +229,13 @@ export function registerFrontDoorBridge({
 	db,
 	eventBus,
 	hostAuth,
+	chatAgents,
 }: {
 	app: Hono;
 	db: HostDb;
 	eventBus: EventBus;
 	hostAuth: HostAuthProvider;
+	chatAgents?: ChatAgentBridge;
 }): void {
 	app.post(
 		"/front-door/bridge",
@@ -160,7 +247,10 @@ export function registerFrontDoorBridge({
 			const parsed = bodySchema.safeParse(await c.req.json().catch(() => null));
 			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
 			return c.json(
-				await applyBridgeMessages({ db, eventBus }, parsed.data.messages),
+				await applyBridgeMessages(
+					{ db, eventBus, chatAgents },
+					parsed.data.messages,
+				),
 			);
 		},
 	);

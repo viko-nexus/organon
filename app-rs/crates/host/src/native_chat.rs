@@ -29,6 +29,8 @@ pub(crate) struct NativeChat {
     gemini_api_key: Option<std::ffi::OsString>,
     app_home: Option<String>,
     attachments: Option<String>,
+    /// Where a chat's status is reported for the sidebar and notifications.
+    bridge: Option<crate::bridge::Bridge>,
     creates: Mutex<()>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
     resumes: Mutex<()>,
@@ -801,6 +803,8 @@ impl Start {
 /// What a launch settled besides the process: where its picks are remembered, and the mode,
 /// model and options the chat starts with, for its first session event.
 pub(crate) struct Launched {
+    /// The agent whose login this is, its profile folder, and whether a key is used instead.
+    account: Option<(&'static str, String, bool)>,
     terminal: Option<String>,
     /// The agent's notifications since it started: its commands can arrive before the chat runs.
     updates: broadcast::Receiver<Arc<Value>>,
@@ -821,6 +825,7 @@ impl NativeChat {
         gemini_api_key: Option<std::ffi::OsString>,
         app_home: Option<String>,
         attachments: Option<String>,
+        bridge: Option<crate::bridge::Bridge>,
     ) -> Self {
         Self {
             db,
@@ -828,6 +833,7 @@ impl NativeChat {
             gemini_api_key,
             app_home,
             attachments,
+            bridge,
             creates: Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
@@ -933,6 +939,7 @@ impl NativeChat {
             return Ok(None);
         };
         let workspace = start.workspace.clone();
+        let live_in = workspace.clone();
         let id = agent_id.clone();
         let (session, launched) = write(self.db.clone(), move |journal| {
             journal
@@ -941,8 +948,15 @@ impl NativeChat {
         })
         .await?;
         Ok(Some(
-            self.go_live(session, acp, agent_id, launched, Prompts::default())
-                .await,
+            self.go_live(
+                session,
+                acp,
+                agent_id,
+                live_in,
+                launched,
+                Prompts::default(),
+            )
+            .await,
         ))
     }
 
@@ -951,12 +965,29 @@ impl NativeChat {
         session: Session,
         acp: AcpStdio,
         agent_id: String,
+        workspace: String,
         launched: Launched,
         prompts: Prompts,
     ) -> Value {
         let result = json!({"sessionId":session.id,"epoch":session.epoch});
         let (send, recv) = mpsc::channel(16);
-        let (events, _) = broadcast::channel(128);
+        let (events, seen) = broadcast::channel(128);
+        let report = self
+            .bridge
+            .clone()
+            .map(|bridge| crate::chat_report::Report {
+                bridge,
+                session: session.id.clone(),
+                workspace,
+                queued: prompts.queue.iter().map(|p| p.item.clone()).collect(),
+            });
+        let started = json!({
+            "type":"started","sessionId":session.id,"harness":launched.harness,
+            "terminalId":launched.terminal,"resumed":agent_id,"pid":acp.pid(),
+            "login":launched.account.as_ref().map(|(agent, profile, key)| {
+                json!({"agent":agent,"profile":profile,"apiKey":key})
+            })
+        });
         self.sessions.lock().await.insert(
             session.id.clone(),
             Live {
@@ -965,7 +996,8 @@ impl NativeChat {
                 terminal: launched.terminal,
             },
         );
-        tokio::spawn(run(
+        let (ended, end) = oneshot::channel();
+        let chat = run(
             self.db.clone(),
             session,
             acp,
@@ -977,7 +1009,14 @@ impl NativeChat {
             launched.updates,
             launched.sending,
             prompts,
-        ));
+        );
+        tokio::spawn(async move {
+            chat.await;
+            let _ = ended.send(());
+        });
+        if let Some(report) = report {
+            tokio::spawn(report.follow(started, seen, end));
+        }
         result
     }
 
@@ -1075,7 +1114,7 @@ impl NativeChat {
             ..Prompts::default()
         };
         Ok(Some(
-            self.go_live(session, acp, agent_id, launched, prompts)
+            self.go_live(session, acp, agent_id, start.workspace, launched, prompts)
                 .await,
         ))
     }
@@ -1272,6 +1311,20 @@ impl NativeChat {
                 None => command.to_owned(),
             }
         });
+        // `captureSessionAccount` and `usesApiCredentials`: whose limits this chat spends.
+        let has = |key: &str| env.get(key).is_some_and(|value| !value.is_empty());
+        let account = match profile.preset {
+            "claude" => Some((
+                "CLAUDE_CONFIG_DIR",
+                has("ANTHROPIC_API_KEY") || has("ANTHROPIC_AUTH_TOKEN"),
+            )),
+            "codex" => Some(("CODEX_HOME", has("OPENAI_API_KEY"))),
+            _ => None,
+        }
+        .map(|(folder, key)| {
+            let folder = env.get(folder).cloned().unwrap_or_default();
+            (profile.preset, folder, key)
+        });
         if agent.translator.is_some() {
             cmd.env("ELECTRON_RUN_AS_NODE", "1")
                 .envs(profile.adapter_env.iter().copied());
@@ -1427,6 +1480,7 @@ impl NativeChat {
         // The desktop offers steer, edit and remove on queued prompts only with this.
         session["queueControls"] = json!(true);
         let launched = Launched {
+            account,
             terminal: start.terminal_id.clone(),
             updates: startup_updates,
             login,

@@ -75,6 +75,9 @@ pub enum Message {
         #[serde(rename = "userId")]
         user_id: Option<String>,
     },
+    /// What a chat this host runs did (`chat_report.rs`), for the sidebar and notifications.
+    #[serde(rename = "chat")]
+    Chat { event: serde_json::Value },
 }
 
 /// The original answers a bridge call from memory; a stuck one must not hold the procedure.

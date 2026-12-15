@@ -9,6 +9,7 @@ pub mod bridge;
 mod chat_db;
 pub mod chat_journal;
 mod chat_reads;
+mod chat_report;
 pub mod db;
 mod default_accounts;
 pub mod effects;
