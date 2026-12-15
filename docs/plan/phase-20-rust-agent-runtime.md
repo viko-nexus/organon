@@ -250,7 +250,17 @@ mid-turn.
        plan with an entry lacking content or status, or a notice without a severity, is left out.
        Thinking has its own 1 MiB allowance and is cut there instead of failing the turn. Not yet:
        compaction notices.
-     - [ ] Prompt queue, and batched mutations on a Rust chat run in order.
+     - [x] Prompt queue, and batched mutations on a Rust chat run in order, 2026-12-15 (link
+       pending). As in Node's live session, a prompt sent during a turn, or behind waiting
+       prompts, is written as a `queued` user message under the turn it will start and answered
+       `queued: true`; the next one runs when the chat is idle. `updateQueuedPrompt`,
+       `removeQueuedPrompt` (written `discarded`), `steerQueuedPrompt` (first in line, and the
+       running turn stops for it) and `resumeQueue` work, and `cancelTurn` with `pauseQueue`
+       pauses a waiting queue (`queuePaused`). Waiting prompts are discarded when the chat
+       closes or fails; at most 64 wait. A batch of calls that all name Rust chats runs in order
+       and answers each; a batch that also names another chat, or several calls without
+       `batch=1`, runs nothing. Not yet: `getQueue` for a Rust chat (only the account switch
+       reads it) and queueing behind a usage limit.
      - [ ] Memory `_meta`, client capabilities, stderr detail and turn error kinds.
      - [ ] Settle Rust turns left running when the host stopped.
    - [x] Verify the isolated front-door path, 2026-12-12 ([#288](https://github.com/viko-nexus/organon/pull/288)).

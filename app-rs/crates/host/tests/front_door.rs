@@ -1539,6 +1539,243 @@ read -r _ || true
     );
 }
 
+/// Prompts sent during a turn queue as Node queues them: a batch queues in order, a queued
+/// prompt can be edited, removed or steered, a cancel can pause the queue, and queued prompts
+/// run one turn each once the chat is free.
+#[tokio::test]
+async fn native_prompts_queue_during_a_turn() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+read -r init; reply "$init" '{"protocolVersion":1}'
+read -r new; reply "$new" '{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits","name":"Accept edits"}]}]}'
+read -r first; case "$first" in *'"text":"A"'*) ;; *) exit 3 ;; esac
+read -r cancel; case "$cancel" in *session/cancel*) ;; *) exit 4 ;; esac
+reply "$first" '{"stopReason":"cancelled"}'
+read -r second; case "$second" in *'"text":"C2"'*) ;; *) exit 5 ;; esac
+reply "$second" '{"stopReason":"end_turn"}'
+read -r third; case "$third" in *'"text":"B"'*) ;; *) exit 6 ;; esac
+reply "$third" '{"stopReason":"end_turn"}'
+read -r _ || true
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "fixture".into(),
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |paths: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{paths}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            (
+                status,
+                serde_json::from_slice::<Value>(&response.bytes().await.unwrap()).unwrap(),
+            )
+        }
+    };
+    let (status, body) = call(
+        "createSession",
+        json!({"commandId":"12345678-1234-4234-8234-123456789abc","workspaceId":"fixture","harness":"agy-acp"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let id = body["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let prompt = |command: &str, text: &str| json!({"sessionId":id,"commandId":command,"clientId":command,"content":[{"type":"text","text":text}]});
+    let (_, first) = call(
+        "prompt",
+        prompt("a2345678-1234-4234-8234-123456789abc", "A"),
+    )
+    .await;
+    assert_eq!(first["result"]["data"]["queued"], false);
+    let (_, queued) = call(
+        "prompt",
+        prompt("b2345678-1234-4234-8234-123456789abc", "B"),
+    )
+    .await;
+    assert_eq!(queued["result"]["data"]["queued"], true);
+    let b = queued["result"]["data"]["itemId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    // Two prompts sent together queue in the order they were sent.
+    let (status, batch) = call(
+        "prompt,prompt?batch=1",
+        json!({"0":prompt("c2345678-1234-4234-8234-123456789abc","C"),"1":prompt("d2345678-1234-4234-8234-123456789abc","D")}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{batch}");
+    let c = batch[0]["result"]["data"]["itemId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let d = batch[1]["result"]["data"]["itemId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(batch[1]["result"]["data"]["queued"], true);
+    let (status, body) = call(
+        "updateQueuedPrompt",
+        json!({"sessionId":id,"commandId":"e2345678-1234-4234-8234-123456789abc","itemId":c,"content":[{"type":"text","text":"C2"}]}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (status, body) = call(
+        "removeQueuedPrompt",
+        json!({"sessionId":id,"commandId":"f2345678-1234-4234-8234-123456789abc","itemId":d}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = |chat: &rusqlite::Connection| -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let turns = |chat: &rusqlite::Connection| -> Vec<Value> {
+        events(chat)
+            .into_iter()
+            .filter(|e| e["type"] == "turn")
+            .map(|e| e["turn"].clone())
+            .collect()
+    };
+    macro_rules! wait {
+        ($label:expr, $done:expr) => {{
+            let mut waited = 0;
+            while !$done {
+                assert!(waited < 150, $label);
+                waited += 1;
+                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            }
+        }};
+    }
+    let turn = turns(&chat)[0]["id"].clone();
+    // A cancel that pauses the queue stops the turn and runs nothing after it.
+    let (status, body) = call(
+        "cancelTurn",
+        json!({"sessionId":id,"commandId":"92345678-1234-4234-8234-123456789abc","turnId":turn,"pauseQueue":true}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    wait!(
+        "first turn never interrupted",
+        turns(&chat).iter().any(|t| t["status"] == "interrupted")
+    );
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    let paused = events(&chat)
+        .into_iter()
+        .rev()
+        .find(|e| e["type"] == "session")
+        .unwrap();
+    assert_eq!(paused["session"]["queuePaused"], true);
+    assert_eq!(paused["session"]["status"], "idle");
+    assert!(turns(&chat).iter().all(|t| t["id"] == turn));
+    // Steering a queued prompt resumes the queue and runs it first.
+    let (status, body) = call(
+        "steerQueuedPrompt",
+        json!({"sessionId":id,"commandId":"82345678-1234-4234-8234-123456789abc","itemId":c}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    wait!(
+        "queued prompts never ran",
+        turns(&chat)
+            .iter()
+            .filter(|t| t["status"] == "completed")
+            .count()
+            == 2
+    );
+    let journal = events(&chat);
+    let item = |item_id: &str| -> Vec<Value> {
+        journal
+            .iter()
+            .filter(|e| e["item"]["id"] == item_id)
+            .map(|e| e["item"].clone())
+            .collect()
+    };
+    let c_items = item(&c);
+    assert_eq!(c_items[0]["queued"], true);
+    assert_eq!(c_items[1]["content"][0]["text"], "C2");
+    assert_eq!(c_items[1]["queued"], true);
+    assert!(c_items.last().unwrap().get("queued").is_none());
+    let d_items = item(&d);
+    assert_eq!(d_items.last().unwrap()["discarded"], true);
+    assert!(item(&b).last().unwrap().get("queued").is_none());
+    // Each queued prompt ran under the turn it was given when queued, C2 before B.
+    let started: Vec<String> = journal
+        .iter()
+        .filter(|e| e["type"] == "turn" && e["turn"]["status"] == "running")
+        .map(|e| e["turn"]["id"].as_str().unwrap().to_owned())
+        .collect();
+    let turn_of = |item_id: &str| {
+        journal
+            .iter()
+            .rev()
+            .find(|e| e["item"]["id"] == item_id)
+            .unwrap()["turnId"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    assert_eq!(started[1], turn_of(&c));
+    assert_eq!(started[2], turn_of(&b));
+    let last_state = journal
+        .iter()
+        .rev()
+        .find(|e| e["type"] == "session")
+        .unwrap();
+    assert_eq!(last_state["session"]["queuePaused"], false);
+    // A batch that also names a Node chat runs nothing and answers every call.
+    let mut foreign = prompt("72345678-1234-4234-8234-123456789abc", "X");
+    foreign["sessionId"] = json!("node-chat");
+    let (status, refused) = call(
+        "prompt,prompt?batch=1",
+        json!({"0":prompt("62345678-1234-4234-8234-123456789abc","X"),"1":foreign}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(refused.as_array().unwrap().len(), 2);
+    // Several procedures without `batch=1` are not a batch, so none runs.
+    let (status, _) = call(
+        "prompt,prompt",
+        prompt("52345678-1234-4234-8234-123456789abc", "X"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert!(
+        !events(&chat)
+            .iter()
+            .any(|e| e["item"]["content"][0]["text"] == "X")
+    );
+}
+
 #[tokio::test]
 async fn missing_native_worktree_falls_back_and_stale_creates_recover() {
     use organon_next_host::front_door::router_with_native_chat;

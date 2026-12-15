@@ -17,7 +17,8 @@ use tokio::{
 use crate::{
     acp_stdio::AcpStdio,
     chat_journal::{
-        ChatJournal, CreateReceipt, Session, SessionState, SessionStatus, TextTurnOutcome,
+        ChatJournal, CreateReceipt, QueuedPrompt, Session, SessionState, SessionStatus,
+        TextTurnOutcome,
     },
 };
 
@@ -40,6 +41,148 @@ struct Live {
 
 type Reply = oneshot::Sender<Result<Value>>;
 
+/// A change to the prompt queue, as Node's live session offers it.
+enum QueueOp {
+    Remove(String),
+    Update(String, String),
+    /// Runs this prompt next, stopping the running turn for it.
+    Steer(String),
+    Resume,
+}
+
+/// Prompts sent while a turn runs, in order, as Node's live session queues them, and the
+/// prompt command IDs already taken.
+#[derive(Default)]
+struct Prompts {
+    queue: std::collections::VecDeque<QueuedPrompt>,
+    paused: bool,
+    accepted: HashMap<String, Value>,
+}
+
+/// Node keeps no limit; this bounds what one chat holds in memory.
+const MAX_QUEUED: usize = 64;
+
+impl Prompts {
+    async fn enqueue(
+        &mut self,
+        db: &std::path::Path,
+        session: &Arc<Session>,
+        events: &broadcast::Sender<Value>,
+        command: String,
+        client: String,
+        text: String,
+    ) -> Result<Value> {
+        if let Some(result) = self.accepted.get(&command) {
+            return Ok(result.clone());
+        }
+        ensure!(
+            self.accepted.len() < 2048,
+            "Native command acceptance limit reached"
+        );
+        ensure!(self.queue.len() < MAX_QUEUED, "Too many queued prompts");
+        let handle = session.clone();
+        let (prompt, durable) = write(db.to_path_buf(), move |j| {
+            j.queue_prompt(&handle, now(), &client, &text)
+        })
+        .await?;
+        publish(events, durable);
+        let result = json!({"itemId":prompt.item,"queued":true});
+        self.accepted.insert(command, result.clone());
+        self.queue.push_back(prompt);
+        Ok(result)
+    }
+
+    async fn rewrite(
+        db: &std::path::Path,
+        session: &Arc<Session>,
+        events: &broadcast::Sender<Value>,
+        prompt: QueuedPrompt,
+        queued: bool,
+    ) -> Result<()> {
+        let handle = session.clone();
+        publish(
+            events,
+            write(db.to_path_buf(), move |j| {
+                j.write_queued(&handle, now(), &prompt, queued)
+            })
+            .await?,
+        );
+        Ok(())
+    }
+
+    async fn set_paused(
+        &mut self,
+        paused: bool,
+        db: &std::path::Path,
+        session: &Arc<Session>,
+        events: &broadcast::Sender<Value>,
+    ) -> Result<()> {
+        if self.paused == paused {
+            return Ok(());
+        }
+        self.paused = paused;
+        let patch = if paused {
+            json!({"queuePaused":true,"queuePausedByLimit":false,"queuePausedByShutdown":false})
+        } else {
+            json!({"queuePaused":false})
+        };
+        record_patch(db, session, events, patch, None).await
+    }
+
+    async fn apply(
+        &mut self,
+        op: QueueOp,
+        db: &std::path::Path,
+        session: &Arc<Session>,
+        events: &broadcast::Sender<Value>,
+    ) -> Result<Value> {
+        let index = |queue: &std::collections::VecDeque<QueuedPrompt>, id: &str| {
+            queue
+                .iter()
+                .position(|p| p.item == id)
+                .with_context(|| format!("prompt {id} is not queued"))
+        };
+        match op {
+            QueueOp::Remove(id) => {
+                let at = index(&self.queue, &id)?;
+                if let Some(removed) = self.queue.remove(at) {
+                    Self::rewrite(db, session, events, removed, false).await?;
+                }
+                if self.queue.is_empty() {
+                    self.set_paused(false, db, session, events).await?;
+                }
+            }
+            QueueOp::Update(id, text) => {
+                let at = index(&self.queue, &id)?;
+                let prompt = &mut self.queue[at];
+                prompt.text = text;
+                Self::rewrite(db, session, events, prompt.clone(), true).await?;
+            }
+            QueueOp::Steer(id) => {
+                let at = index(&self.queue, &id)?;
+                if let Some(steered) = self.queue.remove(at) {
+                    self.queue.push_front(steered);
+                }
+                self.set_paused(false, db, session, events).await?;
+            }
+            QueueOp::Resume => self.set_paused(false, db, session, events).await?,
+        }
+        Ok(Value::Null)
+    }
+
+    /// Prompts that will never run, as Node's `discardPending`, when the chat stops.
+    async fn discard_all(
+        &mut self,
+        db: &std::path::Path,
+        session: &Arc<Session>,
+        events: &broadcast::Sender<Value>,
+    ) {
+        for prompt in std::mem::take(&mut self.queue) {
+            let _ = Self::rewrite(db, session, events, prompt, false).await;
+        }
+    }
+}
+
 enum Work {
     Prompt {
         command: String,
@@ -49,6 +192,12 @@ enum Work {
     },
     Cancel {
         turn: String,
+        /// `pauseQueue`: the queued prompts wait instead of running next.
+        pause: bool,
+        reply: Reply,
+    },
+    Queue {
+        op: QueueOp,
         reply: Reply,
     },
     Approval {
@@ -612,22 +761,12 @@ impl NativeChat {
         let (tx, rx) = oneshot::channel();
         let work = match name {
             "prompt" => {
-                let content = input["content"]
-                    .as_array()
-                    .context("Expected one text part")?;
                 ensure!(
-                    content.len() == 1
-                        && content[0]["type"] == "text"
-                        && content[0].as_object().is_some_and(|p| p.len() == 2)
-                        && input.get("steer").is_none()
+                    input.get("steer").is_none()
                         && input.get("snapshotWorktree").is_none_or(|v| v == false),
                     "Only plain text without a checkpoint is supported in native acceptance"
                 );
-                let text = content[0]["text"]
-                    .as_str()
-                    .filter(|s| s.len() <= MAX_TEXT)
-                    .context("Invalid prompt text")?
-                    .to_owned();
+                let text = plain_text(&input["content"])?;
                 Work::Prompt {
                     command: command_id(input)?.to_owned(),
                     client: string(input, "clientId")?.to_owned(),
@@ -637,14 +776,27 @@ impl NativeChat {
             }
             "cancelTurn" => {
                 command_id(input)?;
-                ensure!(
-                    input.get("pauseQueue").is_none_or(|v| v == false),
-                    "Native acceptance has no prompt queue"
-                );
                 Work::Cancel {
                     turn: string(input, "turnId")?.to_owned(),
+                    pause: match input.get("pauseQueue") {
+                        Some(v) => v.as_bool().context("Invalid pauseQueue")?,
+                        None => false,
+                    },
                     reply: tx,
                 }
+            }
+            "removeQueuedPrompt" | "steerQueuedPrompt" | "updateQueuedPrompt" | "resumeQueue" => {
+                command_id(input)?;
+                let item = || string(input, "itemId").map(str::to_owned);
+                let op = match name {
+                    "removeQueuedPrompt" => QueueOp::Remove(item()?),
+                    "steerQueuedPrompt" => QueueOp::Steer(item()?),
+                    "updateQueuedPrompt" => {
+                        QueueOp::Update(item()?, plain_text(&input["content"])?)
+                    }
+                    _ => QueueOp::Resume,
+                };
+                Work::Queue { op, reply: tx }
             }
             "respondToApproval" => {
                 command_id(input)?;
@@ -1088,6 +1240,22 @@ async fn confirm_selection(
     Ok(Some(accepted))
 }
 
+/// One plain text part, the only prompt content this path sends to the agent.
+fn plain_text(content: &Value) -> Result<String> {
+    let content = content.as_array().context("Expected one text part")?;
+    ensure!(
+        content.len() == 1
+            && content[0]["type"] == "text"
+            && content[0].as_object().is_some_and(|p| p.len() == 2),
+        "Only plain text is supported in native acceptance"
+    );
+    Ok(content[0]["text"]
+        .as_str()
+        .filter(|s| s.len() <= MAX_TEXT)
+        .context("Invalid prompt text")?
+        .to_owned())
+}
+
 pub(crate) fn string<'a>(input: &'a Value, key: &str) -> Result<&'a str> {
     input[key]
         .as_str()
@@ -1119,134 +1287,181 @@ async fn run(
     let session = Arc::new(session);
     let mut notifications = acp.subscribe();
     acp.enable_permissions();
-    let mut accepted = HashMap::new();
+    let mut prompts = Prompts::default();
     let mut failed = false;
     loop {
-        let work = tokio::select! {
-            work = commands.recv() => work,
-            event = notifications.recv() => {
-                match event {
-                    Ok(frame) if frame["method"]=="session/request_permission" => {
-                        if acp.answer_permission(&frame["id"],None).await.is_err() {failed=true;break;}
-                    }
-                    Ok(frame) => {
-                        if let Some(patch) = session_patch(&frame, &native_id) {
-                            let _ = record_patch(&db, &session, &events, patch, None).await;
-                        }
-                    }
-                    // A lagged reader missed frames but its agent still runs.
-                    Err(broadcast::error::RecvError::Lagged(_)) => {}
-                    Err(_) => {failed=true;break;}
-                }
-                continue;
-            }
+        // The next queued prompt runs once the chat is idle, unless the queue is paused.
+        let queued = if prompts.paused {
+            None
+        } else {
+            prompts.queue.pop_front()
         };
-        match work {
-            Some(Work::Prompt {
-                command,
-                client,
-                text,
-                reply,
-            }) => {
-                if let Some(result) = accepted.get(&command).cloned() {
-                    let _ = reply.send(Ok(result));
+        let (turn, text) = if let Some(prompt) = queued {
+            let handle = session.clone();
+            let next = prompt.clone();
+            match write(db.clone(), move |j| {
+                j.begin_queued_turn(&handle, now(), &next)
+            })
+            .await
+            {
+                Ok((turn, durable)) => {
+                    publish(&events, durable);
+                    (turn, prompt.text)
+                }
+                Err(_) => {
+                    // It left the queue, so the stop below would not discard it.
+                    let _ = Prompts::rewrite(&db, &session, &events, prompt, false).await;
+                    failed = true;
+                    break;
+                }
+            }
+        } else {
+            let work = tokio::select! {
+                work = commands.recv() => work,
+                event = notifications.recv() => {
+                    match event {
+                        Ok(frame) if frame["method"]=="session/request_permission" => {
+                            if acp.answer_permission(&frame["id"],None).await.is_err() {failed=true;break;}
+                        }
+                        Ok(frame) => {
+                            if let Some(patch) = session_patch(&frame, &native_id) {
+                                let _ = record_patch(&db, &session, &events, patch, None).await;
+                            }
+                        }
+                        // A lagged reader missed frames but its agent still runs.
+                        Err(broadcast::error::RecvError::Lagged(_)) => {}
+                        Err(_) => {failed=true;break;}
+                    }
                     continue;
                 }
-                if accepted.len() >= 2048 {
-                    let _ = reply.send(Err(anyhow::anyhow!(
-                        "Native command acceptance limit reached"
-                    )));
-                    continue;
-                }
-                let handle = session.clone();
-                let prompt = text.clone();
-                let started = write(db.clone(), move |j| {
-                    j.begin_text_turn(&handle, now(), &client, &prompt)
-                })
-                .await;
-                let (turn, durable) = match started {
-                    Ok(v) => v,
-                    Err(e) => {
-                        let _ = reply.send(Err(e));
+            };
+            match work {
+                Some(Work::Prompt {
+                    command,
+                    client,
+                    text,
+                    reply,
+                }) => {
+                    if let Some(result) = prompts.accepted.get(&command).cloned() {
+                        let _ = reply.send(Ok(result));
                         continue;
                     }
-                };
-                let item = durable[0]["event"]["item"]["id"].clone();
-                let result = json!({"itemId":item,"queued":false});
-                accepted.insert(command, result.clone());
-                publish(&events, durable);
-                let _ = reply.send(Ok(result));
-                let result = drive_turn(
-                    &acp,
-                    &native_id,
-                    &db,
-                    &session,
-                    &turn,
-                    text,
-                    &mut notifications,
-                    &mut commands,
-                    &events,
-                    IDLE,
-                )
-                .await;
-                failed = matches!(result.outcome, TextTurnOutcome::Failed(_));
-                let handle = session.clone();
-                let turn_to_finish = turn.clone();
-                let finished = write(db.clone(), move |j| {
-                    j.finish_text_turn(
-                        &handle,
-                        &turn_to_finish,
-                        now(),
-                        &result.item,
-                        &result.text,
-                        result.outcome,
-                    )
-                })
-                .await;
-                match finished {
-                    Ok(v) => publish(&events, v),
-                    Err(_) => {
-                        failed = true;
+                    if prompts.accepted.len() >= 2048 {
+                        let _ = reply.send(Err(anyhow::anyhow!(
+                            "Native command acceptance limit reached"
+                        )));
+                        continue;
                     }
-                }
-                if let Some((user, reply)) = result.close {
+                    // A paused queue keeps later prompts behind the ones already waiting.
+                    if !prompts.queue.is_empty() {
+                        let queued = prompts
+                            .enqueue(&db, &session, &events, command, client, text)
+                            .await;
+                        let _ = reply.send(queued);
+                        continue;
+                    }
                     let handle = session.clone();
+                    let prompt = text.clone();
+                    let started = write(db.clone(), move |j| {
+                        j.begin_text_turn(&handle, now(), &client, &prompt)
+                    })
+                    .await;
+                    let (turn, durable) = match started {
+                        Ok(v) => v,
+                        Err(e) => {
+                            let _ = reply.send(Err(e));
+                            continue;
+                        }
+                    };
+                    let item = durable[0]["event"]["item"]["id"].clone();
+                    let result = json!({"itemId":item,"queued":false});
+                    prompts.accepted.insert(command, result.clone());
+                    publish(&events, durable);
+                    let _ = reply.send(Ok(result));
+                    (turn, text)
+                }
+                Some(Work::Queue { op, reply }) => {
+                    let _ = reply.send(prompts.apply(op, &db, &session, &events).await);
+                    continue;
+                }
+                Some(Work::Approval { reply, .. }) => {
+                    let _ = reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));
+                    continue;
+                }
+                Some(Work::Config {
+                    option,
+                    value,
+                    reply,
+                }) => {
+                    let result = apply_config(
+                        &acp, &native_id, &db, &session, &events, &scope, option, value,
+                    )
+                    .await;
+                    let _ = reply.send(result);
+                    continue;
+                }
+                Some(Work::Cancel { reply, .. }) => {
+                    let _ = reply.send(Ok(Value::Null));
+                    continue;
+                }
+                Some(Work::Close { user, reply }) => {
+                    prompts.discard_all(&db, &session, &events).await;
                     let stopped = acp.close().await;
+                    let handle = session.clone();
                     let closed = write(db.clone(), move |j| j.close(&handle, now(), user)).await;
                     let _ = reply.send(stopped.and(closed).map(|()| Value::Null));
                     return;
                 }
-                if failed {
-                    break;
-                }
+                None => break,
             }
-            Some(Work::Approval { reply, .. }) => {
-                let _ = reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));
+        };
+        let result = drive_turn(
+            &acp,
+            &native_id,
+            &db,
+            &session,
+            &turn,
+            text,
+            &mut notifications,
+            &mut commands,
+            &events,
+            &mut prompts,
+            IDLE,
+        )
+        .await;
+        failed = matches!(result.outcome, TextTurnOutcome::Failed(_));
+        let handle = session.clone();
+        let turn_to_finish = turn.clone();
+        let finished = write(db.clone(), move |j| {
+            j.finish_text_turn(
+                &handle,
+                &turn_to_finish,
+                now(),
+                &result.item,
+                &result.text,
+                result.outcome,
+            )
+        })
+        .await;
+        match finished {
+            Ok(v) => publish(&events, v),
+            Err(_) => {
+                failed = true;
             }
-            Some(Work::Config {
-                option,
-                value,
-                reply,
-            }) => {
-                let result = apply_config(
-                    &acp, &native_id, &db, &session, &events, &scope, option, value,
-                )
-                .await;
-                let _ = reply.send(result);
-            }
-            Some(Work::Cancel { reply, .. }) => {
-                let _ = reply.send(Ok(Value::Null));
-            }
-            Some(Work::Close { user, reply }) => {
-                let stopped = acp.close().await;
-                let handle = session.clone();
-                let closed = write(db.clone(), move |j| j.close(&handle, now(), user)).await;
-                let _ = reply.send(stopped.and(closed).map(|()| Value::Null));
-                return;
-            }
-            None => break,
+        }
+        if let Some((user, reply)) = result.close {
+            prompts.discard_all(&db, &session, &events).await;
+            let handle = session.clone();
+            let stopped = acp.close().await;
+            let closed = write(db.clone(), move |j| j.close(&handle, now(), user)).await;
+            let _ = reply.send(stopped.and(closed).map(|()| Value::Null));
+            return;
+        }
+        if failed {
+            break;
         }
     }
+    prompts.discard_all(&db, &session, &events).await;
     let _ = acp.close().await;
     if failed {
         let _ = write(db, move |j| {
@@ -1286,6 +1501,7 @@ async fn drive_turn(
     notifications: &mut broadcast::Receiver<Arc<Value>>,
     commands: &mut mpsc::Receiver<Work>,
     events: &broadcast::Sender<Value>,
+    prompts: &mut Prompts,
     idle: Duration,
 ) -> TurnResult {
     let mut stream = TurnStream {
@@ -1317,6 +1533,8 @@ async fn drive_turn(
     let mut deadline = Box::pin(tokio::time::sleep(idle));
     let outcome = loop {
         tokio::select! {
+            // A finished turn ends before a cancel or steer that arrived with its answer is taken.
+            biased;
             answer = &mut request => {
                 let mut drained = Ok(());
                 loop {
@@ -1369,10 +1587,29 @@ async fn drive_turn(
             }
             work=commands.recv()=>{
                 let (send_cancel,response) = match work {
-                    Some(Work::Prompt{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Native turn is already running")));continue;}
+                    Some(Work::Prompt{command,client,text,reply})=>{
+                        let _=reply.send(prompts.enqueue(db,session,events,command,client,text).await);
+                        continue;
+                    }
+                    Some(Work::Queue{op:QueueOp::Steer(id),reply})=>{
+                        // The steered prompt runs next, so the running turn stops for it.
+                        match prompts.apply(QueueOp::Steer(id),db,session,events).await {
+                            Ok(_)=>(!cancel,Some(reply)),
+                            Err(e)=>{let _=reply.send(Err(e));continue;}
+                        }
+                    }
+                    Some(Work::Queue{op,reply})=>{
+                        let _=reply.send(prompts.apply(op,db,session,events).await);
+                        continue;
+                    }
                     // shortcut: settings change between turns only; send them alongside the turn if the desktop needs it.
                     Some(Work::Config{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Change settings when the turn ends")));continue;}
-                    Some(Work::Cancel{turn:expected,reply}) if expected==turn=>(!cancel,Some(reply)),
+                    Some(Work::Cancel{turn:expected,pause,reply}) if expected==turn=>{
+                        if pause && !prompts.queue.is_empty() {
+                            let _=prompts.set_paused(true,db,session,events).await;
+                        }
+                        (!cancel,Some(reply))
+                    }
                     Some(Work::Cancel{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Turn is not active")));continue;}
                     Some(Work::Approval{id,decision,reply})=>{
                         let Some(pending)=approval.as_mut().filter(|a|a.item["id"]==id && !cancel) else {
@@ -1983,6 +2220,7 @@ mod tests {
                     tokio::time::sleep(wait).await;
                     Work::Cancel {
                         turn: cancelled,
+                        pause: false,
                         reply,
                     }
                 }
@@ -2007,6 +2245,7 @@ mod tests {
             let _ = send.send(work).await;
         });
         let session = Arc::new(session);
+        let mut prompts = Prompts::default();
         let turn = drive_turn(
             &acp,
             "native",
@@ -2017,6 +2256,7 @@ mod tests {
             &mut notifications,
             &mut commands,
             &events,
+            &mut prompts,
             Duration::from_millis(300),
         );
         tokio::time::timeout(Duration::from_secs(15), turn)

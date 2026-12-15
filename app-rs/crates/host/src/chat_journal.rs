@@ -395,11 +395,40 @@ impl ChatJournal {
         client_id: &str,
         text: &str,
     ) -> Result<(String, Vec<Value>)> {
+        let turn = js::random_uuid().context("could not mint turn ID")?;
+        let item = js::random_uuid().context("could not mint item ID")?;
+        self.begin_turn(session, now, client_id, text, &item, turn)
+    }
+
+    /// Starts the turn a queued prompt was given when it was queued, as Node's `delivered`.
+    pub(crate) fn begin_queued_turn(
+        &mut self,
+        session: &Session,
+        now: i64,
+        prompt: &QueuedPrompt,
+    ) -> Result<(String, Vec<Value>)> {
+        self.begin_turn(
+            session,
+            now,
+            &prompt.client,
+            &prompt.text,
+            &prompt.item,
+            prompt.turn.clone(),
+        )
+    }
+
+    fn begin_turn(
+        &mut self,
+        session: &Session,
+        now: i64,
+        client_id: &str,
+        text: &str,
+        item: &str,
+        turn: String,
+    ) -> Result<(String, Vec<Value>)> {
         ensure!(!client_id.is_empty(), "missing prompt client ID");
         let (tx, mut row) = self.open_session(session)?;
         ensure!(row.status == "idle", "chat is not idle");
-        let turn = js::random_uuid().context("could not mint turn ID")?;
-        let item = js::random_uuid().context("could not mint item ID")?;
         row.status = "running".into();
         let events = vec![
             json!({"type":"item", "turnId":turn, "item":{
@@ -410,6 +439,49 @@ impl ChatJournal {
             session_event(&row),
         ];
         Ok((turn, append_events(tx, &row, now, events)?))
+    }
+
+    /// A prompt sent while the chat is busy, written as Node writes it: a `queued` user message
+    /// under the turn it will start.
+    pub(crate) fn queue_prompt(
+        &mut self,
+        session: &Session,
+        now: i64,
+        client: &str,
+        text: &str,
+    ) -> Result<(QueuedPrompt, Vec<Value>)> {
+        ensure!(!client.is_empty(), "missing prompt client ID");
+        let prompt = QueuedPrompt {
+            item: js::random_uuid().context("could not mint item ID")?,
+            turn: js::random_uuid().context("could not mint turn ID")?,
+            client: client.to_owned(),
+            text: text.to_owned(),
+            queued_at: now,
+        };
+        let events = self.write_queued(session, now, &prompt, true)?;
+        Ok((prompt, events))
+    }
+
+    /// Writes a queued prompt again: still queued with new text, or `discarded` once removed.
+    pub(crate) fn write_queued(
+        &mut self,
+        session: &Session,
+        now: i64,
+        prompt: &QueuedPrompt,
+        queued: bool,
+    ) -> Result<Vec<Value>> {
+        let (tx, row) = self.open_session(session)?;
+        let mut item = json!({
+            "id":prompt.item,"kind":"user_message","clientId":prompt.client,
+            "startedAtMs":prompt.queued_at,"content":[{"type":"text","text":prompt.text}]
+        });
+        item[if queued { "queued" } else { "discarded" }] = json!(true);
+        append_events(
+            tx,
+            &row,
+            now,
+            vec![json!({"type":"item","turnId":prompt.turn,"item":item})],
+        )
     }
 
     /// An item of the active turn, such as a tool call or a finished reply segment.
@@ -560,6 +632,16 @@ impl ChatJournal {
         );
         Ok(())
     }
+}
+
+/// A prompt waiting for the chat's turn to end.
+#[derive(Clone, Debug)]
+pub(crate) struct QueuedPrompt {
+    pub(crate) item: String,
+    pub(crate) turn: String,
+    pub(crate) client: String,
+    pub(crate) text: String,
+    pub(crate) queued_at: i64,
 }
 
 fn merge_into(target: &mut Value, patch: &Value) {

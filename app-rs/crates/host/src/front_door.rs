@@ -274,18 +274,41 @@ async fn native_trpc(
             "A create command ID must be a lower-case UUID"
         )))
     } else if contains_owned {
-        Some(
-            match input.and_then(|v| v["sessionId"].as_str().map(|id| (v, id))) {
-                Some((v, id))
-                    if supported && !name.contains(',') && crate::chat_journal::rust_owned(id) =>
-                {
-                    native.command(id, &name, v).await
+        // The desktop's batch link sends calls made together in one request; they run in order.
+        // A batch that also names another chat, or none, runs nothing: no part goes to Node.
+        let procedures: Vec<&str> = name.split(',').collect();
+        let usable = payload
+            .as_ref()
+            .filter(|_| supported && (batch || procedures.len() == 1));
+        let calls: Option<Vec<(&Value, &str)>> = usable.and_then(|payload| {
+            (0..procedures.len())
+                .map(|index| {
+                    let call = if batch {
+                        payload.get(index.to_string())?
+                    } else {
+                        payload
+                    };
+                    let id = call["sessionId"]
+                        .as_str()
+                        .filter(|id| crate::chat_journal::rust_owned(id))?;
+                    Some((call, id))
+                })
+                .collect()
+        });
+        let mut results = Vec::with_capacity(procedures.len());
+        match calls {
+            Some(calls) => {
+                for ((call, id), procedure) in calls.into_iter().zip(&procedures) {
+                    results.push(native.command(id, procedure, call).await);
                 }
-                _ => Err(anyhow::anyhow!(
+            }
+            None => results.extend(procedures.iter().map(|_| {
+                Err(anyhow::anyhow!(
                     "Unsupported request for a Rust-owned session"
-                )),
-            },
-        )
+                ))
+            })),
+        }
+        return native_answers(&door, &parts.headers, batch, &procedures, results);
     } else if let Some(input) = input
         && supported
         && name == "createSession"
@@ -332,17 +355,47 @@ async fn native_trpc(
             )),
         },
     };
-    door.rust_calls.fetch_add(1, Ordering::Relaxed);
-    let (status, data) = match result {
-        Ok(value) => (StatusCode::OK, json!({"result":{"data":value}})),
-        Err(error) => (
-            StatusCode::CONFLICT,
-            json!({"error":{"message":error.to_string(),"code":-32009,"data":{"code":"CONFLICT","httpStatus":409,"path":name}}}),
-        ),
+    native_answers(&door, &parts.headers, batch, &[&name], vec![result])
+}
+
+/// tRPC answers for calls this host ran: a batch answers each call in order, and its status is
+/// the calls' shared status, or 207 when they differ, as tRPC's fetch adapter answers.
+fn native_answers(
+    door: &FrontDoor,
+    headers: &HeaderMap,
+    batch: bool,
+    procedures: &[&str],
+    results: Vec<anyhow::Result<Value>>,
+) -> Response {
+    door.rust_calls
+        .fetch_add(results.len() as u64, Ordering::Relaxed);
+    let mut statuses = Vec::with_capacity(results.len());
+    let answers: Vec<Value> = results
+        .into_iter()
+        .zip(procedures)
+        .map(|(result, path)| match result {
+            Ok(value) => {
+                statuses.push(StatusCode::OK);
+                json!({"result":{"data":value}})
+            }
+            Err(error) => {
+                statuses.push(StatusCode::CONFLICT);
+                json!({"error":{"message":error.to_string(),"code":-32009,"data":{"code":"CONFLICT","httpStatus":409,"path":path}}})
+            }
+        })
+        .collect();
+    let status = match statuses.split_first() {
+        Some((first, rest)) if rest.iter().any(|s| s != first) => StatusCode::MULTI_STATUS,
+        Some((first, _)) => *first,
+        None => StatusCode::OK,
     };
-    let mut response =
-        (status, axum::Json(if batch { json!([data]) } else { data })).into_response();
-    door.cors_headers(&parts.headers, response.headers_mut());
+    let body = if batch {
+        Value::Array(answers)
+    } else {
+        answers.into_iter().next().unwrap_or(Value::Null)
+    };
+    let mut response = (status, axum::Json(body)).into_response();
+    door.cors_headers(headers, response.headers_mut());
     response
 }
 
