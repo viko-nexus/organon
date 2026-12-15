@@ -1389,12 +1389,16 @@ class BrowserManager extends EventEmitter {
 						[{ code: NEXT_MOUSEDOWN_SCRIPT }],
 					);
 				} catch {
-					// Script failed to run (mid-navigation, crashed renderer):
+					pressed = undefined;
+				}
+				if (pressed === false || cancelled || gen !== generation) return;
+				if (pressed !== true) {
+					// Script failed to run (mid-navigation, crashed renderer; an
+					// isolated world resolves undefined instead of rejecting):
 					// retry, but not in a hot spin.
 					await new Promise((resolve) => setTimeout(resolve, 100));
 					continue;
 				}
-				if (pressed !== true || cancelled || gen !== generation) return;
 				this.emit(`pane-focus:${paneId}`);
 				this.emit("pane-focused", { paneId });
 			}
