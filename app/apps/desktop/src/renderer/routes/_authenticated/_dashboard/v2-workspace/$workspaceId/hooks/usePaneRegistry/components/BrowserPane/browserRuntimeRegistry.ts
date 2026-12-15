@@ -393,6 +393,8 @@ export class BrowserRuntimeRegistryImpl {
 		webview.style.margin = "0";
 		webview.style.padding = "0";
 		webview.style.border = "none";
+		// Chrome paints white where a page sets no background; a webview shows the app theme there.
+		webview.style.backgroundColor = "#fff";
 		webview.style.visibility = "hidden";
 		webview.style.pointerEvents = "auto";
 		webview.src = sanitizeUrl(initialUrl);
