@@ -61,7 +61,11 @@ enum Work {
 }
 
 const START: Duration = Duration::from_secs(15);
-const TURN: Duration = Duration::from_secs(120);
+/// A turn fails after this long with no word from the agent. A turn that keeps streaming runs on,
+/// and a wait for a person's approval does not count.
+const IDLE: Duration = Duration::from_secs(120);
+/// The prompt request itself is bounded only by the idle timer.
+const PROMPT: Duration = Duration::from_secs(24 * 60 * 60);
 const MAX_TEXT: usize = 1024 * 1024;
 pub(crate) const MAX_SESSIONS: usize = 8;
 
@@ -646,6 +650,7 @@ async fn run(
                     &mut notifications,
                     &mut commands,
                     &events,
+                    IDLE,
                 )
                 .await;
                 failed = matches!(result.outcome, TextTurnOutcome::Failed(_));
@@ -731,18 +736,19 @@ async fn drive_turn(
     notifications: &mut broadcast::Receiver<Arc<Value>>,
     commands: &mut mpsc::Receiver<Work>,
     events: &broadcast::Sender<Value>,
+    idle: Duration,
 ) -> TurnResult {
     let mut reply = String::new();
     let request = acp.request(
         "session/prompt",
         json!({"sessionId":native_id,"prompt":[{"type":"text","text":text}]}),
-        TURN,
+        PROMPT,
     );
     tokio::pin!(request);
     let mut close = None;
     let mut cancel = false;
     let mut approval: Option<Approval> = None;
-    let mut deadline = Box::pin(tokio::time::sleep(TURN));
+    let mut deadline = Box::pin(tokio::time::sleep(idle));
     let mut chunk = |frame: &Value| -> Result<()> {
         let input = &frame["params"];
         if frame["method"] != "session/update" || input["sessionId"] != native_id {
@@ -789,6 +795,9 @@ async fn drive_turn(
                 };
             }
             frame=notifications.recv()=>{
+                if let Ok(v)=&frame && !cancel && v["params"]["sessionId"]==native_id {
+                    deadline.as_mut().reset(tokio::time::Instant::now()+idle);
+                }
                 match frame {
                     Ok(v) if v["method"]=="session/request_permission" => {
                         let new = if !cancel && approval.is_none() {Approval::parse(&v,native_id)}else{None};
@@ -834,6 +843,7 @@ async fn drive_turn(
                             break TextTurnOutcome::Failed("Permission response failed".into());
                         }
                         let _=reply.send(result);
+                        deadline.as_mut().reset(tokio::time::Instant::now()+idle);
                         continue;
                     }
                     Some(Work::Close{user,reply}) if close.is_none()=>{close=Some((user,reply));(!cancel,None)}
@@ -852,7 +862,7 @@ async fn drive_turn(
                 if let Some(response)=response {let _=response.send(result.map(|()|Value::Null));}
                 if !ok {break TextTurnOutcome::Failed("Native ACP cancellation failed".into());}
             }
-            _=&mut deadline=>break TextTurnOutcome::Failed("Native ACP turn timed out".into()),
+            _=&mut deadline, if approval.is_none() || cancel =>break TextTurnOutcome::Failed("Native ACP turn timed out".into()),
         }
     };
     if let Some(pending) = approval {
@@ -972,6 +982,168 @@ impl Approval {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    enum Step {
+        /// Answer the pending approval this long after it is recorded.
+        Approve(Duration),
+        /// Cancel the turn this long after it starts.
+        Cancel(Duration),
+    }
+
+    /// Runs one turn against a shell stand-in for the agent, with a 300 ms idle limit.
+    async fn idle_turn(script: &str, step: Option<Step>) -> TextTurnOutcome {
+        let dir = tempfile::tempdir().unwrap();
+        let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+        for migration in [
+            include_str!(
+                "../../../../app/packages/chat-runtime/src/db/drizzle/0000_natural_wolverine.sql"
+            ),
+            include_str!(
+                "../../../../app/packages/chat-runtime/src/db/drizzle/0001_session_closed_at.sql"
+            ),
+            include_str!(
+                "../../../../app/packages/chat-runtime/src/db/drizzle/0003_session_closed_by_user.sql"
+            ),
+            include_str!(
+                "../../../../app/packages/chat-runtime/src/db/drizzle/0004_session_agent_config.sql"
+            ),
+        ] {
+            chat.execute_batch(migration).unwrap();
+        }
+        let db = dir.path().join("host.db");
+        let mut journal = ChatJournal::open(&db).unwrap();
+        let session = journal.create("workspace", "agy-acp", 1).unwrap();
+        let ready = SessionState {
+            status: SessionStatus::Idle,
+            harness_session_id: Some("native".into()),
+        };
+        journal.append(&session, 2, &[ready]).unwrap();
+        let (turn, _) = journal
+            .begin_text_turn(&session, 3, "client", "hi")
+            .unwrap();
+        let acp = AcpStdio::spawn(Command::new("/bin/sh").args(["-c", script])).unwrap();
+        acp.enable_permissions();
+        let mut notifications = acp.subscribe();
+        let (send, mut commands) = mpsc::channel(4);
+        let (events, mut seen) = broadcast::channel::<Value>(64);
+        // Held to the end: a closed command channel ends the turn as interrupted.
+        let _commands_open = send.clone();
+        let cancelled = turn.clone();
+        tokio::spawn(async move {
+            let (reply, _answer) = oneshot::channel();
+            let work = match step {
+                None => return,
+                Some(Step::Cancel(wait)) => {
+                    tokio::time::sleep(wait).await;
+                    Work::Cancel {
+                        turn: cancelled,
+                        reply,
+                    }
+                }
+                Some(Step::Approve(wait)) => {
+                    let id = loop {
+                        let Ok(event) = seen.recv().await else { return };
+                        if let Some(id) = event["event"]["item"]["id"].as_str()
+                            && event["event"]["item"]["options"].is_array()
+                        {
+                            break id.to_owned();
+                        }
+                    };
+                    tokio::time::sleep(wait).await;
+                    let decision = json!({"type":"option","optionId":"yes"});
+                    Work::Approval {
+                        id,
+                        decision,
+                        reply,
+                    }
+                }
+            };
+            let _ = send.send(work).await;
+        });
+        let session = Arc::new(session);
+        let turn = drive_turn(
+            &acp,
+            "native",
+            &db,
+            &session,
+            &turn,
+            "hi".into(),
+            &mut notifications,
+            &mut commands,
+            &events,
+            Duration::from_millis(300),
+        );
+        tokio::time::timeout(Duration::from_secs(15), turn)
+            .await
+            .expect("turn never settled")
+            .outcome
+    }
+
+    const PROMPTED: &str = r#"read -r prompt; id=$(printf '%s' "$prompt" | sed 's/.*"id":\([0-9]*\).*/\1/')
+chunk() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"x"}}}}\n' "${1:-native}"; }
+done_turn() { printf '{"jsonrpc":"2.0","id":%s,"result":{"stopReason":"end_turn"}}\n' "$id"; read -r _ || true; }
+"#;
+
+    #[tokio::test]
+    async fn a_turn_that_keeps_streaming_outlives_the_idle_limit() {
+        let script = format!(
+            "{PROMPTED}i=0; while [ $i -lt 20 ]; do sleep 0.05; chunk; i=$((i+1)); done; done_turn"
+        );
+        assert!(matches!(
+            idle_turn(&script, None).await,
+            TextTurnOutcome::Completed
+        ));
+    }
+
+    #[tokio::test]
+    async fn a_silent_turn_fails_after_the_idle_limit() {
+        let script = format!("{PROMPTED}sleep 3; done_turn");
+        let started = std::time::Instant::now();
+        assert!(matches!(
+            idle_turn(&script, None).await,
+            TextTurnOutcome::Failed(reason) if reason == "Native ACP turn timed out"
+        ));
+        assert!(started.elapsed() < Duration::from_secs(2));
+    }
+
+    #[tokio::test]
+    async fn waiting_for_an_approval_does_not_count_as_idle() {
+        let script = format!(
+            r#"{PROMPTED}printf '%s\n' '{{"jsonrpc":"2.0","id":"p1","method":"session/request_permission","params":{{"sessionId":"native","toolCall":{{"title":"Edit"}},"options":[{{"optionId":"yes","name":"Allow once","kind":"allow_once"}}]}}}}'
+read -r decision; case "$decision" in *'"optionId":"yes"'*) ;; *) exit 3 ;; esac
+chunk; done_turn"#
+        );
+        let outcome = idle_turn(&script, Some(Step::Approve(Duration::from_millis(900)))).await;
+        assert!(matches!(outcome, TextTurnOutcome::Completed));
+    }
+
+    #[tokio::test]
+    async fn frames_for_another_session_do_not_count() {
+        let script = format!(
+            "{PROMPTED}i=0; while [ $i -lt 40 ]; do sleep 0.05; chunk other; i=$((i+1)); done; done_turn"
+        );
+        let started = std::time::Instant::now();
+        assert!(matches!(
+            idle_turn(&script, None).await,
+            TextTurnOutcome::Failed(reason) if reason == "Native ACP turn timed out"
+        ));
+        assert!(started.elapsed() < Duration::from_millis(1500));
+    }
+
+    /// After a cancel the agent gets 5 seconds to stop, however much it still streams.
+    #[tokio::test]
+    async fn a_cancelled_turn_that_keeps_streaming_still_ends() {
+        let script = format!(
+            "{PROMPTED}i=0; while [ $i -lt 160 ]; do sleep 0.05; chunk; i=$((i+1)); done; done_turn"
+        );
+        let started = std::time::Instant::now();
+        let outcome = idle_turn(&script, Some(Step::Cancel(Duration::from_millis(200)))).await;
+        assert!(matches!(
+            outcome,
+            TextTurnOutcome::Failed(reason) if reason == "Native ACP turn timed out"
+        ));
+        assert!(started.elapsed() < Duration::from_secs(7));
+    }
 
     #[test]
     fn api_key_smoke_never_picks_pro_or_an_unlisted_flash_variant() {
