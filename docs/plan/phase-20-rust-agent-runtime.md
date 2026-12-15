@@ -129,8 +129,8 @@ mid-turn.
        do not, so such a create is refused instead of reaching Node with no receipt. Still open:
        a Node restart between the forward and the answer, or an answer over 2 MiB, keeps no
        receipt, and a receipt goes after 7 days as in PR 3. Fixture only.
-     - [x] Host `sessions.create` and `sessions.resume` need no receipt, checked 2026-12-15 (PR
-       link pending). Both take an optional `commandId`, but no caller sends one: the CLI's
+     - [x] Host `sessions.create` and `sessions.resume` need no receipt, checked 2026-12-15 ([#322](https://github.com/viko-nexus/organon/pull/322)).
+       Both take an optional `commandId`, but no caller sends one: the CLI's
        [create](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/packages/cli/src/commands/sessions/create/command.ts#L50),
        [import](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/packages/cli/src/commands/sessions/import/command.ts#L26),
        [resume](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/packages/cli/src/commands/sessions/resume/command.ts#L18) and
