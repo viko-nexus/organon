@@ -143,6 +143,27 @@ impl NativeChat {
         .await
     }
 
+    pub(crate) async fn keep_node_create(
+        &self,
+        command_id: String,
+        session: Session,
+    ) -> Result<()> {
+        write(self.db.clone(), move |journal| {
+            journal.keep_node_create(&command_id, &session)
+        })
+        .await
+    }
+
+    pub(crate) async fn node_create_answers(
+        &self,
+        command_ids: Vec<String>,
+    ) -> Result<Vec<Option<Session>>> {
+        write(self.db.clone(), move |journal| {
+            journal.node_create_answers(&command_ids)
+        })
+        .await
+    }
+
     pub(crate) async fn create(
         self: Arc<Self>,
         command_id: String,

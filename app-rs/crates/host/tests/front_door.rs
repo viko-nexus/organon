@@ -1105,6 +1105,139 @@ read -r closed || true
     }
 }
 
+/// Node dedupes a create only in memory, so after a Node restart a retried create would start a
+/// second chat. The stand-in Node here forgets every create, like a Node that restarted.
+#[tokio::test]
+async fn node_create_retries_are_answered_from_their_receipt() {
+    use organon_next_host::front_door::router_with_native_chat;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    register_chat_workspace(&db, dir.path());
+    let forwards = Arc::new(AtomicUsize::new(0));
+    let created = Arc::new(AtomicUsize::new(0));
+    let (seen, minted) = (forwards.clone(), created.clone());
+    let original = spawn(Router::new().fallback(
+        move |uri: axum::http::Uri, body: String| {
+            let (seen, minted) = (seen.clone(), minted.clone());
+            async move {
+                seen.fetch_add(1, Ordering::SeqCst);
+                let names = uri.path().rsplit('/').next().unwrap().to_owned();
+                let batch = uri.query() == Some("batch=1");
+                let input: Value = serde_json::from_str(&body).unwrap();
+                let answers = names
+                    .split(',')
+                    .enumerate()
+                    .map(|(index, name)| {
+                        let call = if batch { &input[index.to_string()] } else { &input };
+                        if name == "createSession" && call["harness"] != "broken" {
+                            let n = minted.fetch_add(1, Ordering::SeqCst);
+                            json!({"result":{"data":{"sessionId":format!("node-{n}"),"epoch":format!("epoch-{n}")}}})
+                        } else {
+                            json!({"error":{"message":"refused","code":-32603}})
+                        }
+                    })
+                    .collect::<Vec<_>>();
+                axum::Json(if batch { Value::Array(answers) } else { answers[0].clone() })
+            }
+        },
+    ))
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let start = || {
+        router_with_native_chat(
+            door.clone(),
+            "fixture".into(),
+            dir.path().join("missing-acp"),
+            vec![],
+            None,
+        )
+    };
+    let host = spawn(start()).await;
+    let client = reqwest::Client::new();
+    let call = |host: &str, paths: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{paths}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            (
+                status,
+                serde_json::from_slice::<Value>(&response.bytes().await.unwrap()).unwrap(),
+            )
+        }
+    };
+    let other = json!({"harness":"claude-acp","workspaceId":"fixture","commandId":"12345678-1234-4234-8234-123456789abc"});
+    // An Antigravity create whose agent cannot start goes to Node through its claimed receipt.
+    let fallen = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":"22345678-1234-4234-8234-123456789abc"});
+    for (input, session) in [(&other, "node-0"), (&fallen, "node-1")] {
+        for _ in 0..2 {
+            let (status, data) = call(&host, "createSession", input.clone()).await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(
+                data["result"]["data"],
+                json!({"sessionId":session,"epoch":session.replace("node", "epoch")})
+            );
+        }
+    }
+    assert_eq!(forwards.load(Ordering::SeqCst), 2);
+    // A batch of one, as the desktop's batch link sends it, from a restarted front door.
+    let restarted = spawn(start()).await;
+    let (status, data) = call(&restarted, "createSession?batch=1", json!({"0":other})).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(data[0]["result"]["data"]["sessionId"], "node-0");
+    assert_eq!(forwards.load(Ordering::SeqCst), 2);
+    // Several calls cannot be answered in part, so a batch naming an answered create is refused.
+    let (status, _) = call(
+        &restarted,
+        "createSession,prompt?batch=1",
+        json!({"0":other,"1":{"sessionId":"node-0"}}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(forwards.load(Ordering::SeqCst), 2);
+    // A batch of new creates is kept per call; a failed create keeps nothing, so it goes again.
+    let first = json!({"harness":"claude-acp","workspaceId":"fixture","commandId":"32345678-1234-4234-8234-123456789abc"});
+    let broken = json!({"harness":"broken","workspaceId":"fixture","commandId":"42345678-1234-4234-8234-123456789abc"});
+    let (_, data) = call(
+        &restarted,
+        "createSession,createSession?batch=1",
+        json!({"0":first,"1":broken}),
+    )
+    .await;
+    assert_eq!(data[0]["result"]["data"]["sessionId"], "node-2");
+    assert!(data[1]["error"].is_object());
+    let (_, data) = call(&restarted, "createSession", first.clone()).await;
+    assert_eq!(data["result"]["data"]["sessionId"], "node-2");
+    assert_eq!(forwards.load(Ordering::SeqCst), 3);
+    let (_, data) = call(&restarted, "createSession", broken.clone()).await;
+    assert!(data["error"].is_object());
+    assert_eq!(forwards.load(Ordering::SeqCst), 4);
+    // Node takes an upper-case UUID that a receipt cannot, so such a create is refused here.
+    let upper = json!({"harness":"claude-acp","workspaceId":"fixture","commandId":"A2345678-1234-4234-8234-123456789ABC"});
+    for (paths, input) in [
+        ("createSession", upper.clone()),
+        (
+            "prompt,createSession?batch=1",
+            json!({"0":{"sessionId":"node-0"},"1":upper}),
+        ),
+    ] {
+        let (status, _) = call(&restarted, paths, input).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{paths}");
+    }
+    assert_eq!(forwards.load(Ordering::SeqCst), 4);
+    assert_eq!(created.load(Ordering::SeqCst), 3);
+}
+
 #[tokio::test]
 #[ignore = "requires TEST_NODE_CHAT_FIXTURE_URL and TEST_NODE_CHAT_FIXTURE_WORKSPACE on a disposable host"]
 async fn native_preownership_fallback_reaches_an_actual_node_host() {
