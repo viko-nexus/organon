@@ -250,8 +250,8 @@ mid-turn.
        plan with an entry lacking content or status, or a notice without a severity, is left out.
        Thinking has its own 1 MiB allowance and is cut there instead of failing the turn. Not yet:
        compaction notices.
-     - [x] Prompt queue, and batched mutations on a Rust chat run in order, 2026-12-15 (link
-       pending). As in Node's live session, a prompt sent during a turn, or behind waiting
+     - [x] Prompt queue, and batched mutations on a Rust chat run in order, 2026-12-15
+       ([#330](https://github.com/viko-nexus/organon/pull/330)). As in Node's live session, a prompt sent during a turn, or behind waiting
        prompts, is written as a `queued` user message under the turn it will start and answered
        `queued: true`; the next one runs when the chat is idle. `updateQueuedPrompt`,
        `removeQueuedPrompt` (written `discarded`), `steerQueuedPrompt` (first in line, and the
