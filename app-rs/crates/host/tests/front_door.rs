@@ -1046,7 +1046,8 @@ async fn real_antigravity_two_turns_through_native_routes() {
                 .unwrap();
         }
         call("prompt",json!({"sessionId":id,"commandId":command_id,"clientId":command_id,"content":[{"type":"text","text":format!("Reply with the word {word} only.")}]})).await;
-        let result = tokio::time::timeout(Duration::from_secs(50), async {
+        // A free-tier Flash reply can stall past 50 s with no error logged (2026-12-15).
+        let result = tokio::time::timeout(Duration::from_secs(120), async {
             let mut reply = String::new();
             let mut turn = String::new();
             while let Some(Ok(frame)) = socket.next().await {
@@ -1094,7 +1095,7 @@ async fn real_antigravity_two_turns_through_native_routes() {
         .unwrap();
         let command_id = "42345678-1234-4234-8234-123456789abc";
         call("prompt", json!({"sessionId":id,"commandId":command_id,"clientId":command_id,"content":[{"type":"text","text":"Write a numbered list of 300 ordinary English words, one per line. Do not use tools."}]})).await;
-        let status = tokio::time::timeout(Duration::from_secs(50), async {
+        let status = tokio::time::timeout(Duration::from_secs(120), async {
             let mut turn = None;
             let mut sent_cancel = false;
             while let Some(Ok(frame)) = socket.next().await {
