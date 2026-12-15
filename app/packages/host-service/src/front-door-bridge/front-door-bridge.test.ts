@@ -184,7 +184,7 @@ describe("applyBridgeMessages", () => {
 				content: [],
 			},
 		});
-		expect(terminalAgentStore.getChat("t1")?.queuedPrompts).toBe(0);
+		expect(terminalAgentStore.getChat("t1")?.queuedPrompts).toBeUndefined();
 		await status("awaiting_input");
 		await status("idle");
 		expect(lifecycle()).toEqual([
