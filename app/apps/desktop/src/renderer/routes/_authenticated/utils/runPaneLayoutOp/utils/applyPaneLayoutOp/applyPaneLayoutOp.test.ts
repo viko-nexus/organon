@@ -334,6 +334,22 @@ describe("applyPaneLayoutOp", () => {
 		expect(state.tabs[0]?.activePaneId).toBe("b");
 	});
 
+	test("closing a legacy file leaves its sibling and the sidebar intact", () => {
+		const areas = fixture();
+		const tab = areas.main.tabs[0];
+		if (!tab) throw new Error("Missing main fixture tab");
+		tab.panes.a = {
+			id: "a",
+			kind: "file",
+			data: { filePath: "/workspace/legacy.txt", mode: "editor" },
+		};
+		const closed = applyPaneLayoutOp(areas, { type: "close", paneId: "a" });
+		expect(closed.areas.main.tabs[0]?.panes).toEqual({ b: terminal("b") });
+		expect(closed.areas.main.tabs[0]?.layout).toEqual(leaf("b"));
+		expect(closed.areas.main.tabs[1]).toEqual(areas.main.tabs[1]);
+		expect(closed.areas.sidebar).toEqual(areas.sidebar);
+	});
+
 	test("move splits the pane into another tab and removes the emptied tab", () => {
 		const {
 			areas: { main: state },
