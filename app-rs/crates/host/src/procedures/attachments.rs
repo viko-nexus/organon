@@ -62,7 +62,7 @@ fn extension(media_type: &str) -> Option<Option<String>> {
 
 /// `getAttachmentsRoot()`: `HOST_MANIFEST_DIR` or the app folder's `host/standalone`, then
 /// `attachments`. A relative one would resolve against the original's working folder.
-pub(super) fn root(ctx: &Ctx) -> Option<String> {
+pub(crate) fn root(ctx: &Ctx) -> Option<String> {
     if ctx.paths_not_unicode {
         return None;
     }
@@ -292,6 +292,36 @@ pub async fn upload(ctx: Ctx, call: Call) -> Answer {
             })
         }
     }
+}
+
+/// An attachment as a chat's agent gets it.
+pub(crate) struct ForAgent {
+    pub(crate) path: String,
+    pub(crate) media_type: String,
+    /// Base64, for images only.
+    pub(crate) image: Option<String>,
+}
+
+/// `createAttachmentResolver` for an entry of this host's store: its path, and an image's bytes.
+/// `hand_out` stamps it as used, so the daily sweep keeps it.
+pub(crate) async fn for_agent(root: String, id: String) -> Option<ForAgent> {
+    if !super::config::is_uuid(&id) {
+        return None;
+    }
+    blocking(move || {
+        let handed = hand_out(&root, &id)?;
+        let media_type = handed["mediaType"].as_str()?.to_owned();
+        let ext = extension(&media_type)??;
+        Some(ForAgent {
+            path: node_path::join(&[&root, &id, &format!("{id}.{ext}")]),
+            image: media_type
+                .starts_with("image/")
+                .then(|| handed["data"].as_str().map(str::to_owned))
+                .flatten(),
+            media_type,
+        })
+    })
+    .await
 }
 
 // ── read ─────────────────────────────────────────────────────────────

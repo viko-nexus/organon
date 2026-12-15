@@ -3149,3 +3149,462 @@ read -r _ || true
     let (status, body) = close("second").await;
     assert_eq!(status, StatusCode::OK, "{body}");
 }
+
+/// An agent that keeps its conversation across processes: `session/load` answers as the file
+/// `load-mode` says, and every request it gets is appended to `child-log`.
+const RESUMABLE_AGENT: &str = r#"
+reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$1"; }
+say() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"%s"}}}}\n' "$1"; }
+options='{"id":"mode","category":"mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits"},{"value":"plan"}]},{"id":"model","category":"model","type":"select","currentValue":"m-1","options":[{"value":"m-1"},{"value":"m-2"}]}'
+while read -r line; do
+  printf '%s\n' "$line" >> child-log
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) reply '{"protocolVersion":1,"agentCapabilities":{"loadSession":true,"promptCapabilities":{"image":true}}}' ;;
+    *'"method":"session/new"'*) reply "{\"sessionId\":\"$(cat new-id 2>/dev/null || echo native)\",\"configOptions\":[$options]}" ;;
+    *'"method":"session/load"'*)
+      case "$(cat load-mode)" in
+        ok) i=0; while [ $i -lt 60 ]; do say replayed; i=$((i+1)); done
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"config_option_update","configOptions":[%s]}}}\n' "$options"
+          reply null ;;
+        lost) printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32603,"message":"Session not found"}}\n' "$id" ;;
+        broken) printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32603,"message":"disk is full"}}\n' "$id" ;;
+      esac ;;
+    *'"method":"session/set_config_option"'*)
+      case "$line" in *'"value":"m-2"'*) options=$(printf '%s' "$options" | sed 's/"currentValue":"m-1"/"currentValue":"m-2"/') ;; esac
+      reply "{\"configOptions\":[$options]}" ;;
+    *hang*) ;;
+    *'"method":"session/prompt"'*) say pong; reply '{"stopReason":"end_turn"}' ;;
+  esac
+done
+"#;
+
+/// A chat the host stopped comes back on the same agent session with its history, its model and
+/// its queued prompts, and Node never drives a Rust chat's agent session.
+#[tokio::test]
+async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    register_chat_workspace(&db, &cwd);
+    let app_home = dir.path().join("app-home");
+    std::fs::create_dir_all(app_home.join("memory")).unwrap();
+    std::fs::write(
+        app_home.join("memory/global.md"),
+        "Owner replies in Indonesian.",
+    )
+    .unwrap();
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let start = || {
+        let door = FrontDoor::new(
+            format!("http://{original}"),
+            "s3cret".into(),
+            Ctx::from_env(|key| match key {
+                "HOST_DB_PATH" => Some(db.display().to_string()),
+                "ORGANON_HOME_DIR" => Some(app_home.display().to_string()),
+                _ => None,
+            }),
+            vec![],
+        );
+        router_with_native_chat(
+            door,
+            "/bin/sh".into(),
+            vec!["-c".into(), RESUMABLE_AGENT.into()],
+            None,
+        )
+    };
+    let client = reqwest::Client::new();
+    let call = |host: &str, name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            let data = serde_json::from_str(&body).unwrap_or(json!(body));
+            (status, data)
+        }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let prompt = |id: &str, n: u32, text: &str| json!({"sessionId":id,"commandId":command(n),"clientId":format!("c-{n}"),"content":[{"type":"text","text":text}]});
+    let resume = |n: u32, native: &str, replaces: Option<&str>| {
+        let mut input = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(n),"terminalId":"terminal-1","resume":{"harnessSessionId":native}});
+        if let Some(id) = replaces {
+            input["resume"]["replacesSessionId"] = json!(id);
+        }
+        input
+    };
+    let session_of = |data: &Value| {
+        data["result"]["data"]["sessionId"]
+            .as_str()
+            .unwrap_or_else(|| panic!("no session in {data}"))
+            .to_owned()
+    };
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = |id: &str| -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let completed = |id: &str| {
+        events(id)
+            .iter()
+            .filter(|e| e["turn"]["status"] == "completed")
+            .count()
+    };
+    macro_rules! wait {
+        ($check:expr) => {{
+            let mut seen = false;
+            for _ in 0..100 {
+                if $check {
+                    seen = true;
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+            }
+            assert!(seen, "{}", stringify!($check));
+        }};
+    }
+
+    let first_host = spawn(start()).await.to_string();
+    let (status, created) = call(
+        &first_host,
+        "createSession",
+        json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1),"modelId":"m-2"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{created}");
+    let first = session_of(&created);
+    call(&first_host, "prompt", prompt(&first, 2, "ping")).await;
+    wait!(completed(&first) == 1);
+    call(&first_host, "prompt", prompt(&first, 3, "hang")).await;
+    let (_, queued) = call(&first_host, "prompt", prompt(&first, 4, "later")).await;
+    assert_eq!(queued["result"]["data"]["queued"], true, "{queued}");
+
+    // The host restarts in the middle of the second turn.
+    let host = spawn(start()).await.to_string();
+    std::fs::remove_file(cwd.join("child-log")).unwrap();
+    // The pane closes the stopped chat first, as it does for Node.
+    let (status, closed) = call(&host, "closeSession", json!({"sessionId":first})).await;
+    assert_eq!(status, StatusCode::OK, "{closed}");
+    let (status, created) = call(&host, "createSession", resume(5, "native", Some(&first))).await;
+    assert_eq!(status, StatusCode::OK, "{created}");
+    let second = session_of(&created);
+    assert!(second.starts_with("rust:") && second != first);
+    let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    let load: Value = log
+        .lines()
+        .find(|line| line.contains("session/load"))
+        .map(|line| serde_json::from_str(line).unwrap())
+        .unwrap_or_else(|| panic!("no session/load in {log}"));
+    assert_eq!(load["params"]["sessionId"], "native");
+    assert_eq!(load["params"]["cwd"], json!(cwd));
+    assert!(
+        load["params"]["_meta"]["antigravity"]["systemPrompt"]["append"]
+            .as_str()
+            .is_some_and(|memory| memory.contains("Owner replies in Indonesian."))
+    );
+    assert!(!log.contains("session/new"), "{log}");
+    // The chat's own model is asked for again: this agent reopened on another one.
+    assert!(log.contains(r#""value":"m-2""#), "{log}");
+
+    let history = events(&second);
+    assert!(history.iter().any(|e| e["item"]["text"] == "pong"));
+    assert!(
+        history
+            .iter()
+            .any(|e| e["turn"]["error"]["kind"] == "host_stopped")
+    );
+    // The journal already has the conversation, so the agent's replay of it is not added again.
+    assert!(!history.iter().any(|e| e["item"]["text"] == "replayed"));
+    let state = &history.last().unwrap()["session"];
+    assert_eq!(state["status"], "idle");
+    assert_eq!(state["configOptions"][1]["currentValue"], "m-2");
+    assert_eq!(state["queuePaused"], true);
+    assert_eq!(state["queuePausedByShutdown"], true);
+
+    // A second window asking for the same agent session gets the chat that runs it.
+    let (_, again) = call(&host, "createSession", resume(6, "native", Some(&first))).await;
+    assert_eq!(session_of(&again), second);
+    // As does a retry of the create.
+    let (_, retried) = call(&host, "createSession", resume(5, "native", Some(&first))).await;
+    assert_eq!(session_of(&retried), second);
+
+    let (status, resumed) = call(
+        &host,
+        "resumeQueue",
+        json!({"sessionId":second,"commandId":command(7)}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{resumed}");
+    wait!(completed(&second) == 2);
+    assert!(
+        std::fs::read_to_string(cwd.join("child-log"))
+            .unwrap()
+            .contains("later")
+    );
+
+    // An agent session no Rust chat holds is Node's to resume.
+    let (status, _) = call(&host, "createSession", resume(8, "elsewhere", None)).await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT);
+    // A chat cannot take over a Rust chat bound to another agent session.
+    let (status, _) = call(
+        &host,
+        "createSession",
+        resume(9, "elsewhere", Some(&second)),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+
+    // A conversation that fails to open is reported, not started again or sent to Node.
+    call(&host, "closeSession", json!({"sessionId":second})).await;
+    std::fs::write(cwd.join("load-mode"), "broken").unwrap();
+    let (status, failed) = call(&host, "createSession", resume(10, "native", Some(&second))).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert!(failed.to_string().contains("disk is full"), "{failed}");
+    // One the agent no longer has starts empty, and the chat says so. The same create may retry.
+    std::fs::write(cwd.join("load-mode"), "lost").unwrap();
+    std::fs::write(cwd.join("new-id"), "fresh").unwrap();
+    let (status, created) = call(&host, "createSession", resume(10, "native", Some(&second))).await;
+    assert_eq!(status, StatusCode::OK, "{created}");
+    let third = events(&session_of(&created));
+    assert!(third.iter().any(|e| e["item"]["kind"] == "notice"));
+    assert_eq!(
+        third.last().unwrap()["session"]["harnessSessionId"],
+        "fresh"
+    );
+}
+
+/// `toAcpPrompt`: text, an image inline, another file as a link, and a notice for a missing one.
+#[tokio::test]
+async fn native_prompts_carry_attachments() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let store = dir.path().join("org/attachments");
+    let (image, file, missing) = (
+        "11111111-1234-4234-8234-123456789abc",
+        "22222222-1234-4234-8234-123456789abc",
+        "33333333-1234-4234-8234-123456789abc",
+    );
+    for (id, media, ext, bytes) in [
+        (image, "image/png", "png", "pixels"),
+        (file, "application/pdf", "pdf", "pages"),
+    ] {
+        std::fs::create_dir_all(store.join(id)).unwrap();
+        std::fs::write(store.join(id).join(format!("{id}.{ext}")), bytes).unwrap();
+        std::fs::write(
+            store.join(id).join("metadata.json"),
+            json!({"attachmentId":id,"mediaType":media,"sizeBytes":bytes.len(),"createdAt":1})
+                .to_string(),
+        )
+        .unwrap();
+    }
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| match key {
+            "HOST_DB_PATH" => Some(db.display().to_string()),
+            "HOST_MANIFEST_DIR" => Some(dir.path().join("org").display().to_string()),
+            _ => None,
+        }),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), RESUMABLE_AGENT.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            serde_json::from_str::<Value>(&response.text().await.unwrap()).unwrap()
+        }
+    };
+    let created = call("createSession", json!({"harness":"agy-acp","workspaceId":"fixture","commandId":"00000001-1234-4234-8234-123456789abc"})).await;
+    let id = created["result"]["data"]["sessionId"].as_str().unwrap();
+    let attached = |id: &str, name: &str, mime: &str| json!({"type":"attachment","attachmentId":id,"name":name,"mimeType":mime});
+    call("prompt", json!({"sessionId":id,"commandId":"00000002-1234-4234-8234-123456789abc","clientId":"c","content":[
+        {"type":"text","text":"look","elements":[]},
+        {"type":"text","text":"secret context","hidden":true},
+        attached(image, "shot.png", "image/png"),
+        attached(file, "doc.pdf", "application/pdf"),
+        attached(missing, "gone.png", "image/png"),
+        attached("../../etc", "escape.png", "image/png")
+    ]})).await;
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = || -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    for _ in 0..100 {
+        if events().iter().any(|e| e["turn"]["status"] == "completed") {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+    }
+    let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    let sent: Value = log
+        .lines()
+        .find(|line| line.contains("session/prompt"))
+        .map(|line| serde_json::from_str(line).unwrap())
+        .unwrap();
+    assert_eq!(
+        sent["params"]["prompt"],
+        json!([
+            {"type":"text","text":"look"},
+            {"type":"text","text":"<organon-context>secret context</organon-context>"},
+            {"type":"image","mimeType":"image/png","data":"cGl4ZWxz"},
+            {"type":"resource_link","uri":format!("file://{}", store.join(file).join(format!("{file}.pdf")).display()),"name":"doc.pdf","mimeType":"application/pdf"}
+        ])
+    );
+    let events = events();
+    let message = events
+        .iter()
+        .find(|e| e["item"]["kind"] == "user_message")
+        .unwrap();
+    assert_eq!(message["item"]["content"].as_array().unwrap().len(), 5);
+    assert!(!message.to_string().contains("secret context"));
+    assert!(
+        events.iter().any(|e| e["item"]["text"]
+            == "Could not read gone.png, escape.png, so they were left out of this message."),
+        "{events:?}"
+    );
+}
+
+/// As the live test above, for a resume: the agent itself must still know the conversation.
+#[tokio::test]
+#[ignore = "live test: requires TEST_OPENCODE_BIN and network access to OpenCode's free models"]
+async fn real_opencode_remembers_its_conversation_after_a_restart() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    use std::time::Duration;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let work = tempfile::tempdir().unwrap();
+    register_chat_workspace(&db, work.path());
+    let command = std::path::PathBuf::from(
+        std::env::var_os("TEST_OPENCODE_BIN").expect("set TEST_OPENCODE_BIN to opencode"),
+    );
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let start = || {
+        let door = FrontDoor::new(
+            format!("http://{original}"),
+            "s3cret".into(),
+            Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+            vec![],
+        );
+        let agent = NativeAgent {
+            harness: "opencode-acp".into(),
+            command: command.clone(),
+            args: vec!["acp".into()],
+        };
+        router_with_native_agents(door, vec![agent], None)
+    };
+    let client = reqwest::Client::new();
+    let call = |host: &str, name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{body}");
+            serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+        }
+    };
+    let command_id = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = |id: &str| -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let mut host = spawn(start()).await.to_string();
+    let created = call(
+        &host,
+        "createSession",
+        json!({"harness":"opencode-acp","workspaceId":"fixture","commandId":command_id(1)}),
+    )
+    .await;
+    let mut id = created["sessionId"].as_str().unwrap().to_owned();
+    for (turn, text) in [
+        (
+            1,
+            "The code word is PELICAN. Reply with the word OK only. Do not use tools.",
+        ),
+        (
+            2,
+            "What is the code word I gave you? Reply with that word only. Do not use tools.",
+        ),
+    ] {
+        if turn == 2 {
+            let native = events(&id)
+                .iter()
+                .rev()
+                .find_map(|e| e["session"]["harnessSessionId"].as_str().map(str::to_owned))
+                .unwrap();
+            call(&host, "closeSession", json!({"sessionId":id})).await;
+            host = spawn(start()).await.to_string();
+            let created = call(&host, "createSession", json!({"harness":"opencode-acp","workspaceId":"fixture","commandId":command_id(9),"resume":{"harnessSessionId":native,"replacesSessionId":id}})).await;
+            id = created["sessionId"].as_str().unwrap().to_owned();
+            let state = events(&id).last().unwrap()["session"].clone();
+            assert_eq!(state["harnessSessionId"], json!(native));
+        }
+        call(&host, "prompt", json!({"sessionId":id,"commandId":command_id(10 + turn),"clientId":"c","content":[{"type":"text","text":text}]})).await;
+        let deadline = std::time::Instant::now() + Duration::from_secs(120);
+        loop {
+            let done = events(&id)
+                .iter()
+                .filter(|e| e["turn"]["status"] == "completed")
+                .count();
+            if done == turn as usize {
+                break;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "turn {turn} did not complete"
+            );
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+    }
+    let replies: Vec<Value> = events(&id)
+        .into_iter()
+        .filter(|e| e["item"]["kind"] == "agent_message")
+        .collect();
+    let last = replies.last().unwrap()["item"]["text"].as_str().unwrap();
+    assert!(last.contains("PELICAN"), "{last}");
+    call(&host, "closeSession", json!({"sessionId":id})).await;
+}
