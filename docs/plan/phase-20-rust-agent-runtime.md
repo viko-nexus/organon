@@ -86,11 +86,12 @@ mid-turn.
      reproduced both directions between a single create and a mixed batch; Node-forwarded creates
      now reserve their receipt before forwarding, and a batch that conflicts with a Rust receipt
      is refused. This does not restore a live ACP process after a restart.
-   - [ ] Extend ownership to all production create paths. Route plain-JSON tRPC and WebSocket by
-     owner, and check CLI session and pane-close paths that call Node directly. Node's in-memory
-     dedupe still cannot prevent a second Node session after a Node restart. Define receipt
-     retention and recovery for unresolved creates before enabling production. No production
-     session uses the Rust writer yet.
+   - [x] Extend ownership to all production create paths, 2026-12-15 (fixture router only; the
+     sub-items below). Route plain-JSON tRPC and WebSocket by owner, and check CLI session and
+     pane-close paths that call Node directly. Node's in-memory dedupe still cannot prevent a
+     second Node session after a Node restart. Define receipt retention and recovery for
+     unresolved creates before enabling production. No production session uses the Rust writer
+     yet; production routing waits for the cutover.
      - [x] Host tRPC by owner, 2026-12-15 ([#318](https://github.com/viko-nexus/organon/pull/318), PR 1 of 4). In the native-chat
        router, a `/trpc` call whose query or body carries a Rust-owned chat ID, under any field,
        repeated query key or encoding, never reaches Node. A single authenticated `sessions.send`
@@ -128,9 +129,19 @@ mid-turn.
        do not, so such a create is refused instead of reaching Node with no receipt. Still open:
        a Node restart between the forward and the answer, or an answer over 2 MiB, keeps no
        receipt, and a receipt goes after 7 days as in PR 3. Fixture only.
-     - [ ] Host `sessions.create` (the CLI) still calls Node's `createChatSessionInWorkspace`
-       directly: it records no receipt, so only Node's in-memory dedupe covers its `commandId`.
-       Route it through receipts before the production cutover (3e).
+     - [x] Host `sessions.create` and `sessions.resume` need no receipt, checked 2026-12-15 (PR
+       link pending). Both take an optional `commandId`, but no caller sends one: the CLI's
+       [create](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/packages/cli/src/commands/sessions/create/command.ts#L50),
+       [import](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/packages/cli/src/commands/sessions/import/command.ts#L26),
+       [resume](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/packages/cli/src/commands/sessions/resume/command.ts#L18) and
+       [send](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/packages/cli/src/commands/sessions/send/command.ts#L26), the desktop's
+       [automation dispatcher](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/apps/desktop/src/main/lib/automations/dispatcher.ts#L176) and
+       the cloud [host session](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/packages/trpc/src/router/automation/hostSession.ts#L119).
+       host-service then [mints a new ID](https://github.com/viko-nexus/organon/blob/d70fd25c83185b28437ce8446498813e15315eb8/app/packages/host-service/src/trpc/router/sessions/session-service.ts#L127)
+       per call, so a retry is a new create with or without a Node restart, and a receipt would
+       never answer one. `agents.run` takes no command ID. These paths create every chat in Node,
+       Antigravity included; each such chat has one owner, Node. Sending their Antigravity
+       creates to Rust is part of the production cutover, not of this step.
    - [x] Record text turn start, completion, interruption, and failure atomically in the Rust
      journal, 2026-12-12 ([#285](https://github.com/viko-nexus/organon/pull/285)). A front-door
      fixture verifies the existing chat route can replay the prompt and reply. Installed at
