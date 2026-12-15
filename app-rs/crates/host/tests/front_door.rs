@@ -197,11 +197,13 @@ fn chat_fixture() -> tempfile::TempDir {
 fn register_chat_workspace(db: &std::path::Path, cwd: &std::path::Path) {
     let conn = rusqlite::Connection::open(db).unwrap();
     conn.execute_batch(
-        "create table workspaces (id text primary key, worktree_path text not null)",
+        "create table projects (id text primary key, repo_path text not null);
+         insert into projects values ('project', '/fixture/repo');
+         create table workspaces (id text primary key, worktree_path text not null, project_id text)",
     )
     .unwrap();
     conn.execute(
-        "insert into workspaces values ('fixture', ?1)",
+        "insert into workspaces (id, worktree_path, project_id) values ('fixture', ?1, 'project')",
         [cwd.to_str().unwrap()],
     )
     .unwrap();
@@ -359,7 +361,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{}}'
 read -r new
 printf '%s\n' "$new" > child-started
 pwd -P > child-cwd
-printf '%s\n' "${ORGANON_WORKSPACE_ID-}" "${ORGANON_WORKSPACE_PATH-}" > child-workspace
+printf '%s\n' "${ORGANON_WORKSPACE_ID-}" "${ORGANON_WORKSPACE_PATH-}" "${ORGANON_ROOT_PATH-}" > child-workspace
 printf '%s\n' "${AGY_FIXTURE_SETTING-}" > child-agent-config
 printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","name":"Mode","type":"select","currentValue":"default","options":[{"value":"accept-edits","name":"Approve edits"}]},{"id":"fixture-model","category":"model","type":"select","currentValue":"gemini-3.1-pro-low","options":[{"value":"gemini-3.1-pro-low"},{"group":"Flash","options":[{"value":"gemini-3.8-flash"}]}]}]}}'
 read -r mode; case "$mode" in *'"method":"session/set_config_option"'*'"sessionId":"native"'*'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
@@ -429,7 +431,10 @@ read -r closed || true
     let process_cwd = std::fs::read_to_string(cwd.join("child-cwd")).unwrap();
     assert_eq!(process_cwd.strip_suffix('\n'), cwd.to_str());
     let child_workspace = std::fs::read_to_string(cwd.join("child-workspace")).unwrap();
-    assert_eq!(child_workspace, format!("fixture\n{}\n", cwd.display()));
+    assert_eq!(
+        child_workspace,
+        format!("fixture\n{}\n/fixture/repo\n", cwd.display())
+    );
     assert_eq!(
         std::fs::read_to_string(cwd.join("child-agent-config")).unwrap(),
         "profile value\n"
@@ -897,7 +902,7 @@ async fn missing_native_worktree_falls_back_and_stale_creates_recover() {
     }
     host_db
         .execute(
-            "insert into workspaces values ('fixture', ?1)",
+            "insert into workspaces (id, worktree_path) values ('fixture', ?1)",
             [dir.path().to_str().unwrap()],
         )
         .unwrap();

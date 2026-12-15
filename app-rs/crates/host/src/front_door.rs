@@ -175,6 +175,7 @@ pub fn router_with_native_chat(
         command,
         args,
         gemini_api_key,
+        door.ctx.app_home(),
     ));
     Router::new()
         .route("/next/stats", get(stats))

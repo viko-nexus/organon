@@ -7,6 +7,7 @@ use std::{
 };
 
 use anyhow::{Context, Result, bail, ensure};
+use rusqlite::OptionalExtension as _;
 use serde_json::{Value, json};
 use tokio::{
     process::Command,
@@ -26,6 +27,7 @@ pub(crate) struct NativeChat {
     command: PathBuf,
     args: Vec<String>,
     gemini_api_key: Option<std::ffi::OsString>,
+    app_home: Option<String>,
     creates: Mutex<()>,
     sessions: Mutex<HashMap<String, Live>>,
 }
@@ -82,42 +84,129 @@ async fn write<T: Send + 'static>(
     tokio::task::spawn_blocking(move || action(&mut ChatJournal::open(&db)?)).await?
 }
 
-// shortcut: only inherit basic CLI settings for acceptance, reuse the full launch configuration before cutover.
+/// Whether a key of the login shell's environment reaches a chat agent. host-service strips its
+/// own runtime keys and auth secrets (`stripTerminalRuntimeEnv`) and ambient Anthropic keys
+/// (`withoutAmbientKeys`); this host also keeps ambient Gemini and Google keys away, since a
+/// Gemini key reaches Antigravity only when one is configured for the launch.
+fn inherited(key: &str) -> bool {
+    const DROPPED: &[&str] = &[
+        "BROWSER_BRIDGE_SECRET",
+        "AUTH_TOKEN",
+        "ORGANON_AUTH_CONFIG_PATH",
+        "ORGANON_API_URL",
+        "DESKTOP_VITE_PORT",
+        "HOST_CLIENT_ID",
+        "HOST_NAME",
+        "KEEP_ALIVE_AFTER_PARENT",
+        "ORGANIZATION_ID",
+        "OAUTH_REFRESH_TOKEN",
+        "NODE_ENV",
+        "NODE_OPTIONS",
+        "NODE_PATH",
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "TEST_AGY_GEMINI_API_KEY",
+        "TERM_PROGRAM",
+        "TERM_PROGRAM_VERSION",
+        "PWD",
+    ];
+    const PREFIXES: &[&str] = &[
+        "npm_",
+        "ELECTRON_",
+        "VITE_",
+        "NEXT_PUBLIC_",
+        "TURBO_",
+        "HOST_",
+    ];
+    !DROPPED.contains(&key)
+        && !PREFIXES.iter().any(|prefix| key.starts_with(prefix))
+        && (!key.starts_with("ORGANON_") || key == "ORGANON_HOME_DIR")
+}
+
+/// The workspace a chat runs in, as its launch environment names it.
+struct LaunchPaths<'a> {
+    workspace: &'a str,
+    cwd: &'a std::path::Path,
+    /// The project's repository, empty for a plain folder.
+    root: &'a str,
+    /// `resolveAppHomeDir()`, whose `bin` leads `PATH`.
+    app_home: Option<&'a str>,
+    /// This host's `ORGANIZATION_ID` and `NODE_ENV`, as host-service reads its own.
+    organization: Option<&'a str>,
+    node_env: Option<&'a str>,
+}
+
+/// `buildChatAgentEnv` for a chat that has no terminal yet: the login shell's environment, the
+/// terminal settings and workspace paths a terminal gets (`buildV2TerminalEnv`), the agent
+/// config's env on top except `PWD` and `ORGANON_*`, and `~/.organon/bin` first on `PATH`, since
+/// a spawned agent never runs the shell bootstrap.
+// shortcut: no ZDOTDIR bootstrap or ORGANON_TERMINAL_ID; add them with the desktop's create fields.
 fn set_launch_env(
     cmd: &mut Command,
-    parent: impl IntoIterator<Item = (std::ffi::OsString, std::ffi::OsString)>,
-    workspace: &str,
-    cwd: &std::path::Path,
+    base: crate::git_env::Env,
+    paths: &LaunchPaths<'_>,
+    overlay: crate::git_env::Env,
 ) {
-    const INHERITED: &[&str] = &[
-        "HOME",
-        "USER",
-        "LOGNAME",
-        "PATH",
-        "SHELL",
-        "TMPDIR",
-        "TMP",
-        "TEMP",
-        "LANG",
-        "LC_ALL",
-        "LC_CTYPE",
-        "TZ",
-        "XDG_CONFIG_HOME",
-        "XDG_CACHE_HOME",
-        "XDG_DATA_HOME",
-        "XDG_STATE_HOME",
-        "SSL_CERT_FILE",
-        "SSL_CERT_DIR",
-    ];
-    cmd.env_clear()
-        .envs(
-            parent
-                .into_iter()
-                .filter(|(key, _)| key.to_str().is_some_and(|key| INHERITED.contains(&key))),
-        )
-        .env("PWD", cwd)
-        .env("ORGANON_WORKSPACE_ID", workspace)
-        .env("ORGANON_WORKSPACE_PATH", cwd);
+    let mut env: crate::git_env::Env = base.into_iter().filter(|(key, _)| inherited(key)).collect();
+    let utf8 = |key: &str| {
+        env.get(key)
+            .filter(|value| value.to_ascii_lowercase().replace('-', "").contains("utf8"))
+            .cloned()
+    };
+    let lang = utf8("LC_ALL")
+        .or_else(|| utf8("LANG"))
+        .unwrap_or_else(|| "en_US.UTF-8".into());
+    let cwd = paths.cwd.display().to_string();
+    let run_mode = if paths.node_env == Some("development") {
+        "development"
+    } else {
+        "production"
+    };
+    for (key, value) in [
+        ("TERM", "xterm-256color"),
+        ("COLORTERM", "truecolor"),
+        ("COLORFGBG", "15;0"),
+        ("TERM_THEME", "dark"),
+        ("LANG", &lang),
+        ("PWD", &cwd),
+        ("ORGANON_WORKSPACE_ID", paths.workspace),
+        ("ORGANON_WORKSPACE_PATH", &cwd),
+        ("ORGANON_ROOT_PATH", paths.root),
+        ("ORGANON_ENV", run_mode),
+    ] {
+        env.insert(key.into(), value.into());
+    }
+    if let Some(organization) = paths.organization.filter(|id| !id.is_empty()) {
+        env.insert("ORGANON_ORGANIZATION_ID".into(), organization.into());
+    }
+    env.extend(
+        overlay
+            .into_iter()
+            .filter(|(key, _)| key != "PWD" && !key.starts_with("ORGANON_")),
+    );
+    if let Some(home) = paths.app_home {
+        env.insert("ORGANON_HOME_DIR".into(), home.into());
+        let bin = crate::node_path::join(&[home, "bin"]);
+        let rest = env.get("PATH").cloned().unwrap_or_default();
+        let path = std::iter::once(bin.as_str())
+            .chain(
+                rest.split(':')
+                    .filter(|entry| !entry.is_empty() && *entry != bin),
+            )
+            .collect::<Vec<_>>()
+            .join(":");
+        env.insert("PATH".into(), path);
+    }
+    // A GUI app's children cannot reach the Keychain for TLS, so Go tools need the file bundle.
+    if cfg!(target_os = "macos")
+        && !env.contains_key("SSL_CERT_FILE")
+        && std::path::Path::new("/etc/ssl/cert.pem").is_file()
+    {
+        env.insert("SSL_CERT_FILE".into(), "/etc/ssl/cert.pem".into());
+    }
+    cmd.env_clear().envs(env);
 }
 
 impl NativeChat {
@@ -127,6 +216,7 @@ impl NativeChat {
         command: PathBuf,
         args: Vec<String>,
         gemini_api_key: Option<std::ffi::OsString>,
+        app_home: Option<String>,
     ) -> Self {
         Self {
             db,
@@ -134,6 +224,7 @@ impl NativeChat {
             command,
             args,
             gemini_api_key,
+            app_home,
             creates: Mutex::default(),
             sessions: Mutex::default(),
         }
@@ -236,7 +327,7 @@ impl NativeChat {
         let db = self.db.clone();
         let workspace = self.workspace.clone();
         let config_id = agent_config_id.clone();
-        let (cwd, overlay) = tokio::task::spawn_blocking(move || {
+        let (cwd, root, overlay) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let path: String = host
                 .query_row(
@@ -250,25 +341,43 @@ impl NativeChat {
                 cwd.is_absolute() && cwd.is_dir(),
                 "Native chat workspace is not an existing absolute directory"
             );
+            // A plain folder has no project, so no root, as for host-service.
+            let root: String = host
+                .query_row(
+                    "select p.repo_path from workspaces w join projects p on p.id = w.project_id where w.id = ?1",
+                    [&workspace],
+                    |row| row.get(0),
+                )
+                .optional()
+                .context("Native chat project could not be read")?
+                .unwrap_or_default();
             let overlay = config_id
                 .as_deref()
                 .map(|id| crate::procedures::agent_configs::antigravity_chat_env(&host, id))
                 .transpose()?
                 .unwrap_or_default();
-            Ok::<_, anyhow::Error>((cwd, overlay))
+            Ok::<_, anyhow::Error>((cwd, root, overlay))
         })
         .await??;
         let mut cmd = Command::new(&self.command);
         cmd.args(&self.args).current_dir(&cwd);
-        set_launch_env(&mut cmd, std::env::vars_os(), &self.workspace, &cwd);
-        for (key, value) in overlay {
-            if key == "PWD" || key.starts_with("ORGANON_") {
-                continue;
-            }
-            if let Some(value) = value.as_str() {
-                cmd.env(key, value);
-            }
-        }
+        let (organization, node_env) = (
+            std::env::var("ORGANIZATION_ID").ok(),
+            std::env::var("NODE_ENV").ok(),
+        );
+        let paths = LaunchPaths {
+            workspace: &self.workspace,
+            cwd: &cwd,
+            root: &root,
+            app_home: self.app_home.as_deref(),
+            organization: organization.as_deref(),
+            node_env: node_env.as_deref(),
+        };
+        let overlay = overlay
+            .into_iter()
+            .filter_map(|(key, value)| Some((key, value.as_str()?.to_owned())))
+            .collect();
+        set_launch_env(&mut cmd, crate::git_env::tool_env().await, &paths, overlay);
         if let Some(key) = &self.gemini_api_key {
             cmd.env("GEMINI_API_KEY", key);
         }
@@ -1164,59 +1273,77 @@ chunk; done_turn"#
     }
 
     #[tokio::test]
-    async fn child_env_retains_cli_settings_but_not_host_credentials_or_inherited_identity() {
-        const DRIVER: &str = "ORGANON_FIXTURE_ENV_DRIVER";
-        if std::env::var_os(DRIVER).is_none() {
-            let result = Command::new(std::env::current_exe().unwrap())
-                .args([
-                    "--exact",
-                    "native_chat::tests::child_env_retains_cli_settings_but_not_host_credentials_or_inherited_identity",
-                ])
-                .env_clear()
-                .envs([
-                    (DRIVER, "1"),
-                    ("HOME", "/fixture/home"),
-                    ("PATH", "/fixture/bin"),
-                    ("LANG", "en_US.UTF-8"),
-                    ("HOST_SERVICE_SECRET", "fixture-secret"),
-                    ("AUTH_TOKEN", "fixture-token"),
-                    ("ORGANON_REFRESH_TOKEN", "fixture-refresh"),
-                    ("GOOGLE_API_KEY", "fixture-key"),
-                    ("GEMINI_API_KEY", "ambient-fixture-key"),
-                    ("TEST_AGY_GEMINI_API_KEY", "test-fixture-key"),
-                    ("ORGANON_WORKSPACE_ID", "other"),
-                    ("ORGANON_TERMINAL_ID", "other-terminal"),
-                    ("PWD", "/other"),
-                    ("ELECTRON_RUN_AS_NODE", "1"),
-                ])
-                .output().await.unwrap();
-            let stdout = String::from_utf8(result.stdout).unwrap();
-            assert!(
-                result.status.success() && stdout.contains("1 passed"),
-                "{stdout}"
-            );
-            return;
-        }
+    async fn child_env_is_the_shell_env_without_host_credentials_or_inherited_identity() {
+        let shell: crate::git_env::Env = [
+            ("HOME", "/fixture/home"),
+            ("PATH", "/fixture/bin:/fixture/app/bin"),
+            ("LANG", "C"),
+            ("LC_ALL", "en_GB.UTF-8"),
+            ("BROWSER_BRIDGE_SECRET", "fixture-bridge"),
+            ("NVM_DIR", "/fixture/nvm"),
+            ("HOST_SERVICE_SECRET", "fixture-secret"),
+            ("AUTH_TOKEN", "fixture-token"),
+            ("ORGANON_REFRESH_TOKEN", "fixture-refresh"),
+            ("ANTHROPIC_API_KEY", "fixture-anthropic"),
+            ("GOOGLE_API_KEY", "fixture-key"),
+            ("GEMINI_API_KEY", "ambient-fixture-key"),
+            ("TEST_AGY_GEMINI_API_KEY", "test-fixture-key"),
+            ("ORGANON_WORKSPACE_ID", "other"),
+            ("ORGANON_TERMINAL_ID", "other-terminal"),
+            ("TERM_PROGRAM", "iTerm.app"),
+            ("npm_config_prefix", "/fixture/npm"),
+            ("PWD", "/other"),
+            ("ELECTRON_RUN_AS_NODE", "1"),
+        ]
+        .into_iter()
+        .map(|(key, value)| (key.into(), value.into()))
+        .collect();
         let mut cmd = Command::new("/usr/bin/env");
-        set_launch_env(
-            &mut cmd,
-            std::env::vars_os(),
-            "workspace",
-            std::path::Path::new("/fixture/worktree"),
-        );
+        let paths = LaunchPaths {
+            workspace: "workspace",
+            cwd: std::path::Path::new("/fixture/worktree"),
+            root: "/fixture/repo",
+            app_home: Some("/fixture/app"),
+            organization: Some("fixture-org"),
+            node_env: Some("development"),
+        };
+        let overlay = [
+            ("PATH", "/fixture/account/bin"),
+            ("AGY_FIXTURE_SETTING", "profile value"),
+            ("ORGANON_WORKSPACE_ID", "wrong"),
+            ("PWD", "/wrong"),
+        ]
+        .into_iter()
+        .map(|(key, value)| (key.into(), value.into()))
+        .collect();
+        set_launch_env(&mut cmd, shell, &paths, overlay);
         let result = cmd.output().await.unwrap();
         assert!(result.status.success());
         let text = String::from_utf8(result.stdout).unwrap();
-        let actual: std::collections::BTreeSet<_> = text.lines().collect();
+        let mut actual: std::collections::BTreeSet<_> = text.lines().collect();
+        if cfg!(target_os = "macos") && std::path::Path::new("/etc/ssl/cert.pem").is_file() {
+            assert!(actual.remove("SSL_CERT_FILE=/etc/ssl/cert.pem"));
+        }
         assert_eq!(
             actual,
             [
                 "HOME=/fixture/home",
-                "PATH=/fixture/bin",
-                "LANG=en_US.UTF-8",
+                "PATH=/fixture/app/bin:/fixture/account/bin",
+                "AGY_FIXTURE_SETTING=profile value",
+                "LANG=en_GB.UTF-8",
+                "LC_ALL=en_GB.UTF-8",
+                "ORGANON_ORGANIZATION_ID=fixture-org",
+                "NVM_DIR=/fixture/nvm",
+                "TERM=xterm-256color",
+                "COLORTERM=truecolor",
+                "COLORFGBG=15;0",
+                "TERM_THEME=dark",
                 "PWD=/fixture/worktree",
                 "ORGANON_WORKSPACE_ID=workspace",
                 "ORGANON_WORKSPACE_PATH=/fixture/worktree",
+                "ORGANON_ROOT_PATH=/fixture/repo",
+                "ORGANON_ENV=development",
+                "ORGANON_HOME_DIR=/fixture/app",
             ]
             .into_iter()
             .collect()
