@@ -370,8 +370,8 @@ mid-turn.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
    Verify resume for each supported provider; this is also the open resume check from [phase 14](phase-14-owner-review-2026-12-01.md).
    - [x] Memory on `session/new` ([#332](https://github.com/viko-nexus/organon/pull/332)) and on
-     `session/load` (PR link pending).
-   - [x] **Resume**, 2026-12-16 (PR link pending). The desktop already reopens a stopped chat with
+     `session/load` ([#337](https://github.com/viko-nexus/organon/pull/337)).
+   - [x] **Resume**, 2026-12-16 ([#337](https://github.com/viko-nexus/organon/pull/337)). The desktop already reopens a stopped chat with
      `createSession` and `resume`. When a Rust chat holds that agent session, the Rust host opens
      it with `session/load`; Node never gets it, and reports why when it fails. As in Node, the
      conversation goes on in a new chat that takes over the pane. Its journal is copied from the
@@ -386,10 +386,10 @@ mid-turn.
    - [ ] Resume verified live for Antigravity. `agy` 1.5.31 advertises `loadSession`, but on
      2026-12-16 `session/new` from a shell answered "Authentication required", so nothing past
      `initialize` was checked. Run it with the subscription check before the switch goes on.
-   - [x] Attachments, 2026-12-16 (PR link pending). A prompt may carry hidden text, images (inline
+   - [x] Attachments, 2026-12-16 ([#337](https://github.com/viko-nexus/organon/pull/337)). A prompt may carry hidden text, images (inline
      when the agent takes them and they fit an ACP frame, else as a link) and other files (as
      links), read from this host's store. One that cannot be read is named in a notice.
-   - [x] Retention, 2026-12-16 (PR link pending). Rust chats past the owner's chat retention are
+   - [x] Retention, 2026-12-16 ([#337](https://github.com/viko-nexus/organon/pull/337)). Rust chats past the owner's chat retention are
      deleted a minute after start and then daily, as host-service deletes its own. The deleted
      text is overwritten (`secure_delete`) instead of rewriting the shared file.
    - [ ] Continue a turn an update or restart cut off. Node offers those chats at launch
