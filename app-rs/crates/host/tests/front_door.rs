@@ -907,6 +907,75 @@ read -r closed || true
 }
 
 #[tokio::test]
+#[ignore = "requires TEST_NODE_CHAT_FIXTURE_URL and TEST_NODE_CHAT_FIXTURE_WORKSPACE on a disposable host"]
+async fn native_preownership_fallback_reaches_an_actual_node_host() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let upstream =
+        reqwest::Url::parse(&std::env::var("TEST_NODE_CHAT_FIXTURE_URL").unwrap()).unwrap();
+    assert_eq!(upstream.scheme(), "http");
+    assert_eq!(upstream.host_str(), Some("127.0.0.1"));
+    assert!(upstream.username().is_empty() && upstream.password().is_none());
+    assert!(upstream.query().is_none() && upstream.fragment().is_none());
+    let workspace = std::env::var("TEST_NODE_CHAT_FIXTURE_WORKSPACE").unwrap();
+    let secret = std::env::var("TEST_NODE_CHAT_FIXTURE_SECRET").unwrap();
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let door = FrontDoor::new(
+        upstream.to_string(),
+        secret.clone(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let addr = spawn(router_with_native_chat(
+        door,
+        workspace.clone(),
+        dir.path().join("missing-acp"),
+        vec![],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let input = json!({"harness":"agy-acp","workspaceId":workspace,"commandId":"12345678-1234-4234-8234-123456789abc"});
+    let mut created = None;
+    for _ in 0..2 {
+        let response = client
+            .post(format!("http://{addr}/chat-v3/trpc/createSession"))
+            .bearer_auth(&secret)
+            .header("content-type", "application/json")
+            .body(input.to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let data: Value = serde_json::from_slice(&response.bytes().await.unwrap()).unwrap();
+        let id = data["result"]["data"]["sessionId"].as_str().unwrap();
+        assert!(!id.starts_with("rust:"));
+        if let Some(original) = &created {
+            assert_eq!(id, original);
+        }
+        created = Some(id.to_owned());
+    }
+    let count: i64 = rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .query_row(
+            "select count(*) from chat_sessions_local where session_id like 'rust:%'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(count, 0);
+    let response = client
+        .post(format!("http://{addr}/chat-v3/trpc/closeSession"))
+        .bearer_auth(&secret)
+        .header("content-type", "application/json")
+        .body(json!({"sessionId":created.unwrap(),"userClosed":true}).to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+}
+
+#[tokio::test]
 #[ignore = "live test: requires available Antigravity quota or TEST_AGY_GEMINI_API_KEY"]
 async fn real_antigravity_two_turns_through_native_routes() {
     use organon_next_host::front_door::router_with_native_chat;
@@ -1013,7 +1082,47 @@ async fn real_antigravity_two_turns_through_native_routes() {
             break;
         }
     }
-    call("closeSession", json!({"sessionId":id,"userClosed":true})).await;
+    if results.len() == 2
+        && results
+            .iter()
+            .all(|(word, (status, reply))| status == "completed" && reply.trim() == *word)
+    {
+        let (mut socket, _) = tokio_tungstenite::connect_async(format!(
+            "ws://{host}/chat-v3/sessions/{id}/stream?token=s3cret{since}&deltas=text"
+        ))
+        .await
+        .unwrap();
+        let command_id = "42345678-1234-4234-8234-123456789abc";
+        call("prompt", json!({"sessionId":id,"commandId":command_id,"clientId":command_id,"content":[{"type":"text","text":"Write a numbered list of 300 ordinary English words, one per line. Do not use tools."}]})).await;
+        let status = tokio::time::timeout(Duration::from_secs(50), async {
+            let mut turn = None;
+            let mut sent_cancel = false;
+            while let Some(Ok(frame)) = socket.next().await {
+                let event: Value = serde_json::from_str(&frame.into_text().unwrap()).unwrap();
+                if event["event"]["turn"]["status"] == "running" {
+                    turn = event["event"]["turn"]["id"].as_str().map(str::to_owned);
+                }
+                if !sent_cancel && event["delta"]["type"] == "text" {
+                    let turn_id = turn.as_deref().expect("running turn before text delta");
+                    call("cancelTurn", json!({"sessionId":id,"commandId":"52345678-1234-4234-8234-123456789abc","turnId":turn_id})).await;
+                    sent_cancel = true;
+                }
+                if let Some(status) = event["event"]["turn"]["status"].as_str()
+                    && status != "running"
+                {
+                    return (sent_cancel, status.to_owned());
+                }
+            }
+            (sent_cancel, String::new())
+        }).await;
+        call("closeSession", json!({"sessionId":id,"userClosed":true})).await;
+        assert_eq!(
+            status.expect("live cancel did not settle"),
+            (true, "interrupted".into())
+        );
+    } else {
+        call("closeSession", json!({"sessionId":id,"userClosed":true})).await;
+    }
     for (word, (outcome, reply)) in &results {
         let limited =
             reply.to_lowercase().contains("quota") || reply.to_lowercase().contains("usage limit");
