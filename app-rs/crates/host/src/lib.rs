@@ -19,6 +19,7 @@ pub mod git_env;
 pub mod github_remote;
 pub mod host;
 pub mod js;
+mod memory;
 pub mod migrate;
 mod native_chat;
 pub mod node_path;

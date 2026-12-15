@@ -1042,6 +1042,7 @@ dependencies = [
  "futures-util",
  "hmac",
  "icu_collator",
+ "icu_normalizer",
  "notify",
  "percent-encoding",
  "regex",

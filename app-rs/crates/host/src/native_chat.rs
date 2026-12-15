@@ -1,7 +1,7 @@
 //! Isolated native ACP acceptance path. The normal desktop router does not enable it.
 use std::{
     collections::{HashMap, HashSet},
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::Arc,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
@@ -227,6 +227,15 @@ const PROMPT: Duration = Duration::from_secs(24 * 60 * 60);
 const MAX_TEXT: usize = 1024 * 1024;
 /// What signs Antigravity in again (`agentLogin.ts`), given with an `auth` failure.
 const LOGIN_COMMAND: &str = "agy";
+
+/// `session/new`, with the memory where Antigravity reads it (`agyMemoryMeta`).
+fn session_new(cwd: &Path, memory: &str) -> Value {
+    let mut params = json!({"cwd":cwd,"mcpServers":[]});
+    if !memory.is_empty() {
+        params["_meta"] = json!({"antigravity":{"systemPrompt":{"append":memory}}});
+    }
+    params
+}
 
 /// What this client serves, in Node's protocol-1 shape (`clientCapabilitiesFor`) without what the
 /// Rust chat cannot answer yet: forms (`elicitation`), compaction, JetBrains AIR tasks and
@@ -596,7 +605,8 @@ impl NativeChat {
         let db = self.db.clone();
         let workspace = self.workspace.clone();
         let config_id = start.agent_config_id.clone();
-        let (cwd, root, overlay) = tokio::task::spawn_blocking(move || {
+        let app_home = self.app_home.clone();
+        let (cwd, root, overlay, memory) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let path: String = host
                 .query_row(
@@ -625,7 +635,27 @@ impl NativeChat {
                 .map(|id| crate::procedures::agent_configs::antigravity_chat_env(&host, id))
                 .transpose()?
                 .unwrap_or_default();
-            Ok::<_, anyhow::Error>((cwd, root, overlay))
+            // The memory each chat starts with (D-89), read as Node's `memoryPromptFor` reads it:
+            // what cannot be read leaves the chat without memory, not without a start.
+            let project = host.query_row(
+                "select project_id from workspaces where id = ?1",
+                [&workspace],
+                |row| row.get::<_, Option<String>>(0),
+            );
+            let memory = match (app_home, project) {
+                (None, _) => String::new(),
+                (Some(home), Ok(project)) => {
+                    crate::memory::prompt_block(Path::new(&home), project.as_deref())
+                }
+                (Some(home), Err(rusqlite::Error::QueryReturnedNoRows)) => {
+                    crate::memory::prompt_block(Path::new(&home), None)
+                }
+                (Some(_), Err(error)) => {
+                    eprintln!("[memory] could not read memory for a new chat: {error}");
+                    String::new()
+                }
+            };
+            Ok::<_, anyhow::Error>((cwd, root, overlay, memory))
         })
         .await??;
         let mut cmd = Command::new(&self.command);
@@ -675,7 +705,7 @@ impl NativeChat {
                 .await?;
         }
         let result = acp
-            .request("session/new", json!({"cwd":cwd,"mcpServers":[]}), START)
+            .request("session/new", session_new(&cwd, &memory), START)
             .await?;
         let agent_id = result["sessionId"]
             .as_str()
