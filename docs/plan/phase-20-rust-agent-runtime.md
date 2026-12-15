@@ -281,7 +281,8 @@ mid-turn.
        `forget_rules` checks its lookbehind by hand). What cannot be read leaves the chat
        without memory, as `memoryPromptFor` does. Writes stay with host-service. Not yet: the
        memory on resume, which the Rust chat does not do yet.
-     - [x] Settle Rust turns left running when the host stopped, 2026-12-16 (PR link pending).
+     - [x] Settle Rust turns left running when the host stopped, 2026-12-16
+       ([#333](https://github.com/viko-nexus/organon/pull/333)).
        When the native router starts, each Rust chat that `chat.db` still shows as starting,
        running or awaiting input is settled as Node's `settleAllStranded` settles Node chats:
        running tool calls are canceled, pending approvals go stale, running turns are
