@@ -116,7 +116,8 @@ mid-turn.
        chat that still exists, so a retry of a Node create older than that could start in Rust;
        command IDs are minted per action, so such a retry is not expected. The table exists only
        in the isolated router; the installed app's chat database has none (checked 2026-12-15).
-     - [x] Node create dedupe across a Node restart, 2026-12-15 (PR 4 of 4, link pending). When
+     - [x] Node create dedupe across a Node restart, 2026-12-15
+       ([#321](https://github.com/viko-nexus/organon/pull/321), PR 4 of 4). When
        the native-chat router forwards a chat-v3 `createSession` to Node, it keeps the `sessionId`
        and `epoch` Node returns on that create's `node` receipt, per call of a batch. A retry with
        the same command ID, alone or as a batch of one, is answered from the receipt and does not
