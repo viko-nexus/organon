@@ -2045,3 +2045,30 @@ removing already saved memory or bypassing filters on recall. On authorizes futu
 not retroactive approval of pending entries. Keep existing stored data and the safety gate.
 
 Evidence: owner decision in chat on 2026-12-13 and the [Phase 15 revision](../plan/phase-15-self-learning-memory.md#approved-revision-memory-updates-in-chat).
+
+## D-102 · 2026-12-16 · Rust chats go live per agent, behind a file
+
+New chats run in the Rust host only for the agents named in `~/.organon/rust-chat-on`, read at
+start. No file means none; an empty file means Antigravity. Removing it and restarting sends new
+chats to Node again. Each chat keeps the host that created it (D-95), so chats already in Rust stop
+until the file is back.
+
+An agent goes in the file only after its live check, resume included, and once the gaps its step
+lists in [phase 20](../plan/phase-20-rust-agent-runtime.md#how) are closed. Antigravity is first.
+
+Evidence: owner approval of the cutover plan in chat on 2026-12-16, [#335](https://github.com/viko-nexus/organon/pull/335) and
+[#338](https://github.com/viko-nexus/organon/pull/338).
+
+## D-103 · 2026-12-16 · Every change ends with docs, cleanup and an install
+
+The owner set the order for all further development: update every affected doc, plan and phase; open
+the PR from a branch; merge; delete logs, caches and old bundles that are safe to delete, to keep
+disk space free; build; install. This is standing authorization to merge, build and install, so
+none of them needs a separate yes.
+
+The safety gates stay. An install still waits for the owner at the Mac, idle chats, no busy
+terminal, a verified candidate and a rollback bundle ([build runbook](../tech/build.md#installation-gate)).
+Turning on a switch, such as D-102's, is a separate decision. Cleanup never takes chat or memory
+data, unpushed work, or LM Studio and its models.
+
+Evidence: owner instruction in chat on 2026-12-16.

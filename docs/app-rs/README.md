@@ -2,7 +2,7 @@
 
 Docs for the [Organon Rust host](../../app-rs/README.md). It replaces host-service in place
 ([phase 13](../plan/phase-13-rust-host-cleanup.md)); the [agent runtime migration](../plan/phase-20-rust-agent-runtime.md)
-moves chat reads before it moves agent processes. Electron and React stay in `app/`.
+moved chat reads first; agent processes run in Rust behind `~/.organon/rust-chat-on`, off by default. Electron and React stay in `app/`.
 
 | Doc | What it holds |
 |---|---|

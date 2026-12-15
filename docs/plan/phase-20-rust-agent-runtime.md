@@ -1,10 +1,18 @@
 # Phase 20 · The agent runtime moves to the Rust host
 
-**Status (2026-12-12): [ACP spike](https://github.com/viko-nexus/organon/pull/276) done;
-[read side](https://github.com/viko-nexus/organon/pull/277) installed and
-[verified](https://github.com/viko-nexus/organon/pull/279). The Step 3
-[isolated child-environment build](https://github.com/viko-nexus/organon/pull/300) is
-[installed and recorded](https://github.com/viko-nexus/organon/pull/301); production chat still runs in Node.**
+**Status (2026-12-16):** the Rust host can run Antigravity, OpenCode, Claude, Codex and Pi chats:
+create, prompt, queue, approvals, resume, attachments and retention. All of it is behind
+`~/.organon/rust-chat-on`, which does not exist, so **production chat still runs in Node**.
+
+| Step | State |
+|---|---|
+| 1 Spike, 2 read side | Done 2026-12-12, read side installed |
+| 3 Native agents | Antigravity and OpenCode done; Gemini deferred; switch installed, off |
+| 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338)); Claude verified live, Codex and Pi not |
+| 5 Usage limits and handoffs | Not started |
+| 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
+| 6a Agents and roles in chats, 7 `chat-v3` retires | Not started |
+
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
 host, for every chat, on screen or not (option A of 2026-12-12).
@@ -183,7 +191,7 @@ mid-turn.
      verified at 22:19 WITA. Both bundle hashes matched, the signature passed, and the desktop API
      and Rust chat list returned HTTP 200. The installed UI was not checked. The previous bundle is
      kept for rollback.
-   - [ ] Reuse Antigravity environment and agent settings, preserve approvals, and connect the
+   - [x] Reuse Antigravity environment and agent settings, preserve approvals, and connect the
      journal to the ACP process and live stream. Fall back only before a Rust session is
      accepted; never retry a Rust-owned mutation on Node.
      A gap review on 2026-12-15 found that the desktop's create always falls back to Node, since
@@ -337,9 +345,9 @@ mid-turn.
      cancelled after 3 s settled `interrupted`. Direct probes cancelled during thinking and
      during text and got `cancelled` at once; one earlier probe that cancelled at a fixed 6 s
      got no answer within 60 s, with a reader that may have blocked, so that run proves
-     nothing either way. Resume is not checked: the Rust chat does not resume any agent yet
-     (step 6). OpenCode is not installed on this Mac, so production keeps it on Node. The
-     version floor Node checks (`resolveAgentCli`) is for the production wiring in the cutover.
+     nothing either way. Resume passed later, in step 6
+     ([#337](https://github.com/viko-nexus/organon/pull/337)). OpenCode
+     is not installed on this Mac, so production keeps it on Node.
    - [ ] **Production cutover behind a switch** (owner approved the plan 2026-12-16).
      - [x] Wiring, switch off by default, 2026-12-16
        ([#335](https://github.com/viko-nexus/organon/pull/335)). The installed front

@@ -10,7 +10,7 @@ Every plan in this folder is a numbered phase, in the order it was or will be de
 now runs in place behind the front door ([Rust host docs](../app-rs/README.md); Milestone A trial
 2026-11-24 to 2026-11-26: [passed](../app-rs/milestone-a.md#verdict-passed-2026-11-26)).
 
-Review dated 2026-12-12. `[x]` closes an item in this roadmap: shipped, moved, superseded, or archived,
+Review dated 2026-12-12; phase 20 updated 2026-12-16. `[x]` closes an item in this roadmap: shipped, moved, superseded, or archived,
 as indicated. It does not certify implementation or live acceptance for a moved or archived item.
 `[ ]` remains open, including deferred work. See [D-100](../product/decisions.md#d-100--2026-12-12--one-active-home-for-each-roadmap-item).
 
@@ -27,16 +27,15 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       migration move to phase 20. [Chat profile binding](phase-19-openbot-agents-and-fallback.md#c-skills)
       is the groundwork for skills; skill storage, discovery, and learning remain).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
-      (D-95; steps 1 and 2 done 2026-12-12, [#277](https://github.com/viko-nexus/organon/pull/277).
-      Step 3: the Antigravity live gate passed on 2026-12-15, live cancel included
-      ([#317](https://github.com/viko-nexus/organon/pull/317)); every create path has one owner
-      ([#318](https://github.com/viko-nexus/organon/pull/318) to
-      [#322](https://github.com/viko-nexus/organon/pull/322)); native chats got the idle turn
-      limit, Node's launch env, the desktop's create fields, mode and model state, tool calls,
-      thoughts, plans and notices ([#323](https://github.com/viko-nexus/organon/pull/323) to
-      [#328](https://github.com/viko-nexus/organon/pull/328)), all in the isolated router. Open:
-      prompt queue, memory and error detail, stranded turns, OpenCode, the production cutover,
-      and steps 4 to 7. Production still uses Node).
+      (D-95). State on 2026-12-16; details and evidence are in the phase file.
+      - Done: steps 1 and 2. Step 3 for Antigravity and OpenCode ([#317](https://github.com/viko-nexus/organon/pull/317) to
+        [#335](https://github.com/viko-nexus/organon/pull/335)), installed with its switch off ([#336](https://github.com/viko-nexus/organon/pull/336)).
+      - In the host, mostly done: step 6, resume, attachments and retention ([#337](https://github.com/viko-nexus/organon/pull/337));
+        step 4, Claude, Codex and Pi through their translators ([#338](https://github.com/viko-nexus/organon/pull/338)).
+      - Open: turning Antigravity on (subscription and resume check after 2026-12-19), live Codex
+        (its account is limited until 2026-12-22) and Pi, steps 5, 6a and 7, and what step 4 lists
+        before Claude or Codex may run in Rust.
+      - Production chats still run in Node: `~/.organon/rust-chat-on` does not exist.
 
 ### Awaiting verification
 
