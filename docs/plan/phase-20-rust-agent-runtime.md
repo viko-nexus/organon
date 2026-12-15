@@ -272,9 +272,14 @@ mid-turn.
        stderr as `detail`, and `loginCommand: "agy"` for `auth`. Not yet: a failed turn still
        ends the Rust chat (Node keeps it idle unless the agent exited), refusal and usage-limit
        handling, and the error notice Node adds to a failed turn.
-     - [ ] Memory `_meta`: Antigravity reads `_meta.antigravity.systemPrompt.append` on
-       `session/new` (`agyMemoryMeta`); the Rust chat needs the memory prompt block, with its
-       threat scan, to send it.
+     - [x] Memory `_meta`, 2026-12-15 (PR link pending). A Rust chat starts with the owner's
+       memory (D-89) as Node's does: `session/new` carries
+       `_meta.antigravity.systemPrompt.append` with the same block `promptBlock` builds
+       (global, then the workspace's project), read from `<app home>/memory` at each start.
+       Entries pass the same safety gate (`threat-patterns.ts`, ported with Node's tests;
+       `forget_rules` checks its lookbehind by hand). What cannot be read leaves the chat
+       without memory, as `memoryPromptFor` does. Writes stay with host-service. Not yet: the
+       memory on resume, which the Rust chat does not do yet.
      - [ ] Settle Rust turns left running when the host stopped.
    - [x] Verify the isolated front-door path, 2026-12-12 ([#288](https://github.com/viko-nexus/organon/pull/288)).
      The fixture passed two prompts, reconnect from a durable cursor, cancel, close, duplicate
