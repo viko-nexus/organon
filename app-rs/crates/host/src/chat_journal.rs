@@ -79,6 +79,14 @@ impl ChatJournal {
         }))
     }
 
+    /// The workspace a Rust chat belongs to.
+    pub(crate) fn scope(&self, id: &str) -> Result<Option<String>> {
+        if !rust_owned(id) {
+            return Ok(None);
+        }
+        Ok(chat_db::read_session_row(&self.0, id)?.map(|row| row.scope_id))
+    }
+
     pub fn create(&mut self, scope: &str, harness: &str, now: i64) -> Result<Session> {
         ensure!(
             !scope.is_empty() && !harness.is_empty(),

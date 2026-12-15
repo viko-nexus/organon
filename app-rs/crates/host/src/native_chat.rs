@@ -25,7 +25,6 @@ use crate::{
 
 pub(crate) struct NativeChat {
     db: PathBuf,
-    pub(crate) workspace: String,
     agents: Vec<NativeAgent>,
     gemini_api_key: Option<std::ffi::OsString>,
     app_home: Option<String>,
@@ -234,6 +233,8 @@ pub struct NativeAgent {
 
 /// What differs between the native agents, as Node's harness entries and launch read them.
 struct Profile {
+    /// The preset whose CLI and version floor it runs (`providers.rs`, `ACP_HARNESSES`).
+    preset: &'static str,
     /// `startModeId`: the mode a chat that asks for none starts in.
     start_mode: Option<&'static str>,
     /// What signs the agent in again (`agentLogin.ts`), given with an `auth` failure.
@@ -247,12 +248,14 @@ struct Profile {
 fn profile(harness: &str) -> Option<Profile> {
     match harness {
         "agy-acp" => Some(Profile {
+            preset: "agy",
             start_mode: Some(START_MODE),
             login: "agy",
             memory: true,
             configs: true,
         }),
         "opencode-acp" => Some(Profile {
+            preset: "opencode",
             start_mode: None,
             login: "opencode auth login",
             memory: false,
@@ -430,6 +433,8 @@ fn set_launch_env(
 #[derive(Clone, Default)]
 pub(crate) struct Start {
     pub(crate) harness: String,
+    /// The registered workspace the chat runs in; one this host does not know goes to Node.
+    pub(crate) workspace: String,
     pub(crate) agent_config_id: Option<String>,
     pub(crate) agent_profile_id: Option<String>,
     pub(crate) terminal_id: Option<String>,
@@ -480,6 +485,7 @@ impl Start {
         (known && profile_shape && remember).then_some(())?;
         Some(Self {
             harness: text("harness")??,
+            workspace: text("workspaceId")??,
             agent_config_id: text("agentConfigId")?,
             agent_profile_id: profile,
             terminal_id: text("terminalId")?,
@@ -518,20 +524,27 @@ pub(crate) struct Launched {
 impl NativeChat {
     pub(crate) fn new(
         db: PathBuf,
-        workspace: String,
         agents: Vec<NativeAgent>,
         gemini_api_key: Option<std::ffi::OsString>,
         app_home: Option<String>,
     ) -> Self {
         Self {
             db,
-            workspace,
             agents,
             gemini_api_key,
             app_home,
             creates: Mutex::default(),
             sessions: Mutex::default(),
         }
+    }
+
+    /// The workspace a Rust chat runs in, for a call that names one.
+    pub(crate) async fn workspace_of(&self, id: &str) -> Option<String> {
+        let id = id.to_owned();
+        write(self.db.clone(), move |journal| journal.scope(&id))
+            .await
+            .ok()
+            .flatten()
     }
 
     /// Whether this router starts chats for `harness`.
@@ -600,7 +613,7 @@ impl NativeChat {
             .await?;
             return Ok(None);
         };
-        let workspace = self.workspace.clone();
+        let workspace = start.workspace.clone();
         let id = agent_id.clone();
         let session = write(self.db.clone(), move |journal| {
             journal
@@ -662,7 +675,7 @@ impl NativeChat {
             .as_ref()
             .filter(|_| agent.harness == "agy-acp");
         let db = self.db.clone();
-        let workspace = self.workspace.clone();
+        let workspace = start.workspace.clone();
         let config_id = start.agent_config_id.clone();
         let app_home = self.app_home.clone().filter(|_| profile.memory);
         let (cwd, root, overlay, memory) = tokio::task::spawn_blocking(move || {
@@ -717,14 +730,26 @@ impl NativeChat {
             Ok::<_, anyhow::Error>((cwd, root, overlay, memory))
         })
         .await??;
-        let mut cmd = Command::new(&agent.command);
+        let base = crate::git_env::tool_env().await;
+        // A bare name is resolved as Node resolves it, at its version floor; a path runs as is.
+        let command = if agent.command.is_absolute() {
+            agent.command.clone()
+        } else {
+            crate::procedures::providers::resolve_agent_cli(
+                profile.preset,
+                self.app_home.as_deref(),
+                &base,
+            )
+            .await?
+        };
+        let mut cmd = Command::new(&command);
         cmd.args(&agent.args).current_dir(&cwd);
         let (organization, node_env) = (
             std::env::var("ORGANIZATION_ID").ok(),
             std::env::var("NODE_ENV").ok(),
         );
         let paths = LaunchPaths {
-            workspace: &self.workspace,
+            workspace: &start.workspace,
             cwd: &cwd,
             root: &root,
             app_home: self.app_home.as_deref(),
@@ -741,7 +766,7 @@ impl NativeChat {
             .into_iter()
             .filter_map(|(key, value)| Some((key, value.as_str()?.to_owned())))
             .collect();
-        set_launch_env(&mut cmd, crate::git_env::tool_env().await, &paths, overlay);
+        set_launch_env(&mut cmd, base, &paths, overlay);
         if let Some(key) = api_key {
             cmd.env("GEMINI_API_KEY", key);
         }
