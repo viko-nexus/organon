@@ -323,7 +323,7 @@ mid-turn.
      Production launch parity, full approval parity, and direct CLI/pane-close routing remain
      open; the desktop still uses the Node runtime.
    - [x] **OpenCode:** verify its ACP launch, turns, approval, resume, and fallback before enabling it,
-     2026-12-16 (PR link pending). The native router now takes a list of agents, each with
+     2026-12-16 ([#334](https://github.com/viko-nexus/organon/pull/334)). The native router now takes a list of agents, each with
      Node's harness entry: Antigravity keeps its `accept-edits` start mode, memory `_meta`,
      saved configurations and API-key test path; OpenCode (`opencode acp`, Node's floor 1.15.5)
      starts with no start mode and no memory, as in Node, and its login is `opencode auth login`.
