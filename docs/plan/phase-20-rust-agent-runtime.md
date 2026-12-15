@@ -397,13 +397,13 @@ mid-turn.
      Node.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
-   - [x] Usage limits and failed turns, as Node has them, 2026-12-16 (PR link pending). A limit is
+   - [x] Usage limits and failed turns, as Node has them, 2026-12-16 ([#339](https://github.com/viko-nexus/organon/pull/339)). A limit is
      read from Claude's rate-limit report, the reply, or the error, and shown with its reset time
      and model. What waits in the queue stays until the person resumes it, or 30 seconds after the
      reset when they asked for that. A turn the agent answered with an error no longer ends the
      chat; a refusal ends the turn with a notice. The turn shows its tokens, context use and cost.
      Codex's real refusal on this Mac is recognised as a usage limit.
-   - [x] Found on the way, 2026-12-16 (PR link pending): chat titles, the `/` command menu, the pane a
+   - [x] Found on the way, 2026-12-16 ([#339](https://github.com/viko-nexus/organon/pull/339)): chat titles, the `/` command menu, the pane a
      running chat is in, and `getQueue`, which an account switch needs to keep waiting prompts.
    - [ ] The move to another provider runs in the host, for every chat, on screen or not (D-91): the
      agent's backup order, holds, one rerun per message and entry, the handoff with the work so far,
