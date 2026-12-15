@@ -91,7 +91,7 @@ mid-turn.
      dedupe still cannot prevent a second Node session after a Node restart. Define receipt
      retention and recovery for unresolved creates before enabling production. No production
      session uses the Rust writer yet.
-     - [x] Host tRPC by owner, 2026-12-15 (PR 1 of 4, link added on merge). In the native-chat
+     - [x] Host tRPC by owner, 2026-12-15 ([#318](https://github.com/viko-nexus/organon/pull/318), PR 1 of 4). In the native-chat
        router, a `/trpc` call whose query or body carries a Rust-owned chat ID, under any field,
        repeated query key or encoding, never reaches Node. A single authenticated `sessions.send`
        or `sessions.close` (the CLI) runs in Rust; anything else, including a mixed batch, gets a
