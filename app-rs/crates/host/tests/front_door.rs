@@ -1365,8 +1365,8 @@ read -r _ || true
     }
     let t2 = events(&chat)
         .into_iter()
-        .filter(|e| e["item"]["id"] == "t2")
-        .last()
+        .rev()
+        .find(|e| e["item"]["id"] == "t2")
         .unwrap();
     assert_eq!(t2["item"]["status"], "canceled");
     assert!(t2["item"]["completedAtMs"].is_number());
