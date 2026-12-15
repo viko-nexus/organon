@@ -27,13 +27,16 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       migration move to phase 20. [Chat profile binding](phase-19-openbot-agents-and-fallback.md#c-skills)
       is the groundwork for skills; skill storage, discovery, and learning remain).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
-      (D-95; step 1 spike done 2026-12-12, D-99; step 2 installed and verified 2026-12-12,
-      [#277](https://github.com/viko-nexus/organon/pull/277); isolated Antigravity launch progress
-      installed through [#310](https://github.com/viko-nexus/organon/pull/310). The isolated
-      [Antigravity API-key smoke](phase-20-rust-agent-runtime.md#antigravity-verification-without-blocking-on-quota)
-      passed two turns and reconnect on 2026-12-13. Pre-ownership fallback passed with an isolated
-      instance of the installed Node host. Live cancel remains open, and subscription-only
-      verification is deferred. Production still uses Node).
+      (D-95; steps 1 and 2 done 2026-12-12, [#277](https://github.com/viko-nexus/organon/pull/277).
+      Step 3: the Antigravity live gate passed on 2026-12-15, live cancel included
+      ([#317](https://github.com/viko-nexus/organon/pull/317)); every create path has one owner
+      ([#318](https://github.com/viko-nexus/organon/pull/318) to
+      [#322](https://github.com/viko-nexus/organon/pull/322)); native chats got the idle turn
+      limit, Node's launch env, the desktop's create fields, mode and model state, tool calls,
+      thoughts, plans and notices ([#323](https://github.com/viko-nexus/organon/pull/323) to
+      [#328](https://github.com/viko-nexus/organon/pull/328)), all in the isolated router. Open:
+      prompt queue, memory and error detail, stranded turns, OpenCode, the production cutover,
+      and steps 4 to 7. Production still uses Node).
 
 ### Awaiting verification
 
