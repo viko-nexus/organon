@@ -199,7 +199,7 @@ mid-turn.
        unanswered approval now holds the turn until the 24-hour prompt bound, as a person may be
        away. Not verified: an agent that dies during an approval while a child of it keeps its
        stdout open would also wait that long.
-     - [x] Launch environment as Node builds it, 2026-12-15 (link pending). The Antigravity child
+     - [x] Launch environment as Node builds it, 2026-12-15 ([#324](https://github.com/viko-nexus/organon/pull/324)). The Antigravity child
        now starts from the login shell's environment (`git_env::tool_env`, the same snapshot the
        host's git and `gh` use), without host-service's runtime keys and auth secrets, the host's
        private values (`HOST_SERVICE_SECRET`, `AUTH_TOKEN`, `BROWSER_BRIDGE_SECRET`) and ambient
