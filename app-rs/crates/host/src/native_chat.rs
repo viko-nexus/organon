@@ -138,7 +138,7 @@ impl NativeChat {
     pub(crate) async fn reserve_node_creates(&self, command_ids: Vec<String>) -> Result<()> {
         let _serial = self.creates.lock().await;
         write(self.db.clone(), move |journal| {
-            journal.reserve_node_creates(&command_ids)
+            journal.reserve_node_creates(&command_ids, now())
         })
         .await
     }
@@ -160,7 +160,7 @@ impl NativeChat {
         let _serial = self.creates.lock().await;
         let lookup = command_id.clone();
         match write(self.db.clone(), move |journal| {
-            journal.claim_create(&lookup)
+            journal.claim_create(&lookup, now())
         })
         .await?
         {

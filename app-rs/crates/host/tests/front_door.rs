@@ -844,7 +844,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"configId":"m
 }
 
 #[tokio::test]
-async fn missing_native_worktree_falls_back_without_starting_a_child() {
+async fn missing_native_worktree_falls_back_and_stale_creates_recover() {
     use organon_next_host::front_door::router_with_native_chat;
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
@@ -952,11 +952,57 @@ async fn missing_native_worktree_falls_back_without_starting_a_child() {
         .unwrap();
     assert_eq!(owned, 0);
 
+    // A create still pending within the launch window may belong to a live launch, even of
+    // another host instance on this database, so a retry is refused.
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64;
+    let live_id = "32345678-1234-4234-8234-123456789abc";
+    chat.execute(
+        "insert into rust_chat_create_receipts (command_id, owner, created_at) values (?1, 'pending', ?2)",
+        rusqlite::params![live_id, now - 60_000],
+    )
+    .unwrap();
+    for paths in ["createSession", "closeSession,createSession?batch=1"] {
+        let body = if paths.contains(',') {
+            json!({"0":{"sessionId":"node"},"1":{"harness":"agy-acp","workspaceId":"fixture","commandId":live_id}})
+        } else {
+            json!({"harness":"agy-acp","workspaceId":"fixture","commandId":live_id})
+        };
+        let response = client
+            .post(format!("http://{restarted}/chat-v3/trpc/{paths}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(body.to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::CONFLICT, "{paths}");
+    }
+    assert!(!dir.path().join("launched").exists());
+    // Pending past the launch window wrote no chat, so its retry starts over: the launch runs
+    // again, this fixture child is no ACP agent, so it goes to Node and the receipt says so.
     let pending_id = "22345678-1234-4234-8234-123456789abc";
     chat.execute(
-        "insert into rust_chat_create_receipts (command_id, owner) values (?1, 'pending')",
-        [pending_id],
+        "insert into rust_chat_create_receipts (command_id, owner, created_at) values (?1, 'pending', ?2)",
+        rusqlite::params![pending_id, now - 10 * 60 * 1000 - 1],
     )
+    .unwrap();
+    // Retention: an old Node receipt and an old Rust receipt whose chat is gone are dropped; an
+    // old Rust receipt whose chat still exists stays, and so does a recent Node receipt.
+    let week = 7 * 24 * 60 * 60 * 1000;
+    chat.execute_batch(&format!(
+        "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at, closed_at)
+           values ('rust:42345678-1234-4234-8234-123456789abc', 'fixture', 'agy-acp', 'e', 'idle', 0, null);
+         insert into rust_chat_create_receipts (command_id, owner, session_id, epoch, created_at) values
+           ('old-node', 'node', null, null, {old}),
+           ('recent-node', 'node', null, null, {recent}),
+           ('old-rust-gone', 'rust', 'rust:52345678-1234-4234-8234-123456789abc', 'e', {old}),
+           ('old-rust-live', 'rust', 'rust:42345678-1234-4234-8234-123456789abc', 'e', {old});",
+        old = now - week - 1,
+        recent = now - week + 60_000,
+    ))
     .unwrap();
     let response = client
         .post(format!("http://{restarted}/chat-v3/trpc/createSession"))
@@ -968,8 +1014,19 @@ async fn missing_native_worktree_falls_back_without_starting_a_child() {
         .send()
         .await
         .unwrap();
-    assert_eq!(response.status(), StatusCode::CONFLICT);
-    assert!(!dir.path().join("launched").exists());
+    assert_eq!(response.status(), StatusCode::IM_A_TEAPOT);
+    assert!(dir.path().join("launched").exists());
+    let receipts: Vec<(String, String)> = chat
+        .prepare("select command_id, owner from rust_chat_create_receipts order by command_id")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    let kept: Vec<&str> = receipts.iter().map(|(id, _)| id.as_str()).collect();
+    assert!(kept.contains(&"old-rust-live") && kept.contains(&"recent-node"));
+    assert!(!kept.contains(&"old-node") && !kept.contains(&"old-rust-gone"));
+    assert!(receipts.contains(&(pending_id.to_owned(), "node".to_owned())));
 }
 
 #[tokio::test]
