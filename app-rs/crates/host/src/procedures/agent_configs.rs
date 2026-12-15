@@ -135,24 +135,40 @@ pub(super) fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Ro
     .optional()
 }
 
-// shortcut: resolve only exact, standalone Antigravity configs until native chat supports preset aliases and roles.
-pub(crate) fn antigravity_chat_env(
+/// `configEnv`: the env a saved configuration adds to a chat with the agent of `preset`.
+// shortcut: a role, or a Claude gateway (its model list and Keychain key), is refused, so its
+// chat stays with Node; step 6a brings roles.
+pub(crate) fn chat_env(
     conn: &Connection,
     id: &str,
+    preset: &str,
 ) -> anyhow::Result<Map<String, Value>> {
-    let config = get_row(conn, id)?.filter(|row| row.preset_id == "agy" && row.parent().is_none());
-    let config = config.ok_or_else(|| anyhow::anyhow!("Not a saved Antigravity configuration"))?;
-    let program = config
-        .command
-        .split_whitespace()
-        .next()
-        .and_then(|command| command.rsplit(['/', '\\']).next())
-        .unwrap_or_default();
+    let config = get_row(conn, id)?.filter(|row| {
+        // `chatLaunchPresetId`: a custom provider is the CLI its command runs.
+        let program = row
+            .command
+            .split_whitespace()
+            .next()
+            .and_then(|command| command.rsplit(['/', '\\']).next())
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        let program = program.strip_suffix(".exe").unwrap_or(&program);
+        let runs = if program == "omp" {
+            "omp"
+        } else if row.preset_id.starts_with("custom") && matches!(program, "claude" | "codex") {
+            program
+        } else {
+            &row.preset_id
+        };
+        runs == preset && row.parent().is_none()
+    });
+    let config = config.ok_or_else(|| anyhow::anyhow!("Not a saved {preset} configuration"))?;
+    let env = parse_env(&config.env_json)?;
     anyhow::ensure!(
-        !program.eq_ignore_ascii_case("omp") && !program.eq_ignore_ascii_case("omp.exe"),
-        "Not a saved Antigravity configuration"
+        !env.contains_key("ANTHROPIC_BASE_URL") && !env.contains_key("ORGANON_PROVIDER_KEY"),
+        "A gateway configuration is not supported in this host"
     );
-    Ok(parse_env(&config.env_json)?)
+    Ok(env)
 }
 
 /// `disabledRoleKeys`.

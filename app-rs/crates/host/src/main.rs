@@ -59,6 +59,42 @@ async fn run(args: Vec<String>) -> Result<()> {
 
 const NATIVE_CHAT_SWITCH: &str = "rust-chat-on";
 
+/// The agents whose new chats run in this host instead of host-service. None unless the owner
+/// created `<app home>/rust-chat-on`, read at start. An empty file means Antigravity; otherwise
+/// it names the agents: `agy`, `opencode`, `claude`, `codex`, `pi`. The desktop says where its
+/// Node and the translators for Claude, Codex and pi are.
+fn native_agents(ctx: &procedures::Ctx) -> Vec<organon_next_host::NativeAgent> {
+    let Some(file) = ctx
+        .app_home()
+        .map(|home| Path::new(&home).join(NATIVE_CHAT_SWITCH))
+        .filter(|file| file.is_file())
+    else {
+        return Vec::new();
+    };
+    let named = match std::fs::read_to_string(&file) {
+        Ok(named) if named.trim().is_empty() => "agy".to_owned(),
+        Ok(named) => named,
+        Err(error) => {
+            eprintln!("[front-door] could not read {NATIVE_CHAT_SWITCH}: {error}");
+            return Vec::new();
+        }
+    };
+    let node = env("ORGANON_NEXT_NODE").map(PathBuf::from);
+    let modules = env("ORGANON_NEXT_NODE_MODULES").map(PathBuf::from);
+    let translators = node.as_deref().zip(modules.as_deref());
+    named
+        .split(|c: char| c.is_whitespace() || c == ',')
+        .filter(|preset| !preset.is_empty())
+        .filter_map(|preset| {
+            let agent = organon_next_host::NativeAgent::for_preset(preset, translators);
+            if agent.is_none() {
+                eprintln!("[front-door] {NATIVE_CHAT_SWITCH}: cannot run {preset:?} here");
+            }
+            agent
+        })
+        .collect()
+}
+
 /// The front door. The original host-service runs at `ORGANON_NEXT_UPSTREAM` with the same secret.
 async fn serve() -> Result<()> {
     let upstream = env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
@@ -86,28 +122,21 @@ async fn serve() -> Result<()> {
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
     // In the background: the desktop waits only 10 s for the front door to answer.
     tokio::spawn(migrate_host_db());
-    // Off unless the owner turns it on (phase 20 step 3e): `<app home>/rust-chat-on`, read at
-    // start, makes new Antigravity chats run here instead of in host-service.
-    let native_chat = ctx.app_home().is_some_and(|home| {
-        std::path::Path::new(&home)
-            .join(NATIVE_CHAT_SWITCH)
-            .is_file()
-    });
+    let native_agents = native_agents(&ctx);
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
     watch_parent(env("HOST_PARENT_PID").as_deref());
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);
-    let app = if native_chat {
-        println!("[front-door] new Antigravity chats run in this host ({NATIVE_CHAT_SWITCH})");
-        let agy = organon_next_host::NativeAgent {
-            harness: "agy-acp".into(),
-            command: "agy".into(),
-            args: vec!["acp".into()],
-        };
-        front_door::router_with_native_agents(door, vec![agy], None)
-    } else {
+    let app = if native_agents.is_empty() {
         front_door::router(door)
+    } else {
+        let harnesses: Vec<&str> = native_agents.iter().map(|a| a.harness.as_str()).collect();
+        println!(
+            "[front-door] new chats run in this host for {} ({NATIVE_CHAT_SWITCH})",
+            harnesses.join(", ")
+        );
+        front_door::router_with_native_agents(door, native_agents, None)
     };
     axum::serve(listener, app)
         .with_graceful_shutdown(stopped())

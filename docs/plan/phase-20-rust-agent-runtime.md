@@ -365,6 +365,24 @@ mid-turn.
      was rejected for the available account. Keep existing routing for this CLI. Reopen its
      native cutover only with a supported account; this is not the Antigravity Gemini API-key path.
 4. [ ] **Claude, Codex and Pi** through their translators.
+   - [x] Launch and chat, switch off by default, 2026-12-16 (PR link pending). The Rust host starts
+     each npm translator with Electron's own Node, whose path and `node_modules` the desktop now
+     passes, and gives it the CLI's path, the account chosen in Usage (or a saved configuration's
+     own), and the owner's instructions and memory where the agent reads them. Chats start in the
+     agent's full-access mode, as in Node. Several permission requests can wait at once; a second
+     one used to be cancelled. An auth failure names the sign-in command for the chat's account.
+   - [x] `~/.organon/rust-chat-on` now names the agents that run in Rust (`agy`, `opencode`,
+     `claude`, `codex`, `pi`). An empty file still means Antigravity only.
+   - [x] Claude verified live, 2026-12-16: through the installed app's Node and translator, on this
+     Mac's login, Haiku named a code word after a restart (25.7 s).
+   - [ ] Codex verified live. On 2026-12-16 it launched, opened a session and took the prompt, then
+     answered that the account's usage limit lasts until 2026-12-22 01:52. The chat shows that text.
+   - [ ] Pi verified live. `pi` is not installed on this Mac.
+   - [ ] Before Claude or Codex go on the switch, what Node still does for them and Rust does not:
+     questions with a form (`elicitation`, so Claude asks in text), sub-agent and background-task
+     views, steering a running turn, rewind and fork, turn checkpoints, the account shown on the
+     chat, and usage limits (step 5). Roles and gateway configurations such as 9Router stay with
+     Node.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**

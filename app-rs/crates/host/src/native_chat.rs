@@ -220,6 +220,7 @@ enum Work {
 }
 
 const START: Duration = Duration::from_secs(15);
+const TRANSLATED_START: Duration = Duration::from_secs(60);
 /// A turn fails after this long with no word from the agent. A turn that keeps streaming runs on,
 /// and a wait for a person's approval does not count.
 const IDLE: Duration = Duration::from_secs(120);
@@ -232,51 +233,159 @@ const MAX_TEXT: usize = 1024 * 1024;
 #[derive(Clone, Debug)]
 pub struct NativeAgent {
     pub harness: String,
+    /// The agent's CLI: a bare name is looked up as Node does, a path runs as is.
     pub command: PathBuf,
     pub args: Vec<String>,
+    /// For an agent whose CLI does not speak ACP itself.
+    pub translator: Option<Translator>,
+}
+
+/// An npm package that speaks ACP for a CLI: `node entry`, with the CLI's path in its env.
+#[derive(Clone, Debug)]
+pub struct Translator {
+    pub node: PathBuf,
+    pub entry: PathBuf,
+}
+
+impl NativeAgent {
+    /// The agent of `preset` (`agy`, `opencode`, `claude`, `codex`, `pi`). `translators` is the
+    /// Node to run them with and the `node_modules` they are in.
+    pub fn for_preset(preset: &str, translators: Option<(&Path, &Path)>) -> Option<Self> {
+        let (harness, args, package) = match preset {
+            "agy" => ("agy-acp", vec!["acp".to_owned()], None),
+            "opencode" => ("opencode-acp", vec!["acp".to_owned()], None),
+            "claude" => (
+                "claude-acp",
+                vec![],
+                Some("@agentclientprotocol/claude-agent-acp"),
+            ),
+            "codex" => ("codex-acp", vec![], Some("@agentclientprotocol/codex-acp")),
+            "pi" => ("pi-acp", vec![], Some("pi-acp")),
+            _ => return None,
+        };
+        let translator = match (package, translators) {
+            (None, _) => None,
+            (Some(package), Some((node, modules))) => Some(Translator {
+                node: node.to_owned(),
+                entry: modules.join(package).join("dist/index.js"),
+            }),
+            (Some(_), None) => return None,
+        };
+        Some(Self {
+            harness: harness.into(),
+            command: preset.into(),
+            args,
+            translator,
+        })
+    }
+}
+
+/// How an agent takes the owner's memory and instructions when a chat starts.
+#[derive(Clone, Copy, PartialEq)]
+enum Briefing {
+    /// `agyMemoryMeta`: memory in `_meta.antigravity.systemPrompt.append`.
+    Antigravity,
+    /// `claudeInstructionsMeta`: instructions and memory in `_meta.systemPrompt.append`.
+    Claude,
+    /// `codexMemoryEnv`: memory in `CODEX_CONFIG`.
+    Codex,
+    None,
 }
 
 /// What differs between the native agents, as Node's harness entries and launch read them.
 struct Profile {
     /// The preset whose CLI and version floor it runs (`providers.rs`, `ACP_HARNESSES`).
     preset: &'static str,
-    /// `startModeId`: the mode a chat that asks for none starts in.
+    /// `fullAccessModeId` or `startModeId`: the mode a chat that asks for none starts in.
     start_mode: Option<&'static str>,
-    /// What signs the agent in again (`agentLogin.ts`), given with an `auth` failure.
-    login: &'static str,
-    /// Whether the memory goes on `session/new` (`agyMemoryMeta`); Node gives OpenCode none.
-    memory: bool,
-    /// Whether a saved agent configuration's env applies; one for another agent goes to Node.
-    configs: bool,
+    /// What signs the agent in again (`agentLogin.ts`) and the folder that login is kept in,
+    /// given with an `auth` failure.
+    login: Option<(&'static str, Option<&'static str>)>,
+    context: Briefing,
+    /// `executableEnv`: where the translator reads the CLI's path.
+    executable_env: Option<&'static str>,
+    /// `adapterEnv`: variables the translator itself reads.
+    adapter_env: &'static [(&'static str, &'static str)],
 }
 
 fn profile(harness: &str) -> Option<Profile> {
-    match harness {
-        "agy-acp" => Some(Profile {
+    let native = Profile {
+        preset: "",
+        start_mode: None,
+        login: None,
+        context: Briefing::None,
+        executable_env: None,
+        adapter_env: &[],
+    };
+    Some(match harness {
+        "agy-acp" => Profile {
             preset: "agy",
             start_mode: Some(START_MODE),
-            login: "agy",
-            memory: true,
-            configs: true,
-        }),
-        "opencode-acp" => Some(Profile {
+            login: Some(("agy", None)),
+            context: Briefing::Antigravity,
+            ..native
+        },
+        "opencode-acp" => Profile {
             preset: "opencode",
-            start_mode: None,
-            login: "opencode auth login",
-            memory: false,
-            configs: false,
-        }),
-        _ => None,
-    }
+            login: Some(("opencode auth login", None)),
+            ..native
+        },
+        "claude-acp" => Profile {
+            preset: "claude",
+            start_mode: Some("bypassPermissions"),
+            login: Some(("claude auth login", Some("CLAUDE_CONFIG_DIR"))),
+            context: Briefing::Claude,
+            executable_env: Some("CLAUDE_CODE_EXECUTABLE"),
+            adapter_env: &[("CLAUDE_AGENT_ACP_PROTOCOL", "v1")],
+        },
+        "codex-acp" => Profile {
+            preset: "codex",
+            start_mode: Some("agent-full-access"),
+            login: Some(("codex login", Some("CODEX_HOME"))),
+            context: Briefing::Codex,
+            executable_env: Some("CODEX_PATH"),
+            ..native
+        },
+        "pi-acp" => Profile {
+            preset: "pi",
+            executable_env: Some("PI_ACP_PI_COMMAND"),
+            ..native
+        },
+        _ => return None,
+    })
 }
 
-/// `session/new`, with the memory where Antigravity reads it (`agyMemoryMeta`).
-fn session_new(cwd: &Path, memory: &str) -> Value {
+/// `session/new`, with the instructions and memory where the agent reads them.
+fn session_new(cwd: &Path, context: Briefing, text: &str) -> Value {
     let mut params = json!({"cwd":cwd,"mcpServers":[]});
-    if !memory.is_empty() {
-        params["_meta"] = json!({"antigravity":{"systemPrompt":{"append":memory}}});
+    match context {
+        Briefing::Antigravity if !text.is_empty() => {
+            params["_meta"] = json!({"antigravity":{"systemPrompt":{"append":text}}});
+        }
+        Briefing::Claude if !text.is_empty() => {
+            params["_meta"] = json!({"systemPrompt":{"append":text}});
+        }
+        _ => {}
     }
     params
+}
+
+/// `getClaudeInstructions`: the owner's text, or the default when none was saved.
+fn claude_instructions(host: &rusqlite::Connection) -> Result<String> {
+    let saved: Option<String> = host
+        .query_row(
+            "select claude_instructions from host_settings where id = 1",
+            [],
+            |row| row.get(0),
+        )
+        .optional()
+        .context("Claude instructions could not be read")?
+        .flatten();
+    Ok(saved
+        .as_deref()
+        .unwrap_or(crate::procedures::settings::DEFAULT_CLAUDE_INSTRUCTIONS)
+        .trim()
+        .to_owned())
 }
 
 /// Opens a stored conversation. The agent replays it as notifications first; the journal already
@@ -412,6 +521,8 @@ struct LaunchPaths<'a> {
     /// This host's `ORGANIZATION_ID` and `NODE_ENV`, as host-service reads its own.
     organization: Option<&'a str>,
     node_env: Option<&'a str>,
+    /// `resolveDefaultAccountTerminalEnv`.
+    accounts: crate::git_env::Env,
 }
 
 /// `buildChatAgentEnv` for a chat that has no terminal yet: the login shell's environment, the
@@ -424,7 +535,7 @@ fn set_launch_env(
     base: crate::git_env::Env,
     paths: &LaunchPaths<'_>,
     overlay: crate::git_env::Env,
-) {
+) -> crate::git_env::Env {
     let mut env: crate::git_env::Env = base.into_iter().filter(|(key, _)| inherited(key)).collect();
     let utf8 = |key: &str| {
         env.get(key)
@@ -458,6 +569,7 @@ fn set_launch_env(
     if let Some(organization) = paths.organization.filter(|id| !id.is_empty()) {
         env.insert("ORGANON_ORGANIZATION_ID".into(), organization.into());
     }
+    env.extend(paths.accounts.clone());
     env.extend(
         overlay
             .into_iter()
@@ -483,7 +595,8 @@ fn set_launch_env(
     {
         env.insert("SSL_CERT_FILE".into(), "/etc/ssl/cert.pem".into());
     }
-    cmd.env_clear().envs(env);
+    cmd.env_clear().envs(&env);
+    env
 }
 
 /// What a create asks of a new chat besides its workspace: the desktop's create fields.
@@ -604,6 +717,8 @@ impl Start {
 /// What a launch settled besides the process: where its picks are remembered, and the mode,
 /// model and options the chat starts with, for its first session event.
 pub(crate) struct Launched {
+    /// What signs this agent in again, on the account it runs on.
+    login: Option<String>,
     /// The agent had no conversation left to open, so it started an empty one.
     pub(crate) lost: bool,
     pub(crate) sending: Sending,
@@ -649,7 +764,8 @@ impl NativeChat {
     }
 
     pub(crate) async fn reserve_node_creates(&self, command_ids: Vec<String>) -> Result<()> {
-        let _serial = self.creates.lock().await;
+        // Not behind `creates`: one transaction settles the receipts, and a Rust agent may take a
+        // minute to start while a chat bound for Node waits.
         write(self.db.clone(), move |journal| {
             journal.reserve_node_creates(&command_ids, now())
         })
@@ -769,6 +885,7 @@ impl NativeChat {
             recv,
             events,
             launched.selection_scope,
+            launched.login,
             launched.sending,
             prompts,
         ));
@@ -935,12 +1052,6 @@ impl NativeChat {
             .find(|agent| agent.harness == start.harness)
             .context("Native chat does not start this agent")?;
         let profile = profile(&agent.harness).context("Native chat does not start this agent")?;
-        // Only Antigravity's saved configurations are read here (`Profile::configs`); a create
-        // naming one for another agent goes to Node, which applies any agent's configuration.
-        ensure!(
-            profile.configs || start.agent_config_id.is_none(),
-            "Native chat does not apply this agent's saved configuration"
-        );
         // The API-key test path is Antigravity's own.
         let api_key = self
             .gemini_api_key
@@ -949,8 +1060,9 @@ impl NativeChat {
         let db = self.db.clone();
         let workspace = start.workspace.clone();
         let config_id = start.agent_config_id.clone();
-        let app_home = self.app_home.clone().filter(|_| profile.memory);
-        let (cwd, root, overlay, memory) = tokio::task::spawn_blocking(move || {
+        let app_home = self.app_home.clone();
+        let (preset, context) = (profile.preset, profile.context);
+        let (cwd, root, overlay, accounts, text) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let path: String = host
                 .query_row(
@@ -976,7 +1088,7 @@ impl NativeChat {
                 .unwrap_or_default();
             let overlay = config_id
                 .as_deref()
-                .map(|id| crate::procedures::agent_configs::antigravity_chat_env(&host, id))
+                .map(|id| crate::procedures::agent_configs::chat_env(&host, id, preset))
                 .transpose()?
                 .unwrap_or_default();
             // The memory each chat starts with (D-89), read as Node's `memoryPromptFor` reads it:
@@ -986,7 +1098,15 @@ impl NativeChat {
                 [&workspace],
                 |row| row.get::<_, Option<String>>(0),
             );
-            let memory = match (app_home, project) {
+            let accounts = match &app_home {
+                Some(home) => crate::default_accounts::env(
+                    Path::new(home),
+                    &host,
+                    &crate::default_accounts::Ambient::of_this_host(),
+                )?,
+                None => crate::git_env::Env::new(),
+            };
+            let memory = match (app_home.filter(|_| context != Briefing::None), project) {
                 (None, _) => String::new(),
                 (Some(home), Ok(project)) => {
                     crate::memory::prompt_block(Path::new(&home), project.as_deref())
@@ -999,7 +1119,16 @@ impl NativeChat {
                     String::new()
                 }
             };
-            Ok::<_, anyhow::Error>((cwd, root, overlay, memory))
+            let text = if context == Briefing::Claude {
+                [claude_instructions(&host)?, memory]
+                    .into_iter()
+                    .filter(|part| !part.is_empty())
+                    .collect::<Vec<_>>()
+                    .join("\n\n")
+            } else {
+                memory
+            };
+            Ok::<_, anyhow::Error>((cwd, root, overlay, accounts, text))
         })
         .await??;
         let base = crate::git_env::tool_env().await;
@@ -1014,7 +1143,14 @@ impl NativeChat {
             )
             .await?
         };
-        let mut cmd = Command::new(&command);
+        let mut cmd = match &agent.translator {
+            Some(translator) => {
+                let mut node = Command::new(&translator.node);
+                node.arg(&translator.entry);
+                node
+            }
+            None => Command::new(&command),
+        };
         cmd.args(&agent.args).current_dir(&cwd);
         let (organization, node_env) = (
             std::env::var("ORGANIZATION_ID").ok(),
@@ -1028,6 +1164,7 @@ impl NativeChat {
             terminal: start.terminal_id.as_deref(),
             organization: organization.as_deref(),
             node_env: node_env.as_deref(),
+            accounts,
         };
         // `chatSelectionScope`: an agent config with its own env keeps its own picks.
         let scope = match &start.agent_config_id {
@@ -1038,7 +1175,27 @@ impl NativeChat {
             .into_iter()
             .filter_map(|(key, value)| Some((key, value.as_str()?.to_owned())))
             .collect();
-        set_launch_env(&mut cmd, base, &paths, overlay);
+        let env = set_launch_env(&mut cmd, base, &paths, overlay);
+        let login = profile.login.map(|(command, folder)| {
+            // Claude Code keys its login on the literal folder, so the launch's own goes with it.
+            match folder.and_then(|key| Some((key, env.get(key).filter(|dir| !dir.is_empty())?))) {
+                Some((key, dir)) => format!("{key}='{}' {command}", dir.replace('\'', "'\\''")),
+                None => command.to_owned(),
+            }
+        });
+        if agent.translator.is_some() {
+            cmd.env("ELECTRON_RUN_AS_NODE", "1")
+                .envs(profile.adapter_env.iter().copied());
+            if let Some(key) = profile.executable_env {
+                cmd.env(key, &command);
+            }
+        }
+        if context == Briefing::Codex && !text.is_empty() {
+            cmd.env(
+                "CODEX_CONFIG",
+                json!({"developer_instructions":text}).to_string(),
+            );
+        }
         if let Some(key) = api_key {
             cmd.env("GEMINI_API_KEY", key);
         }
@@ -1067,7 +1224,7 @@ impl NativeChat {
                     init["agentCapabilities"]["loadSession"] == true,
                     "This agent cannot reopen a conversation"
                 );
-                let mut params = session_new(&cwd, &memory);
+                let mut params = session_new(&cwd, context, &text);
                 params["sessionId"] = json!(resume.native_id);
                 match load_session(&acp, &resume.native_id, params, &mut startup_updates).await {
                     Ok(result) => Some((result, resume.native_id.clone())),
@@ -1082,7 +1239,16 @@ impl NativeChat {
             Some(opened) => opened,
             None => {
                 let result = acp
-                    .request("session/new", session_new(&cwd, &memory), START)
+                    .request(
+                        "session/new",
+                        session_new(&cwd, context, &text),
+                        // A translator starts the CLI only now.
+                        if agent.translator.is_some() {
+                            TRANSLATED_START
+                        } else {
+                            START
+                        },
+                    )
                     .await?;
                 let agent_id = result["sessionId"]
                     .as_str()
@@ -1172,6 +1338,7 @@ impl NativeChat {
         // The desktop offers steer, edit and remove on queued prompts only with this.
         session["queueControls"] = json!(true);
         let launched = Launched {
+            login,
             lost,
             sending: Sending {
                 images: init["agentCapabilities"]["promptCapabilities"]["image"] == true,
@@ -1827,12 +1994,11 @@ async fn run(
     mut commands: mpsc::Receiver<Work>,
     events: broadcast::Sender<Value>,
     scope: String,
+    login: Option<String>,
     sending: Sending,
     mut prompts: Prompts,
 ) {
     let session = Arc::new(session);
-    let harness = scope.split('@').next().unwrap_or_default();
-    let login = profile(harness).map_or("", |profile| profile.login);
     let mut notifications = acp.subscribe();
     acp.enable_permissions();
     let mut failed = false;
@@ -1978,7 +2144,7 @@ async fn run(
             &events,
             &mut prompts,
             IDLE,
-            login,
+            login.as_deref(),
         )
         .await;
         failed = matches!(result.outcome, TextTurnOutcome::Failed(_));
@@ -2040,7 +2206,7 @@ struct TurnResult {
 }
 
 /// A failed turn as Node's `turnError` reports it: the agent's words, why, and its stderr.
-async fn turn_error(acp: &AcpStdio, error: &anyhow::Error, login: &str) -> TurnError {
+async fn turn_error(acp: &AcpStdio, error: &anyhow::Error, login: Option<&str>) -> TurnError {
     // An agent that answered before it exited failed for the reason it gave, as in Node.
     let exited = acp.exited() && error.downcast_ref::<RpcError>().is_none();
     let message = if exited {
@@ -2051,7 +2217,7 @@ async fn turn_error(acp: &AcpStdio, error: &anyhow::Error, login: &str) -> TurnE
     let code = error.downcast_ref::<RpcError>().and_then(|rpc| rpc.code);
     let mut failure = TurnError::new(message, exited, code, acp.turn_stderr().await);
     if failure.kind == "auth" {
-        failure.login_command = Some(login.to_owned());
+        failure.login_command = login.map(str::to_owned);
     }
     failure
 }
@@ -2072,7 +2238,7 @@ async fn drive_turn(
     events: &broadcast::Sender<Value>,
     prompts: &mut Prompts,
     idle: Duration,
-    login: &str,
+    login: Option<&str>,
 ) -> TurnResult {
     let mut stream = TurnStream {
         db,
@@ -2100,7 +2266,8 @@ async fn drive_turn(
     tokio::pin!(request);
     let mut close = None;
     let mut cancel = false;
-    let mut approval: Option<Approval> = None;
+    // Claude asks for parallel tool calls at the same time, so several can wait together.
+    let mut waiting: Vec<Approval> = Vec::new();
     let mut deadline = Box::pin(tokio::time::sleep(idle));
     let outcome = loop {
         tokio::select! {
@@ -2136,18 +2303,18 @@ async fn drive_turn(
                 }
                 match frame {
                     Ok(v) if v["method"]=="session/request_permission" => {
-                        let new = if !cancel && approval.is_none() {Approval::parse(&v,native_id)}else{None};
+                        let new = if !cancel {Approval::parse(&v,native_id)}else{None};
                         if let Some(mut new)=new {
                             let base=new.item["id"].as_str().unwrap_or_default().to_owned();
                             let mut id=base.clone();
                             while stream.approvals.contains(&id) {id=format!("{base}:{}",stream.approvals.len());}
                             stream.approvals.insert(id.clone());
                             new.item["id"]=json!(id);
-                            if new.record(db,session,turn,events).await.is_err() {
+                            if new.record(db,session,turn,events,true).await.is_err() {
                                 let _=acp.answer_permission(&v["id"],None).await;
                                 break Err(anyhow::anyhow!("Permission could not be recorded"));
                             }
-                            approval=Some(new);
+                            waiting.push(new);
                         } else if acp.answer_permission(&v["id"],None).await.is_err() {
                             break Err(anyhow::anyhow!("Permission could not be cancelled"));
                         }
@@ -2183,19 +2350,19 @@ async fn drive_turn(
                     }
                     Some(Work::Cancel{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Turn is not active")));continue;}
                     Some(Work::Approval{id,decision,reply})=>{
-                        let Some(pending)=approval.as_mut().filter(|a|a.item["id"]==id && !cancel) else {
+                        let Some(at)=waiting.iter().position(|a|a.item["id"]==id && !cancel) else {
                             let _=reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));continue;
                         };
-                        let Ok(option)=pending.option(&decision) else {
+                        let Ok(option)=waiting[at].option(&decision) else {
                             let _=reply.send(Err(anyhow::anyhow!("Unknown approval option")));continue;
                         };
-                        let Some(mut pending)=approval.take() else {continue;};
+                        let mut pending=waiting.remove(at);
                         let result = async {
                             acp.answer_permission(&pending.request,option.as_deref()).await?;
                             pending.item["status"]=json!("answered");
                             pending.item["decision"]=decision;
                             pending.item["completedAtMs"]=json!(now());
-                            pending.record(db,session,turn,events).await?;
+                            pending.record(db,session,turn,events,!waiting.is_empty()).await?;
                             Ok(Value::Null)
                         }.await;
                         if result.is_err() {
@@ -2215,7 +2382,7 @@ async fn drive_turn(
                 let result=if send_cancel {
                     cancel=true;
                     deadline.as_mut().reset(tokio::time::Instant::now()+Duration::from_secs(5));
-                    if let Some(pending)=approval.take() {
+                    for pending in std::mem::take(&mut waiting) {
                         let _=pending.stale(db,session,turn,events,acp).await;
                     }
                     acp.notify("session/cancel",json!({"sessionId":native_id})).await
@@ -2224,14 +2391,14 @@ async fn drive_turn(
                 if let Some(response)=response {let _=response.send(result.map(|()|Value::Null));}
                 if !ok {break Err(anyhow::anyhow!("Native ACP cancellation failed"));}
             }
-            _=&mut deadline, if approval.is_none() || cancel =>break Err(anyhow::anyhow!("Native ACP turn timed out")),
+            _=&mut deadline, if waiting.is_empty() || cancel =>break Err(anyhow::anyhow!("Native ACP turn timed out")),
         }
     };
     let outcome = match outcome {
         Ok(outcome) => outcome,
         Err(error) => TextTurnOutcome::Failed(turn_error(acp, &error, login).await),
     };
-    if let Some(pending) = approval {
+    for pending in waiting {
         let _ = pending.stale(db, session, turn, events, acp).await;
     }
     // A tool call the agent left running ends with its turn.
@@ -2563,7 +2730,7 @@ fn tool_item(id: &str, update: &Value, prior: Option<&Value>, now: i64) -> Value
         "kind": "tool_call",
         "title": bounded(update["title"].as_str()).or(prior["title"].as_str()).unwrap_or("Tool call"),
         "toolKind": kind.map(tool_kind).or(prior["toolKind"].as_str()).unwrap_or("other"),
-        "toolName": bounded(update["name"].as_str()).or(bounded(kind)).or(prior["toolName"].as_str()).unwrap_or("tool"),
+        "toolName": bounded(update["name"].as_str()).or(bounded(update["_meta"]["claudeCode"]["toolName"].as_str())).or(bounded(kind)).or(prior["toolName"].as_str()).unwrap_or("tool"),
         "status": status.map(tool_status).or(prior["status"].as_str()).unwrap_or("running"),
         "content": match update.get("content") {
             Some(content) => json!(tool_body(content)),
@@ -2682,12 +2849,14 @@ impl Approval {
         }
     }
 
+    /// `waiting`: whether the chat still waits for an answer once this is written.
     async fn record(
         &self,
         db: &std::path::Path,
         session: &Arc<Session>,
         turn: &str,
         events: &broadcast::Sender<Value>,
+        waiting: bool,
     ) -> Result<()> {
         let handle = session.clone();
         let turn = turn.to_owned();
@@ -2695,7 +2864,7 @@ impl Approval {
         publish(
             events,
             write(db.to_path_buf(), move |j| {
-                j.record_approval(&handle, &turn, item, now())
+                j.record_approval(&handle, &turn, item, now(), waiting)
             })
             .await?,
         );
@@ -2724,7 +2893,7 @@ impl Approval {
     ) -> Result<()> {
         self.item["status"] = json!("stale");
         self.item["completedAtMs"] = json!(now());
-        self.record(db, session, turn, events).await
+        self.record(db, session, turn, events, false).await
     }
 }
 
@@ -2833,7 +3002,7 @@ mod tests {
             &events,
             &mut prompts,
             Duration::from_millis(300),
-            "agy",
+            Some("agy"),
         );
         tokio::time::timeout(Duration::from_secs(15), turn)
             .await
@@ -2987,18 +3156,44 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
         assert_eq!(blocks[1]["type"], "resource_link");
     }
 
+    #[test]
+    fn translated_agents_need_the_desktops_node_and_modules() {
+        let (node, modules) = (Path::new("/app/Organon"), Path::new("/app/node_modules"));
+        let claude = NativeAgent::for_preset("claude", Some((node, modules))).unwrap();
+        assert_eq!(claude.harness, "claude-acp");
+        assert_eq!(
+            claude.translator.unwrap().entry,
+            Path::new("/app/node_modules/@agentclientprotocol/claude-agent-acp/dist/index.js")
+        );
+        assert!(NativeAgent::for_preset("codex", None).is_none());
+        assert!(NativeAgent::for_preset("gemini", Some((node, modules))).is_none());
+        assert!(
+            NativeAgent::for_preset("agy", None)
+                .unwrap()
+                .translator
+                .is_none()
+        );
+    }
+
     /// `agentLogin.ts`: each agent's auth failure names its own sign-in command.
     #[test]
     fn each_agent_names_its_own_login_and_start_mode() {
-        let agy = profile("agy-acp").unwrap();
-        let opencode = profile("opencode-acp").unwrap();
-        assert_eq!((agy.login, agy.start_mode), ("agy", Some("accept-edits")));
+        let of = |harness: &str| {
+            let profile = profile(harness).unwrap();
+            (profile.login.map(|login| login.0), profile.start_mode)
+        };
+        assert_eq!(of("agy-acp"), (Some("agy"), Some("accept-edits")));
+        assert_eq!(of("opencode-acp"), (Some("opencode auth login"), None));
         assert_eq!(
-            (opencode.login, opencode.start_mode),
-            ("opencode auth login", None)
+            of("claude-acp"),
+            (Some("claude auth login"), Some("bypassPermissions"))
         );
-        assert!(agy.memory && !opencode.memory);
-        assert!(profile("claude-acp").is_none());
+        assert_eq!(
+            of("codex-acp"),
+            (Some("codex login"), Some("agent-full-access"))
+        );
+        assert_eq!(of("pi-acp"), (None, None));
+        assert!(profile("gemini-acp").is_none());
     }
 
     #[test]
@@ -3054,12 +3249,22 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
             terminal: Some("fixture-terminal"),
             organization: Some("fixture-org"),
             node_env: Some("development"),
+            accounts: [
+                ("CLAUDE_CONFIG_DIR", "/fixture/work"),
+                ("ORGANON_DEFAULT_CLAUDE_CONFIG_DIR", "/fixture/work"),
+                ("CODEX_HOME", "/fixture/codex"),
+            ]
+            .into_iter()
+            .map(|(key, value)| (key.into(), value.into()))
+            .collect(),
         };
         let overlay = [
             ("PATH", "/fixture/account/bin"),
             ("AGY_FIXTURE_SETTING", "profile value"),
             ("ORGANON_WORKSPACE_ID", "wrong"),
             ("PWD", "/wrong"),
+            // A saved configuration's own account wins over the default one.
+            ("CODEX_HOME", "/fixture/config-codex"),
         ]
         .into_iter()
         .map(|(key, value)| (key.into(), value.into()))
@@ -3078,6 +3283,9 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
                 "HOME=/fixture/home",
                 "PATH=/fixture/app/bin:/fixture/account/bin",
                 "AGY_FIXTURE_SETTING=profile value",
+                "CLAUDE_CONFIG_DIR=/fixture/work",
+                "ORGANON_DEFAULT_CLAUDE_CONFIG_DIR=/fixture/work",
+                "CODEX_HOME=/fixture/config-codex",
                 "LANG=en_GB.UTF-8",
                 "LC_ALL=en_GB.UTF-8",
                 "ORGANON_ORGANIZATION_ID=fixture-org",

@@ -210,3 +210,22 @@ async fn a_turn_keeps_the_last_4000_characters_of_stderr() {
     assert_eq!(client.turn_stderr().await, Some("€".repeat(4000)));
     client.close().await.unwrap();
 }
+
+#[tokio::test]
+async fn an_error_answer_gives_the_reason_codex_puts_in_its_data() {
+    let mut command = Command::new("/bin/sh");
+    command.args([
+        "-c",
+        r#"read -r _; printf '%s\n' '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error","data":{"message":"You have hit your usage limit."}}}'; read -r _ || true"#,
+    ]);
+    let mut client = AcpStdio::spawn(&mut command).unwrap();
+    let error = client
+        .request("session/prompt", json!({}), WAIT)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "Internal error: You have hit your usage limit."
+    );
+    client.close().await.unwrap();
+}

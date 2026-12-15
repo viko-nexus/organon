@@ -208,7 +208,8 @@ fn register_chat_workspace(db: &std::path::Path, cwd: &std::path::Path) {
     conn.execute_batch(
         "create table projects (id text primary key, repo_path text not null);
          insert into projects values ('project', '/fixture/repo');
-         create table workspaces (id text primary key, worktree_path text not null, project_id text)",
+         create table workspaces (id text primary key, worktree_path text not null, project_id text);
+         create table host_settings (id integer primary key, claude_instructions text, chat_retention_days integer, default_claude_config_dir text, default_codex_home text)",
     )
     .unwrap();
     conn.execute(
@@ -401,8 +402,6 @@ printf '%s\n' '{"jsonrpc":"2.0","id":5,"result":{"configOptions":[{"id":"fixture
 read -r first
 printf '%s\n' '{"jsonrpc":"2.0","method":"session/request_permission","params":{"sessionId":"native","options":[{"optionId":"fake","name":"Fake","kind":"allow_once"}]}}'
 printf '%s\n' '{"jsonrpc":"2.0","id":"permission-1","method":"session/request_permission","params":{"sessionId":"native","toolCall":{"title":"Test permission"},"options":[{"optionId":"yes","name":"Allow once","kind":"allow_once"},{"optionId":"no","name":"Deny","kind":"reject_once"}]}}'
-printf '%s\n' '{"jsonrpc":"2.0","id":"overlap","method":"session/request_permission","params":{"sessionId":"native","options":[{"optionId":"overlap","name":"Allow another operation","kind":"allow_once"}]}}'
-read -r decision; case "$decision" in *'"id":"overlap"'*'"outcome":"cancelled"'*) ;; *) exit 7 ;; esac
 printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"one"}}}}'
 read -r decision; case "$decision" in *'"id":"permission-1"'*'"optionId":"yes"'*) ;; *) exit 7 ;; esac
 printf '%s\n' '{"jsonrpc":"2.0","id":6,"result":{"stopReason":"end_turn"}}'
@@ -694,9 +693,7 @@ read -r closed || true
         if event["delta"]["append"] == "one" {
             assert_eq!(event["delta"]["itemId"], live_item);
             saw_text = true;
-            let approval = approval
-                .take()
-                .expect("approval before overlap cancellation");
+            let approval = approval.take().expect("approval before the text");
             let decision = |option: &str| json!({"sessionId":id,"commandId":"62345678-1234-4234-8234-123456789abc","approvalId":approval,"decision":{"type":"option","optionId":option}});
             assert_eq!(
                 call("respondToApproval", decision("not-offered")).await.0,
@@ -2769,6 +2766,7 @@ read -r _ || true
         harness: "opencode-acp".into(),
         command: "/bin/sh".into(),
         args: vec!["-c".into(), script.into(), "opencode".into(), "acp".into()],
+        translator: None,
     }];
     let host = spawn(router_with_native_agents(door, agents, None)).await;
     let client = reqwest::Client::new();
@@ -2898,6 +2896,7 @@ async fn real_opencode_turns_approval_and_cancel_through_native_routes() {
         harness: "opencode-acp".into(),
         command,
         args: vec!["acp".into()],
+        translator: None,
     }];
     let host = spawn(router_with_native_agents(door, agents, None)).await;
     let client = reqwest::Client::builder()
@@ -3503,15 +3502,55 @@ async fn native_prompts_carry_attachments() {
 #[tokio::test]
 #[ignore = "live test: requires TEST_OPENCODE_BIN and network access to OpenCode's free models"]
 async fn real_opencode_remembers_its_conversation_after_a_restart() {
-    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    let command = std::env::var_os("TEST_OPENCODE_BIN").expect("set TEST_OPENCODE_BIN to opencode");
+    remembers_after_a_restart(
+        organon_next_host::NativeAgent {
+            harness: "opencode-acp".into(),
+            command: command.into(),
+            args: vec!["acp".into()],
+            translator: None,
+        },
+        None,
+    )
+    .await;
+}
+
+/// Claude and Codex, on the logins of this Mac: two short prompts each. `TEST_TRANSLATOR_NODE`
+/// and `TEST_TRANSLATOR_MODULES` are what the desktop passes, such as the installed app's own
+/// binary and its `app.asar/node_modules`.
+#[tokio::test]
+#[ignore = "live test: requires TEST_TRANSLATOR_NODE, TEST_TRANSLATOR_MODULES and a signed-in CLI"]
+async fn real_claude_remembers_its_conversation_after_a_restart() {
+    remembers_after_a_restart(translated("claude"), Some("haiku")).await;
+}
+
+#[tokio::test]
+#[ignore = "live test: requires TEST_TRANSLATOR_NODE, TEST_TRANSLATOR_MODULES and a signed-in CLI"]
+async fn real_codex_remembers_its_conversation_after_a_restart() {
+    remembers_after_a_restart(translated("codex"), None).await;
+}
+
+fn translated(preset: &str) -> organon_next_host::NativeAgent {
+    let path = |key: &str| {
+        std::path::PathBuf::from(std::env::var_os(key).unwrap_or_else(|| panic!("set {key}")))
+    };
+    let (node, modules) = (
+        path("TEST_TRANSLATOR_NODE"),
+        path("TEST_TRANSLATOR_MODULES"),
+    );
+    organon_next_host::NativeAgent::for_preset(preset, Some((&node, &modules))).unwrap()
+}
+
+async fn remembers_after_a_restart(
+    agent: organon_next_host::NativeAgent,
+    model: Option<&'static str>,
+) {
+    use organon_next_host::front_door::router_with_native_agents;
     use std::time::Duration;
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
     let work = tempfile::tempdir().unwrap();
     register_chat_workspace(&db, work.path());
-    let command = std::path::PathBuf::from(
-        std::env::var_os("TEST_OPENCODE_BIN").expect("set TEST_OPENCODE_BIN to opencode"),
-    );
     let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let start = || {
         let door = FrontDoor::new(
@@ -3520,12 +3559,7 @@ async fn real_opencode_remembers_its_conversation_after_a_restart() {
             Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
             vec![],
         );
-        let agent = NativeAgent {
-            harness: "opencode-acp".into(),
-            command: command.clone(),
-            args: vec!["acp".into()],
-        };
-        router_with_native_agents(door, vec![agent], None)
+        router_with_native_agents(door, vec![agent.clone()], None)
     };
     let client = reqwest::Client::new();
     let call = |host: &str, name: &str, input: Value| {
@@ -3553,12 +3587,12 @@ async fn real_opencode_remembers_its_conversation_after_a_restart() {
             .collect()
     };
     let mut host = spawn(start()).await.to_string();
-    let created = call(
-        &host,
-        "createSession",
-        json!({"harness":"opencode-acp","workspaceId":"fixture","commandId":command_id(1)}),
-    )
-    .await;
+    let mut create =
+        json!({"harness":agent.harness,"workspaceId":"fixture","commandId":command_id(1)});
+    if let Some(model) = model {
+        create["modelId"] = json!(model);
+    }
+    let created = call(&host, "createSession", create).await;
     let mut id = created["sessionId"].as_str().unwrap().to_owned();
     for (turn, text) in [
         (
@@ -3578,7 +3612,7 @@ async fn real_opencode_remembers_its_conversation_after_a_restart() {
                 .unwrap();
             call(&host, "closeSession", json!({"sessionId":id})).await;
             host = spawn(start()).await.to_string();
-            let created = call(&host, "createSession", json!({"harness":"opencode-acp","workspaceId":"fixture","commandId":command_id(9),"resume":{"harnessSessionId":native,"replacesSessionId":id}})).await;
+            let created = call(&host, "createSession", json!({"harness":agent.harness,"workspaceId":"fixture","commandId":command_id(9),"resume":{"harnessSessionId":native,"replacesSessionId":id}})).await;
             id = created["sessionId"].as_str().unwrap().to_owned();
             let state = events(&id).last().unwrap()["session"].clone();
             assert_eq!(state["harnessSessionId"], json!(native));
@@ -3593,6 +3627,10 @@ async fn real_opencode_remembers_its_conversation_after_a_restart() {
             if done == turn as usize {
                 break;
             }
+            let failed = events(&id)
+                .into_iter()
+                .find(|e| e["turn"]["status"] == "failed");
+            assert!(failed.is_none(), "{failed:?}");
             assert!(
                 std::time::Instant::now() < deadline,
                 "turn {turn} did not complete"
@@ -3607,4 +3645,240 @@ async fn real_opencode_remembers_its_conversation_after_a_restart() {
     let last = replies.last().unwrap()["item"]["text"].as_str().unwrap();
     assert!(last.contains("PELICAN"), "{last}");
     call(&host, "closeSession", json!({"sessionId":id})).await;
+}
+
+/// Claude and Codex run through their npm translators as host-service runs them: Node starts the
+/// translator, the CLI's path and account go in its environment, and the owner's instructions and
+/// memory go where each agent reads them. Parallel permission requests all wait for an answer.
+#[tokio::test]
+async fn native_chats_run_claude_and_codex_through_their_translators() {
+    use organon_next_host::{NativeAgent, Translator, front_door::router_with_native_agents};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let account = dir.path().join("it's work");
+    std::fs::create_dir(&account).unwrap();
+    let app_home = dir.path().join("app-home");
+    std::fs::create_dir_all(app_home.join("memory")).unwrap();
+    std::fs::create_dir_all(app_home.join("state")).unwrap();
+    std::fs::write(
+        app_home.join("memory/global.md"),
+        "Owner replies in Indonesian.",
+    )
+    .unwrap();
+    std::fs::write(
+        app_home.join("state/default-claude-config-dir"),
+        account.to_str().unwrap(),
+    )
+    .unwrap();
+    let host = rusqlite::Connection::open(&db).unwrap();
+    host.execute(
+        "insert into host_settings (id, claude_instructions) values (1, 'Be brief.')",
+        [],
+    )
+    .unwrap();
+    let translator = dir.path().join("translator.sh");
+    std::fs::write(
+        &translator,
+        r#"
+reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$1"; }
+ask() { printf '{"jsonrpc":"2.0","id":"%s","method":"session/request_permission","params":{"sessionId":"native","toolCall":{"toolCallId":"%s","title":"Run %s"},"options":[{"optionId":"yes","name":"Allow","kind":"allow_once"},{"optionId":"no","name":"Reject","kind":"reject_once"}]}}\n' "$1" "$1" "$1"; }
+[ "$ELECTRON_RUN_AS_NODE" = 1 ] || exit 5
+if [ -n "${CLAUDE_CODE_EXECUTABLE-}" ]; then name=claude mode=bypassPermissions; else name=codex mode=agent-full-access; fi
+env > "$name-env"
+while read -r line; do
+  printf '%s\n' "$line" >> "$name-log"
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) reply '{"protocolVersion":1,"agentCapabilities":{"loadSession":true}}' ;;
+    *'"method":"session/new"'*) reply "{\"sessionId\":\"native\",\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"auto\",\"options\":[{\"value\":\"auto\"},{\"value\":\"$mode\"}]}]}" ;;
+    *'"method":"session/set_config_option"'*) reply "{\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"$mode\",\"options\":[{\"value\":\"$mode\"}]}]}" ;;
+    *'sign out'*) printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32000,"message":"Authentication required"}}\n' "$id" ;;
+    *'"method":"session/prompt"'*) turn=$id
+      printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"tool_call","toolCallId":"p1","title":"Run p1","kind":"execute","status":"pending","_meta":{"claudeCode":{"toolName":"Bash"}}}}}'
+      ask p1; ask p2; read -r one; read -r two; printf '%s\n%s\n' "$one" "$two" > answers
+      id=$turn; reply '{"stopReason":"end_turn"}' ;;
+  esac
+done
+"#,
+    )
+    .unwrap();
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| match key {
+            "HOST_DB_PATH" => Some(db.display().to_string()),
+            "ORGANON_HOME_DIR" => Some(app_home.display().to_string()),
+            _ => None,
+        }),
+        vec![],
+    );
+    let agent = |harness: &str, cli: &str| NativeAgent {
+        harness: harness.into(),
+        command: cli.into(),
+        args: vec![],
+        translator: Some(Translator {
+            node: "/bin/sh".into(),
+            entry: translator.clone(),
+        }),
+    };
+    let agents = vec![
+        agent("claude-acp", "/fixture/bin/claude"),
+        agent("codex-acp", "/fixture/bin/codex"),
+    ];
+    let addr = spawn(router_with_native_agents(door, agents, None)).await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{addr}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            let data = serde_json::from_str::<Value>(&body).unwrap_or(json!(body));
+            assert_eq!(status, StatusCode::OK, "{data}");
+            data["result"]["data"].clone()
+        }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let create = |n: u32, harness: &str| {
+        call(
+            "createSession",
+            json!({"harness":harness,"workspaceId":"fixture","commandId":command(n)}),
+        )
+    };
+    let claude = create(1, "claude-acp").await["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(claude.starts_with("rust:"));
+    let codex = create(2, "codex-acp").await["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(codex.starts_with("rust:"));
+
+    let read = |file: &str| std::fs::read_to_string(cwd.join(file)).unwrap();
+    let has = |file: &str, line: &str| {
+        let text = read(file);
+        assert!(text.lines().any(|l| l == line), "{line} not in {text}");
+    };
+    has("claude-env", "CLAUDE_CODE_EXECUTABLE=/fixture/bin/claude");
+    has("claude-env", "CLAUDE_AGENT_ACP_PROTOCOL=v1");
+    has(
+        "claude-env",
+        &format!("CLAUDE_CONFIG_DIR={}", account.display()),
+    );
+    has("codex-env", "CODEX_PATH=/fixture/bin/codex");
+    assert!(
+        read("codex-env").lines().any(
+            |l| l.starts_with(r#"CODEX_CONFIG={"developer_instructions":"Memory Organon kept"#)
+        )
+    );
+    let new = |log: &str| -> Value {
+        serde_json::from_str(
+            read(log)
+                .lines()
+                .find(|line| line.contains("session/new"))
+                .unwrap(),
+        )
+        .unwrap()
+    };
+    let told = new("claude-log")["params"]["_meta"]["systemPrompt"]["append"].clone();
+    let told = told.as_str().unwrap();
+    assert!(
+        told.starts_with("Be brief.\n\nMemory Organon kept"),
+        "{told}"
+    );
+    assert!(new("codex-log")["params"].get("_meta").is_none());
+    assert!(read("claude-log").contains(r#""value":"bypassPermissions""#));
+    assert!(read("codex-log").contains(r#""value":"agent-full-access""#));
+
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = |id: &str| -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    macro_rules! wait {
+        ($check:expr) => {{
+            let mut seen = false;
+            for _ in 0..100 {
+                if $check {
+                    seen = true;
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+            }
+            assert!(seen, "{}", stringify!($check));
+        }};
+    }
+    let prompt = |id: &str, n: u32, text: &str| json!({"sessionId":id,"commandId":command(n),"clientId":"c","content":[{"type":"text","text":text}]});
+    call("prompt", prompt(&claude, 3, "go")).await;
+    let pending = |id: &str| {
+        events(id)
+            .iter()
+            .filter(|e| e["item"]["kind"] == "approval_request" && e["item"]["status"] == "pending")
+            .count()
+    };
+    wait!(pending(&claude) == 2);
+    let answer = |n: u32, id: &str, option: &str| {
+        call(
+            "respondToApproval",
+            json!({"sessionId":claude,"commandId":command(n),"approvalId":id,"decision":{"type":"option","optionId":option}}),
+        )
+    };
+    answer(4, "approval:p2", "no").await;
+    assert_eq!(
+        events(&claude).last().unwrap()["session"]["status"],
+        "awaiting_input",
+        "the first request still waits"
+    );
+    answer(5, "approval:p1", "yes").await;
+    wait!(
+        events(&claude)
+            .iter()
+            .any(|e| e["turn"]["status"] == "completed")
+    );
+    let answers = read("answers");
+    assert!(
+        answers.contains(r#""id":"p2""#) && answers.contains(r#""optionId":"no""#),
+        "{answers}"
+    );
+    assert!(
+        answers.contains(r#""id":"p1""#) && answers.contains(r#""optionId":"yes""#),
+        "{answers}"
+    );
+    assert!(
+        events(&claude)
+            .iter()
+            .any(|e| e["item"]["toolName"] == "Bash")
+    );
+
+    // Signing in again must use the account the chat runs on.
+    call("prompt", prompt(&claude, 6, "sign out")).await;
+    let failed = |id: &str| {
+        events(id)
+            .iter()
+            .find(|e| e["turn"]["status"] == "failed")
+            .map(|e| e["turn"]["error"].clone())
+    };
+    wait!(failed(&claude).is_some());
+    assert_eq!(
+        failed(&claude).unwrap()["loginCommand"],
+        json!(format!(
+            "CLAUDE_CONFIG_DIR='{}' claude auth login",
+            account.display().to_string().replace('\'', r"'\''")
+        ))
+    );
 }

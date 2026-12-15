@@ -716,6 +716,7 @@ impl ChatJournal {
         turn: &str,
         item: Value,
         now: i64,
+        waiting: bool,
     ) -> Result<Vec<Value>> {
         let (tx, mut row) = self.open_session(session)?;
         let active: Option<String> = tx.query_row(
@@ -728,12 +729,7 @@ impl ChatJournal {
                 && matches!(row.status.as_str(), "running" | "awaiting_input"),
             "turn is not active"
         );
-        row.status = if item["status"] == "pending" {
-            "awaiting_input"
-        } else {
-            "running"
-        }
-        .into();
+        row.status = if waiting { "awaiting_input" } else { "running" }.into();
         let state = session_event(&row);
         append_events(
             tx,

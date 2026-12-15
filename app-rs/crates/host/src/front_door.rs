@@ -168,6 +168,7 @@ pub fn router_with_native_chat(
         harness: "agy-acp".into(),
         command,
         args,
+        translator: None,
     };
     router_with_native_agents(door, vec![agent], gemini_api_key)
 }
