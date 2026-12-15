@@ -57,6 +57,8 @@ const FORM_EDITS_WORLD_ID = 1999;
 // replaces Promise (zone.js in Angular apps) would otherwise make
 // executeJavaScript resolve at once and spin the focus loop.
 const FOCUS_FORWARD_WORLD_ID = 1998;
+// Electron's message when a script throws before it returns, a parse error included.
+const SCRIPT_FAILED = "Script failed to execute";
 const UNLOAD_CHECK_TIMEOUT_MS = 500;
 // Comparing values with their defaults flags untouched selects, range and
 // color inputs, so record real edits instead. Runs in an isolated world: the
@@ -1023,6 +1025,17 @@ class BrowserManager extends EventEmitter {
 	): Promise<unknown> {
 		const wc = this.getWebContents(paneId, workspaceId);
 		if (!wc) throw new Error(`No webContents for pane ${paneId}`);
+		// As an expression inside an async function, a value from a page that
+		// replaced Promise (zone.js) is awaited; executeJavaScript awaits only
+		// native promises. Every runtime error there is a rejection with its
+		// own message, so the generic failure means the wrapper did not parse
+		// (statements) and nothing ran yet.
+		try {
+			return await wc.executeJavaScript(`(async () => await (${code}\n))()`);
+		} catch (error) {
+			if (!(error instanceof Error && error.message.startsWith(SCRIPT_FAILED)))
+				throw error;
+		}
 		return wc.executeJavaScript(code);
 	}
 
