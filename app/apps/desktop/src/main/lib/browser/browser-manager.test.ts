@@ -8,6 +8,7 @@ import {
 	mock,
 	test,
 } from "bun:test";
+import { runInThisContext } from "node:vm";
 import { webContents } from "electron";
 import { PROTOCOL_SCHEME } from "shared/constants";
 import { browserManager } from "./browser-manager";
@@ -990,5 +991,68 @@ describe("guest focus forwarding", () => {
 		} finally {
 			browserManager.off("pane-focused", onFocused);
 		}
+	});
+});
+
+describe("evaluateJS on pages that replace Promise", () => {
+	const SCRIPT_FAILED =
+		"Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.";
+	// Like Electron: awaits only a native promise, and reports a parse or
+	// synchronous error with the same generic message.
+	const electronLikeExecute = mock(async (code: string) => {
+		let value: unknown;
+		try {
+			value = runInThisContext(code);
+		} catch {
+			throw new Error(SCRIPT_FAILED);
+		}
+		const result = value instanceof Promise ? await value : value;
+		// Crosses IPC as data: a thenable's `then` is dropped.
+		return result === undefined
+			? undefined
+			: JSON.parse(JSON.stringify(result));
+	});
+	const g = globalThis as Record<string, unknown>;
+
+	function registerEval(paneId: string) {
+		const { wc, id } = makeWc();
+		Object.assign(wc, { executeJavaScript: electronLikeExecute });
+		browserManager.register(paneId, id, "ws-1");
+		registered.push(paneId);
+	}
+
+	test("waits for a zone.js-style thenable", async () => {
+		registerEval("pane-eval-zone");
+		g.zoneLikeFetch = () => ({
+			// biome-ignore lint/suspicious/noThenProperty: a ZoneAwarePromise stand-in
+			then: (resolve: (value: number) => void) => resolve(5),
+		});
+		expect(
+			await browserManager.evaluateJS("pane-eval-zone", "zoneLikeFetch()"),
+		).toBe(5);
+	});
+
+	test("statements still run, once", async () => {
+		registerEval("pane-eval-statements");
+		g.evalRuns = 0;
+		expect(
+			await browserManager.evaluateJS(
+				"pane-eval-statements",
+				"globalThis.evalRuns += 1; var evalQ = 2; evalQ * 3",
+			),
+		).toBe(6);
+		expect(g.evalRuns).toBe(1);
+	});
+
+	test("an expression that throws keeps its message and runs once", async () => {
+		registerEval("pane-eval-throws");
+		g.evalRuns = 0;
+		await expect(
+			browserManager.evaluateJS(
+				"pane-eval-throws",
+				"(globalThis.evalRuns += 1, missingName.x)",
+			),
+		).rejects.toThrow("missingName is not defined");
+		expect(g.evalRuns).toBe(1);
 	});
 });
