@@ -8,13 +8,34 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use serde_json::{Value, json};
-use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, Command};
-use tokio::sync::{Mutex as AsyncMutex, broadcast, oneshot};
+use tokio::sync::{Mutex as AsyncMutex, broadcast, oneshot, watch};
 use tokio::task::JoinHandle;
 
 const MAX_FRAME_BYTES: usize = 8 * 1024 * 1024;
 const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
+/// How much of a turn's stderr is kept, as Node's `STDERR_TAIL_CHARS`.
+const STDERR_TAIL_CHARS: usize = 4000;
+const STDERR_TAIL_BYTES: usize = 4 * STDERR_TAIL_CHARS;
+/// How long a closed agent's last stderr lines get to arrive.
+const STDERR_DRAIN: Duration = Duration::from_millis(250);
+
+/// An error the agent answered a request with, kept as Node's `AcpRpcError` keeps it: the code,
+/// and the agent's message with its `data.details`.
+#[derive(Debug)]
+pub struct RpcError {
+    pub code: Option<i64>,
+    pub detail: String,
+}
+
+impl std::fmt::Display for RpcError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.detail)
+    }
+}
+
+impl std::error::Error for RpcError {}
 
 type Reply = oneshot::Sender<Result<Value>>;
 
@@ -30,6 +51,8 @@ struct Wire {
     next_id: AtomicU64,
     pending: Mutex<Pending>,
     interactive: AtomicBool,
+    /// The agent's stdout reached its end: it exited or closed it, unlike a write we broke off.
+    exited: AtomicBool,
 }
 
 impl Wire {
@@ -94,6 +117,10 @@ pub struct AcpStdio {
     child: Child,
     wire: Arc<Wire>,
     reader: JoinHandle<()>,
+    /// What the agent printed to stderr since the turn began, last bytes only.
+    stderr: Arc<Mutex<Vec<u8>>>,
+    stderr_done: watch::Receiver<bool>,
+    stderr_reader: JoinHandle<()>,
 }
 
 impl AcpStdio {
@@ -101,7 +128,7 @@ impl AcpStdio {
         let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(Stdio::piped())
             .kill_on_drop(true)
             .spawn()
             .context("start ACP child")?;
@@ -110,6 +137,7 @@ impl AcpStdio {
             stdin: AsyncMutex::new(child.stdin.take().context("missing ACP stdin")?),
             next_id: AtomicU64::new(1),
             interactive: AtomicBool::new(false),
+            exited: AtomicBool::new(false),
             pending: Mutex::new(Pending {
                 updates: Some(updates),
                 ..Pending::default()
@@ -130,13 +158,64 @@ impl AcpStdio {
                     break;
                 }
             }
+            reader_wire.exited.store(true, Ordering::Relaxed);
             reader_wire.disconnect();
+        });
+        let mut errors = child.stderr.take().context("missing ACP stderr")?;
+        let stderr = Arc::new(Mutex::new(Vec::new()));
+        let (done, stderr_done) = watch::channel(false);
+        let tail = stderr.clone();
+        let stderr_reader = tokio::spawn(async move {
+            let mut chunk = [0; 4096];
+            while let Ok(read @ 1..) = errors.read(&mut chunk).await {
+                let mut tail = tail.lock().unwrap_or_else(|error| error.into_inner());
+                tail.extend_from_slice(&chunk[..read]);
+                let over = tail.len().saturating_sub(STDERR_TAIL_BYTES);
+                tail.drain(..over);
+            }
+            let _ = done.send(true);
         });
         Ok(Self {
             child,
             wire,
             reader,
+            stderr,
+            stderr_done,
+            stderr_reader,
         })
+    }
+
+    /// Whether the agent's stdout ended: it exited or closed it. A write this client broke off
+    /// also disconnects, but the agent did not exit then.
+    pub fn exited(&self) -> bool {
+        self.wire.exited.load(Ordering::Relaxed)
+    }
+
+    /// Starts a turn's stderr afresh, as Node's `turnStderr`.
+    pub fn begin_turn_stderr(&self) {
+        self.stderr
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .clear();
+    }
+
+    /// What the agent printed to stderr since the turn began, its last 4000 characters trimmed.
+    pub async fn turn_stderr(&self) -> Option<String> {
+        if self.exited() {
+            let mut done = self.stderr_done.clone();
+            let _ = tokio::time::timeout(STDERR_DRAIN, done.wait_for(|done| *done)).await;
+        }
+        let bytes = self
+            .stderr
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .clone();
+        let text = String::from_utf8_lossy(&bytes);
+        let skip = text.chars().count().saturating_sub(STDERR_TAIL_CHARS);
+        let tail: String = text.chars().skip(skip).collect();
+        // The kept bytes can start inside a character.
+        let tail = tail.trim_start_matches('\u{FFFD}').trim();
+        (!tail.is_empty()).then(|| tail.to_owned())
     }
 
     pub(crate) fn enable_permissions(&self) {
@@ -193,6 +272,7 @@ impl AcpStdio {
     pub async fn close(&mut self) -> Result<()> {
         self.wire.disconnect();
         self.reader.abort();
+        self.stderr_reader.abort();
         if self.child.try_wait()?.is_none() {
             self.child.kill().await.context("stop ACP child")?;
         }
@@ -204,6 +284,7 @@ impl Drop for AcpStdio {
     fn drop(&mut self) {
         self.wire.disconnect();
         self.reader.abort();
+        self.stderr_reader.abort();
     }
 }
 
@@ -263,10 +344,7 @@ async fn dispatch(wire: &Wire, frame: Value) -> Result<()> {
             {
                 let result = match (frame.get("result"), frame.get("error")) {
                     (Some(value), None) => Ok(value.clone()),
-                    (None, Some(error)) => Err(anyhow!(
-                        "{}",
-                        error["message"].as_str().unwrap_or("ACP request failed")
-                    )),
+                    (None, Some(error)) => Err(rpc_error(error).into()),
                     _ => Err(anyhow!("invalid ACP response")),
                 };
                 let _ = reply.send(result);
@@ -275,4 +353,16 @@ async fn dispatch(wire: &Wire, frame: Value) -> Result<()> {
         _ => {}
     }
     Ok(())
+}
+
+fn rpc_error(error: &Value) -> RpcError {
+    let message = error["message"].as_str().unwrap_or("ACP request failed");
+    let detail = match error["data"]["details"].as_str() {
+        Some(details) if !details.trim().is_empty() => format!("{message}: {details}"),
+        _ => message.to_owned(),
+    };
+    RpcError {
+        code: error["code"].as_i64(),
+        detail,
+    }
 }

@@ -141,5 +141,72 @@ async fn cancelling_a_blocked_write_breaks_the_connection() {
         .await
         .unwrap_err();
     assert_eq!(error.to_string(), "agent stdout closed");
+    // The write was broken off here; the agent itself is still running.
+    assert!(!client.exited());
+    client.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn an_error_answer_keeps_its_code_and_details_and_the_turn_keeps_stderr() {
+    use organon_next_host::acp_stdio::RpcError;
+    let mut command = Command::new("/bin/sh");
+    command.args([
+        "-c",
+        r#"echo 'before the turn' >&2; read -r request; echo 'not signed in' >&2; sleep 0.1
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Authentication required","data":{"details":"run agy"}}}'
+read -r _ || true"#,
+    ]);
+    let mut client = AcpStdio::spawn(&mut command).unwrap();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    client.begin_turn_stderr();
+    let error = client
+        .request("session/prompt", json!({}), WAIT)
+        .await
+        .unwrap_err();
+    let rpc = error.downcast_ref::<RpcError>().unwrap();
+    assert_eq!(rpc.code, Some(-32000));
+    assert_eq!(error.to_string(), "Authentication required: run agy");
+    assert_eq!(client.turn_stderr().await.as_deref(), Some("not signed in"));
+    assert!(!client.exited());
+    client.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn an_exited_agent_leaves_its_last_words() {
+    let mut command = Command::new("/bin/sh");
+    command.args([
+        "-c",
+        "read -r request; printf 'fatal: %s\\n' boom >&2; exit 3",
+    ]);
+    let mut client = AcpStdio::spawn(&mut command).unwrap();
+    client.begin_turn_stderr();
+    assert!(
+        client
+            .request("session/prompt", json!({}), WAIT)
+            .await
+            .is_err()
+    );
+    assert!(client.exited());
+    assert_eq!(client.turn_stderr().await.as_deref(), Some("fatal: boom"));
+    client.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn a_turn_keeps_the_last_4000_characters_of_stderr() {
+    let mut command = Command::new("/bin/sh");
+    // 18000 bytes of a 3-byte character: the kept bytes start inside one.
+    command.args([
+        "-c",
+        r#"read -r request; i=0; while [ $i -lt 60 ]; do printf '%0100d' 0 | sed 's/0/€/g' >&2; i=$((i+1)); done; exit 1"#,
+    ]);
+    let mut client = AcpStdio::spawn(&mut command).unwrap();
+    client.begin_turn_stderr();
+    assert!(
+        client
+            .request("session/prompt", json!({}), WAIT)
+            .await
+            .is_err()
+    );
+    assert_eq!(client.turn_stderr().await, Some("€".repeat(4000)));
     client.close().await.unwrap();
 }
