@@ -365,7 +365,7 @@ mid-turn.
      was rejected for the available account. Keep existing routing for this CLI. Reopen its
      native cutover only with a supported account; this is not the Antigravity Gemini API-key path.
 4. [ ] **Claude, Codex and Pi** through their translators.
-   - [x] Launch and chat, switch off by default, 2026-12-16 (PR link pending). The Rust host starts
+   - [x] Launch and chat, switch off by default, 2026-12-16 ([#338](https://github.com/viko-nexus/organon/pull/338)). The Rust host starts
      each npm translator with Electron's own Node, whose path and `node_modules` the desktop now
      passes, and gives it the CLI's path, the account chosen in Usage (or a saved configuration's
      own), and the owner's instructions and memory where the agent reads them. Chats start in the
