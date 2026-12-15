@@ -369,7 +369,7 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
     );
     let start = || {
         router_with_native_chat(door.clone(), "fixture".into(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
-read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read -r init; printf '%s\n' "$init" > child-init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
 [ "${GEMINI_API_KEY-}" = fixture-gemini-key ]
 read -r auth; case "$auth" in *'"method":"authenticate"'*'"methodId":"gemini-api-key"'*) ;; *) exit 12 ;; esac
 case "$auth" in *fixture-gemini-key*) exit 13 ;; esac
@@ -444,6 +444,12 @@ read -r closed || true
     let frame: Value =
         serde_json::from_slice(&std::fs::read(cwd.join("child-started")).unwrap()).unwrap();
     assert_eq!(frame["params"]["cwd"], json!(&cwd));
+    let init: Value =
+        serde_json::from_slice(&std::fs::read(cwd.join("child-init")).unwrap()).unwrap();
+    assert_eq!(
+        init["params"]["clientCapabilities"],
+        json!({"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"plan":{},"session":{"notices":{}}})
+    );
     let process_cwd = std::fs::read_to_string(cwd.join("child-cwd")).unwrap();
     assert_eq!(process_cwd.strip_suffix('\n'), cwd.to_str());
     let child_workspace = std::fs::read_to_string(cwd.join("child-workspace")).unwrap();

@@ -1,4 +1,5 @@
 use organon_next_host::chat_journal::{ChatJournal, SessionState, SessionStatus, TextTurnOutcome};
+use organon_next_host::turn_failure::TurnError;
 use rusqlite::Connection;
 use serde_json::json;
 
@@ -254,13 +255,18 @@ fn failed_turn_keeps_partial_reply_and_failure_in_the_transcript() {
             4,
             &format!("reply:{turn}"),
             "partial",
-            TextTurnOutcome::Failed("agent exited".into()),
+            TextTurnOutcome::Failed(TurnError::new(
+                "acp agent closed".into(),
+                true,
+                None,
+                Some("panic: out of memory".into()),
+            )),
         )
         .unwrap();
     assert_eq!(events[0]["event"]["item"]["text"], "partial");
     assert_eq!(
-        events[1]["event"]["turn"]["error"]["message"],
-        "agent exited"
+        events[1]["event"]["turn"]["error"],
+        json!({"message":"acp agent closed","kind":"crashed","detail":"panic: out of memory"})
     );
     assert_eq!(events[2]["event"]["session"]["status"], "dead");
     assert!(

@@ -15,11 +15,12 @@ use tokio::{
 };
 
 use crate::{
-    acp_stdio::AcpStdio,
+    acp_stdio::{AcpStdio, RpcError},
     chat_journal::{
         ChatJournal, CreateReceipt, QueuedPrompt, Session, SessionState, SessionStatus,
         TextTurnOutcome,
     },
+    turn_failure::TurnError,
 };
 
 pub(crate) struct NativeChat {
@@ -224,6 +225,21 @@ const IDLE: Duration = Duration::from_secs(120);
 /// The prompt request itself is bounded only by the idle timer.
 const PROMPT: Duration = Duration::from_secs(24 * 60 * 60);
 const MAX_TEXT: usize = 1024 * 1024;
+/// What signs Antigravity in again (`agentLogin.ts`), given with an `auth` failure.
+const LOGIN_COMMAND: &str = "agy";
+
+/// What this client serves, in Node's protocol-1 shape (`clientCapabilitiesFor`) without what the
+/// Rust chat cannot answer yet: forms (`elicitation`), compaction, JetBrains AIR tasks and
+/// boolean config options (only `select` options are read). Files and terminals stay with the
+/// agent, as in Node.
+fn client_capabilities() -> Value {
+    json!({
+        "fs": {"readTextFile": false, "writeTextFile": false},
+        "terminal": false,
+        "plan": {},
+        "session": {"notices": {}},
+    })
+}
 pub(crate) const MAX_SESSIONS: usize = 8;
 
 pub(crate) fn now() -> i64 {
@@ -643,7 +659,13 @@ impl NativeChat {
         let acp = AcpStdio::spawn(&mut cmd)?;
         // Subscribe before session/new; options can arrive before its response.
         let mut startup_updates = acp.subscribe();
-        let init = acp.request("initialize", json!({"protocolVersion":1,"clientCapabilities":{"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false}}), START).await?;
+        let init = acp
+            .request(
+                "initialize",
+                json!({"protocolVersion":1,"clientCapabilities":client_capabilities()}),
+                START,
+            )
+            .await?;
         ensure!(
             init["protocolVersion"] == 1,
             "Unsupported native ACP version"
@@ -1487,6 +1509,23 @@ struct TurnResult {
     close: Option<(bool, Reply)>,
 }
 
+/// A failed turn as Node's `turnError` reports it: the agent's words, why, and its stderr.
+async fn turn_error(acp: &AcpStdio, error: &anyhow::Error) -> TurnError {
+    // An agent that answered before it exited failed for the reason it gave, as in Node.
+    let exited = acp.exited() && error.downcast_ref::<RpcError>().is_none();
+    let message = if exited {
+        "acp agent closed".to_owned()
+    } else {
+        error.to_string()
+    };
+    let code = error.downcast_ref::<RpcError>().and_then(|rpc| rpc.code);
+    let mut failure = TurnError::new(message, exited, code, acp.turn_stderr().await);
+    if failure.kind == "auth" {
+        failure.login_command = Some(LOGIN_COMMAND.to_owned());
+    }
+    failure
+}
+
 #[expect(
     clippy::too_many_arguments,
     reason = "One native turn uses the actor's command and event channels"
@@ -1521,6 +1560,7 @@ async fn drive_turn(
         plans: HashMap::new(),
         approvals: HashSet::new(),
     };
+    acp.begin_turn_stderr();
     let request = acp.request(
         "session/prompt",
         json!({"sessionId":native_id,"prompt":[{"type":"text","text":text}]}),
@@ -1552,11 +1592,11 @@ async fn drive_turn(
                     }
                 }
                 break match answer.and_then(|v| drained.map(|()|v)) {
-                    Ok(_) if cancel => TextTurnOutcome::Interrupted,
-                    Ok(v) if v["stopReason"]=="end_turn" || v["stopReason"]=="max_tokens" => TextTurnOutcome::Completed,
-                    Ok(v) if v["stopReason"]=="cancelled" => TextTurnOutcome::Interrupted,
-                    Ok(_) => TextTurnOutcome::Failed("Native agent did not complete the turn".into()),
-                    Err(_) => TextTurnOutcome::Failed("Native ACP turn failed".into()),
+                    Ok(_) if cancel => Ok(TextTurnOutcome::Interrupted),
+                    Ok(v) if v["stopReason"]=="end_turn" || v["stopReason"]=="max_tokens" => Ok(TextTurnOutcome::Completed),
+                    Ok(v) if v["stopReason"]=="cancelled" => Ok(TextTurnOutcome::Interrupted),
+                    Ok(_) => Err(anyhow::anyhow!("Native agent did not complete the turn")),
+                    Err(e) => Err(e),
                 };
             }
             frame=notifications.recv()=>{
@@ -1574,15 +1614,15 @@ async fn drive_turn(
                             new.item["id"]=json!(id);
                             if new.record(db,session,turn,events).await.is_err() {
                                 let _=acp.answer_permission(&v["id"],None).await;
-                                break TextTurnOutcome::Failed("Permission could not be recorded".into());
+                                break Err(anyhow::anyhow!("Permission could not be recorded"));
                             }
                             approval=Some(new);
                         } else if acp.answer_permission(&v["id"],None).await.is_err() {
-                            break TextTurnOutcome::Failed("Permission could not be cancelled".into());
+                            break Err(anyhow::anyhow!("Permission could not be cancelled"));
                         }
                     }
-                    Ok(v)=>if let Err(e)=stream.update(&v).await {break TextTurnOutcome::Failed(e.to_string());},
-                    Err(_)=>break TextTurnOutcome::Failed("Native ACP update stream interrupted".into()),
+                    Ok(v)=>if let Err(e)=stream.update(&v).await {break Err(e);},
+                    Err(_)=>break Err(anyhow::anyhow!("Native ACP update stream interrupted")),
                 }
             }
             work=commands.recv()=>{
@@ -1631,7 +1671,7 @@ async fn drive_turn(
                             if let Some(item)=pending.item.as_object_mut(){item.remove("decision");}
                             let _=pending.mark_stale(db,session,turn,events).await;
                             let _=reply.send(result);
-                            break TextTurnOutcome::Failed("Permission response failed".into());
+                            break Err(anyhow::anyhow!("Permission response failed"));
                         }
                         let _=reply.send(result);
                         deadline.as_mut().reset(tokio::time::Instant::now()+idle);
@@ -1639,7 +1679,7 @@ async fn drive_turn(
                     }
                     Some(Work::Close{user,reply}) if close.is_none()=>{close=Some((user,reply));(!cancel,None)}
                     Some(Work::Close{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Close already requested")));continue;}
-                    None=>break TextTurnOutcome::Interrupted,
+                    None=>break Ok(TextTurnOutcome::Interrupted),
                 };
                 let result=if send_cancel {
                     cancel=true;
@@ -1651,10 +1691,14 @@ async fn drive_turn(
                 } else {Ok(())};
                 let ok=result.is_ok();
                 if let Some(response)=response {let _=response.send(result.map(|()|Value::Null));}
-                if !ok {break TextTurnOutcome::Failed("Native ACP cancellation failed".into());}
+                if !ok {break Err(anyhow::anyhow!("Native ACP cancellation failed"));}
             }
-            _=&mut deadline, if approval.is_none() || cancel =>break TextTurnOutcome::Failed("Native ACP turn timed out".into()),
+            _=&mut deadline, if approval.is_none() || cancel =>break Err(anyhow::anyhow!("Native ACP turn timed out")),
         }
+    };
+    let outcome = match outcome {
+        Ok(outcome) => outcome,
+        Err(error) => TextTurnOutcome::Failed(turn_error(acp, &error).await),
     };
     if let Some(pending) = approval {
         let _ = pending.stale(db, session, turn, events, acp).await;
@@ -2287,7 +2331,7 @@ done_turn() { printf '{"jsonrpc":"2.0","id":%s,"result":{"stopReason":"end_turn"
         let started = std::time::Instant::now();
         assert!(matches!(
             idle_turn(&script, None).await,
-            TextTurnOutcome::Failed(reason) if reason == "Native ACP turn timed out"
+            TextTurnOutcome::Failed(error) if error.message == "Native ACP turn timed out" && error.kind == "timeout"
         ));
         assert!(started.elapsed() < Duration::from_secs(2));
     }
@@ -2311,9 +2355,61 @@ chunk; done_turn"#
         let started = std::time::Instant::now();
         assert!(matches!(
             idle_turn(&script, None).await,
-            TextTurnOutcome::Failed(reason) if reason == "Native ACP turn timed out"
+            TextTurnOutcome::Failed(error) if error.message == "Native ACP turn timed out" && error.kind == "timeout"
         ));
         assert!(started.elapsed() < Duration::from_millis(1500));
+    }
+
+    #[tokio::test]
+    async fn an_agent_that_exits_mid_turn_fails_as_crashed_with_its_stderr() {
+        let script = format!("{PROMPTED}chunk; echo 'fatal: out of memory' >&2; exit 3");
+        let TextTurnOutcome::Failed(error) = idle_turn(&script, None).await else {
+            panic!("the turn did not fail");
+        };
+        assert_eq!(
+            error,
+            TurnError {
+                message: "acp agent closed".into(),
+                kind: "crashed",
+                detail: Some("fatal: out of memory".into()),
+                login_command: None,
+            }
+        );
+    }
+
+    #[tokio::test]
+    async fn a_signed_out_agent_fails_as_auth_with_its_login_command() {
+        let script = format!(
+            r#"{PROMPTED}echo 'token expired' >&2; sleep 0.1
+printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authentication required"}}}}\n' "$id"; read -r _ || true"#
+        );
+        let TextTurnOutcome::Failed(error) = idle_turn(&script, None).await else {
+            panic!("the turn did not fail");
+        };
+        assert_eq!(
+            error,
+            TurnError {
+                message: "Authentication required".into(),
+                kind: "auth",
+                detail: Some("token expired".into()),
+                login_command: Some("agy".into()),
+            }
+        );
+    }
+
+    #[tokio::test]
+    async fn an_agent_that_answers_and_then_exits_keeps_its_reason() {
+        let script = format!(
+            r#"{PROMPTED}printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authentication required"}}}}\n' "$id"; exit 1"#
+        );
+        let TextTurnOutcome::Failed(error) = idle_turn(&script, None).await else {
+            panic!("the turn did not fail");
+        };
+        assert_eq!(
+            (error.kind, error.login_command.as_deref()),
+            ("auth", Some("agy"))
+        );
+        assert_eq!(error.message, "Authentication required");
     }
 
     /// After a cancel the agent gets 5 seconds to stop, however much it still streams.
@@ -2326,7 +2422,7 @@ chunk; done_turn"#
         let outcome = idle_turn(&script, Some(Step::Cancel(Duration::from_millis(200)))).await;
         assert!(matches!(
             outcome,
-            TextTurnOutcome::Failed(reason) if reason == "Native ACP turn timed out"
+            TextTurnOutcome::Failed(error) if error.message == "Native ACP turn timed out" && error.kind == "timeout"
         ));
         assert!(started.elapsed() < Duration::from_secs(7));
     }

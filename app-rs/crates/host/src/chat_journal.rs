@@ -36,7 +36,7 @@ pub struct SessionState {
 pub enum TextTurnOutcome {
     Completed,
     Interrupted,
-    Failed(String),
+    Failed(crate::turn_failure::TurnError),
 }
 
 pub struct ChatJournal(Connection);
@@ -574,7 +574,7 @@ impl ChatJournal {
         let (status, error) = match outcome {
             TextTurnOutcome::Completed => ("completed", None),
             TextTurnOutcome::Interrupted => ("interrupted", None),
-            TextTurnOutcome::Failed(message) => ("failed", Some(message)),
+            TextTurnOutcome::Failed(error) => ("failed", Some(error)),
         };
         let mut events = Vec::with_capacity(3);
         let now = now.max(started_at);
@@ -593,8 +593,8 @@ impl ChatJournal {
         let mut settled = json!({"type":"turn","turn":{
             "id":turn,"status":status,"startedAtMs":started_at,"completedAtMs":now
         }});
-        if let Some(message) = error {
-            settled["turn"]["error"] = json!({"message":message});
+        if let Some(error) = error {
+            settled["turn"]["error"] = json!(error);
         }
         row.status = if status == "failed" { "dead" } else { "idle" }.into();
         events.push(settled);

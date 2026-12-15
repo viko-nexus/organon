@@ -261,7 +261,20 @@ mid-turn.
        and answers each; a batch that also names another chat, or several calls without
        `batch=1`, runs nothing. Not yet: `getQueue` for a Rust chat (only the account switch
        reads it) and queueing behind a usage limit.
-     - [ ] Memory `_meta`, client capabilities, stderr detail and turn error kinds.
+     - [x] Client capabilities, stderr detail and turn error kinds, 2026-12-15
+       ([#331](https://github.com/viko-nexus/organon/pull/331)). `initialize` advertises Node's protocol-1 client capabilities minus what the
+       Rust chat cannot answer yet (forms, compaction, JetBrains AIR tasks): files and
+       terminals off, `plan` and `session.notices` on. The agent's stderr is kept per turn
+       (last 4000 characters), and a failed turn's `error` carries the agent's words (with an
+       error answer's `data.details`), a `kind` named as Node's `classifyTurnFailure` names it
+       (an agent that exited without answering is `crashed`, as `acp agent closed` with no
+       exit code; code -32000 is `auth`, -32002 `session_lost`), the
+       stderr as `detail`, and `loginCommand: "agy"` for `auth`. Not yet: a failed turn still
+       ends the Rust chat (Node keeps it idle unless the agent exited), refusal and usage-limit
+       handling, and the error notice Node adds to a failed turn.
+     - [ ] Memory `_meta`: Antigravity reads `_meta.antigravity.systemPrompt.append` on
+       `session/new` (`agyMemoryMeta`); the Rust chat needs the memory prompt block, with its
+       threat scan, to send it.
      - [ ] Settle Rust turns left running when the host stopped.
    - [x] Verify the isolated front-door path, 2026-12-12 ([#288](https://github.com/viko-nexus/organon/pull/288)).
      The fixture passed two prompts, reconnect from a durable cursor, cancel, close, duplicate
