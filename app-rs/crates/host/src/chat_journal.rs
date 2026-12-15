@@ -616,6 +616,155 @@ impl ChatJournal {
         Ok((tx, row))
     }
 
+    /// At start no Rust chat has an agent yet, so one the journal still shows as active was cut
+    /// off without settling: the host stopped or crashed. Node's `settleAllStranded` leaves Rust
+    /// chats to this. Returns the chats settled; one that fails is skipped and reported.
+    pub fn settle_stranded(&mut self, now: i64) -> Result<Vec<String>> {
+        let ids: Vec<String> = self
+            .0
+            .prepare(
+                "select session_id from chat_sessions_local
+                  where status in ('starting', 'running', 'awaiting_input')",
+            )?
+            .query_map([], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        let mut settled = Vec::new();
+        for id in ids.into_iter().filter(|id| rust_owned(id)) {
+            match self.settle_one(&id, now) {
+                Ok(()) => settled.push(id),
+                Err(error) => {
+                    eprintln!("[chat-journal] could not settle {id}: {error:#}");
+                    // As in Node, a journal that cannot be replayed still leaves the chat idle.
+                    if let Err(error) = self.0.execute(
+                        "update chat_sessions_local set status = 'idle', updated_at = ?1
+                          where session_id = ?2 and status in ('starting', 'running', 'awaiting_input')",
+                        params![now, id],
+                    ) {
+                        eprintln!("[chat-journal] could not mark {id} idle: {error:#}");
+                    }
+                }
+            }
+        }
+        Ok(settled)
+    }
+
+    /// Node's `strandedEvents` with `HOST_STOPPED`: running tool calls are canceled, pending
+    /// approvals go stale, running turns are interrupted, and the chat is idle. Prompts still
+    /// queued are discarded too, as a live Rust chat discards them when it ends.
+    fn settle_one(&mut self, id: &str, now: i64) -> Result<()> {
+        let tx = self
+            .0
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let Some(mut row) = chat_db::read_session_row(&tx, id)? else {
+            return Ok(());
+        };
+        if !matches!(
+            row.status.as_str(),
+            "starting" | "running" | "awaiting_input"
+        ) {
+            return Ok(());
+        }
+        // The latest version of each item and turn, in the order each first appeared.
+        let mut items: Vec<(String, Value)> = Vec::new();
+        let mut turns: Vec<Value> = Vec::new();
+        let mut seen: std::collections::HashMap<(bool, String), usize> = Default::default();
+        let mut session_active = false;
+        {
+            let mut events = tx.prepare(
+                "select event_json from chat_journal where session_id = ?1 and epoch = ?2 order by seq",
+            )?;
+            let rows = events.query_map(params![row.session_id, row.epoch], |r| {
+                r.get::<_, String>(0)
+            })?;
+            for text in rows {
+                let event: Value = serde_json::from_str(&text?)?;
+                match event["type"].as_str() {
+                    Some("item") => {
+                        let turn = event["turnId"].as_str().unwrap_or_default().to_owned();
+                        let item = event["item"].clone();
+                        let key = (true, item["id"].to_string());
+                        match seen.get(&key) {
+                            Some(&at) => items[at] = (turn, item),
+                            None => {
+                                seen.insert(key, items.len());
+                                items.push((turn, item));
+                            }
+                        }
+                    }
+                    Some("turn") => {
+                        let turn = event["turn"].clone();
+                        let key = (false, turn["id"].to_string());
+                        match seen.get(&key) {
+                            Some(&at) => turns[at] = turn,
+                            None => {
+                                seen.insert(key, turns.len());
+                                turns.push(turn);
+                            }
+                        }
+                    }
+                    Some("session") => {
+                        session_active = matches!(
+                            event["session"]["status"].as_str(),
+                            Some("starting" | "running" | "awaiting_input")
+                        );
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let mut settled = Vec::new();
+        for (turn, mut item) in items {
+            let status = item["status"].as_str();
+            match item["kind"].as_str() {
+                Some("tool_call") if status == Some("running") => {
+                    item["status"] = json!("canceled");
+                    item["completedAtMs"] = json!(now);
+                    if item["subagentStatus"] == "running" {
+                        item["subagentStatus"] = json!("stopped");
+                    }
+                }
+                Some("approval_request") if status == Some("pending") => {
+                    item["status"] = json!("stale");
+                    item["completedAtMs"] = json!(now);
+                }
+                Some("user_message") if item["queued"] == true => {
+                    if let Some(fields) = item.as_object_mut() {
+                        fields.remove("queued");
+                    }
+                    item["discarded"] = json!(true);
+                }
+                _ => continue,
+            }
+            settled.push(json!({"type":"item","turnId":turn,"item":item}));
+        }
+        for mut turn in turns.into_iter().filter(|turn| turn["status"] == "running") {
+            turn["status"] = json!("interrupted");
+            turn["completedAtMs"] = json!(now);
+            turn["error"] = json!({
+                "message":"Commands the agent was running were stopped.",
+                "kind":"host_stopped"
+            });
+            settled.push(json!({"type":"turn","turn":turn}));
+        }
+        if session_active {
+            settled.push(json!({"type":"session","session":{
+                "status":"idle","backgroundTasks":[],"awaitingBackground":false
+            }}));
+        }
+        row.status = "idle".into();
+        if settled.is_empty() {
+            tx.execute(
+                "update chat_sessions_local set status = 'idle', updated_at = ?1
+                  where session_id = ?2 and epoch = ?3",
+                params![now, row.session_id, row.epoch],
+            )?;
+            tx.commit()?;
+        } else {
+            append_events(tx, &row, now, settled)?;
+        }
+        Ok(())
+    }
+
     pub fn close(&mut self, session: &Session, now: i64, by_user: bool) -> Result<()> {
         ensure!(rust_owned(&session.id), "session is not owned by Rust");
         ensure!(now > 0, "invalid chat close time");

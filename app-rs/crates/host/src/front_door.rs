@@ -169,6 +169,12 @@ pub fn router_with_native_chat(
     let Some(db) = door.ctx.db_path.clone() else {
         return router(door);
     };
+    // No Rust chat has an agent at start, so what one left active is settled first.
+    if let Err(error) = crate::chat_journal::ChatJournal::open(&db)
+        .and_then(|mut journal| journal.settle_stranded(crate::native_chat::now()))
+    {
+        eprintln!("[chat-journal] could not settle stopped Rust chats: {error:#}");
+    }
     let native = Arc::new(crate::native_chat::NativeChat::new(
         db,
         workspace,
