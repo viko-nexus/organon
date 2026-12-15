@@ -365,7 +365,7 @@ mid-turn.
        and the installed signature, both bundle hashes, the desktop API, the Rust chat read and
        the profile migration passed, with `~/.organon/rust-chat-on` absent. The installed UI
        was not checked. Rollback bundle: `~/.organon/install-335/Organon-prev.app`.
-     - [x] A Rust chat reports to the sidebar, 2026-12-16 (PR link pending). The Rust host sends each
+     - [x] A Rust chat reports to the sidebar, 2026-12-16 ([#340](https://github.com/viko-nexus/organon/pull/340)). The Rust host sends each
        chat's start, state, replies, queue length and end over the front-door bridge, and
        host-service's own `createChatAgentBridge` turns them into the same status, notification and
        account its chats get. Lists refresh on a new title or state. Not yet: the port hints it

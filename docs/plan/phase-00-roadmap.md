@@ -33,7 +33,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - In the host, mostly done: step 6, resume, attachments and retention ([#337](https://github.com/viko-nexus/organon/pull/337));
         step 4, Claude, Codex and Pi through their translators ([#338](https://github.com/viko-nexus/organon/pull/338)).
       - Usage limits and failed turns, the first part of step 5 ([#339](https://github.com/viko-nexus/organon/pull/339)).
-      - Rust chats have status, notifications and account in the sidebar (PR link pending).
+      - Rust chats have status, notifications and account in the sidebar ([#340](https://github.com/viko-nexus/organon/pull/340)).
       - Open, in order: the memory review for Rust chats and the live Antigravity check (after
         2026-12-19), then Antigravity on the switch; what step 4 lists before Claude or Codex may run
         in Rust, with live Codex (limited until 2026-12-22) and Pi; the host-run move to another
