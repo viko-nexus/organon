@@ -230,8 +230,8 @@ mid-turn.
        it takes the change, and remember the pick per agent scope (not plan or `agent-default`).
        Options the agent's answer omits are kept, except effort levels after a model change;
        Node replaces the list. Not yet: settings changes during a turn get a 409.
-     - [x] Tool calls in the stream, and approvals linked to their tool call, 2026-12-15 (link
-       pending). ACP `tool_call` and `tool_call_update` become `tool_call` items as Node's session
+     - [x] Tool calls in the stream, and approvals linked to their tool call, 2026-12-15
+       ([#327](https://github.com/viko-nexus/organon/pull/327)). ACP `tool_call` and `tool_call_update` become `tool_call` items as Node's session
        stream builds them: title, kind, name, status, text and diff content, locations, and raw
        input and output; an item over 1 MiB keeps no body (`bodyOmitted`). A tool call ends the
        open reply segment, so later text is a new message, and a reply item opens with its first
