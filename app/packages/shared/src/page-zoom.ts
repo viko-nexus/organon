@@ -87,7 +87,9 @@ export const PAGE_PINCH_ZOOM_RUNTIME_SOURCE = `(onZoom = () => {}, isLocked = ()
 	return { enable: () => { enabled = true; report(); } };
 }`;
 
-export const NEXT_PAGE_VIEWPORT_ZOOM_SCRIPT = `(() => {
+// async: a page that replaces Promise (zone.js) would otherwise hand
+// executeJavaScript a non-native promise, which it returns without waiting.
+export const NEXT_PAGE_VIEWPORT_ZOOM_SCRIPT = `(async () => {
 	const key = Symbol.for("organon.viewport-zoom");
 	if (!globalThis[key]) {
 		let latest = null;
@@ -102,5 +104,5 @@ export const NEXT_PAGE_VIEWPORT_ZOOM_SCRIPT = `(() => {
 		});
 		controller.enable();
 	}
-	return globalThis[key]();
+	return await globalThis[key]();
 })();`;
