@@ -189,7 +189,7 @@ mid-turn.
      A gap review on 2026-12-15 found that the desktop's create always falls back to Node, since
      it sends `terminalId` and `rememberSelections` that the native create refuses, and that the
      native turn keeps only text. Planned PRs, one per box:
-     - [x] Idle turn limit, 2026-12-15 (link pending). A turn failed after a fixed 120 seconds,
+     - [x] Idle turn limit, 2026-12-15 ([#323](https://github.com/viko-nexus/organon/pull/323)). A turn failed after a fixed 120 seconds,
        even while the agent streamed or a person was deciding an approval, and the failure marked
        the chat dead. Now 120 seconds without a frame from the agent fails the turn; every frame
        for the session restarts the count, a pending approval pauses it, and a cancel still
