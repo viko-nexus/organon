@@ -275,3 +275,111 @@ fn failed_turn_keeps_partial_reply_and_failure_in_the_transcript() {
             .is_err()
     );
 }
+
+#[test]
+fn a_chat_the_host_left_running_is_settled_at_start() {
+    let (dir, connection) = fixture();
+    let database = dir.path().join("host.db");
+    let mut journal = ChatJournal::open(&database).unwrap();
+    let session = journal.create("workspace", "agy-acp", 1).unwrap();
+    let state = SessionState {
+        status: SessionStatus::Idle,
+        harness_session_id: Some("native".into()),
+    };
+    journal.append(&session, 2, &[state]).unwrap();
+    let (turn, _) = journal
+        .begin_text_turn(&session, 3, "client", "prompt")
+        .unwrap();
+    let left = [
+        json!({"type":"item","turnId":turn,"item":{"id":"tool","kind":"tool_call","status":"running","startedAtMs":4}}),
+        json!({"type":"item","turnId":turn,"item":{"id":"done","kind":"tool_call","status":"completed","startedAtMs":4}}),
+        json!({"type":"item","turnId":turn,"item":{"id":"approval:tool","kind":"approval_request","status":"pending","startedAtMs":5}}),
+        json!({"type":"item","turnId":"next","item":{"id":"queued","kind":"user_message","queued":true,"startedAtMs":6}}),
+    ];
+    let left: Vec<String> = left.iter().map(ToString::to_string).collect();
+    for (offset, event) in left.iter().enumerate() {
+        connection
+            .execute(
+                "insert into chat_journal (session_id, epoch, seq, ts, event_json)
+                 values (?1, ?2, (select max(seq) + 1 from chat_journal where session_id = ?1), ?3, ?4)",
+                rusqlite::params![session.id, session.epoch, 4 + offset as i64, event],
+            )
+            .unwrap();
+    }
+    // A Node chat is Node's to settle.
+    connection
+        .execute(
+            "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at)
+             values ('node-chat', 'workspace', 'claude-acp', 'epoch', 'running', 1)",
+            [],
+        )
+        .unwrap();
+
+    assert_eq!(
+        journal.settle_stranded(10).unwrap(),
+        vec![session.id.clone()]
+    );
+    let events: Vec<serde_json::Value> = connection
+        .prepare(
+            "select event_json from chat_journal where session_id = ?1 and ts = 10 order by seq",
+        )
+        .unwrap()
+        .query_map([&session.id], |row| row.get::<_, String>(0))
+        .unwrap()
+        .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+        .collect();
+    assert_eq!(events.len(), 5);
+    assert_eq!(events[0]["item"]["status"], "canceled");
+    assert_eq!(events[0]["item"]["completedAtMs"], 10);
+    assert_eq!(events[1]["item"]["status"], "stale");
+    assert_eq!(events[2]["item"]["discarded"], true);
+    assert!(events[2]["item"].get("queued").is_none());
+    assert_eq!(events[3]["turn"]["status"], "interrupted");
+    assert_eq!(
+        events[3]["turn"]["error"],
+        json!({"message":"Commands the agent was running were stopped.","kind":"host_stopped"})
+    );
+    assert_eq!(events[4]["session"]["status"], "idle");
+    assert_eq!(events[4]["session"]["harnessSessionId"], "native");
+    let status = |id: &str| -> String {
+        connection
+            .query_row(
+                "select status from chat_sessions_local where session_id = ?1",
+                [id],
+                |row| row.get(0),
+            )
+            .unwrap()
+    };
+    assert_eq!(status(&session.id), "idle");
+    assert_eq!(status("node-chat"), "running");
+    // Settled once: a second start writes nothing.
+    assert!(journal.settle_stranded(11).unwrap().is_empty());
+    // The chat takes a new turn after it.
+    assert!(
+        journal
+            .begin_text_turn(&session, 12, "client-2", "again")
+            .is_ok()
+    );
+}
+
+#[test]
+fn a_chat_whose_journal_cannot_be_read_still_goes_idle() {
+    let (dir, connection) = fixture();
+    let mut journal = ChatJournal::open(&dir.path().join("host.db")).unwrap();
+    let session = journal.create("workspace", "agy-acp", 1).unwrap();
+    connection
+        .execute(
+            "insert into chat_journal (session_id, epoch, seq, ts, event_json) values (?1, ?2, 1, 2, 'not json')",
+            rusqlite::params![session.id, session.epoch],
+        )
+        .unwrap();
+    assert!(journal.settle_stranded(10).unwrap().is_empty());
+    let status: String = connection
+        .query_row(
+            "select status from chat_sessions_local where session_id = ?1",
+            [&session.id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(status, "idle");
+}
