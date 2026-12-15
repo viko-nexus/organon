@@ -288,7 +288,7 @@ mid-turn.
        running tool calls are canceled, pending approvals go stale, running turns are
        interrupted with `host_stopped`, and the chat is idle. Prompts still queued are
        discarded, as a live Rust chat discards them when it ends. Node chats are left to Node.
-       Not yet: a paused queue on a chat that was already idle when the host stopped.
+       Changed in step 6: queued prompts now stay queued for the chat that resumes this one.
    - [x] Verify the isolated front-door path, 2026-12-12 ([#288](https://github.com/viko-nexus/organon/pull/288)).
      The fixture passed two prompts, reconnect from a durable cursor, cancel, close, duplicate
      request handling, unauthorized WebSocket rejection, and Node fallback. The signed build
@@ -359,8 +359,8 @@ mid-turn.
        the profile migration passed, with `~/.organon/rust-chat-on` absent. The installed UI
        was not checked. Rollback bundle: `~/.organon/install-335/Organon-prev.app`.
      - [ ] Before turning the switch on: a live subscription-login Antigravity check through
-       the native routes (weekly quota resets 2026-12-19T04:32:58Z), and the owner's decision
-       on Rust chats that cannot resume after a restart until step 6.
+       the native routes (weekly quota resets 2026-12-19T04:32:58Z), with a resume after a
+       restart, which step 6 adds.
    - **Gemini CLI — deferred, not a blocker for the other providers.** The spike's `session/new`
      was rejected for the available account. Keep existing routing for this CLI. Reopen its
      native cutover only with a supported account; this is not the Antigravity Gemini API-key path.
@@ -369,6 +369,34 @@ mid-turn.
    built here.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
    Verify resume for each supported provider; this is also the open resume check from [phase 14](phase-14-owner-review-2026-12-01.md).
+   - [x] Memory on `session/new` ([#332](https://github.com/viko-nexus/organon/pull/332)) and on
+     `session/load` ([#337](https://github.com/viko-nexus/organon/pull/337)).
+   - [x] **Resume**, 2026-12-16 ([#337](https://github.com/viko-nexus/organon/pull/337)). The desktop already reopens a stopped chat with
+     `createSession` and `resume`. When a Rust chat holds that agent session, the Rust host opens
+     it with `session/load`; Node never gets it, and reports why when it fails. As in Node, the
+     conversation goes on in a new chat that takes over the pane. Its journal is copied from the
+     stopped chat, so approvals, plans and notices stay, and the agent's replay is not added
+     again. The model, effort and mode are kept where the agent still offers them. Prompts still
+     queued when the host stopped now stay queued, paused, until the person resumes them
+     (without hidden context, which the transcript does not keep; Node loses it too). An
+     agent that no longer has the session starts an empty one and the chat says so.
+   - [x] Resume verified live for OpenCode 1.19.6, 2026-12-16: after a restart the agent named the
+     code word from the turn before (`real_opencode_remembers_its_conversation_after_a_restart`,
+     15 s, free model, scratch home).
+   - [ ] Resume verified live for Antigravity. `agy` 1.5.31 advertises `loadSession`, but on
+     2026-12-16 `session/new` from a shell answered "Authentication required", so nothing past
+     `initialize` was checked. Run it with the subscription check before the switch goes on.
+   - [x] Attachments, 2026-12-16 ([#337](https://github.com/viko-nexus/organon/pull/337)). A prompt may carry hidden text, images (inline
+     when the agent takes them and they fit an ACP frame, else as a link) and other files (as
+     links), read from this host's store. One that cannot be read is named in a notice.
+   - [x] Retention, 2026-12-16 ([#337](https://github.com/viko-nexus/organon/pull/337)). Rust chats past the owner's chat retention are
+     deleted a minute after start and then daily, as host-service deletes its own. The deleted
+     text is overwritten (`secure_delete`) instead of rewriting the shared file.
+   - [ ] Continue a turn an update or restart cut off. Node offers those chats at launch
+     (`closedMidTurn`); a Rust chat reopens with its history, but the person sends the next prompt.
+   - [ ] `sessions.send` from the CLI to a stopped Rust chat, which Node wakes first.
+   - Instructions: Node gives them to Claude only, so they come with Claude in step 4, and an
+     agent's own in step 6a.
 6a. [ ] **Agents take effect in chats (phase 19 step 8 rest, D-98):** an agent's Instructions
    and Rules (permissions) go into its chats; the phase 4 roles become agents (name, title,
    instructions from `agents/<role>.md`, rules from `roles/<role>.settings.json`); the Deployer's

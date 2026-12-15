@@ -28,7 +28,10 @@ pub(crate) struct NativeChat {
     agents: Vec<NativeAgent>,
     gemini_api_key: Option<std::ffi::OsString>,
     app_home: Option<String>,
+    attachments: Option<String>,
     creates: Mutex<()>,
+    /// One chat is resumed at a time, so two windows cannot start two agents on one session.
+    resumes: Mutex<()>,
     sessions: Mutex<HashMap<String, Live>>,
 }
 
@@ -43,7 +46,7 @@ type Reply = oneshot::Sender<Result<Value>>;
 /// A change to the prompt queue, as Node's live session offers it.
 enum QueueOp {
     Remove(String),
-    Update(String, String),
+    Update(String, Vec<Value>),
     /// Runs this prompt next, stopping the running turn for it.
     Steer(String),
     Resume,
@@ -69,7 +72,7 @@ impl Prompts {
         events: &broadcast::Sender<Value>,
         command: String,
         client: String,
-        text: String,
+        content: Vec<Value>,
     ) -> Result<Value> {
         if let Some(result) = self.accepted.get(&command) {
             return Ok(result.clone());
@@ -81,7 +84,7 @@ impl Prompts {
         ensure!(self.queue.len() < MAX_QUEUED, "Too many queued prompts");
         let handle = session.clone();
         let (prompt, durable) = write(db.to_path_buf(), move |j| {
-            j.queue_prompt(&handle, now(), &client, &text)
+            j.queue_prompt(&handle, now(), &client, content)
         })
         .await?;
         publish(events, durable);
@@ -151,10 +154,10 @@ impl Prompts {
                     self.set_paused(false, db, session, events).await?;
                 }
             }
-            QueueOp::Update(id, text) => {
+            QueueOp::Update(id, content) => {
                 let at = index(&self.queue, &id)?;
                 let prompt = &mut self.queue[at];
-                prompt.text = text;
+                prompt.content = content;
                 Self::rewrite(db, session, events, prompt.clone(), true).await?;
             }
             QueueOp::Steer(id) => {
@@ -186,7 +189,7 @@ enum Work {
     Prompt {
         command: String,
         client: String,
-        text: String,
+        content: Vec<Value>,
         reply: Reply,
     },
     Cancel {
@@ -222,6 +225,8 @@ const START: Duration = Duration::from_secs(15);
 const IDLE: Duration = Duration::from_secs(120);
 /// The prompt request itself is bounded only by the idle timer.
 const PROMPT: Duration = Duration::from_secs(24 * 60 * 60);
+/// Opening a conversation replays all of it, so it gets Node's whole startup time.
+const LOAD: Duration = Duration::from_secs(120);
 const MAX_TEXT: usize = 1024 * 1024;
 /// An ACP agent this router may start, and how: Node's `ACP_HARNESSES` entry for its harness.
 #[derive(Clone, Debug)]
@@ -272,6 +277,58 @@ fn session_new(cwd: &Path, memory: &str) -> Value {
         params["_meta"] = json!({"antigravity":{"systemPrompt":{"append":memory}}});
     }
     params
+}
+
+/// Opens a stored conversation. The agent replays it as notifications first; the journal already
+/// has it, so only options the answer leaves out are kept from them.
+async fn load_session(
+    acp: &AcpStdio,
+    native_id: &str,
+    params: Value,
+    updates: &mut broadcast::Receiver<Arc<Value>>,
+) -> Result<Value> {
+    let request = acp.request("session/load", params, LOAD);
+    tokio::pin!(request);
+    let mut options = None;
+    let mut keep = |frame: &Value| {
+        let params = &frame["params"];
+        if frame["method"] == "session/update"
+            && params["sessionId"] == native_id
+            && params["update"]["sessionUpdate"] == "config_option_update"
+        {
+            options = Some(params["update"]["configOptions"].clone());
+        }
+    };
+    let answer = loop {
+        tokio::select! {
+            biased;
+            frame = updates.recv() => match frame {
+                Ok(frame) => keep(&frame),
+                Err(broadcast::error::RecvError::Lagged(_)) => {}
+                Err(broadcast::error::RecvError::Closed) => break request.await,
+            },
+            answer = &mut request => break answer,
+        }
+    }?;
+    // Some agents answer `null` once the history is replayed.
+    let mut result = if answer.is_object() {
+        answer
+    } else {
+        json!({})
+    };
+    if result.get("configOptions").is_none()
+        && let Some(options) = options
+    {
+        result["configOptions"] = options;
+    }
+    Ok(result)
+}
+
+/// Node's `sessionMissing`.
+fn session_lost(error: &anyhow::Error) -> bool {
+    error.downcast_ref::<RpcError>().is_some_and(|rpc| {
+        crate::turn_failure::classify(&rpc.detail, false, rpc.code) == "session_lost"
+    })
 }
 
 /// What this client serves, in Node's protocol-1 shape (`clientCapabilitiesFor`) without what the
@@ -443,6 +500,32 @@ pub(crate) struct Start {
     pub(crate) mode: Option<String>,
     /// `rememberSelections`: later chats on this agent start on these picks.
     pub(crate) remember: bool,
+    pub(crate) resume: Option<Resume>,
+}
+
+/// A create's `resume`: the agent session to open again, and the stopped chat it takes over.
+#[derive(Clone)]
+pub(crate) struct Resume {
+    native_id: String,
+    replaces: Option<String>,
+}
+
+impl Resume {
+    fn parse(input: &Value) -> Option<Self> {
+        let known = input
+            .as_object()?
+            .keys()
+            .all(|key| matches!(key.as_str(), "harnessSessionId" | "replacesSessionId"));
+        let replaces = match input.get("replacesSessionId") {
+            None => None,
+            Some(_) => Some(string(input, "replacesSessionId").ok()?.to_owned()),
+        };
+        known.then_some(())?;
+        Some(Self {
+            native_id: string(input, "harnessSessionId").ok()?.to_owned(),
+            replaces,
+        })
+    }
 }
 
 impl Start {
@@ -470,6 +553,7 @@ impl Start {
                     | "effortId"
                     | "modeId"
                     | "rememberSelections"
+                    | "resume"
             )
         });
         let profile = text("agentProfileId")?;
@@ -493,6 +577,10 @@ impl Start {
             effort: text("effortId")?,
             mode: text("modeId")?,
             remember: fields.get("rememberSelections") == Some(&Value::Bool(true)),
+            resume: match fields.get("resume") {
+                None => None,
+                Some(resume) => Some(Resume::parse(resume)?),
+            },
         })
     }
 
@@ -516,6 +604,9 @@ impl Start {
 /// What a launch settled besides the process: where its picks are remembered, and the mode,
 /// model and options the chat starts with, for its first session event.
 pub(crate) struct Launched {
+    /// The agent had no conversation left to open, so it started an empty one.
+    pub(crate) lost: bool,
+    pub(crate) sending: Sending,
     pub(crate) harness: String,
     pub(crate) selection_scope: String,
     pub(crate) session: Value,
@@ -527,13 +618,16 @@ impl NativeChat {
         agents: Vec<NativeAgent>,
         gemini_api_key: Option<std::ffi::OsString>,
         app_home: Option<String>,
+        attachments: Option<String>,
     ) -> Self {
         Self {
             db,
             agents,
             gemini_api_key,
             app_home,
+            attachments,
             creates: Mutex::default(),
+            resumes: Mutex::default(),
             sessions: Mutex::default(),
         }
     }
@@ -593,7 +687,7 @@ impl NativeChat {
     }
 
     async fn create_once(&self, command_id: String, start: Start) -> Result<Option<Value>> {
-        let _serial = self.creates.lock().await;
+        let serial = self.creates.lock().await;
         let lookup = command_id.clone();
         match write(self.db.clone(), move |journal| {
             journal.claim_create(&lookup, now())
@@ -606,7 +700,29 @@ impl NativeChat {
             }
             CreateReceipt::Claimed => {}
         }
-        let Ok((acp, agent_id, launched)) = self.launch(&start).await else {
+        if start.resume.is_some() {
+            // Opening a long conversation takes a while; the receipt already guards this create.
+            drop(serial);
+            return match self.resume_once(&command_id, start).await {
+                Ok(Some(chat)) => Ok(Some(chat)),
+                // Not a Rust chat's agent session, so it is Node's to resume.
+                Ok(None) => {
+                    write(self.db.clone(), move |journal| {
+                        journal.send_create_to_node(&command_id)
+                    })
+                    .await?;
+                    Ok(None)
+                }
+                Err(error) => {
+                    write(self.db.clone(), move |journal| {
+                        journal.drop_create(&command_id)
+                    })
+                    .await?;
+                    Err(error)
+                }
+            };
+        }
+        let Ok((acp, agent_id, launched)) = self.launch(&start, false).await else {
             write(self.db.clone(), move |journal| {
                 journal.send_create_to_node(&command_id)
             })
@@ -615,13 +731,26 @@ impl NativeChat {
         };
         let workspace = start.workspace.clone();
         let id = agent_id.clone();
-        let session = write(self.db.clone(), move |journal| {
+        let (session, launched) = write(self.db.clone(), move |journal| {
             journal
                 .create_ready(&workspace, &command_id, now(), id, start, &launched)
-                .map(|session| (session, launched.selection_scope))
+                .map(|session| (session, launched))
         })
         .await?;
-        let (session, scope) = session;
+        Ok(Some(
+            self.go_live(session, acp, agent_id, launched, Prompts::default())
+                .await,
+        ))
+    }
+
+    async fn go_live(
+        &self,
+        session: Session,
+        acp: AcpStdio,
+        agent_id: String,
+        launched: Launched,
+        prompts: Prompts,
+    ) -> Value {
         let result = json!({"sessionId":session.id,"epoch":session.epoch});
         let (send, recv) = mpsc::channel(16);
         let (events, _) = broadcast::channel(128);
@@ -639,14 +768,157 @@ impl NativeChat {
             agent_id,
             recv,
             events,
-            scope,
+            launched.selection_scope,
+            launched.sending,
+            prompts,
         ));
-        Ok(Some(result))
+        result
+    }
+
+    /// Opens a stopped Rust chat's agent session again, as Node's `createSession` with `resume`.
+    /// `None` when no Rust chat holds that agent session. A failure is the caller's to show:
+    /// Node must never drive a Rust chat's agent session.
+    async fn resume_once(&self, command_id: &str, mut start: Start) -> Result<Option<Value>> {
+        let _serial = self.resumes.lock().await;
+        let Some(resume) = &start.resume else {
+            return Ok(None);
+        };
+        let (scope, harness, native_id) = (
+            start.workspace.clone(),
+            start.harness.clone(),
+            resume.native_id.clone(),
+        );
+        let rows = write(self.db.clone(), move |journal| {
+            journal.on_agent_session(&scope, &harness, &native_id)
+        })
+        .await?;
+        let replaced = resume.replaces.as_deref();
+        let Some(first) = rows.first() else {
+            ensure!(
+                !replaced.is_some_and(crate::chat_journal::rust_owned),
+                "This chat is not bound to that agent session"
+            );
+            return Ok(None);
+        };
+        let live = self.live_ids().await;
+        if let Some(running) = rows
+            .iter()
+            .find(|row| row.status != "dead" && !row.is_closed() && live.contains(&row.session_id))
+        {
+            let answer = json!({"sessionId":running.session_id,"epoch":running.epoch});
+            let session = Session {
+                id: running.session_id.clone(),
+                epoch: running.epoch.clone(),
+            };
+            let command_id = command_id.to_owned();
+            write(self.db.clone(), move |journal| {
+                journal.answer_create(&command_id, &session)
+            })
+            .await?;
+            return Ok(Some(answer));
+        }
+        let source = rows
+            .iter()
+            .find(|row| Some(row.session_id.as_str()) == replaced)
+            .unwrap_or(first);
+        ensure!(
+            start.agent_profile_id.is_none()
+                || source.agent_profile_id.is_none()
+                || start.agent_profile_id == source.agent_profile_id,
+            "cannot resume a chat under a different agent profile"
+        );
+        // A resumed chat keeps the configuration it ran under, and its model, effort and mode
+        // unless the create names others.
+        start.agent_config_id = start
+            .agent_config_id
+            .or_else(|| source.agent_config_id.clone());
+        let session = Session {
+            id: source.session_id.clone(),
+            epoch: source.epoch.clone(),
+        };
+        let (session, state) = write(self.db.clone(), move |journal| {
+            // A chat whose turn could not be written as finished has no agent any more.
+            journal.settle_one(&session.id, now())?;
+            let state = journal.session_state(&session)?;
+            Ok((session, state))
+        })
+        .await?;
+        let picked = |category: &str| {
+            Some(
+                select_option(&state, category)?["currentValue"]
+                    .as_str()?
+                    .to_owned(),
+            )
+        };
+        start.mode = start
+            .mode
+            .or_else(|| state["modeId"].as_str().map(str::to_owned));
+        start.model = start.model.or_else(|| picked("model"));
+        start.effort = start.effort.or_else(|| picked("thought_level"));
+        let (acp, agent_id, launched) = self.launch(&start, true).await?;
+        let (command_id, id) = (command_id.to_owned(), agent_id.clone());
+        let (session, queue, launched) = write(self.db.clone(), move |journal| {
+            journal
+                .resume_ready(&session, &command_id, now(), &id, &launched)
+                .map(|(session, queue)| (session, queue, launched))
+        })
+        .await?;
+        let prompts = Prompts {
+            paused: !queue.is_empty(),
+            queue,
+            ..Prompts::default()
+        };
+        Ok(Some(
+            self.go_live(session, acp, agent_id, launched, prompts)
+                .await,
+        ))
+    }
+
+    /// Deletes Rust chats past the owner's retention, as host-service does for its own: a minute
+    /// after start, then daily. `chat_retention_days`: none set means 90, 0 keeps them for good.
+    pub(crate) async fn purge_daily(self: Arc<Self>) {
+        tokio::time::sleep(Duration::from_secs(60)).await;
+        loop {
+            match self.purge_expired().await {
+                Ok(0) => {}
+                Ok(purged) => {
+                    println!("[chat-v3] deleted {purged} Rust chat(s) past their retention")
+                }
+                Err(error) => eprintln!("[chat-v3] Rust chat retention purge failed: {error:#}"),
+            }
+            tokio::time::sleep(Duration::from_secs(24 * 60 * 60)).await;
+        }
+    }
+
+    async fn purge_expired(&self) -> Result<usize> {
+        // A chat being resumed is closed and old until its successor is written.
+        let _serial = self.resumes.lock().await;
+        let keep = self.live_ids().await;
+        let host = self.db.clone();
+        write(self.db.clone(), move |journal| {
+            let days: i64 = crate::db::open_read_only(&host)?
+                .query_row(
+                    "select chat_retention_days from host_settings where id = 1",
+                    [],
+                    |row| row.get::<_, Option<i64>>(0),
+                )
+                .optional()?
+                .flatten()
+                .unwrap_or(90);
+            if days <= 0 {
+                return Ok(0);
+            }
+            journal.purge_inactive(now() - days * 24 * 60 * 60 * 1000, &keep)
+        })
+        .await
     }
 
     /// Starts the agent with the create's picks. Returns the process, the agent's session ID and
     /// the scope its remembered picks are kept under (`chatSelectionScope`).
-    async fn launch(&self, start: &Start) -> Result<(AcpStdio, String, Launched)> {
+    ///
+    /// `resuming` opens the create's own agent session instead of a new one. Its picks are then
+    /// applied where the agent still offers them: losing one must not lose the conversation.
+    async fn launch(&self, start: &Start, resuming: bool) -> Result<(AcpStdio, String, Launched)> {
         ensure!(
             self.sessions
                 .lock()
@@ -788,26 +1060,54 @@ impl NativeChat {
             acp.request("authenticate", json!({"methodId":"gemini-api-key"}), START)
                 .await?;
         }
-        let result = acp
-            .request("session/new", session_new(&cwd, &memory), START)
-            .await?;
-        let agent_id = result["sessionId"]
-            .as_str()
-            .filter(|s| !s.is_empty())
-            .context("Native agent returned no session ID")?
-            .to_owned();
+        let opened = match start.resume.as_ref().filter(|_| resuming) {
+            None => None,
+            Some(resume) => {
+                ensure!(
+                    init["agentCapabilities"]["loadSession"] == true,
+                    "This agent cannot reopen a conversation"
+                );
+                let mut params = session_new(&cwd, &memory);
+                params["sessionId"] = json!(resume.native_id);
+                match load_session(&acp, &resume.native_id, params, &mut startup_updates).await {
+                    Ok(result) => Some((result, resume.native_id.clone())),
+                    // Never prompted, or removed by the agent: it has nothing to open.
+                    Err(error) if session_lost(&error) => None,
+                    Err(error) => bail!("Could not reopen this conversation. {error}"),
+                }
+            }
+        };
+        let lost = resuming && opened.is_none();
+        let (result, agent_id) = match opened {
+            Some(opened) => opened,
+            None => {
+                let result = acp
+                    .request("session/new", session_new(&cwd, &memory), START)
+                    .await?;
+                let agent_id = result["sessionId"]
+                    .as_str()
+                    .filter(|s| !s.is_empty())
+                    .context("Native agent returned no session ID")?
+                    .to_owned();
+                (result, agent_id)
+            }
+        };
         // `agent-default` asks for the agent's own start mode, so none is set.
         let mut latest = result.clone();
         let mut legacy_mode = None;
         match start.mode.as_deref() {
             Some(AGENT_DEFAULT_MODE) => {}
             mode => {
-                if let Some(mode) = mode.or(profile.start_mode) {
+                // An opened conversation stays in its own mode when nothing names one.
+                let default = profile.start_mode.filter(|_| !resuming || lost);
+                if let Some(mode) = mode.or(default) {
                     match confirm_start_mode(&acp, &agent_id, &result, &mut startup_updates, mode)
-                        .await?
+                        .await
                     {
-                        Some(accepted) => latest = merge_config(&latest, &accepted, "mode"),
-                        None => legacy_mode = Some(mode),
+                        Ok(Some(accepted)) => latest = merge_config(&latest, &accepted, "mode"),
+                        Ok(None) => legacy_mode = Some(mode),
+                        Err(_) if resuming => {}
+                        Err(error) => return Err(error),
                     }
                 }
             }
@@ -815,7 +1115,7 @@ impl NativeChat {
         // Effort levels belong to the model, so they are read from the answer that set it. A pick
         // the agent lacks or does not confirm sends the create to Node before it is accepted; a
         // remembered pick, as for Node, is applied only when the agent offers it.
-        let remembered = if start.model.is_none() || start.effort.is_none() {
+        let remembered = if !resuming && (start.model.is_none() || start.effort.is_none()) {
             let lookup = scope.clone();
             write(self.db.clone(), move |journal| journal.remembered(&lookup))
                 .await
@@ -825,7 +1125,7 @@ impl NativeChat {
         };
         for (category, explicit) in [("model", &start.model), ("thought_level", &start.effort)] {
             let (value, required) = match explicit {
-                Some(value) => (value.as_str(), true),
+                Some(value) => (value.as_str(), !resuming),
                 None => match remembered.iter().find(|(c, _)| c == category) {
                     Some((_, value)) => (value.as_str(), false),
                     None => continue,
@@ -839,14 +1139,15 @@ impl NativeChat {
             if !required && !offered_values(&option).any(|offered| offered == value) {
                 continue;
             }
-            if let Some(accepted) =
-                confirm_selection(&acp, &agent_id, &option, category, value).await?
-            {
-                latest = merge_config(&latest, &accepted, category);
+            match confirm_selection(&acp, &agent_id, &option, category, value).await {
+                Ok(Some(accepted)) => latest = merge_config(&latest, &accepted, category),
+                Ok(None) => {}
+                Err(_) if resuming => {}
+                Err(error) => return Err(error),
             }
         }
         // The API-key smoke picks its own free-tier model only when the create names none.
-        if api_key.is_some() && start.model.is_none() {
+        if api_key.is_some() && start.model.is_none() && !resuming {
             let option = select_option(&latest, "model")
                 .context("Native ACP did not advertise a model selector for API-key testing")?
                 .clone();
@@ -868,7 +1169,14 @@ impl NativeChat {
                 state.extend(legacy.clone());
             }
         }
+        // The desktop offers steer, edit and remove on queued prompts only with this.
+        session["queueControls"] = json!(true);
         let launched = Launched {
+            lost,
+            sending: Sending {
+                images: init["agentCapabilities"]["promptCapabilities"]["image"] == true,
+                attachments: self.attachments.clone(),
+            },
             harness: agent.harness.clone(),
             selection_scope: scope,
             session,
@@ -902,13 +1210,13 @@ impl NativeChat {
                 ensure!(
                     input.get("steer").is_none()
                         && input.get("snapshotWorktree").is_none_or(|v| v == false),
-                    "Only plain text without a checkpoint is supported in native acceptance"
+                    "A steered prompt or a turn checkpoint is not supported for a Rust-owned chat"
                 );
-                let text = plain_text(&input["content"])?;
+                let content = user_content(&input["content"])?;
                 Work::Prompt {
                     command: command_id(input)?.to_owned(),
                     client: string(input, "clientId")?.to_owned(),
-                    text,
+                    content,
                     reply: tx,
                 }
             }
@@ -930,7 +1238,7 @@ impl NativeChat {
                     "removeQueuedPrompt" => QueueOp::Remove(item()?),
                     "steerQueuedPrompt" => QueueOp::Steer(item()?),
                     "updateQueuedPrompt" => {
-                        QueueOp::Update(item()?, plain_text(&input["content"])?)
+                        QueueOp::Update(item()?, user_content(&input["content"])?)
                     }
                     _ => QueueOp::Resume,
                 };
@@ -1249,6 +1557,36 @@ async fn record_patch(
     Ok(())
 }
 
+/// Node's notice for attachments left out of a message.
+async fn note_dropped(
+    db: &Path,
+    session: &Arc<Session>,
+    events: &broadcast::Sender<Value>,
+    turn: &str,
+    dropped: &[String],
+) {
+    let text = format!(
+        "Could not read {}, so {} left out of this message.",
+        dropped.join(", "),
+        if dropped.len() == 1 {
+            "it was"
+        } else {
+            "they were"
+        }
+    );
+    let (handle, turn, at) = (session.clone(), turn.to_owned(), now());
+    let noted = write(db.to_path_buf(), move |j| {
+        let id = crate::js::random_uuid().context("could not mint notice ID")?;
+        let item = json!({"id":format!("notice:{id}"),"kind":"notice","noticeKind":"info",
+            "startedAtMs":at,"completedAtMs":at,"text":text});
+        j.record_item(&handle, &turn, item, at)
+    })
+    .await;
+    if let Ok(durable) = noted {
+        publish(events, durable);
+    }
+}
+
 /// `setMode` and `setConfigOption` between turns: the agent must take the change, and a pick
 /// the user made is remembered for later chats, as Node's `rememberTaken`.
 #[expect(
@@ -1378,20 +1716,84 @@ async fn confirm_selection(
     Ok(Some(accepted))
 }
 
-/// One plain text part, the only prompt content this path sends to the agent.
-fn plain_text(content: &Value) -> Result<String> {
-    let content = content.as_array().context("Expected one text part")?;
-    ensure!(
-        content.len() == 1
-            && content[0]["type"] == "text"
-            && content[0].as_object().is_some_and(|p| p.len() == 2),
-        "Only plain text is supported in native acceptance"
-    );
-    Ok(content[0]["text"]
-        .as_str()
-        .filter(|s| s.len() <= MAX_TEXT)
-        .context("Invalid prompt text")?
-        .to_owned())
+/// `userContentSchema`: one or more text and attachment parts.
+fn user_content(content: &Value) -> Result<Vec<Value>> {
+    let parts = content
+        .as_array()
+        .filter(|parts| !parts.is_empty())
+        .context("Expected a prompt's content")?;
+    let mut length = 0;
+    for part in parts {
+        match part["type"].as_str() {
+            Some("text") => {
+                length += part["text"].as_str().context("Invalid prompt text")?.len();
+                ensure!(
+                    part.get("hidden").is_none_or(Value::is_boolean),
+                    "Invalid prompt text"
+                );
+            }
+            Some("attachment") => ensure!(
+                part["name"].is_string()
+                    && part["mimeType"].is_string()
+                    && (part["attachmentId"].is_string() || part["fileId"].is_string()),
+                "Invalid prompt attachment"
+            ),
+            _ => bail!("Unknown prompt content"),
+        }
+    }
+    ensure!(length <= MAX_TEXT, "Prompt text is too long");
+    Ok(parts.clone())
+}
+
+/// What a launched agent takes in a prompt, and where attachments are read from.
+pub(crate) struct Sending {
+    images: bool,
+    attachments: Option<String>,
+}
+
+/// Base64 of a prompt's images sent inline; the rest go as links. One ACP frame holds 8 MiB.
+const MAX_INLINE_IMAGES: usize = 6 * 1024 * 1024;
+
+/// `toAcpPrompt`: text as it is (hidden text in its tag), images inline when the agent takes
+/// them, other files as links. Also returns the names of attachments that could not be read.
+async fn prompt_blocks(content: &[Value], sending: &Sending) -> (Vec<Value>, Vec<String>) {
+    let mut blocks = Vec::with_capacity(content.len());
+    let mut dropped = Vec::new();
+    let mut inline = 0;
+    for part in content {
+        if part["type"] == "text" {
+            let text = part["text"].as_str().unwrap_or_default();
+            blocks.push(if part["hidden"] == true {
+                json!({"type":"text","text":format!("<organon-context>{text}</organon-context>")})
+            } else {
+                json!({"type":"text","text":text})
+            });
+            continue;
+        }
+        let name = part["name"].as_str().unwrap_or_default();
+        // shortcut: only this host's store is read; a cloud `fileId` alone counts as unreadable.
+        let file = match (&sending.attachments, part["attachmentId"].as_str()) {
+            (Some(root), Some(id)) => {
+                crate::procedures::attachments::for_agent(root.clone(), id.to_owned()).await
+            }
+            _ => None,
+        };
+        let Some(file) = file else {
+            dropped.push(name.to_owned());
+            continue;
+        };
+        blocks.push(match file.image {
+            Some(data) if sending.images && inline + data.len() <= MAX_INLINE_IMAGES => {
+                inline += data.len();
+                json!({"type":"image","mimeType":file.media_type,"data":data})
+            }
+            _ => json!({
+                "type":"resource_link","uri":format!("file://{}", file.path),
+                "name":name,"mimeType":file.media_type
+            }),
+        });
+    }
+    (blocks, dropped)
 }
 
 pub(crate) fn string<'a>(input: &'a Value, key: &str) -> Result<&'a str> {
@@ -1413,6 +1815,10 @@ fn publish(events: &broadcast::Sender<Value>, values: Vec<Value>) {
     }
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "One native chat owns its agent, channels and queue"
+)]
 async fn run(
     db: PathBuf,
     session: Session,
@@ -1421,13 +1827,14 @@ async fn run(
     mut commands: mpsc::Receiver<Work>,
     events: broadcast::Sender<Value>,
     scope: String,
+    sending: Sending,
+    mut prompts: Prompts,
 ) {
     let session = Arc::new(session);
     let harness = scope.split('@').next().unwrap_or_default();
     let login = profile(harness).map_or("", |profile| profile.login);
     let mut notifications = acp.subscribe();
     acp.enable_permissions();
-    let mut prompts = Prompts::default();
     let mut failed = false;
     loop {
         // The next queued prompt runs once the chat is idle, unless the queue is paused.
@@ -1436,7 +1843,7 @@ async fn run(
         } else {
             prompts.queue.pop_front()
         };
-        let (turn, text) = if let Some(prompt) = queued {
+        let (turn, content) = if let Some(prompt) = queued {
             let handle = session.clone();
             let next = prompt.clone();
             match write(db.clone(), move |j| {
@@ -1446,7 +1853,7 @@ async fn run(
             {
                 Ok((turn, durable)) => {
                     publish(&events, durable);
-                    (turn, prompt.text)
+                    (turn, prompt.content)
                 }
                 Err(_) => {
                     // It left the queue, so the stop below would not discard it.
@@ -1479,7 +1886,7 @@ async fn run(
                 Some(Work::Prompt {
                     command,
                     client,
-                    text,
+                    content,
                     reply,
                 }) => {
                     if let Some(result) = prompts.accepted.get(&command).cloned() {
@@ -1495,15 +1902,15 @@ async fn run(
                     // A paused queue keeps later prompts behind the ones already waiting.
                     if !prompts.queue.is_empty() {
                         let queued = prompts
-                            .enqueue(&db, &session, &events, command, client, text)
+                            .enqueue(&db, &session, &events, command, client, content)
                             .await;
                         let _ = reply.send(queued);
                         continue;
                     }
                     let handle = session.clone();
-                    let prompt = text.clone();
+                    let prompt = content.clone();
                     let started = write(db.clone(), move |j| {
-                        j.begin_text_turn(&handle, now(), &client, &prompt)
+                        j.begin_prompt_turn(&handle, now(), &client, &prompt)
                     })
                     .await;
                     let (turn, durable) = match started {
@@ -1518,7 +1925,7 @@ async fn run(
                     prompts.accepted.insert(command, result.clone());
                     publish(&events, durable);
                     let _ = reply.send(Ok(result));
-                    (turn, text)
+                    (turn, content)
                 }
                 Some(Work::Queue { op, reply }) => {
                     let _ = reply.send(prompts.apply(op, &db, &session, &events).await);
@@ -1555,13 +1962,17 @@ async fn run(
                 None => break,
             }
         };
+        let (blocks, dropped) = prompt_blocks(&content, &sending).await;
+        if !dropped.is_empty() {
+            note_dropped(&db, &session, &events, &turn, &dropped).await;
+        }
         let result = drive_turn(
             &acp,
             &native_id,
             &db,
             &session,
             &turn,
-            text,
+            blocks,
             &mut notifications,
             &mut commands,
             &events,
@@ -1655,7 +2066,7 @@ async fn drive_turn(
     db: &std::path::Path,
     session: &Arc<Session>,
     turn: &str,
-    text: String,
+    prompt: Vec<Value>,
     notifications: &mut broadcast::Receiver<Arc<Value>>,
     commands: &mut mpsc::Receiver<Work>,
     events: &broadcast::Sender<Value>,
@@ -1683,7 +2094,7 @@ async fn drive_turn(
     acp.begin_turn_stderr();
     let request = acp.request(
         "session/prompt",
-        json!({"sessionId":native_id,"prompt":[{"type":"text","text":text}]}),
+        json!({"sessionId":native_id,"prompt":prompt}),
         PROMPT,
     );
     tokio::pin!(request);
@@ -1747,8 +2158,8 @@ async fn drive_turn(
             }
             work=commands.recv()=>{
                 let (send_cancel,response) = match work {
-                    Some(Work::Prompt{command,client,text,reply})=>{
-                        let _=reply.send(prompts.enqueue(db,session,events,command,client,text).await);
+                    Some(Work::Prompt{command,client,content,reply})=>{
+                        let _=reply.send(prompts.enqueue(db,session,events,command,client,content).await);
                         continue;
                     }
                     Some(Work::Queue{op:QueueOp::Steer(id),reply})=>{
@@ -2416,7 +2827,7 @@ mod tests {
             &db,
             &session,
             &turn,
-            "hi".into(),
+            vec![json!({"type":"text","text":"hi"})],
             &mut notifications,
             &mut commands,
             &events,
@@ -2546,6 +2957,34 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
             TextTurnOutcome::Failed(error) if error.message == "Native ACP turn timed out" && error.kind == "timeout"
         ));
         assert!(started.elapsed() < Duration::from_secs(7));
+    }
+
+    #[tokio::test]
+    async fn images_past_one_frame_go_as_links() {
+        let dir = tempfile::tempdir().unwrap();
+        let ids = [
+            "11111111-1234-4234-8234-123456789abc",
+            "22222222-1234-4234-8234-123456789abc",
+        ];
+        let size = 3 * 1024 * 1024;
+        for id in ids {
+            let folder = dir.path().join(id);
+            std::fs::create_dir(&folder).unwrap();
+            std::fs::write(folder.join(format!("{id}.png")), vec![0; size]).unwrap();
+            let metadata = json!({"attachmentId":id,"mediaType":"image/png","sizeBytes":size});
+            std::fs::write(folder.join("metadata.json"), metadata.to_string()).unwrap();
+        }
+        let content = ids.map(|id| {
+            json!({"type":"attachment","attachmentId":id,"name":"shot.png","mimeType":"image/png"})
+        });
+        let sending = Sending {
+            images: true,
+            attachments: Some(dir.path().display().to_string()),
+        };
+        let (blocks, dropped) = prompt_blocks(&content, &sending).await;
+        assert!(dropped.is_empty());
+        assert_eq!(blocks[0]["type"], "image");
+        assert_eq!(blocks[1]["type"], "resource_link");
     }
 
     /// `agentLogin.ts`: each agent's auth failure names its own sign-in command.

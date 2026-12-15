@@ -6,7 +6,7 @@
 
 pub(crate) mod agent_configs;
 mod agent_profiles;
-mod attachments;
+pub(crate) mod attachments;
 mod claude_roles;
 mod config;
 mod contributors;

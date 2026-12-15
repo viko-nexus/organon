@@ -193,7 +193,9 @@ pub fn router_with_native_agents(
         agents,
         gemini_api_key,
         door.ctx.app_home(),
+        crate::procedures::attachments::root(&door.ctx),
     ));
+    tokio::spawn(native.clone().purge_daily());
     Router::new()
         .route("/next/stats", get(stats))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
@@ -290,6 +292,25 @@ async fn native_trpc(
         Some(Err(anyhow::anyhow!(
             "A create command ID must be a lower-case UUID"
         )))
+    } else if let Some(input) = input
+        && supported
+        && name == "createSession"
+        && native.serves(&input["harness"])
+        && let Some(start) = crate::native_chat::Start::parse(input)
+    {
+        // Ahead of the owned calls below: a resume may name the stopped Rust chat it takes over.
+        let resuming = start.resume.is_some();
+        match command_id(input) {
+            Ok(id) => match native.clone().create(id.to_owned(), start).await {
+                Ok(result) => result.map(Ok),
+                // The pane shows why its chat did not reopen.
+                Err(error) if resuming => Some(Err(error)),
+                Err(_) => Some(Err(anyhow::anyhow!(
+                    "Native create ownership could not be confirmed"
+                ))),
+            },
+            Err(_) => None,
+        }
     } else if contains_owned {
         // The desktop's batch link sends calls made together in one request; they run in order.
         // A batch that also names another chat, or none, runs nothing: no part goes to Node.
@@ -326,21 +347,6 @@ async fn native_trpc(
             })),
         }
         return native_answers(&door, &parts.headers, batch, &procedures, results);
-    } else if let Some(input) = input
-        && supported
-        && name == "createSession"
-        && native.serves(&input["harness"])
-        && let Some(start) = crate::native_chat::Start::parse(input)
-    {
-        match command_id(input) {
-            Ok(id) => match native.clone().create(id.to_owned(), start).await {
-                Ok(result) => result.map(Ok),
-                Err(_) => Some(Err(anyhow::anyhow!(
-                    "Native create ownership could not be confirmed"
-                ))),
-            },
-            Err(_) => None,
-        }
     } else if creates.is_empty() || native.reserve_node_creates(create_ids()).await.is_ok() {
         None
     } else {

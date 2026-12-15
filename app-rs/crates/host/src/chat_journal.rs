@@ -358,6 +358,182 @@ impl ChatJournal {
         Ok(session)
     }
 
+    /// The Rust chats in `scope` bound to this agent session, open ones and the latest first.
+    pub(crate) fn on_agent_session(
+        &self,
+        scope: &str,
+        harness: &str,
+        native_id: &str,
+    ) -> Result<Vec<chat_db::ChatSessionRow>> {
+        let ids: Vec<String> = self
+            .0
+            .prepare(
+                "select session_id from chat_sessions_local
+                  where scope_id = ?1 and harness = ?2 and harness_session_id = ?3
+                  order by coalesce(closed_at, 0) = 0 desc, updated_at desc, rowid desc",
+            )?
+            .query_map([scope, harness, native_id], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        ids.iter()
+            .filter(|id| rust_owned(id))
+            .filter_map(|id| chat_db::read_session_row(&self.0, id).transpose())
+            .map(|row| Ok(row?))
+            .collect()
+    }
+
+    /// Settles a create with a chat that already runs, as Node's `alreadyRunning`.
+    pub(crate) fn answer_create(&self, command_id: &str, session: &Session) -> Result<()> {
+        ensure!(
+            self.0.execute(
+                "update rust_chat_create_receipts set owner = 'rust', session_id = ?2, epoch = ?3 where command_id = ?1 and owner = 'pending'",
+                params![command_id, session.id, session.epoch],
+            )? == 1,
+            "Native create no longer has a pending receipt"
+        );
+        Ok(())
+    }
+
+    /// Forgets a create that made no chat and that Node may not run either.
+    pub(crate) fn drop_create(&self, command_id: &str) -> Result<()> {
+        self.0.execute(
+            "delete from rust_chat_create_receipts where command_id = ?1 and owner = 'pending'",
+            [command_id],
+        )?;
+        Ok(())
+    }
+
+    /// The chat that carries on `source` once its agent session is open again. Node gives it a
+    /// new ID and replays the agent's history into it; here the journal itself is copied, which
+    /// also keeps approvals, plans and notices. `source` is closed in the same transaction.
+    /// Prompts it still had queued wait, paused, until the person resumes them.
+    pub(crate) fn resume_ready(
+        &mut self,
+        source: &Session,
+        command_id: &str,
+        now: i64,
+        native_id: &str,
+        launched: &crate::native_chat::Launched,
+    ) -> Result<(Session, std::collections::VecDeque<QueuedPrompt>)> {
+        ensure!(
+            rust_owned(&source.id) && !native_id.is_empty(),
+            "missing session fields"
+        );
+        let session = Session {
+            id: format!(
+                "rust:{}",
+                js::random_uuid().context("could not mint session ID")?
+            ),
+            epoch: js::random_uuid().context("could not mint journal epoch")?,
+        };
+        let tx = self
+            .0
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        ensure!(
+            tx.execute(
+                "update rust_chat_create_receipts set owner = 'rust', session_id = ?2, epoch = ?3 where command_id = ?1 and owner = 'pending'",
+                params![command_id, session.id, session.epoch],
+            )? == 1,
+            "Native create no longer has a pending receipt"
+        );
+        ensure!(
+            tx.execute(
+                "insert into chat_sessions_local
+                    (session_id, scope_id, harness, epoch, status, updated_at, closed_at,
+                     harness_session_id, agent_config_id, agent_profile_id, title)
+                 select ?1, scope_id, harness, ?2, 'idle', ?3, null, ?4, agent_config_id, agent_profile_id, title
+                   from chat_sessions_local
+                  where session_id = ?5 and epoch = ?6
+                    and status not in ('starting', 'running', 'awaiting_input')",
+                params![session.id, session.epoch, now, native_id, source.id, source.epoch],
+            )? == 1,
+            "The chat to resume is still running or no longer exists"
+        );
+        // shortcut: every resume copies the whole journal; copy only each item's last version if
+        // chat.db grows from it. Retention deletes the old copies.
+        tx.execute(
+            "insert into chat_journal (session_id, epoch, seq, ts, event_json)
+             select ?1, ?2, seq, ts, event_json from chat_journal where session_id = ?3 and epoch = ?4",
+            params![session.id, session.epoch, source.id, source.epoch],
+        )?;
+        tx.execute(
+            "update chat_sessions_local
+                set closed_at = case when coalesce(closed_at, 0) = 0 then ?1 else closed_at end
+              where session_id = ?2",
+            params![now, source.id],
+        )?;
+        let queued = queued_prompts(&tx, &session)?;
+        let row =
+            chat_db::read_session_row(&tx, &session.id)?.context("missing resumed chat session")?;
+        let mut events = Vec::with_capacity(2);
+        let last_turn: Option<String> = tx
+            .query_row(
+                "select json_extract(event_json, '$.turn.id') from chat_journal
+                  where session_id = ?1 and epoch = ?2 and json_extract(event_json, '$.type') = 'turn'
+                  order by seq desc limit 1",
+                params![session.id, session.epoch],
+                |event| event.get(0),
+            )
+            .optional()?
+            .flatten();
+        // A chat that never ran a turn lost nothing, so only one with history says so.
+        if launched.lost
+            && let Some(turn) = last_turn
+        {
+            events.push(json!({"type":"item","turnId":turn,"item":{
+                "id":format!("notice:{}", js::random_uuid().context("could not mint notice ID")?),
+                "kind":"notice","noticeKind":"info","startedAtMs":now,"completedAtMs":now,
+                "text":"The agent no longer has this conversation, so it starts again without it."
+            }}));
+        }
+        let mut state = session_event(&row);
+        merge_into(&mut state["session"], &launched.session);
+        merge_into(
+            &mut state["session"],
+            &if queued.is_empty() {
+                json!({"queuePaused":false})
+            } else {
+                json!({"queuePaused":true,"queuePausedByLimit":false,"queuePausedByShutdown":true})
+            },
+        );
+        events.push(state);
+        append_events(tx, &row, now, events)?;
+        Ok((session, queued))
+    }
+
+    /// Node's `purgeInactiveSessions` for Rust chats: those with no activity since `before`, but
+    /// none in `keep`, go with their whole history. The deleted text is overwritten on disk
+    /// instead of rewriting the file as Node does, since Node uses this database meanwhile.
+    pub fn purge_inactive(&mut self, before: i64, keep: &[String]) -> Result<usize> {
+        self.0.pragma_update(None, "secure_delete", "on")?;
+        let expired: Vec<String> = self
+            .0
+            .prepare("select session_id from chat_sessions_local where updated_at < ?1")?
+            .query_map([before], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        let mut purged = 0;
+        for id in expired
+            .iter()
+            .filter(|id| rust_owned(id) && !keep.contains(id))
+        {
+            // One chat at a time: Node waits 5 seconds at most to write to this database.
+            let tx = self
+                .0
+                .transaction_with_behavior(TransactionBehavior::Immediate)?;
+            for table in ["chat_journal", "chat_sync_state", "chat_sessions_local"] {
+                tx.execute(&format!("delete from {table} where session_id = ?1"), [id])?;
+            }
+            tx.commit()?;
+            purged += 1;
+        }
+        if purged > 0 {
+            // The write-ahead log still holds the old pages; a busy database keeps them until
+            // its next checkpoint.
+            self.0
+                .query_row("pragma wal_checkpoint(truncate)", [], |_| Ok(()))?;
+        }
+        Ok(purged)
+    }
+
     pub fn append(
         &mut self,
         session: &Session,
@@ -403,9 +579,24 @@ impl ChatJournal {
         client_id: &str,
         text: &str,
     ) -> Result<(String, Vec<Value>)> {
+        self.begin_prompt_turn(
+            session,
+            now,
+            client_id,
+            &[json!({"type":"text","text":text})],
+        )
+    }
+
+    pub(crate) fn begin_prompt_turn(
+        &mut self,
+        session: &Session,
+        now: i64,
+        client_id: &str,
+        content: &[Value],
+    ) -> Result<(String, Vec<Value>)> {
         let turn = js::random_uuid().context("could not mint turn ID")?;
         let item = js::random_uuid().context("could not mint item ID")?;
-        self.begin_turn(session, now, client_id, text, &item, turn)
+        self.begin_turn(session, now, client_id, content, &item, turn)
     }
 
     /// Starts the turn a queued prompt was given when it was queued, as Node's `delivered`.
@@ -419,7 +610,7 @@ impl ChatJournal {
             session,
             now,
             &prompt.client,
-            &prompt.text,
+            &prompt.content,
             &prompt.item,
             prompt.turn.clone(),
         )
@@ -430,7 +621,7 @@ impl ChatJournal {
         session: &Session,
         now: i64,
         client_id: &str,
-        text: &str,
+        content: &[Value],
         item: &str,
         turn: String,
     ) -> Result<(String, Vec<Value>)> {
@@ -441,7 +632,7 @@ impl ChatJournal {
         let events = vec![
             json!({"type":"item", "turnId":turn, "item":{
                 "id":item,"kind":"user_message","clientId":client_id,"startedAtMs":now,
-                "content":[{"type":"text","text":text}]
+                "content":shown(content)
             }}),
             json!({"type":"turn","turn":{"id":turn,"status":"running","startedAtMs":now}}),
             session_event(&row),
@@ -456,21 +647,21 @@ impl ChatJournal {
         session: &Session,
         now: i64,
         client: &str,
-        text: &str,
+        content: Vec<Value>,
     ) -> Result<(QueuedPrompt, Vec<Value>)> {
         ensure!(!client.is_empty(), "missing prompt client ID");
         let prompt = QueuedPrompt {
             item: js::random_uuid().context("could not mint item ID")?,
             turn: js::random_uuid().context("could not mint turn ID")?,
             client: client.to_owned(),
-            text: text.to_owned(),
+            content,
             queued_at: now,
         };
         let events = self.write_queued(session, now, &prompt, true)?;
         Ok((prompt, events))
     }
 
-    /// Writes a queued prompt again: still queued with new text, or `discarded` once removed.
+    /// Writes a queued prompt again: still queued with new content, or `discarded` once removed.
     pub(crate) fn write_queued(
         &mut self,
         session: &Session,
@@ -481,7 +672,7 @@ impl ChatJournal {
         let (tx, row) = self.open_session(session)?;
         let mut item = json!({
             "id":prompt.item,"kind":"user_message","clientId":prompt.client,
-            "startedAtMs":prompt.queued_at,"content":[{"type":"text","text":prompt.text}]
+            "startedAtMs":prompt.queued_at,"content":shown(&prompt.content)
         });
         item[if queued { "queued" } else { "discarded" }] = json!(true);
         append_events(
@@ -658,8 +849,8 @@ impl ChatJournal {
 
     /// Node's `strandedEvents` with `HOST_STOPPED`: running tool calls are canceled, pending
     /// approvals go stale, running turns are interrupted, and the chat is idle. Prompts still
-    /// queued are discarded too, as a live Rust chat discards them when it ends.
-    fn settle_one(&mut self, id: &str, now: i64) -> Result<()> {
+    /// queued stay queued, for the chat that resumes this one.
+    pub(crate) fn settle_one(&mut self, id: &str, now: i64) -> Result<()> {
         let tx = self
             .0
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -735,12 +926,6 @@ impl ChatJournal {
                     item["status"] = json!("stale");
                     item["completedAtMs"] = json!(now);
                 }
-                Some("user_message") if item["queued"] == true => {
-                    if let Some(fields) = item.as_object_mut() {
-                        fields.remove("queued");
-                    }
-                    item["discarded"] = json!(true);
-                }
                 _ => continue,
             }
             settled.push(json!({"type":"item","turnId":turn,"item":item}));
@@ -797,8 +982,58 @@ pub(crate) struct QueuedPrompt {
     pub(crate) item: String,
     pub(crate) turn: String,
     pub(crate) client: String,
-    pub(crate) text: String,
+    pub(crate) content: Vec<Value>,
     pub(crate) queued_at: i64,
+}
+
+/// What the transcript keeps of a prompt: hidden text reaches only the agent.
+fn shown(content: &[Value]) -> Vec<Value> {
+    content
+        .iter()
+        .filter(|part| part["type"] != "text" || part["hidden"] != true)
+        .cloned()
+        .collect()
+}
+
+/// Prompts still queued at the end of a chat's journal, oldest first, as `deriveQueuedPrompts`.
+fn queued_prompts(
+    conn: &rusqlite::Connection,
+    session: &Session,
+) -> Result<std::collections::VecDeque<QueuedPrompt>> {
+    let mut rows = conn.prepare(
+        "select event_json from chat_journal
+          where session_id = ?1 and epoch = ?2
+            and json_extract(event_json, '$.item.kind') = 'user_message'
+          order by seq",
+    )?;
+    let mut queued: Vec<QueuedPrompt> = Vec::new();
+    for text in rows.query_map(params![session.id, session.epoch], |row| {
+        row.get::<_, String>(0)
+    })? {
+        let event: Value = serde_json::from_str(&text?)?;
+        let item = &event["item"];
+        let id = item["id"].as_str().unwrap_or_default();
+        let at = queued.iter().position(|prompt| prompt.item == id);
+        if item["queued"] != true {
+            if let Some(at) = at {
+                queued.remove(at);
+            }
+            continue;
+        }
+        let prompt = QueuedPrompt {
+            item: id.to_owned(),
+            turn: event["turnId"].as_str().unwrap_or_default().to_owned(),
+            client: item["clientId"].as_str().unwrap_or_default().to_owned(),
+            content: item["content"].as_array().cloned().unwrap_or_default(),
+            queued_at: item["startedAtMs"].as_i64().unwrap_or_default(),
+        };
+        match at {
+            Some(at) => queued[at] = prompt,
+            None => queued.push(prompt),
+        }
+    }
+    queued.sort_by_key(|prompt| prompt.queued_at);
+    Ok(queued.into())
 }
 
 fn merge_into(target: &mut Value, patch: &Value) {

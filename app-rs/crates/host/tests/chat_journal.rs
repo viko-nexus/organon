@@ -328,19 +328,18 @@ fn a_chat_the_host_left_running_is_settled_at_start() {
         .unwrap()
         .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
         .collect();
-    assert_eq!(events.len(), 5);
+    // The prompt still queued stays queued, for the chat that resumes this one.
+    assert_eq!(events.len(), 4);
     assert_eq!(events[0]["item"]["status"], "canceled");
     assert_eq!(events[0]["item"]["completedAtMs"], 10);
     assert_eq!(events[1]["item"]["status"], "stale");
-    assert_eq!(events[2]["item"]["discarded"], true);
-    assert!(events[2]["item"].get("queued").is_none());
-    assert_eq!(events[3]["turn"]["status"], "interrupted");
+    assert_eq!(events[2]["turn"]["status"], "interrupted");
     assert_eq!(
-        events[3]["turn"]["error"],
+        events[2]["turn"]["error"],
         json!({"message":"Commands the agent was running were stopped.","kind":"host_stopped"})
     );
-    assert_eq!(events[4]["session"]["status"], "idle");
-    assert_eq!(events[4]["session"]["harnessSessionId"], "native");
+    assert_eq!(events[3]["session"]["status"], "idle");
+    assert_eq!(events[3]["session"]["harnessSessionId"], "native");
     let status = |id: &str| -> String {
         connection
             .query_row(
@@ -382,4 +381,47 @@ fn a_chat_whose_journal_cannot_be_read_still_goes_idle() {
         )
         .unwrap();
     assert_eq!(status, "idle");
+}
+
+#[test]
+fn retention_deletes_only_stopped_rust_chats_past_the_cutoff() {
+    let (dir, connection) = fixture();
+    let mut journal = ChatJournal::open(&dir.path().join("host.db")).unwrap();
+    let mut chat = |at: i64| {
+        let session = journal.create("workspace", "agy-acp", at).unwrap();
+        let state = SessionState {
+            status: SessionStatus::Idle,
+            harness_session_id: None,
+        };
+        journal.append(&session, at, &[state]).unwrap();
+        session.id
+    };
+    let (old, kept, recent) = (chat(10), chat(10), chat(100));
+    connection
+        .execute(
+            "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at)
+             values ('node-chat', 'workspace', 'claude-acp', 'epoch', 'idle', 1)",
+            [],
+        )
+        .unwrap();
+    assert_eq!(
+        journal
+            .purge_inactive(50, std::slice::from_ref(&kept))
+            .unwrap(),
+        1
+    );
+    let ids = |table: &str| -> Vec<String> {
+        connection
+            .prepare(&format!("select distinct session_id from {table}"))
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+    for id in [&kept, &recent] {
+        assert!(ids("chat_sessions_local").contains(id) && ids("chat_journal").contains(id));
+    }
+    assert!(!ids("chat_sessions_local").contains(&old) && !ids("chat_journal").contains(&old));
+    assert!(ids("chat_sessions_local").contains(&"node-chat".to_owned()));
 }
