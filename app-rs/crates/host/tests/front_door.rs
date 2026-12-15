@@ -381,7 +381,7 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
         vec![],
     );
     let start = || {
-        router_with_native_chat(door.clone(), "fixture".into(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
+        router_with_native_chat(door.clone(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
 read -r init; printf '%s\n' "$init" > child-init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
 [ "${GEMINI_API_KEY-}" = fixture-gemini-key ]
 read -r auth; case "$auth" in *'"method":"authenticate"'*'"methodId":"gemini-api-key"'*) ;; *) exit 12 ;; esac
@@ -863,7 +863,7 @@ async fn unconfirmed_native_mode_falls_back_without_reserving_ownership() {
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
     );
-    let host = spawn(router_with_native_chat(door, "fixture".into(), "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
+    let host = spawn(router_with_native_chat(door, "/bin/sh".into(), vec!["-eu".into(), "-c".into(), r#"
 read -r init; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
 read -r new; printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"native","configOptions":[{"configId":"mode","category":"mode","name":"Mode","currentValue":"default","options":[{"name":"Edit","options":[{"value":"accept-edits","name":"Approve edits"}]}]}]}}'
 read -r mode; case "$mode" in *'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
@@ -922,7 +922,6 @@ read -r _ || true
 "#;
     let host = spawn(router_with_native_chat(
         door,
-        "fixture".into(),
         "/bin/sh".into(),
         vec!["-c".into(), script.into()],
         None,
@@ -1045,7 +1044,6 @@ read -r _ || true
 "#;
     let host = spawn(router_with_native_chat(
         door,
-        "fixture".into(),
         "/bin/sh".into(),
         vec!["-c".into(), script.into()],
         None,
@@ -1227,7 +1225,6 @@ read -r _ || true
 "#;
     let host = spawn(router_with_native_chat(
         door,
-        "fixture".into(),
         "/bin/sh".into(),
         vec!["-c".into(), script.into()],
         None,
@@ -1436,7 +1433,6 @@ read -r _ || true
 "#;
     let host = spawn(router_with_native_chat(
         door,
-        "fixture".into(),
         "/bin/sh".into(),
         vec!["-c".into(), script.into()],
         None,
@@ -1596,7 +1592,6 @@ read -r _ || true
 "#;
     let host = spawn(router_with_native_chat(
         door,
-        "fixture".into(),
         "/bin/sh".into(),
         vec!["-c".into(), script.into()],
         None,
@@ -1818,7 +1813,6 @@ async fn missing_native_worktree_falls_back_and_stale_creates_recover() {
     let start = || {
         router_with_native_chat(
             door.clone(),
-            "fixture".into(),
             "/bin/sh".into(),
             vec![
                 "-c".into(),
@@ -2028,7 +2022,6 @@ read -r closed || true
         );
         let host = spawn(router_with_native_chat(
             door,
-            "fixture".into(),
             "/bin/sh".into(),
             vec!["-eu".into(), "-c".into(), script],
             None,
@@ -2106,15 +2099,8 @@ async fn node_create_retries_are_answered_from_their_receipt() {
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
     );
-    let start = || {
-        router_with_native_chat(
-            door.clone(),
-            "fixture".into(),
-            dir.path().join("missing-acp"),
-            vec![],
-            None,
-        )
-    };
+    let start =
+        || router_with_native_chat(door.clone(), dir.path().join("missing-acp"), vec![], None);
     let host = spawn(start()).await;
     let client = reqwest::Client::new();
     let call = |host: &str, paths: &str, input: Value| {
@@ -2216,7 +2202,6 @@ async fn native_preownership_fallback_reaches_an_actual_node_host() {
     );
     let addr = spawn(router_with_native_chat(
         door,
-        workspace.clone(),
         dir.path().join("missing-acp"),
         vec![],
         None,
@@ -2290,7 +2275,6 @@ async fn real_antigravity_two_turns_through_native_routes() {
     );
     let host = spawn(router_with_native_chat(
         door,
-        "fixture".into(),
         command,
         vec!["acp".into()],
         key,
@@ -2786,13 +2770,7 @@ read -r _ || true
         command: "/bin/sh".into(),
         args: vec!["-c".into(), script.into(), "opencode".into(), "acp".into()],
     }];
-    let host = spawn(router_with_native_agents(
-        door,
-        "fixture".into(),
-        agents,
-        None,
-    ))
-    .await;
+    let host = spawn(router_with_native_agents(door, agents, None)).await;
     let client = reqwest::Client::new();
     let call = |name: &str, input: Value| {
         let request = client
@@ -2921,13 +2899,7 @@ async fn real_opencode_turns_approval_and_cancel_through_native_routes() {
         command,
         args: vec!["acp".into()],
     }];
-    let host = spawn(router_with_native_agents(
-        door,
-        "fixture".into(),
-        agents,
-        None,
-    ))
-    .await;
+    let host = spawn(router_with_native_agents(door, agents, None)).await;
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(40))
         .build()
@@ -3074,4 +3046,106 @@ async fn real_opencode_turns_approval_and_cancel_through_native_routes() {
         "the cancelled turn was not interrupted"
     );
     close().await;
+}
+
+/// The native router serves every registered workspace: a chat runs in the one its create names,
+/// and a CLI call reaches it only under that workspace.
+#[tokio::test]
+async fn native_chats_run_in_the_workspace_their_create_names() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let first = dir.path().join("first");
+    let second = dir.path().join("second");
+    std::fs::create_dir(&first).unwrap();
+    std::fs::create_dir(&second).unwrap();
+    register_chat_workspace(&db, &first);
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute(
+            "insert into workspaces (id, worktree_path, project_id) values ('second', ?1, null)",
+            [second.to_str().unwrap()],
+        )
+        .unwrap();
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+read -r init; reply "$init" '{"protocolVersion":1}'
+read -r new; pwd -P > child-cwd; printf '%s\n' "${ORGANON_WORKSPACE_ID-}" > child-workspace
+reply "$new" '{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","type":"select","currentValue":"default","options":[{"value":"default"},{"value":"accept-edits"}]}]}'
+read -r mode; reply "$mode" '{"configOptions":[{"id":"mode","category":"mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits"}]}]}'
+read -r _ || true
+"#;
+    let addr = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let post = |path: String, body: Value| {
+        let request = client
+            .post(format!("http://{addr}/{path}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(body.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            (response.status(), response.text().await.unwrap())
+        }
+    };
+    let (status, body) = post(
+        "chat-v3/trpc/createSession".into(),
+        json!({"harness":"agy-acp","workspaceId":"second","commandId":"12345678-1234-4234-8234-123456789abc"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let id = serde_json::from_str::<Value>(&body).unwrap()["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(
+        std::fs::read_to_string(second.join("child-cwd"))
+            .unwrap()
+            .trim(),
+        second.canonicalize().unwrap().to_str().unwrap()
+    );
+    assert_eq!(
+        std::fs::read_to_string(second.join("child-workspace")).unwrap(),
+        "second\n"
+    );
+    let scope: String = rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .query_row(
+            "select scope_id from chat_sessions_local where session_id = ?1",
+            [&id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(scope, "second");
+    // A workspace this host does not know goes to Node before any launch.
+    let (status, _) = post(
+        "chat-v3/trpc/createSession".into(),
+        json!({"harness":"agy-acp","workspaceId":"unknown","commandId":"22345678-1234-4234-8234-123456789abc"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT);
+    let close = |workspace: &str| {
+        post(
+            "trpc/sessions.close?batch=1".into(),
+            json!({"0":{"json":{"workspaceId":workspace,"sessionId":id}}}),
+        )
+    };
+    let (status, _) = close("fixture").await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (status, body) = close("second").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
 }

@@ -156,12 +156,10 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
         .with_state(door)
 }
 
-/// Acceptance harness: only new plain-text Antigravity chats in one explicitly supplied
-/// registered workspace are eligible. The production router does not install these handlers.
-/// An explicit test key goes only to the ACP child, never through the chat API.
+/// Antigravity alone, from the given command (tests). An explicit test key goes only to the ACP
+/// child, never through the chat API.
 pub fn router_with_native_chat(
     door: Arc<FrontDoor>,
-    workspace: String,
     command: std::path::PathBuf,
     args: Vec<String>,
     gemini_api_key: Option<std::ffi::OsString>,
@@ -171,13 +169,13 @@ pub fn router_with_native_chat(
         command,
         args,
     };
-    router_with_native_agents(door, workspace, vec![agent], gemini_api_key)
+    router_with_native_agents(door, vec![agent], gemini_api_key)
 }
 
-/// As [`router_with_native_chat`], for the native agents given (Antigravity, OpenCode).
+/// The front door with new chats for the given native agents (Antigravity, OpenCode) started and
+/// served here, in any registered workspace; every other call is the plain [`router`]'s.
 pub fn router_with_native_agents(
     door: Arc<FrontDoor>,
-    workspace: String,
     agents: Vec<crate::native_chat::NativeAgent>,
     gemini_api_key: Option<std::ffi::OsString>,
 ) -> Router {
@@ -192,7 +190,6 @@ pub fn router_with_native_agents(
     }
     let native = Arc::new(crate::native_chat::NativeChat::new(
         db,
-        workspace,
         agents,
         gemini_api_key,
         door.ctx.app_home(),
@@ -333,7 +330,6 @@ async fn native_trpc(
         && supported
         && name == "createSession"
         && native.serves(&input["harness"])
-        && input["workspaceId"] == native.workspace
         && let Some(start) = crate::native_chat::Start::parse(input)
     {
         match command_id(input) {
@@ -559,7 +555,8 @@ async fn native_sessions_command(
         .filter(|id| crate::chat_journal::rust_owned(id))
         .context("Unsupported request for a Rust-owned session")?;
     anyhow::ensure!(
-        input["workspaceId"] == native.workspace,
+        input["workspaceId"].as_str().is_some()
+            && native.workspace_of(id).await.as_deref() == input["workspaceId"].as_str(),
         "Chat session {id} not found in this workspace"
     );
     let command = if name == "prompt" {

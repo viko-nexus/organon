@@ -57,6 +57,8 @@ async fn run(args: Vec<String>) -> Result<()> {
     }
 }
 
+const NATIVE_CHAT_SWITCH: &str = "rust-chat-on";
+
 /// The front door. The original host-service runs at `ORGANON_NEXT_UPSTREAM` with the same secret.
 async fn serve() -> Result<()> {
     let upstream = env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
@@ -84,12 +86,30 @@ async fn serve() -> Result<()> {
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
     // In the background: the desktop waits only 10 s for the front door to answer.
     tokio::spawn(migrate_host_db());
+    // Off unless the owner turns it on (phase 20 step 3e): `<app home>/rust-chat-on`, read at
+    // start, makes new Antigravity chats run here instead of in host-service.
+    let native_chat = ctx.app_home().is_some_and(|home| {
+        std::path::Path::new(&home)
+            .join(NATIVE_CHAT_SWITCH)
+            .is_file()
+    });
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
     watch_parent(env("HOST_PARENT_PID").as_deref());
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);
-    axum::serve(listener, front_door::router(door))
+    let app = if native_chat {
+        println!("[front-door] new Antigravity chats run in this host ({NATIVE_CHAT_SWITCH})");
+        let agy = organon_next_host::NativeAgent {
+            harness: "agy-acp".into(),
+            command: "agy".into(),
+            args: vec!["acp".into()],
+        };
+        front_door::router_with_native_agents(door, vec![agy], None)
+    } else {
+        front_door::router(door)
+    };
+    axum::serve(listener, app)
         .with_graceful_shutdown(stopped())
         .await?;
     // Dropping the runtime would wait for any blocking file work still running, with no limit;

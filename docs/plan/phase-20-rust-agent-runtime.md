@@ -340,6 +340,21 @@ mid-turn.
      nothing either way. Resume is not checked: the Rust chat does not resume any agent yet
      (step 6). OpenCode is not installed on this Mac, so production keeps it on Node. The
      version floor Node checks (`resolveAgentCli`) is for the production wiring in the cutover.
+   - [ ] **Production cutover behind a switch** (owner approved the plan 2026-12-16).
+     - [x] Wiring, switch off by default, 2026-12-16 (PR link pending). The installed front
+       door serves the plain router unless `~/.organon/rust-chat-on` exists when it starts;
+       with it, new Antigravity chats run in the Rust host. The native router now serves every
+       registered workspace: a create runs in the workspace it names (an unknown one goes to
+       Node before launch), and the CLI's `sessions.send` and `sessions.close` reach a Rust
+       chat only under its own workspace. A bare `agy` is resolved as Node's
+       `resolveAgentCli` resolves it: Organon's wrapper in `~/.organon/bin` first, else the
+       first on the login shell's `PATH`, refused below 1.5.13. Production uses the agent's
+       own login; no API key.
+     - [ ] Install and verify the build with the switch off (owner present, chats idle,
+       rollback bundle).
+     - [ ] Before turning the switch on: a live subscription-login Antigravity check through
+       the native routes (weekly quota resets 2026-12-19T04:32:58Z), and the owner's decision
+       on Rust chats that cannot resume after a restart until step 6.
    - **Gemini CLI — deferred, not a blocker for the other providers.** The spike's `session/new`
      was rejected for the available account. Keep existing routing for this CLI. Reopen its
      native cutover only with a supported account; this is not the Antigravity Gemini API-key path.

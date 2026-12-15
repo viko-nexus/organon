@@ -51,6 +51,38 @@ fn cli(provider: &str) -> Option<Cli> {
     })
 }
 
+/// `resolveAgentCli` (agentCli.ts): Organon's wrapper in `<app home>/bin` first, else the first
+/// `binary` on `PATH`, refused below the floor chat gates it on.
+// shortcut: the version is probed at every launch; Node caches it for a while, add one if it shows.
+// shortcut: the probe sees the login shell's env, not the launch's terminal and config vars that
+// Node also probes with; match them if a wrapper's `--version` ever depends on those.
+pub(crate) async fn resolve_agent_cli(
+    preset: &str,
+    app_home: Option<&str>,
+    env: &Env,
+) -> anyhow::Result<PathBuf> {
+    use anyhow::Context as _;
+    let cli = cli(preset).context("Unknown agent")?;
+    let command = app_home
+        .map(|home| Path::new(home).join("bin").join(cli.binary))
+        .filter(|wrapper| is_executable(wrapper))
+        .or_else(|| find_on_path(cli.binary, env.get("PATH")?))
+        .with_context(|| format!("{} is not installed", cli.binary))?;
+    let found = version(&command, env).await;
+    let supported = match (found.as_deref(), cli.min_version) {
+        (None, _) => false,
+        (Some(_), None) => true,
+        (Some(found), Some(min)) => meets_floor(found, min),
+    };
+    anyhow::ensure!(
+        supported,
+        "{} {} is below the version chat needs",
+        cli.binary,
+        found.as_deref().unwrap_or("of unknown version")
+    );
+    Ok(command)
+}
+
 /// `findOnPath`: the first executable file named `binary` on `PATH`.
 /// Chat runs Organon's wrapper first when it exists; the wrapper hands off to this same first
 /// binary on `PATH`, so the version matches and only the path shown can differ.
@@ -105,6 +137,10 @@ async fn version(command: &Path, env: &Env) -> Option<String> {
         .await
         .ok()?
         .ok()?;
+    // Node's `execFile` rejects a non-zero exit, which reads as no version.
+    if !output.status.success() {
+        return None;
+    }
     parse_version(&String::from_utf8_lossy(&output.stdout))
         .or_else(|| parse_version(&String::from_utf8_lossy(&output.stderr)))
 }
@@ -151,6 +187,42 @@ pub async fn diagnostics(call: Call) -> Answer {
 
 #[cfg(test)]
 mod tests {
+
+    #[tokio::test]
+    async fn an_agent_runs_from_the_wrapper_first_then_path_at_its_floor() {
+        let dir = tempfile::tempdir().unwrap();
+        let (home, bin) = (dir.path().join("home"), dir.path().join("bin"));
+        std::fs::create_dir_all(home.join("bin")).unwrap();
+        std::fs::create_dir_all(&bin).unwrap();
+        let write = |file: &Path, version: &str| {
+            std::fs::write(file, format!("#!/bin/sh\necho 'agy version {version}'\n")).unwrap();
+            std::fs::set_permissions(file, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+                .unwrap();
+        };
+        let env: Env = [("PATH".to_owned(), bin.display().to_string())].into();
+        let home = home.to_str().unwrap();
+        assert!(resolve_agent_cli("agy", Some(home), &env).await.is_err());
+        write(&bin.join("agy"), "1.5.12");
+        assert!(resolve_agent_cli("agy", Some(home), &env).await.is_err());
+        // A probe that fails, even after printing a version, is no version.
+        std::fs::write(
+            bin.join("agy"),
+            "#!/bin/sh\necho 'agy version 1.9.0'\nexit 1\n",
+        )
+        .unwrap();
+        assert!(resolve_agent_cli("agy", Some(home), &env).await.is_err());
+        write(&bin.join("agy"), "1.5.13");
+        assert_eq!(
+            resolve_agent_cli("agy", Some(home), &env).await.unwrap(),
+            bin.join("agy")
+        );
+        write(&Path::new(home).join("bin/agy"), "1.6.0");
+        assert_eq!(
+            resolve_agent_cli("agy", Some(home), &env).await.unwrap(),
+            Path::new(home).join("bin/agy")
+        );
+    }
+
     use super::*;
 
     #[test]
