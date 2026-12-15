@@ -241,7 +241,15 @@ mid-turn.
        request for one tool call in a turn gets `approval:<toolCallId>:<n>`. Not yet: image and
        resource content (attachments). Like Node, tool items use the agent's tool call ID, and
        every update is written in full.
-     - [ ] Thoughts, plans and notices in the stream.
+     - [x] Thoughts, plans and notices in the stream, 2026-12-15 (link pending). ACP thought
+       chunks become `reasoning` items; a change between thinking and reply text starts a new
+       item, and a thought still open at the turn's end is closed there, so the reply writer only
+       settles a reply. ACP `plan` and `plan_update` become `plan` items (`plan:<turn>` and
+       `plan:<turn>:<planId>`, the first keeping its start time), and `notice` becomes a `notice`
+       item; each closes the open text first, as Node's `flush` does. Like Node's wire schemas, a
+       plan with an entry lacking content or status, or a notice without a severity, is left out.
+       Thinking has its own 1 MiB allowance and is cut there instead of failing the turn. Not yet:
+       compaction notices.
      - [ ] Prompt queue, and batched mutations on a Rust chat run in order.
      - [ ] Memory `_meta`, client capabilities, stderr detail and turn error kinds.
      - [ ] Settle Rust turns left running when the host stopped.
