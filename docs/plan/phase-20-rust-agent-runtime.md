@@ -209,7 +209,7 @@ mid-turn.
        user's shell (version managers, proxies, tokens exported in rc files) now reach the agent,
        as they do for Node's chats. Not yet: the zsh `ZDOTDIR` bootstrap and
        `ORGANON_TERMINAL_ID`, which come with the desktop's create fields.
-     - [x] Accept the desktop's create fields, 2026-12-15 (link pending). The native create now
+     - [x] Accept the desktop's create fields, 2026-12-15 ([#325](https://github.com/viko-nexus/organon/pull/325)). The native create now
        takes `terminalId` (the child's `ORGANON_TERMINAL_ID`), `agentProfileId` (stored on the
        chat), `modelId`, `effortId`, `modeId` and `rememberSelections`; any other field, such as
        `resume` or `fallbackModeId`, still goes to Node. The start mode is the requested one
