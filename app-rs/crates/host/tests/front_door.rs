@@ -467,6 +467,132 @@ read -r closed || true
         .await
         .unwrap();
     assert_eq!(mixed_retry.status(), StatusCode::CONFLICT);
+    // Host procedures (the CLI's `sessions.*`, agents, panes) that name a Rust-owned chat never
+    // reach Node; calls that name none still do.
+    let host_call = |paths: &str, input: Value, auth: bool| {
+        let mut request = client
+            .post(format!("http://{addr}/trpc/{paths}?batch=1"))
+            .header("Content-Type", "application/json")
+            .body(input.to_string());
+        if auth {
+            request = request.bearer_auth("s3cret");
+        }
+        async move {
+            let response = request.send().await.unwrap();
+            (response.status(), response.text().await.unwrap())
+        }
+    };
+    let cli = |input: Value| json!({"0":{"json":input}});
+    for (paths, input, auth) in [
+        (
+            "sessions.get",
+            cli(json!({"workspaceId":"fixture","sessionId":id})),
+            true,
+        ),
+        (
+            "sessions.send",
+            cli(json!({"workspaceId":"other","sessionId":id,"prompt":"hi"})),
+            true,
+        ),
+        (
+            "sessions.close",
+            cli(json!({"workspaceId":"fixture","sessionId":id})),
+            false,
+        ),
+        (
+            "agents.launch",
+            cli(json!({"workspaceId":"fixture","launch":{"resumeSessionId":id}})),
+            true,
+        ),
+        (
+            "notifications.ack",
+            json!({"0":{"json":{"ids":[id]}}}),
+            true,
+        ),
+        (
+            "sessions.send",
+            cli(json!({"workspaceId":"fixture","sessionId":id,"prompt":""})),
+            true,
+        ),
+        (
+            "sessions.send",
+            cli(json!({"workspaceId":"fixture","sessionId":id,"prompt":"hi","commandId":7})),
+            true,
+        ),
+        (
+            "sessions.list,sessions.close",
+            json!({"0":{"json":{"workspaceId":"fixture"}},"1":{"json":{"workspaceId":"fixture","sessionId":id}}}),
+            true,
+        ),
+    ] {
+        let (status, body) = host_call(paths, input, auth).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{paths}: {body}");
+        assert!(
+            body.contains("\"json\""),
+            "superjson error for {paths}: {body}"
+        );
+    }
+    let rejected = client
+        .get(format!(
+            "http://{addr}/trpc/sessions.read?input=%7B%22json%22%3A%7B%22workspaceId%22%3A%22fixture%22%2C%22sessionId%22%3A%22{}%22%7D%7D",
+            id.replace(':', "%3A")
+        ))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(rejected.status(), StatusCode::CONFLICT);
+    let input = format!(
+        "%7B%22json%22%3A%7B%22sessionId%22%3A%22%72ust%3A{}%22%7D%7D",
+        &id[5..]
+    );
+    for query in [
+        format!("input={input}"),
+        format!("input=%7B%7D&input={input}"),
+        format!("input={input}&input=%7B%7D"),
+    ] {
+        let rejected = client
+            .get(format!("http://{addr}/trpc/sessions.get?{query}"))
+            .bearer_auth("s3cret")
+            .body("{}")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(rejected.status(), StatusCode::CONFLICT, "{query}");
+    }
+    let escaped = client
+        .post(format!("http://{addr}/trpc/sessions.get?batch=1"))
+        .bearer_auth("s3cret")
+        .header("Content-Type", "application/json")
+        .body(format!(
+            r#"{{"0":{{"json":{{"workspaceId":"fixture","sessionId":"\u0072ust:{}"}}}}}}"#,
+            &id[5..]
+        ))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(escaped.status(), StatusCode::CONFLICT);
+    let too_large = client
+        .post(format!("http://{addr}/trpc/sessions.list?batch=1"))
+        .bearer_auth("s3cret")
+        .body(vec![b' '; 64 * 1024 * 1024 + 1])
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(too_large.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(
+        host_call(
+            "sessions.send",
+            cli(json!({"workspaceId":"fixture","sessionId":"node","prompt":"rust: fix the build"})),
+            true,
+        )
+        .await,
+        (StatusCode::IM_A_TEAPOT, "node".into())
+    );
+    assert_eq!(
+        host_call("sessions.list", cli(json!({"workspaceId":"fixture"})), true).await,
+        (StatusCode::IM_A_TEAPOT, "node".into())
+    );
     let unauthorized =
         tokio_tungstenite::connect_async(format!("ws://{addr}/chat-v3/sessions/{id}/stream")).await;
     assert!(
@@ -597,11 +723,17 @@ read -r closed || true
         }
     }
     assert!(saw_stale);
+    // The CLI's close runs in Rust, so the chat ends like a closed pane.
+    let (status, closed) = host_call(
+        "sessions.close",
+        cli(json!({"workspaceId":"fixture","sessionId":id})),
+        true,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{closed}");
     assert_eq!(
-        call("closeSession", json!({"sessionId":id,"userClosed":true}))
-            .await
-            .0,
-        StatusCode::OK
+        serde_json::from_str::<Value>(&closed).unwrap()[0]["result"]["data"],
+        json!({"json":null})
     );
     assert_ne!(
         call(
@@ -611,6 +743,16 @@ read -r closed || true
         .await
         .0,
         StatusCode::IM_A_TEAPOT
+    );
+    assert_eq!(
+        host_call(
+            "sessions.send",
+            cli(json!({"workspaceId":"fixture","sessionId":id,"prompt":"late"})),
+            true,
+        )
+        .await
+        .0,
+        StatusCode::CONFLICT
     );
     std::fs::remove_file(cwd.join("child-started")).unwrap();
     let restarted = spawn(start()).await;
