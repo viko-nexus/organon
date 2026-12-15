@@ -212,8 +212,10 @@ journal compared before and after (D-61's performance rule).
   workflow secret, or tracked file. Use a test key with known quota and billing controls.
   The 2026-12-13 API-key smoke reached the Gemini Developer API, but its default
   `gemini-3.1-pro` returned HTTP 429 with a Free Tier limit of zero. The harness now selects
-  and confirms the first advertised, exact free-tier ID in this order: `gemini-3.8-flash`,
-  `gemini-3.6-flash`, `gemini-3.1-flash-lite`, `gemini-2.5-flash-lite`, or `gemini-2.5-flash`.
+  and confirms the first advertised, exact free-tier ID in this order: `gemini-3.6-flash`,
+  `gemini-3.8-flash`, `gemini-3.1-flash-lite`, `gemini-2.5-flash-lite`, or `gemini-2.5-flash`.
+  3.6 moved ahead of 3.8 on 2026-12-15, after the live cancel run's first prompt got HTTP 503
+  "This model is currently experiencing high demand" from Gemini 3.8 Flash and never finished.
   The installed ACP advertised 3.8 and 3.6, but not the earlier Flash-Lite IDs; before this update
   the same fixture catalog reproduced HTTP 418 at creation. The two added IDs have a published
   [Gemini API Free Tier](https://ai.google.dev/gemini-api/docs/pricing). The harness sends no prompt

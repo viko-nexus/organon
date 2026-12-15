@@ -459,10 +459,11 @@ fn offered_values(option: &Value) -> impl Iterator<Item = &str> {
 }
 
 // These exact Gemini Developer API IDs have a published free tier. A Pro model is never a fallback.
+// 3.6 comes first: 3.8 answered HTTP 503 "high demand" on 2026-12-15.
 fn api_key_smoke_model(option: &Value) -> Option<&'static str> {
     [
-        "gemini-3.8-flash",
         "gemini-3.6-flash",
+        "gemini-3.8-flash",
         "gemini-3.1-flash-lite",
         "gemini-2.5-flash-lite",
         "gemini-2.5-flash",
@@ -958,6 +959,15 @@ mod tests {
             {"value":"gemini-3.8-flash-high"}
         ]});
         assert_eq!(api_key_smoke_model(&option), None);
+    }
+
+    #[test]
+    fn api_key_smoke_prefers_gemini_3_6_flash_over_3_8() {
+        let option = json!({"options":[
+            {"value":"gemini-3.8-flash"},
+            {"value":"gemini-3.6-flash"}
+        ]});
+        assert_eq!(api_key_smoke_model(&option), Some("gemini-3.6-flash"));
     }
 
     #[tokio::test]
