@@ -241,7 +241,7 @@ mid-turn.
        request for one tool call in a turn gets `approval:<toolCallId>:<n>`. Not yet: image and
        resource content (attachments). Like Node, tool items use the agent's tool call ID, and
        every update is written in full.
-     - [x] Thoughts, plans and notices in the stream, 2026-12-15 (link pending). ACP thought
+     - [x] Thoughts, plans and notices in the stream, 2026-12-15 ([#328](https://github.com/viko-nexus/organon/pull/328)). ACP thought
        chunks become `reasoning` items; a change between thinking and reply text starts a new
        item, and a thought still open at the turn's end is closed there, so the reply writer only
        settles a reply. ACP `plan` and `plan_update` become `plan` items (`plan:<turn>` and
