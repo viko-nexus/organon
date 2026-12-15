@@ -10,8 +10,8 @@ This file is the working procedure for every coding agent and for people. `CLAUD
 **Current status (2026-12-16).** The installed Organon app runs the Rust front door in place.
 [Phase 20](docs/plan/phase-20-rust-agent-runtime.md): the Rust host can run Antigravity, OpenCode,
 Claude, Codex and Pi chats, but only for agents named in `~/.organon/rust-chat-on` (D-102). That
-file does not exist, so Node still runs every production chat. Next: usage limits and handoffs
-(step 5), and the live Antigravity check that lets the first agent on the switch.
+file does not exist, so Node still runs every production chat. Next: Rust chats report their status
+to the sidebar, the live Antigravity check, then the rest of step 5 (the host moves a limited chat).
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
 Agents page and chat panel. The five [terminal roles](roles/README.md) remain until Instructions,

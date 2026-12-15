@@ -14,6 +14,8 @@ pub type LiveSessions = HashMap<String, Option<String>>;
 pub enum Query {
     List(ListInput),
     Session(String),
+    /// `getQueue`, for Rust chats only: Node's queue is in its memory.
+    Queue(String),
     Items(PageInput),
     Outline(HistoryInput),
     Bodies(BodiesInput),
@@ -87,6 +89,10 @@ impl Query {
             "getSession" => {
                 let id = input.get("sessionId")?.as_str()?.to_owned();
                 (!id.is_empty()).then_some(Self::Session(id))
+            }
+            "getQueue" => {
+                let id = input.get("sessionId")?.as_str()?.to_owned();
+                crate::chat_journal::rust_owned(&id).then_some(Self::Queue(id))
             }
             "getItems" => {
                 let input: PageInput = serde_json::from_value(input).ok()?;
@@ -164,6 +170,10 @@ impl Query {
                 }
                 result
             }
+            Self::Queue(id) => match chat_db::read_session_row(conn, id)? {
+                Some(row) if live.contains_key(id) => crate::chat_journal::queue_state(conn, &row)?,
+                _ => json!({ "live": false, "paused": false, "prompts": [] }),
+            },
             Self::Items(input) => {
                 let id = &input.history.session_id;
                 let PageResult::Ok {

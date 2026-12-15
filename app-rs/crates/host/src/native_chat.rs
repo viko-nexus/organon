@@ -18,7 +18,7 @@ use crate::{
     acp_stdio::{AcpStdio, RpcError},
     chat_journal::{
         ChatJournal, CreateReceipt, QueuedPrompt, Session, SessionState, SessionStatus,
-        TextTurnOutcome,
+        TextTurnOutcome, TurnEnding,
     },
     turn_failure::TurnError,
 };
@@ -39,6 +39,8 @@ pub(crate) struct NativeChat {
 struct Live {
     commands: mpsc::Sender<Work>,
     events: broadcast::Sender<Value>,
+    /// The pane's terminal, which the desktop finds a running chat by.
+    terminal: Option<String>,
 }
 
 type Reply = oneshot::Sender<Result<Value>>;
@@ -59,6 +61,10 @@ struct Prompts {
     queue: std::collections::VecDeque<QueuedPrompt>,
     paused: bool,
     accepted: HashMap<String, Value>,
+    /// The provider refused the last turn for the account's usage, as `usageLimit` in the state.
+    limit: Option<Value>,
+    /// `sessionUsage`, kept between turns: an agent does not report it in each one.
+    context: serde_json::Map<String, Value>,
 }
 
 /// Node keeps no limit; this bounds what one chat holds in memory.
@@ -110,6 +116,79 @@ impl Prompts {
             .await?,
         );
         Ok(())
+    }
+
+    /// `limitReached`: what waits stays until someone chooses to go on. Returns the state's fields.
+    fn limited(&mut self, limit: Value) -> serde_json::Map<String, Value> {
+        let pausing = !self.queue.is_empty() && !self.paused;
+        self.paused |= pausing;
+        let mut state = json!({"queuePaused":self.paused,"usageLimit":limit});
+        if pausing {
+            state["queuePausedByLimit"] = json!(true);
+            state["queuePausedByShutdown"] = json!(false);
+        }
+        self.limit = Some(limit);
+        state.as_object().cloned().unwrap_or_default()
+    }
+
+    /// `resumeQueue`: both a pause and a limit end.
+    async fn go_on(
+        &mut self,
+        db: &Path,
+        session: &Arc<Session>,
+        events: &broadcast::Sender<Value>,
+    ) -> Result<()> {
+        if !self.paused && self.limit.is_none() {
+            return Ok(());
+        }
+        let patch = json!({"queuePaused":false,"usageLimit":null});
+        record_patch(db, session, events, patch, None).await?;
+        self.paused = false;
+        self.limit = None;
+        Ok(())
+    }
+
+    /// `respondToUsageLimit`. `true` when the chat goes on now.
+    async fn answer_limit(
+        &mut self,
+        action: &str,
+        db: &Path,
+        session: &Arc<Session>,
+        events: &broadcast::Sender<Value>,
+    ) -> Result<bool> {
+        let Some(mut limit) = self.limit.clone() else {
+            return Ok(false);
+        };
+        match action {
+            "resume" => {
+                self.go_on(db, session, events).await?;
+                return Ok(true);
+            }
+            "dismiss" => limit = Value::Null,
+            "resume_at_reset" => {
+                let Some(reset) = limit["resetsAtMs"].as_i64() else {
+                    return Ok(false);
+                };
+                limit["resumeAtReset"] = json!(true);
+                limit["resumesAtMs"] = json!(reset + crate::usage_limit::GRACE_MS);
+            }
+            "cancel_resume_at_reset" => {
+                limit["resumeAtReset"] = json!(false);
+                if let Some(fields) = limit.as_object_mut() {
+                    fields.remove("resumesAtMs");
+                }
+            }
+            _ => bail!("Unknown usage limit action"),
+        }
+        let patch = json!({"usageLimit":limit});
+        record_patch(db, session, events, patch, None).await?;
+        self.limit = Some(limit).filter(|limit| !limit.is_null());
+        Ok(false)
+    }
+
+    /// When a resume promised for the reset is due.
+    fn resumes_at(&self) -> Option<i64> {
+        self.limit.as_ref()?["resumesAtMs"].as_i64()
     }
 
     async fn set_paused(
@@ -167,7 +246,7 @@ impl Prompts {
                 }
                 self.set_paused(false, db, session, events).await?;
             }
-            QueueOp::Resume => self.set_paused(false, db, session, events).await?,
+            QueueOp::Resume => self.go_on(db, session, events).await?,
         }
         Ok(Value::Null)
     }
@@ -205,6 +284,11 @@ enum Work {
     Approval {
         id: String,
         decision: Value,
+        reply: Reply,
+    },
+    /// `respondToUsageLimit`.
+    Limit {
+        action: String,
         reply: Reply,
     },
     Close {
@@ -717,6 +801,9 @@ impl Start {
 /// What a launch settled besides the process: where its picks are remembered, and the mode,
 /// model and options the chat starts with, for its first session event.
 pub(crate) struct Launched {
+    terminal: Option<String>,
+    /// The agent's notifications since it started: its commands can arrive before the chat runs.
+    updates: broadcast::Receiver<Arc<Value>>,
     /// What signs this agent in again, on the account it runs on.
     login: Option<String>,
     /// The agent had no conversation left to open, so it started an empty one.
@@ -875,6 +962,7 @@ impl NativeChat {
             Live {
                 commands: send,
                 events: events.clone(),
+                terminal: launched.terminal,
             },
         );
         tokio::spawn(run(
@@ -886,6 +974,7 @@ impl NativeChat {
             events,
             launched.selection_scope,
             launched.login,
+            launched.updates,
             launched.sending,
             prompts,
         ));
@@ -1338,6 +1427,8 @@ impl NativeChat {
         // The desktop offers steer, edit and remove on queued prompts only with this.
         session["queueControls"] = json!(true);
         let launched = Launched {
+            terminal: start.terminal_id.clone(),
+            updates: startup_updates,
             login,
             lost,
             sending: Sending {
@@ -1358,6 +1449,17 @@ impl NativeChat {
             .get(id)
             .filter(|s| !s.commands.is_closed())
             .map(|s| s.events.subscribe())
+    }
+
+    /// Running chats and the terminals their panes are in.
+    pub(crate) async fn live_terminals(&self) -> Vec<(String, Option<String>)> {
+        self.sessions
+            .lock()
+            .await
+            .iter()
+            .filter(|(_, s)| !s.commands.is_closed())
+            .map(|(id, s)| (id.clone(), s.terminal.clone()))
+            .collect()
     }
 
     pub(crate) async fn live_ids(&self) -> Vec<String> {
@@ -1416,6 +1518,13 @@ impl NativeChat {
                 Work::Approval {
                     id: string(input, "approvalId")?.into(),
                     decision: input["decision"].clone(),
+                    reply: tx,
+                }
+            }
+            "respondToUsageLimit" => {
+                command_id(input)?;
+                Work::Limit {
+                    action: string(input, "action")?.to_owned(),
                     reply: tx,
                 }
             }
@@ -1699,6 +1808,40 @@ fn session_patch(frame: &Value, native_id: &str) -> Option<Value> {
             true,
         )),
         "current_mode_update" => Some(json!({"modeId":update["currentModeId"].as_str()?})),
+        // The chat's name in lists and tabs.
+        "session_info_update" => {
+            let title = update["title"].as_str().filter(|title| !title.is_empty())?;
+            Some(json!({"title":title}))
+        }
+        // `handleAvailableCommands`: the composer's `/` menu.
+        "available_commands_update" => {
+            let commands: Vec<Value> = update["availableCommands"]
+                .as_array()?
+                .iter()
+                .filter(|command| {
+                    command["name"]
+                        .as_str()
+                        .is_some_and(|n| !n.trim().is_empty())
+                })
+                .map(|command| {
+                    let mut kept = json!({"name":command["name"]});
+                    for (key, value) in [
+                        ("description", &command["description"]),
+                        ("hint", &command["input"]["hint"]),
+                    ] {
+                        if value.as_str().is_some_and(|text| !text.is_empty()) {
+                            kept[key] = value.clone();
+                        }
+                    }
+                    let category = &command["_meta"]["command_category"];
+                    if category == "native" || category == "mcp" {
+                        kept["category"] = category.clone();
+                    }
+                    kept
+                })
+                .collect();
+            Some(json!({"availableCommands":commands}))
+        }
         _ => None,
     }
 }
@@ -1995,13 +2138,15 @@ async fn run(
     events: broadcast::Sender<Value>,
     scope: String,
     login: Option<String>,
+    mut notifications: broadcast::Receiver<Arc<Value>>,
     sending: Sending,
     mut prompts: Prompts,
 ) {
     let session = Arc::new(session);
-    let mut notifications = acp.subscribe();
     acp.enable_permissions();
     let mut failed = false;
+    // After a limit the work goes on with the next queued prompt, else with a plain "Continue".
+    let mut go_on = false;
     loop {
         // The next queued prompt runs once the chat is idle, unless the queue is paused.
         let queued = if prompts.paused {
@@ -2009,7 +2154,25 @@ async fn run(
         } else {
             prompts.queue.pop_front()
         };
-        let (turn, content) = if let Some(prompt) = queued {
+        let (turn, content) = if std::mem::take(&mut go_on) && queued.is_none() {
+            let content = vec![json!({"type":"text","text":crate::usage_limit::CONTINUE})];
+            let (handle, prompt) = (session.clone(), content.clone());
+            let started = write(db.clone(), move |j| {
+                let client = crate::js::random_uuid().context("could not mint client ID")?;
+                j.begin_prompt_turn(&handle, now(), &client, &prompt)
+            })
+            .await;
+            match started {
+                Ok((turn, durable)) => {
+                    publish(&events, durable);
+                    (turn, content)
+                }
+                Err(_) => {
+                    failed = true;
+                    break;
+                }
+            }
+        } else if let Some(prompt) = queued {
             let handle = session.clone();
             let next = prompt.clone();
             match write(db.clone(), move |j| {
@@ -2029,8 +2192,21 @@ async fn run(
                 }
             }
         } else {
+            // Checked often against the clock, which keeps time while the Mac sleeps.
+            let due = prompts
+                .resumes_at()
+                .map(|at| Duration::from_millis((at - now()).clamp(0, 20_000).unsigned_abs()));
             let work = tokio::select! {
                 work = commands.recv() => work,
+                () = tokio::time::sleep(due.unwrap_or_default()), if due.is_some() => {
+                    if prompts.resumes_at().is_some_and(|at| at <= now()) {
+                        go_on = prompts
+                            .answer_limit("resume", &db, &session, &events)
+                            .await
+                            .unwrap_or_default();
+                    }
+                    continue;
+                }
                 event = notifications.recv() => {
                     match event {
                         Ok(frame) if frame["method"]=="session/request_permission" => {
@@ -2066,11 +2242,23 @@ async fn run(
                         continue;
                     }
                     // A paused queue keeps later prompts behind the ones already waiting.
-                    if !prompts.queue.is_empty() {
+                    if !prompts.queue.is_empty() || prompts.limit.is_some() {
                         let queued = prompts
                             .enqueue(&db, &session, &events, command, client, content)
                             .await;
                         let _ = reply.send(queued);
+                        if let Some(limit) = prompts.limit.clone()
+                            && !prompts.paused
+                        {
+                            let patch = Value::Object(prompts.limited(limit));
+                            if record_patch(&db, &session, &events, patch, None)
+                                .await
+                                .is_err()
+                            {
+                                failed = true;
+                                break;
+                            }
+                        }
                         continue;
                     }
                     let handle = session.clone();
@@ -2095,6 +2283,12 @@ async fn run(
                 }
                 Some(Work::Queue { op, reply }) => {
                     let _ = reply.send(prompts.apply(op, &db, &session, &events).await);
+                    continue;
+                }
+                Some(Work::Limit { action, reply }) => {
+                    let answered = prompts.answer_limit(&action, &db, &session, &events).await;
+                    go_on = *answered.as_ref().unwrap_or(&false);
+                    let _ = reply.send(answered.map(|_| Value::Null));
                     continue;
                 }
                 Some(Work::Approval { reply, .. }) => {
@@ -2147,18 +2341,20 @@ async fn run(
             login.as_deref(),
         )
         .await;
-        failed = matches!(result.outcome, TextTurnOutcome::Failed(_));
+        let TurnResult {
+            outcome,
+            mut ending,
+            limit,
+            close,
+        } = result;
+        failed = matches!(outcome, TextTurnOutcome::Failed(_)) && !ending.alive;
+        if let Some(limit) = limit.filter(|_| !failed) {
+            ending.session = prompts.limited(limit);
+        }
         let handle = session.clone();
         let turn_to_finish = turn.clone();
         let finished = write(db.clone(), move |j| {
-            j.finish_text_turn(
-                &handle,
-                &turn_to_finish,
-                now(),
-                &result.item,
-                &result.text,
-                result.outcome,
-            )
+            j.finish_turn(&handle, &turn_to_finish, now(), outcome, ending)
         })
         .await;
         match finished {
@@ -2167,7 +2363,7 @@ async fn run(
                 failed = true;
             }
         }
-        if let Some((user, reply)) = result.close {
+        if let Some((user, reply)) = close {
             prompts.discard_all(&db, &session, &events).await;
             let handle = session.clone();
             let stopped = acp.close().await;
@@ -2198,10 +2394,10 @@ async fn run(
 }
 
 struct TurnResult {
-    /// The reply segment still open at the end, and its text.
-    item: String,
-    text: String,
     outcome: TextTurnOutcome,
+    ending: TurnEnding,
+    /// The account's usage limit, when that is why the turn failed.
+    limit: Option<Value>,
     close: Option<(bool, Reply)>,
 }
 
@@ -2256,6 +2452,10 @@ async fn drive_turn(
         tools: HashMap::new(),
         plans: HashMap::new(),
         approvals: HashSet::new(),
+        refused: None,
+        model: None,
+        context: prompts.context.clone(),
+        says_limit: false,
     };
     acp.begin_turn_stderr();
     let request = acp.request(
@@ -2269,6 +2469,7 @@ async fn drive_turn(
     // Claude asks for parallel tool calls at the same time, so several can wait together.
     let mut waiting: Vec<Approval> = Vec::new();
     let mut deadline = Box::pin(tokio::time::sleep(idle));
+    let (mut alive, mut notice, mut usage) = (false, None, serde_json::Map::new());
     let outcome = loop {
         tokio::select! {
             // A finished turn ends before a cancel or steer that arrived with its answer is taken.
@@ -2289,11 +2490,17 @@ async fn drive_turn(
                         Err(_) => break,
                     }
                 }
+                // An answer, even an error, means the agent is ready for the next prompt.
+                alive = answer.as_ref().map_or_else(|e| e.is::<RpcError>(), |_| true);
                 break match answer.and_then(|v| drained.map(|()|v)) {
-                    Ok(_) if cancel => Ok(TextTurnOutcome::Interrupted),
-                    Ok(v) if v["stopReason"]=="end_turn" || v["stopReason"]=="max_tokens" => Ok(TextTurnOutcome::Completed),
-                    Ok(v) if v["stopReason"]=="cancelled" => Ok(TextTurnOutcome::Interrupted),
-                    Ok(_) => Err(anyhow::anyhow!("Native agent did not complete the turn")),
+                    Ok(v) => {
+                        let stopped = cancel || v["stopReason"]=="cancelled";
+                        if !stopped && v["stopReason"]=="refusal" {
+                            notice = Some("The agent declined to continue.".to_owned());
+                        }
+                        usage = stream.usage(&v);
+                        Ok(if stopped {TextTurnOutcome::Interrupted} else {TextTurnOutcome::Completed})
+                    }
                     Err(e) => Err(e),
                 };
             }
@@ -2342,6 +2549,8 @@ async fn drive_turn(
                     }
                     // shortcut: settings change between turns only; send them alongside the turn if the desktop needs it.
                     Some(Work::Config{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Change settings when the turn ends")));continue;}
+                    // A running turn means no limit holds the chat.
+                    Some(Work::Limit{reply,..})=>{let _=reply.send(Ok(Value::Null));continue;}
                     Some(Work::Cancel{turn:expected,pause,reply}) if expected==turn=>{
                         if pause && !prompts.queue.is_empty() {
                             let _=prompts.set_paused(true,db,session,events).await;
@@ -2394,9 +2603,19 @@ async fn drive_turn(
             _=&mut deadline, if waiting.is_empty() || cancel =>break Err(anyhow::anyhow!("Native ACP turn timed out")),
         }
     };
+    let mut limit = None;
     let outcome = match outcome {
         Ok(outcome) => outcome,
-        Err(error) => TextTurnOutcome::Failed(turn_error(acp, &error, login).await),
+        Err(error) => {
+            let mut failure = turn_error(acp, &error, login).await;
+            // Only the agent's own answer can be a refusal; a timeout or a crash is not one.
+            limit = stream.limit(&failure.message).filter(|_| alive);
+            if limit.is_some() {
+                failure.kind = "usage_limit";
+            }
+            usage = stream.usage(&Value::Null);
+            TextTurnOutcome::Failed(failure)
+        }
     };
     for pending in waiting {
         let _ = pending.stale(db, session, turn, events, acp).await;
@@ -2428,10 +2647,18 @@ async fn drive_turn(
         stream.segment += 1;
         stream.reply.clear();
     }
+    prompts.context = std::mem::take(&mut stream.context);
     TurnResult {
-        item: stream.reply_id(),
-        text: stream.reply,
         outcome,
+        ending: TurnEnding {
+            item: stream.reply_id(),
+            text: stream.reply,
+            alive: alive && !acp.exited(),
+            usage,
+            notice,
+            session: serde_json::Map::new(),
+        },
+        limit,
         close,
     }
 }
@@ -2459,6 +2686,13 @@ struct TurnStream<'a> {
     plans: HashMap<String, i64>,
     /// Approval IDs this turn used: a second request for one tool call gets its own item.
     approvals: HashSet<String>,
+    /// Claude's last word on the account's window, and the model it was about.
+    refused: Option<serde_json::Map<String, Value>>,
+    model: Option<String>,
+    /// `sessionUsage`: how full the context is, and the session's cost.
+    context: serde_json::Map<String, Value>,
+    /// A reply states a usage limit, as Codex does before it fails the turn.
+    says_limit: bool,
 }
 
 impl TurnStream<'_> {
@@ -2473,6 +2707,8 @@ impl TurnStream<'_> {
     /// Ends the open segment, as Node's `flush`: the next text, tool, plan or notice follows it.
     async fn close(&mut self) -> Result<()> {
         if self.open {
+            self.says_limit |=
+                self.kind == "agent_message" && crate::usage_limit::is_limit_message(&self.reply);
             let closed = json!({"id":self.reply_id(),"kind":self.kind,"text":self.reply,"startedAtMs":self.started,"completedAtMs":now()});
             self.record(closed).await?;
             self.segment += 1;
@@ -2514,6 +2750,82 @@ impl TurnStream<'_> {
         Ok(())
     }
 
+    /// `recordSessionUsage`.
+    async fn note_context(&mut self, update: &Value) -> Result<()> {
+        let mut context = self.context.clone();
+        let cost = &update["cost"];
+        for (key, value) in [
+            ("contextUsed", &update["used"]),
+            ("contextSize", &update["size"]),
+            ("costUsd", &cost["amount"]),
+        ] {
+            let known = key != "costUsd" || cost["currency"] == "USD";
+            let least = if key == "contextSize" {
+                f64::MIN_POSITIVE
+            } else {
+                0.0
+            };
+            if known && value.as_f64().is_some_and(|number| number >= least) {
+                context.insert(key.into(), value.clone());
+            }
+        }
+        if context == self.context {
+            return Ok(());
+        }
+        self.context = context;
+        if !(self.context.contains_key("contextUsed") && self.context.contains_key("contextSize")) {
+            return Ok(());
+        }
+        let (handle, turn) = (self.session.clone(), self.turn.to_owned());
+        let usage = Value::Object(self.context.clone());
+        let durable = write(self.db.to_path_buf(), move |j| {
+            j.note_session_usage(&handle, &turn, now(), &usage)
+        })
+        .await?;
+        publish(self.events, durable);
+        Ok(())
+    }
+
+    /// The finished turn's `sessionUsage`, and `usage` from the prompt's answer.
+    fn usage(&self, answer: &Value) -> serde_json::Map<String, Value> {
+        let mut fields = serde_json::Map::new();
+        let full =
+            self.context.contains_key("contextUsed") && self.context.contains_key("contextSize");
+        if full {
+            fields.insert("sessionUsage".into(), Value::Object(self.context.clone()));
+        }
+        let spent = &answer["usage"];
+        if spent["inputTokens"].is_u64() && spent["outputTokens"].is_u64() {
+            let mut usage = json!({
+                "inputTokens":spent["inputTokens"],"outputTokens":spent["outputTokens"],
+                "cachedInputTokens":spent["cachedReadTokens"].as_u64().unwrap_or(0)
+            });
+            if full {
+                usage["contextUsed"] = self.context["contextUsed"].clone();
+                usage["contextSize"] = self.context["contextSize"].clone();
+            }
+            fields.insert("usage".into(), usage);
+        }
+        fields
+    }
+
+    /// `usageLimitFrom` and the limit texts other agents use, for a turn that failed.
+    fn limit(&mut self, message: &str) -> Option<Value> {
+        let says = self.says_limit
+            || crate::usage_limit::is_limit_message(&self.reply)
+            || crate::usage_limit::is_limit_message(message);
+        let refused = self.refused.take();
+        if refused.is_none() && !says {
+            return None;
+        }
+        let mut limit = refused.unwrap_or_default();
+        limit.insert("hitAtMs".into(), json!(now()));
+        if let Some(model) = &self.model {
+            limit.insert("model".into(), json!(model));
+        }
+        Some(Value::Object(limit))
+    }
+
     async fn record(&self, item: Value) -> Result<()> {
         let (handle, turn) = (self.session.clone(), self.turn.to_owned());
         let durable = write(self.db.to_path_buf(), move |j| {
@@ -2535,6 +2847,16 @@ impl TurnStream<'_> {
         }
         let update = &params["update"];
         match update["sessionUpdate"].as_str() {
+            Some("usage_update") => {
+                let meta = &update["_meta"];
+                if meta["_claude/rateLimit"].is_object() {
+                    self.refused = crate::usage_limit::refused_window(&meta["_claude/rateLimit"]);
+                }
+                if let Some(model) = meta["_claude/model"].as_str() {
+                    self.model = Some(model.to_owned());
+                }
+                self.note_context(update).await?;
+            }
             Some(variant @ ("agent_message_chunk" | "agent_thought_chunk")) => {
                 if let Some(text) = update["content"]["text"]
                     .as_str()

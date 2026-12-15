@@ -857,9 +857,7 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
         }
         let mut live = door.chat_live().await?;
         if let Some(native) = request_native {
-            for id in native.live_ids().await {
-                live.insert(id, None);
-            }
+            live.extend(native.live_terminals().await);
         }
         let count = queries.len() as u64;
         let answer =

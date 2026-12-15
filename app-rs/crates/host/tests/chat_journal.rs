@@ -268,7 +268,8 @@ fn failed_turn_keeps_partial_reply_and_failure_in_the_transcript() {
         events[1]["event"]["turn"]["error"],
         json!({"message":"acp agent closed","kind":"crashed","detail":"panic: out of memory"})
     );
-    assert_eq!(events[2]["event"]["session"]["status"], "dead");
+    assert_eq!(events[2]["event"]["item"]["noticeKind"], "error");
+    assert_eq!(events[3]["event"]["session"]["status"], "dead");
     assert!(
         journal
             .begin_text_turn(&session, 5, "client-2", "retry")

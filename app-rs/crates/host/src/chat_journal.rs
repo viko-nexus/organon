@@ -490,9 +490,9 @@ impl ChatJournal {
         merge_into(
             &mut state["session"],
             &if queued.is_empty() {
-                json!({"queuePaused":false})
+                json!({"queuePaused":false,"usageLimit":null})
             } else {
-                json!({"queuePaused":true,"queuePausedByLimit":false,"queuePausedByShutdown":true})
+                json!({"queuePaused":true,"queuePausedByLimit":false,"queuePausedByShutdown":true,"usageLimit":null})
             },
         );
         events.push(state);
@@ -710,6 +710,32 @@ impl ChatJournal {
         )
     }
 
+    /// Writes the running turn again with the agent's latest report on the whole session.
+    pub(crate) fn note_session_usage(
+        &mut self,
+        session: &Session,
+        turn: &str,
+        now: i64,
+        usage: &Value,
+    ) -> Result<Vec<Value>> {
+        let (tx, row) = self.open_session(session)?;
+        let last: Option<String> = tx
+            .query_row(
+                "select event_json from chat_journal where session_id=?1 and epoch=?2
+                  and json_extract(event_json,'$.type')='turn' order by seq desc limit 1",
+                params![row.session_id, row.epoch],
+                |event| event.get(0),
+            )
+            .optional()?;
+        let mut event: Value = serde_json::from_str(&last.context("missing active turn")?)?;
+        ensure!(
+            event["turn"]["id"] == turn && event["turn"]["status"] == "running",
+            "turn is not active"
+        );
+        event["turn"]["sessionUsage"] = usage.clone();
+        append_events(tx, &row, now, vec![event])
+    }
+
     pub(crate) fn record_approval(
         &mut self,
         session: &Session,
@@ -748,6 +774,23 @@ impl ChatJournal {
         reply: &str,
         outcome: TextTurnOutcome,
     ) -> Result<Vec<Value>> {
+        let ending = TurnEnding {
+            item: item_id.to_owned(),
+            text: reply.to_owned(),
+            ..TurnEnding::default()
+        };
+        self.finish_turn(session, turn, now, outcome, ending)
+    }
+
+    pub(crate) fn finish_turn(
+        &mut self,
+        session: &Session,
+        turn: &str,
+        now: i64,
+        outcome: TextTurnOutcome,
+        ending: TurnEnding,
+    ) -> Result<Vec<Value>> {
+        let (item_id, reply) = (ending.item.as_str(), ending.text.as_str());
         let (tx, mut row) = self.open_session(session)?;
         ensure!(
             matches!(row.status.as_str(), "running" | "awaiting_input"),
@@ -788,12 +831,31 @@ impl ChatJournal {
         let mut settled = json!({"type":"turn","turn":{
             "id":turn,"status":status,"startedAtMs":started_at,"completedAtMs":now
         }});
+        merge_into(&mut settled["turn"], &Value::Object(ending.usage));
+        let notice = match &error {
+            Some(error) => Some(("error", error.message.clone())),
+            None => ending.notice.map(|text| ("info", text)),
+        };
         if let Some(error) = error {
             settled["turn"]["error"] = json!(error);
         }
-        row.status = if status == "failed" { "dead" } else { "idle" }.into();
+        row.status = if status == "failed" && !ending.alive {
+            "dead"
+        } else {
+            "idle"
+        }
+        .into();
         events.push(settled);
-        events.push(session_event(&row));
+        if let Some((kind, text)) = notice.filter(|(_, text)| !text.is_empty()) {
+            let id = js::random_uuid().context("could not mint notice ID")?;
+            events.push(json!({"type":"item","turnId":turn,"item":{
+                "id":format!("notice:{id}"),"kind":"notice","noticeKind":kind,"text":text,
+                "startedAtMs":now,"completedAtMs":now
+            }}));
+        }
+        let mut state = session_event(&row);
+        merge_into(&mut state["session"], &Value::Object(ending.session));
+        events.push(state);
         append_events(tx, &row, now, events)
     }
 
@@ -972,6 +1034,22 @@ impl ChatJournal {
     }
 }
 
+/// What a turn leaves behind besides its outcome.
+#[derive(Default)]
+pub(crate) struct TurnEnding {
+    /// The reply segment still open at the end, and its text.
+    pub(crate) item: String,
+    pub(crate) text: String,
+    /// The agent answered the prompt, so after a failure the chat still takes the next one.
+    pub(crate) alive: bool,
+    /// The turn's `usage` and `sessionUsage`.
+    pub(crate) usage: Map<String, Value>,
+    /// A notice for a turn that did not fail.
+    pub(crate) notice: Option<String>,
+    /// Session fields that change with it, such as a usage limit.
+    pub(crate) session: Map<String, Value>,
+}
+
 /// A prompt waiting for the chat's turn to end.
 #[derive(Clone, Debug)]
 pub(crate) struct QueuedPrompt {
@@ -991,11 +1069,31 @@ fn shown(content: &[Value]) -> Vec<Value> {
         .collect()
 }
 
+/// `getQueue` for a Rust chat: what waits, as the journal has it.
+pub(crate) fn queue_state(
+    conn: &rusqlite::Connection,
+    row: &chat_db::ChatSessionRow,
+) -> rusqlite::Result<Value> {
+    let session = Session {
+        id: row.session_id.clone(),
+        epoch: row.epoch.clone(),
+    };
+    let prompts: Vec<Value> = queued_prompts(conn, &session)?
+        .into_iter()
+        .map(|prompt| {
+            json!({"itemId":prompt.item,"clientId":prompt.client,"content":prompt.content,
+                "fullContent":prompt.content,"queuedAtMs":prompt.queued_at})
+        })
+        .collect();
+    let paused = last_session_state(conn, row)?.get("queuePaused") == Some(&Value::Bool(true));
+    Ok(json!({"live":true,"paused":paused,"prompts":prompts}))
+}
+
 /// Prompts still queued at the end of a chat's journal, oldest first, as `deriveQueuedPrompts`.
 fn queued_prompts(
     conn: &rusqlite::Connection,
     session: &Session,
-) -> Result<std::collections::VecDeque<QueuedPrompt>> {
+) -> rusqlite::Result<std::collections::VecDeque<QueuedPrompt>> {
     let mut rows = conn.prepare(
         "select event_json from chat_journal
           where session_id = ?1 and epoch = ?2
@@ -1006,7 +1104,7 @@ fn queued_prompts(
     for text in rows.query_map(params![session.id, session.epoch], |row| {
         row.get::<_, String>(0)
     })? {
-        let event: Value = serde_json::from_str(&text?)?;
+        let event: Value = serde_json::from_str(&text?).unwrap_or_default();
         let item = &event["item"];
         let id = item["id"].as_str().unwrap_or_default();
         let at = queued.iter().position(|prompt| prompt.item == id);
@@ -1050,7 +1148,7 @@ fn session_event(row: &chat_db::ChatSessionRow) -> Value {
 fn last_session_state(
     conn: &rusqlite::Connection,
     row: &chat_db::ChatSessionRow,
-) -> Result<Map<String, Value>> {
+) -> rusqlite::Result<Map<String, Value>> {
     let event: Option<String> = conn
         .query_row(
             "select event_json from chat_journal
@@ -1086,8 +1184,18 @@ fn append_events(
             if let Some(fields) = event["session"].as_object() {
                 state.extend(fields.clone());
             }
+            // A null field is one the chat no longer has, such as a usage limit that passed.
+            state.retain(|_, value| !value.is_null());
             event["session"] = Value::Object(state.clone());
             last = Some(state);
+        }
+        if event["type"] == "session"
+            && let Some(title) = event["session"]["title"].as_str()
+        {
+            tx.execute(
+                "update chat_sessions_local set title = ?1 where session_id = ?2 and epoch = ?3",
+                params![title, row.session_id, row.epoch],
+            )?;
         }
         seq = seq
             .checked_add(1)
