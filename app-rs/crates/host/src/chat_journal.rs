@@ -100,25 +100,63 @@ impl ChatJournal {
         Ok(session)
     }
 
-    fn ensure_create_receipts(&self) -> Result<()> {
-        // This private table is used only by the isolated native router. Node's schema stays unchanged.
+    /// Receipts older than this go, except a Rust receipt whose chat still exists: a client
+    /// retries a create within seconds, and a Rust chat answers its retry for as long as it lives.
+    pub(crate) const RECEIPT_RETENTION_MS: i64 = 7 * 24 * 60 * 60 * 1000;
+
+    fn ensure_create_receipts(&self, now: i64) -> Result<()> {
+        // Only the isolated native router uses this table, never production (main.rs serves
+        // `front_door::router`), so no earlier table needs `created_at`. Node's schema is unchanged.
         self.0.execute_batch(
             "create table if not exists rust_chat_create_receipts (
                 command_id text primary key,
                 owner text not null check (owner in ('pending', 'node', 'rust')),
                 session_id text,
-                epoch text
+                epoch text,
+                created_at integer not null default 0
              )",
+        )?;
+        self.0.execute(
+            "delete from rust_chat_create_receipts
+             where created_at < ?1
+               and (owner != 'rust' or not exists
+                    (select 1 from chat_sessions_local s where s.session_id = rust_chat_create_receipts.session_id))",
+            [now - Self::RECEIPT_RETENTION_MS],
         )?;
         Ok(())
     }
 
-    pub(crate) fn reserve_node_creates(&mut self, command_ids: &[String]) -> Result<()> {
-        self.ensure_create_receipts()?;
+    /// A launch takes at most five 15-second ACP steps, so a receipt pending this long belongs to
+    /// a launch that failed past recovery or died with its host. `create_ready` writes the chat row,
+    /// its journal and `owner = 'rust'` in one transaction, so a pending receipt never has a chat,
+    /// and its child, if one outlived its host, exits on stdin EOF. The create may start again.
+    pub(crate) const STALE_PENDING_MS: i64 = 10 * 60 * 1000;
+
+    fn stale_pending(tx: &rusqlite::Transaction<'_>, command_id: &str, now: i64) -> Result<bool> {
+        Ok(tx
+            .query_row(
+                "select 1 from rust_chat_create_receipts
+                 where command_id = ?1 and owner = 'pending' and created_at < ?2",
+                params![command_id, now - Self::STALE_PENDING_MS],
+                |_| Ok(()),
+            )
+            .optional()?
+            .is_some())
+    }
+
+    pub(crate) fn reserve_node_creates(&mut self, command_ids: &[String], now: i64) -> Result<()> {
+        self.ensure_create_receipts(now)?;
         let tx = self
             .0
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         for id in command_ids {
+            if Self::stale_pending(&tx, id, now)? {
+                tx.execute(
+                    "update rust_chat_create_receipts set owner = 'node', created_at = ?2 where command_id = ?1",
+                    params![id, now],
+                )?;
+                continue;
+            }
             let owner: Option<String> = tx
                 .query_row(
                     "select owner from rust_chat_create_receipts where command_id = ?1",
@@ -129,8 +167,8 @@ impl ChatJournal {
             match owner.as_deref() {
                 None => {
                     tx.execute(
-                        "insert into rust_chat_create_receipts (command_id, owner) values (?1, 'node')",
-                        [id],
+                        "insert into rust_chat_create_receipts (command_id, owner, created_at) values (?1, 'node', ?2)",
+                        params![id, now],
                     )?;
                 }
                 Some("node") => {}
@@ -141,11 +179,19 @@ impl ChatJournal {
         Ok(())
     }
 
-    pub(crate) fn claim_create(&mut self, command_id: &str) -> Result<CreateReceipt> {
-        self.ensure_create_receipts()?;
+    pub(crate) fn claim_create(&mut self, command_id: &str, now: i64) -> Result<CreateReceipt> {
+        self.ensure_create_receipts(now)?;
         let tx = self
             .0
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if Self::stale_pending(&tx, command_id, now)? {
+            tx.execute(
+                "update rust_chat_create_receipts set created_at = ?2 where command_id = ?1",
+                params![command_id, now],
+            )?;
+            tx.commit()?;
+            return Ok(CreateReceipt::Claimed);
+        }
         let receipt = tx
             .query_row(
                 "select owner, session_id, epoch from rust_chat_create_receipts where command_id = ?1",
@@ -161,8 +207,8 @@ impl ChatJournal {
             Some(_) => anyhow::bail!("Native create is pending or its outcome is unknown"),
             None => {
                 tx.execute(
-                    "insert into rust_chat_create_receipts (command_id, owner) values (?1, 'pending')",
-                    [command_id],
+                    "insert into rust_chat_create_receipts (command_id, owner, created_at) values (?1, 'pending', ?2)",
+                    params![command_id, now],
                 )?;
                 CreateReceipt::Claimed
             }

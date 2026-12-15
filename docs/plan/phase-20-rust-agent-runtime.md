@@ -107,7 +107,15 @@ mid-turn.
        duplicate. `closeScope` needs no guard: Node opens only IDs it mints, and its journal
        refuses Rust IDs, so a Rust chat is never live in Node. No Rust chat exists in production
        yet, so the installed behavior is unchanged.
-     - [ ] Receipt retention and recovery for unresolved creates.
+     - [x] Receipt retention and recovery for unresolved creates, 2026-12-15 (PR 3 of 4, link
+       added on merge). Receipts carry `created_at`. A receipt pending for over 10 minutes, past
+       the five bounded 15-second launch steps, may be claimed again or sent to Node: the chat row,
+       its journal and the Rust receipt are written in one transaction, so a pending receipt never
+       has a chat. A more recent pending receipt is still refused, even from another host instance
+       on the same database. Receipts older than 7 days are deleted unless they belong to a Rust
+       chat that still exists, so a retry of a Node create older than that could start in Rust;
+       command IDs are minted per action, so such a retry is not expected. The table exists only
+       in the isolated router; the installed app's chat database has none (checked 2026-12-15).
      - [ ] Node create dedupe across a Node restart.
    - [x] Record text turn start, completion, interruption, and failure atomically in the Rust
      journal, 2026-12-12 ([#285](https://github.com/viko-nexus/organon/pull/285)). A front-door
