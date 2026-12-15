@@ -166,6 +166,21 @@ pub fn router_with_native_chat(
     args: Vec<String>,
     gemini_api_key: Option<std::ffi::OsString>,
 ) -> Router {
+    let agent = crate::native_chat::NativeAgent {
+        harness: "agy-acp".into(),
+        command,
+        args,
+    };
+    router_with_native_agents(door, workspace, vec![agent], gemini_api_key)
+}
+
+/// As [`router_with_native_chat`], for the native agents given (Antigravity, OpenCode).
+pub fn router_with_native_agents(
+    door: Arc<FrontDoor>,
+    workspace: String,
+    agents: Vec<crate::native_chat::NativeAgent>,
+    gemini_api_key: Option<std::ffi::OsString>,
+) -> Router {
     let Some(db) = door.ctx.db_path.clone() else {
         return router(door);
     };
@@ -178,8 +193,7 @@ pub fn router_with_native_chat(
     let native = Arc::new(crate::native_chat::NativeChat::new(
         db,
         workspace,
-        command,
-        args,
+        agents,
         gemini_api_key,
         door.ctx.app_home(),
     ));
@@ -318,7 +332,7 @@ async fn native_trpc(
     } else if let Some(input) = input
         && supported
         && name == "createSession"
-        && input["harness"] == "agy-acp"
+        && native.serves(&input["harness"])
         && input["workspaceId"] == native.workspace
         && let Some(start) = crate::native_chat::Start::parse(input)
     {

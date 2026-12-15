@@ -2733,3 +2733,345 @@ async fn calls_trpc_refuses_are_the_original_to_refuse() {
     assert_eq!(stats["rustCalls"], 0);
     assert_eq!(stats["originalCalls"], 3);
 }
+
+/// OpenCode starts as Node starts it (`opencode acp`, no start mode, no memory `_meta`), its chat
+/// is recorded under its own harness, and a create the native path cannot serve goes to Node.
+#[tokio::test]
+async fn native_opencode_starts_without_a_start_mode_and_runs_a_turn() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let app_home = dir.path().join("app-home");
+    std::fs::create_dir_all(app_home.join("memory")).unwrap();
+    std::fs::write(
+        app_home.join("memory/global.md"),
+        "Owner replies in Indonesian.",
+    )
+    .unwrap();
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| match key {
+            "HOST_DB_PATH" => Some(db.display().to_string()),
+            "ORGANON_HOME_DIR" => Some(app_home.display().to_string()),
+            _ => None,
+        }),
+        vec![],
+    );
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+[ "$1" = acp ] || exit 5
+read -r init; reply "$init" '{"protocolVersion":1}'
+read -r new; printf '%s\n' "$new" > child-new
+reply "$new" '{"sessionId":"oc","configOptions":[{"id":"model","name":"Model","category":"model","type":"select","currentValue":"opencode/big-pickle","options":[{"value":"opencode/big-pickle","name":"Big Pickle"}]},{"id":"mode","name":"Session Mode","category":"mode","type":"select","currentValue":"build","options":[{"value":"build","name":"build"},{"value":"plan","name":"plan"}]}]}'
+read -r prompt
+case "$prompt" in *'"method":"session/set_config_option"'*'"configId":"model"'*)
+  reply "$prompt" '{"configOptions":[{"id":"model","category":"model","type":"select","currentValue":"opencode/big-pickle","options":[{"value":"opencode/big-pickle"}]}]}'
+  read -r prompt ;;
+esac
+case "$prompt" in *'"method":"session/prompt"'*) ;; *) printf '%s\n' "$prompt" > child-unexpected; exit 7 ;; esac
+printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"oc","update":{"sessionUpdate":"available_commands_update","availableCommands":[]}}}'
+printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"oc","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"pong"}}}}'
+printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"oc","update":{"sessionUpdate":"usage_update","used":10,"size":100}}}'
+reply "$prompt" '{"stopReason":"end_turn","usage":{"inputTokens":1,"outputTokens":1,"totalTokens":2}}'
+read -r _ || true
+"#;
+    let agents = vec![NativeAgent {
+        harness: "opencode-acp".into(),
+        command: "/bin/sh".into(),
+        args: vec!["-c".into(), script.into(), "opencode".into(), "acp".into()],
+    }];
+    let host = spawn(router_with_native_agents(
+        door,
+        "fixture".into(),
+        agents,
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            (response.status(), response.text().await.unwrap())
+        }
+    };
+    // Antigravity is not among this router's agents, so its create stays with Node.
+    let (status, _) = call("createSession", json!({"harness":"agy-acp","workspaceId":"fixture","commandId":"12345678-1234-4234-8234-123456789abc"})).await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT);
+    // This path reads only Antigravity's saved configurations; Node applies the rest.
+    let (status, _) = call("createSession", json!({"harness":"opencode-acp","workspaceId":"fixture","agentConfigId":"saved","commandId":"22345678-1234-4234-8234-123456789abc"})).await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT);
+    assert!(!cwd.join("child-new").exists());
+    let (status, body) = call("createSession", json!({"harness":"opencode-acp","workspaceId":"fixture","terminalId":"terminal-1","modelId":"opencode/big-pickle","rememberSelections":true,"commandId":"32345678-1234-4234-8234-123456789abc"})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let id = serde_json::from_str::<Value>(&body).unwrap()["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(id.starts_with("rust:"));
+    let new: Value =
+        serde_json::from_slice(&std::fs::read(cwd.join("child-new")).unwrap()).unwrap();
+    assert!(new["params"].get("_meta").is_none(), "{new}");
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let harness: String = chat
+        .query_row(
+            "select harness from chat_sessions_local where session_id = ?1",
+            [&id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(harness, "opencode-acp");
+    // Its picks are remembered under its own harness, not Antigravity's.
+    let picks: Vec<(String, String, String)> = chat
+        .prepare("select harness, category, value from chat_selections order by harness")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        picks,
+        [(
+            "opencode-acp".to_owned(),
+            "model".to_owned(),
+            "opencode/big-pickle".to_owned()
+        )]
+    );
+    let (status, body) = call("prompt", json!({"sessionId":id,"commandId":"42345678-1234-4234-8234-123456789abc","clientId":"c","content":[{"type":"text","text":"ping"}]})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let settled = || -> Option<(String, String)> {
+        let mut statement = chat
+            .prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap();
+        let events: Vec<Value> = statement
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect();
+        let turn = events
+            .iter()
+            .rev()
+            .find_map(|e| e["turn"]["status"].as_str())?
+            .to_owned();
+        let reply = events
+            .iter()
+            .rev()
+            .find(|e| e["item"]["kind"] == "agent_message")?["item"]["text"]
+            .as_str()?
+            .to_owned();
+        Some((turn, reply))
+    };
+    let mut result = None;
+    for _ in 0..100 {
+        result = settled().filter(|(turn, _)| turn != "running");
+        if result.is_some() {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    assert_eq!(result, Some(("completed".into(), "pong".into())));
+    assert!(!cwd.join("child-unexpected").exists());
+    let mode: String = chat
+        .query_row(
+            "select json_extract(event_json, '$.session.modeId') from chat_journal
+              where session_id = ?1 and json_extract(event_json, '$.type') = 'session'
+              order by seq desc limit 1",
+            [&id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(mode, "build");
+}
+
+/// OpenCode's free models answer with no login, so this runs without a key. Point
+/// `TEST_OPENCODE_BIN` at `opencode` (or a wrapper that sets its config); edits must ask
+/// (`"permission":{"edit":"ask"}`), so the approval step has a request to refuse.
+#[tokio::test]
+#[ignore = "live test: requires TEST_OPENCODE_BIN and network access to OpenCode's free models"]
+async fn real_opencode_turns_approval_and_cancel_through_native_routes() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    use std::{path::PathBuf, time::Duration};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let work = tempfile::tempdir().unwrap();
+    register_chat_workspace(&db, work.path());
+    let command = PathBuf::from(
+        std::env::var_os("TEST_OPENCODE_BIN").expect("set TEST_OPENCODE_BIN to opencode"),
+    );
+    assert!(command.is_absolute());
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let agents = vec![NativeAgent {
+        harness: "opencode-acp".into(),
+        command,
+        args: vec!["acp".into()],
+    }];
+    let host = spawn(router_with_native_agents(
+        door,
+        "fixture".into(),
+        agents,
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(40))
+        .build()
+        .unwrap();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        let name = name.to_owned();
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{name}: {body}");
+            serde_json::from_str::<Value>(&body).unwrap()
+        }
+    };
+    let created = call("createSession", json!({"harness":"opencode-acp","workspaceId":"fixture","commandId":"12345678-1234-4234-8234-123456789abc"})).await;
+    let id = created["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = || -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let turns = |status: &str| {
+        events()
+            .iter()
+            .filter(|e| e["type"] == "turn" && e["turn"]["status"] == status)
+            .count()
+    };
+    // Polled without blocking: the chat runs on this test's runtime.
+    async fn until(check: impl Fn() -> bool) -> bool {
+        let deadline = std::time::Instant::now() + Duration::from_secs(120);
+        while std::time::Instant::now() < deadline {
+            if check() {
+                return true;
+            }
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        false
+    }
+    let prompt = |command_id: &'static str, text: &'static str| {
+        call(
+            "prompt",
+            json!({"sessionId":id,"commandId":command_id,"clientId":command_id,"content":[{"type":"text","text":text}]}),
+        )
+    };
+    let close = || call("closeSession", json!({"sessionId":id,"userClosed":true}));
+
+    // Two turns.
+    prompt(
+        "22345678-1234-4234-8234-123456789abc",
+        "Reply with the word OK only.",
+    )
+    .await;
+    assert!(
+        until(|| turns("completed") == 1).await,
+        "first turn did not complete"
+    );
+    prompt(
+        "32345678-1234-4234-8234-123456789abc",
+        "Reply with the word AGAIN only.",
+    )
+    .await;
+    assert!(
+        until(|| turns("completed") == 2).await,
+        "second turn did not complete"
+    );
+    let replies: Vec<String> = events()
+        .iter()
+        .filter(|e| e["item"]["kind"] == "agent_message")
+        .filter_map(|e| e["item"]["text"].as_str().map(str::to_owned))
+        .collect();
+    assert!(replies.iter().any(|r| r.contains("OK")), "{replies:?}");
+    assert!(replies.iter().any(|r| r.contains("AGAIN")), "{replies:?}");
+
+    // An edit that asks first, refused.
+    prompt(
+        "42345678-1234-4234-8234-123456789abc",
+        "Create a file named note.txt containing the word hello, using your write tool.",
+    )
+    .await;
+    let pending = || {
+        events()
+            .into_iter()
+            .rev()
+            .find(|e| e["item"]["kind"] == "approval_request" && e["item"]["status"] == "pending")
+    };
+    assert!(until(|| pending().is_some()).await, "no approval request");
+    let approval = pending().unwrap();
+    let reject = approval["item"]["options"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|o| o["kind"] == "reject_once")
+        .expect("a reject option")["optionId"]
+        .clone();
+    call("respondToApproval", json!({"sessionId":id,"commandId":"52345678-1234-4234-8234-123456789abc","approvalId":approval["item"]["id"],"decision":{"type":"option","optionId":reject}})).await;
+    assert!(
+        until(|| turns("completed") + turns("failed") == 3).await,
+        "the refused turn did not settle"
+    );
+    assert!(
+        !work.path().join("note.txt").exists(),
+        "a refused edit was written"
+    );
+
+    // A long turn, cancelled.
+    prompt(
+        "62345678-1234-4234-8234-123456789abc",
+        "Write a numbered list of 300 ordinary English words, one per line. Do not use tools.",
+    )
+    .await;
+    let running = || {
+        events()
+            .iter()
+            .rev()
+            .find(|e| e["type"] == "turn")
+            .filter(|e| e["turn"]["status"] == "running")
+            .and_then(|e| e["turn"]["id"].as_str().map(str::to_owned))
+    };
+    assert!(
+        until(|| running().is_some()).await,
+        "the long turn did not start"
+    );
+    let turn = running().unwrap();
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    call(
+        "cancelTurn",
+        json!({"sessionId":id,"commandId":"72345678-1234-4234-8234-123456789abc","turnId":turn}),
+    )
+    .await;
+    assert!(
+        until(|| turns("interrupted") == 1).await,
+        "the cancelled turn was not interrupted"
+    );
+    close().await;
+}

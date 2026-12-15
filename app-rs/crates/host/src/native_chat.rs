@@ -26,8 +26,7 @@ use crate::{
 pub(crate) struct NativeChat {
     db: PathBuf,
     pub(crate) workspace: String,
-    command: PathBuf,
-    args: Vec<String>,
+    agents: Vec<NativeAgent>,
     gemini_api_key: Option<std::ffi::OsString>,
     app_home: Option<String>,
     creates: Mutex<()>,
@@ -225,8 +224,43 @@ const IDLE: Duration = Duration::from_secs(120);
 /// The prompt request itself is bounded only by the idle timer.
 const PROMPT: Duration = Duration::from_secs(24 * 60 * 60);
 const MAX_TEXT: usize = 1024 * 1024;
-/// What signs Antigravity in again (`agentLogin.ts`), given with an `auth` failure.
-const LOGIN_COMMAND: &str = "agy";
+/// An ACP agent this router may start, and how: Node's `ACP_HARNESSES` entry for its harness.
+#[derive(Clone, Debug)]
+pub struct NativeAgent {
+    pub harness: String,
+    pub command: PathBuf,
+    pub args: Vec<String>,
+}
+
+/// What differs between the native agents, as Node's harness entries and launch read them.
+struct Profile {
+    /// `startModeId`: the mode a chat that asks for none starts in.
+    start_mode: Option<&'static str>,
+    /// What signs the agent in again (`agentLogin.ts`), given with an `auth` failure.
+    login: &'static str,
+    /// Whether the memory goes on `session/new` (`agyMemoryMeta`); Node gives OpenCode none.
+    memory: bool,
+    /// Whether a saved agent configuration's env applies; one for another agent goes to Node.
+    configs: bool,
+}
+
+fn profile(harness: &str) -> Option<Profile> {
+    match harness {
+        "agy-acp" => Some(Profile {
+            start_mode: Some(START_MODE),
+            login: "agy",
+            memory: true,
+            configs: true,
+        }),
+        "opencode-acp" => Some(Profile {
+            start_mode: None,
+            login: "opencode auth login",
+            memory: false,
+            configs: false,
+        }),
+        _ => None,
+    }
+}
 
 /// `session/new`, with the memory where Antigravity reads it (`agyMemoryMeta`).
 fn session_new(cwd: &Path, memory: &str) -> Value {
@@ -395,6 +429,7 @@ fn set_launch_env(
 /// What a create asks of a new chat besides its workspace: the desktop's create fields.
 #[derive(Clone, Default)]
 pub(crate) struct Start {
+    pub(crate) harness: String,
     pub(crate) agent_config_id: Option<String>,
     pub(crate) agent_profile_id: Option<String>,
     pub(crate) terminal_id: Option<String>,
@@ -444,6 +479,7 @@ impl Start {
             .is_none_or(Value::is_boolean);
         (known && profile_shape && remember).then_some(())?;
         Some(Self {
+            harness: text("harness")??,
             agent_config_id: text("agentConfigId")?,
             agent_profile_id: profile,
             terminal_id: text("terminalId")?,
@@ -474,6 +510,7 @@ impl Start {
 /// What a launch settled besides the process: where its picks are remembered, and the mode,
 /// model and options the chat starts with, for its first session event.
 pub(crate) struct Launched {
+    pub(crate) harness: String,
     pub(crate) selection_scope: String,
     pub(crate) session: Value,
 }
@@ -482,21 +519,26 @@ impl NativeChat {
     pub(crate) fn new(
         db: PathBuf,
         workspace: String,
-        command: PathBuf,
-        args: Vec<String>,
+        agents: Vec<NativeAgent>,
         gemini_api_key: Option<std::ffi::OsString>,
         app_home: Option<String>,
     ) -> Self {
         Self {
             db,
             workspace,
-            command,
-            args,
+            agents,
             gemini_api_key,
             app_home,
             creates: Mutex::default(),
             sessions: Mutex::default(),
         }
+    }
+
+    /// Whether this router starts chats for `harness`.
+    pub(crate) fn serves(&self, harness: &Value) -> bool {
+        harness.as_str().is_some_and(|harness| {
+            profile(harness).is_some() && self.agents.iter().any(|a| a.harness == harness)
+        })
     }
 
     pub(crate) async fn reserve_node_creates(&self, command_ids: Vec<String>) -> Result<()> {
@@ -602,10 +644,27 @@ impl NativeChat {
                 < MAX_SESSIONS,
             "Native chat acceptance limit reached"
         );
+        let agent = self
+            .agents
+            .iter()
+            .find(|agent| agent.harness == start.harness)
+            .context("Native chat does not start this agent")?;
+        let profile = profile(&agent.harness).context("Native chat does not start this agent")?;
+        // Only Antigravity's saved configurations are read here (`Profile::configs`); a create
+        // naming one for another agent goes to Node, which applies any agent's configuration.
+        ensure!(
+            profile.configs || start.agent_config_id.is_none(),
+            "Native chat does not apply this agent's saved configuration"
+        );
+        // The API-key test path is Antigravity's own.
+        let api_key = self
+            .gemini_api_key
+            .as_ref()
+            .filter(|_| agent.harness == "agy-acp");
         let db = self.db.clone();
         let workspace = self.workspace.clone();
         let config_id = start.agent_config_id.clone();
-        let app_home = self.app_home.clone();
+        let app_home = self.app_home.clone().filter(|_| profile.memory);
         let (cwd, root, overlay, memory) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let path: String = host
@@ -658,8 +717,8 @@ impl NativeChat {
             Ok::<_, anyhow::Error>((cwd, root, overlay, memory))
         })
         .await??;
-        let mut cmd = Command::new(&self.command);
-        cmd.args(&self.args).current_dir(&cwd);
+        let mut cmd = Command::new(&agent.command);
+        cmd.args(&agent.args).current_dir(&cwd);
         let (organization, node_env) = (
             std::env::var("ORGANIZATION_ID").ok(),
             std::env::var("NODE_ENV").ok(),
@@ -675,15 +734,15 @@ impl NativeChat {
         };
         // `chatSelectionScope`: an agent config with its own env keeps its own picks.
         let scope = match &start.agent_config_id {
-            Some(id) if !overlay.is_empty() => format!("agy-acp@{id}"),
-            _ => "agy-acp".to_owned(),
+            Some(id) if !overlay.is_empty() => format!("{}@{id}", agent.harness),
+            _ => agent.harness.clone(),
         };
         let overlay = overlay
             .into_iter()
             .filter_map(|(key, value)| Some((key, value.as_str()?.to_owned())))
             .collect();
         set_launch_env(&mut cmd, crate::git_env::tool_env().await, &paths, overlay);
-        if let Some(key) = &self.gemini_api_key {
+        if let Some(key) = api_key {
             cmd.env("GEMINI_API_KEY", key);
         }
         let acp = AcpStdio::spawn(&mut cmd)?;
@@ -700,7 +759,7 @@ impl NativeChat {
             init["protocolVersion"] == 1,
             "Unsupported native ACP version"
         );
-        if self.gemini_api_key.is_some() {
+        if api_key.is_some() {
             acp.request("authenticate", json!({"methodId":"gemini-api-key"}), START)
                 .await?;
         }
@@ -718,12 +777,13 @@ impl NativeChat {
         match start.mode.as_deref() {
             Some(AGENT_DEFAULT_MODE) => {}
             mode => {
-                let mode = mode.unwrap_or(START_MODE);
-                match confirm_start_mode(&acp, &agent_id, &result, &mut startup_updates, mode)
-                    .await?
-                {
-                    Some(accepted) => latest = merge_config(&latest, &accepted, "mode"),
-                    None => legacy_mode = Some(mode),
+                if let Some(mode) = mode.or(profile.start_mode) {
+                    match confirm_start_mode(&acp, &agent_id, &result, &mut startup_updates, mode)
+                        .await?
+                    {
+                        Some(accepted) => latest = merge_config(&latest, &accepted, "mode"),
+                        None => legacy_mode = Some(mode),
+                    }
                 }
             }
         }
@@ -761,7 +821,7 @@ impl NativeChat {
             }
         }
         // The API-key smoke picks its own free-tier model only when the create names none.
-        if self.gemini_api_key.is_some() && start.model.is_none() {
+        if api_key.is_some() && start.model.is_none() {
             let option = select_option(&latest, "model")
                 .context("Native ACP did not advertise a model selector for API-key testing")?
                 .clone();
@@ -784,6 +844,7 @@ impl NativeChat {
             }
         }
         let launched = Launched {
+            harness: agent.harness.clone(),
             selection_scope: scope,
             session,
         };
@@ -1337,6 +1398,8 @@ async fn run(
     scope: String,
 ) {
     let session = Arc::new(session);
+    let harness = scope.split('@').next().unwrap_or_default();
+    let login = profile(harness).map_or("", |profile| profile.login);
     let mut notifications = acp.subscribe();
     acp.enable_permissions();
     let mut prompts = Prompts::default();
@@ -1479,6 +1542,7 @@ async fn run(
             &events,
             &mut prompts,
             IDLE,
+            login,
         )
         .await;
         failed = matches!(result.outcome, TextTurnOutcome::Failed(_));
@@ -1540,7 +1604,7 @@ struct TurnResult {
 }
 
 /// A failed turn as Node's `turnError` reports it: the agent's words, why, and its stderr.
-async fn turn_error(acp: &AcpStdio, error: &anyhow::Error) -> TurnError {
+async fn turn_error(acp: &AcpStdio, error: &anyhow::Error, login: &str) -> TurnError {
     // An agent that answered before it exited failed for the reason it gave, as in Node.
     let exited = acp.exited() && error.downcast_ref::<RpcError>().is_none();
     let message = if exited {
@@ -1551,7 +1615,7 @@ async fn turn_error(acp: &AcpStdio, error: &anyhow::Error) -> TurnError {
     let code = error.downcast_ref::<RpcError>().and_then(|rpc| rpc.code);
     let mut failure = TurnError::new(message, exited, code, acp.turn_stderr().await);
     if failure.kind == "auth" {
-        failure.login_command = Some(LOGIN_COMMAND.to_owned());
+        failure.login_command = Some(login.to_owned());
     }
     failure
 }
@@ -1572,6 +1636,7 @@ async fn drive_turn(
     events: &broadcast::Sender<Value>,
     prompts: &mut Prompts,
     idle: Duration,
+    login: &str,
 ) -> TurnResult {
     let mut stream = TurnStream {
         db,
@@ -1728,7 +1793,7 @@ async fn drive_turn(
     };
     let outcome = match outcome {
         Ok(outcome) => outcome,
-        Err(error) => TextTurnOutcome::Failed(turn_error(acp, &error).await),
+        Err(error) => TextTurnOutcome::Failed(turn_error(acp, &error, login).await),
     };
     if let Some(pending) = approval {
         let _ = pending.stale(db, session, turn, events, acp).await;
@@ -2332,6 +2397,7 @@ mod tests {
             &events,
             &mut prompts,
             Duration::from_millis(300),
+            "agy",
         );
         tokio::time::timeout(Duration::from_secs(15), turn)
             .await
@@ -2455,6 +2521,20 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
             TextTurnOutcome::Failed(error) if error.message == "Native ACP turn timed out" && error.kind == "timeout"
         ));
         assert!(started.elapsed() < Duration::from_secs(7));
+    }
+
+    /// `agentLogin.ts`: each agent's auth failure names its own sign-in command.
+    #[test]
+    fn each_agent_names_its_own_login_and_start_mode() {
+        let agy = profile("agy-acp").unwrap();
+        let opencode = profile("opencode-acp").unwrap();
+        assert_eq!((agy.login, agy.start_mode), ("agy", Some("accept-edits")));
+        assert_eq!(
+            (opencode.login, opencode.start_mode),
+            ("opencode auth login", None)
+        );
+        assert!(agy.memory && !opencode.memory);
+        assert!(profile("claude-acp").is_none());
     }
 
     #[test]
