@@ -261,8 +261,8 @@ mid-turn.
        and answers each; a batch that also names another chat, or several calls without
        `batch=1`, runs nothing. Not yet: `getQueue` for a Rust chat (only the account switch
        reads it) and queueing behind a usage limit.
-     - [x] Client capabilities, stderr detail and turn error kinds, 2026-12-15 (PR link
-       pending). `initialize` advertises Node's protocol-1 client capabilities minus what the
+     - [x] Client capabilities, stderr detail and turn error kinds, 2026-12-15
+       ([#331](https://github.com/viko-nexus/organon/pull/331)). `initialize` advertises Node's protocol-1 client capabilities minus what the
        Rust chat cannot answer yet (forms, compaction, JetBrains AIR tasks): files and
        terminals off, `plan` and `session.notices` on. The agent's stderr is kept per turn
        (last 4000 characters), and a failed turn's `error` carries the agent's words (with an
