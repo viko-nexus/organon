@@ -228,6 +228,37 @@ impl ChatJournal {
         Ok(())
     }
 
+    /// Node's chat for a create it ran, kept the first time so a retry after a Node restart gets
+    /// the same chat. Only a Node receipt takes it.
+    pub(crate) fn keep_node_create(&self, command_id: &str, session: &Session) -> Result<()> {
+        self.0.execute(
+            "update rust_chat_create_receipts set session_id = ?2, epoch = ?3
+             where command_id = ?1 and owner = 'node' and session_id is null",
+            params![command_id, session.id, session.epoch],
+        )?;
+        Ok(())
+    }
+
+    pub(crate) fn node_create_answers(
+        &self,
+        command_ids: &[String],
+    ) -> Result<Vec<Option<Session>>> {
+        command_ids
+            .iter()
+            .map(|id| {
+                Ok(self
+                    .0
+                    .query_row(
+                        "select session_id, epoch from rust_chat_create_receipts
+                         where command_id = ?1 and owner = 'node' and session_id is not null and epoch is not null",
+                        [id],
+                        |row| Ok(Session { id: row.get(0)?, epoch: row.get(1)? }),
+                    )
+                    .optional()?)
+            })
+            .collect()
+    }
+
     pub(crate) fn create_ready(
         &mut self,
         scope: &str,

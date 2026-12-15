@@ -116,7 +116,21 @@ mid-turn.
        chat that still exists, so a retry of a Node create older than that could start in Rust;
        command IDs are minted per action, so such a retry is not expected. The table exists only
        in the isolated router; the installed app's chat database has none (checked 2026-12-15).
-     - [ ] Node create dedupe across a Node restart.
+     - [x] Node create dedupe across a Node restart, 2026-12-15
+       ([#321](https://github.com/viko-nexus/organon/pull/321), PR 4 of 4). When
+       the native-chat router forwards a chat-v3 `createSession` to Node, it keeps the `sessionId`
+       and `epoch` Node returns on that create's `node` receipt, per call of a batch. A retry with
+       the same command ID, alone or as a batch of one, is answered from the receipt and does not
+       reach Node, so a Node restart no longer starts a second chat. A multi-call batch that names
+       an answered create gets a 409 rather than a partial answer. A failed create keeps nothing
+       and goes to Node again. The forward runs in its own task, so a caller that disconnects does
+       not lose the receipt. The review found that Node accepts an upper-case UUID that receipts
+       do not, so such a create is refused instead of reaching Node with no receipt. Still open:
+       a Node restart between the forward and the answer, or an answer over 2 MiB, keeps no
+       receipt, and a receipt goes after 7 days as in PR 3. Fixture only.
+     - [ ] Host `sessions.create` (the CLI) still calls Node's `createChatSessionInWorkspace`
+       directly: it records no receipt, so only Node's in-memory dedupe covers its `commandId`.
+       Route it through receipts before the production cutover (3e).
    - [x] Record text turn start, completion, interruption, and failure atomically in the Rust
      journal, 2026-12-12 ([#285](https://github.com/viko-nexus/organon/pull/285)). A front-door
      fixture verifies the existing chat route can replay the prompt and reply. Installed at

@@ -234,7 +234,45 @@ async fn native_trpc(
     let contains_owned = payload.as_ref().is_some_and(|value| {
         owned(value) || value.as_object().is_some_and(|obj| obj.values().any(owned))
     });
-    let result = if contains_owned {
+    let calls = name.split(',').count();
+    let creates = payload
+        .as_ref()
+        .map(|payload| {
+            name.split(',')
+                .enumerate()
+                .filter(|(_, procedure)| *procedure == "createSession")
+                .filter_map(|(index, _)| {
+                    let value = if batch {
+                        payload.get(index.to_string())?
+                    } else {
+                        payload
+                    };
+                    command_id(value).ok().map(|id| (index, id.to_owned()))
+                })
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    let create_ids = || creates.iter().map(|(_, id)| id.clone()).collect::<Vec<_>>();
+    // Node's schema takes an upper-case UUID, which receipts do not, so such a create would reach
+    // Node with no receipt and run again after a Node restart.
+    let upper_case_create = payload.as_ref().is_some_and(|payload| {
+        name.split(',').enumerate().any(|(index, procedure)| {
+            let value = if batch {
+                &payload[index.to_string()]
+            } else {
+                payload
+            };
+            procedure == "createSession"
+                && value["commandId"]
+                    .as_str()
+                    .is_some_and(|id| id.bytes().any(|b| b.is_ascii_uppercase()))
+        })
+    });
+    let result = if upper_case_create {
+        Some(Err(anyhow::anyhow!(
+            "A create command ID must be a lower-case UUID"
+        )))
+    } else if contains_owned {
         Some(
             match input.and_then(|v| v["sessionId"].as_str().map(|id| (v, id))) {
                 Some((v, id))
@@ -279,32 +317,35 @@ async fn native_trpc(
             },
             Err(_) => None,
         }
-    } else if let Some(payload) = payload.as_ref() {
-        let creates = name
-            .split(',')
-            .enumerate()
-            .filter(|(_, procedure)| *procedure == "createSession")
-            .filter_map(|(index, _)| {
-                let value = if batch {
-                    payload.get(index.to_string())?
-                } else {
-                    payload
-                };
-                command_id(value).ok().map(str::to_owned)
-            })
-            .collect::<Vec<_>>();
-        if creates.is_empty() || native.reserve_node_creates(creates).await.is_ok() {
-            None
-        } else {
-            Some(Err(anyhow::anyhow!(
-                "Native create ownership could not be confirmed"
-            )))
-        }
-    } else {
+    } else if creates.is_empty() || native.reserve_node_creates(create_ids()).await.is_ok() {
         None
+    } else {
+        Some(Err(anyhow::anyhow!(
+            "Native create ownership could not be confirmed"
+        )))
     };
-    let Some(result) = result else {
-        return chat_trpc(State(door), Request::from_parts(parts, Body::from(body))).await;
+    let result = match result {
+        Some(result) => result,
+        None if creates.is_empty() => {
+            return chat_trpc(State(door), Request::from_parts(parts, Body::from(body))).await;
+        }
+        None => match native.node_create_answers(create_ids()).await {
+            Ok(answers) => match answers.into_iter().flatten().next() {
+                None => {
+                    // A disconnected caller must not drop the receipt once Node has created the chat.
+                    let forward = forward_node_creates(door, native, parts, body, creates, batch);
+                    return tokio::spawn(forward)
+                        .await
+                        .unwrap_or_else(|_| StatusCode::BAD_GATEWAY.into_response());
+                }
+                Some(chat) if calls == 1 => Ok(json!({"sessionId":chat.id,"epoch":chat.epoch})),
+                // shortcut: a batch is not answered in part; split it if a client retries creates in batches.
+                Some(_) => Err(anyhow::anyhow!("A retried create must be sent on its own")),
+            },
+            Err(_) => Err(anyhow::anyhow!(
+                "Native create ownership could not be confirmed"
+            )),
+        },
     };
     door.rust_calls.fetch_add(1, Ordering::Relaxed);
     let (status, data) = match result {
@@ -318,6 +359,43 @@ async fn native_trpc(
         (status, axum::Json(if batch { json!([data]) } else { data })).into_response();
     door.cors_headers(&parts.headers, response.headers_mut());
     response
+}
+
+/// Node dedupes a create only in memory. The chat it returns goes on the create's receipt, so a
+/// retry after a Node restart is answered from there instead of starting a second chat.
+async fn forward_node_creates(
+    door: Arc<FrontDoor>,
+    native: Arc<crate::native_chat::NativeChat>,
+    parts: axum::http::request::Parts,
+    body: Bytes,
+    creates: Vec<(usize, String)>,
+    batch: bool,
+) -> Response {
+    let response = chat_trpc(State(door), Request::from_parts(parts, Body::from(body))).await;
+    let (parts, body) = response.into_parts();
+    // shortcut: an answer cut off or over 2 MiB keeps no receipt; a POST batch holds only
+    // mutations, whose answers are small. Parse the stream if that ever falls back to Node's dedupe.
+    let body = match read_body(body, 2 * 1024 * 1024).await {
+        Ok(Read::Whole(body)) => body,
+        Ok(Read::TooLarge(rest)) => return Response::from_parts(parts, Body::new(rest)),
+        Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
+    };
+    if let Ok(answer) = serde_json::from_slice::<Value>(&body) {
+        for (index, command_id) in creates {
+            let data = &(if batch { &answer[index] } else { &answer })["result"]["data"];
+            if let (Some(id), Some(epoch)) = (data["sessionId"].as_str(), data["epoch"].as_str())
+                && !crate::chat_journal::rust_owned(id)
+            {
+                let session = crate::chat_journal::Session {
+                    id: id.to_owned(),
+                    epoch: epoch.to_owned(),
+                };
+                // A receipt left without its chat only falls back to Node's own dedupe, as before.
+                let _ = native.keep_node_create(command_id, session).await;
+            }
+        }
+    }
+    Response::from_parts(parts, Body::from(body))
 }
 
 /// Host procedures that name a Rust-owned chat never reach Node. The CLI's `sessions.send` and
