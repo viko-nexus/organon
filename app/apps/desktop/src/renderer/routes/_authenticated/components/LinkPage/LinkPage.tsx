@@ -91,7 +91,11 @@ export function LinkPage({
 		) as unknown as Electron.WebviewTag;
 		webview.setAttribute("partition", LINK_BROWSER_PARTITION);
 		webview.setAttribute("allowpopups", "");
-		Object.assign(webview.style, { width: "100%", height: "100%" });
+		Object.assign(webview.style, {
+			width: "100%",
+			height: "100%",
+			backgroundColor: "#fff",
+		});
 		const update = () => {
 			if (!readyRef.current) return;
 			const title = webview.getTitle();
