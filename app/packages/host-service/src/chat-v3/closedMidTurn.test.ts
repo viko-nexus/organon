@@ -90,6 +90,18 @@ describe("chats a quit cut off", () => {
 		expect(closed).toEqual(["chat-1"]);
 	});
 
+	test("Resume pressed again while the first one runs continues the chat once", async () => {
+		const { runtime, resumed } = fakeRuntime({
+			"chat-1": { closedAt: 0, title: "x" },
+		});
+		const chats = closedChats(runtime);
+
+		const counts = await Promise.all([chats.resume(), chats.resume()]);
+
+		expect(counts.reduce((a, b) => a + b, 0)).toBe(1);
+		expect(resumed).toHaveLength(1);
+	});
+
 	test("a chat whose pane already reopened it is resumed where it is now", async () => {
 		const { runtime, resumed, prompted } = fakeRuntime(
 			{

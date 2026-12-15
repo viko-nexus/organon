@@ -111,11 +111,14 @@ export function createClosedMidTurn(options: {
 					forget(chat.sessionId);
 					continue;
 				}
+				// Taken before the await, so a second Resume meanwhile cannot continue it again.
+				forget(chat.sessionId);
 				try {
 					await resumeOne(chat, paused);
-					forget(chat.sessionId);
 					resumed++;
 				} catch (error) {
+					chats.set(chat.sessionId, chat);
+					options.onChange?.();
 					console.warn(
 						"[chat-v3] could not resume a chat Organon closed",
 						error,
