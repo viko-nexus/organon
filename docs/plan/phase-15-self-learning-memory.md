@@ -31,8 +31,26 @@ only when something is committed; no approval cards or notification containing m
   a durable, localized chat notice. Existing memory injection is unchanged.
 - [x] Verified 2026-12-13: 37 focused host tests, including a temporary real chat database,
   trigger and live subscriber, plus Rust preference persistence and legacy-queue preservation.
-- [ ] Verify the installed UI and fresh-chat recall with Claude, Codex, and Antigravity; record
-  provider limits separately. Use a disposable dataset and verify cleanup.
+- [x] [#305](https://github.com/viko-nexus/organon/pull/305) shipped in the signed
+  [#306 bundle](https://github.com/viko-nexus/organon/pull/306) on 2026-12-13 at 03:13 WITA.
+  Signature, bundle hashes, local desktop API, and Rust chat list verified. This does not verify
+  the Memory workflow or provider recall.
+- [x] Installed UI readback, 2026-12-13 ([#306](https://github.com/viko-nexus/organon/pull/306)):
+  Settings › General shows **Automatically update memory** off, with no host error. No standalone
+  Memory link is present in Settings. A disposable native window was closed without toggling the
+  shared preference or reading live memory entries.
+- [x] Packaged-runtime acceptance, 2026-12-13 ([#306](https://github.com/viko-nexus/organon/pull/306)):
+  started the installed host executable with a disposable home, database, and synthetic provider.
+  Ten turns with updates off produced no writes or notices. Ten more after opt-in saved one exact
+  entry and emitted one durable count-only notice. The legacy pending file was unchanged. A fresh
+  fixture chat recalled the test label. The isolated host stopped and the temporary store was removed.
+- [ ] Verify fresh-chat recall with real Claude, Codex, and Antigravity in a disposable setup.
+  First installed-bundle probe, 2026-12-13: with a fresh home and only a synthetic memory entry,
+  Claude and Antigravity turns failed with authentication-related errors. Codex reported a completed
+  turn but did not return the test label. These results do not establish a provider quota limit or
+  prove a memory-injection defect. The isolated host stopped and the disposable store was removed.
+  A signed-in disposable setup is needed for the remaining live check. Do not copy production
+  credentials, prompts, or memory into it.
 
 Runtime injection migration remains in [phase 20](phase-20-rust-agent-runtime.md#how). Review
 worker migration and skill learning remain in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).

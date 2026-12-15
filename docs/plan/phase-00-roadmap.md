@@ -29,10 +29,11 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
       (D-95; step 1 spike done 2026-12-12, D-99; step 2 installed and verified 2026-12-12,
       [#277](https://github.com/viko-nexus/organon/pull/277); isolated Antigravity launch progress
-      installed through [#300](https://github.com/viko-nexus/organon/pull/300). The isolated
+      installed through [#310](https://github.com/viko-nexus/organon/pull/310). The isolated
       [Antigravity API-key smoke](phase-20-rust-agent-runtime.md#antigravity-verification-without-blocking-on-quota)
-      passed two turns and reconnect on 2026-12-13. Live cancel and Node fallback checks remain
-      open. Subscription-only verification is deferred for that path. Production still uses Node).
+      passed two turns and reconnect on 2026-12-13. Pre-ownership fallback passed with an isolated
+      instance of the installed Node host. Live cancel remains open, and subscription-only
+      verification is deferred. Production still uses Node).
 
 ### Awaiting verification
 
@@ -42,11 +43,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 - [ ] 15 · [Self-learning memory, after Hermes Agent](phase-15-self-learning-memory.md)
       (automatic stage 1 and quota pre-check installed; approval and fresh-chat recall E2E remain).
 - [ ] 17 · [Chat provider dropdown and active provider identity](phase-17-chat-provider-dropdown.md)
-      (installed 2026-12-04, [#228](https://github.com/viko-nexus/organon/pull/228); full installed UI verification pending).
-- [ ] 18 · [One persistent Files view per local workspace](phase-18-single-files-view.md)
-      (installed 2026-12-04, [#229](https://github.com/viko-nexus/organon/pull/229);
-      installed narrow/wide resize passed; pending Save timing and the exact two-Files CLI-close
-      case remain).
+      (manual switching, picker, title, shortcuts, and narrow layout verified on [#306](https://github.com/viko-nexus/organon/pull/306); live gateway Claude, rejected move, and real-limit fallback remain).
 
 ### Deferred or blocked
 
@@ -71,6 +68,9 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 - [x] 12 · [Plain folders with files and chat](phase-12-plain-folder-workspaces.md) (done
       2026-11-26, [#144](https://github.com/viko-nexus/organon/pull/144)–[#148](https://github.com/viko-nexus/organon/pull/148); design in [D-77](../product/decisions.md)).
 - [x] 16 · [One provider list](phase-16-one-provider-list.md) — Superseded 2026-12-12. [#224](https://github.com/viko-nexus/organon/pull/224) is history; surviving UI checks are in [17](phase-17-chat-provider-dropdown.md#acceptance), per-agent fallback in [20.5](phase-20-rust-agent-runtime.md#how).
+- [x] 18 · [One persistent Files view per local workspace](phase-18-single-files-view.md) —
+      Acceptance complete 2026-12-13 on [#304](https://github.com/viko-nexus/organon/pull/304);
+      installed resize, pending Save, and two-Files CLI close passed.
 
 ## Phase 0 · Repository (done 2026-11-17)
 

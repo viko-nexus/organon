@@ -1,8 +1,8 @@
 # Phase 18 · One persistent Files view per local workspace
 
 **Status: installed 2026-12-04 in [#229](https://github.com/viko-nexus/organon/pull/229).**
-Core installed journeys and the independent safety review passed. The installed full-editor
-pending Save timing and the exact two-Files CLI-close case remain open.
+**Acceptance complete, 2026-12-13.** Core journeys, narrow resize, pending Save, and the two-Files
+CLI close are verified on the installed app. Legacy close is covered by a focused regression.
 The owner requested one Files tab under each local workspace:
 file-tree clicks, chat path links and CLI path opens reuse it. Closing a file clears the content
 view, not the Files tab or tree. The owner asked to continue after phase 17 installation.
@@ -61,16 +61,21 @@ Relevant callers: `hooks/usePaneRegistry/usePaneRegistry.tsx`, `hooks/useDirtyTa
 - [x] Reuse the existing confirmation and document save/reload behavior; targeted red/green
   safety regressions are recorded below ([#231](https://github.com/viko-nexus/organon/pull/231)).
 - [x] Ensure concurrent open requests cannot let an older dialog overwrite a newer selection.
-- [ ] Verify legacy file panes still close safely without auto-deleting other panes. Commit.
+- [x] Verify legacy close, 2026-12-13: the focused layout regression closes a non-persistent File
+  pane and retains its sibling, the other main tab, and the sidebar exactly. This check is at the
+  layout boundary, not a claim that a legacy tab was recreated through the installed UI.
 
 ## Task 3 · Verification and shipping
 
 - [x] Affected tests only; desktop typecheck, Biome and strict i18n if strings changed.
 - [x] One independent read-only review, especially data loss, dirty guards, focus and async races.
   Verify findings and fix inline without another review round unless the owner asks.
-- [ ] Real dev UI using scratch files: tree click A then B; chat path link; terminal/CLI open with
-  line position; repeated open; close content; reopen; dirty cancel/save/discard; missing file;
-  narrow main/right layout; no duplicate normal Files tabs. Use actual input for user journeys.
+- [x] Scratch-file UI acceptance, 2026-12-13. The combined dev-only checklist is superseded by
+  the [installed checks](#installed-verification-follow-up--2026-12-04) and
+  [installed follow-up](#remaining-installed-acceptance--2026-12-12), alongside the earlier
+  dev editor checks. The record covers tree navigation, chat/terminal links, CLI line position,
+  reuse and reopen, close, Save/Discard/Cancel, missing text files, and narrow/wide resize. It is
+  not a claim that all cases ran in one development build.
 - [x] Baseline pane/file state with counts/hashes, restore files and local data, prove restoration.
   Keep screenshots private; no source or credential contents published.
 - [x] Merge, build, sign, privacy-scan and verify the installed bundle/API/host
@@ -148,32 +153,45 @@ hard to distinguish was recorded as a separate proposal, not implemented in this
   tooltip. Chat and other tabs keep their labels. 26 panes tests passed; one independent review found
   no defects. Installed as 2.0.9: bundle hash equal to the signed candidate, valid signature, HTTP 200
   from the local API and host. The owner confirmed the installed tab bar, 2026-12-06.
-The separate reported missing-image path remains undiagnosed. The phase is not marked fully complete
-while the installed UI coverage limits above remain.
+The separate reported missing-image path remains undiagnosed. The missing-text-file acceptance
+check does not cover that report.
 
 ## Remaining installed acceptance · 2026-12-12
 
 - [x] Installed resize pass: on December 12, a native drag narrowed the scratch Files pane from
   about 622 to 335 window points and back. Alpha stayed open; the tree collapsed at narrow width
   and returned at the original width. AX bounds and screenshots agree.
-- [ ] Pending Save modal in the full editor: opening Beta from dirty Alpha prompted for Save.
-  Save persisted the exact Alpha edit, left Beta bytes unchanged, and opened Beta. The local
-  save completed before a pending-state snapshot, so Escape/outside-click while pending remains open.
-- [ ] CLI close with dirty main-area Files and a second Files view in the sidebar: the installed
-  CLI reused the existing main Files view instead of creating a second one. With Changes in the
-  sidebar, the exact-ID close request showed a confirmation; Cancel preserved the unsaved Beta edit,
-  disk bytes, and exact pane layout. The CLI reported a timeout, not a confirmed close or cancellation.
-  The original two-Files case remains covered by the focused regression, not by installed E2E.
+- [x] Pending Save modal in the full editor, 2026-12-13
+  ([installed #304](https://github.com/viko-nexus/organon/pull/304)). A 3.66-second lock on a
+  scratch Alpha file let the native driver observe Loading before input, after Escape, and after
+  an outside click. Alpha on disk stayed unchanged while pending. Releasing the lock saved the
+  exact edit and opened Beta without changing it. The lock was removed and both original hashes
+  were restored before removing the scratch workspace. No installed code or settings changed.
+- [x] CLI close with dirty main-area Files and a second Files view in the sidebar, 2026-12-13
+  ([installed #304](https://github.com/viko-nexus/organon/pull/304)). The sidebar's New Tab › Files
+  launcher created a separate pane. CLI close by the main pane ID prompted for `alpha.txt` only.
+  Cancel returned `The layout change was not applied.` in 1.70 seconds and preserved the dirty
+  main editor, both pane layouts, and both disk hashes.
 
 Native evidence: Cua Driver 0.73.7 ran against the installed app in a generated workspace. The
 scratch window and workspace were removed. An initial drag affected the shared divider while
 another workspace was active; the divider was restored to the same measured screen position before
 continuing in the scratch window. No owner file was edited. Screenshots are private and local.
-Local follow-up: the desktop bridge has a ten-second reply deadline. The renderer now returns a
-precondition failure for an unapplied guarded request instead of returning the unchanged layout as
-success. A late choice cannot start Save or Discard or close the pane; an in-flight Save can finish
-without closing it after expiry. Mounted Files fixtures exercised Cancel with two Files panes and
-a deferred Save with Escape/outside input. The fix is not installed; both installed checks stay open.
+[PR #304](https://github.com/viko-nexus/organon/pull/304) adds the desktop bridge's reply deadline to
+the renderer guard. An unapplied request returns a precondition failure instead of reporting the
+unchanged layout as success. A late choice cannot start Save or Discard or close the pane; an
+in-flight Save can finish without closing it after expiry. Mounted fixtures exercised Cancel with
+two Files panes and deferred Save with Escape/outside input.
+
+- [x] Installed on 2026-12-13 at 00:45 WITA from [merge `480bb7376`](https://github.com/viko-nexus/organon/commit/480bb7376848feb9f523ca4c72f5e880b3167e24).
+  Local signature, both bundle hashes, desktop API, and Rust chat list passed. Previous bundle kept
+  for rollback.
+- [x] Installed CLI close with a dirty main Files pane and Changes in the sidebar, 2026-12-13.
+  Cancel returned `The layout change was not applied.` in 1.47 seconds. A second request timed out
+  after 10 seconds; choosing Don't Save after that preserved the unsaved buffer, exact pane layout,
+  and both disk hashes. The CLI reused the existing main Files view; the separate sidebar launcher
+  later allowed the exact two-Files case above. Both scratch runs restored their original file
+  hashes before removing their own workspace and window. No owner files were edited.
 
 ## Safety review fixes · 2026-12-04
 
@@ -225,8 +243,8 @@ review evidence.
   was removed from the package inputs first), native modules smoke-tested, then installed as 2.0.9.
   The installer ended after copying; a read-only check found the installed bundle hash equal to the
   candidate, a valid signature, and HTTP 200 from the local API and host. No reinstall; the previous
-  bundle is kept for rollback. The installed full-editor async Save and CLI-close paths remain
-  unverified in the UI, as the owner accepted.
+  bundle is kept for rollback. Full-editor async Save and CLI close were unverified at this
+  installation; they were later verified on [#304](https://github.com/viko-nexus/organon/pull/304).
 
 ## Acceptance
 
