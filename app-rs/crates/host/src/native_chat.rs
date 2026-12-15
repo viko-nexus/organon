@@ -1296,10 +1296,13 @@ async fn drive_turn(
         turn,
         reply: String::new(),
         total: 0,
+        thought: 0,
         segment: 0,
         open: false,
+        kind: "agent_message",
         started: now(),
         tools: HashMap::new(),
+        plans: HashMap::new(),
         approvals: HashSet::new(),
     };
     let request = acp.request(
@@ -1438,6 +1441,14 @@ async fn drive_turn(
             let _ = stream.record(tool).await;
         }
     }
+    // Only a reply is left for the turn's end to settle; open thinking is written here.
+    if stream.open && stream.kind == "reasoning" && stream.close().await.is_err() {
+        // Never hand a thought's ID to the reply writer, even when its last write failed.
+        stream.open = false;
+        stream.kind = "agent_message";
+        stream.segment += 1;
+        stream.reply.clear();
+    }
     TurnResult {
         item: stream.reply_id(),
         text: stream.reply,
@@ -1455,23 +1466,73 @@ struct TurnStream<'a> {
     native_id: &'a str,
     turn: &'a str,
     reply: String,
-    /// Text across all segments, which `MAX_TEXT` bounds.
+    /// Reply and thinking text across all segments, each bounded by `MAX_TEXT`.
     total: usize,
+    thought: usize,
     segment: usize,
     /// Whether the segment has its item, which its first text opens, as in Node's stream.
     open: bool,
+    /// `agent_message` or `reasoning`: a change of kind starts a new segment.
+    kind: &'static str,
     started: i64,
     tools: HashMap<String, Value>,
+    /// When each plan item first appeared, which its later versions keep.
+    plans: HashMap<String, i64>,
     /// Approval IDs this turn used: a second request for one tool call gets its own item.
     approvals: HashSet<String>,
 }
 
 impl TurnStream<'_> {
     fn reply_id(&self) -> String {
-        match self.segment {
-            0 => format!("reply:{}", self.turn),
-            n => format!("reply:{}:{n}", self.turn),
+        match (self.kind, self.segment) {
+            ("reasoning", n) => format!("reasoning:{}:{n}", self.turn),
+            (_, 0) => format!("reply:{}", self.turn),
+            (_, n) => format!("reply:{}:{n}", self.turn),
         }
+    }
+
+    /// Ends the open segment, as Node's `flush`: the next text, tool, plan or notice follows it.
+    async fn close(&mut self) -> Result<()> {
+        if self.open {
+            let closed = json!({"id":self.reply_id(),"kind":self.kind,"text":self.reply,"startedAtMs":self.started,"completedAtMs":now()});
+            self.record(closed).await?;
+            self.segment += 1;
+            self.reply.clear();
+            self.open = false;
+        }
+        self.kind = "agent_message";
+        Ok(())
+    }
+
+    async fn append(&mut self, kind: &'static str, text: &str) -> Result<()> {
+        // The reply is bounded; thinking past the same size is left out rather than failing.
+        let spent = if kind == "reasoning" {
+            &mut self.thought
+        } else {
+            &mut self.total
+        };
+        if kind == "reasoning" && *spent + text.len() > MAX_TEXT {
+            return Ok(());
+        }
+        ensure!(
+            *spent + text.len() <= MAX_TEXT,
+            "Native response exceeded size limit"
+        );
+        *spent += text.len();
+        if self.open && self.kind != kind {
+            self.close().await?;
+        }
+        if !self.open {
+            self.kind = kind;
+            self.started = now();
+            let opened =
+                json!({"id":self.reply_id(),"kind":kind,"text":"","startedAtMs":self.started});
+            self.record(opened).await?;
+            self.open = true;
+        }
+        self.reply.push_str(text);
+        let _ = self.events.send(json!({"v":1,"sessionId":self.session.id,"ts":now(),"delta":{"type":"text","itemId":self.reply_id(),"append":text}}));
+        Ok(())
     }
 
     async fn record(&self, item: Value) -> Result<()> {
@@ -1495,26 +1556,68 @@ impl TurnStream<'_> {
         }
         let update = &params["update"];
         match update["sessionUpdate"].as_str() {
-            Some("agent_message_chunk") => {
-                let Some(text) = update["content"]["text"]
+            Some(variant @ ("agent_message_chunk" | "agent_thought_chunk")) => {
+                if let Some(text) = update["content"]["text"]
                     .as_str()
-                    .filter(|_| update["content"]["type"] == "text")
-                else {
+                    .filter(|t| update["content"]["type"] == "text" && !t.is_empty())
+                {
+                    let kind = if variant == "agent_thought_chunk" {
+                        "reasoning"
+                    } else {
+                        "agent_message"
+                    };
+                    self.append(kind, text).await?;
+                }
+            }
+            Some("plan") => {
+                let Some(entries) = plan_entries(&update["entries"]) else {
                     return Ok(());
                 };
-                ensure!(
-                    self.total + text.len() <= MAX_TEXT,
-                    "Native response exceeded size limit"
+                self.close().await?;
+                let id = format!("plan:{}", self.turn);
+                let started = self.plans.get(&id).copied().unwrap_or_else(now);
+                self.plans.insert(id.clone(), started);
+                self.record(json!({"id":id,"kind":"plan","startedAtMs":started,"entries":entries}))
+                    .await?;
+            }
+            Some("plan_update") => {
+                let (Some(plan), Some(entries)) = (
+                    bounded(update["plan"]["planId"].as_str()),
+                    plan_entries(&update["plan"]["entries"]),
+                ) else {
+                    return Ok(());
+                };
+                self.close().await?;
+                let id = format!("plan:{}:{plan}", self.turn);
+                let started = self.plans.get(&id).copied().unwrap_or_else(now);
+                self.plans.insert(id.clone(), started);
+                self.record(json!({"id":id,"kind":"plan","startedAtMs":started,"entries":entries}))
+                    .await?;
+            }
+            Some("notice") => {
+                let (Some(title), true) = (
+                    bounded(update["title"].as_str()),
+                    update["severity"].is_string(),
+                ) else {
+                    return Ok(());
+                };
+                self.close().await?;
+                let text = match clipped(update["description"].as_str(), 16 * 1024) {
+                    Some(detail) => format!("{title}: {detail}"),
+                    None => title.to_owned(),
+                };
+                let kind = if update["severity"] == "error" {
+                    "error"
+                } else {
+                    "info"
+                };
+                let at = now();
+                let id = format!(
+                    "notice:{}",
+                    crate::js::random_uuid().context("could not mint notice ID")?
                 );
-                if !self.open {
-                    self.started = now();
-                    let opened = json!({"id":self.reply_id(),"kind":"agent_message","text":"","startedAtMs":self.started});
-                    self.record(opened).await?;
-                    self.open = true;
-                }
-                self.total += text.len();
-                self.reply.push_str(text);
-                let _ = self.events.send(json!({"v":1,"sessionId":self.session.id,"ts":now(),"delta":{"type":"text","itemId":self.reply_id(),"append":text}}));
+                self.record(json!({"id":id,"kind":"notice","noticeKind":kind,"startedAtMs":at,"completedAtMs":at,"text":text}))
+                    .await?;
             }
             Some("tool_call" | "tool_call_update") => {
                 let Some(id) = update["toolCallId"]
@@ -1523,13 +1626,7 @@ impl TurnStream<'_> {
                 else {
                     return Ok(());
                 };
-                if self.open {
-                    let closed = json!({"id":self.reply_id(),"kind":"agent_message","text":self.reply,"startedAtMs":self.started,"completedAtMs":now()});
-                    self.record(closed).await?;
-                    self.segment += 1;
-                    self.reply.clear();
-                    self.open = false;
-                }
+                self.close().await?;
                 let item = tool_item(id, update, self.tools.get(id), now());
                 self.tools.insert(id.to_owned(), item.clone());
                 self.record(item).await?;
@@ -1538,6 +1635,25 @@ impl TurnStream<'_> {
         }
         Ok(())
     }
+}
+
+/// `planEntryItems` behind Node's `acpPlanSchema`: every entry needs text content and a status,
+/// or the whole plan is left out.
+fn plan_entries(entries: &Value) -> Option<Vec<Value>> {
+    entries
+        .as_array()?
+        .iter()
+        .take(256)
+        .map(|entry| {
+            let content = entry["content"].as_str()?;
+            let text = clipped(Some(content), 4096).unwrap_or_default();
+            let status = match entry["status"].as_str()? {
+                status @ ("in_progress" | "completed") => status,
+                _ => "pending",
+            };
+            Some(json!({"text":text,"status":status}))
+        })
+        .collect()
 }
 
 /// `TOOL_KIND_BY_ACP`.
@@ -1612,8 +1728,13 @@ fn tool_body(content: &Value) -> Vec<Value> {
 
 /// A label the journal keeps: at most 512 bytes, cut on a character boundary.
 fn bounded(text: Option<&str>) -> Option<&str> {
+    clipped(text, 512)
+}
+
+/// Non-empty text cut to `max` bytes on a character boundary.
+fn clipped(text: Option<&str>, max: usize) -> Option<&str> {
     let text = text.filter(|t| !t.is_empty())?;
-    let mut end = text.len().min(512);
+    let mut end = text.len().min(max);
     while !text.is_char_boundary(end) {
         end -= 1;
     }

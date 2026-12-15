@@ -1372,6 +1372,173 @@ read -r _ || true
     assert!(t2["item"]["completedAtMs"].is_number());
 }
 
+/// Thoughts, plans and notices stream as their own items, in order with the reply, as Node's
+/// session stream writes them.
+#[tokio::test]
+async fn native_turn_streams_thoughts_plans_and_notices() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+update() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":%s}}\n' "$1"; }
+read -r init; reply "$init" '{"protocolVersion":1}'
+read -r new; reply "$new" '{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits","name":"Accept edits"}]}]}'
+read -r prompt
+update '{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"Think. "}}'
+update '{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"More."}}'
+update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Answer."}}'
+update '{"sessionUpdate":"plan","entries":[{"content":"Read","priority":"high","status":"completed"},{"content":"Write","priority":"low","status":"in_progress"},{"content":"Ship","status":"unknown"}]}'
+update '{"sessionUpdate":"plan_update","plan":{"planId":"p1","entries":[{"content":"Step","status":"pending"}]}}'
+update '{"sessionUpdate":"plan_update","plan":{"planId":"p1","entries":[{"content":"Step","status":"completed"}]}}'
+update '{"sessionUpdate":"plan","entries":[{"content":"No status"}]}'
+update '{"sessionUpdate":"notice","title":"No severity"}'
+update '{"sessionUpdate":"notice","severity":"error","title":"Quota","description":"almost out"}'
+update '{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"Look."}}'
+update '{"sessionUpdate":"tool_call","toolCallId":"t9","title":"Check","kind":"read","status":"completed"}'
+update '{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"Last."}}'
+reply "$prompt" '{"stopReason":"end_turn"}'
+read -r _ || true
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "fixture".into(),
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            (response.status(), response.text().await.unwrap())
+        }
+    };
+    let (status, body) = call(
+        "createSession",
+        json!({"commandId":"12345678-1234-4234-8234-123456789abc","workspaceId":"fixture","harness":"agy-acp"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let id = serde_json::from_str::<Value>(&body).unwrap()["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (status, body) = call(
+        "prompt",
+        json!({"sessionId":id,"commandId":"22345678-1234-4234-8234-123456789abc","clientId":"c","content":[{"type":"text","text":"go"}]}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = |chat: &rusqlite::Connection| -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let mut waited = 0;
+    while !events(&chat)
+        .iter()
+        .any(|e| e["type"] == "turn" && e["turn"]["status"] == "completed")
+    {
+        assert!(waited < 100, "turn never completed");
+        waited += 1;
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let journal = events(&chat);
+    let turn = journal.iter().find(|e| e["type"] == "turn").unwrap()["turn"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut order = Vec::new();
+    let mut last = std::collections::HashMap::new();
+    let mut first = std::collections::HashMap::new();
+    for event in &journal {
+        if let Some(item_id) = event["item"]["id"].as_str()
+            && event["item"]["kind"] != "user_message"
+        {
+            if !last.contains_key(item_id) {
+                order.push(item_id.to_owned());
+                first.insert(item_id.to_owned(), event["item"].clone());
+            }
+            last.insert(item_id.to_owned(), event["item"].clone());
+        }
+    }
+    let notice = order
+        .iter()
+        .find(|i| i.starts_with("notice:"))
+        .unwrap()
+        .clone();
+    assert_eq!(
+        order,
+        [
+            format!("reasoning:{turn}:0"),
+            format!("reply:{turn}:1"),
+            format!("plan:{turn}"),
+            format!("plan:{turn}:p1"),
+            notice.clone(),
+            format!("reasoning:{turn}:2"),
+            "t9".to_owned(),
+            format!("reasoning:{turn}:3"),
+        ]
+    );
+    let thought = &last[&format!("reasoning:{turn}:0")];
+    assert_eq!(thought["kind"], "reasoning");
+    assert_eq!(thought["text"], "Think. More.");
+    assert!(thought["completedAtMs"].is_number());
+    assert_eq!(last[&format!("reply:{turn}:1")]["text"], "Answer.");
+    assert!(last[&format!("reply:{turn}:1")]["completedAtMs"].is_number());
+    assert_eq!(
+        last[&format!("plan:{turn}")]["entries"],
+        json!([{"text":"Read","status":"completed"},{"text":"Write","status":"in_progress"},{"text":"Ship","status":"pending"}])
+    );
+    let updated = &last[&format!("plan:{turn}:p1")];
+    assert_eq!(
+        updated["entries"],
+        json!([{"text":"Step","status":"completed"}])
+    );
+    assert_eq!(
+        updated["startedAtMs"],
+        first[&format!("plan:{turn}:p1")]["startedAtMs"]
+    );
+    // A plan entry without a status, or a notice without a severity, is left out as in Node.
+    assert_eq!(last[&format!("plan:{turn}")]["entries"][0]["text"], "Read");
+    assert_eq!(order.iter().filter(|i| i.starts_with("notice:")).count(), 1);
+    assert_eq!(last[&format!("reasoning:{turn}:2")]["text"], "Look.");
+    assert_eq!(last[&notice]["noticeKind"], "error");
+    assert_eq!(last[&notice]["text"], "Quota: almost out");
+    let closing = &last[&format!("reasoning:{turn}:3")];
+    assert_eq!(closing["text"], "Last.");
+    assert!(closing["completedAtMs"].is_number());
+    // No reply was left open, so the turn's end writes no empty message.
+    assert!(!last.contains_key(&format!("reply:{turn}:4")));
+    assert!(
+        !order
+            .iter()
+            .any(|i| last[i]["kind"] == "agent_message" && i.starts_with("reasoning:"))
+    );
+}
+
 #[tokio::test]
 async fn missing_native_worktree_falls_back_and_stale_creates_recover() {
     use organon_next_host::front_door::router_with_native_chat;
