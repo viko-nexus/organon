@@ -199,8 +199,16 @@ mid-turn.
        unanswered approval now holds the turn until the 24-hour prompt bound, as a person may be
        away. Not verified: an agent that dies during an approval while a child of it keeps its
        stdout open would also wait that long.
-     - [ ] Launch environment as Node builds it: login-shell snapshot and `~/.organon/bin` first
-       on `PATH`, keeping the credential test.
+     - [x] Launch environment as Node builds it, 2026-12-15 ([#324](https://github.com/viko-nexus/organon/pull/324)). The Antigravity child
+       now starts from the login shell's environment (`git_env::tool_env`, the same snapshot the
+       host's git and `gh` use), without host-service's runtime keys and auth secrets, the host's
+       private values (`HOST_SERVICE_SECRET`, `AUTH_TOKEN`, `BROWSER_BRIDGE_SECRET`) and ambient
+       Anthropic, Gemini and Google keys. It gets the terminal settings, a UTF-8 `LANG`, the
+       workspace, project root, organization and home variables, the agent config's env, and
+       `~/.organon/bin` first on `PATH`, in Node's order. Unlike before, other values in the
+       user's shell (version managers, proxies, tokens exported in rc files) now reach the agent,
+       as they do for Node's chats. Not yet: the zsh `ZDOTDIR` bootstrap and
+       `ORGANON_TERMINAL_ID`, which come with the desktop's create fields.
      - [ ] Accept the desktop's create fields and apply model, effort and mode through
        `set_config_option`, falling back before acceptance if the agent does not confirm them.
      - [ ] Session mode, model and config options in the stream, with `setMode` and
