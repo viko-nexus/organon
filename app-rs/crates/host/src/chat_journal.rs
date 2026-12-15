@@ -412,27 +412,30 @@ impl ChatJournal {
         Ok((turn, append_events(tx, &row, now, events)?))
     }
 
-    pub(crate) fn begin_reply(
+    /// An item of the active turn, such as a tool call or a finished reply segment.
+    pub(crate) fn record_item(
         &mut self,
         session: &Session,
         turn: &str,
+        item: Value,
         now: i64,
     ) -> Result<Vec<Value>> {
         let (tx, row) = self.open_session(session)?;
-        ensure!(row.status == "running", "chat is not running");
         let active: Option<String> = tx.query_row(
             "select json_extract(event_json,'$.turn.id') from chat_journal where session_id=?1 and epoch=?2
              and json_extract(event_json,'$.type')='turn' order by seq desc limit 1",
             params![row.session_id,row.epoch], |event|event.get(0),
         ).optional()?;
-        ensure!(active.as_deref() == Some(turn), "turn is not active");
+        ensure!(
+            active.as_deref() == Some(turn)
+                && matches!(row.status.as_str(), "running" | "awaiting_input"),
+            "turn is not active"
+        );
         append_events(
             tx,
             &row,
             now,
-            vec![json!({"type":"item","turnId":turn,"item":{
-                "id":format!("reply:{turn}"),"kind":"agent_message","text":"","startedAtMs":now
-            }})],
+            vec![json!({"type":"item","turnId":turn,"item":item})],
         )
     }
 
@@ -474,6 +477,7 @@ impl ChatJournal {
         session: &Session,
         turn: &str,
         now: i64,
+        item_id: &str,
         reply: &str,
         outcome: TextTurnOutcome,
     ) -> Result<Vec<Value>> {
@@ -502,7 +506,6 @@ impl ChatJournal {
         };
         let mut events = Vec::with_capacity(3);
         let now = now.max(started_at);
-        let item_id = format!("reply:{turn}");
         let has_item: bool = tx.query_row(
             "select exists(select 1 from chat_journal where session_id=?1 and epoch=?2
              and json_extract(event_json,'$.item.id')=?3)",

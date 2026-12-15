@@ -178,7 +178,14 @@ fn text_turns_keep_cursor_order_across_reopen_and_reject_double_settlement() {
     );
     assert!(journal.close(&session, 4, true).is_err());
     let complete = reopened
-        .finish_text_turn(&session, &first, 5, "reply", TextTurnOutcome::Completed)
+        .finish_text_turn(
+            &session,
+            &first,
+            5,
+            &format!("reply:{first}"),
+            "reply",
+            TextTurnOutcome::Completed,
+        )
         .unwrap();
     assert_eq!(complete[0]["cursor"]["seq"], 5);
     assert_eq!(complete[0]["event"]["item"]["text"], "reply");
@@ -189,14 +196,28 @@ fn text_turns_keep_cursor_order_across_reopen_and_reject_double_settlement() {
     );
     assert!(
         journal
-            .finish_text_turn(&session, &first, 6, "duplicate", TextTurnOutcome::Completed)
+            .finish_text_turn(
+                &session,
+                &first,
+                6,
+                &format!("reply:{first}"),
+                "duplicate",
+                TextTurnOutcome::Completed
+            )
             .is_err()
     );
     let (second, _) = journal
         .begin_text_turn(&session, 7, "client-two", "second")
         .unwrap();
     let cancelled = journal
-        .finish_text_turn(&session, &second, 8, "", TextTurnOutcome::Interrupted)
+        .finish_text_turn(
+            &session,
+            &second,
+            8,
+            &format!("reply:{second}"),
+            "",
+            TextTurnOutcome::Interrupted,
+        )
         .unwrap();
     assert_eq!(cancelled[0]["event"]["turn"]["status"], "interrupted");
     assert_eq!(cancelled[1]["event"]["session"]["status"], "idle");
@@ -231,6 +252,7 @@ fn failed_turn_keeps_partial_reply_and_failure_in_the_transcript() {
             &session,
             &turn,
             4,
+            &format!("reply:{turn}"),
             "partial",
             TextTurnOutcome::Failed("agent exited".into()),
         )

@@ -285,7 +285,14 @@ async fn rust_text_turn_replays_through_the_existing_chat_route() {
         .begin_text_turn(&session, 3, "fixture-client", "prompt")
         .unwrap();
     journal
-        .finish_text_turn(&session, &turn, 4, "response", TextTurnOutcome::Completed)
+        .finish_text_turn(
+            &session,
+            &turn,
+            4,
+            &format!("reply:{turn}"),
+            "response",
+            TextTurnOutcome::Completed,
+        )
         .unwrap();
     journal.close(&session, 5, true).unwrap();
     let addr = front_door_with(None, |key| {
@@ -1153,6 +1160,216 @@ read -r _ || true
             ("thought_level".to_owned(), "high".to_owned())
         ]
     );
+}
+
+/// Tool calls stream as items, split the reply around them as Node does, and an approval names
+/// the tool call that asked for it.
+#[tokio::test]
+async fn native_turn_streams_tool_calls_and_links_their_approvals() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+update() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":%s}}\n' "$1"; }
+read -r init; reply "$init" '{"protocolVersion":1}'
+read -r new; reply "$new" '{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","type":"select","currentValue":"accept-edits","options":[{"value":"accept-edits","name":"Accept edits"}]}]}'
+read -r prompt
+update '{"sessionUpdate":"tool_call","toolCallId":"t0","title":"List files","kind":"execute","status":"in_progress"}'
+update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Reading."}}'
+update '{"sessionUpdate":"tool_call","toolCallId":"t1","title":"Read notes.md","kind":"read","status":"pending","rawInput":{"path":"notes.md"},"locations":[{"path":"notes.md"}]}'
+printf '%s\n' '{"jsonrpc":"2.0","id":"p1","method":"session/request_permission","params":{"sessionId":"native","toolCall":{"toolCallId":"t1","title":"Read notes.md"},"options":[{"optionId":"yes","name":"Allow once","kind":"allow_once"}]}}'
+read -r decision; case "$decision" in *'"optionId":"yes"'*) ;; *) exit 3 ;; esac
+printf '%s\n' '{"jsonrpc":"2.0","id":"p2","method":"session/request_permission","params":{"sessionId":"native","toolCall":{"toolCallId":"t1"},"options":[{"optionId":"yes","name":"Allow once","kind":"allow_once"}]}}'
+read -r decision; case "$decision" in *'"id":"p2"'*'"optionId":"yes"'*) ;; *) exit 4 ;; esac
+update '{"sessionUpdate":"tool_call_update","toolCallId":"t1","status":"completed","content":[{"type":"content","content":{"type":"text","text":"hello"}},{"type":"diff","path":"notes.md","oldText":"a","newText":"b"}]}'
+update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Done."}}'
+reply "$prompt" '{"stopReason":"end_turn"}'
+read -r second
+update '{"sessionUpdate":"tool_call","toolCallId":"t2","title":"Long build","kind":"execute","status":"in_progress"}'
+read -r cancel; case "$cancel" in *session/cancel*) ;; *) exit 5 ;; esac
+reply "$second" '{"stopReason":"cancelled"}'
+read -r _ || true
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "fixture".into(),
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            (response.status(), response.text().await.unwrap())
+        }
+    };
+    let (status, body) = call(
+        "createSession",
+        json!({"commandId":"12345678-1234-4234-8234-123456789abc","workspaceId":"fixture","harness":"agy-acp"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let id = serde_json::from_str::<Value>(&body).unwrap()["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (status, body) = call(
+        "prompt",
+        json!({"sessionId":id,"commandId":"22345678-1234-4234-8234-123456789abc","clientId":"c","content":[{"type":"text","text":"read it"}]}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = |chat: &rusqlite::Connection| -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    // A second request for the same tool call is its own approval.
+    for (approval_id, command_id) in [
+        ("approval:t1", "32345678-1234-4234-8234-123456789abc"),
+        ("approval:t1:1", "42345678-1234-4234-8234-123456789abc"),
+    ] {
+        let mut waited = 0;
+        let approval = loop {
+            if let Some(item) = events(&chat)
+                .iter()
+                .find(|e| e["item"]["id"] == approval_id)
+            {
+                break item["item"].clone();
+            }
+            assert!(waited < 100, "{approval_id} never recorded");
+            waited += 1;
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        };
+        assert_eq!(approval["targetItemId"], "t1");
+        let (status, body) = call(
+            "respondToApproval",
+            json!({"sessionId":id,"commandId":command_id,"approvalId":approval_id,"decision":{"type":"option","optionId":"yes"}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+    let mut waited = 0;
+    while !events(&chat)
+        .iter()
+        .any(|e| e["type"] == "turn" && e["turn"]["status"] == "completed")
+    {
+        assert!(waited < 100, "turn never completed");
+        waited += 1;
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let journal = events(&chat);
+    let turn = journal.iter().find(|e| e["type"] == "turn").unwrap()["turn"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    // The last state of each item, in the order each first appeared.
+    let mut order = Vec::new();
+    let mut last = std::collections::HashMap::new();
+    for event in &journal {
+        if let Some(item_id) = event["item"]["id"].as_str()
+            && event["item"]["kind"] != "user_message"
+        {
+            if !last.contains_key(item_id) {
+                order.push(item_id.to_owned());
+            }
+            last.insert(item_id.to_owned(), event["item"].clone());
+        }
+    }
+    assert_eq!(
+        order,
+        [
+            "t0".to_owned(),
+            format!("reply:{turn}"),
+            "t1".to_owned(),
+            "approval:t1".to_owned(),
+            "approval:t1:1".to_owned(),
+            format!("reply:{turn}:1"),
+        ]
+    );
+    assert_eq!(last[&format!("reply:{turn}")]["text"], "Reading.");
+    assert!(last[&format!("reply:{turn}")]["completedAtMs"].is_number());
+    assert_eq!(last[&format!("reply:{turn}:1")]["text"], "Done.");
+    let tool = &last["t1"];
+    assert_eq!(tool["kind"], "tool_call");
+    assert_eq!(tool["title"], "Read notes.md");
+    assert_eq!(tool["toolKind"], "read");
+    assert_eq!(tool["toolName"], "read");
+    assert_eq!(tool["status"], "completed");
+    assert!(tool["completedAtMs"].is_number());
+    assert_eq!(tool["rawInput"], json!({"path":"notes.md"}));
+    assert_eq!(tool["locations"], json!([{"path":"notes.md"}]));
+    assert_eq!(
+        tool["content"],
+        json!([{"type":"text","text":"hello"},{"type":"diff","path":"notes.md","oldText":"a","newText":"b"}])
+    );
+    assert_eq!(last["approval:t1"]["status"], "answered");
+    assert_eq!(last["approval:t1:1"]["status"], "answered");
+    assert_eq!(last["t0"]["status"], "running");
+    // A tool call left running when its turn is canceled ends canceled.
+    let (status, body) = call(
+        "prompt",
+        json!({"sessionId":id,"commandId":"52345678-1234-4234-8234-123456789abc","clientId":"c2","content":[{"type":"text","text":"build"}]}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let mut waited = 0;
+    while !events(&chat).iter().any(|e| e["item"]["id"] == "t2") {
+        assert!(waited < 100, "t2 never recorded");
+        waited += 1;
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let second = events(&chat)
+        .iter()
+        .rev()
+        .find(|e| e["type"] == "turn")
+        .unwrap()["turn"]["id"]
+        .clone();
+    let (status, body) = call(
+        "cancelTurn",
+        json!({"sessionId":id,"commandId":"62345678-1234-4234-8234-123456789abc","turnId":second}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let mut waited = 0;
+    while !events(&chat)
+        .iter()
+        .any(|e| e["turn"]["id"] == second && e["turn"]["status"] == "interrupted")
+    {
+        assert!(waited < 100, "second turn never interrupted");
+        waited += 1;
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let t2 = events(&chat)
+        .into_iter()
+        .filter(|e| e["item"]["id"] == "t2")
+        .last()
+        .unwrap();
+    assert_eq!(t2["item"]["status"], "canceled");
+    assert!(t2["item"]["completedAtMs"].is_number());
 }
 
 #[tokio::test]

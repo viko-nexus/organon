@@ -1,6 +1,6 @@
 //! Isolated native ACP acceptance path. The normal desktop router does not enable it.
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     path::PathBuf,
     sync::Arc,
     time::{Duration, SystemTime, UNIX_EPOCH},
@@ -1176,29 +1176,6 @@ async fn run(
                 accepted.insert(command, result.clone());
                 publish(&events, durable);
                 let _ = reply.send(Ok(result));
-                let handle = session.clone();
-                let opening = turn.clone();
-                match write(db.clone(), move |j| j.begin_reply(&handle, &opening, now())).await {
-                    Ok(v) => publish(&events, v),
-                    Err(_) => {
-                        let handle = session.clone();
-                        if let Ok(v) = write(db.clone(), move |j| {
-                            j.finish_text_turn(
-                                &handle,
-                                &turn,
-                                now(),
-                                "",
-                                TextTurnOutcome::Failed("Native reply could not be opened".into()),
-                            )
-                        })
-                        .await
-                        {
-                            publish(&events, v);
-                        }
-                        failed = true;
-                        break;
-                    }
-                }
                 let result = drive_turn(
                     &acp,
                     &native_id,
@@ -1220,6 +1197,7 @@ async fn run(
                         &handle,
                         &turn_to_finish,
                         now(),
+                        &result.item,
                         &result.text,
                         result.outcome,
                     )
@@ -1287,6 +1265,8 @@ async fn run(
 }
 
 struct TurnResult {
+    /// The reply segment still open at the end, and its text.
+    item: String,
     text: String,
     outcome: TextTurnOutcome,
     close: Option<(bool, Reply)>,
@@ -1308,7 +1288,20 @@ async fn drive_turn(
     events: &broadcast::Sender<Value>,
     idle: Duration,
 ) -> TurnResult {
-    let mut reply = String::new();
+    let mut stream = TurnStream {
+        db,
+        session,
+        events,
+        native_id,
+        turn,
+        reply: String::new(),
+        total: 0,
+        segment: 0,
+        open: false,
+        started: now(),
+        tools: HashMap::new(),
+        approvals: HashSet::new(),
+    };
     let request = acp.request(
         "session/prompt",
         json!({"sessionId":native_id,"prompt":[{"type":"text","text":text}]}),
@@ -1319,25 +1312,6 @@ async fn drive_turn(
     let mut cancel = false;
     let mut approval: Option<Approval> = None;
     let mut deadline = Box::pin(tokio::time::sleep(idle));
-    let mut chunk = |frame: &Value| -> Result<()> {
-        let input = &frame["params"];
-        if frame["method"] != "session/update" || input["sessionId"] != native_id {
-            return Ok(());
-        }
-        let update = &input["update"];
-        if update["sessionUpdate"] == "agent_message_chunk"
-            && update["content"]["type"] == "text"
-            && let Some(text) = update["content"]["text"].as_str()
-        {
-            ensure!(
-                reply.len() + text.len() <= MAX_TEXT,
-                "Native response exceeded size limit"
-            );
-            reply.push_str(text);
-            let _=events.send(json!({"v":1,"sessionId":session.id,"ts":now(),"delta":{"type":"text","itemId":format!("reply:{turn}"),"append":text}}));
-        }
-        Ok(())
-    };
     let outcome = loop {
         tokio::select! {
             answer = &mut request => {
@@ -1347,7 +1321,7 @@ async fn drive_turn(
                         Ok(frame) => {
                             let result = if frame["method"]=="session/request_permission" {
                                 acp.answer_permission(&frame["id"],None).await
-                            } else {chunk(&frame)};
+                            } else {stream.update(&frame).await};
                             if let Err(e)=result {drained=Err(e);break}
                         },
                         Err(broadcast::error::TryRecvError::Lagged(_)) => {
@@ -1371,7 +1345,12 @@ async fn drive_turn(
                 match frame {
                     Ok(v) if v["method"]=="session/request_permission" => {
                         let new = if !cancel && approval.is_none() {Approval::parse(&v,native_id)}else{None};
-                        if let Some(new)=new {
+                        if let Some(mut new)=new {
+                            let base=new.item["id"].as_str().unwrap_or_default().to_owned();
+                            let mut id=base.clone();
+                            while stream.approvals.contains(&id) {id=format!("{base}:{}",stream.approvals.len());}
+                            stream.approvals.insert(id.clone());
+                            new.item["id"]=json!(id);
                             if new.record(db,session,turn,events).await.is_err() {
                                 let _=acp.answer_permission(&v["id"],None).await;
                                 break TextTurnOutcome::Failed("Permission could not be recorded".into());
@@ -1381,9 +1360,7 @@ async fn drive_turn(
                             break TextTurnOutcome::Failed("Permission could not be cancelled".into());
                         }
                     }
-                    Ok(v)=>if let Some(patch)=session_patch(&v,native_id) {
-                        let _=record_patch(db,session,events,patch,None).await;
-                    } else if let Err(e)=chunk(&v){break TextTurnOutcome::Failed(e.to_string());},
+                    Ok(v)=>if let Err(e)=stream.update(&v).await {break TextTurnOutcome::Failed(e.to_string());},
                     Err(_)=>break TextTurnOutcome::Failed("Native ACP update stream interrupted".into()),
                 }
             }
@@ -1442,11 +1419,253 @@ async fn drive_turn(
     if let Some(pending) = approval {
         let _ = pending.stale(db, session, turn, events, acp).await;
     }
+    // A tool call the agent left running ends with its turn.
+    let settled = match &outcome {
+        TextTurnOutcome::Completed => None,
+        TextTurnOutcome::Interrupted => Some("canceled"),
+        TextTurnOutcome::Failed(_) => Some("failed"),
+    };
+    if let Some(status) = settled {
+        let running: Vec<Value> = stream
+            .tools
+            .values()
+            .filter(|tool| tool["status"] == "running")
+            .cloned()
+            .collect();
+        for mut tool in running {
+            tool["status"] = json!(status);
+            tool["completedAtMs"] = json!(now());
+            let _ = stream.record(tool).await;
+        }
+    }
     TurnResult {
-        text: reply,
+        item: stream.reply_id(),
+        text: stream.reply,
         outcome,
         close,
     }
+}
+
+/// What a turn has streamed: the reply segment text goes into, and the tool calls. A tool call
+/// ends the open segment, so text after it is a new message, as Node's session stream does.
+struct TurnStream<'a> {
+    db: &'a std::path::Path,
+    session: &'a Arc<Session>,
+    events: &'a broadcast::Sender<Value>,
+    native_id: &'a str,
+    turn: &'a str,
+    reply: String,
+    /// Text across all segments, which `MAX_TEXT` bounds.
+    total: usize,
+    segment: usize,
+    /// Whether the segment has its item, which its first text opens, as in Node's stream.
+    open: bool,
+    started: i64,
+    tools: HashMap<String, Value>,
+    /// Approval IDs this turn used: a second request for one tool call gets its own item.
+    approvals: HashSet<String>,
+}
+
+impl TurnStream<'_> {
+    fn reply_id(&self) -> String {
+        match self.segment {
+            0 => format!("reply:{}", self.turn),
+            n => format!("reply:{}:{n}", self.turn),
+        }
+    }
+
+    async fn record(&self, item: Value) -> Result<()> {
+        let (handle, turn) = (self.session.clone(), self.turn.to_owned());
+        let durable = write(self.db.to_path_buf(), move |j| {
+            j.record_item(&handle, &turn, item, now())
+        })
+        .await?;
+        publish(self.events, durable);
+        Ok(())
+    }
+
+    async fn update(&mut self, frame: &Value) -> Result<()> {
+        let params = &frame["params"];
+        if frame["method"] != "session/update" || params["sessionId"] != self.native_id {
+            return Ok(());
+        }
+        if let Some(patch) = session_patch(frame, self.native_id) {
+            let _ = record_patch(self.db, self.session, self.events, patch, None).await;
+            return Ok(());
+        }
+        let update = &params["update"];
+        match update["sessionUpdate"].as_str() {
+            Some("agent_message_chunk") => {
+                let Some(text) = update["content"]["text"]
+                    .as_str()
+                    .filter(|_| update["content"]["type"] == "text")
+                else {
+                    return Ok(());
+                };
+                ensure!(
+                    self.total + text.len() <= MAX_TEXT,
+                    "Native response exceeded size limit"
+                );
+                if !self.open {
+                    self.started = now();
+                    let opened = json!({"id":self.reply_id(),"kind":"agent_message","text":"","startedAtMs":self.started});
+                    self.record(opened).await?;
+                    self.open = true;
+                }
+                self.total += text.len();
+                self.reply.push_str(text);
+                let _ = self.events.send(json!({"v":1,"sessionId":self.session.id,"ts":now(),"delta":{"type":"text","itemId":self.reply_id(),"append":text}}));
+            }
+            Some("tool_call" | "tool_call_update") => {
+                let Some(id) = update["toolCallId"]
+                    .as_str()
+                    .filter(|id| !id.is_empty() && id.len() <= 256)
+                else {
+                    return Ok(());
+                };
+                if self.open {
+                    let closed = json!({"id":self.reply_id(),"kind":"agent_message","text":self.reply,"startedAtMs":self.started,"completedAtMs":now()});
+                    self.record(closed).await?;
+                    self.segment += 1;
+                    self.reply.clear();
+                    self.open = false;
+                }
+                let item = tool_item(id, update, self.tools.get(id), now());
+                self.tools.insert(id.to_owned(), item.clone());
+                self.record(item).await?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+}
+
+/// `TOOL_KIND_BY_ACP`.
+fn tool_kind(kind: &str) -> &'static str {
+    match kind {
+        "read" => "read",
+        "edit" => "edit",
+        "delete" => "delete",
+        "move" => "move",
+        "search" => "search",
+        "execute" => "execute",
+        "think" => "think",
+        "fetch" => "fetch",
+        _ => "other",
+    }
+}
+
+/// `toolStatus`.
+fn tool_status(status: &str) -> &'static str {
+    match status {
+        "completed" => "completed",
+        "failed" => "failed",
+        "cancelled" => "canceled",
+        _ => "running",
+    }
+}
+
+/// `mapToolBody` without attachments: text, file diffs, patches and terminals.
+// shortcut: image and resource blocks are dropped; map them to attachments with image support.
+fn tool_body(content: &Value) -> Vec<Value> {
+    content
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| match entry["type"].as_str()? {
+            "content" if entry["content"]["type"] == "text" => Some(
+                json!({"type":"text","text":entry["content"]["text"].as_str().unwrap_or_default()}),
+            ),
+            "diff" => match (entry["path"].as_str(), entry["newText"].as_str()) {
+                (Some(path), Some(new)) => {
+                    let mut diff = json!({"type":"diff","path":path,"oldText":entry["oldText"].as_str(),"newText":new});
+                    if entry["_meta"]["kind"] == "delete" {
+                        diff["deleted"] = json!(true);
+                    }
+                    Some(diff)
+                }
+                _ => {
+                    let patch = entry["patch"]["text"].as_str().map(str::to_owned).or_else(|| {
+                        let lines: Vec<String> = entry["changes"]
+                            .as_array()?
+                            .iter()
+                            .filter_map(|c| {
+                                Some(format!(
+                                    "{} {}",
+                                    c["operation"].as_str().unwrap_or("modify"),
+                                    c["path"].as_str()?
+                                ))
+                            })
+                            .collect();
+                        Some(lines.join("\n"))
+                    })?;
+                    (!patch.is_empty()).then(|| json!({"type":"text","text":patch}))
+                }
+            },
+            "terminal" => entry["terminalId"]
+                .as_str()
+                .map(|id| json!({"type":"text","text":format!("[terminal {id}]")})),
+            _ => None,
+        })
+        .collect()
+}
+
+/// A label the journal keeps: at most 512 bytes, cut on a character boundary.
+fn bounded(text: Option<&str>) -> Option<&str> {
+    let text = text.filter(|t| !t.is_empty())?;
+    let mut end = text.len().min(512);
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    Some(&text[..end])
+}
+
+/// Node's `handleToolCall`: an update fills in what it names and keeps the rest of the call.
+fn tool_item(id: &str, update: &Value, prior: Option<&Value>, now: i64) -> Value {
+    let prior = prior.unwrap_or(&Value::Null);
+    let kind = update["kind"].as_str();
+    let status = update["status"].as_str();
+    let mut item = json!({
+        "id": id,
+        "kind": "tool_call",
+        "title": bounded(update["title"].as_str()).or(prior["title"].as_str()).unwrap_or("Tool call"),
+        "toolKind": kind.map(tool_kind).or(prior["toolKind"].as_str()).unwrap_or("other"),
+        "toolName": bounded(update["name"].as_str()).or(bounded(kind)).or(prior["toolName"].as_str()).unwrap_or("tool"),
+        "status": status.map(tool_status).or(prior["status"].as_str()).unwrap_or("running"),
+        "content": match update.get("content") {
+            Some(content) => json!(tool_body(content)),
+            None => prior.get("content").cloned().unwrap_or_else(|| json!([])),
+        },
+        "startedAtMs": prior["startedAtMs"].as_i64().unwrap_or(now),
+    });
+    if matches!(status, Some("completed" | "failed" | "cancelled")) {
+        item["completedAtMs"] = json!(now);
+    } else if let Some(done) = prior.get("completedAtMs") {
+        item["completedAtMs"] = done.clone();
+    }
+    let locations = match update.get("locations") {
+        Some(given) => given.as_array().filter(|l| !l.is_empty()).map(|_| given),
+        None => prior.get("locations"),
+    };
+    if let Some(locations) = locations {
+        item["locations"] = locations.clone();
+    }
+    for key in ["rawInput", "rawOutput"] {
+        if let Some(value) = update.get(key).or_else(|| prior.get(key)) {
+            item[key] = value.clone();
+        }
+    }
+    // A journal row holds the whole call, so an outsized body is left out, as `bodyOmitted` says.
+    if serde_json::to_string(&item).map_or(true, |text| text.len() > MAX_TEXT) {
+        for key in ["rawInput", "rawOutput"] {
+            if let Some(fields) = item.as_object_mut() {
+                fields.remove(key);
+            }
+        }
+        item["content"] = json!([]);
+        item["bodyOmitted"] = json!(true);
+    }
+    item
 }
 
 struct Approval {
@@ -1456,7 +1675,6 @@ struct Approval {
 
 impl Approval {
     fn parse(frame: &Value, native: &str) -> Option<Self> {
-        use std::collections::HashSet;
         let params = &frame["params"];
         if !(frame["id"].is_string() || frame["id"].is_number()) || params["sessionId"] != native {
             return None;
@@ -1480,13 +1698,37 @@ impl Approval {
             }
             choices.push(json!({"optionId":id,"label":label,"kind":kind}));
         }
-        let title = params["toolCall"]["title"]
+        let text = |value: &Value| {
+            value
+                .as_str()
+                .filter(|s| !s.is_empty() && s.len() <= 512)
+                .map(str::to_owned)
+        };
+        let title = text(&params["title"])
+            .or_else(|| text(&params["toolCall"]["title"]))
+            .unwrap_or_else(|| "Permission required".into());
+        // As Node's `approvalPlacement`: the approval names the tool call that asked for it.
+        let target = params["toolCall"]["toolCallId"]
             .as_str()
-            .filter(|s| !s.is_empty() && s.len() <= 512)
-            .unwrap_or("Permission required");
+            .filter(|id| !id.is_empty() && id.len() <= 256)
+            .map(str::to_owned);
+        let id = format!(
+            "approval:{}",
+            match &target {
+                Some(tool) => tool.clone(),
+                None => crate::js::random_uuid()?,
+            }
+        );
+        let mut item = json!({"id":id,"kind":"approval_request","targetItemId":target,"title":title,"options":choices,"status":"pending","startedAtMs":now()});
+        if let Some(detail) = params["description"]
+            .as_str()
+            .filter(|d| !d.is_empty() && *d != title && d.len() <= MAX_TEXT)
+        {
+            item["detail"] = json!([{"type":"text","text":detail}]);
+        }
         Some(Self {
             request: frame["id"].clone(),
-            item: json!({"id":crate::js::random_uuid()?,"kind":"approval_request","targetItemId":null,"title":title,"options":choices,"status":"pending","startedAtMs":now()}),
+            item,
         })
     }
 
