@@ -976,6 +976,185 @@ read -r _ || true
     assert_eq!(remembered(&chat), expected);
 }
 
+/// The mode, model and options a native chat runs with are in its session state from the start,
+/// follow `setConfigOption`, `setMode` and the agent's own updates, and survive status changes.
+#[tokio::test]
+async fn native_session_state_tracks_mode_model_and_options() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+MODE='{"id":"mode","name":"Mode","category":"mode","type":"select","currentValue":"%s","options":[{"value":"default","name":"Default"},{"value":"accept-edits","name":"Accept edits"},{"value":"plan","name":"Plan"}]}'
+read -r init; reply "$init" '{"protocolVersion":1}'
+read -r new
+reply "$new" "{\"sessionId\":\"native\",\"configOptions\":[$(printf "$MODE" default),{\"id\":\"model\",\"name\":\"Model\",\"category\":\"model\",\"type\":\"select\",\"currentValue\":\"m-1\",\"options\":[{\"group\":\"All\",\"options\":[{\"value\":\"m-1\",\"name\":\"One\"},{\"value\":\"m-2\",\"name\":\"Two\"}]}]},{\"id\":\"effort\",\"name\":\"Effort\",\"category\":\"thought_level\",\"type\":\"select\",\"currentValue\":\"low\",\"options\":[{\"value\":\"low\",\"name\":\"Low\"},{\"value\":\"high\",\"name\":\"High\"}]}]}"
+read -r start; case "$start" in *'"configId":"mode"'*'"value":"accept-edits"'*) ;; *) exit 9 ;; esac
+reply "$start" "{\"configOptions\":[$(printf "$MODE" accept-edits)]}"
+read -r effort; case "$effort" in *'"configId":"effort"'*'"value":"high"'*) ;; *) exit 10 ;; esac
+reply "$effort" '{"configOptions":[{"id":"effort","name":"Effort","category":"thought_level","type":"select","currentValue":"high","options":[{"value":"low","name":"Low"},{"value":"high","name":"High"}]}]}'
+read -r mode; case "$mode" in *'"configId":"mode"'*'"value":"default"'*) ;; *) exit 11 ;; esac
+reply "$mode" "{\"configOptions\":[$(printf "$MODE" default)]}"
+printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"current_mode_update","currentModeId":"plan"}}}'
+read -r refused; id=$(printf '%s' "$refused" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32602,"message":"no such model"}}\n' "$id"
+read -r model; case "$model" in *'"configId":"model"'*'"value":"m-2"'*) ;; *) exit 12 ;; esac
+reply "$model" '{}'
+read -r prompt; reply "$prompt" '{"stopReason":"end_turn"}'
+read -r _ || true
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "fixture".into(),
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            (response.status(), response.text().await.unwrap())
+        }
+    };
+    let (status, body) = call(
+        "createSession",
+        json!({"commandId":"12345678-1234-4234-8234-123456789abc","workspaceId":"fixture","harness":"agy-acp"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let id = serde_json::from_str::<Value>(&body).unwrap()["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let state = |chat: &rusqlite::Connection| -> Value {
+        let text: String = chat
+            .query_row(
+                "select event_json from chat_journal where session_id = ?1
+                 and json_extract(event_json, '$.type') = 'session' order by seq desc limit 1",
+                [&id],
+                |row| row.get(0),
+            )
+            .unwrap();
+        serde_json::from_str::<Value>(&text).unwrap()["session"].clone()
+    };
+    let current = |state: &Value, option: &str| {
+        state["configOptions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|o| o["id"] == option)
+            .unwrap()["currentValue"]
+            .clone()
+    };
+    let started = state(&chat);
+    assert_eq!(started["status"], "idle");
+    assert_eq!(started["harnessSessionId"], "native");
+    assert_eq!(started["modeId"], "accept-edits");
+    assert_eq!(
+        started["availableModes"],
+        json!([{"id":"default","label":"Default"},{"id":"accept-edits","label":"Accept edits"},{"id":"plan","label":"Plan"}])
+    );
+    let model = &started["configOptions"][1];
+    assert_eq!(
+        model,
+        &json!({"id":"model","label":"Model","category":"model","currentValue":"m-1","options":[{"id":"m-1","label":"One"},{"id":"m-2","label":"Two"}]})
+    );
+    let (status, _) = call(
+        "setConfigOption",
+        json!({"sessionId":id,"commandId":"22345678-1234-4234-8234-123456789abc","configId":"missing","value":"x"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (status, body) = call(
+        "setConfigOption",
+        json!({"sessionId":id,"commandId":"32345678-1234-4234-8234-123456789abc","configId":"effort","value":"high"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(current(&state(&chat), "effort"), "high");
+    assert_eq!(current(&state(&chat), "model"), "m-1");
+    let (status, body) = call(
+        "setMode",
+        json!({"sessionId":id,"commandId":"42345678-1234-4234-8234-123456789abc","modeId":"default"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    // The agent's own mode change, reported between turns, reaches the state.
+    let mut waited = 0;
+    while state(&chat)["modeId"] != "plan" {
+        assert!(waited < 100, "mode update never recorded");
+        waited += 1;
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    // A change the agent refuses leaves the state as it was.
+    let (status, _) = call(
+        "setConfigOption",
+        json!({"sessionId":id,"commandId":"62345678-1234-4234-8234-123456789abc","configId":"model","value":"m-9"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(current(&state(&chat), "model"), "m-1");
+    // An answer without options changes only the option it set; the agent's reported mode stays.
+    let (status, body) = call(
+        "setConfigOption",
+        json!({"sessionId":id,"commandId":"72345678-1234-4234-8234-123456789abc","configId":"model","value":"m-2"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let changed = state(&chat);
+    assert_eq!(current(&changed, "model"), "m-2");
+    assert_eq!(changed["modeId"], "plan");
+    let (status, body) = call(
+        "prompt",
+        json!({"sessionId":id,"commandId":"52345678-1234-4234-8234-123456789abc","clientId":"c","content":[{"type":"text","text":"hi"}]}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let mut waited = 0;
+    while state(&chat)["status"] != "idle" || waited == 0 {
+        assert!(waited < 100, "turn never settled");
+        waited += 1;
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let settled = state(&chat);
+    assert_eq!(settled["modeId"], "plan");
+    assert_eq!(current(&settled, "effort"), "high");
+    assert_eq!(current(&settled, "mode"), "default");
+    let remembered: Vec<(String, String)> = chat
+        .prepare("select category, value from chat_selections where harness = 'agy-acp' order by category")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        remembered,
+        [
+            ("mode".to_owned(), "default".to_owned()),
+            ("model".to_owned(), "m-2".to_owned()),
+            ("thought_level".to_owned(), "high".to_owned())
+        ]
+    );
+}
+
 #[tokio::test]
 async fn missing_native_worktree_falls_back_and_stale_creates_recover() {
     use organon_next_host::front_door::router_with_native_chat;

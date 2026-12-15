@@ -60,6 +60,12 @@ enum Work {
         user: bool,
         reply: Reply,
     },
+    /// `setConfigOption` names an option; `setMode` names none and sets the mode.
+    Config {
+        option: Option<String>,
+        value: String,
+        reply: Reply,
+    },
 }
 
 const START: Duration = Duration::from_secs(15);
@@ -291,6 +297,13 @@ impl Start {
     }
 }
 
+/// What a launch settled besides the process: where its picks are remembered, and the mode,
+/// model and options the chat starts with, for its first session event.
+pub(crate) struct Launched {
+    pub(crate) selection_scope: String,
+    pub(crate) session: Value,
+}
+
 impl NativeChat {
     pub(crate) fn new(
         db: PathBuf,
@@ -364,7 +377,7 @@ impl NativeChat {
             }
             CreateReceipt::Claimed => {}
         }
-        let Ok((acp, agent_id, scope)) = self.launch(&start).await else {
+        let Ok((acp, agent_id, launched)) = self.launch(&start).await else {
             write(self.db.clone(), move |journal| {
                 journal.send_create_to_node(&command_id)
             })
@@ -374,9 +387,12 @@ impl NativeChat {
         let workspace = self.workspace.clone();
         let id = agent_id.clone();
         let session = write(self.db.clone(), move |journal| {
-            journal.create_ready(&workspace, &command_id, now(), id, start, &scope)
+            journal
+                .create_ready(&workspace, &command_id, now(), id, start, &launched)
+                .map(|session| (session, launched.selection_scope))
         })
         .await?;
+        let (session, scope) = session;
         let result = json!({"sessionId":session.id,"epoch":session.epoch});
         let (send, recv) = mpsc::channel(16);
         let (events, _) = broadcast::channel(128);
@@ -387,13 +403,21 @@ impl NativeChat {
                 events: events.clone(),
             },
         );
-        tokio::spawn(run(self.db.clone(), session, acp, agent_id, recv, events));
+        tokio::spawn(run(
+            self.db.clone(),
+            session,
+            acp,
+            agent_id,
+            recv,
+            events,
+            scope,
+        ));
         Ok(Some(result))
     }
 
     /// Starts the agent with the create's picks. Returns the process, the agent's session ID and
     /// the scope its remembered picks are kept under (`chatSelectionScope`).
-    async fn launch(&self, start: &Start) -> Result<(AcpStdio, String, String)> {
+    async fn launch(&self, start: &Start) -> Result<(AcpStdio, String, Launched)> {
         ensure!(
             self.sessions
                 .lock()
@@ -488,11 +512,18 @@ impl NativeChat {
             .context("Native agent returned no session ID")?
             .to_owned();
         // `agent-default` asks for the agent's own start mode, so none is set.
+        let mut latest = result.clone();
+        let mut legacy_mode = None;
         match start.mode.as_deref() {
             Some(AGENT_DEFAULT_MODE) => {}
             mode => {
                 let mode = mode.unwrap_or(START_MODE);
-                confirm_start_mode(&acp, &agent_id, &result, &mut startup_updates, mode).await?;
+                match confirm_start_mode(&acp, &agent_id, &result, &mut startup_updates, mode)
+                    .await?
+                {
+                    Some(accepted) => latest = merge_config(&latest, &accepted, "mode"),
+                    None => legacy_mode = Some(mode),
+                }
             }
         }
         // Effort levels belong to the model, so they are read from the answer that set it. A pick
@@ -506,7 +537,6 @@ impl NativeChat {
         } else {
             Vec::new()
         };
-        let mut latest = result.clone();
         for (category, explicit) in [("model", &start.model), ("thought_level", &start.effort)] {
             let (value, required) = match explicit {
                 Some(value) => (value.as_str(), true),
@@ -526,19 +556,37 @@ impl NativeChat {
             if let Some(accepted) =
                 confirm_selection(&acp, &agent_id, &option, category, value).await?
             {
-                latest = accepted;
+                latest = merge_config(&latest, &accepted, category);
             }
         }
         // The API-key smoke picks its own free-tier model only when the create names none.
         if self.gemini_api_key.is_some() && start.model.is_none() {
             let option = select_option(&latest, "model")
-                .or_else(|| select_option(&result, "model"))
-                .context("Native ACP did not advertise a model selector for API-key testing")?;
-            let model = api_key_smoke_model(option)
+                .context("Native ACP did not advertise a model selector for API-key testing")?
+                .clone();
+            let model = api_key_smoke_model(&option)
                 .context("Native ACP did not offer a supported Flash model for API-key testing")?;
-            confirm_selection(&acp, &agent_id, option, "model", model).await?;
+            if let Some(accepted) =
+                confirm_selection(&acp, &agent_id, &option, "model", model).await?
+            {
+                latest = merge_config(&latest, &accepted, "model");
+            }
         }
-        Ok((acp, agent_id, scope))
+        let mut session = match latest["configOptions"].as_array() {
+            Some(options) => session_config(&shape_options(options), true),
+            None => json!({}),
+        };
+        if session.get("modeId").is_none() {
+            let legacy = legacy_modes(&result["modes"], legacy_mode);
+            if let (Some(state), Some(legacy)) = (session.as_object_mut(), legacy.as_object()) {
+                state.extend(legacy.clone());
+            }
+        }
+        let launched = Launched {
+            selection_scope: scope,
+            session,
+        };
+        Ok((acp, agent_id, launched))
     }
 
     pub(crate) async fn subscribe(&self, id: &str) -> Option<broadcast::Receiver<Value>> {
@@ -606,6 +654,26 @@ impl NativeChat {
                     reply: tx,
                 }
             }
+            "setMode" => {
+                command_id(input)?;
+                Work::Config {
+                    option: None,
+                    value: string(input, "modeId")?.to_owned(),
+                    reply: tx,
+                }
+            }
+            "setConfigOption" => {
+                command_id(input)?;
+                ensure!(
+                    input.get("confirm").is_none_or(Value::is_boolean),
+                    "Invalid confirm"
+                );
+                Work::Config {
+                    option: Some(string(input, "configId")?.to_owned()),
+                    value: string(input, "value")?.to_owned(),
+                    reply: tx,
+                }
+            }
             "closeSession" => Work::Close {
                 user: match input.get("userClosed") {
                     Some(v) => v.as_bool().context("Invalid userClosed")?,
@@ -665,10 +733,10 @@ async fn confirm_start_mode(
     initial: &Value,
     updates: &mut broadcast::Receiver<Arc<Value>>,
     start_mode: &str,
-) -> Result<()> {
+) -> Result<Option<Value>> {
     let delayed;
-    let mode = if let Some(mode) = select_option(initial, "mode") {
-        mode
+    let (mode, source) = if let Some(mode) = select_option(initial, "mode") {
+        (mode, initial)
     } else if let Some(legacy) = initial.get("modes").filter(|legacy| {
         legacy["currentModeId"] == start_mode
             || legacy["availableModes"]
@@ -689,7 +757,7 @@ async fn confirm_start_mode(
                 "Invalid legacy mode response"
             );
         }
-        return Ok(());
+        return Ok(None);
     } else {
         delayed = tokio::time::timeout(Duration::from_secs(1), async {
             loop {
@@ -698,19 +766,22 @@ async fn confirm_start_mode(
                 if frame["method"] == "session/update"
                     && params["sessionId"] == native_id
                     && params["update"]["sessionUpdate"] == "config_option_update"
-                    && let Some(mode) = select_option(&params["update"], "mode")
+                    && select_option(&params["update"], "mode").is_some()
                 {
-                    return Ok::<_, broadcast::error::RecvError>(mode.clone());
+                    return Ok::<_, broadcast::error::RecvError>(params["update"].clone());
                 }
             }
         })
         .await
         .context("Native ACP mode options did not arrive")??;
-        &delayed
+        let mode = select_option(&delayed, "mode").context("Native ACP mode option vanished")?;
+        (mode, &delayed)
     };
-    confirm_selection(acp, native_id, mode, "mode", start_mode)
-        .await
-        .map(drop)
+    let accepted = confirm_selection(acp, native_id, mode, "mode", start_mode).await?;
+    // Delayed options are not in `session/new`'s answer, so the state takes them from here.
+    Ok(Some(accepted.unwrap_or_else(
+        || json!({"configOptions":source["configOptions"]}),
+    )))
 }
 
 fn offered_values(option: &Value) -> impl Iterator<Item = &str> {
@@ -738,6 +809,244 @@ fn api_key_smoke_model(option: &Value) -> Option<&'static str> {
     ]
     .into_iter()
     .find(|model| offered_values(option).any(|value| value == *model))
+}
+
+/// Options keep their order: an answer's option replaces the one with its ID, a new one is added.
+/// A model change drops effort levels the answer did not restate, since they belong to the model.
+fn merge_options(old: &[Value], new: &[Value], changed: &str) -> Vec<Value> {
+    let mut merged: Vec<Value> = old
+        .iter()
+        .filter_map(
+            |option| match new.iter().find(|n| config_id(n) == config_id(option)) {
+                Some(replaced) => Some(replaced.clone()),
+                None if changed == "model" && option["category"] == "thought_level" => None,
+                None => Some(option.clone()),
+            },
+        )
+        .collect();
+    merged.extend(
+        new.iter()
+            .filter(|n| !old.iter().any(|o| config_id(o) == config_id(n)))
+            .cloned(),
+    );
+    merged
+}
+
+fn merge_config(latest: &Value, accepted: &Value, changed: &str) -> Value {
+    match (
+        latest["configOptions"].as_array(),
+        accepted["configOptions"].as_array(),
+    ) {
+        (Some(old), Some(new)) => json!({"configOptions":merge_options(old, new, changed)}),
+        (None, Some(_)) => accepted.clone(),
+        _ => latest.clone(),
+    }
+}
+
+/// `handleConfigOptions`: ACP select options as a chat's session state holds them.
+fn shape_options(options: &[Value]) -> Vec<Value> {
+    options
+        .iter()
+        .filter(|option| option.get("type").is_none_or(|kind| kind == "select"))
+        .filter_map(|option| {
+            let id = config_id(option)?;
+            let choices: Vec<Value> = option["options"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .flat_map(|entry| match entry["options"].as_array() {
+                    Some(group) => group.clone(),
+                    None => vec![entry.clone()],
+                })
+                .filter_map(|leaf| {
+                    let value = leaf["value"].as_str().filter(|v| !v.is_empty())?;
+                    let mut choice =
+                        json!({"id":value,"label":leaf["name"].as_str().unwrap_or(value)});
+                    if let Some(text) = leaf["description"].as_str() {
+                        choice["description"] = json!(text);
+                    }
+                    Some(choice)
+                })
+                .collect();
+            let mut shaped =
+                json!({"id":id,"label":option["name"].as_str().unwrap_or(id),"options":choices});
+            if let Some(category) = option["category"].as_str() {
+                shaped["category"] = json!(category);
+            }
+            if let Some(current) = option["currentValue"].as_str() {
+                shaped["currentValue"] = json!(current);
+            }
+            Some(shaped)
+        })
+        .collect()
+}
+
+/// The session fields shaped options give: the options, and the mode option as the mode when the
+/// agent just reported that option. A kept option may be older than a `current_mode_update`.
+fn session_config(options: &[Value], mode_reported: bool) -> Value {
+    let mut state = json!({"configOptions":options});
+    if let Some(mode) = options
+        .iter()
+        .find(|option| option["category"] == "mode")
+        .filter(|_| mode_reported)
+    {
+        if let Some(current) = mode["currentValue"].as_str() {
+            state["modeId"] = json!(current);
+        }
+        if let Some(choices) = mode["options"].as_array().filter(|c| !c.is_empty()) {
+            state["availableModes"] = choices
+                .iter()
+                .map(|c| json!({"id":c["id"],"label":c["label"]}))
+                .collect();
+        }
+    }
+    state
+}
+
+/// ACP v1 modes, for an agent with no mode option.
+fn legacy_modes(modes: &Value, set: Option<&str>) -> Value {
+    let mut state = json!({});
+    if let Some(current) = set.or_else(|| modes["currentModeId"].as_str()) {
+        state["modeId"] = json!(current);
+    }
+    if let Some(available) = modes["availableModes"].as_array() {
+        state["availableModes"] = available
+            .iter()
+            .filter_map(|m| {
+                let id = m["id"].as_str().filter(|id| !id.is_empty())?;
+                Some(json!({"id":id,"label":m["name"].as_str().unwrap_or(id)}))
+            })
+            .collect();
+    }
+    state
+}
+
+/// The session fields a `session/update` reports about modes and options.
+fn session_patch(frame: &Value, native_id: &str) -> Option<Value> {
+    let params = &frame["params"];
+    if frame["method"] != "session/update" || params["sessionId"] != native_id {
+        return None;
+    }
+    let update = &params["update"];
+    match update["sessionUpdate"].as_str()? {
+        "config_option_update" => Some(session_config(
+            &shape_options(update["configOptions"].as_array()?),
+            true,
+        )),
+        "current_mode_update" => Some(json!({"modeId":update["currentModeId"].as_str()?})),
+        _ => None,
+    }
+}
+
+async fn record_patch(
+    db: &std::path::Path,
+    session: &Arc<Session>,
+    events: &broadcast::Sender<Value>,
+    patch: Value,
+    remember: Option<(String, &'static str, String)>,
+) -> Result<()> {
+    let handle = session.clone();
+    publish(
+        events,
+        write(db.to_path_buf(), move |j| {
+            let remember = remember
+                .as_ref()
+                .map(|(scope, category, value)| (scope.as_str(), *category, value.as_str()));
+            j.update_session(&handle, now(), &patch, remember)
+        })
+        .await?,
+    );
+    Ok(())
+}
+
+/// `setMode` and `setConfigOption` between turns: the agent must take the change, and a pick
+/// the user made is remembered for later chats, as Node's `rememberTaken`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "One settings change uses the actor's agent, journal and event channel"
+)]
+async fn apply_config(
+    acp: &AcpStdio,
+    native_id: &str,
+    db: &std::path::Path,
+    session: &Arc<Session>,
+    events: &broadcast::Sender<Value>,
+    scope: &str,
+    option: Option<String>,
+    value: String,
+) -> Result<Value> {
+    let handle = session.clone();
+    let state = write(db.to_path_buf(), move |j| j.session_state(&handle)).await?;
+    let options = state["configOptions"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let target = options
+        .iter()
+        .find(|o| match &option {
+            Some(id) => o["id"] == id.as_str(),
+            None => o["category"] == "mode",
+        })
+        .cloned();
+    let (patch, category) = match target {
+        Some(target) => {
+            let id = config_id(&target).context("Invalid config option")?;
+            let accepted = acp
+                .request(
+                    "session/set_config_option",
+                    json!({"sessionId":native_id,"configId":id,"value":value}),
+                    START,
+                )
+                .await?;
+            let category = target["category"].as_str().unwrap_or_default().to_owned();
+            let answered = accepted["configOptions"]
+                .as_array()
+                .map(|new| shape_options(new));
+            let mode_reported = category == "mode"
+                || answered
+                    .as_ref()
+                    .is_some_and(|new| new.iter().any(|o| o["category"] == "mode"));
+            let merged = match answered {
+                Some(new) => merge_options(&options, &new, &category),
+                None => options
+                    .iter()
+                    .map(|o| {
+                        let mut o = o.clone();
+                        if config_id(&o) == Some(id) {
+                            o["currentValue"] = json!(value);
+                        }
+                        o
+                    })
+                    .collect(),
+            };
+            (session_config(&merged, mode_reported), category)
+        }
+        None if option.is_none() => {
+            let result = acp
+                .request(
+                    "session/set_mode",
+                    json!({"sessionId":native_id,"modeId":value}),
+                    START,
+                )
+                .await?;
+            ensure!(
+                result.is_object() || result.is_null(),
+                "Invalid mode response"
+            );
+            (json!({"modeId":value}), "mode".to_owned())
+        }
+        None => bail!("The agent offers no such setting"),
+    };
+    let remember = match category.as_str() {
+        "model" => Some("model"),
+        "thought_level" => Some("thought_level"),
+        "fast" => Some("fast"),
+        "mode" if !matches!(value.as_str(), AGENT_DEFAULT_MODE | "plan") => Some("mode"),
+        _ => None,
+    }
+    .map(|category| (scope.to_owned(), category, value));
+    record_patch(db, session, events, patch, remember).await?;
+    Ok(Value::Null)
 }
 
 fn config_id(option: &Value) -> Option<&str> {
@@ -805,6 +1114,7 @@ async fn run(
     native_id: String,
     mut commands: mpsc::Receiver<Work>,
     events: broadcast::Sender<Value>,
+    scope: String,
 ) {
     let session = Arc::new(session);
     let mut notifications = acp.subscribe();
@@ -819,8 +1129,14 @@ async fn run(
                     Ok(frame) if frame["method"]=="session/request_permission" => {
                         if acp.answer_permission(&frame["id"],None).await.is_err() {failed=true;break;}
                     }
+                    Ok(frame) => {
+                        if let Some(patch) = session_patch(&frame, &native_id) {
+                            let _ = record_patch(&db, &session, &events, patch, None).await;
+                        }
+                    }
+                    // A lagged reader missed frames but its agent still runs.
+                    Err(broadcast::error::RecvError::Lagged(_)) => {}
                     Err(_) => {failed=true;break;}
-                    _=>{}
                 }
                 continue;
             }
@@ -928,6 +1244,17 @@ async fn run(
             }
             Some(Work::Approval { reply, .. }) => {
                 let _ = reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));
+            }
+            Some(Work::Config {
+                option,
+                value,
+                reply,
+            }) => {
+                let result = apply_config(
+                    &acp, &native_id, &db, &session, &events, &scope, option, value,
+                )
+                .await;
+                let _ = reply.send(result);
             }
             Some(Work::Cancel { reply, .. }) => {
                 let _ = reply.send(Ok(Value::Null));
@@ -1054,13 +1381,17 @@ async fn drive_turn(
                             break TextTurnOutcome::Failed("Permission could not be cancelled".into());
                         }
                     }
-                    Ok(v)=>if let Err(e)=chunk(&v){break TextTurnOutcome::Failed(e.to_string());},
+                    Ok(v)=>if let Some(patch)=session_patch(&v,native_id) {
+                        let _=record_patch(db,session,events,patch,None).await;
+                    } else if let Err(e)=chunk(&v){break TextTurnOutcome::Failed(e.to_string());},
                     Err(_)=>break TextTurnOutcome::Failed("Native ACP update stream interrupted".into()),
                 }
             }
             work=commands.recv()=>{
                 let (send_cancel,response) = match work {
                     Some(Work::Prompt{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Native turn is already running")));continue;}
+                    // shortcut: settings change between turns only; send them alongside the turn if the desktop needs it.
+                    Some(Work::Config{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Change settings when the turn ends")));continue;}
                     Some(Work::Cancel{turn:expected,reply}) if expected==turn=>(!cancel,Some(reply)),
                     Some(Work::Cancel{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Turn is not active")));continue;}
                     Some(Work::Approval{id,decision,reply})=>{

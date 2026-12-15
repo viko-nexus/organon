@@ -5,7 +5,7 @@ use std::path::Path;
 use anyhow::{Context, Result, ensure};
 use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::{chat_db, db, js};
 
@@ -270,6 +270,36 @@ impl ChatJournal {
         Ok(picks)
     }
 
+    /// The chat's current session state, as its last session event holds it.
+    pub(crate) fn session_state(&self, session: &Session) -> Result<Value> {
+        // A plain read: Node writes this database too, so no write lock is taken for it.
+        let row = chat_db::read_session_row(&self.0, &session.id)?.context("session not found")?;
+        ensure!(row.epoch == session.epoch, "chat epoch changed");
+        Ok(Value::Object(last_session_state(&self.0, &row)?))
+    }
+
+    /// Records what the agent reported about its mode, model or options, and remembers a pick
+    /// the user made, as Node's `rememberTaken`.
+    pub(crate) fn update_session(
+        &mut self,
+        session: &Session,
+        now: i64,
+        patch: &Value,
+        remember: Option<(&str, &str, &str)>,
+    ) -> Result<Vec<Value>> {
+        let (tx, row) = self.open_session(session)?;
+        if let Some((scope, category, value)) = remember {
+            tx.execute(
+                "insert into chat_selections (harness, category, value, updated_at) values (?1, ?2, ?3, ?4)
+                 on conflict (harness, category) do update set value = excluded.value, updated_at = excluded.updated_at",
+                params![scope, category, value, now],
+            )?;
+        }
+        let mut state = session_event(&row);
+        merge_into(&mut state["session"], patch);
+        append_events(tx, &row, now, vec![state])
+    }
+
     pub(crate) fn create_ready(
         &mut self,
         scope: &str,
@@ -277,7 +307,7 @@ impl ChatJournal {
         now: i64,
         native_id: String,
         start: crate::native_chat::Start,
-        selection_scope: &str,
+        launched: &crate::native_chat::Launched,
     ) -> Result<Session> {
         let harness = "agy-acp";
         ensure!(
@@ -311,10 +341,12 @@ impl ChatJournal {
             tx.execute(
                 "insert into chat_selections (harness, category, value, updated_at) values (?1, ?2, ?3, ?4)
                  on conflict (harness, category) do update set value = excluded.value, updated_at = excluded.updated_at",
-                params![selection_scope, category, value, now],
+                params![launched.selection_scope, category, value, now],
             )?;
         }
-        append_events(tx, &row, now, vec![session_event(&row)])?;
+        let mut state = session_event(&row);
+        merge_into(&mut state["session"], &launched.session);
+        append_events(tx, &row, now, vec![state])?;
         Ok(session)
     }
 
@@ -527,12 +559,38 @@ impl ChatJournal {
     }
 }
 
+fn merge_into(target: &mut Value, patch: &Value) {
+    if let (Some(target), Some(patch)) = (target.as_object_mut(), patch.as_object()) {
+        target.extend(patch.clone());
+    }
+}
+
 fn session_event(row: &chat_db::ChatSessionRow) -> Value {
     let mut event = json!({"type":"session","session":{"status":row.status,"harness":row.harness}});
     if let Some(id) = &row.harness_session_id {
         event["session"]["harnessSessionId"] = json!(id);
     }
     event
+}
+
+/// The state in the chat's last session event, empty when it has none.
+fn last_session_state(
+    conn: &rusqlite::Connection,
+    row: &chat_db::ChatSessionRow,
+) -> Result<Map<String, Value>> {
+    let event: Option<String> = conn
+        .query_row(
+            "select event_json from chat_journal
+             where session_id = ?1 and epoch = ?2 and json_extract(event_json, '$.type') = 'session'
+             order by seq desc limit 1",
+            params![row.session_id, row.epoch],
+            |r| r.get(0),
+        )
+        .optional()?;
+    Ok(event
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|event| event["session"].as_object().cloned())
+        .unwrap_or_default())
 }
 
 fn append_events(
@@ -543,7 +601,21 @@ fn append_events(
 ) -> Result<Vec<Value>> {
     let mut seq = chat_db::latest_seq(&tx, &row.session_id, &row.epoch)?;
     let mut envelopes = Vec::with_capacity(events.len());
-    for event in events {
+    let mut last: Option<Map<String, Value>> = None;
+    for mut event in events {
+        // A session event replaces the whole state a reader holds, so the mode, model and
+        // options the agent reported last are carried into every later one.
+        if event["type"] == "session" {
+            let mut state = match last.take() {
+                Some(state) => state,
+                None => last_session_state(&tx, row)?,
+            };
+            if let Some(fields) = event["session"].as_object() {
+                state.extend(fields.clone());
+            }
+            event["session"] = Value::Object(state.clone());
+            last = Some(state);
+        }
         seq = seq
             .checked_add(1)
             .filter(|seq| *seq <= 9_007_199_254_740_991)
