@@ -98,7 +98,15 @@ mid-turn.
        tRPC 409. A body over 64 MiB gets 413 there. Calls naming no Rust chat are unchanged.
        WebSockets on `/trpc` still go to Node: the only host subscription (`ports`) takes no chat.
        Fixture only; production routing is unchanged.
-     - [ ] Node refuses every mutation on a Rust-owned chat (relay tunnel and in-process callers).
+     - [x] Node refuses every mutation on a Rust-owned chat, 2026-12-15 (PR 2 of 4, link added
+       on merge). `createCommands` wraps every chat command but the reads: a command whose input
+       names a Rust-owned chat in any `…sessionId` field throws, or rejects when it is typed to
+       return a Promise, before it runs. This covers the chat-v3 router, the host `sessions`
+       router, the relay tunnel and in-process callers alike. A Node resume that finds a Rust chat
+       on the same provider session is refused, and such a chat is never closed as a stopped
+       duplicate. `closeScope` needs no guard: Node opens only IDs it mints, and its journal
+       refuses Rust IDs, so a Rust chat is never live in Node. No Rust chat exists in production
+       yet, so the installed behavior is unchanged.
      - [ ] Receipt retention and recovery for unresolved creates.
      - [ ] Node create dedupe across a Node restart.
    - [x] Record text turn start, completion, interruption, and failure atomically in the Rust
