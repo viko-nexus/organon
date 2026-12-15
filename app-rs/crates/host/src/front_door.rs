@@ -180,7 +180,7 @@ pub fn router_with_native_chat(
         .route("/next/stats", get(stats))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
-        .route("/trpc/{*paths}", any(trpc_route))
+        .route("/trpc/{*paths}", any(native_host_trpc))
         .fallback(any(fallback))
         .layer(axum::Extension(native))
         .with_state(door)
@@ -318,6 +318,133 @@ async fn native_trpc(
         (status, axum::Json(if batch { json!([data]) } else { data })).into_response();
     door.cors_headers(&parts.headers, response.headers_mut());
     response
+}
+
+/// Host procedures that name a Rust-owned chat never reach Node. The CLI's `sessions.send` and
+/// `sessions.close` run in Rust; any other call naming such a chat is refused. The only host
+/// subscription (`ports`) takes no chat, so WebSockets on this path go to the original as before.
+async fn native_host_trpc(
+    State(door): State<Arc<FrontDoor>>,
+    axum::Extension(native): axum::Extension<Arc<crate::native_chat::NativeChat>>,
+    request: Request,
+) -> Response {
+    if is_websocket(request.headers()) {
+        return trpc_route(State(door), request).await;
+    }
+    let (parts, body) = request.into_parts();
+    let body = match read_body(body, BATCH_BODY_LIMIT).await {
+        Ok(Read::Whole(body)) => body,
+        // Too large to check for a Rust-owned chat, so it does not reach Node either.
+        Ok(Read::TooLarge(_)) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+    };
+    let paths = parts.uri.path().strip_prefix("/trpc/").unwrap_or_default();
+    if !names_rust_session(parts.uri.query().unwrap_or_default(), &body) {
+        return trpc_route(State(door), Request::from_parts(parts, Body::from(body))).await;
+    }
+    let calls = trpc::parse_calls(paths, parts.uri.query(), &body).unwrap_or_default();
+    let plain = parts.method == Method::POST
+        && !parts.headers.contains_key("trpc-accept")
+        && door.authenticated(&parts.headers);
+    let result = match calls.as_slice() {
+        [call] if plain => match (call.path.as_str(), call.input_json()) {
+            ("sessions.send", Some(input)) => {
+                native_sessions_command(&native, "prompt", input).await
+            }
+            ("sessions.close", Some(input)) => {
+                native_sessions_command(&native, "closeSession", input).await
+            }
+            _ => Err(anyhow::anyhow!(
+                "Unsupported request for a Rust-owned session"
+            )),
+        },
+        _ => Err(anyhow::anyhow!(
+            "Unsupported request for a Rust-owned session"
+        )),
+    };
+    door.rust_calls.fetch_add(1, Ordering::Relaxed);
+    let name = calls.first().map_or("", |c| c.path.as_str());
+    let (status, data) = match result {
+        Ok(value) => (StatusCode::OK, json!({"result":{"data":{"json":value}}})),
+        Err(error) => (
+            StatusCode::CONFLICT,
+            json!({"error":{"json":{"message":error.to_string(),"code":-32009,"data":{"code":"CONFLICT","httpStatus":409,"path":name}}}}),
+        ),
+    };
+    let batch = trpc::is_batch(parts.uri.query());
+    let mut response =
+        (status, axum::Json(if batch { json!([data]) } else { data })).into_response();
+    door.cors_headers(&parts.headers, response.headers_mut());
+    response
+}
+
+/// True when the query or the body could carry a Rust-owned session ID to Node, whatever the
+/// field name, batch shape, repeated query key or encoding: every decoded query value and the
+/// body are searched as text and, when they are JSON, as decoded strings at any depth.
+fn names_rust_session(query: &str, body: &[u8]) -> bool {
+    fn in_text(text: &str) -> bool {
+        text.match_indices("rust:").any(|(at, _)| {
+            text.get(at..at + 41)
+                .is_some_and(crate::chat_journal::rust_owned)
+        })
+    }
+    fn in_json(value: &Value) -> bool {
+        match value {
+            Value::String(text) => in_text(text),
+            Value::Object(fields) => fields.iter().any(|(k, v)| in_text(k) || in_json(v)),
+            Value::Array(items) => items.iter().any(in_json),
+            _ => false,
+        }
+    }
+    let found = |text: &str| {
+        in_text(text) || serde_json::from_str::<Value>(text).is_ok_and(|v| in_json(&v))
+    };
+    query
+        .split('&')
+        .flat_map(|pair| pair.split('='))
+        .map(|part| {
+            percent_encoding::percent_decode_str(&part.replace('+', " "))
+                .decode_utf8_lossy()
+                .into_owned()
+        })
+        .any(|part| found(&part))
+        || found(&String::from_utf8_lossy(body))
+}
+
+/// Maps the CLI's `sessions.send` and `sessions.close` onto the chat command of the same chat.
+async fn native_sessions_command(
+    native: &crate::native_chat::NativeChat,
+    name: &str,
+    input: &Value,
+) -> anyhow::Result<Value> {
+    use anyhow::Context as _;
+    let id = input["sessionId"]
+        .as_str()
+        .filter(|id| crate::chat_journal::rust_owned(id))
+        .context("Unsupported request for a Rust-owned session")?;
+    anyhow::ensure!(
+        input["workspaceId"] == native.workspace,
+        "Chat session {id} not found in this workspace"
+    );
+    let command = if name == "prompt" {
+        let command_id = match input.get("commandId") {
+            Some(id) => id.as_str().context("Invalid command ID")?.to_owned(),
+            None => crate::js::random_uuid().context("could not mint command ID")?,
+        };
+        let text = input["prompt"]
+            .as_str()
+            .filter(|text| !text.is_empty())
+            .context("Invalid prompt text")?;
+        json!({
+            "sessionId": id,
+            "commandId": command_id,
+            "clientId": format!("organon-sessions:{command_id}"),
+            "content": [{"type":"text","text":text}],
+        })
+    } else {
+        json!({"sessionId": id, "userClosed": true})
+    };
+    native.command(id, name, &command).await
 }
 
 async fn native_ws(
