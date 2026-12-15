@@ -18,6 +18,11 @@ import {
 	V2_AGENT_CONFIGS_QUERY_KEY,
 } from "renderer/hooks/useV2AgentConfigs";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { SettingsLinkGroup } from "renderer/routes/_authenticated/settings/components/SettingsLinkGroup";
+import {
+	SETTINGS_LINK_ROW_CLASS as ROW,
+	SettingsLinkRow,
+} from "renderer/routes/_authenticated/settings/components/SettingsLinkRow";
 import { dedupeUsageAccounts } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/dedupeUsageAccounts";
 import { isNineRouterConfig } from "renderer/routes/_authenticated/utils/providerEntries";
 import { AddCustomProviderDialog } from "./components/AddCustomProviderDialog";
@@ -25,25 +30,12 @@ import { RemoveCustomProviderDialog } from "./components/RemoveCustomProviderDia
 import { isCustomProvider, providerAccount } from "./utils/customProviders";
 import { type ProviderRow, providerRows } from "./utils/providerRows";
 
-const ROW = "flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-fill-hover";
-
 function CustomIcon() {
 	return (
 		<GreekIcon
 			name="custom-provider"
 			className="size-5 text-muted-foreground"
 		/>
-	);
-}
-
-function RowText({ title, detail }: { title: string; detail: ReactNode }) {
-	return (
-		<span className="min-w-0 flex-1">
-			<span className="block font-medium">{title}</span>
-			<span className="block truncate text-xs text-muted-foreground">
-				{detail}
-			</span>
-		</span>
 	);
 }
 
@@ -97,7 +89,7 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 					className={ROW}
 				>
 					{icon ? <img src={icon} alt="" className="size-5" /> : <CustomIcon />}
-					<RowText title={row.label} detail={summary(row)} />
+					<SettingsLinkRow title={row.label} detail={summary(row)} />
 					<LuChevronRight className="size-4 text-muted-foreground" />
 				</Link>
 			</li>
@@ -112,7 +104,7 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 				className={ROW}
 			>
 				<CustomIcon />
-				<RowText
+				<SettingsLinkRow
 					title="9Router"
 					detail={
 						nineRouterSetUp
@@ -128,7 +120,7 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 	const customRow = (config: HostAgentConfig) => (
 		<li key={config.id} className={ROW}>
 			<CustomIcon />
-			<RowText
+			<SettingsLinkRow
 				title={config.label}
 				detail={[
 					hostOf(config.env.ANTHROPIC_BASE_URL),
@@ -165,7 +157,7 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 				onClick={() => setAdding(true)}
 			>
 				<LuPlus className="size-5 text-muted-foreground" />
-				<RowText
+				<SettingsLinkRow
 					title={t({ message: "Add custom provider" })}
 					detail={t({ message: "An Anthropic-compatible endpoint" })}
 				/>
@@ -202,11 +194,9 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 
 	return (
 		<div className="space-y-5">
-			<section className="space-y-2">
-				<div className="flex items-center justify-between gap-3">
-					<h3 className="text-sm font-semibold">
-						<Trans>Connected</Trans>
-					</h3>
+			<SettingsLinkGroup
+				title={<Trans>Connected</Trans>}
+				action={
 					<div className="relative w-56">
 						<LuSearch className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
 						<input
@@ -218,7 +208,8 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 							className="h-8 w-full rounded-md border border-border bg-transparent pr-2 pl-8 text-sm outline-none focus:ring-1 focus:ring-ring"
 						/>
 					</div>
-				</div>
+				}
+			>
 				{connectedRows.length > 0 ? (
 					list(connectedRows)
 				) : (
@@ -226,13 +217,10 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 						<Trans>No provider matches.</Trans>
 					</p>
 				)}
-			</section>
-			<section className="space-y-2">
-				<h3 className="text-sm font-semibold">
-					<Trans>Other providers</Trans>
-				</h3>
+			</SettingsLinkGroup>
+			<SettingsLinkGroup title={<Trans>Other providers</Trans>}>
 				{list(otherRows)}
-			</section>
+			</SettingsLinkGroup>
 			{hostUrl && (
 				<AddCustomProviderDialog
 					hostUrl={hostUrl}

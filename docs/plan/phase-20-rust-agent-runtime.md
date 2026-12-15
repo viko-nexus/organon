@@ -72,7 +72,13 @@ mid-turn.
      The signed retry was installed and reopened the same day at 19:17 WITA. Both bundle
      hashes matched; one Organon window was visible, and the desktop API and existing Rust
      chat list returned HTTP 200. The previous bundle is available for rollback.
-   - [x] Persist eligible isolated create decisions by `commandId`, 2026-12-13 (local; no PR yet).
+   - [x] Persist eligible isolated create decisions by `commandId`, 2026-12-13
+     ([#310](https://github.com/viko-nexus/organon/pull/310); [hosted fixture run](https://github.com/viko-nexus/organon/actions/runs/49066057956)).
+     The [signed merge build](https://github.com/viko-nexus/organon/commit/b04d7e158d5b1b6f151dec0892629dcf72570097)
+     was installed at 13:12 WITA after the owner authorized interrupting the sole active chat and
+     the terminal gate cleared. Signature, both bundle hashes, local API, Rust chat reads and the
+     profile migration passed. The rollback bundle is `~/.organon/install-310/Organon-prev.app`.
+     No installed UI or native Antigravity exercise was run; production chat execution stays on Node.
      The front door records Node fallback before forwarding. It commits the Rust receipt with the
      session and journal, and refuses an unresolved receipt instead of retrying on either host.
      The fixture reproduces a second Rust launch before the fix and verifies retries after router
@@ -146,10 +152,15 @@ mid-turn.
    - [ ] **Antigravity live gate before cutover.** Track the checks separately:
      - [x] Two real turns with a reconnect between them, 2026-12-13, with Gemini API-key
        authentication and Gemini 3.8 Flash. See the [live smoke evidence](#antigravity-verification-without-blocking-on-quota).
-     - [ ] Cancel a live Antigravity turn and verify it stays interrupted. API-key mode is sufficient
-       for this protocol check; it does not require subscription quota.
-     - [ ] Verify pre-ownership fallback with the actual Node host. The local fixture only proves
-       the routing contract; it does not replace a live host round trip.
+     - [ ] Cancel a live Antigravity turn and verify it stays interrupted. The live harness now
+       starts a third synthetic turn and cancels after its first text delta. API-key mode suffices;
+       run from the terminal holding the key. The local fixture is not live evidence.
+     - [x] Verify pre-ownership fallback with the actual Node host, 2026-12-13. The installed
+       [#310](https://github.com/viko-nexus/organon/pull/310) host-service ran with a disposable home,
+       port and database. The isolated Rust front door forwarded two copies of one create command
+       to Node; Node returned the same session ID and closed that one session. No Rust session row
+       was created. The disposable host stopped and its database was removed. This does not test
+       Node's command dedupe across a Node restart.
      Production launch parity, full approval parity, and direct CLI/pane-close routing remain
      open; the desktop still uses the Node runtime.
    - [ ] **OpenCode:** verify its ACP launch, turns, approval, resume, and fallback before enabling it.

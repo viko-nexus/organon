@@ -22,6 +22,20 @@ test("provider identity wins over conversation title without guessing from model
 		chatProviderLabel({ providerEntryKey: "claude:/team" }, entries, []),
 	).toBe("Claude · team@example.com");
 });
+test("the Claude gateway entry label is independent of a Codex model or saved title", () => {
+	expect(
+		chatProviderLabel(
+			{
+				providerEntryKey: "9router:claude",
+				chatTitle: "Saved conversation title",
+				chatModelId: "codex",
+			},
+			entries,
+			[],
+		),
+	).toBe("9Router · Claude Code");
+});
+
 test("a native legacy chat does not inherit the first gateway config label", () => {
 	expect(
 		chatProviderLabel(

@@ -1,6 +1,5 @@
 import { Trans } from "@lingui/react/macro";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LuChevronRight } from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
@@ -9,6 +8,7 @@ import { GreekIcon } from "renderer/components/icons/GreekIcon";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { z } from "zod";
+import { SettingsDetailHeader } from "../../components/SettingsDetailHeader";
 import { UsageView } from "../../usage/components/UsageView";
 import { PROVIDER_IDS } from "../components/ProviderList";
 import { ProviderRuntime } from "./components/ProviderRuntime";
@@ -37,23 +37,21 @@ function ProviderPage() {
 
 	return (
 		<div className="flex flex-col">
-			<div className="mx-auto w-full max-w-5xl px-6 pt-6">
-				<nav className="flex items-center gap-1 text-xs text-muted-foreground">
-					<Link to="/settings/providers" className="hover:text-foreground">
+			<SettingsDetailHeader
+				title={label}
+				parentLink={
+					<Link to="/settings/providers">
 						<Trans>Providers</Trans>
 					</Link>
-					<LuChevronRight className="size-3" />
-					<span>{label}</span>
-				</nav>
-				<div className="mt-3 flex items-center gap-3">
-					{icon ? (
+				}
+				icon={
+					icon ? (
 						<img src={icon} alt="" className="size-8" />
 					) : (
 						<GreekIcon name="custom-provider" className="size-8" />
-					)}
-					<h2 className="text-xl font-semibold">{label}</h2>
-				</div>
-			</div>
+					)
+				}
+			/>
 			{provider !== "9router" && (
 				<ProviderRuntime hostUrl={activeHostUrl} provider={provider} />
 			)}

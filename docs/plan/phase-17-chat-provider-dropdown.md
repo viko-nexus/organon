@@ -2,7 +2,8 @@
 
 **Status: approved 2026-12-04.** The owner approved the design after reviewing the existing
 provider bar and model picker. [#228](https://github.com/viko-nexus/organon/pull/228) was
-installed on 2026-12-04; targeted checks passed and full installed UI verification remains open.
+installed on 2026-12-04. The [#306 follow-up](#installed-ui-follow-up--2026-12-13) verified
+manual provider changes and identity. Live automatic fallback still has no passing evidence.
 
 **Goal:** Choose the provider inside each chat without a duplicate provider launcher bar, and
 show the provider that actually runs the chat in its tab and panel header.
@@ -49,8 +50,10 @@ and its colocated test; extract a component in a colocated folder only if the dr
 item/menu components, and `.../components/AddTabMenu/AddTabMenu.tsx` only where copy needs updating.
 Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather than guessing names.
 
-- [ ] Test a linked provider preset, a user script and the built-in Organon CLI. Provider buttons
-  are absent from the bar; scripts/CLI remain; provider/role launch remains reachable in a menu.
+- [x] Verify shortcut rendering and role reachability (2026-12-13): the focused fixture retains a
+  user script and Organon CLI but filters a linked provider. On installed [#306](https://github.com/viko-nexus/organon/pull/306),
+  the bar showed Organon CLI without provider buttons. The Claude management submenu exposed all
+  five role launch actions; none was executed.
 - [x] Filter rendering only ([#228](https://github.com/viko-nexus/organon/pull/228)). Keep stored presets, visibility and ordering
   intact. Do not rewrite launch behavior for existing scripts or roles.
 - [x] Rename the bar/menu wording to shortcuts where it still refers to mixed script/CLI content;
@@ -63,8 +66,10 @@ Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather t
 `.../hooks/usePaneRegistry/usePaneRegistry.tsx`, chat pane data/title utilities and tests as needed;
 `.../components/ChatPane/ChatPane.tsx` only for accepted-switch identity/title propagation.
 
-- [ ] Test labels for native login, 9Router Codex and 9Router Claude, automatic/manual accepted
-  moves, rejected moves and legacy panes without an entry key. Keep saved conversation title.
+- [x] Verify identity and title at the unit and installed UI boundaries (2026-12-13). Focused
+  tests cover native and legacy entries, each 9Router label, and accepted/rejected switch behavior.
+  Installed [#306](https://github.com/viko-nexus/organon/pull/306) verified native Claude → Codex
+  → 9Router Codex and retained the saved title. Live fallback was not exercised.
 - [x] Observe failing title assertions and reuse one provider-label resolver for both title surfaces ([#228](https://github.com/viko-nexus/organon/pull/228)); use
   entry identity and configured label, not model-name guessing. Preserve subagent breadcrumbs.
 - [x] Implement provider identity precedence and preserve the saved title ([#228](https://github.com/viko-nexus/organon/pull/228)).
@@ -75,14 +80,17 @@ Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather t
 
 - [x] Run affected tests only, strict i18n, Biome and one desktop typecheck.
 - [x] One independent read-only review of connected flows; verify and fix real findings inline.
-- [ ] Real dev-app E2E: provider buttons absent; scripts/CLI present; dropdown keyboard/mouse
-  selection; provider label changes on manual move and fallback; failed move preserves identity;
-  native login and 9Router upstream distinctions; preserved title/history; narrow main/right chat.
-  Baseline state, record screenshots/numeric evidence, restore and prove hashes/counts.
+- [x] Reconcile the dev-only E2E checklist (2026-12-13). The [development smoke checks](#parent-integration-verification--2026-12-04),
+  installed follow-up, and focused fixtures now record distinct evidence. Do not count a fixture
+  or the dev smoke as a live automatic fallback pass.
 - [x] Keep upstream OAuth blockers explicit. A synthetic usage-limit fixture is not a live
   provider-limit test. Do not claim every provider works from a passing UI switch.
 - [x] Build, merge and install, 2026-12-04 ([#228](https://github.com/viko-nexus/organon/pull/228)).
-- [ ] Complete the remaining installed UI journeys listed below.
+- [x] Complete the installed manual-switch, title, chooser, and narrow-layout journeys on
+  [#306](https://github.com/viko-nexus/organon/pull/306).
+- [ ] Verify the still-uncovered live cases: an accepted move to 9Router Claude, a rejected
+  provider move in the installed UI, and automatic fallback from a real provider limit. Do not
+  induce rate limits or send real work to exercise a branch.
 
 ## Implementation verification record · 2026-12-04
 
@@ -179,9 +187,9 @@ were explicitly closed. Preferences, pane layout and presets were restored with 
 and after SHA-256 `ac6b8ac658563809b1f4e820f93cbd8f25727fcb68379461e4426b833a00b210`.
 Private screenshots and evidence are in `~/.organon/phase17-evidence/`, not published.
 
-Still pending: successful real switch to an available different provider after the final patch,
-full-UI automatic fallback/role launch/manual rename checks, and narrow right-side chat
-(including installed UI). The remaining E2E run must not mark these as passed from helper tests.
+At the time, manual provider switching, the rename, and narrow right-side chat were still open.
+The installed follow-up below covers them. Role menu availability was verified without launching
+a role. An automatic fallback remains a fixture check, not a live provider-limit result.
 
 Use this acceptance pass for provider identity, dropdown, and sidebar checks still relevant from
 [phase 16](phase-16-one-provider-list.md). Runtime move and fallback policy are tracked in
@@ -198,7 +206,32 @@ and approval rules.
 
 - [x] Label and localized catalogs verified, 2026-12-13: the focused picker regression failed
   before the change and passed afterward. Six picker tests, desktop typecheck, Biome, and strict
-  i18n passed. Installed UI has not been checked on this change.
+  i18n passed.
+- [x] [#306](https://github.com/viko-nexus/organon/pull/306) installed 2026-12-13 at 03:13 WITA
+  from [merge `40a5aca4d`](https://github.com/viko-nexus/organon/commit/40a5aca4dc01657902cb4c92d9158b792bf09f52).
+  The owner authorized the one-time idle-gate override. The installer verified the signature,
+  both bundle hashes, the local desktop API, and the Rust chat list. The previous bundle was kept
+  for rollback. The **Provider agent** row was verified in the installed follow-up below.
+
+## Installed UI follow-up · 2026-12-13
+
+- [x] [#306](https://github.com/viko-nexus/organon/pull/306): the real picker showed one Provider
+  combobox, Favorites, model search, and **Provider agent**. Keyboard navigation showed separate
+  native logins, 9Router Claude, and 9Router Codex. The shortcut strip retained Organon CLI and
+  hid provider buttons; the management menu exposed the five Claude role actions.
+- [x] An empty scratch chat switched from native Claude to native Codex, then to 9Router Codex.
+  Each accepted move updated the visible identity and notice and left the replacement session live.
+  The saved scratch conversation name remained in the pane record and title menu. No message was
+  sent. The sidebar chat retained its Codex title and picker in a scratch split with a 28% share.
+- [x] 39 focused tests passed across ten files, including distinct gateway Claude and Codex labels,
+  legacy titles, failed-switch rejection, automatic fallback fixtures, and shortcut visibility.
+  All scratch sessions were closed and the temporary workspace and test window were removed.
+  The original window stayed open. No provider settings, credentials, or owner files were changed.
+
+A live 9Router Claude move, a rejected move, and real usage-limit fallback were not exercised in
+this pass. The installed quota UI reported 0% remaining for the 9Router Claude weekly window;
+this is not a failed move or a verified fallback. Runtime fallback migration remains in
+[phase 20 step 5](phase-20-rust-agent-runtime.md#how).
 
 ## Acceptance
 

@@ -178,10 +178,15 @@ Backup-model settings in step 8 are shipped, not proof of runtime fallback.)
 - Nothing changes on screen yet; the fallback still runs the old way until step 2.
 
 **B. Settings design**
-6. [ ] **Settings shell.**
+6. [x] **Settings shell.**
    - [x] Greek icons and Agents navigation group, 2026-12-12 ([#264](https://github.com/viko-nexus/organon/pull/264)).
-   - [ ] Confirm the full shared settings component set (link group/row, nav row, detail header,
-     breadcrumb); the shipped pages do not by themselves verify that whole set.
+   - [x] Shared link group/row, navigation row styling and active-page semantics, detail header,
+     and breadcrumb wired and verified in source, 2026-12-13. Six targeted component/grouping tests
+     and desktop typecheck passed. Local change; no PR link yet.
+   - [x] Verified in an isolated dev app, 2026-12-13: the Settings navigation opened Providers,
+     typing Claude filtered the group links, and the Claude detail showed its own heading and a
+     breadcrumb back to the provider list. The return link worked. Dev process stopped; production
+     desktop API remained HTTP 200. Local evidence; no PR link yet.
 7. [x] (first part 2026-12-12, [#265](https://github.com/viko-nexus/organon/pull/265): the list with Connected / Other and search, a page per provider with its accounts; second part 2026-12-12, [#266](https://github.com/viko-nexus/organon/pull/266): Runtime (CLI path, version, floor, fix command, answered by the Rust host as `providers.diagnostics`) and Models cards; removing an account already sits on the page, so delete comes with custom providers; third part 2026-12-12, [#268](https://github.com/viko-nexus/organon/pull/268): custom providers (Claude Code with an Anthropic-compatible endpoint, key in the macOS Keychain, D-96) with add and remove, and 9Router in that list; default provider row and fallback switch removal: [#269](https://github.com/viko-nexus/organon/pull/269)) Providers page: list (default provider, Connected / Other, search, status) and detail
    (accounts, diagnostics, models, use, delete), reusing today's usage data; custom providers and
    where 9Router goes.
