@@ -149,12 +149,17 @@ mid-turn.
      before the fix). Twenty Rust front-door tests and four Node account-resolution tests passed;
      strict Clippy and Rust formatting checks passed. The live test ran separately. This is not full
      launch or approval parity, and it does not activate production routing.
-   - [ ] **Antigravity live gate before cutover.** Track the checks separately:
+   - [x] **Antigravity live gate before cutover**, 2026-12-15. Track the checks separately:
      - [x] Two real turns with a reconnect between them, 2026-12-13, with Gemini API-key
        authentication and Gemini 3.8 Flash. See the [live smoke evidence](#antigravity-verification-without-blocking-on-quota).
-     - [ ] Cancel a live Antigravity turn and verify it stays interrupted. The live harness now
-       starts a third synthetic turn and cancels after its first text delta. API-key mode suffices;
-       run from the terminal holding the key. The local fixture is not live evidence.
+     - [x] Cancel a live Antigravity turn and verify it stays interrupted, 2026-12-15
+       ([#317](https://github.com/viko-nexus/organon/pull/317)). The live harness starts a third
+       synthetic turn and cancels after its first text delta. The owner's terminal run passed in
+       40.70 seconds with Gemini 3.6 Flash: both fixed replies completed and the third turn settled
+       as `interrupted`. The local ACP log (`acp-server-20261215_160552-36318.log`, lines 60–87)
+       shows the model change, three prompts, and `session/cancel` at 16:06:32. Earlier runs that
+       day failed before the cancel step: Gemini 3.8 Flash returned HTTP 503 (high demand), and one
+       3.6 Flash turn gave no reply or logged error within 50 seconds, so turns now get 120 seconds.
      - [x] Verify pre-ownership fallback with the actual Node host, 2026-12-13. The installed
        [#310](https://github.com/viko-nexus/organon/pull/310) host-service ran with a disposable home,
        port and database. The isolated Rust front door forwarded two copies of one create command
@@ -224,8 +229,9 @@ journal compared before and after (D-61's performance rule).
   Local fixtures verify the selection. On 2026-12-13 the owner's terminal run passed the live
   two-turn smoke with a reconnect between prompts, in 31.88 seconds. The local ACP log
   (`acp-server-20261213_114421-17927.log`, lines 57–78) confirms API-key authentication,
-  selection of Gemini 3.8 Flash, and both prompts. This is API-key evidence only, not live
-  cancellation, Node fallback, subscription acceptance, or production cutover evidence.
+  selection of Gemini 3.8 Flash, and both prompts. The 2026-12-15 run added live cancellation
+  (see step 3c above). This is API-key evidence only, not Node fallback, subscription acceptance,
+  or production cutover evidence.
 
   ```sh
   cd app-rs
