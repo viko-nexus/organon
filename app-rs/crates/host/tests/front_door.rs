@@ -181,6 +181,15 @@ fn chat_fixture() -> tempfile::TempDir {
         include_str!(
             "../../../../app/packages/chat-runtime/src/db/drizzle/0004_session_agent_config.sql"
         ),
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0002_chat_selections.sql"
+        ),
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0005_chat_sync_state.sql"
+        ),
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0006_session_agent_profile.sql"
+        ),
     ] {
         conn.execute_batch(migration).unwrap();
     }
@@ -846,6 +855,125 @@ printf '%s\n' '{"jsonrpc":"2.0","id":3,"result":{"configOptions":[{"configId":"m
         )
         .unwrap();
     assert_eq!(owned, 0);
+}
+
+/// The desktop's create sends a terminal, a profile, its picks and `rememberSelections`; the
+/// picks are applied before the chat is accepted, and a pick the agent lacks goes to Node.
+#[tokio::test]
+async fn native_create_takes_the_desktop_fields_and_applies_its_picks() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+read -r init; reply "$init" '{"protocolVersion":1}'
+read -r new
+printf '%s\n' "${ORGANON_TERMINAL_ID-}" > child-terminal
+reply "$new" '{"sessionId":"native","configOptions":[{"id":"mode","category":"mode","type":"select","currentValue":"default","options":[{"value":"default"},{"value":"accept-edits"},{"value":"plan"}]},{"id":"model","category":"model","type":"select","currentValue":"m-1","options":[{"value":"m-1"},{"group":"More","options":[{"value":"m-2"}]}]},{"id":"effort","category":"thought_level","type":"select","currentValue":"low","options":[{"value":"low"}]}]}'
+read -r mode; case "$mode" in *'"configId":"mode"'*'"value":"plan"'*) ;; *) exit 9 ;; esac
+reply "$mode" '{"configOptions":[{"id":"mode","category":"mode","type":"select","currentValue":"plan","options":[{"value":"plan"}]}]}'
+read -r model; case "$model" in *'"configId":"model"'*'"value":"m-2"'*) ;; *) exit 10 ;; esac
+reply "$model" '{"configOptions":[{"id":"model","category":"model","type":"select","currentValue":"m-2","options":[{"value":"m-2"}]},{"id":"effort","category":"thought_level","type":"select","currentValue":"low","options":[{"value":"low"},{"value":"high"}]}]}'
+read -r effort; case "$effort" in *'"configId":"effort"'*'"value":"high"'*) ;; *) exit 11 ;; esac
+reply "$effort" '{"configOptions":[{"id":"effort","category":"thought_level","type":"select","currentValue":"high","options":[{"value":"high"}]}]}'
+: > child-selected
+read -r _ || true
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "fixture".into(),
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let create = |input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/createSession?batch=1"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(json!({"0":input}).to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            (response.status(), response.text().await.unwrap())
+        }
+    };
+    let desktop = |command_id: &str, model: &str| json!({"commandId":command_id,"workspaceId":"fixture","harness":"agy-acp","terminalId":"terminal-1","agentProfileId":"profile-1","modelId":model,"effortId":"high","modeId":"plan","rememberSelections":true});
+    let (status, body) = create(desktop("12345678-1234-4234-8234-123456789abc", "m-2")).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let id = serde_json::from_str::<Value>(&body).unwrap()[0]["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(id.starts_with("rust:"));
+    assert!(cwd.join("child-selected").exists());
+    assert_eq!(
+        std::fs::read_to_string(cwd.join("child-terminal")).unwrap(),
+        "terminal-1\n"
+    );
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let profile: Option<String> = chat
+        .query_row(
+            "select agent_profile_id from chat_sessions_local where session_id = ?1",
+            [&id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(profile.as_deref(), Some("profile-1"));
+    // The picks are remembered for later chats, except plan mode, where a chat never starts.
+    let remembered = |chat: &rusqlite::Connection| {
+        chat.prepare("select category, value from chat_selections where harness = 'agy-acp' order by category")
+            .unwrap()
+            .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap()
+    };
+    let expected = vec![
+        ("model".to_owned(), "m-2".to_owned()),
+        ("thought_level".to_owned(), "high".to_owned()),
+    ];
+    assert_eq!(remembered(&chat), expected);
+    // A later create that names no model or effort starts on the remembered ones.
+    std::fs::remove_file(cwd.join("child-selected")).unwrap();
+    let mut later = desktop("42345678-1234-4234-8234-123456789abc", "m-2");
+    for field in ["modelId", "effortId", "rememberSelections"] {
+        later.as_object_mut().unwrap().remove(field);
+    }
+    let (status, body) = create(later).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(cwd.join("child-selected").exists());
+    // A model this agent does not offer cannot be confirmed, so the create goes to Node.
+    let (status, _) = create(desktop("22345678-1234-4234-8234-123456789abc", "absent")).await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT);
+    // Fields the native create does not handle yet go to Node before any launch.
+    std::fs::remove_file(cwd.join("child-terminal")).unwrap();
+    let mut fallback = desktop("32345678-1234-4234-8234-123456789abc", "m-2");
+    fallback["fallbackModeId"] = json!("plan");
+    let (status, _) = create(fallback).await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT);
+    assert!(!cwd.join("child-terminal").exists());
+    let rust_rows: i64 = chat
+        .query_row(
+            "select count(*) from chat_sessions_local where session_id like 'rust:%'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(rust_rows, 2);
+    assert_eq!(remembered(&chat), expected);
 }
 
 #[tokio::test]

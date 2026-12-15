@@ -209,8 +209,18 @@ mid-turn.
        user's shell (version managers, proxies, tokens exported in rc files) now reach the agent,
        as they do for Node's chats. Not yet: the zsh `ZDOTDIR` bootstrap and
        `ORGANON_TERMINAL_ID`, which come with the desktop's create fields.
-     - [ ] Accept the desktop's create fields and apply model, effort and mode through
-       `set_config_option`, falling back before acceptance if the agent does not confirm them.
+     - [x] Accept the desktop's create fields, 2026-12-15 (link pending). The native create now
+       takes `terminalId` (the child's `ORGANON_TERMINAL_ID`), `agentProfileId` (stored on the
+       chat), `modelId`, `effortId`, `modeId` and `rememberSelections`; any other field, such as
+       `resume` or `fallbackModeId`, still goes to Node. The start mode is the requested one
+       (`accept-edits` when none; `agent-default` sets none). Model, then effort, read from the
+       answer that set the model, are set with `set_config_option` and must be confirmed. A
+       named pick the agent lacks sends the create to Node before a Rust chat is accepted, where
+       Node would warn and run on the agent's default. Remembered picks work as in Node: taken
+       picks are saved per agent scope (no plan mode), and a create that names no model or
+       effort starts on the remembered ones when the agent offers them. Not yet: Node's fuzzy
+       model-ID matching (`startOptionId`), waiting for options that arrive after `session/new`,
+       and the remembered mode for interactive creates.
      - [ ] Session mode, model and config options in the stream, with `setMode` and
        `setConfigOption`.
      - [ ] Tool calls in the stream, and approvals linked to their tool call.

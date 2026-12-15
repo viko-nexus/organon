@@ -18,6 +18,15 @@ fn fixture() -> (tempfile::TempDir, Connection) {
         include_str!(
             "../../../../app/packages/chat-runtime/src/db/drizzle/0004_session_agent_config.sql"
         ),
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0002_chat_selections.sql"
+        ),
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0005_chat_sync_state.sql"
+        ),
+        include_str!(
+            "../../../../app/packages/chat-runtime/src/db/drizzle/0006_session_agent_profile.sql"
+        ),
     ] {
         connection.execute_batch(sql).unwrap();
     }

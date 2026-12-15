@@ -133,6 +133,8 @@ struct LaunchPaths<'a> {
     root: &'a str,
     /// `resolveAppHomeDir()`, whose `bin` leads `PATH`.
     app_home: Option<&'a str>,
+    /// The terminal the desktop opened the chat in.
+    terminal: Option<&'a str>,
     /// This host's `ORGANIZATION_ID` and `NODE_ENV`, as host-service reads its own.
     organization: Option<&'a str>,
     node_env: Option<&'a str>,
@@ -142,7 +144,7 @@ struct LaunchPaths<'a> {
 /// terminal settings and workspace paths a terminal gets (`buildV2TerminalEnv`), the agent
 /// config's env on top except `PWD` and `ORGANON_*`, and `~/.organon/bin` first on `PATH`, since
 /// a spawned agent never runs the shell bootstrap.
-// shortcut: no ZDOTDIR bootstrap or ORGANON_TERMINAL_ID; add them with the desktop's create fields.
+// shortcut: no zsh ZDOTDIR bootstrap; add it if an agent's shell commands need Organon's zsh setup.
 fn set_launch_env(
     cmd: &mut Command,
     base: crate::git_env::Env,
@@ -171,6 +173,7 @@ fn set_launch_env(
         ("TERM_THEME", "dark"),
         ("LANG", &lang),
         ("PWD", &cwd),
+        ("ORGANON_TERMINAL_ID", paths.terminal.unwrap_or_default()),
         ("ORGANON_WORKSPACE_ID", paths.workspace),
         ("ORGANON_WORKSPACE_PATH", &cwd),
         ("ORGANON_ROOT_PATH", paths.root),
@@ -207,6 +210,85 @@ fn set_launch_env(
         env.insert("SSL_CERT_FILE".into(), "/etc/ssl/cert.pem".into());
     }
     cmd.env_clear().envs(env);
+}
+
+/// What a create asks of a new chat besides its workspace: the desktop's create fields.
+#[derive(Clone, Default)]
+pub(crate) struct Start {
+    pub(crate) agent_config_id: Option<String>,
+    pub(crate) agent_profile_id: Option<String>,
+    pub(crate) terminal_id: Option<String>,
+    pub(crate) model: Option<String>,
+    pub(crate) effort: Option<String>,
+    pub(crate) mode: Option<String>,
+    /// `rememberSelections`: later chats on this agent start on these picks.
+    pub(crate) remember: bool,
+}
+
+impl Start {
+    /// The create fields this path handles. Any other field, or a malformed value, leaves the
+    /// create to Node.
+    pub(crate) fn parse(input: &Value) -> Option<Self> {
+        let fields = input.as_object()?;
+        let text = |key: &str| match fields.get(key) {
+            None => Some(None),
+            Some(value) => value
+                .as_str()
+                .filter(|v| !v.is_empty() && v.len() <= 256)
+                .map(|v| Some(v.to_owned())),
+        };
+        let known = fields.keys().all(|key| {
+            matches!(
+                key.as_str(),
+                "commandId"
+                    | "workspaceId"
+                    | "harness"
+                    | "agentConfigId"
+                    | "agentProfileId"
+                    | "terminalId"
+                    | "modelId"
+                    | "effortId"
+                    | "modeId"
+                    | "rememberSelections"
+            )
+        });
+        let profile = text("agentProfileId")?;
+        let profile_shape = profile.as_deref().is_none_or(|id| {
+            id.len() <= 64
+                && id
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        });
+        let remember = fields
+            .get("rememberSelections")
+            .is_none_or(Value::is_boolean);
+        (known && profile_shape && remember).then_some(())?;
+        Some(Self {
+            agent_config_id: text("agentConfigId")?,
+            agent_profile_id: profile,
+            terminal_id: text("terminalId")?,
+            model: text("modelId")?,
+            effort: text("effortId")?,
+            mode: text("modeId")?,
+            remember: fields.get("rememberSelections") == Some(&Value::Bool(true)),
+        })
+    }
+
+    /// The picks to remember, as Node's `rememberTaken`: a mode only when a chat may start in it.
+    pub(crate) fn remembered_picks(&self) -> Vec<(&'static str, &str)> {
+        [
+            ("model", &self.model),
+            ("thought_level", &self.effort),
+            ("mode", &self.mode),
+        ]
+        .into_iter()
+        .filter(|_| self.remember)
+        .filter_map(|(category, value)| Some((category, value.as_deref()?)))
+        .filter(|(category, value)| {
+            *category != "mode" || !matches!(*value, AGENT_DEFAULT_MODE | "plan")
+        })
+        .collect()
+    }
 }
 
 impl NativeChat {
@@ -262,17 +344,13 @@ impl NativeChat {
     pub(crate) async fn create(
         self: Arc<Self>,
         command_id: String,
-        agent_config_id: Option<String>,
+        start: Start,
     ) -> Result<Option<Value>> {
         // A disconnected HTTP caller must not abandon ownership after SQLite commits.
-        tokio::spawn(async move { self.create_once(command_id, agent_config_id).await }).await?
+        tokio::spawn(async move { self.create_once(command_id, start).await }).await?
     }
 
-    async fn create_once(
-        &self,
-        command_id: String,
-        agent_config_id: Option<String>,
-    ) -> Result<Option<Value>> {
+    async fn create_once(&self, command_id: String, start: Start) -> Result<Option<Value>> {
         let _serial = self.creates.lock().await;
         let lookup = command_id.clone();
         match write(self.db.clone(), move |journal| {
@@ -286,7 +364,7 @@ impl NativeChat {
             }
             CreateReceipt::Claimed => {}
         }
-        let Ok((acp, agent_id)) = self.launch(agent_config_id.clone()).await else {
+        let Ok((acp, agent_id, scope)) = self.launch(&start).await else {
             write(self.db.clone(), move |journal| {
                 journal.send_create_to_node(&command_id)
             })
@@ -296,7 +374,7 @@ impl NativeChat {
         let workspace = self.workspace.clone();
         let id = agent_id.clone();
         let session = write(self.db.clone(), move |journal| {
-            journal.create_ready(&workspace, &command_id, now(), id, agent_config_id)
+            journal.create_ready(&workspace, &command_id, now(), id, start, &scope)
         })
         .await?;
         let result = json!({"sessionId":session.id,"epoch":session.epoch});
@@ -313,7 +391,9 @@ impl NativeChat {
         Ok(Some(result))
     }
 
-    async fn launch(&self, agent_config_id: Option<String>) -> Result<(AcpStdio, String)> {
+    /// Starts the agent with the create's picks. Returns the process, the agent's session ID and
+    /// the scope its remembered picks are kept under (`chatSelectionScope`).
+    async fn launch(&self, start: &Start) -> Result<(AcpStdio, String, String)> {
         ensure!(
             self.sessions
                 .lock()
@@ -326,7 +406,7 @@ impl NativeChat {
         );
         let db = self.db.clone();
         let workspace = self.workspace.clone();
-        let config_id = agent_config_id.clone();
+        let config_id = start.agent_config_id.clone();
         let (cwd, root, overlay) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let path: String = host
@@ -370,8 +450,14 @@ impl NativeChat {
             cwd: &cwd,
             root: &root,
             app_home: self.app_home.as_deref(),
+            terminal: start.terminal_id.as_deref(),
             organization: organization.as_deref(),
             node_env: node_env.as_deref(),
+        };
+        // `chatSelectionScope`: an agent config with its own env keeps its own picks.
+        let scope = match &start.agent_config_id {
+            Some(id) if !overlay.is_empty() => format!("agy-acp@{id}"),
+            _ => "agy-acp".to_owned(),
         };
         let overlay = overlay
             .into_iter()
@@ -401,15 +487,58 @@ impl NativeChat {
             .filter(|s| !s.is_empty())
             .context("Native agent returned no session ID")?
             .to_owned();
-        confirm_start_mode(&acp, &agent_id, &result, &mut startup_updates).await?;
-        if self.gemini_api_key.is_some() {
-            let option = select_option(&result, "model")
+        // `agent-default` asks for the agent's own start mode, so none is set.
+        match start.mode.as_deref() {
+            Some(AGENT_DEFAULT_MODE) => {}
+            mode => {
+                let mode = mode.unwrap_or(START_MODE);
+                confirm_start_mode(&acp, &agent_id, &result, &mut startup_updates, mode).await?;
+            }
+        }
+        // Effort levels belong to the model, so they are read from the answer that set it. A pick
+        // the agent lacks or does not confirm sends the create to Node before it is accepted; a
+        // remembered pick, as for Node, is applied only when the agent offers it.
+        let remembered = if start.model.is_none() || start.effort.is_none() {
+            let lookup = scope.clone();
+            write(self.db.clone(), move |journal| journal.remembered(&lookup))
+                .await
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        let mut latest = result.clone();
+        for (category, explicit) in [("model", &start.model), ("thought_level", &start.effort)] {
+            let (value, required) = match explicit {
+                Some(value) => (value.as_str(), true),
+                None => match remembered.iter().find(|(c, _)| c == category) {
+                    Some((_, value)) => (value.as_str(), false),
+                    None => continue,
+                },
+            };
+            let option = match select_option(&latest, category) {
+                Some(option) => option.clone(),
+                None if required => bail!("Native ACP did not advertise a {category} selector"),
+                None => continue,
+            };
+            if !required && !offered_values(&option).any(|offered| offered == value) {
+                continue;
+            }
+            if let Some(accepted) =
+                confirm_selection(&acp, &agent_id, &option, category, value).await?
+            {
+                latest = accepted;
+            }
+        }
+        // The API-key smoke picks its own free-tier model only when the create names none.
+        if self.gemini_api_key.is_some() && start.model.is_none() {
+            let option = select_option(&latest, "model")
+                .or_else(|| select_option(&result, "model"))
                 .context("Native ACP did not advertise a model selector for API-key testing")?;
             let model = api_key_smoke_model(option)
                 .context("Native ACP did not offer a supported Flash model for API-key testing")?;
             confirm_selection(&acp, &agent_id, option, "model", model).await?;
         }
-        Ok((acp, agent_id))
+        Ok((acp, agent_id, scope))
     }
 
     pub(crate) async fn subscribe(&self, id: &str) -> Option<broadcast::Receiver<Value>> {
@@ -513,8 +642,10 @@ impl NativeChat {
     }
 }
 
-// Match the Node Antigravity preset without accepting a different mode or guessing an option ID.
+// The Node Antigravity preset's start mode, when the create names none. Option IDs are never guessed.
 const START_MODE: &str = "accept-edits";
+/// `AGENT_DEFAULT_MODE`: a start mode asking for no change, so the agent opens in its own.
+const AGENT_DEFAULT_MODE: &str = "agent-default";
 
 fn select_option<'a>(response: &'a Value, category: &str) -> Option<&'a Value> {
     let mut modes = response
@@ -533,22 +664,23 @@ async fn confirm_start_mode(
     native_id: &str,
     initial: &Value,
     updates: &mut broadcast::Receiver<Arc<Value>>,
+    start_mode: &str,
 ) -> Result<()> {
     let delayed;
     let mode = if let Some(mode) = select_option(initial, "mode") {
         mode
     } else if let Some(legacy) = initial.get("modes").filter(|legacy| {
-        legacy["currentModeId"] == START_MODE
+        legacy["currentModeId"] == start_mode
             || legacy["availableModes"]
                 .as_array()
-                .is_some_and(|modes| modes.iter().any(|mode| mode["id"] == START_MODE))
+                .is_some_and(|modes| modes.iter().any(|mode| mode["id"] == start_mode))
     }) {
-        if legacy["currentModeId"] != START_MODE {
+        if legacy["currentModeId"] != start_mode {
             // ACP v1 confirms session/set_mode with a successful empty result.
             let result = acp
                 .request(
                     "session/set_mode",
-                    json!({"sessionId":native_id,"modeId":START_MODE}),
+                    json!({"sessionId":native_id,"modeId":start_mode}),
                     START,
                 )
                 .await?;
@@ -576,7 +708,9 @@ async fn confirm_start_mode(
         .context("Native ACP mode options did not arrive")??;
         &delayed
     };
-    confirm_selection(acp, native_id, mode, "mode", START_MODE).await
+    confirm_selection(acp, native_id, mode, "mode", start_mode)
+        .await
+        .map(drop)
 }
 
 fn offered_values(option: &Value) -> impl Iterator<Item = &str> {
@@ -620,9 +754,9 @@ async fn confirm_selection(
     option: &Value,
     category: &str,
     value: &str,
-) -> Result<()> {
+) -> Result<Option<Value>> {
     if option["currentValue"] == value {
-        return Ok(());
+        return Ok(None);
     }
     let id = config_id(option).context("Native ACP select option has no config ID")?;
     ensure!(
@@ -642,7 +776,7 @@ async fn confirm_selection(
         }),
         "Native ACP did not confirm the required startup selection"
     );
-    Ok(())
+    Ok(Some(accepted))
 }
 
 pub(crate) fn string<'a>(input: &'a Value, key: &str) -> Result<&'a str> {
@@ -1116,6 +1250,15 @@ mod tests {
             include_str!(
                 "../../../../app/packages/chat-runtime/src/db/drizzle/0004_session_agent_config.sql"
             ),
+            include_str!(
+                "../../../../app/packages/chat-runtime/src/db/drizzle/0002_chat_selections.sql"
+            ),
+            include_str!(
+                "../../../../app/packages/chat-runtime/src/db/drizzle/0005_chat_sync_state.sql"
+            ),
+            include_str!(
+                "../../../../app/packages/chat-runtime/src/db/drizzle/0006_session_agent_profile.sql"
+            ),
         ] {
             chat.execute_batch(migration).unwrap();
         }
@@ -1304,6 +1447,7 @@ chunk; done_turn"#
             cwd: std::path::Path::new("/fixture/worktree"),
             root: "/fixture/repo",
             app_home: Some("/fixture/app"),
+            terminal: Some("fixture-terminal"),
             organization: Some("fixture-org"),
             node_env: Some("development"),
         };
@@ -1339,6 +1483,7 @@ chunk; done_turn"#
                 "COLORFGBG=15;0",
                 "TERM_THEME=dark",
                 "PWD=/fixture/worktree",
+                "ORGANON_TERMINAL_ID=fixture-terminal",
                 "ORGANON_WORKSPACE_ID=workspace",
                 "ORGANON_WORKSPACE_PATH=/fixture/worktree",
                 "ORGANON_ROOT_PATH=/fixture/repo",

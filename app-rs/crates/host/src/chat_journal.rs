@@ -259,13 +259,25 @@ impl ChatJournal {
             .collect()
     }
 
+    /// `SelectionMemory.get`: the picks a new chat under `scope` starts from.
+    pub(crate) fn remembered(&self, scope: &str) -> Result<Vec<(String, String)>> {
+        let mut rows = self
+            .0
+            .prepare("select category, value from chat_selections where harness = ?1")?;
+        let picks = rows
+            .query_map([scope], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(picks)
+    }
+
     pub(crate) fn create_ready(
         &mut self,
         scope: &str,
         command_id: &str,
         now: i64,
         native_id: String,
-        agent_config_id: Option<String>,
+        start: crate::native_chat::Start,
+        selection_scope: &str,
     ) -> Result<Session> {
         let harness = "agy-acp";
         ensure!(
@@ -290,11 +302,18 @@ impl ChatJournal {
             "Native create no longer has a pending receipt"
         );
         tx.execute(
-            "insert into chat_sessions_local (session_id,scope_id,harness,epoch,status,updated_at,closed_at,harness_session_id,agent_config_id) values (?1,?2,?3,?4,'idle',?5,null,?6,?7)",
-            params![session.id, scope, harness, session.epoch, now, native_id, agent_config_id],
+            "insert into chat_sessions_local (session_id,scope_id,harness,epoch,status,updated_at,closed_at,harness_session_id,agent_config_id,agent_profile_id) values (?1,?2,?3,?4,'idle',?5,null,?6,?7,?8)",
+            params![session.id, scope, harness, session.epoch, now, native_id, start.agent_config_id, start.agent_profile_id],
         )?;
         let row =
             chat_db::read_session_row(&tx, &session.id)?.context("missing new chat session")?;
+        for (category, value) in start.remembered_picks() {
+            tx.execute(
+                "insert into chat_selections (harness, category, value, updated_at) values (?1, ?2, ?3, ?4)
+                 on conflict (harness, category) do update set value = excluded.value, updated_at = excluded.updated_at",
+                params![selection_scope, category, value, now],
+            )?;
+        }
         append_events(tx, &row, now, vec![session_event(&row)])?;
         Ok(session)
     }

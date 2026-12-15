@@ -291,26 +291,10 @@ async fn native_trpc(
         && name == "createSession"
         && input["harness"] == "agy-acp"
         && input["workspaceId"] == native.workspace
-        && input.as_object().is_some_and(|fields| {
-            fields.keys().all(|key| {
-                matches!(
-                    key.as_str(),
-                    "commandId" | "workspaceId" | "harness" | "agentConfigId"
-                )
-            }) && fields
-                .get("agentConfigId")
-                .is_none_or(|id| id.as_str().is_some_and(|id| !id.is_empty()))
-        })
+        && let Some(start) = crate::native_chat::Start::parse(input)
     {
         match command_id(input) {
-            Ok(id) => match native
-                .clone()
-                .create(
-                    id.to_owned(),
-                    input["agentConfigId"].as_str().map(str::to_owned),
-                )
-                .await
-            {
+            Ok(id) => match native.clone().create(id.to_owned(), start).await {
                 Ok(result) => result.map(Ok),
                 Err(_) => Some(Err(anyhow::anyhow!(
                     "Native create ownership could not be confirmed"
