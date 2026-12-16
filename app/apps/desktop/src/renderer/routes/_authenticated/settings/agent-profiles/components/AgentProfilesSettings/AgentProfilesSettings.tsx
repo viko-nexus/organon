@@ -22,8 +22,7 @@ import {
 	useAgentProfiles,
 } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-
-const DEFAULT_ID = "default";
+import { DEFAULT_AGENT_ID } from "renderer/routes/_authenticated/utils/agentBackupOrder";
 
 /** Settings › Agents (D-93): the agents on the left, the selected one's settings on the right. */
 export function AgentProfilesSettings() {
@@ -121,7 +120,7 @@ export function AgentProfilesSettings() {
 							)
 						}
 						onDelete={
-							selected.id === DEFAULT_ID
+							selected.id === DEFAULT_AGENT_ID
 								? undefined
 								: () => setDeleting(selected)
 						}

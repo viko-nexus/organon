@@ -49,5 +49,12 @@ export function useAgentProfiles(hostUrl: string | null) {
 		mutationFn: (id: string) => client().delete.mutate({ id }),
 		onSuccess: refresh,
 	});
-	return { list, create, update, remove };
+	const { mutate: seedDefault } = useMutation({
+		mutationFn: (backupModels: AgentProfile["backupModels"]) =>
+			client().seedDefault.mutate({ backupModels }),
+		onSuccess: refresh,
+		onError: (error) =>
+			console.warn("[agent-profiles] could not seed the default agent", error),
+	});
+	return { list, create, update, remove, seedDefault };
 }

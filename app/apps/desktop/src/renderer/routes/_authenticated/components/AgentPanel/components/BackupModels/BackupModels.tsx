@@ -15,12 +15,10 @@ import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProv
 import {
 	backupItemFromKey,
 	backupItemKey,
+	MAX_BACKUPS,
 } from "renderer/routes/_authenticated/utils/agentBackupOrder";
 
 type Backups = NonNullable<AgentProfile["backupModels"]>;
-
-// OpenBot's limit (agent_profiles.rs BACKUP_MAX).
-const MAX = 8;
 
 /**
  * OpenBot's Backup models: where this agent's chats go at a usage limit, in order, and whether
@@ -119,7 +117,7 @@ export function BackupModels({
 					))}
 				</ol>
 			)}
-			{keys.length < MAX && addable.length > 0 && (
+			{keys.length < MAX_BACKUPS && addable.length > 0 && (
 				<Select value="" onValueChange={(key) => save([...keys, key])}>
 					<SelectTrigger
 						aria-label={t({ message: "Add backup model" })}

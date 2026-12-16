@@ -1,6 +1,13 @@
 import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
+import { DEFAULT_CHAT_PROVIDER_FALLBACK } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 
-type BackupItem = NonNullable<AgentProfile["backupModels"]>["order"][number];
+type Backups = NonNullable<AgentProfile["backupModels"]>;
+type BackupItem = Backups["order"][number];
+
+/** The agent whose backups stand in for an agent, or a chat, that has none of its own. */
+export const DEFAULT_AGENT_ID = "default";
+/** OpenBot's limit (agent_profiles.rs BACKUP_MAX). */
+export const MAX_BACKUPS = 8;
 
 const NINE_ROUTER = "9router";
 /** The model of an entry that names none: the provider's own default. */
@@ -44,4 +51,49 @@ export function agentBackupKeys(
 ): string[] | null {
 	const order = backupModels?.order ?? [];
 	return order.length > 0 ? order.map(backupItemKey) : null;
+}
+
+/** The saved provider list as the default agent's backups. A list turned off moves no chat. */
+export function defaultBackups(
+	saved: {
+		enabled: boolean;
+		order: readonly string[];
+	} = DEFAULT_CHAT_PROVIDER_FALLBACK,
+): Backups {
+	const order = saved.enabled ? saved.order : [];
+	return {
+		automatic: true,
+		order: order.slice(0, MAX_BACKUPS).map(backupItemFromKey),
+	};
+}
+
+/**
+ * The backups a chat moves along, as the Rust host reads them (`backup_order`): its agent's own,
+ * else the default agent's. `base` is undefined while the default agent has none saved.
+ */
+export function chatBackups(
+	agents: readonly AgentProfile[] | undefined,
+	agentProfileId: string | undefined,
+): {
+	own: string[] | null;
+	base: { enabled: boolean; order: string[] } | undefined;
+	/** The chat waits for the person instead of moving alone. */
+	asks: boolean;
+} {
+	const find = (id: string) => agents?.find((agent) => agent.id === id);
+	const named = agentProfileId !== undefined ? find(agentProfileId) : undefined;
+	const own =
+		agentProfileId === DEFAULT_AGENT_ID
+			? null
+			: agentBackupKeys(named?.backupModels);
+	const shared = find(DEFAULT_AGENT_ID)?.backupModels;
+	const order = agentBackupKeys(shared);
+	return {
+		own,
+		base: shared ? { enabled: order !== null, order: order ?? [] } : undefined,
+		// An agent that is not read (loading, gone, host off) asks too.
+		asks:
+			(agentProfileId !== undefined && !named) ||
+			(own ? named?.backupModels : shared)?.automatic === false,
+	};
 }

@@ -24,6 +24,7 @@ import type {
 	ApprovalRequest,
 	BackgroundSubagentInput,
 	CancelTurnInput,
+	ChatMovedTo,
 	CloseSessionInput,
 	Cursor,
 	DiscoverSessionsResult,
@@ -261,6 +262,8 @@ export type GetSessionResult = {
 	live: boolean;
 	/** For a dead session, why it died, when the journal says. */
 	lastError?: string;
+	/** Set by the Rust host for a chat it moved to another provider. */
+	movedTo?: ChatMovedTo;
 };
 
 export type ResumeSessionInput = Omit<

@@ -13,6 +13,7 @@ import { PortForwardsProvider } from "renderer/routes/_authenticated/_dashboard/
 import { WorkspaceSidebarPanel } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceSidebarPanel";
 import { useHistoryNavigationShortcuts } from "renderer/routes/_authenticated/_dashboard/hooks/useHistoryNavigationShortcuts";
 import { useOpenNewWorkspaceInViewedProject } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewWorkspaceInViewedProject";
+import { useSeedDefaultBackups } from "renderer/routes/_authenticated/_dashboard/hooks/useSeedDefaultBackups";
 import { LaptopPanel } from "renderer/routes/_authenticated/components/LaptopPanel";
 import { useDevSeedV2Sidebar } from "renderer/routes/_authenticated/hooks/useDevSeedV2Sidebar";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
@@ -51,6 +52,7 @@ function DashboardLayout() {
 	const { workspaces: hostWorkspaces } = useHostWorkspaces();
 	const quickCreateWorkspace = useQuickCreateWorkspace();
 	useDevSeedV2Sidebar();
+	useSeedDefaultBackups();
 	useEffect(() => {
 		const stopWorkspaceSidebarSync = syncPersistedStoreAcrossWindows(
 			useWorkspaceSidebarStore,

@@ -35,6 +35,8 @@ export const createSessionInputSchema = z.object({
 			harnessSessionId: z.string().min(1),
 			/** The stopped chat this one takes over; a failed last turn carries over. */
 			replacesSessionId: z.string().min(1).optional(),
+			/** Run on the agent's default login, not on the one the stopped chat had. */
+			defaultAccount: z.boolean().optional(),
 		})
 		.optional(),
 	terminalId: z.string().min(1).optional(),

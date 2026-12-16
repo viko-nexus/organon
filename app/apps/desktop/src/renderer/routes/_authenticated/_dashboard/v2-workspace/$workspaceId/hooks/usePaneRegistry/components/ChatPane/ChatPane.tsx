@@ -23,6 +23,7 @@ import { MoveNotices } from "./components/MoveNotices";
 import { useOpenChatLink } from "./hooks/useOpenChatLink";
 import { useOpenChatPage } from "./hooks/useOpenChatPage";
 import { paneMoves, withMove } from "./utils/chatMoves";
+import { followedChatPaneData } from "./utils/followedChatPaneData";
 import {
 	pendingChatPrompts,
 	prependChatPrompts,
@@ -207,6 +208,15 @@ export function ChatPane({
 					lastMove: move,
 					moves: withMove(paneMoves(latest.current), move, Date.now()),
 				};
+				ctx.actions.updateData(latest.current);
+			}}
+			onMovedByHost={(to, move) => {
+				latest.current = followedChatPaneData(
+					latest.current,
+					to,
+					move,
+					Date.now(),
+				);
 				ctx.actions.updateData(latest.current);
 			}}
 			onOpenAgentChat={({
