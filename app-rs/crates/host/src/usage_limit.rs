@@ -14,7 +14,7 @@ pub(crate) const CONTINUE: &str = "Continue where you left off.";
 /// `isUsageLimitMessage`. Gemini words a per-minute 429 the same way but names its rate limit.
 pub(crate) fn is_limit_message(message: &str) -> bool {
     static LIMIT: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i)(?:usage|spend|spending|monthly|weekly|daily) limits? (?:reached|exceeded)|(?:reached|hit) your (?:[\w'-]+ ){0,4}(?:usage|spend|spending) limits?|hit your (?:usage )?limit|(?:quota|credits?) (?:exceeded|exhausted|depleted)|exceeded your current quota|insufficient[_ ](?:quota|credits)|credit balance is too low").expect("valid pattern")
+        Regex::new(r"(?i)(?:usage|spend|spending|monthly|weekly|daily) limits? (?:reached|exceeded)|(?:reached|hit) your (?:[\w'-]+ ){0,4}(?:usage|spend|spending) limits?|hit your (?:usage )?limit|(?:quota|credits?) (?:reached|exceeded|exhausted|depleted)|exceeded your current quota|insufficient[_ ](?:quota|credits)|credit balance is too low").expect("valid pattern")
     });
     static RATE: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"(?i)rate[-_ ]?limit").expect("valid pattern"));
@@ -38,9 +38,49 @@ pub(crate) fn refused_window(info: &Value) -> Option<Map<String, Value>> {
     Some(window)
 }
 
+/// Antigravity answers a prompt its quota refused as a finished turn, whose last line is
+/// `⚠ Individual quota reached. … Resets in 74h27m26s.` (seen in 1.5.31). Returns those words
+/// and the limit's fields.
+pub(crate) fn quota_notice(reply: &str, now: i64) -> Option<(String, Map<String, Value>)> {
+    static NOTICE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^⚠\u{fe0f}?\s*(.*\bquota reached\b.*\bResets in (?:(\d{1,3})d)?(?:(\d{1,4})h)?(?:(\d{1,4})m)?(?:(\d{1,5})s)?\.?)$").expect("valid pattern")
+    });
+    let found = NOTICE.captures(reply.trim_end().lines().next_back()?)?;
+    let seconds: i64 = [86_400, 3_600, 60, 1]
+        .iter()
+        .enumerate()
+        .filter_map(|(at, unit)| Some(found.get(at + 2)?.as_str().parse::<i64>().ok()? * unit))
+        .sum();
+    let mut limit = Map::new();
+    if seconds > 0 {
+        limit.insert("resetsAtMs".into(), json!(now + seconds * 1000));
+    }
+    Some((found[1].to_owned(), limit))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn antigravitys_quota_notice_is_a_limit_with_its_reset() {
+        let notice = "\n⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 74h27m26s.\n";
+        let (words, limit) = quota_notice(notice, 1_000).unwrap();
+        assert!(words.starts_with("Individual quota reached.") && is_limit_message(&words));
+        assert_eq!(
+            Value::Object(limit),
+            json!({"resetsAtMs":1_000 + (74 * 3600 + 27 * 60 + 26) * 1000})
+        );
+        // The quota can end in the middle of the work, after other text.
+        assert!(quota_notice(&format!("Reading the file.{notice}"), 0).is_some());
+        for reply in [
+            "The log says: ⚠ Individual quota reached. Resets in 1h.",
+            "⚠ Individual quota reached. Resets in 1h.\nThat line is what the CLI prints.",
+            "",
+        ] {
+            assert!(quota_notice(reply, 0).is_none(), "{reply}");
+        }
+    }
 
     #[test]
     fn a_usage_refusal_is_told_from_a_rate_limit() {

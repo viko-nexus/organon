@@ -2584,7 +2584,14 @@ async fn drive_turn(
                             notice = Some("The agent declined to continue.".to_owned());
                         }
                         usage = stream.usage(&v);
-                        Ok(if stopped {TextTurnOutcome::Interrupted} else {TextTurnOutcome::Completed})
+                        let refused = crate::usage_limit::quota_notice(&stream.reply, now())
+                            .filter(|_| !stopped && stream.kind == "agent_message");
+                        if let Some((words, limit)) = refused {
+                            stream.refused = Some(limit);
+                            Err(anyhow::anyhow!(words))
+                        } else {
+                            Ok(if stopped {TextTurnOutcome::Interrupted} else {TextTurnOutcome::Completed})
+                        }
                     }
                     Err(e) => Err(e),
                 };

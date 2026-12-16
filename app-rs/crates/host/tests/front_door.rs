@@ -3515,6 +3515,24 @@ async fn real_opencode_remembers_its_conversation_after_a_restart() {
     .await;
 }
 
+/// On this Mac's Google account, never the API key: an API-key run makes `agy acp` keep to the key
+/// until a client signs in with `oauth-personal` again.
+#[tokio::test]
+#[ignore = "live test: requires TEST_AGY_BIN, a signed-in agy and subscription quota"]
+async fn real_antigravity_remembers_its_conversation_after_a_restart() {
+    let command = std::env::var_os("TEST_AGY_BIN").expect("set TEST_AGY_BIN to agy");
+    remembers_after_a_restart(
+        organon_next_host::NativeAgent {
+            harness: "agy-acp".into(),
+            command: command.into(),
+            args: vec!["acp".into()],
+            translator: None,
+        },
+        Some("gemini-4-hydrogen"),
+    )
+    .await;
+}
+
 /// Claude and Codex, on the logins of this Mac: two short prompts each. `TEST_TRANSLATOR_NODE`
 /// and `TEST_TRANSLATOR_MODULES` are what the desktop passes, such as the installed app's own
 /// binary and its `app.asar/node_modules`.
@@ -3906,6 +3924,8 @@ while read -r line; do
       update '{"sessionUpdate":"available_commands_update","availableCommands":[{"name":"plan","description":"Plan first","input":{"hint":"what"}},{"name":" "}]}' ;;
     *broken*) fail 'fetch failed' ;;
     *declined*) reply '{"stopReason":"refusal"}' ;;
+    *agyquota*) update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"\n⚠ Individual quota reached. Please upgrade. Resets in 74h27m26s.\n"}}'
+      reply '{"stopReason":"end_turn"}' ;;
     *limited*) update '{"sessionUpdate":"usage_update","used":50,"size":200,"cost":{"amount":0.5,"currency":"USD"},"_meta":{"_claude/model":"opus","_claude/rateLimit":{"status":"rejected","resetsAt":1000,"rateLimitType":"five_hour"}}}'
       sleep 0.3; fail 'refused' ;;
     *'"method":"session/prompt"'*)
@@ -4136,6 +4156,18 @@ done
     let stored = client.get(url).bearer_auth("s3cret").send().await.unwrap();
     let stored: Value = serde_json::from_str(&stored.text().await.unwrap()).unwrap();
     assert_eq!(stored["result"]["data"]["live"], true);
+    // Antigravity ends a refused turn as if it had answered.
+    prompt(14, "agyquota").await;
+    wait!(turns("failed").len() == 5);
+    let refused = turns("failed")[4]["error"].clone();
+    assert_eq!(refused["kind"], "usage_limit");
+    assert!(
+        refused["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("Individual quota")
+    );
+    assert!(state()["usageLimit"]["resetsAtMs"].is_i64());
     call("closeSession", json!({"sessionId":id})).await;
     wait!(
         reported
