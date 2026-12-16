@@ -16,7 +16,10 @@ use super::{
 };
 use crate::{
     chat_journal::CreateReceipt,
-    procedures::{agent_configs, agent_profiles},
+    procedures::{
+        agent_configs::{self, NINE_ROUTER},
+        agent_profiles,
+    },
     turn_failure::TurnError,
 };
 
@@ -29,7 +32,6 @@ const HANDOFF_MAX: usize = 36_000;
 /// host-service asks each provider for its usage when its last reading is 5 minutes old.
 const QUOTA: Duration = Duration::from_secs(30);
 const NODE_CHAT: Duration = Duration::from_secs(60);
-const NINE_ROUTER: &str = "9router";
 const SYSTEM_LOGIN: &str = "system-login";
 
 /// Why a chat leaves its provider.
@@ -327,7 +329,7 @@ impl NativeChat {
         let (like, title) = self.start_like(&leaving.session).await?;
         let logins = self.logins().await;
         let targets = if leaving.why == Why::Back {
-            match self.way_back(&like, &logins) {
+            match self.way_back(&leaving.key, &like, &logins) {
                 Some(target) => vec![target],
                 None => return Ok(Left::Stays(None)),
             }
@@ -377,7 +379,7 @@ impl NativeChat {
     }
 
     /// The provider the chat left, when its hold is over and its usage says the same.
-    fn way_back(&self, like: &Start, logins: &[Login]) -> Option<Target> {
+    fn way_back(&self, from: &str, like: &Start, logins: &[Login]) -> Option<Target> {
         let home = like.home.as_ref()?;
         let key = home["key"].as_str()?;
         let closed = logins
@@ -395,8 +397,8 @@ impl NativeChat {
             home: None,
             ..like.clone()
         };
-        // What the person picked meanwhile stays on another login of the same agent.
-        if start.harness != like.harness {
+        // What the person picked meanwhile stays on another login of the same provider.
+        if provider_of(from) != provider_of(key) {
             start.model = text("model");
             start.effort = text("effort");
             start.fast = text("fast");
@@ -453,7 +455,9 @@ impl NativeChat {
             .filter(|backup| {
                 !tried.iter().any(|tried| same(tried, &backup.key)) && !self.held(&backup.key)
             })
-            .filter_map(|backup| self.target(backup, like, home, &tried, configs.as_slice()))
+            .filter_map(|backup| {
+                self.target(backup, &leaving.key, like, home, &tried, configs.as_slice())
+            })
             // An agent with rules does not run where they cannot be kept.
             .filter(|target| {
                 rules.is_none()
@@ -466,6 +470,7 @@ impl NativeChat {
     fn target(
         &self,
         backup: Backup,
+        from: &str,
         like: &Start,
         home: &Value,
         tried: &[String],
@@ -484,8 +489,8 @@ impl NativeChat {
             tried: tried.to_vec(),
             ..like.clone()
         };
-        // Another login of the same agent keeps the chat's settings.
-        if router || harness != like.harness {
+        // Another login of the same provider keeps the chat's settings.
+        if provider_of(from) != provider {
             // Never more access than the chat being left.
             let full = unrestricted(like.mode.as_deref());
             start.mode = (!full).then(|| AGENT_DEFAULT_MODE.to_owned());
@@ -493,7 +498,7 @@ impl NativeChat {
             start.effort = backup.effort.clone();
             start.fast = None;
         }
-        let node = router || !self.serves(&json!(harness), false);
+        let node = !self.serves(&json!(harness), false) || router && !self.takes_gateways();
         start.harness = harness;
         Some(Target {
             backup,
@@ -523,8 +528,9 @@ impl NativeChat {
         } else {
             // The chat it goes on from closes, so it may go one over.
             self.check_room(MAX_SESSIONS + 1).await?;
-            if target.start.harness == like.harness {
-                // Every login reads the same conversations (`session-share.ts`).
+            if provider_of(&target.backup.key) == provider_of(&leaving.key) {
+                // Every login reads the same conversations (`session-share.ts`). A gateway's are
+                // not Claude's to open: the models behind it sign their thinking differently.
                 let live = self.sessions.lock().await;
                 target.start.resume = live.get(&leaving.session).map(|live| Resume {
                     native_id: live.native_id.clone(),
@@ -856,6 +862,7 @@ mod tests {
     fn the_way_back_keeps_the_login_and_never_gives_back_access() {
         let agents = vec![NativeAgent {
             harness: "claude-acp".into(),
+            gateways: false,
             command: "claude".into(),
             args: vec![],
             translator: None,
@@ -871,16 +878,20 @@ mod tests {
             ),
             ..Start::default()
         };
-        let back = |like: &Start| native.way_back(like, &[]).unwrap().start;
-        let same_agent = back(&like("claude-acp", "plan"));
+        let back = |from: &str, like: &Start| native.way_back(from, like, &[]).unwrap().start;
+        let same_agent = back("claude:/work", &like("claude-acp", "plan"));
         assert_eq!(same_agent.account.as_deref(), Some(""));
         assert_eq!(same_agent.mode.as_deref(), Some("plan"));
         assert_eq!(same_agent.model.as_deref(), Some("picked"));
-        let lowered = back(&like("agy-acp", "accept-edits"));
+        let lowered = back("agy", &like("agy-acp", "accept-edits"));
         assert_eq!(lowered.mode.as_deref(), Some(AGENT_DEFAULT_MODE));
         assert_eq!(lowered.model.as_deref(), Some("opus"));
         let spent = [login("claude:", "ok", 100)];
-        assert!(native.way_back(&like("agy-acp", "x"), &spent).is_none());
+        assert!(
+            native
+                .way_back("agy", &like("agy-acp", "x"), &spent)
+                .is_none()
+        );
     }
 
     #[test]

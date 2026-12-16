@@ -2348,6 +2348,7 @@ done
     let agents = vec![
         NativeAgent {
             harness: "codex-acp".into(),
+            gateways: false,
             command: "/fixture/bin/codex".into(),
             args: vec![],
             translator: Some(Translator {
@@ -2357,6 +2358,7 @@ done
         },
         NativeAgent {
             harness: "agy-acp".into(),
+            gateways: false,
             command: "/bin/sh".into(),
             args: vec![script.display().to_string()],
             translator: None,
@@ -3741,6 +3743,7 @@ read -r _ || true
 "#;
     let agents = vec![NativeAgent {
         harness: "opencode-acp".into(),
+        gateways: false,
         command: "/bin/sh".into(),
         args: vec!["-c".into(), script.into(), "opencode".into(), "acp".into()],
         translator: None,
@@ -3871,6 +3874,7 @@ async fn real_opencode_turns_approval_and_cancel_through_native_routes() {
     );
     let agents = vec![NativeAgent {
         harness: "opencode-acp".into(),
+        gateways: false,
         command,
         args: vec!["acp".into()],
         translator: None,
@@ -4723,6 +4727,7 @@ async fn real_opencode_remembers_its_conversation_after_a_restart() {
     remembers_after_a_restart(
         organon_next_host::NativeAgent {
             harness: "opencode-acp".into(),
+            gateways: false,
             command: command.into(),
             args: vec!["acp".into()],
             translator: None,
@@ -4741,6 +4746,7 @@ async fn real_antigravity_remembers_its_conversation_after_a_restart() {
     remembers_after_a_restart(
         organon_next_host::NativeAgent {
             harness: "agy-acp".into(),
+            gateways: false,
             command: command.into(),
             args: vec!["acp".into()],
             translator: None,
@@ -5053,6 +5059,7 @@ done
     );
     let agent = |harness: &str, cli: &str| NativeAgent {
         harness: harness.into(),
+        gateways: false,
         command: cli.into(),
         args: vec![],
         translator: Some(Translator {
@@ -5612,6 +5619,7 @@ if [ -e slow ]; then sleep 1; fi
 "#;
     let agent = || NativeAgent {
         harness: "opencode-acp".into(),
+        gateways: false,
         command: "/bin/sh".into(),
         args: vec!["-c".into(), script.into()],
         translator: None,
@@ -5870,6 +5878,7 @@ async fn native_chats_move_along_their_backups_and_back() {
     );
     let agent = |harness: &str, name: &str| NativeAgent {
         harness: harness.into(),
+        gateways: false,
         command: "/bin/sh".into(),
         args: vec!["-c".into(), MOVING_AGENT.into(), "sh".into(), name.into()],
         translator: None,
@@ -6128,4 +6137,264 @@ async fn native_chats_move_along_their_backups_and_back() {
     .await;
     prompt(&asks, 11, "go on").await;
     wait!(says(&asks, "pong from agy"));
+}
+
+/// Claude on its own login or on the gateway its environment names: each fails on the words that
+/// name it, says where it runs, and only the gateway offers the gateway's model.
+const GATEWAY_AGENT: &str = r#"
+reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$1"; }
+update() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"'"$where-native"'","update":%s}}\n' "$1"; }
+where=claude
+[ -z "${ANTHROPIC_BASE_URL-}" ] || where=router
+env > "$where-env"
+options='"configOptions":[{"id":"model","category":"model","type":"select","currentValue":"CURRENT","options":[{"value":"default"},{"value":"cx/gpt-codex","name":"cx/gpt-codex"}]}]'
+while read -r line; do
+  printf '%s %s\n' "$where" "$line" >> gateway-log
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  last=$(printf '%s' "$line" | sed 's/.*"text":"//')
+  case "$line" in
+    *'"method":"initialize"'*) reply '{"protocolVersion":1,"agentCapabilities":{"loadSession":true}}' ;;
+    *'"method":"session/new"'*) reply '{"sessionId":"'"$where-native"'","modes":{"currentModeId":"auto","availableModes":[{"id":"auto"},{"id":"bypassPermissions"}]},'"$(printf '%s' "$options" | sed s/CURRENT/default/)"'}' ;;
+    *'"method":"session/set_config_option"'*) reply "{$(printf '%s' "$options" | sed s,CURRENT,cx/gpt-codex,)}" ;;
+    *'"method":"session/prompt"'*)
+      case "$last" in
+        *"limit $where "*)
+          update '{"sessionUpdate":"usage_update","used":1,"size":2,"_meta":{"_claude/rateLimit":{"status":"rejected","resetsAt":'"$(cat resets-at)"',"rateLimitType":"five_hour"}}}'
+          sleep 0.2
+          printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32603,"message":"refused"}}\n' "$id" ;;
+        *) update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"pong from '"$where"'"}}'
+          reply '{"stopReason":"end_turn"}' ;;
+      esac ;;
+    *) reply '{}' ;;
+  esac
+done
+"#;
+
+#[tokio::test]
+async fn claude_chats_run_on_a_gateway_once_the_owner_turns_it_on() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let gateway = spawn(Router::new().route(
+        "/v1/models",
+        get(|| async { axum::Json(json!({"data":[{"id":"codex"}]})) }),
+    ))
+    .await;
+    let host_db = rusqlite::Connection::open(&db).unwrap();
+    for part in [
+        include_str!("../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"),
+        "create table host_agent_configs (id text primary key, preset_id text not null, icon_id text,
+           label text not null, command text not null, args_json text not null default '[]',
+           prompt_transport text not null default 'argv', prompt_args_json text not null default '[]',
+           resume_args_json text not null default '[]', fork_args_json text not null default '[]',
+           env_json text not null default '{}', display_order integer not null default 0,
+           parent_id text, role_key text);",
+    ] {
+        host_db.execute_batch(part).unwrap();
+    }
+    let on_gateway = json!({"ANTHROPIC_BASE_URL":format!("http://{gateway}"),
+        "ANTHROPIC_AUTH_TOKEN":"sk-router"});
+    for (id, label, env) in [
+        ("claude", "Claude", json!({})),
+        ("router", "9Router", on_gateway.clone()),
+        ("custom", "My provider", on_gateway),
+    ] {
+        host_db
+            .execute(
+                "insert into host_agent_configs (id, preset_id, label, command, env_json) values (?1, 'claude', ?2, 'claude', ?3)",
+                [id, label, &env.to_string()],
+            )
+            .unwrap();
+    }
+    let agent = json!({"id":"default","name":"Default","backupModels":{"automatic":true,
+        "order":[{"provider":"9router","model":"codex"}]}});
+    host_db
+        .execute(
+            "insert into agent_profiles values ('default', 0, ?1, 0)",
+            [agent.to_string()],
+        )
+        .unwrap();
+    let original = spawn(Router::new().fallback(|request: Request| async move {
+        let data = match request.uri().path() {
+            "/trpc/usage.quota" => json!({"json":[{"agent":"claude","selection":null,
+                "status":"ok","isDefault":true,"windows":[]}]}),
+            "/chat-v3/trpc/createSession" => json!({"sessionId":"node-chat","epoch":"e"}),
+            _ => json!({}),
+        };
+        axum::Json(json!({"result":{"data":data}}))
+    }))
+    .await;
+    let serve = |gateways: bool| {
+        let door = FrontDoor::new(
+            format!("http://{original}"),
+            "s3cret".into(),
+            Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+            vec![],
+        );
+        let agent = NativeAgent {
+            harness: "claude-acp".into(),
+            gateways,
+            command: "/bin/sh".into(),
+            args: vec!["-c".into(), GATEWAY_AGENT.into()],
+            translator: None,
+        };
+        spawn(router_with_native_agents(door, vec![agent], None))
+    };
+    let (off, on) = (serve(false).await, serve(true).await);
+    let client = reqwest::Client::new();
+    let call = |host: &str, name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{body}");
+            serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+        }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let prompt = |id: &str, n: u32, text: &str| {
+        call(
+            &on,
+            "prompt",
+            json!({"sessionId":id,"commandId":command(n),"clientId":format!("c-{n}"),
+                "content":[{"type":"text","text":text}]}),
+        )
+    };
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let find = |id: &str, pick: &dyn Fn(&Value) -> Option<Value>| {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .find_map(|text| pick(&serde_json::from_str(&text.unwrap()).unwrap()))
+    };
+    let wait = async |id: &str, pick: &dyn Fn(&Value) -> Option<Value>| {
+        for _ in 0..200 {
+            if let Some(found) = find(id, pick) {
+                return found;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+        }
+        panic!(
+            "{id}: {}",
+            std::fs::read_to_string(cwd.join("gateway-log")).unwrap()
+        );
+    };
+    let moved = |event: &Value| {
+        event["session"]
+            .get("movedTo")
+            .filter(|to| to.is_object())
+            .cloned()
+    };
+    let says = |words: &'static str| {
+        move |event: &Value| {
+            (event["item"]["text"] == words && !event["item"]["completedAtMs"].is_null())
+                .then(|| event.clone())
+        }
+    };
+    let resets_in = |seconds: i64| {
+        let now = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() as i64;
+        std::fs::write(cwd.join("resets-at"), (now + seconds).to_string()).unwrap();
+    };
+    let create = |host: &str, n: u32, config: &str| {
+        call(
+            host,
+            "createSession",
+            json!({"harness":"claude-acp","workspaceId":"fixture","agentConfigId":config,"commandId":command(n)}),
+        )
+    };
+
+    // Until the owner turns it on, a chat on a gateway is Node's; Claude's own are not.
+    assert_eq!(create(&off, 1, "router").await["sessionId"], "node-chat");
+    assert_eq!(create(&off, 2, "custom").await["sessionId"], "node-chat");
+    assert!(!cwd.join("router-env").exists());
+
+    // The limit on Claude's login moves the chat to 9Router, which is told the conversation: its
+    // models cannot open Claude's.
+    let first = create(&on, 3, "claude").await["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    resets_in(4);
+    prompt(&first, 4, "limit claude now").await;
+    let to = wait(&first, &moved).await;
+    assert_eq!(
+        (
+            &to["key"],
+            &to["agent"],
+            &to["configId"],
+            &to["keepsHistory"]
+        ),
+        (
+            &json!("9router"),
+            &json!("claude"),
+            &json!("router"),
+            &json!(true)
+        )
+    );
+    let routed = to["sessionId"].as_str().unwrap().to_owned();
+    assert!(routed.starts_with("rust:"));
+    wait(&routed, &says("pong from router")).await;
+    let env = std::fs::read_to_string(cwd.join("router-env")).unwrap();
+    assert!(env.contains("CLAUDE_MODEL_CONFIG={\"availableModels\":[\"codex\"]}\n"));
+    assert!(env.contains("ANTHROPIC_AUTH_TOKEN=sk-router\n"));
+    let log = || std::fs::read_to_string(cwd.join("gateway-log")).unwrap();
+    let heard = |from: &str, words: &str| {
+        let log = log();
+        log.lines()
+            .any(|line| line.starts_with(from) && line.contains(words))
+    };
+    // The order says `codex`, 9Router's name for the family its one Codex model is of.
+    assert!(heard("router ", "\"value\":\"cx/gpt-codex\""));
+    assert!(heard("router ", "chat-session-context"));
+    assert!(!log().contains("session/load"));
+
+    // After the reset it goes back to Claude's login, which is told what 9Router said.
+    tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+    prompt(&routed, 5, "and now").await;
+    let to = wait(&routed, &moved).await;
+    assert_eq!(to["key"], "claude:");
+    let back = to["sessionId"].as_str().unwrap().to_owned();
+    wait(&back, &says("pong from claude")).await;
+    assert!(heard("claude ", "chat-session-context"));
+    assert!(!log().contains("session/load"));
+
+    // A custom provider's limit is not Claude's: its chat keeps its own name.
+    let custom = create(&on, 6, "custom").await["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    resets_in(3600);
+    prompt(&custom, 7, "limit router now").await;
+    let to = wait(&custom, &moved).await;
+    assert_eq!(
+        (&to["from"], &to["key"]),
+        (&json!("custom"), &json!("9router"))
+    );
+
+    // A name the gateway does not list leaves its default. Turned off again, this host still opens the gateway chats it has.
+    let unlisted = json!({"harness":"claude-acp","workspaceId":"fixture","agentConfigId":"router",
+        "modelId":"kimi","effortId":"high","commandId":command(8)});
+    let chat = call(&on, "createSession", unlisted).await["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    call(&on, "closeSession", json!({"sessionId":chat})).await;
+    let again = call(
+        &off,
+        "createSession",
+        json!({"harness":"claude-acp","workspaceId":"fixture","commandId":command(9),
+            "resume":{"harnessSessionId":"router-native","replacesSessionId":chat}}),
+    )
+    .await;
+    assert!(again["sessionId"].as_str().unwrap().starts_with("rust:"));
+    assert!(heard("router ", "session/load"));
 }

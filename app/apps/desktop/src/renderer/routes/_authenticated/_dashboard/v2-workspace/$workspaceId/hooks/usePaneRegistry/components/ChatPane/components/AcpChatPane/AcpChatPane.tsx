@@ -942,7 +942,10 @@ export function AcpChatPane({
 			const provider = key.split(":")[0] ?? key;
 			return (
 				providerList.find((entry) => entry.key === key)?.label ??
-				agentConfigs?.find((config) => config.presetId === provider)?.label ??
+				// A custom provider's key is its config's id.
+				agentConfigs?.find(
+					(config) => config.id === key || config.presetId === provider,
+				)?.label ??
 				provider
 			);
 		};
