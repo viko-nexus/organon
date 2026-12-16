@@ -1,5 +1,6 @@
-import { describe, expect, it, mock } from "bun:test";
-import { createRustHostChats } from "./rustHostChats";
+import { describe, expect, it, mock, test } from "bun:test";
+import { TerminalAgentStore } from "../terminal-agents";
+import { closeRustChats, createRustHostChats } from "./rustHostChats";
 
 function setup(status: number, answer: unknown) {
 	const fetchImpl = mock(async (_url: string, _init: RequestInit) =>
@@ -15,14 +16,14 @@ function setup(status: number, answer: unknown) {
 describe("createRustHostChats", () => {
 	it("sends a message through the front door with the host's secret", async () => {
 		const { chats, fetchImpl } = setup(200, {
-			result: { data: { json: { itemId: "i", queued: false } } },
+			result: { data: { json: { sessionId: "rust:2", itemId: "i" } } },
 		});
 		const message = {
 			workspaceId: "ws-1",
 			sessionId: "rust:1",
 			prompt: "Fix the heading",
 		};
-		await chats.send(message);
+		expect(await chats.send(message)).toMatchObject({ sessionId: "rust:2" });
 		const [url, init] = fetchImpl.mock.calls[0] ?? [];
 		expect(url).toBe("http://127.0.0.1:1/trpc/sessions.send");
 		expect(init?.method).toBe("POST");
@@ -75,4 +76,25 @@ describe("createRustHostChats", () => {
 			chats.send({ workspaceId: "ws-1", sessionId: "rust:1", prompt: "hi" }),
 		).rejects.toThrow("404");
 	});
+});
+
+test("a workspace that goes takes its own Rust chats with it", async () => {
+	const store = new TerminalAgentStore();
+	const id = (n: number) => `rust:3333333${n}-3333-4333-8333-333333333333`;
+	for (const [terminalId, workspaceId, chatSessionId] of [
+		["t1", "ws-1", id(1)],
+		["t2", "ws-2", id(2)],
+		["t3", "ws-1", "node-chat"],
+	] as const)
+		store.recordChatEvent({
+			terminalId,
+			workspaceId,
+			agentId: "claude",
+			chatSessionId,
+			eventType: "Stop",
+			occurredAt: 1,
+		});
+	const close = mock(async (_input: { sessionId: string }) => undefined);
+	await closeRustChats({ close }, store, "ws-1");
+	expect(close.mock.calls).toEqual([[{ sessionId: id(1) }]]);
 });

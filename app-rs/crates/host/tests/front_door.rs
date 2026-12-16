@@ -4549,6 +4549,13 @@ async fn a_stopped_node_chat_goes_on_in_rust() {
     assert!(open(7).await.1.contains(&id));
 }
 
+const AGENT_CONFIGS: &str = "create table host_agent_configs (id text primary key, preset_id text not null, icon_id text,
+           label text not null, command text not null, args_json text not null default '[]',
+           prompt_transport text not null default 'argv', prompt_args_json text not null default '[]',
+           resume_args_json text not null default '[]', fork_args_json text not null default '[]',
+           env_json text not null default '{}', display_order integer not null default 0,
+           parent_id text, role_key text);";
+
 /// host-service asks for the chats it starts itself, and starts those this host does not take.
 #[tokio::test]
 async fn host_service_creates_start_here() {
@@ -4559,6 +4566,10 @@ async fn host_service_creates_start_here() {
     std::fs::create_dir(&cwd).unwrap();
     std::fs::write(cwd.join("load-mode"), "ok").unwrap();
     register_chat_workspace(&db, &cwd);
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(AGENT_CONFIGS)
+        .unwrap();
     let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
         format!("http://{original}"),
@@ -4618,16 +4629,24 @@ async fn host_service_creates_start_here() {
     let resume = json!({"resume":{"harnessSessionId":"native"}});
     assert_eq!(create("s3cret", 8, resume.clone()).await.1, chat);
 
+    let mut other = resume.clone();
+    other["agentConfigId"] = json!("agy-work");
+    let (status, refused) = create("s3cret", 11, other).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+
     // Its configuration is gone: it reopens on the default account only when asked to.
-    let stopped = client
-        .post(format!("http://{host}/chat-v3/trpc/closeSession"))
-        .bearer_auth("s3cret")
-        .header("content-type", "application/json")
-        .body(json!({"sessionId":chat["sessionId"]}).to_string())
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(stopped.status(), StatusCode::OK);
+    let close = async |chat: &Value| {
+        let closed = client
+            .post(format!("http://{host}/chat-v3/trpc/closeSession"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(json!({"sessionId":chat["sessionId"]}).to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(closed.status(), StatusCode::OK);
+    };
+    close(&chat).await;
     rusqlite::Connection::open(dir.path().join("chat.db"))
         .unwrap()
         .execute(
@@ -4639,11 +4658,14 @@ async fn host_service_creates_start_here() {
     assert_eq!(status, StatusCode::CONFLICT);
     let why = refused["error"]["message"].as_str().unwrap();
     assert!(why.contains("configuration"), "{why}");
-    let mut default = resume;
+    let mut default = resume.clone();
     default["agentConfigId"] = Value::Null;
     let (status, again) = create("s3cret", 10, default).await;
     assert_eq!(status, StatusCode::OK, "{again}");
     assert_eq!(again["terminalId"], "t-10");
+    close(&again).await;
+    let (status, later) = create("s3cret", 12, resume).await;
+    assert_eq!(status, StatusCode::OK, "it stays on that account: {later}");
 }
 
 /// A chat a restart cut off is offered at launch and goes on from there, queue and all, and a
@@ -6449,12 +6471,7 @@ async fn claude_chats_run_on_a_gateway_once_the_owner_turns_it_on() {
     let host_db = rusqlite::Connection::open(&db).unwrap();
     for part in [
         include_str!("../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"),
-        "create table host_agent_configs (id text primary key, preset_id text not null, icon_id text,
-           label text not null, command text not null, args_json text not null default '[]',
-           prompt_transport text not null default 'argv', prompt_args_json text not null default '[]',
-           resume_args_json text not null default '[]', fork_args_json text not null default '[]',
-           env_json text not null default '{}', display_order integer not null default 0,
-           parent_id text, role_key text);",
+        AGENT_CONFIGS,
     ] {
         host_db.execute_batch(part).unwrap();
     }

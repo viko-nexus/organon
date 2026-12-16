@@ -38,8 +38,10 @@ impl Report {
         started: Value,
         mut events: broadcast::Receiver<Value>,
         mut end: oneshot::Receiver<()>,
+        told: oneshot::Sender<()>,
     ) {
         self.send(started).await;
+        let _ = told.send(());
         if !self.queued.is_empty() {
             // A resumed chat's queue, which no event of its own announces.
             let envelope = json!({"v":1,"sessionId":self.session,"ts":crate::native_chat::now(),
@@ -205,6 +207,7 @@ mod tests {
                 json!({"type":"started","sessionId":"rust:1"}),
                 receiver,
                 end,
+                oneshot::channel().0,
             )
             .await;
         let sent: Vec<Value> = seen

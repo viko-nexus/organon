@@ -598,6 +598,9 @@ mid-turn.
      front door first and starts the chat in Node only when that declines. A later run goes on in
      the Rust chat while it runs. `sessions.get`, `read`, `list`, `resume` and `panes.newTab` answer
      for Rust chats. Covered by fixture tests.
+     - Archiving a workspace, and `panes close` in the CLI, now stop its Rust chats too.
+     - The independent review found that a chat reopened under another account went back to the old
+       one at its next reopen; fixed before merge, with the gaps in closing above.
    - [ ] A real `organon sessions create` and an automation run, in the installed app.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
@@ -617,13 +620,16 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Runs Gemini CLI chats | Deferred in step 3 |
 | Opens a provider conversation no chat here holds (`sessions import`) | To build: Rust opens it, as it reopens its own |
 | Answers `sessions.get`, `read`, `list`, `resume` and `panes.newTab`, for Rust chats too since [#357](https://github.com/viko-nexus/organon/pull/357) | To build in Rust; today from the `chat.db` both hosts share |
-| Closes a chat with its pane (`panes close` in the CLI), Node's chats only | To build: send the close through the front door |
 | Opens chats it made before the switch | Rust takes over Claude's ([#356](https://github.com/viko-nexus/organon/pull/356)); the others follow with their agent's name on the switch |
 | Sidebar status and notifications, turn snapshots and Undo, memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
 | Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
 
-Also open, not tied to Node: at most eight Rust chats run at once. The next new one goes to Node,
-and a stopped one does not reopen until another rests or closes.
+Also open, not tied to Node:
+
+- At most eight Rust chats run at once. The next new one goes to Node, and a stopped one does not
+  reopen until another rests or closes.
+- New Rust chats start one after another, and the caller waits for the agent. An automation gives up
+  after 90 seconds, so many at the same minute could report a failure although the chat runs.
 
 ## Step 3 execution order
 

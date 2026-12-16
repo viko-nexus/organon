@@ -51,7 +51,7 @@ describe("sendToAgent", () => {
 
 	it("sends through the Rust host when that runs the chat", async () => {
 		const sessionId = "rust:00000001-1234-4234-8234-123456789abc";
-		const rustSend = mock(async (_message: unknown) => undefined);
+		const rustSend = mock(async (_message: unknown) => ({ sessionId: "rust" }));
 		const { prompt, send } = setup();
 		const rust = {
 			terminalAgentStore: {

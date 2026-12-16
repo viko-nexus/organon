@@ -17,7 +17,7 @@ type ChatTarget = {
 };
 
 /** Prompts a chat in the host that runs it. */
-export async function promptChat(
+async function promptChat(
 	chat: ChatRuntime,
 	rustChats: RustHostChats | undefined,
 	input: PromptInput,

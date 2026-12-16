@@ -9,7 +9,7 @@ import type { HostServiceContext } from "../../../types";
 import { chatContinuationTarget, chatLaunchTarget } from "../agents/agents";
 import { seedDefaultsIfEmpty } from "../settings/agent-configs";
 import { seedAgentFolderTrust } from "../workspace-creation/shared/seed-agent-trust";
-import { createChatSession, promptChat } from "./create-chat-session";
+import { createChatSession } from "./create-chat-session";
 import { sessionsClientId } from "./utils/sessionsClientId";
 
 export const createChatSessionSchema = z
@@ -180,16 +180,25 @@ export async function createChatSessionInWorkspace(
 			previous.session.harness === target.harness &&
 			continued?.chatSessionId === input.continueSessionId
 		) {
-			if (input.prompt.trim())
-				await promptChat(chat, ctx.runtime.rustChats, {
+			let sessionId = input.continueSessionId;
+			const rustChats = isRustSession(sessionId) && ctx.runtime.rustChats;
+			if (rustChats && input.prompt.trim())
+				({ sessionId } = await rustChats.send({
+					workspaceId: input.workspaceId,
+					sessionId,
+					prompt: input.prompt,
 					commandId,
-					sessionId: input.continueSessionId,
+				}));
+			else if (input.prompt.trim())
+				chat.commands.prompt({
+					commandId,
+					sessionId,
 					clientId: sessionsClientId(commandId),
 					content: [{ type: "text", text: input.prompt }],
 				});
 			return {
 				kind: "chat",
-				sessionId: input.continueSessionId,
+				sessionId,
 				terminalId: terminalId ?? input.continueSessionId,
 				label: target.label,
 			};

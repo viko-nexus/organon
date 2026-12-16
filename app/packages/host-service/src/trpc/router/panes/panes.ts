@@ -1,4 +1,5 @@
 import { presetForAcpHarness } from "@organon/chat/core";
+import { isRustSession } from "@organon/chat-runtime";
 import {
 	allLayoutTabs,
 	PANE_AREAS,
@@ -80,7 +81,10 @@ function chatTabTarget(
 	}
 	return {
 		sessionId,
-		terminalId: runningTerminal(ctx, chat, sessionId) ?? sessionId,
+		terminalId:
+			runningTerminal(ctx, chat, sessionId) ??
+			// The front door refuses other calls that name a Rust chat's ID, as a terminal too.
+			(isRustSession(sessionId) ? crypto.randomUUID() : sessionId),
 		agentId,
 	};
 }

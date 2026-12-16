@@ -130,7 +130,8 @@ test("the launch prompt covers the chats both hosts cut off", async () => {
 	ctx.runtime.rustChats = {
 		create: async () => null,
 		prompt: async () => undefined,
-		send: async () => undefined,
+		send: async ({ sessionId }) => ({ sessionId }),
+		close: async () => undefined,
 		cutOff: async () => {
 			if (!reachable) throw new Error("connection refused");
 			return [there];
@@ -152,11 +153,13 @@ describe("chats the Rust host runs", () => {
 	const RUST = "rust:33333333-3333-4333-8333-333333333333";
 	let creates: object[];
 	let prompts: object[];
+	let sends: object[];
 	const input = { workspaceId: WORKSPACE, sessionId: RUST };
 
 	beforeEach(() => {
 		creates = [];
 		prompts = [];
+		sends = [];
 		ctx.runtime.rustChats = {
 			create: async (start) => {
 				creates.push(start);
@@ -187,7 +190,11 @@ describe("chats the Rust host runs", () => {
 			prompt: async (prompt) => {
 				prompts.push(prompt);
 			},
-			send: async () => undefined,
+			send: async (message) => {
+				sends.push(message);
+				return { sessionId: message.sessionId };
+			},
+			close: async () => undefined,
 			cutOff: async () => [],
 			resumeCutOff: async () => 0,
 			keepCutOffPaused: async () => undefined,
@@ -231,7 +238,7 @@ describe("chats the Rust host runs", () => {
 			terminalId: first.terminalId,
 		});
 		expect(creates).toHaveLength(1);
-		expect(prompts).toHaveLength(1);
+		expect(sends).toMatchObject([{ sessionId: RUST, prompt: "more" }]);
 
 		ctx.terminalAgentStore.endChat(first.terminalId);
 		const second = await caller.create(again);
