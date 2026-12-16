@@ -1603,6 +1603,170 @@ read -r _ || true
     );
 }
 
+/// A message for the running turn goes into it when the agent takes it. One it does not take waits
+/// ahead of later prompts, and one picked from the queue then stops the turn and runs next.
+#[tokio::test]
+async fn native_messages_steer_the_running_turn() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$1" "$2"; }
+say() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","messageId":"m-%s","content":{"type":"text","text":"%s"}}}}\n' "$1" "$1"; }
+while read -r line; do
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  text=$(printf '%s' "$line" | sed 's/.*"text":"\([^"]*\)".*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) reply "$id" '{"protocolVersion":1,"_meta":{"steering":{"supported":true}}}' ;;
+    *'"method":"session/new"'*) reply "$id" '{"sessionId":"native","modes":{"currentModeId":"accept-edits","availableModes":[{"id":"accept-edits","name":"Accept edits"}]}}' ;;
+    *'"method":"_session/steering"'*) echo "steer $text" >> child-log
+      case "$text" in
+        taken) reply "$id" '{"outcome":"injected"}'; say two ;;
+        *) while [ ! -e "$text" ]; do sleep 0.02; done; reply "$id" '{"outcome":"promptRequired"}' ;;
+      esac ;;
+    *'"method":"session/cancel"'*) echo cancel >> child-log; reply "$turn" '{"stopReason":"cancelled"}' ;;
+    *'"method":"session/prompt"'*) echo "prompt $text" >> child-log
+      case "$text" in first) turn=$id; say one ;; *) reply "$id" '{"stopReason":"end_turn"}' ;; esac ;;
+  esac
+done
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{body}");
+            serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+        }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let created = call(
+        "createSession",
+        json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1)}),
+    )
+    .await;
+    let id = created["sessionId"].as_str().unwrap().to_owned();
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = || -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let until = async |what: &str, done: &dyn Fn(&[Value]) -> bool| {
+        for _ in 0..200 {
+            if done(&events()) {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        panic!("{what}: {:#?}", events());
+    };
+    let prompt = |n: u32, text: &str, turn: Option<&str>| {
+        let mut input = json!({"sessionId":id,"commandId":command(n),"clientId":text,"content":[{"type":"text","text":text}]});
+        if let Some(turn) = turn {
+            input["steer"] = json!({"expectedTurnId":turn});
+        }
+        call("prompt", input)
+    };
+    let spoken = |events: &[Value], text: &str| {
+        events
+            .iter()
+            .any(|e| e["item"]["kind"] == "agent_message" && e["item"]["text"] == text)
+    };
+    prompt(2, "first", None).await;
+    let turn = events().iter().find(|e| e["type"] == "turn").unwrap()["turn"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    let taken = prompt(3, "taken", Some(&turn)).await;
+    assert_eq!(taken["queued"], false);
+    assert_eq!(prompt(3, "taken", Some(&turn)).await, taken, "sent twice");
+    until("the first words end at the message", &|e| spoken(e, "one")).await;
+
+    // Not taken while `later` already waits: it goes ahead of it.
+    assert_eq!(prompt(4, "refused", Some(&turn)).await["queued"], false);
+    let later = prompt(5, "later", None).await;
+    assert_eq!(later["queued"], true);
+    std::fs::write(cwd.join("refused"), "").unwrap();
+    until("the refused message waits", &|e| {
+        e.iter()
+            .any(|e| e["item"]["clientId"] == "refused" && e["item"]["queued"] == true)
+    })
+    .await;
+
+    // Picked from the queue and not taken: the turn stops for it.
+    std::fs::write(cwd.join("later"), "").unwrap();
+    call(
+        "steerQueuedPrompt",
+        json!({"sessionId":id,"commandId":command(6),"itemId":later["itemId"]}),
+    )
+    .await;
+    until("every prompt ran", &|e| {
+        e.iter()
+            .filter(|e| e["turn"]["status"] == "completed")
+            .count()
+            == 2
+    })
+    .await;
+    let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    assert_eq!(
+        log.lines().collect::<Vec<_>>(),
+        [
+            "prompt first",
+            "steer taken",
+            "steer refused",
+            "steer later",
+            "cancel",
+            "prompt later",
+            "prompt refused"
+        ]
+    );
+    let events = events();
+    assert!(
+        events
+            .iter()
+            .any(|e| e["turn"]["id"] == turn && e["turn"]["status"] == "interrupted")
+    );
+    let at = |client: &str| {
+        events
+            .iter()
+            .rfind(|e| e["item"]["clientId"] == client)
+            .unwrap()
+    };
+    assert_eq!(at("taken")["turnId"], turn);
+    assert_ne!(at("refused")["turnId"], turn);
+    assert!(at("refused")["item"].get("queued").is_none());
+    let two = events.iter().find(|e| e["item"]["text"] == "two").unwrap();
+    assert_eq!(two["item"]["agentMessageId"], "m-two");
+}
+
 /// Prompts sent during a turn queue as Node queues them: a batch queues in order, a queued
 /// prompt can be edited, removed or steered, a cancel can pause the queue, and queued prompts
 /// run one turn each once the chat is free.

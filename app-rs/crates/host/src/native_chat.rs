@@ -69,6 +69,15 @@ struct Prompts {
     context: serde_json::Map<String, Value>,
     /// The agent states a spent quota in its reply (`usage_limit::quota_notice`).
     quota_notices: bool,
+    /// The agent takes a message into its running turn (`_session/steering`).
+    steers: bool,
+}
+
+/// A prompt handed to the running turn and not yet taken by the agent.
+struct Steer {
+    prompt: QueuedPrompt,
+    /// Picked from the queue, so it goes ahead of what waits.
+    selected: bool,
 }
 
 /// Node keeps no limit; this bounds what one chat holds in memory.
@@ -87,11 +96,7 @@ impl Prompts {
         if let Some(result) = self.accepted.get(&command) {
             return Ok(result.clone());
         }
-        ensure!(
-            self.accepted.len() < 2048,
-            "Native command acceptance limit reached"
-        );
-        ensure!(self.queue.len() < MAX_QUEUED, "Too many queued prompts");
+        self.check_room(0)?;
         let handle = session.clone();
         let (prompt, durable) = write(db.to_path_buf(), move |j| {
             j.queue_prompt(&handle, now(), &client, content)
@@ -102,6 +107,37 @@ impl Prompts {
         self.accepted.insert(command, result.clone());
         self.queue.push_back(prompt);
         Ok(result)
+    }
+
+    fn check_room(&self, steering: usize) -> Result<()> {
+        ensure!(
+            self.accepted.len() < 2048,
+            "Native command acceptance limit reached"
+        );
+        ensure!(
+            self.queue.len() + steering < MAX_QUEUED,
+            "Too many queued prompts"
+        );
+        Ok(())
+    }
+
+    /// Node's `fallBack`: a message the running turn did not take waits again. One picked from the
+    /// queue goes first; another goes before every prompt sent after it.
+    async fn fall_back(
+        &mut self,
+        steer: Steer,
+        ahead: &mut HashSet<String>,
+        db: &Path,
+        session: &Arc<Session>,
+        events: &broadcast::Sender<Value>,
+    ) {
+        let Steer { prompt, selected } = steer;
+        let after = self.queue.iter().rposition(|q| ahead.contains(&q.item));
+        let at = after.filter(|_| !selected).map_or(0, |at| at + 1);
+        ahead.insert(prompt.item.clone());
+        // It runs from the queue below even when this write fails.
+        let _ = Self::rewrite(db, session, events, prompt.clone(), true).await;
+        self.queue.insert(at, prompt);
     }
 
     async fn rewrite(
@@ -273,6 +309,8 @@ pub(crate) enum Work {
         command: String,
         client: String,
         content: Vec<Value>,
+        /// The running turn this message is meant for (`steer.expectedTurnId`).
+        steer: Option<String>,
         reply: Reply,
     },
     Cancel {
@@ -321,6 +359,10 @@ const IDLE: Duration = Duration::from_secs(120);
 const PROMPT: Duration = Duration::from_secs(24 * 60 * 60);
 /// Opening a conversation replays all of it, so it gets Node's whole startup time.
 const LOAD: Duration = Duration::from_secs(120);
+/// How long a stopped turn may still run.
+const CANCELLED: Duration = Duration::from_secs(5);
+/// An agent takes a steered message at once or not at all.
+const STEER: Duration = Duration::from_secs(30);
 const MAX_TEXT: usize = 1024 * 1024;
 /// An ACP agent this router may start, and how: Node's `ACP_HARNESSES` entry for its harness.
 #[derive(Clone, Debug)]
@@ -821,6 +863,7 @@ pub(crate) struct Launched {
     /// The agent had no conversation left to open, so it started an empty one.
     pub(crate) lost: bool,
     pub(crate) sending: Sending,
+    steers: bool,
     pub(crate) harness: String,
     pub(crate) selection_scope: String,
     pub(crate) session: Value,
@@ -978,6 +1021,7 @@ impl NativeChat {
         mut prompts: Prompts,
     ) -> Value {
         prompts.quota_notices = launched.harness == "agy-acp";
+        prompts.steers = launched.steers;
         let result = json!({"sessionId":session.id,"epoch":session.epoch});
         let (send, recv) = mpsc::channel(16);
         let commands = send.downgrade();
@@ -1501,6 +1545,7 @@ impl NativeChat {
                 images: init["agentCapabilities"]["promptCapabilities"]["image"] == true,
                 attachments: self.attachments.clone(),
             },
+            steers: init["_meta"]["steering"]["supported"] == true,
             harness: agent.harness.clone(),
             selection_scope: scope,
             session,
@@ -1543,15 +1588,19 @@ impl NativeChat {
         let work = match name {
             "prompt" => {
                 ensure!(
-                    input.get("steer").is_none()
-                        && input.get("snapshotWorktree").is_none_or(|v| v == false),
-                    "A steered prompt or a turn checkpoint is not supported for a Rust-owned chat"
+                    input.get("snapshotWorktree").is_none_or(|v| v == false),
+                    "A turn checkpoint is not supported for a Rust-owned chat"
                 );
+                let steer = input
+                    .get("steer")
+                    .map(|steer| string(steer, "expectedTurnId").map(str::to_owned))
+                    .transpose()?;
                 let content = user_content(&input["content"])?;
                 Work::Prompt {
                     command: command_id(input)?.to_owned(),
                     client: string(input, "clientId")?.to_owned(),
                     content,
+                    steer,
                     reply: tx,
                 }
             }
@@ -2314,6 +2363,7 @@ async fn run(
                     command,
                     client,
                     content,
+                    steer: _,
                     reply,
                 }) => {
                     if let Some(result) = prompts.accepted.get(&command).cloned() {
@@ -2426,6 +2476,7 @@ async fn run(
             &mut commands,
             &events,
             &mut prompts,
+            &sending,
             IDLE,
             login.as_deref(),
         )
@@ -2482,6 +2533,104 @@ async fn run(
     }
 }
 
+async fn write_steered(
+    db: &Path,
+    session: &Arc<Session>,
+    events: &broadcast::Sender<Value>,
+    turn: &str,
+    prompt: &QueuedPrompt,
+) -> Result<()> {
+    let (handle, turn, prompt) = (session.clone(), turn.to_owned(), prompt.clone());
+    let durable = write(db.to_path_buf(), move |j| {
+        j.write_steered(&handle, &turn, now(), &prompt)
+    })
+    .await?;
+    publish(events, durable);
+    Ok(())
+}
+
+/// `steerQueued`: the running turn takes this queued prompt, or stops so that it runs next.
+/// `true` when the turn must stop.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "One queue change uses the turn's queue, journal and event channel"
+)]
+async fn steer_queued(
+    id: String,
+    turn: &str,
+    prompts: &mut Prompts,
+    steers: &mut std::collections::VecDeque<Steer>,
+    ahead: &mut HashSet<String>,
+    db: &Path,
+    session: &Arc<Session>,
+    events: &broadcast::Sender<Value>,
+) -> Result<bool> {
+    let op = QueueOp::Steer(id.clone());
+    prompts.apply(op, db, session, events).await?;
+    if prompts.steers
+        && let Some(prompt) = prompts.queue.front().cloned()
+    {
+        write_steered(db, session, events, turn, &prompt).await?;
+        prompts.queue.pop_front();
+        steers.push_back(Steer {
+            prompt,
+            selected: true,
+        });
+        return Ok(false);
+    }
+    ahead.insert(id);
+    Ok(true)
+}
+
+/// Asks the agent to stop its turn. A question still open has no one to answer it.
+async fn stop_turn(
+    acp: &AcpStdio,
+    native_id: &str,
+    waiting: &mut Vec<Approval>,
+    db: &Path,
+    session: &Arc<Session>,
+    turn: &str,
+    events: &broadcast::Sender<Value>,
+) -> Result<()> {
+    for pending in std::mem::take(waiting) {
+        let _ = pending.stale(db, session, turn, events, acp).await;
+    }
+    acp.notify("session/cancel", json!({"sessionId":native_id}))
+        .await
+}
+
+/// Offers a message to the running turn. `false` when the agent did not take it.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "One steered message uses the turn's agent, journal and event channel"
+)]
+async fn offer(
+    acp: &AcpStdio,
+    native_id: &str,
+    content: Vec<Value>,
+    sending: &Sending,
+    db: &Path,
+    session: &Arc<Session>,
+    events: &broadcast::Sender<Value>,
+    turn: &str,
+) -> bool {
+    let (blocks, dropped) = prompt_blocks(&content, sending).await;
+    let answer = acp
+        .request(
+            "_session/steering",
+            json!({"sessionId":native_id,"prompt":blocks,
+                "_meta":{"steering":{"idleBehavior":"promptRequired"}}}),
+            STEER,
+        )
+        .await;
+    let taken =
+        answer.is_ok_and(|v| matches!(v["outcome"].as_str(), Some("injected" | "startedNewTurn")));
+    if taken && !dropped.is_empty() {
+        note_dropped(db, session, events, turn, &dropped).await;
+    }
+    taken
+}
+
 struct TurnResult {
     outcome: TextTurnOutcome,
     ending: TurnEnding,
@@ -2522,6 +2671,7 @@ async fn drive_turn(
     commands: &mut mpsc::Receiver<Work>,
     events: &broadcast::Sender<Value>,
     prompts: &mut Prompts,
+    sending: &Sending,
     idle: Duration,
     login: Option<&str>,
 ) -> TurnResult {
@@ -2537,6 +2687,7 @@ async fn drive_turn(
         segment: 0,
         open: false,
         kind: "agent_message",
+        message: None,
         started: now(),
         tools: HashMap::new(),
         plans: HashMap::new(),
@@ -2561,7 +2712,25 @@ async fn drive_turn(
     let mut waiting: Vec<Approval> = Vec::new();
     let mut deadline = Box::pin(tokio::time::sleep(idle));
     let (mut alive, mut notice, mut usage) = (false, None, serde_json::Map::new());
+    // Messages for this turn, offered to the agent one at a time, and the queued prompts that
+    // stay ahead of one it does not take.
+    let mut steers: std::collections::VecDeque<Steer> = std::collections::VecDeque::new();
+    let mut ahead: HashSet<String> = HashSet::new();
+    let mut offered = None;
     let outcome = loop {
+        while offered.is_none()
+            && let Some(next) = steers.pop_front()
+        {
+            if !cancel && (next.selected || (prompts.queue.is_empty() && !prompts.paused)) {
+                let content = next.prompt.content.clone();
+                let offer = offer(acp, native_id, content, sending, db, session, events, turn);
+                offered = Some((next, Box::pin(offer)));
+            } else {
+                prompts
+                    .fall_back(next, &mut ahead, db, session, events)
+                    .await;
+            }
+        }
         tokio::select! {
             // A finished turn ends before a cancel or steer that arrived with its answer is taken.
             biased;
@@ -2627,16 +2796,56 @@ async fn drive_turn(
                     Err(_)=>break Err(anyhow::anyhow!("Native ACP update stream interrupted")),
                 }
             }
+            taken = async {
+                match offered.as_mut() {
+                    Some((_, offer)) => offer.await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                let Some((steer, _)) = offered.take() else {continue};
+                if taken {continue;}
+                let stop = steer.selected && !cancel;
+                prompts.fall_back(steer,&mut ahead,db,session,events).await;
+                if stop {
+                    cancel=true;
+                    deadline.as_mut().reset(tokio::time::Instant::now()+CANCELLED);
+                    if stop_turn(acp,native_id,&mut waiting,db,session,turn,events).await.is_err() {
+                        break Err(anyhow::anyhow!("Native ACP cancellation failed"));
+                    }
+                }
+            }
             work=commands.recv()=>{
                 let (send_cancel,response) = match work {
-                    Some(Work::Prompt{command,client,content,reply})=>{
-                        let _=reply.send(prompts.enqueue(db,session,events,command,client,content).await);
-                        continue;
+                    Some(Work::Prompt{command,client,content,steer,reply})=>{
+                        let steer = steer.as_deref()==Some(turn) && !cancel
+                            && !prompts.accepted.contains_key(&command);
+                        if steer && prompts.steers && prompts.queue.is_empty() {
+                            let pending=steers.len()+usize::from(offered.is_some());
+                            let sent=async {
+                                prompts.check_room(pending)?;
+                                let prompt=QueuedPrompt::new(&client,content,now())?;
+                                write_steered(db,session,events,turn,&prompt).await?;
+                                Ok(prompt)
+                            }.await;
+                            let _=reply.send(sent.map(|prompt| {
+                                let result=json!({"itemId":prompt.item,"queued":false});
+                                prompts.accepted.insert(command,result.clone());
+                                steers.push_back(Steer{prompt,selected:false});
+                                result
+                            }));
+                            continue;
+                        }
+                        let queued=prompts.enqueue(db,session,events,command,client,content).await;
+                        let item=queued.as_ref().ok().filter(|_|steer)
+                            .and_then(|result|result["itemId"].as_str()).map(str::to_owned);
+                        let _=reply.send(queued);
+                        let Some(id)=item else {continue};
+                        let steered=steer_queued(id,turn,prompts,&mut steers,&mut ahead,db,session,events).await;
+                        (steered.unwrap_or(false),None)
                     }
-                    Some(Work::Queue{op:QueueOp::Steer(id),reply})=>{
-                        // The steered prompt runs next, so the running turn stops for it.
-                        match prompts.apply(QueueOp::Steer(id),db,session,events).await {
-                            Ok(_)=>(!cancel,Some(reply)),
+                    Some(Work::Queue{op:QueueOp::Steer(id),reply}) if !cancel=>{
+                        match steer_queued(id,turn,prompts,&mut steers,&mut ahead,db,session,events).await {
+                            Ok(stop)=>(stop,Some(reply)),
                             Err(e)=>{let _=reply.send(Err(e));continue;}
                         }
                     }
@@ -2649,7 +2858,7 @@ async fn drive_turn(
                     // A running turn means no limit holds the chat.
                     Some(Work::Limit{reply,..})=>{let _=reply.send(Ok(Value::Null));continue;}
                     Some(Work::Cancel{turn:expected,pause,reply}) if expected==turn=>{
-                        if pause && !prompts.queue.is_empty() {
+                        if pause && !(prompts.queue.is_empty() && steers.is_empty() && offered.is_none()) {
                             let _=prompts.set_paused(true,db,session,events).await;
                         }
                         (!cancel,Some(reply))
@@ -2689,11 +2898,8 @@ async fn drive_turn(
                 };
                 let result=if send_cancel {
                     cancel=true;
-                    deadline.as_mut().reset(tokio::time::Instant::now()+Duration::from_secs(5));
-                    for pending in std::mem::take(&mut waiting) {
-                        let _=pending.stale(db,session,turn,events,acp).await;
-                    }
-                    acp.notify("session/cancel",json!({"sessionId":native_id})).await
+                    deadline.as_mut().reset(tokio::time::Instant::now()+CANCELLED);
+                    stop_turn(acp,native_id,&mut waiting,db,session,turn,events).await
                 } else {Ok(())};
                 let ok=result.is_ok();
                 if let Some(response)=response {let _=response.send(result.map(|()|Value::Null));}
@@ -2702,6 +2908,21 @@ async fn drive_turn(
             _=&mut deadline, if waiting.is_empty() || cancel =>break Err(anyhow::anyhow!("Native ACP turn timed out")),
         }
     };
+    // The turn ended first: what the agent does not take now waits for the next one.
+    if let Some((steer, offer)) = offered
+        && !tokio::time::timeout(CANCELLED, offer)
+            .await
+            .unwrap_or(false)
+    {
+        prompts
+            .fall_back(steer, &mut ahead, db, session, events)
+            .await;
+    }
+    for steer in steers {
+        prompts
+            .fall_back(steer, &mut ahead, db, session, events)
+            .await;
+    }
     let mut limit = None;
     let outcome = match outcome {
         Ok(outcome) => outcome,
@@ -2753,6 +2974,8 @@ async fn drive_turn(
         outcome,
         ending: TurnEnding {
             item: stream.reply_id(),
+            started: stream.open.then_some(stream.started),
+            message: stream.message,
             text: stream.reply,
             alive: alive && !acp.exited(),
             usage,
@@ -2781,6 +3004,8 @@ struct TurnStream<'a> {
     open: bool,
     /// `agent_message` or `reasoning`: a change of kind starts a new segment.
     kind: &'static str,
+    /// The agent's own ID for what the segment says, when it sends one.
+    message: Option<String>,
     started: i64,
     tools: HashMap<String, Value>,
     /// When each plan item first appeared, which its later versions keep.
@@ -2816,7 +3041,12 @@ impl TurnStream<'_> {
             }
             self.says_limit |=
                 self.kind == "agent_message" && crate::usage_limit::is_limit_message(&self.reply);
-            let closed = json!({"id":self.reply_id(),"kind":self.kind,"text":self.reply,"startedAtMs":self.started,"completedAtMs":now()});
+            let mut closed = json!({"id":self.reply_id(),"kind":self.kind,"text":self.reply,"startedAtMs":self.started,"completedAtMs":now()});
+            if let Some(message) = self.message.take()
+                && self.kind == "agent_message"
+            {
+                closed["agentMessageId"] = json!(message);
+            }
             self.record(closed).await?;
             self.segment += 1;
             self.reply.clear();
@@ -2826,7 +3056,13 @@ impl TurnStream<'_> {
         Ok(())
     }
 
-    async fn append(&mut self, kind: &'static str, text: &str) -> Result<()> {
+    /// `message` is the agent's own ID for what it is saying; a new one starts a new segment.
+    async fn append(
+        &mut self,
+        kind: &'static str,
+        text: &str,
+        message: Option<&str>,
+    ) -> Result<()> {
         // The reply is bounded; thinking past the same size is left out rather than failing.
         let spent = if kind == "reasoning" {
             &mut self.thought
@@ -2841,11 +3077,12 @@ impl TurnStream<'_> {
             "Native response exceeded size limit"
         );
         *spent += text.len();
-        if self.open && self.kind != kind {
+        if self.open && (self.kind != kind || self.message.as_deref() != message) {
             self.close().await?;
         }
         if !self.open {
             self.kind = kind;
+            self.message = message.map(str::to_owned);
             self.started = now();
             let opened =
                 json!({"id":self.reply_id(),"kind":kind,"text":"","startedAtMs":self.started});
@@ -2986,7 +3223,8 @@ impl TurnStream<'_> {
                     } else {
                         "agent_message"
                     };
-                    self.append(kind, text).await?;
+                    self.append(kind, text, bounded(update["messageId"].as_str()))
+                        .await?;
                 }
             }
             Some("plan") => {
@@ -3485,6 +3723,10 @@ mod tests {
             &mut commands,
             &events,
             &mut prompts,
+            &Sending {
+                images: false,
+                attachments: None,
+            },
             Duration::from_millis(300),
             Some("agy"),
         );
