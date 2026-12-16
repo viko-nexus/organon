@@ -5724,7 +5724,8 @@ async fn native_chats_move_along_their_backups_and_back() {
             && line.contains("session/load")
     }));
     assert!(!log().contains("chat-session-context"));
-    assert_eq!(stored(&first).await["live"], false);
+    // The old chat closes just after the move is published.
+    wait!(stored(&first).await["live"] == false);
     let shown = events(&on_second);
     for text in ["limit claude now", "Continue where you left off."] {
         assert!(
