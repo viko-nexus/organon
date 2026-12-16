@@ -4447,7 +4447,7 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     };
     let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
     let prompt = |id: &str, n: u32, text: &str| json!({"sessionId":id,"commandId":command(n),"clientId":format!("c-{n}"),"content":[{"type":"text","text":text}]});
-    let send = |id: &str, text: &str| json!({"json":{"workspaceId":"fixture","sessionId":id,"prompt":text,"terminalId":"terminal-9"}});
+    let send = |id: &str, text: &str| json!({"json":{"workspaceId":"fixture","sessionId":id,"prompt":text}});
     let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
     // The open chat's prompts, and whether its last turn ended well.
     let open_chat = || -> (String, Vec<String>, String) {
@@ -4489,7 +4489,7 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     }
 
     let host = spawn(start()).await;
-    let create = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1)});
+    let create = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1),"terminalId":"pane-1"});
     let (_, created) = call(&host, "/chat-v3/trpc/createSession", create).await;
     let first = created["result"]["data"]["sessionId"]
         .as_str()
@@ -4510,6 +4510,10 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     assert_eq!(waiting.as_array().map(Vec::len), Some(1), "{waiting}");
     assert_eq!(waiting[0]["sessionId"], json!(first));
     assert_eq!(waiting[0]["workspaceId"], "fixture");
+    // Its pane closes the stopped chat before it opens it again: still offered meanwhile.
+    let closing = json!({"sessionId":first});
+    call(&host, "/chat-v3/trpc/closeSession", closing).await;
+    assert_eq!(offered(&host).await, waiting);
     let (status, resumed) = call(&host, "/next/chats/cut-off/resume", json!({})).await;
     assert_eq!(
         (status, resumed),
@@ -4526,20 +4530,16 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     let (second, ..) = open_chat();
     assert_ne!(second, first);
     assert_eq!(offered(&host).await, json!([]));
-    // Its pane opens later, and the sidebar then follows the chat in that terminal.
-    let pane = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(4),"terminalId":"pane-1","resume":{"harnessSessionId":"native"}});
-    let (_, shown) = call(&host, "/chat-v3/trpc/createSession", pane).await;
-    assert_eq!(shown["result"]["data"]["sessionId"], json!(second));
-    let in_terminal = |id: &str, terminal: &str| {
+    // It keeps its pane's terminal, by which the sidebar and the pane find it.
+    let in_terminal = |id: &str| {
         told.lock().unwrap().iter().any(|message| {
             let event = &message["event"];
             event["type"] == "started"
                 && event["sessionId"] == id
-                && event["workspaceId"] == "fixture"
-                && event["terminalId"] == terminal
+                && event["terminalId"] == "pane-1"
         })
     };
-    assert!(in_terminal(&second, "pane-1"));
+    wait!(in_terminal(&second));
 
     // The agent is gone after a restart; a message brings it back, also one to the old chat.
     let host = spawn(start()).await;
@@ -4549,7 +4549,7 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     wait!(open_chat().2 == "completed" && open_chat().1.last().unwrap() == "wake up");
     let (third, ..) = open_chat();
     assert_eq!(sent["result"]["data"]["json"]["sessionId"], json!(third));
-    wait!(in_terminal(&third, "terminal-9"));
+    wait!(in_terminal(&third));
 
     // A resting chat no pane shows loses its agent after a while, one being read does not.
     let (mut pane, _) = tokio_tungstenite::connect_async(format!(
@@ -4571,6 +4571,10 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     });
     assert_eq!(open_chat().0, third, "the chat stays open");
     assert_eq!(offered(&host).await, json!([]));
+    // A pane that still names the first chat gets all that was said since.
+    let pane = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(4),"terminalId":"pane-1","resume":{"harnessSessionId":"native","replacesSessionId":first}});
+    call(&host, "/chat-v3/trpc/createSession", pane).await;
+    assert_eq!(open_chat().1.last().unwrap(), "wake up");
     call(&host, "/trpc/sessions.send", send(&third, "hang")).await;
     wait!(open_chat().2 == "running");
     let (third, ..) = open_chat();
@@ -4584,13 +4588,14 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     assert_eq!(offered(&host).await, json!([]));
     assert_eq!(offered(&spawn(start()).await).await, json!([]));
 
-    // A chat someone closed stays closed.
+    // A chat someone closed stays closed, also when they name the chat it began as.
     call(
         &host,
         "/trpc/sessions.close",
-        json!({"json":{"workspaceId":"fixture","sessionId":third}}),
+        json!({"json":{"workspaceId":"fixture","sessionId":first}}),
     )
     .await;
+    assert_eq!(open_chat().0, "");
     let (status, refused) = call(&host, "/trpc/sessions.send", send(&third, "hello?")).await;
     assert_eq!(status, StatusCode::CONFLICT);
     assert!(refused.to_string().contains("closed"), "{refused}");

@@ -19,11 +19,7 @@ export async function promptChatSession({
 	/** The chat's folder, to start an agent that was stopped while unwatched. */
 	resolveCwd?: (workspaceId: string) => string;
 	/** Where the chat lives when the Rust host runs it. */
-	rustChat?: {
-		chats: RustHostChats;
-		workspaceId: string;
-		terminalId: string;
-	};
+	rustChat?: { chats: RustHostChats; workspaceId: string };
 }): Promise<void> {
 	if (signal.aborted) throw new Error("Delivery was cancelled");
 	const assertRunning = () => {
@@ -35,9 +31,9 @@ export async function promptChatSession({
 	const delivery = await acquireDelivery();
 	if (!delivery?.isValid()) throw new Error("Delivery ownership changed");
 	if (rustChat && isRustSession(chatSessionId)) {
-		const { chats, workspaceId, terminalId } = rustChat;
+		const { chats, workspaceId } = rustChat;
 		await chats.send(
-			{ workspaceId, sessionId: chatSessionId, terminalId, prompt: text },
+			{ workspaceId, sessionId: chatSessionId, prompt: text },
 			signal,
 		);
 		return;

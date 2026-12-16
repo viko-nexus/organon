@@ -20,7 +20,6 @@ describe("createRustHostChats", () => {
 		const message = {
 			workspaceId: "ws-1",
 			sessionId: "rust:1",
-			terminalId: "term-1",
 			prompt: "Fix the heading",
 		};
 		await chats.send(message);
@@ -53,5 +52,8 @@ describe("createRustHostChats", () => {
 		expect(await chats.cutOff()).toEqual([]);
 		expect(await chats.resumeCutOff()).toBe(0);
 		await chats.keepCutOffPaused();
+		await expect(
+			chats.send({ workspaceId: "ws-1", sessionId: "rust:1", prompt: "hi" }),
+		).rejects.toThrow("404");
 	});
 });

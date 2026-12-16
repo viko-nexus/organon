@@ -11,12 +11,7 @@ export interface FrontDoorConfig {
 export interface RustHostChats {
 	/** Starts the chat's agent again when it had stopped. */
 	send(
-		message: {
-			workspaceId: string;
-			sessionId: string;
-			terminalId?: string;
-			prompt: string;
-		},
+		message: { workspaceId: string; sessionId: string; prompt: string },
 		signal?: AbortSignal,
 	): Promise<void>;
 	/** Open chats the last restart cut off mid-turn. */
@@ -56,9 +51,9 @@ export function createRustHostChats(
 			...(signal ? { signal } : {}),
 		});
 		const answer: unknown = await response.json().catch(() => null);
-		// The front door has no such route until it runs chats, and hands it on to this host.
-		if (response.status === 404) return null;
 		if (response.ok) return answer;
+		// The front door has no such route until it runs chats, and hands it on to this host.
+		if (response.status === 404 && path.startsWith("/next/")) return null;
 		const refusal = refusalSchema.safeParse(answer);
 		throw new Error(
 			refusal.success

@@ -2,8 +2,8 @@
 //! what a restart cut off goes on when the owner says so (Node's `startStoppedAgent` and
 //! `closedMidTurn`).
 
-use super::{NativeChat, Start, Work, now, write};
-use crate::bridge::Message;
+use super::{LOAD, NativeChat, Start, Work, now, write};
+use crate::chat_db::ChatSessionRow;
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -31,33 +31,13 @@ impl NativeChat {
     /// The running chat a message to `id` goes to. An open chat whose agent stopped gets it back
     /// on the same agent session, which makes a new chat; a later message to the old one follows
     /// it there. A closed chat stays closed.
-    pub(crate) async fn wake(
-        self: &Arc<Self>,
-        id: &str,
-        terminal: Option<String>,
-    ) -> Result<String> {
+    pub(crate) async fn wake(self: &Arc<Self>, id: &str) -> Result<String> {
         if self.live_ids().await.iter().any(|live| live == id) {
             return Ok(id.to_owned());
         }
-        let lookup = id.to_owned();
-        let row = write(self.db.clone(), move |journal| {
-            let session = journal
-                .session(&lookup)?
-                .context("Chat session not found")?;
-            let row = journal.row(&session)?;
-            let Some(native_id) = row
-                .harness_session_id
-                .as_deref()
-                .filter(|_| row.is_closed())
-            else {
-                return Ok(row);
-            };
-            let newest = journal.on_agent_session(&row.scope_id, &row.harness, native_id)?;
-            Ok(newest.into_iter().next().unwrap_or(row))
-        })
-        .await?;
+        let row = self.newest(id).await?;
         ensure!(
-            !row.is_closed(),
+            !row.is_closed() || reopening(&row, now()),
             "This chat is closed. Open it again before sending a message."
         );
         let native_id = row
@@ -67,13 +47,10 @@ impl NativeChat {
             self.serves(&json!(row.harness), true),
             "This chat's agent is not available here"
         );
-        let mut start = json!({
+        let start = json!({
             "harness":row.harness,"workspaceId":row.scope_id,
             "resume":{"harnessSessionId":native_id,"replacesSessionId":row.session_id}
         });
-        if let Some(terminal) = terminal {
-            start["terminalId"] = json!(terminal);
-        }
         let start = Start::parse(&start).context("This chat could not be opened again")?;
         let command = crate::js::random_uuid().context("could not mint command ID")?;
         let Some(chat) = self.clone().create(command, start).await? else {
@@ -85,24 +62,14 @@ impl NativeChat {
             .to_owned())
     }
 
-    /// A chat that was opened without its pane gets the pane's terminal when it shows up, so the
-    /// sidebar follows it.
-    pub(super) async fn adopt_terminal(&self, id: &str, terminal: Option<&str>) {
-        let Some(terminal) = terminal else { return };
-        let started = {
-            let mut sessions = self.sessions.lock().await;
-            let Some(live) = sessions.get_mut(id).filter(|live| live.terminal.is_none()) else {
-                return;
-            };
-            live.terminal = Some(terminal.to_owned());
-            live.started["terminalId"] = json!(terminal);
-            live.started.clone()
-        };
-        if let Some(bridge) = &self.bridge
-            && let Err(error) = bridge.publish(&[Message::Chat { event: started }]).await
-        {
-            eprintln!("[native-chat] {id} could not be shown in its pane's terminal: {error:#}");
-        }
+    /// The chat `id` goes on in now: itself, or the one a resume made of it.
+    pub(crate) async fn newest(&self, id: &str) -> Result<ChatSessionRow> {
+        let id = id.to_owned();
+        write(self.db.clone(), move |journal| {
+            let session = journal.session(&id)?.context("Chat session not found")?;
+            journal.newest(journal.row(&session)?)
+        })
+        .await
     }
 
     /// Stops the agents no pane has shown for a while (Node's `createUnwatchedAgentReaper`): each
@@ -126,21 +93,20 @@ impl NativeChat {
             sessions
                 .iter()
                 .filter(|(_, live)| !live.commands.is_closed())
-                .map(|(id, live)| {
-                    let watched = live.events.receiver_count() > own;
-                    (id.clone(), live.commands.clone(), watched)
-                })
+                .map(|(id, live)| (id.clone(), live.clone()))
                 .collect()
         };
         let mut unwatched = self.unwatched.lock().await;
-        unwatched.retain(|id, _| running.iter().any(|(live, ..)| live == id));
+        unwatched.retain(|id, _| running.iter().any(|(live, _)| live == id));
         let mut stopped = 0;
-        for (id, commands, watched) in running {
+        for (id, live) in running {
             let at = now();
             let since = *unwatched.get(&id).unwrap_or(&at);
             let stop = u128::from((at - since).unsigned_abs()) >= after.as_millis();
             let (reply, rests) = oneshot::channel();
-            let asked = !watched && commands.try_send(Work::Rest { stop, reply }).is_ok();
+            // Counted now: a pane may have opened while another agent took its time to end.
+            let watched = live.events.receiver_count() > own;
+            let asked = !watched && live.commands.try_send(Work::Rest { stop, reply }).is_ok();
             if !asked || !rests.await.unwrap_or(false) {
                 unwatched.remove(&id);
             } else if stop {
@@ -155,6 +121,9 @@ impl NativeChat {
 
     /// The chats to offer at launch. A chat that went on since is not one of them.
     pub(crate) async fn cut_off(&self) -> Result<Vec<CutOff>> {
+        if !crate::chat_journal::has_rust_chats(&self.db) {
+            return Ok(Vec::new());
+        }
         let file = self.db.with_file_name(ANSWERED);
         let chats = write(self.db.clone(), move |journal| {
             let answered = std::fs::read_to_string(&file)
@@ -168,7 +137,7 @@ impl NativeChat {
                     at
                 }
             };
-            journal.cut_off(since)
+            journal.cut_off(since, now())
         })
         .await?;
         Ok(chats
@@ -209,7 +178,19 @@ impl NativeChat {
     /// "Continue" first, then what waited behind the turn that was cut off. Returns the chat it
     /// goes on in.
     async fn go_on_after(self: &Arc<Self>, id: &str) -> Result<String> {
-        let id = self.wake(id, None).await?;
+        let id = self.wake(id).await?;
+        let lookup = id.clone();
+        let still = write(self.db.clone(), move |journal| {
+            let session = journal
+                .session(&lookup)?
+                .context("Chat session not found")?;
+            journal.was_cut_off(&journal.row(&session)?, 0)
+        })
+        .await?;
+        if !still {
+            // Someone wrote in it while its agent, or the one before it, started.
+            return Ok(id);
+        }
         let command = || crate::js::random_uuid().context("could not mint command ID");
         let first = command()?;
         let prompt = json!({
@@ -223,6 +204,15 @@ impl NativeChat {
         }
         Ok(id)
     }
+}
+
+/// A pane closes its stopped chat just before it opens it again, which takes as long as the agent
+/// needs to start.
+pub(crate) fn reopening(row: &ChatSessionRow, now: i64) -> bool {
+    !row.closed_by_user
+        && row
+            .closed_at
+            .is_some_and(|at| u128::from(now.saturating_sub(at).unsigned_abs()) < LOAD.as_millis())
 }
 
 /// The chats for the launch dialog, as Node's `ClosedMidTurnChat`.

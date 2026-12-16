@@ -64,7 +64,6 @@ describe("sendToAgent", () => {
 		expect(rustSend.mock.calls[0]?.[0]).toEqual({
 			workspaceId: "ws-1",
 			sessionId,
-			terminalId: "term-chat",
 			prompt: "In shipping.ts:L1: lower the threshold",
 		});
 		expect(prompt).not.toHaveBeenCalled();

@@ -618,11 +618,7 @@ async fn native_sessions_command(
             .as_str()
             .filter(|text| !text.is_empty())
             .context("Invalid prompt text")?;
-        let terminal = match input.get("terminalId") {
-            Some(id) => Some(id.as_str().context("Invalid terminalId")?.to_owned()),
-            None => None,
-        };
-        id = native.wake(&id, terminal).await?;
+        id = native.wake(&id).await?;
         json!({
             "sessionId": id,
             "commandId": command_id,
@@ -630,6 +626,7 @@ async fn native_sessions_command(
             "content": [{"type":"text","text":text}],
         })
     } else {
+        id = native.newest(&id).await?.session_id;
         json!({"sessionId": id, "userClosed": true})
     };
     let mut answer = native.command(&id, name, &command).await?;

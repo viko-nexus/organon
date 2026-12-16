@@ -33,7 +33,7 @@ mod stopped;
 use background::Background;
 pub(crate) use moves::Leaving;
 use moves::{Mover, Why};
-pub(crate) use stopped::{CutOff, offered};
+pub(crate) use stopped::{CutOff, offered, reopening};
 
 pub(crate) struct NativeChat {
     db: PathBuf,
@@ -66,8 +66,6 @@ struct Live {
     events: broadcast::Sender<Value>,
     /// The pane's terminal, which the desktop finds a running chat by.
     terminal: Option<String>,
-    /// What host-service was told when the chat started.
-    started: Value,
     agent: AcpCaller,
     native_id: String,
     forks: Option<Forks>,
@@ -1192,13 +1190,13 @@ impl NativeChat {
             .map(|bridge| crate::chat_report::Report {
                 bridge,
                 session: session.id.clone(),
-                workspace: workspace.clone(),
+                workspace,
                 queued: prompts.queue.iter().map(|p| p.item.clone()).collect(),
                 commands,
                 turns: 0,
             });
         let started = json!({
-            "type":"started","sessionId":session.id,"workspaceId":workspace,"harness":launched.harness,
+            "type":"started","sessionId":session.id,"harness":launched.harness,
             "terminalId":launched.terminal,"resumed":agent_id,"pid":acp.pid(),
             "login":launched.account.as_ref().map(|(agent, profile, key)| {
                 json!({"agent":agent,"profile":profile,"apiKey":key})
@@ -1210,7 +1208,6 @@ impl NativeChat {
                 commands: send,
                 events: events.clone(),
                 terminal: launched.terminal,
-                started: started.clone(),
                 agent: acp.caller(),
                 native_id: agent_id.clone(),
                 forks: launched.forks,
@@ -1289,13 +1286,13 @@ impl NativeChat {
                 journal.answer_create(&command_id, &session)
             })
             .await?;
-            self.adopt_terminal(&running.session_id, start.terminal_id.as_deref())
-                .await;
             return Ok(Some(answer));
         }
+        // One closed by a resume its pane does not know of went on in another, which comes first.
         let source = rows
             .iter()
             .find(|row| Some(row.session_id.as_str()) == replaced)
+            .filter(|row| !row.is_closed() || row.agent_profile_id != first.agent_profile_id)
             .unwrap_or(first);
         ensure!(
             start.agent_profile_id.is_none()
@@ -1329,6 +1326,9 @@ impl NativeChat {
                     .to_owned(),
             )
         };
+        start.terminal_id = start
+            .terminal_id
+            .or_else(|| state["terminalId"].as_str().map(str::to_owned));
         start.mode = start
             .mode
             .or_else(|| state["modeId"].as_str().map(str::to_owned));
@@ -1753,6 +1753,8 @@ impl NativeChat {
         session["queueControls"] = json!(true);
         session["account"] = json!(start.account);
         session["home"] = json!(start.home);
+        // For a resume that comes without the pane.
+        session["terminalId"] = json!(start.terminal_id);
         let launched = Launched {
             account,
             terminal: start.terminal_id.clone(),
@@ -2822,7 +2824,8 @@ async fn run(
                     return;
                 }
                 Some(Work::Rest { stop, reply }) => {
-                    let rests = prompts.queue.is_empty()
+                    let rests = commands.is_empty()
+                        && prompts.queue.is_empty()
                         && prompts.limit.is_none()
                         && !prompts.moving
                         && background.idle();

@@ -58,15 +58,10 @@ export async function sendToAgent({
 				input.acquireDelivery ?? (async () => ({ isValid: () => true })),
 			signal: input.signal ?? new AbortController().signal,
 			resolveCwd: createResolveCwd(input.db),
-			...(rustChats
-				? {
-						rustChat: {
-							chats: rustChats,
-							workspaceId: input.workspaceId,
-							terminalId: input.terminalId,
-						},
-					}
-				: {}),
+			rustChat: rustChats && {
+				chats: rustChats,
+				workspaceId: input.workspaceId,
+			},
 		});
 	} catch (error) {
 		return {
