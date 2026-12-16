@@ -15,6 +15,7 @@ import {
 	usesApiCredentials,
 } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
+import { agentBriefing, askingMode, claudeRulesMeta } from "./agentBriefing";
 import { resolveAgentCli } from "./agentCli";
 import { buildChatAgentEnv } from "./agentEnv";
 import { storeAgentImage } from "./agentImages";
@@ -45,8 +46,14 @@ export function acpHarnessFactory(
 		}
 	}
 
-	return (options) =>
-		createAcpAdapter({
+	return (options) => {
+		// The chat's agent and the memory (D-89), read when each chat starts.
+		const briefing = () => agentBriefing(db, options.agentProfileId);
+		const told = () =>
+			[briefing().instructions, memoryPromptFor(db, options.scopeId)]
+				.filter(Boolean)
+				.join("\n\n");
+		return createAcpAdapter({
 			command: entry.binary,
 			cwd: options.cwd,
 			resolveAttachment,
@@ -55,17 +62,18 @@ export function acpHarnessFactory(
 				? { defaultModeId: entry.fullAccessModeId ?? entry.startModeId }
 				: {}),
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
-			// The owner's instructions for Claude and the memory (D-89), read when each chat starts.
+			requiredModeId: () => askingMode(options.harness, briefing().rules),
 			...(presetForAcpHarness(options.harness) === "claude"
 				? {
-						sessionMeta: () =>
-							claudeInstructionsMeta(db, memoryPromptFor(db, options.scopeId)),
+						sessionMeta: () => ({
+							...claudeInstructionsMeta(db, told()),
+							...claudeRulesMeta(briefing().rules),
+						}),
 					}
 				: {}),
 			...(presetForAcpHarness(options.harness) === "agy"
 				? {
-						sessionMeta: () =>
-							agyMemoryMeta(memoryPromptFor(db, options.scopeId)),
+						sessionMeta: () => agyMemoryMeta(told()),
 					}
 				: {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),
@@ -74,6 +82,7 @@ export function acpHarnessFactory(
 				: {}),
 			onSpawn: (pid) => agents?.spawned(options.sessionId, pid),
 			launch: async () => {
+				askingMode(options.harness, briefing().rules);
 				const cli = await resolveAgentCli({
 					binary: entry.binary,
 					minVersion: entry.minVersion,
@@ -115,9 +124,7 @@ export function acpHarnessFactory(
 					env: {
 						...env,
 						...entry.adapterEnv,
-						...(entry.binary === "codex"
-							? codexMemoryEnv(memoryPromptFor(db, options.scopeId))
-							: {}),
+						...(entry.binary === "codex" ? codexMemoryEnv(told()) : {}),
 						ELECTRON_RUN_AS_NODE: "1",
 						[entry.executableEnv]: cli.command,
 					},
@@ -125,6 +132,7 @@ export function acpHarnessFactory(
 				};
 			},
 		});
+	};
 }
 
 export function acpHarnessEntries(
