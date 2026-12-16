@@ -87,17 +87,7 @@ pub enum Message {
         workspace_id: String,
         checkpoint: serde_json::Value,
     },
-    /// Reviews a chat this host runs for the owner's memory (`Bridge::review_memory`).
-    #[serde(rename = "memoryReview")]
-    MemoryReview {
-        #[serde(rename = "sessionId")]
-        session_id: String,
-    },
 }
-
-/// The agent's CLI reads the chat for up to 90 seconds (`REVIEW_TIMEOUT_MS`, runner.ts), after a
-/// quota read of about 10.
-const REVIEW_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(150);
 
 /// The original answers a bridge call from memory; a stuck one must not hold the procedure.
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
@@ -149,16 +139,7 @@ impl Bridge {
         messages: &[Message],
         timeout: std::time::Duration,
     ) -> Result<()> {
-        self.send(messages, timeout, 1).await.map(|_| ())
-    }
-
-    /// Asks the original to review a chat for the owner's memory. Returns how many entries it
-    /// changed; zero also when the review is off or another one runs.
-    pub async fn review_memory(&self, session_id: String) -> Result<u64> {
-        let message = Message::MemoryReview { session_id };
-        let body = self.send(&[message], REVIEW_TIMEOUT, 1).await?;
-        let answer: serde_json::Value = serde_json::from_slice(&body)?;
-        Ok(answer["memoryUpdates"].as_u64().unwrap_or(0))
+        self.send(messages, timeout, 1).await
     }
 
     /// The chats the original runs. `None` when it does not say.
@@ -201,9 +182,9 @@ impl Bridge {
         messages: &[Message],
         timeout: std::time::Duration,
         tries: usize,
-    ) -> Result<Vec<u8>> {
+    ) -> Result<()> {
         if messages.is_empty() {
-            return Ok(Vec::new());
+            return Ok(());
         }
         let body = serde_json::to_vec(&serde_json::json!({ "messages": messages }))?;
         let mut last = anyhow!("the bridge was not reached");
@@ -219,7 +200,7 @@ impl Bridge {
                 .await;
             match sent {
                 Ok(response) if response.status().is_success() => {
-                    return Ok(response.bytes().await?.to_vec());
+                    return Ok(());
                 }
                 Ok(response) if response.status().is_client_error() => {
                     return Err(anyhow!(
@@ -277,7 +258,7 @@ pub(crate) mod testing {
                         if let Ok(mut seen) = seen.lock() {
                             seen.push((auth, value));
                         }
-                        (status, r#"{"applied":1,"missing":[],"memoryUpdates":2}"#)
+                        (status, r#"{"applied":1,"missing":[]}"#)
                     },
                 ),
             )

@@ -232,7 +232,7 @@ export function createMemoryReviewer(options: {
 		return outcome.added.length + outcome.updated;
 	}
 
-	const counter = createTurnCounter(async (sessionId, turnId) => {
+	return createTurnCounter(async (sessionId, turnId) => {
 		const count = await review(sessionId);
 		if (!count) return;
 		const runtime = options.runtime();
@@ -252,14 +252,4 @@ export function createMemoryReviewer(options: {
 			}),
 		);
 	});
-	return Object.assign(counter, {
-		/**
-		 * Reviews a chat the Rust host runs, which counts its own turns and writes
-		 * the notice itself. Returns how many entries changed.
-		 */
-		reviewNow: async (sessionId: string) =>
-			(await counter.exclusive(() => review(sessionId))) ?? 0,
-	});
 }
-
-export type MemoryReviewer = ReturnType<typeof createMemoryReviewer>;

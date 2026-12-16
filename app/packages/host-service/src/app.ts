@@ -508,7 +508,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		hostAuth: providers.hostAuth,
 		chatAgents,
 		checkpoints: chatV3.checkpoints,
-		memoryReviewer,
 	});
 
 	// tRPC answers a streamed batch before it has read the request body, and

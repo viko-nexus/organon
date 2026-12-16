@@ -1,6 +1,6 @@
 //! The memory a chat gets when it starts (D-89), read as host-service's memory store reads it
 //! (`app/packages/host-service/src/memory/store.ts` `promptBlock`), with its safety gate
-//! (`threat-patterns.ts`, from Hermes Agent, MIT, Nous Research). Writes stay with host-service.
+//! (`threat-patterns.ts`, from Hermes Agent, MIT, Nous Research), and the review that writes it.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -8,28 +8,19 @@ use std::sync::LazyLock;
 use icu_normalizer::ComposingNormalizerBorrowed;
 use regex::{Regex, RegexBuilder};
 
+use store::{Scope, Store};
+
+pub(crate) mod review;
+pub(crate) mod store;
+
 const ENTRY_DELIMITER: &str = "\n§\n";
 /// JavaScript's `\s` and `trim` set: Rust's also has U+0085 and lacks U+FEFF.
 const JS_SPACE: &str = r"\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}";
 
-fn js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202f}'
-                | '\u{205f}'
-                | '\u{3000}'
-                | '\u{feff}'
-    )
-}
-
 /// The block the agent gets at chat start: global memory, then the project's, threats left out.
 /// Empty when there is none, or when a file cannot be read, as `memoryPromptFor` falls back.
 pub fn prompt_block(app_home: &Path, project_id: Option<&str>) -> String {
-    match read_block(&app_home.join("memory"), project_id) {
+    match read_block(&Store::new(app_home), project_id) {
         Ok(block) => block,
         Err(error) => {
             eprintln!("[memory] could not read memory for a new chat: {error}");
@@ -38,23 +29,16 @@ pub fn prompt_block(app_home: &Path, project_id: Option<&str>) -> String {
     }
 }
 
-fn read_block(dir: &Path, project_id: Option<&str>) -> std::io::Result<String> {
+fn read_block(store: &Store, project_id: Option<&str>) -> std::io::Result<String> {
     let mut parts = vec![section(
         "About the owner (global memory):",
-        entries(&dir.join("global.md"))?,
+        store.entries(Scope::Global)?,
     )];
     // An empty project ID is no project, as Node's `projectId ? … : ""` reads it.
     if let Some(id) = project_id.filter(|id| !id.is_empty()) {
-        let valid = (1..=128).contains(&id.len())
-            && id
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'));
-        if !valid {
-            return Err(std::io::Error::other("Invalid project id"));
-        }
         parts.push(section(
             "About this project (project memory):",
-            entries(&dir.join("projects").join(format!("{id}.md")))?,
+            store.entries(Scope::Project(id))?,
         ));
     }
     parts.retain(|part| !part.is_empty());
@@ -76,10 +60,7 @@ fn entries(path: &Path) -> std::io::Result<Vec<String>> {
         Err(error) => return Err(error),
     };
     let mut kept: Vec<String> = Vec::new();
-    for entry in raw
-        .split(ENTRY_DELIMITER)
-        .map(|entry| entry.trim_matches(js_space))
-    {
+    for entry in raw.split(ENTRY_DELIMITER).map(crate::js::trim) {
         if !entry.is_empty() && !kept.iter().any(|seen| seen == entry) {
             kept.push(entry.to_owned());
         }

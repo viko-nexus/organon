@@ -15,6 +15,7 @@ use super::{
     profile, write,
 };
 use crate::{
+    bridge::Bridge,
     chat_journal::CreateReceipt,
     procedures::{
         agent_configs::{self, NINE_ROUTER},
@@ -173,6 +174,36 @@ impl Login {
             is_default: account["isDefault"] == true,
         })
     }
+}
+
+async fn logins(bridge: &Bridge) -> Vec<Login> {
+    match bridge
+        .call("/trpc/usage.quota", &json!({"json":{}}), QUOTA)
+        .await
+    {
+        Ok(answer) => answer["json"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Login::parse)
+            .collect(),
+        Err(error) => {
+            eprintln!("[native-chat] usage could not be read: {error:#}");
+            Vec::new()
+        }
+    }
+}
+
+/// `defaultAccountAtLimit`: whether the login a new chat of this agent starts on has no usage left.
+pub(crate) async fn at_limit(bridge: &Bridge, agent: &str) -> bool {
+    default_is_spent(&logins(bridge).await, agent)
+}
+
+fn default_is_spent(logins: &[Login], agent: &str) -> bool {
+    logins
+        .iter()
+        .find(|login| login.agent == agent && (login.is_default || !has_logins(agent)))
+        .is_some_and(|login| login.spent)
 }
 
 fn provider_of(key: &str) -> &str {
@@ -375,23 +406,9 @@ impl NativeChat {
 
     /// The logins host-service knows, with their usage. None when it cannot say.
     async fn logins(&self) -> Vec<Login> {
-        let Some(bridge) = &self.bridge else {
-            return Vec::new();
-        };
-        match bridge
-            .call("/trpc/usage.quota", &json!({"json":{}}), QUOTA)
-            .await
-        {
-            Ok(answer) => answer["json"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(Login::parse)
-                .collect(),
-            Err(error) => {
-                eprintln!("[native-chat] usage could not be read for a move: {error:#}");
-                Vec::new()
-            }
+        match &self.bridge {
+            Some(bridge) => logins(bridge).await,
+            None => Vec::new(),
         }
     }
 
@@ -756,6 +773,19 @@ fn opening(queue: Vec<QueuedPrompt>, handoff: Option<String>) -> Result<Vec<Valu
     Ok(prompts)
 }
 
+/// `boundTranscriptText`: the end of a text, at most `max` characters of it.
+pub(crate) fn newest(text: String, max: usize) -> String {
+    match text.char_indices().rev().nth(max - 1) {
+        // Cut at a line, so it does not read as corrupted.
+        Some((at, _)) if at > 0 => {
+            let tail = &text[at..];
+            let from = tail.find('\n').map_or(0, |line| line + 1);
+            format!("[earlier output omitted]\n{}", &tail[from..])
+        }
+        _ => text,
+    }
+}
+
 /// `buildChatSessionHandoffPrompt` over `buildChatHandoffTranscript`: the chat's messages, the
 /// newest kept, as data for an agent that did not take part.
 fn handoff(history: &[Value], harness: &str) -> String {
@@ -792,16 +822,7 @@ fn handoff(history: &[Value], harness: &str) -> String {
         .chars()
         .filter(|c| matches!(c, '\n' | '\t') || !c.is_control())
         .collect();
-    let text = match text.char_indices().rev().nth(HANDOFF_MAX - 1) {
-        None => text,
-        // Cut at a line, so it does not read as corrupted.
-        Some((at, _)) if at > 0 => {
-            let tail = &text[at..];
-            let from = tail.find('\n').map_or(0, |line| line + 1);
-            format!("[earlier output omitted]\n{}", &tail[from..])
-        }
-        Some(_) => text,
-    };
+    let text = newest(text, HANDOFF_MAX);
     let text = if text.is_empty() {
         "(no context)"
     } else {
@@ -968,6 +989,25 @@ mod tests {
             (None, Some("codex"), Some("router"))
         );
         assert!(back(false).is_none());
+    }
+
+    #[test]
+    fn the_default_login_alone_says_whether_an_agent_is_at_its_limit() {
+        let account = |agent: &str, default: bool, used: i64| json!({"agent":agent,"isDefault":default,"windows":[{"usedPercent":10},{"usedPercent":used}]});
+        let logins: Vec<Login> = [
+            account("claude", false, 100),
+            account("claude", true, 99),
+            account("codex", true, 100),
+            account("agy", false, 100),
+        ]
+        .iter()
+        .filter_map(Login::parse)
+        .collect();
+        assert!(!default_is_spent(&logins, "claude"));
+        assert!(default_is_spent(&logins, "codex"));
+        // It has one login, which the usage list never marks.
+        assert!(default_is_spent(&logins, "agy"));
+        assert!(!default_is_spent(&logins, "pi"));
     }
 
     #[test]

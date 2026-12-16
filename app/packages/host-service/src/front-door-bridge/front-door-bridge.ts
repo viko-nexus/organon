@@ -6,7 +6,6 @@ import { z } from "zod";
 import { type ChatAgentBridge, createResolveCwd } from "../chat-v3";
 import type { HostDb } from "../db";
 import type { EventBus } from "../events";
-import type { MemoryReviewer } from "../memory/runner";
 import {
 	emitProjectChanged,
 	getLocalProject,
@@ -108,8 +107,6 @@ const messageSchema = z.discriminatedUnion("kind", [
 		workspaceId: id,
 		checkpoint: checkpointSchema,
 	}),
-	/** Reviews a chat the Rust host runs for the owner's memory; answered when it ends. */
-	z.object({ kind: z.literal("memoryReview"), sessionId: id }),
 ]);
 
 const bodySchema = z.object({ messages: z.array(messageSchema).max(100) });
@@ -141,18 +138,15 @@ export async function applyBridgeMessages(
 		eventBus: EventBus;
 		chatAgents?: ChatAgentBridge;
 		checkpoints?: TurnCheckpoints;
-		memoryReviewer?: Pick<MemoryReviewer, "reviewNow">;
 	},
 	messages: BridgeMessage[],
 ): Promise<{
 	applied: number;
 	missing: string[];
-	memoryUpdates?: number;
 	snapshot?: string;
 }> {
 	let applied = 0;
 	let snapshot: string | null = null;
-	let memoryUpdates: number | undefined;
 	const missing: string[] = [];
 	for (const message of messages) {
 		switch (message.kind) {
@@ -237,16 +231,11 @@ export async function applyBridgeMessages(
 				applied++;
 				break;
 			}
-			case "memoryReview":
-				memoryUpdates = await ctx.memoryReviewer?.reviewNow(message.sessionId);
-				applied++;
-				break;
 		}
 	}
 	return {
 		applied,
 		missing,
-		...(memoryUpdates === undefined ? {} : { memoryUpdates }),
 		...(snapshot ? { snapshot } : {}),
 	};
 }
@@ -338,7 +327,6 @@ export function registerFrontDoorBridge({
 	hostAuth,
 	chatAgents,
 	checkpoints,
-	memoryReviewer,
 }: {
 	app: Hono;
 	db: HostDb;
@@ -346,7 +334,6 @@ export function registerFrontDoorBridge({
 	hostAuth: HostAuthProvider;
 	chatAgents?: ChatAgentBridge;
 	checkpoints?: TurnCheckpoints;
-	memoryReviewer?: Pick<MemoryReviewer, "reviewNow">;
 }): void {
 	app.post(
 		"/front-door/bridge",
@@ -359,7 +346,7 @@ export function registerFrontDoorBridge({
 			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
 			return c.json(
 				await applyBridgeMessages(
-					{ db, eventBus, chatAgents, checkpoints, memoryReviewer },
+					{ db, eventBus, chatAgents, checkpoints },
 					parsed.data.messages,
 				),
 			);

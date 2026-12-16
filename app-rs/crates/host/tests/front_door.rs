@@ -6110,6 +6110,24 @@ while read -r line; do
   esac
 done
 "#;
+    // The agent's own CLI reads the chat for the owner's memory, which the owner turned on.
+    let app_home = dir.path().join("app-home");
+    std::fs::create_dir_all(app_home.join("bin")).unwrap();
+    std::fs::create_dir_all(app_home.join("memory")).unwrap();
+    std::fs::write(app_home.join("memory/auto-update"), "true").unwrap();
+    let agy = app_home.join("bin/agy");
+    std::fs::write(
+        &agy,
+        r#"#!/bin/sh
+if [ "$1" = --version ]; then echo 1.5.13; exit; fi
+printf '%s\n' "$@" >> "$0.asked"
+echo 'Here: {"proposals":[{"action":"add","store":"global","text":"Owner likes short answers."},
+  {"action":"add","store":"project","text":"Use cargo for this project."},
+  {"action":"add","store":"global","text":"See https://example.com."}]}'
+"#,
+    )
+    .unwrap();
+    std::fs::set_permissions(&agy, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
     // What host-service hears of the chat, for the sidebar and notifications.
     let reported: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
     let heard = reported.clone();
@@ -6123,9 +6141,6 @@ done
                 "/front-door/bridge",
                 axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
                     let messages = body["messages"].as_array().cloned().unwrap_or_default();
-                    if messages[0]["kind"] == "memoryReview" {
-                        return axum::Json(json!({"applied":1,"missing":[],"memoryUpdates":3}));
-                    }
                     heard
                         .lock()
                         .unwrap()
@@ -6139,7 +6154,11 @@ done
     let door = FrontDoor::new(
         format!("http://{original}"),
         "s3cret".into(),
-        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        Ctx::from_env(|key| match key {
+            "HOST_DB_PATH" => Some(db.display().to_string()),
+            "ORGANON_HOME_DIR" => Some(app_home.display().to_string()),
+            _ => None,
+        }),
         vec![],
     );
     let host = spawn(router_with_native_chat(
@@ -6317,13 +6336,25 @@ done
     let memory = || {
         events()
             .into_iter()
-            .find(|e| e["item"]["memoryUpdates"] == 3)
+            .find(|e| e["item"]["memoryUpdates"] == 2)
     };
     assert!(memory().is_none());
     // The tenth prompt delivered has the chat read for the owner's memory.
     prompt(13, "ping").await;
     wait!(turns("completed").len() == 6 && memory().is_some());
     assert_eq!(memory().unwrap()["turnId"], turns("completed")[5]["id"]);
+    let saved = |file: &str| std::fs::read_to_string(app_home.join(file)).unwrap();
+    assert_eq!(saved("memory/global.md"), "Owner likes short answers.");
+    let asked = saved("bin/agy.asked");
+    assert!(asked.starts_with("--mode\nplan\n-p\nYou review a chat"));
+    assert!(asked.contains("Recent messages:\nUser: broken\n"));
+    assert_eq!(asked.matches("You review a chat").count(), 1);
+    let logged: Value = serde_json::from_str(saved("events.jsonl").trim()).unwrap();
+    assert_eq!(logged["event"], "memory_reviewed");
+    assert_eq!(
+        (&logged["added"], &logged["rejected"]),
+        (&json!(2), &json!(1))
+    );
 
     let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/getSession")).unwrap();
     url.query_pairs_mut()
