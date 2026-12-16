@@ -987,6 +987,10 @@ pub(crate) struct Launched {
     home: Option<Value>,
     tried: Vec<String>,
     pub(crate) harness: String,
+    /// Which of the model, effort and fast picks the agent took: only those are remembered.
+    pub(crate) taken: Vec<&'static str>,
+    /// It runs on 9Router, which gave no model list.
+    silent: bool,
     pub(crate) selection_scope: String,
     pub(crate) session: Value,
 }
@@ -1602,6 +1606,8 @@ impl NativeChat {
         if on_gateway && let Some(models) = gateway::model_config(&overlay).await {
             overlay.insert("CLAUDE_MODEL_CONFIG".into(), models);
         }
+        let silent = config.gateway.as_deref() == Some(agent_configs::NINE_ROUTER)
+            && !overlay.contains_key("CLAUDE_MODEL_CONFIG");
         let env = set_launch_env(&mut cmd, base, &paths, overlay);
         let login = profile.login.map(|(command, folder)| {
             // Claude Code keys its login on the literal folder, so the launch's own goes with it.
@@ -1624,9 +1630,9 @@ impl NativeChat {
             let folder = env.get(folder).cloned().unwrap_or_default();
             (profile.preset, folder, key)
         });
-        let key = match &account {
-            _ if config.gateway.is_some() => config.gateway.unwrap_or_default(),
-            Some((agent, folder, false)) => {
+        let key = match (&config.gateway, &account) {
+            (Some(gateway), _) => moves::gateway_key(gateway, start.model.as_deref()),
+            (None, Some((agent, folder, false))) => {
                 let own = env.get("ORGANON_AMBIENT_CODEX_HOME");
                 let system = *agent == "codex" && own == Some(folder);
                 format!("{agent}:{}", if system { "" } else { folder })
@@ -1745,6 +1751,7 @@ impl NativeChat {
         } else {
             Vec::new()
         };
+        let mut taken = Vec::new();
         for (category, explicit) in [
             ("model", &start.model),
             ("thought_level", &start.effort),
@@ -1779,9 +1786,17 @@ impl NativeChat {
             match confirm_selection(&acp, &agent_id, &option, category, value).await {
                 Ok(Some(accepted)) => latest = merge_config(&latest, &accepted, category),
                 Ok(None) => {}
-                Err(_) if resuming || on_gateway => {}
+                Err(_) if resuming => continue,
+                // The agent refused it; one that does not answer is no chat to go on with.
+                Err(error) if on_gateway && error.is::<RpcError>() => {
+                    if category == "model" {
+                        break;
+                    }
+                    continue;
+                }
                 Err(error) => return Err(error),
             }
+            taken.push(category);
         }
         // The API-key smoke picks its own free-tier model only when the create names none.
         if api_key.is_some() && start.model.is_none() && !resuming {
@@ -1833,6 +1848,8 @@ impl NativeChat {
             home: start.home.clone(),
             tried: start.tried.clone(),
             harness: agent.harness.clone(),
+            taken,
+            silent,
             selection_scope: scope,
             session,
         };

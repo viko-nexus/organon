@@ -13,7 +13,7 @@ new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 13:10 
 | 5 Usage limits and handoffs | Built, host-run move included ([#350](https://github.com/viko-nexus/organon/pull/350)), installed 2026-12-16; the live checks are open |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); one box open: Antigravity resume, live |
 | 6a Agents and roles in chats | Built 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)); verified in a test app with the real Claude; installed 2026-12-16 18:00 WITA |
-| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352)); [what still needs it](#what-still-needs-chat-v3) |
+| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352), [#353](https://github.com/viko-nexus/organon/pull/353)); [what still needs it](#what-still-needs-chat-v3) |
 
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
@@ -441,7 +441,7 @@ mid-turn.
      answered that the account's usage limit lasts until 2026-12-22 01:52. The chat shows that text.
    - [ ] Pi verified live. `pi` is not installed on this Mac.
    - [ ] Before Claude or Codex go on the switch, what Node still does for them and Rust does not.
-     Roles and gateway configurations such as 9Router stay with Node.
+     Roles and gateway configurations such as 9Router stayed with Node until step 6a and [#353](https://github.com/viko-nexus/organon/pull/353).
      - [x] Questions with a form (`elicitation`), 2026-12-16 ([#342](https://github.com/viko-nexus/organon/pull/342)). The answer is checked against
        the form before it is sent. A question the agent withdraws closes.
      - [x] Steering a running turn, 2026-12-16 ([#342](https://github.com/viko-nexus/organon/pull/342)). A message goes to the agent through
@@ -497,7 +497,7 @@ mid-turn.
        its usage says it is open. Never with more access than the chat has at that moment.
      - [x] The pane follows a chat that moved, also when it was closed or in the background, and no
        longer moves Rust chats itself.
-     - Codex (until it is on the switch) and 9Router run in Node, so the host opens those chats
+     - Codex and 9Router (until each is on the switch; 9Router since [#353](https://github.com/viko-nexus/organon/pull/353)) run in Node, so the host opens those chats
        through host-service. They do not come back by themselves, and for another Codex login the
        default login changes, as before.
      - Checked with scripted agents in `native_chats_move_along_their_backups_and_back`, and in the
@@ -569,7 +569,17 @@ mid-turn.
      `terminal.send` were refused ("owned by the Rust host") since Claude moved to Rust.
      host-service now sends them through the front door. Checked in a test app with the real Claude.
    - [x] An agent no pane has shown for ten minutes is stopped, as Node does, 2026-12-16 ([#352](https://github.com/viko-nexus/organon/pull/352)). The
-     chat stays open, and its pane or `sessions.send` starts it again.
+     chat stays open, and its pane or `sessions.send` starts it again. Seen live in the test app:
+     the real Claude stopped ten minutes after its pane closed, and opening the workspace started it
+     again with its history.
+   - [x] Claude chats on 9Router and other gateways run in Rust, 2026-12-16 ([#353](https://github.com/viko-nexus/organon/pull/353)): the gateway's
+     model list, the Keychain key of a custom provider (D-96), and moves to and from 9Router, whose
+     models are backups of their own. Off until `rust-chat-on` says `claude 9router`.
+     - Checked in a test app with the real Claude CLI against a stand-in gateway: its models, the
+       picked model and the configured token reached it, and the turn finished.
+     - Not checked live: 9Router itself, which has no signed-in account on this Mac (it answers "No
+       active credentials"), and a custom provider's Keychain key.
+   - [ ] `9router` on the switch: the owner's yes, then a live turn on a 9Router with an account.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -582,7 +592,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 |---|---|
 | Runs new Antigravity chats | Live check after 2026-12-19 12:33 WITA, then its name on the switch |
 | Runs new Codex chats | Live check after 2026-12-22 01:52 WITA, then the owner's yes for the switch |
-| Runs Claude chats on 9Router and other gateways | To build: the model list (`gatewayModelConfig`) and the Keychain key in Rust, under a switch name of its own |
+| Runs Claude chats on 9Router and other gateways | Built ([#353](https://github.com/viko-nexus/organon/pull/353)); the owner's yes for `9router` on the switch |
 | Runs OpenCode chats | The owner's yes for the switch; verified live in step 3 |
 | Runs Pi chats | `pi` installed on this Mac, then a live check |
 | Runs Gemini CLI chats | Deferred in step 3 |

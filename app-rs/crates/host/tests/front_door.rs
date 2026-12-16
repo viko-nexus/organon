@@ -6268,9 +6268,10 @@ async fn claude_chats_run_on_a_gateway_once_the_owner_turns_it_on() {
                 "content":[{"type":"text","text":text}]}),
         )
     };
-    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let chat_db = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
     let find = |id: &str, pick: &dyn Fn(&Value) -> Option<Value>| {
-        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+        chat_db
+            .prepare("select event_json from chat_journal where session_id = ?1 order by seq")
             .unwrap()
             .query_map([id], |row| row.get::<_, String>(0))
             .unwrap()
@@ -6334,7 +6335,7 @@ async fn claude_chats_run_on_a_gateway_once_the_owner_turns_it_on() {
             &to["keepsHistory"]
         ),
         (
-            &json!("9router"),
+            &json!("9router:codex"),
             &json!("claude"),
             &json!("router"),
             &json!(true)
@@ -6377,16 +6378,20 @@ async fn claude_chats_run_on_a_gateway_once_the_owner_turns_it_on() {
     let to = wait(&custom, &moved).await;
     assert_eq!(
         (&to["from"], &to["key"]),
-        (&json!("custom"), &json!("9router"))
+        (&json!("custom"), &json!("9router:codex"))
     );
 
     // A name the gateway does not list leaves its default. Turned off again, this host still opens the gateway chats it has.
     let unlisted = json!({"harness":"claude-acp","workspaceId":"fixture","agentConfigId":"router",
-        "modelId":"kimi","effortId":"high","commandId":command(8)});
+        "modelId":"kimi","effortId":"high","commandId":command(8),"rememberSelections":true});
     let chat = call(&on, "createSession", unlisted).await["sessionId"]
         .as_str()
         .unwrap()
         .to_owned();
+    let kept: i64 = chat_db
+        .query_row("select count(*) from chat_selections", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(kept, 0);
     call(&on, "closeSession", json!({"sessionId":chat})).await;
     let again = call(
         &off,
@@ -6397,4 +6402,25 @@ async fn claude_chats_run_on_a_gateway_once_the_owner_turns_it_on() {
     .await;
     assert!(again["sessionId"].as_str().unwrap().starts_with("rust:"));
     assert!(heard("router ", "session/load"));
+
+    // A 9Router that does not answer takes no chat.
+    host_db
+        .execute(
+            "update host_agent_configs set env_json = '{\"ANTHROPIC_BASE_URL\":\"http://127.0.0.1:1\"}' where id = 'router'",
+            [],
+        )
+        .unwrap();
+    let stays = create(&on, 10, "claude").await["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    prompt(&stays, 11, "limit claude now").await;
+    wait(&stays, &|event| {
+        event["session"]["usageLimit"]
+            .is_object()
+            .then(|| event.clone())
+    })
+    .await;
+    tokio::time::sleep(std::time::Duration::from_millis(800)).await;
+    assert!(find(&stays, &moved).is_none());
 }

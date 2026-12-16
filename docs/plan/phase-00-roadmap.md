@@ -45,9 +45,10 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - Agents' instructions and rules apply in their chats, and the five roles are agents (step 6a, [#351](https://github.com/viko-nexus/organon/pull/351)).
       - Messages from the rest of the app reach Rust chats, chats a restart cut off can go on, and
         unwatched agents stop (first part of step 7, [#352](https://github.com/viko-nexus/organon/pull/352)).
+      - Claude chats on 9Router and other gateways can run in Rust; off until the owner turns `9router` on ([#353](https://github.com/viko-nexus/organon/pull/353)).
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live checks of step 4 with Codex (limited until 2026-12-22) and Pi;
-        the live checks of step 5; the rest of step 7, next the 9Router and other gateway chats
+        the live checks of step 5; the rest of step 7, next the chats host-service starts itself
         ([what still needs `chat-v3`](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)).
       - New Claude chats run in Rust; every other production chat runs in Node.
 
