@@ -19,5 +19,6 @@ test("a command written without its tool is not a rule", () => {
 		]),
 	).toBe("gh pr merge *");
 	expect(firstBadRule(["Bash(ssh *"])).toBe("Bash(ssh *");
+	expect(firstBadRule(["bash(ssh *)"])).toBe("bash(ssh *)");
 	expect(firstBadRule(["Bash(ssh *)", "WebFetch"])).toBeNull();
 });

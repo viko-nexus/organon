@@ -12,6 +12,6 @@ export function ruleLines(text: string): string[] {
  */
 export function firstBadRule(lines: readonly string[]): string | null {
 	return (
-		lines.find((line) => !/^[A-Za-z_][\w*-]*(\(.+\))?$/.test(line)) ?? null
+		lines.find((line) => !/^([A-Z]|mcp__)[\w*-]*(\(.+\))?$/.test(line)) ?? null
 	);
 }

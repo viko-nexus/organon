@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { restartedChatPaneData } from "./restartedChatPaneData";
 
-test("switching agent or rewinding keeps the composer draft of an attached cloud chat", () => {
+test("switching agent or rewinding keeps the agent, and the composer draft of an attached cloud chat", () => {
 	const next = restartedChatPaneData(
 		{
 			terminalId: "host-terminal",
@@ -9,6 +9,7 @@ test("switching agent or rewinding keeps the composer draft of an attached cloud
 			sessionId: "old-session",
 			agent: { id: "claude", sessionId: "native" },
 			chatTitle: "Old",
+			agentProfileId: "deployer",
 		},
 		{ agent: { id: "codex" }, pendingPrompt: "handoff" },
 	);
@@ -17,6 +18,7 @@ test("switching agent or rewinding keeps the composer draft of an attached cloud
 		draftId: "pending-draft",
 		sessionId: null,
 		agent: { id: "codex" },
+		agentProfileId: "deployer",
 		pendingPrompt: "handoff",
 	});
 });

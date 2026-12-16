@@ -105,7 +105,8 @@ export function AgentProfilesSettings() {
 				</ul>
 				{selected && (
 					<AgentPanel
-						key={`${selected.id}-${panelReset}`}
+						key={selected.id}
+						reset={panelReset}
 						agent={selected}
 						hostUrl={activeHostUrl}
 						onSaveLong={(patch) =>

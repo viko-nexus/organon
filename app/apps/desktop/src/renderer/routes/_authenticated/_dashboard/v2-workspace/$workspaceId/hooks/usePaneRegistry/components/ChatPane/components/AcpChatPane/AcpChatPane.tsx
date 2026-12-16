@@ -399,10 +399,11 @@ export function AcpChatPane({
 			void forkToWorktree({
 				agentId: agent.configId ?? agent.id,
 				agentLabel: agentLabel ?? agent.id,
+				agentProfileId,
 				transcript,
 			});
 		},
-		[forkHere, forkToWorktree, agent, agentLabel],
+		[forkHere, forkToWorktree, agent, agentLabel, agentProfileId],
 	);
 
 	const presetLabel =

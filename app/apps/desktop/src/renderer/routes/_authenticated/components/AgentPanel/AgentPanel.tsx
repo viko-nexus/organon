@@ -50,12 +50,15 @@ type LongPatch = Partial<Pick<AgentProfile, "instructions" | "rules">>;
 export function AgentPanel({
 	agent,
 	hostUrl,
+	reset,
 	onSave,
 	onSaveLong,
 	onDelete,
 }: {
 	agent: AgentProfile;
 	hostUrl: string | null;
+	/** Changes when a save failed: the short rows show the stored text again. */
+	reset: number;
 	onSave: (patch: Patch) => void;
 	/** Rejects when it fails, so that the draft stays open. */
 	onSaveLong: (patch: LongPatch) => Promise<unknown>;
@@ -72,7 +75,7 @@ export function AgentPanel({
 
 	const text = (field: "name" | "title" | "description", label: string) => (
 		<TextRow
-			key={`${agent.id}-${field}-${agent[field]}`}
+			key={`${field}-${agent[field]}-${reset}`}
 			id={`agent-${field}`}
 			label={label}
 			value={agent[field]}

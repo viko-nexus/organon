@@ -8,6 +8,10 @@ export function restartedChatPaneData(
 		terminalId: current.terminalId,
 		...(current.draftId ? { draftId: current.draftId } : {}),
 		sessionId: null,
+		// The chat stays its agent's: its instructions and rules go along.
+		...(current.agentProfileId
+			? { agentProfileId: current.agentProfileId }
+			: {}),
 		...next,
 	};
 }

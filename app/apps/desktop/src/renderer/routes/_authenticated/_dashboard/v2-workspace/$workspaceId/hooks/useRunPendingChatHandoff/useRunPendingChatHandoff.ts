@@ -48,6 +48,7 @@ export function useRunPendingChatHandoff({
 		});
 		void createNewAgentSession({
 			configId: pending.agentId,
+			agentProfileId: pending.agentProfileId,
 			placement: "new-tab",
 			prompt: pending.prompt,
 			attachments: pending.attachments,

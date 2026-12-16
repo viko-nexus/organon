@@ -46,7 +46,8 @@ export function AgentSettingsSheet({
 				<div className="px-4 pb-6">
 					{agent ? (
 						<AgentPanel
-							key={`${agent.id}-${reset}`}
+							key={agent.id}
+							reset={reset}
 							agent={agent}
 							hostUrl={hostUrl}
 							onSaveLong={(patch) =>

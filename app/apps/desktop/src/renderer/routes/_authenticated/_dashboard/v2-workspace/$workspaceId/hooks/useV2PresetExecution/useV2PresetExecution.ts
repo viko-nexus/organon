@@ -22,7 +22,10 @@ import { getPresetsForTriggerField } from "shared/preset-trigger-selection";
 import { quote } from "shell-quote";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData, TerminalPaneData } from "../../types";
-import { shortcutPresets } from "../../utils/shortcutPresets/shortcutPresets";
+import {
+	isRolePreset,
+	shortcutPresets,
+} from "../../utils/shortcutPresets/shortcutPresets";
 import type { OpenAgentChat } from "../useAgentSessionLauncher";
 import type { TerminalLauncher } from "../useV2TerminalLauncher";
 
@@ -107,7 +110,7 @@ export function useV2PresetExecution({
 	);
 	const sendToTerminal = workspaceTrpc.terminal.send.useMutation();
 
-	const { data: allPresets = [] } = useLiveQuery(
+	const { data: storedPresets = [] } = useLiveQuery(
 		(query) =>
 			query
 				.from({ v2TerminalPresets: collections.v2TerminalPresets })
@@ -120,6 +123,11 @@ export function useV2PresetExecution({
 	// already invalidated by mutations in the agents settings page.
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents = [] } = useV2AgentConfigs(activeHostUrl);
+	const allPresets = useMemo(
+		() => storedPresets.filter((preset) => !isRolePreset(preset, agents)),
+		[storedPresets, agents],
+	);
+
 	const matchedPresets = useMemo(
 		() => filterMatchingPresetsForProject(allPresets, projectId),
 		[allPresets, projectId],
