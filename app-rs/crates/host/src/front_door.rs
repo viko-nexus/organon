@@ -253,9 +253,12 @@ async fn native_trpc(
         .chain(value["resume"]["replacesSessionId"].as_str())
         .any(crate::chat_journal::rust_owned)
     };
-    let contains_owned = payload.as_ref().is_some_and(|value| {
-        owned(value) || value.as_object().is_some_and(|obj| obj.values().any(owned))
-    });
+    // Undo changes only the worktree, which host-service snapshots for every chat.
+    let undoes = name.split(',').all(|call| call == "undoTurnFiles");
+    let contains_owned = !undoes
+        && payload.as_ref().is_some_and(|value| {
+            owned(value) || value.as_object().is_some_and(|obj| obj.values().any(owned))
+        });
     let calls = name.split(',').count();
     let creates = payload
         .as_ref()

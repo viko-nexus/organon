@@ -6,6 +6,7 @@ import { trpcServer } from "@hono/trpc-server";
 import type { DeltaChannel, DurableEnvelope } from "@organon/chat/protocol";
 import { isDurableEnvelope, parseCursor } from "@organon/chat/protocol";
 import type {
+	ChatCheckpoints,
 	ChatRuntime,
 	ChatSessionChange,
 	HarnessFactory,
@@ -137,6 +138,8 @@ function harnessRegistry(
 
 export type ChatV3Mount = {
 	runtime(): ChatRuntime;
+	/** Shared with the Rust host's chats, which work in the same worktrees. */
+	checkpoints: ChatCheckpoints;
 	/** The runtime, without creating chat.db on a host that has never had a chat. */
 	existingRuntime(): ChatRuntime | null;
 	closeScope(scopeId: string): Promise<void>;
@@ -215,6 +218,8 @@ export function createChatV3Mount(options: {
 		},
 	};
 
+	const checkpoints = createGitCheckpoints();
+
 	const runtime = (): ChatRuntime => {
 		if (built) return built;
 		built = createChatRuntime({
@@ -229,7 +234,7 @@ export function createChatV3Mount(options: {
 				}),
 			),
 			observer,
-			checkpoints: createGitCheckpoints(),
+			checkpoints,
 			selectionScope: (harness, agentConfigId) =>
 				chatSelectionScope(options.db, harness, agentConfigId),
 			onSessionChanged: options.onSessionChanged,
@@ -246,6 +251,7 @@ export function createChatV3Mount(options: {
 
 	return {
 		runtime,
+		checkpoints,
 		existingRuntime: () =>
 			built ??
 			(existsSync(join(dirname(options.dbPath), CHAT_DB_FILENAME))

@@ -641,27 +641,7 @@ impl ChatJournal {
     }
 
     /// A prompt sent while the chat is busy, written as Node writes it: a `queued` user message
-    /// under the turn it will start.
-    pub(crate) fn queue_prompt(
-        &mut self,
-        session: &Session,
-        now: i64,
-        client: &str,
-        content: Vec<Value>,
-    ) -> Result<(QueuedPrompt, Vec<Value>)> {
-        ensure!(!client.is_empty(), "missing prompt client ID");
-        let prompt = QueuedPrompt {
-            item: js::random_uuid().context("could not mint item ID")?,
-            turn: js::random_uuid().context("could not mint turn ID")?,
-            client: client.to_owned(),
-            content,
-            queued_at: now,
-        };
-        let events = self.write_queued(session, now, &prompt, true)?;
-        Ok((prompt, events))
-    }
-
-    /// Writes a queued prompt again: still queued with new content, or `discarded` once removed.
+    /// under the turn it will start. Written again with new content, or `discarded` once removed.
     pub(crate) fn write_queued(
         &mut self,
         session: &Session,
@@ -681,6 +661,21 @@ impl ChatJournal {
             now,
             vec![json!({"type":"item","turnId":prompt.turn,"item":item})],
         )
+    }
+
+    /// A prompt handed to the running turn, written under it as Node's `injectInto` does.
+    pub(crate) fn write_steered(
+        &mut self,
+        session: &Session,
+        turn: &str,
+        now: i64,
+        prompt: &QueuedPrompt,
+    ) -> Result<Vec<Value>> {
+        let item = json!({
+            "id":prompt.item,"kind":"user_message","clientId":prompt.client,
+            "startedAtMs":now,"content":shown(&prompt.content)
+        });
+        self.record_item(session, turn, item, now)
     }
 
     /// An item of the active turn, such as a tool call or a finished reply segment.
@@ -846,10 +841,14 @@ impl ChatJournal {
             |event| event.get(0),
         )?;
         if !reply.is_empty() || has_item {
-            events.push(json!({"type":"item","turnId":turn,"item":{
+            let mut item = json!({
                 "id":item_id,"kind":"agent_message","text":reply,
-                "startedAtMs":started_at,"completedAtMs":now
-            }}));
+                "startedAtMs":ending.started.unwrap_or(started_at),"completedAtMs":now
+            });
+            if let Some(message) = &ending.message {
+                item["agentMessageId"] = json!(message);
+            }
+            events.push(json!({"type":"item","turnId":turn,"item":item}));
         }
         let mut settled = json!({"type":"turn","turn":{
             "id":turn,"status":status,"startedAtMs":started_at,"completedAtMs":now
@@ -1063,6 +1062,9 @@ pub(crate) struct TurnEnding {
     /// The reply segment still open at the end, and its text.
     pub(crate) item: String,
     pub(crate) text: String,
+    pub(crate) started: Option<i64>,
+    /// The agent's own ID for that reply.
+    pub(crate) message: Option<String>,
     /// The agent answered the prompt, so after a failure the chat still takes the next one.
     pub(crate) alive: bool,
     /// The turn's `usage` and `sessionUsage`.
@@ -1081,6 +1083,23 @@ pub(crate) struct QueuedPrompt {
     pub(crate) client: String,
     pub(crate) content: Vec<Value>,
     pub(crate) queued_at: i64,
+    /// Whether its turn gets a worktree snapshot. Not kept in the journal, so a prompt restored
+    /// after a restart runs without one.
+    pub(crate) snapshot: bool,
+}
+
+impl QueuedPrompt {
+    pub(crate) fn new(client: &str, content: Vec<Value>, snapshot: bool, now: i64) -> Result<Self> {
+        ensure!(!client.is_empty(), "missing prompt client ID");
+        Ok(Self {
+            item: js::random_uuid().context("could not mint item ID")?,
+            turn: js::random_uuid().context("could not mint turn ID")?,
+            client: client.to_owned(),
+            content,
+            queued_at: now,
+            snapshot,
+        })
+    }
 }
 
 /// What the transcript keeps of a prompt: hidden text reaches only the agent.
@@ -1143,6 +1162,7 @@ fn queued_prompts(
             client: item["clientId"].as_str().unwrap_or_default().to_owned(),
             content: item["content"].as_array().cloned().unwrap_or_default(),
             queued_at: item["startedAtMs"].as_i64().unwrap_or_default(),
+            snapshot: false,
         };
         match at {
             Some(at) => queued[at] = prompt,

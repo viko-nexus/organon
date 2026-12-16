@@ -484,6 +484,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		eventBus,
 		hostAuth: providers.hostAuth,
 		chatAgents,
+		checkpoints: chatV3.checkpoints,
 		memoryReviewer,
 	});
 

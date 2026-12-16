@@ -399,6 +399,18 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			value,
 		);
 	};
+	/** A chat the Rust host runs in the same worktree is in no registry here, only in its row. */
+	const rustChatBusyWith = (sessionId: string): boolean => {
+		const scopeId = options.sessions.get(sessionId)?.scopeId;
+		if (!scopeId) return false;
+		return options.sessions
+			.listByScope(scopeId)
+			.some(
+				(row) =>
+					isRustSession(row.sessionId) &&
+					(row.status === "running" || row.status === "awaiting_input"),
+			);
+	};
 	const turnAnchors = (
 		sessionId: string,
 		anchorItemIds: string[] | undefined,
@@ -1125,7 +1137,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						reason: "unsupported",
 					});
 				}
-				if (options.live.busyIn(cwd)) {
+				if (options.live.busyIn(cwd) || rustChatBusyWith(parsed.sessionId)) {
 					return Promise.resolve<TurnUndoResult>({
 						status: "refused",
 						reason: "busy",
@@ -1256,10 +1268,10 @@ const PROMISE_COMMANDS = new Set<keyof ChatCommands>([
 	"closeScope",
 	"forkSession",
 	"rewindSession",
-	"undoTurnFiles",
 ]);
 
-// Reads stay open for a Rust-owned chat; every other command is refused for one.
+// Reads stay open for a Rust-owned chat, and so does Undo, which changes only the worktree; every
+// other command is refused for one.
 const READ_COMMANDS = new Set<keyof ChatCommands>([
 	"getSession",
 	"getQueue",
@@ -1267,6 +1279,7 @@ const READ_COMMANDS = new Set<keyof ChatCommands>([
 	"getOutline",
 	"getItemBodies",
 	"getTurnChanges",
+	"undoTurnFiles",
 	"listSessions",
 	"discoverSessions",
 ]);

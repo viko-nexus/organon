@@ -31,10 +31,12 @@ const SCRIPT: FakeHarnessScript = {
 	],
 };
 
-function newRuntime(): { runtime: ChatRuntime; adapterCount: () => number } {
+function newRuntime(
+	options: Partial<Parameters<typeof createTestRuntime>[0]> = {},
+): { runtime: ChatRuntime; adapterCount: () => number } {
 	const { harnesses, adapters } = fakeHarnessRegistry(SCRIPT);
 	return {
-		runtime: createTestRuntime({ harnesses }),
+		runtime: createTestRuntime({ harnesses, ...options }),
 		adapterCount: () => adapters.length,
 	};
 }
@@ -96,7 +98,6 @@ describe("chat commands", () => {
 			["closeSession", { sessionId: rust }],
 			["forkSession", { ...base, sessionId: rust }],
 			["rewindSession", { ...base, sessionId: rust }],
-			["undoTurnFiles", { ...on, turnId: "t", paths: [], cwd: "/tmp" }],
 		];
 		for (const [name, input] of rejects) {
 			const result = c[name]?.(input);
@@ -107,6 +108,50 @@ describe("chat commands", () => {
 		expect(
 			runtime.commands.listSessions({ scopeId: "workspace-1" } as never),
 		).toEqual([]);
+		await runtime.dispose();
+	});
+
+	test("Undo works for a Rust chat, once no Rust chat in the worktree is busy", async () => {
+		const { runtime } = newRuntime({
+			checkpoints: {
+				capture: async () => null,
+				turnStarted: async () => {},
+				turnSettled: async () => {},
+				changes: async () => null,
+				undo: async ({ paths }) => ({
+					status: "undone",
+					restored: paths,
+					skipped: [],
+				}),
+			},
+		});
+		const add = (status: string) => {
+			const sessionId = `rust:${randomUUID()}`;
+			runtime.db
+				.insert(chatSessionsLocal)
+				.values({
+					sessionId,
+					scopeId: "workspace-1",
+					harness: FAKE_HARNESS,
+					epoch: "e",
+					status,
+					updatedAt: 1,
+				} as never)
+				.run();
+			return sessionId;
+		};
+		const idle = add("idle");
+		const undo = () =>
+			runtime.commands.undoTurnFiles({
+				commandId: randomUUID(),
+				sessionId: idle,
+				turnId: "t",
+				paths: ["a.ts"],
+				cwd: "/tmp",
+			});
+		expect(await undo()).toMatchObject({ status: "undone" });
+		add("running");
+		expect(await undo()).toEqual({ status: "refused", reason: "busy" });
 		await runtime.dispose();
 	});
 

@@ -256,8 +256,8 @@ mid-turn.
        `plan:<turn>:<planId>`, the first keeping its start time), and `notice` becomes a `notice`
        item; each closes the open text first, as Node's `flush` does. Like Node's wire schemas, a
        plan with an entry lacking content or status, or a notice without a severity, is left out.
-       Thinking has its own 1 MiB allowance and is cut there instead of failing the turn. Not yet:
-       compaction notices.
+       Thinking has its own 1 MiB allowance and is cut there instead of failing the turn. Compaction
+       notices followed in step 4 ([#342](https://github.com/viko-nexus/organon/pull/342)).
      - [x] Prompt queue, and batched mutations on a Rust chat run in order, 2026-12-15
        ([#330](https://github.com/viko-nexus/organon/pull/330)). As in Node's live session, a prompt sent during a turn, or behind waiting
        prompts, is written as a `queued` user message under the turn it will start and answered
@@ -271,7 +271,7 @@ mid-turn.
        reads it) and queueing behind a usage limit.
      - [x] Client capabilities, stderr detail and turn error kinds, 2026-12-15
        ([#331](https://github.com/viko-nexus/organon/pull/331)). `initialize` advertises Node's protocol-1 client capabilities minus what the
-       Rust chat cannot answer yet (forms, compaction, JetBrains AIR tasks): files and
+       Rust chat cannot answer yet (JetBrains AIR tasks; forms and compaction followed in [#342](https://github.com/viko-nexus/organon/pull/342)): files and
        terminals off, `plan` and `session.notices` on. The agent's stderr is kept per turn
        (last 4000 characters), and a failed turn's `error` carries the agent's words (with an
        error answer's `data.details`), a `kind` named as Node's `classifyTurnFailure` names it
@@ -408,10 +408,22 @@ mid-turn.
    - [ ] Codex verified live. On 2026-12-16 it launched, opened a session and took the prompt, then
      answered that the account's usage limit lasts until 2026-12-22 01:52. The chat shows that text.
    - [ ] Pi verified live. `pi` is not installed on this Mac.
-   - [ ] Before Claude or Codex go on the switch, what Node still does for them and Rust does not:
-     questions with a form (`elicitation`, so Claude asks in text), sub-agent and background-task
-     views, steering a running turn, rewind and fork, and turn checkpoints. Roles and gateway configurations such as 9Router stay with
-     Node.
+   - [ ] Before Claude or Codex go on the switch, what Node still does for them and Rust does not.
+     Roles and gateway configurations such as 9Router stay with Node.
+     - [x] Questions with a form (`elicitation`), 2026-12-16 ([#342](https://github.com/viko-nexus/organon/pull/342)). The answer is checked against
+       the form before it is sent. A question the agent withdraws closes.
+     - [x] Steering a running turn, 2026-12-16 ([#342](https://github.com/viko-nexus/organon/pull/342)). A message goes to the agent through
+       `_session/steering`; one it does not take waits in the queue ahead of later prompts. When
+       codex-acp starts a turn of its own for it, the Rust host stops that turn and runs the
+       message as a normal one. Messages wait while the agent compacts, and the chat shows the
+       compaction.
+     - [x] Turn checkpoints, 2026-12-16 ([#342](https://github.com/viko-nexus/organon/pull/342)). host-service takes the snapshots, asked over the
+       front-door bridge, so the changes card and Undo work, after a resume too. This follows the
+       desktop's snapshot setting, which is off by default.
+     - [ ] Rewind and fork.
+     - [ ] Sub-agent and background-task views, and the turns an agent starts by itself when
+       background work ends. The Rust host drops what the agent says between turns today.
+     - [ ] Pi: a permission option without a `kind` is cancelled without asking.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
    - [x] Usage limits and failed turns, as Node has them, 2026-12-16 ([#339](https://github.com/viko-nexus/organon/pull/339)). A limit is

@@ -464,7 +464,7 @@ read -r closed || true
         serde_json::from_slice(&std::fs::read(cwd.join("child-init")).unwrap()).unwrap();
     assert_eq!(
         init["params"]["clientCapabilities"],
-        json!({"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"plan":{},"session":{"notices":{}}})
+        json!({"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"elicitation":{"form":{}},"plan":{},"session":{"notices":{},"compaction":{}}})
     );
     let process_cwd = std::fs::read_to_string(cwd.join("child-cwd")).unwrap();
     assert_eq!(process_cwd.strip_suffix('\n'), cwd.to_str());
@@ -1216,6 +1216,9 @@ update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"
 reply "$prompt" '{"stopReason":"end_turn"}'
 read -r second
 update '{"sessionUpdate":"tool_call","toolCallId":"t2","title":"Long build","kind":"execute","status":"in_progress"}'
+ask() { printf '{"jsonrpc":"2.0","id":"%s","method":"elicitation/create","params":{"sessionId":"native","toolCallId":"t2","mode":"form","message":"Which one?","requestedSchema":{"required":["pick"],"properties":{"pick":{"type":"string","enum":["a","b"]}}}}}\n' "$1"; }
+ask e1; read -r answer; case "$answer" in *'"id":"e1"'*'"action":"accept","content":{"pick":"b"}'*) ;; *) exit 6 ;; esac
+ask e2; read -r answer; case "$answer" in *'"id":"e2"'*'"action":"cancel"'*) ;; *) exit 7 ;; esac
 read -r cancel; case "$cancel" in *session/cancel*) ;; *) exit 5 ;; esac
 reply "$second" '{"stopReason":"cancelled"}'
 read -r _ || true
@@ -1359,6 +1362,40 @@ read -r _ || true
         waited += 1;
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
+    // A question with a form takes an answer once its required field is given.
+    let question = async |nth: usize| {
+        for _ in 0..100 {
+            let mut asked: Vec<Value> = Vec::new();
+            for event in events(&chat) {
+                let item = &event["item"];
+                if item["form"].is_object() && !asked.iter().any(|a| a["id"] == item["id"]) {
+                    asked.push(item.clone());
+                }
+            }
+            if let Some(item) = asked.get(nth) {
+                return item.clone();
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        panic!("question {nth} never recorded");
+    };
+    let asked = question(0).await;
+    assert_eq!(asked["targetItemId"], "t2");
+    assert_eq!(asked["title"], "Which one?");
+    assert_eq!(asked["form"]["fields"][0]["input"], "single");
+    let respond = |n: u32, values: Value| {
+        call(
+            "respondToApproval",
+            json!({"sessionId":id,"commandId":format!("{n:08}-1234-4234-8234-123456789abc"),"approvalId":asked["id"],"decision":{"type":"form","values":values}}),
+        )
+    };
+    let (status, body) = respond(71, json!({})).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert!(body.contains("missing a required field"), "{body}");
+    let (status, body) = respond(72, json!({"pick":"b"})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    // One left open ends with its turn.
+    let open = question(1).await;
     let second = events(&chat)
         .iter()
         .rev()
@@ -1387,6 +1424,17 @@ read -r _ || true
         .unwrap();
     assert_eq!(t2["item"]["status"], "canceled");
     assert!(t2["item"]["completedAtMs"].is_number());
+    let last = |item: &Value| {
+        events(&chat)
+            .into_iter()
+            .rev()
+            .find(|e| e["item"]["id"] == item["id"])
+            .unwrap()["item"]
+            .clone()
+    };
+    assert_eq!(last(&asked)["status"], "answered");
+    assert_eq!(last(&asked)["decision"]["values"]["pick"], "b");
+    assert_eq!(last(&open)["status"], "stale");
 }
 
 /// Thoughts, plans and notices stream as their own items, in order with the reply, as Node's
@@ -1553,6 +1601,369 @@ read -r _ || true
             .iter()
             .any(|i| last[i]["kind"] == "agent_message" && i.starts_with("reasoning:"))
     );
+}
+
+/// A message for the running turn goes into it when the agent takes it. One it does not take waits
+/// ahead of later prompts, and one picked from the queue then stops the turn and runs next.
+#[tokio::test]
+async fn native_messages_steer_the_running_turn() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$1" "$2"; }
+say() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","messageId":"m-%s","content":{"type":"text","text":"%s"}}}}\n' "$1" "$1"; }
+compaction() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"compaction_update","compactionId":"c","status":"%s"}}}\n' "$1"; }
+while read -r line; do
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  text=$(printf '%s' "$line" | sed 's/.*"text":"\([^"]*\)".*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) reply "$id" '{"protocolVersion":1,"_meta":{"steering":{"supported":true}}}' ;;
+    *'"method":"session/new"'*) reply "$id" '{"sessionId":"native","modes":{"currentModeId":"accept-edits","availableModes":[{"id":"accept-edits","name":"Accept edits"}]}}' ;;
+    *'"method":"_session/steering"'*) echo "steer $text" >> child-log
+      case "$text" in
+        taken) compaction in_progress; reply "$id" '{"outcome":"injected"}'; say two
+          (while [ ! -e compacted ]; do sleep 0.02; done; echo compacted >> child-log; compaction completed) & ;;
+        own) reply "$turn" '{"stopReason":"end_turn"}'; reply "$id" '{"outcome":"startedNewTurn"}'; own=1 ;;
+        *) while [ ! -e "$text" ]; do sleep 0.02; done; reply "$id" '{"outcome":"promptRequired"}' ;;
+      esac ;;
+    *'"method":"session/cancel"'*) echo cancel >> child-log; reply "$turn" '{"stopReason":"cancelled"}'; [ -z "$own" ] || say own ;;
+    *'"method":"session/prompt"'*) echo "prompt $text" >> child-log
+      case "$text" in first|again) turn=$id; say one ;; *) reply "$id" '{"stopReason":"end_turn"}' ;; esac ;;
+  esac
+done
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{body}");
+            serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+        }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let created = call(
+        "createSession",
+        json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1)}),
+    )
+    .await;
+    let id = created["sessionId"].as_str().unwrap().to_owned();
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = || -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let until = async |what: &str, done: &dyn Fn(&[Value]) -> bool| {
+        for _ in 0..200 {
+            if done(&events()) {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        panic!("{what}: {:#?}", events());
+    };
+    let prompt = |n: u32, text: &str, turn: Option<&str>| {
+        let mut input = json!({"sessionId":id,"commandId":command(n),"clientId":text,"content":[{"type":"text","text":text}]});
+        if let Some(turn) = turn {
+            input["steer"] = json!({"expectedTurnId":turn});
+        }
+        call("prompt", input)
+    };
+    let spoken = |events: &[Value], text: &str| {
+        events
+            .iter()
+            .any(|e| e["item"]["kind"] == "agent_message" && e["item"]["text"] == text)
+    };
+    prompt(2, "first", None).await;
+    let turn = events().iter().find(|e| e["type"] == "turn").unwrap()["turn"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    let taken = prompt(3, "taken", Some(&turn)).await;
+    assert_eq!(taken["queued"], false);
+    assert_eq!(prompt(3, "taken", Some(&turn)).await, taken, "sent twice");
+    until("the first words end at the message", &|e| spoken(e, "one")).await;
+
+    // A message would abort the running compaction, so it waits for it.
+    until("the compaction shows", &|e| {
+        e.iter().any(|e| {
+            e["item"]["noticeKind"] == "compaction" && e["item"]["completedAtMs"].is_null()
+        })
+    })
+    .await;
+    assert_eq!(prompt(4, "refused", Some(&turn)).await["queued"], false);
+    std::fs::write(cwd.join("compacted"), "").unwrap();
+    let offered = || std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    until("the message is offered", &|_| {
+        offered().contains("steer refused")
+    })
+    .await;
+
+    // Not taken while `later` already waits: it goes ahead of it.
+    let later = prompt(5, "later", None).await;
+    assert_eq!(later["queued"], true);
+    std::fs::write(cwd.join("refused"), "").unwrap();
+    until("the refused message waits", &|e| {
+        e.iter()
+            .any(|e| e["item"]["clientId"] == "refused" && e["item"]["queued"] == true)
+    })
+    .await;
+
+    // Picked from the queue and not taken: the turn stops for it.
+    std::fs::write(cwd.join("later"), "").unwrap();
+    call(
+        "steerQueuedPrompt",
+        json!({"sessionId":id,"commandId":command(6),"itemId":later["itemId"]}),
+    )
+    .await;
+    let completed = |count: usize| {
+        move |e: &[Value]| {
+            e.iter()
+                .filter(|e| e["turn"]["status"] == "completed")
+                .count()
+                == count
+        }
+    };
+    until("every prompt ran", &completed(2)).await;
+
+    // The turn ends as the message arrives, and the agent runs it as a turn it does not report.
+    prompt(7, "again", None).await;
+    let again = events()
+        .iter()
+        .rfind(|e| e["turn"]["status"] == "running")
+        .unwrap()["turn"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    prompt(8, "own", Some(&again)).await;
+    until("the message runs as its own turn", &completed(4)).await;
+    let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    assert_eq!(
+        log.lines().collect::<Vec<_>>(),
+        [
+            "prompt first",
+            "steer taken",
+            "compacted",
+            "steer refused",
+            "steer later",
+            "cancel",
+            "prompt later",
+            "prompt refused",
+            "prompt again",
+            "steer own",
+            "cancel",
+            "prompt own"
+        ]
+    );
+    let events = events();
+    assert!(
+        events
+            .iter()
+            .any(|e| e["turn"]["id"] == turn && e["turn"]["status"] == "interrupted")
+    );
+    let at = |client: &str| {
+        events
+            .iter()
+            .rfind(|e| e["item"]["clientId"] == client)
+            .unwrap()
+    };
+    assert_eq!(at("taken")["turnId"], turn);
+    assert_ne!(at("refused")["turnId"], turn);
+    assert!(at("refused")["item"].get("queued").is_none());
+    let two = events.iter().find(|e| e["item"]["text"] == "two").unwrap();
+    assert_eq!(two["item"]["agentMessageId"], "m-two");
+    assert_ne!(at("own")["turnId"], again);
+    assert!(!spoken(&events, "own"), "shown under the wrong turn");
+}
+
+/// host-service snapshots the worktree around a Rust turn that asks for it, hears of every turn, and
+/// answers the turn's changes and Undo itself.
+#[tokio::test]
+async fn native_turns_are_snapshotted_by_the_original() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let seen: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
+    let steps = seen.clone();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/bridge",
+                axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let message = &body["messages"][0];
+                    if message["kind"] == "checkpoint" {
+                        assert_eq!(message["workspaceId"], "fixture");
+                        let captures = {
+                            let mut steps = steps.lock().unwrap();
+                            steps.push(message["checkpoint"].clone());
+                            steps.iter().filter(|s| s["step"] == "capture").count()
+                        };
+                        if captures == 2 {
+                            std::future::pending::<()>().await;
+                        }
+                    }
+                    axum::Json(json!({"applied":1,"missing":[],"snapshot":"abc"}))
+                }),
+            )
+            .route(
+                "/chat-v3/trpc/undoTurnFiles",
+                axum::routing::post(|| async { "undone by node" }),
+            )
+            .route(
+                "/chat-v3/trpc/getTurnChanges",
+                get(|| async { "changes by node" }),
+            )
+            .fallback(|| async { StatusCode::IM_A_TEAPOT }),
+    )
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+while read -r line; do
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) r='{"protocolVersion":1}' ;;
+    *'"method":"session/new"'*) r='{"sessionId":"native","modes":{"currentModeId":"accept-edits","availableModes":[{"id":"accept-edits","name":"Accept edits"}]}}' ;;
+    *'"method":"session/cancel"'*) echo cancel >> child-log; continue ;;
+    *) echo prompt >> child-log; r='{"stopReason":"end_turn"}'
+      printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"tool_call","toolCallId":"call","title":"Edit","kind":"edit","status":"completed"}}}\n' ;;
+  esac
+  printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$r"
+done
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let send = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move { request.send().await.unwrap().text().await.unwrap() }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let created = send(
+        "createSession",
+        json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1)}),
+    )
+    .await;
+    let created: Value = serde_json::from_str(&created).unwrap();
+    let id = created["result"]["data"]["sessionId"].as_str().unwrap();
+    for (n, snapshot) in [(2, true), (3, false)] {
+        let prompt = json!({"sessionId":id,"commandId":command(n),"clientId":"c","snapshotWorktree":snapshot,
+            "content":[{"type":"text","text":"hi"}]});
+        send("prompt", prompt).await;
+    }
+    for _ in 0..200 {
+        if seen.lock().unwrap().len() == 5 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let steps = seen.lock().unwrap().clone();
+    let names: Vec<_> = steps.iter().map(|s| s["step"].as_str().unwrap()).collect();
+    assert_eq!(
+        names,
+        [
+            "capture",
+            "turnStarted",
+            "turnSettled",
+            "turnStarted",
+            "turnSettled"
+        ]
+    );
+    assert_eq!(steps[1]["before"], "abc");
+    assert_eq!(steps[3]["before"], Value::Null);
+    assert_eq!(steps[1]["turnId"], steps[2]["turnId"]);
+    assert_eq!(
+        steps[2]["anchor"],
+        json!({"harnessSessionId":"native","itemId":"call"})
+    );
+
+    // Stopped while its snapshot is still being taken, so the agent never sees it.
+    let prompt = json!({"sessionId":id,"commandId":command(5),"clientId":"c","snapshotWorktree":true,
+        "content":[{"type":"text","text":"hi"}]});
+    send("prompt", prompt).await;
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let last_turn = || -> Value {
+        let event: String = chat
+            .query_row(
+                "select event_json from chat_journal where event_json like '%\"type\":\"turn\"%' order by seq desc limit 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        serde_json::from_str::<Value>(&event).unwrap()["turn"].clone()
+    };
+    let turn = last_turn();
+    assert_eq!(turn["status"], "running");
+    let cancel = json!({"sessionId":id,"commandId":command(6),"turnId":turn["id"]});
+    send("cancelTurn", cancel).await;
+    for _ in 0..200 {
+        if last_turn()["status"] == "interrupted" {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(last_turn()["status"], "interrupted");
+    let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    assert_eq!(log, "prompt\nprompt\n");
+
+    let undo = json!({"sessionId":id,"workspaceId":"fixture","commandId":command(4),"turnId":"t","paths":["a"]});
+    assert_eq!(send("undoTurnFiles", undo).await, "undone by node");
+    let asked = json!({"sessionId":id,"turnId":"t"}).to_string();
+    let asked = percent_encoding::utf8_percent_encode(&asked, percent_encoding::NON_ALPHANUMERIC);
+    let changes = client
+        .get(format!(
+            "http://{host}/chat-v3/trpc/getTurnChanges?input={asked}"
+        ))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(changes.text().await.unwrap(), "changes by node");
 }
 
 /// Prompts sent during a turn queue as Node queues them: a batch queues in order, a queued
@@ -3955,7 +4366,7 @@ done
                     heard
                         .lock()
                         .unwrap()
-                        .extend(messages.iter().map(|m| m["event"].clone()));
+                        .extend(messages.iter().filter_map(|m| m.get("event").cloned()));
                     axum::Json(json!({}))
                 }),
             )
