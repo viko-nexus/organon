@@ -2452,9 +2452,8 @@ async fn run(
                         Ok(frame) => {
                             own = background::own_turn(&frame, &native_id);
                             if own.is_none() && !background.take(&acp, &frame).await
-                                && let Some(patch) = session_patch(&frame, &native_id)
                             {
-                                let _ = record_patch(&db, &session, &events, patch, None).await;
+                                background.late(&frame).await;
                             }
                         }
                         // A lagged reader missed frames but its agent still runs.
@@ -2577,7 +2576,7 @@ async fn run(
         };
         let turn = match &prompt {
             Some(prompt) => {
-                background.began(&prompt.turn);
+                background.began(&prompt.turn).await;
                 prompt.turn.clone()
             }
             None => match background.begin_own().await {
@@ -2763,16 +2762,18 @@ enum Offered {
 /// Stops a turn the agent started by itself and drops what it still says.
 async fn stop_own_turn(
     acp: &AcpStdio,
-    native_id: &str,
+    background: &mut Background,
     notifications: &mut broadcast::Receiver<Arc<Value>>,
 ) {
-    let stopped = json!({"sessionId":native_id});
+    let stopped = json!({"sessionId":background.native_id});
     if acp.notify("session/cancel", stopped).await.is_err() {
         return;
     }
     let until_quiet = async {
         while let Ok(Ok(frame)) = tokio::time::timeout(QUIET, notifications.recv()).await {
-            if frame["method"].as_str().is_some_and(asks_a_person) {
+            if !background.take_at_end(acp, &frame).await
+                && frame["method"].as_str().is_some_and(asks_a_person)
+            {
                 let _ = acp.dismiss(&frame).await;
             }
         }
@@ -2872,10 +2873,9 @@ async fn drive_turn(
     );
     let native_id = background.native_id.clone();
     let native_id = native_id.as_str();
-    let mut stream = TurnStream::new(db, session, events, native_id, turn);
+    let mut stream = background.stream(turn);
     stream.context = prompts.context.clone();
     stream.quota_notices = prompts.quota_notices;
-    background.resume_stream(&mut stream);
     acp.begin_turn_stderr();
     tokio::pin!(prompt);
     // Absent until the prompt is ready, so a stop before then sends the agent nothing.
@@ -2929,13 +2929,10 @@ async fn drive_turn(
                         Ok(frame) => {
                             follow = background::own_turn(&frame,native_id);
                             if follow.is_some() {break}
-                            let result = if frame["method"].as_str().is_some_and(asks_a_person) {
-                                match background.raise_late(&frame).await {
-                                    true => Ok(()),
-                                    false => acp.dismiss(&frame).await,
-                                }
-                            } else if background.take(acp,&frame).await {
+                            let result = if background.take_at_end(acp,&frame).await {
                                 Ok(())
+                            } else if frame["method"].as_str().is_some_and(asks_a_person) {
+                                acp.dismiss(&frame).await
                             } else {stream.update(&frame).await};
                             if let Err(e)=result {drained=Err(e);break}
                         },
@@ -2985,7 +2982,7 @@ async fn drive_turn(
                     }
                     Ok(v) if v["method"]=="$/cancel_request" => {
                         background.withdraw(&v["params"]["requestId"]).await;
-                        deadline.as_mut().reset(tokio::time::Instant::now()+idle);
+                        if !cancel {deadline.as_mut().reset(tokio::time::Instant::now()+idle);}
                     }
                     Ok(v) if let Some(state)=own.as_deref().and_then(|task|background::ended(&v,task)).map(str::to_owned) => {
                         alive=true;
@@ -3114,7 +3111,7 @@ async fn drive_turn(
         let offered = tokio::time::timeout(CANCELLED, offer).await;
         // One it has not answered could still start.
         if !matches!(offered, Ok(Offered::Taken | Offered::Refused)) {
-            stop_own_turn(acp, native_id, notifications).await;
+            stop_own_turn(acp, background, notifications).await;
         }
         if !matches!(offered, Ok(Offered::Taken)) {
             prompts
@@ -3151,17 +3148,7 @@ async fn drive_turn(
         TextTurnOutcome::Failed(_) => Some("failed"),
     };
     if let Some(status) = settled {
-        let running: Vec<Value> = stream
-            .tools
-            .values()
-            .filter(|tool| tool["status"] == "running")
-            .cloned()
-            .collect();
-        for mut tool in running {
-            tool["status"] = json!(status);
-            tool["completedAtMs"] = json!(now());
-            let _ = stream.record(tool).await;
-        }
+        stream.settle_tools(status).await;
     }
     let _ = stream.end_compactions().await;
     // Only a reply is left for the turn's end to settle; open thinking is written here.
@@ -3173,22 +3160,24 @@ async fn drive_turn(
         stream.reply.clear();
     }
     prompts.context = std::mem::take(&mut stream.context);
-    background.finished_turn(&mut stream, matches!(outcome, TextTurnOutcome::Completed));
+    let anchor = stream.anchor.take();
+    let ending = TurnEnding {
+        item: stream.reply_id(),
+        started: stream.open.then_some(stream.started),
+        message: stream.message.take(),
+        text: std::mem::take(&mut stream.reply),
+        alive: alive && !acp.exited(),
+        usage,
+        notice,
+        waiting: false,
+        session: serde_json::Map::new(),
+    };
+    background.finished_turn(stream, matches!(outcome, TextTurnOutcome::Completed));
     TurnResult {
         follow,
-        anchor: stream.anchor.take(),
+        anchor,
         outcome,
-        ending: TurnEnding {
-            item: stream.reply_id(),
-            started: stream.open.then_some(stream.started),
-            message: stream.message,
-            text: stream.reply,
-            alive: alive && !acp.exited(),
-            usage,
-            notice,
-            waiting: false,
-            session: serde_json::Map::new(),
-        },
+        ending,
         limit,
         close,
     }
@@ -3202,8 +3191,10 @@ struct TurnStream {
     events: broadcast::Sender<Value>,
     native_id: String,
     turn: String,
-    /// The item of the sub-agent whose stream this is. It can outlive the turn.
+    /// The item of the sub-agent whose stream this is.
     child: Option<String>,
+    /// It can stream while its turn does not run.
+    late: bool,
     /// Goes before the IDs a sub-agent's items would share with the chat's own.
     prefix: String,
     reply: String,
@@ -3252,6 +3243,7 @@ impl TurnStream {
             native_id: native_id.to_owned(),
             turn: turn.to_owned(),
             child: None,
+            late: false,
             prefix: String::new(),
             reply: String::new(),
             total: 0,
@@ -3277,6 +3269,17 @@ impl TurnStream {
     /// A tool still runs, or the agent compacts: it may say nothing for long.
     fn busy(&self) -> bool {
         self.compacting() || self.tools.values().any(|tool| tool["status"] == "running")
+    }
+
+    /// Ends the tool calls the agent left running.
+    async fn settle_tools(&mut self, status: &str) {
+        let mut tools = std::mem::take(&mut self.tools);
+        for tool in tools.values_mut().filter(|t| t["status"] == "running") {
+            tool["status"] = json!(status);
+            tool["completedAtMs"] = json!(now());
+            let _ = self.record(tool.clone()).await;
+        }
+        self.tools = tools;
     }
 
     fn reply_id(&self) -> String {
@@ -3502,7 +3505,7 @@ impl TurnStream {
 
     async fn record(&self, mut item: Value) -> Result<()> {
         let (handle, turn) = (self.session.clone(), self.turn.clone());
-        let late = self.child.is_some();
+        let late = self.late;
         if let Some(child) = &self.child {
             item["parentItemId"] = json!(child);
         }
@@ -3532,7 +3535,7 @@ impl TurnStream {
         }
         let update = &params["update"];
         match update["sessionUpdate"].as_str() {
-            Some("usage_update") if main => {
+            Some("usage_update") if !self.late => {
                 let meta = &update["_meta"];
                 if meta["_claude/rateLimit"].is_object() {
                     self.refused = crate::usage_limit::refused_window(&meta["_claude/rateLimit"]);
@@ -3804,6 +3807,18 @@ fn tool_item(id: &str, update: &Value, prior: Option<&Value>, now: i64) -> Value
     item
 }
 
+fn option_kind(label: &str) -> &'static str {
+    let label = label.to_ascii_lowercase();
+    let first = label.split(|c: char| !c.is_ascii_alphanumeric()).next();
+    if matches!(first, Some("deny" | "reject" | "no")) {
+        "reject_once"
+    } else if label.contains("always") || label.contains("session") {
+        "allow_always"
+    } else {
+        "allow_once"
+    }
+}
+
 struct Approval {
     request: Value,
     item: Value,
@@ -3833,7 +3848,10 @@ impl Approval {
         for option in options {
             let id = string(option, "optionId").ok()?;
             let label = string(option, "name").ok()?;
-            let kind = option["kind"].as_str()?;
+            // Pi names no kind, so its label tells it (`optionKindFromLabel`).
+            let kind = option["kind"]
+                .as_str()
+                .unwrap_or_else(|| option_kind(label));
             if !matches!(
                 kind,
                 "allow_once" | "allow_always" | "reject_once" | "reject_always"
@@ -4032,7 +4050,7 @@ mod tests {
         let session = Arc::new(session);
         let mut prompts = Prompts::default();
         let mut background = Background::new(&db, &session, &events, "native");
-        background.began(&turn);
+        background.began(&turn).await;
         let turn = drive_turn(
             &acp,
             &mut background,

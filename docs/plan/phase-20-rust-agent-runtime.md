@@ -8,8 +8,8 @@ create, prompt, queue, approvals, resume, attachments and retention. All of it i
 |---|---|
 | 1 Spike, 2 read side | Done 2026-12-12, read side installed |
 | 3 Native agents | Antigravity and OpenCode done; Gemini deferred; switch installed, off |
-| 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338)); Claude verified live, Codex and Pi not |
-| 5 Usage limits and handoffs | Limits, failed turns and sidebar status built; the host-run move waits for step 4's gaps |
+| 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude's chat, resume and background work verified live; Codex and Pi not |
+| 5 Usage limits and handoffs | Limits, failed turns and sidebar status built; the host-run move is next |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
 | 6a Agents and roles in chats, 7 `chat-v3` retires | Not started |
 
@@ -423,9 +423,23 @@ mid-turn.
      - [x] Rewind and fork, 2026-12-16 ([#343](https://github.com/viko-nexus/organon/pull/343)). An edited message opens a chat with the history
        before it. Claude and Codex go on from their own copy of the conversation, cut there
        (`session/fork`); any other agent gets the conversation in a hidden part of the prompt.
-     - [ ] Sub-agent and background-task views, and the turns an agent starts by itself when
-       background work ends. The Rust host drops what the agent says between turns today.
-     - [ ] Pi: a permission option without a `kind` is cancelled without asking.
+     - [x] Sub-agents, background tasks, and the turns an agent starts by itself, 2026-12-16
+       ([#344](https://github.com/viko-nexus/organon/pull/344)). A sub-agent has its own item with its messages and tool calls in
+       it, goes on after the turn that started it, and can ask a person at any time. Tasks are
+       listed and can be stopped. The agent's reply to finished work goes on in the turn that
+       started it; a wakeup gets its own. What the agent reports between turns is kept.
+       - Found and fixed: a turn failed, and its chat with it, after 120 seconds without a frame,
+         which a long silent build reaches. The limit no longer counts while a tool call, a
+         sub-agent or a compaction runs.
+       - Claude verified live, 2026-12-16 (Haiku): a sub-agent and a command outlived their turn,
+         the sub-agent's command showed inside it, and Claude's reply went on in the same turn
+         (`real_claude_replies_when_its_background_work_ends`). Codex is not, nor the desktop view.
+       - Not carried over from Node: taking Claude's task-notification text out of replies, the
+         "waiting for background work" state, and options that are on or off.
+     - [x] Pi: a permission option without a `kind` is shown, with the kind read from its label, as
+       in Node, 2026-12-16 ([#344](https://github.com/viko-nexus/organon/pull/344)).
+     - [ ] Pi: its background shells are not listed, and its questions show as options instead of a
+       form with room for another answer. `pi` is not installed on this Mac.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
    - [x] Usage limits and failed turns, as Node has them, 2026-12-16 ([#339](https://github.com/viko-nexus/organon/pull/339)). A limit is

@@ -1,7 +1,10 @@
 //! Work that can outlive the turn it started in: sub-agents, background tasks, and the questions
 //! they ask. Agents report it in JetBrains AIR's form, as to Node's `acpAdapter.ts`.
 
-use super::{AcpStdio, Approval, TurnStream, clipped, now, publish, record_patch, write};
+use super::{
+    AcpStdio, Approval, TurnStream, asks_a_person, clipped, now, publish, record_patch,
+    session_patch, write,
+};
 use crate::{acp_stdio::undecided, chat_journal::Session};
 use anyhow::{Context, Result};
 use serde_json::{Value, json};
@@ -22,6 +25,8 @@ pub(super) struct Background {
     pub(super) native_id: String,
     /// The chat's latest turn, which this work is shown under.
     turn: Option<LatestTurn>,
+    /// Streams of turns before it whose tool calls still run.
+    earlier: Vec<TurnStream>,
     /// `backgroundTasks` in the chat's state.
     tasks: Vec<Value>,
     /// When each task's detail was last sent.
@@ -40,9 +45,8 @@ struct LatestTurn {
     id: String,
     started: i64,
     completed: bool,
-    /// Where a turn the agent reopens goes on.
-    segment: usize,
-    tools: HashMap<String, Value>,
+    /// What it streamed, between turns: late updates and a turn the agent reopens go on in it.
+    stream: Option<TurnStream>,
 }
 
 impl LatestTurn {
@@ -51,8 +55,7 @@ impl LatestTurn {
             id,
             started,
             completed: false,
-            segment: 0,
-            tools: HashMap::new(),
+            stream: None,
         }
     }
 }
@@ -117,6 +120,7 @@ impl Background {
             events: events.clone(),
             native_id: native_id.to_owned(),
             turn: None,
+            earlier: Vec::new(),
             tasks: Vec::new(),
             details: HashMap::new(),
             ended_at: None,
@@ -128,17 +132,31 @@ impl Background {
     }
 
     /// A prompt's turn began.
-    pub(super) fn began(&mut self, turn: &str) {
+    pub(super) async fn began(&mut self, turn: &str) {
+        self.leave_turn().await;
         self.turn = Some(LatestTurn::new(turn.to_owned(), now()));
+    }
+
+    async fn leave_turn(&mut self) {
+        if let Some(mut stream) = self.turn.take().and_then(|turn| turn.stream) {
+            logged(stream.close().await);
+            if stream.busy() {
+                self.earlier.push(stream);
+            }
+        }
     }
 
     /// A turn the agent starts by itself. A reply to background work goes on in the turn that
     /// started the work. A stopped or failed turn keeps its ending, and a wakeup gets its own.
     pub(super) async fn begin_own(&mut self) -> Result<String> {
-        let reopened = self.turn.take().filter(|turn| {
+        let reopens = self.turn.as_ref().is_some_and(|turn| {
             let follows = self.ended_at.is_some_and(|ended| ended >= turn.started);
             turn.completed && (follows || !self.tasks.is_empty())
         });
+        if !reopens {
+            self.leave_turn().await;
+        }
+        let reopened = self.turn.take();
         let (session, id) = (
             self.session.clone(),
             reopened.as_ref().map(|turn| turn.id.clone()),
@@ -162,19 +180,36 @@ impl Background {
         Ok(id)
     }
 
-    /// Text in a reopened turn gets new items, and its tool calls keep theirs.
-    pub(super) fn resume_stream(&mut self, stream: &mut TurnStream) {
+    /// The running turn's stream. A reopened turn goes on in its own.
+    pub(super) fn stream(&mut self, turn: &str) -> TurnStream {
+        let kept = self.turn.as_mut().and_then(|turn| turn.stream.take());
+        let mut stream = kept.unwrap_or_else(|| {
+            TurnStream::new(&self.db, &self.session, &self.events, &self.native_id, turn)
+        });
+        stream.late = false;
+        stream
+    }
+
+    /// Takes the stream back as its turn ends. The turn's end writes the open reply.
+    pub(super) fn finished_turn(&mut self, mut stream: TurnStream, completed: bool) {
+        stream.late = true;
+        stream.open = false;
+        stream.kind = "agent_message";
+        stream.segment += 1;
+        stream.says_limit = false;
+        stream.quota = None;
         if let Some(turn) = &mut self.turn {
-            stream.segment = turn.segment;
-            stream.tools = std::mem::take(&mut turn.tools);
+            turn.completed = completed;
+            turn.stream = Some(stream);
         }
     }
 
-    pub(super) fn finished_turn(&mut self, stream: &mut TurnStream, completed: bool) {
-        if let Some(turn) = &mut self.turn {
-            turn.completed = completed;
-            turn.segment = stream.segment + 1;
-            turn.tools = std::mem::take(&mut stream.tools);
+    /// Takes the agent's word on its own session between turns, such as a command that ends.
+    pub(super) async fn late(&mut self, frame: &Value) {
+        if let Some(stream) = self.turn.as_mut().and_then(|turn| turn.stream.as_mut()) {
+            logged(stream.update(frame).await);
+        } else if let Some(patch) = session_patch(frame, &self.native_id) {
+            logged(record_patch(&self.db, &self.session, &self.events, patch, None).await);
         }
     }
 
@@ -230,7 +265,20 @@ impl Background {
                     self.child_ended(acp, child, status).await;
                 }
             }
-            _ if from == self.native_id => return false,
+            _ if from == self.native_id => {
+                let tool = update["toolCallId"].as_str().unwrap_or_default();
+                let Some(at) = self
+                    .earlier
+                    .iter()
+                    .position(|stream| stream.tools.contains_key(tool))
+                else {
+                    return false;
+                };
+                logged(self.earlier[at].update(frame).await);
+                if !self.earlier[at].busy() {
+                    self.earlier.remove(at);
+                }
+            }
             _ => {
                 let Some(child) = self.children.get_mut(from) else {
                     return true;
@@ -333,6 +381,7 @@ impl Background {
         }
         let mut stream = TurnStream::new(&self.db, &self.session, &self.events, id, &turn);
         stream.child = Some(item_id);
+        stream.late = true;
         stream.prefix = format!("sub:{id}:");
         self.record(&turn, item.clone()).await;
         let child = Child {
@@ -422,10 +471,17 @@ impl Background {
         Ok(true)
     }
 
-    /// A question that came as its turn ended: only background work can still use the answer.
-    pub(super) async fn raise_late(&mut self, frame: &Value) -> bool {
-        let from = frame["params"]["sessionId"].as_str().unwrap_or_default();
-        self.children.contains_key(from) && self.raise(frame).await.unwrap_or(false)
+    /// Takes what came as a turn ended. Only background work can still use an answer.
+    pub(super) async fn take_at_end(&mut self, acp: &AcpStdio, frame: &Value) -> bool {
+        if frame["method"] == "$/cancel_request" {
+            self.withdraw(&frame["params"]["requestId"]).await;
+            return true;
+        }
+        if frame["method"].as_str().is_some_and(asks_a_person) {
+            let from = frame["params"]["sessionId"].as_str().unwrap_or_default();
+            return self.children.contains_key(from) && self.raise(frame).await.unwrap_or(false);
+        }
+        self.take(acp, frame).await
     }
 
     async fn write_approval(&self, asked: &Approval, waiting: bool) -> Result<()> {
@@ -524,6 +580,12 @@ impl Background {
         } else {
             "canceled"
         };
+        let latest = self.turn.as_mut().and_then(|turn| turn.stream.as_mut());
+        for stream in self.earlier.iter_mut().chain(latest) {
+            logged(stream.close().await);
+            stream.settle_tools(status).await;
+        }
+        self.earlier.clear();
         let children: Vec<String> = self.children.keys().cloned().collect();
         for child in children {
             self.child_ended(acp, &child, status).await;

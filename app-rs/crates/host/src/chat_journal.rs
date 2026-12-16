@@ -422,16 +422,15 @@ impl ChatJournal {
                 .take(before)
                 .filter(|item| item["kind"] != "approval_request" || item["status"] != "pending");
             let mut kept: Vec<Value> = kept.collect();
-            // Only the chat it came from still runs the turn, so nothing here may look unfinished.
+            // Only the chat it came from still runs the turn or its background work, so nothing here
+            // may look unfinished.
+            kept.retain(|item| item["text"] != "" || !item["completedAtMs"].is_null());
+            for item in &mut kept {
+                cancel_running_tool(item, now);
+            }
             let running = turn
                 .as_ref()
                 .is_some_and(|turn| turn["status"] == "running");
-            if running {
-                kept.retain(|item| item["text"] != "" || !item["completedAtMs"].is_null());
-                for item in &mut kept {
-                    cancel_running_tool(item, now);
-                }
-            }
             if !kept.is_empty()
                 && let Some(mut turn) = turn
             {

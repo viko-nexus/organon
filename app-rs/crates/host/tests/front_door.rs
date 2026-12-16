@@ -1827,6 +1827,8 @@ reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$1" "$2"; }
 update() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":%s}}}\n' "$1" "$2"; }
 say() { update "$1" "\"agent_message_chunk\",\"content\":{\"type\":\"text\",\"text\":\"$2\"}"; }
 task() { update "$1" "\"async_task_spawned\",\"asyncTaskId\":\"$2\",\"name\":\"$2\",\"canStop\":true,\"taskType\":\"$3\""; }
+tool() { update native "\"$1\",\"toolCallId\":\"$2\",\"status\":\"$3\"$4"; }
+ask() { printf '{"jsonrpc":"2.0","id":"%s","method":"session/request_permission","params":{"sessionId":"kid","toolCall":{"toolCallId":"%s","title":"Read a file"},"options":[{"optionId":"yes","name":"Yes"}]}}\n' "$1" "$2"; }
 state() { update native "\"async_task_state_update\",\"asyncTaskId\":\"$1\",\"state\":\"$2\""; }
 while read -r line; do
   id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
@@ -1849,10 +1851,15 @@ while read -r line; do
           update kid '"tool_call","toolCallId":"call","title":"Read a file","kind":"read","status":"in_progress"'
           task kid build shell
           task native server shell
+          tool tool_call idle in_progress ',"title":"Run build"'
+          tool tool_call next in_progress ',"title":"Run tests"'
+          ask gone other
+          printf '{"jsonrpc":"2.0","method":"$/cancel_request","params":{"requestId":"gone"}}\n'
           reply "$id" '{"stopReason":"end_turn"}'
           while [ ! -e ask ]; do sleep 0.02; done
-          printf '{"jsonrpc":"2.0","id":"ask","method":"session/request_permission","params":{"sessionId":"kid","toolCall":{"toolCallId":"call","title":"Read a file","kind":"read"},"options":[{"optionId":"yes","name":"Yes","kind":"allow_once"}]}}\n' ;;
-        wake) reply "$id" '{"stopReason":"end_turn"}'; task native wake-1 turn; say native awake ;;
+          tool tool_call_update idle completed
+          ask ask call ;;
+        wake) tool tool_call_update next completed; reply "$id" '{"stopReason":"end_turn"}'; task native wake-1 turn; say native awake ;;
       esac ;;
     *'"id":"ask"'*) echo "answer $line" >> child-log
       update kid '"tool_call_update","toolCallId":"call","status":"completed"'
@@ -1981,12 +1988,23 @@ done
         "subagent:kid"
     );
 
+    let gone = &item(&seen, "approval:sub:kid:other")["item"];
+    assert_eq!(gone["status"], "stale", "the agent took its question back");
+
     // It asks while no turn runs.
     std::fs::write(cwd.join("ask"), "").unwrap();
     until("the sub-agent asks", &|e| status(e) == "awaiting_input").await;
     let asked = item(&events(), "approval:sub:kid:call")["item"].clone();
     assert_eq!(asked["targetItemId"], "sub:kid:call");
     assert_eq!(asked["parentItemId"], "subagent:kid");
+    assert_eq!(asked["options"][0]["kind"], "allow_once");
+    let build = item(&events(), "idle").clone();
+    assert_eq!(
+        build["item"]["status"], "completed",
+        "it ended between turns"
+    );
+    assert_eq!(build["item"]["title"], "Run build");
+    assert_eq!(build["turnId"], turn);
     call(
         "respondToApproval",
         json!({"sessionId":id,"commandId":command(3),"approvalId":asked["id"],"decision":{"type":"option","optionId":"yes"}}),
@@ -2036,7 +2054,12 @@ done
     )
     .await;
     until("Stop ends the wakeup", &|e| turns(e, "interrupted") == 1).await;
-    assert_eq!(said(&events(), "awake")["turnId"], running);
+    let seen = events();
+    assert_eq!(said(&seen, "awake")["turnId"], running);
+    let tests = item(&seen, "next");
+    assert_eq!(tests["item"]["status"], "completed");
+    assert_eq!(tests["item"]["title"], "Run tests");
+    assert_eq!(tests["turnId"], turn, "it ended during a later turn");
     let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
     let log: Vec<&str> = log.lines().collect();
     assert!(log[0].contains(r#""optionId":"yes""#), "{log:?}");
@@ -2230,9 +2253,9 @@ while read -r line; do
     *'"method":"session/new"'*) reply "{\"sessionId\":\"first\",\"modes\":{\"currentModeId\":\"$mode\",\"availableModes\":[{\"id\":\"$mode\",\"name\":\"Mode\"}]}}" ;;
     *'"method":"session/fork"'*) reply '{"sessionId":"copy"}' ;;
     *'"method":"session/prompt"'*) text=$(printf '%s' "$line" | sed 's/.*"text":"\([^"]*\)".*/\1/')
-      if [ "$text" = hold ]; then
-        printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"tool_call","toolCallId":"build","title":"Build","status":"in_progress"}}}\n' "$session"
-        continue
+      if [ "$text" = hold ] || [ "$text$log" = twocodex-log ]; then
+        printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"tool_call","toolCallId":"%s","title":"Build","status":"in_progress"}}}\n' "$session" "$text"
+        [ "$text" = two ] || continue
       fi
       printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_message_chunk","messageId":"m-%s","content":{"type":"text","text":"re %s"}}}}\n' "$session" "$text" "$text"
       reply '{"stopReason":"end_turn"}' ;;
@@ -2388,11 +2411,6 @@ done
         ["one", "re one", "two", "re two"]
     );
     assert!(sent("codex-log", "session/fork")[1].get("_meta").is_none());
-
-    // Copied while the agent works: the new chat shows that work as stopped, not as running.
-    let hold = json!({"sessionId":codex,"commandId":command(130),"clientId":"hold",
-        "content":[{"type":"text","text":"hold"}]});
-    call("prompt", hold).await;
     let state = |id: &str, kind: &str| -> String {
         let query = format!(
             "select coalesce((select json_extract(event_json,'$.{kind}.status') from chat_journal
@@ -2401,7 +2419,14 @@ done
         );
         chat.query_row(&query, [id], |row| row.get(0)).unwrap()
     };
-    while state(&codex, "item") != "running" {
+    assert_eq!(state(&codex, "item"), "running", "it outlives its turn");
+    assert_eq!(state(forked, "item"), "canceled");
+
+    // Copied while the agent works: the new chat shows that work as stopped, not as running.
+    let hold = json!({"sessionId":codex,"commandId":command(130),"clientId":"hold",
+        "content":[{"type":"text","text":"hold"}]});
+    call("prompt", hold).await;
+    while state(&codex, "turn") != "running" || state(&codex, "item") != "running" {
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
     let busy = json!({"sessionId":codex,"workspaceId":"fixture","commandId":command(131)});
@@ -4443,6 +4468,103 @@ async fn real_claude_remembers_its_conversation_after_a_restart() {
 #[ignore = "live test: requires TEST_TRANSLATOR_NODE, TEST_TRANSLATOR_MODULES and a signed-in CLI"]
 async fn real_codex_remembers_its_conversation_after_a_restart() {
     remembers_after_a_restart(translated("codex"), None).await;
+}
+
+/// A sub-agent and a command that outlive the turn, and the reply Claude then gives by itself.
+#[tokio::test]
+#[ignore = "live test: requires TEST_TRANSLATOR_NODE, TEST_TRANSLATOR_MODULES and a signed-in CLI"]
+async fn real_claude_replies_when_its_background_work_ends() {
+    use organon_next_host::front_door::router_with_native_agents;
+    use std::time::Duration;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let work = tempfile::tempdir().unwrap();
+    register_chat_workspace(&db, work.path());
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_agents(
+        door,
+        vec![translated("claude")],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = async |name: &str, input: Value| -> Value {
+        let response = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string())
+            .send()
+            .await
+            .unwrap();
+        let status = response.status();
+        let body = response.text().await.unwrap();
+        assert_eq!(status, StatusCode::OK, "{body}");
+        serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+    };
+    let created = call("createSession", json!({"harness":"claude-acp","workspaceId":"fixture","commandId":"00000001-1234-4234-8234-123456789abc","modelId":"haiku"})).await;
+    let id = created["sessionId"].as_str().unwrap().to_owned();
+    let text = "Do two things, both in the background, in one message. 1: the Agent tool with run_in_background true, one general-purpose subagent, with the task: run the command `sleep 8; echo HERON` with Bash in the foreground and report its output. 2: the Bash tool with run_in_background true: `sleep 6; echo ok`. Then reply STARTED and end your turn without waiting. When the subagent has reported, reply with the word it gave.";
+    call("prompt", json!({"sessionId":id,"commandId":"00000002-1234-4234-8234-123456789abc","clientId":"c","content":[{"type":"text","text":text}]})).await;
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = || -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let own_reply = |e: &Value| {
+        e["item"]["kind"] == "agent_message"
+            && e["item"]["parentItemId"].is_null()
+            && e["item"]["text"]
+                .as_str()
+                .is_some_and(|text| text.contains("HERON"))
+    };
+    let mut tries = 0;
+    let seen = loop {
+        let seen = events();
+        let idle = seen
+            .iter()
+            .rev()
+            .find_map(|e| e["session"]["status"].as_str())
+            == Some("idle");
+        // It can also speak when only the command has ended.
+        let reported = seen
+            .iter()
+            .position(|e| e["item"]["subagent"] == true && e["item"]["status"] == "completed");
+        if idle && reported.is_some_and(|at| seen[at..].iter().any(own_reply)) {
+            break seen;
+        }
+        tries += 1;
+        assert!(tries < 600, "{seen:#?}");
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    };
+    let child = seen
+        .iter()
+        .rfind(|e| e["item"]["subagent"] == true)
+        .unwrap();
+    assert_eq!(child["item"]["status"], "completed");
+    assert!(
+        seen.iter()
+            .any(|e| e["item"]["parentItemId"] == child["item"]["id"]
+                && e["item"]["kind"] == "tool_call"),
+        "its command is shown in it"
+    );
+    let tasks = seen
+        .iter()
+        .rev()
+        .find_map(|e| e["session"]["backgroundTasks"].as_array())
+        .unwrap();
+    assert!(tasks.is_empty(), "{tasks:?}");
+    call("closeSession", json!({"sessionId":id})).await;
 }
 
 fn translated(preset: &str) -> organon_next_host::NativeAgent {
