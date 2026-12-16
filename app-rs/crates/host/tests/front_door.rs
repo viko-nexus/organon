@@ -5231,10 +5231,10 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     // It keeps its pane's terminal, by which the sidebar and the pane find it.
     let in_terminal = |id: &str| {
         told.lock().unwrap().iter().any(|message| {
-            let event = &message["event"];
-            event["type"] == "started"
-                && event["sessionId"] == id
-                && event["terminalId"] == "pane-1"
+            let terminal = &message["event"]["terminal"];
+            terminal["started"] == true
+                && terminal["chat"]["sessionId"] == id
+                && terminal["id"] == "pane-1"
         })
     };
     wait!(in_terminal(&second));
@@ -6381,21 +6381,36 @@ echo 'Here: {"proposals":[{"action":"add","store":"global","text":"Owner likes s
             .lock()
             .unwrap()
             .last()
-            .is_some_and(|e| e["type"] == "stopped")
+            .is_some_and(|e| e["terminal"]["id"].is_string() && e["terminal"]["chat"].is_null())
     );
     let reported = reported.lock().unwrap().clone();
-    assert_eq!(reported[0]["type"], "started");
-    assert_eq!(reported[0]["terminalId"], "terminal-1");
-    assert_eq!(reported[0]["resumed"], "native");
-    assert!(reported[0]["pid"].is_u64() && reported[0]["login"].is_null());
+    let first = &reported[0]["terminal"];
+    assert_eq!(
+        (&first["id"], &first["started"]),
+        (&json!("terminal-1"), &json!(true))
+    );
+    assert_eq!(first["chat"]["agentId"], "agy");
+    assert_eq!(first["chat"]["agentSessionId"], "native");
+    assert!(first["chat"]["pid"].is_u64() && first["login"].is_null());
     assert!(reported.iter().all(|e| e["workspaceId"] == "fixture"));
-    let seen = |key: &str, value: &str| {
+    let notified = |event: &str| {
         reported
             .iter()
-            .any(|e| e["envelope"]["event"]["session"][key] == value)
+            .filter(|e| e["terminal"]["lifecycle"]["eventType"] == event)
+            .count()
     };
-    assert!(seen("status", "running") && seen("status", "idle") && seen("title", "Named chat"));
-    assert!(reported.iter().any(|e| e["queued"] == 2));
+    assert!(notified("Start") > 0 && notified("Stop") > 0 && notified("Failed") > 0);
+    // A new title refreshes the lists.
+    assert!(
+        reported
+            .iter()
+            .any(|e| e["listingChanged"] == true && e["terminal"].is_null())
+    );
+    assert!(
+        reported
+            .iter()
+            .any(|e| e["terminal"]["chat"]["queuedPrompts"] == 2)
+    );
 }
 
 /// A host that stops keeps what the agent said so far, as Node's `disposeAll` does. With the

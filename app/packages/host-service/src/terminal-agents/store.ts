@@ -1,5 +1,4 @@
 import { EventEmitter } from "node:events";
-import type { BackgroundTask } from "@organon/chat/protocol";
 import type { AgentDefinitionId } from "@organon/shared/agent-catalog";
 import {
 	getSubagentHarness,
@@ -289,7 +288,10 @@ export class TerminalAgentStore extends EventEmitter {
 
 	updateChat(
 		terminalId: string,
-		patch: { backgroundTasks?: BackgroundTask[]; queuedPrompts?: number },
+		patch: Pick<
+			TerminalAgentBinding,
+			"account" | "backgroundTasks" | "queuedPrompts"
+		>,
 	): void {
 		const prior = this.chatByTerminal.get(terminalId);
 		if (!prior) return;

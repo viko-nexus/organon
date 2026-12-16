@@ -105,99 +105,151 @@ describe("applyBridgeMessages", () => {
 		expect(viaBridge.sent).toEqual(original.sent);
 	});
 
-	it("gives a chat the Rust host runs the status and notification of its own chats", async () => {
-		const db = createTestDb();
-		seed(db);
-		const { bus, sent } = recordingBus();
-		const terminalAgentStore = new TerminalAgentStore();
-		const chatAgents = createChatAgentBridge({
-			db,
-			eventBus: bus,
-			terminalAgentStore,
-		} as unknown as HostServiceContext);
-		const sessionId = "rust:12345678-1234-4234-8234-123456789abc";
-		let seq = 0;
-		const send = (event: object) =>
-			applyBridgeMessages({ db, eventBus: bus, chatAgents }, [
-				{ kind: "chat", event: { workspaceId: "w1", ...event } } as never,
-			]);
-		const published = (event: object, queued = 0) =>
-			send({
-				type: "published",
-				queued,
-				envelope: {
-					v: 1,
-					sessionId,
-					cursor: { epoch: "e", seq: ++seq },
-					ts: 1,
-					event,
-				},
-			});
-		const status = (value: string) =>
-			published({
-				type: "session",
-				session: { status: value, harness: "agy-acp" },
-			});
-		const lifecycle = () =>
-			sent
-				.filter(({ method }) => method === "broadcastAgentLifecycle")
-				.map(
-					({ payload }) => payload as { eventType: string; preview?: string },
-				)
-				.map(({ eventType, preview }) => ({ eventType, preview }));
+	describe("a chat the Rust host runs", () => {
+		const RUST_CHAT = "rust:12345678-1234-4234-8234-123456789abc";
+		const task = {
+			id: "a",
+			kind: "process",
+			name: "dev",
+			canStop: true,
+			startedAtMs: 1,
+			detail: "Serving",
+			parentId: "b",
+		};
 
-		await send({
-			type: "started",
-			sessionId,
-			harness: "agy-acp",
-			terminalId: "t1",
-			resumed: "native",
-			login: null,
-			pid: null,
+		function setup() {
+			const db = createTestDb();
+			seed(db);
+			const { bus, sent } = recordingBus();
+			const store = new TerminalAgentStore();
+			const ctx = {
+				db,
+				eventBus: bus,
+				terminalAgentStore: store,
+			} as unknown as HostServiceContext;
+			const nodeChats = createChatAgentBridge(ctx);
+			const app = new Hono();
+			registerFrontDoorBridge({
+				app,
+				db,
+				eventBus: bus,
+				hostAuth: { validate: async () => true } as never,
+				chats: { ctx, nodeChats },
+			});
+			/** A message as `chat_report.rs` sends it. Returns what it broadcasts. */
+			const show = async (chat: object | null, more: object = {}) => {
+				sent.length = 0;
+				const terminal = {
+					id: "t1",
+					chat: chat && {
+						sessionId: RUST_CHAT,
+						agentId: "agy",
+						agentSessionId: "native",
+						pid: null,
+						eventType: "Start",
+						at: 5,
+						queuedPrompts: 0,
+						backgroundTasks: [],
+						...chat,
+					},
+					login: null,
+					lifecycle: null,
+					...more,
+				};
+				const event = { workspaceId: "w1", listingChanged: true, terminal };
+				const response = await app.request("/front-door/bridge", {
+					method: "POST",
+					body: JSON.stringify({ messages: [{ kind: "chat", event }] }),
+				});
+				expect(response.status).toBe(200);
+				return sent.map(({ method }) => method);
+			};
+			const startNodeChat = (harness = "claude-acp") =>
+				nodeChats.started({
+					sessionId: "node-chat",
+					scopeId: "w1",
+					harness,
+					cwd: "",
+					terminalId: "t1",
+				});
+			const shown = () => store.getChat("t1");
+			return { nodeChats, sent, show, shown, startNodeChat };
+		}
+
+		it("is listed in its terminal, with the notification it asks for", async () => {
+			const { sent, show, shown } = setup();
+			expect(await show({}, { started: true })).toEqual([
+				"broadcastAgentBindingsChanged",
+				"broadcastChatSessionsChanged",
+			]);
+			expect(shown()).toMatchObject({
+				chatSessionId: RUST_CHAT,
+				agentId: "agy",
+				agentSessionId: "native",
+				lastEventType: "Start",
+				lastEventAt: 5,
+			});
+			await show({ queuedPrompts: 2, backgroundTasks: [task] });
+			expect(shown()).toMatchObject({
+				queuedPrompts: 2,
+				backgroundTasks: [task],
+			});
+			const lifecycle = { eventType: "Stop", preview: "Done." };
+			expect(await show({ eventType: "Stop", at: 9 }, { lifecycle })).toContain(
+				"broadcastAgentLifecycle",
+			);
+			expect(sent[0]?.payload).toMatchObject({
+				...lifecycle,
+				workspaceId: "w1",
+				terminalId: "t1",
+				agent: { agentId: "agy", sessionId: "native" },
+			});
+			expect(shown()).toMatchObject({ lastEventType: "Stop" });
+			expect(shown()?.queuedPrompts).toBeUndefined();
+			await show(null);
+			expect(shown()).toBeUndefined();
 		});
-		expect(terminalAgentStore.getChat("t1")).toMatchObject({
-			chatSessionId: sessionId,
-			agentSessionId: "native",
+
+		it("keeps the account of its login, also after another chat had its terminal", async () => {
+			const { nodeChats, show, shown, startNodeChat } = setup();
+			const login = { agent: "claude", profile: "", apiKey: true };
+			await show({ agentId: "claude" }, { started: true, login });
+			await tick();
+			expect(shown()?.account?.credentialKind).toBe("api_key");
+			startNodeChat("codex-acp");
+			expect(shown()?.account).toBeUndefined();
+			nodeChats.stopped("node-chat");
+			await tick();
+			expect(shown()).toMatchObject({
+				chatSessionId: RUST_CHAT,
+				account: { credentialKind: "api_key" },
+			});
 		});
-		await status("running");
-		await published(
-			{
-				type: "item",
-				turnId: "t",
-				item: {
-					id: "r",
-					kind: "agent_message",
-					text: "Done.",
-					startedAtMs: 1,
-				},
-			},
-			2,
-		);
-		expect(terminalAgentStore.getChat("t1")?.queuedPrompts).toBe(2);
-		await published({
-			type: "item",
-			turnId: "q",
-			item: {
-				id: "q",
-				kind: "user_message",
-				clientId: "q",
-				startedAtMs: 0,
-				content: [],
-			},
+
+		it("gives the terminal to the newest chat of either host, and back when that one ends", async () => {
+			const { nodeChats, show, shown, startNodeChat } = setup();
+			startNodeChat();
+			await show({}, { started: true });
+			expect(shown()?.chatSessionId).toBe(RUST_CHAT);
+			await show(null);
+			expect(shown()?.chatSessionId).toBe("node-chat");
+
+			await show({}, { started: true });
+			startNodeChat();
+			await show({ queuedPrompts: 1 });
+			expect(shown()?.chatSessionId).toBe("node-chat");
+			nodeChats.stopped("node-chat");
+			expect(shown()).toMatchObject({
+				chatSessionId: RUST_CHAT,
+				queuedPrompts: 1,
+			});
+
+			startNodeChat();
+			await show(null);
+			expect(shown()?.chatSessionId).toBe("node-chat");
+			nodeChats.stopped("node-chat");
+			expect(shown()).toBeUndefined();
 		});
-		expect(terminalAgentStore.getChat("t1")?.queuedPrompts).toBeUndefined();
-		await status("awaiting_input");
-		await status("idle");
-		expect(lifecycle()).toEqual([
-			{ eventType: "Start", preview: undefined },
-			{ eventType: "PermissionRequest", preview: undefined },
-			{ eventType: "Stop", preview: "Done." },
-		]);
-		expect(
-			sent.filter(({ method }) => method === "broadcastChatSessionsChanged"),
-		).toHaveLength(4);
-		await send({ type: "stopped", sessionId });
-		expect(terminalAgentStore.getChat("t1")).toBeUndefined();
 	});
 
 	it("sends a tag folder scope as the viewer who wrote it sees it", async () => {
@@ -481,7 +533,7 @@ describe("POST /front-door/bridge", () => {
 	it("refuses an oversized body", async () => {
 		const response = await post(
 			{
-				messages: [{ kind: "gitStatus", workspaceId: "x".repeat(70 * 1024) }],
+				messages: [{ kind: "gitStatus", workspaceId: "x".repeat(1100 * 1024) }],
 			},
 			"Bearer secret",
 		);

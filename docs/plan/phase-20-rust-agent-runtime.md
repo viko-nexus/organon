@@ -656,7 +656,20 @@ mid-turn.
      - A chat on 9Router is reviewed by Claude's own CLI on that account, as host-service does.
      - Compared with host-service on the same input: the same prompt, the same verdicts, and
        byte-identical memory files. One real run with Claude Haiku gave a valid proposal in 4.3 s.
+   - [x] #365 installed 2026-12-17 00:40 WITA (commit `dc7c9ac183`): signature, bundle hashes, local API,
+     chat sessions and profile migration passed; the installed UI was not checked. Rollback bundle:
+     `~/.organon/install-365/Organon-prev.app`.
    - [ ] A review in the installed app, and real ones with Codex, Antigravity, OpenCode and Pi.
+   - [x] The Rust host decides what the sidebar and notifications show of its chats, 2026-12-17
+     ([#366](https://github.com/viko-nexus/organon/pull/366)). `chat_report.rs` holds each terminal's chat, its state, queue and background
+     work, and the notification with the agent's reply. host-service puts that on its list and its
+     event bus, which stay there until phase 13, and reads the login's account. `createChatAgentBridge`
+     now serves only the chats Node runs, so it can go with `chat-v3`. Two faults went with the move:
+     the background work of Rust chats never reached the sidebar, and a sub-agent's reply could
+     become the text of the "finished" notification.
+   - [ ] Seen in the installed app: the sidebar status, a notification and background work of a Rust chat.
+   - [ ] Not built: the port hints read from streamed text (ports are still found by the regular scan),
+     and an unseen mark in the sidebar on Rust chats a restart cut off (the launch dialog offers them).
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -676,7 +689,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Lists the conversations an agent had outside Organon, for agents that are not on the switch | Their names on the switch; Rust lists its own since [#359](https://github.com/viko-nexus/organon/pull/359) |
 | Resumes a chat by ID (`sessions.resume`) and puts one in a new tab (`panes.newTab`), and refuses unknown chats in `sessions.list`, `get` and `read` | To build in Rust; the reads themselves are in Rust since [#361](https://github.com/viko-nexus/organon/pull/361) |
 | Opens chats it made before the switch | Rust takes over Claude's ([#356](https://github.com/viko-nexus/organon/pull/356)); the others follow with their agent's name on the switch |
-| Sidebar status and notifications, for Rust chats too | To build in Rust; today over the front-door bridge |
+| Sidebar status and notifications, for its own chats | Their agents' names on the switch; Rust decides its own since [#366](https://github.com/viko-nexus/organon/pull/366). The list and the event bus stay in host-service until it retires (phase 13) |
 | Reviews its own chats for the owner's memory, and tells Rust which logins are at their limit | Their agents' names on the switch; Rust reviews its own since [#365](https://github.com/viko-nexus/organon/pull/365). The usage reading stays in host-service until it retires |
 | Turn snapshots and Undo, for its own chats | Their agents' names on the switch; Rust does its own since [#363](https://github.com/viko-nexus/organon/pull/363) |
 | Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
