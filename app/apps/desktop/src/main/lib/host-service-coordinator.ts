@@ -335,10 +335,11 @@ export class HostServiceCoordinator extends EventEmitter {
 	private devReloadWatcher: fs.FSWatcher | null = null;
 	private respawns = new Map<string, RespawnState>();
 	/**
-	 * Organizations whose front door failed to start or exited while running:
+	 * Organizations whose front door failed to start or exited soon after:
 	 * host-service runs alone for them until the app restarts, so a broken
 	 * front door cannot spend the respawn budget or restart host-service
-	 * forever.
+	 * forever. One that held for a while starts again, because only it can open
+	 * the chats it runs.
 	 */
 	private frontDoorFailed = new Set<string>();
 	private desiredOrganizationIds = new Set<string>();
@@ -1223,6 +1224,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		}
 		const doorPid = door.pid;
 		if (!doorPid) return false;
+		const startedAt = Date.now();
 		let doorExited = false;
 		door.on("exit", (code, signal) => {
 			doorExited = true;
@@ -1233,9 +1235,10 @@ export class HostServiceCoordinator extends EventEmitter {
 			// Gone: never signal this pid again, it may be reused.
 			if (instance.frontDoorPid === doorPid) instance.frontDoorPid = undefined;
 			if (!current || !wasRunning) return;
-			this.frontDoorFailed.add(organizationId);
+			const held = Date.now() - startedAt >= HOST_SERVICE_RESPAWN_STABLE_MS;
+			if (!held) this.frontDoorFailed.add(organizationId);
 			log.error(
-				`[host-service:${organizationId}] front door pid=${doorPid} exited (code ${code} signal ${signal}); host-service restarts alone for this session`,
+				`[host-service:${organizationId}] front door pid=${doorPid} exited (code ${code} signal ${signal}); ${held ? "both restart" : "host-service restarts alone for this session"}`,
 			);
 			try {
 				this.deps.killProcess(current.pid, "SIGTERM");
