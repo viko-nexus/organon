@@ -48,9 +48,9 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - Claude chats on 9Router and other gateways run in Rust; `9router` is on the switch since 2026-12-16 19:59 WITA ([#353](https://github.com/viko-nexus/organon/pull/353)).
         Installed with #352 on 2026-12-16 19:45 WITA; signature, hashes, local API and chat list checked, the UI not.
       - A stopped Claude chat Node made goes on in Rust when it is opened ([#356](https://github.com/viko-nexus/organon/pull/356), D-105); installed 2026-12-16 21:17 WITA and seen live with the owner's own 9Router chat.
-      - Chats the CLI and automations start run in Rust too ([#357](https://github.com/viko-nexus/organon/pull/357)); to be checked live.
-      - A conversation Claude had outside Organon opens in Rust with its history ([#358](https://github.com/viko-nexus/organon/pull/358)), and the history picker lists them from Rust ([#359](https://github.com/viko-nexus/organon/pull/359)); to be checked in the installed app.
-      - Rust answers the CLI's host calls too ([#360](https://github.com/viko-nexus/organon/pull/360)); to be checked in the installed app.
+      - Chats the CLI and automations start run in Rust too ([#357](https://github.com/viko-nexus/organon/pull/357)); installed 2026-12-16 22:46 WITA, to be checked live.
+      - A conversation Claude had outside Organon opens in Rust with its history ([#358](https://github.com/viko-nexus/organon/pull/358)), and the history picker lists them from Rust ([#359](https://github.com/viko-nexus/organon/pull/359)); installed 22:46, the lists checked, a real import not yet.
+      - Rust answers the CLI's host calls too ([#360](https://github.com/viko-nexus/organon/pull/360)) and reads chats for it ([#361](https://github.com/viko-nexus/organon/pull/361)); installed 22:46 and compared with Node on 193 chats.
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live checks of step 4 with Codex (limited until 2026-12-22) and Pi;
         the live checks of step 5; the rest of step 7

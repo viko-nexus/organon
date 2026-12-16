@@ -13,7 +13,7 @@ new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 it nam
 | 5 Usage limits and handoffs | Built, host-run move included ([#350](https://github.com/viko-nexus/organon/pull/350)), installed 2026-12-16; the live checks are open |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); one box open: Antigravity resume, live |
 | 6a Agents and roles in chats | Built 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)); verified in a test app with the real Claude; installed 2026-12-16 18:00 WITA |
-| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352), [#353](https://github.com/viko-nexus/organon/pull/353)), both installed 2026-12-16 19:45 WITA; `9router` on the switch since 19:59; Node's old chats move over ([#356](https://github.com/viko-nexus/organon/pull/356), installed 21:17); the chats host-service starts itself ([#357](https://github.com/viko-nexus/organon/pull/357)); [what still needs it](#what-still-needs-chat-v3) |
+| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352), [#353](https://github.com/viko-nexus/organon/pull/353)), both installed 2026-12-16 19:45 WITA; `9router` on the switch since 19:59; Node's old chats move over ([#356](https://github.com/viko-nexus/organon/pull/356), installed 21:17); the chats host-service starts itself ([#357](https://github.com/viko-nexus/organon/pull/357)), outside conversations and the CLI's reads ([#358](https://github.com/viko-nexus/organon/pull/358) to [#361](https://github.com/viko-nexus/organon/pull/361)), installed together 22:46; [what still needs it](#what-still-needs-chat-v3) |
 
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
@@ -622,7 +622,13 @@ mid-turn.
      CLI and the desktop ask with it whether Node still answers (found in review).
    - [x] `sessions.list`, `sessions.get` and `sessions.read` answer in Rust, 2026-12-16 ([#361](https://github.com/viko-nexus/organon/pull/361)), from the
      same code as the chat page's reads. An unknown chat or workspace is still Node's to refuse.
-   - [ ] `organon` commands against the installed app, with `/next/stats` showing them in Rust.
+   - [x] #357 to #361 installed together 2026-12-16 22:46 WITA (commit `613ee27dae`): signature, bundle
+     hashes, local API and chat list checked. Then, read only and with the CLI's kind of request:
+     - 428 `sessions.list`, `get` and `read` calls over 42 workspaces and 193 chats, each asked of
+       Rust and of Node. `/next/stats` counted them in Rust, and the answers were equal but for two
+       fields Node cannot know of a Rust chat: its terminal while it runs, and `movedTo`.
+     - The outside conversations of four workspaces: the same lists from both, in 0.3 to 0.4 s.
+   - [ ] The `organon` command itself, from a terminal in the app; outside one it asks for a login.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
