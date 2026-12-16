@@ -716,7 +716,12 @@ read -r closed || true
         (StatusCode::IM_A_TEAPOT, "node".into())
     );
     assert_eq!(
-        host_call("sessions.list", cli(json!({"workspaceId":"fixture"})), true).await,
+        host_call(
+            "sessions.capabilities",
+            cli(json!({"agent":"claude"})),
+            true
+        )
+        .await,
         (StatusCode::IM_A_TEAPOT, "node".into())
     );
     let unauthorized =
