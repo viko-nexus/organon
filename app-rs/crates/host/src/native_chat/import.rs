@@ -3,10 +3,10 @@
 
 use super::background::{child_item, child_status, end_state, name};
 use super::{
-    Connected, LIST, MAX_SESSIONS, NativeChat, Start, TurnStream, now, session_patch, string, write,
+    Connected, LIST, MAX_SESSIONS, NativeChat, Start, TurnStream, now, session_patch, write,
 };
 use crate::chat_journal::Session;
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::path::Path;
@@ -127,7 +127,9 @@ async fn listed(connected: &Connected<'_>, cursor: Option<&str>) -> Result<Value
         .as_array()
         .context("session/list answered no conversations")?
     {
-        let (id, cwd) = (string(session, "sessionId")?, string(session, "cwd")?);
+        let (Some(id), Some(cwd)) = (name(&session["sessionId"]), name(&session["cwd"])) else {
+            bail!("session/list answered a conversation without its ID or folder");
+        };
         // An agent may list every folder it worked in.
         if Path::new(cwd) != connected.cwd && Some(Path::new(cwd)) != real.as_deref() {
             continue;

@@ -414,7 +414,8 @@ pub(crate) enum Work {
 
 const START: Duration = Duration::from_secs(15);
 const TRANSLATED_START: Duration = Duration::from_secs(60);
-const LIST: Duration = Duration::from_secs(30);
+/// Short, since Node tries again and the saved chats can wait in the same request.
+const LIST: Duration = Duration::from_secs(10);
 /// A turn fails after this long with no word from the agent. A turn that keeps streaming runs on,
 /// and a wait for a person's approval does not count.
 const IDLE: Duration = Duration::from_secs(120);
@@ -1605,11 +1606,6 @@ impl NativeChat {
         Ok(())
     }
 
-    /// Starts the agent with the create's picks. Returns the process, the agent's session ID and
-    /// the scope its remembered picks are kept under (`chatSelectionScope`).
-    ///
-    /// `resuming` opens the create's own agent session instead of a new one. Its picks are then
-    /// applied where the agent still offers them: losing one must not lose the conversation.
     /// Starts the agent's process and initializes it, with no conversation open yet.
     async fn connect(&self, start: &Start) -> Result<Connected<'_>> {
         let agent = self
@@ -1849,6 +1845,11 @@ impl NativeChat {
         })
     }
 
+    /// Starts the agent with the create's picks. Returns the process, the agent's session ID and
+    /// the scope its remembered picks are kept under (`chatSelectionScope`).
+    ///
+    /// `resuming` opens the create's own agent session instead of a new one. Its picks are then
+    /// applied where the agent still offers them: losing one must not lose the conversation.
     async fn launch(&self, start: &Start, resuming: bool) -> Result<(AcpStdio, String, Launched)> {
         let Connected {
             acp,
