@@ -618,7 +618,8 @@ mid-turn.
    - [x] The front door answers tRPC requests that come without a stream, 2026-12-16 ([#360](https://github.com/viko-nexus/organon/pull/360)). The CLI
      (`httpBatchLink`) asks that way, so until now every host call of an `organon` command went to
      Node, also for procedures Rust has. A request that also needs Node goes there whole. This comes
-     before `sessions.*` in Rust, which mostly the CLI calls.
+     before `sessions.*` in Rust, which mostly the CLI calls. A plain `health.check` stays with Node: the
+     CLI and the desktop ask with it whether Node still answers (found in review).
    - [ ] `organon` commands against the installed app, with `/next/stats` showing them in Rust.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource

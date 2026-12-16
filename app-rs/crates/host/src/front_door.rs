@@ -148,6 +148,8 @@ impl FrontDoor {
             .post(format!("{}/trpc/health.check?batch=1", self.upstream))
             .header("trpc-accept", "application/jsonl")
             .header(header::CONTENT_TYPE, "application/json")
+            // An original that accepts calls but answers none has no version to vouch for.
+            .timeout(std::time::Duration::from_secs(2))
             .body("{}")
             .send()
             .await
@@ -1159,7 +1161,11 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     };
     let batch = trpc::is_batch(parts.uri.query());
     // The CLI and the desktop's main process ask without a stream and get one JSON answer.
-    let plain = !parts.headers.contains_key("trpc-accept");
+    let plain = !parts.headers.contains_key("trpc-accept")
+        && parts
+            .headers
+            .get(header::ACCEPT)
+            .is_none_or(|v| v.as_bytes() != b"application/jsonl");
     let wants_stream = batch
         && parts
             .headers
@@ -1217,8 +1223,11 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     // waiting write in the order sent. Split between two hosts not even that holds, so such a
     // batch goes to the original whole; one Rust answers runs its calls one after another.
     let in_order = calls.len() > 1 && calls.iter().any(|c| procedures::is_mutation(&c.path));
-    // A plain answer is not spliced from two hosts either.
-    if (in_order || plain) && here < calls.len() as u64 {
+    // A plain answer is not spliced from two hosts either. A plain `health.check` is the CLI and
+    // the desktop asking whether the original itself still answers.
+    if (in_order || plain) && here < calls.len() as u64
+        || plain && calls.iter().any(|call| call.path == "health.check")
+    {
         here = 0;
     }
     door.rust_calls.fetch_add(here, Ordering::Relaxed);
