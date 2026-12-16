@@ -1210,6 +1210,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
             .and_then(|v| v.to_str().ok())
             .map(|v| crate::js::trim(v).to_owned())
             .filter(|v| !v.is_empty()),
+        chats: None,
         gone: procedures::Gone::default(),
     };
     let answered_here: Vec<Option<procedures::Procedure>> = calls
@@ -1237,6 +1238,12 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
     }
 
+    if calls.iter().any(|call| call.path.starts_with("sessions.")) {
+        caller.chats = door.chat_live().await;
+        if let (Some(chats), Some(native)) = (&mut caller.chats, door.native.get()) {
+            chats.extend(native.live_terminals().await);
+        }
+    }
     if plain {
         // For a call Rust hands back to the original.
         let stream = HeaderValue::from_static("application/jsonl");

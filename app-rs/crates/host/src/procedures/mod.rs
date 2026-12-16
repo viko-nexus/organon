@@ -31,6 +31,7 @@ mod pull_request_rows;
 mod pull_requests;
 pub mod role_agents;
 mod search;
+mod sessions;
 pub(crate) mod settings;
 mod tag_folders;
 mod workspace;
@@ -220,6 +221,8 @@ pub fn host_id_from_machine_id(machine_id: &str) -> String {
 #[derive(Debug, Clone, Default)]
 pub struct Caller {
     pub user_id: Option<String>,
+    /// The chats that run now, on either host, for a `sessions.*` call; `None` when unknown.
+    pub chats: Option<crate::chat_reads::LiveSessions>,
     pub gone: Gone,
 }
 
@@ -659,6 +662,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, _, _| Box::pin(agent_configs::reset_to_defaults(ctx)),
+        }),
+        "sessions.list" | "sessions.get" | "sessions.read" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(sessions::answer(ctx, call, caller)),
         }),
         "agentProfiles.list" if with_db => Some(Procedure {
             protected: true,

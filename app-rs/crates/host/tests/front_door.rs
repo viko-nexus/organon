@@ -263,6 +263,79 @@ async fn chat_get_items_uses_the_plain_json_batch_contract() {
     assert!(!dir.path().join("chat.db").exists());
 }
 
+/// The CLI's `organon sessions list`, `open` and `read`.
+#[tokio::test]
+async fn the_cli_reads_a_workspaces_chats_here() {
+    use organon_next_host::chat_journal::{ChatJournal, SessionState, SessionStatus};
+    const WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
+    const GONE: &str = "1c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(&format!(
+            "create table workspaces (id text primary key, archived_at integer);
+             insert into workspaces values ('{WORK}', null), ('{GONE}', 1);"
+        ))
+        .unwrap();
+    let mut journal = ChatJournal::open(&db).unwrap();
+    let chat = journal.create(WORK, "claude-acp", 1).unwrap();
+    let idle = SessionState {
+        status: SessionStatus::Idle,
+        harness_session_id: None,
+    };
+    journal.append(&chat, 1, &[idle]).unwrap();
+    let chat = chat.id;
+    journal.create(WORK, "other", 2).unwrap();
+    let elsewhere = journal.create("another", "claude-acp", 3).unwrap().id;
+    let addr = front_door_with(None, |key| {
+        (key == "HOST_DB_PATH").then(|| db.display().to_string())
+    })
+    .await;
+    let ask = async |path: &str, input: Value| {
+        let text = reqwest::Client::new()
+            .post(format!("http://{addr}/trpc/{path}?batch=1"))
+            .header("content-type", "application/json")
+            .bearer_auth("s3cret")
+            .body(json!({"0":{"json":input}}).to_string())
+            .send()
+            .await
+            .unwrap()
+            .text()
+            .await
+            .unwrap();
+        serde_json::from_str::<Value>(&text)
+            .ok()
+            .map(|answer| answer[0]["result"]["data"]["json"].clone())
+            .filter(|data| data.get("path").is_none())
+    };
+    let list = ask("sessions.list", json!({"workspaceId":WORK}))
+        .await
+        .unwrap();
+    assert_eq!(list.as_array().unwrap().len(), 1, "{list}");
+    assert_eq!(
+        (&list[0]["sessionId"], &list[0]["live"]),
+        (&json!(chat), &json!(false))
+    );
+    let of = |id: &str, work: &str| json!({"workspaceId":work,"sessionId":id});
+    let got = ask("sessions.get", of(&chat, WORK)).await.unwrap();
+    assert_eq!(got["session"]["harness"], "claude-acp", "{got}");
+    let page = ask("sessions.read", of(&chat, WORK)).await.unwrap();
+    assert_eq!(page["envelopes"][0]["cursor"]["seq"], 1, "{page}");
+    for (path, input) in [
+        ("sessions.get", of(&elsewhere, WORK)),
+        ("sessions.read", of("missing", WORK)),
+        ("sessions.list", json!({"workspaceId":GONE})),
+        ("sessions.list", json!({"workspaceId":WORK,"limit":0})),
+    ] {
+        assert_eq!(
+            ask(path, input).await,
+            None,
+            "{path} is host-service's to refuse"
+        );
+    }
+}
+
 #[tokio::test]
 async fn rust_text_turn_replays_through_the_existing_chat_route() {
     use organon_next_host::chat_journal::{
