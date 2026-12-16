@@ -8,7 +8,7 @@ create, prompt, queue, approvals, resume, attachments and retention. All of it i
 |---|---|
 | 1 Spike, 2 read side | Done 2026-12-12, read side installed |
 | 3 Native agents | Antigravity and OpenCode done; Gemini deferred; switch installed, off |
-| 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude's chat, resume and background work verified live; Codex and Pi not |
+| 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude verified live, and in the desktop UI of a test app ([#347](https://github.com/viko-nexus/organon/pull/347)); Codex and Pi not |
 | 5 Usage limits and handoffs | Limits, failed turns and sidebar status built; the host-run move waits for Claude and Codex on the switch |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
 | 6a Agents and roles in chats, 7 `chat-v3` retires | Not started |
@@ -350,7 +350,8 @@ mid-turn.
    - [ ] **Production cutover behind a switch** (owner approved the plan 2026-12-16).
      - [x] Wiring, switch off by default, 2026-12-16
        ([#335](https://github.com/viko-nexus/organon/pull/335)). The installed front
-       door serves the plain router unless `~/.organon/rust-chat-on` exists when it starts;
+       door serves the plain router unless `~/.organon/rust-chat-on` exists when it starts, or a
+       Rust chat does;
        with it, new Antigravity chats run in the Rust host. The native router now serves every
        registered workspace: a create runs in the workspace it names (an unknown one goes to
        Node before launch), and the CLI's `sessions.send` and `sessions.close` reach a Rust
@@ -408,6 +409,25 @@ mid-turn.
      `claude`, `codex`, `pi`). An empty file still means Antigravity only.
    - [x] Claude verified live, 2026-12-16: through the installed app's Node and translator, on this
      Mac's login, Haiku named a code word after a restart (25.7 s).
+   - [x] Claude checked through the desktop UI, 2026-12-16 ([#347](https://github.com/viko-nexus/organon/pull/347)): a dev app with its own data, the
+     Rust host in front and Claude Haiku 5.5. Passed: streamed replies, tool calls, approvals, forms,
+     plan mode, an image, the queue, steering, Stop, background commands and sub-agents, edit and
+     fork, slash commands, model switch, status dots, and resume after a restart. A Node Claude chat
+     went on in Node with the switch on. Not checked: the usage-limit card and a fork into a new
+     worktree.
+     - Found and fixed: after each turn the desktop asks for the turn's changes and the chat in one
+       request. Node answered both, and said the Rust chat was not running, so the pane reopened it
+       until it gave up. Each host now answers its own part.
+     - Found and fixed: a Rust host that crashed stayed away until the app restarted. The desktop
+       now starts it again, unless it ran for less than a minute.
+     - Found and fixed: quitting during a reply lost what Claude had said. The host now keeps it and
+       marks the turn as stopped, as Node does, and Resume goes on from it.
+     - Found and fixed: closing a chat stopped only the translator, so the Claude CLI behind it
+       worked on alone to the end of its turn. Each agent now has its own process group, which ends
+       with it.
+     - Found and fixed: removing the switch file left Rust chats closed. It now decides only where
+       new chats run (D-102).
+     - Same in Node, left as it is: the card that asks to approve a plan does not show the plan.
    - [ ] Codex verified live. On 2026-12-16 it launched, opened a session and took the prompt, then
      answered that the account's usage limit lasts until 2026-12-22 01:52. The chat shows that text.
    - [ ] Pi verified live. `pi` is not installed on this Mac.

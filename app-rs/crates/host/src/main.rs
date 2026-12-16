@@ -1,7 +1,9 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use organon_next_host::{db, front_door, git, host, migrate, procedures, record};
+use organon_next_host::{
+    NativeAgent, acp_stdio, db, front_door, git, host, migrate, procedures, record,
+};
 use serde_json::json;
 
 const USAGE: &str = "usage: organon-next-host [serve | spike | check-refs | record --calls F --out F [--effects F] | replay --cases F [--normalize F] [--effects F]]";
@@ -59,40 +61,47 @@ async fn run(args: Vec<String>) -> Result<()> {
 
 const NATIVE_CHAT_SWITCH: &str = "rust-chat-on";
 
-/// The agents whose new chats run in this host instead of host-service. None unless the owner
-/// created `<app home>/rust-chat-on`, read at start. An empty file means Antigravity; otherwise
-/// it names the agents: `agy`, `opencode`, `claude`, `codex`, `pi`. The desktop says where its
-/// Node and the translators for Claude, Codex and pi are.
-fn native_agents(ctx: &procedures::Ctx) -> Vec<organon_next_host::NativeAgent> {
-    let Some(file) = ctx
+/// The agents whose new chats run in this host instead of host-service, and those it only opens
+/// its own earlier chats for. None of the first unless the owner created `<app home>/rust-chat-on`, read at start. An empty
+/// file means Antigravity; otherwise it names the agents: `agy`, `opencode`, `claude`, `codex`,
+/// `pi`. The desktop says where its Node and the translators for Claude, Codex and pi are.
+fn native_agents(ctx: &procedures::Ctx) -> (Vec<NativeAgent>, Vec<NativeAgent>) {
+    let named = ctx
         .app_home()
         .map(|home| Path::new(&home).join(NATIVE_CHAT_SWITCH))
         .filter(|file| file.is_file())
-    else {
-        return Vec::new();
-    };
-    let named = match std::fs::read_to_string(&file) {
-        Ok(named) if named.trim().is_empty() => "agy".to_owned(),
-        Ok(named) => named,
-        Err(error) => {
-            eprintln!("[front-door] could not read {NATIVE_CHAT_SWITCH}: {error}");
-            return Vec::new();
-        }
-    };
+        .map(|file| match std::fs::read_to_string(&file) {
+            Ok(named) if named.trim().is_empty() => "agy".to_owned(),
+            Ok(named) => named,
+            Err(error) => {
+                eprintln!("[front-door] could not read {NATIVE_CHAT_SWITCH}: {error}");
+                String::new()
+            }
+        })
+        .unwrap_or_default();
+    let named: Vec<&str> = named
+        .split(|c: char| c.is_whitespace() || c == ',')
+        .filter(|preset| !preset.is_empty())
+        .collect();
     let node = env("ORGANON_NEXT_NODE").map(PathBuf::from);
     let modules = env("ORGANON_NEXT_NODE_MODULES").map(PathBuf::from);
     let translators = node.as_deref().zip(modules.as_deref());
-    named
-        .split(|c: char| c.is_whitespace() || c == ',')
-        .filter(|preset| !preset.is_empty())
+    let new_chats = named
+        .iter()
         .filter_map(|preset| {
-            let agent = organon_next_host::NativeAgent::for_preset(preset, translators);
+            let agent = NativeAgent::for_preset(preset, translators);
             if agent.is_none() {
                 eprintln!("[front-door] {NATIVE_CHAT_SWITCH}: cannot run {preset:?} here");
             }
             agent
         })
-        .collect()
+        .collect();
+    let resume_only = ["agy", "opencode", "claude", "codex", "pi"]
+        .into_iter()
+        .filter(|preset| !named.contains(preset))
+        .filter_map(|preset| NativeAgent::for_preset(preset, translators))
+        .collect();
+    (new_chats, resume_only)
 }
 
 /// The front door. The original host-service runs at `ORGANON_NEXT_UPSTREAM` with the same secret.
@@ -122,25 +131,33 @@ async fn serve() -> Result<()> {
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
     // In the background: the desktop waits only 10 s for the front door to answer.
     tokio::spawn(migrate_host_db());
-    let native_agents = native_agents(&ctx);
+    let (new_chats, resume_only) = native_agents(&ctx);
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
-    watch_parent(env("HOST_PARENT_PID").as_deref());
+    watch_parent(env("HOST_PARENT_PID").as_deref(), door.clone());
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);
-    let app = if native_agents.is_empty() {
-        front_door::router(door)
-    } else {
-        let harnesses: Vec<&str> = native_agents.iter().map(|a| a.harness.as_str()).collect();
+    if !new_chats.is_empty() {
+        let harnesses: Vec<&str> = new_chats.iter().map(|a| a.harness.as_str()).collect();
         println!(
             "[front-door] new chats run in this host for {} ({NATIVE_CHAT_SWITCH})",
             harnesses.join(", ")
         );
-        front_door::router_with_native_agents(door, native_agents, None)
-    };
+    }
+    let app = front_door::router_with_chats(door.clone(), new_chats, resume_only, None);
+    let (stop, stopping) = tokio::sync::oneshot::channel();
+    let chats = tokio::spawn(async move {
+        stopped().await;
+        let _ = stop.send(());
+        door.stop_chats().await;
+        acp_stdio::kill_agents();
+    });
     axum::serve(listener, app)
-        .with_graceful_shutdown(stopped())
+        .with_graceful_shutdown(async {
+            let _ = stopping.await;
+        })
         .await?;
+    chats.await?;
     // Dropping the runtime would wait for any blocking file work still running, with no limit;
     // nothing is left to finish once the server has stopped.
     std::process::exit(0)
@@ -190,7 +207,7 @@ async fn stopped() {
 
 /// `HOST_PARENT_PID`: the desktop that started this front door. Once it is gone and the front
 /// door has a new parent (launchd), it exits, as host-service's watchdog does.
-fn watch_parent(parent: Option<&str>) {
+fn watch_parent(parent: Option<&str>, door: std::sync::Arc<front_door::FrontDoor>) {
     let Some(parent) = parent
         .and_then(|p| p.parse::<u32>().ok())
         .filter(|p| *p > 1)
@@ -202,6 +219,8 @@ fn watch_parent(parent: Option<&str>) {
             tokio::time::sleep(std::time::Duration::from_secs(2)).await;
             if std::os::unix::process::parent_id() != parent {
                 println!("[front-door] the desktop ({parent}) is gone: exiting");
+                door.stop_chats().await;
+                acp_stdio::kill_agents();
                 std::process::exit(0);
             }
         }

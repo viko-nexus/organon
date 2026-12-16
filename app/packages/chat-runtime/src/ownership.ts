@@ -5,7 +5,9 @@ export function isRustSession(sessionId: string): boolean {
 
 export function assertNodeSession(sessionId: string): void {
 	if (isRustSession(sessionId)) {
-		throw new Error(`Chat ${sessionId} is owned by the Rust host`);
+		throw new Error(
+			`Chat ${sessionId} is owned by the Rust host. Restart Organon to open it.`,
+		);
 	}
 }
 

@@ -11,21 +11,23 @@ export const FRONT_DOOR_HEALTH_TIMEOUT_MS = 10_000;
 
 /**
  * The front door to start in front of host-service, or null when host-service
- * runs alone: a build without the binary (dev, or one built without cargo), or
- * the off file in the app home.
+ * runs alone: a build without the binary (one built without cargo), or the off
+ * file in the app home. A dev app starts `ORGANON_DEV_FRONT_DOOR`, if set.
  */
 export function resolveFrontDoor({
 	isPackaged,
 	resourcesPath,
 	homeDir,
 	exists,
+	devBinary = process.env.ORGANON_DEV_FRONT_DOOR,
 }: {
 	isPackaged: boolean;
 	resourcesPath: string;
 	homeDir: string;
 	exists: (file: string) => boolean;
+	devBinary?: string;
 }): string | null {
-	if (!isPackaged) return null;
+	if (!isPackaged) return devBinary || null;
 	if (exists(path.join(homeDir, FRONT_DOOR_OFF_FILE))) return null;
 	const binary = path.join(resourcesPath, "resources/bin", FRONT_DOOR_BINARY);
 	return exists(binary) ? binary : null;

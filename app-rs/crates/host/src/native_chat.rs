@@ -32,6 +32,8 @@ use background::Background;
 pub(crate) struct NativeChat {
     db: PathBuf,
     agents: Vec<NativeAgent>,
+    /// Agents whose new chats Node runs, but whose Rust chats still open here.
+    resume_only: Vec<NativeAgent>,
     gemini_api_key: Option<std::ffi::OsString>,
     app_home: Option<String>,
     attachments: Option<String>,
@@ -347,6 +349,10 @@ pub(crate) enum Work {
         user: bool,
         reply: Reply,
     },
+    /// This host is stopping.
+    HostStop {
+        reply: Reply,
+    },
     /// `setConfigOption` names an option; `setMode` names none and sets the mode.
     Config {
         option: Option<String>,
@@ -371,6 +377,8 @@ const PROMPT: Duration = Duration::from_secs(24 * 60 * 60);
 const LOAD: Duration = Duration::from_secs(120);
 /// How long a stopped turn may still run.
 const CANCELLED: Duration = Duration::from_secs(5);
+/// How long the chats get to settle when the host stops.
+const HOST_STOP: Duration = Duration::from_secs(3);
 /// A stopped agent that says nothing for this long has nothing more to say.
 const QUIET: Duration = Duration::from_millis(500);
 const STOP_TASK: &str = "_session/async_task/stop";
@@ -897,6 +905,7 @@ impl NativeChat {
     pub(crate) fn new(
         db: PathBuf,
         agents: Vec<NativeAgent>,
+        resume_only: Vec<NativeAgent>,
         gemini_api_key: Option<std::ffi::OsString>,
         app_home: Option<String>,
         attachments: Option<String>,
@@ -905,6 +914,7 @@ impl NativeChat {
         Self {
             db,
             agents,
+            resume_only,
             gemini_api_key,
             app_home,
             attachments,
@@ -924,11 +934,38 @@ impl NativeChat {
             .flatten()
     }
 
-    /// Whether this router starts chats for `harness`.
-    pub(crate) fn serves(&self, harness: &Value) -> bool {
+    /// Whether this router starts chats for `harness`, or opens its Rust chats again.
+    pub(crate) fn serves(&self, harness: &Value, resuming: bool) -> bool {
         harness.as_str().is_some_and(|harness| {
-            profile(harness).is_some() && self.agents.iter().any(|a| a.harness == harness)
+            profile(harness).is_some()
+                && (self.agents.iter().any(|a| a.harness == harness)
+                    || resuming && self.resume_only.iter().any(|a| a.harness == harness))
         })
+    }
+
+    /// Ends every chat as Node's `disposeAll` does when the host stops: what the agent said so far
+    /// is kept, a running turn is marked stopped by the host, and queued prompts stay queued. The
+    /// desktop kills a host that takes longer than 5 s.
+    pub(crate) async fn stop_all(&self) {
+        let chats: Vec<_> = {
+            let sessions = self.sessions.lock().await;
+            sessions
+                .values()
+                .map(|live| live.commands.clone())
+                .collect()
+        };
+        let stops = chats.into_iter().map(|commands| async move {
+            let (reply, done) = oneshot::channel();
+            if commands.send(Work::HostStop { reply }).await.is_ok()
+                && let Ok(Err(error)) = done.await
+            {
+                eprintln!("[native-chat] could not settle a chat as the host stops: {error:#}");
+            }
+        });
+        let all = futures_util::future::join_all(stops);
+        if tokio::time::timeout(HOST_STOP, all).await.is_err() {
+            eprintln!("[native-chat] some chats did not stop in time; the next start settles them");
+        }
     }
 
     pub(crate) async fn reserve_node_creates(&self, command_ids: Vec<String>) -> Result<()> {
@@ -1113,27 +1150,34 @@ impl NativeChat {
     /// `None` when no Rust chat holds that agent session. A failure is the caller's to show:
     /// Node must never drive a Rust chat's agent session.
     async fn resume_once(&self, command_id: &str, mut start: Start) -> Result<Option<Value>> {
-        let _serial = self.resumes.lock().await;
         let Some(resume) = &start.resume else {
             return Ok(None);
         };
-        let (scope, harness, native_id) = (
-            start.workspace.clone(),
-            start.harness.clone(),
-            resume.native_id.clone(),
-        );
-        let rows = write(self.db.clone(), move |journal| {
-            journal.on_agent_session(&scope, &harness, &native_id)
-        })
-        .await?;
+        let held = async || {
+            let (scope, harness, native_id) = (
+                start.workspace.clone(),
+                start.harness.clone(),
+                resume.native_id.clone(),
+            );
+            write(self.db.clone(), move |journal| {
+                journal.on_agent_session(&scope, &harness, &native_id)
+            })
+            .await
+        };
         let replaced = resume.replaces.as_deref();
-        let Some(first) = rows.first() else {
+        // Ahead of the lock: Node's chats must not wait for a Rust chat that opens.
+        if held().await?.is_empty() {
             ensure!(
                 !replaced.is_some_and(crate::chat_journal::rust_owned),
                 "This chat is not bound to that agent session"
             );
             return Ok(None);
-        };
+        }
+        let _serial = self.resumes.lock().await;
+        let rows = held().await?;
+        let first = rows
+            .first()
+            .context("This chat was deleted while it opened")?;
         let live = self.live_ids().await;
         if let Some(running) = rows
             .iter()
@@ -1267,6 +1311,7 @@ impl NativeChat {
         let agent = self
             .agents
             .iter()
+            .chain(&self.resume_only)
             .find(|agent| agent.harness == start.harness)
             .context("Native chat does not start this agent")?;
         let profile = profile(&agent.harness).context("Native chat does not start this agent")?;
@@ -2565,10 +2610,16 @@ async fn run(
                 Some(Work::Close { user, reply }) => {
                     prompts.discard_all(&db, &session, &events).await;
                     background.end(&acp, "stopped").await;
-                    let stopped = acp.close().await;
+                    // Closed first: the agent takes its time to end, and the chat must not be
+                    // handed out as running meanwhile.
                     let handle = session.clone();
                     let closed = write(db.clone(), move |j| j.close(&handle, now(), user)).await;
-                    let _ = reply.send(stopped.and(closed).map(|()| Value::Null));
+                    let _ = reply.send(acp.close().await.and(closed).map(|()| Value::Null));
+                    return;
+                }
+                Some(Work::HostStop { reply }) => {
+                    let _ =
+                        reply.send(stop_for_host(&db, &session, &mut acp, &mut background).await);
                     return;
                 }
                 None => break,
@@ -2626,7 +2677,12 @@ async fn run(
             close,
             anchor,
             follow,
+            host_stop,
         } = result;
+        if let Some(reply) = host_stop {
+            let _ = reply.send(stop_for_host(&db, &session, &mut acp, &mut background).await);
+            return;
+        }
         own = follow;
         if let Some(snapshotted) = snapshotted {
             let anchor = anchor.map(|item| json!({"harnessSessionId":native_id,"itemId":item}));
@@ -2656,9 +2712,8 @@ async fn run(
         if let Some((user, reply)) = close {
             prompts.discard_all(&db, &session, &events).await;
             let handle = session.clone();
-            let stopped = acp.close().await;
             let closed = write(db.clone(), move |j| j.close(&handle, now(), user)).await;
-            let _ = reply.send(stopped.and(closed).map(|()| Value::Null));
+            let _ = reply.send(acp.close().await.and(closed).map(|()| Value::Null));
             return;
         }
         if failed {
@@ -2667,7 +2722,6 @@ async fn run(
     }
     prompts.discard_all(&db, &session, &events).await;
     background.end(&acp, "failed").await;
-    let _ = acp.close().await;
     if failed {
         let _ = write(db, move |j| {
             j.append(
@@ -2682,6 +2736,22 @@ async fn run(
         .await
         .map(|v| publish(&events, v));
     }
+    let _ = acp.close().await;
+}
+
+/// The host stops: the journal is left as the next start would settle it, with what the agent and
+/// its sub-agents said so far. The queue stays for the chat that resumes this one.
+async fn stop_for_host(
+    db: &Path,
+    session: &Arc<Session>,
+    acp: &mut AcpStdio,
+    background: &mut Background,
+) -> Result<Value> {
+    background.end(acp, "stopped").await;
+    let id = session.id.clone();
+    // First, since an agent may take all its time to end.
+    let settled = write(db.to_path_buf(), move |j| j.settle_one(&id, now())).await;
+    acp.close().await.and(settled).map(|()| Value::Null)
 }
 
 async fn write_steered(
@@ -2824,6 +2894,8 @@ struct TurnResult {
     /// The account's usage limit, when that is why the turn failed.
     limit: Option<Value>,
     close: Option<(bool, Reply)>,
+    /// The host stops, so the turn is settled with the chat and not on its own.
+    host_stop: Option<Reply>,
     /// The turn's first tool call, which finds the turn again after a resume.
     anchor: Option<String>,
     /// The agent's task for a turn it started by itself as this one ended.
@@ -2881,6 +2953,7 @@ async fn drive_turn(
     // Absent until the prompt is ready, so a stop before then sends the agent nothing.
     let mut request = None;
     let mut close = None;
+    let mut host_stop = None;
     let mut cancel = false;
     let mut follow = None;
     let mut deadline = Box::pin(tokio::time::sleep(idle));
@@ -3079,6 +3152,7 @@ async fn drive_turn(
                     }
                     Some(Work::Close{user,reply}) if close.is_none()=>{close=Some((user,reply));(!cancel,None)}
                     Some(Work::Close{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Close already requested")));continue;}
+                    Some(Work::HostStop{reply})=>{host_stop=Some(reply);break Ok(TextTurnOutcome::Interrupted);}
                     None=>break Ok(TextTurnOutcome::Interrupted),
                 };
                 if request.is_none() && own.is_none() && (send_cancel || cancel) {
@@ -3108,9 +3182,14 @@ async fn drive_turn(
     };
     // The turn ended first: what the agent does not take now waits for the next one.
     if let Some((steer, offer)) = offered {
-        let offered = tokio::time::timeout(CANCELLED, offer).await;
-        // One it has not answered could still start.
-        if !matches!(offered, Ok(Offered::Taken | Offered::Refused)) {
+        let wait = if host_stop.is_some() {
+            Duration::ZERO
+        } else {
+            CANCELLED
+        };
+        let offered = tokio::time::timeout(wait, offer).await;
+        // One it has not answered could still start, unless its agent is stopped next.
+        if host_stop.is_none() && !matches!(offered, Ok(Offered::Taken | Offered::Refused)) {
             stop_own_turn(acp, background, notifications).await;
         }
         if !matches!(offered, Ok(Offered::Taken)) {
@@ -3123,6 +3202,20 @@ async fn drive_turn(
         prompts
             .fall_back(steer, &mut ahead, db, session, events)
             .await;
+    }
+    if host_stop.is_some() {
+        if let Err(error) = stream.close().await {
+            eprintln!("[native-chat] could not keep a reply as the host stops: {error:#}");
+        }
+        return TurnResult {
+            outcome: TextTurnOutcome::Interrupted,
+            ending: TurnEnding::default(),
+            limit: None,
+            close,
+            host_stop,
+            anchor: None,
+            follow: None,
+        };
     }
     let mut limit = None;
     let outcome = match outcome {
@@ -3180,6 +3273,7 @@ async fn drive_turn(
         ending,
         limit,
         close,
+        host_stop: None,
     }
 }
 

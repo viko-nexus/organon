@@ -229,3 +229,41 @@ async fn an_error_answer_gives_the_reason_codex_puts_in_its_data() {
     );
     client.close().await.unwrap();
 }
+
+/// Closing ends what the agent started too: a translator's CLI would otherwise work on alone. An
+/// agent that ends by itself first gets to save its conversation.
+#[tokio::test]
+async fn closing_lets_the_agent_save_and_ends_what_it_started() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut command = Command::new("/bin/sh");
+    command.current_dir(dir.path()).args([
+        "-c",
+        "sleep 60 & echo $! > child\n(while [ ! -e state ]; do sleep 0.05; done; sleep 0.1; echo saved > cli) &\nread -r init\nprintf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}'\nread -r end\necho saved > state",
+    ]);
+    let mut client = AcpStdio::spawn(&mut command).unwrap();
+    client.request("initialize", json!({}), WAIT).await.unwrap();
+    client.close().await.unwrap();
+    let read = |name: &str| std::fs::read_to_string(dir.path().join(name)).unwrap_or_default();
+    assert_eq!(read("state").trim(), "saved");
+    assert_eq!(
+        read("cli").trim(),
+        "saved",
+        "the CLI behind a translator saves last"
+    );
+    let child = read("child");
+    let alive = || {
+        std::process::Command::new("/bin/kill")
+            .args(["-0", child.trim()])
+            .stderr(std::process::Stdio::null())
+            .status()
+            .unwrap()
+            .success()
+    };
+    for _ in 0..50 {
+        if !alive() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the agent's own child still runs");
+}

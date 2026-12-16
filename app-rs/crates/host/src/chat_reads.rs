@@ -119,6 +119,15 @@ impl Query {
         }
     }
 
+    /// True when the answer says whether one of these chats is running.
+    pub fn asks_if_live<'a>(&self, mut chats: impl Iterator<Item = &'a str>) -> bool {
+        match self {
+            Self::List(_) => chats.next().is_some(),
+            Self::Session(id) | Self::Queue(id) => chats.any(|chat| chat == id),
+            Self::Items(_) | Self::Outline(_) | Self::Bodies(_) => false,
+        }
+    }
+
     fn read(&self, conn: &Connection, live: &LiveSessions) -> rusqlite::Result<Option<Value>> {
         let result = match self {
             Self::List(input) => {
@@ -232,26 +241,20 @@ impl Query {
     }
 }
 
+/// One answer per query, `None` where Node must give it.
 pub async fn answer(
     host_db_path: Option<&Path>,
     queries: Vec<Query>,
     live: LiveSessions,
-    batch: bool,
-) -> Option<Value> {
+) -> Option<Vec<Option<Value>>> {
     chat_db::read_chat_db(host_db_path, move |conn| {
-        let mut answers = Vec::with_capacity(queries.len());
-        for query in queries {
-            let Some(data) = query.read(conn, &live)? else {
-                return Ok(None);
-            };
-            answers.push(json!({ "result": { "data": data } }));
-        }
-        Ok(if batch {
-            Some(json!(answers))
-        } else {
-            answers.pop()
-        })
+        queries
+            .iter()
+            .map(|query| {
+                let data = query.read(conn, &live)?;
+                Ok(data.map(|data| json!({ "result": { "data": data } })))
+            })
+            .collect()
     })
     .await
-    .flatten()
 }

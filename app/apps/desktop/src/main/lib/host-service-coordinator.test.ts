@@ -132,6 +132,48 @@ test.each([
 	}
 });
 
+test.each([
+	["starts again after it held", 60_000, false],
+	["stays off when it exits soon after its start", 59_999, true],
+])("a front door that exits %s", async (_name, heldMs, failed) => {
+	resetMocks();
+	const coordinator = createCoordinator();
+	const internals = coordinator as unknown as {
+		startFrontDoor: (
+			org: string,
+			instance: unknown,
+			options: unknown,
+		) => Promise<boolean>;
+		instances: Map<string, unknown>;
+		frontDoorFailed: Set<string>;
+	};
+	const door = Object.assign(new EventEmitter(), {
+		pid: 501,
+		unref: () => {},
+	}) as unknown as ReturnType<typeof childProcess.spawn>;
+	const spawn = spyOn(childProcess, "spawn").mockReturnValue(door);
+	const now = spyOn(Date, "now").mockReturnValue(1_000_000);
+	try {
+		const instance = { pid: 500, port: 40000, status: "running" };
+		internals.instances.set("org-1", instance);
+		await internals.startFrontDoor("org-1", instance, {
+			binary: "/bin/door",
+			env: {},
+			secret: "s",
+			isStartAllowed: () => true,
+		});
+		now.mockReturnValue(1_000_000 + heldMs);
+		door.emit("exit", null, "SIGKILL");
+		expect(killedPids).toEqual([{ pid: 500, signal: "SIGTERM" }]);
+		expect(internals.frontDoorFailed.has("org-1")).toBe(failed);
+	} finally {
+		now.mockRestore();
+		spawn.mockRestore();
+		internals.instances.clear();
+		coordinator.stopAll();
+	}
+});
+
 interface HostServiceCoordinatorInternals {
 	getPreferredPorts(organizationId: string): number[];
 	rememberPort(organizationId: string, port: number): void;
