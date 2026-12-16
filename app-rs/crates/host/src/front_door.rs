@@ -183,6 +183,7 @@ pub fn router_with_native_chat(
 ) -> Router {
     let agent = crate::native_chat::NativeAgent {
         harness: "agy-acp".into(),
+        gateways: false,
         command,
         args,
         translator: None,

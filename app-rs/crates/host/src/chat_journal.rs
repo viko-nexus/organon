@@ -369,7 +369,9 @@ impl ChatJournal {
         )?;
         let row =
             chat_db::read_session_row(&tx, &session.id)?.context("missing new chat session")?;
-        for (category, value) in start.remembered_picks() {
+        let taken = |pick: &str| pick == "mode" || launched.taken.contains(&pick);
+        let picks = start.remembered_picks().into_iter();
+        for (category, value) in picks.filter(|(pick, _)| taken(pick)) {
             tx.execute(
                 "insert into chat_selections (harness, category, value, updated_at) values (?1, ?2, ?3, ?4)
                  on conflict (harness, category) do update set value = excluded.value, updated_at = excluded.updated_at",

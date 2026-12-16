@@ -16,7 +16,10 @@ use super::{
 };
 use crate::{
     chat_journal::CreateReceipt,
-    procedures::{agent_configs, agent_profiles},
+    procedures::{
+        agent_configs::{self, NINE_ROUTER},
+        agent_profiles,
+    },
     turn_failure::TurnError,
 };
 
@@ -29,7 +32,6 @@ const HANDOFF_MAX: usize = 36_000;
 /// host-service asks each provider for its usage when its last reading is 5 minutes old.
 const QUOTA: Duration = Duration::from_secs(30);
 const NODE_CHAT: Duration = Duration::from_secs(60);
-const NINE_ROUTER: &str = "9router";
 const SYSTEM_LOGIN: &str = "system-login";
 
 /// Why a chat leaves its provider.
@@ -116,14 +118,17 @@ impl Backup {
     fn parse(entry: &Value) -> Option<Self> {
         let provider = entry["provider"].as_str()?;
         let named = |key: &str| entry[key].as_str().map(str::to_owned);
+        let model = named("model").filter(|model| model != "default");
         let key = match entry["providerAccountId"].as_str() {
+            // `backupItemKey`: 9Router's entries are its models, each with its own limits.
+            _ if provider == NINE_ROUTER => gateway_key(provider, model.as_deref()),
             Some(SYSTEM_LOGIN) => format!("{provider}:"),
-            Some(folder) if provider != NINE_ROUTER => format!("{provider}:{folder}"),
+            Some(folder) => format!("{provider}:{folder}"),
             _ => provider.to_owned(),
         };
         Some(Self {
             key,
-            model: named("model").filter(|model| model != "default"),
+            model,
             effort: named("reasoningEffort"),
         })
     }
@@ -179,6 +184,20 @@ fn same(a: &str, b: &str) -> bool {
     a == b || a == provider_of(b) || b == provider_of(a)
 }
 
+/// The profile folder a key names.
+fn login_of(key: &str) -> Option<String> {
+    let (provider, folder) = key.split_once(':')?;
+    (provider != NINE_ROUTER).then(|| folder.to_owned())
+}
+
+/// A chat's key on a gateway: 9Router's says which of its models, as its limits are theirs.
+pub(super) fn gateway_key(gateway: &str, model: Option<&str>) -> String {
+    match model {
+        Some(model) if gateway == NINE_ROUTER => format!("{gateway}:{model}"),
+        _ => gateway.to_owned(),
+    }
+}
+
 fn unrestricted(mode: Option<&str>) -> bool {
     matches!(
         mode,
@@ -210,7 +229,7 @@ fn ready(order: &[Backup], expand: bool, logins: &[Login]) -> Vec<Backup> {
         let provider = provider_of(&entry.key);
         if !has_logins(provider) || !logins.iter().any(|login| login.agent == provider) {
             // Without a usage reading, a provider runs on its default login.
-            if !entry.key.contains(':') {
+            if !entry.key.contains(':') || provider == NINE_ROUTER {
                 entries.push(entry.clone());
             }
             continue;
@@ -327,7 +346,7 @@ impl NativeChat {
         let (like, title) = self.start_like(&leaving.session).await?;
         let logins = self.logins().await;
         let targets = if leaving.why == Why::Back {
-            match self.way_back(&like, &logins) {
+            match self.way_back(&leaving.key, &like, &logins) {
                 Some(target) => vec![target],
                 None => return Ok(Left::Stays(None)),
             }
@@ -377,7 +396,7 @@ impl NativeChat {
     }
 
     /// The provider the chat left, when its hold is over and its usage says the same.
-    fn way_back(&self, like: &Start, logins: &[Login]) -> Option<Target> {
+    fn way_back(&self, from: &str, like: &Start, logins: &[Login]) -> Option<Target> {
         let home = like.home.as_ref()?;
         let key = home["key"].as_str()?;
         let closed = logins
@@ -386,20 +405,28 @@ impl NativeChat {
         if closed || self.held(key) || !self.serves(&home["harness"], false) {
             return None;
         }
+        // A gateway is not the harness's own provider.
+        let own = profile(home["harness"].as_str()?)?.preset == provider_of(key);
+        if !own && !self.takes_gateways() {
+            return None;
+        }
         let text = |name: &str| home[name].as_str().map(str::to_owned);
         let mut start = Start {
             harness: text("harness")?,
             agent_config_id: text("agentConfigId"),
             // Named, for the default login may have changed since.
-            account: key.split_once(':').map(|(_, folder)| folder.to_owned()),
+            account: login_of(key),
             home: None,
             ..like.clone()
         };
-        // What the person picked meanwhile stays on another login of the same agent.
-        if start.harness != like.harness {
+        // What the person picked meanwhile stays on another login of the same provider.
+        let moves = provider_of(from) != provider_of(key);
+        if moves || provider_of(key) == NINE_ROUTER {
             start.model = text("model");
             start.effort = text("effort");
             start.fast = text("fast");
+        }
+        if moves {
             start.mode = text("mode");
             // Access taken away meanwhile does not come back.
             if unrestricted(start.mode.as_deref())
@@ -453,7 +480,9 @@ impl NativeChat {
             .filter(|backup| {
                 !tried.iter().any(|tried| same(tried, &backup.key)) && !self.held(&backup.key)
             })
-            .filter_map(|backup| self.target(backup, like, home, &tried, configs.as_slice()))
+            .filter_map(|backup| {
+                self.target(backup, &leaving.key, like, home, &tried, configs.as_slice())
+            })
             // An agent with rules does not run where they cannot be kept.
             .filter(|target| {
                 rules.is_none()
@@ -466,6 +495,7 @@ impl NativeChat {
     fn target(
         &self,
         backup: Backup,
+        from: &str,
         like: &Start,
         home: &Value,
         tried: &[String],
@@ -476,24 +506,26 @@ impl NativeChat {
         let router = provider == NINE_ROUTER;
         let harness = format!("{}-acp", if router { "claude" } else { provider });
         profile(&harness)?;
-        let login = backup.key.split_once(':').map(|(_, folder)| folder);
         let mut start = Start {
             agent_config_id: router.then(|| config.clone()),
-            account: login.map(str::to_owned),
+            account: login_of(&backup.key),
             home: (home["key"] != backup.key.as_str()).then(|| home.clone()),
             tried: tried.to_vec(),
             ..like.clone()
         };
-        // Another login of the same agent keeps the chat's settings.
-        if router || harness != like.harness {
+        // Another login of the same provider keeps the chat's settings.
+        let moves = provider_of(from) != provider;
+        if moves {
             // Never more access than the chat being left.
             let full = unrestricted(like.mode.as_deref());
             start.mode = (!full).then(|| AGENT_DEFAULT_MODE.to_owned());
+        }
+        if moves || router {
             start.model = backup.model.clone();
             start.effort = backup.effort.clone();
             start.fast = None;
         }
-        let node = router || !self.serves(&json!(harness), false);
+        let node = !self.serves(&json!(harness), false) || router && !self.takes_gateways();
         start.harness = harness;
         Some(Target {
             backup,
@@ -523,8 +555,9 @@ impl NativeChat {
         } else {
             // The chat it goes on from closes, so it may go one over.
             self.check_room(MAX_SESSIONS + 1).await?;
-            if target.start.harness == like.harness {
-                // Every login reads the same conversations (`session-share.ts`).
+            if provider_of(&target.backup.key) == provider_of(&leaving.key) {
+                // Every login reads the same conversations (`session-share.ts`). A gateway's are
+                // not Claude's to open: the models behind it sign their thinking differently.
                 let live = self.sessions.lock().await;
                 target.start.resume = live.get(&leaving.session).map(|live| Resume {
                     native_id: live.native_id.clone(),
@@ -533,7 +566,9 @@ impl NativeChat {
                 });
             }
             let resuming = target.start.resume.is_some();
-            Some(self.launch(&target.start, resuming).await?)
+            let launched = self.launch(&target.start, resuming).await?;
+            ensure!(!launched.2.silent, "9Router does not answer");
+            Some(launched)
         };
         let remembers = target.start.resume.is_some()
             && launched
@@ -856,6 +891,7 @@ mod tests {
     fn the_way_back_keeps_the_login_and_never_gives_back_access() {
         let agents = vec![NativeAgent {
             harness: "claude-acp".into(),
+            gateways: false,
             command: "claude".into(),
             args: vec![],
             translator: None,
@@ -871,16 +907,67 @@ mod tests {
             ),
             ..Start::default()
         };
-        let back = |like: &Start| native.way_back(like, &[]).unwrap().start;
-        let same_agent = back(&like("claude-acp", "plan"));
+        let back = |from: &str, like: &Start| native.way_back(from, like, &[]).unwrap().start;
+        let same_agent = back("claude:/work", &like("claude-acp", "plan"));
         assert_eq!(same_agent.account.as_deref(), Some(""));
         assert_eq!(same_agent.mode.as_deref(), Some("plan"));
         assert_eq!(same_agent.model.as_deref(), Some("picked"));
-        let lowered = back(&like("agy-acp", "accept-edits"));
+        let lowered = back("agy", &like("agy-acp", "accept-edits"));
         assert_eq!(lowered.mode.as_deref(), Some(AGENT_DEFAULT_MODE));
         assert_eq!(lowered.model.as_deref(), Some("opus"));
         let spent = [login("claude:", "ok", 100)];
-        assert!(native.way_back(&like("agy-acp", "x"), &spent).is_none());
+        assert!(
+            native
+                .way_back("agy", &like("agy-acp", "x"), &spent)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn nine_routers_models_are_backups_of_their_own() {
+        let stored = |model: &str| {
+            Backup::parse(&json!({"provider":"9router","model":model,"providerAccountId":null}))
+                .unwrap()
+        };
+        let order = [stored("codex"), stored("kimi"), stored("codex")];
+        let keys: Vec<_> = ready(&order, true, &[])
+            .into_iter()
+            .map(|b| b.key)
+            .collect();
+        assert_eq!(keys, ["9router:codex", "9router:kimi"]);
+        assert!(!same("9router:codex", "9router:kimi") && same("9router", "9router:kimi"));
+        // Its model is not a profile folder.
+        assert_eq!(login_of("9router:codex"), None);
+        assert_eq!(login_of("claude:/work").as_deref(), Some("/work"));
+    }
+
+    #[test]
+    fn the_way_back_to_a_gateway_needs_the_owners_switch() {
+        let back = |gateways: bool| {
+            let agent = NativeAgent {
+                gateways,
+                ..NativeAgent::for_preset("claude", Some(("".as_ref(), "".as_ref()))).unwrap()
+            };
+            let (native, _leaving) =
+                NativeChat::new("".into(), vec![agent], vec![], None, None, None, None);
+            let like = Start {
+                harness: "claude-acp".into(),
+                home: Some(json!({"key":"9router:codex","harness":"claude-acp",
+                    "agentConfigId":"router","model":"codex"})),
+                ..Start::default()
+            };
+            native.way_back("claude:", &like, &[])
+        };
+        let start = back(true).unwrap().start;
+        assert_eq!(
+            (
+                start.account,
+                start.model.as_deref(),
+                start.agent_config_id.as_deref()
+            ),
+            (None, Some("codex"), Some("router"))
+        );
+        assert!(back(false).is_none());
     }
 
     #[test]
@@ -897,7 +984,7 @@ mod tests {
         let router = key(json!({"provider":"9router","model":"codex","providerAccountId":null}));
         assert_eq!(
             (router.key.as_str(), router.model.as_deref()),
-            ("9router", Some("codex"))
+            ("9router:codex", Some("codex"))
         );
     }
 

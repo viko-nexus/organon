@@ -6,7 +6,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 use rusqlite::OptionalExtension as _;
 use serde_json::{Value, json};
 use tokio::{
@@ -21,18 +21,25 @@ use crate::{
         TextTurnOutcome, TurnEnding,
     },
     checkpoints::Checkpoints,
-    procedures::agent_profiles::{self, Rules},
+    procedures::{
+        agent_configs,
+        agent_profiles::{self, Rules},
+        provider_keys::KEY_ENV,
+    },
     turn_failure::TurnError,
 };
 
 mod background;
 mod branch;
+mod gateway;
 mod moves;
+mod start_option;
 mod stopped;
 
 use background::Background;
 pub(crate) use moves::Leaving;
 use moves::{Mover, Why};
+use start_option::start_option_id;
 pub(crate) use stopped::{CutOff, offered, reopening};
 
 pub(crate) struct NativeChat {
@@ -424,6 +431,8 @@ const MAX_TEXT: usize = 1024 * 1024;
 #[derive(Clone, Debug)]
 pub struct NativeAgent {
     pub harness: String,
+    /// Whether its new chats on a gateway (`ChatEnv::gateway`) start here too.
+    pub gateways: bool,
     /// The agent's CLI: a bare name is looked up as Node does, a path runs as is.
     pub command: PathBuf,
     pub args: Vec<String>,
@@ -464,6 +473,7 @@ impl NativeAgent {
         };
         Some(Self {
             harness: harness.into(),
+            gateways: false,
             command: preset.into(),
             args,
             translator,
@@ -748,7 +758,7 @@ struct LaunchPaths<'a> {
 
 /// `buildChatAgentEnv` for a chat that has no terminal yet: the login shell's environment, the
 /// terminal settings and workspace paths a terminal gets (`buildV2TerminalEnv`), the agent
-/// config's env on top except `PWD` and `ORGANON_*`, and `~/.organon/bin` first on `PATH`, since
+/// config's env on top except `PWD` and Organon's own variables, and `~/.organon/bin` first on `PATH`, since
 /// a spawned agent never runs the shell bootstrap.
 // shortcut: no zsh ZDOTDIR bootstrap; add it if an agent's shell commands need Organon's zsh setup.
 fn set_launch_env(
@@ -794,7 +804,8 @@ fn set_launch_env(
     env.extend(
         overlay
             .into_iter()
-            .filter(|(key, _)| key != "PWD" && !key.starts_with("ORGANON_")),
+            // The claude wrapper reads the provider's Keychain item from the one it keeps.
+            .filter(|(key, _)| key != "PWD" && (!key.starts_with("ORGANON_") || key == KEY_ENV)),
     );
     if let Some(home) = paths.app_home {
         env.insert("ORGANON_HOME_DIR".into(), home.into());
@@ -970,11 +981,16 @@ pub(crate) struct Launched {
     pub(crate) sending: Sending,
     steers: bool,
     forks: Option<Forks>,
-    /// The provider and login it runs on, as the backup orders name it (`claude:<folder>`).
+    /// The provider and login it runs on, as the backup orders name it (`claude:<folder>`), or a
+    /// custom provider's configuration.
     key: String,
     home: Option<Value>,
     tried: Vec<String>,
     pub(crate) harness: String,
+    /// Which of the model, effort and fast picks the agent took: only those are remembered.
+    pub(crate) taken: Vec<&'static str>,
+    /// It runs on 9Router, which gave no model list.
+    silent: bool,
     pub(crate) selection_scope: String,
     pub(crate) session: Value,
 }
@@ -1016,6 +1032,32 @@ impl NativeChat {
             .await
             .ok()
             .flatten()
+    }
+
+    /// Whether new Claude chats on a gateway start here.
+    fn takes_gateways(&self) -> bool {
+        self.agents.iter().any(|agent| agent.gateways)
+    }
+
+    /// Whether a new chat is on a gateway this host does not take yet. A configuration that cannot
+    /// be read is the launch's to refuse.
+    async fn leaves_to_node(&self, start: &Start) -> bool {
+        let (Some(config), Some(agent), false) = (
+            start.agent_config_id.clone(),
+            profile(&start.harness),
+            self.takes_gateways(),
+        ) else {
+            return false;
+        };
+        let db = self.db.clone();
+        tokio::task::spawn_blocking(move || {
+            let host = crate::db::open_read_only(&db).ok()?;
+            agent_configs::chat_env(&host, &config, agent.preset)
+                .ok()?
+                .gateway
+        })
+        .await
+        .is_ok_and(|gateway| gateway.is_some())
     }
 
     /// Whether this router starts chats for `harness`, or opens its Rust chats again.
@@ -1128,6 +1170,7 @@ impl NativeChat {
             };
         }
         let launched = match self.check_room(MAX_SESSIONS).await {
+            Ok(()) if self.leaves_to_node(&start).await => Err(anyhow!("Node runs this gateway")),
             Ok(()) => self.launch(&start, false).await,
             Err(full) => Err(full),
         };
@@ -1432,7 +1475,7 @@ impl NativeChat {
         let own_login = start.account.clone();
         let agent_profile = start.agent_profile_id.clone();
         let (preset, context) = (profile.preset, profile.context);
-        let (cwd, root, overlay, accounts, text, rules) = tokio::task::spawn_blocking(move || {
+        let (cwd, root, config, accounts, text, rules) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let path: String = host
                 .query_row(
@@ -1456,9 +1499,9 @@ impl NativeChat {
                 .optional()
                 .context("Native chat project could not be read")?
                 .unwrap_or_default();
-            let overlay = config_id
+            let config = config_id
                 .as_deref()
-                .map(|id| crate::procedures::agent_configs::chat_env(&host, id, preset))
+                .map(|id| agent_configs::chat_env(&host, id, preset))
                 .transpose()?
                 .unwrap_or_default();
             // The memory each chat starts with (D-89), read as Node's `memoryPromptFor` reads it:
@@ -1503,7 +1546,7 @@ impl NativeChat {
                 .filter(|part| !part.is_empty())
                 .collect::<Vec<_>>()
                 .join("\n\n");
-            Ok::<_, anyhow::Error>((cwd, root, overlay, accounts, text, briefing.rules))
+            Ok::<_, anyhow::Error>((cwd, root, config, accounts, text, briefing.rules))
         })
         .await??;
         let asking = match (&rules, profile.rules) {
@@ -1549,15 +1592,22 @@ impl NativeChat {
             node_env: node_env.as_deref(),
             accounts,
         };
+        let on_gateway = config.gateway.is_some();
         // `chatSelectionScope`: an agent config with its own env keeps its own picks.
         let scope = match &start.agent_config_id {
-            Some(id) if !overlay.is_empty() => format!("{}@{id}", agent.harness),
+            Some(id) if !config.env.is_empty() => format!("{}@{id}", agent.harness),
             _ => agent.harness.clone(),
         };
-        let overlay = overlay
+        let mut overlay: crate::git_env::Env = config
+            .env
             .into_iter()
             .filter_map(|(key, value)| Some((key, value.as_str()?.to_owned())))
             .collect();
+        if on_gateway && let Some(models) = gateway::model_config(&overlay).await {
+            overlay.insert("CLAUDE_MODEL_CONFIG".into(), models);
+        }
+        let silent = config.gateway.as_deref() == Some(agent_configs::NINE_ROUTER)
+            && !overlay.contains_key("CLAUDE_MODEL_CONFIG");
         let env = set_launch_env(&mut cmd, base, &paths, overlay);
         let login = profile.login.map(|(command, folder)| {
             // Claude Code keys its login on the literal folder, so the launch's own goes with it.
@@ -1580,8 +1630,9 @@ impl NativeChat {
             let folder = env.get(folder).cloned().unwrap_or_default();
             (profile.preset, folder, key)
         });
-        let key = match &account {
-            Some((agent, folder, false)) => {
+        let key = match (&config.gateway, &account) {
+            (Some(gateway), _) => moves::gateway_key(gateway, start.model.as_deref()),
+            (None, Some((agent, folder, false))) => {
                 let own = env.get("ORGANON_AMBIENT_CODEX_HOME");
                 let system = *agent == "codex" && own == Some(folder);
                 format!("{agent}:{}", if system { "" } else { folder })
@@ -1690,7 +1741,8 @@ impl NativeChat {
         }
         // Effort levels belong to the model, so they are read from the answer that set it. A pick
         // the agent lacks or does not confirm sends the create to Node before it is accepted; a
-        // remembered pick, as for Node, is applied only when the agent offers it.
+        // remembered pick, as for Node, is applied only when the agent offers it. So is any pick on
+        // a gateway: 9Router takes names its list does not have, such as `codex`.
         let remembered = if !resuming && (start.model.is_none() || start.effort.is_none()) {
             let lookup = scope.clone();
             write(self.db.clone(), move |journal| journal.remembered(&lookup))
@@ -1699,13 +1751,17 @@ impl NativeChat {
         } else {
             Vec::new()
         };
+        let mut taken = Vec::new();
         for (category, explicit) in [
             ("model", &start.model),
             ("thought_level", &start.effort),
             ("fast", &start.fast),
         ] {
             let (value, required) = match explicit {
-                Some(value) => (value.as_str(), !resuming && category != "fast"),
+                Some(value) => (
+                    value.as_str(),
+                    !resuming && !on_gateway && category != "fast",
+                ),
                 None => match remembered.iter().find(|(c, _)| c == category) {
                     Some((_, value)) => (value.as_str(), false),
                     None => continue,
@@ -1716,15 +1772,31 @@ impl NativeChat {
                 None if required => bail!("Native ACP did not advertise a {category} selector"),
                 None => continue,
             };
+            let value = match category {
+                "fast" => value,
+                _ => start_option_id(&choices(&option).collect::<Vec<_>>(), value).unwrap_or(value),
+            };
             if !required && !offered_values(&option).any(|offered| offered == value) {
+                if category == "model" && on_gateway {
+                    // The other picks belong to the model that was not taken.
+                    break;
+                }
                 continue;
             }
             match confirm_selection(&acp, &agent_id, &option, category, value).await {
                 Ok(Some(accepted)) => latest = merge_config(&latest, &accepted, category),
                 Ok(None) => {}
-                Err(_) if resuming => {}
+                Err(_) if resuming => continue,
+                // The agent refused it; one that does not answer is no chat to go on with.
+                Err(error) if on_gateway && error.is::<RpcError>() => {
+                    if category == "model" {
+                        break;
+                    }
+                    continue;
+                }
                 Err(error) => return Err(error),
             }
+            taken.push(category);
         }
         // The API-key smoke picks its own free-tier model only when the create names none.
         if api_key.is_some() && start.model.is_none() && !resuming {
@@ -1776,6 +1848,8 @@ impl NativeChat {
             home: start.home.clone(),
             tried: start.tried.clone(),
             harness: agent.harness.clone(),
+            taken,
+            silent,
             selection_scope: scope,
             session,
         };
@@ -2050,6 +2124,11 @@ async fn confirm_start_mode(
 }
 
 fn offered_values(option: &Value) -> impl Iterator<Item = &str> {
+    choices(option).map(|(value, _)| value)
+}
+
+/// The values an option offers, each with its label.
+fn choices(option: &Value) -> impl Iterator<Item = (&str, &str)> {
     option["options"]
         .as_array()
         .into_iter()
@@ -2059,7 +2138,10 @@ fn offered_values(option: &Value) -> impl Iterator<Item = &str> {
                 .as_array()
                 .map_or(std::slice::from_ref(entry), Vec::as_slice)
         })
-        .filter_map(|choice| choice["value"].as_str())
+        .filter_map(|choice| {
+            let value = choice["value"].as_str()?;
+            Some((value, choice["name"].as_str().unwrap_or(value)))
+        })
 }
 
 // These exact Gemini Developer API IDs have a published free tier. A Pro model is never a fallback.
@@ -4677,6 +4759,7 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
             ("PATH", "/fixture/account/bin"),
             ("AGY_FIXTURE_SETTING", "profile value"),
             ("ORGANON_WORKSPACE_ID", "wrong"),
+            ("ORGANON_PROVIDER_KEY", "fixture-item"),
             ("PWD", "/wrong"),
             // A saved configuration's own account wins over the default one.
             ("CODEX_HOME", "/fixture/config-codex"),
@@ -4698,6 +4781,7 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
                 "HOME=/fixture/home",
                 "PATH=/fixture/app/bin:/fixture/account/bin",
                 "AGY_FIXTURE_SETTING=profile value",
+                "ORGANON_PROVIDER_KEY=fixture-item",
                 "CLAUDE_CONFIG_DIR=/fixture/work",
                 "ORGANON_DEFAULT_CLAUDE_CONFIG_DIR=/fixture/work",
                 "CODEX_HOME=/fixture/config-codex",

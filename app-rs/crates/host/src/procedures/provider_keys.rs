@@ -13,6 +13,8 @@ use tokio::io::AsyncWriteExt;
 use super::Answer;
 use crate::trpc::{Call, Output, procedure_error};
 
+/// A configuration that names its Keychain item here instead of holding the key.
+pub(crate) const KEY_ENV: &str = "ORGANON_PROVIDER_KEY";
 /// The keychain service every provider key is saved under; the account is the config id.
 pub(super) const SERVICE: &str = "Organon provider";
 const SECURITY: &str = "/usr/bin/security";
@@ -58,7 +60,7 @@ async fn security(args: &[&str], stdin: Option<String>) -> Option<std::process::
         } else {
             Stdio::null()
         })
-        .stdout(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
     let mut child = command.spawn().ok()?;
@@ -70,6 +72,18 @@ async fn security(args: &[&str], stdin: Option<String>) -> Option<std::process::
         .await
         .ok()?
         .ok()
+}
+
+/// The key saved for `account`, for this host's own calls to the provider.
+pub(crate) async fn read(account: &str) -> Option<String> {
+    if !is_account(account) {
+        return None;
+    }
+    let args = ["find-generic-password", "-s", SERVICE, "-a", account, "-w"];
+    let out = security(&args, None).await?;
+    let key = String::from_utf8(out.stdout).ok()?;
+    let key = key.trim();
+    (out.status.success() && !key.is_empty()).then(|| key.to_owned())
 }
 
 fn failed(call: &Call, message: &str) -> Answer {

@@ -1968,7 +1968,8 @@ Claude Code only.
   `ANTHROPIC_AUTH_TOKEN`. Terminals, the presets bar and chat all start the wrapper, so the key
   is never in a terminal's scrollback or shell history. With no key the launch stops.
 - **TypeScript part:** reading the key for a gateway's model list stays in host-service's
-  `gatewayModelConfig` until the agent runtime moves to Rust (D-95).
+  `gatewayModelConfig` until the agent runtime moves to Rust (D-95). Rust reads it too since
+  [#353](https://github.com/viko-nexus/organon/pull/353).
 - **Not done:** Codex and other CLIs; a page per custom provider.
 
 Evidence: owner's answers in chat, 2026-12-12; the keychain write, read and delete were tried on
@@ -2055,6 +2056,10 @@ Rust still open there without the file. Before, they stopped until it was back.
 
 An agent goes in the file only after its live check, resume included, and once the gaps its step
 lists in [phase 20](../plan/phase-20-rust-agent-runtime.md#how) are closed. Antigravity is first.
+
+Claude on a gateway (9Router or a custom provider) has a name of its own, `9router`, which counts
+only beside `claude` ([#353](https://github.com/viko-nexus/organon/pull/353)). Those chats were checked against a stand-in gateway only, so turning
+them on is the owner's separate choice.
 
 Evidence: owner approval of the cutover plan in chat on 2026-12-16, [#335](https://github.com/viko-nexus/organon/pull/335) and
 [#338](https://github.com/viko-nexus/organon/pull/338).

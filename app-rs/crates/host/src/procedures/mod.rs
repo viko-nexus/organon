@@ -25,7 +25,7 @@ mod project;
 mod project_clone;
 mod project_create;
 mod project_settings;
-mod provider_keys;
+pub(crate) mod provider_keys;
 pub(crate) mod providers;
 mod pull_request_rows;
 mod pull_requests;

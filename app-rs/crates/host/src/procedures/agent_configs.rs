@@ -12,6 +12,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
+use super::provider_keys::KEY_ENV;
 use super::{Answer, Ctx, read_db, write_db};
 use crate::js;
 use crate::trpc::{Call, Output, procedure_error};
@@ -120,18 +121,21 @@ fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
     .optional()
 }
 
-/// The agents set up here, as a backup order names them, with their config: each preset, and
-/// `9router` for the one that runs Claude Code against a 9Router server (`isNineRouterConfig`).
-pub(crate) fn chat_providers(conn: &Connection) -> rusqlite::Result<Vec<(String, String)>> {
+/// `isNineRouterConfig`: the configuration that runs Claude Code against a 9Router server.
+fn is_nine_router(row: &Row) -> bool {
     static NINE_ROUTER: LazyLock<Option<regex::Regex>> =
         LazyLock::new(|| regex::Regex::new(r"(?i)9\s*router").ok());
+    row.preset_id == "claude" && NINE_ROUTER.as_ref().is_some_and(|r| r.is_match(&row.label))
+}
+
+/// The agents set up here, as a backup order names them, with their config: each preset, and
+/// `9router`.
+pub(crate) fn chat_providers(conn: &Connection) -> rusqlite::Result<Vec<(String, String)>> {
     Ok(list_ordered(conn)?
         .into_iter()
         .map(|row| {
-            let router = row.preset_id == "claude"
-                && NINE_ROUTER.as_ref().is_some_and(|r| r.is_match(&row.label));
-            let provider = if router {
-                "9router".into()
+            let provider = if is_nine_router(&row) {
+                NINE_ROUTER.into()
             } else {
                 row.preset_id
             };
@@ -140,14 +144,20 @@ pub(crate) fn chat_providers(conn: &Connection) -> rusqlite::Result<Vec<(String,
         .collect())
 }
 
+/// 9Router's key in a backup order.
+pub(crate) const NINE_ROUTER: &str = "9router";
+
+/// What a saved configuration adds to a chat.
+#[derive(Default)]
+pub(crate) struct ChatEnv {
+    pub(crate) env: Map<String, Value>,
+    /// For a Claude chat on a gateway, the provider it is on: `9router`, or the configuration's
+    /// id for a custom one.
+    pub(crate) gateway: Option<String>,
+}
+
 /// `configEnv`: the env a saved configuration adds to a chat with the agent of `preset`.
-// shortcut: a Claude gateway (its model list and Keychain key) is refused, so its chat stays with
-// Node.
-pub(crate) fn chat_env(
-    conn: &Connection,
-    id: &str,
-    preset: &str,
-) -> anyhow::Result<Map<String, Value>> {
+pub(crate) fn chat_env(conn: &Connection, id: &str, preset: &str) -> anyhow::Result<ChatEnv> {
     let config = get_row(conn, id)?.filter(|row| {
         // `chatLaunchPresetId`: a custom provider is the CLI its command runs.
         let program = row
@@ -169,11 +179,16 @@ pub(crate) fn chat_env(
     });
     let config = config.ok_or_else(|| anyhow::anyhow!("Not a saved {preset} configuration"))?;
     let env = parse_env(&config.env_json)?;
-    anyhow::ensure!(
-        !env.contains_key("ANTHROPIC_BASE_URL") && !env.contains_key("ORGANON_PROVIDER_KEY"),
-        "A gateway configuration is not supported in this host"
-    );
-    Ok(env)
+    let on_gateway =
+        preset == "claude" && (env.contains_key("ANTHROPIC_BASE_URL") || env.contains_key(KEY_ENV));
+    let gateway = on_gateway.then(|| {
+        if is_nine_router(&config) {
+            NINE_ROUTER.to_owned()
+        } else {
+            config.id.clone()
+        }
+    });
+    Ok(ChatEnv { env, gateway })
 }
 
 // ── Stored JSON ──────────────────────────────────────────────────────

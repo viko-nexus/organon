@@ -60,11 +60,13 @@ async fn run(args: Vec<String>) -> Result<()> {
 }
 
 const NATIVE_CHAT_SWITCH: &str = "rust-chat-on";
+/// Its name for Claude on a gateway: 9Router, or a custom provider.
+const GATEWAYS: &str = "9router";
 
 /// The agents whose new chats run in this host instead of host-service, and those it only opens
 /// its own earlier chats for. None of the first unless the owner created `<app home>/rust-chat-on`, read at start. An empty
 /// file means Antigravity; otherwise it names the agents: `agy`, `opencode`, `claude`, `codex`,
-/// `pi`. The desktop says where its Node and the translators for Claude, Codex and pi are.
+/// `pi`, and `9router` beside `claude` for its chats on a gateway. The desktop says where its Node and the translators for Claude, Codex and pi are.
 fn native_agents(ctx: &procedures::Ctx) -> (Vec<NativeAgent>, Vec<NativeAgent>) {
     let named = ctx
         .app_home()
@@ -83,13 +85,19 @@ fn native_agents(ctx: &procedures::Ctx) -> (Vec<NativeAgent>, Vec<NativeAgent>) 
         .split(|c: char| c.is_whitespace() || c == ',')
         .filter(|preset| !preset.is_empty())
         .collect();
+    // Claude on a gateway is Claude's own translator, so it takes both names.
+    let gateways = named.contains(&GATEWAYS) && named.contains(&"claude");
     let node = env("ORGANON_NEXT_NODE").map(PathBuf::from);
     let modules = env("ORGANON_NEXT_NODE_MODULES").map(PathBuf::from);
     let translators = node.as_deref().zip(modules.as_deref());
     let new_chats = named
         .iter()
+        .filter(|preset| **preset != GATEWAYS)
         .filter_map(|preset| {
-            let agent = NativeAgent::for_preset(preset, translators);
+            let mut agent = NativeAgent::for_preset(preset, translators);
+            if let Some(agent) = agent.as_mut().filter(|_| *preset == "claude") {
+                agent.gateways = gateways;
+            }
             if agent.is_none() {
                 eprintln!("[front-door] {NATIVE_CHAT_SWITCH}: cannot run {preset:?} here");
             }
@@ -138,7 +146,12 @@ async fn serve() -> Result<()> {
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);
     if !new_chats.is_empty() {
-        let harnesses: Vec<&str> = new_chats.iter().map(|a| a.harness.as_str()).collect();
+        let harnesses: Vec<&str> = new_chats
+            .iter()
+            .flat_map(|agent| {
+                std::iter::once(agent.harness.as_str()).chain(agent.gateways.then_some(GATEWAYS))
+            })
+            .collect();
         println!(
             "[front-door] new chats run in this host for {} ({NATIVE_CHAT_SWITCH})",
             harnesses.join(", ")
