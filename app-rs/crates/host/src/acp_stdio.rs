@@ -20,6 +20,8 @@ const STDERR_TAIL_CHARS: usize = 4000;
 const STDERR_TAIL_BYTES: usize = 4 * STDERR_TAIL_CHARS;
 /// How long a closed agent's last stderr lines get to arrive.
 const STDERR_DRAIN: Duration = Duration::from_millis(250);
+/// How long an agent gets to end by itself once its stdin closes, as Node's `CLOSE_GRACE_MS`.
+const CLOSE_GRACE: Duration = Duration::from_secs(2);
 
 /// An error the agent answered a request with, kept as Node's `AcpRpcError` keeps it: the code,
 /// and the agent's message with its `data.details`.
@@ -47,7 +49,8 @@ struct Pending {
 }
 
 struct Wire {
-    stdin: AsyncMutex<ChildStdin>,
+    /// `None` once this client closed it, which tells the agent to end.
+    stdin: AsyncMutex<Option<ChildStdin>>,
     next_id: AtomicU64,
     pending: Mutex<Pending>,
     interactive: AtomicBool,
@@ -78,9 +81,10 @@ impl Wire {
         }
         bytes.push(b'\n');
         let mut stdin = self.stdin.lock().await;
-        if self.pending().closed {
-            bail!("agent stdout closed");
-        }
+        let stdin = stdin
+            .as_mut()
+            .filter(|_| !self.pending().closed)
+            .context("agent stdout closed")?;
         // Dropping a write future may leave a partial JSON line on the pipe.
         let mut guard = DisconnectOnDrop(Some(self));
         tokio::time::timeout(WRITE_TIMEOUT, stdin.write_all(&bytes))
@@ -115,6 +119,9 @@ impl Drop for RequestGuard<'_> {
 
 pub struct AcpStdio {
     child: Child,
+    /// The agent's own process group, until it is killed. It holds what the agent started too: a
+    /// translator's agent CLI, and the commands that runs.
+    group: Option<u32>,
     wire: Arc<Wire>,
     reader: JoinHandle<()>,
     /// What the agent printed to stderr since the turn began, last bytes only.
@@ -161,12 +168,13 @@ impl AcpStdio {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
+            .process_group(0)
             .kill_on_drop(true)
             .spawn()
             .context("start ACP child")?;
         let (updates, _) = broadcast::channel(1024);
         let wire = Arc::new(Wire {
-            stdin: AsyncMutex::new(child.stdin.take().context("missing ACP stdin")?),
+            stdin: AsyncMutex::new(Some(child.stdin.take().context("missing ACP stdin")?)),
             next_id: AtomicU64::new(1),
             interactive: AtomicBool::new(false),
             exited: AtomicBool::new(false),
@@ -180,7 +188,8 @@ impl AcpStdio {
         let reader = tokio::spawn(async move {
             let mut bytes = Vec::new();
             while let Ok(true) = read_frame(&mut stdout, &mut bytes).await {
-                if bytes.iter().all(u8::is_ascii_whitespace) {
+                // A closing agent's last words are read, so that its pipe does not break.
+                if bytes.iter().all(u8::is_ascii_whitespace) || reader_wire.pending().closed {
                     continue;
                 }
                 let Ok(frame) = serde_json::from_slice::<Value>(&bytes) else {
@@ -208,6 +217,7 @@ impl AcpStdio {
             let _ = done.send(true);
         });
         Ok(Self {
+            group: child.id(),
             child,
             wire,
             reader,
@@ -294,19 +304,34 @@ impl AcpStdio {
         self.respond(&request["id"], undecided(method)).await
     }
 
+    /// Closes the agent's stdin so that it saves its conversation and ends, then kills whatever
+    /// its process group still runs.
     pub async fn close(&mut self) -> Result<()> {
         self.wire.disconnect();
+        let ended = tokio::time::timeout(CLOSE_GRACE, async {
+            self.wire.stdin.lock().await.take();
+            self.child.wait().await
+        })
+        .await;
+        self.kill_group();
         self.reader.abort();
         self.stderr_reader.abort();
-        if self.child.try_wait()?.is_none() {
+        if ended.is_err() {
             self.child.kill().await.context("stop ACP child")?;
         }
         Ok(())
+    }
+
+    fn kill_group(&mut self) {
+        if let Some(group) = self.group.take() {
+            crate::git_env::kill_group(group);
+        }
     }
 }
 
 impl Drop for AcpStdio {
     fn drop(&mut self) {
+        self.kill_group();
         self.wire.disconnect();
         self.reader.abort();
         self.stderr_reader.abort();

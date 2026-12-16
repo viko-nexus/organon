@@ -352,9 +352,9 @@ fn without_private(command: &mut tokio::process::Command) {
     }
 }
 
-/// Kills the shell's process group, which the daemons its rc files start also belong to
+/// Kills a process group. The login shell's also holds the daemons its rc files start
 /// (`signalProcessTreeAndGroups`).
-fn kill_group(pid: u32) {
+pub(crate) fn kill_group(pid: u32) {
     let _ = std::process::Command::new("/bin/kill")
         .args(["-9", "--", &format!("-{pid}")])
         .stdout(Stdio::null())

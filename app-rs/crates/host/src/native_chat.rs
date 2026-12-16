@@ -2741,10 +2741,10 @@ async fn stop_for_host(
     background: &mut Background,
 ) -> Result<Value> {
     background.end(acp, "stopped").await;
-    let stopped = acp.close().await;
     let id = session.id.clone();
+    // First, since an agent may take all its time to end.
     let settled = write(db.to_path_buf(), move |j| j.settle_one(&id, now())).await;
-    stopped.and(settled).map(|()| Value::Null)
+    acp.close().await.and(settled).map(|()| Value::Null)
 }
 
 async fn write_steered(
