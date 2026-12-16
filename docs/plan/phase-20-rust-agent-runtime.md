@@ -620,6 +620,8 @@ mid-turn.
      Node, also for procedures Rust has. A request that also needs Node goes there whole. This comes
      before `sessions.*` in Rust, which mostly the CLI calls. A plain `health.check` stays with Node: the
      CLI and the desktop ask with it whether Node still answers (found in review).
+   - [x] `sessions.list`, `sessions.get` and `sessions.read` answer in Rust, 2026-12-16 ([#361](https://github.com/viko-nexus/organon/pull/361)), from the
+     same code as the chat page's reads. An unknown chat or workspace is still Node's to refuse.
    - [ ] `organon` commands against the installed app, with `/next/stats` showing them in Rust.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
@@ -638,7 +640,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Runs Pi chats | `pi` installed on this Mac, then a live check |
 | Runs Gemini CLI chats | Deferred in step 3 |
 | Lists the conversations an agent had outside Organon, for agents that are not on the switch | Their names on the switch; Rust lists its own since [#359](https://github.com/viko-nexus/organon/pull/359) |
-| Answers `sessions.get`, `read`, `list`, `resume` and `panes.newTab`, for Rust chats too since [#357](https://github.com/viko-nexus/organon/pull/357) | To build in Rust, now that Rust answers the CLI ([#360](https://github.com/viko-nexus/organon/pull/360)); today from the `chat.db` both hosts share |
+| Resumes a chat by ID (`sessions.resume`) and puts one in a new tab (`panes.newTab`), and refuses unknown chats in `sessions.list`, `get` and `read` | To build in Rust; the reads themselves are in Rust since [#361](https://github.com/viko-nexus/organon/pull/361) |
 | Opens chats it made before the switch | Rust takes over Claude's ([#356](https://github.com/viko-nexus/organon/pull/356)); the others follow with their agent's name on the switch |
 | Sidebar status and notifications, turn snapshots and Undo, memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
 | Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
