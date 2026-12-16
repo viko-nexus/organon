@@ -12,6 +12,7 @@ import { Button } from "@organon/ui/button";
 import { cn } from "@organon/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
+import { MarkdownView } from "../../../MarkdownView";
 import { useSessionMode } from "../../providers/SessionModeProvider";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
@@ -52,6 +53,17 @@ function decisionLabel(
 	}
 }
 
+/** What a call such as a plan asks to approve, which only the call itself carries. */
+function askedText(target: Item | undefined): string {
+	if (target?.kind !== "tool_call") return "";
+	const call = target as ToolCall;
+	if (call.toolKind !== "other") return "";
+	return call.content
+		.flatMap((content) => (content.type === "text" ? [content.text] : []))
+		.join("\n\n")
+		.trim();
+}
+
 export function ApprovalRow({
 	afterTarget = false,
 	asker,
@@ -70,6 +82,7 @@ export function ApprovalRow({
 	const options = item.options ?? [];
 	const command =
 		target?.kind === "tool_call" && (target as ToolCall).toolKind === "execute";
+	const asked = pending && !item.detail ? askedText(target) : "";
 	const Icon = command ? SquareTerminal : ShieldQuestion;
 	const card = item.form ? (
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
@@ -134,6 +147,11 @@ export function ApprovalRow({
 				) : (
 					<p className="text-muted-foreground text-sm">{item.title}</p>
 				))}
+			{asked && (
+				<div className="max-h-96 overflow-auto rounded-lg bg-background/70 px-3 py-2">
+					<MarkdownView final text={asked} />
+				</div>
+			)}
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
