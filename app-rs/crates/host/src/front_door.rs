@@ -27,11 +27,19 @@ pub struct FrontDoor {
     ctx: Ctx,
     secret: String,
     allowed_origins: Vec<String>,
+    native: std::sync::OnceLock<Arc<crate::native_chat::NativeChat>>,
     rust_calls: AtomicU64,
     original_calls: AtomicU64,
 }
 
 impl FrontDoor {
+    /// Settles the chats this host runs, before it exits.
+    pub async fn stop_chats(&self) {
+        if let Some(native) = self.native.get() {
+            native.stop_all().await;
+        }
+    }
+
     pub fn new(
         upstream: String,
         secret: String,
@@ -53,6 +61,7 @@ impl FrontDoor {
             ctx,
             secret,
             allowed_origins,
+            native: std::sync::OnceLock::new(),
             rust_calls: AtomicU64::new(0),
             original_calls: AtomicU64::new(0),
         })
@@ -180,9 +189,23 @@ pub fn router_with_native_agents(
     agents: Vec<crate::native_chat::NativeAgent>,
     gemini_api_key: Option<std::ffi::OsString>,
 ) -> Router {
+    router_with_chats(door, agents, Vec::new(), gemini_api_key)
+}
+
+/// New chats run here for `agents`. For `resume_only` this host opens only the chats it already
+/// owns, which Node cannot run. With neither to serve, chat is all Node's.
+pub fn router_with_chats(
+    door: Arc<FrontDoor>,
+    agents: Vec<crate::native_chat::NativeAgent>,
+    resume_only: Vec<crate::native_chat::NativeAgent>,
+    gemini_api_key: Option<std::ffi::OsString>,
+) -> Router {
     let Some(db) = door.ctx.db_path.clone() else {
         return router(door);
     };
+    if agents.is_empty() && !crate::chat_journal::has_rust_chats(&db) {
+        return router(door);
+    }
     // No Rust chat has an agent at start, so what one left active is settled first.
     if let Err(error) = crate::chat_journal::ChatJournal::open(&db)
         .and_then(|mut journal| journal.settle_stranded(crate::native_chat::now()))
@@ -192,12 +215,14 @@ pub fn router_with_native_agents(
     let native = Arc::new(crate::native_chat::NativeChat::new(
         db,
         agents,
+        resume_only,
         gemini_api_key,
         door.ctx.app_home(),
         crate::procedures::attachments::root(&door.ctx),
         door.ctx.bridge.clone(),
     ));
     tokio::spawn(native.clone().purge_daily());
+    let _ = door.native.set(native.clone());
     Router::new()
         .route("/next/stats", get(stats))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
@@ -300,8 +325,8 @@ async fn native_trpc(
     } else if let Some(input) = input
         && supported
         && name == "createSession"
-        && native.serves(&input["harness"])
         && let Some(start) = crate::native_chat::Start::parse(input)
+        && native.serves(&input["harness"], start.resume.is_some())
     {
         // Ahead of the owned calls below: a resume may name the stopped Rust chat it takes over.
         let resuming = start.resume.is_some();

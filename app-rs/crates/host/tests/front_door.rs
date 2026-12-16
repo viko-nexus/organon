@@ -5256,3 +5256,134 @@ done
     assert!(seen("status", "running") && seen("status", "idle") && seen("title", "Named chat"));
     assert!(reported.iter().any(|e| e["queued"] == 2));
 }
+
+/// A host that stops keeps what the agent said so far, as Node's `disposeAll` does. With the
+/// switch off afterwards, new chats are Node's and the Rust chat still opens here.
+#[tokio::test]
+async fn a_stopping_host_keeps_a_half_written_reply_and_its_chats_still_open() {
+    use organon_next_host::{NativeAgent, front_door::router_with_chats};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let script = r#"
+while read -r line; do
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":1,"agentCapabilities":{"loadSession":true}}}\n' "$id" ;;
+    *'"method":"session/new"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"sessionId":"native"}}\n' "$id" ;;
+    *'"method":"session/prompt"'*)
+      printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"tool_call","toolCallId":"build","title":"Build","status":"in_progress"}}}\n'
+      printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"half a rep"}}}}\n' ;;
+    *) printf '{"jsonrpc":"2.0","id":%s,"result":{}}\n' "$id" ;;
+  esac
+done
+"#;
+    let agent = || NativeAgent {
+        harness: "opencode-acp".into(),
+        command: "/bin/sh".into(),
+        args: vec!["-c".into(), script.into()],
+        translator: None,
+    };
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = || {
+        FrontDoor::new(
+            format!("http://{original}"),
+            "s3cret".into(),
+            Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+            vec![],
+        )
+    };
+    let client = reqwest::Client::new();
+    let call = async |host: &str, name: &str, input: Value| {
+        let response = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string())
+            .send()
+            .await
+            .unwrap();
+        let status = response.status();
+        let body = response.text().await.unwrap();
+        (
+            status,
+            serde_json::from_str::<Value>(&body).unwrap_or_default(),
+        )
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let create =
+        |n: u32| json!({"harness":"opencode-acp","workspaceId":"fixture","commandId":command(n)});
+
+    // Switch off and no Rust chat yet: the chat is Node's.
+    let off = spawn(router_with_chats(door(), vec![], vec![agent()], None)).await;
+    let (status, _) = call(&off, "createSession", create(1)).await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT);
+
+    let first = door();
+    let on = spawn(router_with_chats(
+        first.clone(),
+        vec![agent()],
+        vec![],
+        None,
+    ))
+    .await;
+    let (_, created) = call(&on, "createSession", create(2)).await;
+    let id = created["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    for (n, text) in [(3, "go"), (4, "later")] {
+        let prompt = json!({"sessionId":id,"commandId":command(n),"clientId":text,"content":[{"type":"text","text":text}]});
+        assert_eq!(call(&on, "prompt", prompt).await.0, StatusCode::OK);
+    }
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = || -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let mut tries = 0;
+    while !events()
+        .iter()
+        .any(|e| e["item"]["kind"] == "agent_message")
+    {
+        tries += 1;
+        assert!(tries < 200, "{:#?}", events());
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+
+    first.stop_chats().await;
+    let seen = events();
+    let last = |matches: &dyn Fn(&Value) -> bool| seen.iter().rfind(|e| matches(e)).unwrap();
+    let reply = last(&|e| e["item"]["kind"] == "agent_message");
+    assert_eq!(reply["item"]["text"], "half a rep");
+    assert!(reply["item"]["completedAtMs"].is_number());
+    let tool = last(&|e| e["item"]["kind"] == "tool_call");
+    assert_eq!(tool["item"]["status"], "canceled");
+    let turn = last(&|e| e["type"] == "turn");
+    assert_eq!(turn["turn"]["status"], "interrupted");
+    assert_eq!(turn["turn"]["error"]["kind"], "host_stopped");
+    let later = last(&|e| e["item"]["content"][0]["text"] == "later");
+    assert_eq!(later["item"]["queued"], true);
+    let session = last(&|e| e["type"] == "session");
+    assert_eq!(session["session"]["status"], "idle");
+
+    let off = spawn(router_with_chats(door(), vec![], vec![agent()], None)).await;
+    let (status, _) = call(&off, "createSession", create(5)).await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT, "a new chat is Node's");
+    let mut resume = create(6);
+    resume["resume"] = json!({"harnessSessionId":"native","replacesSessionId":id});
+    let (status, resumed) = call(&off, "createSession", resume).await;
+    assert_eq!(status, StatusCode::OK, "{resumed}");
+    assert!(
+        resumed["result"]["data"]["sessionId"]
+            .as_str()
+            .unwrap()
+            .starts_with("rust:")
+    );
+}

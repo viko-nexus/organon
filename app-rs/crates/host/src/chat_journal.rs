@@ -52,6 +52,25 @@ pub(crate) fn rust_owned(id: &str) -> bool {
     id.strip_prefix("rust:").is_some_and(uuid_shape)
 }
 
+/// Whether this host ever ran a chat. A chat database that is missing or unreadable has none.
+pub(crate) fn has_rust_chats(host_db: &Path) -> bool {
+    let Some(path) = chat_db::chat_db_path(host_db).filter(|path| path.is_file()) else {
+        return false;
+    };
+    db::open_read_only(&path)
+        .and_then(|conn| {
+            Ok(conn.query_row(
+                "select exists(select 1 from chat_sessions_local where session_id like 'rust:%')",
+                [],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap_or_else(|error| {
+            eprintln!("[chat-journal] could not look for Rust chats: {error:#}");
+            false
+        })
+}
+
 pub(crate) fn uuid_shape(uuid: &str) -> bool {
     uuid.len() == 36
         && uuid.bytes().enumerate().all(|(index, byte)| {
