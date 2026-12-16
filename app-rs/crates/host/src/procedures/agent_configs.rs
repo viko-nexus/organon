@@ -156,27 +156,75 @@ pub(crate) struct ChatEnv {
     pub(crate) gateway: Option<String>,
 }
 
+/// `chatLaunchPresetId`: whether a chat on this configuration runs the agent of `preset`. A custom
+/// provider is the CLI its command runs.
+fn runs(row: &Row, preset: &str) -> bool {
+    let program = row
+        .command
+        .split_whitespace()
+        .next()
+        .and_then(|command| command.rsplit(['/', '\\']).next())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    let program = program.strip_suffix(".exe").unwrap_or(&program);
+    let runs = if program == "omp" {
+        "omp"
+    } else if row.preset_id.starts_with("custom") && matches!(program, "claude" | "codex") {
+        program
+    } else {
+        &row.preset_id
+    };
+    runs == preset
+}
+
+/// How a stopped chat opens again.
+pub(super) struct Reopened {
+    /// The configuration it ran under; without one, the default account.
+    pub(super) config: Option<String>,
+    pub(super) label: String,
+    /// Why it left its configuration, for the person who opens it.
+    pub(super) notice: Option<String>,
+}
+
+/// `storedChatConfig` and the target `sessions.resume` picks with it. `None` when no
+/// configuration runs the agent.
+pub(super) fn reopened(
+    conn: &Connection,
+    stored: Option<&str>,
+    preset: &str,
+) -> rusqlite::Result<Option<Reopened>> {
+    let row = stored.map(|id| get_row(conn, id)).transpose()?.flatten();
+    if let Some(row) = row.as_ref().filter(|row| runs(row, preset)) {
+        return Ok(Some(Reopened {
+            config: Some(row.id.clone()),
+            label: row.label.clone(),
+            notice: None,
+        }));
+    }
+    let notice = stored.map(|_| {
+        let gone = row.map_or_else(
+            || "The agent this chat ran under was deleted".to_owned(),
+            |row| format!("Agent \"{}\" no longer runs this chat's CLI", row.label),
+        );
+        format!("{gone}, so the chat resumed on the default {preset} account.")
+    });
+    for row in list_ordered(conn)? {
+        // A custom provider shares Claude's preset, and only its own id may send work to it.
+        let env = parse_env(&row.env_json).map_err(|_| unheld())?;
+        if row.preset_id == preset && env.get(KEY_ENV).is_none_or(|key| key == "") {
+            return Ok(runs(&row, preset).then_some(Reopened {
+                config: None,
+                label: row.label,
+                notice,
+            }));
+        }
+    }
+    Ok(None)
+}
+
 /// `configEnv`: the env a saved configuration adds to a chat with the agent of `preset`.
 pub(crate) fn chat_env(conn: &Connection, id: &str, preset: &str) -> anyhow::Result<ChatEnv> {
-    let config = get_row(conn, id)?.filter(|row| {
-        // `chatLaunchPresetId`: a custom provider is the CLI its command runs.
-        let program = row
-            .command
-            .split_whitespace()
-            .next()
-            .and_then(|command| command.rsplit(['/', '\\']).next())
-            .unwrap_or_default()
-            .to_ascii_lowercase();
-        let program = program.strip_suffix(".exe").unwrap_or(&program);
-        let runs = if program == "omp" {
-            "omp"
-        } else if row.preset_id.starts_with("custom") && matches!(program, "claude" | "codex") {
-            program
-        } else {
-            &row.preset_id
-        };
-        runs == preset
-    });
+    let config = get_row(conn, id)?.filter(|row| runs(row, preset));
     let config = config.ok_or_else(|| anyhow::anyhow!("Not a saved {preset} configuration"))?;
     let env = parse_env(&config.env_json)?;
     let on_gateway =

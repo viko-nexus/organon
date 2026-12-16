@@ -31,7 +31,7 @@ mod pull_request_rows;
 mod pull_requests;
 pub mod role_agents;
 mod search;
-mod sessions;
+pub(crate) mod sessions;
 pub(crate) mod settings;
 mod tag_folders;
 mod workspace;
@@ -218,11 +218,13 @@ pub fn host_id_from_machine_id(machine_id: &str) -> String {
 }
 
 /// Who is calling: `x-organon-user-id` (trimmed, empty means none), as host-service reads it.
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct Caller {
     pub user_id: Option<String>,
     /// The chats that run now, on either host, for a `sessions.*` call; `None` when unknown.
     pub chats: Option<crate::chat_reads::LiveSessions>,
+    /// Runs this host's chats, for a `sessions.*` call.
+    pub(crate) native: Option<std::sync::Arc<crate::native_chat::NativeChat>>,
     pub gone: Gone,
 }
 
@@ -305,6 +307,7 @@ pub fn is_mutation(path: &str) -> bool {
     matches!(
         path,
         "agentProfiles.create"
+            | "sessions.resume"
             | "providers.saveKey"
             | "providers.deleteKey"
             | "agentProfiles.update"
@@ -667,6 +670,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(sessions::answer(ctx, call, caller)),
+        }),
+        "sessions.resume" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(sessions::resume(ctx, call, caller)),
         }),
         "agentProfiles.list" if with_db => Some(Procedure {
             protected: true,

@@ -492,8 +492,8 @@ async fn forward_node_creates(
     Response::from_parts(parts, Body::from(body))
 }
 
-/// Host procedures that answer for a Rust-owned chat in host-service: they read `chat.db`, which
-/// both hosts share, or come back here to start, resume or prompt the chat.
+/// Host procedures that take a Rust-owned chat: answered here, or in host-service, which reads the
+/// `chat.db` both hosts share and comes back here to start, resume or prompt the chat.
 const NODE_TAKES: [&str; 5] = [
     "sessions.create",
     "sessions.get",
@@ -655,24 +655,8 @@ async fn native_host_create(
     if !door.authenticated(&headers) {
         return StatusCode::UNAUTHORIZED.into_response();
     }
-    let start = crate::native_chat::Start::parse(&input)
-        .filter(|start| native.serves(&input["harness"], start.resume.is_some()));
-    let (Some(start), Ok(id)) = (start, crate::native_chat::command_id(&input)) else {
-        return axum::Json(Value::Null).into_response();
-    };
-    match native.clone().create(id.to_owned(), start).await {
-        Ok(None) => axum::Json(Value::Null).into_response(),
-        Ok(Some(mut chat)) => {
-            // A retried create, or a chat that already ran, is in another terminal than asked.
-            let terminal = native
-                .live_terminals()
-                .await
-                .into_iter()
-                .find(|(id, _)| chat["sessionId"] == id.as_str())
-                .and_then(|(_, terminal)| terminal);
-            chat["terminalId"] = json!(terminal);
-            axum::Json(chat).into_response()
-        }
+    match native.create_for_host(&input).await {
+        Ok(chat) => axum::Json(chat).into_response(),
         Err(error) => {
             let message = format!("{error:#}");
             (
@@ -867,7 +851,8 @@ struct Turn {
 
 impl Turn {
     /// Answers one call in Rust, or hands it to the original, and waits until it is written.
-    async fn answer(&self, index: usize, call: Call, procedure: procedures::Procedure) {
+    async fn answer(&self, index: usize, mut call: Call, procedure: procedures::Procedure) {
+        procedures::sessions::name_resume(&mut call);
         let path = call.path.clone();
         // A panic in a procedure must still settle its call.
         let answer = procedures::settle(
@@ -1216,6 +1201,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
             .map(|v| crate::js::trim(v).to_owned())
             .filter(|v| !v.is_empty()),
         chats: None,
+        native: None,
         gone: procedures::Gone::default(),
     };
     let answered_here: Vec<Option<procedures::Procedure>> = calls
@@ -1249,7 +1235,8 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         .any(|(call, here)| here.is_some() && call.path.starts_with("sessions."));
     if reads_chats {
         caller.chats = door.chat_live().await;
-        if let (Some(chats), Some(native)) = (&mut caller.chats, door.native.get()) {
+        caller.native = door.native.get().cloned();
+        if let (Some(chats), Some(native)) = (&mut caller.chats, &caller.native) {
             chats.extend(native.live_terminals().await);
         }
     }
