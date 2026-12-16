@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 import {
 	type ChatRuntime,
+	chatSessionsLocal,
 	FakeHarness,
 	type HarnessFactoryOptions,
 	type HarnessStartOptions,
@@ -127,6 +128,8 @@ test("the launch prompt covers the chats both hosts cut off", async () => {
 		keepPaused: () => answered.push("node"),
 	};
 	ctx.runtime.rustChats = {
+		create: async () => null,
+		prompt: async () => undefined,
 		send: async () => undefined,
 		cutOff: async () => {
 			if (!reachable) throw new Error("connection refused");
@@ -143,6 +146,102 @@ test("the launch prompt covers the chats both hosts cut off", async () => {
 	expect(answered).toEqual(["node", "rust"]);
 	reachable = false;
 	expect(await caller.closedMidTurn()).toEqual([here]);
+});
+
+describe("chats the Rust host runs", () => {
+	const RUST = "rust:33333333-3333-4333-8333-333333333333";
+	let creates: object[];
+	let prompts: object[];
+	const input = { workspaceId: WORKSPACE, sessionId: RUST };
+
+	beforeEach(() => {
+		creates = [];
+		prompts = [];
+		ctx.runtime.rustChats = {
+			create: async (start) => {
+				creates.push(start);
+				const terminalId = start.terminalId ?? null;
+				runtime.db
+					.insert(chatSessionsLocal)
+					.values({
+						sessionId: RUST,
+						scopeId: start.workspaceId,
+						harness: start.harness,
+						harnessSessionId: "native",
+						epoch: "e",
+						status: "idle",
+						updatedAt: 1,
+					})
+					.onConflictDoNothing()
+					.run();
+				ctx.terminalAgentStore.recordChatEvent({
+					terminalId: terminalId ?? RUST,
+					workspaceId: start.workspaceId,
+					agentId: "claude",
+					chatSessionId: RUST,
+					eventType: "Stop",
+					occurredAt: 1,
+				});
+				return { sessionId: RUST, terminalId };
+			},
+			prompt: async (prompt) => {
+				prompts.push(prompt);
+			},
+			send: async () => undefined,
+			cutOff: async () => [],
+			resumeCutOff: async () => 0,
+			keepCutOffPaused: async () => undefined,
+		};
+	});
+
+	test("a create goes there and its prompt follows", async () => {
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			prompt: "go",
+		});
+		expect(created.sessionId).toBe(RUST);
+		expect(creates).toMatchObject([
+			{ harness: "claude-acp", agentConfigId: "claude-config" },
+		]);
+		expect(prompts).toMatchObject([
+			{ sessionId: RUST, content: [{ type: "text", text: "go" }] },
+		]);
+		expect(launches).toHaveLength(0);
+		expect(await caller.get(input)).toMatchObject({ live: true });
+		expect(await caller.list({ workspaceId: WORKSPACE })).toMatchObject([
+			{ sessionId: RUST, live: true },
+		]);
+	});
+
+	test("a later prompt goes on in the chat while it runs", async () => {
+		const first = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const again = {
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			continueSessionId: RUST,
+			prompt: "more",
+		};
+		expect(await caller.create(again)).toEqual(first);
+		expect(await caller.resume(input)).toMatchObject({
+			sessionId: RUST,
+			terminalId: first.terminalId,
+		});
+		expect(creates).toHaveLength(1);
+		expect(prompts).toHaveLength(1);
+
+		ctx.terminalAgentStore.endChat(first.terminalId);
+		const second = await caller.create(again);
+		ctx.terminalAgentStore.endChat(second.terminalId);
+		await caller.resume(input);
+		expect(creates).toHaveLength(3);
+		expect(creates[2]).toMatchObject({
+			resume: { harnessSessionId: "native" },
+		});
+	});
 });
 
 describe("sessions router", () => {

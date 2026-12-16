@@ -1,4 +1,6 @@
-import type { ChatRuntime } from "@organon/chat-runtime";
+import type { PromptInput } from "@organon/chat/protocol";
+import { type ChatRuntime, isRustSession } from "@organon/chat-runtime";
+import type { RustHostChats } from "../../../chat-v3/rustHostChats";
 import type { ChatLaunchAttachment } from "../agents/agents";
 import type {
 	ChatSessionResult,
@@ -14,18 +16,29 @@ type ChatTarget = {
 	attachments: ChatLaunchAttachment[];
 };
 
-export function createChatSession(
+/** Prompts a chat in the host that runs it. */
+export async function promptChat(
 	chat: ChatRuntime,
+	rustChats: RustHostChats | undefined,
+	input: PromptInput,
+): Promise<void> {
+	if (rustChats && isRustSession(input.sessionId))
+		return rustChats.prompt(input);
+	chat.commands.prompt(input);
+}
+
+/** Starts a chat in the Rust host when that runs its agent, else in this one. */
+export async function createChatSession(
+	chat: ChatRuntime,
+	rustChats: RustHostChats | undefined,
 	target: ChatTarget,
 	input: CreateChatSessionInput,
 	cwd: string,
 	terminalId: string = crypto.randomUUID(),
-): ChatSessionResult {
+): Promise<ChatSessionResult> {
 	const commandId = input.commandId ?? crypto.randomUUID();
-	const created = chat.commands.createSession({
+	const start = {
 		commandId,
-		scopeId: input.workspaceId,
-		cwd,
 		harness: target.harness,
 		...(target.agentConfigId !== undefined
 			? { agentConfigId: target.agentConfigId }
@@ -37,7 +50,18 @@ export function createChatSession(
 		...(input.resumeSessionId
 			? { resume: { harnessSessionId: input.resumeSessionId } }
 			: {}),
+	};
+	const there = await rustChats?.create({
+		...start,
+		workspaceId: input.workspaceId,
 	});
+	const { sessionId } =
+		there ??
+		chat.commands.createSession({
+			...start,
+			scopeId: input.workspaceId,
+			cwd,
+		});
 	const content = [
 		...(input.prompt?.trim()
 			? [{ type: "text" as const, text: input.prompt }]
@@ -48,17 +72,17 @@ export function createChatSession(
 		})),
 	];
 	if (content.length)
-		chat.commands.prompt({
+		await promptChat(chat, rustChats, {
 			commandId,
-			sessionId: created.sessionId,
+			sessionId,
 			clientId: sessionsClientId(commandId),
 			content,
 		});
 	return {
 		kind: "chat",
-		sessionId: created.sessionId,
+		sessionId,
 		terminalId:
-			chat.live.get(created.sessionId)?.terminalId ?? created.sessionId,
+			there?.terminalId ?? chat.live.get(sessionId)?.terminalId ?? sessionId,
 		label: target.label,
 	};
 }

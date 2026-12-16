@@ -311,6 +311,14 @@ export class TerminalAgentStore extends EventEmitter {
 		return this.chatByTerminal.get(terminalId);
 	}
 
+	/** The terminal of a chat that runs, in this host or the Rust one. */
+	terminalOfChat(chatSessionId: string): string | undefined {
+		for (const binding of this.chatByTerminal.values()) {
+			if (binding.chatSessionId === chatSessionId) return binding.terminalId;
+		}
+		return undefined;
+	}
+
 	getChatOrTerminalAgent(terminalId: string): TerminalAgentBinding | undefined {
 		return this.chatByTerminal.get(terminalId) ?? this.get(terminalId);
 	}

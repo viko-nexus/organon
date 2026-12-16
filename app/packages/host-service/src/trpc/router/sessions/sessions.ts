@@ -16,6 +16,8 @@ import {
 	requireChatRuntime,
 	requireChatSession,
 	requireSessionWorkspace,
+	runningTerminal,
+	runsInRust,
 } from "./session-service";
 import { sessionsClientId } from "./utils/sessionsClientId";
 
@@ -80,7 +82,11 @@ export const sessionsRouter = router({
 					scopeId: input.workspaceId,
 					limit: input.limit,
 				})
-				.filter((session) => presetForAcpHarness(session.harness));
+				.filter((session) => presetForAcpHarness(session.harness))
+				.map((session) => ({
+					...session,
+					live: session.live || runsInRust(ctx, session.sessionId),
+				}));
 		}),
 	get: protectedProcedure.input(sessionInput).query(({ ctx, input }) => {
 		const { chat: _chat, ...result } = requireChatSession(
@@ -150,7 +156,7 @@ export const sessionsRouter = router({
 	resume: protectedProcedure
 		.input(sessionInput.extend({ commandId: z.string().uuid().optional() }))
 		.mutation(async ({ ctx, input }) => {
-			const { chat, session, live } = requireChatSession(
+			const { chat, session } = requireChatSession(
 				ctx,
 				input.workspaceId,
 				input.sessionId,
@@ -161,12 +167,12 @@ export const sessionsRouter = router({
 					code: "BAD_REQUEST",
 					message: "This provider does not support ACP chat.",
 				});
-			if (live && chat.live.get(session.sessionId)?.state.status !== "dead")
+			const terminalId = runningTerminal(ctx, chat, session.sessionId);
+			if (terminalId)
 				return {
 					kind: "chat" as const,
 					sessionId: session.sessionId,
-					terminalId:
-						chat.live.get(session.sessionId)?.terminalId ?? session.sessionId,
+					terminalId,
 					label: presetId,
 				};
 			if (!session.harnessSessionId)

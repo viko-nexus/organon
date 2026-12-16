@@ -1,3 +1,4 @@
+import type { CreateSessionInput, PromptInput } from "@organon/chat/protocol";
 import { z } from "zod";
 import type { ClosedMidTurnChat } from "./closedMidTurn";
 
@@ -9,6 +10,15 @@ export interface FrontDoorConfig {
 
 /** What this process needs of the chats the Rust host runs. Goes when host-service retires (phase 20). */
 export interface RustHostChats {
+	/** Starts a chat there when the Rust host takes its agent; `null` leaves it to this host. */
+	create(
+		input: Omit<CreateSessionInput, "agentConfigId"> & {
+			/** `null`: the default account, with no config inherited from another chat. */
+			agentConfigId?: string | null;
+		},
+	): Promise<{ sessionId: string; terminalId: string | null } | null>;
+	/** Prompts a chat that runs, attachments included. */
+	prompt(input: PromptInput): Promise<void>;
 	/** Starts the chat's agent again when it had stopped. */
 	send(
 		message: { workspaceId: string; sessionId: string; prompt: string },
@@ -27,9 +37,17 @@ const cutOffSchema = z.array(
 		title: z.string().nullable(),
 	}),
 );
+const createdSchema = z.object({
+	sessionId: z.string(),
+	terminalId: z.string().nullable(),
+});
 const resumedSchema = z.object({ resumed: z.number() });
+const messageSchema = z.object({ message: z.string() });
 const refusalSchema = z.object({
-	error: z.object({ json: z.object({ message: z.string() }) }),
+	error: z.union([
+		messageSchema,
+		z.object({ json: messageSchema }).transform(({ json }) => json),
+	]),
 });
 
 export function createRustHostChats(
@@ -57,11 +75,18 @@ export function createRustHostChats(
 		const refusal = refusalSchema.safeParse(answer);
 		throw new Error(
 			refusal.success
-				? refusal.data.error.json.message
+				? refusal.data.error.message
 				: `The Rust host answered ${response.status}`,
 		);
 	};
 	return {
+		create: async (input) => {
+			const answer = await call("/next/chats/create", input);
+			return answer === null ? null : createdSchema.parse(answer);
+		},
+		prompt: async (input) => {
+			await call("/chat-v3/trpc/prompt", input);
+		},
 		send: async (message, signal) => {
 			await call("/trpc/sessions.send", { json: message }, signal);
 		},

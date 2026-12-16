@@ -1227,6 +1227,27 @@ describe("continuationTarget", () => {
 		expect(chatContinuationTarget(db, store, live("dead"), run)).toBeNull();
 	});
 
+	it("continues a chat the Rust host runs, which this host does not see live", () => {
+		const db = createTestDb();
+		seedClaude(db);
+		const store = new TerminalAgentStore();
+		const chatSessionId = "rust:33333333-3333-4333-8333-333333333333";
+		store.recordChatEvent({
+			terminalId,
+			workspaceId,
+			eventType: "Stop",
+			agentId: "claude",
+			chatSessionId,
+			occurredAt: Date.now(),
+		});
+		const target = () =>
+			chatContinuationTarget(db, store, { get: () => null }, run);
+
+		expect(target()).toMatchObject({ terminalId, chatSessionId });
+		store.endChat(terminalId);
+		expect(target()).toBeNull();
+	});
+
 	it("launches a chat only when asked for one with an ACP harness", () => {
 		const db = createTestDb();
 		seedClaude(db);

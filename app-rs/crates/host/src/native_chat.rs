@@ -839,6 +839,8 @@ pub(crate) struct Start {
     /// The registered workspace the chat runs in; one this host does not know goes to Node.
     pub(crate) workspace: String,
     pub(crate) agent_config_id: Option<String>,
+    /// `agentConfigId: null`: the default account, with no configuration from the resumed chat.
+    pub(crate) default_config: bool,
     pub(crate) agent_profile_id: Option<String>,
     pub(crate) terminal_id: Option<String>,
     pub(crate) model: Option<String>,
@@ -929,10 +931,16 @@ impl Start {
             .get("rememberSelections")
             .is_none_or(Value::is_boolean);
         (known && profile_shape && remember).then_some(())?;
+        let default_config = fields.get("agentConfigId") == Some(&Value::Null);
         Some(Self {
             harness: text("harness")??,
             workspace: text("workspaceId")??,
-            agent_config_id: text("agentConfigId")?,
+            agent_config_id: if default_config {
+                None
+            } else {
+                text("agentConfigId")?
+            },
+            default_config,
             agent_profile_id: profile,
             terminal_id: text("terminalId")?,
             model: text("modelId")?,
@@ -1400,9 +1408,12 @@ impl NativeChat {
         start.agent_profile_id = start
             .agent_profile_id
             .or_else(|| source.agent_profile_id.clone());
-        start.agent_config_id = start
-            .agent_config_id
-            .or_else(|| source.agent_config_id.clone());
+        start.agent_config_id = start.agent_config_id.or_else(|| {
+            source
+                .agent_config_id
+                .clone()
+                .filter(|_| !start.default_config)
+        });
         let session = Session {
             id: source.session_id.clone(),
             epoch: source.epoch.clone(),

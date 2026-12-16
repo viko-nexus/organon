@@ -41,6 +41,25 @@ describe("createRustHostChats", () => {
 		).rejects.toThrow("This chat is closed.");
 	});
 
+	it("leaves a chat the Rust host does not take to this host", async () => {
+		const start = {
+			commandId: "00000001-1234-4234-8234-123456789abc",
+			workspaceId: "ws-1",
+			harness: "claude-acp",
+		};
+		const { chats, fetchImpl } = setup(200, null);
+		expect(await chats.create(start)).toBeNull();
+		expect(fetchImpl.mock.calls[0]?.[0]).toBe(
+			"http://127.0.0.1:1/next/chats/create",
+		);
+		expect(await setup(404, "404 Not Found").chats.create(start)).toBeNull();
+		const created = { sessionId: "rust:1", terminalId: "t1" };
+		expect(await setup(200, created).chats.create(start)).toEqual(created);
+		await expect(
+			setup(409, { error: { message: "No room" } }).chats.create(start),
+		).rejects.toThrow("No room");
+	});
+
 	it("lists the chats a restart cut off", async () => {
 		const waiting = [{ sessionId: "rust:1", workspaceId: "ws-1", title: null }];
 		expect(await setup(200, waiting).chats.cutOff()).toEqual(waiting);

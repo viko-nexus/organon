@@ -191,6 +191,7 @@ impl NativeChat {
             harness: row.harness,
             workspace: row.scope_id,
             agent_config_id: row.agent_config_id,
+            default_config: false,
             agent_profile_id: row.agent_profile_id,
             terminal_id,
             model: picked("model"),

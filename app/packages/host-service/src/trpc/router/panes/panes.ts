@@ -14,7 +14,10 @@ import { listTerminalSessions } from "../../../terminal/terminal";
 import type { HostServiceContext } from "../../../types";
 import { getLocalWorkspace } from "../../../workspaces/local-workspace-store";
 import { createCallerFactory, protectedProcedure, router } from "../../index";
-import { requireChatSession } from "../sessions/session-service";
+import {
+	requireChatSession,
+	runningTerminal,
+} from "../sessions/session-service";
 import { terminalRouter } from "../terminal";
 import { addPaneDetails } from "./add-pane-details";
 import { closeChatsOnTerminal } from "./close-chats-on-terminal";
@@ -77,7 +80,7 @@ function chatTabTarget(
 	}
 	return {
 		sessionId,
-		terminalId: chat.live.get(sessionId)?.terminalId ?? sessionId,
+		terminalId: runningTerminal(ctx, chat, sessionId) ?? sessionId,
 		agentId,
 	};
 }

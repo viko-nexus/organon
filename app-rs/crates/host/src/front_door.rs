@@ -11,7 +11,7 @@ use axum::extract::ws::{self, WebSocket, WebSocketUpgrade};
 use axum::extract::{FromRequestParts, Path, Request, State};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{any, get};
+use axum::routing::{any, get, post};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Map, Value, json};
 use tokio::sync::mpsc;
@@ -240,6 +240,7 @@ pub fn router_with_chats(
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
         .route("/trpc/{*paths}", any(native_host_trpc))
+        .route("/next/chats/create", post(native_host_create))
         .route("/next/chats/cut-off", any(native_cut_off))
         .route("/next/chats/cut-off/{answer}", any(native_cut_off))
         .fallback(any(fallback))
@@ -502,8 +503,18 @@ async fn forward_node_creates(
     Response::from_parts(parts, Body::from(body))
 }
 
-/// Host procedures that name a Rust-owned chat never reach Node. The CLI's `sessions.send` and
-/// `sessions.close` run in Rust; any other call naming such a chat is refused. The only host
+/// Host procedures that answer for a Rust-owned chat in host-service: they read `chat.db`, which
+/// both hosts share, or come back here to start, resume or prompt the chat.
+const NODE_TAKES: [&str; 5] = [
+    "sessions.create",
+    "sessions.get",
+    "sessions.read",
+    "sessions.resume",
+    "panes.newTab",
+];
+
+/// Host procedures that name a Rust-owned chat reach Node only when they are in `NODE_TAKES`. The
+/// CLI's `sessions.send` and `sessions.close` run in Rust; any other such call is refused. The only host
 /// subscription (`ports`) takes no chat, so WebSockets on this path go to the original as before.
 async fn native_host_trpc(
     State(door): State<Arc<FrontDoor>>,
@@ -525,6 +536,13 @@ async fn native_host_trpc(
         return trpc_route(State(door), Request::from_parts(parts, Body::from(body))).await;
     }
     let calls = trpc::parse_calls(paths, parts.uri.query(), &body).unwrap_or_default();
+    if !calls.is_empty()
+        && calls
+            .iter()
+            .all(|call| NODE_TAKES.contains(&call.path.as_str()))
+    {
+        return trpc_route(State(door), Request::from_parts(parts, Body::from(body))).await;
+    }
     let plain = parts.method == Method::POST
         && !parts.headers.contains_key("trpc-accept")
         && door.authenticated(&parts.headers);
@@ -636,6 +654,45 @@ async fn native_sessions_command(
         answer.insert("sessionId".into(), json!(id));
     }
     Ok(answer)
+}
+
+/// A chat host-service starts itself, for the CLI or an automation. `null` leaves it to Node.
+async fn native_host_create(
+    State(door): State<Arc<FrontDoor>>,
+    axum::Extension(native): axum::Extension<Arc<crate::native_chat::NativeChat>>,
+    headers: HeaderMap,
+    axum::Json(input): axum::Json<Value>,
+) -> Response {
+    if !door.authenticated(&headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let start = crate::native_chat::Start::parse(&input)
+        .filter(|start| native.serves(&input["harness"], start.resume.is_some()));
+    let (Some(start), Ok(id)) = (start, crate::native_chat::command_id(&input)) else {
+        return axum::Json(Value::Null).into_response();
+    };
+    match native.clone().create(id.to_owned(), start).await {
+        Ok(None) => axum::Json(Value::Null).into_response(),
+        Ok(Some(mut chat)) => {
+            // A retried create, or a chat that already ran, is in another terminal than asked.
+            let terminal = native
+                .live_terminals()
+                .await
+                .into_iter()
+                .find(|(id, _)| chat["sessionId"] == id.as_str())
+                .and_then(|(_, terminal)| terminal);
+            chat["terminalId"] = json!(terminal);
+            axum::Json(chat).into_response()
+        }
+        Err(error) => {
+            let message = format!("{error:#}");
+            (
+                StatusCode::CONFLICT,
+                axum::Json(json!({"error":{"message":message}})),
+            )
+                .into_response()
+        }
+    }
 }
 
 /// The chats a restart cut off, for host-service's `sessions.closedMidTurn` and its two answers.

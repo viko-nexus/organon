@@ -1,5 +1,5 @@
 import { acpStartModes, presetForAcpHarness } from "@organon/chat/core";
-import { attachedFilesBlock } from "@organon/chat-runtime";
+import { attachedFilesBlock, isRustSession } from "@organon/chat-runtime";
 import { isBuiltinAgentId } from "@organon/shared/agent-catalog";
 import { FORK_SESSION_ID_TOKEN } from "@organon/shared/agent-definition";
 import {
@@ -601,8 +601,11 @@ export function chatContinuationTarget(
 	if (!binding || !chatSessionId || binding.workspaceId !== input.workspaceId) {
 		return null;
 	}
-	const session = live.get(chatSessionId);
-	if (!session || session.state.status === "dead") return null;
+	// The Rust host's binding goes when it says the chat stopped.
+	if (!isRustSession(chatSessionId)) {
+		const session = live.get(chatSessionId);
+		if (!session || session.state.status === "dead") return null;
+	}
 	if (!bindingRunsConfig(db, binding, config)) return null;
 
 	return { terminalId, chatSessionId, label: config.label };
@@ -753,18 +756,25 @@ export function storedChatConfig(
 	return { stored, keeps };
 }
 
-function launchChatAgent(
+async function launchChatAgent(
 	ctx: Pick<HostServiceContext, "db" | "runtime">,
 	input: AgentRunInput,
 	cwd: string,
 	terminalId?: string,
-): AgentRunResult | null {
+): Promise<AgentRunResult | null> {
 	const target = chatLaunchTarget(ctx.db, input);
 	if (!target) return null;
 	const chat = ctx.runtime.chat?.();
 	if (!chat?.live.supports(target.harness)) return null;
 
-	const created = createChatSession(chat, target, input, cwd, terminalId);
+	const created = await createChatSession(
+		chat,
+		ctx.runtime.rustChats,
+		target,
+		input,
+		cwd,
+		terminalId,
+	);
 	const chatAgentId = presetForAcpHarness(target.harness);
 	return {
 		kind: "terminal",
@@ -813,6 +823,7 @@ export async function continueAgent(
 		text: input.prompt,
 		terminalAgentStore: ctx.terminalAgentStore,
 		chatRuntime: () => chat,
+		rustChats: ctx.runtime.rustChats,
 		submit: true,
 		db: ctx.db,
 		eventBus: ctx.eventBus,
@@ -872,8 +883,12 @@ export async function runAgentInWorkspace(
 		}
 	}
 	return (
-		launchChatAgent(ctx, input, workspace.worktreePath, launch.terminalId) ??
-		runTerminalAgent(ctx, input, launch.terminalId)
+		(await launchChatAgent(
+			ctx,
+			input,
+			workspace.worktreePath,
+			launch.terminalId,
+		)) ?? runTerminalAgent(ctx, input, launch.terminalId)
 	);
 }
 
