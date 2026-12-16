@@ -15,7 +15,7 @@ use tokio::{
 };
 
 use crate::{
-    acp_stdio::{AcpStdio, RpcError, asks_a_person, undecided},
+    acp_stdio::{AcpCaller, AcpStdio, RpcError, asks_a_person, undecided},
     chat_journal::{
         ChatJournal, CreateReceipt, QueuedPrompt, Session, SessionState, SessionStatus,
         TextTurnOutcome, TurnEnding,
@@ -23,6 +23,8 @@ use crate::{
     checkpoints::Checkpoints,
     turn_failure::TurnError,
 };
+
+mod branch;
 
 pub(crate) struct NativeChat {
     db: PathBuf,
@@ -44,6 +46,17 @@ struct Live {
     events: broadcast::Sender<Value>,
     /// The pane's terminal, which the desktop finds a running chat by.
     terminal: Option<String>,
+    forks: Option<Forks>,
+}
+
+/// How to copy a running agent's conversation (`session/fork`), when the agent can.
+#[derive(Clone)]
+struct Forks {
+    agent: AcpCaller,
+    native_id: String,
+    cwd: PathBuf,
+    /// The agent can also cut the copy at a message.
+    at_message: bool,
 }
 
 pub(crate) type Reply = oneshot::Sender<Result<Value>>;
@@ -435,6 +448,8 @@ struct Profile {
     executable_env: Option<&'static str>,
     /// `adapterEnv`: variables the translator itself reads.
     adapter_env: &'static [(&'static str, &'static str)],
+    /// `forkAtMessage`.
+    fork_at_message: bool,
 }
 
 fn profile(harness: &str) -> Option<Profile> {
@@ -445,6 +460,7 @@ fn profile(harness: &str) -> Option<Profile> {
         context: Briefing::None,
         executable_env: None,
         adapter_env: &[],
+        fork_at_message: false,
     };
     Some(match harness {
         "agy-acp" => Profile {
@@ -466,6 +482,7 @@ fn profile(harness: &str) -> Option<Profile> {
             context: Briefing::Claude,
             executable_env: Some("CLAUDE_CODE_EXECUTABLE"),
             adapter_env: &[("CLAUDE_AGENT_ACP_PROTOCOL", "v1")],
+            fork_at_message: true,
         },
         "codex-acp" => Profile {
             preset: "codex",
@@ -473,6 +490,7 @@ fn profile(harness: &str) -> Option<Profile> {
             login: Some(("codex login", Some("CODEX_HOME"))),
             context: Briefing::Codex,
             executable_env: Some("CODEX_PATH"),
+            fork_at_message: true,
             ..native
         },
         "pi-acp" => Profile {
@@ -739,6 +757,8 @@ pub(crate) struct Start {
     pub(crate) terminal_id: Option<String>,
     pub(crate) model: Option<String>,
     pub(crate) effort: Option<String>,
+    /// Carried over from the chat this one goes on from; a create names none.
+    pub(crate) fast: Option<String>,
     pub(crate) mode: Option<String>,
     /// `rememberSelections`: later chats on this agent start on these picks.
     pub(crate) remember: bool,
@@ -817,6 +837,7 @@ impl Start {
             terminal_id: text("terminalId")?,
             model: text("modelId")?,
             effort: text("effortId")?,
+            fast: None,
             mode: text("modeId")?,
             remember: fields.get("rememberSelections") == Some(&Value::Bool(true)),
             resume: match fields.get("resume") {
@@ -857,6 +878,7 @@ pub(crate) struct Launched {
     pub(crate) lost: bool,
     pub(crate) sending: Sending,
     steers: bool,
+    forks: Option<Forks>,
     pub(crate) harness: String,
     pub(crate) selection_scope: String,
     pub(crate) session: Value,
@@ -975,19 +997,22 @@ impl NativeChat {
                 }
             };
         }
-        let Ok((acp, agent_id, launched)) = self.launch(&start, false).await else {
+        let launched = match self.check_room(MAX_SESSIONS).await {
+            Ok(()) => self.launch(&start, false).await,
+            Err(full) => Err(full),
+        };
+        let Ok((acp, agent_id, launched)) = launched else {
             write(self.db.clone(), move |journal| {
                 journal.send_create_to_node(&command_id)
             })
             .await?;
             return Ok(None);
         };
-        let workspace = start.workspace.clone();
-        let live_in = workspace.clone();
+        let live_in = start.workspace.clone();
         let id = agent_id.clone();
         let (session, launched) = write(self.db.clone(), move |journal| {
             journal
-                .create_ready(&workspace, &command_id, now(), id, start, &launched)
+                .create_ready(&command_id, now(), id, start, &launched, Vec::new())
                 .map(|session| (session, launched))
         })
         .await?;
@@ -1045,6 +1070,7 @@ impl NativeChat {
                 commands: send,
                 events: events.clone(),
                 terminal: launched.terminal,
+                forks: launched.forks,
             },
         );
         let (ended, end) = oneshot::channel();
@@ -1152,6 +1178,7 @@ impl NativeChat {
             .or_else(|| state["modeId"].as_str().map(str::to_owned));
         start.model = start.model.or_else(|| picked("model"));
         start.effort = start.effort.or_else(|| picked("thought_level"));
+        self.check_room(MAX_SESSIONS).await?;
         let (acp, agent_id, launched) = self.launch(&start, true).await?;
         let (command_id, id) = (command_id.to_owned(), agent_id.clone());
         let (session, queue, launched) = write(self.db.clone(), move |journal| {
@@ -1210,22 +1237,22 @@ impl NativeChat {
         .await
     }
 
+    async fn check_room(&self, limit: usize) -> Result<()> {
+        let sessions = self.sessions.lock().await;
+        let live = sessions.values().filter(|s| !s.commands.is_closed());
+        ensure!(
+            live.count() < limit,
+            "Too many chats are open. Close one and try again."
+        );
+        Ok(())
+    }
+
     /// Starts the agent with the create's picks. Returns the process, the agent's session ID and
     /// the scope its remembered picks are kept under (`chatSelectionScope`).
     ///
     /// `resuming` opens the create's own agent session instead of a new one. Its picks are then
     /// applied where the agent still offers them: losing one must not lose the conversation.
     async fn launch(&self, start: &Start, resuming: bool) -> Result<(AcpStdio, String, Launched)> {
-        ensure!(
-            self.sessions
-                .lock()
-                .await
-                .values()
-                .filter(|s| !s.commands.is_closed())
-                .count()
-                < MAX_SESSIONS,
-            "Native chat acceptance limit reached"
-        );
         let agent = self
             .agents
             .iter()
@@ -1483,9 +1510,13 @@ impl NativeChat {
         } else {
             Vec::new()
         };
-        for (category, explicit) in [("model", &start.model), ("thought_level", &start.effort)] {
+        for (category, explicit) in [
+            ("model", &start.model),
+            ("thought_level", &start.effort),
+            ("fast", &start.fast),
+        ] {
             let (value, required) = match explicit {
-                Some(value) => (value.as_str(), !resuming),
+                Some(value) => (value.as_str(), !resuming && category != "fast"),
                 None => match remembered.iter().find(|(c, _)| c == category) {
                     Some((_, value)) => (value.as_str(), false),
                     None => continue,
@@ -1542,6 +1573,14 @@ impl NativeChat {
                 attachments: self.attachments.clone(),
             },
             steers: init["_meta"]["steering"]["supported"] == true,
+            forks: init["agentCapabilities"]["sessionCapabilities"]
+                .get("fork")
+                .map(|_| Forks {
+                    agent: acp.caller(),
+                    native_id: agent_id.clone(),
+                    cwd,
+                    at_message: profile.fork_at_message,
+                }),
             harness: agent.harness.clone(),
             selection_scope: scope,
             session,
@@ -1579,7 +1618,23 @@ impl NativeChat {
             .collect()
     }
 
-    pub(crate) async fn command(&self, id: &str, name: &str, input: &Value) -> Result<Value> {
+    pub(crate) async fn command(
+        self: &Arc<Self>,
+        id: &str,
+        name: &str,
+        input: &Value,
+    ) -> Result<Value> {
+        if matches!(name, "forkSession" | "rewindSession") {
+            let branch = self
+                .clone()
+                .branch(id.to_owned(), name == "rewindSession", input.clone());
+            // As for a create, a disconnected caller must not leave a chat half made.
+            return tokio::spawn(branch).await?;
+        }
+        self.live_command(id, name, input).await
+    }
+
+    async fn live_command(&self, id: &str, name: &str, input: &Value) -> Result<Value> {
         let (tx, rx) = oneshot::channel();
         let work = match name {
             "prompt" => {

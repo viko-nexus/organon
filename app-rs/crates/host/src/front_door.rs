@@ -556,7 +556,7 @@ fn names_rust_session(query: &str, body: &[u8]) -> bool {
 
 /// Maps the CLI's `sessions.send` and `sessions.close` onto the chat command of the same chat.
 async fn native_sessions_command(
-    native: &crate::native_chat::NativeChat,
+    native: &Arc<crate::native_chat::NativeChat>,
     name: &str,
     input: &Value,
 ) -> anyhow::Result<Value> {

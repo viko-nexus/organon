@@ -420,7 +420,9 @@ mid-turn.
      - [x] Turn checkpoints, 2026-12-16 ([#342](https://github.com/viko-nexus/organon/pull/342)). host-service takes the snapshots, asked over the
        front-door bridge, so the changes card and Undo work, after a resume too. This follows the
        desktop's snapshot setting, which is off by default.
-     - [ ] Rewind and fork.
+     - [x] Rewind and fork, 2026-12-16 ([#343](https://github.com/viko-nexus/organon/pull/343)). An edited message opens a chat with the history
+       before it. Claude and Codex go on from their own copy of the conversation, cut there
+       (`session/fork`); any other agent gets the conversation in a hidden part of the prompt.
      - [ ] Sub-agent and background-task views, and the turns an agent starts by itself when
        background work ends. The Rust host drops what the agent says between turns today.
      - [ ] Pi: a permission option without a `kind` is cancelled without asking.

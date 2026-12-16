@@ -35,7 +35,8 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - Usage limits and failed turns, the first part of step 5 ([#339](https://github.com/viko-nexus/organon/pull/339)).
       - Rust chats have status, notifications and account in the sidebar ([#340](https://github.com/viko-nexus/organon/pull/340)).
       - Rust chats add to the owner's memory, and Antigravity's spent quota is shown as a limit ([#341](https://github.com/viko-nexus/organon/pull/341)).
-      - Rust chats have form questions, steering and turn checkpoints ([#342](https://github.com/viko-nexus/organon/pull/342)).
+      - Rust chats have form questions, steering and turn checkpoints ([#342](https://github.com/viko-nexus/organon/pull/342)),
+        rewind and fork ([#343](https://github.com/viko-nexus/organon/pull/343)).
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; what step 4 lists before Claude or Codex may run
         in Rust, with live Codex (limited until 2026-12-22) and Pi; the host-run move to another
