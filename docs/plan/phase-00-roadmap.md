@@ -38,12 +38,12 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - Rust chats have form questions, steering and turn checkpoints ([#342](https://github.com/viko-nexus/organon/pull/342)),
         rewind and fork ([#343](https://github.com/viko-nexus/organon/pull/343)), sub-agents and
         background tasks ([#344](https://github.com/viko-nexus/organon/pull/344)).
-      - Claude passed its check through the desktop UI in a test app, with five bugs fixed ([#347](https://github.com/viko-nexus/organon/pull/347)).
-        Turning it on in the installed app waits for the owner.
+      - Claude passed its check through the desktop UI in a test app, with five bugs fixed ([#347](https://github.com/viko-nexus/organon/pull/347)),
+        and is on in the installed app since 2026-12-16 13:10 WITA.
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live checks of step 4 with Codex (limited until 2026-12-22) and Pi;
         the host-run move to another provider (step 5); steps 6a and 7.
-      - Production chats still run in Node: `~/.organon/rust-chat-on` does not exist.
+      - New Claude chats run in Rust; every other production chat runs in Node.
 
 ### Awaiting verification
 
