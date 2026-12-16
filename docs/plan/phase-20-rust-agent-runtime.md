@@ -13,7 +13,7 @@ new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 it nam
 | 5 Usage limits and handoffs | Built, host-run move included ([#350](https://github.com/viko-nexus/organon/pull/350)), installed 2026-12-16; the live checks are open |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); one box open: Antigravity resume, live |
 | 6a Agents and roles in chats | Built 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)); verified in a test app with the real Claude; installed 2026-12-16 18:00 WITA |
-| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352), [#353](https://github.com/viko-nexus/organon/pull/353)), both installed 2026-12-16 19:45 WITA; `9router` on the switch since 19:59; Node's old chats move over ([#356](https://github.com/viko-nexus/organon/pull/356)); [what still needs it](#what-still-needs-chat-v3) |
+| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352), [#353](https://github.com/viko-nexus/organon/pull/353)), both installed 2026-12-16 19:45 WITA; `9router` on the switch since 19:59; Node's old chats move over ([#356](https://github.com/viko-nexus/organon/pull/356), installed 21:17); the chats host-service starts itself ([#357](https://github.com/viko-nexus/organon/pull/357)); [what still needs it](#what-still-needs-chat-v3) |
 
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
@@ -588,7 +588,14 @@ mid-turn.
      Node keeps it while it runs there, while prompts a restart cut off wait in it, and when Rust
      cannot open it. Covered by a fixture test. The independent review found two ways to lose
      prompts or start two agents on one conversation right after a restart; both fixed before merge.
+     Installed 2026-12-16 21:17 WITA: signature, hashes, local API and chat list checked, the UI not.
    - [ ] The same with a real Claude chat of the owner, in the installed app.
+   - [x] The chats host-service starts itself run in Rust, 2026-12-16 ([#357](https://github.com/viko-nexus/organon/pull/357)): the CLI's
+     `sessions create`, and the chat runs of `agents.run` and automations. host-service asks the
+     front door first and starts the chat in Node only when that declines. A later run goes on in
+     the Rust chat while it runs. `sessions.get`, `read`, `list`, `resume` and `panes.newTab` answer
+     for Rust chats. Covered by fixture tests.
+   - [ ] A real `organon sessions create` and an automation run, in the installed app.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -605,8 +612,9 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Runs OpenCode chats | The owner's yes for the switch; verified live in step 3 |
 | Runs Pi chats | `pi` installed on this Mac, then a live check |
 | Runs Gemini CLI chats | Deferred in step 3 |
-| Creates the chats host-service starts itself: `sessions.create` (CLI), `agents.run` (automations) | To build: send those creates through the front door |
-| Answers `sessions.get`, `sessions.read` and `sessions.resume`, which refuse a Rust chat | To build in Rust |
+| Opens a provider conversation no chat here holds (`sessions import`) | To build: Rust opens it, as it reopens its own |
+| Answers `sessions.get`, `read`, `list`, `resume` and `panes.newTab`, for Rust chats too since [#357](https://github.com/viko-nexus/organon/pull/357) | To build in Rust; today from the `chat.db` both hosts share |
+| Closes a chat with its pane (`panes close` in the CLI), Node's chats only | To build: send the close through the front door |
 | Opens chats it made before the switch | Rust takes over Claude's ([#356](https://github.com/viko-nexus/organon/pull/356)); the others follow with their agent's name on the switch |
 | Sidebar status and notifications, turn snapshots and Undo, memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
 | Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
