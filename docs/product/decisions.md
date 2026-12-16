@@ -2050,8 +2050,8 @@ Evidence: owner decision in chat on 2026-12-13 and the [Phase 15 revision](../pl
 
 New chats run in the Rust host only for the agents named in `~/.organon/rust-chat-on`, read at
 start. No file means none; an empty file means Antigravity. Removing it and restarting sends new
-chats to Node again. Each chat keeps the host that created it (D-95), so chats already in Rust stop
-until the file is back.
+chats to Node again. Each chat keeps the host that created it (D-95): since [#347](https://github.com/viko-nexus/organon/pull/347), chats already in
+Rust still open there without the file. Before, they stopped until it was back.
 
 An agent goes in the file only after its live check, resume included, and once the gaps its step
 lists in [phase 20](../plan/phase-20-rust-agent-runtime.md#how) are closed. Antigravity is first.

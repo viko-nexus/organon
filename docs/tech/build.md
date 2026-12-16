@@ -34,7 +34,7 @@ ORGANON_RELEASE_DIR=release-candidate bun run build:organon
   ([D-102](../product/decisions.md#d-102--2026-12-16--rust-chats-go-live-per-agent-behind-a-file)).
   It is read at start. Empty means Antigravity; otherwise it names agents (`agy`, `opencode`,
   `claude`, `codex`, `pi`). Remove it and restart to send new chats to Node again. Chats that
-  already run in Rust cannot continue in Node.
+  already run in Rust cannot continue in Node; they still open in the Rust host.
 - Your projects, workspaces and settings live in `~/.organon` and survive a rebuild. On first start
   after a build, new local database migrations run by themselves.
 
