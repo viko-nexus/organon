@@ -30,10 +30,12 @@ pub fn adopt(db: &Path, claude: &Path) -> Result<usize> {
         )?
         .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
         .collect::<rusqlite::Result<_>>()?;
+    // Two roles may share a name: one must not be taken for the agent just made from the other.
+    let agents = agent_profiles::list_all(&tx)?;
     let mut moved = 0;
     for (key, label, provider) in &roles {
         let saved = match role(claude, key) {
-            Ok(fields) => save(&tx, label, provider, fields),
+            Ok(fields) => save(&tx, &agents, label, provider, fields),
             Err(error) => Err(error),
         };
         if let Err(error) = saved {
@@ -92,12 +94,12 @@ fn body(text: &str) -> String {
 /// Gives the agent that has the role's name or title what it lacks, or makes one.
 fn save(
     conn: &Connection,
+    listed: &Value,
     label: &str,
     provider: &str,
     mut fields: Map<String, Value>,
 ) -> Result<()> {
     let now = super::agent_configs::now_ms();
-    let listed = agent_profiles::list_all(conn)?;
     let named = |agent: &&Value, key: &str| {
         agent["id"] != DEFAULT_ID
             && agent[key]
@@ -145,10 +147,12 @@ mod tests {
             "create table host_roles (key text primary key, label text, display_order integer);
              create table host_agent_configs (id text, parent_id text, role_key text, display_order integer);
              insert into host_roles values ('analyst','Business Analyst',0), ('product','Product',1),
-                 ('deployer','Deployer',2), ('tester','Tester',3), ('unused','Unused',4);
+                 ('deployer','Deployer',2), ('tester','Tester',3), ('unused','Unused',4),
+                 ('twin','Deployer',5);
              insert into host_agent_configs values ('claude',null,null,0), ('router',null,null,1),
                  ('a','claude','analyst',2), ('p','claude','product',3), ('t','claude','tester',4),
-                 ('d2','router','deployer',6), ('d1','claude','deployer',5);",
+                 ('d2','router','deployer',6), ('d1','claude','deployer',5),
+                 ('w','claude','twin',7);",
         ))
         .expect("tables");
         let agent = |name: &str, more: Value| {
@@ -165,7 +169,7 @@ mod tests {
         let claude = dir.path().join("claude");
         std::fs::create_dir_all(claude.join("agents")).expect("agents");
         std::fs::create_dir_all(claude.join("roles")).expect("roles");
-        for key in ["analyst", "product", "deployer", "tester"] {
+        for key in ["analyst", "product", "deployer", "tester", "twin"] {
             std::fs::write(
                 claude.join(format!("agents/{key}.md")),
                 format!("---\nname: {key}\n---\n\nYou are {key}.\n\n<!-- organon:skills -->\n## Skills\n<!-- /organon:skills -->\n"),
@@ -180,7 +184,7 @@ mod tests {
             }
         }
 
-        assert_eq!(adopt(&db, &claude).expect("adopt"), 3);
+        assert_eq!(adopt(&db, &claude).expect("adopt"), 4);
         let listed = agent_profiles::list_all(&conn).expect("list");
         let found = |name: &str| {
             listed["agents"]
@@ -203,6 +207,13 @@ mod tests {
         assert_eq!(
             (&found("Deployer")["provider"], &found("Deployer")["rules"]),
             (&json!("claude"), &rules)
+        );
+        // Two roles of one name are two agents.
+        let agents = listed["agents"].as_array().expect("agents");
+        assert!(
+            agents
+                .iter()
+                .any(|a| a["instructions"] == "You are twin.\n\n## Skills")
         );
         // Its rules are missing, so it waits with its row.
         assert_eq!(found("Tester"), Value::Null);

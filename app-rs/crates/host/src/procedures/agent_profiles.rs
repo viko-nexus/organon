@@ -120,21 +120,27 @@ impl Rules {
     }
 
     /// Claude Code's `permissions`. The `rtk` hook rewrites `gh pr merge` to `rtk gh pr merge`
-    /// before the rules are matched, so each command rule is given in both forms.
+    /// before the rules are matched, and `rtk bypass gh pr merge` runs it as it is, so each command
+    /// rule is given in those forms too.
     pub(crate) fn claude_permissions(&self) -> Value {
-        let both = |rules: &[String]| -> Vec<String> {
+        let all = |rules: &[String]| -> Vec<String> {
             rules
                 .iter()
                 .flat_map(|rule| {
-                    let wrapped = rule
+                    let command = rule
                         .strip_prefix("Bash(")
-                        .filter(|command| !command.starts_with(['*', ')']))
-                        .map(|command| format!("Bash(rtk {command}"));
+                        .filter(|command| !command.starts_with(['*', ')']));
+                    let wrapped = command.into_iter().flat_map(|command| {
+                        [
+                            format!("Bash(rtk {command}"),
+                            format!("Bash(rtk * {command}"),
+                        ]
+                    });
                     std::iter::once(rule.clone()).chain(wrapped)
                 })
                 .collect()
         };
-        json!({ "ask": both(&self.ask), "deny": both(&self.deny) })
+        json!({ "ask": all(&self.ask), "deny": all(&self.deny) })
     }
 }
 
@@ -638,7 +644,7 @@ mod tests {
         assert_eq!(
             told.rules.expect("rules").claude_permissions(),
             json!({
-                "ask": ["Bash(gh pr merge *)", "Bash(rtk gh pr merge *)", "Bash(*deploy*)", "mcp__vps__execute"],
+                "ask": ["Bash(gh pr merge *)", "Bash(rtk gh pr merge *)", "Bash(rtk * gh pr merge *)", "Bash(*deploy*)", "mcp__vps__execute"],
                 "deny": ["Edit(./**)"],
             })
         );

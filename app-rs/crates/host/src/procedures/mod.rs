@@ -359,13 +359,6 @@ pub fn is_mutation(path: &str) -> bool {
             | "settings.claudeInstructions.set"
             | "settings.claudeInstructions.reset"
             | "settings.worktreeLocation.set"
-            | "settings.claudeRoles.save"
-            | "settings.claudeRoles.reset"
-            | "settings.roles.create"
-            | "settings.roles.update"
-            | "settings.roles.setProvider"
-            | "settings.roles.runAllOnProvider"
-            | "settings.roles.remove"
     )
 }
 

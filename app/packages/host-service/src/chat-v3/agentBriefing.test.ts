@@ -47,6 +47,7 @@ describe("agentBriefing", () => {
 			ask: [
 				"Bash(gh pr merge *)",
 				"Bash(rtk gh pr merge *)",
+				"Bash(rtk * gh pr merge *)",
 				"Bash(*deploy*)",
 				"mcp__vps__execute",
 			],
@@ -57,7 +58,7 @@ describe("agentBriefing", () => {
 	it("holds other providers to the mode that asks, or refuses them", () => {
 		expect(askingMode("opencode-acp", null)).toBeUndefined();
 		expect(askingMode("claude-acp", rules)).toBeUndefined();
-		expect(askingMode("codex-acp", rules)).toBe("workspace-write");
+		expect(askingMode("codex-acp", rules)).toBe("read-only");
 		expect(askingMode("agy-acp", rules)).toBe("default");
 		expect(() => askingMode("opencode-acp", rules)).toThrow("rules");
 	});

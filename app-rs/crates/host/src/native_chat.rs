@@ -540,7 +540,7 @@ fn profile(harness: &str) -> Option<Profile> {
             start_mode: Some("agent-full-access"),
             login: Some(("codex login", Some("CODEX_HOME"))),
             context: Briefing::Codex,
-            rules: RulesBy::Asking("workspace-write"),
+            rules: RulesBy::Asking("read-only"),
             executable_env: Some("CODEX_PATH"),
             fork_at_message: true,
             ..native
@@ -1283,8 +1283,11 @@ impl NativeChat {
                 || start.agent_profile_id == source.agent_profile_id,
             "cannot resume a chat under a different agent profile"
         );
-        // A resumed chat keeps the configuration it ran under, and its model, effort and mode
-        // unless the create names others.
+        // A resumed chat stays its agent's, whose rules it is held to, and keeps the configuration
+        // it ran under, and its model, effort and mode unless the create names others.
+        start.agent_profile_id = start
+            .agent_profile_id
+            .or_else(|| source.agent_profile_id.clone());
         start.agent_config_id = start
             .agent_config_id
             .or_else(|| source.agent_config_id.clone());

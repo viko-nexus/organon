@@ -18,7 +18,7 @@ export type AgentBriefing = { instructions: string; rules: AgentRules | null };
 
 /** How an agent's rules bind a chat: Claude keeps them, others start in this mode, which asks. */
 const ASKING_MODE: Record<string, string> = {
-	"codex-acp": "workspace-write",
+	"codex-acp": "read-only",
 	"agy-acp": "default",
 };
 
@@ -63,16 +63,21 @@ export function askingMode(
 
 /**
  * `_meta` that gives Claude Code the rules. The `rtk` hook rewrites `gh pr merge` to
- * `rtk gh pr merge` before rules are matched, so command rules go in both forms.
+ * `rtk gh pr merge` before rules are matched, and `rtk bypass gh pr merge` runs it as it is, so
+ * command rules go in those forms too.
  */
 export function claudeRulesMeta(rules: AgentRules | null) {
 	if (!rules) return {};
-	const both = (list: string[]) =>
+	const all = (list: string[]) =>
 		list.flatMap((rule) =>
 			/^Bash\([^*)]/.test(rule)
-				? [rule, rule.replace("Bash(", "Bash(rtk ")]
+				? [
+						rule,
+						rule.replace("Bash(", "Bash(rtk "),
+						rule.replace("Bash(", "Bash(rtk * "),
+					]
 				: [rule],
 		);
-	const permissions = { ask: both(rules.ask), deny: both(rules.deny) };
+	const permissions = { ask: all(rules.ask), deny: all(rules.deny) };
 	return { claudeCode: { options: { settings: { permissions } } } };
 }

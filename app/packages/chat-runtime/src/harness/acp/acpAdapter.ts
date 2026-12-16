@@ -1215,7 +1215,13 @@ export class AcpAdapter implements HarnessAdapter {
 		if (this.heldTurnId !== turnId) return;
 		this.heldTurnId = null;
 		const client = this.client;
-		if (!client || !this.sessionId || this.currentTurn?.id !== turnId) return;
+		if (
+			this.dead ||
+			!client ||
+			!this.sessionId ||
+			this.currentTurn?.id !== turnId
+		)
+			return;
 		const v2 = this.negotiatedVersion >= 2;
 		if (v2) this.v2Turn = { id: turnId, inserted: false };
 		this.turnStderr = "";
@@ -2275,24 +2281,28 @@ export class AcpAdapter implements HarnessAdapter {
 				taken ? modeId : undefined,
 			);
 		}
-		void Promise.all([configured, sessionMode]).then(([taken, takenMode]) => {
-			if (
-				this.options.requiredModeId?.() &&
-				(takenMode ?? taken.modeId) !== modeId
-			) {
-				this.failStart(
-					"This agent has rules, and the provider did not take the mode that asks before acting.",
-				);
-			}
-			if (wanted.effortId && !taken.effortId)
-				console.warn(
-					`[acp] the agent did not take reasoning effort "${wanted.effortId}"; it runs at its default`,
-				);
-			this.settleStartSelections({
-				...taken,
-				...(takenMode ? { modeId: takenMode } : {}),
-			});
-		});
+		const applied = Promise.all([configured, sessionMode]).then(
+			([taken, takenMode]) => {
+				if (
+					this.options.requiredModeId?.() &&
+					(takenMode ?? taken.modeId) !== modeId
+				) {
+					this.failStart(
+						"This agent has rules, and the provider did not take the mode that asks before acting.",
+					);
+				}
+				if (wanted.effortId && !taken.effortId)
+					console.warn(
+						`[acp] the agent did not take reasoning effort "${wanted.effortId}"; it runs at its default`,
+					);
+				this.settleStartSelections({
+					...taken,
+					...(takenMode ? { modeId: takenMode } : {}),
+				});
+			},
+		);
+		// A held prompt waits until a refused mode has closed the agent.
+		if (this.options.requiredModeId?.()) this.trackSelection(applied);
 	}
 
 	/** The start model, effort and mode the agent took. */
