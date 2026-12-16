@@ -1,26 +1,182 @@
-//! Tells host-service what a chat this host runs does: started, asked, stopped, failed. Its
-//! `createChatAgentBridge` then gives the chat the status, notification and account in the
-//! sidebar that its own chats get. It goes when host-service retires.
+//! What the sidebar and notifications show of a chat this host runs: the agent in the chat's
+//! terminal, its state, its queue and its background work (`createChatAgentBridge` for the chats
+//! Node runs). host-service holds the event bus and the list the sidebar reads, so every change
+//! goes to it over the bridge, and it shows what it is told.
 
 use std::collections::HashSet;
+use std::sync::Arc;
+use std::time::Duration;
 
 use serde_json::{Value, json};
-use tokio::sync::{broadcast, mpsc, oneshot};
+use tokio::{
+    sync::{Mutex, broadcast, mpsc, oneshot},
+    time::Instant,
+};
 
 use crate::{
     bridge::{Bridge, Message},
     memory::review::Reviewer,
-    native_chat::Work,
+    native_chat::{Work, now},
 };
 
 /// `MAX_PREVIEW_LENGTH`: how much of a reply a notification shows.
 const PREVIEW: usize = 4000;
+/// `DETAIL_BROADCAST_MS`: what a background task is at changes in the sidebar this often.
+const DETAIL: Duration = Duration::from_secs(2);
+
+/// The running chats that have a terminal, oldest first. A terminal shows one of them. Held while
+/// host-service is told, so changes reach it in the order they happened.
+#[derive(Clone, Default)]
+pub(crate) struct Terminals(Arc<Mutex<Vec<Listed>>>);
+
+struct Listed {
+    session: String,
+    terminal: String,
+    shown: bool,
+    status: Status,
+}
+
+/// A chat as the sidebar shows it.
+#[derive(Clone)]
+pub(crate) struct Status {
+    /// What host-service lists: `eventType` at `at`, the queue and the background work.
+    chat: Value,
+    /// The agent's last reply in this turn, shown when it ends.
+    reply: Option<String>,
+    /// How the last turn ended, when it did not complete.
+    ended: Option<Ended>,
+    /// Its agent started.
+    established: bool,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Ended {
+    Stopped,
+    Failed,
+}
+
+/// What an event changes in the sidebar.
+#[derive(Debug, PartialEq)]
+enum Change {
+    None,
+    /// Only what a background task is at.
+    Detail,
+    Listed,
+    /// With the event that notifies and names the workspace: `eventType` and `preview`.
+    Lifecycle(Value),
+}
+
+impl Status {
+    pub(crate) fn new(session: &str, agent: &str, native_id: &str, pid: Option<u32>) -> Self {
+        Self {
+            chat: json!({
+                "sessionId":session,"agentId":agent,"agentSessionId":native_id,"pid":pid,
+                "eventType":"Attached","at":now(),"queuedPrompts":0,"backgroundTasks":[]
+            }),
+            reply: None,
+            ended: None,
+            established: false,
+        }
+    }
+
+    fn read(&mut self, envelope: &Value) -> Change {
+        let delta = &envelope["delta"];
+        if delta["type"] == "background" {
+            let tasks = self.chat["backgroundTasks"].as_array_mut();
+            let task = tasks.and_then(|all| all.iter_mut().find(|t| t["id"] == delta["itemId"]));
+            return task.map_or(Change::None, |task| {
+                task["detail"] = delta["append"].clone();
+                Change::Detail
+            });
+        }
+        let event = &envelope["event"];
+        match event["type"].as_str() {
+            Some("turn") => {
+                let (turn, kind) = (&event["turn"], &event["turn"]["error"]["kind"]);
+                self.ended = match turn["status"].as_str() {
+                    Some("failed") if kind != "usage_limit" => Some(Ended::Failed),
+                    Some("interrupted") if kind != "host_stopped" => Some(Ended::Stopped),
+                    _ => None,
+                };
+                Change::None
+            }
+            // A sub-agent's reply has a parent. An open reply is empty until it ends.
+            Some("item") if event["item"]["parentItemId"].is_null() => {
+                let item = &event["item"];
+                if item["kind"] == "agent_message"
+                    && let Some(text) = item["text"].as_str().filter(|text| !text.is_empty())
+                {
+                    self.reply = Some(text.chars().take(PREVIEW).collect());
+                }
+                Change::None
+            }
+            Some("session") => self.session(&event["session"]),
+            _ => Change::None,
+        }
+    }
+
+    fn session(&mut self, session: &Value) -> Change {
+        let mut change = Change::None;
+        let tasks = &session["backgroundTasks"];
+        if tasks.is_array() && *tasks != self.chat["backgroundTasks"] {
+            let same = without_details(tasks) == without_details(&self.chat["backgroundTasks"]);
+            change = if same { Change::Detail } else { Change::Listed };
+            self.chat["backgroundTasks"] = tasks.clone();
+        }
+        let native_id = &session["harnessSessionId"];
+        if native_id.is_string() && *native_id != self.chat["agentSessionId"] {
+            self.chat["agentSessionId"] = native_id.clone();
+            self.chat["at"] = json!(now());
+            change = Change::Listed;
+        }
+        let status = session["status"].as_str().unwrap_or_default();
+        self.established |= matches!(status, "running" | "awaiting_input" | "idle");
+        let event = match status {
+            "running" => "Start",
+            "awaiting_input" => "PermissionRequest",
+            "idle" if self.ended != Some(Ended::Failed) => "Stop",
+            "idle" | "dead" => "Failed",
+            _ => return change,
+        };
+        let last = self.chat["eventType"].as_str().unwrap_or_default();
+        let in_turn = matches!(last, "Start" | "PermissionRequest");
+        // An agent that rests without a turn has finished nothing.
+        if event == last || (status == "idle" && !in_turn) {
+            return change;
+        }
+        self.chat["eventType"] = json!(event);
+        // A stop the owner made needs no review mark and no notification.
+        if event == "Stop" && self.ended == Some(Ended::Stopped) {
+            return Change::Listed;
+        }
+        self.chat["at"] = json!(now());
+        let mut lifecycle = json!({"eventType":event});
+        match event {
+            "Start" => self.reply = None,
+            "Stop" if self.reply.is_some() => lifecycle["preview"] = json!(self.reply),
+            _ => {}
+        }
+        Change::Lifecycle(lifecycle)
+    }
+}
+
+fn without_details(tasks: &Value) -> Vec<Value> {
+    let mut tasks = tasks.as_array().cloned().unwrap_or_default();
+    for task in tasks.iter_mut().filter_map(Value::as_object_mut) {
+        task.remove("detail");
+    }
+    tasks
+}
 
 pub(crate) struct Report {
     pub(crate) bridge: Bridge,
+    pub(crate) terminals: Terminals,
     pub(crate) reviewer: Reviewer,
     pub(crate) session: String,
     pub(crate) workspace: String,
+    /// `None` for a chat without a pane, which the sidebar lists under no terminal.
+    pub(crate) terminal: Option<String>,
+    pub(crate) status: Status,
     /// Prompts waiting in the chat's queue.
     pub(crate) queued: HashSet<String>,
     /// The chat, which writes the notice of a memory review. Weak, so a closed chat still ends.
@@ -28,61 +184,72 @@ pub(crate) struct Report {
 }
 
 impl Report {
-    /// Sends the chat's events in order until it ends. A lost one leaves an old status on
-    /// screen until the next, so a failure is logged and the chat goes on.
+    /// Shows the chat until it ends. A lost message leaves an old state on screen until the next,
+    /// so a failure is logged and the chat goes on. `login` is the account its agent signs in
+    /// with, which host-service reads.
     pub(crate) async fn follow(
         mut self,
-        started: Value,
+        login: Value,
         mut events: broadcast::Receiver<Value>,
         mut end: oneshot::Receiver<()>,
         told: oneshot::Sender<()>,
     ) {
-        self.send(started).await;
+        self.started(login).await;
         let _ = told.send(());
-        if !self.queued.is_empty() {
-            // A resumed chat's queue, which no event of its own announces.
-            let envelope = json!({"v":1,"sessionId":self.session,"ts":crate::native_chat::now(),
-                "cursor":{"epoch":"report","seq":0}});
-            self.publish(envelope, queue_marker("queue")).await;
-        }
+        let mut detail: Option<Instant> = None;
         loop {
             tokio::select! {
                 // The last events come before the end that follows them.
                 biased;
                 event = events.recv() => match event {
-                    Ok(event) => self.published(&event).await,
+                    Ok(event) => match self.published(&event).await {
+                        Change::None => {}
+                        Change::Detail => {
+                            detail.get_or_insert_with(|| Instant::now() + DETAIL);
+                        }
+                        // It carried the details too.
+                        Change::Listed | Change::Lifecycle(_) => detail = None,
+                    },
                     // The oldest events went; the latest state is still to come.
                     Err(broadcast::error::RecvError::Lagged(_)) => {}
                     Err(broadcast::error::RecvError::Closed) => break,
                 },
+                () = tokio::time::sleep_until(detail.unwrap_or_else(Instant::now)),
+                    if detail.is_some() =>
+                {
+                    detail = None;
+                    self.changed(&Change::Listed, false).await;
+                }
                 _ = &mut end => break,
             }
         }
-        let stopped = json!({"type":"stopped","sessionId":self.session});
-        self.send(stopped).await;
+        self.stopped().await;
     }
 
-    async fn published(&mut self, envelope: &Value) {
+    async fn published(&mut self, envelope: &Value) -> Change {
         let event = &envelope["event"];
         let item = &event["item"];
-        let kept = match item["id"].as_str() {
-            Some(id) if item["kind"] == "user_message" => {
-                let changed = if item["queued"] == true {
-                    self.queued.insert(id.to_owned())
-                } else {
-                    self.queued.remove(id)
-                };
-                // The owner's own prompt, delivered: a sub-agent's has no client ID.
-                if item["clientId"].is_string() && item["queued"] != true {
-                    self.review(envelope, id);
-                }
-                changed.then(|| queue_marker(id))
+        let mut change = self.status.read(envelope);
+        if let Some(id) = item["id"].as_str()
+            && item["kind"] == "user_message"
+        {
+            let moved = if item["queued"] == true {
+                self.queued.insert(id.to_owned())
+            } else {
+                self.queued.remove(id)
+            };
+            // The owner's own prompt, delivered: a sub-agent's has no client ID.
+            if item["clientId"].is_string() && item["queued"] != true {
+                self.review(envelope, id);
             }
-            _ => kept(event),
-        };
-        if let Some(event) = kept {
-            self.publish(envelope.clone(), event).await;
+            if moved {
+                self.status.chat["queuedPrompts"] = json!(self.queued.len());
+                change = Change::Listed;
+            }
         }
+        // Lists of chats show a chat's title and state.
+        self.changed(&change, event["type"] == "session").await;
+        change
     }
 
     /// Runs beside the chat: a review takes up to 90 seconds.
@@ -107,15 +274,70 @@ impl Report {
         });
     }
 
-    async fn publish(&self, mut envelope: Value, event: Value) {
-        envelope["event"] = event;
-        let queued = self.queued.len();
-        self.send(json!({"type":"published","queued":queued,"envelope":envelope}))
-            .await;
+    async fn started(&mut self, login: Value) {
+        self.status.chat["queuedPrompts"] = json!(self.queued.len());
+        let mut listed = self.terminals.0.lock().await;
+        let shown = self.terminal.as_ref().map(|terminal| {
+            for other in listed.iter_mut().filter(|c| c.terminal == *terminal) {
+                other.shown = false;
+            }
+            listed.push(Listed {
+                session: self.session.clone(),
+                terminal: terminal.clone(),
+                shown: true,
+                status: self.status.clone(),
+            });
+            json!({"id":terminal,"chat":self.status.chat,"started":true,"login":login})
+        });
+        self.send(true, shown).await;
     }
 
-    async fn send(&self, mut event: Value) {
-        event["workspaceId"] = json!(self.workspace);
+    async fn changed(&self, change: &Change, listing: bool) {
+        // Most events are pieces of text, which the sidebar does not show.
+        if *change == Change::None && !listing {
+            return;
+        }
+        let mut listed = self.terminals.0.lock().await;
+        let own = listed.iter_mut().find(|c| c.session == self.session);
+        let shown = own.and_then(|own| {
+            own.status = self.status.clone();
+            let lifecycle = match change {
+                Change::None | Change::Detail => return None,
+                Change::Listed => Value::Null,
+                Change::Lifecycle(event) => event.clone(),
+            };
+            own.shown
+                .then(|| json!({"id":own.terminal,"chat":own.status.chat,"lifecycle":lifecycle}))
+        });
+        self.send(listing, shown).await;
+    }
+
+    /// The terminal lists no chat now, or again the one before it when this one never started.
+    async fn stopped(&self) {
+        let mut listed = self.terminals.0.lock().await;
+        let own = listed.iter().position(|c| c.session == self.session);
+        let own = own.map(|at| listed.remove(at)).filter(|own| own.shown);
+        let shown = own.map(|own| {
+            let before = listed
+                .iter_mut()
+                .rfind(|c| !own.status.established && c.terminal == own.terminal);
+            let chat = before.map(|before| {
+                before.shown = true;
+                before.status.chat["at"] = json!(now());
+                before.status.chat.clone()
+            });
+            json!({"id":own.terminal,"chat":chat})
+        });
+        self.send(true, shown).await;
+    }
+
+    async fn send(&self, listing: bool, terminal: Option<Value>) {
+        if !listing && terminal.is_none() {
+            return; // An old chat whose terminal shows another.
+        }
+        let event = json!({
+            "workspaceId":self.workspace,"listingChanged":listing,"terminal":terminal
+        });
         if let Err(error) = self.bridge.publish(&[Message::Chat { event }]).await {
             eprintln!(
                 "[chat-report] {} could not be reported: {error:#}",
@@ -125,132 +347,5 @@ impl Report {
     }
 }
 
-/// A prompt without its content: host-service reads only the queue's length beside it.
-fn queue_marker(id: &str) -> Value {
-    json!({"type":"item","turnId":id,"item":{
-        "id":id,"kind":"user_message","clientId":id,"startedAtMs":0,"content":[]
-    }})
-}
-
-fn preview(text: &Value) -> Option<String> {
-    Some(text.as_str()?.chars().take(PREVIEW).collect())
-}
-
-/// What host-service reads of an event, small enough for the bridge.
-fn kept(event: &Value) -> Option<Value> {
-    match event["type"].as_str()? {
-        "item" if event["item"]["kind"] == "agent_message" => {
-            let item = &event["item"];
-            let text = preview(&item["text"])?;
-            // An open reply is empty until it ends.
-            (!text.is_empty()).then(|| {
-                json!({"type":"item","turnId":event["turnId"],"item":{
-                    "id":item["id"],"kind":"agent_message","text":text,
-                    "startedAtMs":item["startedAtMs"]
-                }})
-            })
-        }
-        "turn" => {
-            let turn = &event["turn"];
-            let mut kept =
-                json!({"id":turn["id"],"status":turn["status"],"startedAtMs":turn["startedAtMs"]});
-            if let Some(error) = turn.get("error") {
-                let message = preview(&error["message"]).unwrap_or_default();
-                kept["error"] = json!({"message":message,"kind":error["kind"]});
-            }
-            Some(json!({"type":"turn","turn":kept}))
-        }
-        "session" => {
-            let mut kept = serde_json::Map::new();
-            for key in ["status", "harness", "harnessSessionId", "title"] {
-                if let Some(value) = preview(&event["session"][key]) {
-                    kept.insert(key.into(), json!(value));
-                }
-            }
-            Some(json!({"type":"session","session":kept}))
-        }
-        _ => None,
-    }
-}
-
 #[cfg(test)]
-mod tests {
-    use axum::http::StatusCode;
-
-    use super::*;
-
-    fn report(url: &str, queued: HashSet<String>) -> Report {
-        let bridge = Bridge::new(url, "s3cret".into(), reqwest::Client::new());
-        Report {
-            reviewer: Reviewer::new("host.db".into(), None, bridge.clone(), Default::default()),
-            bridge,
-            session: "rust:1".into(),
-            workspace: "w1".into(),
-            queued,
-            commands: mpsc::channel(1).0.downgrade(),
-        }
-    }
-
-    #[tokio::test]
-    async fn a_chat_reports_its_start_state_queue_and_end_in_order() {
-        let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-        let (events, receiver) = broadcast::channel(16);
-        let (ended, end) = oneshot::channel();
-        let report = report(&url, HashSet::from(["kept".to_owned()]));
-        let envelope = |event: Value| json!({"v":1,"sessionId":"rust:1","cursor":{"epoch":"e","seq":1},"ts":1,"event":event});
-        for event in [
-            json!({"type":"item","turnId":"t2","item":{"id":"q","kind":"user_message","queued":true,"content":["long"]}}),
-            json!({"type":"item","turnId":"t","item":{"id":"r","kind":"agent_message","text":"é".repeat(5000),"startedAtMs":1}}),
-            json!({"type":"turn","turn":{"id":"t","status":"failed","startedAtMs":1,"error":{"message":"no","kind":"usage_limit","detail":"secret"}}}),
-            json!({"type":"session","session":{"status":"idle","harness":"agy-acp","configOptions":[1]}}),
-        ] {
-            events.send(envelope(event)).unwrap();
-        }
-        ended.send(()).unwrap();
-        report
-            .follow(
-                json!({"type":"started","sessionId":"rust:1"}),
-                receiver,
-                end,
-                oneshot::channel().0,
-            )
-            .await;
-        let sent: Vec<Value> = seen
-            .lock()
-            .unwrap()
-            .iter()
-            .flat_map(|(_, body)| body["messages"].as_array().cloned().unwrap_or_default())
-            .map(|message| message["event"].clone())
-            .collect();
-        let types: Vec<&str> = sent.iter().filter_map(|e| e["type"].as_str()).collect();
-        assert_eq!(
-            types,
-            [
-                "started",
-                "published",
-                "published",
-                "published",
-                "published",
-                "published",
-                "stopped"
-            ]
-        );
-        assert!(sent.iter().all(|event| event["workspaceId"] == "w1"));
-        // What already waits is told at the start, and each change as it happens, without its text.
-        assert_eq!(
-            (&sent[1]["queued"], &sent[2]["queued"]),
-            (&json!(1), &json!(2))
-        );
-        assert_eq!(sent[2]["envelope"]["event"]["item"]["content"], json!([]));
-        let reply = &sent[3]["envelope"]["event"]["item"]["text"];
-        assert_eq!(reply.as_str().unwrap().chars().count(), PREVIEW);
-        assert_eq!(
-            sent[4]["envelope"]["event"]["turn"]["error"],
-            json!({"message":"no","kind":"usage_limit"})
-        );
-        assert_eq!(
-            sent[5]["envelope"]["event"]["session"],
-            json!({"status":"idle","harness":"agy-acp"})
-        );
-    }
-}
+mod tests;

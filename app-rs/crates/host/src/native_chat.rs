@@ -54,6 +54,8 @@ pub(crate) struct NativeChat {
     attachments: Option<String>,
     /// Where a chat's status is reported for the sidebar and notifications.
     bridge: Option<crate::bridge::Bridge>,
+    /// What the sidebar shows in each terminal.
+    terminals: crate::chat_report::Terminals,
     /// Held while a memory review runs, of any chat.
     reviewing: Arc<Mutex<()>>,
     creates: Mutex<()>,
@@ -1082,6 +1084,7 @@ impl NativeChat {
             app_home,
             attachments,
             bridge,
+            terminals: Default::default(),
             reviewing: Arc::default(),
             creates: Mutex::default(),
             resumes: Mutex::default(),
@@ -1311,18 +1314,24 @@ impl NativeChat {
                     self.reviewing.clone(),
                 ),
                 bridge,
+                terminals: self.terminals.clone(),
+                // `agentIdForHarness`: an agent is known by its CLI.
+                status: crate::chat_report::Status::new(
+                    &session.id,
+                    preset(&launched.harness).unwrap_or_default(),
+                    &agent_id,
+                    acp.pid(),
+                ),
                 session: session.id.clone(),
                 workspace,
+                terminal: launched.terminal.clone(),
                 queued: prompts.queue.iter().map(|p| p.item.clone()).collect(),
                 commands,
             });
-        let started = json!({
-            "type":"started","sessionId":session.id,"harness":launched.harness,
-            "terminalId":launched.terminal,"resumed":agent_id,"pid":acp.pid(),
-            "login":launched.account.as_ref().map(|(agent, profile, key)| {
-                json!({"agent":agent,"profile":profile,"apiKey":key})
-            })
-        });
+        let login = launched
+            .account
+            .as_ref()
+            .map(|(agent, profile, key)| json!({"agent":agent,"profile":profile,"apiKey":key}));
         self.sessions.lock().await.insert(
             session.id.clone(),
             Live {
@@ -1356,7 +1365,7 @@ impl NativeChat {
         });
         if let Some(report) = report {
             let (told, heard) = oneshot::channel();
-            tokio::spawn(report.follow(started, seen, end, told));
+            tokio::spawn(report.follow(json!(login), seen, end, told));
             // host-service finds the chat by this report, so a caller's next call must not beat it.
             let _ = tokio::time::timeout(Duration::from_secs(1), heard).await;
         }

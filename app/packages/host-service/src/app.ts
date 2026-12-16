@@ -506,7 +506,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		db,
 		eventBus,
 		hostAuth: providers.hostAuth,
-		chatAgents,
+		chatHost: chatAgentContext,
 		checkpoints: chatV3.checkpoints,
 	});
 

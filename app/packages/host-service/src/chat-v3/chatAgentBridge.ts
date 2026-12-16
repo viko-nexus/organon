@@ -1,12 +1,7 @@
-import type {
-	BackgroundTask,
-	Envelope,
-	SessionStatus,
-} from "@organon/chat/protocol";
+import type { BackgroundTask, SessionStatus } from "@organon/chat/protocol";
 import { isDeltaEnvelope, isDurableEnvelope } from "@organon/chat/protocol";
 import type {
 	HarnessFactoryOptions,
-	LiveSession,
 	LiveSessionObserver,
 } from "@organon/chat-runtime";
 import {
@@ -70,12 +65,7 @@ function sameTasks(
 	);
 }
 
-export type ChatAgentBridge = Omit<LiveSessionObserver, "published"> & {
-	/** Only the queue's length is read, so a chat the Rust host runs can report too. */
-	published(
-		envelope: Envelope,
-		session: Pick<LiveSession, "queuedCount">,
-	): void;
+export type ChatAgentBridge = LiveSessionObserver & {
 	spawned(sessionId: string, pid: number): void;
 	accountCaptured(sessionId: string, account: SessionAccount): void;
 	/** A chat Organon closed mid-turn, shown as unseen until someone looks. */
@@ -101,11 +91,18 @@ export function createChatAgentBridge(
 	const pendingBroadcasts = new Map<string, ReturnType<typeof setTimeout>>();
 	const sessionByTerminal = new Map<string, string>();
 
+	/** The terminal shows this chat, and not a later one of this host or the Rust one. */
+	const isShown = ({ terminalId, sessionId }: BoundChat): boolean => {
+		const shown = ctx.terminalAgentStore.getChat(terminalId)?.chatSessionId;
+		return (
+			sessionByTerminal.get(terminalId) === sessionId &&
+			(shown === undefined || shown === sessionId)
+		);
+	};
+
 	const current = (sessionId: string): BoundChat | undefined => {
 		const chat = chats.get(sessionId);
-		return chat && sessionByTerminal.get(chat.terminalId) === sessionId
-			? chat
-			: undefined;
+		return chat && isShown(chat) ? chat : undefined;
 	};
 
 	const bindingsChanged = (workspaceId: string) => {
@@ -330,9 +327,7 @@ export function createChatAgentBridge(
 		stopped(sessionId) {
 			const chat = chats.get(sessionId);
 			chats.delete(sessionId);
-			if (!chat || sessionByTerminal.get(chat.terminalId) !== sessionId) {
-				return;
-			}
+			if (!chat || !isShown(chat)) return;
 			const previous = chat.established
 				? undefined
 				: [...chats.entries()]

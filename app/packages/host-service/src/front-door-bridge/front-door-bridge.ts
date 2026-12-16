@@ -1,11 +1,13 @@
-import { envelopeSchema, isDurableEnvelope } from "@organon/chat/protocol";
-import type { ChatCheckpoints } from "@organon/chat-runtime";
+import { backgroundTaskSchema } from "@organon/chat/protocol";
+import { type ChatCheckpoints, isRustSession } from "@organon/chat-runtime";
+import { AGENT_IDENTITY_IDS } from "@organon/shared/agent-catalog";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { type ChatAgentBridge, createResolveCwd } from "../chat-v3";
+import { createResolveCwd } from "../chat-v3";
 import type { HostDb } from "../db";
 import type { EventBus } from "../events";
+import { chatPortTerminalIds, portManager } from "../ports/port-manager";
 import {
 	emitProjectChanged,
 	getLocalProject,
@@ -13,7 +15,9 @@ import {
 import type { HostAuthProvider } from "../providers/host-auth";
 import { broadcastTagFolderScope } from "../tag-folders";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
+import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
+import type { HostServiceContext } from "../types";
 import {
 	emitWorkspaceChanged,
 	getLocalWorkspace,
@@ -29,33 +33,51 @@ import {
 
 const id = z.string().min(1).max(200);
 
-/** What a chat the Rust host runs did, for `createChatAgentBridge` (phase 20). */
-const chatEventSchema = z.discriminatedUnion("type", [
-	z.object({
-		type: z.literal("started"),
-		sessionId: id,
-		workspaceId: id,
-		harness: id,
-		terminalId: id.nullable(),
-		resumed: id.nullable(),
-		/** The account the agent signs in with; null for one without accounts. */
-		login: z
-			.object({ agent: id, profile: z.string(), apiKey: z.boolean() })
-			.nullable(),
-		pid: z.number().int().positive().nullable(),
-	}),
-	z.object({
-		type: z.literal("published"),
-		workspaceId: id,
-		queued: z.number().int().nonnegative(),
-		envelope: envelopeSchema,
-	}),
-	z.object({
-		type: z.literal("stopped"),
-		sessionId: id,
-		workspaceId: id,
-	}),
-]);
+const agentIdSchema = z.enum(AGENT_IDENTITY_IDS);
+
+/** A chat the Rust host runs, as `chat_report.rs` there wants the sidebar to show it. */
+const chatEventSchema = z.object({
+	workspaceId: id,
+	/** The chat started, stopped, or got a new title or state. */
+	listingChanged: z.boolean(),
+	terminal: z
+		.object({
+			id,
+			/** The chat the terminal shows now; null for none. */
+			chat: z
+				.object({
+					sessionId: id,
+					agentId: agentIdSchema,
+					agentSessionId: id,
+					pid: z.number().int().positive().nullable(),
+					eventType: z.enum([
+						"Attached",
+						"Start",
+						"PermissionRequest",
+						"Stop",
+						"Failed",
+					]),
+					at: z.number(),
+					queuedPrompts: z.number().int().nonnegative(),
+					backgroundTasks: z.array(backgroundTaskSchema),
+				})
+				.nullable(),
+			/** It takes the terminal from any chat there, also one this process runs. */
+			started: z.boolean().optional(),
+			/** The account the agent signs in with; null for one without accounts. */
+			login: z
+				.object({ agent: id, profile: z.string(), apiKey: z.boolean() })
+				.nullish(),
+			/** Notifies, and names the workspace. */
+			lifecycle: z
+				.object({
+					eventType: z.enum(["Start", "PermissionRequest", "Stop", "Failed"]),
+					preview: z.string().optional(),
+				})
+				.nullish(),
+		})
+		.nullable(),
+});
 
 /** The worktree snapshots around a turn the Rust host runs, as its own chats take them. */
 const checkpointSchema = z.discriminatedUnion("step", [
@@ -136,7 +158,8 @@ export async function applyBridgeMessages(
 	ctx: {
 		db: HostDb;
 		eventBus: EventBus;
-		chatAgents?: ChatAgentBridge;
+		/** Where the Rust host's chats are shown. */
+		chatHost?: HostServiceContext;
 		checkpoints?: TurnCheckpoints;
 	},
 	messages: BridgeMessage[],
@@ -205,8 +228,14 @@ export async function applyBridgeMessages(
 				applied++;
 				break;
 			case "chat":
-				if (ctx.chatAgents) applyChatEvent(ctx.chatAgents, message.event);
-				if (listingChanged(message.event)) {
+				if (ctx.chatHost && message.event.terminal) {
+					showChat(
+						ctx.chatHost,
+						message.event.workspaceId,
+						message.event.terminal,
+					);
+				}
+				if (message.event.listingChanged) {
 					ctx.eventBus.broadcastChatSessionsChanged({
 						workspaceId: message.event.workspaceId,
 						occurredAt: Date.now(),
@@ -272,47 +301,66 @@ async function applyCheckpoint(
 	}
 }
 
-type ChatEvent = z.infer<typeof chatEventSchema>;
+type ShownTerminal = NonNullable<z.infer<typeof chatEventSchema>["terminal"]>;
 
-function listingChanged(event: ChatEvent): boolean {
-	return (
-		event.type !== "published" ||
-		(isDurableEnvelope(event.envelope) &&
-			event.envelope.event.type === "session")
-	);
-}
-
-/** The calls a chat this process runs makes through its `LiveSessionObserver`. */
-function applyChatEvent(agents: ChatAgentBridge, event: ChatEvent): void {
-	switch (event.type) {
-		case "started":
-			agents.started({
-				sessionId: event.sessionId,
-				scopeId: event.workspaceId,
-				harness: event.harness,
-				cwd: "",
-				...(event.terminalId ? { terminalId: event.terminalId } : {}),
-				...(event.resumed
-					? { resume: { harnessSessionId: event.resumed } }
-					: {}),
-			});
-			if (event.pid) agents.spawned(event.sessionId, event.pid);
-			if (event.login) {
-				const { agent, profile, apiKey } = event.login;
-				void captureSessionAccount(agent, profile, apiKey)
-					.then((account) => {
-						if (account) agents.accountCaptured(event.sessionId, account);
-					})
-					.catch(() => undefined);
-			}
-			return;
-		case "published":
-			agents.published(event.envelope, { queuedCount: event.queued });
-			return;
-		case "stopped":
-			agents.stopped(event.sessionId);
-			return;
+/** Puts in the terminal's place what the Rust host says it shows. */
+function showChat(
+	ctx: HostServiceContext,
+	workspaceId: string,
+	{ id: terminalId, chat, started, login, lifecycle }: ShownTerminal,
+): void {
+	const store = ctx.terminalAgentStore;
+	const shown = store.getChat(terminalId)?.chatSessionId;
+	// A chat this process runs took the terminal since.
+	if (!started && shown && !isRustSession(shown)) return;
+	const changed = () =>
+		ctx.eventBus.broadcastAgentBindingsChanged({
+			workspaceId,
+			occurredAt: Date.now(),
+		});
+	if (!chat) {
+		chatPortTerminalIds.delete(terminalId);
+		portManager.unregisterSession(terminalId);
+		store.endChat(terminalId);
+		changed();
+		return;
 	}
+	const { agentId, agentSessionId, sessionId, at } = chat;
+	chatPortTerminalIds.add(terminalId);
+	portManager.upsertSession(terminalId, workspaceId, chat.pid);
+	store.recordChatEvent({
+		terminalId,
+		workspaceId,
+		eventType: chat.eventType,
+		agentId,
+		agentSessionId,
+		chatSessionId: sessionId,
+		occurredAt: at,
+	});
+	store.updateChat(terminalId, {
+		backgroundTasks: chat.backgroundTasks,
+		queuedPrompts: chat.queuedPrompts,
+	});
+	if (lifecycle) {
+		fanOutAgentLifecycle(ctx, {
+			workspaceId,
+			terminalId,
+			agent: { agentId, sessionId: agentSessionId },
+			...lifecycle,
+			occurredAt: at,
+		});
+	} else {
+		changed();
+	}
+	if (!login) return;
+	void captureSessionAccount(login.agent, login.profile, login.apiKey)
+		.then((account) => {
+			if (!account || store.getChat(terminalId)?.chatSessionId !== sessionId)
+				return;
+			store.updateChat(terminalId, { account });
+			changed();
+		})
+		.catch(() => undefined);
 }
 
 /**
@@ -325,19 +373,19 @@ export function registerFrontDoorBridge({
 	db,
 	eventBus,
 	hostAuth,
-	chatAgents,
+	chatHost,
 	checkpoints,
 }: {
 	app: Hono;
 	db: HostDb;
 	eventBus: EventBus;
 	hostAuth: HostAuthProvider;
-	chatAgents?: ChatAgentBridge;
+	chatHost?: HostServiceContext;
 	checkpoints?: TurnCheckpoints;
 }): void {
 	app.post(
 		"/front-door/bridge",
-		bodyLimit({ maxSize: 64 * 1024 }),
+		bodyLimit({ maxSize: 1024 * 1024 }),
 		async (c) => {
 			if (!(await hostAuth.validate(c.req.raw))) {
 				return c.json({ error: "Unauthorized" }, 401);
@@ -346,7 +394,7 @@ export function registerFrontDoorBridge({
 			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
 			return c.json(
 				await applyBridgeMessages(
-					{ db, eventBus, chatAgents, checkpoints },
+					{ db, eventBus, chatHost, checkpoints },
 					parsed.data.messages,
 				),
 			);

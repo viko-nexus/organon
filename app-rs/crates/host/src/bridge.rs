@@ -75,7 +75,7 @@ pub enum Message {
         #[serde(rename = "userId")]
         user_id: Option<String>,
     },
-    /// What a chat this host runs did (`chat_report.rs`), for the sidebar and notifications.
+    /// What the sidebar now shows of a chat this host runs (`chat_report.rs`).
     #[serde(rename = "chat")]
     Chat { event: serde_json::Value },
     /// A turn this host runs, which may overlap one of the original's (`checkpoints.rs`).
