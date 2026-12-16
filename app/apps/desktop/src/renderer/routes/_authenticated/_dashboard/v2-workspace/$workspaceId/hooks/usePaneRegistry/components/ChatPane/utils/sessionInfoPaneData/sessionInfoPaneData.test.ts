@@ -32,3 +32,12 @@ test("returns null when nothing changed", () => {
 		),
 	).toBeNull();
 });
+
+test("takes the agent the chat runs as, so a restart keeps its rules", () => {
+	const pane = { terminalId: "t", sessionId: "s" };
+	const next = sessionInfoPaneData(pane, { agentProfileId: "deployer" });
+	expect(next).toEqual({ ...pane, agentProfileId: "deployer" });
+	expect(
+		next && sessionInfoPaneData(next, { agentProfileId: "deployer" }),
+	).toBeNull();
+});

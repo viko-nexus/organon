@@ -4,6 +4,7 @@ import type { SessionState } from "@organon/chat/protocol";
 export type SessionInfo = ChatSelections & {
 	harnessSessionId?: string;
 	title?: string;
+	agentProfileId?: string;
 };
 
 export function sessionInfoFromState(

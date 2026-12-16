@@ -74,3 +74,12 @@ describe("historyEntries", () => {
 		});
 	});
 });
+
+it("a saved chat opens as the agent it ran as", () => {
+	const [entry] = historyEntries(
+		[saved({ agentProfileId: "deployer" })],
+		[],
+		"claude-acp",
+	);
+	expect(entry?.agentProfileId).toBe("deployer");
+});
