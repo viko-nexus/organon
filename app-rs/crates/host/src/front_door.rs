@@ -1070,19 +1070,36 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                 None => elsewhere.push((index, call.path, call.input)),
             }
         }
-        if here.is_empty() || (!elsewhere.is_empty() && !only_here) {
+        let (lists, mut elsewhere): (Vec<_>, Vec<_>) = elsewhere
+            .into_iter()
+            .partition(|(_, path, _)| native.is_some() && path == "discoverSessions");
+        if (here.is_empty() && lists.is_empty()) || (!elsewhere.is_empty() && !only_here) {
             return None;
         }
-        let mut live = door.chat_live().await?;
-        live.extend(native_live);
-        let read = crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live).await?;
-        for (call, answer) in here.into_iter().zip(read) {
-            match answer {
-                Some(_) => {
-                    door.rust_calls.fetch_add(1, Ordering::Relaxed);
-                    answers[call.0] = answer;
+        if !here.is_empty() {
+            let mut live = door.chat_live().await?;
+            live.extend(native_live);
+            let read =
+                crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live).await?;
+            for (call, answer) in here.into_iter().zip(read) {
+                match answer {
+                    Some(_) => {
+                        door.rust_calls.fetch_add(1, Ordering::Relaxed);
+                        answers[call.0] = answer;
+                    }
+                    None if only_here && !asks[call.0] => elsewhere.push(call),
+                    None => return None,
                 }
-                None if only_here && !asks[call.0] => elsewhere.push(call),
+            }
+        }
+        // Last, since each one starts an agent.
+        for call in lists {
+            match native.as_ref()?.discover(&call.2).await {
+                Some(page) => {
+                    door.rust_calls.fetch_add(1, Ordering::Relaxed);
+                    answers[call.0] = Some(json!({"result":{"data":page}}));
+                }
+                None if only_here => elsewhere.push(call),
                 None => return None,
             }
         }

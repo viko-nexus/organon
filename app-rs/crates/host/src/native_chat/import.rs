@@ -2,9 +2,11 @@
 //! opens it, and the replay becomes the history of a new chat.
 
 use super::background::{child_item, child_status, end_state, name};
-use super::{MAX_SESSIONS, NativeChat, Start, TurnStream, now, session_patch, write};
+use super::{
+    Connected, LIST, MAX_SESSIONS, NativeChat, Start, TurnStream, now, session_patch, write,
+};
 use crate::chat_journal::Session;
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::path::Path;
@@ -80,6 +82,71 @@ impl NativeChat {
             .await
             .map(Some)
     }
+
+    /// `discoverSessions`: one page of the conversations the agent has in the workspace's folder,
+    /// outside Organon too. `None` leaves the call to Node.
+    pub(crate) async fn discover(&self, input: &Value) -> Option<Value> {
+        let text = |key: &str| match input.get(key) {
+            None => Some(None),
+            Some(value) => value
+                .as_str()
+                .filter(|v| !v.is_empty())
+                .map(|v| Some(v.to_owned())),
+        };
+        let start = Start {
+            harness: text("harness")??,
+            workspace: text("workspaceId")??,
+            agent_config_id: text("agentConfigId")?,
+            ..Start::default()
+        };
+        let cursor = text("cursor")?;
+        if !self.serves(&json!(start.harness), false) || self.leaves_to_node(&start).await {
+            return None;
+        }
+        // shortcut: each page starts an agent of its own, as Node's does for a chat it does not
+        // run; ask a running one when the picker feels slow.
+        let page = async { listed(&self.connect(&start).await?, cursor.as_deref()).await };
+        page.await
+            .inspect_err(|error| eprintln!("[native-chat] Node lists conversations: {error:#}"))
+            .ok()
+    }
+}
+
+async fn listed(connected: &Connected<'_>, cursor: Option<&str>) -> Result<Value> {
+    if connected.init["agentCapabilities"]["sessionCapabilities"]["list"].is_null() {
+        return Ok(json!({"supported":false,"sessions":[]}));
+    }
+    let mut params = json!({"cwd":connected.cwd});
+    if let Some(cursor) = cursor {
+        params["cursor"] = json!(cursor);
+    }
+    let answer = connected.acp.request("session/list", params, LIST).await?;
+    let real = std::fs::canonicalize(&connected.cwd).ok();
+    let mut sessions = Vec::new();
+    for session in answer["sessions"]
+        .as_array()
+        .context("session/list answered no conversations")?
+    {
+        let (Some(id), Some(cwd)) = (name(&session["sessionId"]), name(&session["cwd"])) else {
+            bail!("session/list answered a conversation without its ID or folder");
+        };
+        // An agent may list every folder it worked in.
+        if Path::new(cwd) != connected.cwd && Some(Path::new(cwd)) != real.as_deref() {
+            continue;
+        }
+        let mut entry = json!({"sessionId":id,"cwd":cwd});
+        for key in ["title", "updatedAt"] {
+            if let Some(value) = session[key].as_str().filter(|v| !v.is_empty()) {
+                entry[key] = json!(value);
+            }
+        }
+        sessions.push(entry);
+    }
+    let mut page = json!({"supported":true,"sessions":sessions});
+    if let Some(next) = answer["nextCursor"].as_str().filter(|v| !v.is_empty()) {
+        page["nextCursor"] = json!(next);
+    }
+    Ok(page)
 }
 
 /// The journal events of a replay, and the conversation's title. As in Node's adapter, each

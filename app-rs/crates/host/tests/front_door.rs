@@ -4740,6 +4740,98 @@ async fn a_conversation_from_outside_opens_with_its_history() {
     assert_eq!(import(5).await, chat, "it is the same chat from now on");
 }
 
+/// The history picker asks for the saved chats and the agent's own conversations in one request.
+#[tokio::test]
+async fn an_agents_own_conversations_are_listed_here() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original = spawn(Router::new().fallback(|uri: axum::http::Uri| async move {
+        axum::Json(match uri.path() {
+            "/front-door/chat-live" => json!({}),
+            _ => json!([{"result":{"data":"node"}}]),
+        })
+    }))
+    .await;
+    let agent = r#"
+while read -r line; do
+  printf '%s\n' "$line" >> child-log
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) r="{\"protocolVersion\":1,\"agentCapabilities\":{\"sessionCapabilities\":$(cat can)}}" ;;
+    *'"cursor":"broken"'*) r='{}' ;;
+    *'"method":"session/list"'*) r="{\"sessions\":[{\"sessionId\":\"a\",\"cwd\":\"$PWD\",\"title\":\"Fix\",\"updatedAt\":null},{\"sessionId\":\"b\",\"cwd\":\"/elsewhere\"}],\"nextCursor\":\"p2\"}" ;;
+  esac
+  printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$r"
+done
+"#;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), agent.into()],
+        None,
+    ))
+    .await;
+    let ask = async |paths: &str, input: Value| {
+        let response = reqwest::Client::new()
+            .get(
+                reqwest::Url::parse_with_params(
+                    &format!("http://{host}/chat-v3/trpc/{paths}"),
+                    [("batch", "1"), ("input", &input.to_string())],
+                )
+                .unwrap(),
+            )
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .unwrap();
+        serde_json::from_str::<Value>(&response.text().await.unwrap()).unwrap()
+    };
+    std::fs::write(cwd.join("can"), r#"{"list":{}}"#).unwrap();
+    let of = |harness: &str| json!({"workspaceId":"fixture","harness":harness});
+    let both = ask(
+        "listSessions,discoverSessions",
+        json!({"0":{"workspaceId":"fixture","limit":200},"1":of("agy-acp")}),
+    )
+    .await;
+    assert!(both[0]["result"]["data"].is_array(), "{both}");
+    let page = &both[1]["result"]["data"];
+    assert_eq!(page["supported"], true, "{both}");
+    assert_eq!(page["nextCursor"], "p2");
+    assert_eq!(page["sessions"].as_array().unwrap().len(), 1, "{both}");
+    let found = &page["sessions"][0];
+    assert_eq!(
+        (&found["sessionId"], &found["title"]),
+        (&json!("a"), &json!("Fix"))
+    );
+    assert!(found.get("updatedAt").is_none());
+    let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    assert!(!log.contains("session/new"), "no conversation is opened");
+
+    let node = json!([{"result":{"data":"node"}}]);
+    let mut broken = of("agy-acp");
+    broken["cursor"] = json!("broken");
+    assert_eq!(ask("discoverSessions", json!({"0":broken})).await, node);
+    assert_eq!(
+        ask("discoverSessions", json!({"0":of("other")})).await,
+        node
+    );
+    std::fs::write(cwd.join("can"), "{}").unwrap();
+    assert_eq!(
+        ask("discoverSessions", json!({"0":of("agy-acp")})).await,
+        json!([{"result":{"data":{"supported":false,"sessions":[]}}}])
+    );
+}
+
 /// A chat a restart cut off is offered at launch and goes on from there, queue and all, and a
 /// message to a chat whose agent stopped starts the agent again.
 #[tokio::test]
@@ -5253,6 +5345,26 @@ async fn real_claude_opens_a_conversation_from_outside() {
     ))
     .await;
     let session = std::env::var("TEST_IMPORT_SESSION").unwrap();
+    let listed = reqwest::Client::new()
+        .get(
+            reqwest::Url::parse_with_params(
+                &format!("http://{host}/chat-v3/trpc/discoverSessions"),
+                [(
+                    "input",
+                    json!({"workspaceId":"fixture","harness":"claude-acp"}).to_string(),
+                )],
+            )
+            .unwrap(),
+        )
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap()
+        .text()
+        .await
+        .unwrap();
+    println!("{listed}");
+    assert!(listed.contains(&session), "{listed}");
     let response = reqwest::Client::new()
         .post(format!("http://{host}/next/chats/create"))
         .bearer_auth("s3cret")

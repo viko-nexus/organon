@@ -414,6 +414,8 @@ pub(crate) enum Work {
 
 const START: Duration = Duration::from_secs(15);
 const TRANSLATED_START: Duration = Duration::from_secs(60);
+/// Short, since Node tries again and the saved chats can wait in the same request.
+const LIST: Duration = Duration::from_secs(10);
 /// A turn fails after this long with no word from the agent. A turn that keeps streaming runs on,
 /// and a wait for a person's approval does not count.
 const IDLE: Duration = Duration::from_secs(120);
@@ -994,6 +996,27 @@ impl Start {
         })
         .collect()
     }
+}
+
+/// An agent that is up, and what its launch settled before any conversation.
+struct Connected<'a> {
+    acp: AcpStdio,
+    startup_updates: broadcast::Receiver<Arc<Value>>,
+    init: Value,
+    agent: &'a NativeAgent,
+    profile: Profile,
+    cwd: PathBuf,
+    text: String,
+    rules: Option<Rules>,
+    /// The mode rules are kept in, for an agent that asks before each tool.
+    asking: Option<&'static str>,
+    on_gateway: bool,
+    silent: bool,
+    scope: String,
+    login: Option<String>,
+    account: Option<(&'static str, String, bool)>,
+    key: String,
+    api_key: bool,
 }
 
 /// What a launch settled besides the process: where its picks are remembered, and the mode,
@@ -1583,12 +1606,8 @@ impl NativeChat {
         Ok(())
     }
 
-    /// Starts the agent with the create's picks. Returns the process, the agent's session ID and
-    /// the scope its remembered picks are kept under (`chatSelectionScope`).
-    ///
-    /// `resuming` opens the create's own agent session instead of a new one. Its picks are then
-    /// applied where the agent still offers them: losing one must not lose the conversation.
-    async fn launch(&self, start: &Start, resuming: bool) -> Result<(AcpStdio, String, Launched)> {
+    /// Starts the agent's process and initializes it, with no conversation open yet.
+    async fn connect(&self, start: &Start) -> Result<Connected<'_>> {
         let agent = self
             .agents
             .iter()
@@ -1790,7 +1809,7 @@ impl NativeChat {
         }
         let acp = AcpStdio::spawn(&mut cmd)?;
         // Subscribe before session/new; options can arrive before its response.
-        let mut startup_updates = acp.subscribe();
+        let startup_updates = acp.subscribe();
         let init = acp
             .request(
                 "initialize",
@@ -1806,6 +1825,51 @@ impl NativeChat {
             acp.request("authenticate", json!({"methodId":"gemini-api-key"}), START)
                 .await?;
         }
+        Ok(Connected {
+            acp,
+            startup_updates,
+            init,
+            agent,
+            profile,
+            cwd,
+            text,
+            rules,
+            asking,
+            on_gateway,
+            silent,
+            scope,
+            login,
+            account,
+            key,
+            api_key: api_key.is_some(),
+        })
+    }
+
+    /// Starts the agent with the create's picks. Returns the process, the agent's session ID and
+    /// the scope its remembered picks are kept under (`chatSelectionScope`).
+    ///
+    /// `resuming` opens the create's own agent session instead of a new one. Its picks are then
+    /// applied where the agent still offers them: losing one must not lose the conversation.
+    async fn launch(&self, start: &Start, resuming: bool) -> Result<(AcpStdio, String, Launched)> {
+        let Connected {
+            acp,
+            mut startup_updates,
+            init,
+            agent,
+            profile,
+            cwd,
+            text,
+            rules,
+            asking,
+            on_gateway,
+            silent,
+            scope,
+            login,
+            account,
+            key,
+            api_key,
+        } = self.connect(start).await?;
+        let context = profile.context;
         let mut replay = Vec::new();
         let opened = match start.resume.as_ref().filter(|_| resuming) {
             None => None,
@@ -1935,7 +1999,7 @@ impl NativeChat {
             taken.push(category);
         }
         // The API-key smoke picks its own free-tier model only when the create names none.
-        if api_key.is_some() && start.model.is_none() && !resuming {
+        if api_key && start.model.is_none() && !resuming {
             let option = select_option(&latest, "model")
                 .context("Native ACP did not advertise a model selector for API-key testing")?
                 .clone();
