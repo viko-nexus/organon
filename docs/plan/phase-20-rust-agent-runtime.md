@@ -610,7 +610,11 @@ mid-turn.
        sub-agent (`real_claude_opens_a_conversation_from_outside`, 2026-12-16); it uses no quota.
      - The independent review found that sub-agents were missing from the history, and that opening
        one conversation twice at once failed; both fixed before merge.
-   - [ ] A real import, in the installed app.
+   - [x] The history picker's list of those conversations comes from Rust, 2026-12-16 (#359NUM)
+     (`discoverSessions`). It starts the agent, asks `session/list` for the workspace's folder and
+     opens no conversation. Node still answers for agents that are not on the switch, and when Rust
+     cannot list. Checked with the real Claude agent in the same test as the import.
+   - [ ] A real import, in the installed app, picked from the history list.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -627,7 +631,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Runs OpenCode chats | The owner's yes for the switch; verified live in step 3 |
 | Runs Pi chats | `pi` installed on this Mac, then a live check |
 | Runs Gemini CLI chats | Deferred in step 3 |
-| Lists the conversations an agent had outside Organon, for the history picker (`discoverSessions`) | To build in Rust |
+| Lists the conversations an agent had outside Organon, for agents that are not on the switch | Their names on the switch; Rust lists its own since #359NUM |
 | Answers `sessions.get`, `read`, `list`, `resume` and `panes.newTab`, for Rust chats too since [#357](https://github.com/viko-nexus/organon/pull/357) | To build in Rust; today from the `chat.db` both hosts share |
 | Opens chats it made before the switch | Rust takes over Claude's ([#356](https://github.com/viko-nexus/organon/pull/356)); the others follow with their agent's name on the switch |
 | Sidebar status and notifications, turn snapshots and Undo, memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
