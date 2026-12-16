@@ -815,6 +815,77 @@ async fn proxy_http(
     }
 }
 
+/// One call of a chat read request; `query` is None for a call only Node answers.
+struct ChatCall {
+    path: String,
+    input: Value,
+    query: Option<crate::chat_reads::Query>,
+}
+
+/// The calls of a plain chat read request, and whether it is a batch.
+fn chat_queries(uri: &axum::http::Uri) -> Option<(Vec<ChatCall>, bool)> {
+    let paths = uri.path().strip_prefix("/chat-v3/trpc/")?;
+    let url = reqwest::Url::parse(&format!("http://localhost{uri}")).ok()?;
+    let mut batch = false;
+    let mut raw_input = None;
+    for (key, value) in url.query_pairs() {
+        match key.as_ref() {
+            "batch" if !batch && value == "1" => batch = true,
+            "input" if raw_input.is_none() => raw_input = Some(value),
+            _ => return None,
+        }
+    }
+    let paths = percent_encoding::percent_decode_str(paths)
+        .decode_utf8()
+        .ok()?;
+    let input: Value = serde_json::from_str(&raw_input?).ok()?;
+    let call = |path: &str, input: Value| ChatCall {
+        path: path.to_owned(),
+        query: crate::chat_reads::Query::parse(path, input.clone()),
+        input,
+    };
+    let calls = if batch {
+        paths
+            .split(',')
+            .enumerate()
+            .map(|(index, path)| Some(call(path, input.get(index.to_string())?.clone())))
+            .collect::<Option<Vec<_>>>()?
+    } else {
+        vec![call(&paths, input)]
+    };
+    Some((calls, batch))
+}
+
+/// Node's answers for its own calls of a batch this host answers in part.
+async fn node_chat_answers(
+    door: &FrontDoor,
+    headers: &HeaderMap,
+    calls: &[(usize, String, Value)],
+) -> Option<(StatusCode, Vec<Value>)> {
+    let paths: Vec<&str> = calls.iter().map(|(_, path, _)| path.as_str()).collect();
+    let input: serde_json::Map<String, Value> = calls
+        .iter()
+        .enumerate()
+        .map(|(index, (.., input))| (index.to_string(), input.clone()))
+        .collect();
+    let mut url = reqwest::Url::parse(&format!(
+        "http://localhost/chat-v3/trpc/{}",
+        paths.join(",")
+    ))
+    .ok()?;
+    url.query_pairs_mut()
+        .append_pair("batch", "1")
+        .append_pair("input", &Value::Object(input).to_string());
+    let path = format!("{}?{}", url.path(), url.query()?);
+    let response = proxy_http(door, Method::GET, &path, headers, "").await;
+    let status = response.status();
+    let Ok(Read::Whole(body)) = read_body(response.into_body(), BATCH_BODY_LIMIT).await else {
+        return None;
+    };
+    let answers: Vec<Value> = serde_json::from_slice(&body).ok()?;
+    (answers.len() == calls.len()).then_some((status, answers))
+}
+
 async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
     if request.method() != Method::GET
         || is_websocket(request.headers())
@@ -828,52 +899,75 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
         return fallback(State(door), request).await;
     }
     let uri = request.uri().clone();
-    let request_native = request
+    let headers = request.headers().clone();
+    let native = request
         .extensions()
         .get::<Arc<crate::native_chat::NativeChat>>()
         .cloned();
-    let answer = async {
-        let paths = uri.path().strip_prefix("/chat-v3/trpc/")?;
-        let url = reqwest::Url::parse(&format!("http://localhost{uri}")).ok()?;
-        let mut batch = false;
-        let mut raw_input = None;
-        for (key, value) in url.query_pairs() {
-            match key.as_ref() {
-                "batch" if !batch && value == "1" => batch = true,
-                "input" if raw_input.is_none() => raw_input = Some(value),
-                _ => return None,
-            }
-        }
-        let paths = percent_encoding::percent_decode_str(paths)
-            .decode_utf8()
-            .ok()?;
-        let input: Value = serde_json::from_str(&raw_input?).ok()?;
-        let mut queries = Vec::new();
-        if batch {
-            for (index, path) in paths.split(',').enumerate() {
-                queries.push(crate::chat_reads::Query::parse(
-                    path,
-                    input.get(index.to_string())?.clone(),
-                )?);
-            }
-        } else {
-            queries.push(crate::chat_reads::Query::parse(&paths, input)?);
-        }
-        let mut live = door.chat_live().await?;
-        if let Some(native) = request_native {
-            live.extend(native.live_terminals().await);
-        }
-        let count = queries.len() as u64;
-        let answer =
-            crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live, batch).await?;
-        door.rust_calls.fetch_add(count, Ordering::Relaxed);
-        Some(answer)
-    }
-    .await;
-    let Some(answer) = answer else {
+    let Some((calls, batch)) = chat_queries(&uri) else {
         return fallback(State(door), request).await;
     };
-    let mut response = axum::Json(answer).into_response();
+    let native_live = match &native {
+        Some(native) => native.live_terminals().await,
+        None => Vec::new(),
+    };
+    // Node answers that a chat running here is stopped, and the pane then closes and reopens it.
+    let only_here = calls.iter().any(|call| {
+        call.query
+            .as_ref()
+            .is_some_and(|query| query.asks_if_live(native_live.iter().map(|(id, _)| id.as_str())))
+    });
+    let answer = async {
+        let mut answers: Vec<Option<Value>> = calls.iter().map(|_| None).collect();
+        let (mut here, mut queries, mut elsewhere) = (Vec::new(), Vec::new(), Vec::new());
+        for (index, call) in calls.into_iter().enumerate() {
+            match call.query {
+                Some(query) => {
+                    here.push(index);
+                    queries.push(query);
+                }
+                None => elsewhere.push((index, call.path, call.input)),
+            }
+        }
+        if here.is_empty() || (!elsewhere.is_empty() && !only_here) {
+            return None;
+        }
+        let mut live = door.chat_live().await?;
+        live.extend(native_live);
+        let read = crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live).await?;
+        door.rust_calls
+            .fetch_add(here.len() as u64, Ordering::Relaxed);
+        for (index, answer) in here.into_iter().zip(read) {
+            answers[index] = Some(answer);
+        }
+        let mut status = StatusCode::OK;
+        if !elsewhere.is_empty() {
+            let (node_status, node) = node_chat_answers(&door, &headers, &elsewhere).await?;
+            if node_status != StatusCode::OK {
+                status = StatusCode::MULTI_STATUS;
+            }
+            for ((index, ..), answer) in elsewhere.into_iter().zip(node) {
+                answers[index] = Some(answer);
+            }
+        }
+        let answers = answers.into_iter().collect::<Option<Vec<Value>>>()?;
+        Some((
+            status,
+            if batch {
+                Value::Array(answers)
+            } else {
+                answers.into_iter().next()?
+            },
+        ))
+    }
+    .await;
+    let Some((status, answer)) = answer else {
+        if only_here {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        }
+        return fallback(State(door), request).await;
+    };
+    let mut response = (status, axum::Json(answer)).into_response();
     response.headers_mut().insert(
         header::VARY,
         HeaderValue::from_static("trpc-accept, accept, Origin"),

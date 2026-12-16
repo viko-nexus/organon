@@ -2078,6 +2078,8 @@ async fn native_turns_are_snapshotted_by_the_original() {
     register_chat_workspace(&db, &cwd);
     let seen: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
     let steps = seen.clone();
+    let busy: std::sync::Arc<std::sync::atomic::AtomicBool> = Default::default();
+    let node_busy = busy.clone();
     let original = spawn(
         Router::new()
             .route(
@@ -2104,7 +2106,24 @@ async fn native_turns_are_snapshotted_by_the_original() {
             )
             .route(
                 "/chat-v3/trpc/getTurnChanges",
-                get(|| async { "changes by node" }),
+                get(|request: Request| async move {
+                    let query = request.uri().query().unwrap_or_default().to_owned();
+                    if query.starts_with("batch=1&") {
+                        assert!(!query.contains("%221%22"), "only its own call: {query}");
+                        r#"[{"result":{"data":"changes by node"}}]"#
+                    } else {
+                        "changes by node"
+                    }
+                }),
+            )
+            .route(
+                "/front-door/chat-live",
+                get(move || async move {
+                    if node_busy.load(std::sync::atomic::Ordering::Relaxed) {
+                        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+                    }
+                    axum::Json(json!({})).into_response()
+                }),
             )
             .fallback(|| async { StatusCode::IM_A_TEAPOT }),
     )
@@ -2225,6 +2244,32 @@ done
         .await
         .unwrap();
     assert_eq!(changes.text().await.unwrap(), "changes by node");
+
+    // The desktop asks for a turn's changes together with the chat's state. Node would answer
+    // that the chat is stopped, and the pane would close it and open it again.
+    let asked =
+        json!({"0":{"sessionId":id,"workspaceId":"fixture","turnId":"t"},"1":{"sessionId":id}})
+            .to_string();
+    let read_both = || {
+        client
+            .get(format!(
+                "http://{host}/chat-v3/trpc/getTurnChanges,getSession?batch=1&input={asked}"
+            ))
+            .bearer_auth("s3cret")
+            .send()
+    };
+    let both: Value =
+        serde_json::from_slice(&read_both().await.unwrap().bytes().await.unwrap()).unwrap();
+    assert_eq!(both[0]["result"]["data"], "changes by node");
+    assert_eq!(both[1]["result"]["data"]["live"], true, "{both}");
+    assert_eq!(both[1]["result"]["data"]["session"]["sessionId"], id);
+
+    // With no word from Node on its own chats, this host's chat is still not handed to it.
+    busy.store(true, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(
+        read_both().await.unwrap().status(),
+        StatusCode::SERVICE_UNAVAILABLE
+    );
 }
 
 /// Editing a message opens a chat with the history before it: an agent that can copy its
