@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -123,9 +123,10 @@ pub struct AcpStdio {
     stderr_reader: JoinHandle<()>,
 }
 
-/// Sends requests to an agent another task owns. They fail once it is closed.
+/// Sends requests to an agent another task owns. They fail once it is closed. It does not keep the
+/// agent's pipes open.
 #[derive(Clone)]
-pub(crate) struct AcpCaller(Arc<Wire>);
+pub(crate) struct AcpCaller(Weak<Wire>);
 
 impl AcpCaller {
     pub(crate) async fn request(
@@ -134,18 +135,18 @@ impl AcpCaller {
         params: Value,
         timeout: Duration,
     ) -> Result<Value> {
-        let id = self.0.next_id.fetch_add(1, Ordering::Relaxed);
+        let wire = self.0.upgrade().context("agent stdout closed")?;
+        let id = wire.next_id.fetch_add(1, Ordering::Relaxed);
         let (tx, rx) = oneshot::channel();
         {
-            let mut pending = self.0.pending();
+            let mut pending = wire.pending();
             if pending.closed {
                 bail!("agent stdout closed");
             }
             pending.replies.insert(id, tx);
         }
-        let _guard = RequestGuard { wire: &self.0, id };
-        self.0
-            .send(json!({"jsonrpc":"2.0", "id":id, "method":method, "params":params}))
+        let _guard = RequestGuard { wire: &wire, id };
+        wire.send(json!({"jsonrpc":"2.0", "id":id, "method":method, "params":params}))
             .await?;
         tokio::time::timeout(timeout, rx)
             .await
@@ -271,7 +272,7 @@ impl AcpStdio {
     }
 
     pub(crate) fn caller(&self) -> AcpCaller {
-        AcpCaller(self.wire.clone())
+        AcpCaller(Arc::downgrade(&self.wire))
     }
 
     pub async fn notify(&self, method: &str, params: Value) -> Result<()> {

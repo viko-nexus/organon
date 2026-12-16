@@ -367,7 +367,12 @@ impl ChatJournal {
 
     /// `transcriptBefore`: each turn and item shown before `item`, in its last version, for a new
     /// chat to start with. All of them without an `item`.
-    pub(crate) fn transcript(&self, session: &Session, item: Option<&str>) -> Result<Transcript> {
+    pub(crate) fn transcript(
+        &self,
+        session: &Session,
+        item: Option<&str>,
+        now: i64,
+    ) -> Result<Transcript> {
         let mut rows = self.0.prepare(
             "select event_json from chat_journal where session_id = ?1 and epoch = ?2 order by seq",
         )?;
@@ -416,13 +421,23 @@ impl ChatJournal {
                 .into_iter()
                 .take(before)
                 .filter(|item| item["kind"] != "approval_request" || item["status"] != "pending");
-            let kept: Vec<Value> = kept.collect();
+            let mut kept: Vec<Value> = kept.collect();
+            // Only the chat it came from still runs the turn, so nothing here may look unfinished.
+            let running = turn
+                .as_ref()
+                .is_some_and(|turn| turn["status"] == "running");
+            if running {
+                kept.retain(|item| item["text"] != "" || !item["completedAtMs"].is_null());
+                for item in &mut kept {
+                    cancel_running_tool(item, now);
+                }
+            }
             if !kept.is_empty()
                 && let Some(mut turn) = turn
             {
-                // Only the chat it came from still runs it.
-                if turn["status"] == "running" {
+                if running {
                     turn["status"] = json!("interrupted");
+                    turn["completedAtMs"] = json!(now);
                 }
                 transcript.events.push(json!({"type":"turn","turn":turn}));
             }
@@ -485,6 +500,15 @@ impl ChatJournal {
     pub(crate) fn drop_create(&self, command_id: &str) -> Result<()> {
         self.0.execute(
             "delete from rust_chat_create_receipts where command_id = ?1 and owner = 'pending'",
+            [command_id],
+        )?;
+        Ok(())
+    }
+
+    /// Forgets a create whose new chat could not be used, so the same command makes another.
+    pub(crate) fn undo_create(&self, command_id: &str) -> Result<()> {
+        self.0.execute(
+            "delete from rust_chat_create_receipts where command_id = ?1",
             [command_id],
         )?;
         Ok(())
@@ -1084,11 +1108,7 @@ impl ChatJournal {
             let status = item["status"].as_str();
             match item["kind"].as_str() {
                 Some("tool_call") if status == Some("running") => {
-                    item["status"] = json!("canceled");
-                    item["completedAtMs"] = json!(now);
-                    if item["subagentStatus"] == "running" {
-                        item["subagentStatus"] = json!("stopped");
-                    }
+                    cancel_running_tool(&mut item, now);
                 }
                 Some("approval_request") if status == Some("pending") => {
                     item["status"] = json!("stale");
@@ -1274,6 +1294,17 @@ fn queued_prompts(
 fn merge_into(target: &mut Value, patch: &Value) {
     if let (Some(target), Some(patch)) = (target.as_object_mut(), patch.as_object()) {
         target.extend(patch.clone());
+    }
+}
+
+fn cancel_running_tool(item: &mut Value, now: i64) {
+    if item["kind"] != "tool_call" || item["status"] != "running" {
+        return;
+    }
+    item["status"] = json!("canceled");
+    item["completedAtMs"] = json!(now);
+    if item["subagentStatus"] == "running" {
+        item["subagentStatus"] = json!("stopped");
     }
 }
 

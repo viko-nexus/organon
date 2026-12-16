@@ -757,6 +757,8 @@ pub(crate) struct Start {
     pub(crate) terminal_id: Option<String>,
     pub(crate) model: Option<String>,
     pub(crate) effort: Option<String>,
+    /// Carried over from the chat this one goes on from; a create names none.
+    pub(crate) fast: Option<String>,
     pub(crate) mode: Option<String>,
     /// `rememberSelections`: later chats on this agent start on these picks.
     pub(crate) remember: bool,
@@ -835,6 +837,7 @@ impl Start {
             terminal_id: text("terminalId")?,
             model: text("modelId")?,
             effort: text("effortId")?,
+            fast: None,
             mode: text("modeId")?,
             remember: fields.get("rememberSelections") == Some(&Value::Bool(true)),
             resume: match fields.get("resume") {
@@ -994,7 +997,11 @@ impl NativeChat {
                 }
             };
         }
-        let Ok((acp, agent_id, launched)) = self.launch(&start, false).await else {
+        let launched = match self.check_room(MAX_SESSIONS).await {
+            Ok(()) => self.launch(&start, false).await,
+            Err(full) => Err(full),
+        };
+        let Ok((acp, agent_id, launched)) = launched else {
             write(self.db.clone(), move |journal| {
                 journal.send_create_to_node(&command_id)
             })
@@ -1171,6 +1178,7 @@ impl NativeChat {
             .or_else(|| state["modeId"].as_str().map(str::to_owned));
         start.model = start.model.or_else(|| picked("model"));
         start.effort = start.effort.or_else(|| picked("thought_level"));
+        self.check_room(MAX_SESSIONS).await?;
         let (acp, agent_id, launched) = self.launch(&start, true).await?;
         let (command_id, id) = (command_id.to_owned(), agent_id.clone());
         let (session, queue, launched) = write(self.db.clone(), move |journal| {
@@ -1229,22 +1237,22 @@ impl NativeChat {
         .await
     }
 
+    async fn check_room(&self, limit: usize) -> Result<()> {
+        let sessions = self.sessions.lock().await;
+        let live = sessions.values().filter(|s| !s.commands.is_closed());
+        ensure!(
+            live.count() < limit,
+            "Too many chats are open. Close one and try again."
+        );
+        Ok(())
+    }
+
     /// Starts the agent with the create's picks. Returns the process, the agent's session ID and
     /// the scope its remembered picks are kept under (`chatSelectionScope`).
     ///
     /// `resuming` opens the create's own agent session instead of a new one. Its picks are then
     /// applied where the agent still offers them: losing one must not lose the conversation.
     async fn launch(&self, start: &Start, resuming: bool) -> Result<(AcpStdio, String, Launched)> {
-        ensure!(
-            self.sessions
-                .lock()
-                .await
-                .values()
-                .filter(|s| !s.commands.is_closed())
-                .count()
-                < MAX_SESSIONS,
-            "Native chat acceptance limit reached"
-        );
         let agent = self
             .agents
             .iter()
@@ -1502,9 +1510,13 @@ impl NativeChat {
         } else {
             Vec::new()
         };
-        for (category, explicit) in [("model", &start.model), ("thought_level", &start.effort)] {
+        for (category, explicit) in [
+            ("model", &start.model),
+            ("thought_level", &start.effort),
+            ("fast", &start.fast),
+        ] {
             let (value, required) = match explicit {
-                Some(value) => (value.as_str(), !resuming),
+                Some(value) => (value.as_str(), !resuming && category != "fast"),
                 None => match remembered.iter().find(|(c, _)| c == category) {
                     Some((_, value)) => (value.as_str(), false),
                     None => continue,

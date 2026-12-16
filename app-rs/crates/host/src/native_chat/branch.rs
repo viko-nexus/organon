@@ -2,7 +2,8 @@
 //! holds what came before one message and sends that message again, edited.
 
 use super::{
-    NativeChat, Resume, Start, TRANSLATED_START, command_id, now, select_option, string, write,
+    MAX_SESSIONS, NativeChat, Resume, Start, TRANSLATED_START, command_id, now, select_option,
+    string, user_content, write,
 };
 use crate::chat_journal::{CreateReceipt, Transcript};
 use anyhow::{Context, Result, bail, ensure};
@@ -50,6 +51,13 @@ impl NativeChat {
         {
             return Ok(None);
         }
+        ensure!(
+            self.live_ids().await.iter().any(|live| live == id),
+            "This chat's agent is not running"
+        );
+        self.check_room(MAX_SESSIONS).await?;
+        // Read first: what is said while the agent makes its copy is not in that copy.
+        let history = self.transcript(id, None).await?.events;
         let Some(native_id) = self.copy_agent_session(id, None).await? else {
             return Ok(None);
         };
@@ -60,7 +68,6 @@ impl NativeChat {
             native_id,
             replaces: None,
         });
-        let history = self.transcript(id, None).await?.events;
         let (chat, _) = self
             .open_branch(history, command, start, title, true)
             .await?;
@@ -75,8 +82,14 @@ impl NativeChat {
             Some(_) => string(input, key).map(|value| Some(value.to_owned())),
         };
         let item = string(input, "itemId")?.to_owned();
-        let prompt = string(input, "prompt")?.to_owned();
-        let handoff = text("handoffPrompt")?;
+        let prompt = json!({"type":"text","text":input["prompt"]});
+        let handoff = input
+            .get("handoffPrompt")
+            .map(|text| json!({"type":"text","text":text,"hidden":true}));
+        user_content(&json!([prompt]))?;
+        user_content(&json!(handoff.iter().chain([&prompt]).collect::<Vec<_>>()))?;
+        // The desktop closes the chat this one replaces, so it may go one over.
+        self.check_room(MAX_SESSIONS + 1).await?;
         let (mut start, title) = self.start_like(id).await?;
         start.model = text("modelId")?.or(start.model);
         start.effort = text("effortId")?.or(start.effort);
@@ -101,10 +114,8 @@ impl NativeChat {
             .await?;
 
         let mut content = Vec::with_capacity(2);
-        if let Some(handoff) = handoff.filter(|_| !remembers) {
-            content.push(json!({"type":"text","text":handoff,"hidden":true}));
-        }
-        content.push(json!({"type":"text","text":prompt}));
+        content.extend(handoff.filter(|_| !remembers));
+        content.push(prompt);
         let mut sent =
             json!({"commandId":command,"clientId":format!("rewind-{command}"),"content":content});
         if let Some(snapshot) = input.get("snapshotWorktree") {
@@ -113,6 +124,8 @@ impl NativeChat {
         let session = string(&chat, "sessionId")?;
         if let Err(error) = self.live_command(session, "prompt", &sent).await {
             let _ = self.live_command(session, "closeSession", &json!({})).await;
+            let command = command.to_owned();
+            write(self.db.clone(), move |j| j.undo_create(&command)).await?;
             return Err(error);
         }
         Ok(chat)
@@ -148,7 +161,7 @@ impl NativeChat {
         let id = id.to_owned();
         write(self.db.clone(), move |j| {
             let session = j.session(&id)?.context("Native session not found")?;
-            j.transcript(&session, item.as_deref())
+            j.transcript(&session, item.as_deref(), now())
         })
         .await
     }
@@ -177,6 +190,7 @@ impl NativeChat {
             terminal_id,
             model: picked("model"),
             effort: picked("thought_level"),
+            fast: picked("fast"),
             mode: state["modeId"].as_str().map(str::to_owned),
             remember: false,
             resume: None,

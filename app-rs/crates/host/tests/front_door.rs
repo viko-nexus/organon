@@ -1992,6 +1992,10 @@ while read -r line; do
     *'"method":"session/new"'*) reply "{\"sessionId\":\"first\",\"modes\":{\"currentModeId\":\"$mode\",\"availableModes\":[{\"id\":\"$mode\",\"name\":\"Mode\"}]}}" ;;
     *'"method":"session/fork"'*) reply '{"sessionId":"copy"}' ;;
     *'"method":"session/prompt"'*) text=$(printf '%s' "$line" | sed 's/.*"text":"\([^"]*\)".*/\1/')
+      if [ "$text" = hold ]; then
+        printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"tool_call","toolCallId":"build","title":"Build","status":"in_progress"}}}\n' "$session"
+        continue
+      fi
       printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_message_chunk","messageId":"m-%s","content":{"type":"text","text":"re %s"}}}}\n' "$session" "$text" "$text"
       reply '{"stopReason":"end_turn"}' ;;
     *) reply '{}' ;;
@@ -2098,11 +2102,14 @@ done
             .map(|frame| frame["params"].clone())
             .collect()
     };
+    // Real ones are far longer than an ID.
+    let handoff = "earlier talk ".repeat(40);
+    let edit = "edited ".repeat(60);
     let rewind = |n: u32, id: &str, item: &str| {
         call(
             "rewindSession",
             json!({"sessionId":id,"workspaceId":"fixture","commandId":command(n),"itemId":item,
-                "prompt":"edited","handoffPrompt":"earlier talk"}),
+                "prompt":edit,"handoffPrompt":handoff}),
         )
     };
 
@@ -2113,7 +2120,7 @@ done
     assert_ne!(edited, codex);
     assert_eq!(
         texts(&said(edited, 2).await),
-        ["one", "re one", "edited", "re edited"]
+        ["one", "re one", &edit, &format!("re {edit}")]
     );
     let cut = &sent("codex-log", "session/fork")[0];
     assert_eq!(cut["sessionId"], "first");
@@ -2123,10 +2130,12 @@ done
     );
     assert_eq!(sent("codex-log", "session/load")[0]["sessionId"], "copy");
     let last = sent("codex-log", "session/prompt").pop().unwrap();
-    assert_eq!(last["prompt"], json!([{"type":"text","text":"edited"}]));
+    assert_eq!(last["prompt"], json!([{"type":"text","text":edit}]));
+    let prompts = sent("codex-log", "session/prompt").len();
+    assert_eq!(rewind(110, &codex, &spoken[2].0).await, rewound);
     assert_eq!(
-        rewind(110, &codex, &spoken[2].0).await,
-        rewound,
+        sent("codex-log", "session/prompt").len(),
+        prompts,
         "sent twice"
     );
 
@@ -2142,17 +2151,43 @@ done
     );
     assert!(sent("codex-log", "session/fork")[1].get("_meta").is_none());
 
+    // Copied while the agent works: the new chat shows that work as stopped, not as running.
+    let hold = json!({"sessionId":codex,"commandId":command(130),"clientId":"hold",
+        "content":[{"type":"text","text":"hold"}]});
+    call("prompt", hold).await;
+    let state = |id: &str, kind: &str| -> String {
+        let query = format!(
+            "select coalesce((select json_extract(event_json,'$.{kind}.status') from chat_journal
+              where session_id = ?1 and json_extract(event_json,'$.{kind}.status') is not null
+              order by seq desc limit 1), '')"
+        );
+        chat.query_row(&query, [id], |row| row.get(0)).unwrap()
+    };
+    while state(&codex, "item") != "running" {
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let busy = json!({"sessionId":codex,"workspaceId":"fixture","commandId":command(131)});
+    let copied = call("forkSession", busy).await;
+    let copied = copied["sessionId"].as_str().unwrap();
+    assert_eq!(state(copied, "item"), "canceled");
+    assert_eq!(state(copied, "turn"), "interrupted");
+
     let (agy, spoken) = start("agy-acp", 200).await;
     let rewound = rewind(210, &agy, &spoken[2].0).await;
     let edited = rewound["sessionId"].as_str().unwrap();
     let after = said(edited, 2).await;
-    assert_eq!(texts(&after)[..2], ["one", "re one"]);
+    let shown = texts(&after);
+    assert_eq!(
+        shown[..3],
+        ["one", "re one", &edit],
+        "the handoff is hidden"
+    );
     let last = sent("agy-log", "session/prompt").pop().unwrap();
     assert_eq!(
         last["prompt"][0]["text"],
-        "<organon-context>earlier talk</organon-context>"
+        format!("<organon-context>{handoff}</organon-context>")
     );
-    assert_eq!(last["prompt"][1]["text"], "edited");
+    assert_eq!(last["prompt"][1]["text"], edit);
     let forked = call(
         "forkSession",
         json!({"sessionId":agy,"workspaceId":"fixture","commandId":command(220)}),
