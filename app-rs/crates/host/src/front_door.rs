@@ -212,7 +212,7 @@ pub fn router_with_chats(
     {
         eprintln!("[chat-journal] could not settle stopped Rust chats: {error:#}");
     }
-    let native = Arc::new(crate::native_chat::NativeChat::new(
+    let (native, leaving) = crate::native_chat::NativeChat::new(
         db,
         agents,
         resume_only,
@@ -220,8 +220,10 @@ pub fn router_with_chats(
         door.ctx.app_home(),
         crate::procedures::attachments::root(&door.ctx),
         door.ctx.bridge.clone(),
-    ));
+    );
+    let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());
+    tokio::spawn(native.clone().move_chats(leaving));
     let _ = door.native.set(native.clone());
     Router::new()
         .route("/next/stats", get(stats))

@@ -14,13 +14,16 @@ const NINE_ROUTER_STALE_MS = 5 * 60_000;
 
 /**
  * The provider list of Settings › Providers on this host, with each entry's quota. An agent's own
- * backup order, when given, replaces the list's order and is always on.
+ * backup order, when given, replaces the list's order and is always on; the default agent's
+ * (`base`) replaces the saved list.
  */
 export function useProviderEntries(
 	hostUrl: string | null,
 	agentOrder: readonly string[] | null = null,
+	base?: { enabled: boolean; order: readonly string[] },
 ) {
-	const fallback = useV2UserPreferences().preferences.chatProviderFallback;
+	const saved = useV2UserPreferences().preferences.chatProviderFallback;
+	const fallback = base ?? saved;
 	const { data: accounts } = useHostUsageQuota(hostUrl);
 	const { data: configs } = useV2AgentConfigs(hostUrl);
 	// Same input as the quota rings, so both read one cached result.

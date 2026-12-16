@@ -177,6 +177,9 @@ impl Query {
                 {
                     result["lastError"] = json!(error);
                 }
+                if let Some(to) = snapshot.session.as_ref().and_then(|s| s.get("movedTo")) {
+                    result["movedTo"] = to.clone();
+                }
                 result
             }
             Self::Queue(id) => match chat_db::read_session_row(conn, id)? {

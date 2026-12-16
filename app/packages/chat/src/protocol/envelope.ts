@@ -78,6 +78,21 @@ export const usageLimitSchema = z.looseObject({
 });
 export type UsageLimit = z.infer<typeof usageLimitSchema>;
 
+/** The chat that goes on with this one's work on another provider, after the host moved it. */
+export const chatMovedToSchema = z.looseObject({
+	sessionId: z.string().min(1),
+	/** The provider entries it runs on now and ran on before, such as `claude:<login>`. */
+	key: z.string().min(1),
+	from: z.string().min(1),
+	/** The agent preset and config the new chat runs. */
+	agent: z.string().min(1),
+	configId: z.string().optional(),
+	/** The new chat shows the earlier messages itself. */
+	keepsHistory: z.boolean(),
+	reason: z.literal("usage_limit").optional().catch(undefined),
+});
+export type ChatMovedTo = z.infer<typeof chatMovedToSchema>;
+
 export const sessionStateSchema = z.looseObject({
 	status: sessionStatusSchema,
 	harness: z.string().min(1),
@@ -103,6 +118,7 @@ export const sessionStateSchema = z.looseObject({
 	queuePausedByShutdown: z.boolean().optional(),
 	backgroundTasks: z.array(backgroundTaskSchema).optional(),
 	awaitingBackground: z.boolean().optional(),
+	movedTo: chatMovedToSchema.optional(),
 });
 export type SessionState = z.infer<typeof sessionStateSchema>;
 

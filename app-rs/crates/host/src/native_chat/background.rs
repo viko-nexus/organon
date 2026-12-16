@@ -218,6 +218,11 @@ impl Background {
         !self.approvals.is_empty() || !self.children.is_empty()
     }
 
+    /// Nothing is lost when the agent stops now.
+    pub(super) fn idle(&self) -> bool {
+        self.tasks.is_empty() && !self.busy()
+    }
+
     pub(super) fn knows(&self, session: &Value) -> bool {
         session
             .as_str()

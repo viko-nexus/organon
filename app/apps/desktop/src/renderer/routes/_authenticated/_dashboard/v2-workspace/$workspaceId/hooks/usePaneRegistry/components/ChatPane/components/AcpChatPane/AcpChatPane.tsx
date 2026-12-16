@@ -1,6 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset, CONTINUE_PROMPT } from "@organon/chat/core";
-import { AGENT_DEFAULT_MODE, type UserContent } from "@organon/chat/protocol";
+import {
+	AGENT_DEFAULT_MODE,
+	type ChatMovedTo,
+	type UserContent,
+} from "@organon/chat/protocol";
 import { errorMessage } from "@organon/i18n/errors";
 import { getAgentModelSupport } from "@organon/shared/agent-models";
 import { hostRemembersChatSelections } from "@organon/shared/host-version";
@@ -24,7 +28,7 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useAgentProfiles } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/settings/usage/hooks/useSetDefaultUsageAccount";
-import { agentBackupKeys } from "renderer/routes/_authenticated/utils/agentBackupOrder";
+import { chatBackups } from "renderer/routes/_authenticated/utils/agentBackupOrder";
 import {
 	fallbackAccountKey,
 	switchableAccounts,
@@ -135,6 +139,7 @@ export function AcpChatPane({
 	onSessionCreated,
 	onSwitchAgent,
 	onMoved,
+	onMovedByHost,
 	onOpenAgentChat,
 	onOpenForkedChat,
 	onRewound,
@@ -179,6 +184,8 @@ export function AcpChatPane({
 	onSwitchAgent?: (target: AgentSwitchTarget) => void;
 	/** Called after each move to another provider or login, to show it in the chat. */
 	onMoved?: (move: ChatMove) => void;
+	/** Called once when the host moved this chat's work to another chat. */
+	onMovedByHost?: (to: ChatMovedTo, move: ChatMove) => void;
 	onOpenAgentChat?: (target: AgentSwitchTarget) => void;
 	onOpenForkedChat?: (fork: { sessionId: string; terminalId: string }) => void;
 	onRewound?: (prompt: string) => void;
@@ -260,6 +267,7 @@ export function AcpChatPane({
 			resume?: string,
 			replacing = false,
 			model?: string,
+			defaultAccount = false,
 		): Promise<boolean> => {
 			attaching.current = true;
 			setFailure(null);
@@ -298,6 +306,7 @@ export function AcpChatPane({
 														...(replacing && sessionId
 															? { replacesSessionId: sessionId }
 															: {}),
+														...(defaultAccount ? { defaultAccount } : {}),
 													},
 												}
 											: {}),
@@ -486,21 +495,19 @@ export function AcpChatPane({
 		retry: false,
 	});
 
-	const agentProfile = useAgentProfiles(
-		agentProfileId ? hostUrl : null,
-	).list.data?.agents.find((profile) => profile.id === agentProfileId);
-	const agentBackups = agentProfile?.backupModels;
-	const agentOrder = useMemo(
-		() => agentBackupKeys(agentBackups),
-		[agentBackups],
+	const agents = useAgentProfiles(hostUrl).list.data?.agents;
+	const {
+		own: agentOrder,
+		base: baseOrder,
+		asks,
+	} = useMemo(
+		() => chatBackups(agents, agentProfileId),
+		[agents, agentProfileId],
 	);
-	// An agent chat whose agent is not read (loading, gone, host off) asks rather than moving alone.
-	const askFirst = agentProfileId
-		? !agentProfile ||
-			(agentOrder !== null && agentBackups?.automatic === false)
-		: false;
+	// The Rust host moves its own chats, so here they only offer the move.
+	const askFirst = asks || sessionId?.startsWith("rust:") === true;
 	const { enabled: fallbackEnabled, entries: providerList } =
-		useProviderEntries(hostUrl, agentOrder);
+		useProviderEntries(hostUrl, agentOrder, baseOrder);
 	const { data: usageQuota } = useHostUsageQuota(hostUrl);
 	const setDefaultAccount = useSetDefaultUsageAccount(hostUrl).mutateAsync;
 	const bindings = useTerminalAgentBindings(workspaceId);
@@ -537,7 +544,13 @@ export function AcpChatPane({
 					continueAfterRestart.current = CONTINUE_PROMPT;
 				}
 				setTransferredFrom(sessionId);
-				const restarted = await start(harness, agentSessionId, true, model);
+				const restarted = await start(
+					harness,
+					agentSessionId,
+					true,
+					model,
+					true,
+				);
 				if (!restarted) continueAfterRestart.current = null;
 				if (!restarted && mounted.current) setTransferredFrom(null);
 				return acceptedProviderMove(restarted, () => onAccepted?.());
@@ -906,6 +919,40 @@ export function AcpChatPane({
 		wiring.transport,
 	]);
 
+	const followed = useRef<string | null>(null);
+	const follow = (to: ChatMovedTo) => {
+		if (!onMovedByHost || followed.current === to.sessionId) return;
+		followed.current = to.sessionId;
+		// The person is moving this chat elsewhere, so the host's chat must not work on beside it.
+		if (recoveryInFlight.current) {
+			void wiring.transport
+				.closeSession({ sessionId: to.sessionId })
+				.catch(() => undefined);
+			return;
+		}
+		const labelOf = (key: string) => {
+			const provider = key.split(":")[0] ?? key;
+			return (
+				providerList.find((entry) => entry.key === key)?.label ??
+				agentConfigs?.find((config) => config.presetId === provider)?.label ??
+				provider
+			);
+		};
+		if (sessionId && to.keepsHistory) {
+			carryReaderPosition(sessionId, to.sessionId);
+		}
+		onMovedByHost(to, {
+			to: labelOf(to.key),
+			from: labelOf(to.from),
+			...(to.reason ? { reason: to.reason } : {}),
+		});
+	};
+	const movedTo = stored?.movedTo;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: one move is followed once
+	useEffect(() => {
+		if (movedTo) follow(movedTo);
+	}, [movedTo]);
+
 	const sessionDead = stored?.session?.status === "dead";
 	const sessionStopped =
 		stored !== undefined && stored !== null && !stored.live;
@@ -928,6 +975,7 @@ export function AcpChatPane({
 	const recoverable = Boolean(
 		(sessionStopped || sessionDead) &&
 			harness &&
+			!movedTo &&
 			!continuedInTerminal &&
 			!closedElsewhere,
 	);
@@ -1145,6 +1193,7 @@ export function AcpChatPane({
 		harness &&
 		sessionId &&
 		(sessionDead || sessionStopped || lost) &&
+		!movedTo &&
 		!recovering
 	) {
 		return (
@@ -1183,7 +1232,7 @@ export function AcpChatPane({
 			presetId={agent?.id}
 			client={client}
 			draftKey={draftKey}
-			{...(recovering || checking || transferredFrom === sessionId
+			{...(recovering || checking || movedTo || transferredFrom === sessionId
 				? {
 						held: {
 							queued: pendingPrompts,
@@ -1221,6 +1270,7 @@ export function AcpChatPane({
 			onContinueInNewChat={continueInNewChat}
 			onSessionState={(state) => {
 				if (!mounted.current) return;
+				if (state?.movedTo) return follow(state.movedTo);
 				onSessionInfo(sessionInfoFromState(state, agent?.sessionId));
 			}}
 			pendingPrompts={pendingPrompts}

@@ -145,7 +145,8 @@ in the dev app.
 
 **A. Agents and fallback (host)** (D-95: steps 2 to 5 below are historical requirements;
 track and close their implementation only in [phase 20 step 5](phase-20-rust-agent-runtime.md#how).
-Backup-model settings in step 8 are shipped, not proof of runtime fallback.)
+Backup-model settings in step 8 are shipped, not proof of runtime fallback. Steps 2 to 5 and the
+one-time seeding were built there on 2026-12-16, [#350](https://github.com/viko-nexus/organon/pull/350).)
 1. [x] (2026-12-12, [#258](https://github.com/viko-nexus/organon/pull/258); chat binding and seeding moved to step 2) Agent store in the Rust host: `name`, `title`, `description`, provider, model, effort, account,
    `backupModels {automatic, order ≤ 8}`, `access`, `busyMessageMode`; a default agent whose order is
    copied once from today's global list; each chat records its agent.

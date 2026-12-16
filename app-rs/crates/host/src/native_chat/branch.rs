@@ -2,9 +2,10 @@
 //! holds what came before one message and sends that message again, edited.
 
 use super::{
-    MAX_SESSIONS, NativeChat, Resume, Start, TRANSLATED_START, command_id, now, select_option,
-    string, user_content, write,
+    Launched, MAX_SESSIONS, NativeChat, Resume, Start, TRANSLATED_START, command_id, now,
+    select_option, string, user_content, write,
 };
+use crate::acp_stdio::AcpStdio;
 use crate::chat_journal::{CreateReceipt, Transcript};
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
@@ -67,6 +68,7 @@ impl NativeChat {
         start.resume = Some(Resume {
             native_id,
             replaces: None,
+            default_account: false,
         });
         let (chat, _) = self
             .open_branch(history, command, start, title, true)
@@ -108,6 +110,7 @@ impl NativeChat {
         start.resume = native_id.map(|native_id| Resume {
             native_id,
             replaces: None,
+            default_account: false,
         });
         let (chat, remembers) = self
             .open_branch(before.events, command, start, title, false)
@@ -159,7 +162,7 @@ impl NativeChat {
             .map(str::to_owned))
     }
 
-    async fn transcript(&self, id: &str, item: Option<String>) -> Result<Transcript> {
+    pub(super) async fn transcript(&self, id: &str, item: Option<String>) -> Result<Transcript> {
         let id = id.to_owned();
         write(self.db.clone(), move |j| {
             let session = j.session(&id)?.context("Native session not found")?;
@@ -169,7 +172,7 @@ impl NativeChat {
     }
 
     /// The agent, account and settings of a chat, for one that carries it on, and its title.
-    async fn start_like(&self, id: &str) -> Result<(Start, Option<String>)> {
+    pub(super) async fn start_like(&self, id: &str) -> Result<(Start, Option<String>)> {
         let terminal_id = {
             let sessions = self.sessions.lock().await;
             sessions.get(id).and_then(|live| live.terminal.clone())
@@ -196,6 +199,9 @@ impl NativeChat {
             mode: state["modeId"].as_str().map(str::to_owned),
             remember: false,
             resume: None,
+            account: state["account"].as_str().map(str::to_owned),
+            home: state.get("home").cloned(),
+            tried: Vec::new(),
         };
         Ok((start, row.title))
     }
@@ -211,12 +217,28 @@ impl NativeChat {
         must_remember: bool,
     ) -> Result<(Value, bool)> {
         let resuming = start.resume.is_some();
-        let (acp, agent_id, mut launched) = self.launch(&start, resuming).await?;
+        let (acp, agent_id, launched) = self.launch(&start, resuming).await?;
         let remembers = resuming && !launched.lost;
         ensure!(
             remembers || !must_remember,
             "The agent could not open its copy of this conversation"
         );
+        let ready = (acp, agent_id, launched);
+        let chat = self
+            .open_chat(ready, history, command, start, title)
+            .await?;
+        Ok((chat, remembers))
+    }
+
+    /// Writes the chat of an agent that has started, beginning with `history`, and runs it.
+    pub(super) async fn open_chat(
+        &self,
+        (acp, agent_id, mut launched): (AcpStdio, String, Launched),
+        history: Vec<Value>,
+        command: &str,
+        start: Start,
+        title: Option<String>,
+    ) -> Result<Value> {
         if let Some(title) = title {
             launched.session["title"] = json!(title);
         }
@@ -228,9 +250,8 @@ impl NativeChat {
         })
         .await?;
         let prompts = super::Prompts::default();
-        let chat = self
+        Ok(self
             .go_live(session, acp, agent_id, workspace, launched, prompts)
-            .await;
-        Ok((chat, remembers))
+            .await)
     }
 }
