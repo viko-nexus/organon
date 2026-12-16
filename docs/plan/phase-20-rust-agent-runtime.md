@@ -373,8 +373,11 @@ mid-turn.
      - [x] Install and verify the build with the sidebar status, 2026-12-16 07:39 WITA
        ([#340](https://github.com/viko-nexus/organon/pull/340) merge `8362acb8aa`, switch off).
        Signature, both bundle hashes, the desktop API, the chat read and the profile migration
-       passed. The installed UI was not checked. Rollback bundle:
-       `~/.organon/install-340/Organon-prev.app`.
+       passed. The installed UI was not checked.
+     - [x] Install and verify the build with step 4's gaps closed, 2026-12-16 11:25 WITA
+       ([#344](https://github.com/viko-nexus/organon/pull/344) merge `8eb0c9071b`, switch off).
+       The same checks passed; the installed UI was not checked. Rollback bundle:
+       `~/.organon/install-344/Organon-prev.app`.
      - [x] The memory review follows Rust chats, 2026-12-16 ([#341](https://github.com/viko-nexus/organon/pull/341)). The Rust host counts delivered
        prompts and, on every tenth, asks host-service over the front-door bridge to review the
        chat. host-service's own reviewer reads it and updates the memory, one review at a time
