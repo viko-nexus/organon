@@ -1315,7 +1315,6 @@ impl NativeChat {
                 workspace,
                 queued: prompts.queue.iter().map(|p| p.item.clone()).collect(),
                 commands,
-                turns: 0,
             });
         let started = json!({
             "type":"started","sessionId":session.id,"harness":launched.harness,

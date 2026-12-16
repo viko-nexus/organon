@@ -230,13 +230,14 @@ and a review ran with no new message; fixed in stage 1 tasks below.
 - **Memory in the adapter's argv and environment:** the Codex memory travels in the adapter's
   environment and Claude's in the ACP message, not on disk. On this single-user Mac only the
   owner's own processes can read another process's environment, so this was not changed.
-- **Turn counts** live in memory and start from 0 each time host-service restarts.
-- **One review at a time** on the host. A 10th turn that comes while another review runs is
+- **Turn counts** in Node live in memory and start from 0 each time host-service restarts. The Rust
+  host counts its chats' prompts from the journal.
+- **One review at a time** in each host, so Node's and Rust's can overlap. A 10th turn that comes while another review runs is
   skipped; that chat is reviewed again at its next 10th turn.
 
 **Migration boundary:** verify installed opt-in, chat notices, and recall here. Runtime injection
-moves in [phase 20 step 6](phase-20-rust-agent-runtime.md#how); the review worker move and skill
-learning are tracked in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
+moved in [phase 20 step 6](phase-20-rust-agent-runtime.md#how). The Rust host reviews its own chats
+since [#365](https://github.com/viko-nexus/organon/pull/365); skill learning is tracked in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
 
 ## Not verified
 

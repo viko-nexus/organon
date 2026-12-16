@@ -26,6 +26,8 @@ use crate::{
     procedures::settings::memory_auto_update_file,
 };
 
+/// `REVIEW_EVERY_TURNS` (D-89).
+const REVIEW_EVERY: i64 = 10;
 const TIMEOUT: Duration = Duration::from_secs(90);
 const RECENT_MESSAGES: usize = 24;
 const DIGEST_CHARS: usize = 4_000;
@@ -52,7 +54,7 @@ struct Chat {
     preset: &'static str,
     project: Option<String>,
     accounts: Env,
-    lines: Vec<Line>,
+    prompt: String,
 }
 
 impl Reviewer {
@@ -70,18 +72,26 @@ impl Reviewer {
         }
     }
 
+    /// Reviews the chat at every tenth prompt its owner sent. Returns how many entries changed.
+    pub(crate) async fn prompted(&self, session: &str, prompt: &str, seq: i64) -> Result<usize> {
+        let (db, id, item) = (self.db.clone(), session.to_owned(), prompt.to_owned());
+        let sent = tokio::task::spawn_blocking(move || sent(&db, &id, &item, seq)).await??;
+        if sent % REVIEW_EVERY != 0 || sent == 0 {
+            return Ok(0);
+        }
+        self.review(session).await
+    }
+
     /// Returns how many entries changed: none when the owner has the review off, another one runs,
     /// or the provider is at its limit.
-    pub(crate) async fn review(&self, session: &str) -> Result<usize> {
+    async fn review(&self, session: &str) -> Result<usize> {
         let Some(home) = &self.app_home else {
             return Ok(0);
         };
         let Ok(_slot) = self.slot.try_lock() else {
             return Ok(0);
         };
-        let preference = home.join("memory/auto-update");
-        let enabled = || memory_auto_update_file(&preference, None).unwrap_or(false);
-        if !enabled() {
+        if !enabled(home) {
             return Ok(0);
         }
         let Some(chat) = self.read(home.clone(), session).await? else {
@@ -92,37 +102,12 @@ impl Reviewer {
             log_event(home, "memory_review_skipped", event);
             return Ok(0);
         }
-        let prompt = {
-            let store = Store::new(home);
-            review_prompt(
-                &transcript(&chat.lines),
-                &store.entries(Scope::Global)?,
-                chat.project
-                    .as_deref()
-                    .map(|id| store.entries(Scope::Project(id)))
-                    .transpose()?
-                    .as_deref(),
-                &store.dismissed("add"),
-                &store.dismissed("remove"),
-            )
-        };
-        if !enabled() {
+        if !enabled(home) {
             return Ok(0);
         }
-        let output = ask(home, &chat, &prompt).await?;
-        // The owner may have turned it off, or closed the chat, while the agent read.
-        if !enabled() || !self.still_open(session, &chat.epoch).await? {
-            return Ok(0);
-        }
-        let outcome = apply(
-            &Store::new(home),
-            &proposals(&output),
-            chat.project.as_deref(),
-        );
-        let event = json!({"agent":chat.agent,"added":outcome.added,"updated":outcome.updated,
-            "rejected":outcome.rejected});
-        log_event(home, "memory_reviewed", event);
-        Ok(outcome.added + outcome.updated)
+        let output = ask(home, &chat).await?;
+        let (db, home, id) = (self.db.clone(), home.clone(), session.to_owned());
+        tokio::task::spawn_blocking(move || save(&db, &home, &id, &chat, &output)).await?
     }
 
     async fn read(&self, home: PathBuf, session: &str) -> Result<Option<Chat>> {
@@ -136,9 +121,6 @@ impl Reviewer {
             else {
                 return Ok(None);
             };
-            let events = journal
-                .transcript(&session, None, native_chat::now())?
-                .events;
             let host = crate::db::open_read_only(&db)?;
             let project = host
                 .query_row(
@@ -153,29 +135,85 @@ impl Reviewer {
                 &host,
                 &crate::default_accounts::Ambient::of_this_host(),
             )?;
+            let events = journal
+                .transcript(&session, None, native_chat::now())?
+                .events;
+            let store = Store::new(&home);
+            let prompt = review_prompt(
+                &transcript(&lines(&events)),
+                &store.entries(Scope::Global)?,
+                project
+                    .as_deref()
+                    .map(|id| store.entries(Scope::Project(id)))
+                    .transpose()?
+                    .as_deref(),
+                &store.dismissed("add"),
+                &store.dismissed("remove"),
+            );
             Ok(Some(Chat {
                 agent: row.agent_config_id.unwrap_or_else(|| preset.to_owned()),
                 epoch: row.epoch,
                 preset,
                 project,
                 accounts,
-                lines: lines(&events),
+                prompt,
             }))
         })
         .await?
     }
+}
 
-    async fn still_open(&self, session: &str, epoch: &str) -> Result<bool> {
-        let (db, id, epoch) = (self.db.clone(), session.to_owned(), epoch.to_owned());
-        tokio::task::spawn_blocking(move || {
-            let journal = ChatJournal::open(&db)?;
-            let Some(session) = journal.session(&id)? else {
-                return Ok(false);
-            };
-            Ok(session.epoch == epoch && journal.row(&session)?.closed_at.is_none())
-        })
-        .await?
+fn enabled(home: &Path) -> bool {
+    memory_auto_update_file(&home.join("memory/auto-update"), None).unwrap_or(false)
+}
+
+/// Which of the prompts its owner sent in this chat `item` is, or 0 when it is none or was written
+/// before: a prompt is written again as it changes. Counted from the journal, which a resumed chat
+/// takes along, so a chat whose agent stops often is reviewed as well.
+fn sent(db: &Path, session: &str, item: &str, seq: i64) -> Result<i64> {
+    let chat = crate::chat_db::chat_db_path(db).context("The chat database has no folder")?;
+    let chat = crate::db::open_read_only(&chat)?;
+    Ok(chat.query_row(
+        "with sent as (
+            select json_extract(event_json, '$.item.id') id, min(seq) first
+              from chat_journal
+             where session_id = ?1 and seq <= ?3
+               and epoch = (select epoch from chat_sessions_local where session_id = ?1)
+               and event_json like '%\"user_message\"%'
+               and json_extract(event_json, '$.item.kind') = 'user_message'
+               and json_extract(event_json, '$.item.clientId') is not null
+               and json_extract(event_json, '$.item.from') is null
+               and json_extract(event_json, '$.item.parentItemId') is null
+               and coalesce(json_extract(event_json, '$.item.queued'), 0) = 0
+               and coalesce(json_extract(event_json, '$.item.discarded'), 0) = 0
+             group by id)
+         select case when exists (select 1 from sent where id = ?2 and first = ?3)
+                     then (select count(*) from sent) else 0 end",
+        rusqlite::params![session, item, seq],
+        |row| row.get(0),
+    )?)
+}
+
+/// Makes the changes the agent asked for, unless the owner turned the review off or closed the chat
+/// while it read.
+fn save(db: &Path, home: &Path, session: &str, chat: &Chat, output: &str) -> Result<usize> {
+    let journal = ChatJournal::open(db)?;
+    let open = match journal.session(session)? {
+        Some(session) if session.epoch == chat.epoch => journal.row(&session)?.closed_at.is_none(),
+        _ => false,
+    };
+    if !open || !enabled(home) {
+        return Ok(0);
     }
+    let outcome = apply(
+        &Store::new(home),
+        &proposals(output),
+        chat.project.as_deref(),
+    );
+    let event = json!({"agent":chat.agent,"added":outcome.added,"updated":outcome.updated,
+        "rejected":outcome.rejected});
+    log_event(home, "memory_reviewed", event);
+    Ok(outcome.added + outcome.updated)
 }
 
 /// Each CLI's one-shot run with its small model and its tools off or read-only
@@ -207,7 +245,7 @@ fn one_shot(preset: &str) -> Option<&'static [&'static str]> {
 
 /// Runs the CLI chat runs, on the login a new chat starts on, in a scratch folder: it must not read
 /// a repository or act on files.
-async fn ask(home: &Path, chat: &Chat, prompt: &str) -> Result<String> {
+async fn ask(home: &Path, chat: &Chat) -> Result<String> {
     let args = one_shot(chat.preset).context("This agent has no one-shot run")?;
     let mut env = native_chat::agent_env(crate::git_env::tool_env().await);
     env.remove("OPENAI_API_KEY");
@@ -219,7 +257,7 @@ async fn ask(home: &Path, chat: &Chat, prompt: &str) -> Result<String> {
     command
         .args(args)
         // An argument cannot hold a NUL, which a message can.
-        .arg(prompt.replace('\0', ""))
+        .arg(chat.prompt.replace('\0', ""))
         .env_clear()
         .envs(&env)
         .current_dir(std::env::temp_dir());
@@ -236,6 +274,7 @@ async fn run(mut command: Command, timeout: Duration) -> Result<String> {
         .kill_on_drop(true)
         .spawn()?;
     let group = child.id();
+    let _listed = group.map(crate::acp_stdio::OneShot::new);
     let Ok(output) = tokio::time::timeout(timeout, child.wait_with_output()).await else {
         if let Some(group) = group {
             crate::git_env::kill_group(group);
@@ -243,15 +282,18 @@ async fn run(mut command: Command, timeout: Duration) -> Result<String> {
         bail!("the agent did not answer in {} seconds", timeout.as_secs());
     };
     let output = output?;
-    let errors = String::from_utf8_lossy(&output.stderr);
-    let tail: String = errors
-        .chars()
-        .skip(errors.chars().count().saturating_sub(500))
-        .collect();
+    // Some CLIs print their error on stdout.
+    let tail = |bytes: &[u8], max: usize| {
+        let text = String::from_utf8_lossy(bytes);
+        let skip = text.chars().count().saturating_sub(max);
+        text.chars().skip(skip).collect::<String>()
+    };
     ensure!(
         output.status.success(),
-        "the agent ended with {}: {tail}",
-        output.status
+        "the agent ended with {}: {} {}",
+        output.status,
+        tail(&output.stderr, 500),
+        tail(&output.stdout, 200)
     );
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }

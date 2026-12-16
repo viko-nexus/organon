@@ -256,12 +256,10 @@ fn a_full_or_busy_file_refuses_one_change_and_the_rest_goes_on() {
     let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
     assert_eq!(mode(&dir.join("projects/p1.md")), 0o600);
     // The global file holds 1,375 characters.
-    let long = format!("Owner {}", "x".repeat(1_340));
-    assert!(
-        !store
-            .change(Scope::Global, None, Some(&format!("{long}yyyy")))
-            .unwrap()
-    );
+    let mut long = format!("Owner {}", "x".repeat(1_339));
+    assert!(!store.change(Scope::Global, None, Some(&long)).unwrap());
+    long.pop();
+    assert!(store.change(Scope::Global, None, Some(&long)).unwrap());
     assert!(
         store
             .change(Scope::Project("../p1"), None, Some("x"))
@@ -286,4 +284,195 @@ async fn a_late_or_failed_agent_gives_no_answer() {
     assert!(run(sh(&script), Duration::from_millis(200)).await.is_err());
     tokio::time::sleep(Duration::from_millis(1_300)).await;
     assert!(!mark.exists(), "the agent's children end with it");
+}
+
+const CHAT: &str = "rust:00000000-1234-4234-8234-123456789abc";
+
+/// A host with one Antigravity chat, and an `agy` that notes it was asked and answers after a while.
+struct Host {
+    dir: tempfile::TempDir,
+    chat: rusqlite::Connection,
+    reviewer: Reviewer,
+    /// What host-service says `agy` has used.
+    used: Arc<std::sync::atomic::AtomicI64>,
+}
+
+impl Host {
+    async fn new() -> Self {
+        use axum::{Json, Router, extract::State, routing::post};
+        use std::sync::atomic::{AtomicI64, Ordering};
+        let dir = tempfile::tempdir().unwrap();
+        let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+        chat.execute_batch(&format!(
+            "create table chat_sessions_local (session_id text, scope_id text, harness text,
+                harness_session_id text, agent_config_id text, epoch text, status text, title text,
+                queued_count integer default 0, updated_at integer, closed_at integer,
+                closed_by_user integer);
+             create table chat_journal (session_id text, epoch text, seq integer, ts integer, event_json text);
+             insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at)
+             values ('{CHAT}', 'w', 'agy-acp', 'e', 'idle', 1);"
+        ))
+        .unwrap();
+        let db = dir.path().join("host.db");
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute_batch(
+                "create table workspaces (id text, project_id text);
+                 create table host_settings (default_claude_config_dir text, default_codex_home text);",
+            )
+            .unwrap();
+        let home = dir.path().join("home");
+        let agy = home.join("bin/agy");
+        crate::memory::store::write_private(
+            &agy,
+            br#"#!/bin/sh
+if [ "$1" = --version ]; then echo 1.5.13; exit; fi
+echo x >> "$0.asked"
+sleep 0.5
+echo '{"proposals":[{"action":"add","store":"global","text":"Owner likes short answers."}]}'
+"#,
+        )
+        .unwrap();
+        std::fs::set_permissions(&agy, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+            .unwrap();
+        let used = Arc::new(AtomicI64::new(10));
+        let quota = |State(used): State<Arc<AtomicI64>>| async move {
+            let windows = json!([{"usedPercent":used.load(Ordering::Relaxed)}]);
+            Json(json!({"result":{"data":{"json":[{"agent":"agy","windows":windows}]}}}))
+        };
+        let app = Router::new()
+            .route("/trpc/usage.quota", post(quota))
+            .with_state(used.clone());
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await });
+        let bridge = Bridge::new(&url, "s3cret".into(), reqwest::Client::new());
+        let home = Some(home.to_str().unwrap().to_owned());
+        Self {
+            reviewer: Reviewer::new(db, home, bridge, Arc::default()),
+            dir,
+            chat,
+            used,
+        }
+    }
+
+    fn home(&self) -> PathBuf {
+        self.dir.path().join("home")
+    }
+
+    fn turn(&self, on: bool) {
+        let file = self.home().join("memory/auto-update");
+        memory_auto_update_file(&file, Some(on)).unwrap();
+    }
+
+    /// How many times the agent was asked.
+    fn asked(&self) -> usize {
+        std::fs::read_to_string(self.home().join("bin/agy.asked"))
+            .map_or(0, |log| log.lines().count())
+    }
+
+    /// Reviews the chat, and does `change` once the agent reads it.
+    async fn review_while(&self, change: impl FnOnce()) -> usize {
+        let before = self.asked();
+        let changed = async {
+            while self.asked() == before {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+            change();
+        };
+        let (updates, ()) = tokio::join!(self.reviewer.review(CHAT), changed);
+        updates.unwrap()
+    }
+
+    fn write(&self, seq: i64, item: Value) -> i64 {
+        let event = json!({"type":"item","turnId":"t","item":item}).to_string();
+        self.chat
+            .execute(
+                "insert into chat_journal values (?1, 'e', ?2, 1, ?3)",
+                rusqlite::params![CHAT, seq, event],
+            )
+            .unwrap();
+        let id = item["id"].as_str().unwrap();
+        sent(&self.dir.path().join("host.db"), CHAT, id, seq).unwrap()
+    }
+}
+
+#[tokio::test]
+async fn a_chat_is_reviewed_only_while_the_owner_lets_it_one_at_a_time() {
+    let host = Host::new().await;
+    let memory = || Store::new(&host.home()).entries(Scope::Global).unwrap();
+    assert_eq!(host.reviewer.review(CHAT).await.unwrap(), 0);
+    assert_eq!(host.asked(), 0, "off until the owner turns it on");
+    host.turn(true);
+    host.used.store(100, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(host.reviewer.review(CHAT).await.unwrap(), 0);
+    assert_eq!(host.asked(), 0, "the provider is at its limit");
+    let log = || std::fs::read_to_string(host.home().join("events.jsonl")).unwrap();
+    assert!(log().contains("memory_review_skipped"));
+    host.used.store(99, std::sync::atomic::Ordering::Relaxed);
+
+    assert_eq!(host.review_while(|| host.turn(false)).await, 0);
+    host.turn(true);
+    let close = |at: &str| {
+        let sql = format!("update chat_sessions_local set closed_at = {at}");
+        host.chat.execute(&sql, []).unwrap();
+    };
+    assert_eq!(host.review_while(|| close("5")).await, 0);
+    close("null");
+    assert!(memory().is_empty());
+    assert!(!log().contains("memory_reviewed"));
+
+    let asked = host.asked();
+    let (first, second) = tokio::join!(host.reviewer.review(CHAT), host.reviewer.review(CHAT));
+    assert_eq!((first.unwrap(), second.unwrap()), (1, 0));
+    assert_eq!(host.asked(), asked + 1);
+    assert_eq!(memory(), ["Owner likes short answers."]);
+}
+
+#[tokio::test]
+async fn only_the_owners_delivered_prompts_count_and_each_once() {
+    let host = Host::new().await;
+    let prompt = |id: &str, extra: Value| {
+        let mut item = json!({"id":id,"kind":"user_message","clientId":id});
+        if let (Some(item), Some(extra)) = (item.as_object_mut(), extra.as_object()) {
+            item.extend(extra.clone());
+        }
+        item
+    };
+    assert_eq!(host.write(1, prompt("a", json!({}))), 1);
+    assert_eq!(host.write(2, prompt("b", json!({"queued":true}))), 0);
+    assert_eq!(host.write(3, prompt("gone", json!({"discarded":true}))), 0);
+    assert_eq!(
+        host.write(4, prompt("sub", json!({"parentItemId":"task"}))),
+        0
+    );
+    assert_eq!(host.write(5, prompt("other", json!({"from":"parent"}))), 0);
+    let replayed = json!({"id":"old","kind":"user_message"});
+    assert_eq!(host.write(6, replayed), 0);
+    let reply = json!({"id":"r","kind":"agent_message","text":"\"user_message\""});
+    assert_eq!(host.write(7, reply), 0);
+    assert_eq!(host.write(8, prompt("b", json!({"queued":false}))), 2);
+    assert_eq!(host.write(9, prompt("b", json!({}))), 0);
+    assert_eq!(host.write(10, prompt("c", json!({}))), 3);
+}
+
+#[tokio::test]
+async fn a_run_is_on_the_list_the_hosts_exit_kills() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("pid");
+    let mut command = Command::new("/bin/sh");
+    command.args(["-c", &format!("echo $$ > {}; sleep 0.5", file.display())]);
+    let running = tokio::spawn(run(command, Duration::from_secs(10)));
+    let group = loop {
+        let pid = std::fs::read_to_string(&file).unwrap_or_default();
+        if let Ok(pid) = pid.trim().parse() {
+            break pid;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    };
+    assert!(crate::acp_stdio::is_listed(group));
+    running.await.unwrap().unwrap();
+    assert!(!crate::acp_stdio::is_listed(group));
 }

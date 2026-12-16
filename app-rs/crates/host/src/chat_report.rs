@@ -16,9 +16,6 @@ use crate::{
 /// `MAX_PREVIEW_LENGTH`: how much of a reply a notification shows.
 const PREVIEW: usize = 4000;
 
-/// `REVIEW_EVERY_TURNS`: how often a chat is read for the owner's memory (D-89).
-const REVIEW_EVERY: usize = 10;
-
 pub(crate) struct Report {
     pub(crate) bridge: Bridge,
     pub(crate) reviewer: Reviewer,
@@ -28,8 +25,6 @@ pub(crate) struct Report {
     pub(crate) queued: HashSet<String>,
     /// The chat, which writes the notice of a memory review. Weak, so a closed chat still ends.
     pub(crate) commands: mpsc::WeakSender<Work>,
-    /// Prompts delivered since the chat opened, as Node's `createTurnCounter` counts them.
-    pub(crate) turns: usize,
 }
 
 impl Report {
@@ -77,8 +72,9 @@ impl Report {
                 } else {
                     self.queued.remove(id)
                 };
-                if self.review_is_due(item) {
-                    self.review(event["turnId"].as_str().unwrap_or_default());
+                // The owner's own prompt, delivered: a sub-agent's has no client ID.
+                if item["clientId"].is_string() && item["queued"] != true {
+                    self.review(envelope, id);
                 }
                 changed.then(|| queue_marker(id))
             }
@@ -89,21 +85,17 @@ impl Report {
         }
     }
 
-    /// Counts a delivered prompt; every tenth has the chat reviewed.
-    fn review_is_due(&mut self, prompt: &Value) -> bool {
-        if prompt["queued"] == true || prompt["discarded"] == true {
-            return false;
-        }
-        self.turns += 1;
-        self.turns.is_multiple_of(REVIEW_EVERY)
-    }
-
     /// Runs beside the chat: a review takes up to 90 seconds.
-    fn review(&self, turn: &str) {
+    fn review(&self, envelope: &Value, prompt: &str) {
         let (reviewer, commands) = (self.reviewer.clone(), self.commands.clone());
-        let (session, turn) = (self.session.clone(), turn.to_owned());
+        let (session, prompt) = (self.session.clone(), prompt.to_owned());
+        let turn = envelope["event"]["turnId"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned();
+        let seq = envelope["cursor"]["seq"].as_i64().unwrap_or_default();
         tokio::spawn(async move {
-            match reviewer.review(&session).await {
+            match reviewer.prompted(&session, &prompt, seq).await {
                 Ok(0) => {}
                 Ok(updates) => {
                     if let Some(chat) = commands.upgrade() {
@@ -196,7 +188,6 @@ mod tests {
             workspace: "w1".into(),
             queued,
             commands: mpsc::channel(1).0.downgrade(),
-            turns: 0,
         }
     }
 
@@ -261,17 +252,5 @@ mod tests {
             sent[5]["envelope"]["event"]["session"],
             json!({"status":"idle","harness":"agy-acp"})
         );
-    }
-
-    #[test]
-    fn every_tenth_delivered_prompt_has_the_chat_reviewed() {
-        let mut report = report("http://127.0.0.1:9", HashSet::new());
-        // A prompt that waited counts once, when it is delivered; a removed one never does.
-        assert!(!report.review_is_due(&json!({"queued":true})));
-        assert!(!report.review_is_due(&json!({"discarded":true})));
-        let due: Vec<usize> = (1..=20)
-            .filter(|_| report.review_is_due(&json!({"kind":"user_message"})))
-            .collect();
-        assert_eq!(due, [10, 20]);
     }
 }
