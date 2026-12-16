@@ -4384,7 +4384,7 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
 }
 
 /// A stopped chat Node made goes on in Rust with its history once a pane opens it again. Node
-/// keeps it while it runs there, or when this host cannot tell or cannot open it.
+/// keeps it unless it says twice that it lets go, and when this host cannot open it.
 #[tokio::test]
 async fn a_stopped_node_chat_goes_on_in_rust() {
     use organon_next_host::front_door::router_with_native_chat;
@@ -4395,18 +4395,19 @@ async fn a_stopped_node_chat_goes_on_in_rust() {
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
     let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
-    for (id, at) in [("node-old", 10), ("node-chat", 20)] {
+    // Node left the older one as running when it closed it, and a background task on the other.
+    for (id, status, closed, at) in [("node-old", "running", 5, 10), ("node-chat", "idle", 0, 20)] {
         chat.execute(
             "insert into chat_sessions_local
                 (session_id, scope_id, harness, harness_session_id, epoch, status, title, updated_at, closed_at)
-             values (?1, 'fixture', 'agy-acp', 'native', ?1, 'idle', 'Old chat', ?2, 0)",
-            rusqlite::params![id, at],
+             values (?1, 'fixture', 'agy-acp', 'native', ?1, ?2, 'Old chat', ?3, ?4)",
+            rusqlite::params![id, status, at, closed],
         )
         .unwrap();
         for (seq, event) in [
-            json!({"type":"session","session":{"status":"idle","harness":"agy-acp","harnessSessionId":"native","modeId":"plan"}}),
+            json!({"type":"session","session":{"status":"idle","harness":"agy-acp","harnessSessionId":"native","modeId":"plan","awaitingBackground":true,"backgroundTasks":[{"id":"b"}]}}),
             json!({"type":"turn","turn":{"id":"t","status":"completed","startedAtMs":1,"completedAtMs":2}}),
-            json!({"type":"item","turnId":"t","item":{"id":"i","kind":"assistant_message","text":format!("said in {id}"),"startedAtMs":1,"completedAtMs":2}}),
+            json!({"type":"item","turnId":"t","item":{"id":"i","kind":"agent_message","text":format!("said in {id}"),"startedAtMs":1,"completedAtMs":2}}),
         ]
         .iter()
         .enumerate()
@@ -4418,17 +4419,24 @@ async fn a_stopped_node_chat_goes_on_in_rust() {
             .unwrap();
         }
     }
-    let live = Arc::new(Mutex::new(None::<Value>));
-    let answer = live.clone();
+    // What Node answers, in order; nothing left means it does not answer.
+    let answers = Arc::new(Mutex::new(Vec::<bool>::new()));
+    let asked = Arc::new(Mutex::new(Value::Null));
+    let (answering, hears) = (answers.clone(), asked.clone());
     let original = spawn(
         Router::new()
             .route(
-                "/front-door/chat-live",
-                get(move || {
-                    let live = answer.lock().unwrap().clone();
+                "/front-door/chat-release",
+                axum::routing::post(move |body: String| {
+                    *hears.lock().unwrap() = serde_json::from_str(&body).unwrap();
+                    let mut answers = answering.lock().unwrap();
+                    let answer = (!answers.is_empty()).then(|| answers.remove(0));
                     async move {
-                        match live {
-                            Some(live) => axum::Json(live).into_response(),
+                        match answer {
+                            Some(released) => {
+                                axum::Json(json!({"result":{"data":{"released":released}}}))
+                                    .into_response()
+                            }
                             None => StatusCode::NOT_FOUND.into_response(),
                         }
                     }
@@ -4457,7 +4465,7 @@ async fn a_stopped_node_chat_goes_on_in_rust() {
             .bearer_auth("s3cret")
             .header("content-type", "application/json")
             .body(
-                json!({"harness":"agy-acp","workspaceId":"fixture",
+                json!({"harness":"agy-acp","workspaceId":"fixture","terminalId":"terminal-1",
                     "commandId":format!("{n:08}-1234-4234-8234-123456789abc"),
                     "resume":{"harnessSessionId":"native","replacesSessionId":"node-chat"}})
                 .to_string(),
@@ -4478,19 +4486,28 @@ async fn a_stopped_node_chat_goes_on_in_rust() {
     };
 
     std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    let left = || answers.lock().unwrap().len();
     assert_eq!(open(1).await.0, StatusCode::IM_A_TEAPOT, "Node did not say");
-    *live.lock().unwrap() = Some(json!({"node-old":null}));
+    assert_eq!(
+        *asked.lock().unwrap(),
+        json!({"scopeId":"fixture","harness":"agy-acp","harnessSessionId":"native","terminalId":"terminal-1"})
+    );
+    *answers.lock().unwrap() = vec![false];
     assert_eq!(open(2).await.0, StatusCode::IM_A_TEAPOT, "Node runs it");
     assert!(!cwd.join("child-log").exists());
-    *live.lock().unwrap() = Some(json!({}));
     for (n, mode) in [(3, "broken"), (4, "lost")] {
+        *answers.lock().unwrap() = vec![true, true];
         std::fs::write(cwd.join("load-mode"), mode).unwrap();
         assert_eq!(open(n).await.0, StatusCode::IM_A_TEAPOT, "{mode}");
     }
-    assert_eq!(still_open(), 2);
-
     std::fs::write(cwd.join("load-mode"), "ok").unwrap();
-    let (status, body) = open(5).await;
+    *answers.lock().unwrap() = vec![true, true, false];
+    let (status, _) = open(5).await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT, "Node started it meanwhile");
+    assert_eq!((left(), still_open()), (0, 1));
+
+    *answers.lock().unwrap() = vec![true, true, true];
+    let (status, body) = open(6).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let id = serde_json::from_str::<Value>(&body).unwrap()["result"]["data"]["sessionId"]
         .as_str()
@@ -4509,10 +4526,22 @@ async fn a_stopped_node_chat_goes_on_in_rust() {
     assert_eq!(title, "Old chat");
     assert!(history.contains("said in node-chat"), "{history}");
     assert!(!history.contains("replayed"), "{history}");
+    let settled: String = chat
+        .query_row(
+            "select event_json from chat_journal where session_id = ?1
+              and json_extract(event_json, '$.session.awaitingBackground') is not null
+              order by seq desc limit 1",
+            [&id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let settled: Value = serde_json::from_str(&settled).unwrap();
+    assert_eq!(settled["session"]["awaitingBackground"], false);
+    assert_eq!(settled["session"]["backgroundTasks"], json!([]));
     let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
     assert!(log.contains(r#""value":"plan""#), "{log}");
     // Opened once more, it is the same Rust chat.
-    assert!(open(6).await.1.contains(&id));
+    assert!(open(7).await.1.contains(&id));
 }
 
 /// A chat a restart cut off is offered at launch and goes on from there, queue and all, and a

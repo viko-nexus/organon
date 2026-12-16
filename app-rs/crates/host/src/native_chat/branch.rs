@@ -69,7 +69,6 @@ impl NativeChat {
             native_id,
             replaces: None,
             default_account: false,
-            node_live: None,
         });
         let (chat, _) = self
             .open_branch(history, command, start, title, true)
@@ -112,7 +111,6 @@ impl NativeChat {
             native_id,
             replaces: None,
             default_account: false,
-            node_live: None,
         });
         let (chat, remembers) = self
             .open_branch(before.events, command, start, title, false)

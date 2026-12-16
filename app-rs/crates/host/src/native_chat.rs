@@ -864,8 +864,6 @@ pub(crate) struct Resume {
     replaces: Option<String>,
     /// A person picked the login, which is now the default: the chat drops its own and its way back.
     default_account: bool,
-    /// The chats Node runs now, once the front door has asked. Unknown leaves Node's chats there.
-    node_live: Option<HashSet<String>>,
 }
 
 impl Resume {
@@ -888,29 +886,7 @@ impl Resume {
                 None => false,
                 Some(value) => value.as_bool()?,
             },
-            node_live: None,
         })
-    }
-}
-
-impl Start {
-    /// Whether this opens a chat that may still be Node's.
-    pub(crate) fn may_take_over(&self) -> bool {
-        let replaces = |resume: &Resume| {
-            resume
-                .replaces
-                .as_deref()
-                .map(crate::chat_journal::rust_owned)
-        };
-        self.resume
-            .as_ref()
-            .is_some_and(|resume| replaces(resume) != Some(true))
-    }
-
-    pub(crate) fn node_runs(&mut self, live: Option<HashSet<String>>) {
-        if let Some(resume) = &mut self.resume {
-            resume.node_live = live;
-        }
     }
 }
 
@@ -1307,14 +1283,10 @@ impl NativeChat {
         result
     }
 
-    /// The stopped Node chats on the agent session `start` opens, when this host takes them over:
-    /// its agent's new chats run here, and Node runs none of them. Empty leaves the chat to Node.
+    /// Node's chats on the agent session `start` opens, when this host takes them over: its agent's
+    /// new chats run here, and Node lets go of them. Empty leaves the chat to Node.
     async fn stopped_in_node(&self, start: &Start) -> Result<Vec<ChatSessionRow>> {
-        let Some((resume, node_live)) = start
-            .resume
-            .as_ref()
-            .and_then(|resume| Some((resume, resume.node_live.as_ref()?)))
-        else {
+        let Some(resume) = &start.resume else {
             return Ok(Vec::new());
         };
         if !self.serves(&json!(start.harness), false) {
@@ -1329,16 +1301,27 @@ impl NativeChat {
             journal.any_on_agent_session(&scope, &harness, &native_id)
         })
         .await?;
-        // A dead agent's chat stays listed as live until Node opens it again.
-        let node_has = |row: &ChatSessionRow| {
-            !matches!(row.status.as_str(), "idle" | "dead")
-                || row.status != "dead" && node_live.contains(&row.session_id)
-        };
-        Ok(if rows.iter().any(node_has) {
-            Vec::new()
-        } else {
+        Ok(if !rows.is_empty() && self.node_lets_go(start).await {
             rows
+        } else {
+            Vec::new()
         })
+    }
+
+    /// Whether Node runs no agent on the agent session `start` opens and holds no prompts for it.
+    /// Only Node knows: a chat it is starting has no agent session on its row yet. No answer is a no.
+    async fn node_lets_go(&self, start: &Start) -> bool {
+        let (Some(bridge), Some(resume)) = (&self.bridge, &start.resume) else {
+            return false;
+        };
+        let chat = json!({
+            "scopeId":start.workspace,"harness":start.harness,
+            "harnessSessionId":resume.native_id,"terminalId":start.terminal_id
+        });
+        bridge
+            .call("/front-door/chat-release", &chat, Duration::from_secs(2))
+            .await
+            .is_ok_and(|answer| answer["released"] == true)
     }
 
     /// Opens a stopped chat's agent session again, as Node's `createSession` with `resume`: a Rust
@@ -1425,8 +1408,8 @@ impl NativeChat {
             epoch: source.epoch.clone(),
         };
         let (session, state) = write(self.db.clone(), move |journal| {
-            // A chat whose turn could not be written as finished has no agent any more. Node
-            // settles its own.
+            // A chat whose turn could not be written as finished has no agent any more. Node's
+            // row is left as it is; its copy is settled below.
             if !from_node {
                 journal.settle_one(&session.id, now())?;
             }
@@ -1466,17 +1449,32 @@ impl NativeChat {
             }
             launched => launched?,
         };
-        if from_node && launched.lost {
-            // Node may still find the conversation; here the chat would go on without it.
+        // Node may still find a lost conversation; here the chat would go on without it. And the
+        // agent took a while to open, in which a message may have started Node's.
+        if from_node && (launched.lost || !self.node_lets_go(&start).await) {
             return Ok(None);
         }
         let (command_id, id) = (command_id.to_owned(), agent_id.clone());
-        let (session, queue, launched) = write(self.db.clone(), move |journal| {
-            journal
-                .resume_ready(&session, &command_id, now(), &id, &launched)
-                .map(|(session, queue)| (session, queue, launched))
+        let opened = write(self.db.clone(), move |journal| {
+            let (session, queue) =
+                journal.resume_ready(&session, &command_id, now(), &id, &launched)?;
+            if from_node {
+                // Node leaves the background tasks of a stopped chat on it, and what a crash cut
+                // off as running. The chat is open either way, so this failing is not its end.
+                if let Err(error) = journal.settle_one(&session.id, now()) {
+                    eprintln!("[native-chat] a chat taken over was not settled: {error:#}");
+                }
+            }
+            Ok((session, queue, launched))
         })
-        .await?;
+        .await;
+        let (session, queue, launched) = match opened {
+            Err(error) if from_node => {
+                eprintln!("[native-chat] Node keeps a chat of its own: {error:#}");
+                return Ok(None);
+            }
+            opened => opened?,
+        };
         let prompts = Prompts {
             paused: !queue.is_empty(),
             queue,

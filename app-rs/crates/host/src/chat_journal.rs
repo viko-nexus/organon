@@ -630,6 +630,8 @@ impl ChatJournal {
             ),
             epoch: js::random_uuid().context("could not mint journal epoch")?,
         };
+        // Node can leave the row of a chat it stopped as running, and says itself what it runs.
+        let from_node = !rust_owned(&source.id);
         let tx = self
             .0
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -648,8 +650,8 @@ impl ChatJournal {
                  select ?1, scope_id, harness, ?2, 'idle', ?3, null, ?4, agent_config_id, agent_profile_id, title
                    from chat_sessions_local
                   where session_id = ?5 and epoch = ?6
-                    and status not in ('starting', 'running', 'awaiting_input')",
-                params![session.id, session.epoch, now, native_id, source.id, source.epoch],
+                    and (?7 or status not in ('starting', 'running', 'awaiting_input'))",
+                params![session.id, session.epoch, now, native_id, source.id, source.epoch, from_node],
             )? == 1,
             "The chat to resume is still running or no longer exists"
         );
@@ -668,7 +670,7 @@ impl ChatJournal {
                      and (scope_id, harness, harness_session_id) in
                          (select scope_id, harness, harness_session_id
                             from chat_sessions_local where session_id = ?2))",
-            params![now, source.id, !rust_owned(&source.id)],
+            params![now, source.id, from_node],
         )?;
         let queued = queued_prompts(&tx, &session)?;
         let row =

@@ -585,7 +585,9 @@ mid-turn.
        the others went on from chats made before, which stayed in Node.
    - [ ] A live turn on the owner's 9Router.
    - [x] A stopped chat Node made goes on in Rust when a pane opens it, 2026-12-16 ([#356](https://github.com/viko-nexus/organon/pull/356), D-105).
-     Node keeps it while it runs there, and when Rust cannot open it. Covered by a fixture test.
+     Node keeps it while it runs there, while prompts a restart cut off wait in it, and when Rust
+     cannot open it. Covered by a fixture test. The independent review found two ways to lose
+     prompts or start two agents on one conversation right after a restart; both fixed before merge.
    - [ ] The same with a real Claude chat of the owner, in the installed app.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource

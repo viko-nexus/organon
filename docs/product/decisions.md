@@ -2114,9 +2114,11 @@ can go:
   switch. The alternative was to leave those chats readable only. This replaces D-102's "each chat
   keeps the host that created it" for Node's chats; a Rust chat still never goes back to Node.
 
-How it takes one over: only a chat Node is not running, with its history copied and Node's copy
-closed in one transaction, so two hosts never drive one agent session. When Node cannot be asked,
-the agent cannot open the conversation, or eight Rust chats already run, Node opens it as before.
+How it takes one over: Rust asks Node before it opens the agent session and again just before it
+keeps it. Node says no while it runs or starts an agent on that chat, and while a turn or prompts a
+restart cut off wait for the owner's answer. The history is copied and Node's copy closed in one
+transaction, so two hosts never drive one agent session. When Node does not answer, the agent
+cannot open the conversation, or eight Rust chats already run, Node opens the chat as before.
 
 Evidence: the owner in chat on 2026-12-16 ("ya, nyalakan 9Router, chat lama dilanjutkan oleh
 Rust") and [#356](https://github.com/viko-nexus/organon/pull/356).
