@@ -602,6 +602,11 @@ mid-turn.
      - The independent review found that a chat reopened under another account went back to the old
        one at its next reopen; fixed before merge, with the gaps in closing above.
    - [ ] A real `organon sessions create` and an automation run, in the installed app.
+   - [x] A conversation the agent had outside Organon opens in Rust, 2026-12-16 ([#358](https://github.com/viko-nexus/organon/pull/358)), from the
+     chat history picker and `organon sessions import`. What the agent replays as it opens it becomes
+     the chat's history: a turn for each message of the person. Node still opens it when Rust cannot.
+     Images in old messages and the steps inside a sub-agent are not shown.
+   - [ ] A real import, in the installed app.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -618,7 +623,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Runs OpenCode chats | The owner's yes for the switch; verified live in step 3 |
 | Runs Pi chats | `pi` installed on this Mac, then a live check |
 | Runs Gemini CLI chats | Deferred in step 3 |
-| Opens a provider conversation no chat here holds (`sessions import`) | To build: Rust opens it, as it reopens its own |
+| Lists the conversations an agent had outside Organon, for the history picker (`discoverSessions`) | To build in Rust |
 | Answers `sessions.get`, `read`, `list`, `resume` and `panes.newTab`, for Rust chats too since [#357](https://github.com/viko-nexus/organon/pull/357) | To build in Rust; today from the `chat.db` both hosts share |
 | Opens chats it made before the switch | Rust takes over Claude's ([#356](https://github.com/viko-nexus/organon/pull/356)); the others follow with their agent's name on the switch |
 | Sidebar status and notifications, turn snapshots and Undo, memory review, for Rust chats too | To build in Rust; today over the front-door bridge |

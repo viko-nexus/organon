@@ -4668,6 +4668,77 @@ async fn host_service_creates_start_here() {
     assert_eq!(status, StatusCode::OK, "it stays on that account: {later}");
 }
 
+/// A conversation the agent had outside Organon opens with its history when Node lets it go.
+#[tokio::test]
+async fn a_conversation_from_outside_opens_with_its_history() {
+    use organon_next_host::front_door::router_with_native_chat;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let released = std::sync::Arc::new(AtomicBool::new(false));
+    let says = released.clone();
+    let original = spawn(Router::new().fallback(move || {
+        let released = says.load(Ordering::Relaxed);
+        async move { axum::Json(json!({"result":{"data":{"released":released}}})) }
+    }))
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), RESUMABLE_AGENT.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let import = async |n: u32| {
+        let input = json!({"harness":"agy-acp","workspaceId":"fixture","terminalId":"t",
+            "commandId":format!("{n:08}-1234-4234-8234-123456789abc"),
+            "resume":{"harnessSessionId":"native"}});
+        let response = client
+            .post(format!("http://{host}/next/chats/create"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        serde_json::from_str::<Value>(&response.text().await.unwrap()).unwrap()
+    };
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    assert_eq!(import(1).await, Value::Null, "Node runs it");
+    assert!(!cwd.join("child-log").exists());
+    released.store(true, Ordering::Relaxed);
+    for (n, mode) in [(2, "broken"), (3, "lost")] {
+        std::fs::write(cwd.join("load-mode"), mode).unwrap();
+        assert_eq!(import(n).await, Value::Null, "{mode}");
+    }
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    let chat = import(4).await;
+    let id = chat["sessionId"].as_str().unwrap();
+    assert!(id.starts_with("rust:"), "{chat}");
+    let said: String = rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .query_row(
+            "select json_extract(event_json, '$.item.text') from chat_journal
+              where session_id = ?1 and json_extract(event_json, '$.type') = 'item'",
+            [id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(said, "replayed".repeat(60));
+    assert_eq!(import(5).await, chat, "it is the same chat from now on");
+}
+
 /// A chat a restart cut off is offered at launch and goes on from there, queue and all, and a
 /// message to a chat whose agent stopped starts the agent again.
 #[tokio::test]
