@@ -42,6 +42,7 @@ import { buildChatAgentEnv, chatSelectionScope } from "./agentEnv";
 import type { ChatAgentBridge } from "./chatAgentBridge";
 import { type ClosedMidTurnChat, createClosedMidTurn } from "./closedMidTurn";
 import { createGitCheckpoints } from "./gitCheckpoints";
+import { releasesChat, type StoppedChat } from "./releasesChat";
 import { createAttachmentResolver } from "./resolveAttachment";
 import { createResolveCwd } from "./resolveCwd";
 import {
@@ -142,6 +143,8 @@ export type ChatV3Mount = {
 	checkpoints: ChatCheckpoints;
 	/** The runtime, without creating chat.db on a host that has never had a chat. */
 	existingRuntime(): ChatRuntime | null;
+	/** Whether the Rust host may take over a chat this host made. */
+	releasesChat(chat: StoppedChat): boolean;
 	closeScope(scopeId: string): Promise<void>;
 	recordUnfinished(): void;
 	resumeAfterUpdate(): void;
@@ -257,6 +260,8 @@ export function createChatV3Mount(options: {
 			(existsSync(join(dirname(options.dbPath), CHAT_DB_FILENAME))
 				? runtime()
 				: null),
+		releasesChat: (chat) =>
+			releasesChat(chat, built?.live.list() ?? [], closedChats.pending()),
 		closeScope: async (scopeId) => {
 			await built?.commands.closeScope(scopeId);
 		},

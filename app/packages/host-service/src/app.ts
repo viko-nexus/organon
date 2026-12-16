@@ -22,6 +22,7 @@ import {
 	registerChatV3Routes,
 	scheduleChatRetention,
 	scheduleUnwatchedAgentStop,
+	stoppedChatSchema,
 } from "./chat-v3";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
@@ -483,6 +484,16 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				]),
 			),
 		);
+	});
+	app.post("/front-door/chat-release", async (c) => {
+		if (!(await providers.hostAuth.validate(c.req.raw))) {
+			return c.json({ error: "Unauthorized" }, 401);
+		}
+		const chat = stoppedChatSchema.safeParse(await c.req.json());
+		if (!chat.success) return c.json({ error: "Invalid chat" }, 400);
+		return c.json({
+			result: { data: { released: chatV3.releasesChat(chat.data) } },
+		});
 	});
 	registerFrontDoorBridge({
 		app,

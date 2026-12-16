@@ -46,6 +46,31 @@ describe("websocket route auth", () => {
 		expect(await allowed.json()).toEqual({});
 	});
 
+	test("the Rust host asks for a stopped chat with bearer auth", async () => {
+		const url = "http://host-service.test/front-door/chat-release";
+		const ask = (chat: object, token: string) =>
+			host.fetch(url, {
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(chat),
+			});
+		const chat = {
+			scopeId: "workspace-1",
+			harness: "claude-acp",
+			harnessSessionId: "agent-1",
+			terminalId: null,
+		};
+		expect((await ask(chat, "wrong")).status).toBe(401);
+		expect((await ask({}, host.psk)).status).toBe(400);
+		const allowed = await ask(chat, host.psk);
+		expect(await allowed.json()).toEqual({
+			result: { data: { released: true } },
+		});
+	});
+
 	test("/terminal/* rejects requests without auth", async () => {
 		const res = await host.fetch(
 			"http://host-service.test/terminal/some-id?workspaceId=ws-1",

@@ -2,8 +2,8 @@
 
 **Status (2026-12-16):** the Rust host can run Antigravity, OpenCode, Claude, Codex and Pi chats:
 create, prompt, queue, approvals, resume, attachments and retention. Which agents'
-new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 13:10 WITA it names
-`claude`, so **new Claude chats run in Rust; every other chat still runs in Node**.
+new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 it names
+`claude` and `9router`, so **Claude chats run in Rust; every other chat still runs in Node**.
 
 | Step | State |
 |---|---|
@@ -13,7 +13,7 @@ new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 13:10 
 | 5 Usage limits and handoffs | Built, host-run move included ([#350](https://github.com/viko-nexus/organon/pull/350)), installed 2026-12-16; the live checks are open |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); one box open: Antigravity resume, live |
 | 6a Agents and roles in chats | Built 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)); verified in a test app with the real Claude; installed 2026-12-16 18:00 WITA |
-| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352), [#353](https://github.com/viko-nexus/organon/pull/353)), both installed 2026-12-16 19:45 WITA with the switch still on `claude` only; [what still needs it](#what-still-needs-chat-v3) |
+| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352), [#353](https://github.com/viko-nexus/organon/pull/353)), both installed 2026-12-16 19:45 WITA; `9router` on the switch since 19:59; Node's old chats move over ([#356](https://github.com/viko-nexus/organon/pull/356)); [what still needs it](#what-still-needs-chat-v3) |
 
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
@@ -578,10 +578,17 @@ mid-turn.
      - Checked in a test app with the real Claude CLI against a stand-in gateway: its models, the
        picked model and the configured token reached it, and the turn finished.
      - Not checked live: the owner's 9Router with its accounts, and a custom provider's Keychain key.
-   - [ ] `9router` on the switch: the owner's yes, then a live turn on the owner's 9Router.
-     - Why it matters: by 19:12 WITA on 2026-12-16, six hours after Claude went on the switch, the
+   - [x] `9router` on the switch, 2026-12-16 19:59 WITA, with the owner's yes
+     ([D-105](../product/decisions.md#d-105--2026-12-16--rust-takes-over-the-chats-node-made-9router-goes-on)).
+     - Why it matters: by 19:12 WITA that day, six hours after Claude went on the switch, the
        installed app had run no Rust chat. The day's new Claude conversations were on 9Router, and
-       the others went on from chats made before, which stay in Node.
+       the others went on from chats made before, which stayed in Node.
+   - [ ] A live turn on the owner's 9Router.
+   - [x] A stopped chat Node made goes on in Rust when a pane opens it, 2026-12-16 ([#356](https://github.com/viko-nexus/organon/pull/356), D-105).
+     Node keeps it while it runs there, while prompts a restart cut off wait in it, and when Rust
+     cannot open it. Covered by a fixture test. The independent review found two ways to lose
+     prompts or start two agents on one conversation right after a restart; both fixed before merge.
+   - [ ] The same with a real Claude chat of the owner, in the installed app.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -594,13 +601,13 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 |---|---|
 | Runs new Antigravity chats | Live check after 2026-12-19 12:33 WITA, then its name on the switch |
 | Runs new Codex chats | Live check after 2026-12-22 01:52 WITA, then the owner's yes for the switch |
-| Runs Claude chats on 9Router and other gateways | Built ([#353](https://github.com/viko-nexus/organon/pull/353)); the owner's yes for `9router` on the switch |
+| Runs Claude chats on 9Router and other gateways | On the switch since 2026-12-16 ([#353](https://github.com/viko-nexus/organon/pull/353)); a live turn on the owner's 9Router |
 | Runs OpenCode chats | The owner's yes for the switch; verified live in step 3 |
 | Runs Pi chats | `pi` installed on this Mac, then a live check |
 | Runs Gemini CLI chats | Deferred in step 3 |
 | Creates the chats host-service starts itself: `sessions.create` (CLI), `agents.run` (automations) | To build: send those creates through the front door |
 | Answers `sessions.get`, `sessions.read` and `sessions.resume`, which refuse a Rust chat | To build in Rust |
-| Opens chats it made before the switch, which is most of the owner's Claude work today | To decide: Rust takes them over, or they stay readable only |
+| Opens chats it made before the switch | Rust takes over Claude's ([#356](https://github.com/viko-nexus/organon/pull/356)); the others follow with their agent's name on the switch |
 | Sidebar status and notifications, turn snapshots and Undo, memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
 | Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
 

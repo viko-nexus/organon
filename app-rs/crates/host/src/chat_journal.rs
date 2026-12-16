@@ -488,6 +488,18 @@ impl ChatJournal {
         harness: &str,
         native_id: &str,
     ) -> Result<Vec<chat_db::ChatSessionRow>> {
+        let mut rows = self.any_on_agent_session(scope, harness, native_id)?;
+        rows.retain(|row| rust_owned(&row.session_id));
+        Ok(rows)
+    }
+
+    /// The same for the chats of both hosts: the open ones first, then the newest.
+    pub(crate) fn any_on_agent_session(
+        &self,
+        scope: &str,
+        harness: &str,
+        native_id: &str,
+    ) -> Result<Vec<chat_db::ChatSessionRow>> {
         let ids: Vec<String> = self
             .0
             .prepare(
@@ -498,7 +510,6 @@ impl ChatJournal {
             .query_map([scope, harness, native_id], |row| row.get(0))?
             .collect::<rusqlite::Result<_>>()?;
         ids.iter()
-            .filter(|id| rust_owned(id))
             .filter_map(|id| chat_db::read_session_row(&self.0, id).transpose())
             .map(|row| Ok(row?))
             .collect()
@@ -597,7 +608,8 @@ impl ChatJournal {
 
     /// The chat that carries on `source` once its agent session is open again. Node gives it a
     /// new ID and replays the agent's history into it; here the journal itself is copied, which
-    /// also keeps approvals, plans and notices. `source` is closed in the same transaction.
+    /// also keeps approvals, plans and notices. `source` is closed in the same transaction; when
+    /// it was Node's, so is every other Node chat on that agent session, so Node starts none.
     /// Prompts it still had queued wait, paused, until the person resumes them.
     pub(crate) fn resume_ready(
         &mut self,
@@ -608,7 +620,7 @@ impl ChatJournal {
         launched: &crate::native_chat::Launched,
     ) -> Result<(Session, std::collections::VecDeque<QueuedPrompt>)> {
         ensure!(
-            rust_owned(&source.id) && !native_id.is_empty(),
+            !source.id.is_empty() && !native_id.is_empty(),
             "missing session fields"
         );
         let session = Session {
@@ -618,6 +630,8 @@ impl ChatJournal {
             ),
             epoch: js::random_uuid().context("could not mint journal epoch")?,
         };
+        // Node can leave the row of a chat it stopped as running, and says itself what it runs.
+        let from_node = !rust_owned(&source.id);
         let tx = self
             .0
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -636,8 +650,8 @@ impl ChatJournal {
                  select ?1, scope_id, harness, ?2, 'idle', ?3, null, ?4, agent_config_id, agent_profile_id, title
                    from chat_sessions_local
                   where session_id = ?5 and epoch = ?6
-                    and status not in ('starting', 'running', 'awaiting_input')",
-                params![session.id, session.epoch, now, native_id, source.id, source.epoch],
+                    and (?7 or status not in ('starting', 'running', 'awaiting_input'))",
+                params![session.id, session.epoch, now, native_id, source.id, source.epoch, from_node],
             )? == 1,
             "The chat to resume is still running or no longer exists"
         );
@@ -651,8 +665,12 @@ impl ChatJournal {
         tx.execute(
             "update chat_sessions_local
                 set closed_at = case when coalesce(closed_at, 0) = 0 then ?1 else closed_at end
-              where session_id = ?2",
-            params![now, source.id],
+              where session_id = ?2
+                 or (?3 and session_id not like 'rust:%'
+                     and (scope_id, harness, harness_session_id) in
+                         (select scope_id, harness, harness_session_id
+                            from chat_sessions_local where session_id = ?2))",
+            params![now, source.id, from_node],
         )?;
         let queued = queued_prompts(&tx, &session)?;
         let row =
