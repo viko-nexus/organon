@@ -40,9 +40,9 @@ impl Checkpoints {
     }
 
     /// `snapshotted` waits until host-service knows: the desktop asks it for the turn's changes as
-    /// soon as it sees the turn end.
-    pub(crate) async fn turn_settled(&self, turn: &str, snapshotted: bool) {
-        let step = json!({"step":"turnSettled","turnId":turn});
+    /// soon as it sees the turn end. `anchor` finds the turn again after a resume.
+    pub(crate) async fn turn_settled(&self, turn: &str, snapshotted: bool, anchor: Option<Value>) {
+        let step = json!({"step":"turnSettled","turnId":turn,"anchor":anchor});
         if snapshotted {
             self.ask(step).await;
         } else {

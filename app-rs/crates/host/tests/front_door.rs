@@ -464,7 +464,7 @@ read -r closed || true
         serde_json::from_slice(&std::fs::read(cwd.join("child-init")).unwrap()).unwrap();
     assert_eq!(
         init["params"]["clientCapabilities"],
-        json!({"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"elicitation":{"form":{}},"plan":{},"session":{"notices":{}}})
+        json!({"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"elicitation":{"form":{}},"plan":{},"session":{"notices":{},"compaction":{}}})
     );
     let process_cwd = std::fs::read_to_string(cwd.join("child-cwd")).unwrap();
     assert_eq!(process_cwd.strip_suffix('\n'), cwd.to_str());
@@ -1623,6 +1623,7 @@ async fn native_messages_steer_the_running_turn() {
     let script = r#"
 reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$1" "$2"; }
 say() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"agent_message_chunk","messageId":"m-%s","content":{"type":"text","text":"%s"}}}}\n' "$1" "$1"; }
+compaction() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"compaction_update","compactionId":"c","status":"%s"}}}\n' "$1"; }
 while read -r line; do
   id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
   text=$(printf '%s' "$line" | sed 's/.*"text":"\([^"]*\)".*/\1/')
@@ -1631,12 +1632,14 @@ while read -r line; do
     *'"method":"session/new"'*) reply "$id" '{"sessionId":"native","modes":{"currentModeId":"accept-edits","availableModes":[{"id":"accept-edits","name":"Accept edits"}]}}' ;;
     *'"method":"_session/steering"'*) echo "steer $text" >> child-log
       case "$text" in
-        taken) reply "$id" '{"outcome":"injected"}'; say two ;;
+        taken) compaction in_progress; reply "$id" '{"outcome":"injected"}'; say two
+          (while [ ! -e compacted ]; do sleep 0.02; done; echo compacted >> child-log; compaction completed) & ;;
+        own) reply "$turn" '{"stopReason":"end_turn"}'; reply "$id" '{"outcome":"startedNewTurn"}'; say own ;;
         *) while [ ! -e "$text" ]; do sleep 0.02; done; reply "$id" '{"outcome":"promptRequired"}' ;;
       esac ;;
     *'"method":"session/cancel"'*) echo cancel >> child-log; reply "$turn" '{"stopReason":"cancelled"}' ;;
     *'"method":"session/prompt"'*) echo "prompt $text" >> child-log
-      case "$text" in first) turn=$id; say one ;; *) reply "$id" '{"stopReason":"end_turn"}' ;; esac ;;
+      case "$text" in first|again) turn=$id; say one ;; *) reply "$id" '{"stopReason":"end_turn"}' ;; esac ;;
   esac
 done
 "#;
@@ -1710,8 +1713,22 @@ done
     assert_eq!(prompt(3, "taken", Some(&turn)).await, taken, "sent twice");
     until("the first words end at the message", &|e| spoken(e, "one")).await;
 
-    // Not taken while `later` already waits: it goes ahead of it.
+    // A message would abort the running compaction, so it waits for it.
+    until("the compaction shows", &|e| {
+        e.iter().any(|e| {
+            e["item"]["noticeKind"] == "compaction" && e["item"]["completedAtMs"].is_null()
+        })
+    })
+    .await;
     assert_eq!(prompt(4, "refused", Some(&turn)).await["queued"], false);
+    std::fs::write(cwd.join("compacted"), "").unwrap();
+    let offered = || std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    until("the message is offered", &|_| {
+        offered().contains("steer refused")
+    })
+    .await;
+
+    // Not taken while `later` already waits: it goes ahead of it.
     let later = prompt(5, "later", None).await;
     assert_eq!(later["queued"], true);
     std::fs::write(cwd.join("refused"), "").unwrap();
@@ -1728,24 +1745,43 @@ done
         json!({"sessionId":id,"commandId":command(6),"itemId":later["itemId"]}),
     )
     .await;
-    until("every prompt ran", &|e| {
-        e.iter()
-            .filter(|e| e["turn"]["status"] == "completed")
-            .count()
-            == 2
-    })
-    .await;
+    let completed = |count: usize| {
+        move |e: &[Value]| {
+            e.iter()
+                .filter(|e| e["turn"]["status"] == "completed")
+                .count()
+                == count
+        }
+    };
+    until("every prompt ran", &completed(2)).await;
+
+    // The turn ends as the message arrives, and the agent runs it as a turn it does not report.
+    prompt(7, "again", None).await;
+    let again = events()
+        .iter()
+        .rfind(|e| e["turn"]["status"] == "running")
+        .unwrap()["turn"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    prompt(8, "own", Some(&again)).await;
+    until("the message runs as its own turn", &completed(4)).await;
     let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
     assert_eq!(
         log.lines().collect::<Vec<_>>(),
         [
             "prompt first",
             "steer taken",
+            "compacted",
             "steer refused",
             "steer later",
             "cancel",
             "prompt later",
-            "prompt refused"
+            "prompt refused",
+            "prompt again",
+            "steer own",
+            "cancel",
+            "prompt own"
         ]
     );
     let events = events();
@@ -1765,6 +1801,8 @@ done
     assert!(at("refused")["item"].get("queued").is_none());
     let two = events.iter().find(|e| e["item"]["text"] == "two").unwrap();
     assert_eq!(two["item"]["agentMessageId"], "m-two");
+    assert_ne!(at("own")["turnId"], again);
+    assert!(!spoken(&events, "own"), "shown under the wrong turn");
 }
 
 /// host-service snapshots the worktree around a Rust turn that asks for it, hears of every turn, and
@@ -1787,7 +1825,14 @@ async fn native_turns_are_snapshotted_by_the_original() {
                     let message = &body["messages"][0];
                     if message["kind"] == "checkpoint" {
                         assert_eq!(message["workspaceId"], "fixture");
-                        steps.lock().unwrap().push(message["checkpoint"].clone());
+                        let captures = {
+                            let mut steps = steps.lock().unwrap();
+                            steps.push(message["checkpoint"].clone());
+                            steps.iter().filter(|s| s["step"] == "capture").count()
+                        };
+                        if captures == 2 {
+                            std::future::pending::<()>().await;
+                        }
                     }
                     axum::Json(json!({"applied":1,"missing":[],"snapshot":"abc"}))
                 }),
@@ -1815,7 +1860,9 @@ while read -r line; do
   case "$line" in
     *'"method":"initialize"'*) r='{"protocolVersion":1}' ;;
     *'"method":"session/new"'*) r='{"sessionId":"native","modes":{"currentModeId":"accept-edits","availableModes":[{"id":"accept-edits","name":"Accept edits"}]}}' ;;
-    *) r='{"stopReason":"end_turn"}' ;;
+    *'"method":"session/cancel"'*) echo cancel >> child-log; continue ;;
+    *) echo prompt >> child-log; r='{"stopReason":"end_turn"}'
+      printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"tool_call","toolCallId":"call","title":"Edit","kind":"edit","status":"completed"}}}\n' ;;
   esac
   printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$r"
 done
@@ -1870,6 +1917,39 @@ done
     assert_eq!(steps[1]["before"], "abc");
     assert_eq!(steps[3]["before"], Value::Null);
     assert_eq!(steps[1]["turnId"], steps[2]["turnId"]);
+    assert_eq!(
+        steps[2]["anchor"],
+        json!({"harnessSessionId":"native","itemId":"call"})
+    );
+
+    // Stopped while its snapshot is still being taken, so the agent never sees it.
+    let prompt = json!({"sessionId":id,"commandId":command(5),"clientId":"c","snapshotWorktree":true,
+        "content":[{"type":"text","text":"hi"}]});
+    send("prompt", prompt).await;
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let last_turn = || -> Value {
+        let event: String = chat
+            .query_row(
+                "select event_json from chat_journal where event_json like '%\"type\":\"turn\"%' order by seq desc limit 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        serde_json::from_str::<Value>(&event).unwrap()["turn"].clone()
+    };
+    let turn = last_turn();
+    assert_eq!(turn["status"], "running");
+    let cancel = json!({"sessionId":id,"commandId":command(6),"turnId":turn["id"]});
+    send("cancelTurn", cancel).await;
+    for _ in 0..200 {
+        if last_turn()["status"] == "interrupted" {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(last_turn()["status"], "interrupted");
+    let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    assert_eq!(log, "prompt\nprompt\n");
 
     let undo = json!({"sessionId":id,"workspaceId":"fixture","commandId":command(4),"turnId":"t","paths":["a"]});
     assert_eq!(send("undoTurnFiles", undo).await, "undone by node");

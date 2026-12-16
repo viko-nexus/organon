@@ -66,7 +66,17 @@ const checkpointSchema = z.discriminatedUnion("step", [
 		turnId: id,
 		before: id.nullable(),
 	}),
-	z.object({ step: z.literal("turnSettled"), turnId: id }),
+	z.object({
+		step: z.literal("turnSettled"),
+		turnId: id,
+		/** The turn's first tool call, which finds the turn after a resume. */
+		anchor: z
+			.object({
+				harnessSessionId: z.string().min(1),
+				itemId: z.string().min(1),
+			})
+			.nullish(),
+	}),
 ]);
 
 const messageSchema = z.discriminatedUnion("kind", [
@@ -263,11 +273,13 @@ async function applyCheckpoint(
 			void checkpoints.turnStarted({ ...chat, turnId, before }).catch(failed);
 			return null;
 		}
-		case "turnSettled":
+		case "turnSettled": {
+			const { turnId, anchor } = checkpoint;
 			void checkpoints
-				.turnSettled({ ...chat, turnId: checkpoint.turnId })
+				.turnSettled({ ...chat, turnId, ...(anchor ? { anchor } : {}) })
 				.catch(failed);
 			return null;
+		}
 	}
 }
 

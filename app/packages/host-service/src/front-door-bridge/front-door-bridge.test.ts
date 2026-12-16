@@ -356,7 +356,8 @@ describe("applyBridgeMessages", () => {
 			snapshot: "abc123",
 		});
 		await send({ step: "turnStarted", turnId: "t1", before: "abc123" });
-		expect(await send({ step: "turnSettled", turnId: "t1" })).toEqual({
+		const anchor = { harnessSessionId: "native", itemId: "call" };
+		expect(await send({ step: "turnSettled", turnId: "t1", anchor })).toEqual({
 			applied: 1,
 			missing: [],
 		});
@@ -371,7 +372,7 @@ describe("applyBridgeMessages", () => {
 		expect(calls).toEqual([
 			["capture", chat],
 			["turnStarted", { ...chat, turnId: "t1", before: "abc123" }],
-			["turnSettled", { ...chat, turnId: "t1" }],
+			["turnSettled", { ...chat, turnId: "t1", anchor }],
 		]);
 	});
 
