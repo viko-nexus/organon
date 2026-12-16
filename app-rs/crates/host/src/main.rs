@@ -1,7 +1,9 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use organon_next_host::{NativeAgent, db, front_door, git, host, migrate, procedures, record};
+use organon_next_host::{
+    NativeAgent, acp_stdio, db, front_door, git, host, migrate, procedures, record,
+};
 use serde_json::json;
 
 const USAGE: &str = "usage: organon-next-host [serve | spike | check-refs | record --calls F --out F [--effects F] | replay --cases F [--normalize F] [--effects F]]";
@@ -148,6 +150,7 @@ async fn serve() -> Result<()> {
         stopped().await;
         let _ = stop.send(());
         door.stop_chats().await;
+        acp_stdio::kill_agents();
     });
     axum::serve(listener, app)
         .with_graceful_shutdown(async {
@@ -217,6 +220,7 @@ fn watch_parent(parent: Option<&str>, door: std::sync::Arc<front_door::FrontDoor
             if std::os::unix::process::parent_id() != parent {
                 println!("[front-door] the desktop ({parent}) is gone: exiting");
                 door.stop_chats().await;
+                acp_stdio::kill_agents();
                 std::process::exit(0);
             }
         }

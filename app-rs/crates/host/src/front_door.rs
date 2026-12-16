@@ -937,18 +937,22 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
         None => Vec::new(),
     };
     // Node answers that a chat running here is stopped, and the pane then closes and reopens it.
-    let only_here = calls.iter().any(|call| {
-        call.query
-            .as_ref()
-            .is_some_and(|query| query.asks_if_live(native_live.iter().map(|(id, _)| id.as_str())))
-    });
+    let asks: Vec<bool> = calls
+        .iter()
+        .map(|call| {
+            call.query.as_ref().is_some_and(|query| {
+                query.asks_if_live(native_live.iter().map(|(id, _)| id.as_str()))
+            })
+        })
+        .collect();
+    let only_here = asks.contains(&true);
     let answer = async {
         let mut answers: Vec<Option<Value>> = calls.iter().map(|_| None).collect();
         let (mut here, mut queries, mut elsewhere) = (Vec::new(), Vec::new(), Vec::new());
         for (index, call) in calls.into_iter().enumerate() {
             match call.query {
                 Some(query) => {
-                    here.push(index);
+                    here.push((index, call.path, call.input));
                     queries.push(query);
                 }
                 None => elsewhere.push((index, call.path, call.input)),
@@ -960,10 +964,15 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
         let mut live = door.chat_live().await?;
         live.extend(native_live);
         let read = crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live).await?;
-        door.rust_calls
-            .fetch_add(here.len() as u64, Ordering::Relaxed);
-        for (index, answer) in here.into_iter().zip(read) {
-            answers[index] = Some(answer);
+        for (call, answer) in here.into_iter().zip(read) {
+            match answer {
+                Some(_) => {
+                    door.rust_calls.fetch_add(1, Ordering::Relaxed);
+                    answers[call.0] = answer;
+                }
+                None if only_here && !asks[call.0] => elsewhere.push(call),
+                None => return None,
+            }
         }
         let mut status = StatusCode::OK;
         if !elsewhere.is_empty() {

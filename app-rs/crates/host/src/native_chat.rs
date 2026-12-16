@@ -1150,27 +1150,34 @@ impl NativeChat {
     /// `None` when no Rust chat holds that agent session. A failure is the caller's to show:
     /// Node must never drive a Rust chat's agent session.
     async fn resume_once(&self, command_id: &str, mut start: Start) -> Result<Option<Value>> {
-        let _serial = self.resumes.lock().await;
         let Some(resume) = &start.resume else {
             return Ok(None);
         };
-        let (scope, harness, native_id) = (
-            start.workspace.clone(),
-            start.harness.clone(),
-            resume.native_id.clone(),
-        );
-        let rows = write(self.db.clone(), move |journal| {
-            journal.on_agent_session(&scope, &harness, &native_id)
-        })
-        .await?;
+        let held = async || {
+            let (scope, harness, native_id) = (
+                start.workspace.clone(),
+                start.harness.clone(),
+                resume.native_id.clone(),
+            );
+            write(self.db.clone(), move |journal| {
+                journal.on_agent_session(&scope, &harness, &native_id)
+            })
+            .await
+        };
         let replaced = resume.replaces.as_deref();
-        let Some(first) = rows.first() else {
+        // Ahead of the lock: Node's chats must not wait for a Rust chat that opens.
+        if held().await?.is_empty() {
             ensure!(
                 !replaced.is_some_and(crate::chat_journal::rust_owned),
                 "This chat is not bound to that agent session"
             );
             return Ok(None);
-        };
+        }
+        let _serial = self.resumes.lock().await;
+        let rows = held().await?;
+        let first = rows
+            .first()
+            .context("This chat was deleted while it opened")?;
         let live = self.live_ids().await;
         if let Some(running) = rows
             .iter()
@@ -2603,10 +2610,11 @@ async fn run(
                 Some(Work::Close { user, reply }) => {
                     prompts.discard_all(&db, &session, &events).await;
                     background.end(&acp, "stopped").await;
-                    let stopped = acp.close().await;
+                    // Closed first: the agent takes its time to end, and the chat must not be
+                    // handed out as running meanwhile.
                     let handle = session.clone();
                     let closed = write(db.clone(), move |j| j.close(&handle, now(), user)).await;
-                    let _ = reply.send(stopped.and(closed).map(|()| Value::Null));
+                    let _ = reply.send(acp.close().await.and(closed).map(|()| Value::Null));
                     return;
                 }
                 Some(Work::HostStop { reply }) => {
@@ -2704,9 +2712,8 @@ async fn run(
         if let Some((user, reply)) = close {
             prompts.discard_all(&db, &session, &events).await;
             let handle = session.clone();
-            let stopped = acp.close().await;
             let closed = write(db.clone(), move |j| j.close(&handle, now(), user)).await;
-            let _ = reply.send(stopped.and(closed).map(|()| Value::Null));
+            let _ = reply.send(acp.close().await.and(closed).map(|()| Value::Null));
             return;
         }
         if failed {
@@ -2715,7 +2722,6 @@ async fn run(
     }
     prompts.discard_all(&db, &session, &events).await;
     background.end(&acp, "failed").await;
-    let _ = acp.close().await;
     if failed {
         let _ = write(db, move |j| {
             j.append(
@@ -2730,6 +2736,7 @@ async fn run(
         .await
         .map(|v| publish(&events, v));
     }
+    let _ = acp.close().await;
 }
 
 /// The host stops: the journal is left as the next start would settle it, with what the agent and

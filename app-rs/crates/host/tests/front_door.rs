@@ -2117,6 +2117,12 @@ async fn native_turns_are_snapshotted_by_the_original() {
                 }),
             )
             .route(
+                "/chat-v3/trpc/getTurnChanges,getSession",
+                get(|| async {
+                    r#"[{"result":{"data":"changes by node"}},{"result":{"data":"gone"}}]"#
+                }),
+            )
+            .route(
                 "/front-door/chat-live",
                 get(move || async move {
                     if node_busy.load(std::sync::atomic::Ordering::Relaxed) {
@@ -2263,6 +2269,22 @@ done
     assert_eq!(both[0]["result"]["data"], "changes by node");
     assert_eq!(both[1]["result"]["data"]["live"], true, "{both}");
     assert_eq!(both[1]["result"]["data"]["session"]["sessionId"], id);
+
+    // A chat this host cannot answer for is Node's, and does not hold back the others.
+    let asked = json!({"0":{"sessionId":id,"workspaceId":"fixture","turnId":"t"},
+        "1":{"sessionId":id},"2":{"sessionId":"deleted"}})
+    .to_string();
+    let three = client
+        .get(format!(
+            "http://{host}/chat-v3/trpc/getTurnChanges,getSession,getSession?batch=1&input={asked}"
+        ))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    let three: Value = serde_json::from_slice(&three.bytes().await.unwrap()).unwrap();
+    assert_eq!(three[1]["result"]["data"]["live"], true, "{three}");
+    assert_eq!(three[2]["result"]["data"], "gone", "{three}");
 
     // With no word from Node on its own chats, this host's chat is still not handed to it.
     busy.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -5279,6 +5301,7 @@ while read -r line; do
     *) printf '{"jsonrpc":"2.0","id":%s,"result":{}}\n' "$id" ;;
   esac
 done
+if [ -e slow ]; then sleep 1; fi
 "#;
     let agent = || NativeAgent {
         harness: "opencode-acp".into(),
@@ -5380,10 +5403,28 @@ done
     resume["resume"] = json!({"harnessSessionId":"native","replacesSessionId":id});
     let (status, resumed) = call(&off, "createSession", resume).await;
     assert_eq!(status, StatusCode::OK, "{resumed}");
-    assert!(
-        resumed["result"]["data"]["sessionId"]
-            .as_str()
-            .unwrap()
-            .starts_with("rust:")
+    let second = resumed["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(second.starts_with("rust:"));
+
+    // An agent may take its time to end. Its chat is closed before that, so opening the
+    // conversation again makes a new chat and does not hand out the ending one.
+    std::fs::write(cwd.join("slow"), "").unwrap();
+    let close = call(&off, "closeSession", json!({"sessionId":second}));
+    let reopen = async {
+        tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+        let mut again = create(7);
+        again["resume"] = json!({"harnessSessionId":"native"});
+        call(&off, "createSession", again).await
+    };
+    let ((closed, _), (status, third)) = tokio::join!(close, reopen);
+    assert_eq!(
+        (closed, status),
+        (StatusCode::OK, StatusCode::OK),
+        "{third}"
     );
+    let third = third["result"]["data"]["sessionId"].as_str().unwrap();
+    assert!(third.starts_with("rust:") && third != second);
 }

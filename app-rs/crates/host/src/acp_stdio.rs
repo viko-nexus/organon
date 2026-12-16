@@ -1,6 +1,6 @@
 //! Newline-delimited ACP JSON-RPC over a supervised local child process.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
@@ -25,6 +25,21 @@ const CLOSE_GRACE: Duration = Duration::from_secs(2);
 /// How long what it started then gets, as Node's `EXIT_FLUSH_MS`: behind a translator it is the CLI
 /// that saves the conversation.
 const EXIT_GRACE: Duration = Duration::from_millis(500);
+
+/// The process groups of the agents that run now.
+static GROUPS: Mutex<Option<HashSet<u32>>> = Mutex::new(None);
+
+fn groups() -> MutexGuard<'static, Option<HashSet<u32>>> {
+    GROUPS.lock().unwrap_or_else(|error| error.into_inner())
+}
+
+/// Kills every agent still there as this host exits: one that still starts, or that was too busy
+/// to be closed.
+pub fn kill_agents() {
+    for group in groups().take().unwrap_or_default() {
+        crate::git_env::kill_group(group);
+    }
+}
 
 /// An error the agent answered a request with, kept as Node's `AcpRpcError` keeps it: the code,
 /// and the agent's message with its `data.details`.
@@ -219,8 +234,10 @@ impl AcpStdio {
             }
             let _ = done.send(true);
         });
+        let group = child.id();
+        groups().get_or_insert_default().extend(group);
         Ok(Self {
-            group: child.id(),
+            group,
             child,
             wire,
             reader,
@@ -335,6 +352,9 @@ impl AcpStdio {
 
     fn kill_group(&mut self) {
         if let Some(group) = self.group.take() {
+            if let Some(groups) = groups().as_mut() {
+                groups.remove(&group);
+            }
             crate::git_env::kill_group(group);
         }
     }

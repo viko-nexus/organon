@@ -241,21 +241,20 @@ impl Query {
     }
 }
 
+/// One answer per query, `None` where Node must give it.
 pub async fn answer(
     host_db_path: Option<&Path>,
     queries: Vec<Query>,
     live: LiveSessions,
-) -> Option<Vec<Value>> {
+) -> Option<Vec<Option<Value>>> {
     chat_db::read_chat_db(host_db_path, move |conn| {
-        let mut answers = Vec::with_capacity(queries.len());
-        for query in queries {
-            let Some(data) = query.read(conn, &live)? else {
-                return Ok(None);
-            };
-            answers.push(json!({ "result": { "data": data } }));
-        }
-        Ok(Some(answers))
+        queries
+            .iter()
+            .map(|query| {
+                let data = query.read(conn, &live)?;
+                Ok(data.map(|data| json!({ "result": { "data": data } })))
+            })
+            .collect()
     })
     .await
-    .flatten()
 }
