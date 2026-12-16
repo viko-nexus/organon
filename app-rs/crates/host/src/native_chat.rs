@@ -24,7 +24,10 @@ use crate::{
     turn_failure::TurnError,
 };
 
+mod background;
 mod branch;
+
+use background::Background;
 
 pub(crate) struct NativeChat {
     db: PathBuf,
@@ -46,14 +49,14 @@ struct Live {
     events: broadcast::Sender<Value>,
     /// The pane's terminal, which the desktop finds a running chat by.
     terminal: Option<String>,
+    agent: AcpCaller,
+    native_id: String,
     forks: Option<Forks>,
 }
 
 /// How to copy a running agent's conversation (`session/fork`), when the agent can.
 #[derive(Clone)]
 struct Forks {
-    agent: AcpCaller,
-    native_id: String,
     cwd: PathBuf,
     /// The agent can also cut the copy at a message.
     at_message: bool,
@@ -370,6 +373,7 @@ const LOAD: Duration = Duration::from_secs(120);
 const CANCELLED: Duration = Duration::from_secs(5);
 /// A stopped agent that says nothing for this long has nothing more to say.
 const QUIET: Duration = Duration::from_millis(500);
+const STOP_TASK: &str = "_session/async_task/stop";
 const MAX_TEXT: usize = 1024 * 1024;
 /// An ACP agent this router may start, and how: Node's `ACP_HARNESSES` entry for its harness.
 #[derive(Clone, Debug)]
@@ -588,8 +592,9 @@ fn session_lost(error: &anyhow::Error) -> bool {
 }
 
 /// What this client serves, in Node's protocol-1 shape (`clientCapabilitiesFor`) without what the
-/// Rust chat cannot answer yet: JetBrains AIR tasks and boolean config options (only `select`
-/// options are read). Files and terminals stay with the agent, as in Node.
+/// Rust chat cannot answer yet: boolean config options (only `select` options are read). Files and
+/// terminals stay with the agent, as in Node. `_meta` is `AIR_CLIENT_META`: agents report
+/// sub-agents and background tasks only to a client that asks for them.
 fn client_capabilities() -> Value {
     json!({
         "fs": {"readTextFile": false, "writeTextFile": false},
@@ -597,6 +602,10 @@ fn client_capabilities() -> Value {
         "elicitation": {"form": {}},
         "plan": {},
         "session": {"notices": {}, "compaction": {}},
+        "_meta": {"jetbrains": {"air": {
+            "version": 1,
+            "capabilities": ["asyncTasks", "nativeSubagentSessions", "backgroundSubagents"],
+        }}},
     })
 }
 pub(crate) const MAX_SESSIONS: usize = 8;
@@ -1070,6 +1079,8 @@ impl NativeChat {
                 commands: send,
                 events: events.clone(),
                 terminal: launched.terminal,
+                agent: acp.caller(),
+                native_id: agent_id.clone(),
                 forks: launched.forks,
             },
         );
@@ -1576,8 +1587,6 @@ impl NativeChat {
             forks: init["agentCapabilities"]["sessionCapabilities"]
                 .get("fork")
                 .map(|_| Forks {
-                    agent: acp.caller(),
-                    native_id: agent_id.clone(),
                     cwd,
                     at_message: profile.fork_at_message,
                 }),
@@ -1634,9 +1643,40 @@ impl NativeChat {
         self.live_command(id, name, input).await
     }
 
+    /// `stopBackgroundTask`. `false` when there is nothing to stop.
+    async fn stop_task(&self, id: &str, task: &str) -> Result<Value> {
+        let live = self.sessions.lock().await.get(id).cloned();
+        let live = live
+            .filter(|live| !live.commands.is_closed())
+            .context("Native session is no longer live")?;
+        let id = id.to_owned();
+        let state = write(self.db.clone(), move |j| {
+            let session = j.session(&id)?.context("Native session not found")?;
+            j.session_state(&session)
+        })
+        .await?;
+        let stoppable = state["backgroundTasks"].as_array().is_some_and(|tasks| {
+            tasks
+                .iter()
+                .any(|t| t["id"] == task && t["kind"] == "process" && t["canStop"] == true)
+        });
+        if !stoppable {
+            return Ok(json!(false));
+        }
+        let params = json!({"sessionId":live.native_id,"asyncTaskId":task});
+        let answer = live.agent.request(STOP_TASK, params, START).await?;
+        Ok(json!(answer["stopped"] == true))
+    }
+
     async fn live_command(&self, id: &str, name: &str, input: &Value) -> Result<Value> {
         let (tx, rx) = oneshot::channel();
         let work = match name {
+            "stopBackgroundTask" => {
+                command_id(input)?;
+                return self.stop_task(id, string(input, "taskId")?).await;
+            }
+            // No agent offers these in the form this client speaks (`canSteer`, `canBackground`).
+            "steerSubagent" | "backgroundSubagent" => return Ok(json!(false)),
             "prompt" => {
                 let snapshot = match input.get("snapshotWorktree") {
                     Some(v) => v.as_bool().context("Invalid snapshotWorktree")?,
@@ -2330,17 +2370,22 @@ async fn run(
 ) {
     let session = Arc::new(session);
     acp.enable_permissions();
+    let mut background = Background::new(&db, &session, &events, &native_id);
     let mut failed = false;
+    // The agent's own task for a turn it started by itself, which is shown next.
+    let mut own: Option<String> = None;
     // After a limit the work goes on with the next queued prompt, else with a plain "Continue".
     let mut go_on = false;
     loop {
         // The next queued prompt runs once the chat is idle, unless the queue is paused.
-        let queued = if prompts.paused {
+        let queued = if prompts.paused || own.is_some() {
             None
         } else {
             prompts.queue.pop_front()
         };
-        let prompt = if std::mem::take(&mut go_on) && queued.is_none() {
+        let prompt = if own.is_some() {
+            None
+        } else if std::mem::take(&mut go_on) && queued.is_none() {
             let handle = session.clone();
             let started = write(db.clone(), move |j| {
                 let client = crate::js::random_uuid().context("could not mint client ID")?;
@@ -2353,7 +2398,7 @@ async fn run(
             match started {
                 Ok((prompt, durable)) => {
                     publish(&events, durable);
-                    prompt
+                    Some(prompt)
                 }
                 Err(_) => {
                     failed = true;
@@ -2370,7 +2415,7 @@ async fn run(
             {
                 Ok((_, durable)) => {
                     publish(&events, durable);
-                    prompt
+                    Some(prompt)
                 }
                 Err(_) => {
                     // It left the queue, so the stop below would not discard it.
@@ -2398,11 +2443,17 @@ async fn run(
                 event = notifications.recv() => {
                     match event {
                         Ok(frame) if frame["method"].as_str().is_some_and(asks_a_person) => {
-                            if acp.dismiss(&frame).await.is_err() {failed=true;break;}
+                            let raised = background.raise(&frame).await.unwrap_or(false);
+                            if !raised && acp.dismiss(&frame).await.is_err() {failed=true;break;}
+                        }
+                        Ok(frame) if frame["method"] == "$/cancel_request" => {
+                            background.withdraw(&frame["params"]["requestId"]).await;
                         }
                         Ok(frame) => {
-                            if let Some(patch) = session_patch(&frame, &native_id) {
-                                let _ = record_patch(&db, &session, &events, patch, None).await;
+                            own = background::own_turn(&frame, &native_id);
+                            if own.is_none() && !background.take(&acp, &frame).await
+                            {
+                                background.late(&frame).await;
                             }
                         }
                         // A lagged reader missed frames but its agent still runs.
@@ -2466,7 +2517,7 @@ async fn run(
                     prompts.accepted.insert(command, result.clone());
                     publish(&events, durable);
                     let _ = reply.send(Ok(result));
-                    prompt
+                    Some(prompt)
                 }
                 Some(Work::Queue { op, reply }) => {
                     let _ = reply.send(prompts.apply(op, &db, &session, &events).await);
@@ -2478,8 +2529,17 @@ async fn run(
                     let _ = reply.send(answered.map(|_| Value::Null));
                     continue;
                 }
-                Some(Work::Approval { reply, .. }) => {
-                    let _ = reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));
+                Some(Work::Approval {
+                    id,
+                    decision,
+                    reply,
+                }) => {
+                    let (answer, lost) = background.answer(&acp, &id, decision).await;
+                    let _ = reply.send(answer);
+                    if lost {
+                        failed = true;
+                        break;
+                    }
                     continue;
                 }
                 Some(Work::Config {
@@ -2504,6 +2564,7 @@ async fn run(
                 }
                 Some(Work::Close { user, reply }) => {
                     prompts.discard_all(&db, &session, &events).await;
+                    background.end(&acp, "stopped").await;
                     let stopped = acp.close().await;
                     let handle = session.clone();
                     let closed = write(db.clone(), move |j| j.close(&handle, now(), user)).await;
@@ -2513,9 +2574,24 @@ async fn run(
                 None => break,
             }
         };
-        let turn = prompt.turn;
+        let turn = match &prompt {
+            Some(prompt) => {
+                background.began(&prompt.turn).await;
+                prompt.turn.clone()
+            }
+            None => match background.begin_own().await {
+                Ok(turn) => turn,
+                Err(_) => {
+                    failed = true;
+                    break;
+                }
+            },
+        };
         let mut snapshotted = None;
         let prepared = async {
+            let Some(prompt) = &prompt else {
+                return std::future::pending().await;
+            };
             let before = if prompt.snapshot {
                 checkpoints.capture().await
             } else {
@@ -2531,14 +2607,12 @@ async fn run(
         };
         let result = drive_turn(
             &acp,
-            &native_id,
-            &db,
-            &session,
+            &mut background,
             &turn,
             prepared,
+            own.take(),
             &mut notifications,
             &mut commands,
-            &events,
             &mut prompts,
             &sending,
             IDLE,
@@ -2551,7 +2625,9 @@ async fn run(
             limit,
             close,
             anchor,
+            follow,
         } = result;
+        own = follow;
         if let Some(snapshotted) = snapshotted {
             let anchor = anchor.map(|item| json!({"harnessSessionId":native_id,"itemId":item}));
             checkpoints.turn_settled(&turn, snapshotted, anchor).await;
@@ -2560,6 +2636,11 @@ async fn run(
         if let Some(limit) = limit.filter(|_| !failed) {
             ending.session = prompts.limited(limit);
         }
+        if failed || close.is_some() {
+            let status = if failed { "failed" } else { "stopped" };
+            background.end(&acp, status).await;
+        }
+        ending.waiting = !background.approvals.is_empty();
         let handle = session.clone();
         let turn_to_finish = turn.clone();
         let finished = write(db.clone(), move |j| {
@@ -2585,6 +2666,7 @@ async fn run(
         }
     }
     prompts.discard_all(&db, &session, &events).await;
+    background.end(&acp, "failed").await;
     let _ = acp.close().await;
     if failed {
         let _ = write(db, move |j| {
@@ -2652,17 +2734,16 @@ async fn steer_queued(
 }
 
 /// Asks the agent to stop its turn. A question still open has no one to answer it.
-async fn stop_turn(
-    acp: &AcpStdio,
-    native_id: &str,
-    waiting: &mut Vec<Approval>,
-    db: &Path,
-    session: &Arc<Session>,
-    turn: &str,
-    events: &broadcast::Sender<Value>,
-) -> Result<()> {
-    for pending in std::mem::take(waiting) {
-        let _ = pending.stale(db, session, turn, events, acp).await;
+async fn stop_turn(acp: &AcpStdio, background: &mut Background, own: Option<&str>) -> Result<()> {
+    background.drop_turn_approvals(acp).await;
+    let native_id = &background.native_id;
+    // `session/cancel` would also stop the chat's background work.
+    if let Some(task) = own {
+        let params = json!({"sessionId":native_id,"asyncTaskId":task});
+        let answer = acp.request(STOP_TASK, params, CANCELLED).await;
+        if answer.is_ok_and(|answer| answer["stopped"] == true) {
+            return Ok(());
+        }
     }
     acp.notify("session/cancel", json!({"sessionId":native_id}))
         .await
@@ -2681,16 +2762,18 @@ enum Offered {
 /// Stops a turn the agent started by itself and drops what it still says.
 async fn stop_own_turn(
     acp: &AcpStdio,
-    native_id: &str,
+    background: &mut Background,
     notifications: &mut broadcast::Receiver<Arc<Value>>,
 ) {
-    let stopped = json!({"sessionId":native_id});
+    let stopped = json!({"sessionId":background.native_id});
     if acp.notify("session/cancel", stopped).await.is_err() {
         return;
     }
     let until_quiet = async {
         while let Ok(Ok(frame)) = tokio::time::timeout(QUIET, notifications.recv()).await {
-            if frame["method"].as_str().is_some_and(asks_a_person) {
+            if !background.take_at_end(acp, &frame).await
+                && frame["method"].as_str().is_some_and(asks_a_person)
+            {
                 let _ = acp.dismiss(&frame).await;
             }
         }
@@ -2743,6 +2826,8 @@ struct TurnResult {
     close: Option<(bool, Reply)>,
     /// The turn's first tool call, which finds the turn again after a resume.
     anchor: Option<String>,
+    /// The agent's task for a turn it started by itself as this one ended.
+    follow: Option<String>,
 }
 
 /// A failed turn as Node's `turnError` reports it: the agent's words, why, and its stderr.
@@ -2768,53 +2853,36 @@ async fn turn_error(acp: &AcpStdio, error: &anyhow::Error, login: Option<&str>) 
 )]
 async fn drive_turn(
     acp: &AcpStdio,
-    native_id: &str,
-    db: &std::path::Path,
-    session: &Arc<Session>,
+    background: &mut Background,
     turn: &str,
     prompt: impl Future<Output = Vec<Value>>,
+    // The agent's task for a turn it started by itself. Such a turn has no prompt to answer: it
+    // ends with its task.
+    own: Option<String>,
     notifications: &mut broadcast::Receiver<Arc<Value>>,
     commands: &mut mpsc::Receiver<Work>,
-    events: &broadcast::Sender<Value>,
     prompts: &mut Prompts,
     sending: &Sending,
     idle: Duration,
     login: Option<&str>,
 ) -> TurnResult {
-    let mut stream = TurnStream {
-        db,
-        session,
-        events,
-        native_id,
-        turn,
-        reply: String::new(),
-        total: 0,
-        thought: 0,
-        segment: 0,
-        open: false,
-        kind: "agent_message",
-        message: None,
-        started: now(),
-        tools: HashMap::new(),
-        anchor: None,
-        compactions: HashMap::new(),
-        plans: HashMap::new(),
-        approvals: HashSet::new(),
-        refused: None,
-        model: None,
-        context: prompts.context.clone(),
-        says_limit: false,
-        quota: None,
-        quota_notices: prompts.quota_notices,
-    };
+    let (db, session, events) = (
+        &background.db.clone(),
+        &background.session.clone(),
+        &background.events.clone(),
+    );
+    let native_id = background.native_id.clone();
+    let native_id = native_id.as_str();
+    let mut stream = background.stream(turn);
+    stream.context = prompts.context.clone();
+    stream.quota_notices = prompts.quota_notices;
     acp.begin_turn_stderr();
     tokio::pin!(prompt);
     // Absent until the prompt is ready, so a stop before then sends the agent nothing.
     let mut request = None;
     let mut close = None;
     let mut cancel = false;
-    // Claude asks for parallel tool calls at the same time, so several can wait together.
-    let mut waiting: Vec<Approval> = Vec::new();
+    let mut follow = None;
     let mut deadline = Box::pin(tokio::time::sleep(idle));
     let (mut alive, mut notice, mut usage) = (false, None, serde_json::Map::new());
     // Messages for this turn, offered to the agent one at a time, and the queued prompts that
@@ -2825,7 +2893,7 @@ async fn drive_turn(
     let outcome = loop {
         // Claude aborts a running compaction when a message arrives, so messages wait for it.
         while offered.is_none()
-            && (cancel || (request.is_some() && !stream.compacting()))
+            && (cancel || ((request.is_some() || own.is_some()) && !stream.compacting()))
             && let Some(next) = steers.pop_front()
         {
             if !cancel && (next.selected || (prompts.queue.is_empty() && !prompts.paused)) {
@@ -2841,7 +2909,7 @@ async fn drive_turn(
         tokio::select! {
             // A finished turn ends before a cancel or steer that arrived with its answer is taken.
             biased;
-            blocks = &mut prompt, if request.is_none() => {
+            blocks = &mut prompt, if request.is_none() && own.is_none() => {
                 request = Some(Box::pin(acp.request(
                     "session/prompt",
                     json!({"sessionId":native_id,"prompt":blocks}),
@@ -2859,7 +2927,11 @@ async fn drive_turn(
                 loop {
                     match notifications.try_recv() {
                         Ok(frame) => {
-                            let result = if frame["method"].as_str().is_some_and(asks_a_person) {
+                            follow = background::own_turn(&frame,native_id);
+                            if follow.is_some() {break}
+                            let result = if background.take_at_end(acp,&frame).await {
+                                Ok(())
+                            } else if frame["method"].as_str().is_some_and(asks_a_person) {
                                 acp.dismiss(&frame).await
                             } else {stream.update(&frame).await};
                             if let Err(e)=result {drained=Err(e);break}
@@ -2891,34 +2963,36 @@ async fn drive_turn(
                 };
             }
             frame=notifications.recv()=>{
-                if let Ok(v)=&frame && !cancel && v["params"]["sessionId"]==native_id {
+                if let Ok(v)=&frame && !cancel && background.knows(&v["params"]["sessionId"]) {
                     deadline.as_mut().reset(tokio::time::Instant::now()+idle);
                 }
                 match frame {
                     Ok(v) if v["method"].as_str().is_some_and(asks_a_person) => {
-                        let new = if !cancel {Approval::parse(&v,native_id)}else{None};
-                        if let Some(mut new)=new {
-                            let base=new.item["id"].as_str().unwrap_or_default().to_owned();
-                            let mut id=base.clone();
-                            while stream.approvals.contains(&id) {id=format!("{base}:{}",stream.approvals.len());}
-                            stream.approvals.insert(id.clone());
-                            new.item["id"]=json!(id);
-                            if new.record(db,session,turn,events,true).await.is_err() {
+                        let raised = if cancel {Ok(false)} else {background.raise(&v).await};
+                        match raised {
+                            Ok(true) => {}
+                            Ok(false) => if acp.dismiss(&v).await.is_err() {
+                                break Err(anyhow::anyhow!("Permission could not be cancelled"));
+                            },
+                            Err(_) => {
                                 let _=acp.dismiss(&v).await;
                                 break Err(anyhow::anyhow!("Permission could not be recorded"));
                             }
-                            waiting.push(new);
-                        } else if acp.dismiss(&v).await.is_err() {
-                            break Err(anyhow::anyhow!("Permission could not be cancelled"));
                         }
                     }
                     Ok(v) if v["method"]=="$/cancel_request" => {
-                        let asked=&v["params"]["requestId"];
-                        if let Some(at)=waiting.iter().position(|a|a.request==*asked) {
-                            let mut dropped=waiting.remove(at);
-                            let _=dropped.mark_stale(db,session,turn,events,!waiting.is_empty()).await;
-                            deadline.as_mut().reset(tokio::time::Instant::now()+idle);
-                        }
+                        background.withdraw(&v["params"]["requestId"]).await;
+                        if !cancel {deadline.as_mut().reset(tokio::time::Instant::now()+idle);}
+                    }
+                    Ok(v) if let Some(state)=own.as_deref().and_then(|task|background::ended(&v,task)).map(str::to_owned) => {
+                        alive=true;
+                        usage=stream.usage(&Value::Null);
+                        break Ok(if cancel || state=="cancelled" {TextTurnOutcome::Interrupted} else {TextTurnOutcome::Completed});
+                    }
+                    Ok(v) if background.take(acp,&v).await => {
+                        // What the agent says next follows the sub-agent it started.
+                        if v["params"]["update"]["sessionUpdate"]=="subagent_spawned"
+                            && let Err(e)=stream.close().await {break Err(e);}
                     }
                     Ok(v)=>if let Err(e)=stream.update(&v).await {break Err(e);},
                     Err(_)=>break Err(anyhow::anyhow!("Native ACP update stream interrupted")),
@@ -2936,8 +3010,9 @@ async fn drive_turn(
                 prompts.fall_back(steer,&mut ahead,db,session,events).await;
                 if stop {
                     cancel=true;
+                    let stopped=stop_turn(acp,background,own.as_deref()).await;
                     deadline.as_mut().reset(tokio::time::Instant::now()+CANCELLED);
-                    if stop_turn(acp,native_id,&mut waiting,db,session,turn,events).await.is_err() {
+                    if stopped.is_err() {
                         break Err(anyhow::anyhow!("Native ACP cancellation failed"));
                     }
                 }
@@ -2996,51 +3071,39 @@ async fn drive_turn(
                     Some(Work::Cancel{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Turn is not active")));continue;}
                     Some(Work::Memory{turn,updates})=>{note_memory(db,session,events,turn,updates).await;continue;}
                     Some(Work::Approval{id,decision,reply})=>{
-                        let Some(at)=waiting.iter().position(|a|a.item["id"]==id && !cancel) else {
-                            let _=reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));continue;
-                        };
-                        let outcome=match waiting[at].outcome(&decision) {
-                            Ok(outcome)=>outcome,
-                            Err(e)=>{let _=reply.send(Err(e));continue;}
-                        };
-                        let mut pending=waiting.remove(at);
-                        let result = async {
-                            acp.respond(&pending.request,outcome).await?;
-                            pending.item["status"]=json!("answered");
-                            pending.item["decision"]=decision;
-                            pending.item["completedAtMs"]=json!(now());
-                            pending.record(db,session,turn,events,!waiting.is_empty()).await?;
-                            Ok(Value::Null)
-                        }.await;
-                        if result.is_err() {
-                            if let Some(item)=pending.item.as_object_mut(){item.remove("decision");}
-                            let _=pending.mark_stale(db,session,turn,events,false).await;
-                            let _=reply.send(result);
-                            break Err(anyhow::anyhow!("Permission response failed"));
-                        }
-                        let _=reply.send(result);
-                        deadline.as_mut().reset(tokio::time::Instant::now()+idle);
+                        let (answer,lost)=background.answer(acp,&id,decision).await;
+                        let _=reply.send(answer);
+                        if lost {break Err(anyhow::anyhow!("Permission response failed"));}
+                        if !cancel {deadline.as_mut().reset(tokio::time::Instant::now()+idle);}
                         continue;
                     }
                     Some(Work::Close{user,reply}) if close.is_none()=>{close=Some((user,reply));(!cancel,None)}
                     Some(Work::Close{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Close already requested")));continue;}
                     None=>break Ok(TextTurnOutcome::Interrupted),
                 };
-                if request.is_none() && (send_cancel || cancel) {
+                if request.is_none() && own.is_none() && (send_cancel || cancel) {
                     if let Some(response)=response {let _=response.send(Ok(Value::Null));}
                     alive=true;
                     break Ok(TextTurnOutcome::Interrupted);
                 }
                 let result=if send_cancel {
                     cancel=true;
+                    let stopped=stop_turn(acp,background,own.as_deref()).await;
                     deadline.as_mut().reset(tokio::time::Instant::now()+CANCELLED);
-                    stop_turn(acp,native_id,&mut waiting,db,session,turn,events).await
+                    stopped
                 } else {Ok(())};
                 let ok=result.is_ok();
                 if let Some(response)=response {let _=response.send(result.map(|()|Value::Null));}
                 if !ok {break Err(anyhow::anyhow!("Native ACP cancellation failed"));}
             }
-            _=&mut deadline, if cancel || (waiting.is_empty() && !stream.compacting()) =>break Err(anyhow::anyhow!("Native ACP turn timed out")),
+            // The agent says nothing while a tool, a sub-agent or a compaction runs, or a person decides.
+            _=&mut deadline, if cancel || !(own.is_some() || stream.busy() || background.busy()) => {
+                if own.is_some() {
+                    alive=true;
+                    break Ok(TextTurnOutcome::Interrupted);
+                }
+                break Err(anyhow::anyhow!("Native ACP turn timed out"));
+            }
         }
     };
     // The turn ended first: what the agent does not take now waits for the next one.
@@ -3048,7 +3111,7 @@ async fn drive_turn(
         let offered = tokio::time::timeout(CANCELLED, offer).await;
         // One it has not answered could still start.
         if !matches!(offered, Ok(Offered::Taken | Offered::Refused)) {
-            stop_own_turn(acp, native_id, notifications).await;
+            stop_own_turn(acp, background, notifications).await;
         }
         if !matches!(offered, Ok(Offered::Taken)) {
             prompts
@@ -3077,9 +3140,7 @@ async fn drive_turn(
             TextTurnOutcome::Failed(failure)
         }
     };
-    for pending in waiting {
-        let _ = pending.stale(db, session, turn, events, acp).await;
-    }
+    background.drop_turn_approvals(acp).await;
     // A tool call the agent left running ends with its turn.
     let settled = match &outcome {
         TextTurnOutcome::Completed => None,
@@ -3087,17 +3148,7 @@ async fn drive_turn(
         TextTurnOutcome::Failed(_) => Some("failed"),
     };
     if let Some(status) = settled {
-        let running: Vec<Value> = stream
-            .tools
-            .values()
-            .filter(|tool| tool["status"] == "running")
-            .cloned()
-            .collect();
-        for mut tool in running {
-            tool["status"] = json!(status);
-            tool["completedAtMs"] = json!(now());
-            let _ = stream.record(tool).await;
-        }
+        stream.settle_tools(status).await;
     }
     let _ = stream.end_compactions().await;
     // Only a reply is left for the turn's end to settle; open thinking is written here.
@@ -3109,19 +3160,24 @@ async fn drive_turn(
         stream.reply.clear();
     }
     prompts.context = std::mem::take(&mut stream.context);
+    let anchor = stream.anchor.take();
+    let ending = TurnEnding {
+        item: stream.reply_id(),
+        started: stream.open.then_some(stream.started),
+        message: stream.message.take(),
+        text: std::mem::take(&mut stream.reply),
+        alive: alive && !acp.exited(),
+        usage,
+        notice,
+        waiting: false,
+        session: serde_json::Map::new(),
+    };
+    background.finished_turn(stream, matches!(outcome, TextTurnOutcome::Completed));
     TurnResult {
-        anchor: stream.anchor.take(),
+        follow,
+        anchor,
         outcome,
-        ending: TurnEnding {
-            item: stream.reply_id(),
-            started: stream.open.then_some(stream.started),
-            message: stream.message,
-            text: stream.reply,
-            alive: alive && !acp.exited(),
-            usage,
-            notice,
-            session: serde_json::Map::new(),
-        },
+        ending,
         limit,
         close,
     }
@@ -3129,12 +3185,18 @@ async fn drive_turn(
 
 /// What a turn has streamed: the reply segment text goes into, and the tool calls. A tool call
 /// ends the open segment, so text after it is a new message, as Node's session stream does.
-struct TurnStream<'a> {
-    db: &'a std::path::Path,
-    session: &'a Arc<Session>,
-    events: &'a broadcast::Sender<Value>,
-    native_id: &'a str,
-    turn: &'a str,
+struct TurnStream {
+    db: PathBuf,
+    session: Arc<Session>,
+    events: broadcast::Sender<Value>,
+    native_id: String,
+    turn: String,
+    /// The item of the sub-agent whose stream this is.
+    child: Option<String>,
+    /// It can stream while its turn does not run.
+    late: bool,
+    /// Goes before the IDs a sub-agent's items would share with the chat's own.
+    prefix: String,
     reply: String,
     /// Reply and thinking text across all segments, each bounded by `MAX_TEXT`.
     total: usize,
@@ -3154,8 +3216,6 @@ struct TurnStream<'a> {
     compactions: HashMap<String, Value>,
     /// When each plan item first appeared, which its later versions keep.
     plans: HashMap<String, i64>,
-    /// Approval IDs this turn used: a second request for one tool call gets its own item.
-    approvals: HashSet<String>,
     /// Claude's last word on the account's window, and the model it was about.
     refused: Option<serde_json::Map<String, Value>>,
     model: Option<String>,
@@ -3168,13 +3228,68 @@ struct TurnStream<'a> {
     quota_notices: bool,
 }
 
-impl TurnStream<'_> {
+impl TurnStream {
+    fn new(
+        db: &Path,
+        session: &Arc<Session>,
+        events: &broadcast::Sender<Value>,
+        native_id: &str,
+        turn: &str,
+    ) -> Self {
+        Self {
+            db: db.to_owned(),
+            session: session.clone(),
+            events: events.clone(),
+            native_id: native_id.to_owned(),
+            turn: turn.to_owned(),
+            child: None,
+            late: false,
+            prefix: String::new(),
+            reply: String::new(),
+            total: 0,
+            thought: 0,
+            segment: 0,
+            open: false,
+            kind: "agent_message",
+            message: None,
+            started: now(),
+            tools: HashMap::new(),
+            anchor: None,
+            compactions: HashMap::new(),
+            plans: HashMap::new(),
+            refused: None,
+            model: None,
+            context: serde_json::Map::new(),
+            says_limit: false,
+            quota: None,
+            quota_notices: false,
+        }
+    }
+
+    /// A tool still runs, or the agent compacts: it may say nothing for long.
+    fn busy(&self) -> bool {
+        self.compacting() || self.tools.values().any(|tool| tool["status"] == "running")
+    }
+
+    /// Ends the tool calls the agent left running.
+    async fn settle_tools(&mut self, status: &str) {
+        let mut tools = std::mem::take(&mut self.tools);
+        for tool in tools.values_mut().filter(|t| t["status"] == "running") {
+            tool["status"] = json!(status);
+            tool["completedAtMs"] = json!(now());
+            let _ = self.record(tool.clone()).await;
+        }
+        self.tools = tools;
+    }
+
     fn reply_id(&self) -> String {
-        match (self.kind, self.segment) {
+        let id = match (self.kind, self.segment) {
+            ("user_message", n) => format!("told:{}:{n}", self.turn),
             ("reasoning", n) => format!("reasoning:{}:{n}", self.turn),
             (_, 0) => format!("reply:{}", self.turn),
             (_, n) => format!("reply:{}:{n}", self.turn),
-        }
+        };
+        format!("{}{id}", self.prefix)
     }
 
     /// Ends the open segment, as Node's `flush`: the next text, tool, plan or notice follows it.
@@ -3185,7 +3300,12 @@ impl TurnStream<'_> {
             }
             self.says_limit |=
                 self.kind == "agent_message" && crate::usage_limit::is_limit_message(&self.reply);
-            let mut closed = json!({"id":self.reply_id(),"kind":self.kind,"text":self.reply,"startedAtMs":self.started,"completedAtMs":now()});
+            let mut closed = json!({"id":self.reply_id(),"kind":self.kind,"startedAtMs":self.started,"completedAtMs":now()});
+            if self.kind == "user_message" {
+                closed["content"] = json!([{"type":"text","text":self.reply}]);
+            } else {
+                closed["text"] = json!(self.reply);
+            }
             if let Some(message) = self.message.take()
                 && self.kind == "agent_message"
             {
@@ -3228,13 +3348,23 @@ impl TurnStream<'_> {
             self.kind = kind;
             self.message = message.map(str::to_owned);
             self.started = now();
-            let opened =
-                json!({"id":self.reply_id(),"kind":kind,"text":"","startedAtMs":self.started});
-            self.record(opened).await?;
+            if kind != "user_message" {
+                let opened =
+                    json!({"id":self.reply_id(),"kind":kind,"text":"","startedAtMs":self.started});
+                self.record(opened).await?;
+            }
             self.open = true;
         }
         self.reply.push_str(text);
-        let _ = self.events.send(json!({"v":1,"sessionId":self.session.id,"ts":now(),"delta":{"type":"text","itemId":self.reply_id(),"append":text}}));
+        if kind != "user_message" {
+            let mut delta = json!({"type":"text","itemId":self.reply_id(),"append":text});
+            if let Some(child) = &self.child {
+                delta["parentItemId"] = json!(child);
+            }
+            let _ = self
+                .events
+                .send(json!({"v":1,"sessionId":self.session.id,"ts":now(),"delta":delta}));
+        }
         Ok(())
     }
 
@@ -3278,11 +3408,11 @@ impl TurnStream<'_> {
         }
         let (handle, turn) = (self.session.clone(), self.turn.to_owned());
         let usage = Value::Object(self.context.clone());
-        let durable = write(self.db.to_path_buf(), move |j| {
+        let durable = write(self.db.clone(), move |j| {
             j.note_session_usage(&handle, &turn, now(), &usage)
         })
         .await?;
-        publish(self.events, durable);
+        publish(&self.events, durable);
         Ok(())
     }
 
@@ -3348,7 +3478,7 @@ impl TurnStream<'_> {
         self.close().await?;
         let prior = self.compactions.get(id).unwrap_or(&Value::Null);
         let mut notice = json!({
-            "id":format!("compaction:{id}"),"kind":"notice",
+            "id":format!("{}compaction:{id}", self.prefix),"kind":"notice",
             "noticeKind":if status == "failed" {"error"} else {"compaction"},
             "startedAtMs":prior["startedAtMs"].as_i64().unwrap_or_else(now),"text":text
         });
@@ -3373,13 +3503,21 @@ impl TurnStream<'_> {
         Ok(())
     }
 
-    async fn record(&self, item: Value) -> Result<()> {
-        let (handle, turn) = (self.session.clone(), self.turn.to_owned());
-        let durable = write(self.db.to_path_buf(), move |j| {
-            j.record_item(&handle, &turn, item, now())
+    async fn record(&self, mut item: Value) -> Result<()> {
+        let (handle, turn) = (self.session.clone(), self.turn.clone());
+        let late = self.late;
+        if let Some(child) = &self.child {
+            item["parentItemId"] = json!(child);
+        }
+        let durable = write(self.db.clone(), move |j| {
+            if late {
+                j.record_late(&handle, &turn, item, now())
+            } else {
+                j.record_item(&handle, &turn, item, now())
+            }
         })
         .await?;
-        publish(self.events, durable);
+        publish(&self.events, durable);
         Ok(())
     }
 
@@ -3388,13 +3526,16 @@ impl TurnStream<'_> {
         if frame["method"] != "session/update" || params["sessionId"] != self.native_id {
             return Ok(());
         }
-        if let Some(patch) = session_patch(frame, self.native_id) {
-            let _ = record_patch(self.db, self.session, self.events, patch, None).await;
+        let main = self.child.is_none();
+        if let Some(patch) = session_patch(frame, &self.native_id) {
+            if main {
+                let _ = record_patch(&self.db, &self.session, &self.events, patch, None).await;
+            }
             return Ok(());
         }
         let update = &params["update"];
         match update["sessionUpdate"].as_str() {
-            Some("usage_update") => {
+            Some("usage_update") if !self.late => {
                 let meta = &update["_meta"];
                 if meta["_claude/rateLimit"].is_object() {
                     self.refused = crate::usage_limit::refused_window(&meta["_claude/rateLimit"]);
@@ -3404,15 +3545,19 @@ impl TurnStream<'_> {
                 }
                 self.note_context(update).await?;
             }
-            Some(variant @ ("agent_message_chunk" | "agent_thought_chunk")) => {
+            // The chat's own prompts are written when they are sent.
+            Some("user_message_chunk") if main => {}
+            Some(
+                variant @ ("agent_message_chunk" | "agent_thought_chunk" | "user_message_chunk"),
+            ) => {
                 if let Some(text) = update["content"]["text"]
                     .as_str()
                     .filter(|t| update["content"]["type"] == "text" && !t.is_empty())
                 {
-                    let kind = if variant == "agent_thought_chunk" {
-                        "reasoning"
-                    } else {
-                        "agent_message"
+                    let kind = match variant {
+                        "agent_thought_chunk" => "reasoning",
+                        "user_message_chunk" => "user_message",
+                        _ => "agent_message",
                     };
                     self.append(kind, text, bounded(update["messageId"].as_str()))
                         .await?;
@@ -3423,7 +3568,7 @@ impl TurnStream<'_> {
                     return Ok(());
                 };
                 self.close().await?;
-                let id = format!("plan:{}", self.turn);
+                let id = format!("{}plan:{}", self.prefix, self.turn);
                 let started = self.plans.get(&id).copied().unwrap_or_else(now);
                 self.plans.insert(id.clone(), started);
                 self.record(json!({"id":id,"kind":"plan","startedAtMs":started,"entries":entries}))
@@ -3437,7 +3582,7 @@ impl TurnStream<'_> {
                     return Ok(());
                 };
                 self.close().await?;
-                let id = format!("plan:{}:{plan}", self.turn);
+                let id = format!("{}plan:{}:{plan}", self.prefix, self.turn);
                 let started = self.plans.get(&id).copied().unwrap_or_else(now);
                 self.plans.insert(id.clone(), started);
                 self.record(json!({"id":id,"kind":"plan","startedAtMs":started,"entries":entries}))
@@ -3484,8 +3629,22 @@ impl TurnStream<'_> {
                 else {
                     return Ok(());
                 };
+                // The sub-agent has its own item, so the call that started it has none.
+                if main
+                    && !self.tools.contains_key(id)
+                    && bounded(update["title"].as_str()).is_none()
+                    && update["status"] != "failed"
+                    && (update["_meta"]["jetbrains"]["air"]["subagent"] == true
+                        || matches!(
+                            update["_meta"]["claudeCode"]["toolName"].as_str(),
+                            Some("Agent" | "Task")
+                        ))
+                {
+                    return Ok(());
+                }
                 self.close().await?;
-                let item = tool_item(id, update, self.tools.get(id), now());
+                let item_id = format!("{}{id}", self.prefix);
+                let item = tool_item(&item_id, update, self.tools.get(id), now());
                 self.anchor.get_or_insert_with(|| id.to_owned());
                 self.tools.insert(id.to_owned(), item.clone());
                 self.record(item).await?;
@@ -3648,9 +3807,24 @@ fn tool_item(id: &str, update: &Value, prior: Option<&Value>, now: i64) -> Value
     item
 }
 
+fn option_kind(label: &str) -> &'static str {
+    let label = label.to_ascii_lowercase();
+    let first = label.split(|c: char| !c.is_ascii_alphanumeric()).next();
+    if matches!(first, Some("deny" | "reject" | "no")) {
+        "reject_once"
+    } else if label.contains("always") || label.contains("session") {
+        "allow_always"
+    } else {
+        "allow_once"
+    }
+}
+
 struct Approval {
     request: Value,
     item: Value,
+    /// The turn it is shown under, and the session of the sub-agent that asks.
+    turn: String,
+    child: Option<String>,
 }
 
 impl Approval {
@@ -3674,7 +3848,10 @@ impl Approval {
         for option in options {
             let id = string(option, "optionId").ok()?;
             let label = string(option, "name").ok()?;
-            let kind = option["kind"].as_str()?;
+            // Pi names no kind, so its label tells it (`optionKindFromLabel`).
+            let kind = option["kind"]
+                .as_str()
+                .unwrap_or_else(|| option_kind(label));
             if !matches!(
                 kind,
                 "allow_once" | "allow_always" | "reject_once" | "reject_always"
@@ -3712,9 +3889,18 @@ impl Approval {
         {
             item["detail"] = json!([{"type":"text","text":detail}]);
         }
+        let reason = &params["_meta"]["jetbrains"]["air"]["permission"]["description"];
+        if let Some(reason) = reason.as_str().map(str::trim) {
+            let reason = reason.strip_prefix("Reason:").unwrap_or(reason).trim();
+            if !reason.is_empty() && reason.len() <= MAX_TEXT {
+                item["reason"] = json!(reason);
+            }
+        }
         Some(Self {
             request: frame["id"].clone(),
             item,
+            turn: String::new(),
+            child: None,
         })
     }
 
@@ -3734,6 +3920,8 @@ impl Approval {
         Some(Self {
             request: frame["id"].clone(),
             item,
+            turn: String::new(),
+            child: None,
         })
     }
 
@@ -3765,59 +3953,6 @@ impl Approval {
             }
             _ => bail!("Select an offered permission option"),
         }
-    }
-
-    /// `waiting`: whether the chat still waits for an answer once this is written.
-    async fn record(
-        &self,
-        db: &std::path::Path,
-        session: &Arc<Session>,
-        turn: &str,
-        events: &broadcast::Sender<Value>,
-        waiting: bool,
-    ) -> Result<()> {
-        let handle = session.clone();
-        let turn = turn.to_owned();
-        let item = self.item.clone();
-        publish(
-            events,
-            write(db.to_path_buf(), move |j| {
-                j.record_approval(&handle, &turn, item, now(), waiting)
-            })
-            .await?,
-        );
-        Ok(())
-    }
-
-    async fn stale(
-        mut self,
-        db: &std::path::Path,
-        session: &Arc<Session>,
-        turn: &str,
-        events: &broadcast::Sender<Value>,
-        acp: &AcpStdio,
-    ) -> Result<()> {
-        let result = self.mark_stale(db, session, turn, events, false).await;
-        let method = if self.item.get("form").is_some() {
-            "elicitation/create"
-        } else {
-            "session/request_permission"
-        };
-        let sent = acp.respond(&self.request, undecided(method)).await;
-        result.and(sent)
-    }
-
-    async fn mark_stale(
-        &mut self,
-        db: &std::path::Path,
-        session: &Arc<Session>,
-        turn: &str,
-        events: &broadcast::Sender<Value>,
-        waiting: bool,
-    ) -> Result<()> {
-        self.item["status"] = json!("stale");
-        self.item["completedAtMs"] = json!(now());
-        self.record(db, session, turn, events, waiting).await
     }
 }
 
@@ -3914,16 +4049,16 @@ mod tests {
         });
         let session = Arc::new(session);
         let mut prompts = Prompts::default();
+        let mut background = Background::new(&db, &session, &events, "native");
+        background.began(&turn).await;
         let turn = drive_turn(
             &acp,
-            "native",
-            &db,
-            &session,
+            &mut background,
             &turn,
             std::future::ready(vec![json!({"type":"text","text":"hi"})]),
+            None,
             &mut notifications,
             &mut commands,
-            &events,
             &mut prompts,
             &Sending {
                 images: false,
@@ -3947,6 +4082,18 @@ done_turn() { printf '{"jsonrpc":"2.0","id":%s,"result":{"stopReason":"end_turn"
     async fn a_turn_that_keeps_streaming_outlives_the_idle_limit() {
         let script = format!(
             "{PROMPTED}i=0; while [ $i -lt 20 ]; do sleep 0.05; chunk; i=$((i+1)); done; done_turn"
+        );
+        assert!(matches!(
+            idle_turn(&script, None).await,
+            TextTurnOutcome::Completed
+        ));
+    }
+
+    #[tokio::test]
+    async fn a_tool_that_runs_silently_outlives_the_idle_limit() {
+        let script = format!(
+            r#"{PROMPTED}tool() {{ printf '{{"jsonrpc":"2.0","method":"session/update","params":{{"sessionId":"native","update":{{"sessionUpdate":"%s","toolCallId":"t","title":"Build","status":"%s"}}}}}}\n' "$1" "$2"; }}
+tool tool_call in_progress; sleep 0.9; tool tool_call_update completed; done_turn"#
         );
         assert!(matches!(
             idle_turn(&script, None).await,
