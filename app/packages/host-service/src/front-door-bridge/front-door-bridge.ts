@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { ChatAgentBridge } from "../chat-v3";
 import type { HostDb } from "../db";
 import type { EventBus } from "../events";
+import type { MemoryReviewer } from "../memory/runner";
 import {
 	emitProjectChanged,
 	getLocalProject,
@@ -79,6 +80,8 @@ const messageSchema = z.discriminatedUnion("kind", [
 		userId: id.nullable(),
 	}),
 	z.object({ kind: z.literal("chat"), event: chatEventSchema }),
+	/** Reviews a chat the Rust host runs for the owner's memory; answered when it ends. */
+	z.object({ kind: z.literal("memoryReview"), sessionId: id }),
 ]);
 
 const bodySchema = z.object({ messages: z.array(messageSchema).max(100) });
@@ -100,10 +103,16 @@ export type BridgeMessage = z.infer<typeof messageSchema>;
  * branch.
  */
 export async function applyBridgeMessages(
-	ctx: { db: HostDb; eventBus: EventBus; chatAgents?: ChatAgentBridge },
+	ctx: {
+		db: HostDb;
+		eventBus: EventBus;
+		chatAgents?: ChatAgentBridge;
+		memoryReviewer?: Pick<MemoryReviewer, "reviewNow">;
+	},
 	messages: BridgeMessage[],
-): Promise<{ applied: number; missing: string[] }> {
+): Promise<{ applied: number; missing: string[]; memoryUpdates?: number }> {
 	let applied = 0;
+	let memoryUpdates: number | undefined;
 	const missing: string[] = [];
 	for (const message of messages) {
 		switch (message.kind) {
@@ -171,9 +180,17 @@ export async function applyBridgeMessages(
 				}
 				applied++;
 				break;
+			case "memoryReview":
+				memoryUpdates = await ctx.memoryReviewer?.reviewNow(message.sessionId);
+				applied++;
+				break;
 		}
 	}
-	return { applied, missing };
+	return {
+		applied,
+		missing,
+		...(memoryUpdates === undefined ? {} : { memoryUpdates }),
+	};
 }
 
 type ChatEvent = z.infer<typeof chatEventSchema>;
@@ -230,12 +247,14 @@ export function registerFrontDoorBridge({
 	eventBus,
 	hostAuth,
 	chatAgents,
+	memoryReviewer,
 }: {
 	app: Hono;
 	db: HostDb;
 	eventBus: EventBus;
 	hostAuth: HostAuthProvider;
 	chatAgents?: ChatAgentBridge;
+	memoryReviewer?: Pick<MemoryReviewer, "reviewNow">;
 }): void {
 	app.post(
 		"/front-door/bridge",
@@ -248,7 +267,7 @@ export function registerFrontDoorBridge({
 			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
 			return c.json(
 				await applyBridgeMessages(
-					{ db, eventBus, chatAgents },
+					{ db, eventBus, chatAgents, memoryReviewer },
 					parsed.data.messages,
 				),
 			);

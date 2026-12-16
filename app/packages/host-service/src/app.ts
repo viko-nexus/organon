@@ -484,6 +484,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		eventBus,
 		hostAuth: providers.hostAuth,
 		chatAgents,
+		memoryReviewer,
 	});
 
 	// tRPC answers a streamed batch before it has read the request body, and

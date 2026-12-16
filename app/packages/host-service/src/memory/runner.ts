@@ -177,13 +177,13 @@ export function createMemoryReviewer(options: {
 
 	const enabled = options.enabled ?? (() => store.autoUpdatesEnabled());
 
-	async function review(sessionId: string, turnId: string): Promise<void> {
-		if (!enabled()) return;
+	async function review(sessionId: string): Promise<number> {
+		if (!enabled()) return 0;
 		const runtime = options.runtime();
 		const row = runtime.sessions.get(sessionId);
-		if (!row) return;
+		if (!row) return 0;
 		const agent = row.agentConfigId ?? presetForAnyHarness(row.harness);
-		if (!agent) return;
+		if (!agent) return 0;
 		// A quota that cannot be read does not stop the review; the CLI then fails on its own.
 		// shortcut: a cold quota read (up to ~10 s) holds the one review slot; check before taking the slot if reviews get skipped.
 		if (await atLimit(agent).catch(() => false)) {
@@ -195,15 +195,15 @@ export function createMemoryReviewer(options: {
 					reason: "at_limit",
 				},
 			);
-			return;
+			return 0;
 		}
-		if (!enabled()) return;
+		if (!enabled()) return 0;
 		const command = resolveNonInteractiveCommand(
 			options.db,
 			agent,
 			suggestionSafeArgs,
 		);
-		if (!command) return;
+		if (!command) return 0;
 		const projectId = projectIdForScope(options.db, row.scopeId);
 		const output = await run(
 			command,
@@ -219,9 +219,9 @@ export function createMemoryReviewer(options: {
 			}),
 			{ label: "memoryReview", timeoutMs: REVIEW_TIMEOUT_MS },
 		);
-		if (output === null || !enabled()) return;
+		if (output === null || !enabled()) return 0;
 		const current = runtime.sessions.get(sessionId);
-		if (!current || current.epoch !== row.epoch || current.closedAt) return;
+		if (!current || current.epoch !== row.epoch || current.closedAt) return 0;
 		const outcome = applyProposals(store, parseProposals(output), projectId);
 		appendFeatureEvent(process.env.ORGANON_HOME_DIR, "memory_reviewed", {
 			agent,
@@ -229,8 +229,13 @@ export function createMemoryReviewer(options: {
 			updated: outcome.updated,
 			rejected: outcome.rejected,
 		});
-		const count = outcome.added.length + outcome.updated;
+		return outcome.added.length + outcome.updated;
+	}
+
+	const counter = createTurnCounter(async (sessionId, turnId) => {
+		const count = await review(sessionId);
 		if (!count) return;
+		const runtime = options.runtime();
 		const now = Date.now();
 		runtime.subscriptions.publish(
 			runtime.journal.appendEnvelope(sessionId, {
@@ -246,7 +251,15 @@ export function createMemoryReviewer(options: {
 				},
 			}),
 		);
-	}
-
-	return createTurnCounter(review);
+	});
+	return Object.assign(counter, {
+		/**
+		 * Reviews a chat the Rust host runs, which counts its own turns and writes
+		 * the notice itself. Returns how many entries changed.
+		 */
+		reviewNow: async (sessionId: string) =>
+			(await counter.exclusive(() => review(sessionId))) ?? 0,
+	});
 }
+
+export type MemoryReviewer = ReturnType<typeof createMemoryReviewer>;

@@ -3928,6 +3928,9 @@ done
                 "/front-door/bridge",
                 axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
                     let messages = body["messages"].as_array().cloned().unwrap_or_default();
+                    if messages[0]["kind"] == "memoryReview" {
+                        return axum::Json(json!({"applied":1,"missing":[],"memoryUpdates":3}));
+                    }
                     heard
                         .lock()
                         .unwrap()
@@ -4116,6 +4119,16 @@ done
     answer(12, "dismiss").await;
     assert!(state().get("usageLimit").is_none());
     assert_eq!(turns("completed").len(), 5);
+    let memory = || {
+        events()
+            .into_iter()
+            .find(|e| e["item"]["memoryUpdates"] == 3)
+    };
+    assert!(memory().is_none());
+    // The tenth prompt delivered has the chat read for the owner's memory.
+    prompt(13, "ping").await;
+    wait!(turns("completed").len() == 6 && memory().is_some());
+    assert_eq!(memory().unwrap()["turnId"], turns("completed")[5]["id"]);
 
     let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/getSession")).unwrap();
     url.query_pairs_mut()

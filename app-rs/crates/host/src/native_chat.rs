@@ -45,10 +45,10 @@ struct Live {
     terminal: Option<String>,
 }
 
-type Reply = oneshot::Sender<Result<Value>>;
+pub(crate) type Reply = oneshot::Sender<Result<Value>>;
 
 /// A change to the prompt queue, as Node's live session offers it.
-enum QueueOp {
+pub(crate) enum QueueOp {
     Remove(String),
     Update(String, Vec<Value>),
     /// Runs this prompt next, stopping the running turn for it.
@@ -266,7 +266,7 @@ impl Prompts {
     }
 }
 
-enum Work {
+pub(crate) enum Work {
     Prompt {
         command: String,
         client: String,
@@ -302,6 +302,11 @@ enum Work {
         option: Option<String>,
         value: String,
         reply: Reply,
+    },
+    /// The memory review that started with `turn` changed this many entries.
+    Memory {
+        turn: String,
+        updates: u64,
     },
 }
 
@@ -971,6 +976,7 @@ impl NativeChat {
     ) -> Value {
         let result = json!({"sessionId":session.id,"epoch":session.epoch});
         let (send, recv) = mpsc::channel(16);
+        let commands = send.downgrade();
         let (events, seen) = broadcast::channel(128);
         let report = self
             .bridge
@@ -980,6 +986,8 @@ impl NativeChat {
                 session: session.id.clone(),
                 workspace,
                 queued: prompts.queue.iter().map(|p| p.item.clone()).collect(),
+                commands,
+                turns: 0,
             });
         let started = json!({
             "type":"started","sessionId":session.id,"harness":launched.harness,
@@ -2041,6 +2049,25 @@ async fn apply_config(
     Ok(Value::Null)
 }
 
+/// The count-only notice Node's reviewer writes; the entries themselves stay out of the chat.
+async fn note_memory(
+    db: &Path,
+    session: &Arc<Session>,
+    events: &broadcast::Sender<Value>,
+    turn: String,
+    updates: u64,
+) {
+    let handle = session.clone();
+    let noted = write(db.to_path_buf(), move |j| {
+        j.note_memory(&handle, &turn, now(), updates)
+    })
+    .await;
+    match noted {
+        Ok(durable) => publish(events, durable),
+        Err(error) => eprintln!("[memory] the notice could not be written: {error:#}"),
+    }
+}
+
 fn config_id(option: &Value) -> Option<&str> {
     option
         .get("configId")
@@ -2365,6 +2392,10 @@ async fn run(
                     let _ = reply.send(Ok(Value::Null));
                     continue;
                 }
+                Some(Work::Memory { turn, updates }) => {
+                    note_memory(&db, &session, &events, turn, updates).await;
+                    continue;
+                }
                 Some(Work::Close { user, reply }) => {
                     prompts.discard_all(&db, &session, &events).await;
                     let stopped = acp.close().await;
@@ -2612,6 +2643,7 @@ async fn drive_turn(
                         (!cancel,Some(reply))
                     }
                     Some(Work::Cancel{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Turn is not active")));continue;}
+                    Some(Work::Memory{turn,updates})=>{note_memory(db,session,events,turn,updates).await;continue;}
                     Some(Work::Approval{id,decision,reply})=>{
                         let Some(at)=waiting.iter().position(|a|a.item["id"]==id && !cancel) else {
                             let _=reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));continue;
