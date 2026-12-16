@@ -286,7 +286,7 @@ async fn the_cli_reads_a_workspaces_chats_here() {
     };
     journal.append(&chat, 1, &[idle]).unwrap();
     let chat = chat.id;
-    journal.create(WORK, "other", 2).unwrap();
+    let other = journal.create(WORK, "other", 2).unwrap().id;
     let elsewhere = journal.create("another", "claude-acp", 3).unwrap().id;
     let addr = front_door_with(None, |key| {
         (key == "HOST_DB_PATH").then(|| db.display().to_string())
@@ -309,6 +309,21 @@ async fn the_cli_reads_a_workspaces_chats_here() {
             .map(|answer| answer[0]["result"]["data"]["json"].clone())
             .filter(|data| data.get("path").is_none())
     };
+    let refused = async |path: &str, input: Value| {
+        let response = reqwest::Client::new()
+            .post(format!("http://{addr}/trpc/{path}"))
+            .header("content-type", "application/json")
+            .bearer_auth("s3cret")
+            .body(json!({"json":input}).to_string())
+            .send()
+            .await
+            .unwrap();
+        let answer: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+        let error = &answer["error"]["json"];
+        assert_eq!(error["data"]["path"], path, "{answer}");
+        let text = |value: &Value| value.as_str().unwrap().to_owned();
+        (text(&error["data"]["code"]), text(&error["message"]))
+    };
     let list = ask("sessions.list", json!({"workspaceId":WORK}))
         .await
         .unwrap();
@@ -327,17 +342,54 @@ async fn the_cli_reads_a_workspaces_chats_here() {
     assert_eq!(got["session"]["harness"], "claude-acp", "{got}");
     let page = ask("sessions.read", of(&chat, WORK)).await.unwrap();
     assert_eq!(page["envelopes"][0]["cursor"]["seq"], 1, "{page}");
-    for (path, input) in [
-        ("sessions.get", of(&elsewhere, WORK)),
-        ("sessions.read", of("missing", WORK)),
-        ("sessions.list", json!({"workspaceId":GONE})),
-        ("sessions.list", json!({"workspaceId":WORK,"limit":0})),
+    let no_chat = |id: &str| format!("Chat session {id} not found in workspace {WORK}.");
+    let no_workspace =
+        format!("Workspace {GONE} not found on this host — it may have been deleted.");
+    let not_acp = "This is not an ACP chat session.";
+    for (path, input, code, message) in [
+        (
+            "sessions.get",
+            of(&elsewhere, WORK),
+            "NOT_FOUND",
+            no_chat(&elsewhere),
+        ),
+        (
+            "sessions.read",
+            of("missing", WORK),
+            "NOT_FOUND",
+            no_chat("missing"),
+        ),
+        (
+            "sessions.resume",
+            of("missing", WORK),
+            "NOT_FOUND",
+            no_chat("missing"),
+        ),
+        (
+            "sessions.list",
+            json!({"workspaceId":GONE}),
+            "NOT_FOUND",
+            no_workspace,
+        ),
+        (
+            "sessions.get",
+            of(&other, WORK),
+            "BAD_REQUEST",
+            not_acp.to_owned(),
+        ),
     ] {
         assert_eq!(
-            ask(path, input).await,
-            None,
-            "{path} is host-service's to refuse"
+            refused(path, input).await,
+            (code.to_owned(), message),
+            "{path}"
         );
+    }
+    for (path, input) in [
+        ("sessions.list", json!({"workspaceId":WORK,"limit":0})),
+        // This door runs no chats.
+        ("sessions.resume", of(&chat, WORK)),
+    ] {
+        assert_eq!(ask(path, input).await, None, "{path} is host-service's");
     }
 }
 
@@ -653,7 +705,7 @@ read -r closed || true
             "superjson error for {paths}: {body}"
         );
     }
-    for paths in ["sessions.resume", "sessions.create", "panes.newTab"] {
+    for paths in ["sessions.create", "panes.newTab"] {
         let input = cli(json!({"workspaceId":"fixture","sessionId":id}));
         let answer = host_call(paths, input, true).await;
         assert_eq!(answer, (StatusCode::IM_A_TEAPOT, "node".into()), "{paths}");
@@ -4911,6 +4963,145 @@ async fn host_service_creates_start_here() {
     close(&again).await;
     let (status, later) = create("s3cret", 12, resume).await;
     assert_eq!(status, StatusCode::OK, "it stays on that account: {later}");
+}
+
+/// The CLI's `organon sessions resume`.
+#[tokio::test]
+async fn the_cli_opens_a_stopped_chat_again_here() {
+    use organon_next_host::front_door::router_with_native_chat;
+    const WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    register_chat_workspace(&db, &cwd);
+    let host_db = rusqlite::Connection::open(&db).unwrap();
+    host_db
+        .execute_batch(&format!(
+            "{AGENT_CONFIGS}
+             alter table workspaces add column archived_at integer;
+             update workspaces set id = '{WORK}';
+             insert into host_agent_configs (id, preset_id, label, command, display_order) values
+                ('agy-work', 'agy', 'Work', 'agy', 2), ('agy-first', 'agy', 'Antigravity', 'agy', 1);"
+        ))
+        .unwrap();
+    let chat_db = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    chat_db
+        .execute(
+            "insert into chat_sessions_local
+                (session_id, scope_id, harness, harness_session_id, epoch, status, updated_at)
+             values ('node-pi', ?1, 'pi-acp', 'pi', 'e', 'dead', 1)",
+            [WORK],
+        )
+        .unwrap();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/chat-live",
+                axum::routing::get(|| async { axum::Json(json!({})) }),
+            )
+            .fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") }),
+    )
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), RESUMABLE_AGENT.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let post = async |path: &str, input: Value| {
+        let response = client
+            .post(format!("http://{host}{path}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string())
+            .send()
+            .await
+            .unwrap();
+        (response.status(), response.text().await.unwrap())
+    };
+    let resume = async |id: &Value| {
+        let input = json!({"json":{"workspaceId":WORK,"sessionId":id}});
+        let (status, body) = post("/trpc/sessions.resume", input).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let answer: Value = serde_json::from_str(&body).unwrap();
+        answer["result"]["data"]["json"].clone()
+    };
+    let close = async |id: &Value| {
+        let (status, body) = post("/chat-v3/trpc/closeSession", json!({"sessionId":id})).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    };
+
+    let create = json!({"harness":"agy-acp","workspaceId":WORK,"terminalId":"t-1",
+        "agentConfigId":"agy-work","commandId":"00000001-1234-4234-8234-123456789abc"});
+    let (status, body) = post("/next/chats/create", create).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let first = serde_json::from_str::<Value>(&body).unwrap()["sessionId"].clone();
+    assert_eq!(
+        resume(&first).await,
+        json!({"kind":"chat","sessionId":first,"terminalId":"t-1","label":"agy"}),
+        "it runs"
+    );
+
+    close(&first).await;
+    let again = resume(&first).await;
+    let id = again["sessionId"].clone();
+    assert!(id.as_str().unwrap().starts_with("rust:"), "{again}");
+    assert_ne!(again["terminalId"], "t-1", "{again}");
+    assert_eq!(
+        (&again["label"], again.get("notice")),
+        (&json!("Work"), None),
+        "{again}"
+    );
+    let config = || -> Option<String> {
+        chat_db
+            .query_row(
+                "select agent_config_id from chat_sessions_local
+                  where harness_session_id = 'native' and coalesce(closed_at, 0) = 0",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap()
+    };
+    assert_eq!(config().as_deref(), Some("agy-work"));
+
+    close(&id).await;
+    host_db
+        .execute_batch("update host_agent_configs set command = 'omp' where id = 'agy-work'")
+        .unwrap();
+    let moved = resume(&id).await;
+    assert_eq!(moved["label"], "Antigravity");
+    assert_eq!(
+        moved["notice"],
+        "Agent \"Work\" no longer runs this chat's CLI, so the chat resumed on the default agy account."
+    );
+    assert_eq!(config(), None);
+
+    close(&moved["sessionId"]).await;
+    chat_db
+        .execute_batch("update chat_sessions_local set agent_config_id = 'gone'")
+        .unwrap();
+    let deleted = resume(&moved["sessionId"]).await;
+    assert_eq!(
+        deleted["notice"],
+        "The agent this chat ran under was deleted, so the chat resumed on the default agy account."
+    );
+
+    let pi = json!({"json":{"workspaceId":WORK,"sessionId":"node-pi"}});
+    let (_, body) = post("/trpc/sessions.resume", pi).await;
+    assert!(
+        body.contains("host-service answered 418"),
+        "Node opens an agent this host does not run: {body}"
+    );
 }
 
 /// A conversation the agent had outside Organon opens with its history when Node lets it go.

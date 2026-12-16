@@ -1205,6 +1205,27 @@ impl NativeChat {
         tokio::spawn(async move { self.create_once(command_id, start).await }).await?
     }
 
+    /// `create` for a caller without a pane: with the terminal the chat is in, which a retried
+    /// create, or a chat that already ran, has from before. `None` leaves it to Node.
+    pub(crate) async fn create_for_host(self: Arc<Self>, input: &Value) -> Result<Option<Value>> {
+        let start = Start::parse(input)
+            .filter(|start| self.serves(&input["harness"], start.resume.is_some()));
+        let (Some(start), Ok(id)) = (start, command_id(input)) else {
+            return Ok(None);
+        };
+        let Some(mut chat) = self.clone().create(id.to_owned(), start).await? else {
+            return Ok(None);
+        };
+        let terminal = self
+            .live_terminals()
+            .await
+            .into_iter()
+            .find(|(id, _)| chat["sessionId"] == id.as_str())
+            .and_then(|(_, terminal)| terminal);
+        chat["terminalId"] = json!(terminal);
+        Ok(Some(chat))
+    }
+
     async fn create_once(&self, command_id: String, start: Start) -> Result<Option<Value>> {
         let serial = self.creates.lock().await;
         let lookup = command_id.clone();

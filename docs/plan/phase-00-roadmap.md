@@ -53,7 +53,8 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - Rust answers the CLI's host calls too ([#360](https://github.com/viko-nexus/organon/pull/360)) and reads chats for it ([#361](https://github.com/viko-nexus/organon/pull/361)); installed 22:46 and compared with Node on 193 chats.
       - Snapshots, the changes card and Undo of Rust chats run in Rust ([#363](https://github.com/viko-nexus/organon/pull/363)), with the same result as Node's; installed 23:50.
       - The Rust host reviews its own chats for the owner's memory ([#365](https://github.com/viko-nexus/organon/pull/365)); installed 2026-12-17 00:40, to be seen live.
-      - The Rust host decides the sidebar status and notifications of its chats ([#366](https://github.com/viko-nexus/organon/pull/366)); to be installed and seen live.
+      - The Rust host decides the sidebar status and notifications of its chats ([#366](https://github.com/viko-nexus/organon/pull/366)); installed 2026-12-17 01:19, to be seen live.
+      - The CLI's `sessions resume` runs in Rust ([#367](https://github.com/viko-nexus/organon/pull/367)); to be installed and seen live.
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live checks of step 4 with Codex (limited until 2026-12-22) and Pi;
         the live checks of step 5; the rest of step 7
