@@ -3,16 +3,22 @@ import { frontDoorEnv, resolveFrontDoor } from "./next-front-door";
 
 const binary = "/App/Contents/Resources/resources/bin/organon-next-host";
 
-function resolve(files: string[], isPackaged = true) {
+function resolve(files: string[], isPackaged = true, devBinary = "") {
 	return resolveFrontDoor({
 		isPackaged,
 		resourcesPath: "/App/Contents/Resources",
 		homeDir: "/home/.organon",
 		exists: (file) => files.includes(file),
+		devBinary,
 	});
 }
 
 describe("resolveFrontDoor", () => {
+	it("starts a dev build of the front door only in a dev app", () => {
+		expect(resolve([binary], false, "/dev/host")).toBe("/dev/host");
+		expect(resolve([binary], true, "/dev/host")).toBe(binary);
+	});
+
 	it("starts the shipped binary in a packaged build", () => {
 		expect(resolve([binary])).toBe(binary);
 	});
