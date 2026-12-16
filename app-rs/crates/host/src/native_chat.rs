@@ -4771,7 +4771,7 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
     #[tokio::test]
     async fn a_cancelled_turn_that_keeps_streaming_still_ends() {
         let script = format!(
-            "{PROMPTED}i=0; while [ $i -lt 160 ]; do sleep 0.05; chunk; i=$((i+1)); done; done_turn"
+            "{PROMPTED}i=0; while [ $i -lt 400 ]; do sleep 0.05; chunk; i=$((i+1)); done; done_turn"
         );
         let started = std::time::Instant::now();
         let outcome = idle_turn(&script, Some(Step::Cancel(Duration::from_millis(200)))).await;
@@ -4779,7 +4779,8 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
             outcome,
             TextTurnOutcome::Failed(error) if error.message == "Native ACP turn timed out" && error.kind == "timeout"
         ));
-        assert!(started.elapsed() < Duration::from_secs(7));
+        // Well before the 20 s the agent streams, with room for a slow machine.
+        assert!(started.elapsed() < Duration::from_secs(12));
     }
 
     #[tokio::test]
