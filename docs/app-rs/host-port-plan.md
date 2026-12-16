@@ -639,7 +639,7 @@ What shapes the port:
 
 ### 2a, third part: roles and their Claude files
 
-**Removed 2026-12-16** (D-98, [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)): the roles are agents now, so
+**Removed 2026-12-16** (D-98, [#351](https://github.com/viko-nexus/organon/pull/351)): the roles are agents now, so
 these procedures and files left both hosts. What follows is the record of the port, linked at the
 last commit that had them.
 

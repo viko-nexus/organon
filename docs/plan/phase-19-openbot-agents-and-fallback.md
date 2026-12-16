@@ -199,11 +199,11 @@ one-time seeding were built there on 2026-12-16, [#350](https://github.com/viko-
    - [x] Per-agent backup models with Ask before switching, 2026-12-12
      ([#274](https://github.com/viko-nexus/organon/pull/274)).
    - [x] Instructions, Rules and the migration of the five terminal roles, 2026-12-16, in
-     [phase 20 step 6a](phase-20-rust-agent-runtime.md#how) ([#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)).
+     [phase 20 step 6a](phase-20-rust-agent-runtime.md#how) ([#351](https://github.com/viko-nexus/organon/pull/351)).
 
 ### Decided: the phase 4 roles become agents in phase 20 (2026-12-12)
 
-**Done 2026-12-16** ([#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)). The rest of this section is the proposal as it
+**Done 2026-12-16** ([#351](https://github.com/viko-nexus/organon/pull/351)). The rest of this section is the proposal as it
 was decided.
 
 Then (D-20) the five roles (Developer, Product, Business Analyst, Tester, Deployer) are Claude

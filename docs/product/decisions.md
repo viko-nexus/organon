@@ -2095,4 +2095,4 @@ An agent's rules (D-98) are Claude Code permission rules in two lists: ask first
   rule on `cat` does not match there. A rule on the file, `Read(.env)`, covers Claude's own tool only.
 
 Evidence: live runs on 2026-12-16 ([phase 4 finding](../plan/phase-04-role-agents.md#finding-2026-12-16-ask-rules-hold-in-every-mode-unless-a-hook-rewrites-the-command))
-and [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
+and [#351](https://github.com/viko-nexus/organon/pull/351).

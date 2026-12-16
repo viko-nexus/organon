@@ -12,7 +12,7 @@ new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 13:10 
 | 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude verified live, and in the desktop UI of a test app ([#347](https://github.com/viko-nexus/organon/pull/347)); Codex and Pi not |
 | 5 Usage limits and handoffs | Built, host-run move included ([#350](https://github.com/viko-nexus/organon/pull/350)), installed 2026-12-16; the live checks are open |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
-| 6a Agents and roles in chats | Built 2026-12-16 ([#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)); verified in a test app with the real Claude |
+| 6a Agents and roles in chats | Built 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)); verified in a test app with the real Claude |
 | 7 `chat-v3` retires | Not started |
 
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
@@ -538,7 +538,7 @@ mid-turn.
    and Rules (permissions) go into its chats; the phase 4 roles become agents (name, title,
    instructions from `agents/<role>.md`, rules from `roles/<role>.settings.json`); the Deployer's
    stop-for-a-yes applies in chat too; then the role rows under the Claude provider are removed.
-   Done 2026-12-16 ([#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)).
+   Done 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)).
    - **In chats, in both hosts.** Claude reads the instructions and the rules
      when a chat starts or reopens, so a change applies from then on. Codex and Antigravity read the instructions, but
      cannot keep single rules: an agent with rules starts there in the mode that asks, and the

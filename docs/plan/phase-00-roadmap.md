@@ -42,7 +42,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
         and is on in the installed app since 2026-12-16 13:10 WITA.
       - The host moves a Rust chat to its next provider at a limit or a provider error, and back
         after the reset (step 5, [#350](https://github.com/viko-nexus/organon/pull/350)); a real limit is still to be seen live.
-      - Agents' instructions and rules apply in their chats, and the five roles are agents (step 6a, [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)).
+      - Agents' instructions and rules apply in their chats, and the five roles are agents (step 6a, [#351](https://github.com/viko-nexus/organon/pull/351)).
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live checks of step 4 with Codex (limited until 2026-12-22) and Pi;
         the live checks of step 5; step 7.

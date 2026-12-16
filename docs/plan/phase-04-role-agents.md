@@ -2,7 +2,7 @@
 
 **Status:** steps 1–3 done 2026-11-18 in [#9](https://github.com/viko-nexus/organon/pull/9)
 (D-20). Archived 2026-12-12 under [D-100](../product/decisions.md#d-100--2026-12-12--one-active-home-for-each-roadmap-item).
-Since 2026-12-16 the roles are agents ([phase 20 step 6a](phase-20-rust-agent-runtime.md#how), [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)):
+Since 2026-12-16 the roles are agents ([phase 20 step 6a](phase-20-rust-agent-runtime.md#how), [#351](https://github.com/viko-nexus/organon/pull/351)):
 their rows and settings page are gone, their files stay.
 
 ## Goal
