@@ -26,7 +26,7 @@ const base = {
 };
 
 describe("resolveHostAgentConfig", () => {
-	it("launches a role as its provider followed by the role's args", () => {
+	it("never launches a role row of an earlier version", () => {
 		const db = createTestDb();
 		db.insert(hostAgentConfigs)
 			.values([
@@ -54,17 +54,7 @@ describe("resolveHostAgentConfig", () => {
 			])
 			.run();
 
-		const role = resolveHostAgentConfig(db, "tester");
-		expect(role?.command).toBe("claude");
-		expect(role?.args).toEqual([
-			"--dangerously-skip-permissions",
-			"--agent",
-			"tester",
-		]);
-		expect(role?.resumeArgs).toEqual(["--resume"]);
-		expect(role?.label).toBe("Tester");
-
-		// A preset id picks the provider even when a role sorts before it.
+		expect(resolveHostAgentConfig(db, "tester")).toBeNull();
 		expect(resolveHostAgentConfig(db, "claude")?.id).toBe("claude-row");
 	});
 });

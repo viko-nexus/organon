@@ -130,7 +130,7 @@ async fn serve() -> Result<()> {
         .iter()
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
     // In the background: the desktop waits only 10 s for the front door to answer.
-    tokio::spawn(migrate_host_db());
+    tokio::spawn(migrate_host_db(ctx.claude_config_dir()));
     let (new_chats, resume_only) = native_agents(&ctx);
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
@@ -166,7 +166,8 @@ async fn serve() -> Result<()> {
 /// The host database's migrations (phase 13). A failure is logged and the front door keeps
 /// serving: host-service runs the same migrations at the same start and stops on its own
 /// failure, so this adds no new way for the host not to start.
-async fn migrate_host_db() {
+/// The role agents of earlier versions become agents after it.
+async fn migrate_host_db(claude: Option<String>) {
     let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("HOST_MIGRATIONS_FOLDER")) else {
         eprintln!("[front-door] HOST_DB_PATH or HOST_MIGRATIONS_FOLDER is unset; not migrating");
         return;
@@ -177,7 +178,15 @@ async fn migrate_host_db() {
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(0));
     let run = tokio::task::spawn_blocking(move || {
-        migrate::migrate(Path::new(&db), Path::new(&folder), backups.as_deref(), now)
+        let count = migrate::migrate(Path::new(&db), Path::new(&folder), backups.as_deref(), now)?;
+        if let Some(claude) = claude.filter(|dir| Path::new(dir).is_absolute()) {
+            match procedures::role_agents::adopt(Path::new(&db), Path::new(&claude)) {
+                Ok(0) => {}
+                Ok(moved) => println!("[front-door] made {moved} role(s) an agent"),
+                Err(error) => eprintln!("[front-door] roles were not made agents: {error:#}"),
+            }
+        }
+        anyhow::Ok(count)
     })
     .await;
     match run {

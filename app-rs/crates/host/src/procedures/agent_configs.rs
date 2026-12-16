@@ -1,12 +1,11 @@
-//! `settings.agentConfigs` (trpc/router/settings/agent-configs.ts, with
-//! terminal-agents/agent-roles.ts and role-providers.ts): the agents this host launches, and
-//! their roles. The bundled presets come from `host_agent_presets.json`, which
+//! `settings.agentConfigs` (trpc/router/settings/agent-configs.ts): the agents this host launches.
+//! The bundled presets come from `host_agent_presets.json`, which
 //! app-rs/scripts/host-agent-presets.ts writes from the TypeScript.
 //!
 //! Every write runs in one transaction. Input zod would refuse goes back to the original, and
 //! so does a stored value Rust cannot hold (an escaped lone surrogate in stored JSON).
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
 use rusqlite::{Connection, OptionalExtension, params};
@@ -41,11 +40,6 @@ struct Presets {
 static PRESETS: LazyLock<Option<Presets>> =
     LazyLock::new(|| serde_json::from_str(include_str!("host_agent_presets.json")).ok());
 
-/// Whether the bundled presets loaded.
-pub(super) fn ready() -> bool {
-    PRESETS.is_some()
-}
-
 /// `getPresetById`.
 fn preset(id: &str) -> Option<&'static Preset> {
     PRESETS.as_ref()?.presets.iter().find(|p| p.preset_id == id)
@@ -76,19 +70,12 @@ pub(super) struct Row {
     resume_args_json: String,
     fork_args_json: String,
     env_json: String,
-    pub(super) display_order: i64,
-    pub(super) parent_id: Option<String>,
-    pub(super) role_key: Option<String>,
+    display_order: i64,
 }
 
-impl Row {
-    /// JavaScript truthiness: an empty string is no parent.
-    pub(super) fn parent(&self) -> Option<&str> {
-        self.parent_id.as_deref().filter(|p| !p.is_empty())
-    }
-}
-
-const COLUMNS: &str = "\"id\", \"preset_id\", \"icon_id\", \"label\", \"command\", \"args_json\", \"prompt_transport\", \"prompt_args_json\", \"resume_args_json\", \"fork_args_json\", \"env_json\", \"display_order\", \"parent_id\", \"role_key\"";
+const COLUMNS: &str = "\"id\", \"preset_id\", \"icon_id\", \"label\", \"command\", \"args_json\", \"prompt_transport\", \"prompt_args_json\", \"resume_args_json\", \"fork_args_json\", \"env_json\", \"display_order\"";
+/// A role row of an earlier version, until `role_agents` has moved it: never an agent config.
+const NOT_A_ROLE: &str = "coalesce(\"host_agent_configs\".\"parent_id\", '') = ''";
 
 fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
     Ok(Row {
@@ -109,25 +96,23 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
             .ok()
             .filter(|o| o.unsigned_abs() <= 1 << 53)
             .ok_or_else(unheld)?,
-        parent_id: r.get(12)?,
-        role_key: r.get(13)?,
     })
 }
 
 /// `listOrdered`.
-pub(super) fn list_ordered(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
+fn list_ordered(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
     conn.prepare(&format!(
-        "select {COLUMNS} from \"host_agent_configs\" order by \"host_agent_configs\".\"display_order\" asc"
+        "select {COLUMNS} from \"host_agent_configs\" where {NOT_A_ROLE} order by \"host_agent_configs\".\"display_order\" asc"
     ))?
     .query_map([], row)?
     .collect()
 }
 
 /// `getRow`.
-pub(super) fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
+fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
     conn.query_row(
         &format!(
-            "select {COLUMNS} from \"host_agent_configs\" where \"host_agent_configs\".\"id\" = ?1 limit 1"
+            "select {COLUMNS} from \"host_agent_configs\" where \"host_agent_configs\".\"id\" = ?1 and {NOT_A_ROLE} limit 1"
         ),
         [id],
         row,
@@ -142,7 +127,6 @@ pub(crate) fn chat_providers(conn: &Connection) -> rusqlite::Result<Vec<(String,
         LazyLock::new(|| regex::Regex::new(r"(?i)9\s*router").ok());
     Ok(list_ordered(conn)?
         .into_iter()
-        .filter(|row| row.parent().is_none())
         .map(|row| {
             let router = row.preset_id == "claude"
                 && NINE_ROUTER.as_ref().is_some_and(|r| r.is_match(&row.label));
@@ -157,8 +141,8 @@ pub(crate) fn chat_providers(conn: &Connection) -> rusqlite::Result<Vec<(String,
 }
 
 /// `configEnv`: the env a saved configuration adds to a chat with the agent of `preset`.
-// shortcut: a role, or a Claude gateway (its model list and Keychain key), is refused, so its
-// chat stays with Node; step 6a brings roles.
+// shortcut: a Claude gateway (its model list and Keychain key) is refused, so its chat stays with
+// Node.
 pub(crate) fn chat_env(
     conn: &Connection,
     id: &str,
@@ -181,7 +165,7 @@ pub(crate) fn chat_env(
         } else {
             &row.preset_id
         };
-        runs == preset && row.parent().is_none()
+        runs == preset
     });
     let config = config.ok_or_else(|| anyhow::anyhow!("Not a saved {preset} configuration"))?;
     let env = parse_env(&config.env_json)?;
@@ -190,13 +174,6 @@ pub(crate) fn chat_env(
         "A gateway configuration is not supported in this host"
     );
     Ok(env)
-}
-
-/// `disabledRoleKeys`.
-fn disabled_role_keys(conn: &Connection) -> rusqlite::Result<BTreeSet<String>> {
-    conn.prepare("select \"key\" from \"host_roles\" where \"host_roles\".\"enabled\" = 0")?
-        .query_map([], |r| r.get(0))?
-        .collect()
 }
 
 // ── Stored JSON ──────────────────────────────────────────────────────
@@ -274,79 +251,32 @@ fn strings(list: &[String]) -> String {
 
 // ── Output ───────────────────────────────────────────────────────────
 
-/// `toOutput`, with `effectiveAgentRow` for a role whose provider is there.
-fn output(row: &Row, parent: Option<&Row>, disabled: &BTreeSet<String>) -> Result<Value, Unheld> {
-    let provider = parent.filter(|_| row.parent().is_some());
-    let (preset_id, icon_id, command, args, transport, prompt, resume, fork, env) = match provider {
-        None => (
-            &row.preset_id,
-            row.icon_id.clone(),
-            &row.command,
-            parse_argv(&row.args_json)?,
-            &row.prompt_transport,
-            &row.prompt_args_json,
-            &row.resume_args_json,
-            &row.fork_args_json,
-            parse_env(&row.env_json)?,
-        ),
-        Some(p) => {
-            let mut args = parse_argv(&p.args_json)?;
-            args.extend(parse_argv(&row.args_json)?);
-            let mut env = parse_env(&p.env_json)?;
-            env.extend(parse_env(&row.env_json)?);
-            (
-                &p.preset_id,
-                row.icon_id.clone().or_else(|| p.icon_id.clone()),
-                &p.command,
-                args,
-                &p.prompt_transport,
-                &p.prompt_args_json,
-                &p.resume_args_json,
-                &p.fork_args_json,
-                js::property_order(env),
-            )
-        }
-    };
-    let role_key = row.role_key.as_deref().filter(|k| !k.is_empty());
+/// `toOutput`.
+fn output(row: &Row) -> Result<Value, Unheld> {
     Ok(json!({
         "id": row.id,
-        "presetId": preset_id,
-        "iconId": icon_id,
+        "presetId": row.preset_id,
+        "iconId": row.icon_id,
         "label": row.label,
-        "command": command,
-        "args": args,
-        "promptTransport": transport,
-        "promptArgs": parse_argv(prompt)?,
-        "resumeArgs": parse_argv(resume)?,
-        "forkArgs": parse_argv(fork)?,
-        "env": env,
+        "command": row.command,
+        "args": parse_argv(&row.args_json)?,
+        "promptTransport": row.prompt_transport,
+        "promptArgs": parse_argv(&row.prompt_args_json)?,
+        "resumeArgs": parse_argv(&row.resume_args_json)?,
+        "forkArgs": parse_argv(&row.fork_args_json)?,
+        "env": parse_env(&row.env_json)?,
         "order": row.display_order,
-        "parentId": row.parent_id,
-        "roleArgs": if row.parent().is_some() { parse_argv(&row.args_json)? } else { Vec::new() },
-        "roleKey": row.role_key,
-        "roleEnabled": !role_key.is_some_and(|k| disabled.contains(k)),
     }))
 }
 
-/// `toOutputs`: each role with its provider from the same list.
-fn outputs(rows: &[Row], disabled: &BTreeSet<String>) -> Result<Value, Unheld> {
-    let by_id: HashMap<&str, &Row> = rows.iter().map(|r| (r.id.as_str(), r)).collect();
+fn outputs(rows: &[Row]) -> Result<Value, Unheld> {
     rows.iter()
-        .map(|r| output(r, r.parent().and_then(|p| by_id.get(p).copied()), disabled))
+        .map(output)
         .collect::<Result<Vec<_>, _>>()
         .map(Value::Array)
 }
 
-/// `outputFor`: one row, its provider read from the database.
-fn output_for(conn: &Connection, row: &Row) -> rusqlite::Result<Value> {
-    let parent = match row.parent() {
-        Some(id) => get_row(conn, id)?,
-        None => None,
-    };
-    output(row, parent.as_ref(), &disabled_role_keys(conn)?).map_err(|_| unheld())
-}
-
-// ── list: defaults seeded, older roles adopted ───────────────────────
+// ── list: defaults seeded ────────────────────────────────────────────
 
 pub(super) fn now_ms() -> i64 {
     std::time::SystemTime::now()
@@ -390,7 +320,7 @@ fn matches_preset(row: &Row, preset: &Preset) -> Result<bool, Unheld> {
 fn backfill_plan(rows: &[Row]) -> Result<Vec<(String, String)>, Unheld> {
     let mut plans = Vec::new();
     for row in rows {
-        if row.parent().is_some() || !parse_argv(&row.fork_args_json)?.is_empty() {
+        if !parse_argv(&row.fork_args_json)?.is_empty() {
             continue;
         }
         let Some(preset) = preset(&row.preset_id) else {
@@ -404,128 +334,9 @@ fn backfill_plan(rows: &[Row]) -> Result<Vec<(String, String)>, Unheld> {
     Ok(plans)
 }
 
-/// `roleOwnArgs`.
-fn role_own_args(row_args: &[String], parent_args: &[String]) -> Vec<String> {
-    if !parent_args.is_empty() && row_args.starts_with(parent_args) {
-        row_args[parent_args.len()..].to_vec()
-    } else {
-        row_args.to_vec()
-    }
-}
-
-struct LegacyPlan {
-    id: String,
-    parent_id: String,
-    preset_id: String,
-    args: Vec<String>,
-}
-
-/// `planLegacyRoleAdoption`.
-fn legacy_plan(rows: &[Row]) -> Result<Vec<LegacyPlan>, Unheld> {
-    let mut providers: Vec<&Row> = rows
-        .iter()
-        .filter(|r| r.parent().is_none() && r.preset_id != "custom")
-        .collect();
-    providers.sort_by_key(|r| r.display_order);
-    let mut plans = Vec::new();
-    for row in rows {
-        if row.parent().is_some() || row.preset_id != "custom" {
-            continue;
-        }
-        let args = parse_argv(&row.args_json)?;
-        if !args
-            .iter()
-            .any(|a| a == "--agent" || a.starts_with("--agent="))
-        {
-            continue;
-        }
-        let Some(provider) = providers.iter().find(|p| p.command == row.command) else {
-            continue;
-        };
-        plans.push(LegacyPlan {
-            id: row.id.clone(),
-            parent_id: provider.id.clone(),
-            preset_id: provider.preset_id.clone(),
-            args: role_own_args(&args, &parse_argv(&provider.args_json)?),
-        });
-    }
-    Ok(plans)
-}
-
-/// `slugifyRoleKey`.
-pub(super) fn slugify_role_key(label: &str) -> String {
-    let lower = label.to_lowercase();
-    let mut slug = String::new();
-    let mut gap = false;
-    for c in lower.chars() {
-        if c.is_ascii_lowercase() || c.is_ascii_digit() {
-            if gap {
-                slug.push('-');
-            }
-            gap = false;
-            slug.push(c);
-        } else {
-            gap = true;
-        }
-    }
-    // A leading gap is dropped above; a trailing one was never written.
-    let slug = slug.trim_start_matches('-').to_owned();
-    if slug.is_empty() {
-        "agent".into()
-    } else {
-        slug
-    }
-}
-
-/// `claudeAgentName`.
-fn claude_agent_name(args: &[String]) -> Option<String> {
-    if let Some(i) = args.iter().position(|a| a == "--agent") {
-        return args.get(i + 1).cloned();
-    }
-    args.iter()
-        .find_map(|a| a.strip_prefix("--agent=").map(str::to_owned))
-}
-
-pub(super) fn is_role_key(name: &str) -> bool {
-    let mut chars = name.chars();
-    chars
-        .next()
-        .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
-        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
-}
-
-/// `planRoleKeyAdoption`: `(id, key, label)`.
-fn role_key_plan(rows: &[Row]) -> Result<Vec<(String, String, String)>, Unheld> {
-    let mut plans = Vec::new();
-    for row in rows {
-        if row.parent().is_none() || row.role_key.as_deref().is_some_and(|k| !k.is_empty()) {
-            continue;
-        }
-        let name = if row.preset_id == "claude" {
-            claude_agent_name(&parse_argv(&row.args_json)?)
-        } else {
-            None
-        };
-        let key = name
-            .filter(|n| is_role_key(n))
-            .unwrap_or_else(|| slugify_role_key(&row.label));
-        plans.push((row.id.clone(), key, row.label.clone()));
-    }
-    Ok(plans)
-}
-
-/// Whether `prepareAgentRows` would write anything for these rows.
-pub(super) fn needs_preparing(rows: &[Row]) -> Result<bool, Unheld> {
-    if !backfill_plan(rows)?.is_empty() || !legacy_plan(rows)?.is_empty() {
-        return Ok(true);
-    }
-    Ok(!role_key_plan(rows)?.is_empty())
-}
-
 /// `prepareAgentRows`: seeds the defaults into an empty table, gives untouched presets their
-/// fork args, moves legacy `--agent` agents under their provider, and gives role rows an agent.
-/// An empty table is left to the original (`refuse_empty`), so seeding is not here.
-pub(super) fn prepare(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
+/// fork args. An empty table is left to the original (`refuse_empty`), so seeding is not here.
+fn prepare(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
     let mut rows = list_ordered(conn)?;
     refuse_empty(&rows)?;
     let backfill = backfill_plan(&rows).map_err(|_| unheld())?;
@@ -536,42 +347,6 @@ pub(super) fn prepare(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
         )?;
     }
     if !backfill.is_empty() {
-        rows = list_ordered(conn)?;
-    }
-    let legacy = legacy_plan(&rows).map_err(|_| unheld())?;
-    if !legacy.is_empty() {
-        let now = now_ms();
-        for plan in &legacy {
-            conn.execute(
-                "update \"host_agent_configs\" set \"preset_id\" = ?1, \"args_json\" = ?2, \"updated_at\" = ?3, \"parent_id\" = ?4 where \"host_agent_configs\".\"id\" = ?5",
-                params![plan.preset_id, strings(&plan.args), now, plan.parent_id, plan.id],
-            )?;
-        }
-        rows = list_ordered(conn)?;
-    }
-    let role_keys = role_key_plan(&rows).map_err(|_| unheld())?;
-    if !role_keys.is_empty() {
-        let now = now_ms();
-        let roles: Vec<(String, i64)> = conn
-            .prepare("select \"key\", \"display_order\" from \"host_roles\"")?
-            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
-            .collect::<rusqlite::Result<_>>()?;
-        let mut known: BTreeSet<String> = roles.iter().map(|(k, _)| k.clone()).collect();
-        let mut next = roles.iter().map(|(_, o)| *o).max().map_or(0, |m| m + 1);
-        for (id, key, label) in &role_keys {
-            if !known.contains(key) {
-                conn.execute(
-                    "insert into \"host_roles\" (\"key\", \"label\", \"display_order\", \"created_at\", \"updated_at\") values (?1, ?2, ?3, ?4, ?4)",
-                    params![key, label, next, now],
-                )?;
-                next += 1;
-                known.insert(key.clone());
-            }
-            conn.execute(
-                "update \"host_agent_configs\" set \"updated_at\" = ?1, \"role_key\" = ?2 where \"host_agent_configs\".\"id\" = ?3",
-                params![now, key, id],
-            )?;
-        }
         rows = list_ordered(conn)?;
     }
     Ok(rows)
@@ -589,7 +364,7 @@ fn error(code: &str, message: &str, path: &str) -> Answer {
 /// The original seeds an empty table from several procedures, each reading then inserting.
 /// Seeding here too could interleave with one of those and seed twice, so an empty table is
 /// left to the original, whose single thread cannot race itself.
-pub(super) fn refuse_empty(rows: &[Row]) -> rusqlite::Result<()> {
+fn refuse_empty(rows: &[Row]) -> rusqlite::Result<()> {
     if rows.is_empty() {
         return Err(unheld());
     }
@@ -606,13 +381,10 @@ pub async fn list(ctx: Ctx) -> Answer {
         let snapshot = conn.unchecked_transaction()?;
         let rows = list_ordered(&snapshot)?;
         refuse_empty(&rows)?;
-        match needs_preparing(&rows) {
+        match backfill_plan(&rows) {
             Err(Unheld) => Err(unheld()),
-            Ok(true) => Ok(None),
-            Ok(false) => {
-                let disabled = disabled_role_keys(&snapshot)?;
-                outputs(&rows, &disabled).map(Some).map_err(|_| unheld())
-            }
+            Ok(plan) if plan.is_empty() => outputs(&rows).map(Some).map_err(|_| unheld()),
+            Ok(_) => Ok(None),
         }
     })
     .await;
@@ -620,11 +392,7 @@ pub async fn list(ctx: Ctx) -> Answer {
         None => Answer::Original,
         Some(Some(out)) => value(out),
         Some(None) => {
-            let written = write_db(&ctx, |tx| {
-                let rows = prepare(tx)?;
-                outputs(&rows, &disabled_role_keys(tx)?).map_err(|_| unheld())
-            })
-            .await;
+            let written = write_db(&ctx, |tx| outputs(&prepare(tx)?).map_err(|_| unheld())).await;
             written.map_or(Answer::Original, value)
         }
     }
@@ -699,7 +467,6 @@ struct Add {
     env: Map<String, Value>,
     preset_id: Option<String>,
     icon_id: Option<String>,
-    parent_id: Option<String>,
 }
 
 fn add_input(call: &Call) -> Option<Add> {
@@ -715,7 +482,6 @@ fn add_input(call: &Call) -> Option<Add> {
         env: env(input.get("env"))?,
         preset_id: optional(input.get("presetId"), |v| trimmed(v, 1, NO_LIMIT))?,
         icon_id: optional(input.get("iconId"), |v| trimmed(v, 1, MAX_ICON_ID))?,
-        parent_id: optional(input.get("parentId"), |v| trimmed(v, 1, NO_LIMIT))?,
     })
 }
 
@@ -745,47 +511,28 @@ pub async fn add(ctx: Ctx, call: Call) -> Answer {
             .map(|r| r.display_order)
             .max()
             .map_or(0, |m| m + 1);
-        let parent = match &input.parent_id {
-            Some(id) => get_row(tx, id)?,
-            None => None,
-        };
-        if input.parent_id.is_some() && parent.as_ref().is_none_or(|p| p.parent().is_some()) {
-            return Ok(Done::Error(
-                "BAD_REQUEST",
-                "A role must belong to an existing provider agent".into(),
-            ));
-        }
         let id = js::random_uuid().ok_or(rusqlite::Error::InvalidQuery)?;
         let now = now_ms();
-        let (preset_id, command, transport) = match &parent {
-            Some(p) => (p.preset_id.clone(), p.command.clone(), p.prompt_transport.clone()),
-            None => (
-                input.preset_id.clone().unwrap_or_else(|| "custom".into()),
-                input.command.clone(),
-                input.transport.clone(),
-            ),
-        };
         tx.execute(
-            "insert into \"host_agent_configs\" (\"id\", \"preset_id\", \"icon_id\", \"label\", \"command\", \"args_json\", \"prompt_transport\", \"prompt_args_json\", \"resume_args_json\", \"fork_args_json\", \"env_json\", \"display_order\", \"created_at\", \"updated_at\", \"parent_id\") values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13, ?14)",
+            "insert into \"host_agent_configs\" (\"id\", \"preset_id\", \"icon_id\", \"label\", \"command\", \"args_json\", \"prompt_transport\", \"prompt_args_json\", \"resume_args_json\", \"fork_args_json\", \"env_json\", \"display_order\", \"created_at\", \"updated_at\") values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13)",
             params![
                 id,
-                preset_id,
+                input.preset_id.as_deref().unwrap_or("custom"),
                 input.icon_id,
                 input.label,
-                command,
+                input.command,
                 strings(&input.args),
-                transport,
+                input.transport,
                 strings(&input.prompt_args),
                 strings(&input.resume_args),
                 strings(&input.fork_args),
                 stringify(&Value::Object(input.env.clone())),
                 next,
                 now,
-                parent.as_ref().map(|p| p.id.clone()),
             ],
         )?;
         let created = get_row(tx, &id)?.ok_or(rusqlite::Error::QueryReturnedNoRows)?;
-        output_for(tx, &created).map(Done::Value)
+        output(&created).map(Done::Value).map_err(|_| unheld())
     })
     .await;
     written.map_or(Answer::Original, |done| done.answer(&call.path))
@@ -847,19 +594,8 @@ pub async fn update(ctx: Ctx, call: Call) -> Answer {
         return Answer::Original;
     };
     let written = write_db(&ctx, move |tx| {
-        let Some(existing) = get_row(tx, &id)? else {
+        if get_row(tx, &id)?.is_none() {
             return Ok(not_found(&id));
-        };
-        let launch = patch.command.is_some()
-            || patch.transport.is_some()
-            || patch.prompt_args.is_some()
-            || patch.resume_args.is_some()
-            || patch.fork_args.is_some();
-        if existing.parent().is_some() && launch {
-            return Ok(Done::Error(
-                "BAD_REQUEST",
-                "A role launches with its provider's command; change the provider instead".into(),
-            ));
         }
         let mut sets: Vec<(&str, rusqlite::types::Value)> = Vec::new();
         use rusqlite::types::Value as Sql;
@@ -908,7 +644,7 @@ pub async fn update(ctx: Ctx, call: Call) -> Answer {
             rusqlite::params_from_iter(values),
         )?;
         let updated = get_row(tx, &id)?.ok_or(rusqlite::Error::QueryReturnedNoRows)?;
-        output_for(tx, &updated).map(Done::Value)
+        output(&updated).map(Done::Value).map_err(|_| unheld())
     })
     .await;
     written.map_or(Answer::Original, |done| done.answer(&call.path))
@@ -929,12 +665,7 @@ pub async fn restore_default(ctx: Ctx, call: Call) -> Answer {
         let Some(existing) = get_row(tx, &id)? else {
             return Ok(not_found(&id));
         };
-        let preset = if existing.parent().is_some() {
-            None
-        } else {
-            preset(&existing.preset_id)
-        };
-        let Some(preset) = preset else {
+        let Some(preset) = preset(&existing.preset_id) else {
             return Ok(Done::Error(
                 "BAD_REQUEST",
                 format!("Agent config '{id}' has no bundled default"),
@@ -956,7 +687,7 @@ pub async fn restore_default(ctx: Ctx, call: Call) -> Answer {
             ],
         )?;
         let restored = get_row(tx, &id)?.ok_or(rusqlite::Error::QueryReturnedNoRows)?;
-        output_for(tx, &restored).map(Done::Value)
+        output(&restored).map(Done::Value).map_err(|_| unheld())
     })
     .await;
     written.map_or(Answer::Original, |done| done.answer(&call.path))
@@ -971,7 +702,7 @@ pub async fn remove(ctx: Ctx, call: Call) -> Answer {
             return Ok(not_found(&id));
         }
         tx.execute(
-            "delete from \"host_agent_configs\" where (\"host_agent_configs\".\"id\" = ?1 or \"host_agent_configs\".\"parent_id\" = ?1)",
+            "delete from \"host_agent_configs\" where \"host_agent_configs\".\"id\" = ?1",
             [&id],
         )?;
         Ok(Done::Value(json!({ "success": true })))
@@ -1013,8 +744,7 @@ pub async fn reorder(ctx: Ctx, call: Call) -> Answer {
                 params![index as i64, now, id],
             )?;
         }
-        let rows = list_ordered(tx)?;
-        outputs(&rows, &disabled_role_keys(tx)?)
+        outputs(&list_ordered(tx)?)
             .map(Done::Value)
             .map_err(|_| unheld())
     })
@@ -1034,8 +764,7 @@ pub async fn reset_to_defaults(ctx: Ctx) -> Answer {
         for (index, preset) in seeds.iter().enumerate() {
             insert_preset(tx, preset, index as i64, now)?;
         }
-        let rows = list_ordered(tx)?;
-        outputs(&rows, &disabled_role_keys(tx)?).map_err(|_| unheld())
+        outputs(&list_ordered(tx)?).map_err(|_| unheld())
     })
     .await;
     written.map_or(Answer::Original, value)
@@ -1111,32 +840,6 @@ mod tests {
             assert!(env(Some(&json!({ key: "x" }))).is_none(), "{key}");
         }
         assert!(env(Some(&json!({ "PATH": "x" }))).is_some());
-    }
-
-    #[test]
-    fn role_keys_come_from_the_agent_name_or_the_label() {
-        assert_eq!(slugify_role_key("Business Analyst"), "business-analyst");
-        assert_eq!(slugify_role_key("  --Ops!! Lead--  "), "ops-lead");
-        assert_eq!(slugify_role_key("Ünïcödé"), "n-c-d");
-        assert_eq!(slugify_role_key("!!!"), "agent");
-        let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-        assert_eq!(
-            claude_agent_name(&args(&["--agent", "dev"])),
-            Some("dev".into())
-        );
-        assert_eq!(claude_agent_name(&args(&["--agent"])), None);
-        assert_eq!(claude_agent_name(&args(&["--agent=qa"])), Some("qa".into()));
-        assert!(is_role_key("dev_2-x"));
-        assert!(!is_role_key("Dev"));
-        assert!(!is_role_key("-dev"));
-        assert_eq!(
-            role_own_args(&args(&["--x", "--agent", "a"]), &args(&["--x"])),
-            args(&["--agent", "a"])
-        );
-        assert_eq!(
-            role_own_args(&args(&["--agent", "a"]), &args(&["--x"])),
-            args(&["--agent", "a"])
-        );
     }
 
     #[test]

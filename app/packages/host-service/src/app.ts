@@ -49,10 +49,6 @@ import {
 	SqliteTerminalAgentBindingPersistence,
 	TerminalAgentStore,
 } from "./terminal-agents";
-import {
-	claudeConfigDir,
-	seedClaudeRoles,
-} from "./terminal-agents/claude-roles";
 import { sendToAgent } from "./terminal-agents/send-to-agent";
 import { appRouter } from "./trpc/router";
 import {
@@ -392,9 +388,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	attachmentSweepTimer.unref?.();
 
 	void (async () => {
-		await seedClaudeRoles(claudeConfigDir()).catch((err) => {
-			console.warn("[host-service] role agent seed failed:", err);
-		});
 		await runProjectBackfill({
 			db,
 			eventBus,

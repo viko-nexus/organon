@@ -7,7 +7,6 @@
 pub(crate) mod agent_configs;
 pub(crate) mod agent_profiles;
 pub(crate) mod attachments;
-mod claude_roles;
 mod config;
 mod contributors;
 mod external_worktrees;
@@ -30,7 +29,7 @@ mod provider_keys;
 pub(crate) mod providers;
 mod pull_request_rows;
 mod pull_requests;
-mod roles;
+pub mod role_agents;
 mod search;
 pub(crate) mod settings;
 mod tag_folders;
@@ -668,46 +667,6 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |ctx, _, _| Box::pin(agent_configs::reset_to_defaults(ctx)),
         }),
-        "settings.roles.list" if with_db && ctx.claude_config_dir().is_some() => Some(Procedure {
-            protected: true,
-            timeout_ms: None,
-            run: |ctx, _, _| Box::pin(roles::list(ctx)),
-        }),
-        "settings.roles.create" if with_db && ctx.claude_config_dir().is_some() => {
-            Some(Procedure {
-                protected: true,
-                timeout_ms: None,
-                run: |ctx, call, _| Box::pin(roles::create(ctx, call)),
-            })
-        }
-        "settings.roles.update" if with_db && ctx.claude_config_dir().is_some() => {
-            Some(Procedure {
-                protected: true,
-                timeout_ms: None,
-                run: |ctx, call, _| Box::pin(roles::update(ctx, call)),
-            })
-        }
-        "settings.roles.setProvider" if with_db && ctx.claude_config_dir().is_some() => {
-            Some(Procedure {
-                protected: true,
-                timeout_ms: None,
-                run: |ctx, call, _| Box::pin(roles::set_provider(ctx, call)),
-            })
-        }
-        "settings.roles.runAllOnProvider" if with_db && ctx.claude_config_dir().is_some() => {
-            Some(Procedure {
-                protected: true,
-                timeout_ms: None,
-                run: |ctx, call, _| Box::pin(roles::run_all_on_provider(ctx, call)),
-            })
-        }
-        "settings.roles.remove" if with_db && ctx.claude_config_dir().is_some() => {
-            Some(Procedure {
-                protected: true,
-                timeout_ms: None,
-                run: |ctx, call, _| Box::pin(roles::remove(ctx, call)),
-            })
-        }
         "agentProfiles.list" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: Some(5_000),
@@ -752,26 +711,6 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |_, call, _| Box::pin(providers::diagnostics(call)),
-        }),
-        "settings.claudeRoles.get" if ctx.claude_config_dir().is_some() => Some(Procedure {
-            protected: true,
-            timeout_ms: None,
-            run: |ctx, call, _| Box::pin(claude_roles::get(ctx, call)),
-        }),
-        "settings.claudeRoles.save" if ctx.claude_config_dir().is_some() => Some(Procedure {
-            protected: true,
-            timeout_ms: None,
-            run: |ctx, call, _| Box::pin(claude_roles::save(ctx, call)),
-        }),
-        "settings.claudeRoles.reset" if ctx.claude_config_dir().is_some() => Some(Procedure {
-            protected: true,
-            timeout_ms: None,
-            run: |ctx, call, _| Box::pin(claude_roles::reset(ctx, call)),
-        }),
-        "settings.claudeRoles.skills" if ctx.claude_config_dir().is_some() => Some(Procedure {
-            protected: true,
-            timeout_ms: None,
-            run: |ctx, _, _| Box::pin(claude_roles::skills(ctx)),
         }),
         "settings.branchPrefix.get" if with_db => Some(Procedure {
             protected: true,

@@ -894,6 +894,12 @@ async fn native_create_takes_the_desktop_fields_and_applies_its_picks() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(include_str!(
+            "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+        ))
+        .unwrap();
     let original =
         spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(

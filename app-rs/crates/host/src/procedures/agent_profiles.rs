@@ -185,7 +185,7 @@ pub(crate) fn briefing(conn: &Connection, id: Option<&str>) -> anyhow::Result<Br
 
 /// The profile fields present in `input`, checked as the zod schema does; unknown keys are
 /// dropped as zod drops them. `None` when one field is refused.
-fn fields(input: &Map<String, Value>) -> Option<Map<String, Value>> {
+pub(super) fn fields(input: &Map<String, Value>) -> Option<Map<String, Value>> {
     let mut out = Map::new();
     for (key, value) in input {
         let checked = match key.as_str() {
@@ -286,7 +286,7 @@ fn write(
 
 /// Every agent, the default first, then in list order; rows whose `agent_json` cannot be read
 /// are named in `broken`, never rewritten.
-fn list_all(conn: &Connection) -> rusqlite::Result<Value> {
+pub(super) fn list_all(conn: &Connection) -> rusqlite::Result<Value> {
     let mut statement = conn.prepare(
         "select agent_id, agent_json from agent_profiles order by agent_id != 'default', sort_order, agent_id",
     )?;
@@ -331,7 +331,7 @@ pub(crate) fn backup_order(
     Ok(of(DEFAULT_ID)?.filter(named).map(|models| (models, false)))
 }
 
-enum Outcome {
+pub(super) enum Outcome {
     Value(Value),
     Refused(&'static str, String),
 }
@@ -343,7 +343,11 @@ fn broken(id: &str) -> Outcome {
     )
 }
 
-fn create(conn: &Connection, fields: Map<String, Value>, now: i64) -> rusqlite::Result<Outcome> {
+pub(super) fn create(
+    conn: &Connection,
+    fields: Map<String, Value>,
+    now: i64,
+) -> rusqlite::Result<Outcome> {
     let name = fields
         .get("name")
         .and_then(Value::as_str)
@@ -364,7 +368,7 @@ fn create(conn: &Connection, fields: Map<String, Value>, now: i64) -> rusqlite::
     Ok(Outcome::Value(Value::Object(agent)))
 }
 
-fn update(
+pub(super) fn update(
     conn: &Connection,
     id: &str,
     patch: Map<String, Value>,

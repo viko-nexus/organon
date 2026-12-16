@@ -3,7 +3,6 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { hostAgentConfigs } from "../db/schema";
 import { resolveDefaultAccountEnv } from "../trpc/router/usage/default-account";
-import { effectiveAgentRow } from "./agent-roles";
 
 export interface ResolvedHostAgentConfig {
 	id: string;
@@ -79,22 +78,12 @@ export function resolveHostAgentConfig(
 	const byId = db
 		.select()
 		.from(hostAgentConfigs)
-		.where(eq(hostAgentConfigs.id, agent))
+		.where(
+			and(eq(hostAgentConfigs.id, agent), isNull(hostAgentConfigs.parentId)),
+		)
 		.get();
-	if (byId) {
-		// A role launches as its provider with the role's args appended.
-		const parent = byId.parentId
-			? db
-					.select()
-					.from(hostAgentConfigs)
-					.where(eq(hostAgentConfigs.id, byId.parentId))
-					.get()
-			: undefined;
-		return rowToConfig(effectiveAgentRow(byId, parent));
-	}
-
-	// A preset id names the provider, never one of its roles, and never a custom provider:
-	// those share Claude's preset id, and only their own id may send work to their endpoint.
+	if (byId) return rowToConfig(byId);
+	// A preset id never names a custom provider: those share Claude's preset id, and only their own id may send work to their endpoint.
 	const byPreset = db
 		.select()
 		.from(hostAgentConfigs)
