@@ -78,7 +78,9 @@ async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
     ) else {
         return Err(Answer::Original);
     };
-    if let Some(terminal) = live.get(&chat.session_id) {
+    // Node still lists a chat whose agent died.
+    let runs = live.get(&chat.session_id).filter(|_| chat.status != "dead");
+    if let Some(terminal) = runs {
         return Ok(json!({
             "kind":"chat","sessionId":chat.session_id,
             "terminalId":terminal.as_ref().unwrap_or(&chat.session_id),"label":preset,

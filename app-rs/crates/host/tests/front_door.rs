@@ -4999,7 +4999,7 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
         Router::new()
             .route(
                 "/front-door/chat-live",
-                axum::routing::get(|| async { axum::Json(json!({})) }),
+                axum::routing::get(|| async { axum::Json(json!({"node-pi":"t-9"})) }),
             )
             .fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") }),
     )
@@ -5100,7 +5100,7 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
     let (_, body) = post("/trpc/sessions.resume", pi).await;
     assert!(
         body.contains("host-service answered 418"),
-        "Node opens an agent this host does not run: {body}"
+        "it died, and Node opens an agent this host does not run: {body}"
     );
 }
 
