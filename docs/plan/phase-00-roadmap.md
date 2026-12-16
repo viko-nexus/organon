@@ -40,9 +40,11 @@ as indicated. It does not certify implementation or live acceptance for a moved 
         background tasks ([#344](https://github.com/viko-nexus/organon/pull/344)).
       - Claude passed its check through the desktop UI in a test app, with five bugs fixed ([#347](https://github.com/viko-nexus/organon/pull/347)),
         and is on in the installed app since 2026-12-16 13:10 WITA.
+      - The host moves a Rust chat to its next provider at a limit or a provider error, and back
+        after the reset (step 5, [#350](https://github.com/viko-nexus/organon/pull/350)); a real limit is still to be seen live.
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live checks of step 4 with Codex (limited until 2026-12-22) and Pi;
-        the host-run move to another provider (step 5); steps 6a and 7.
+        the live checks of step 5; steps 6a and 7.
       - New Claude chats run in Rust; every other production chat runs in Node.
 
 ### Awaiting verification

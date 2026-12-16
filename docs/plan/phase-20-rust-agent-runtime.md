@@ -481,29 +481,29 @@ mid-turn.
      Codex's real refusal on this Mac is recognised as a usage limit.
    - [x] Found on the way, 2026-12-16 ([#339](https://github.com/viko-nexus/organon/pull/339)): chat titles, the `/` command menu, the pane a
      running chat is in, and `getQueue`, which an account switch needs to keep waiting prompts.
-   - [ ] The move to another provider runs in the host, for every chat, on screen or not (D-91): the
-     agent's backup order, holds, one rerun per message and entry, the handoff with the work so far,
-     and the way back after the reset. Today the open pane does it in the renderer, from the same
-     usage-limit state, so it can only work for a chat on screen. The bridge above can tell the
-     desktop that a chat moved. **Order (2026-12-16): after Claude and Codex run in Rust on this
-     Mac.** The gaps in step 4 are closed, but both are still off the switch, and Codex cannot be
-     tried live before 2026-12-22. Until then the open pane moves a Rust chat as it moves a Node
-     one (read in the code, not tried live).
-     What the host lacks today, read on 2026-12-16, in the order to build it:
-     - [ ] The order of a chat without an agent, and its on/off setting. Both are in the desktop's
-       own preferences ([useProviderEntries.ts](https://github.com/viko-nexus/organon/blob/8eb0c9071b322f4e946a9f460520452a362a074b/app/apps/desktop/src/renderer/routes/_authenticated/hooks/useProviderEntries/useProviderEntries.ts)).
-       `agentProfiles.seedDefault` is ready to take them, and nothing calls it yet.
-     - [ ] Which backups can run: signed-in accounts and their quota, as the pane reads them
-       ([providerEntries.ts](https://github.com/viko-nexus/organon/blob/8eb0c9071b322f4e946a9f460520452a362a074b/app/apps/desktop/src/renderer/routes/_authenticated/utils/providerEntries/providerEntries.ts)).
-       9Router and custom providers run in Node, so a Rust chat cannot move to one by itself.
-     - [ ] The account of one chat. The pane moves between logins by changing the default login for
-       every new chat; the host should start only the moved chat on the other login.
-     - [ ] The move: next backup that is not held, a new chat with the copied history and the work so
-       far, the waiting prompts, and one rerun per message and entry. Rewind (#343) already
-       opens a chat this way.
-     - [ ] The pane follows a chat that moved while it was closed, and no longer moves Rust chats
-       itself.
-     - [ ] The way back after the reset, and moves on provider errors with a 10 minute hold.
+   - [x] The move to another provider runs in the host, for every Rust chat, on screen or not (D-91),
+     2026-12-16 ([#350](https://github.com/viko-nexus/organon/pull/350)). The owner asked for it before Codex is on the switch.
+     - [x] Order: the agent's own backups, else the default agent's. The desktop copies its saved
+       provider list to the default agent once (`agentProfiles.seedDefault`).
+     - [x] Which backups can run: host-service's `usage.quota` names the signed-in logins and their
+       quota. The first usable entry of the order wins, as in OpenBot.
+     - [x] The account belongs to the chat: only the moved chat starts on the other login.
+     - [x] The move: a limit or a provider error (rate limit, sign-in, billing, 5xx, timeout) moves
+       the chat with its history, a hidden handoff for another agent, and the waiting prompts. An
+       entry that failed is skipped for 10 minutes, and each entry gets one try per message. A
+       broken internet connection moves nothing, nor does an error while background work runs.
+     - [x] The way back: the next message after the reset goes to the provider the chat left, once
+       its usage says it is open. Never with more access than the chat has at that moment.
+     - [x] The pane follows a chat that moved, also when it was closed or in the background, and no
+       longer moves Rust chats itself.
+     - Codex (until it is on the switch) and 9Router run in Node, so the host opens those chats
+       through host-service. They do not come back by themselves, and for another Codex login the
+       default login changes, as before.
+     - Checked with scripted agents in `native_chats_move_along_their_backups_and_back`, and in the
+       dev app with a stand-in for Antigravity and the real Claude: a move on screen and one with
+       another tab in front.
+   - [ ] Live: a real usage limit, a second real Claude login, a move to the real Codex (after
+     2026-12-22), and the way back in the app.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
    Verify resume for each supported provider; this is also the open resume check from [phase 14](phase-14-owner-review-2026-12-01.md).
    - [x] Memory on `session/new` ([#332](https://github.com/viko-nexus/organon/pull/332)) and on
