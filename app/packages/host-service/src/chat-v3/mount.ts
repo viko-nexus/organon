@@ -215,6 +215,8 @@ export function createChatV3Mount(options: {
 		},
 	};
 
+	const checkpoints = createGitCheckpoints();
+
 	const runtime = (): ChatRuntime => {
 		if (built) return built;
 		built = createChatRuntime({
@@ -229,7 +231,7 @@ export function createChatV3Mount(options: {
 				}),
 			),
 			observer,
-			checkpoints: createGitCheckpoints(),
+			checkpoints,
 			selectionScope: (harness, agentConfigId) =>
 				chatSelectionScope(options.db, harness, agentConfigId),
 			onSessionChanged: options.onSessionChanged,
@@ -246,6 +248,7 @@ export function createChatV3Mount(options: {
 
 	return {
 		runtime,
+		checkpoints,
 		existingRuntime: () =>
 			built ??
 			(existsSync(join(dirname(options.dbPath), CHAT_DB_FILENAME))

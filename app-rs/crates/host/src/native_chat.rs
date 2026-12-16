@@ -20,6 +20,7 @@ use crate::{
         ChatJournal, CreateReceipt, QueuedPrompt, Session, SessionState, SessionStatus,
         TextTurnOutcome, TurnEnding,
     },
+    checkpoints::Checkpoints,
     turn_failure::TurnError,
 };
 
@@ -90,19 +91,13 @@ impl Prompts {
         session: &Arc<Session>,
         events: &broadcast::Sender<Value>,
         command: String,
-        client: String,
-        content: Vec<Value>,
+        prompt: QueuedPrompt,
     ) -> Result<Value> {
         if let Some(result) = self.accepted.get(&command) {
             return Ok(result.clone());
         }
         self.check_room(0)?;
-        let handle = session.clone();
-        let (prompt, durable) = write(db.to_path_buf(), move |j| {
-            j.queue_prompt(&handle, now(), &client, content)
-        })
-        .await?;
-        publish(events, durable);
+        Self::rewrite(db, session, events, prompt.clone(), true).await?;
         let result = json!({"itemId":prompt.item,"queued":true});
         self.accepted.insert(command, result.clone());
         self.queue.push_back(prompt);
@@ -307,8 +302,7 @@ impl Prompts {
 pub(crate) enum Work {
     Prompt {
         command: String,
-        client: String,
-        content: Vec<Value>,
+        prompt: QueuedPrompt,
         /// The running turn this message is meant for (`steer.expectedTurnId`).
         steer: Option<String>,
         reply: Reply,
@@ -1026,6 +1020,8 @@ impl NativeChat {
         let (send, recv) = mpsc::channel(16);
         let commands = send.downgrade();
         let (events, seen) = broadcast::channel(128);
+        let checkpoints =
+            Checkpoints::new(self.bridge.clone(), session.id.clone(), workspace.clone());
         let report = self
             .bridge
             .clone()
@@ -1065,6 +1061,7 @@ impl NativeChat {
             launched.updates,
             launched.sending,
             prompts,
+            checkpoints,
         );
         tokio::spawn(async move {
             chat.await;
@@ -1587,19 +1584,19 @@ impl NativeChat {
         let (tx, rx) = oneshot::channel();
         let work = match name {
             "prompt" => {
-                ensure!(
-                    input.get("snapshotWorktree").is_none_or(|v| v == false),
-                    "A turn checkpoint is not supported for a Rust-owned chat"
-                );
+                let snapshot = match input.get("snapshotWorktree") {
+                    Some(v) => v.as_bool().context("Invalid snapshotWorktree")?,
+                    None => false,
+                };
                 let steer = input
                     .get("steer")
                     .map(|steer| string(steer, "expectedTurnId").map(str::to_owned))
                     .transpose()?;
                 let content = user_content(&input["content"])?;
+                let client = string(input, "clientId")?;
                 Work::Prompt {
                     command: command_id(input)?.to_owned(),
-                    client: string(input, "clientId")?.to_owned(),
-                    content,
+                    prompt: QueuedPrompt::new(client, content, snapshot, now())?,
                     steer,
                     reply: tx,
                 }
@@ -2275,6 +2272,7 @@ async fn run(
     mut notifications: broadcast::Receiver<Arc<Value>>,
     sending: Sending,
     mut prompts: Prompts,
+    checkpoints: Checkpoints,
 ) {
     let session = Arc::new(session);
     acp.enable_permissions();
@@ -2288,18 +2286,20 @@ async fn run(
         } else {
             prompts.queue.pop_front()
         };
-        let (turn, content) = if std::mem::take(&mut go_on) && queued.is_none() {
-            let content = vec![json!({"type":"text","text":crate::usage_limit::CONTINUE})];
-            let (handle, prompt) = (session.clone(), content.clone());
+        let prompt = if std::mem::take(&mut go_on) && queued.is_none() {
+            let handle = session.clone();
             let started = write(db.clone(), move |j| {
                 let client = crate::js::random_uuid().context("could not mint client ID")?;
-                j.begin_prompt_turn(&handle, now(), &client, &prompt)
+                let content = vec![json!({"type":"text","text":crate::usage_limit::CONTINUE})];
+                let prompt = QueuedPrompt::new(&client, content, false, now())?;
+                let (_, durable) = j.begin_queued_turn(&handle, now(), &prompt)?;
+                Ok((prompt, durable))
             })
             .await;
             match started {
-                Ok((turn, durable)) => {
+                Ok((prompt, durable)) => {
                     publish(&events, durable);
-                    (turn, content)
+                    prompt
                 }
                 Err(_) => {
                     failed = true;
@@ -2314,9 +2314,9 @@ async fn run(
             })
             .await
             {
-                Ok((turn, durable)) => {
+                Ok((_, durable)) => {
                     publish(&events, durable);
-                    (turn, prompt.content)
+                    prompt
                 }
                 Err(_) => {
                     // It left the queue, so the stop below would not discard it.
@@ -2361,8 +2361,7 @@ async fn run(
             match work {
                 Some(Work::Prompt {
                     command,
-                    client,
-                    content,
+                    prompt,
                     steer: _,
                     reply,
                 }) => {
@@ -2379,7 +2378,7 @@ async fn run(
                     // A paused queue keeps later prompts behind the ones already waiting.
                     if !prompts.queue.is_empty() || prompts.limit.is_some() {
                         let queued = prompts
-                            .enqueue(&db, &session, &events, command, client, content)
+                            .enqueue(&db, &session, &events, command, prompt)
                             .await;
                         let _ = reply.send(queued);
                         if let Some(limit) = prompts.limit.clone()
@@ -2397,24 +2396,23 @@ async fn run(
                         continue;
                     }
                     let handle = session.clone();
-                    let prompt = content.clone();
+                    let next = prompt.clone();
                     let started = write(db.clone(), move |j| {
-                        j.begin_prompt_turn(&handle, now(), &client, &prompt)
+                        j.begin_queued_turn(&handle, now(), &next)
                     })
                     .await;
-                    let (turn, durable) = match started {
+                    let (_, durable) = match started {
                         Ok(v) => v,
                         Err(e) => {
                             let _ = reply.send(Err(e));
                             continue;
                         }
                     };
-                    let item = durable[0]["event"]["item"]["id"].clone();
-                    let result = json!({"itemId":item,"queued":false});
+                    let result = json!({"itemId":prompt.item,"queued":false});
                     prompts.accepted.insert(command, result.clone());
                     publish(&events, durable);
                     let _ = reply.send(Ok(result));
-                    (turn, content)
+                    prompt
                 }
                 Some(Work::Queue { op, reply }) => {
                     let _ = reply.send(prompts.apply(op, &db, &session, &events).await);
@@ -2461,7 +2459,15 @@ async fn run(
                 None => break,
             }
         };
-        let (blocks, dropped) = prompt_blocks(&content, &sending).await;
+        let turn = prompt.turn;
+        let before = if prompt.snapshot {
+            checkpoints.capture().await
+        } else {
+            None
+        };
+        let snapshotted = before.is_some();
+        checkpoints.turn_started(&turn, before);
+        let (blocks, dropped) = prompt_blocks(&prompt.content, &sending).await;
         if !dropped.is_empty() {
             note_dropped(&db, &session, &events, &turn, &dropped).await;
         }
@@ -2481,6 +2487,7 @@ async fn run(
             login.as_deref(),
         )
         .await;
+        checkpoints.turn_settled(&turn, snapshotted).await;
         let TurnResult {
             outcome,
             mut ending,
@@ -2816,14 +2823,13 @@ async fn drive_turn(
             }
             work=commands.recv()=>{
                 let (send_cancel,response) = match work {
-                    Some(Work::Prompt{command,client,content,steer,reply})=>{
+                    Some(Work::Prompt{command,prompt,steer,reply})=>{
                         let steer = steer.as_deref()==Some(turn) && !cancel
                             && !prompts.accepted.contains_key(&command);
                         if steer && prompts.steers && prompts.queue.is_empty() {
                             let pending=steers.len()+usize::from(offered.is_some());
                             let sent=async {
                                 prompts.check_room(pending)?;
-                                let prompt=QueuedPrompt::new(&client,content,now())?;
                                 write_steered(db,session,events,turn,&prompt).await?;
                                 Ok(prompt)
                             }.await;
@@ -2835,7 +2841,7 @@ async fn drive_turn(
                             }));
                             continue;
                         }
-                        let queued=prompts.enqueue(db,session,events,command,client,content).await;
+                        let queued=prompts.enqueue(db,session,events,command,prompt).await;
                         let item=queued.as_ref().ok().filter(|_|steer)
                             .and_then(|result|result["itemId"].as_str()).map(str::to_owned);
                         let _=reply.send(queued);

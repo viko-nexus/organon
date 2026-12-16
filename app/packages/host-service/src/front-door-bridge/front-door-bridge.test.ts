@@ -30,6 +30,7 @@ import {
 } from "../workspaces/workspace-title-jobs";
 import {
 	applyBridgeMessages,
+	type BridgeMessage,
 	registerFrontDoorBridge,
 } from "./front-door-bridge";
 
@@ -316,6 +317,62 @@ describe("applyBridgeMessages", () => {
 			[{ kind: "cancelNaming", workspaceId: "nope" }],
 		);
 		expect(result).toEqual({ applied: 1, missing: [] });
+	});
+
+	it("snapshots the worktree around a turn the Rust host runs", async () => {
+		const db = createTestDb();
+		seed(db);
+		const calls: unknown[] = [];
+		const ctx = {
+			db,
+			eventBus: recordingBus().bus,
+			checkpoints: {
+				capture: async (chat: unknown) => {
+					calls.push(["capture", chat]);
+					return "abc123";
+				},
+				turnStarted: async (turn: unknown) => {
+					calls.push(["turnStarted", turn]);
+				},
+				turnSettled: async (turn: unknown) => {
+					calls.push(["turnSettled", turn]);
+					throw new Error("git failed");
+				},
+			},
+		};
+		const send = (checkpoint: unknown, workspaceId = "w1") =>
+			applyBridgeMessages(ctx, [
+				{
+					kind: "checkpoint",
+					sessionId: "rust:1",
+					workspaceId,
+					checkpoint,
+				} as BridgeMessage,
+			]);
+
+		expect(await send({ step: "capture" })).toEqual({
+			applied: 1,
+			missing: [],
+			snapshot: "abc123",
+		});
+		await send({ step: "turnStarted", turnId: "t1", before: "abc123" });
+		expect(await send({ step: "turnSettled", turnId: "t1" })).toEqual({
+			applied: 1,
+			missing: [],
+		});
+		expect(await send({ step: "capture" }, "gone")).toEqual({
+			applied: 0,
+			missing: ["gone"],
+		});
+		const chat = {
+			cwd: getLocalWorkspace(db, "w1")?.worktreePath,
+			sessionId: "rust:1",
+		};
+		expect(calls).toEqual([
+			["capture", chat],
+			["turnStarted", { ...chat, turnId: "t1", before: "abc123" }],
+			["turnSettled", { ...chat, turnId: "t1" }],
+		]);
 	});
 
 	it("answers a memory review with the entries it changed", async () => {

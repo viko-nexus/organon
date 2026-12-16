@@ -1,8 +1,9 @@
 import { envelopeSchema, isDurableEnvelope } from "@organon/chat/protocol";
+import type { ChatCheckpoints } from "@organon/chat-runtime";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import type { ChatAgentBridge } from "../chat-v3";
+import { type ChatAgentBridge, createResolveCwd } from "../chat-v3";
 import type { HostDb } from "../db";
 import type { EventBus } from "../events";
 import type { MemoryReviewer } from "../memory/runner";
@@ -57,6 +58,17 @@ const chatEventSchema = z.discriminatedUnion("type", [
 	}),
 ]);
 
+/** The worktree snapshots around a turn the Rust host runs, as its own chats take them. */
+const checkpointSchema = z.discriminatedUnion("step", [
+	z.object({ step: z.literal("capture") }),
+	z.object({
+		step: z.literal("turnStarted"),
+		turnId: id,
+		before: id.nullable(),
+	}),
+	z.object({ step: z.literal("turnSettled"), turnId: id }),
+]);
+
 const messageSchema = z.discriminatedUnion("kind", [
 	z.object({
 		kind: z.literal("project"),
@@ -80,6 +92,12 @@ const messageSchema = z.discriminatedUnion("kind", [
 		userId: id.nullable(),
 	}),
 	z.object({ kind: z.literal("chat"), event: chatEventSchema }),
+	z.object({
+		kind: z.literal("checkpoint"),
+		sessionId: id,
+		workspaceId: id,
+		checkpoint: checkpointSchema,
+	}),
 	/** Reviews a chat the Rust host runs for the owner's memory; answered when it ends. */
 	z.object({ kind: z.literal("memoryReview"), sessionId: id }),
 ]);
@@ -87,6 +105,11 @@ const messageSchema = z.discriminatedUnion("kind", [
 const bodySchema = z.object({ messages: z.array(messageSchema).max(100) });
 
 export type BridgeMessage = z.infer<typeof messageSchema>;
+
+type TurnCheckpoints = Pick<
+	ChatCheckpoints,
+	"capture" | "turnStarted" | "turnSettled"
+>;
 
 /**
  * Runs, for a write the Rust host made, what the original runs after its own:
@@ -107,11 +130,18 @@ export async function applyBridgeMessages(
 		db: HostDb;
 		eventBus: EventBus;
 		chatAgents?: ChatAgentBridge;
+		checkpoints?: TurnCheckpoints;
 		memoryReviewer?: Pick<MemoryReviewer, "reviewNow">;
 	},
 	messages: BridgeMessage[],
-): Promise<{ applied: number; missing: string[]; memoryUpdates?: number }> {
+): Promise<{
+	applied: number;
+	missing: string[];
+	memoryUpdates?: number;
+	snapshot?: string;
+}> {
 	let applied = 0;
+	let snapshot: string | null = null;
 	let memoryUpdates: number | undefined;
 	const missing: string[] = [];
 	for (const message of messages) {
@@ -180,6 +210,23 @@ export async function applyBridgeMessages(
 				}
 				applied++;
 				break;
+			case "checkpoint": {
+				const { workspaceId, sessionId, checkpoint } = message;
+				if (!getLocalWorkspace(ctx.db, workspaceId)) {
+					missing.push(workspaceId);
+					break;
+				}
+				if (ctx.checkpoints) {
+					const cwd = createResolveCwd(ctx.db)(workspaceId);
+					snapshot = await applyCheckpoint(
+						ctx.checkpoints,
+						{ cwd, sessionId },
+						checkpoint,
+					);
+				}
+				applied++;
+				break;
+			}
 			case "memoryReview":
 				memoryUpdates = await ctx.memoryReviewer?.reviewNow(message.sessionId);
 				applied++;
@@ -190,7 +237,38 @@ export async function applyBridgeMessages(
 		applied,
 		missing,
 		...(memoryUpdates === undefined ? {} : { memoryUpdates }),
+		...(snapshot ? { snapshot } : {}),
 	};
+}
+
+/**
+ * The calls `sessionCheckpoints` makes for a chat this process runs. Only a
+ * snapshot is waited for: the turns' own git work goes on behind the answer.
+ */
+async function applyCheckpoint(
+	checkpoints: TurnCheckpoints,
+	chat: { cwd: string; sessionId: string },
+	checkpoint: z.infer<typeof checkpointSchema>,
+): Promise<string | null> {
+	const failed = (error: unknown) =>
+		console.warn("[front-door-bridge] checkpoint failed", error);
+	switch (checkpoint.step) {
+		case "capture":
+			return checkpoints.capture(chat).catch((error: unknown) => {
+				failed(error);
+				return null;
+			});
+		case "turnStarted": {
+			const { turnId, before } = checkpoint;
+			void checkpoints.turnStarted({ ...chat, turnId, before }).catch(failed);
+			return null;
+		}
+		case "turnSettled":
+			void checkpoints
+				.turnSettled({ ...chat, turnId: checkpoint.turnId })
+				.catch(failed);
+			return null;
+	}
 }
 
 type ChatEvent = z.infer<typeof chatEventSchema>;
@@ -247,6 +325,7 @@ export function registerFrontDoorBridge({
 	eventBus,
 	hostAuth,
 	chatAgents,
+	checkpoints,
 	memoryReviewer,
 }: {
 	app: Hono;
@@ -254,6 +333,7 @@ export function registerFrontDoorBridge({
 	eventBus: EventBus;
 	hostAuth: HostAuthProvider;
 	chatAgents?: ChatAgentBridge;
+	checkpoints?: TurnCheckpoints;
 	memoryReviewer?: Pick<MemoryReviewer, "reviewNow">;
 }): void {
 	app.post(
@@ -267,7 +347,7 @@ export function registerFrontDoorBridge({
 			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
 			return c.json(
 				await applyBridgeMessages(
-					{ db, eventBus, chatAgents, memoryReviewer },
+					{ db, eventBus, chatAgents, checkpoints, memoryReviewer },
 					parsed.data.messages,
 				),
 			);

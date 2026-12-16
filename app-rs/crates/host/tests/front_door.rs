@@ -1767,6 +1767,125 @@ done
     assert_eq!(two["item"]["agentMessageId"], "m-two");
 }
 
+/// host-service snapshots the worktree around a Rust turn that asks for it, hears of every turn, and
+/// answers the turn's changes and Undo itself.
+#[tokio::test]
+async fn native_turns_are_snapshotted_by_the_original() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let seen: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
+    let steps = seen.clone();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/bridge",
+                axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let message = &body["messages"][0];
+                    if message["kind"] == "checkpoint" {
+                        assert_eq!(message["workspaceId"], "fixture");
+                        steps.lock().unwrap().push(message["checkpoint"].clone());
+                    }
+                    axum::Json(json!({"applied":1,"missing":[],"snapshot":"abc"}))
+                }),
+            )
+            .route(
+                "/chat-v3/trpc/undoTurnFiles",
+                axum::routing::post(|| async { "undone by node" }),
+            )
+            .route(
+                "/chat-v3/trpc/getTurnChanges",
+                get(|| async { "changes by node" }),
+            )
+            .fallback(|| async { StatusCode::IM_A_TEAPOT }),
+    )
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+while read -r line; do
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) r='{"protocolVersion":1}' ;;
+    *'"method":"session/new"'*) r='{"sessionId":"native","modes":{"currentModeId":"accept-edits","availableModes":[{"id":"accept-edits","name":"Accept edits"}]}}' ;;
+    *) r='{"stopReason":"end_turn"}' ;;
+  esac
+  printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$r"
+done
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let send = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move { request.send().await.unwrap().text().await.unwrap() }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let created = send(
+        "createSession",
+        json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1)}),
+    )
+    .await;
+    let created: Value = serde_json::from_str(&created).unwrap();
+    let id = created["result"]["data"]["sessionId"].as_str().unwrap();
+    for (n, snapshot) in [(2, true), (3, false)] {
+        let prompt = json!({"sessionId":id,"commandId":command(n),"clientId":"c","snapshotWorktree":snapshot,
+            "content":[{"type":"text","text":"hi"}]});
+        send("prompt", prompt).await;
+    }
+    for _ in 0..200 {
+        if seen.lock().unwrap().len() == 5 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let steps = seen.lock().unwrap().clone();
+    let names: Vec<_> = steps.iter().map(|s| s["step"].as_str().unwrap()).collect();
+    assert_eq!(
+        names,
+        [
+            "capture",
+            "turnStarted",
+            "turnSettled",
+            "turnStarted",
+            "turnSettled"
+        ]
+    );
+    assert_eq!(steps[1]["before"], "abc");
+    assert_eq!(steps[3]["before"], Value::Null);
+    assert_eq!(steps[1]["turnId"], steps[2]["turnId"]);
+
+    let undo = json!({"sessionId":id,"workspaceId":"fixture","commandId":command(4),"turnId":"t","paths":["a"]});
+    assert_eq!(send("undoTurnFiles", undo).await, "undone by node");
+    let asked = json!({"sessionId":id,"turnId":"t"}).to_string();
+    let asked = percent_encoding::utf8_percent_encode(&asked, percent_encoding::NON_ALPHANUMERIC);
+    let changes = client
+        .get(format!(
+            "http://{host}/chat-v3/trpc/getTurnChanges?input={asked}"
+        ))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(changes.text().await.unwrap(), "changes by node");
+}
+
 /// Prompts sent during a turn queue as Node queues them: a batch queues in order, a queued
 /// prompt can be edited, removed or steered, a cancel can pause the queue, and queued prompts
 /// run one turn each once the chat is free.
@@ -4167,7 +4286,7 @@ done
                     heard
                         .lock()
                         .unwrap()
-                        .extend(messages.iter().map(|m| m["event"].clone()));
+                        .extend(messages.iter().filter_map(|m| m.get("event").cloned()));
                     axum::Json(json!({}))
                 }),
             )

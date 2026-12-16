@@ -641,20 +641,7 @@ impl ChatJournal {
     }
 
     /// A prompt sent while the chat is busy, written as Node writes it: a `queued` user message
-    /// under the turn it will start.
-    pub(crate) fn queue_prompt(
-        &mut self,
-        session: &Session,
-        now: i64,
-        client: &str,
-        content: Vec<Value>,
-    ) -> Result<(QueuedPrompt, Vec<Value>)> {
-        let prompt = QueuedPrompt::new(client, content, now)?;
-        let events = self.write_queued(session, now, &prompt, true)?;
-        Ok((prompt, events))
-    }
-
-    /// Writes a queued prompt again: still queued with new content, or `discarded` once removed.
+    /// under the turn it will start. Written again with new content, or `discarded` once removed.
     pub(crate) fn write_queued(
         &mut self,
         session: &Session,
@@ -1096,10 +1083,13 @@ pub(crate) struct QueuedPrompt {
     pub(crate) client: String,
     pub(crate) content: Vec<Value>,
     pub(crate) queued_at: i64,
+    /// Whether its turn gets a worktree snapshot. Not kept in the journal, so a prompt restored
+    /// after a restart runs without one.
+    pub(crate) snapshot: bool,
 }
 
 impl QueuedPrompt {
-    pub(crate) fn new(client: &str, content: Vec<Value>, now: i64) -> Result<Self> {
+    pub(crate) fn new(client: &str, content: Vec<Value>, snapshot: bool, now: i64) -> Result<Self> {
         ensure!(!client.is_empty(), "missing prompt client ID");
         Ok(Self {
             item: js::random_uuid().context("could not mint item ID")?,
@@ -1107,6 +1097,7 @@ impl QueuedPrompt {
             client: client.to_owned(),
             content,
             queued_at: now,
+            snapshot,
         })
     }
 }
@@ -1171,6 +1162,7 @@ fn queued_prompts(
             client: item["clientId"].as_str().unwrap_or_default().to_owned(),
             content: item["content"].as_array().cloned().unwrap_or_default(),
             queued_at: item["startedAtMs"].as_i64().unwrap_or_default(),
+            snapshot: false,
         };
         match at {
             Some(at) => queued[at] = prompt,
