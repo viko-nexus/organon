@@ -28,10 +28,12 @@ use crate::{
 mod background;
 mod branch;
 mod moves;
+mod stopped;
 
 use background::Background;
 pub(crate) use moves::Leaving;
 use moves::{Mover, Why};
+pub(crate) use stopped::{CutOff, offered, reopening};
 
 pub(crate) struct NativeChat {
     db: PathBuf,
@@ -47,6 +49,11 @@ pub(crate) struct NativeChat {
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
     resumes: Mutex<()>,
     sessions: Mutex<HashMap<String, Live>>,
+    /// The chats that went on after a restart cut them off. Held meanwhile, so a second answer
+    /// does not send them on again.
+    continued: Arc<Mutex<HashSet<String>>>,
+    /// Running chats no pane shows, and since when.
+    unwatched: Mutex<HashMap<String, i64>>,
     /// Chats that leave their provider, for `move_chats`.
     moves: mpsc::UnboundedSender<Leaving>,
     /// Provider keys no chat moves to, and until when.
@@ -366,6 +373,12 @@ pub(crate) enum Work {
     /// This host is stopping.
     HostStop {
         reply: Reply,
+    },
+    /// No pane shows the chat. Answered with whether it rests: nothing runs and nothing waits.
+    /// `stop`: its agent then ends, and the chat stays open without one.
+    Rest {
+        stop: bool,
+        reply: oneshot::Sender<bool>,
     },
     /// `setConfigOption` names an option; `setMode` names none and sets the mode.
     Config {
@@ -988,6 +1001,8 @@ impl NativeChat {
             creates: Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
+            continued: Arc::default(),
+            unwatched: Mutex::default(),
             moves,
             holds: std::sync::Mutex::default(),
         };
@@ -1273,9 +1288,11 @@ impl NativeChat {
             .await?;
             return Ok(Some(answer));
         }
+        // One closed by a resume its pane does not know of went on in another, which comes first.
         let source = rows
             .iter()
             .find(|row| Some(row.session_id.as_str()) == replaced)
+            .filter(|row| !row.is_closed() || row.agent_profile_id != first.agent_profile_id)
             .unwrap_or(first);
         ensure!(
             start.agent_profile_id.is_none()
@@ -1309,6 +1326,9 @@ impl NativeChat {
                     .to_owned(),
             )
         };
+        start.terminal_id = start
+            .terminal_id
+            .or_else(|| state["terminalId"].as_str().map(str::to_owned));
         start.mode = start
             .mode
             .or_else(|| state["modeId"].as_str().map(str::to_owned));
@@ -1733,6 +1753,8 @@ impl NativeChat {
         session["queueControls"] = json!(true);
         session["account"] = json!(start.account);
         session["home"] = json!(start.home);
+        // For a resume that comes without the pane.
+        session["terminalId"] = json!(start.terminal_id);
         let launched = Launched {
             account,
             terminal: start.terminal_id.clone(),
@@ -2801,6 +2823,26 @@ async fn run(
                         reply.send(stop_for_host(&db, &session, &mut acp, &mut background).await);
                     return;
                 }
+                Some(Work::Rest { stop, reply }) => {
+                    let rests = commands.is_empty()
+                        && prompts.queue.is_empty()
+                        && prompts.limit.is_none()
+                        && !prompts.moving
+                        && background.idle();
+                    if rests && stop {
+                        // Work that came meanwhile is refused, not lost: its reply is dropped.
+                        commands.close();
+                        if let Err(error) =
+                            stop_for_host(&db, &session, &mut acp, &mut background).await
+                        {
+                            eprintln!("[native-chat] an unwatched agent did not end: {error:#}");
+                        }
+                        let _ = reply.send(true);
+                        return;
+                    }
+                    let _ = reply.send(rests);
+                    continue;
+                }
                 None => break,
             }
         };
@@ -3335,6 +3377,7 @@ async fn drive_turn(
                     Some(Work::Memory{turn,updates})=>{note_memory(db,session,events,turn,updates).await;continue;}
                     // The chat works here again, so it does not go.
                     Some(Work::HandOver{..}|Work::Stay{..})=>{prompts.moving=false;continue;}
+                    Some(Work::Rest{reply,..})=>{let _=reply.send(false);continue;}
                     Some(Work::Approval{id,decision,reply})=>{
                         let (answer,lost)=background.answer(acp,&id,decision).await;
                         let _=reply.send(answer);

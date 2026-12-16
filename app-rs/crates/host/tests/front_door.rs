@@ -4379,6 +4379,228 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
     );
 }
 
+/// A chat a restart cut off is offered at launch and goes on from there, queue and all, and a
+/// message to a chat whose agent stopped starts the agent again.
+#[tokio::test]
+async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
+    use organon_next_host::front_door::router_with_native_chat;
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    register_chat_workspace(&db, &cwd);
+    let doors = Mutex::new(Vec::<Arc<FrontDoor>>::new());
+    let told = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let seen = told.clone();
+    let original = spawn(Router::new().fallback(move |body: String| {
+        let seen = seen.clone();
+        async move {
+            if let Ok(body) = serde_json::from_str::<Value>(&body) {
+                let messages = body["messages"].as_array().cloned().unwrap_or_default();
+                seen.lock().unwrap().extend(messages);
+            }
+            axum::Json(json!({"applied":1,"missing":[]}))
+        }
+    }))
+    .await;
+    let start = || {
+        let door = FrontDoor::new(
+            format!("http://{original}"),
+            "s3cret".into(),
+            Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+            vec![],
+        );
+        doors.lock().unwrap().push(door.clone());
+        router_with_native_chat(
+            door,
+            "/bin/sh".into(),
+            vec!["-c".into(), RESUMABLE_AGENT.into()],
+            None,
+        )
+    };
+    let client = reqwest::Client::new();
+    let call = async |host: &str, path: &str, input: Value| {
+        let response = client
+            .post(format!("http://{host}{path}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string())
+            .send()
+            .await
+            .unwrap();
+        let status = response.status();
+        let body = response.text().await.unwrap();
+        let data: Value = serde_json::from_str(&body).unwrap_or(json!(body));
+        (status, data)
+    };
+    let offered = async |host: &str| {
+        let response = client
+            .get(format!("http://{host}/next/chats/cut-off"))
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .unwrap();
+        serde_json::from_str::<Value>(&response.text().await.unwrap()).unwrap()
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let prompt = |id: &str, n: u32, text: &str| json!({"sessionId":id,"commandId":command(n),"clientId":format!("c-{n}"),"content":[{"type":"text","text":text}]});
+    let send = |id: &str, text: &str| json!({"json":{"workspaceId":"fixture","sessionId":id,"prompt":text}});
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    // The open chat's prompts, and whether its last turn ended well.
+    let open_chat = || -> (String, Vec<String>, String) {
+        let id: String = chat
+            .query_row(
+                "select session_id from chat_sessions_local where coalesce(closed_at, 0) = 0",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap_or_default();
+        let events: Vec<Value> = chat
+            .prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect();
+        let said = events
+            .iter()
+            .filter(|e| e["item"]["kind"] == "user_message" && e["item"]["queued"] != true)
+            .filter_map(|e| e["item"]["content"][0]["text"].as_str().map(str::to_owned))
+            .collect();
+        let turn = events.iter().rfind(|e| e["type"] == "turn");
+        let status = turn.map(|e| e["turn"]["status"].as_str().unwrap_or_default().to_owned());
+        (id, said, status.unwrap_or_default())
+    };
+    macro_rules! wait {
+        ($check:expr) => {{
+            let mut seen = false;
+            for _ in 0..150 {
+                if $check {
+                    seen = true;
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+            }
+            assert!(seen, "{}: {:?}", stringify!($check), open_chat());
+        }};
+    }
+
+    let host = spawn(start()).await;
+    let create = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1),"terminalId":"pane-1"});
+    let (_, created) = call(&host, "/chat-v3/trpc/createSession", create).await;
+    let first = created["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap_or_else(|| panic!("{created}"))
+        .to_owned();
+    call(&host, "/chat-v3/trpc/prompt", prompt(&first, 2, "hang")).await;
+    call(&host, "/chat-v3/trpc/prompt", prompt(&first, 3, "later")).await;
+    assert_eq!(offered(&host).await, json!([]));
+
+    let host = spawn(start()).await;
+    let refused = client
+        .get(format!("http://{host}/next/chats/cut-off"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(refused.status(), StatusCode::UNAUTHORIZED);
+    let waiting = offered(&host).await;
+    assert_eq!(waiting.as_array().map(Vec::len), Some(1), "{waiting}");
+    assert_eq!(waiting[0]["sessionId"], json!(first));
+    assert_eq!(waiting[0]["workspaceId"], "fixture");
+    // Its pane closes the stopped chat before it opens it again: still offered meanwhile.
+    let closing = json!({"sessionId":first});
+    call(&host, "/chat-v3/trpc/closeSession", closing).await;
+    assert_eq!(offered(&host).await, waiting);
+    let (status, resumed) = call(&host, "/next/chats/cut-off/resume", json!({})).await;
+    assert_eq!(
+        (status, resumed),
+        (StatusCode::OK, json!({"resumed":1})),
+        "the chats go on behind the answer"
+    );
+    // A second answer waits for the first and finds nothing left.
+    let (_, again) = call(&host, "/next/chats/cut-off/resume", json!({})).await;
+    assert_eq!(again, json!({"resumed":0}));
+    wait!({
+        let (_, said, status) = open_chat();
+        status == "completed" && said == ["hang", "Continue where you left off.", "later"]
+    });
+    let (second, ..) = open_chat();
+    assert_ne!(second, first);
+    assert_eq!(offered(&host).await, json!([]));
+    // It keeps its pane's terminal, by which the sidebar and the pane find it.
+    let in_terminal = |id: &str| {
+        told.lock().unwrap().iter().any(|message| {
+            let event = &message["event"];
+            event["type"] == "started"
+                && event["sessionId"] == id
+                && event["terminalId"] == "pane-1"
+        })
+    };
+    wait!(in_terminal(&second));
+
+    // The agent is gone after a restart; a message brings it back, also one to the old chat.
+    let host = spawn(start()).await;
+    assert_eq!(offered(&host).await, json!([]));
+    let (status, sent) = call(&host, "/trpc/sessions.send", send(&first, "wake up")).await;
+    assert_eq!(status, StatusCode::OK, "{sent}");
+    wait!(open_chat().2 == "completed" && open_chat().1.last().unwrap() == "wake up");
+    let (third, ..) = open_chat();
+    assert_eq!(sent["result"]["data"]["json"]["sessionId"], json!(third));
+    wait!(in_terminal(&third));
+
+    // A resting chat no pane shows loses its agent after a while, one being read does not.
+    let (mut pane, _) = tokio_tungstenite::connect_async(format!(
+        "ws://{host}/chat-v3/sessions/{third}/stream?token=s3cret"
+    ))
+    .await
+    .unwrap();
+    pane.next().await.unwrap().unwrap();
+    let door = doors.lock().unwrap().last().cloned().unwrap();
+    let (long, now) = (Duration::from_secs(60), Duration::ZERO);
+    assert_eq!(door.stop_unwatched_chats(now).await, 0);
+    pane.close(None).await.unwrap();
+    drop(pane);
+    assert_eq!(door.stop_unwatched_chats(long).await, 0);
+    let mut stopped = 0;
+    wait!({
+        stopped += door.stop_unwatched_chats(now).await;
+        stopped == 1
+    });
+    assert_eq!(open_chat().0, third, "the chat stays open");
+    assert_eq!(offered(&host).await, json!([]));
+    // A pane that still names the first chat gets all that was said since.
+    let pane = json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(4),"terminalId":"pane-1","resume":{"harnessSessionId":"native","replacesSessionId":first}});
+    call(&host, "/chat-v3/trpc/createSession", pane).await;
+    assert_eq!(open_chat().1.last().unwrap(), "wake up");
+    call(&host, "/trpc/sessions.send", send(&third, "hang")).await;
+    wait!(open_chat().2 == "running");
+    let (third, ..) = open_chat();
+    assert_eq!(door.stop_unwatched_chats(now).await, 0, "a turn runs");
+
+    // What the owner leaves paused is not offered again.
+    let host = spawn(start()).await;
+    assert_eq!(offered(&host).await[0]["sessionId"], json!(third));
+    let (status, _) = call(&host, "/next/chats/cut-off/keep-paused", json!({})).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(offered(&host).await, json!([]));
+    assert_eq!(offered(&spawn(start()).await).await, json!([]));
+
+    // A chat someone closed stays closed, also when they name the chat it began as.
+    call(
+        &host,
+        "/trpc/sessions.close",
+        json!({"json":{"workspaceId":"fixture","sessionId":first}}),
+    )
+    .await;
+    assert_eq!(open_chat().0, "");
+    let (status, refused) = call(&host, "/trpc/sessions.send", send(&third, "hello?")).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert!(refused.to_string().contains("closed"), "{refused}");
+}
+
 /// `toAcpPrompt`: text, an image inline, another file as a link, and a notice for a missing one.
 #[tokio::test]
 async fn native_prompts_carry_attachments() {

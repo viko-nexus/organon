@@ -502,6 +502,67 @@ impl ChatJournal {
             .collect()
     }
 
+    /// The chat that goes on with `row`'s conversation: `row`, or the one a resume made of it.
+    pub(crate) fn newest(&self, row: chat_db::ChatSessionRow) -> Result<chat_db::ChatSessionRow> {
+        let Some(native_id) = row
+            .harness_session_id
+            .as_deref()
+            .filter(|_| row.is_closed())
+        else {
+            return Ok(row);
+        };
+        let chats = self.on_agent_session(&row.scope_id, &row.harness, native_id)?;
+        let newest = chats
+            .into_iter()
+            .find(|chat| chat.agent_profile_id == row.agent_profile_id);
+        Ok(newest.unwrap_or(row))
+    }
+
+    /// Whether the host cut off the chat's last turn after `since`. Not when a person paused its
+    /// queue: going on would run what they held back.
+    pub(crate) fn was_cut_off(&self, row: &chat_db::ChatSessionRow, since: i64) -> Result<bool> {
+        let Some(turn) = last_turn(&self.0, row)? else {
+            return Ok(false);
+        };
+        let cut = turn["status"] == "interrupted"
+            && turn["error"]["kind"] == "host_stopped"
+            && turn["completedAtMs"].as_i64().is_some_and(|at| at > since);
+        Ok(cut && !paused_by_person(&last_session_state(&self.0, row)?))
+    }
+
+    /// The chats to offer at launch: open ones the host cut off after `since`, also while their
+    /// pane opens them again.
+    pub(crate) fn cut_off(&self, since: i64, now: i64) -> Result<Vec<crate::native_chat::CutOff>> {
+        let ids: Vec<String> = self
+            .0
+            .prepare(
+                "select session_id from chat_sessions_local
+                  where updated_at > ?1 and status = 'idle' order by updated_at desc",
+            )?
+            .query_map([since], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        let mut chats = Vec::new();
+        for id in ids.into_iter().filter(|id| rust_owned(id)) {
+            let Some(row) = chat_db::read_session_row(&self.0, &id)? else {
+                continue;
+            };
+            if row.is_closed() && !crate::native_chat::reopening(&row, now) {
+                continue;
+            }
+            let row = self.newest(row)?;
+            if row.session_id != id || !self.was_cut_off(&row, since)? {
+                continue;
+            }
+            chats.push(crate::native_chat::CutOff {
+                session: row.session_id,
+                workspace: row.scope_id,
+                harness: row.harness,
+                title: row.title,
+            });
+        }
+        Ok(chats)
+    }
+
     /// Settles a create with a chat that already runs, as Node's `alreadyRunning`.
     pub(crate) fn answer_create(&self, command_id: &str, session: &Session) -> Result<()> {
         ensure!(
@@ -615,6 +676,7 @@ impl ChatJournal {
                 "text":"The agent no longer has this conversation, so it starts again without it."
             }}));
         }
+        let held = paused_by_person(&last_session_state(&tx, &row)?);
         let mut state = session_event(&row);
         merge_into(&mut state["session"], &launched.session);
         merge_into(
@@ -622,7 +684,7 @@ impl ChatJournal {
             &if queued.is_empty() {
                 json!({"queuePaused":false,"usageLimit":null})
             } else {
-                json!({"queuePaused":true,"queuePausedByLimit":false,"queuePausedByShutdown":true,"usageLimit":null})
+                json!({"queuePaused":true,"queuePausedByLimit":false,"queuePausedByShutdown":!held,"usageLimit":null})
             },
         );
         // A chat opened again on purpose is not the one that went on elsewhere.
@@ -1353,7 +1415,7 @@ fn merge_into(target: &mut Value, patch: &Value) {
     }
 }
 
-fn last_turn(tx: &Transaction<'_>, row: &chat_db::ChatSessionRow) -> Result<Option<Value>> {
+fn last_turn(tx: &rusqlite::Connection, row: &chat_db::ChatSessionRow) -> Result<Option<Value>> {
     let event: Option<String> = tx
         .query_row(
             "select event_json from chat_journal where session_id=?1 and epoch=?2
@@ -1415,6 +1477,11 @@ fn last_session_state(
         .and_then(|text| serde_json::from_str::<Value>(&text).ok())
         .and_then(|event| event["session"].as_object().cloned())
         .unwrap_or_default())
+}
+
+fn paused_by_person(state: &Map<String, Value>) -> bool {
+    let set = |key: &str| state.get(key) == Some(&Value::Bool(true));
+    set("queuePaused") && !set("queuePausedByShutdown")
 }
 
 fn append_events(

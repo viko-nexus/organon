@@ -4,6 +4,7 @@ import type { AppRouter } from "@organon/trpc";
 import type { TRPCClient } from "@trpc/client";
 import type { ChatSync } from "./chat-sync";
 import type { ClosedMidTurnChat } from "./chat-v3/closedMidTurn";
+import type { RustHostChats } from "./chat-v3/rustHostChats";
 import type { HostDb } from "./db";
 import type { EventBus } from "./events";
 import type { PageWatchManager } from "./page-watch/index.ts";
@@ -29,6 +30,8 @@ export interface HostServiceRuntime {
 		resume(): Promise<number>;
 		keepPaused(): void;
 	};
+	/** The chats the Rust host in front of this one runs; absent without it. */
+	rustChats?: RustHostChats;
 	agentJobs?: AgentJobRunner;
 }
 

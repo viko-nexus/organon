@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { ChatRuntime } from "@organon/chat-runtime";
+import { type ChatRuntime, isRustSession } from "@organon/chat-runtime";
+import type { RustHostChats } from "./rustHostChats";
 
 export async function promptChatSession({
 	runtime,
@@ -8,6 +9,7 @@ export async function promptChatSession({
 	acquireDelivery,
 	signal,
 	resolveCwd,
+	rustChat,
 }: {
 	runtime: ChatRuntime;
 	chatSessionId: string;
@@ -16,6 +18,8 @@ export async function promptChatSession({
 	signal: AbortSignal;
 	/** The chat's folder, to start an agent that was stopped while unwatched. */
 	resolveCwd?: (workspaceId: string) => string;
+	/** Where the chat lives when the Rust host runs it. */
+	rustChat?: { chats: RustHostChats; workspaceId: string };
 }): Promise<void> {
 	if (signal.aborted) throw new Error("Delivery was cancelled");
 	const assertRunning = () => {
@@ -26,6 +30,14 @@ export async function promptChatSession({
 	assertRunning();
 	const delivery = await acquireDelivery();
 	if (!delivery?.isValid()) throw new Error("Delivery ownership changed");
+	if (rustChat && isRustSession(chatSessionId)) {
+		const { chats, workspaceId } = rustChat;
+		await chats.send(
+			{ workspaceId, sessionId: chatSessionId, prompt: text },
+			signal,
+		);
+		return;
+	}
 	assertRunning();
 	startStoppedAgent(runtime, chatSessionId, resolveCwd);
 	runtime.commands.prompt({

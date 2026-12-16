@@ -3,6 +3,7 @@ import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
 import { resolveAppHomeDir } from "@organon/agent-setup/paths";
+import { isRustSession } from "@organon/chat-runtime";
 import {
 	ORGANON_RELAYED_HEADER,
 	ORGANON_USER_ID_HEADER,
@@ -16,6 +17,8 @@ import { createChatSync } from "./chat-sync";
 import {
 	createChatAgentBridge,
 	createChatV3Mount,
+	createRustHostChats,
+	type FrontDoorConfig,
 	registerChatV3Routes,
 	scheduleChatRetention,
 	scheduleUnwatchedAgentStop,
@@ -84,6 +87,8 @@ export interface CreateAppOptions {
 		allowedOrigins: string | string[];
 		/** Loopback surface for driving desktop browser panes; desktop-only. */
 		browserBridge?: BrowserBridgeConfig;
+		/** The Rust host in front of this one, which runs some of the chats. */
+		frontDoor?: FrontDoorConfig;
 	};
 	providers: {
 		auth: ApiAuthProvider;
@@ -220,6 +225,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	}
 	const terminalAgentStore = new TerminalAgentStore(terminalAgentPersistence);
 
+	const rustChats = config.frontDoor
+		? createRustHostChats(config.frontDoor)
+		: undefined;
+
 	const pageWatch = new PageWatchManager({
 		api: {
 			listThreads: (pageId) => api.pageComment.list.query({ pageId }),
@@ -249,6 +258,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				signal,
 				terminalAgentStore,
 				chatRuntime: () => chatV3.runtime(),
+				rustChats,
 				db,
 				eventBus,
 			});
@@ -260,6 +270,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		isTerminalAlive: (terminalId, workspaceId) => {
 			const chat = terminalAgentStore.getChat(terminalId);
 			if (chat?.chatSessionId) {
+				// Its binding goes when the Rust host says the chat stopped.
+				if (isRustSession(chat.chatSessionId)) return rustChats !== undefined;
 				const live = chatV3.runtime().live.get(chat.chatSessionId);
 				return live !== null && live.state.status !== "dead";
 			}
@@ -298,6 +310,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			resume: () => chatV3.resumeClosedMidTurn(),
 			keepPaused: () => chatV3.keepClosedMidTurnPaused(),
 		},
+		rustChats,
 	};
 
 	// Chat v3 runtime (plans/chat-v3-pane-mount.md). Registered unconditionally:

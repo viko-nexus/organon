@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use axum::Router;
 use axum::body::{Body, Bytes};
 use axum::extract::ws::{self, WebSocket, WebSocketUpgrade};
-use axum::extract::{FromRequestParts, Request, State};
+use axum::extract::{FromRequestParts, Path, Request, State};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get};
@@ -37,6 +37,14 @@ impl FrontDoor {
     pub async fn stop_chats(&self) {
         if let Some(native) = self.native.get() {
             native.stop_all().await;
+        }
+    }
+
+    /// Stops the agents of resting chats no pane has shown for this long.
+    pub async fn stop_unwatched_chats(&self, after: std::time::Duration) -> usize {
+        match self.native.get() {
+            Some(native) => native.stop_unwatched(after).await,
+            None => 0,
         }
     }
 
@@ -223,6 +231,7 @@ pub fn router_with_chats(
     );
     let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());
+    tokio::spawn(native.clone().stop_unwatched_agents());
     tokio::spawn(native.clone().move_chats(leaving));
     let _ = door.native.set(native.clone());
     Router::new()
@@ -230,6 +239,8 @@ pub fn router_with_chats(
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
         .route("/trpc/{*paths}", any(native_host_trpc))
+        .route("/next/chats/cut-off", any(native_cut_off))
+        .route("/next/chats/cut-off/{answer}", any(native_cut_off))
         .fallback(any(fallback))
         .layer(axum::Extension(native))
         .with_state(door)
@@ -597,6 +608,7 @@ async fn native_sessions_command(
             && native.workspace_of(id).await.as_deref() == input["workspaceId"].as_str(),
         "Chat session {id} not found in this workspace"
     );
+    let mut id = id.to_owned();
     let command = if name == "prompt" {
         let command_id = match input.get("commandId") {
             Some(id) => id.as_str().context("Invalid command ID")?.to_owned(),
@@ -606,6 +618,7 @@ async fn native_sessions_command(
             .as_str()
             .filter(|text| !text.is_empty())
             .context("Invalid prompt text")?;
+        id = native.wake(&id).await?;
         json!({
             "sessionId": id,
             "commandId": command_id,
@@ -613,9 +626,48 @@ async fn native_sessions_command(
             "content": [{"type":"text","text":text}],
         })
     } else {
+        id = native.newest(&id).await?.session_id;
         json!({"sessionId": id, "userClosed": true})
     };
-    native.command(id, name, &command).await
+    let mut answer = native.command(&id, name, &command).await?;
+    if let Some(answer) = answer.as_object_mut() {
+        // A chat whose agent had stopped goes on under a new ID.
+        answer.insert("sessionId".into(), json!(id));
+    }
+    Ok(answer)
+}
+
+/// The chats a restart cut off, for host-service's `sessions.closedMidTurn` and its two answers.
+async fn native_cut_off(
+    State(door): State<Arc<FrontDoor>>,
+    axum::Extension(native): axum::Extension<Arc<crate::native_chat::NativeChat>>,
+    answer: Option<Path<String>>,
+    method: Method,
+    headers: HeaderMap,
+) -> Response {
+    if !door.authenticated(&headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let answer = answer.as_ref().map(|Path(answer)| answer.as_str());
+    let result = match (method, answer) {
+        (Method::GET, None) => native.cut_off().await.map(crate::native_chat::offered),
+        (Method::POST, Some("resume")) => native
+            .resume_cut_off()
+            .await
+            .map(|resumed| json!({"resumed":resumed})),
+        (Method::POST, Some("keep-paused")) => native
+            .keep_cut_off_paused()
+            .await
+            .map(|()| json!({"ok":true})),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    match result {
+        Ok(value) => axum::Json(value).into_response(),
+        Err(error) => {
+            eprintln!("[native-chat] chats cut off by a restart: {error:#}");
+            StatusCode::INTERNAL_SERVER_ERROR.into_response()
+        }
+    }
 }
 
 async fn native_ws(

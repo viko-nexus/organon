@@ -1,5 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 import type { ChatRuntime } from "@organon/chat-runtime";
+import type { RustHostChats } from "../chat-v3/rustHostChats";
 import type { HostDb } from "../db";
 import { sendToAgent } from "./send-to-agent";
 import type { TerminalAgentBinding } from "./types";
@@ -45,6 +46,34 @@ describe("sendToAgent", () => {
 			content: [
 				{ type: "text", text: "In shipping.ts:L1: lower the threshold" },
 			],
+		});
+	});
+
+	it("sends through the Rust host when that runs the chat", async () => {
+		const sessionId = "rust:00000001-1234-4234-8234-123456789abc";
+		const rustSend = mock(async (_message: unknown) => undefined);
+		const { prompt, send } = setup();
+		const rust = {
+			terminalAgentStore: {
+				get: () => undefined,
+				getChat: () => ({ ...chatBinding, chatSessionId: sessionId }),
+			},
+			rustChats: { send: rustSend } as unknown as RustHostChats,
+		};
+		expect(await send(rust)).toEqual({ success: true });
+		expect(rustSend.mock.calls[0]?.[0]).toEqual({
+			workspaceId: "ws-1",
+			sessionId,
+			prompt: "In shipping.ts:L1: lower the threshold",
+		});
+		expect(prompt).not.toHaveBeenCalled();
+
+		rustSend.mockImplementationOnce(async () => {
+			throw new Error("This chat is closed.");
+		});
+		expect(await send(rust)).toEqual({
+			kind: "SESSION_NOT_ACTIVE",
+			error: "This chat is closed.",
 		});
 	});
 
