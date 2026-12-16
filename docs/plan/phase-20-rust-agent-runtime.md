@@ -605,7 +605,11 @@ mid-turn.
    - [x] A conversation the agent had outside Organon opens in Rust, 2026-12-16 ([#358](https://github.com/viko-nexus/organon/pull/358)), from the
      chat history picker and `organon sessions import`. What the agent replays as it opens it becomes
      the chat's history: a turn for each message of the person. Node still opens it when Rust cannot.
-     Images in old messages and the steps inside a sub-agent are not shown.
+     Images in old messages are not shown.
+     - Checked with the real Claude agent on two conversations of our own tests, one with a
+       sub-agent (`real_claude_opens_a_conversation_from_outside`, 2026-12-16); it uses no quota.
+     - The independent review found that sub-agents were missing from the history, and that opening
+       one conversation twice at once failed; both fixed before merge.
    - [ ] A real import, in the installed app.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource

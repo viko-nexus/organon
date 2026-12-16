@@ -73,15 +73,35 @@ fn update<'a>(frame: &'a Value, kind: &str) -> Option<&'a Value> {
     (frame["method"] == "session/update" && update["sessionUpdate"] == kind).then_some(update)
 }
 
-fn name(value: &Value) -> Option<&str> {
+pub(super) fn name(value: &Value) -> Option<&str> {
     value.as_str().filter(|text| !text.is_empty())
 }
 
 /// The state of work that has ended, as `isTerminalAirState` tells it.
-fn end_state(update: &Value) -> Option<&str> {
+pub(super) fn end_state(update: &Value) -> Option<&str> {
     update["state"]
         .as_str()
         .filter(|state| !matches!(*state, "running" | "pending" | "paused" | "stopping"))
+}
+
+pub(super) fn child_status(state: &str) -> &'static str {
+    match state {
+        "failed" | "disconnected" => "failed",
+        "cancelled" | "stopped" => "canceled",
+        _ => "completed",
+    }
+}
+
+/// The item a sub-agent is shown as, with its own work under it.
+pub(super) fn child_item(id: &str, update: &Value) -> Value {
+    let task = clipped(update["task"].as_str(), 64 * 1024);
+    let title = clipped(update["name"].as_str(), 1024).or(task);
+    json!({
+        "id":format!("subagent:{id}"),"kind":"tool_call","title":title.unwrap_or_default(),
+        "toolKind":"think","toolName":"subagent","status":"running","subagent":true,
+        "startedAtMs":now(),
+        "content":task.map(|text| json!({"type":"text","text":text})).into_iter().collect::<Vec<_>>()
+    })
 }
 
 /// The agent's task for a turn it starts without a prompt, such as its reply to finished
@@ -262,12 +282,7 @@ impl Background {
                 if let (Some(child), Some(state)) =
                     (name(&update["subagentSessionId"]), end_state(update))
                 {
-                    let status = match state {
-                        "failed" | "disconnected" => "failed",
-                        "cancelled" | "stopped" => "canceled",
-                        _ => "completed",
-                    };
-                    self.child_ended(acp, child, status).await;
+                    self.child_ended(acp, child, child_status(state)).await;
                 }
             }
             _ if from == self.native_id => {
@@ -366,18 +381,10 @@ impl Background {
             return;
         }
         let turn = turn.id.clone();
-        let task = clipped(update["task"].as_str(), 64 * 1024);
-        let title = clipped(update["name"].as_str(), 1024).or(task);
-        let item_id = format!("subagent:{id}");
-        let started = now();
-        let mut item = json!({
-            "id":item_id,"kind":"tool_call","title":title.unwrap_or_default(),"toolKind":"think",
-            "toolName":"subagent","status":"running","subagent":true,"startedAtMs":started,
-            "content":task.map(|text| json!({"type":"text","text":text})).into_iter().collect::<Vec<_>>()
-        });
+        let mut item = child_item(id, update);
         let mut shown = json!({
-            "id":item_id,"kind":"subagent","name":item["title"],"canStop":false,
-            "startedAtMs":started
+            "id":item["id"],"kind":"subagent","name":item["title"],"canStop":false,
+            "startedAtMs":item["startedAtMs"]
         });
         if let Some(parent) = self.children.get_mut(from) {
             logged(parent.stream.close().await);
@@ -385,9 +392,7 @@ impl Background {
             shown["parentId"] = parent.item["id"].clone();
         }
         let mut stream = TurnStream::new(&self.db, &self.session, &self.events, id, &turn);
-        stream.child = Some(item_id);
-        stream.late = true;
-        stream.prefix = format!("sub:{id}:");
+        stream.belongs_to(id);
         self.record(&turn, item.clone()).await;
         let child = Child {
             item,

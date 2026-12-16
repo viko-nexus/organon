@@ -1,10 +1,12 @@
 //! Conversations the agent had outside Organon (`claude --resume`): the agent replays one as it
 //! opens it, and the replay becomes the history of a new chat.
 
+use super::background::{child_item, child_status, end_state, name};
 use super::{MAX_SESSIONS, NativeChat, Start, TurnStream, now, session_patch, write};
 use crate::chat_journal::Session;
 use anyhow::{Context, Result, ensure};
 use serde_json::{Map, Value, json};
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 use tokio::sync::broadcast;
@@ -23,20 +25,34 @@ impl NativeChat {
         if !self.serves(&json!(start.harness), false) || !self.node_lets_go(&start).await {
             return Ok(None);
         }
-        let _serial = self.resumes.lock().await;
+        let serial = self.resumes.lock().await;
         let native_id = of_session.2.clone();
         let known = write(self.db.clone(), move |journal| {
             let (scope, harness, native_id) = &of_session;
             journal.any_on_agent_session(scope, harness, native_id)
         })
         .await?;
+        if known
+            .iter()
+            .any(|row| crate::chat_journal::rust_owned(&row.session_id))
+        {
+            // It opened here meanwhile, so this is that chat.
+            drop(serial);
+            return Box::pin(self.resume_once(command, start)).await;
+        }
+        let elsewhere = self
+            .sessions
+            .lock()
+            .await
+            .values()
+            .any(|live| live.native_id == native_id && !live.commands.is_closed());
         ensure!(
-            !known
-                .iter()
-                .any(|row| crate::chat_journal::rust_owned(&row.session_id)),
-            "This conversation just opened in another chat"
+            !elsewhere,
+            "This conversation is running in another workspace. Close it there before opening it here."
         );
         if !known.is_empty()
+            // Node may have opened it during the wait.
+            || !self.node_lets_go(&start).await
             || self.check_room(MAX_SESSIONS).await.is_err()
             || self.leaves_to_node(&start).await
         {
@@ -81,8 +97,9 @@ async fn history(replay: &[Arc<Value>], native_id: &str) -> Result<(Vec<Value>, 
         Ok(turn)
     };
     let mut title = None;
-    let mut turns = Vec::new();
-    let mut current = turn()?;
+    let mut turns = vec![turn()?];
+    let mut children = HashMap::<&str, TurnStream>::new();
+    let mut ends = HashMap::new();
     for frame in replay {
         if let Some(patch) = session_patch(frame, native_id) {
             title = patch["title"].as_str().map(str::to_owned).or(title);
@@ -90,32 +107,85 @@ async fn history(replay: &[Arc<Value>], native_id: &str) -> Result<(Vec<Value>, 
         }
         let params = &frame["params"];
         let update = &params["update"];
-        if params["sessionId"] != native_id || update["sessionUpdate"] != "user_message_chunk" {
-            current.update(frame).await?;
+        let kind = update["sessionUpdate"].as_str().unwrap_or_default();
+        let from = params["sessionId"].as_str().unwrap_or_default();
+        let last = turns.len() - 1;
+        if kind == "subagent_state_update" {
+            if let (Some(child), Some(state)) =
+                (name(&update["subagentSessionId"]), end_state(update))
+            {
+                ends.insert(format!("subagent:{child}"), child_status(state));
+            }
             continue;
         }
-        // shortcut: images the person sent are left out; keep them once the chat can store them.
-        let Some(text) = update["content"]["text"]
-            .as_str()
-            .filter(|text| !text.is_empty() && !hidden(text))
-        else {
+        if from == native_id && kind == "user_message_chunk" {
+            // shortcut: images the person sent are left out; keep them once the chat can store them.
+            let text = update["content"]["text"].as_str();
+            if text.is_some_and(|text| text.is_empty() || hidden(text)) {
+                continue;
+            }
+            if !(turns[last].open && turns[last].kind == "user_message") {
+                turns[last].close().await?;
+                turns.push(turn()?);
+            }
+            if let (Some(text), Some(current)) = (text, turns.last_mut()) {
+                current
+                    .append("user_message", text, update["messageId"].as_str())
+                    .await?;
+            }
+            continue;
+        }
+        let starts = name(&update["subagentSessionId"])
+            .filter(|id| *id != native_id && !children.contains_key(id));
+        let stream = if from == native_id {
+            // A call's result can come after the next message of the person.
+            let tool = update["toolCallId"].as_str().unwrap_or_default();
+            let at = turns.iter().position(|turn| turn.tools.contains_key(tool));
+            &mut turns[at.unwrap_or(last)]
+        } else if let Some(child) = children.get_mut(from) {
+            child
+        } else {
             continue;
         };
-        if !(current.open && current.kind == "user_message") {
-            turns.push(finished(current).await?);
-            current = turn()?;
+        if kind != "subagent_spawned" {
+            stream.update(frame).await?;
+        } else if let Some(id) = starts {
+            stream.close().await?;
+            stream.record(child_item(id, update)).await?;
+            let mut work = TurnStream::new(Path::new(""), &session, &events, id, &stream.turn);
+            work.replay = Some(Vec::new());
+            work.belongs_to(id);
+            children.insert(id, work);
         }
-        current
-            .append("user_message", text, update["messageId"].as_str())
-            .await?;
     }
-    turns.push(finished(current).await?);
-    turns.retain(|(_, _, items)| !items.is_empty());
+    let mut under = HashMap::new();
+    for work in children.into_values() {
+        let owner = work.child.clone().context("no sub-agent")?;
+        under.insert(owner, finished(work).await?.2);
+    }
+    let mut past = Vec::new();
+    for turn in turns {
+        let (id, usage, items) = finished(turn).await?;
+        let mut waiting: Vec<Value> = items.into_iter().rev().collect();
+        let mut items = Vec::new();
+        while let Some(mut item) = waiting.pop() {
+            let owner = item["id"].as_str().unwrap_or_default();
+            if let Some(work) = under.remove(owner) {
+                item["status"] = json!(ends.get(owner).unwrap_or(&"canceled"));
+                item["completedAtMs"] = json!(now());
+                waiting.extend(work.into_iter().rev());
+            }
+            items.push(item);
+        }
+        if !items.is_empty() {
+            past.push((id, usage, items));
+        }
+    }
 
-    let count: usize = turns.iter().map(|(_, _, items)| items.len() + 1).sum();
+    let count: usize = past.iter().map(|(_, _, items)| items.len() + 1).sum();
     let mut at = now() - i64::try_from(count)?;
     let mut events = Vec::with_capacity(count);
-    for (id, usage, items) in turns {
+    for (id, usage, items) in past {
         let mut turn = json!({"id":id,"status":"completed","startedAtMs":at,
             "completedAtMs":at + i64::try_from(items.len())?});
         turn.as_object_mut().context("no turn")?.extend(usage);
@@ -155,7 +225,7 @@ mod tests {
     #[tokio::test]
     async fn a_replay_becomes_turns_in_the_order_they_happened() {
         let said = |kind: &str, text: &str| json!({"sessionUpdate":kind,"content":{"type":"text","text":text}});
-        let frames: Vec<Arc<Value>> = [
+        let mut frames: Vec<Arc<Value>> = [
             said("user_message_chunk", "<organon-context>memory</organon-context>"),
             said("user_message_chunk", "Fix "),
             said("user_message_chunk", "it"),
@@ -163,17 +233,32 @@ mod tests {
             said("agent_message_chunk", "Look"),
             said("agent_message_chunk", "ing"),
             json!({"sessionUpdate":"tool_call","toolCallId":"a","title":"Read","kind":"read","status":"completed"}),
-            json!({"sessionUpdate":"tool_call","toolCallId":"b","title":"Task","status":"pending","_meta":{"claudeCode":{"toolName":"Agent"}}}),
+            json!({"sessionUpdate":"tool_call","toolCallId":"b","title":"Run","status":"pending"}),
+            json!({"sessionUpdate":"subagent_spawned","subagentSessionId":"kid","name":"Look","task":"Look around"}),
             json!({"sessionUpdate":"usage_update","used":10,"size":100}),
             said("agent_message_chunk", "Done"),
             json!({"sessionUpdate":"session_info_update","title":"Fix it"}),
             said("user_message_chunk", "Thanks"),
+            json!({"sessionUpdate":"tool_call_update","toolCallId":"b","status":"completed"}),
+            said("agent_message_chunk", "Sure"),
+            json!({"sessionUpdate":"user_message_chunk","content":{"type":"image","data":"","mimeType":"image/png"}}),
+            said("agent_message_chunk", "Nice"),
+            json!({"sessionUpdate":"subagent_state_update","subagentSessionId":"kid","state":"completed"}),
         ]
         .into_iter()
         .map(|update| {
             Arc::new(json!({"method":"session/update","params":{"sessionId":"n","update":update}}))
         })
         .collect();
+        let spawned = |frame: &Arc<Value>| frame["params"]["update"]["subagentSessionId"] == "kid";
+        let at = frames.iter().position(spawned).unwrap() + 1;
+        frames.insert(
+            at,
+            Arc::new(
+                json!({"method":"session/update","params":{"sessionId":"kid",
+                "update":said("agent_message_chunk", "Found")}}),
+            ),
+        );
         let (events, title) = history(&frames, "n").await.unwrap();
         assert_eq!(title.as_deref(), Some("Fix it"));
         let shown: Vec<String> = events
@@ -202,13 +287,19 @@ mod tests {
                 "reasoning hm",
                 "agent_message Looking",
                 "tool Read completed",
-                "tool Task canceled",
+                "tool Run completed",
+                "tool Look completed",
+                "agent_message Found",
                 "agent_message Done",
                 "turn completed",
                 "user Thanks",
+                "agent_message Sure",
+                "turn completed",
+                "agent_message Nice",
             ]
         );
         assert_eq!(events[0]["turn"]["sessionUsage"]["contextUsed"], 10);
+        assert_eq!(events[7]["item"]["parentItemId"], "subagent:kid");
         let starts: Vec<i64> = events
             .iter()
             .filter_map(|e| {

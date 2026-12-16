@@ -655,6 +655,15 @@ async fn load_session(
             answer = &mut request => break answer,
         }
     }?;
+    // The last frames can arrive together with the answer.
+    while replay.is_some()
+        && let Ok(frame) = updates.try_recv()
+    {
+        keep(&frame);
+        if let Some(replay) = &mut replay {
+            replay.push(frame);
+        }
+    }
     // Some agents answer `null` once the history is replayed.
     let mut result = if answer.is_object() {
         answer
@@ -3808,6 +3817,13 @@ impl TurnStream {
         }
     }
 
+    /// Makes this the stream of a sub-agent, under its item.
+    fn belongs_to(&mut self, child: &str) {
+        self.child = Some(format!("subagent:{child}"));
+        self.late = true;
+        self.prefix = format!("sub:{child}:");
+    }
+
     /// A tool still runs, or the agent compacts: it may say nothing for long.
     fn busy(&self) -> bool {
         self.compacting() || self.tools.values().any(|tool| tool["status"] == "running")
@@ -4049,6 +4065,9 @@ impl TurnStream {
     }
 
     async fn record(&mut self, mut item: Value) -> Result<()> {
+        if let Some(child) = &self.child {
+            item["parentItemId"] = json!(child);
+        }
         if let Some(items) = &mut self.replay {
             match items.iter_mut().rev().find(|old| old["id"] == item["id"]) {
                 Some(old) => *old = item,
@@ -4058,9 +4077,6 @@ impl TurnStream {
         }
         let (handle, turn) = (self.session.clone(), self.turn.clone());
         let late = self.late;
-        if let Some(child) = &self.child {
-            item["parentItemId"] = json!(child);
-        }
         let durable = write(self.db.clone(), move |j| {
             if late {
                 j.record_late(&handle, &turn, item, now())
@@ -4181,10 +4197,8 @@ impl TurnStream {
                 else {
                     return Ok(());
                 };
-                // The sub-agent has its own item, so the call that started it has none. A replay
-                // does not show the sub-agent.
+                // The sub-agent has its own item, so the call that started it has none.
                 if main
-                    && self.replay.is_none()
                     && !self.tools.contains_key(id)
                     && bounded(update["title"].as_str()).is_none()
                     && update["status"] != "failed"

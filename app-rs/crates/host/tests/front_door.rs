@@ -4723,7 +4723,8 @@ async fn a_conversation_from_outside_opens_with_its_history() {
         assert_eq!(import(n).await, Value::Null, "{mode}");
     }
     std::fs::write(cwd.join("load-mode"), "ok").unwrap();
-    let chat = import(4).await;
+    let (chat, twice) = tokio::join!(import(4), import(6));
+    assert_eq!(chat, twice, "opened twice at once");
     let id = chat["sessionId"].as_str().unwrap();
     assert!(id.starts_with("rust:"), "{chat}");
     let said: String = rusqlite::Connection::open(dir.path().join("chat.db"))
@@ -5276,7 +5277,7 @@ async fn real_claude_opens_a_conversation_from_outside() {
         .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
         .collect();
     for event in &events {
-        let text: String = event.to_string().chars().take(220).collect();
+        let text: String = event.to_string().chars().take(420).collect();
         println!("{text}");
     }
     for kind in ["user_message", "agent_message"] {
