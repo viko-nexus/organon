@@ -431,7 +431,8 @@ mid-turn.
        with it.
      - Found and fixed: removing the switch file left Rust chats closed. It now decides only where
        new chats run (D-102).
-     - Same in Node, left as it is: the card that asks to approve a plan does not show the plan.
+     - Found in both hosts and fixed on 2026-12-16 ([#349](https://github.com/viko-nexus/organon/pull/349)): the card that asks
+       to approve a plan did not show the plan.
    - [x] Claude on the switch, 2026-12-16 13:10 WITA, with the owner's yes. After the restart the
      front door reported `claude-acp`, and the desktop API and the chat read passed. No chat has
      been run in the installed app yet. Chats made before stay in Node.
