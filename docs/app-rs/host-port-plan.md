@@ -639,10 +639,14 @@ What shapes the port:
 
 ### 2a, third part: roles and their Claude files
 
+**Removed 2026-12-16** (D-98, [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)): the roles are agents now, so
+these procedures and files left both hosts. What follows is the record of the port, linked at the
+last commit that had them.
+
 - **Ported:**
-  - [roles.rs](../../app-rs/crates/host/src/procedures/roles.rs): `settings.roles` `list`,
+  - [roles.rs](https://github.com/viko-nexus/organon/blob/8215efcd3e/app-rs/crates/host/src/procedures/roles.rs): `settings.roles` `list`,
     `create`, `update`, `setProvider`, `runAllOnProvider` and `remove`;
-  - [claude_roles.rs](../../app-rs/crates/host/src/procedures/claude_roles.rs):
+  - [claude_roles.rs](https://github.com/viko-nexus/organon/blob/8215efcd3e/app-rs/crates/host/src/procedures/claude_roles.rs):
     `settings.claudeRoles` `get`, `save`, `reset` and `skills`, with the agent-file format
     (`role-file.ts`) and the file helpers (`claude-roles.ts`).
 - **Files.** A role run on Claude needs `<config>/agents/<key>.md` and
@@ -651,8 +655,8 @@ What shapes the port:
   transaction after the files. A call that fails and goes back to the original finds the same
   files and leaves them, so it ends the same way.
 - **The shipped roles and test vectors** come from
-  [claude_roles.json](../../app-rs/crates/host/src/procedures/claude_roles.json), written by
-  [claude-roles-vectors.ts](../../app-rs/scripts/claude-roles-vectors.ts) from the TypeScript.
+  [claude_roles.json](https://github.com/viko-nexus/organon/blob/8215efcd3e/app-rs/crates/host/src/procedures/claude_roles.json), written by
+  [claude-roles-vectors.ts](https://github.com/viko-nexus/organon/blob/8215efcd3e/app-rs/scripts/claude-roles-vectors.ts) from the TypeScript.
   The file holds the five shipped files, 11 agent files parsed and 44 rendered by the original
   (CRLF, unclosed frontmatter, all three `skills` forms, quoted values, skill sections, line
   separators), and the files `ensureClaudeRoleFiles` writes for odd labels. Rust matches every

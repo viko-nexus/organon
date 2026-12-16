@@ -10,9 +10,10 @@ new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 13:10 
 | 1 Spike, 2 read side | Done 2026-12-12, read side installed |
 | 3 Native agents | Antigravity and OpenCode done; Gemini deferred; Antigravity not on the switch yet |
 | 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude verified live, and in the desktop UI of a test app ([#347](https://github.com/viko-nexus/organon/pull/347)); Codex and Pi not |
-| 5 Usage limits and handoffs | Limits, failed turns and sidebar status built; the host-run move waits for Claude and Codex on the switch |
+| 5 Usage limits and handoffs | Built, host-run move included ([#350](https://github.com/viko-nexus/organon/pull/350)), installed 2026-12-16; the live checks are open |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
-| 6a Agents and roles in chats, 7 `chat-v3` retires | Not started |
+| 6a Agents and roles in chats | Built 2026-12-16 ([#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)); verified in a test app with the real Claude |
+| 7 `chat-v3` retires | Not started |
 
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
@@ -533,10 +534,32 @@ mid-turn.
    - [ ] `sessions.send` from the CLI to a stopped Rust chat, which Node wakes first.
    - Instructions: Node gives them to Claude only, so they come with Claude in step 4, and an
      agent's own in step 6a.
-6a. [ ] **Agents take effect in chats (phase 19 step 8 rest, D-98):** an agent's Instructions
+6a. [x] **Agents take effect in chats (phase 19 step 8 rest, D-98):** an agent's Instructions
    and Rules (permissions) go into its chats; the phase 4 roles become agents (name, title,
    instructions from `agents/<role>.md`, rules from `roles/<role>.settings.json`); the Deployer's
    stop-for-a-yes applies in chat too; then the role rows under the Claude provider are removed.
+   Done 2026-12-16 ([#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)).
+   - **In chats, in both hosts.** Claude reads the instructions and the rules
+     when a chat starts or reopens, so a change applies from then on. Codex and Antigravity read the instructions, but
+     cannot keep single rules: an agent with rules starts there in the mode that asks, and the
+     chat does not start when the agent refuses that mode. OpenCode and Pi have neither, so they
+     refuse an agent with rules ([D-104](../product/decisions.md#d-104--2026-12-16--an-agents-rules-hold-in-every-chat-or-the-chat-does-not-start)).
+   - **Roles become agents once, at host start.** Each role fills the empty Instructions and Rules
+     of the agent with its name or title, or becomes a new agent; then its rows go. The role files
+     and the `host_roles` table stay. A role whose files cannot be read keeps its hidden rows and
+     is tried again at the next start. The skills and memory scope in an agent file's header do
+     not carry over: skills come with [phase 19 part C](phase-19-openbot-agents-and-fallback.md#c-skills).
+   - **Settings › Agents and the chat's agent panel** edit both, with Save and Cancel. A line that
+     is not a Claude rule is refused, because Claude would silently ignore it.
+   - **Checked 2026-12-16** in a test app with a copy of the owner's role and agent rows and the
+     real Claude, in a Rust chat in Full access: the migration filled Product, Business and Developer,
+     created Tester and Deployer, and left no role rows; the Deployer asked before
+     `gh pr merge 999`, ran nothing after a No, and followed instructions saved in the panel.
+     The same question came again in that chat after it was closed and opened from the history, and
+     a switch to Codex kept the Deployer.
+     Not checked live: an agent with rules at work on Codex or Antigravity (quota), and on 9Router.
+   - **The independent review** found that a reopened or switched chat lost its agent, and with it the
+     rules; fixed in the same PR, with a test for each path.
 7. [ ] **host-service's `chat-v3` retires**; phase 13's milestone B then needs no TypeScript agent
    runtime.
 

@@ -24,7 +24,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 - [ ] 19 · [Agents and provider fallback the OpenBot way](phase-19-openbot-agents-and-fallback.md)
       (agent store and Providers/Agents settings shipped, including
       [backup models](https://github.com/viko-nexus/organon/pull/274); runtime fallback and role
-      migration move to phase 20. [Chat profile binding](phase-19-openbot-agents-and-fallback.md#c-skills)
+      migration were done in phase 20. [Chat profile binding](phase-19-openbot-agents-and-fallback.md#c-skills)
       is the groundwork for skills; skill storage, discovery, and learning remain).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
       (D-95). State on 2026-12-16; details and evidence are in the phase file.
@@ -42,9 +42,10 @@ as indicated. It does not certify implementation or live acceptance for a moved 
         and is on in the installed app since 2026-12-16 13:10 WITA.
       - The host moves a Rust chat to its next provider at a limit or a provider error, and back
         after the reset (step 5, [#350](https://github.com/viko-nexus/organon/pull/350)); a real limit is still to be seen live.
+      - Agents' instructions and rules apply in their chats, and the five roles are agents (step 6a, [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)).
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live checks of step 4 with Codex (limited until 2026-12-22) and Pi;
-        the live checks of step 5; steps 6a and 7.
+        the live checks of step 5; step 7.
       - New Claude chats run in Rust; every other production chat runs in Node.
 
 ### Awaiting verification
@@ -71,7 +72,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 - [x] 00 · Repository and this roadmap (done 2026-11-17).
 - [x] 01 · [Rename and disconnect](phase-01-rename-and-disconnect.md) (done 2026-11-18, [#1](https://github.com/viko-nexus/organon/pull/1)).
 - [x] 02 · [Local automations](phase-02-local-automations.md) — Done 2026-11-18 in [#4](https://github.com/viko-nexus/organon/pull/4). Local schedules in Electron main; not replaced by Team Chat.
-- [x] 04 · [Role agents](phase-04-role-agents.md) — Archived 2026-12-12. Terminal roles shipped in [#9](https://github.com/viko-nexus/organon/pull/9). November trial closed without a verdict; migration moves to [20.6a](phase-20-rust-agent-runtime.md#how). The pipeline and board remain separate ideas.
+- [x] 04 · [Role agents](phase-04-role-agents.md) — Archived 2026-12-12. Terminal roles shipped in [#9](https://github.com/viko-nexus/organon/pull/9). November trial closed without a verdict; migrated to agents in [20.6a](phase-20-rust-agent-runtime.md#how). The pipeline and board remain separate ideas.
 - [x] 06 · [QA findings 2026-11-22](phase-06-qa-findings-2026-11-22.md) (fixed in
       [#74](https://github.com/viko-nexus/organon/pull/74)–[#81](https://github.com/viko-nexus/organon/pull/81); F-14 fixed 2026-11-26).
 - [x] 07 · [Resource guard](phase-07-resource-guard.md) (built 2026-11-22, [#77](https://github.com/viko-nexus/organon/pull/77), D-47).
@@ -128,7 +129,7 @@ Use the laptop's Organon from another computer without their relay (decision D-1
 ## Phase 4 · Role agents
 
 The [terminal-role rollout](phase-04-role-agents.md) is archived. The five roles and the Deployer
-approval gate migrate in [phase 20 step 6a](phase-20-rust-agent-runtime.md#how). The original review
+approval gate became agents in [phase 20 step 6a](phase-20-rust-agent-runtime.md#how) on 2026-12-16. The original review
 pipeline, workspace role picker, and board are separate ideas, not [Team Chat](phase-21-team-chat.md) scope.
 
 ## Not planned

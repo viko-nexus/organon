@@ -14,8 +14,8 @@ file names `claude` since 2026-12-16, so new Claude chats run in Rust and Node r
 the live Antigravity check, then Antigravity goes on the switch.
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
-Agents page and chat panel. The five [terminal roles](roles/README.md) remain until Instructions,
-Rules and role migration land in phase 20 step 6a. For open work, use the
+Agents page and chat panel. The five [terminal roles](roles/README.md) became agents, with
+Instructions and Rules that hold in chats, in phase 20 step 6a. For open work, use the
 [roadmap](docs/plan/phase-00-roadmap.md) and the [decision log](docs/product/decisions.md).
 
 ---
