@@ -9,7 +9,7 @@ create, prompt, queue, approvals, resume, attachments and retention. All of it i
 | 1 Spike, 2 read side | Done 2026-12-12, read side installed |
 | 3 Native agents | Antigravity and OpenCode done; Gemini deferred; switch installed, off |
 | 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude's chat, resume and background work verified live; Codex and Pi not |
-| 5 Usage limits and handoffs | Limits, failed turns and sidebar status built; the host-run move is next |
+| 5 Usage limits and handoffs | Limits, failed turns and sidebar status built; the host-run move waits for Claude and Codex on the switch |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
 | 6a Agents and roles in chats, 7 `chat-v3` retires | Not started |
 
@@ -454,9 +454,25 @@ mid-turn.
      agent's backup order, holds, one rerun per message and entry, the handoff with the work so far,
      and the way back after the reset. Today the open pane does it in the renderer, from the same
      usage-limit state, so it can only work for a chat on screen. The bridge above can tell the
-     desktop that a chat moved. **Order (2026-12-16): after Claude and Codex can run in Rust.** The
-     host can only move chats it runs, and until the gaps in step 4 are closed that is Antigravity
-     and OpenCode, with neither of the owner's main agents to move from or to.
+     desktop that a chat moved. **Order (2026-12-16): after Claude and Codex run in Rust on this
+     Mac.** The gaps in step 4 are closed, but both are still off the switch, and Codex cannot be
+     tried live before 2026-12-22. Until then the open pane moves a Rust chat as it moves a Node
+     one (read in the code, not tried live).
+     What the host lacks today, read on 2026-12-16, in the order to build it:
+     - [ ] The order of a chat without an agent, and its on/off setting. Both are in the desktop's
+       own preferences ([useProviderEntries.ts](https://github.com/viko-nexus/organon/blob/8eb0c9071b322f4e946a9f460520452a362a074b/app/apps/desktop/src/renderer/routes/_authenticated/hooks/useProviderEntries/useProviderEntries.ts)).
+       `agentProfiles.seedDefault` is ready to take them, and nothing calls it yet.
+     - [ ] Which backups can run: signed-in accounts and their quota, as the pane reads them
+       ([providerEntries.ts](https://github.com/viko-nexus/organon/blob/8eb0c9071b322f4e946a9f460520452a362a074b/app/apps/desktop/src/renderer/routes/_authenticated/utils/providerEntries/providerEntries.ts)).
+       9Router and custom providers run in Node, so a Rust chat cannot move to one by itself.
+     - [ ] The account of one chat. The pane moves between logins by changing the default login for
+       every new chat; the host should start only the moved chat on the other login.
+     - [ ] The move: next backup that is not held, a new chat with the copied history and the work so
+       far, the waiting prompts, and one rerun per message and entry. Rewind (#343) already
+       opens a chat this way.
+     - [ ] The pane follows a chat that moved while it was closed, and no longer moves Rust chats
+       itself.
+     - [ ] The way back after the reset, and moves on provider errors with a 10 minute hold.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
    Verify resume for each supported provider; this is also the open resume check from [phase 14](phase-14-owner-review-2026-12-01.md).
    - [x] Memory on `session/new` ([#332](https://github.com/viko-nexus/organon/pull/332)) and on
