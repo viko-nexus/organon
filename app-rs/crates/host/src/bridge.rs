@@ -181,6 +181,35 @@ impl Bridge {
         Ok(answer["snapshot"].as_str().map(str::to_owned))
     }
 
+    /// One of the original's own tRPC calls, sent once. Returns the call's data.
+    pub(crate) async fn call(
+        &self,
+        path: &str,
+        input: &serde_json::Value,
+        timeout: std::time::Duration,
+    ) -> Result<serde_json::Value> {
+        let upstream = self.url.trim_end_matches("/front-door/bridge");
+        let response = self
+            .client
+            .post(format!("{upstream}{path}"))
+            .bearer_auth(&self.secret)
+            .header(CONTENT_TYPE, "application/json")
+            .timeout(timeout)
+            .body(input.to_string())
+            .send()
+            .await?;
+        let status = response.status();
+        let mut answer: serde_json::Value = serde_json::from_slice(&response.bytes().await?)
+            .map_err(|_| anyhow!("{path} answered {status}"))?;
+        if !status.is_success() {
+            let error = &answer["error"];
+            let message = [&error["message"], &error["json"]["message"]];
+            let message = message.iter().find_map(|text| text.as_str());
+            return Err(anyhow!("{path}: {}", message.unwrap_or(status.as_str())));
+        }
+        Ok(answer["result"]["data"].take())
+    }
+
     async fn send(
         &self,
         messages: &[Message],

@@ -26,8 +26,11 @@ use crate::{
 
 mod background;
 mod branch;
+mod moves;
 
 use background::Background;
+pub(crate) use moves::Leaving;
+use moves::{Mover, Why};
 
 pub(crate) struct NativeChat {
     db: PathBuf,
@@ -43,6 +46,10 @@ pub(crate) struct NativeChat {
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
     resumes: Mutex<()>,
     sessions: Mutex<HashMap<String, Live>>,
+    /// Chats that leave their provider, for `move_chats`.
+    moves: mpsc::UnboundedSender<Leaving>,
+    /// Provider keys no chat moves to, and until when.
+    holds: std::sync::Mutex<HashMap<String, i64>>,
 }
 
 #[derive(Clone)]
@@ -90,6 +97,12 @@ struct Prompts {
     quota_notices: bool,
     /// The agent takes a message into its running turn (`_session/steering`).
     steers: bool,
+    /// The host looks for another provider, so nothing runs until it has one or gives up.
+    moving: bool,
+    /// Providers that already failed the message being worked on.
+    tried: Vec<String>,
+    /// The provider this chat left, which it goes back to (`moves::Home`).
+    home: Option<Value>,
 }
 
 /// A prompt handed to the running turn and not yet taken by the agent.
@@ -363,6 +376,16 @@ pub(crate) enum Work {
     Memory {
         turn: String,
         updates: u64,
+    },
+    /// The next provider is ready. Answered with what waits here; the chat then holds still until
+    /// `moved` says where it went on, or is dropped and the chat stays.
+    HandOver {
+        reply: oneshot::Sender<Vec<QueuedPrompt>>,
+        moved: oneshot::Receiver<Value>,
+    },
+    /// No other provider took the chat. `retry`: when to try the way back again.
+    Stay {
+        retry: Option<i64>,
     },
 }
 
@@ -780,6 +803,12 @@ pub(crate) struct Start {
     /// `rememberSelections`: later chats on this agent start on these picks.
     pub(crate) remember: bool,
     pub(crate) resume: Option<Resume>,
+    /// This chat's own login: a profile folder, or empty for the system login. Without one it runs
+    /// on the default login.
+    pub(crate) account: Option<String>,
+    /// Carried over as `Prompts` keeps them.
+    pub(crate) home: Option<Value>,
+    pub(crate) tried: Vec<String>,
 }
 
 /// A create's `resume`: the agent session to open again, and the stopped chat it takes over.
@@ -787,14 +816,18 @@ pub(crate) struct Start {
 pub(crate) struct Resume {
     native_id: String,
     replaces: Option<String>,
+    /// A person picked the login, which is now the default: the chat drops its own and its way back.
+    default_account: bool,
 }
 
 impl Resume {
     fn parse(input: &Value) -> Option<Self> {
-        let known = input
-            .as_object()?
-            .keys()
-            .all(|key| matches!(key.as_str(), "harnessSessionId" | "replacesSessionId"));
+        let known = input.as_object()?.keys().all(|key| {
+            matches!(
+                key.as_str(),
+                "harnessSessionId" | "replacesSessionId" | "defaultAccount"
+            )
+        });
         let replaces = match input.get("replacesSessionId") {
             None => None,
             Some(_) => Some(string(input, "replacesSessionId").ok()?.to_owned()),
@@ -803,6 +836,10 @@ impl Resume {
         Some(Self {
             native_id: string(input, "harnessSessionId").ok()?.to_owned(),
             replaces,
+            default_account: match input.get("defaultAccount") {
+                None => false,
+                Some(value) => value.as_bool()?,
+            },
         })
     }
 }
@@ -861,6 +898,9 @@ impl Start {
                 None => None,
                 Some(resume) => Some(Resume::parse(resume)?),
             },
+            account: None,
+            home: None,
+            tried: Vec::new(),
         })
     }
 
@@ -896,6 +936,10 @@ pub(crate) struct Launched {
     pub(crate) sending: Sending,
     steers: bool,
     forks: Option<Forks>,
+    /// The provider and login it runs on, as the backup orders name it (`claude:<folder>`).
+    key: String,
+    home: Option<Value>,
+    tried: Vec<String>,
     pub(crate) harness: String,
     pub(crate) selection_scope: String,
     pub(crate) session: Value,
@@ -910,8 +954,9 @@ impl NativeChat {
         app_home: Option<String>,
         attachments: Option<String>,
         bridge: Option<crate::bridge::Bridge>,
-    ) -> Self {
-        Self {
+    ) -> (Self, mpsc::UnboundedReceiver<Leaving>) {
+        let (moves, leaving) = mpsc::unbounded_channel();
+        let native = Self {
             db,
             agents,
             resume_only,
@@ -922,7 +967,10 @@ impl NativeChat {
             creates: Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
-        }
+            moves,
+            holds: std::sync::Mutex::default(),
+        };
+        (native, leaving)
     }
 
     /// The workspace a Rust chat runs in, for a call that names one.
@@ -1086,9 +1134,17 @@ impl NativeChat {
     ) -> Value {
         prompts.quota_notices = launched.harness == "agy-acp";
         prompts.steers = launched.steers;
+        prompts.home = launched.home;
+        prompts.tried = launched.tried;
         let result = json!({"sessionId":session.id,"epoch":session.epoch});
         let (send, recv) = mpsc::channel(16);
         let commands = send.downgrade();
+        let mover = Mover {
+            moves: self.moves.clone(),
+            commands: commands.clone(),
+            session: session.id.clone(),
+            key: launched.key,
+        };
         let (events, seen) = broadcast::channel(128);
         let checkpoints =
             Checkpoints::new(self.bridge.clone(), session.id.clone(), workspace.clone());
@@ -1135,6 +1191,7 @@ impl NativeChat {
             launched.sending,
             prompts,
             checkpoints,
+            mover,
         );
         tokio::spawn(async move {
             chat.await;
@@ -1233,6 +1290,10 @@ impl NativeChat {
             .or_else(|| state["modeId"].as_str().map(str::to_owned));
         start.model = start.model.or_else(|| picked("model"));
         start.effort = start.effort.or_else(|| picked("thought_level"));
+        if !resume.default_account {
+            start.account = state["account"].as_str().map(str::to_owned);
+            start.home = state.get("home").cloned();
+        }
         self.check_room(MAX_SESSIONS).await?;
         let (acp, agent_id, launched) = self.launch(&start, true).await?;
         let (command_id, id) = (command_id.to_owned(), agent_id.clone());
@@ -1324,6 +1385,7 @@ impl NativeChat {
         let workspace = start.workspace.clone();
         let config_id = start.agent_config_id.clone();
         let app_home = self.app_home.clone();
+        let own_login = start.account.clone();
         let (preset, context) = (profile.preset, profile.context);
         let (cwd, root, overlay, accounts, text) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
@@ -1361,7 +1423,7 @@ impl NativeChat {
                 [&workspace],
                 |row| row.get::<_, Option<String>>(0),
             );
-            let accounts = match &app_home {
+            let mut accounts = match &app_home {
                 Some(home) => crate::default_accounts::env(
                     Path::new(home),
                     &host,
@@ -1369,6 +1431,9 @@ impl NativeChat {
                 )?,
                 None => crate::git_env::Env::new(),
             };
+            if let Some(folder) = &own_login {
+                crate::default_accounts::choose(&mut accounts, preset, folder);
+            }
             let memory = match (app_home.filter(|_| context != Briefing::None), project) {
                 (None, _) => String::new(),
                 (Some(home), Ok(project)) => {
@@ -1460,6 +1525,14 @@ impl NativeChat {
             let folder = env.get(folder).cloned().unwrap_or_default();
             (profile.preset, folder, key)
         });
+        let key = match &account {
+            Some((agent, folder, false)) => {
+                let own = env.get("ORGANON_AMBIENT_CODEX_HOME");
+                let system = *agent == "codex" && own == Some(folder);
+                format!("{agent}:{}", if system { "" } else { folder })
+            }
+            _ => profile.preset.to_owned(),
+        };
         if agent.translator.is_some() {
             cmd.env("ELECTRON_RUN_AS_NODE", "1")
                 .envs(profile.adapter_env.iter().copied());
@@ -1618,6 +1691,8 @@ impl NativeChat {
         }
         // The desktop offers steer, edit and remove on queued prompts only with this.
         session["queueControls"] = json!(true);
+        session["account"] = json!(start.account);
+        session["home"] = json!(start.home);
         let launched = Launched {
             account,
             terminal: start.terminal_id.clone(),
@@ -1635,6 +1710,9 @@ impl NativeChat {
                     cwd,
                     at_message: profile.fork_at_message,
                 }),
+            key,
+            home: start.home.clone(),
+            tried: start.tried.clone(),
             harness: agent.harness.clone(),
             selection_scope: scope,
             session,
@@ -2412,6 +2490,7 @@ async fn run(
     sending: Sending,
     mut prompts: Prompts,
     checkpoints: Checkpoints,
+    mover: Mover,
 ) {
     let session = Arc::new(session);
     acp.enable_permissions();
@@ -2423,7 +2502,7 @@ async fn run(
     let mut go_on = false;
     loop {
         // The next queued prompt runs once the chat is idle, unless the queue is paused.
-        let queued = if prompts.paused || own.is_some() {
+        let queued = if prompts.paused || prompts.moving || own.is_some() {
             None
         } else {
             prompts.queue.pop_front()
@@ -2525,8 +2604,12 @@ async fn run(
                         )));
                         continue;
                     }
+                    // The provider this chat left may take it again, so this prompt goes there.
+                    if prompts.goes_back(now()) && background.idle() {
+                        prompts.moving = mover.leave(Why::Back, &prompts);
+                    }
                     // A paused queue keeps later prompts behind the ones already waiting.
-                    if !prompts.queue.is_empty() || prompts.limit.is_some() {
+                    if !prompts.queue.is_empty() || prompts.limit.is_some() || prompts.moving {
                         let queued = prompts
                             .enqueue(&db, &session, &events, command, prompt)
                             .await;
@@ -2568,7 +2651,40 @@ async fn run(
                     let _ = reply.send(prompts.apply(op, &db, &session, &events).await);
                     continue;
                 }
+                Some(Work::HandOver { reply, moved }) => {
+                    // A person who answered the limit meanwhile keeps the chat here.
+                    if !std::mem::take(&mut prompts.moving)
+                        || reply.send(prompts.queue.iter().cloned().collect()).is_err()
+                    {
+                        continue;
+                    }
+                    let Ok(to) = moved.await else {
+                        // The next provider may still take it.
+                        prompts.moving = true;
+                        continue;
+                    };
+                    let patch = json!({"movedTo":to,"usageLimit":null,"queuePaused":false});
+                    if let Err(error) = record_patch(&db, &session, &events, patch, None).await {
+                        eprintln!("[native-chat] could not note where a chat went on: {error:#}");
+                    }
+                    prompts.discard_all(&db, &session, &events).await;
+                    background.end(&acp, "stopped").await;
+                    let handle = session.clone();
+                    let _ = write(db.clone(), move |j| j.close(&handle, now(), false)).await;
+                    let _ = acp.close().await;
+                    return;
+                }
+                Some(Work::Stay { retry }) => {
+                    prompts.moving = false;
+                    if let Some(home) = prompts.home.as_mut().filter(|_| retry.is_some()) {
+                        home["until"] = json!(retry);
+                        let patch = json!({"home":home});
+                        let _ = record_patch(&db, &session, &events, patch, None).await;
+                    }
+                    continue;
+                }
                 Some(Work::Limit { action, reply }) => {
+                    prompts.moving = false;
                     let answered = prompts.answer_limit(&action, &db, &session, &events).await;
                     go_on = *answered.as_ref().unwrap_or(&false);
                     let _ = reply.send(answered.map(|_| Value::Null));
@@ -2689,6 +2805,13 @@ async fn run(
             checkpoints.turn_settled(&turn, snapshotted, anchor).await;
         }
         failed = matches!(outcome, TextTurnOutcome::Failed(_)) && !ending.alive;
+        let why = match &outcome {
+            TextTurnOutcome::Failed(error) => Why::of(error, limit.as_ref()),
+            _ => None,
+        };
+        if matches!(outcome, TextTurnOutcome::Completed) {
+            prompts.tried.clear();
+        }
         if let Some(limit) = limit.filter(|_| !failed) {
             ending.session = prompts.limited(limit);
         }
@@ -2718,6 +2841,9 @@ async fn run(
         }
         if failed {
             break;
+        }
+        if let Some(why) = why {
+            prompts.moving = mover.leave(why, &prompts);
         }
     }
     prompts.discard_all(&db, &session, &events).await;
@@ -3143,6 +3269,8 @@ async fn drive_turn(
                     }
                     Some(Work::Cancel{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Turn is not active")));continue;}
                     Some(Work::Memory{turn,updates})=>{note_memory(db,session,events,turn,updates).await;continue;}
+                    // The chat works here again, so it does not go.
+                    Some(Work::HandOver{..}|Work::Stay{..})=>{prompts.moving=false;continue;}
                     Some(Work::Approval{id,decision,reply})=>{
                         let (answer,lost)=background.answer(acp,&id,decision).await;
                         let _=reply.send(answer);

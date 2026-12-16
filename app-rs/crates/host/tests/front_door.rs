@@ -5428,3 +5428,344 @@ if [ -e slow ]; then sleep 1; fi
     let third = third["result"]["data"]["sessionId"].as_str().unwrap();
     assert!(third.starts_with("rust:") && third != second);
 }
+
+/// Each login and agent of the fixture fails on the words that name it, and says where it runs.
+const MOVING_AGENT: &str = r#"
+reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$1"; }
+fail() { printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32603,"message":"%s"}}\n' "$id" "$1"; }
+update() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"'"$native"'","update":%s}}\n' "$1"; }
+where="$1$(basename "${CLAUDE_CONFIG_DIR-}")"
+native="$1-native"
+while read -r line; do
+  printf '%s %s\n' "$where" "$line" >> moves-log
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  last=$(printf '%s' "$line" | sed 's/.*"text":"//')
+  case "$line" in
+    *'"method":"initialize"'*) reply '{"protocolVersion":1,"agentCapabilities":{"loadSession":true}}' ;;
+    *'"method":"session/new"'*) reply '{"sessionId":"'"$native"'","modes":{"currentModeId":"auto","availableModes":[{"id":"auto"},{"id":"accept-edits"},{"id":"bypassPermissions"}]}}' ;;
+    *'"method":"session/load"'*) reply '{}' ;;
+    *'"method":"session/set_mode"'*) reply '{}' ;;
+    *'"method":"session/prompt"'*)
+      case "$last" in
+        *"limit $where "*)
+          update '{"sessionUpdate":"usage_update","used":1,"size":2,"_meta":{"_claude/rateLimit":{"status":"rejected","resetsAt":'"$(cat resets-at)"',"rateLimitType":"five_hour"}}}'
+          sleep 0.2; fail 'refused' ;;
+        *"error $where "*) fail 'API Error: 529 Overloaded' ;;
+        *) update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"pong from '"$where"'"}}'
+          reply '{"stopReason":"end_turn"}' ;;
+      esac ;;
+  esac
+done
+"#;
+
+#[tokio::test]
+async fn native_chats_move_along_their_backups_and_back() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    let second = dir.path().join("second");
+    let app_home = dir.path().join("app-home");
+    for folder in [&cwd, &second, &app_home.join("bin")] {
+        std::fs::create_dir_all(folder).unwrap();
+    }
+    register_chat_workspace(&db, &cwd);
+    let resets_in = |seconds: i64| {
+        let now = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() as i64;
+        std::fs::write(cwd.join("resets-at"), (now + seconds).to_string()).unwrap();
+    };
+    let codex = app_home.join("bin/codex");
+    std::fs::write(&codex, "#!/bin/sh\necho codex-cli 99.0.0\n").unwrap();
+    std::fs::set_permissions(&codex, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let host_db = rusqlite::Connection::open(&db).unwrap();
+    host_db
+        .execute_batch(include_str!(
+            "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+        ))
+        .unwrap();
+    host_db
+        .execute_batch(
+            "create table host_agent_configs (id text primary key, preset_id text not null, icon_id text,
+               label text not null, command text not null, args_json text not null default '[]',
+               prompt_transport text not null default 'argv', prompt_args_json text not null default '[]',
+               resume_args_json text not null default '[]', fork_args_json text not null default '[]',
+               env_json text not null default '{}', display_order integer not null default 0,
+               parent_id text, role_key text);
+             insert into host_agent_configs (id, preset_id, label, command) values
+               ('claude', 'claude', 'Claude', 'claude'), ('agy', 'agy', 'Antigravity', 'agy'),
+               ('codex', 'codex', 'Codex', 'codex');",
+        )
+        .unwrap();
+    let backups = |automatic: bool| {
+        let plain = |provider: &str| json!({"provider":provider,"model":"default"});
+        let agent = json!({"id":"default","name":"Default","backupModels":{"automatic":automatic,
+            "order":[plain("claude"),plain("agy"),plain("codex")]}});
+        host_db
+            .execute(
+                "insert or replace into agent_profiles values ('default', 0, ?1, 0)",
+                [agent.to_string()],
+            )
+            .unwrap();
+    };
+    backups(true);
+
+    // What host-service is asked for: the usage, and the chat of an agent this host does not run.
+    let asked: std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>> = Default::default();
+    let heard = asked.clone();
+    let work = second.display().to_string();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/chat-live",
+                get(|| async { axum::Json(json!({})) }),
+            )
+            .route(
+                "/front-door/bridge",
+                axum::routing::post(|| async { axum::Json(json!({})) }),
+            )
+            .fallback(move |request: Request| async move {
+                let path = request.uri().path().to_owned();
+                let body = axum::body::to_bytes(request.into_body(), 1 << 20)
+                    .await
+                    .unwrap();
+                let body: Value = serde_json::from_slice(&body).unwrap_or_default();
+                let login = |agent: &str, folder: Option<&str>, default: bool| {
+                    json!({"agent":agent,"selection":folder,"status":"ok","isDefault":default,
+                        "windows":[{"usedPercent":10}]})
+                };
+                let data = match path.as_str() {
+                    "/trpc/usage.quota" => json!({"json":[login("claude", None, true),
+                        login("claude", Some(&work), false), login("codex", None, false)]}),
+                    "/chat-v3/trpc/createSession" => json!({"sessionId":"node-chat","epoch":"e"}),
+                    _ => json!({}),
+                };
+                heard.lock().unwrap().push((path, body));
+                axum::Json(json!({"result":{"data":data}}))
+            }),
+    )
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| match key {
+            "HOST_DB_PATH" => Some(db.display().to_string()),
+            "ORGANON_HOME_DIR" => Some(app_home.display().to_string()),
+            _ => None,
+        }),
+        vec![],
+    );
+    let agent = |harness: &str, name: &str| NativeAgent {
+        harness: harness.into(),
+        command: "/bin/sh".into(),
+        args: vec!["-c".into(), MOVING_AGENT.into(), "sh".into(), name.into()],
+        translator: None,
+    };
+    let agents = vec![agent("claude-acp", "claude"), agent("agy-acp", "agy")];
+    let host = spawn(router_with_native_agents(door, agents, None)).await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{body}");
+            serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+        }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let prompt = |id: &str, n: u32, text: &str| {
+        call(
+            "prompt",
+            json!({"sessionId":id,"commandId":command(n),"clientId":format!("c-{n}"),
+                "content":[{"type":"text","text":text}]}),
+        )
+    };
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = |id: &str| -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let says = |id: &str, text: &str| {
+        events(id).iter().any(|e| {
+            e["item"]["text"].as_str().is_some_and(|said| said == text)
+                && !e["item"]["completedAtMs"].is_null()
+        })
+    };
+    let stored = async |id: &str| {
+        let url = format!("http://{host}/chat-v3/trpc/getSession");
+        let mut url = reqwest::Url::parse(&url).unwrap();
+        url.query_pairs_mut()
+            .append_pair("input", &json!({"sessionId":id}).to_string());
+        let answer = client.get(url).bearer_auth("s3cret").send().await.unwrap();
+        let answer: Value = serde_json::from_str(&answer.text().await.unwrap()).unwrap();
+        answer["result"]["data"].clone()
+    };
+    let moved = async |id: &str| {
+        for _ in 0..200 {
+            let to = stored(id).await["movedTo"].clone();
+            if to.is_object() {
+                return to;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+        }
+        panic!("{id} did not move: {:#?}", events(id).last());
+    };
+    macro_rules! wait {
+        ($check:expr) => {{
+            let mut seen = false;
+            for _ in 0..150 {
+                if $check {
+                    seen = true;
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+            }
+            assert!(seen, "{}", stringify!($check));
+        }};
+    }
+    let log = || std::fs::read_to_string(cwd.join("moves-log")).unwrap();
+    let to_claude = format!("claude:{}", second.display());
+
+    let created = call(
+        "createSession",
+        json!({"harness":"claude-acp","workspaceId":"fixture","terminalId":"t-1","commandId":command(1)}),
+    )
+    .await;
+    let first = created["sessionId"].as_str().unwrap().to_owned();
+    resets_in(6);
+    prompt(&first, 2, "limit claude now").await;
+    // The other login of the same agent opens the same conversation and goes on with the work.
+    let to = moved(&first).await;
+    assert_eq!(
+        (&to["key"], &to["from"], &to["agent"], &to["reason"]),
+        (
+            &json!(to_claude),
+            &json!("claude:"),
+            &json!("claude"),
+            &json!("usage_limit")
+        )
+    );
+    let on_second = to["sessionId"].as_str().unwrap().to_owned();
+    wait!(says(&on_second, "pong from claudesecond"));
+    assert!(log().lines().any(|line| {
+        line.starts_with("claudesecond ")
+            && line.contains("\"sessionId\":\"claude-native\"")
+            && line.contains("session/load")
+    }));
+    assert!(!log().contains("chat-session-context"));
+    assert_eq!(stored(&first).await["live"], false);
+    let shown = events(&on_second);
+    for text in ["limit claude now", "Continue where you left off."] {
+        assert!(
+            shown
+                .iter()
+                .any(|e| e["item"]["content"][0]["text"] == text)
+        );
+    }
+    // Opened again on purpose, the chat that moved answers with the one that runs.
+    let again = call(
+        "createSession",
+        json!({"harness":"claude-acp","workspaceId":"fixture","commandId":command(3),
+            "resume":{"harnessSessionId":"claude-native","replacesSessionId":first}}),
+    )
+    .await;
+    assert_eq!(again["sessionId"], on_second.as_str());
+
+    // After the reset the next message goes back to the login the chat left.
+    tokio::time::sleep(std::time::Duration::from_secs(6)).await;
+    resets_in(3600);
+    assert_eq!(prompt(&on_second, 4, "and now").await["queued"], true);
+    let to = moved(&on_second).await;
+    assert_eq!(
+        (&to["key"], &to["reason"]),
+        (&json!("claude:"), &Value::Null)
+    );
+    let back = to["sessionId"].as_str().unwrap().to_owned();
+    wait!(says(&back, "pong from claude"));
+
+    // Both logins fail one message; the next agent is told the conversation.
+    prompt(&back, 5, "limit claude or error claudesecond now").await;
+    let third = moved(&back).await["sessionId"].as_str().unwrap().to_owned();
+    prompt(&third, 6, "error claudesecond now").await;
+    let to = moved(&third).await;
+    assert_eq!(
+        (&to["key"], &to["agent"], &to["keepsHistory"]),
+        (&json!("agy"), &json!("agy"), &json!(true))
+    );
+    let on_agy = to["sessionId"].as_str().unwrap().to_owned();
+    wait!(says(&on_agy, "pong from agy"));
+    let told = log();
+    let told = told
+        .lines()
+        .find(|line| line.starts_with("agy ") && line.contains("chat-session-context"))
+        .unwrap();
+    assert!(told.contains("Claude: pong from claude") && told.contains("User: and now"));
+    assert!(
+        !events(&on_agy)
+            .iter()
+            .any(|e| e.to_string().contains("chat-session-context"))
+    );
+
+    // Codex does not run here, so host-service opens its chat, on the login the order names.
+    prompt(&on_agy, 7, "limit agy now").await;
+    let to = moved(&on_agy).await;
+    assert_eq!(
+        (&to["sessionId"], &to["key"], &to["keepsHistory"]),
+        (&json!("node-chat"), &json!("codex:"), &json!(false))
+    );
+    let asked_for = |path: &str| {
+        let asked = asked.lock().unwrap();
+        let found = asked.iter().find(|(asked, _)| asked == path);
+        found.map(|(_, body)| body.clone()).unwrap()
+    };
+    assert_eq!(
+        asked_for("/trpc/usage.setDefaultAccount"),
+        json!({"json":{"agent":"codex","selection":null}})
+    );
+    let create = asked_for("/chat-v3/trpc/createSession");
+    assert_eq!(
+        (&create["harness"], &create["terminalId"]),
+        (&json!("codex-acp"), &json!("t-1"))
+    );
+    let sent = asked_for("/chat-v3/trpc/prompt");
+    assert_eq!(sent["sessionId"], "node-chat");
+    assert_eq!(sent["content"][0]["hidden"], true);
+    assert_eq!(sent["content"][1]["text"], "Continue where you left off.");
+
+    // Asking first leaves the move to the person.
+    backups(false);
+    let created = call(
+        "createSession",
+        json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(8)}),
+    )
+    .await;
+    let asks = created["sessionId"].as_str().unwrap().to_owned();
+    prompt(&asks, 9, "limit agy now").await;
+    wait!(
+        events(&asks)
+            .iter()
+            .any(|e| e["session"]["usageLimit"].is_object())
+    );
+    tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+    let state = stored(&asks).await;
+    assert_eq!(
+        (&state["live"], &state["movedTo"]),
+        (&json!(true), &Value::Null)
+    );
+    call(
+        "respondToUsageLimit",
+        json!({"sessionId":asks,"commandId":command(10),"action":"dismiss"}),
+    )
+    .await;
+    prompt(&asks, 11, "go on").await;
+    wait!(says(&asks, "pong from agy"));
+}

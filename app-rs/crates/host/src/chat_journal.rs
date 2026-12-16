@@ -625,6 +625,8 @@ impl ChatJournal {
                 json!({"queuePaused":true,"queuePausedByLimit":false,"queuePausedByShutdown":true,"usageLimit":null})
             },
         );
+        // A chat opened again on purpose is not the one that went on elsewhere.
+        state["session"]["movedTo"] = Value::Null;
         events.push(state);
         append_events(tx, &row, now, events)?;
         Ok((session, queued))

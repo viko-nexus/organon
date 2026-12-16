@@ -202,6 +202,29 @@ fn list_all(conn: &Connection) -> rusqlite::Result<Value> {
     Ok(json!({ "agents": agents, "broken": broken }))
 }
 
+/// The backup models a chat moves along: its agent's own, and then `true`, else the default
+/// agent's. None when there are none, or its agent is gone.
+pub(crate) fn backup_order(
+    conn: &Connection,
+    agent: Option<&str>,
+) -> rusqlite::Result<Option<(Value, bool)>> {
+    let of = |id: &str| -> rusqlite::Result<Option<Value>> {
+        Ok(match read(conn, id)? {
+            Read::Found(agent) => Some(agent.get("backupModels").cloned().unwrap_or_default()),
+            _ => None,
+        })
+    };
+    let named = |models: &Value| models["order"].as_array().is_some_and(|o| !o.is_empty());
+    if let Some(id) = agent.filter(|id| *id != DEFAULT_ID) {
+        match of(id)? {
+            None => return Ok(None),
+            Some(models) if named(&models) => return Ok(Some((models, true))),
+            Some(_) => {}
+        }
+    }
+    Ok(of(DEFAULT_ID)?.filter(named).map(|models| (models, false)))
+}
+
 enum Outcome {
     Value(Value),
     Refused(&'static str, String),
@@ -268,10 +291,14 @@ fn delete(conn: &Connection, id: &str) -> rusqlite::Result<Outcome> {
     }
 }
 
-/// The default agent's backup order, copied once from the renderer's fallback list: a default
-/// that was saved already is returned as it is.
+/// The default agent's backup order, copied once from the renderer's fallback list: an order that
+/// was saved already stays, and the rest of a saved default with it.
 fn seed_default(conn: &Connection, backups: Value, now: i64) -> rusqlite::Result<Outcome> {
     match read(conn, DEFAULT_ID)? {
+        Read::Found(agent) if agent.get("backupModels").is_none_or(Value::is_null) => {
+            let patch = Map::from_iter([("backupModels".to_owned(), backups)]);
+            update(conn, DEFAULT_ID, patch, now)
+        }
         Read::Found(agent) => Ok(Outcome::Value(Value::Object(agent))),
         Read::Broken => Ok(broken(DEFAULT_ID)),
         Read::Missing => {
@@ -495,6 +522,15 @@ mod tests {
             2,
         ));
         assert_eq!(again["backupModels"]["automatic"], true);
+        // A default saved before its backups were gets them, and keeps the rest.
+        let bare = fields_of(json!({ "name": "Main", "backupModels": null }));
+        value(update(&conn, DEFAULT_ID, bare, 2));
+        let order = json!({ "automatic": true, "order": [] });
+        let filled = value(seed_default(&conn, order.clone(), 2));
+        assert_eq!(
+            (&filled["name"], &filled["backupModels"]),
+            (&json!("Main"), &order)
+        );
         let renamed = value(update(
             &conn,
             DEFAULT_ID,

@@ -104,6 +104,35 @@ pub(crate) fn env(app_home: &Path, host: &Connection, ambient: &Ambient) -> Resu
     Ok(env)
 }
 
+/// Puts one chat on a login of its own instead of the default: a profile folder, or empty for the
+/// user's own login. A folder that is gone leaves the default.
+pub(crate) fn choose(env: &mut Env, agent: &str, folder: &str) {
+    let (key, twin, system) = match agent {
+        "claude" => (
+            "CLAUDE_CONFIG_DIR",
+            "ORGANON_DEFAULT_CLAUDE_CONFIG_DIR",
+            None,
+        ),
+        "codex" => (
+            "CODEX_HOME",
+            "ORGANON_DEFAULT_CODEX_HOME",
+            env.get("ORGANON_AMBIENT_CODEX_HOME").cloned(),
+        ),
+        _ => return,
+    };
+    let dir = match folder {
+        "" => system,
+        dir if Path::new(dir).is_dir() => Some(dir.to_owned()),
+        _ => return,
+    };
+    for name in [key, twin] {
+        match &dir {
+            Some(dir) => env.insert(name.into(), dir.clone()),
+            None => env.remove(name),
+        };
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -154,6 +183,27 @@ mod tests {
         assert_eq!(get("CODEX_HOME").as_deref(), work.to_str());
         assert_eq!(
             get("ORGANON_AMBIENT_CODEX_HOME").as_deref(),
+            Some("/home/me/.codex")
+        );
+
+        // One chat's own login, apart from the default.
+        std::fs::write(&pointer, work.to_str().unwrap()).unwrap();
+        let on = |agent: &str, folder: &str, key: &str| {
+            let mut env = env(home, &host, &ambient).unwrap();
+            choose(&mut env, agent, folder);
+            env.get(key).cloned()
+        };
+        let legacy = legacy.to_str().unwrap();
+        for key in ["CLAUDE_CONFIG_DIR", "ORGANON_DEFAULT_CLAUDE_CONFIG_DIR"] {
+            assert_eq!(on("claude", legacy, key).as_deref(), Some(legacy));
+            assert_eq!(on("claude", "", key), None);
+        }
+        assert_eq!(
+            on("claude", "/gone", "CLAUDE_CONFIG_DIR").as_deref(),
+            work.to_str()
+        );
+        assert_eq!(
+            on("codex", "", "CODEX_HOME").as_deref(),
             Some("/home/me/.codex")
         );
     }

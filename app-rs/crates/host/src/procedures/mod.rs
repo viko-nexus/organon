@@ -5,7 +5,7 @@
 //! errors included, is what the client gets.
 
 pub(crate) mod agent_configs;
-mod agent_profiles;
+pub(crate) mod agent_profiles;
 pub(crate) mod attachments;
 mod claude_roles;
 mod config;

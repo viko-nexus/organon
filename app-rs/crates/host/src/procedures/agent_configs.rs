@@ -135,6 +135,27 @@ pub(super) fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Ro
     .optional()
 }
 
+/// The agents set up here, as a backup order names them, with their config: each preset, and
+/// `9router` for the one that runs Claude Code against a 9Router server (`isNineRouterConfig`).
+pub(crate) fn chat_providers(conn: &Connection) -> rusqlite::Result<Vec<(String, String)>> {
+    static NINE_ROUTER: LazyLock<Option<regex::Regex>> =
+        LazyLock::new(|| regex::Regex::new(r"(?i)9\s*router").ok());
+    Ok(list_ordered(conn)?
+        .into_iter()
+        .filter(|row| row.parent().is_none())
+        .map(|row| {
+            let router = row.preset_id == "claude"
+                && NINE_ROUTER.as_ref().is_some_and(|r| r.is_match(&row.label));
+            let provider = if router {
+                "9router".into()
+            } else {
+                row.preset_id
+            };
+            (provider, row.id)
+        })
+        .collect())
+}
+
 /// `configEnv`: the env a saved configuration adds to a chat with the agent of `preset`.
 // shortcut: a role, or a Claude gateway (its model list and Keychain key), is refused, so its
 // chat stays with Node; step 6a brings roles.
