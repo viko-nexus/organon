@@ -54,8 +54,8 @@ pub(crate) struct NativeChat {
     attachments: Option<String>,
     /// Where a chat's status is reported for the sidebar and notifications.
     bridge: Option<crate::bridge::Bridge>,
-    /// What the sidebar shows in each terminal.
-    terminals: crate::chat_report::Terminals,
+    /// What the sidebar shows in each terminal. `None` without a host-service to tell.
+    terminals: Option<crate::chat_report::Terminals>,
     /// Held while a memory review runs, of any chat.
     reviewing: Arc<Mutex<()>>,
     creates: Mutex<()>,
@@ -1083,8 +1083,8 @@ impl NativeChat {
             gemini_api_key,
             app_home,
             attachments,
+            terminals: bridge.clone().map(crate::chat_report::Terminals::new),
             bridge,
-            terminals: Default::default(),
             reviewing: Arc::default(),
             creates: Mutex::default(),
             resumes: Mutex::default(),
@@ -1306,15 +1306,15 @@ impl NativeChat {
         let report = self
             .bridge
             .clone()
-            .map(|bridge| crate::chat_report::Report {
+            .zip(self.terminals.clone())
+            .map(|(bridge, terminals)| crate::chat_report::Report {
                 reviewer: crate::memory::review::Reviewer::new(
                     self.db.clone(),
                     self.app_home.clone(),
-                    bridge.clone(),
+                    bridge,
                     self.reviewing.clone(),
                 ),
-                bridge,
-                terminals: self.terminals.clone(),
+                terminals,
                 // `agentIdForHarness`: an agent is known by its CLI.
                 status: crate::chat_report::Status::new(
                     &session.id,

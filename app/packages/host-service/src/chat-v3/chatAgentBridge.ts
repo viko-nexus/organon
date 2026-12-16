@@ -70,6 +70,15 @@ export type ChatAgentBridge = LiveSessionObserver & {
 	accountCaptured(sessionId: string, account: SessionAccount): void;
 	/** A chat Organon closed mid-turn, shown as unseen until someone looks. */
 	closedMidTurn(chat: ClosedChat): void;
+	/**
+	 * The Rust host has a running chat in the terminal, which `show` puts there, or none any
+	 * more. Returns whether a chat of this host keeps or gets the terminal.
+	 */
+	rustChat(
+		terminalId: string,
+		show: (() => void) | null,
+		takes: boolean,
+	): boolean;
 };
 
 export function agentIdForHarness(
@@ -90,6 +99,7 @@ export function createChatAgentBridge(
 	const chats = new Map<string, BoundChat>();
 	const pendingBroadcasts = new Map<string, ReturnType<typeof setTimeout>>();
 	const sessionByTerminal = new Map<string, string>();
+	const rustChats = new Map<string, () => void>();
 
 	/** The terminal shows this chat, and not a later one of this host or the Rust one. */
 	const isShown = ({ terminalId, sessionId }: BoundChat): boolean => {
@@ -145,6 +155,23 @@ export function createChatAgentBridge(
 		const occurredAt = Date.now();
 		store(chat, chat.lastEventType ?? "Attached", occurredAt);
 		bindingsChanged(chat.workspaceId);
+	};
+
+	const showAgain = (chat: BoundChat) => {
+		sessionByTerminal.set(chat.terminalId, chat.sessionId);
+		chatPortTerminalIds.add(chat.terminalId);
+		portManager.upsertSession(
+			chat.terminalId,
+			chat.workspaceId,
+			chat.pid ?? null,
+		);
+		attach(chat);
+		ctx.terminalAgentStore.updateChat(chat.terminalId, {
+			...(chat.backgroundTasks
+				? { backgroundTasks: chat.backgroundTasks }
+				: {}),
+			queuedPrompts: chat.queuedPrompts,
+		});
 	};
 
 	const record = (chat: BoundChat, eventType: AgentLifecycleEventType) => {
@@ -334,27 +361,28 @@ export function createChatAgentBridge(
 						.reverse()
 						.find(([, other]) => other.terminalId === chat.terminalId);
 			if (previous) {
-				const [previousId, previousChat] = previous;
-				sessionByTerminal.set(chat.terminalId, previousId);
-				portManager.upsertSession(
-					previousChat.terminalId,
-					previousChat.workspaceId,
-					previousChat.pid ?? null,
-				);
-				attach(previousChat);
-				ctx.terminalAgentStore.updateChat(previousChat.terminalId, {
-					...(previousChat.backgroundTasks
-						? { backgroundTasks: previousChat.backgroundTasks }
-						: {}),
-					queuedPrompts: previousChat.queuedPrompts,
-				});
+				showAgain(previous[1]);
 				return;
 			}
 			sessionByTerminal.delete(chat.terminalId);
 			chatPortTerminalIds.delete(chat.terminalId);
 			portManager.unregisterSession(chat.terminalId);
 			ctx.terminalAgentStore.endChat(chat.terminalId);
-			bindingsChanged(chat.workspaceId);
+			const showRustChat = rustChats.get(chat.terminalId);
+			if (showRustChat) showRustChat();
+			else bindingsChanged(chat.workspaceId);
+		},
+
+		rustChat(terminalId, show, takes) {
+			if (show) rustChats.set(terminalId, show);
+			else rustChats.delete(terminalId);
+			const chat = chats.get(sessionByTerminal.get(terminalId) ?? "");
+			if (!chat) return false;
+			const shown = ctx.terminalAgentStore.getChat(terminalId)?.chatSessionId;
+			if (shown === chat.sessionId) return !takes;
+			if (show) return false;
+			showAgain(chat);
+			return true;
 		},
 	};
 }

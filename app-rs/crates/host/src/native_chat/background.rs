@@ -330,7 +330,7 @@ impl Background {
         }
         let mut task = json!({
             "id":id,"kind":"process",
-            "name":name(&update["name"]).or(name(&update["description"])).unwrap_or_default(),
+            "name":clipped(name(&update["name"]).or(name(&update["description"])), 1024).unwrap_or_default(),
             "canStop":update["canStop"] == true,"startedAtMs":now()
         });
         if let Some(owner) = self.children.get(from) {
@@ -383,7 +383,8 @@ impl Background {
         let turn = turn.id.clone();
         let mut item = child_item(id, update);
         let mut shown = json!({
-            "id":item["id"],"kind":"subagent","name":item["title"],"canStop":false,
+            "id":item["id"],"kind":"subagent","name":clipped(item["title"].as_str(), 1024).unwrap_or_default(),
+            "canStop":false,
             "startedAtMs":item["startedAtMs"]
         });
         if let Some(parent) = self.children.get_mut(from) {

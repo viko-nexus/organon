@@ -16,8 +16,7 @@ impl Chat {
     async fn start(url: &str, terminals: &Terminals, session: &str, queued: &[&str]) -> Self {
         let bridge = Bridge::new(url, "s3cret".into(), reqwest::Client::new());
         let report = Report {
-            reviewer: Reviewer::new("host.db".into(), None, bridge.clone(), Default::default()),
-            bridge,
+            reviewer: Reviewer::new("host.db".into(), None, bridge, Default::default()),
             terminals: terminals.clone(),
             status: Status::new(session, "claude", "native", Some(7)),
             session: session.into(),
@@ -63,6 +62,18 @@ impl Chat {
     }
 }
 
+fn terminals(url: &str) -> Terminals {
+    Terminals::new(Bridge::new(url, "s3cret".into(), reqwest::Client::new()))
+}
+
+/// Everything told so far has arrived.
+async fn arrived(terminals: &Terminals) {
+    let (told, heard) = oneshot::channel();
+    let nothing = json!({"workspaceId":"w1","listingChanged":true,"terminal":null});
+    terminals.outbox.send((nothing, Some(told))).unwrap();
+    heard.await.unwrap();
+}
+
 fn sent(seen: &Seen) -> Vec<Value> {
     let seen = seen.lock().unwrap();
     let messages = seen
@@ -86,7 +97,8 @@ fn shown(sent: &[Value]) -> (Vec<&Value>, Vec<&Value>) {
 #[tokio::test]
 async fn a_turn_shows_its_state_and_ends_with_the_agents_own_reply() {
     let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-    let chat = Chat::start(&url, &Terminals::default(), "c1", &[]).await;
+    let terminals = terminals(&url);
+    let chat = Chat::start(&url, &terminals, "c1", &[]).await;
     chat.status("idle");
     chat.status("running");
     chat.reply("é".repeat(5000).as_str(), None);
@@ -97,6 +109,7 @@ async fn a_turn_shows_its_state_and_ends_with_the_agents_own_reply() {
     chat.status("running");
     chat.status("idle");
     chat.stop().await;
+    arrived(&terminals).await;
 
     let sent = sent(&seen);
     assert!(sent.iter().all(|event| event["workspaceId"] == "w1"));
@@ -131,7 +144,8 @@ async fn a_turn_shows_its_state_and_ends_with_the_agents_own_reply() {
 #[tokio::test]
 async fn a_stop_by_the_owner_is_quiet_and_a_failure_is_not() {
     let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-    let chat = Chat::start(&url, &Terminals::default(), "c1", &[]).await;
+    let terminals = terminals(&url);
+    let chat = Chat::start(&url, &terminals, "c1", &[]).await;
     for (status, kind) in [
         ("interrupted", None),
         ("interrupted", Some("host_stopped")),
@@ -144,6 +158,7 @@ async fn a_stop_by_the_owner_is_quiet_and_a_failure_is_not() {
     }
     chat.status("dead");
     chat.stop().await;
+    arrived(&terminals).await;
 
     let sent = sent(&seen);
     let (chats, events) = shown(&sent);
@@ -162,7 +177,8 @@ async fn a_stop_by_the_owner_is_quiet_and_a_failure_is_not() {
 #[tokio::test]
 async fn the_queue_and_background_work_are_listed() {
     let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-    let chat = Chat::start(&url, &Terminals::default(), "c1", &["kept"]).await;
+    let terminals = terminals(&url);
+    let chat = Chat::start(&url, &terminals, "c1", &["kept"]).await;
     let prompt = |id: &str, queued: bool| json!({"type":"item","turnId":id,"item":{"id":id,"kind":"user_message","queued":queued,"content":["long"]}});
     chat.says(prompt("next", true));
     chat.says(prompt("kept", false));
@@ -182,6 +198,7 @@ async fn the_queue_and_background_work_are_listed() {
     // What a task is at is told a little later, once.
     tokio::time::sleep(DETAIL + Duration::from_millis(300)).await;
     chat.stop().await;
+    arrived(&terminals).await;
 
     let sent = sent(&seen);
     let (chats, _) = shown(&sent);
@@ -198,32 +215,70 @@ async fn the_queue_and_background_work_are_listed() {
 }
 
 #[tokio::test]
-async fn a_terminal_shows_its_newest_chat_and_goes_back_when_that_one_never_started() {
+async fn a_terminal_shows_its_newest_chat_and_goes_back_to_one_that_still_runs() {
     let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-    let terminals = Terminals::default();
-    let last = || {
+    let terminals = terminals(&url);
+    let last = async || {
+        arrived(&terminals).await;
         let sent = sent(&seen);
         let event = sent.iter().rfind(|e| !e["terminal"].is_null()).unwrap();
-        event["terminal"]["chat"].clone()
+        event["terminal"].clone()
     };
     let first = Chat::start(&url, &terminals, "c1", &[]).await;
     first.status("running");
     let second = Chat::start(&url, &terminals, "c2", &[]).await;
+    second.status("idle");
     second.stop().await;
+    let back = last().await;
     assert_eq!(
-        (&last()["sessionId"], &last()["eventType"]),
+        (&back["chat"]["sessionId"], &back["chat"]["eventType"]),
         (&json!("c1"), &json!("Start"))
+    );
+    assert_eq!(
+        (&back["started"], &back["login"]["agent"]),
+        (&Value::Null, &json!("claude")),
+        "it takes the terminal from no chat of host-service"
     );
 
     let third = Chat::start(&url, &terminals, "c3", &[]).await;
-    third.status("idle");
+    first.status("idle");
     first.stop().await;
-    assert_eq!(
-        last()["sessionId"],
-        "c3",
-        "the old chat's end changes nothing"
-    );
+    assert_eq!(last().await["chat"]["sessionId"], "c3");
     third.stop().await;
-    assert_eq!(last(), Value::Null);
-    assert!(terminals.0.lock().await.is_empty());
+    assert_eq!(last().await["chat"], Value::Null);
+    assert!(terminals.lock().is_empty());
+}
+
+#[tokio::test]
+async fn a_host_service_that_does_not_answer_holds_up_no_chat() {
+    let stuck = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", stuck.local_addr().unwrap());
+    let report = Report {
+        reviewer: Reviewer::new(
+            "host.db".into(),
+            None,
+            Bridge::new(&url, "s3cret".into(), reqwest::Client::new()),
+            Default::default(),
+        ),
+        terminals: terminals(&url),
+        status: Status::new("c1", "claude", "native", None),
+        session: "c1".into(),
+        workspace: "w1".into(),
+        terminal: Some("t1".into()),
+        queued: HashSet::new(),
+        commands: mpsc::channel(1).0.downgrade(),
+    };
+    let (events, seen) = broadcast::channel(EVENTS);
+    let (end, ended) = oneshot::channel();
+    let done = tokio::spawn(report.follow(Value::Null, seen, ended, oneshot::channel().0));
+    for _ in 0..EVENTS {
+        events
+            .send(json!({"event":{"type":"session","session":{"status":"running"}}}))
+            .unwrap();
+    }
+    end.send(()).unwrap();
+    tokio::time::timeout(Duration::from_secs(1), done)
+        .await
+        .expect("the chat's events are read while host-service is stuck")
+        .unwrap();
 }

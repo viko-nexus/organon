@@ -1,10 +1,10 @@
 import { backgroundTaskSchema } from "@organon/chat/protocol";
-import { type ChatCheckpoints, isRustSession } from "@organon/chat-runtime";
+import type { ChatCheckpoints } from "@organon/chat-runtime";
 import { AGENT_IDENTITY_IDS } from "@organon/shared/agent-catalog";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { createResolveCwd } from "../chat-v3";
+import { type ChatAgentBridge, createResolveCwd } from "../chat-v3";
 import type { HostDb } from "../db";
 import type { EventBus } from "../events";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager";
@@ -62,7 +62,7 @@ const chatEventSchema = z.object({
 					backgroundTasks: z.array(backgroundTaskSchema),
 				})
 				.nullable(),
-			/** It takes the terminal from any chat there, also one this process runs. */
+			/** It takes the terminal from a chat this process runs there. */
 			started: z.boolean().optional(),
 			/** The account the agent signs in with; null for one without accounts. */
 			login: z
@@ -158,8 +158,7 @@ export async function applyBridgeMessages(
 	ctx: {
 		db: HostDb;
 		eventBus: EventBus;
-		/** Where the Rust host's chats are shown. */
-		chatHost?: HostServiceContext;
+		chats?: BridgedChats;
 		checkpoints?: TurnCheckpoints;
 	},
 	messages: BridgeMessage[],
@@ -228,9 +227,9 @@ export async function applyBridgeMessages(
 				applied++;
 				break;
 			case "chat":
-				if (ctx.chatHost && message.event.terminal) {
+				if (ctx.chats && message.event.terminal) {
 					showChat(
-						ctx.chatHost,
+						ctx.chats,
 						message.event.workspaceId,
 						message.event.terminal,
 					);
@@ -301,18 +300,31 @@ async function applyCheckpoint(
 	}
 }
 
+/** Where the Rust host's chats are shown, next to the ones this process runs. */
+interface BridgedChats {
+	ctx: HostServiceContext;
+	nodeChats: Pick<ChatAgentBridge, "rustChat">;
+}
+
 type ShownTerminal = NonNullable<z.infer<typeof chatEventSchema>["terminal"]>;
 
 /** Puts in the terminal's place what the Rust host says it shows. */
 function showChat(
-	ctx: HostServiceContext,
+	chats: BridgedChats,
 	workspaceId: string,
-	{ id: terminalId, chat, started, login, lifecycle }: ShownTerminal,
+	terminal: ShownTerminal,
 ): void {
+	const { ctx, nodeChats } = chats;
+	const { id: terminalId, chat, started = false, login, lifecycle } = terminal;
+	const again = () =>
+		showChat(chats, workspaceId, {
+			...terminal,
+			started: true,
+			lifecycle: null,
+		});
+	if (nodeChats.rustChat(terminalId, chat && again, started)) return;
 	const store = ctx.terminalAgentStore;
 	const shown = store.getChat(terminalId)?.chatSessionId;
-	// A chat this process runs took the terminal since.
-	if (!started && shown && !isRustSession(shown)) return;
 	const changed = () =>
 		ctx.eventBus.broadcastAgentBindingsChanged({
 			workspaceId,
@@ -352,7 +364,7 @@ function showChat(
 	} else {
 		changed();
 	}
-	if (!login) return;
+	if (!login || shown === sessionId) return;
 	void captureSessionAccount(login.agent, login.profile, login.apiKey)
 		.then((account) => {
 			if (!account || store.getChat(terminalId)?.chatSessionId !== sessionId)
@@ -373,14 +385,14 @@ export function registerFrontDoorBridge({
 	db,
 	eventBus,
 	hostAuth,
-	chatHost,
+	chats,
 	checkpoints,
 }: {
 	app: Hono;
 	db: HostDb;
 	eventBus: EventBus;
 	hostAuth: HostAuthProvider;
-	chatHost?: HostServiceContext;
+	chats?: BridgedChats;
 	checkpoints?: TurnCheckpoints;
 }): void {
 	app.post(
@@ -394,7 +406,7 @@ export function registerFrontDoorBridge({
 			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
 			return c.json(
 				await applyBridgeMessages(
-					{ db, eventBus, chatHost, checkpoints },
+					{ db, eventBus, chats, checkpoints },
 					parsed.data.messages,
 				),
 			);

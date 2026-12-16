@@ -4,12 +4,12 @@
 //! goes to it over the bridge, and it shows what it is told.
 
 use std::collections::HashSet;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use serde_json::{Value, json};
 use tokio::{
-    sync::{Mutex, broadcast, mpsc, oneshot},
+    sync::{broadcast, mpsc, oneshot},
     time::Instant,
 };
 
@@ -24,20 +24,57 @@ const PREVIEW: usize = 4000;
 /// `DETAIL_BROADCAST_MS`: what a background task is at changes in the sidebar this often.
 const DETAIL: Duration = Duration::from_secs(2);
 
-/// The running chats that have a terminal, oldest first. A terminal shows one of them. Held while
-/// host-service is told, so changes reach it in the order they happened.
-#[derive(Clone, Default)]
-pub(crate) struct Terminals(Arc<Mutex<Vec<Listed>>>);
+/// The running chats that have a terminal, oldest first. A terminal shows its newest.
+#[derive(Clone)]
+pub(crate) struct Terminals {
+    listed: Arc<Mutex<Vec<Listed>>>,
+    /// Filled while `listed` is held, so host-service is told in the order things happened. One
+    /// task sends it, so a slow host-service holds up no chat.
+    outbox: mpsc::UnboundedSender<Told>,
+}
+
+/// A message for host-service, and who waits until it has it.
+type Told = (Value, Option<oneshot::Sender<()>>);
 
 struct Listed {
     session: String,
     terminal: String,
-    shown: bool,
-    status: Status,
+    chat: Value,
+    /// The account its agent signs in with, which host-service reads.
+    login: Value,
+}
+
+impl Terminals {
+    pub(crate) fn new(bridge: Bridge) -> Self {
+        let (outbox, mut waiting) = mpsc::unbounded_channel::<Told>();
+        tokio::spawn(async move {
+            while let Some((event, told)) = waiting.recv().await {
+                // A lost message leaves an old state on screen until the next.
+                if let Err(error) = bridge.publish(&[Message::Chat { event }]).await {
+                    eprintln!("[chat-report] a chat could not be reported: {error:#}");
+                }
+                if let Some(told) = told {
+                    let _ = told.send(());
+                }
+            }
+        });
+        Self {
+            listed: Arc::default(),
+            outbox,
+        }
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, Vec<Listed>> {
+        self.listed.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// The chat `listed` in its terminal, as host-service reads it.
+fn shown(listed: &Listed) -> Value {
+    json!({"id":listed.terminal,"chat":listed.chat,"login":listed.login})
 }
 
 /// A chat as the sidebar shows it.
-#[derive(Clone)]
 pub(crate) struct Status {
     /// What host-service lists: `eventType` at `at`, the queue and the background work.
     chat: Value,
@@ -45,8 +82,6 @@ pub(crate) struct Status {
     reply: Option<String>,
     /// How the last turn ended, when it did not complete.
     ended: Option<Ended>,
-    /// Its agent started.
-    established: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -75,7 +110,6 @@ impl Status {
             }),
             reply: None,
             ended: None,
-            established: false,
         }
     }
 
@@ -130,7 +164,6 @@ impl Status {
             change = Change::Listed;
         }
         let status = session["status"].as_str().unwrap_or_default();
-        self.established |= matches!(status, "running" | "awaiting_input" | "idle");
         let event = match status {
             "running" => "Start",
             "awaiting_input" => "PermissionRequest",
@@ -169,7 +202,6 @@ fn without_details(tasks: &Value) -> Vec<Value> {
 }
 
 pub(crate) struct Report {
-    pub(crate) bridge: Bridge,
     pub(crate) terminals: Terminals,
     pub(crate) reviewer: Reviewer,
     pub(crate) session: String,
@@ -184,9 +216,7 @@ pub(crate) struct Report {
 }
 
 impl Report {
-    /// Shows the chat until it ends. A lost message leaves an old state on screen until the next,
-    /// so a failure is logged and the chat goes on. `login` is the account its agent signs in
-    /// with, which host-service reads.
+    /// Shows the chat until it ends. `told` hears when host-service has it.
     pub(crate) async fn follow(
         mut self,
         login: Value,
@@ -194,15 +224,14 @@ impl Report {
         mut end: oneshot::Receiver<()>,
         told: oneshot::Sender<()>,
     ) {
-        self.started(login).await;
-        let _ = told.send(());
+        self.started(login, told);
         let mut detail: Option<Instant> = None;
         loop {
             tokio::select! {
                 // The last events come before the end that follows them.
                 biased;
                 event = events.recv() => match event {
-                    Ok(event) => match self.published(&event).await {
+                    Ok(event) => match self.published(&event) {
                         Change::None => {}
                         Change::Detail => {
                             detail.get_or_insert_with(|| Instant::now() + DETAIL);
@@ -218,15 +247,15 @@ impl Report {
                     if detail.is_some() =>
                 {
                     detail = None;
-                    self.changed(&Change::Listed, false).await;
+                    self.changed(&Change::Listed, false);
                 }
                 _ = &mut end => break,
             }
         }
-        self.stopped().await;
+        self.stopped();
     }
 
-    async fn published(&mut self, envelope: &Value) -> Change {
+    fn published(&mut self, envelope: &Value) -> Change {
         let event = &envelope["event"];
         let item = &event["item"];
         let mut change = self.status.read(envelope);
@@ -248,7 +277,7 @@ impl Report {
             }
         }
         // Lists of chats show a chat's title and state.
-        self.changed(&change, event["type"] == "session").await;
+        self.changed(&change, event["type"] == "session");
         change
     }
 
@@ -274,76 +303,71 @@ impl Report {
         });
     }
 
-    async fn started(&mut self, login: Value) {
+    fn started(&mut self, login: Value, told: oneshot::Sender<()>) {
         self.status.chat["queuedPrompts"] = json!(self.queued.len());
-        let mut listed = self.terminals.0.lock().await;
-        let shown = self.terminal.as_ref().map(|terminal| {
-            for other in listed.iter_mut().filter(|c| c.terminal == *terminal) {
-                other.shown = false;
-            }
-            listed.push(Listed {
+        let mut listed = self.terminals.lock();
+        let message = self.terminal.as_ref().map(|terminal| {
+            let own = Listed {
                 session: self.session.clone(),
                 terminal: terminal.clone(),
-                shown: true,
-                status: self.status.clone(),
-            });
-            json!({"id":terminal,"chat":self.status.chat,"started":true,"login":login})
+                chat: self.status.chat.clone(),
+                login,
+            };
+            let mut message = shown(&own);
+            message["started"] = json!(true);
+            listed.push(own);
+            message
         });
-        self.send(true, shown).await;
+        self.send(true, message, Some(told));
     }
 
-    async fn changed(&self, change: &Change, listing: bool) {
+    fn changed(&self, change: &Change, listing: bool) {
+        let lifecycle = match change {
+            Change::None | Change::Detail => None,
+            Change::Listed => Some(&Value::Null),
+            Change::Lifecycle(event) => Some(event),
+        };
         // Most events are pieces of text, which the sidebar does not show.
-        if *change == Change::None && !listing {
+        if lifecycle.is_none() && !listing {
             return;
         }
-        let mut listed = self.terminals.0.lock().await;
+        let mut listed = self.terminals.lock();
+        let newest = listed
+            .iter()
+            .rfind(|c| Some(&c.terminal) == self.terminal.as_ref())
+            .is_some_and(|c| c.session == self.session);
         let own = listed.iter_mut().find(|c| c.session == self.session);
-        let shown = own.and_then(|own| {
-            own.status = self.status.clone();
-            let lifecycle = match change {
-                Change::None | Change::Detail => return None,
-                Change::Listed => Value::Null,
-                Change::Lifecycle(event) => event.clone(),
-            };
-            own.shown
-                .then(|| json!({"id":own.terminal,"chat":own.status.chat,"lifecycle":lifecycle}))
+        let message = own.zip(lifecycle).and_then(|(own, lifecycle)| {
+            own.chat = self.status.chat.clone();
+            let mut message = shown(own);
+            message["lifecycle"] = lifecycle.clone();
+            newest.then_some(message)
         });
-        self.send(listing, shown).await;
-    }
-
-    /// The terminal lists no chat now, or again the one before it when this one never started.
-    async fn stopped(&self) {
-        let mut listed = self.terminals.0.lock().await;
-        let own = listed.iter().position(|c| c.session == self.session);
-        let own = own.map(|at| listed.remove(at)).filter(|own| own.shown);
-        let shown = own.map(|own| {
-            let before = listed
-                .iter_mut()
-                .rfind(|c| !own.status.established && c.terminal == own.terminal);
-            let chat = before.map(|before| {
-                before.shown = true;
-                before.status.chat["at"] = json!(now());
-                before.status.chat.clone()
-            });
-            json!({"id":own.terminal,"chat":chat})
-        });
-        self.send(true, shown).await;
-    }
-
-    async fn send(&self, listing: bool, terminal: Option<Value>) {
-        if !listing && terminal.is_none() {
-            return; // An old chat whose terminal shows another.
+        if listing || message.is_some() {
+            self.send(listing, message, None);
         }
+    }
+
+    /// The terminal goes back to the chat before this one, when that still runs.
+    fn stopped(&self) {
+        let mut listed = self.terminals.lock();
+        let own = listed.iter().position(|c| c.session == self.session);
+        let message = own.map(|at| (at, listed.remove(at))).and_then(|(at, own)| {
+            let here = |c: &&Listed| c.terminal == own.terminal;
+            if listed[at..].iter().any(|c| here(&c)) {
+                return None;
+            }
+            let before = listed.iter().rfind(here).map(shown);
+            Some(before.unwrap_or_else(|| json!({"id":own.terminal,"chat":null})))
+        });
+        self.send(true, message, None);
+    }
+
+    fn send(&self, listing: bool, terminal: Option<Value>, told: Option<oneshot::Sender<()>>) {
         let event = json!({
             "workspaceId":self.workspace,"listingChanged":listing,"terminal":terminal
         });
-        if let Err(error) = self.bridge.publish(&[Message::Chat { event }]).await {
-            eprintln!(
-                "[chat-report] {} could not be reported: {error:#}",
-                self.session
-            );
-        }
+        let _ = self.terminals.outbox.send((event, told));
     }
 }
 
