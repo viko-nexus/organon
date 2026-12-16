@@ -18,6 +18,11 @@ ORGANON_RELEASE_DIR=release-candidate bun run build:organon
   `bun install`, `compile:app` and `electron-builder --dir`, with production defaults: the dev
   `.env` is ignored (`ORGANON_IGNORE_DOTENV=1`), so the app serves its API on
   `http://127.0.0.1:4890` and keeps its data in `~/.organon`.
+- Check memory first: `sysctl vm.swapusage` and `df -h /System/Volumes/Data`. Do not start a build,
+  a full `cargo test` or a desktop typecheck with more than 8 GB of swap in use or less than 15 GB
+  of disk free, and stop any test app before it. On 2026-12-16 a `cargo test` beside a test app
+  used up the swap of this 16 GB Mac; macOS suspended Organon, the browser and VS Code at 19:01
+  ("suspending Organon due to swap exhaustion" in the kernel log) and the Mac had to be restarted.
 - The script refuses to replace a running bundle. Before quitting or installing, follow the
   [installation gate](#installation-gate). The terminal daemon can outlive the window;
   `--install` stops it only if it holds no terminals and refuses to proceed otherwise.
