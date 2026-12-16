@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { shortcutPresets } from "./shortcutPresets";
+import { isRolePreset, shortcutPresets } from "./shortcutPresets";
 
 test("the shortcut bar keeps scripts but excludes linked provider launchers", () => {
 	const provider = { id: "p", agentId: "claude", commands: ["claude"] };
@@ -11,4 +11,15 @@ test("the shortcut bar keeps scripts but excludes linked provider launchers", ()
 			[{ id: "cfg", presetId: "claude", command: "claude", args: [] }],
 		),
 	).toEqual([script, cli]);
+});
+
+test("a shortcut of a phase 4 role, whose row is gone, is not run as saved", () => {
+	const agents = [
+		{ id: "cfg", presetId: "claude", command: "claude", args: [] },
+	];
+	const role = { agentId: "gone", commands: ["claude --agent deployer"] };
+	expect(isRolePreset(role, agents)).toBe(true);
+	expect(isRolePreset({ ...role, agentId: "cfg" }, agents)).toBe(false);
+	expect(isRolePreset({ ...role, agentId: undefined }, agents)).toBe(false);
+	expect(isRolePreset({ ...role, commands: ["claude"] }, agents)).toBe(false);
 });

@@ -244,6 +244,13 @@ export function AcpChatPane({
 		sessionId !== null,
 	);
 
+	// A pane opened onto a running chat, such as from the CLI, learns whose chat it is: a restart
+	// or a switch from it must keep the agent's rules.
+	const runsAs = stored?.live ? stored.session?.agentProfileId : undefined;
+	useEffect(() => {
+		if (runsAs && !agentProfileId) onSessionInfo({ agentProfileId: runsAs });
+	}, [runsAs, agentProfileId, onSessionInfo]);
+
 	const createKey = `${terminalId}:${agent?.id ?? ""}:${agentProfileId ?? ""}`;
 	useEffect(() => watchChatCreate(createKey), [createKey]);
 	const attaching = useRef(false);
@@ -399,10 +406,11 @@ export function AcpChatPane({
 			void forkToWorktree({
 				agentId: agent.configId ?? agent.id,
 				agentLabel: agentLabel ?? agent.id,
+				agentProfileId,
 				transcript,
 			});
 		},
-		[forkHere, forkToWorktree, agent, agentLabel],
+		[forkHere, forkToWorktree, agent, agentLabel, agentProfileId],
 	);
 
 	const presetLabel =

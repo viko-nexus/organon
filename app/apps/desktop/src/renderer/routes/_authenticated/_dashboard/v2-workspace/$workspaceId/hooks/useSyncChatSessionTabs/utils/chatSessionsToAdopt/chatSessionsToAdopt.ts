@@ -17,6 +17,7 @@ export interface ListedChatSession {
 	harness: string;
 	harnessSessionId: string | null;
 	agentConfigId?: string | null;
+	agentProfileId?: string | null;
 	title: string | null;
 	updatedAt: number;
 	live: boolean;
@@ -109,6 +110,9 @@ export function chatSessionsToAdopt({
 				: {}),
 			...(session.agentConfigId
 				? { agentConfigId: session.agentConfigId }
+				: {}),
+			...(session.agentProfileId
+				? { agentProfileId: session.agentProfileId }
 				: {}),
 			...(session.title ? { title: session.title } : {}),
 		});

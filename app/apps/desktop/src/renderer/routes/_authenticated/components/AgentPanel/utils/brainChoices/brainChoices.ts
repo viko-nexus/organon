@@ -5,10 +5,7 @@ import {
 } from "@organon/shared/agent-models";
 import { PROVIDER_KEY_ENV } from "@organon/shared/provider-key";
 
-type Config = Pick<
-	HostAgentConfig,
-	"id" | "presetId" | "label" | "parentId" | "env"
->;
+type Config = Pick<HostAgentConfig, "id" | "presetId" | "label" | "env">;
 
 /**
  * The Brain group's choices: providers are agent configs that open as a chat (custom providers
@@ -20,9 +17,7 @@ export function brainChoices(
 	providerId: string | null,
 	model: string | null,
 ) {
-	const providers = configs.filter(
-		(config) => !config.parentId && opensAsChat(config.presetId),
-	);
+	const providers = configs.filter((config) => opensAsChat(config.presetId));
 	const provider = providers.find((config) => config.id === providerId);
 	const custom = Boolean(provider?.env[PROVIDER_KEY_ENV]);
 	const presetId = provider && !custom ? provider.presetId : null;

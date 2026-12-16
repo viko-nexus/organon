@@ -9,6 +9,7 @@ export interface HistoryEntry {
 	presetId: string;
 	harnessSessionId?: string;
 	agentConfigId?: string;
+	agentProfileId?: string;
 	sessionId: string | null;
 	terminalId?: string;
 	title?: string;
@@ -50,6 +51,9 @@ export function historyEntries(
 			harnessSessionId: session.harnessSessionId ?? undefined,
 			...(session.agentConfigId
 				? { agentConfigId: session.agentConfigId }
+				: {}),
+			...(session.agentProfileId
+				? { agentProfileId: session.agentProfileId }
 				: {}),
 			sessionId: session.sessionId,
 			terminalId: session.terminalId ?? undefined,

@@ -67,9 +67,9 @@ export function customProviderConfig(
 }
 
 export function isCustomProvider(
-	config: Pick<HostAgentConfig, "parentId" | "env">,
+	config: Pick<HostAgentConfig, "env">,
 ): boolean {
-	return !config.parentId && Boolean(config.env[PROVIDER_KEY_ENV]);
+	return Boolean(config.env[PROVIDER_KEY_ENV]);
 }
 
 export function providerAccount(config: Pick<HostAgentConfig, "env">): string {

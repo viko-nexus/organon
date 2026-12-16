@@ -2,7 +2,8 @@
 
 **Status:** steps 1–3 done 2026-11-18 in [#9](https://github.com/viko-nexus/organon/pull/9)
 (D-20). Archived 2026-12-12 under [D-100](../product/decisions.md#d-100--2026-12-12--one-active-home-for-each-roadmap-item).
-The terminal roles still run until [phase 20 step 6a](phase-20-rust-agent-runtime.md#how) replaces them.
+Since 2026-12-16 the roles are agents ([phase 20 step 6a](phase-20-rust-agent-runtime.md#how), [#351](https://github.com/viko-nexus/organon/pull/351)):
+their rows and settings page are gone, their files stay.
 
 ## Goal
 
@@ -385,3 +386,18 @@ rules)". To carry a role into chat, Organon would need three things:
    PreToolUse hook.
 
 Skills were not tested.
+
+## Finding 2026-12-16: ask rules hold in every mode, unless a hook rewrites the command
+
+Tested with Claude Code 2.1.326 and the same adapter (0.107.0), in a throwaway repo:
+
+- **`ask` and `deny` rules now hold in every permission mode,** `bypassPermissions` and `auto`
+  included. The last row of the table above is out of date.
+- **A `PreToolUse` hook that rewrites a command does so before the rules are matched.** On the
+  owner's Mac the global `rtk hook claude` turns `gh pr merge 999` into `rtk gh pr merge 999`, so
+  `Bash(gh pr merge *)` did not match and the command ran without a question. The terminal roles
+  had the same gap. It also rewrites `git push`, `npm run`, `ssh`, `rsync` and `psql`; it leaves
+  `vercel`, `docker push`, `scp` and `sqlite3` alone.
+- **Fix in chats:** Organon gives Claude each `Bash(X)` rule also as `Bash(rtk X)` and `Bash(rtk * X)`
+  ([D-104](../product/decisions.md#d-104--2026-12-16--an-agents-rules-hold-in-every-chat-or-the-chat-does-not-start)).
+  A role started by hand with `claude --agent deployer --settings …` does not get that.

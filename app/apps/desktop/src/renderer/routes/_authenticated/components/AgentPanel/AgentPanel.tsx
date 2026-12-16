@@ -13,12 +13,20 @@ import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { AgentAvatar } from "../AgentAvatar";
 import { BackupModels } from "./components/BackupModels";
+import { EditableSection } from "./components/EditableSection";
 import { TextRow } from "./components/TextRow";
 import { brainChoices } from "./utils/brainChoices";
+import { firstBadRule, ruleLines } from "./utils/ruleLines";
 
 const DEFAULT = "default";
-// OpenBot's limits (agent_profiles.rs NAME_MAX, TITLE_MAX, DESCRIPTION_MAX).
-const LIMITS = { name: 80, title: 120, description: 2_000 } as const;
+// The host's limits (agent_profiles.rs NAME_MAX, TITLE_MAX, DESCRIPTION_MAX, INSTRUCTIONS_MAX).
+const LIMITS = {
+	name: 80,
+	title: 120,
+	description: 2_000,
+	instructions: 32_000,
+} as const;
+const RULE_EXAMPLE = "Bash(gh pr merge *)";
 
 type Patch = Partial<
 	Pick<
@@ -33,17 +41,27 @@ type Patch = Partial<
 		| "backupModels"
 	>
 >;
+type LongPatch = Partial<Pick<AgentProfile, "instructions" | "rules">>;
 
-/** OpenBot's agent settings: who the agent is, then its Brain. Every row saves at once. */
+/**
+ * OpenBot's agent settings: who the agent is, what it is told and held to, then its Brain. Every
+ * row saves at once, except the long texts, which have their own Save.
+ */
 export function AgentPanel({
 	agent,
 	hostUrl,
+	reset,
 	onSave,
+	onSaveLong,
 	onDelete,
 }: {
 	agent: AgentProfile;
 	hostUrl: string | null;
+	/** Changes when a save failed: the short rows show the stored text again. */
+	reset: number;
 	onSave: (patch: Patch) => void;
+	/** Rejects when it fails, so that the draft stays open. */
+	onSaveLong: (patch: LongPatch) => Promise<unknown>;
 	onDelete?: () => void;
 }) {
 	const { t } = useLingui();
@@ -57,7 +75,7 @@ export function AgentPanel({
 
 	const text = (field: "name" | "title" | "description", label: string) => (
 		<TextRow
-			key={`${agent.id}-${field}-${agent[field]}`}
+			key={`${field}-${agent[field]}-${reset}`}
 			id={`agent-${field}`}
 			label={label}
 			value={agent[field]}
@@ -127,6 +145,59 @@ export function AgentPanel({
 				{text("title", t({ message: "Title" }))}
 				{text("description", t({ message: "Description" }))}
 			</section>
+			<EditableSection
+				title={t({ message: "Instructions" })}
+				hint={t({
+					message:
+						"What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it.",
+				})}
+				fields={[
+					{
+						id: "agent-instructions",
+						label: t({ message: "Instructions" }),
+						value: agent.instructions,
+						max: LIMITS.instructions,
+					},
+				]}
+				onSave={([instructions]) => onSaveLong({ instructions })}
+			/>
+			<EditableSection
+				title={t({ message: "Rules" })}
+				hint={t({
+					message:
+						"One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules.",
+				})}
+				fields={[
+					{
+						id: "agent-rules-ask",
+						label: t({ message: "Ask me first" }),
+						value: agent.rules?.ask.join("\n") ?? "",
+						placeholder: RULE_EXAMPLE,
+						mono: true,
+					},
+					{
+						id: "agent-rules-deny",
+						label: t({ message: "Never allow" }),
+						value: agent.rules?.deny.join("\n") ?? "",
+						placeholder: RULE_EXAMPLE,
+						mono: true,
+					},
+				]}
+				check={(texts) => {
+					const bad = firstBadRule(texts.flatMap(ruleLines));
+					return (
+						bad &&
+						t({
+							message: `"${bad}" is not a rule. Write the tool first, for example ${RULE_EXAMPLE}.`,
+						})
+					);
+				}}
+				onSave={([ask = "", deny = ""]) =>
+					onSaveLong({
+						rules: { ask: ruleLines(ask), deny: ruleLines(deny) },
+					})
+				}
+			/>
 			<section className="flex flex-col gap-3">
 				<h3 className="text-sm font-semibold">{t({ message: "Brain" })}</h3>
 				{select(

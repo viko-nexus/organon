@@ -204,8 +204,8 @@ export const pullRequests = sqliteTable(
 );
 
 /**
- * Agents (roles) defined once and run on any provider that supports them:
- * each provider they run on has a role row in `host_agent_configs`.
+ * The roles of earlier versions, read only by the Rust host when it makes them agents
+ * (`role_agents.rs`, D-98) and kept for a return to such a version.
  */
 export const hostRoles = sqliteTable("host_roles", {
 	key: text().primaryKey(),
@@ -240,12 +240,10 @@ export const hostAgentConfigs = sqliteTable(
 		// Args that fork a previous session into a new provider session id.
 		forkArgsJson: text("fork_args_json").notNull().default("[]"),
 		envJson: text("env_json").notNull().default("{}"),
-		// Set on a role: a named variant of another agent (its provider). A
-		// role launches with the provider's command and args, then its own
-		// `argsJson`; its other launch columns are ignored.
+		// Set only on a role row of an earlier version (its provider, and its
+		// `host_roles.key`), until the Rust host makes the role an agent.
+		// Such a row is never an agent config.
 		parentId: text("parent_id"),
-		// Set on a role row: the agent (`host_roles.key`) it runs on this
-		// provider. One agent has at most one row per provider.
 		roleKey: text("role_key"),
 		displayOrder: integer("display_order").notNull(),
 		createdAt: integer("created_at")

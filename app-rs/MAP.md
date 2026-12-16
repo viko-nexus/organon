@@ -30,7 +30,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 2-0 | the write connection and the write harness (`--effects`) | `db::open_read_write`, `write_db`, `effects` | done 2026-11-23, replay 7/7 (writes still answered by the original) |
 | 2a | `settings` (the `host_settings` row) | `branchPrefix.get`, `branchPrefix.set`, `chatRetention.get`, `chatRetention.set`, `claudeInstructions.get`, `claudeInstructions.set`, `claudeInstructions.reset`, `worktreeLocation.get`, `worktreeLocation.set` | done 2026-11-23, replay 60/60 |
 | 2a | `settings.agentConfigs` | `list`, `add`, `update`, `restoreDefault`, `remove`, `reorder`, `resetToDefaults` | done 2026-11-23, replay 50/50 |
-| 2a | `settings.roles`, `settings.claudeRoles` | `roles.list`, `create`, `update`, `setProvider`, `runAllOnProvider`, `remove`; `claudeRoles.get`, `save`, `reset`, `skills` | done 2026-11-23, replay 44/44 |
+| 2a | `settings.roles`, `settings.claudeRoles` | `roles.list`, `create`, `update`, `setProvider`, `runAllOnProvider`, `remove`; `claudeRoles.get`, `save`, `reset`, `skills` | done 2026-11-23, replay 44/44; removed from both hosts 2026-12-16 when the roles became agents (D-98, [#351](https://github.com/viko-nexus/organon/pull/351)) |
 | 2b | `config.updateConfig`, `config.writeConfigFile` | `updateConfig`, `writeConfigFile` | done 2026-11-23, replay 56/56 |
 | 2c | `filesystem` (writes) | `writeFile`, `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`, `deletePath`, `movePath` (`copyPath` stays with the original) | done 2026-11-23, replay 81/81 |
 | 2d | `attachments.upload`, `read`, `delete` | `upload`, `read`, `delete` | done 2026-11-24, replay 43/43 |

@@ -13,6 +13,8 @@ import { useWorkspace } from "../../../../../../../providers/WorkspaceProvider";
 export type ChatForkSource = {
 	agentId: string;
 	agentLabel: string;
+	/** The agent the chat runs as, kept by the branch. */
+	agentProfileId?: string;
 	/** The conversation as text, for the branch that cannot resume it. */
 	transcript: string;
 };
@@ -69,6 +71,9 @@ export function useForkChat(_workspaceId: string): {
 					{ id: outcome.workspaceId, projectId },
 					{
 						agentId: source.agentId,
+						...(source.agentProfileId
+							? { agentProfileId: source.agentProfileId }
+							: {}),
 						prompt: buildChatSessionHandoffPrompt({
 							transcript: source.transcript,
 							sourceAgentLabel: source.agentLabel,

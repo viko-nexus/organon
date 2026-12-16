@@ -45,6 +45,9 @@ msgstr "\"{0}\"이(가) {2} 방식으로 {1}에 머지됩니다. 검사가 아�
 msgid "\"{0}\" will be merged into {1} via {2}. This can't be undone from here."
 msgstr "\"{0}\"이(가) {2} 방식으로 {1}에 머지됩니다. 여기에서는 되돌릴 수 없습니다."
 
+msgid "\"{bad}\" is not a rule. Write the tool first, for example {RULE_EXAMPLE}."
+msgstr "\"{bad}\"은(는) 규칙이 아닙니다. {RULE_EXAMPLE}처럼 도구를 먼저 쓰세요."
+
 msgid "\"{name}\" is {size}. Files over {limit} can't be attached"
 msgstr "\"{name}\"의 크기는 {size}입니다. {limit}를 넘는 파일은 첨부할 수 없습니다"
 
@@ -666,9 +669,6 @@ msgstr "{label}의 {pluginName} 접근 권한"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label}은(는) 설정되지 않은 상태로 돌아갑니다. 워크스페이스 안에서는 아무것도 바뀌지 않습니다. 스크립트와 스크립트가 유지하는 로그인은 직접 제거할 때까지 남아 있습니다."
 
-msgid "{label} is active"
-msgstr "{label} 활성"
-
 msgid "{label} is set to manual"
 msgstr "{label}이(가) 수동 로그인으로 설정되었습니다"
 
@@ -826,15 +826,9 @@ msgstr "이 배포에는 {plugin}의 OAuth 클라이언트가 아직 구성되�
 msgid "{plugin} is no longer installed."
 msgstr "{plugin}이(가) 더 이상 설치되어 있지 않습니다."
 
-msgid "{presetName} (default)"
-msgstr "{presetName} (기본)"
-
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · 줄 높이 {0}"
-
-msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
-msgstr "{providerLabel}에서는 아직 에이전트를 실행할 수 없습니다. Organon은 에이전트의 페르소나, 스킬, 승인 규칙을 유지하는 프로바이더에서만 에이전트를 실행합니다."
 
 msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
 msgstr "{providerName}에는 평소 비밀번호가 아니라 앱 비밀번호가 필요합니다. <0>만드는 방법</0>"
@@ -876,9 +870,6 @@ msgstr "{seconds}초"
 
 msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
 msgstr "{selectedCount, plural, one {프로젝트 #개 추가} other {프로젝트 #개 추가}}"
-
-msgid "{selectedCount} selected"
-msgstr "{selectedCount}개 선택됨"
 
 #. placeholder {0}: formatUsd(shownUsd)
 #. placeholder {1}: formatTokens(shownTokens)
@@ -1499,9 +1490,6 @@ msgstr "에이전트가 {0}의 도구에 접근할 수 없습니다"
 msgid "Agents could not be loaded."
 msgstr "에이전트를 불러올 수 없습니다."
 
-msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
-msgstr "{providerLabel}에서 실행되는 에이전트로, 워크스페이스 바에서 {providerLabel} 옆 화살표로 선택합니다. 에이전트를 어디서 실행할지는 해당 에이전트 페이지에서 정합니다."
-
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
 msgstr "별칭: {0}"
@@ -1584,9 +1572,6 @@ msgstr "전체 플랜"
 msgid "All projects"
 msgstr "모든 프로젝트"
 
-msgid "All projects (user)"
-msgstr "모든 프로젝트 (user)"
-
 msgid "All releases"
 msgstr "전체 릴리스"
 
@@ -1664,9 +1649,6 @@ msgstr "항상 켜짐"
 
 msgid "Always show images"
 msgstr "항상 이미지 표시"
-
-msgid "An agent, run by the providers you pick below"
-msgstr "아래에서 선택한 제공자가 실행하는 에이전트"
 
 msgid "An Anthropic API key."
 msgstr "Anthropic API 키."
@@ -1906,6 +1888,9 @@ msgstr "승인 요청"
 
 msgid "Ask for this to be removed"
 msgstr "삭제 요청"
+
+msgid "Ask me first"
+msgstr "먼저 나에게 묻기"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "에이전트에게 요청하고, @로 파일을 언급하고, /명령을 실행하세요"
@@ -2700,9 +2685,6 @@ msgstr "이 옵션을 선택하면 여기에 저장된 {label}의 자격 증명�
 msgid "Clarify this"
 msgstr "이것을 명확히 해 주세요"
 
-msgid "Claude agent"
-msgstr "Claude 에이전트"
-
 msgid "Clean cache"
 msgstr "캐시 지우기"
 
@@ -2987,9 +2969,6 @@ msgstr "코드"
 
 msgid "Code block"
 msgstr "코드 블록"
-
-msgid "Code Reviewer"
-msgstr "코드 리뷰어"
 
 msgid "Collapse"
 msgstr "접기"
@@ -3671,9 +3650,6 @@ msgstr "초대를 다시 보낼 수 없습니다"
 msgid "Could not restart the host service"
 msgstr "호스트 서비스를 다시 시작할 수 없습니다"
 
-msgid "Could not run the agents here"
-msgstr "여기서 에이전트를 실행할 수 없습니다"
-
 msgid "Could not save the change."
 msgstr "변경 사항을 저장할 수 없습니다."
 
@@ -4006,9 +3982,6 @@ msgstr "리포지토리나 로컬 경로를 클론해 새 프로젝트를 만듭
 msgid "Create a team"
 msgstr "팀 만들기"
 
-msgid "Create agent"
-msgstr "에이전트 만들기"
-
 msgid "Create an automation from this prompt"
 msgstr "이 프롬프트로 자동화 만들기"
 
@@ -4198,9 +4171,6 @@ msgstr "기기에서 Organon가 보이는 방식을 설정합니다"
 #. placeholder {0}: showHotkeysKeys.map((key) => ( <Kbd key={key}>{key}</Kbd> ))
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "작업 방식에 맞게 키보드 단축키를 설정합니다. 언제든 <0>{0}</0>을(를) 눌러 이 페이지를 열 수 있습니다."
-
-msgid "Customized"
-msgstr "사용자 지정됨"
 
 msgid "Cyan"
 msgstr "청록"
@@ -4868,6 +4838,9 @@ msgstr "{name} ×{tier} 획득"
 msgid "Edit"
 msgstr "편집"
 
+msgid "Edit {title}"
+msgstr "{title} 편집"
+
 msgid "Edit address"
 msgstr "주소 편집"
 
@@ -5410,9 +5383,6 @@ msgstr "열지 못했습니다: {0}"
 msgid "Failed to post reply"
 msgstr "답글을 게시하지 못했습니다"
 
-msgid "Failed to read the agent file"
-msgstr "에이전트 파일을 읽지 못했습니다"
-
 msgid "Failed to record page version"
 msgstr "페이지 버전을 기록하지 못했습니다"
 
@@ -5694,9 +5664,6 @@ msgstr "프로젝트 필터…"
 
 msgid "Filter workspaces…"
 msgstr "워크스페이스 필터…"
-
-msgid "Filter, or type a skill name to add"
-msgstr "필터링하거나 추가할 스킬 이름을 입력하세요"
 
 msgid "Filters"
 msgstr "필터"
@@ -7119,9 +7086,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "목록 표시함"
 
-msgid "Listed in the menu of each provider it runs on, in the workspace bar."
-msgstr "워크스페이스 바에서 실행되는 각 제공자의 메뉴에 표시됩니다."
-
 msgid "Listening agents"
 msgstr "댓글 수신 에이전트"
 
@@ -7164,9 +7128,6 @@ msgstr "이메일 이미지 불러오기"
 
 msgid "Load more"
 msgstr "더 보기"
-
-msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
-msgstr "이 역할의 모든 세션 시작 시 로드됩니다. 설치된 다른 스킬도 필요할 때 사용할 수 있습니다."
 
 msgid "Loader"
 msgstr "로더"
@@ -7445,9 +7406,6 @@ msgstr "Markdown 복사됨"
 msgid "Markdown style"
 msgstr "마크다운 스타일"
 
-msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
-msgstr "Markdown. 이 역할에서는 Claude Code의 시스템 프롬프트를 대체합니다. CLAUDE.md 파일은 계속 로드됩니다."
-
 msgid "Marked as viewed"
 msgstr "확인함으로 표시됨"
 
@@ -7523,10 +7481,6 @@ msgstr "멤버는 역할을 변경할 수 없습니다"
 
 msgid "Memory"
 msgstr "메모리"
-
-msgctxt "what a role agent learns"
-msgid "Memory"
-msgstr "기억"
 
 msgid "Memory is back to normal."
 msgstr "메모리가 정상으로 돌아왔습니다."
@@ -7835,9 +7789,6 @@ msgstr "이름과 URL에 쓰기 좋은 슬러그를 정하세요. 둘 다 나중
 msgid "Name for {defaultName}"
 msgstr "{defaultName} 이름"
 
-msgid "Name it, then write its persona and pick its skills on its page."
-msgstr "이름을 정한 뒤, 해당 페이지에서 페르소나를 작성하고 스킬을 고르세요."
-
 msgid "Name Not Resolved"
 msgstr "이름을 확인할 수 없음"
 
@@ -7904,6 +7855,9 @@ msgstr "네트워크 변경됨"
 
 msgid "Never"
 msgstr "없음"
+
+msgid "Never allow"
+msgstr "절대 허용 안 함"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -8124,9 +8078,6 @@ msgstr "에이전트 없음"
 
 msgid "No agent is configured on this host"
 msgstr "이 호스트에 구성된 에이전트가 없습니다"
-
-msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
-msgstr "{providerLabel}에서 실행되는 에이전트가 없습니다. 에이전트를 어디서 실행할지는 에이전트 페이지에서 정합니다."
 
 msgid "No agents match \"{q}\"."
 msgstr "\"{q}\"과(와) 일치하는 에이전트가 없습니다."
@@ -8456,9 +8407,6 @@ msgstr "\"{searchQuery}\"과(와) 일치하는 단축키가 없습니다"
 msgid "No sites are signed in"
 msgstr "로그인한 사이트가 없습니다"
 
-msgid "No skills match."
-msgstr "일치하는 스킬이 없습니다."
-
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "이 서버가 받는 SSH 키가 없습니다. Organon은 비밀번호를 묻지 않습니다. 키를 ssh-agent 또는 ~/.ssh/config에 추가하세요."
 
@@ -8537,6 +8485,9 @@ msgstr "아직 워크스페이스가 없습니다"
 msgid "Nobody on your team has shared automations yet."
 msgstr "아직 팀에서 공유한 자동화가 없습니다."
 
+msgid "None"
+msgstr "없음"
+
 msgid "None of this turn's files have changes here"
 msgstr "이 턴의 파일 중 여기에서 변경된 파일이 없습니다"
 
@@ -8569,9 +8520,6 @@ msgstr "연결되지 않음 · 클라우드 워크스페이스가 조직의 GitH
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "연결 안 됨: 이 Mac에 <0>{range}</0> 범위의 주소가 없습니다. {appName}을(를) 열고 연결하세요."
-
-msgid "Not created yet"
-msgstr "아직 생성되지 않음"
 
 msgid "Not found"
 msgstr "찾을 수 없습니다"
@@ -8623,9 +8571,6 @@ msgstr "로그인되지 않음"
 
 msgid "not sorted"
 msgstr "정렬 안 됨"
-
-msgid "Not supported yet: {otherProviderNames}"
-msgstr "아직 지원되지 않음: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "아직 동기화되지 않음"
@@ -8729,6 +8674,9 @@ msgstr "창 변경 시"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "켜짐. 사설 네트워크의 다른 컴퓨터가 연결할 수 있습니다."
+
+msgid "One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules."
+msgstr "한 줄에 Claude 권한 규칙 하나씩 입력하세요. 변경 사항은 다음에 채팅을 시작할 때 적용됩니다. Codex와 Antigravity는 개별 규칙을 지킬 수 없으므로 승인을 요청하는 모드로 채팅을 시작합니다. OpenCode와 Pi는 규칙이 있는 에이전트를 실행할 수 없습니다."
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "한 줄에 명령 하나씩 적습니다. 여러 개를 추가하면 묶음 터미널 스크립트로 실행됩니다."
@@ -9603,9 +9551,6 @@ msgstr "권한"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "문서, 다운로드, 데스크톱, iCloud에 지속적으로 접근합니다."
 
-msgid "Persona"
-msgstr "페르소나"
-
 msgid "Personal"
 msgstr "개인"
 
@@ -10069,9 +10014,6 @@ msgstr "푸시 중…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "반복되는 작업을 일정이나 이벤트에 맡기세요. 에이전트가 알아서 실행되고 결과는 검토할 수 있도록 워크스페이스에 도착합니다."
-
-msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
-msgstr "Organon이 이 역할에 제공하는 페르소나, 스킬, 기억, 권한 규칙으로 되돌립니다."
 
 msgid "px"
 msgstr "px"
@@ -10553,9 +10495,6 @@ msgstr "{removedLabel}을(를) 제거했습니다."
 msgid "Removed from the merge queue"
 msgstr "머지 대기열에서 뺐습니다"
 
-msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
-msgstr "이 기기의 모든 제공자에서 제거합니다. Claude 폴더의 파일은 남습니다."
-
 msgid "Removes this provider from this device only."
 msgstr "이 기기에서만 이 제공자를 제거합니다."
 
@@ -10731,9 +10670,6 @@ msgstr "터미널에서 예약됨"
 
 msgid "Reset"
 msgstr "초기화"
-
-msgid "Reset {agentName} to default?"
-msgstr "{agentName}을(를) 기본값으로 재설정할까요?"
 
 msgid "reset agents"
 msgstr "에이전트를 초기화할"
@@ -11065,20 +11001,8 @@ msgstr "역할"
 msgid "Role changed to {newRoleName}"
 msgstr "역할을 {newRoleName}(으)로 변경했습니다"
 
-msgid "Role reset to default"
-msgstr "역할을 기본값으로 재설정했습니다"
-
-msgid "Role saved"
-msgstr "역할을 저장했습니다"
-
 msgid "Role updated"
 msgstr "역할을 변경했습니다"
-
-msgid "Roles"
-msgstr "역할"
-
-msgid "Roles of {presetName}"
-msgstr "{presetName}의 역할"
 
 msgid "Rotate device"
 msgstr "기기 회전"
@@ -11091,6 +11015,9 @@ msgstr "루틴을 찾을 수 없습니다"
 
 msgid "Row actions"
 msgstr "행 작업"
+
+msgid "Rules"
+msgstr "규칙"
 
 msgid "Run"
 msgstr "실행"
@@ -11110,13 +11037,6 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "다시 실행"
-
-msgid "Run all active agents here"
-msgstr "활성 에이전트를 모두 여기서 실행"
-
-#. placeholder {0}: role.label
-msgid "Run as {0}"
-msgstr "{0}(으)로 실행"
 
 msgid "Run automations on data source and comment activity."
 msgstr "데이터 소스와 댓글 활동에 따라 자동화를 실행합니다."
@@ -11207,9 +11127,6 @@ msgstr "해당 기기의 Organon 앱 안에서 실행되므로, 업데이트하�
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "실행 결과는 워크스페이스에 도착합니다. 차이를 검토하고 괜찮은 것만 머지하세요."
-
-msgid "Runs on"
-msgstr "실행 위치"
 
 msgid "Runs that found no host online"
 msgstr "온라인 호스트를 찾지 못한 실행"
@@ -13355,9 +13272,6 @@ msgstr "이 모델은 사용할 수 없습니다"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "이 옮기기가 중지되었습니다. 채팅은 이전 워크스페이스에 그대로 있습니다."
 
-msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
-msgstr "{agentPath} 및 해당 권한 규칙 파일을 덮어씁니다. 역할이 이미 기록한 기억은 유지됩니다."
-
 msgid "This page could not be opened"
 msgstr "이 페이지를 열 수 없습니다"
 
@@ -13393,12 +13307,6 @@ msgstr "이 미리보기는 너무 커서 표시할 수 없습니다."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "이 프로젝트는 아직 이전 config.json을 사용합니다. 계속 작동하지만, 새 섹션을 사용하려면 config.toml로 변환하세요."
-
-msgid "This project, kept out of git (local)"
-msgstr "이 프로젝트, git에서 제외 (local)"
-
-msgid "This project, shared in git (project)"
-msgstr "이 프로젝트, git으로 공유 (project)"
 
 msgid "This project's host is offline"
 msgstr "이 프로젝트의 호스트가 오프라인입니다"
@@ -13489,6 +13397,9 @@ msgstr "이 사용자는 이 기기의 호스트 서비스를 실행 중이므�
 
 msgid "This view hit an error"
 msgstr "이 화면에서 오류가 발생했습니다"
+
+msgid "This was changed somewhere else while you were editing. Saving replaces that change."
+msgstr "편집하는 동안 다른 곳에서 변경되었습니다. 저장하면 그 변경 사항을 덮어씁니다."
 
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using a merge commit."
 msgstr "#{prNumber}까지의 모든 열린 풀 리퀘스트를 머지 커밋으로 {base}에 원자적으로 머지합니다."
@@ -14502,11 +14413,11 @@ msgstr "페이지에 무엇을 표시할까요?"
 msgid "What should we build next?"
 msgstr "다음으로 무엇을 만들까요?"
 
-msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
-msgstr "역할이 배운 내용은 세션 간에 유지됩니다. local 및 project 기억은 각 프로젝트의 .claude 폴더에 있습니다."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "작성 기준이 된 대상이 페이지에 더 이상 없어 핀이 없습니다."
+
+msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
+msgstr "모든 채팅을 시작할 때 이 에이전트에게 전달되는 내용입니다. 변경 사항은 다음에 채팅을 시작할 때 적용됩니다. OpenCode와 Pi는 이 내용을 읽지 않습니다."
 
 msgid "What would you like to know?"
 msgstr "무엇을 알고 싶으신가요?"

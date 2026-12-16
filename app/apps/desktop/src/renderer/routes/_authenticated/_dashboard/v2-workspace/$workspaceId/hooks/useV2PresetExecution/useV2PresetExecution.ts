@@ -4,12 +4,8 @@ import type { CreatePaneInput, Pane, WorkspaceStore } from "@organon/panes";
 import { toast } from "@organon/ui/sonner";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { useLiveQuery } from "@tanstack/react-db";
-import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import {
-	useV2AgentConfigs,
-	v2AgentConfigsQueryOptions,
-} from "renderer/hooks/useV2AgentConfigs";
+import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import {
 	findLinkedAgent,
 	resolvePresetLaunchCommands,
@@ -26,7 +22,10 @@ import { getPresetsForTriggerField } from "shared/preset-trigger-selection";
 import { quote } from "shell-quote";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData, TerminalPaneData } from "../../types";
-import { shortcutPresets } from "../../utils/shortcutPresets/shortcutPresets";
+import {
+	isRolePreset,
+	shortcutPresets,
+} from "../../utils/shortcutPresets/shortcutPresets";
 import type { OpenAgentChat } from "../useAgentSessionLauncher";
 import type { TerminalLauncher } from "../useV2TerminalLauncher";
 
@@ -124,22 +123,10 @@ export function useV2PresetExecution({
 	// already invalidated by mutations in the agents settings page.
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents = [] } = useV2AgentConfigs(activeHostUrl);
-	const { data: unfilteredAgents } = useQuery({
-		...v2AgentConfigsQueryOptions(activeHostUrl),
-		enabled: !!activeHostUrl,
-	});
-	const allPresets = useMemo(() => {
-		// A role is launched from its provider's preset in the bar; presets
-		// that link a role directly (made before roles existed) are left out.
-		const roleIds = new Set(
-			(unfilteredAgents ?? [])
-				.filter((agent) => agent.parentId)
-				.map((agent) => agent.id),
-		);
-		return storedPresets.filter(
-			(preset) => !(preset.agentId && roleIds.has(preset.agentId)),
-		);
-	}, [storedPresets, unfilteredAgents]);
+	const allPresets = useMemo(
+		() => storedPresets.filter((preset) => !isRolePreset(preset, agents)),
+		[storedPresets, agents],
+	);
 
 	const matchedPresets = useMemo(
 		() => filterMatchingPresetsForProject(allPresets, projectId),

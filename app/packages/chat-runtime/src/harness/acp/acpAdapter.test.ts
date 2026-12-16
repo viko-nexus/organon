@@ -555,6 +555,7 @@ function startAdapter(
 	adapterOptions: Pick<
 		AcpAdapterOptions,
 		| "defaultModeId"
+		| "requiredModeId"
 		| "requestTimeoutMs"
 		| "clientApprovalModes"
 		| "shellPollMs"
@@ -2639,6 +2640,43 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(sessionsOf(events).pop()?.modeId).toBe("bypassPermissions");
 
 		await adapter.dispose();
+	});
+
+	it("starts in the required mode whatever was asked, and closes without it", async () => {
+		const run = async (modes: string[], modeId: string) => {
+			const agent = new FakeAcpAgent();
+			agent.protocolVersion = 1;
+			agent.newSessionModes = {
+				currentModeId: "full",
+				availableModes: modes.map((id) => ({ id, name: id })),
+			};
+			const { adapter, events } = startAdapter(
+				agent,
+				undefined,
+				{ modeId },
+				{
+					defaultModeId: "full",
+					requiredModeId: () => "ask",
+					startOptionsGraceMs: 1,
+				},
+			);
+			adapter.prompt([{ type: "text", text: "go" }]);
+			await Bun.sleep(10);
+			const last = sessionsOf(events).pop();
+			const told = agent.sent.some((f) => f.method === "session/prompt");
+			const set = agent.sent.find((f) => f.method === "session/set_mode");
+			await adapter.dispose();
+			return { asked: set?.params, last, told };
+		};
+		expect((await run(["full", "ask"], "full")).asked).toMatchObject({
+			modeId: "ask",
+		});
+		expect((await run(["full", "ask", "plan"], "plan")).asked).toMatchObject({
+			modeId: "plan",
+		});
+		const refused = await run(["full"], "full");
+		expect(refused.last?.status).toBe("dead");
+		expect(refused.told).toBe(false);
 	});
 
 	it("sets the default mode over session/set_mode on a v1 agent", async () => {

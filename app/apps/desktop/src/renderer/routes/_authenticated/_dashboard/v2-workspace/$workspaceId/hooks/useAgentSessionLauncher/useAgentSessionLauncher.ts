@@ -26,6 +26,8 @@ import { useNewChatEntry } from "../useNewChatEntry";
 
 export interface CreateNewAgentSessionInput {
 	configId: string;
+	/** The agent (Settings › Agents) the chat runs as. */
+	agentProfileId?: string;
 	placement: "split-pane" | "new-tab";
 	prompt: string;
 	forkSessionId?: string;
@@ -105,6 +107,9 @@ export function useAgentSessionLauncher({
 						: {}),
 					...(input.modelId ? { chatModelId: input.modelId } : {}),
 					...(input.modeId ? { chatModeId: input.modeId } : {}),
+					...(input.agentProfileId
+						? { agentProfileId: input.agentProfileId }
+						: {}),
 				} satisfies ChatPaneData,
 			};
 			if (input.placement === "split-pane" && state.activeTabId) {

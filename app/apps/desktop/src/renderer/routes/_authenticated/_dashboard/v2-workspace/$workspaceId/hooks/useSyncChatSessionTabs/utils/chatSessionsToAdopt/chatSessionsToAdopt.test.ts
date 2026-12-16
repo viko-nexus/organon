@@ -46,7 +46,7 @@ describe("chatSessionsToAdopt", () => {
 			chatSessionsToAdopt({
 				sessions: [
 					listed("new", { updatedAt: NOW - 1 }),
-					listed("old", { updatedAt: NOW - 2 }),
+					listed("old", { updatedAt: NOW - 2, agentProfileId: "deployer" }),
 				],
 				tabs: [],
 				workspaceId: WORKSPACE_ID,
@@ -56,6 +56,7 @@ describe("chatSessionsToAdopt", () => {
 				sessionId: "old",
 				presetId: "claude",
 				harnessSessionId: "native-old",
+				agentProfileId: "deployer",
 				terminalId: "terminal-old",
 				title: "Chat old",
 			},

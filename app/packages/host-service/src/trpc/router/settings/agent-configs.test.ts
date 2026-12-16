@@ -644,154 +644,26 @@ describe("ensurePresetRow", () => {
 		expect(rows.map((row) => row.presetId)).toEqual(DEFAULT_PRESET_IDS);
 	});
 
-	describe("roles", () => {
-		async function claudeOf(
-			caller: ReturnType<typeof agentConfigsRouter.createCaller>,
-		) {
-			const rows = await caller.list();
-			const claude = rows.find((row) => row.presetId === "claude");
-			if (!claude) throw new Error("expected a seeded Claude row");
-			return claude;
-		}
-
-		it("adds a role that launches with its provider's command plus its own args", async () => {
-			const caller = createCaller();
-			const claude = await claudeOf(caller);
-			const role = await caller.add({
-				label: "Tester",
-				command: "ignored",
-				args: ["--agent", "tester"],
-				promptTransport: "stdin",
-				promptArgs: [],
-				env: {},
-				parentId: claude.id,
-			});
-			expect(role.parentId).toBe(claude.id);
-			expect(role.presetId).toBe("claude");
-			expect(role.command).toBe(claude.command);
-			expect(role.args).toEqual([...claude.args, "--agent", "tester"]);
-			expect(role.roleArgs).toEqual(["--agent", "tester"]);
-			expect(role.promptTransport).toBe(claude.promptTransport);
-			expect(role.resumeArgs).toEqual(claude.resumeArgs);
-			expect(role.forkArgs).toEqual(claude.forkArgs);
-		});
-
-		it("follows a change to the provider's command", async () => {
-			const caller = createCaller();
-			const claude = await claudeOf(caller);
-			const role = await caller.add({
+	it("leaves out a role row of an earlier version", async () => {
+		const { caller, db } = createCallerWithDb();
+		const before = await caller.list();
+		const claude = before.find((row) => row.presetId === "claude");
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "tester",
+				presetId: "claude",
 				label: "Tester",
 				command: "claude",
-				args: ["--agent", "tester"],
 				promptTransport: "argv",
-				promptArgs: [],
-				env: {},
-				parentId: claude.id,
-			});
-			await caller.update({
-				id: claude.id,
-				patch: { args: ["--model", "opus"] },
-			});
-			const rows = await caller.list();
-			expect(rows.find((row) => row.id === role.id)?.args).toEqual([
-				"--model",
-				"opus",
-				"--agent",
-				"tester",
-			]);
-		});
-
-		it("rejects a role of a missing provider or of another role", async () => {
-			const caller = createCaller();
-			const claude = await claudeOf(caller);
-			const input = {
-				label: "Tester",
-				command: "claude",
-				args: [],
-				promptTransport: "argv" as const,
-				promptArgs: [],
-				env: {},
-			};
-			await expect(
-				caller.add({ ...input, parentId: "missing" }),
-			).rejects.toThrow();
-			const role = await caller.add({ ...input, parentId: claude.id });
-			await expect(
-				caller.add({ ...input, parentId: role.id }),
-			).rejects.toThrow();
-		});
-
-		it("refuses launch-field edits and restore on a role", async () => {
-			const caller = createCaller();
-			const claude = await claudeOf(caller);
-			const role = await caller.add({
-				label: "Tester",
-				command: "claude",
-				args: ["--agent", "tester"],
-				promptTransport: "argv",
-				promptArgs: [],
-				env: {},
-				parentId: claude.id,
-			});
-			await expect(
-				caller.update({ id: role.id, patch: { command: "codex" } }),
-			).rejects.toThrow();
-			await expect(caller.restoreDefault({ id: role.id })).rejects.toThrow();
-			const renamed = await caller.update({
-				id: role.id,
-				patch: { label: "QA", args: ["--agent", "qa"] },
-			});
-			expect(renamed.label).toBe("QA");
-			expect(renamed.roleArgs).toEqual(["--agent", "qa"]);
-		});
-
-		it("deletes a provider's roles with it", async () => {
-			const caller = createCaller();
-			const claude = await claudeOf(caller);
-			await caller.add({
-				label: "Tester",
-				command: "claude",
-				args: ["--agent", "tester"],
-				promptTransport: "argv",
-				promptArgs: [],
-				env: {},
-				parentId: claude.id,
-			});
-			await caller.remove({ id: claude.id });
-			const rows = await caller.list();
-			expect(rows.some((row) => row.parentId === claude.id)).toBe(false);
-		});
-
-		it("adopts a custom --agent row made before roles existed", async () => {
-			const caller = createCaller();
-			const claude = await claudeOf(caller);
-			const legacy = await caller.add({
-				label: "Deployer",
-				command: claude.command,
-				args: [
-					...claude.args,
-					"--agent",
-					"deployer",
-					"--settings",
-					"/x/deployer.settings.json",
-				],
-				promptTransport: "argv",
-				promptArgs: [],
-				resumeArgs: ["--resume"],
-				env: {},
-			});
-			expect(legacy.parentId).toBeNull();
-			const adopted = (await caller.list()).find((row) => row.id === legacy.id);
-			expect(adopted?.parentId).toBe(claude.id);
-			expect(adopted?.presetId).toBe("claude");
-			expect(adopted?.roleArgs).toEqual([
-				"--agent",
-				"deployer",
-				"--settings",
-				"/x/deployer.settings.json",
-			]);
-			expect(adopted?.args).toEqual(legacy.args);
-		});
+				parentId: claude?.id,
+				roleKey: "tester",
+				displayOrder: 99,
+			})
+			.run();
+		expect(await caller.list()).toEqual(before);
+		await expect(
+			caller.update({ id: "tester", patch: { label: "QA" } }),
+		).rejects.toThrow("not found");
 	});
 });
 

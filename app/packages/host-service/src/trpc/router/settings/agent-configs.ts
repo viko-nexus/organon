@@ -6,15 +6,10 @@ import {
 	type HostAgentPreset,
 } from "@organon/shared/host-agent-presets";
 import { TRPCError } from "@trpc/server";
-import { asc, eq, inArray, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { HostDb, HostDbOrTx } from "../../../db";
-import { hostAgentConfigs, hostRoles } from "../../../db/schema";
-import {
-	effectiveAgentRow,
-	planLegacyRoleAdoption,
-} from "../../../terminal-agents/agent-roles";
-import { planRoleKeyAdoption } from "../../../terminal-agents/role-providers";
+import { hostAgentConfigs } from "../../../db/schema";
 import { protectedProcedure, router } from "../../index";
 
 const promptTransportSchema = z.enum(["argv", "stdin"]);
@@ -40,15 +35,6 @@ export interface HostAgentConfig {
 	forkArgs: string[];
 	env: Record<string, string>;
 	order: number;
-	/** Set on a role: the provider agent it is a variant of. A role's launch
-	 * fields above are already its provider's, followed by `roleArgs`. */
-	parentId: string | null;
-	/** The args a role adds after its provider's own; empty for providers. */
-	roleArgs: string[];
-	/** Set on a role row: the agent (`settings.roles`) it runs. */
-	roleKey: string | null;
-	/** False when the role's agent is switched off; true for providers. */
-	roleEnabled: boolean;
 }
 
 interface HostAgentConfigRow {
@@ -64,8 +50,6 @@ interface HostAgentConfigRow {
 	forkArgsJson: string;
 	envJson: string;
 	displayOrder: number;
-	parentId: string | null;
-	roleKey: string | null;
 }
 
 function parseArgv(value: string): string[] {
@@ -102,144 +86,32 @@ function parseEnv(value: string): Record<string, string> {
 	return parsed as Record<string, string>;
 }
 
-function toOutput(
-	row: HostAgentConfigRow,
-	parent?: HostAgentConfigRow,
-	disabledRoleKeys: ReadonlySet<string> = new Set(),
-): HostAgentConfig {
-	const effective = effectiveAgentRow(row, parent);
+function toOutput(row: HostAgentConfigRow): HostAgentConfig {
 	return {
-		id: effective.id,
-		presetId: effective.presetId,
-		iconId: effective.iconId ?? null,
-		label: effective.label,
-		command: effective.command,
-		args: parseArgv(effective.argsJson),
-		promptTransport: effective.promptTransport as PromptTransport,
-		promptArgs: parseArgv(effective.promptArgsJson),
-		resumeArgs: parseArgv(effective.resumeArgsJson),
-		forkArgs: parseArgv(effective.forkArgsJson),
-		env: parseEnv(effective.envJson),
-		order: effective.displayOrder,
-		parentId: row.parentId ?? null,
-		roleArgs: row.parentId ? parseArgv(row.argsJson) : [],
-		roleKey: row.roleKey ?? null,
-		roleEnabled: !(row.roleKey && disabledRoleKeys.has(row.roleKey)),
+		id: row.id,
+		presetId: row.presetId,
+		iconId: row.iconId ?? null,
+		label: row.label,
+		command: row.command,
+		args: parseArgv(row.argsJson),
+		promptTransport: row.promptTransport as PromptTransport,
+		promptArgs: parseArgv(row.promptArgsJson),
+		resumeArgs: parseArgv(row.resumeArgsJson),
+		forkArgs: parseArgv(row.forkArgsJson),
+		env: parseEnv(row.envJson),
+		order: row.displayOrder,
 	};
 }
 
-export function disabledRoleKeys(db: HostDbOrTx): Set<string> {
-	return new Set(
-		db
-			.select({ key: hostRoles.key })
-			.from(hostRoles)
-			.where(eq(hostRoles.enabled, false))
-			.all()
-			.map((role) => role.key),
-	);
-}
+/** A role row of an earlier version is never an agent config. */
+const notARole = isNull(hostAgentConfigs.parentId);
 
-export function toOutputs(
-	rows: HostAgentConfigRow[],
-	disabled: ReadonlySet<string> = new Set(),
-): HostAgentConfig[] {
-	const byId = new Map(rows.map((row) => [row.id, row]));
-	return rows.map((row) =>
-		toOutput(row, row.parentId ? byId.get(row.parentId) : undefined, disabled),
-	);
-}
-
-export function getRow(
-	db: HostDbOrTx,
-	id: string,
-): HostAgentConfigRow | undefined {
+function getRow(db: HostDbOrTx, id: string): HostAgentConfigRow | undefined {
 	return db
 		.select()
 		.from(hostAgentConfigs)
-		.where(eq(hostAgentConfigs.id, id))
+		.where(and(eq(hostAgentConfigs.id, id), notARole))
 		.get();
-}
-
-/** One row as the API returns it, with its provider merged in for a role. */
-export function outputFor(
-	db: HostDbOrTx,
-	row: HostAgentConfigRow,
-): HostAgentConfig {
-	return toOutput(
-		row,
-		row.parentId ? getRow(db, row.parentId) : undefined,
-		disabledRoleKeys(db),
-	);
-}
-
-/**
- * Gives role rows made before agents existed an agent (`host_roles`), so the
- * Agents list shows them. Idempotent: adopted rows have a `roleKey`.
- */
-export function adoptRoleKeys(
-	db: HostDbOrTx,
-	rows: HostAgentConfigRow[],
-): HostAgentConfigRow[] {
-	const plans = planRoleKeyAdoption(rows);
-	if (plans.length === 0) return rows;
-	const now = Date.now();
-	// Immediate: a deferred transaction that reads and then writes fails with
-	// SQLITE_BUSY_SNAPSHOT when another process commits in between.
-	db.transaction(
-		(tx) => {
-			const roles = tx.select().from(hostRoles).all();
-			const known = new Set(roles.map((role) => role.key));
-			let nextOrder =
-				roles.length === 0
-					? 0
-					: Math.max(...roles.map((role) => role.displayOrder)) + 1;
-			for (const plan of plans) {
-				if (!known.has(plan.key)) {
-					tx.insert(hostRoles)
-						.values({
-							key: plan.key,
-							label: plan.label,
-							displayOrder: nextOrder++,
-						})
-						.run();
-					known.add(plan.key);
-				}
-				tx.update(hostAgentConfigs)
-					.set({ roleKey: plan.key, updatedAt: now })
-					.where(eq(hostAgentConfigs.id, plan.id))
-					.run();
-			}
-		},
-		{ behavior: "immediate" },
-	);
-	return listOrdered(db);
-}
-
-/**
- * Moves custom agents made before roles existed (`--agent` on a provider's
- * command) under that provider. Idempotent: adopted rows have a parent.
- */
-function adoptLegacyRoles(
-	db: HostDbOrTx,
-	rows: HostAgentConfigRow[],
-): HostAgentConfigRow[] {
-	const plans = planLegacyRoleAdoption(rows);
-	if (plans.length === 0) return rows;
-	const now = Date.now();
-	db.transaction((tx) => {
-		for (const plan of plans) {
-			tx.update(hostAgentConfigs)
-				.set({
-					parentId: plan.parentId,
-					presetId: plan.presetId,
-					argsJson: JSON.stringify(plan.args),
-					updatedAt: now,
-				})
-				.where(eq(hostAgentConfigs.id, plan.id))
-				.run();
-		}
-	});
-	return listOrdered(db);
 }
 
 function rowFromPreset(
@@ -262,10 +134,11 @@ function rowFromPreset(
 	};
 }
 
-export function listOrdered(db: HostDbOrTx): HostAgentConfigRow[] {
+function listOrdered(db: HostDbOrTx): HostAgentConfigRow[] {
 	return db
 		.select()
 		.from(hostAgentConfigs)
+		.where(notARole)
 		.orderBy(asc(hostAgentConfigs.displayOrder))
 		.all();
 }
@@ -291,7 +164,7 @@ export function ensurePresetRow(db: HostDb, presetId: string): void {
 	db.transaction(
 		(tx) => {
 			const existing = seedDefaultsIfEmpty(tx);
-			if (existing.some((row) => row.presetId === presetId && !row.parentId)) {
+			if (existing.some((row) => row.presetId === presetId)) {
 				return;
 			}
 			const preset = getPresetById(presetId);
@@ -336,8 +209,6 @@ function backfillPresetForkArgs(
 
 /** The preset whose fork args an untouched provider row still lacks, if any. */
 function forkArgsToFill(row: HostAgentConfigRow): HostAgentPreset | undefined {
-	// A role launches with its provider's fork args; its own are unused.
-	if (row.parentId) return undefined;
 	if (parseArgv(row.forkArgsJson).length > 0) return undefined;
 	const preset = getPresetById(row.presetId);
 	if (!preset || preset.forkArgs.length === 0) return undefined;
@@ -411,30 +282,18 @@ const addInputSchema = z.object({
 	env: envSchema,
 	presetId: z.string().trim().min(1).optional(),
 	iconId: iconIdSchema.optional(),
-	/** Makes the new row a role of this provider; `args` are the role's own. */
-	parentId: z.string().trim().min(1).optional(),
 });
 
-/** Rows as `list` returns them: defaults seeded, older roles adopted. */
-export function prepareAgentRows(db: HostDb): HostAgentConfigRow[] {
+/** Rows as `list` returns them: defaults seeded. */
+function prepareAgentRows(db: HostDb): HostAgentConfigRow[] {
 	const rows = listOrdered(db);
 	const hasWork =
-		rows.length === 0 ||
-		rows.some((row) => forkArgsToFill(row) !== undefined) ||
-		planLegacyRoleAdoption(rows).length > 0 ||
-		planRoleKeyAdoption(rows).length > 0;
+		rows.length === 0 || rows.some((row) => forkArgsToFill(row) !== undefined);
 	if (!hasWork) return rows;
 	// Each step plans from rows it reads, then writes: read them again under
 	// the write lock, so the Rust front door cannot change them in between.
 	return db.transaction(
-		(tx) =>
-			adoptRoleKeys(
-				tx,
-				adoptLegacyRoles(
-					tx,
-					backfillPresetForkArgs(tx, seedDefaultsIfEmpty(tx)),
-				),
-			),
+		(tx) => backfillPresetForkArgs(tx, seedDefaultsIfEmpty(tx)),
 		{ behavior: "immediate" },
 	);
 }
@@ -445,7 +304,7 @@ export const agentConfigsRouter = router({
 	 * on first call when no configs exist.
 	 */
 	list: protectedProcedure.query(({ ctx }) => {
-		return toOutputs(prepareAgentRows(ctx.db), disabledRoleKeys(ctx.db));
+		return prepareAgentRows(ctx.db).map(toOutput);
 	}),
 
 	/**
@@ -462,13 +321,6 @@ export const agentConfigsRouter = router({
 		// together: the Rust front door adds and removes agents too.
 		ctx.db.transaction(
 			(tx) => {
-				const parent = input.parentId ? getRow(tx, input.parentId) : undefined;
-				if (input.parentId && (!parent || parent.parentId)) {
-					throw new TRPCError({
-						code: "BAD_REQUEST",
-						message: "A role must belong to an existing provider agent",
-					});
-				}
 				const orders = tx
 					.select({ displayOrder: hostAgentConfigs.displayOrder })
 					.from(hostAgentConfigs)
@@ -480,21 +332,16 @@ export const agentConfigsRouter = router({
 				tx.insert(hostAgentConfigs)
 					.values({
 						id,
-						// A role takes its provider's preset, so account env, hooks and
-						// session lookups treat it as that provider.
-						presetId: parent ? parent.presetId : (input.presetId ?? "custom"),
+						presetId: input.presetId ?? "custom",
 						iconId: input.iconId ?? null,
 						label: input.label,
-						command: parent ? parent.command : input.command,
+						command: input.command,
 						argsJson: JSON.stringify(input.args),
-						promptTransport: parent
-							? parent.promptTransport
-							: input.promptTransport,
+						promptTransport: input.promptTransport,
 						promptArgsJson: JSON.stringify(input.promptArgs),
 						resumeArgsJson: JSON.stringify(input.resumeArgs),
 						forkArgsJson: JSON.stringify(input.forkArgs),
 						envJson: JSON.stringify(input.env),
-						parentId: parent ? parent.id : null,
 						displayOrder: nextOrder,
 					})
 					.run();
@@ -508,7 +355,7 @@ export const agentConfigsRouter = router({
 				message: "Failed to read back inserted host agent config",
 			});
 		}
-		return outputFor(ctx.db, created);
+		return toOutput(created);
 	}),
 
 	/**
@@ -525,29 +372,11 @@ export const agentConfigsRouter = router({
 		.mutation(({ ctx, input }) => {
 			return ctx.db.transaction(
 				(tx) => {
-					const existing = tx
-						.select()
-						.from(hostAgentConfigs)
-						.where(eq(hostAgentConfigs.id, input.id))
-						.get();
+					const existing = getRow(tx, input.id);
 					if (!existing) {
 						throw new TRPCError({
 							code: "NOT_FOUND",
 							message: `Host agent config not found: ${input.id}`,
-						});
-					}
-					if (
-						existing.parentId &&
-						(input.patch.command !== undefined ||
-							input.patch.promptTransport !== undefined ||
-							input.patch.promptArgs !== undefined ||
-							input.patch.resumeArgs !== undefined ||
-							input.patch.forkArgs !== undefined)
-					) {
-						throw new TRPCError({
-							code: "BAD_REQUEST",
-							message:
-								"A role launches with its provider's command; change the provider instead",
 						});
 					}
 					const update: Partial<typeof hostAgentConfigs.$inferInsert> = {
@@ -574,18 +403,14 @@ export const agentConfigsRouter = router({
 						.set(update)
 						.where(eq(hostAgentConfigs.id, input.id))
 						.run();
-					const updated = tx
-						.select()
-						.from(hostAgentConfigs)
-						.where(eq(hostAgentConfigs.id, input.id))
-						.get();
+					const updated = getRow(tx, input.id);
 					if (!updated) {
 						throw new TRPCError({
 							code: "INTERNAL_SERVER_ERROR",
 							message: "Failed to read back updated host agent config",
 						});
 					}
-					return outputFor(tx, updated);
+					return toOutput(updated);
 				},
 				{ behavior: "immediate" },
 			);
@@ -601,11 +426,7 @@ export const agentConfigsRouter = router({
 		.mutation(({ ctx, input }) => {
 			return ctx.db.transaction(
 				(tx) => {
-					const existing = tx
-						.select()
-						.from(hostAgentConfigs)
-						.where(eq(hostAgentConfigs.id, input.id))
-						.get();
+					const existing = getRow(tx, input.id);
 					if (!existing) {
 						throw new TRPCError({
 							code: "NOT_FOUND",
@@ -613,9 +434,7 @@ export const agentConfigsRouter = router({
 						});
 					}
 
-					const preset = existing.parentId
-						? undefined
-						: getPresetById(existing.presetId);
+					const preset = getPresetById(existing.presetId);
 					if (!preset) {
 						throw new TRPCError({
 							code: "BAD_REQUEST",
@@ -639,37 +458,28 @@ export const agentConfigsRouter = router({
 						.where(eq(hostAgentConfigs.id, input.id))
 						.run();
 
-					const restored = tx
-						.select()
-						.from(hostAgentConfigs)
-						.where(eq(hostAgentConfigs.id, input.id))
-						.get();
+					const restored = getRow(tx, input.id);
 					if (!restored) {
 						throw new TRPCError({
 							code: "INTERNAL_SERVER_ERROR",
 							message: "Failed to read back restored host agent config",
 						});
 					}
-					return outputFor(tx, restored);
+					return toOutput(restored);
 				},
 				{ behavior: "immediate" },
 			);
 		}),
 
 	/**
-	 * Delete a single host agent config by id, with its roles when it is a
-	 * provider. Throws NOT_FOUND if missing.
+	 * Delete a single host agent config by id. Throws NOT_FOUND if missing.
 	 */
 	remove: protectedProcedure
 		.input(z.object({ id: z.string().min(1) }))
 		.mutation(({ ctx, input }) => {
 			return ctx.db.transaction(
 				(tx) => {
-					const existing = tx
-						.select({ id: hostAgentConfigs.id })
-						.from(hostAgentConfigs)
-						.where(eq(hostAgentConfigs.id, input.id))
-						.get();
+					const existing = getRow(tx, input.id);
 					if (!existing) {
 						throw new TRPCError({
 							code: "NOT_FOUND",
@@ -677,12 +487,7 @@ export const agentConfigsRouter = router({
 						});
 					}
 					tx.delete(hostAgentConfigs)
-						.where(
-							or(
-								eq(hostAgentConfigs.id, input.id),
-								eq(hostAgentConfigs.parentId, input.id),
-							),
-						)
+						.where(eq(hostAgentConfigs.id, input.id))
 						.run();
 					return { success: true as const };
 				},
@@ -726,7 +531,7 @@ export const agentConfigsRouter = router({
 							.where(eq(hostAgentConfigs.id, id))
 							.run();
 					});
-					return toOutputs(listOrdered(tx), disabledRoleKeys(tx));
+					return listOrdered(tx).map(toOutput);
 				},
 				{ behavior: "immediate" },
 			);
@@ -765,6 +570,6 @@ export const agentConfigsRouter = router({
 			},
 			{ behavior: "immediate" },
 		);
-		return toOutputs(listOrdered(ctx.db), disabledRoleKeys(ctx.db));
+		return listOrdered(ctx.db).map(toOutput);
 	}),
 });

@@ -894,6 +894,12 @@ async fn native_create_takes_the_desktop_fields_and_applies_its_picks() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(include_str!(
+            "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+        ))
+        .unwrap();
     let original =
         spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
@@ -4797,8 +4803,10 @@ while read -r line; do
   id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
   case "$line" in
     *'"method":"initialize"'*) reply '{"protocolVersion":1,"agentCapabilities":{"loadSession":true}}' ;;
-    *'"method":"session/new"'*) reply "{\"sessionId\":\"native\",\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"auto\",\"options\":[{\"value\":\"auto\"},{\"value\":\"$mode\"}]}]}" ;;
-    *'"method":"session/set_config_option"'*) reply "{\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"$mode\",\"options\":[{\"value\":\"$mode\"}]}]}" ;;
+    *'"method":"session/new"'*) reply "{\"sessionId\":\"native\",\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"auto\",\"options\":[{\"value\":\"auto\"},{\"value\":\"read-only\"},{\"value\":\"$mode\"}]}]}" ;;
+    *'"method":"session/load"'*) reply '{}' ;;
+    *'"method":"session/set_config_option"'*) mode=$(printf '%s' "$line" | sed 's/.*"value":"\([^"]*\)".*/\1/')
+      reply "{\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"$mode\",\"options\":[{\"value\":\"$mode\"}]}]}" ;;
     *'sign out'*) printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32000,"message":"Authentication required"}}\n' "$id" ;;
     *'"method":"session/prompt"'*) turn=$id
       printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"tool_call","toolCallId":"p1","title":"Run p1","kind":"execute","status":"pending","_meta":{"claudeCode":{"toolName":"Bash"}}}}}'
@@ -4833,6 +4841,7 @@ done
     let agents = vec![
         agent("claude-acp", "/fixture/bin/claude"),
         agent("codex-acp", "/fixture/bin/codex"),
+        agent("opencode-acp", "/fixture/bin/opencode"),
     ];
     let addr = spawn(router_with_native_agents(door, agents, None)).await;
     let client = reqwest::Client::new();
@@ -4985,6 +4994,82 @@ done
             account.display().to_string().replace('\'', r"'\''")
         ))
     );
+
+    // An agent's chats start with its instructions and rules. Codex takes no rules, so there the
+    // chat starts in the mode that asks, whatever was picked.
+    let agent = json!({"id":"deployer","name":"Deployer","instructions":"You ship.",
+        "rules":{"ask":["Bash(gh pr merge *)"],"deny":["Edit(./**)"]}});
+    host.execute_batch(include_str!(
+        "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+    ))
+    .unwrap();
+    host.execute(
+        "insert into agent_profiles values ('deployer', 1, ?1, 0)",
+        [agent.to_string()],
+    )
+    .unwrap();
+    let mut shipping = Value::Null;
+    for (n, harness, mode) in [
+        (8, "codex-acp", "agent-full-access"),
+        (7, "claude-acp", "bypassPermissions"),
+    ] {
+        let log = format!("{}-log", harness.trim_end_matches("-acp"));
+        std::fs::remove_file(cwd.join(&log)).unwrap();
+        shipping = call(
+            "createSession",
+            json!({"harness":harness,"workspaceId":"fixture","commandId":command(n),"agentProfileId":"deployer","modeId":mode}),
+        )
+        .await["sessionId"]
+            .clone();
+    }
+    let logged = |file: &str, text: &str| {
+        std::fs::read_to_string(cwd.join(file)).is_ok_and(|log| log.contains(text))
+    };
+    wait!(logged("claude-log", "set_config_option"));
+    wait!(logged("codex-log", "set_config_option"));
+    let meta = new("claude-log")["params"]["_meta"].clone();
+    let told = meta["systemPrompt"]["append"].as_str().unwrap();
+    assert!(
+        told.starts_with("Be brief.\n\nYou ship.\n\nMemory Organon kept"),
+        "{told}"
+    );
+    assert_eq!(
+        meta["claudeCode"]["options"]["settings"]["permissions"],
+        json!({"ask":["Bash(gh pr merge *)","Bash(rtk gh pr merge *)","Bash(rtk * gh pr merge *)"],"deny":["Edit(./**)"]})
+    );
+    assert!(read("claude-log").contains(r#""value":"bypassPermissions""#));
+    assert!(read("codex-env").contains(r#""developer_instructions":"You ship.\n\nMemory"#));
+    assert!(read("codex-log").contains(r#""value":"read-only""#));
+    assert!(!read("codex-log").contains("agent-full-access"));
+    // Opened again without naming its agent, the chat still keeps the agent's rules.
+    for id in [json!(claude), shipping.clone()] {
+        call("closeSession", json!({"sessionId":id})).await;
+    }
+    std::fs::remove_file(cwd.join("claude-log")).unwrap();
+    call(
+        "createSession",
+        json!({"harness":"claude-acp","workspaceId":"fixture","commandId":command(10),
+            "resume":{"harnessSessionId":"native","replacesSessionId":shipping}}),
+    )
+    .await;
+    wait!(logged("claude-log", "session/load"));
+    let log = read("claude-log");
+    let load = log.lines().find(|l| l.contains("session/load")).unwrap();
+    let load: Value = serde_json::from_str(load).unwrap();
+    assert_eq!(
+        load["params"]["_meta"]["claudeCode"]["options"]["settings"]["permissions"]["deny"],
+        json!(["Edit(./**)"])
+    );
+    // OpenCode can neither keep them nor ask, so the create goes to the original, which refuses too.
+    let refused = client
+        .post(format!("http://{addr}/chat-v3/trpc/createSession"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(json!({"harness":"opencode-acp","workspaceId":"fixture","commandId":command(9),"agentProfileId":"deployer"}).to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(refused.status(), StatusCode::IM_A_TEAPOT);
 }
 
 /// A failed turn leaves the chat open when the agent still answers, and a usage limit holds the
@@ -5442,7 +5527,7 @@ while read -r line; do
   last=$(printf '%s' "$line" | sed 's/.*"text":"//')
   case "$line" in
     *'"method":"initialize"'*) reply '{"protocolVersion":1,"agentCapabilities":{"loadSession":true}}' ;;
-    *'"method":"session/new"'*) reply '{"sessionId":"'"$native"'","modes":{"currentModeId":"auto","availableModes":[{"id":"auto"},{"id":"accept-edits"},{"id":"bypassPermissions"}]}}' ;;
+    *'"method":"session/new"'*) reply '{"sessionId":"'"$native"'","modes":{"currentModeId":"auto","availableModes":[{"id":"auto"},{"id":"default"},{"id":"accept-edits"},{"id":"bypassPermissions"}]}}' ;;
     *'"method":"session/load"'*) reply '{}' ;;
     *'"method":"session/set_mode"'*) reply '{}' ;;
     *'"method":"session/prompt"'*)
@@ -5474,9 +5559,12 @@ async fn native_chats_move_along_their_backups_and_back() {
         let now = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() as i64;
         std::fs::write(cwd.join("resets-at"), (now + seconds).to_string()).unwrap();
     };
-    let codex = app_home.join("bin/codex");
-    std::fs::write(&codex, "#!/bin/sh\necho codex-cli 99.0.0\n").unwrap();
-    std::fs::set_permissions(&codex, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    for (name, version) in [("codex", "codex-cli 99.0.0"), ("opencode", "99.0.0")] {
+        let cli = app_home.join("bin").join(name);
+        std::fs::write(&cli, format!("#!/bin/sh\necho {version}\n")).unwrap();
+        std::fs::set_permissions(&cli, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+            .unwrap();
+    }
     let host_db = rusqlite::Connection::open(&db).unwrap();
     host_db
         .execute_batch(include_str!(
@@ -5493,7 +5581,7 @@ async fn native_chats_move_along_their_backups_and_back() {
                parent_id text, role_key text);
              insert into host_agent_configs (id, preset_id, label, command) values
                ('claude', 'claude', 'Claude', 'claude'), ('agy', 'agy', 'Antigravity', 'agy'),
-               ('codex', 'codex', 'Codex', 'codex');",
+               ('codex', 'codex', 'Codex', 'codex'), ('opencode', 'opencode', 'OpenCode', 'opencode');",
         )
         .unwrap();
     let backups = |automatic: bool| {
@@ -5666,7 +5754,8 @@ async fn native_chats_move_along_their_backups_and_back() {
             && line.contains("session/load")
     }));
     assert!(!log().contains("chat-session-context"));
-    assert_eq!(stored(&first).await["live"], false);
+    // The old chat closes just after the move is published.
+    wait!(stored(&first).await["live"] == false);
     let shown = events(&on_second);
     for text in ["limit claude now", "Continue where you left off."] {
         assert!(
@@ -5765,6 +5854,30 @@ async fn native_chats_move_along_their_backups_and_back() {
         |(path, body)| path == "/chat-v3/trpc/closeSession" && body["sessionId"] == "node-chat"
     ));
     assert_eq!(stored(&closing).await["movedTo"], Value::Null);
+
+    // OpenCode cannot keep an agent's rules, so an agent with rules does not move there.
+    let strict = json!({"id":"strict","name":"Strict","rules":{"ask":["Bash(ssh *)"],"deny":[]},
+        "backupModels":{"automatic":true,"order":[{"provider":"opencode","model":"default"}]}});
+    host_db
+        .execute(
+            "insert into agent_profiles values ('strict', 1, ?1, 0)",
+            [strict.to_string()],
+        )
+        .unwrap();
+    let created = call(
+        "createSession",
+        json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(14),"agentProfileId":"strict"}),
+    )
+    .await;
+    let stays = created["sessionId"].as_str().unwrap().to_owned();
+    prompt(&stays, 15, "limit agy now").await;
+    wait!(
+        events(&stays)
+            .iter()
+            .any(|e| e["session"]["usageLimit"].is_object())
+    );
+    tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+    assert_eq!(stored(&stays).await["movedTo"], Value::Null);
 
     // Asking first leaves the move to the person.
     backups(false);

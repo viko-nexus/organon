@@ -78,6 +78,15 @@ describe("agentBackupOrder", () => {
 			asks: true,
 		});
 		expect(chatBackups(agents, "gone").asks).toBe(true);
+		const list = ["opencode", "pi", "codex", "9router:x"];
+		const strict = {
+			...agent("strict", defaultBackups({ enabled: true, order: list })),
+			rules: { ask: ["WebFetch"], deny: [] },
+		};
+		expect(chatBackups([shared, strict], "strict").own).toEqual([
+			"codex",
+			"9router:x",
+		]);
 		const off = [agent("default", { automatic: true, order: [] })];
 		expect(chatBackups(off, undefined).base?.enabled).toBe(false);
 		expect(chatBackups(undefined, undefined)).toEqual({

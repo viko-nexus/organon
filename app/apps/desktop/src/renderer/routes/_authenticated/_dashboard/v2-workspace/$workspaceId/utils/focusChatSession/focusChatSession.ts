@@ -10,6 +10,8 @@ export interface ChatSessionTarget {
 	harnessSessionId?: string;
 	/** The agent config the chat ran on, such as 9Router. */
 	agentConfigId?: string;
+	/** The agent (Settings › Agents) the chat runs as. */
+	agentProfileId?: string;
 	terminalId?: string;
 	title?: string;
 }
@@ -76,6 +78,9 @@ export function addChatTab({
 							? { configId: session.agentConfigId }
 							: {}),
 					},
+					...(session.agentProfileId
+						? { agentProfileId: session.agentProfileId }
+						: {}),
 					...(session.title ? { chatTitle: session.title } : {}),
 				} satisfies ChatPaneData,
 			},

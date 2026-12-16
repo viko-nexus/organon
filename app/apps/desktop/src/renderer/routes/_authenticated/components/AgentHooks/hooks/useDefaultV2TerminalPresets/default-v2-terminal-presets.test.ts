@@ -21,10 +21,6 @@ function createAgent(
 		resumeArgs: [],
 		env: {},
 		order: 0,
-		parentId: null,
-		roleArgs: [],
-		roleKey: null,
-		roleEnabled: true,
 		...rest,
 		forkArgs: rest.forkArgs ?? [],
 	};

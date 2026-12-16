@@ -45,6 +45,9 @@ msgstr "「{0}」將通過{2}合併到{1}。檢查還沒通過，此操作會繞
 msgid "\"{0}\" will be merged into {1} via {2}. This can't be undone from here."
 msgstr "「{0}」將通過{2}合併到{1}。在這裡無法復原。"
 
+msgid "\"{bad}\" is not a rule. Write the tool first, for example {RULE_EXAMPLE}."
+msgstr "「{bad}」不是規則。請先寫工具，例如 {RULE_EXAMPLE}。"
+
 msgid "\"{name}\" is {size}. Files over {limit} can't be attached"
 msgstr "「{name}」大小為 {size}。無法附加超過 {limit} 的檔案"
 
@@ -666,9 +669,6 @@ msgstr "{label} 對 {pluginName} 的存取權限"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} 將恢復為未設定。工作區內不會有任何變化：你的腳本及其維護的登入會一直保留，直到你將其刪除。"
 
-msgid "{label} is active"
-msgstr "{label} 已啟用"
-
 msgid "{label} is set to manual"
 msgstr "{label} 已設為手動登入"
 
@@ -826,15 +826,9 @@ msgstr "此部署尚未為 {plugin} 設定 OAuth 用戶端。"
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} 已不再安裝。"
 
-msgid "{presetName} (default)"
-msgstr "{presetName}（預設）"
-
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · 行高{0}"
-
-msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
-msgstr "{providerLabel} 暫時無法執行代理。Organon 只在能保留代理的角色設定、技能與核准規則的提供者上執行代理。"
 
 msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
 msgstr "{providerName} 需要應用程式密碼，而不是你的一般密碼。<0>如何建立</0>"
@@ -876,9 +870,6 @@ msgstr "{seconds} 秒"
 
 msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
 msgstr "{selectedCount, plural, one {新增#個專案} other {新增#個專案}}"
-
-msgid "{selectedCount} selected"
-msgstr "已選擇{selectedCount}項"
 
 #. placeholder {0}: formatUsd(shownUsd)
 #. placeholder {1}: formatTokens(shownTokens)
@@ -1499,9 +1490,6 @@ msgstr "代理程式無法存取 {0} 的工具"
 msgid "Agents could not be loaded."
 msgstr "無法載入代理。"
 
-msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
-msgstr "在 {providerLabel} 上執行的代理，可在工作區列中 {providerLabel} 旁的箭頭選擇。在代理自己的頁面上選擇它在哪裡執行。"
-
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
 msgstr "別名：{0}"
@@ -1584,9 +1572,6 @@ msgstr "全部方案"
 msgid "All projects"
 msgstr "所有專案"
 
-msgid "All projects (user)"
-msgstr "所有專案 (user)"
-
 msgid "All releases"
 msgstr "所有版本"
 
@@ -1664,9 +1649,6 @@ msgstr "一律開啟"
 
 msgid "Always show images"
 msgstr "一律顯示圖片"
-
-msgid "An agent, run by the providers you pick below"
-msgstr "由下方所選提供者執行的代理"
 
 msgid "An Anthropic API key."
 msgstr "Anthropic API 金鑰。"
@@ -1906,6 +1888,9 @@ msgstr "要求批准"
 
 msgid "Ask for this to be removed"
 msgstr "請求移除"
+
+msgid "Ask me first"
+msgstr "先問我"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "向代理提問，用 @ 提及檔案，執行 /命令"
@@ -2700,9 +2685,6 @@ msgstr "選擇此項會刪除此處為 {label} 儲存的所有憑證。"
 msgid "Clarify this"
 msgstr "闡明這裡"
 
-msgid "Claude agent"
-msgstr "Claude 代理"
-
 msgid "Clean cache"
 msgstr "清除快取"
 
@@ -2987,9 +2969,6 @@ msgstr "程式碼"
 
 msgid "Code block"
 msgstr "程式碼塊"
-
-msgid "Code Reviewer"
-msgstr "程式碼審查員"
 
 msgid "Collapse"
 msgstr "摺疊"
@@ -3671,9 +3650,6 @@ msgstr "無法重新傳送邀請"
 msgid "Could not restart the host service"
 msgstr "無法重新啟動主機服務"
 
-msgid "Could not run the agents here"
-msgstr "無法在這裡執行代理"
-
 msgid "Could not save the change."
 msgstr "無法儲存變更。"
 
@@ -4006,9 +3982,6 @@ msgstr "通過克隆儲存庫或本地路徑來建立新專案。"
 msgid "Create a team"
 msgstr "建立團隊"
 
-msgid "Create agent"
-msgstr "建立代理"
-
 msgid "Create an automation from this prompt"
 msgstr "根據此提示詞建立自動化"
 
@@ -4198,9 +4171,6 @@ msgstr "自訂Organon在你裝置上的外觀"
 #. placeholder {0}: showHotkeysKeys.map((key) => ( <Kbd key={key}>{key}</Kbd> ))
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "為你的工作流自訂鍵盤快速鍵。隨時按<0>{0}</0>開啟此頁面。"
-
-msgid "Customized"
-msgstr "已自訂"
 
 msgid "Cyan"
 msgstr "青色"
@@ -4868,6 +4838,9 @@ msgstr "已獲得「{name}」×{tier}"
 msgid "Edit"
 msgstr "編輯"
 
+msgid "Edit {title}"
+msgstr "編輯{title}"
+
 msgid "Edit address"
 msgstr "編輯網址"
 
@@ -5410,9 +5383,6 @@ msgstr "開啟失敗：{0}"
 msgid "Failed to post reply"
 msgstr "回覆張貼失敗"
 
-msgid "Failed to read the agent file"
-msgstr "無法讀取代理檔案"
-
 msgid "Failed to record page version"
 msgstr "記錄頁面版本失敗"
 
@@ -5694,9 +5664,6 @@ msgstr "篩選專案…"
 
 msgid "Filter workspaces…"
 msgstr "篩選工作區…"
-
-msgid "Filter, or type a skill name to add"
-msgstr "篩選，或輸入要新增的技能名稱"
 
 msgid "Filters"
 msgstr "篩選"
@@ -7119,9 +7086,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "已列出"
 
-msgid "Listed in the menu of each provider it runs on, in the workspace bar."
-msgstr "在工作區列中，顯示在它所執行的每個提供者的選單裡。"
-
 msgid "Listening agents"
 msgstr "監聽代理"
 
@@ -7164,9 +7128,6 @@ msgstr "載入郵件中的圖片"
 
 msgid "Load more"
 msgstr "載入更多"
-
-msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
-msgstr "在此角色的每次工作階段開始時載入。其他已安裝的技能在需要時仍可使用。"
 
 msgid "Loader"
 msgstr "載入器"
@@ -7445,9 +7406,6 @@ msgstr "Markdown已複製"
 msgid "Markdown style"
 msgstr "Markdown樣式"
 
-msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
-msgstr "Markdown。它會取代此角色的 Claude Code 系統提示詞；CLAUDE.md 檔案仍會載入。"
-
 msgid "Marked as viewed"
 msgstr "已標記為已檢視"
 
@@ -7523,10 +7481,6 @@ msgstr "成員不能修改角色"
 
 msgid "Memory"
 msgstr "記憶體"
-
-msgctxt "what a role agent learns"
-msgid "Memory"
-msgstr "記憶"
 
 msgid "Memory is back to normal."
 msgstr "記憶體已恢復正常。"
@@ -7835,9 +7789,6 @@ msgstr "名稱和一個URL友好的slug。兩者稍後都可以更改。"
 msgid "Name for {defaultName}"
 msgstr "{defaultName} 的名稱"
 
-msgid "Name it, then write its persona and pick its skills on its page."
-msgstr "先命名，然後在它的頁面上撰寫角色設定並選擇技能。"
-
 msgid "Name Not Resolved"
 msgstr "域名無法解析"
 
@@ -7904,6 +7855,9 @@ msgstr "網路已變更"
 
 msgid "Never"
 msgstr "從未"
+
+msgid "Never allow"
+msgstr "永不允許"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -8124,9 +8078,6 @@ msgstr "無代理程式"
 
 msgid "No agent is configured on this host"
 msgstr "此主機上未設定任何代理程式"
-
-msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
-msgstr "沒有代理在 {providerLabel} 上執行。在代理自己的頁面（位於「代理」下）選擇它在哪裡執行。"
 
 msgid "No agents match \"{q}\"."
 msgstr "沒有匹配「{q}」的代理程式。"
@@ -8456,9 +8407,6 @@ msgstr "沒有找到與「{searchQuery}」匹配的快速鍵"
 msgid "No sites are signed in"
 msgstr "沒有已登入的站點"
 
-msgid "No skills match."
-msgstr "沒有相符的技能。"
-
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "此伺服器不接受任何 SSH 金鑰。Organon 從不詢問密碼；請將金鑰加入 ssh-agent 或 ~/.ssh/config。"
 
@@ -8537,6 +8485,9 @@ msgstr "暫無工作區"
 msgid "Nobody on your team has shared automations yet."
 msgstr "團隊裡還沒有人共享自動化。"
 
+msgid "None"
+msgstr "無"
+
 msgid "None of this turn's files have changes here"
 msgstr "本輪的檔案在此處都沒有更改"
 
@@ -8569,9 +8520,6 @@ msgstr "未連結 · 雲端工作區以組織的 GitHub App 身分推送"
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "未連線：這台 Mac 在 <0>{range}</0> 中沒有位址。打開 {appName} 並連線。"
-
-msgid "Not created yet"
-msgstr "尚未建立"
 
 msgid "Not found"
 msgstr "未找到"
@@ -8623,9 +8571,6 @@ msgstr "未登入"
 
 msgid "not sorted"
 msgstr "未排序"
-
-msgid "Not supported yet: {otherProviderNames}"
-msgstr "尚不支援：{otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "尚未同步"
@@ -8729,6 +8674,9 @@ msgstr "視窗變更時"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "已開啟。私人網路中的另一台電腦可以連線。"
+
+msgid "One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules."
+msgstr "每行一條 Claude 權限規則。變更會在下次啟動聊天時生效。Codex 和 Antigravity 無法遵守單條規則，因此其聊天會以需要您核准的模式啟動。OpenCode 和 Pi 無法執行帶有規則的代理程式。"
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "每行一條命令。新增多條可啟動群組的終端指令碼。"
@@ -9603,9 +9551,6 @@ msgstr "權限"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "持續存取「文稿」「下載」「桌面」和iCloud。"
 
-msgid "Persona"
-msgstr "角色設定"
-
 msgid "Personal"
 msgstr "個人"
 
@@ -10069,9 +10014,6 @@ msgstr "正在推送…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "將重複性工作排入排程，或設定為由事件觸發。代理程式會自行執行，並將結果放入工作區供你審查。"
-
-msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
-msgstr "還原 Organon 為此角色提供的角色設定、技能、記憶和權限規則。"
 
 msgid "px"
 msgstr "px"
@@ -10553,9 +10495,6 @@ msgstr "已移除{removedLabel}。"
 msgid "Removed from the merge queue"
 msgstr "已移出合併佇列"
 
-msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
-msgstr "將它從此裝置上的所有提供者中移除。它在 Claude 資料夾中的檔案會保留。"
-
 msgid "Removes this provider from this device only."
 msgstr "僅從此裝置移除此提供者。"
 
@@ -10731,9 +10670,6 @@ msgstr "已被終端佔用"
 
 msgid "Reset"
 msgstr "重置"
-
-msgid "Reset {agentName} to default?"
-msgstr "要將 {agentName} 恢復為預設嗎？"
 
 msgid "reset agents"
 msgstr "重置代理程式"
@@ -11065,20 +11001,8 @@ msgstr "角色"
 msgid "Role changed to {newRoleName}"
 msgstr "角色已更改為{newRoleName}"
 
-msgid "Role reset to default"
-msgstr "角色已恢復為預設"
-
-msgid "Role saved"
-msgstr "角色已儲存"
-
 msgid "Role updated"
 msgstr "角色已更新"
-
-msgid "Roles"
-msgstr "角色"
-
-msgid "Roles of {presetName}"
-msgstr "{presetName} 的角色"
 
 msgid "Rotate device"
 msgstr "旋轉裝置"
@@ -11091,6 +11015,9 @@ msgstr "找不到例行任務"
 
 msgid "Row actions"
 msgstr "行操作"
+
+msgid "Rules"
+msgstr "規則"
 
 msgid "Run"
 msgstr "執行"
@@ -11110,13 +11037,6 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "重新執行"
-
-msgid "Run all active agents here"
-msgstr "在這裡執行所有已啟用的代理"
-
-#. placeholder {0}: role.label
-msgid "Run as {0}"
-msgstr "以 {0} 執行"
 
 msgid "Run automations on data source and comment activity."
 msgstr "在資料來源和評論活動上執行自動化。"
@@ -11207,9 +11127,6 @@ msgstr "在該裝置的 Organon 應用程式內執行，因此更新它就是更
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "執行結果會落在一個工作區裡。審查差異，把合適的合併進去。"
-
-msgid "Runs on"
-msgstr "執行於"
 
 msgid "Runs that found no host online"
 msgstr "未找到線上主機的執行"
@@ -13355,9 +13272,6 @@ msgstr "此模型無法使用"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "此次移動已停止。聊天仍在原本的工作區中。"
 
-msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
-msgstr "這會覆寫 {agentPath} 及其權限規則檔案。角色已記錄的記憶會保留。"
-
 msgid "This page could not be opened"
 msgstr "無法開啟這個頁面"
 
@@ -13393,12 +13307,6 @@ msgstr "此預覽過大，無法顯示。"
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "此專案仍在使用舊的 config.json。它仍可正常運作；轉換為 config.toml 即可使用新的區段。"
-
-msgid "This project, kept out of git (local)"
-msgstr "此專案，不納入 git (local)"
-
-msgid "This project, shared in git (project)"
-msgstr "此專案，透過 git 共用 (project)"
 
 msgid "This project's host is offline"
 msgstr "此專案的主機已離線"
@@ -13489,6 +13397,9 @@ msgstr "此使用者在此裝置上執行主機服務，必須保持擁有者身
 
 msgid "This view hit an error"
 msgstr "此檢視出錯了"
+
+msgid "This was changed somewhere else while you were editing. Saving replaces that change."
+msgstr "您編輯時，此內容已在別處變更。儲存將取代該變更。"
 
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using a merge commit."
 msgstr "這會使用合併提交將截至 #{prNumber} 的所有開啟的拉取請求以不可分割的方式合併到 {base}。"
@@ -14502,11 +14413,11 @@ msgstr "頁面應顯示什麼?"
 msgid "What should we build next?"
 msgstr "接下來做點什麼？"
 
-msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
-msgstr "角色學到的內容會在工作階段之間保留。local 和 project 記憶位於每個專案的 .claude 資料夾中。"
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "這些評論所針對的內容已不在頁面上，因此沒有標記。"
+
+msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
+msgstr "每次聊天開始時告知此代理程式的內容。變更會在下次啟動聊天時生效。OpenCode 和 Pi 不會讀取它。"
 
 msgid "What would you like to know?"
 msgstr "你想了解什麼？"

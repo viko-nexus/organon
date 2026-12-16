@@ -88,9 +88,14 @@ export function chatBackups(
 			: agentBackupKeys(named?.backupModels);
 	const shared = find(DEFAULT_AGENT_ID)?.backupModels;
 	const order = agentBackupKeys(shared);
+	// An agent with rules does not run where they cannot be kept (`RulesBy::None`).
+	const keeps = (key: string) =>
+		!named?.rules || !/^(opencode|pi)(:|$)/.test(key);
 	return {
-		own,
-		base: shared ? { enabled: order !== null, order: order ?? [] } : undefined,
+		own: own?.filter(keeps) ?? null,
+		base: shared
+			? { enabled: order !== null, order: order?.filter(keeps) ?? [] }
+			: undefined,
 		// An agent that is not read (loading, gone, host off) asks too.
 		asks:
 			(agentProfileId !== undefined && !named) ||

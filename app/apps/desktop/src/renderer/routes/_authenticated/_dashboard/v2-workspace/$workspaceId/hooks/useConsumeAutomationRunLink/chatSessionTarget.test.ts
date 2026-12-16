@@ -8,6 +8,7 @@ const session: NonNullable<SessionResult["session"]> = {
 	scopeId: "workspace-1",
 	harness: "claude-acp",
 	agentConfigId: null,
+	agentProfileId: "deployer",
 	harnessSessionId: "native-1",
 	epoch: "epoch-1",
 	status: "idle",
@@ -37,6 +38,7 @@ describe("chatSessionTarget", () => {
 			sessionId: "chat-1",
 			presetId: "claude",
 			harnessSessionId: "native-1",
+			agentProfileId: "deployer",
 			terminalId: "terminal-1",
 			title: "Automation run",
 		});

@@ -45,6 +45,9 @@ msgstr "\"{0}\" will be merged into {1} via {2}. Checks haven't passed yet, so t
 msgid "\"{0}\" will be merged into {1} via {2}. This can't be undone from here."
 msgstr "\"{0}\" will be merged into {1} via {2}. This can't be undone from here."
 
+msgid "\"{bad}\" is not a rule. Write the tool first, for example {RULE_EXAMPLE}."
+msgstr "\"{bad}\" is not a rule. Write the tool first, for example {RULE_EXAMPLE}."
+
 msgid "\"{name}\" is {size}. Files over {limit} can't be attached"
 msgstr "\"{name}\" is {size}. Files over {limit} can't be attached"
 
@@ -666,9 +669,6 @@ msgstr "{label} access to {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 
-msgid "{label} is active"
-msgstr "{label} is active"
-
 msgid "{label} is set to manual"
 msgstr "{label} is set to manual"
 
@@ -826,15 +826,9 @@ msgstr "{plugin} has no OAuth client configured on this deployment yet."
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} is no longer installed."
 
-msgid "{presetName} (default)"
-msgstr "{presetName} (default)"
-
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · {0} line height"
-
-msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
-msgstr "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 
 msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
 msgstr "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
@@ -876,9 +870,6 @@ msgstr "{seconds}s"
 
 msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
 msgstr "{selectedCount, plural, one {Add # project} other {Add # projects}}"
-
-msgid "{selectedCount} selected"
-msgstr "{selectedCount} selected"
 
 #. placeholder {0}: formatUsd(shownUsd)
 #. placeholder {1}: formatTokens(shownTokens)
@@ -1499,9 +1490,6 @@ msgstr "Agents cannot reach {0}'s tools"
 msgid "Agents could not be loaded."
 msgstr "Agents could not be loaded."
 
-msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
-msgstr "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
-
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
 msgstr "aliases: {0}"
@@ -1584,9 +1572,6 @@ msgstr "All plans"
 msgid "All projects"
 msgstr "All projects"
 
-msgid "All projects (user)"
-msgstr "All projects (user)"
-
 msgid "All releases"
 msgstr "All releases"
 
@@ -1664,9 +1649,6 @@ msgstr "Always on"
 
 msgid "Always show images"
 msgstr "Always show images"
-
-msgid "An agent, run by the providers you pick below"
-msgstr "An agent, run by the providers you pick below"
 
 msgid "An Anthropic API key."
 msgstr "An Anthropic API key."
@@ -1906,6 +1888,9 @@ msgstr "Ask for approval"
 
 msgid "Ask for this to be removed"
 msgstr "Ask for this to be removed"
+
+msgid "Ask me first"
+msgstr "Ask me first"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Ask the agent, @mention files, run /commands"
@@ -2700,9 +2685,6 @@ msgstr "Choosing this removes any credential saved here for {label}."
 msgid "Clarify this"
 msgstr "Clarify this"
 
-msgid "Claude agent"
-msgstr "Claude agent"
-
 msgid "Clean cache"
 msgstr "Clean cache"
 
@@ -2987,9 +2969,6 @@ msgstr "Code"
 
 msgid "Code block"
 msgstr "Code block"
-
-msgid "Code Reviewer"
-msgstr "Code Reviewer"
 
 msgid "Collapse"
 msgstr "Collapse"
@@ -3671,9 +3650,6 @@ msgstr "Could not resend the invite"
 msgid "Could not restart the host service"
 msgstr "Could not restart the host service"
 
-msgid "Could not run the agents here"
-msgstr "Could not run the agents here"
-
 msgid "Could not save the change."
 msgstr "Could not save the change."
 
@@ -4006,9 +3982,6 @@ msgstr "Create a new project by cloning a repository or local path."
 msgid "Create a team"
 msgstr "Create a team"
 
-msgid "Create agent"
-msgstr "Create agent"
-
 msgid "Create an automation from this prompt"
 msgstr "Create an automation from this prompt"
 
@@ -4198,9 +4171,6 @@ msgstr "Customize how Organon looks on your device"
 #. placeholder {0}: showHotkeysKeys.map((key) => ( <Kbd key={key}>{key}</Kbd> ))
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
-
-msgid "Customized"
-msgstr "Customized"
 
 msgid "Cyan"
 msgstr "Cyan"
@@ -4868,6 +4838,9 @@ msgstr "Earned {name} ×{tier}"
 msgid "Edit"
 msgstr "Edit"
 
+msgid "Edit {title}"
+msgstr "Edit {title}"
+
 msgid "Edit address"
 msgstr "Edit address"
 
@@ -5410,9 +5383,6 @@ msgstr "Failed to open: {0}"
 msgid "Failed to post reply"
 msgstr "Failed to post reply"
 
-msgid "Failed to read the agent file"
-msgstr "Failed to read the agent file"
-
 msgid "Failed to record page version"
 msgstr "Failed to record page version"
 
@@ -5694,9 +5664,6 @@ msgstr "Filter projects…"
 
 msgid "Filter workspaces…"
 msgstr "Filter workspaces…"
-
-msgid "Filter, or type a skill name to add"
-msgstr "Filter, or type a skill name to add"
 
 msgid "Filters"
 msgstr "Filters"
@@ -7119,9 +7086,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Listed"
 
-msgid "Listed in the menu of each provider it runs on, in the workspace bar."
-msgstr "Listed in the menu of each provider it runs on, in the workspace bar."
-
 msgid "Listening agents"
 msgstr "Listening agents"
 
@@ -7164,9 +7128,6 @@ msgstr "Load images in emails"
 
 msgid "Load more"
 msgstr "Load more"
-
-msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
-msgstr "Loaded at the start of every session of this role. Other installed skills stay available when needed."
 
 msgid "Loader"
 msgstr "Loader"
@@ -7445,9 +7406,6 @@ msgstr "Markdown copied"
 msgid "Markdown style"
 msgstr "Markdown style"
 
-msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
-msgstr "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
-
 msgid "Marked as viewed"
 msgstr "Marked as viewed"
 
@@ -7521,10 +7479,6 @@ msgstr "Members"
 msgid "Members cannot modify roles"
 msgstr "Members cannot modify roles"
 
-msgid "Memory"
-msgstr "Memory"
-
-msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Memory"
 
@@ -7835,9 +7789,6 @@ msgstr "Name and a URL-friendly slug. Both can be changed later."
 msgid "Name for {defaultName}"
 msgstr "Name for {defaultName}"
 
-msgid "Name it, then write its persona and pick its skills on its page."
-msgstr "Name it, then write its persona and pick its skills on its page."
-
 msgid "Name Not Resolved"
 msgstr "Name Not Resolved"
 
@@ -7904,6 +7855,9 @@ msgstr "Network Changed"
 
 msgid "Never"
 msgstr "Never"
+
+msgid "Never allow"
+msgstr "Never allow"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -8124,9 +8078,6 @@ msgstr "No agent"
 
 msgid "No agent is configured on this host"
 msgstr "No agent is configured on this host"
-
-msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
-msgstr "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
 
 msgid "No agents match \"{q}\"."
 msgstr "No agents match \"{q}\"."
@@ -8456,9 +8407,6 @@ msgstr "No shortcuts found matching \"{searchQuery}\""
 msgid "No sites are signed in"
 msgstr "No sites are signed in"
 
-msgid "No skills match."
-msgstr "No skills match."
-
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 
@@ -8537,6 +8485,9 @@ msgstr "No workspaces yet"
 msgid "Nobody on your team has shared automations yet."
 msgstr "Nobody on your team has shared automations yet."
 
+msgid "None"
+msgstr "None"
+
 msgid "None of this turn's files have changes here"
 msgstr "None of this turn's files have changes here"
 
@@ -8569,9 +8520,6 @@ msgstr "Not connected · cloud workspaces push as your organization's GitHub App
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
-
-msgid "Not created yet"
-msgstr "Not created yet"
 
 msgid "Not found"
 msgstr "Not found"
@@ -8623,9 +8571,6 @@ msgstr "Not signed in"
 
 msgid "not sorted"
 msgstr "not sorted"
-
-msgid "Not supported yet: {otherProviderNames}"
-msgstr "Not supported yet: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Not synced yet"
@@ -8729,6 +8674,9 @@ msgstr "On window change"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "On. Another computer on the private network can connect."
+
+msgid "One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules."
+msgstr "One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules."
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "One command per row. Add multiple to launch a grouped terminal script."
@@ -9603,9 +9551,6 @@ msgstr "Permissions"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "Persistent access to Documents, Downloads, Desktop, and iCloud."
 
-msgid "Persona"
-msgstr "Persona"
-
 msgid "Personal"
 msgstr "Personal"
 
@@ -10069,9 +10014,6 @@ msgstr "Pushing..."
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
-
-msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
-msgstr "Puts back the persona, skills, memory and permission rules Organon ships for this role."
 
 msgid "px"
 msgstr "px"
@@ -10553,9 +10495,6 @@ msgstr "Removed {removedLabel}."
 msgid "Removed from the merge queue"
 msgstr "Removed from the merge queue"
 
-msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
-msgstr "Removes it from every provider on this device. Its files in the Claude folder stay."
-
 msgid "Removes this provider from this device only."
 msgstr "Removes this provider from this device only."
 
@@ -10731,9 +10670,6 @@ msgstr "Reserved by terminal"
 
 msgid "Reset"
 msgstr "Reset"
-
-msgid "Reset {agentName} to default?"
-msgstr "Reset {agentName} to default?"
 
 msgid "reset agents"
 msgstr "reset agents"
@@ -11065,20 +11001,8 @@ msgstr "Role"
 msgid "Role changed to {newRoleName}"
 msgstr "Role changed to {newRoleName}"
 
-msgid "Role reset to default"
-msgstr "Role reset to default"
-
-msgid "Role saved"
-msgstr "Role saved"
-
 msgid "Role updated"
 msgstr "Role updated"
-
-msgid "Roles"
-msgstr "Roles"
-
-msgid "Roles of {presetName}"
-msgstr "Roles of {presetName}"
 
 msgid "Rotate device"
 msgstr "Rotate device"
@@ -11091,6 +11015,9 @@ msgstr "Routine not found"
 
 msgid "Row actions"
 msgstr "Row actions"
+
+msgid "Rules"
+msgstr "Rules"
 
 msgid "Run"
 msgstr "Run"
@@ -11110,13 +11037,6 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Run again"
-
-msgid "Run all active agents here"
-msgstr "Run all active agents here"
-
-#. placeholder {0}: role.label
-msgid "Run as {0}"
-msgstr "Run as {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Run automations on data source and comment activity."
@@ -11207,9 +11127,6 @@ msgstr "Runs inside the Organon app on that device, so updating it means updatin
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Runs land in a workspace. Review the diff, merge what's good."
-
-msgid "Runs on"
-msgstr "Runs on"
 
 msgid "Runs that found no host online"
 msgstr "Runs that found no host online"
@@ -13355,9 +13272,6 @@ msgstr "This model isn't available"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "This move stopped. The chat is still in its old workspace."
 
-msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
-msgstr "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
-
 msgid "This page could not be opened"
 msgstr "This page could not be opened"
 
@@ -13393,12 +13307,6 @@ msgstr "This preview is too large to show."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
-
-msgid "This project, kept out of git (local)"
-msgstr "This project, kept out of git (local)"
-
-msgid "This project, shared in git (project)"
-msgstr "This project, shared in git (project)"
 
 msgid "This project's host is offline"
 msgstr "This project's host is offline"
@@ -13489,6 +13397,9 @@ msgstr "This user runs the host service for this device and must remain an owner
 
 msgid "This view hit an error"
 msgstr "This view hit an error"
+
+msgid "This was changed somewhere else while you were editing. Saving replaces that change."
+msgstr "This was changed somewhere else while you were editing. Saving replaces that change."
 
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using a merge commit."
 msgstr "This will atomically merge every open pull request through #{prNumber} into {base} using a merge commit."
@@ -14502,11 +14413,11 @@ msgstr "What should the page show?"
 msgid "What should we build next?"
 msgstr "What should we build next?"
 
-msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
-msgstr "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "What these were written against is no longer on the page, so they have no pin."
+
+msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
+msgstr "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 
 msgid "What would you like to know?"
 msgstr "What would you like to know?"

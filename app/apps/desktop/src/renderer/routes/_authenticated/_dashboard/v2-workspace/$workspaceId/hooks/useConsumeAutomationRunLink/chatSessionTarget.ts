@@ -28,6 +28,7 @@ export function chatSessionTarget({
 		sessionId,
 		presetId,
 		harnessSessionId: session.harnessSessionId ?? undefined,
+		agentProfileId: session.agentProfileId ?? undefined,
 		terminalId: live?.terminalId ?? undefined,
 		title: session.title ?? undefined,
 	};

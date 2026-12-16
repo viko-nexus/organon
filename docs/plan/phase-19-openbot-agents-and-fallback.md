@@ -198,16 +198,19 @@ one-time seeding were built there on 2026-12-16, [#350](https://github.com/viko-
      ([#273](https://github.com/viko-nexus/organon/pull/273)).
    - [x] Per-agent backup models with Ask before switching, 2026-12-12
      ([#274](https://github.com/viko-nexus/organon/pull/274)).
-   - **Moved, not done:** Instructions, Rules and migration of the five terminal roles are tracked
-     in [phase 20 step 6a](phase-20-rust-agent-runtime.md#how). Do not count them as shipped.
+   - [x] Instructions, Rules and the migration of the five terminal roles, 2026-12-16, in
+     [phase 20 step 6a](phase-20-rust-agent-runtime.md#how) ([#351](https://github.com/viko-nexus/organon/pull/351)).
 
 ### Decided: the phase 4 roles become agents in phase 20 (2026-12-12)
 
-Today (D-20) the five roles (Developer, Product, Business Analyst, Tester, Deployer) are Claude
+**Done 2026-12-16** ([#351](https://github.com/viko-nexus/organon/pull/351)). The rest of this section is the proposal as it
+was decided.
+
+Then (D-20) the five roles (Developer, Product, Business Analyst, Tester, Deployer) are Claude
 Code agents: an agent file `~/.claude/agents/<role>.md` (instructions), a rules file
 `roles/<role>.settings.json` (permissions; the Deployer stops for a yes), and a role row under the
-Claude provider ([roles.rs](https://github.com/viko-nexus/organon/blob/main/app-rs/crates/host/src/procedures/roles.rs),
-[claude_roles.rs](https://github.com/viko-nexus/organon/blob/main/app-rs/crates/host/src/procedures/claude_roles.rs)),
+Claude provider ([roles.rs](https://github.com/viko-nexus/organon/blob/8215efcd3e/app-rs/crates/host/src/procedures/roles.rs),
+[claude_roles.rs](https://github.com/viko-nexus/organon/blob/8215efcd3e/app-rs/crates/host/src/procedures/claude_roles.rs)),
 launched in a terminal as `claude --agent <role>`.
 
 Proposed mapping, after OpenBot's agent fields:
@@ -218,7 +221,7 @@ Proposed mapping, after OpenBot's agent fields:
 | `agents/<role>.md` body | Instructions (built in phase 20, when chats can take them) |
 | `roles/<role>.settings.json` permissions | Rules › Permissions (phase 20) |
 | Provider = Claude | Brain: Claude, model and effort as today |
-| Terminal launch `claude --agent <role>` | Kept: the agent's terminal launch, unchanged |
+| Terminal launch `claude --agent <role>` | Not a row any more (answer 1 below); the files stay, so it still runs by hand |
 
 Recommendation: move them **in phase 20**, together with Instructions and Rules. A "Developer"
 agent made now would carry only a name, and a chat with it would not follow the Developer

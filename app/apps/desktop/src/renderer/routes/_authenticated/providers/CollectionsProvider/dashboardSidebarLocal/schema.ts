@@ -17,6 +17,7 @@ const persistedDateSchema = z
 
 export const pendingChatHandoffSchema = z.object({
 	agentId: z.string(),
+	agentProfileId: z.string().optional(),
 	prompt: z.string(),
 	attachments: z
 		.array(

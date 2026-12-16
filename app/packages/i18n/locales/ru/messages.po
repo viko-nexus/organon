@@ -45,6 +45,9 @@ msgstr "«{0}» будет объединён в {1} через {2}. Прове�
 msgid "\"{0}\" will be merged into {1} via {2}. This can't be undone from here."
 msgstr "«{0}» будет объединён в {1} через {2}. Отменить отсюда нельзя."
 
+msgid "\"{bad}\" is not a rule. Write the tool first, for example {RULE_EXAMPLE}."
+msgstr "«{bad}» не является правилом. Сначала укажите инструмент, например {RULE_EXAMPLE}."
+
 msgid "\"{name}\" is {size}. Files over {limit} can't be attached"
 msgstr "«{name}» занимает {size}. Файлы больше {limit} прикрепить нельзя"
 
@@ -666,9 +669,6 @@ msgstr "Доступ роли {label} к {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} снова станет ненастроенным. В рабочих областях ничего не изменится: ваш скрипт и вход, который он поддерживает, останутся, пока вы их не удалите."
 
-msgid "{label} is active"
-msgstr "{label} активен"
-
 msgid "{label} is set to manual"
 msgstr "Для {label} включён ручной вход"
 
@@ -826,15 +826,9 @@ msgstr "Для {plugin} в этом развёртывании ещё не на�
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} больше не установлен."
 
-msgid "{presetName} (default)"
-msgstr "{presetName} (по умолчанию)"
-
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · высота строки {0}"
-
-msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
-msgstr "{providerLabel} пока не может запускать агентов. Organon запускает агента только у провайдера, который сохраняет его персону, навыки и правила подтверждения."
 
 msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
 msgstr "{providerName} требуется пароль приложения, а не ваш обычный пароль. <0>Как его создать</0>"
@@ -876,9 +870,6 @@ msgstr "{seconds} с"
 
 msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
 msgstr "{selectedCount, plural, one {Добавить # проект} few {Добавить # проекта} many {Добавить # проектов} other {Добавить # проекта}}"
-
-msgid "{selectedCount} selected"
-msgstr "Выбрано: {selectedCount}"
 
 #. placeholder {0}: formatUsd(shownUsd)
 #. placeholder {1}: formatTokens(shownTokens)
@@ -1499,9 +1490,6 @@ msgstr "Агенты не могут получить доступ к инстр
 msgid "Agents could not be loaded."
 msgstr "Не удалось загрузить агентов."
 
-msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
-msgstr "Агенты, работающие в {providerLabel}; выбираются стрелкой рядом с {providerLabel} на панели рабочего пространства. Где работает агент, выбирается на его странице."
-
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
 msgstr "псевдонимы: {0}"
@@ -1584,9 +1572,6 @@ msgstr "Все тарифы"
 msgid "All projects"
 msgstr "Все проекты"
 
-msgid "All projects (user)"
-msgstr "Все проекты (user)"
-
 msgid "All releases"
 msgstr "Все релизы"
 
@@ -1664,9 +1649,6 @@ msgstr "Всегда включён"
 
 msgid "Always show images"
 msgstr "Всегда показывать изображения"
-
-msgid "An agent, run by the providers you pick below"
-msgstr "Агент, которого запускают выбранные ниже провайдеры"
 
 msgid "An Anthropic API key."
 msgstr "Ключ API Anthropic."
@@ -1906,6 +1888,9 @@ msgstr "Запрашивать одобрение"
 
 msgid "Ask for this to be removed"
 msgstr "Попросить удалить"
+
+msgid "Ask me first"
+msgstr "Сначала спросить меня"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Спросите агента, @упомяните файлы, используйте /команды"
@@ -2700,9 +2685,6 @@ msgstr "При выборе этого варианта все сохранён�
 msgid "Clarify this"
 msgstr "Уточнить это"
 
-msgid "Claude agent"
-msgstr "Агент Claude"
-
 msgid "Clean cache"
 msgstr "Очистить кеш"
 
@@ -2987,9 +2969,6 @@ msgstr "Код"
 
 msgid "Code block"
 msgstr "Блок кода"
-
-msgid "Code Reviewer"
-msgstr "Ревьюер кода"
 
 msgid "Collapse"
 msgstr "Свернуть"
@@ -3671,9 +3650,6 @@ msgstr "Не удалось повторно отправить приглаше
 msgid "Could not restart the host service"
 msgstr "Не удалось перезапустить службу хоста"
 
-msgid "Could not run the agents here"
-msgstr "Не удалось запустить агентов здесь"
-
 msgid "Could not save the change."
 msgstr "Не удалось сохранить изменение."
 
@@ -4006,9 +3982,6 @@ msgstr "Создайте проект, клонировав репозитори
 msgid "Create a team"
 msgstr "Создать команду"
 
-msgid "Create agent"
-msgstr "Создать агента"
-
 msgid "Create an automation from this prompt"
 msgstr "Создать автоматизацию из этого промпта"
 
@@ -4198,9 +4171,6 @@ msgstr "Настройте внешний вид Organon на своём уст�
 #. placeholder {0}: showHotkeysKeys.map((key) => ( <Kbd key={key}>{key}</Kbd> ))
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Настройте горячие клавиши под свой процесс. Нажмите <0>{0}</0>, чтобы открыть эту страницу в любой момент."
-
-msgid "Customized"
-msgstr "Изменено"
 
 msgid "Cyan"
 msgstr "Голубой"
@@ -4868,6 +4838,9 @@ msgstr "Получено: {name} ×{tier}"
 msgid "Edit"
 msgstr "Изменить"
 
+msgid "Edit {title}"
+msgstr "Изменить: {title}"
+
 msgid "Edit address"
 msgstr "Изменить адрес"
 
@@ -5410,9 +5383,6 @@ msgstr "Не удалось открыть: {0}"
 msgid "Failed to post reply"
 msgstr "Не удалось отправить ответ"
 
-msgid "Failed to read the agent file"
-msgstr "Не удалось прочитать файл агента"
-
 msgid "Failed to record page version"
 msgstr "Не удалось записать версию страницы"
 
@@ -5694,9 +5664,6 @@ msgstr "Фильтр проектов…"
 
 msgid "Filter workspaces…"
 msgstr "Фильтр рабочих областей…"
-
-msgid "Filter, or type a skill name to add"
-msgstr "Фильтр или имя навыка для добавления"
 
 msgid "Filters"
 msgstr "Фильтры"
@@ -7119,9 +7086,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Выведен список"
 
-msgid "Listed in the menu of each provider it runs on, in the workspace bar."
-msgstr "Показывается в меню каждого провайдера, где он работает, на панели рабочего пространства."
-
 msgid "Listening agents"
 msgstr "Агенты, получающие комментарии"
 
@@ -7164,9 +7128,6 @@ msgstr "Загружать изображения в письмах"
 
 msgid "Load more"
 msgstr "Показать ещё"
-
-msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
-msgstr "Загружаются в начале каждой сессии этой роли. Другие установленные навыки остаются доступны при необходимости."
 
 msgid "Loader"
 msgstr "Загрузчик"
@@ -7445,9 +7406,6 @@ msgstr "Markdown скопирован"
 msgid "Markdown style"
 msgstr "Стиль Markdown"
 
-msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
-msgstr "Markdown. Заменяет системный промпт Claude Code для этой роли; файлы CLAUDE.md по-прежнему загружаются."
-
 msgid "Marked as viewed"
 msgstr "Отмечено как просмотренное"
 
@@ -7521,10 +7479,6 @@ msgstr "Участники"
 msgid "Members cannot modify roles"
 msgstr "Участники не могут изменять роли"
 
-msgid "Memory"
-msgstr "Память"
-
-msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Память"
 
@@ -7835,9 +7789,6 @@ msgstr "Название и slug для URL. Оба можно изменить 
 msgid "Name for {defaultName}"
 msgstr "Название для {defaultName}"
 
-msgid "Name it, then write its persona and pick its skills on its page."
-msgstr "Дайте ему имя, затем на его странице напишите персону и выберите навыки."
-
 msgid "Name Not Resolved"
 msgstr "Имя не разрешено"
 
@@ -7904,6 +7855,9 @@ msgstr "Сеть изменилась"
 
 msgid "Never"
 msgstr "Никогда"
+
+msgid "Never allow"
+msgstr "Никогда не разрешать"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -8124,9 +8078,6 @@ msgstr "Без агента"
 
 msgid "No agent is configured on this host"
 msgstr "На этом хосте не настроен ни один агент"
-
-msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
-msgstr "В {providerLabel} не работает ни один агент. Где работает агент, выбирается на его странице в разделе Агенты."
 
 msgid "No agents match \"{q}\"."
 msgstr "Нет агентов по запросу «{q}»."
@@ -8456,9 +8407,6 @@ msgstr "Не найдено сочетаний по запросу «{searchQuer
 msgid "No sites are signed in"
 msgstr "Нет сайтов, где выполнен вход"
 
-msgid "No skills match."
-msgstr "Нет подходящих навыков."
-
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Сервер не принимает ни один SSH-ключ. Organon никогда не спрашивает пароль; добавьте ключ в ssh-agent или ~/.ssh/config."
 
@@ -8537,6 +8485,9 @@ msgstr "Рабочих областей пока нет"
 msgid "Nobody on your team has shared automations yet."
 msgstr "Никто в команде пока не поделился автоматизациями."
 
+msgid "None"
+msgstr "Нет"
+
 msgid "None of this turn's files have changes here"
 msgstr "Ни в одном из файлов этого хода здесь нет изменений"
 
@@ -8569,9 +8520,6 @@ msgstr "Не подключено · облачные рабочие облас�
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Нет подключения: у этого Mac нет адреса в <0>{range}</0>. Откройте {appName} и подключитесь."
-
-msgid "Not created yet"
-msgstr "Ещё не создан"
 
 msgid "Not found"
 msgstr "Не найдено"
@@ -8623,9 +8571,6 @@ msgstr "Вход не выполнен"
 
 msgid "not sorted"
 msgstr "без сортировки"
-
-msgid "Not supported yet: {otherProviderNames}"
-msgstr "Пока не поддерживаются: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Ещё не синхронизировано"
@@ -8729,6 +8674,9 @@ msgstr "При смене окна"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "Включено. Другой компьютер в частной сети может подключиться."
+
+msgid "One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules."
+msgstr "По одному правилу разрешений Claude в строке. Изменение действует со следующего запуска чата. Codex и Antigravity не умеют соблюдать отдельные правила, поэтому их чаты начинаются в режиме, который запрашивает ваше одобрение. OpenCode и Pi не могут запускать агента с правилами."
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "По одной команде в строке. Добавьте несколько, чтобы запустить групповой скрипт терминала."
@@ -9603,9 +9551,6 @@ msgstr "Разрешения"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "Постоянный доступ к папкам «Документы», «Загрузки», «Рабочий стол» и iCloud."
 
-msgid "Persona"
-msgstr "Персона"
-
 msgid "Personal"
 msgstr "Личное"
 
@@ -10069,9 +10014,6 @@ msgstr "Отправка…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Поставьте повторяющуюся работу на расписание или событие. Агенты работают сами, а результат приземляется в рабочую область для проверки."
-
-msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
-msgstr "Возвращает персону, навыки, память и правила разрешений, которые Organon поставляет для этой роли."
 
 msgid "px"
 msgstr "px"
@@ -10553,9 +10495,6 @@ msgstr "{removedLabel} удалён."
 msgid "Removed from the merge queue"
 msgstr "Убрано из очереди объединения"
 
-msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
-msgstr "Удаляет его у всех провайдеров на этом устройстве. Его файлы в папке Claude остаются."
-
 msgid "Removes this provider from this device only."
 msgstr "Удаляет этого провайдера только с этого устройства."
 
@@ -10731,9 +10670,6 @@ msgstr "Занято терминалом"
 
 msgid "Reset"
 msgstr "Сбросить"
-
-msgid "Reset {agentName} to default?"
-msgstr "Сбросить {agentName} к значениям по умолчанию?"
 
 msgid "reset agents"
 msgstr "сбросить агентов"
@@ -11065,20 +11001,8 @@ msgstr "Роль"
 msgid "Role changed to {newRoleName}"
 msgstr "Роль изменена на {newRoleName}"
 
-msgid "Role reset to default"
-msgstr "Роль сброшена к значениям по умолчанию"
-
-msgid "Role saved"
-msgstr "Роль сохранена"
-
 msgid "Role updated"
 msgstr "Роль обновлена"
-
-msgid "Roles"
-msgstr "Роли"
-
-msgid "Roles of {presetName}"
-msgstr "Роли {presetName}"
 
 msgid "Rotate device"
 msgstr "Повернуть устройство"
@@ -11091,6 +11015,9 @@ msgstr "Рутина не найдена"
 
 msgid "Row actions"
 msgstr "Действия со строкой"
+
+msgid "Rules"
+msgstr "Правила"
 
 msgid "Run"
 msgstr "Запустить"
@@ -11110,13 +11037,6 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Запустить снова"
-
-msgid "Run all active agents here"
-msgstr "Запустить здесь всех активных агентов"
-
-#. placeholder {0}: role.label
-msgid "Run as {0}"
-msgstr "Запустить как {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Запускайте автоматизации по активности в источниках данных и комментариях."
@@ -11207,9 +11127,6 @@ msgstr "Работает внутри приложения Organon на том �
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Запуски приземляются в рабочую область. Посмотрите diff и объедините то, что подходит."
-
-msgid "Runs on"
-msgstr "Работает в"
 
 msgid "Runs that found no host online"
 msgstr "Запуски, не нашедшие хост в сети"
@@ -13355,9 +13272,6 @@ msgstr "Эта модель недоступна"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Этот перенос остановлен. Чат всё ещё в прежней рабочей области."
 
-msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
-msgstr "Это перезапишет {agentPath} и его файл правил разрешений. Память, которую роль уже записала, сохранится."
-
 msgid "This page could not be opened"
 msgstr "Не удалось открыть эту страницу"
 
@@ -13393,12 +13307,6 @@ msgstr "Этот предпросмотр слишком велик для по�
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Этот проект всё ещё использует старый config.json. Он продолжает работать; преобразуйте его в config.toml, чтобы использовать новые разделы."
-
-msgid "This project, kept out of git (local)"
-msgstr "Этот проект, вне git (local)"
-
-msgid "This project, shared in git (project)"
-msgstr "Этот проект, общий в git (project)"
 
 msgid "This project's host is offline"
 msgstr "Хост этого проекта офлайн"
@@ -13489,6 +13397,9 @@ msgstr "Этот пользователь запускает службу хос
 
 msgid "This view hit an error"
 msgstr "В этом представлении произошла ошибка"
+
+msgid "This was changed somewhere else while you were editing. Saving replaces that change."
+msgstr "Пока вы редактировали, это изменили в другом месте. Сохранение заменит то изменение."
 
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using a merge commit."
 msgstr "Все открытые пул-реквесты до #{prNumber} будут атомарно объединены в {base} с помощью коммита слияния."
@@ -14502,11 +14413,11 @@ msgstr "Что должна показывать страница?"
 msgid "What should we build next?"
 msgstr "Что будем делать дальше?"
 
-msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
-msgstr "То, чему научилась роль, сохраняется между сессиями. Память local и project хранится в папке .claude каждого проекта."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Того, к чему они были написаны, больше нет на странице, поэтому у них нет метки."
+
+msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
+msgstr "Что сообщается этому агенту в начале каждого чата. Изменение действует со следующего запуска чата. OpenCode и Pi это не читают."
 
 msgid "What would you like to know?"
 msgstr "Что вы хотите узнать?"

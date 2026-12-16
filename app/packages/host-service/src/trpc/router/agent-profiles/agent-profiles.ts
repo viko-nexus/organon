@@ -31,7 +31,17 @@ const backupModelsSchema = z
 	})
 	.nullable();
 
-// OpenBot's limits: name 80, title 120, description 2,000.
+const rule = z
+	.string()
+	.max(500)
+	.refine((text) => text.trim().length > 0);
+
+/** Claude Code permission rules: what the agent asks for first, and what it may never do. */
+const rulesSchema = z
+	.object({ ask: z.array(rule).max(100), deny: z.array(rule).max(100) })
+	.nullable();
+
+// OpenBot's limits: name 80, title 120, description 2,000, instructions 32,000.
 const profileFields = {
 	name: z
 		.string()
@@ -39,6 +49,8 @@ const profileFields = {
 		.refine((name) => name.trim().length > 0),
 	title: z.string().max(120),
 	description: z.string().max(2_000),
+	instructions: z.string().max(32_000),
+	rules: rulesSchema,
 	provider: reference.nullable(),
 	model: reference.nullable(),
 	reasoningEffort: reference.nullable(),
@@ -53,6 +65,8 @@ export interface AgentProfile {
 	name: string;
 	title: string;
 	description: string;
+	instructions: string;
+	rules: z.infer<typeof rulesSchema>;
 	provider: string | null;
 	model: string | null;
 	reasoningEffort: string | null;

@@ -33,9 +33,7 @@ export function createDefaultV2TerminalPresetRows({
 	return DEFAULT_V2_TERMINAL_PRESET_IDS.flatMap((presetId) => {
 		const agent = agents.find(
 			(candidate) =>
-				candidate.presetId === presetId &&
-				!candidate.parentId &&
-				candidate.command.trim().length > 0,
+				candidate.presetId === presetId && candidate.command.trim().length > 0,
 		);
 		const preset = getPresetById(presetId);
 		if (!agent || !preset) return [];

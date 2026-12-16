@@ -241,6 +241,9 @@ export function ChatPane({
 								...(model ? { chatModelId: model.id } : {}),
 								...(modeId ? { chatModeId: modeId } : {}),
 								...(handoffPrompt ? { pendingPrompt: handoffPrompt } : {}),
+								...(latest.current.agentProfileId
+									? { agentProfileId: latest.current.agentProfileId }
+									: {}),
 							} satisfies ChatPaneData,
 						},
 					],
@@ -270,9 +273,6 @@ export function ChatPane({
 						...(chatModelId ? { chatModelId } : {}),
 						...(chatEffortId ? { chatEffortId } : {}),
 						...(chatModeId ? { chatModeId } : {}),
-						...(latest.current.agentProfileId
-							? { agentProfileId: latest.current.agentProfileId }
-							: {}),
 						pendingPrompt: prompt,
 					}),
 				);

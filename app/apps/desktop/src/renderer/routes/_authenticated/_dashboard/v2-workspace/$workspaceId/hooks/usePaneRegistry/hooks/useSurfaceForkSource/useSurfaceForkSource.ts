@@ -2,6 +2,7 @@ import { acpHarnessForPreset } from "@organon/chat/core";
 import { useTerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { useAgentProfiles } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import type { ChatPaneData, TerminalPaneData } from "../../../../types";
 import type { SurfaceForkSource } from "../useSurfaceFork";
 
@@ -19,10 +20,14 @@ export function useSurfaceForkSource(
 	const binding = useTerminalAgentBinding(workspaceId, pane.data.terminalId);
 	const hostUrl = useWorkspaceHostUrl(workspaceId);
 	const { data: configs = [] } = useV2AgentConfigs(hostUrl);
+	const { data: profiles } = useAgentProfiles(hostUrl).list;
 
 	if (pane.kind === "chat") {
-		const { agent } = pane.data;
+		const { agent, agentProfileId } = pane.data;
 		if (!agent?.sessionId) return null;
+		// A terminal would run the chat without its agent's rules.
+		const profile = profiles?.agents.find(({ id }) => id === agentProfileId);
+		if (agentProfileId && (!profiles || profile?.rules)) return null;
 		const forks = (entry: (typeof configs)[number]) =>
 			entry.presetId === agent.id && !!entry.forkArgs?.length;
 		const config =

@@ -16,6 +16,10 @@ pub(super) const DEFAULT_ID: &str = "default";
 const NAME_MAX: usize = 80;
 const TITLE_MAX: usize = 120;
 const DESCRIPTION_MAX: usize = 2_000;
+const INSTRUCTIONS_MAX: usize = 32_000;
+/// Ours: OpenBot has no rules.
+const RULES_MAX: usize = 100;
+const RULE_MAX: usize = 500;
 const BACKUP_MAX: usize = 8;
 const REF_MAX: usize = 200;
 
@@ -83,9 +87,111 @@ fn backup_models(value: &Value) -> Option<Value> {
     Some(json!({ "automatic": automatic, "order": entries }))
 }
 
+/// What an agent must ask for first and what it may never do, as Claude Code permission rules
+/// (`Bash(gh pr merge *)`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Rules {
+    pub(crate) ask: Vec<String>,
+    pub(crate) deny: Vec<String>,
+}
+
+impl Rules {
+    fn parse(value: &Value) -> Option<Self> {
+        let list = |key: &str| -> Option<Vec<String>> {
+            let rules = value.get(key)?.as_array()?;
+            (rules.len() <= RULES_MAX).then_some(())?;
+            rules
+                .iter()
+                .map(|rule| {
+                    let rule = rule.as_str()?;
+                    let fits = rule.encode_utf16().count() <= RULE_MAX;
+                    (fits && !crate::js::trim(rule).is_empty()).then(|| rule.to_owned())
+                })
+                .collect()
+        };
+        Some(Self {
+            ask: list("ask")?,
+            deny: list("deny")?,
+        })
+    }
+
+    pub(super) fn json(&self) -> Value {
+        json!({ "ask": self.ask, "deny": self.deny })
+    }
+
+    /// Claude Code's `permissions`. The `rtk` hook rewrites `gh pr merge` to `rtk gh pr merge`
+    /// before the rules are matched, and `rtk bypass gh pr merge` runs it as it is, so each command
+    /// rule is given in those forms too.
+    pub(crate) fn claude_permissions(&self) -> Value {
+        let all = |rules: &[String]| -> Vec<String> {
+            rules
+                .iter()
+                .flat_map(|rule| {
+                    let command = rule
+                        .strip_prefix("Bash(")
+                        .filter(|command| !command.starts_with(['*', ')']));
+                    let wrapped = command.into_iter().flat_map(|command| {
+                        [
+                            format!("Bash(rtk {command}"),
+                            format!("Bash(rtk * {command}"),
+                        ]
+                    });
+                    std::iter::once(rule.clone()).chain(wrapped)
+                })
+                .collect()
+        };
+        json!({ "ask": all(&self.ask), "deny": all(&self.deny) })
+    }
+}
+
+/// `null` for an agent without rules, which an empty pair of lists also means.
+fn rules(value: &Value) -> Option<Value> {
+    if value.is_null() {
+        return Some(Value::Null);
+    }
+    let rules = Rules::parse(value)?;
+    Some(if rules == Rules::default() {
+        Value::Null
+    } else {
+        rules.json()
+    })
+}
+
+/// What an agent brings to its chats: its instructions, and its rules when it has any.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Briefing {
+    pub(crate) instructions: String,
+    pub(crate) rules: Option<Rules>,
+}
+
+/// The briefing of the agent a chat runs as; none for a chat without one, or one since deleted.
+/// An agent that cannot be read is an error: its chat must not start without its rules.
+pub(crate) fn briefing(conn: &Connection, id: Option<&str>) -> anyhow::Result<Briefing> {
+    let Some(id) = id else {
+        return Ok(Briefing::default());
+    };
+    let agent = match read(conn, id)? {
+        Read::Missing => return Ok(Briefing::default()),
+        Read::Broken => anyhow::bail!("The stored profile of agent {id} cannot be read"),
+        Read::Found(agent) => agent,
+    };
+    let rules = match &agent["rules"] {
+        Value::Null => None,
+        stored => Some(
+            Rules::parse(stored)
+                .ok_or_else(|| anyhow::anyhow!("The rules of agent {id} cannot be read"))?,
+        ),
+    };
+    let instructions = agent["instructions"].as_str().unwrap_or_default();
+    Ok(Briefing {
+        instructions: crate::js::trim(instructions).to_owned(),
+        rules: rules.filter(|rules| *rules != Rules::default()),
+    })
+}
+
 /// The profile fields present in `input`, checked as the zod schema does; unknown keys are
 /// dropped as zod drops them. `None` when one field is refused.
-fn fields(input: &Map<String, Value>) -> Option<Map<String, Value>> {
+pub(super) fn fields(input: &Map<String, Value>) -> Option<Map<String, Value>> {
     let mut out = Map::new();
     for (key, value) in input {
         let checked = match key.as_str() {
@@ -95,6 +201,8 @@ fn fields(input: &Map<String, Value>) -> Option<Map<String, Value>> {
             "description" => text(value, DESCRIPTION_MAX),
             "provider" | "model" | "reasoningEffort" | "providerAccountId" => reference(value),
             "backupModels" => backup_models(value),
+            "instructions" => text(value, INSTRUCTIONS_MAX),
+            "rules" => rules(value),
             "access" => value
                 .as_str()
                 .filter(|s| matches!(*s, "full" | "workspace"))
@@ -113,6 +221,7 @@ fn fields(input: &Map<String, Value>) -> Option<Map<String, Value>> {
 fn blank(id: &str, name: &str, now: i64) -> Map<String, Value> {
     json!({
         "id": id, "name": name, "title": "", "description": "",
+        "instructions": "", "rules": null,
         "provider": null, "model": null, "reasoningEffort": null, "providerAccountId": null,
         "backupModels": null, "access": "full", "busyMessageMode": "steer",
         "createdAt": now, "updatedAt": now,
@@ -136,7 +245,10 @@ enum Read {
 
 fn parse(id: &str, text: &str) -> Read {
     match serde_json::from_str::<Value>(text) {
-        Ok(Value::Object(map)) if map.get("id").and_then(Value::as_str) == Some(id) => {
+        Ok(Value::Object(mut map)) if map.get("id").and_then(Value::as_str) == Some(id) => {
+            // Agents saved before these fields were.
+            map.entry("instructions").or_insert_with(|| json!(""));
+            map.entry("rules").or_insert(Value::Null);
             Read::Found(map)
         }
         _ => Read::Broken,
@@ -180,7 +292,7 @@ fn write(
 
 /// Every agent, the default first, then in list order; rows whose `agent_json` cannot be read
 /// are named in `broken`, never rewritten.
-fn list_all(conn: &Connection) -> rusqlite::Result<Value> {
+pub(super) fn list_all(conn: &Connection) -> rusqlite::Result<Value> {
     let mut statement = conn.prepare(
         "select agent_id, agent_json from agent_profiles order by agent_id != 'default', sort_order, agent_id",
     )?;
@@ -225,7 +337,7 @@ pub(crate) fn backup_order(
     Ok(of(DEFAULT_ID)?.filter(named).map(|models| (models, false)))
 }
 
-enum Outcome {
+pub(super) enum Outcome {
     Value(Value),
     Refused(&'static str, String),
 }
@@ -237,7 +349,11 @@ fn broken(id: &str) -> Outcome {
     )
 }
 
-fn create(conn: &Connection, fields: Map<String, Value>, now: i64) -> rusqlite::Result<Outcome> {
+pub(super) fn create(
+    conn: &Connection,
+    fields: Map<String, Value>,
+    now: i64,
+) -> rusqlite::Result<Outcome> {
     let name = fields
         .get("name")
         .and_then(Value::as_str)
@@ -258,7 +374,7 @@ fn create(conn: &Connection, fields: Map<String, Value>, now: i64) -> rusqlite::
     Ok(Outcome::Value(Value::Object(agent)))
 }
 
-fn update(
+pub(super) fn update(
     conn: &Connection,
     id: &str,
     patch: Map<String, Value>,
@@ -283,8 +399,8 @@ fn delete(conn: &Connection, id: &str) -> rusqlite::Result<Outcome> {
             "The default agent cannot be deleted".into(),
         ));
     }
-    // shortcut: only the row goes; once instructions and skills live in ~/.organon/agents/<id>
-    // (phase 19 steps 7 and 9), delete removes that folder too.
+    // shortcut: only the row goes; once skills live in ~/.organon/agents/<id> (phase 19 step 9),
+    // delete removes that folder too.
     match conn.execute("delete from agent_profiles where agent_id = ?1", [id])? {
         0 => Ok(Outcome::Refused("NOT_FOUND", format!("No agent {id}"))),
         _ => Ok(Outcome::Value(json!({ "id": id }))),
@@ -507,6 +623,57 @@ mod tests {
         assert!(check(json!({ "backupModels": { "automatic": false, "order": nine } })).is_none());
         assert!(check(json!({ "access": "root" })).is_none());
         assert!(!is_id("../x"));
+    }
+
+    #[test]
+    fn an_agent_briefs_its_chats_with_its_instructions_and_rules() {
+        let conn = db();
+        let rules = json!({
+            "ask": ["Bash(gh pr merge *)", "Bash(*deploy*)", "mcp__vps__execute"],
+            "deny": ["Edit(./**)"],
+        });
+        let made = value(create(
+            &conn,
+            fields_of(json!({ "name": "Deployer", "instructions": " Ship it. ", "rules": rules })),
+            1,
+        ));
+        assert_eq!(made["rules"], rules);
+        let id = made["id"].as_str().expect("id");
+        let told = briefing(&conn, Some(id)).expect("briefing");
+        assert_eq!(told.instructions, "Ship it.");
+        assert_eq!(
+            told.rules.expect("rules").claude_permissions(),
+            json!({
+                "ask": ["Bash(gh pr merge *)", "Bash(rtk gh pr merge *)", "Bash(rtk * gh pr merge *)", "Bash(*deploy*)", "mcp__vps__execute"],
+                "deny": ["Edit(./**)"],
+            })
+        );
+        let emptied = value(update(
+            &conn,
+            id,
+            fields_of(json!({ "rules": { "ask": [], "deny": [] } })),
+            2,
+        ));
+        assert_eq!(emptied["rules"], Value::Null);
+
+        for id in [None, Some("gone")] {
+            assert_eq!(briefing(&conn, id).expect("none"), Briefing::default());
+        }
+        // Saved before these fields were; and rules damaged by hand, which must stop the chat.
+        conn.execute_batch(
+            r#"insert into agent_profiles values ('old', 8, '{"id":"old","name":"Old"}', 1);
+               insert into agent_profiles values ('bad', 9, '{"id":"bad","name":"Bad","rules":{"ask":"all"}}', 1);"#,
+        )
+        .expect("insert");
+        assert_eq!(
+            briefing(&conn, Some("old")).expect("old"),
+            Briefing::default()
+        );
+        assert!(briefing(&conn, Some("bad")).is_err());
+        let check = |v: Value| fields(v.as_object().expect("object"));
+        assert!(check(json!({ "instructions": "x".repeat(32_001) })).is_none());
+        assert!(check(json!({ "rules": { "ask": [" "], "deny": [] } })).is_none());
+        assert!(check(json!({ "rules": { "ask": [] } })).is_none());
     }
 
     #[test]

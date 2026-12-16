@@ -430,10 +430,11 @@ impl NativeChat {
         logins: &[Login],
     ) -> Result<Vec<Target>> {
         let (db, agent) = (self.db.clone(), like.agent_profile_id.clone());
-        let (order, configs): (_, Vec<_>) = tokio::task::spawn_blocking(move || {
+        let (order, configs, rules): (_, Vec<_>, _) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let order = agent_profiles::backup_order(&host, agent.as_deref())?;
-            Ok::<_, anyhow::Error>((order, agent_configs::chat_providers(&host)?))
+            let rules = agent_profiles::briefing(&host, agent.as_deref())?.rules;
+            Ok::<_, anyhow::Error>((order, agent_configs::chat_providers(&host)?, rules))
         })
         .await??;
         let Some((models, own)) = order.filter(|(models, _)| models["automatic"] == true) else {
@@ -453,6 +454,12 @@ impl NativeChat {
                 !tried.iter().any(|tried| same(tried, &backup.key)) && !self.held(&backup.key)
             })
             .filter_map(|backup| self.target(backup, like, home, &tried, configs.as_slice()))
+            // An agent with rules does not run where they cannot be kept.
+            .filter(|target| {
+                rules.is_none()
+                    || profile(&target.start.harness)
+                        .is_some_and(|profile| !matches!(profile.rules, super::RulesBy::None))
+            })
             .collect())
     }
 

@@ -2072,3 +2072,27 @@ Turning on a switch, such as D-102's, is a separate decision. Cleanup never take
 data, unpushed work, or LM Studio and its models.
 
 Evidence: owner instruction in chat on 2026-12-16.
+
+## D-104 · 2026-12-16 · An agent's rules hold in every chat, or the chat does not start
+
+An agent's rules (D-98) are Claude Code permission rules in two lists: ask first, and never allow.
+
+- **Claude** (9Router too) gets them as session settings. They hold in every permission mode,
+  Full access included (Claude Code 2.1.326).
+- **Each `Bash(X)` rule is also given as `Bash(rtk X)` and `Bash(rtk * X)`.** The owner's global `rtk` hook rewrites
+  commands before Claude matches the rules, so the plain rule alone let `gh pr merge` through.
+- **Codex and Antigravity** have no such rules. An agent that has any starts there in the mode that
+  asks the owner, and the chat fails to start when that mode is refused. On Codex that mode is
+  `read-only`, shown as "Ask for approval": `workspace-write` edits files without asking.
+- **OpenCode and Pi** have neither, so they do not run an agent with rules, and its backup models
+  pass them over.
+- **The rules stay with the chat** when it is opened again, restarted, forked, or moved to another
+  provider. Such a chat does not open in a terminal, which would run it without them.
+- The owner can still change the mode of an open chat by hand; on Claude the rules hold after that
+  too, on Codex and Antigravity the chosen mode counts.
+- Deleting an agent deletes its rules: its open chats go on without them from their next start.
+- Known limit: `rtk` runs some commands under another name (`cat .env` becomes `rtk read .env`), so a
+  rule on `cat` does not match there. A rule on the file, `Read(.env)`, covers Claude's own tool only.
+
+Evidence: live runs on 2026-12-16 ([phase 4 finding](../plan/phase-04-role-agents.md#finding-2026-12-16-ask-rules-hold-in-every-mode-unless-a-hook-rewrites-the-command))
+and [#351](https://github.com/viko-nexus/organon/pull/351).
