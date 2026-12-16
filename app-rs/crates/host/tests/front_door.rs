@@ -5224,6 +5224,66 @@ async fn real_claude_replies_when_its_background_work_ends() {
     call("closeSession", json!({"sessionId":id})).await;
 }
 
+/// A conversation Claude has on this Mac, opened without a prompt, so it costs no quota: the
+/// folder it ran in and its ID.
+#[tokio::test]
+#[ignore = "live test: requires TEST_IMPORT_CWD, TEST_IMPORT_SESSION, TEST_TRANSLATOR_NODE and TEST_TRANSLATOR_MODULES"]
+async fn real_claude_opens_a_conversation_from_outside() {
+    use organon_next_host::front_door::router_with_native_agents;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = std::env::var("TEST_IMPORT_CWD").unwrap();
+    register_chat_workspace(&db, std::path::Path::new(&cwd));
+    let original = spawn(
+        Router::new()
+            .fallback(|| async { axum::Json(json!({"result":{"data":{"released":true}}})) }),
+    )
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_agents(
+        door,
+        vec![translated("claude")],
+        None,
+    ))
+    .await;
+    let session = std::env::var("TEST_IMPORT_SESSION").unwrap();
+    let response = reqwest::Client::new()
+        .post(format!("http://{host}/next/chats/create"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(
+            json!({"harness":"claude-acp","workspaceId":"fixture",
+                "commandId":"00000001-1234-4234-8234-123456789abc",
+                "resume":{"harnessSessionId":session}})
+            .to_string(),
+        )
+        .send()
+        .await
+        .unwrap();
+    let body = response.text().await.unwrap();
+    assert!(body.contains("rust:"), "{body}");
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events: Vec<Value> = chat
+        .prepare("select event_json from chat_journal order by seq")
+        .unwrap()
+        .query_map([], |row| row.get::<_, String>(0))
+        .unwrap()
+        .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+        .collect();
+    for event in &events {
+        let text: String = event.to_string().chars().take(220).collect();
+        println!("{text}");
+    }
+    for kind in ["user_message", "agent_message"] {
+        assert!(events.iter().any(|e| e["item"]["kind"] == kind), "{kind}");
+    }
+}
+
 fn translated(preset: &str) -> organon_next_host::NativeAgent {
     let path = |key: &str| {
         std::path::PathBuf::from(std::env::var_os(key).unwrap_or_else(|| panic!("set {key}")))
