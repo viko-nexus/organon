@@ -1634,10 +1634,10 @@ while read -r line; do
       case "$text" in
         taken) compaction in_progress; reply "$id" '{"outcome":"injected"}'; say two
           (while [ ! -e compacted ]; do sleep 0.02; done; echo compacted >> child-log; compaction completed) & ;;
-        own) reply "$turn" '{"stopReason":"end_turn"}'; reply "$id" '{"outcome":"startedNewTurn"}'; say own ;;
+        own) reply "$turn" '{"stopReason":"end_turn"}'; reply "$id" '{"outcome":"startedNewTurn"}'; own=1 ;;
         *) while [ ! -e "$text" ]; do sleep 0.02; done; reply "$id" '{"outcome":"promptRequired"}' ;;
       esac ;;
-    *'"method":"session/cancel"'*) echo cancel >> child-log; reply "$turn" '{"stopReason":"cancelled"}' ;;
+    *'"method":"session/cancel"'*) echo cancel >> child-log; reply "$turn" '{"stopReason":"cancelled"}'; [ -z "$own" ] || say own ;;
     *'"method":"session/prompt"'*) echo "prompt $text" >> child-log
       case "$text" in first|again) turn=$id; say one ;; *) reply "$id" '{"stopReason":"end_turn"}' ;; esac ;;
   esac

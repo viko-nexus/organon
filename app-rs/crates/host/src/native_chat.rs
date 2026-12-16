@@ -356,7 +356,7 @@ const LOAD: Duration = Duration::from_secs(120);
 /// How long a stopped turn may still run.
 const CANCELLED: Duration = Duration::from_secs(5);
 /// A stopped agent that says nothing for this long has nothing more to say.
-const QUIET: Duration = Duration::from_millis(200);
+const QUIET: Duration = Duration::from_millis(500);
 const MAX_TEXT: usize = 1024 * 1024;
 /// An ACP agent this router may start, and how: Node's `ACP_HARNESSES` entry for its harness.
 #[derive(Clone, Debug)]
