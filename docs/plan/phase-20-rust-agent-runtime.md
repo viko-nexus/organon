@@ -370,13 +370,27 @@ mid-turn.
        host-service's own `createChatAgentBridge` turns them into the same status, notification and
        account its chats get. Lists refresh on a new title or state. Not yet: the port hints it
        reads from streamed text.
-     - [ ] Before turning the switch on: the memory review follows Rust chats. It counts user turns
-       from Node's journal writes
-       ([runner.ts](https://github.com/viko-nexus/organon/blob/c28b65d5c3c7269798122a11dc53005bf77520ee/app/packages/host-service/src/memory/runner.ts#L150-L262)),
-       so a Rust chat reads the memory but never adds to it. Found 2026-12-16.
+     - [x] Install and verify the build with the sidebar status, 2026-12-16 07:39 WITA
+       ([#340](https://github.com/viko-nexus/organon/pull/340) merge `8362acb8aa`, switch off).
+       Signature, both bundle hashes, the desktop API, the chat read and the profile migration
+       passed. The installed UI was not checked. Rollback bundle:
+       `~/.organon/install-340/Organon-prev.app`.
+     - [x] The memory review follows Rust chats, 2026-12-16 ([#341](https://github.com/viko-nexus/organon/pull/341)). The Rust host counts delivered
+       prompts and, on every tenth, asks host-service over the front-door bridge to review the
+       chat. host-service's own reviewer reads it and updates the memory, one review at a time
+       as before; the Rust host writes the count-only notice in the chat.
      - [ ] Before turning the switch on: a live subscription-login Antigravity check through
-       the native routes (weekly quota resets 2026-12-19T04:32:58Z), with a resume after a
-       restart, which step 6 adds.
+       the native routes, with a resume after a restart
+       (`real_antigravity_remembers_its_conversation_after_a_restart`). Partly done 2026-12-16
+       ([#341](https://github.com/viko-nexus/organon/pull/341)): sign-in, `session/new`, the model pick and `session/load` in a new process work on
+       the subscription. A real answer waits for the weekly quota (2026-12-19T04:32:58Z).
+       - Found: "Authentication required" came from our own API-key smoke runs. `agy acp` keeps the
+         last method in `~/.gemini/antigravity-cli/cache/acp-auth-state.json`, so after a key run
+         every client without the key is refused, Node's chats too. ACP `authenticate` with
+         `oauth-personal` selected the account again without a browser. Do this after a key run.
+       - Found and fixed: a prompt the quota refuses ends as a finished turn whose text is the
+         notice. The Rust host now fails it as a usage limit with its reset time, so the queue
+         waits. Node still shows it as an answer.
    - **Gemini CLI — deferred, not a blocker for the other providers.** The spike's `session/new`
      was rejected for the available account. Keep existing routing for this CLI. Reopen its
      native cutover only with a supported account; this is not the Antigravity Gemini API-key path.
@@ -431,9 +445,8 @@ mid-turn.
    - [x] Resume verified live for OpenCode 1.19.6, 2026-12-16: after a restart the agent named the
      code word from the turn before (`real_opencode_remembers_its_conversation_after_a_restart`,
      15 s, free model, scratch home).
-   - [ ] Resume verified live for Antigravity. `agy` 1.5.31 advertises `loadSession`, but on
-     2026-12-16 `session/new` from a shell answered "Authentication required", so nothing past
-     `initialize` was checked. Run it with the subscription check before the switch goes on.
+   - [ ] Resume verified live for Antigravity. `session/load` in a new process opens the session
+     (`agy` 1.5.31, 2026-12-16, [#341](https://github.com/viko-nexus/organon/pull/341)); that the agent still knows the conversation waits for quota.
    - [x] Attachments, 2026-12-16 ([#337](https://github.com/viko-nexus/organon/pull/337)). A prompt may carry hidden text, images (inline
      when the agent takes them and they fit an ACP frame, else as a link) and other files (as
      links), read from this host's store. One that cannot be read is named in a notice.

@@ -67,6 +67,8 @@ struct Prompts {
     limit: Option<Value>,
     /// `sessionUsage`, kept between turns: an agent does not report it in each one.
     context: serde_json::Map<String, Value>,
+    /// The agent states a spent quota in its reply (`usage_limit::quota_notice`).
+    quota_notices: bool,
 }
 
 /// Node keeps no limit; this bounds what one chat holds in memory.
@@ -972,8 +974,9 @@ impl NativeChat {
         agent_id: String,
         workspace: String,
         launched: Launched,
-        prompts: Prompts,
+        mut prompts: Prompts,
     ) -> Value {
+        prompts.quota_notices = launched.harness == "agy-acp";
         let result = json!({"sessionId":session.id,"epoch":session.epoch});
         let (send, recv) = mpsc::channel(16);
         let commands = send.downgrade();
@@ -2541,6 +2544,8 @@ async fn drive_turn(
         model: None,
         context: prompts.context.clone(),
         says_limit: false,
+        quota: None,
+        quota_notices: prompts.quota_notices,
     };
     acp.begin_turn_stderr();
     let request = acp.request(
@@ -2584,8 +2589,7 @@ async fn drive_turn(
                             notice = Some("The agent declined to continue.".to_owned());
                         }
                         usage = stream.usage(&v);
-                        let refused = crate::usage_limit::quota_notice(&stream.reply, now())
-                            .filter(|_| !stopped && stream.kind == "agent_message");
+                        let refused = stream.quota_notice().filter(|_| !stopped);
                         if let Some((words, limit)) = refused {
                             stream.refused = Some(limit);
                             Err(anyhow::anyhow!(words))
@@ -2706,7 +2710,9 @@ async fn drive_turn(
             if limit.is_some() {
                 failure.kind = "usage_limit";
             }
-            usage = stream.usage(&Value::Null);
+            if usage.is_empty() {
+                usage = stream.usage(&Value::Null);
+            }
             TextTurnOutcome::Failed(failure)
         }
     };
@@ -2786,6 +2792,9 @@ struct TurnStream<'a> {
     context: serde_json::Map<String, Value>,
     /// A reply states a usage limit, as Codex does before it fails the turn.
     says_limit: bool,
+    /// The quota notice the last closed reply segment ended in, when the agent states one so.
+    quota: Option<(String, serde_json::Map<String, Value>)>,
+    quota_notices: bool,
 }
 
 impl TurnStream<'_> {
@@ -2800,6 +2809,9 @@ impl TurnStream<'_> {
     /// Ends the open segment, as Node's `flush`: the next text, tool, plan or notice follows it.
     async fn close(&mut self) -> Result<()> {
         if self.open {
+            if self.kind == "agent_message" {
+                self.quota = self.quota_notice();
+            }
             self.says_limit |=
                 self.kind == "agent_message" && crate::usage_limit::is_limit_message(&self.reply);
             let closed = json!({"id":self.reply_id(),"kind":self.kind,"text":self.reply,"startedAtMs":self.started,"completedAtMs":now()});
@@ -2841,6 +2853,18 @@ impl TurnStream<'_> {
         self.reply.push_str(text);
         let _ = self.events.send(json!({"v":1,"sessionId":self.session.id,"ts":now(),"delta":{"type":"text","itemId":self.reply_id(),"append":text}}));
         Ok(())
+    }
+
+    /// The quota notice the agent's last text ends in: the open segment, else the one before it.
+    fn quota_notice(&self) -> Option<(String, serde_json::Map<String, Value>)> {
+        if !self.quota_notices {
+            return None;
+        }
+        if self.open && self.kind == "agent_message" {
+            crate::usage_limit::quota_notice(&self.reply, now())
+        } else {
+            self.quota.clone()
+        }
     }
 
     /// `recordSessionUsage`.

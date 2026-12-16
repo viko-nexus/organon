@@ -3925,7 +3925,8 @@ while read -r line; do
     *broken*) fail 'fetch failed' ;;
     *declined*) reply '{"stopReason":"refusal"}' ;;
     *agyquota*) update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"\n⚠ Individual quota reached. Please upgrade. Resets in 74h27m26s.\n"}}'
-      reply '{"stopReason":"end_turn"}' ;;
+      update '{"sessionUpdate":"tool_call","toolCallId":"late","title":"Build","status":"failed"}'
+      reply '{"stopReason":"end_turn","usage":{"inputTokens":7,"outputTokens":1}}' ;;
     *limited*) update '{"sessionUpdate":"usage_update","used":50,"size":200,"cost":{"amount":0.5,"currency":"USD"},"_meta":{"_claude/model":"opus","_claude/rateLimit":{"status":"rejected","resetsAt":1000,"rateLimitType":"five_hour"}}}'
       sleep 0.3; fail 'refused' ;;
     *'"method":"session/prompt"'*)
@@ -4168,6 +4169,7 @@ done
             .starts_with("Individual quota")
     );
     assert!(state()["usageLimit"]["resetsAtMs"].is_i64());
+    assert_eq!(turns("failed")[4]["usage"]["inputTokens"], 7);
     call("closeSession", json!({"sessionId":id})).await;
     wait!(
         reported
