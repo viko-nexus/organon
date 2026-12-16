@@ -61,14 +61,22 @@ async fn found(ctx: &Ctx, call: &Call, live: Option<LiveSessions>) -> Result<Val
     data.await.ok_or(Answer::Original)
 }
 
+/// Gives a resume its command ID here: when Rust hands the chat back, host-service asks with the
+/// same one, and the agent is not started a second time.
+pub(crate) fn name_resume(call: &mut Call) {
+    if call.path == "sessions.resume"
+        && let Some(Value::Object(input)) = call.input.as_mut().and_then(|i| i.get_mut("json"))
+        && !input.contains_key("commandId")
+        && let Some(id) = crate::js::random_uuid()
+    {
+        input.insert("commandId".into(), json!(id));
+    }
+}
+
 /// Opens a stopped chat again, on the agent configuration it ran under when that still runs its
 /// CLI. Node answers for an agent this host does not run.
 async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer> {
-    let input = object(call).ok_or(Answer::Original)?;
-    let command = match input.get("commandId") {
-        None => crate::js::random_uuid(),
-        Some(id) => id.as_str().filter(|id| is_uuid(id)).map(str::to_owned),
-    };
+    let command = named(call, "commandId").filter(|id| is_uuid(id));
     let command = command.ok_or(Answer::Original)?;
     let chat = require_chat(ctx, call).await?;
     let (Some(live), Some(native), Some(preset)) = (

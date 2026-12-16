@@ -4969,12 +4969,13 @@ async fn host_service_creates_start_here() {
 #[tokio::test]
 async fn the_cli_opens_a_stopped_chat_again_here() {
     use organon_next_host::front_door::router_with_native_chat;
+    use std::sync::{Arc, Mutex};
     const WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
-    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    std::fs::write(cwd.join("load-mode"), "broken").unwrap();
     register_chat_workspace(&db, &cwd);
     let host_db = rusqlite::Connection::open(&db).unwrap();
     host_db
@@ -4988,18 +4989,29 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
         .unwrap();
     let chat_db = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
     chat_db
-        .execute(
+        .execute_batch(&format!(
             "insert into chat_sessions_local
-                (session_id, scope_id, harness, harness_session_id, epoch, status, updated_at)
-             values ('node-pi', ?1, 'pi-acp', 'pi', 'e', 'dead', 1)",
-            [WORK],
-        )
+                (session_id, scope_id, harness, harness_session_id, agent_config_id, epoch, status, updated_at)
+             values ('node-pi', '{WORK}', 'pi-acp', 'pi', null, 'e', 'dead', 1),
+                ('node-agy', '{WORK}', 'agy-acp', 'native', 'agy-work', 'e', 'idle', 1)"
+        ))
         .unwrap();
+    let handed_back = Arc::new(Mutex::new(Value::Null));
+    let hears = handed_back.clone();
+    let released = || async { axum::Json(json!({"result":{"data":{"released":true}}})) };
     let original = spawn(
         Router::new()
             .route(
                 "/front-door/chat-live",
                 axum::routing::get(|| async { axum::Json(json!({"node-pi":"t-9"})) }),
+            )
+            .route("/front-door/chat-release", axum::routing::post(released))
+            .route(
+                "/trpc/sessions.resume",
+                axum::routing::post(move |body: String| {
+                    *hears.lock().unwrap() = serde_json::from_str(&body).unwrap();
+                    async { (StatusCode::IM_A_TEAPOT, "node") }
+                }),
             )
             .fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") }),
     )
@@ -5041,14 +5053,34 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
         assert_eq!(status, StatusCode::OK, "{body}");
     };
 
-    let create = json!({"harness":"agy-acp","workspaceId":WORK,"terminalId":"t-1",
-        "agentConfigId":"agy-work","commandId":"00000001-1234-4234-8234-123456789abc"});
-    let (status, body) = post("/next/chats/create", create).await;
-    assert_eq!(status, StatusCode::OK, "{body}");
-    let first = serde_json::from_str::<Value>(&body).unwrap()["sessionId"].clone();
+    // One Node made, which fails to open: Node gets it, and asks here with the same command ID.
+    let node_chat = json!("node-agy");
+    let input = json!({"json":{"workspaceId":WORK,"sessionId":node_chat}});
+    let (_, body) = post("/trpc/sessions.resume", input).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    let command = handed_back.lock().unwrap()["0"]["json"]["commandId"].clone();
+    let starts = || {
+        let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
+        log.matches("\"initialize\"").count()
+    };
+    let tried = starts();
+    let asks = json!({"harness":"agy-acp","workspaceId":WORK,"terminalId":"t-1",
+        "agentConfigId":"agy-work","commandId":command,"resume":{"harnessSessionId":"native"}});
+    assert_eq!(
+        post("/next/chats/create", asks).await,
+        (StatusCode::OK, "null".into())
+    );
+    assert_eq!((tried, starts()), (1, 1), "one try");
+
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    let opened = resume(&node_chat).await;
+    let first = opened["sessionId"].clone();
+    assert!(first.as_str().unwrap().starts_with("rust:"), "{opened}");
+    assert_eq!(opened["label"], "Work");
+    let terminal = &opened["terminalId"];
     assert_eq!(
         resume(&first).await,
-        json!({"kind":"chat","sessionId":first,"terminalId":"t-1","label":"agy"}),
+        json!({"kind":"chat","sessionId":first,"terminalId":terminal,"label":"agy"}),
         "it runs"
     );
 
@@ -5056,7 +5088,7 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
     let again = resume(&first).await;
     let id = again["sessionId"].clone();
     assert!(id.as_str().unwrap().starts_with("rust:"), "{again}");
-    assert_ne!(again["terminalId"], "t-1", "{again}");
+    assert_ne!(&again["terminalId"], terminal, "{again}");
     assert_eq!(
         (&again["label"], again.get("notice")),
         (&json!("Work"), None),

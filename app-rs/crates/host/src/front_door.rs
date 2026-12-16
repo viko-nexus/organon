@@ -851,7 +851,8 @@ struct Turn {
 
 impl Turn {
     /// Answers one call in Rust, or hands it to the original, and waits until it is written.
-    async fn answer(&self, index: usize, call: Call, procedure: procedures::Procedure) {
+    async fn answer(&self, index: usize, mut call: Call, procedure: procedures::Procedure) {
+        procedures::sessions::name_resume(&mut call);
         let path = call.path.clone();
         // A panic in a procedure must still settle its call.
         let answer = procedures::settle(

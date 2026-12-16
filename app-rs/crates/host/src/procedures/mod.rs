@@ -31,7 +31,7 @@ mod pull_request_rows;
 mod pull_requests;
 pub mod role_agents;
 mod search;
-mod sessions;
+pub(crate) mod sessions;
 pub(crate) mod settings;
 mod tag_folders;
 mod workspace;
