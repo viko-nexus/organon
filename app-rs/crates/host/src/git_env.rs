@@ -362,6 +362,17 @@ pub(crate) fn kill_group(pid: u32) {
         .status();
 }
 
+/// Whether a process group still has a process.
+pub(crate) async fn group_runs(pid: u32) -> bool {
+    tokio::process::Command::new("/bin/kill")
+        .args(["-0", "--", &format!("-{pid}")])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .await
+        .is_ok_and(|status| status.success())
+}
+
 impl GitEnv {
     fn new(process: Env, shell: ShellSource) -> Self {
         let tmpdir = crate::procedures::tmpdir(&|key: &str| process.get(key).cloned()).into();

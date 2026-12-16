@@ -22,6 +22,9 @@ const STDERR_TAIL_BYTES: usize = 4 * STDERR_TAIL_CHARS;
 const STDERR_DRAIN: Duration = Duration::from_millis(250);
 /// How long an agent gets to end by itself once its stdin closes, as Node's `CLOSE_GRACE_MS`.
 const CLOSE_GRACE: Duration = Duration::from_secs(2);
+/// How long what it started then gets, as Node's `EXIT_FLUSH_MS`: behind a translator it is the CLI
+/// that saves the conversation.
+const EXIT_GRACE: Duration = Duration::from_millis(500);
 
 /// An error the agent answered a request with, kept as Node's `AcpRpcError` keeps it: the code,
 /// and the agent's message with its `data.details`.
@@ -313,6 +316,14 @@ impl AcpStdio {
             self.child.wait().await
         })
         .await;
+        if let (Ok(_), Some(group)) = (&ended, self.group) {
+            let _ = tokio::time::timeout(EXIT_GRACE, async {
+                while crate::git_env::group_runs(group).await {
+                    tokio::time::sleep(Duration::from_millis(50)).await;
+                }
+            })
+            .await;
+        }
         self.kill_group();
         self.reader.abort();
         self.stderr_reader.abort();
