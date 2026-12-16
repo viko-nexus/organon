@@ -11,9 +11,9 @@ new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 13:10 
 | 3 Native agents | Antigravity and OpenCode done; Gemini deferred; Antigravity not on the switch yet |
 | 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude verified live, and in the desktop UI of a test app ([#347](https://github.com/viko-nexus/organon/pull/347)); Codex and Pi not |
 | 5 Usage limits and handoffs | Built, host-run move included ([#350](https://github.com/viko-nexus/organon/pull/350)), installed 2026-12-16; the live checks are open |
-| 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
-| 6a Agents and roles in chats | Built 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)); verified in a test app with the real Claude |
-| 7 `chat-v3` retires | Not started |
+| 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); one box open: Antigravity resume, live |
+| 6a Agents and roles in chats | Built 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)); verified in a test app with the real Claude; installed 2026-12-16 18:00 WITA |
+| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352)); [what still needs it](#what-still-needs-chat-v3) |
 
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
@@ -529,9 +529,12 @@ mid-turn.
    - [x] Retention, 2026-12-16 ([#337](https://github.com/viko-nexus/organon/pull/337)). Rust chats past the owner's chat retention are
      deleted a minute after start and then daily, as host-service deletes its own. The deleted
      text is overwritten (`secure_delete`) instead of rewriting the shared file.
-   - [ ] Continue a turn an update or restart cut off. Node offers those chats at launch
-     (`closedMidTurn`); a Rust chat reopens with its history, but the person sends the next prompt.
-   - [ ] `sessions.send` from the CLI to a stopped Rust chat, which Node wakes first.
+   - [x] Continue a turn an update or restart cut off, 2026-12-16 ([#352](https://github.com/viko-nexus/organon/pull/352)). Such chats join Node's in
+     the "Resume N chats?" prompt at launch. Resume sends "Continue where you left off." and then
+     what was queued; "Keep paused" is remembered. A chat someone already wrote in is left alone,
+     and one whose queue a person paused is not offered. Checked in a test app with the real Claude.
+   - [x] `sessions.send` from the CLI to a stopped Rust chat starts its agent again, 2026-12-16
+     ([#352](https://github.com/viko-nexus/organon/pull/352)). An older ID of the chat leads to its newest copy, for `sessions.close` too.
    - Instructions: Node gives them to Claude only, so they come with Claude in step 4, and an
      agent's own in step 6a.
 6a. [x] **Agents take effect in chats (phase 19 step 8 rest, D-98):** an agent's Instructions
@@ -561,10 +564,36 @@ mid-turn.
    - **The independent review** found that a reopened or switched chat lost its agent, and with it the
      rules; fixed in the same PR, with a test for each path.
 7. [ ] **host-service's `chat-v3` retires**; phase 13's milestone B then needs no TypeScript agent
-   runtime.
+   runtime. It cannot go yet: see [what still needs it](#what-still-needs-chat-v3).
+   - [x] The rest of the app reaches Rust chats, 2026-12-16 ([#352](https://github.com/viko-nexus/organon/pull/352)). Diff comments, page watch and
+     `terminal.send` were refused ("owned by the Rust host") since Claude moved to Rust.
+     host-service now sends them through the front door. Checked in a test app with the real Claude.
+   - [x] An agent no pane has shown for ten minutes is stopped, as Node does, 2026-12-16 ([#352](https://github.com/viko-nexus/organon/pull/352)). The
+     chat stays open, and its pane or `sessions.send` starts it again.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
+
+## What still needs `chat-v3`
+
+Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every line is closed.
+
+| What Node still does | What it waits for |
+|---|---|
+| Runs new Antigravity chats | Live check after 2026-12-19 12:33 WITA, then its name on the switch |
+| Runs new Codex chats | Live check after 2026-12-22 01:52 WITA, then the owner's yes for the switch |
+| Runs Claude chats on 9Router and other gateways | To build: the model list (`gatewayModelConfig`) and the Keychain key in Rust, under a switch name of its own |
+| Runs OpenCode chats | The owner's yes for the switch; verified live in step 3 |
+| Runs Pi chats | `pi` installed on this Mac, then a live check |
+| Runs Gemini CLI chats | Deferred in step 3 |
+| Creates the chats host-service starts itself: `sessions.create` (CLI), `agents.run` (automations) | To build: send those creates through the front door |
+| Answers `sessions.get`, `sessions.read` and `sessions.resume`, which refuse a Rust chat | To build in Rust |
+| Opens chats it made before the switch | To decide: Rust takes them over, or they stay readable only |
+| Sidebar status and notifications, turn snapshots and Undo, memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
+| Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
+
+Also open, not tied to Node: at most eight Rust chats run at once. The next new one goes to Node,
+and a stopped one does not reopen until another rests or closes.
 
 ## Step 3 execution order
 

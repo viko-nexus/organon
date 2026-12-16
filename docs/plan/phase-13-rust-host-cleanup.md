@@ -83,7 +83,7 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
    Organon's UI reaches them. Each is listed with evidence and left out only with the owner's yes
    (D-58).
 6. **Milestone B: a second trial.** Start after the Rust agent runtime no longer needs the
-   TypeScript chat runtime. Three working days, with Milestone A's criteria:
+   TypeScript chat runtime ([what still needs it](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)). Three working days, with Milestone A's criteria:
    - no 5xx or panic;
    - no freeze;
    - memory measured;
