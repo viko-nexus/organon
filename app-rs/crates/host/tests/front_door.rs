@@ -317,6 +317,11 @@ async fn the_cli_reads_a_workspaces_chats_here() {
         (&list[0]["sessionId"], &list[0]["live"]),
         (&json!(chat), &json!(false))
     );
+    assert_eq!(
+        list[0].get("agentProfileId"),
+        Some(&Value::Null),
+        "as Node's row"
+    );
     let of = |id: &str, work: &str| json!({"workspaceId":work,"sessionId":id});
     let got = ask("sessions.get", of(&chat, WORK)).await.unwrap();
     assert_eq!(got["session"]["harness"], "claude-acp", "{got}");
@@ -648,7 +653,7 @@ read -r closed || true
             "superjson error for {paths}: {body}"
         );
     }
-    for paths in ["sessions.get", "sessions.create", "panes.newTab"] {
+    for paths in ["sessions.resume", "sessions.create", "panes.newTab"] {
         let input = cli(json!({"workspaceId":"fixture","sessionId":id}));
         let answer = host_call(paths, input, true).await;
         assert_eq!(answer, (StatusCode::IM_A_TEAPOT, "node".into()), "{paths}");

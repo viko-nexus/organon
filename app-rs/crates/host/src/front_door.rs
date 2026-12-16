@@ -1238,7 +1238,11 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
     }
 
-    if calls.iter().any(|call| call.path.starts_with("sessions.")) {
+    let reads_chats = calls
+        .iter()
+        .zip(&answered_here)
+        .any(|(call, here)| here.is_some() && call.path.starts_with("sessions."));
+    if reads_chats {
         caller.chats = door.chat_live().await;
         if let (Some(chats), Some(native)) = (&mut caller.chats, door.native.get()) {
             chats.extend(native.live_terminals().await);

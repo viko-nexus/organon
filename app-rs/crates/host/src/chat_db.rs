@@ -23,7 +23,6 @@ pub struct ChatSessionRow {
     pub harness: String,
     pub harness_session_id: Option<String>,
     pub agent_config_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub agent_profile_id: Option<String>,
     pub epoch: String,
     pub status: String,
@@ -757,11 +756,10 @@ mod profile_tests {
         conn.execute_batch("create table chat_sessions_local (session_id text, scope_id text, harness text, harness_session_id text, agent_config_id text, epoch text, status text, title text, queued_count integer, updated_at integer, closed_at integer, closed_by_user integer); insert into chat_sessions_local values ('session','w','agy-acp',null,null,'epoch','idle',null,0,1,null,0)")?;
         let before = read_session_row(&conn, "session")?.unwrap();
         assert_eq!(before.agent_profile_id, None);
-        assert!(
-            serde_json::to_value(before)
-                .unwrap()
-                .get("agentProfileId")
-                .is_none()
+        // As Node's row, which always has the field.
+        assert_eq!(
+            serde_json::to_value(before).unwrap().get("agentProfileId"),
+            Some(&Value::Null)
         );
         conn.execute_batch(include_str!(
             "../../../../app/packages/chat-runtime/src/db/drizzle/0006_session_agent_profile.sql"
