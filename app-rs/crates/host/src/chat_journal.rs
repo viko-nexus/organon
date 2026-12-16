@@ -610,6 +610,7 @@ impl ChatJournal {
     /// new ID and replays the agent's history into it; here the journal itself is copied, which
     /// also keeps approvals, plans and notices. `source` is closed in the same transaction; when
     /// it was Node's, so is every other Node chat on that agent session, so Node starts none.
+    /// `config` is the agent configuration it runs under now, which the next reopen keeps.
     /// Prompts it still had queued wait, paused, until the person resumes them.
     pub(crate) fn resume_ready(
         &mut self,
@@ -617,6 +618,7 @@ impl ChatJournal {
         command_id: &str,
         now: i64,
         native_id: &str,
+        config: Option<&str>,
         launched: &crate::native_chat::Launched,
     ) -> Result<(Session, std::collections::VecDeque<QueuedPrompt>)> {
         ensure!(
@@ -647,11 +649,20 @@ impl ChatJournal {
                 "insert into chat_sessions_local
                     (session_id, scope_id, harness, epoch, status, updated_at, closed_at,
                      harness_session_id, agent_config_id, agent_profile_id, title)
-                 select ?1, scope_id, harness, ?2, 'idle', ?3, null, ?4, agent_config_id, agent_profile_id, title
+                 select ?1, scope_id, harness, ?2, 'idle', ?3, null, ?4, ?8, agent_profile_id, title
                    from chat_sessions_local
                   where session_id = ?5 and epoch = ?6
                     and (?7 or status not in ('starting', 'running', 'awaiting_input'))",
-                params![session.id, session.epoch, now, native_id, source.id, source.epoch, from_node],
+                params![
+                    session.id,
+                    session.epoch,
+                    now,
+                    native_id,
+                    source.id,
+                    source.epoch,
+                    from_node,
+                    config
+                ],
             )? == 1,
             "The chat to resume is still running or no longer exists"
         );

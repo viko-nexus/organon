@@ -15,6 +15,7 @@ import { cors } from "hono/cors";
 import { createApiClient } from "./api";
 import { createChatSync } from "./chat-sync";
 import {
+	closeRustChats,
 	createChatAgentBridge,
 	createChatV3Mount,
 	createRustHostChats,
@@ -305,7 +306,12 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		pageWatch,
 		chat: () => chatV3.runtime(),
 		chatSync,
-		closeChats: (scopeId: string) => chatV3.closeScope(scopeId),
+		closeChats: async (scopeId: string) => {
+			await Promise.all([
+				chatV3.closeScope(scopeId),
+				rustChats && closeRustChats(rustChats, terminalAgentStore, scopeId),
+			]);
+		},
 		closedMidTurn: {
 			list: () => chatV3.closedMidTurn(),
 			resume: () => chatV3.resumeClosedMidTurn(),

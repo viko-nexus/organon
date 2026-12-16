@@ -510,8 +510,8 @@ read -r closed || true
         .await
         .unwrap();
     assert_eq!(mixed_retry.status(), StatusCode::CONFLICT);
-    // Host procedures (the CLI's `sessions.*`, agents, panes) that name a Rust-owned chat never
-    // reach Node; calls that name none still do.
+    // Host procedures that name a Rust-owned chat do not reach Node, except the few that answer
+    // for one there; calls that name none still do.
     let host_call = |paths: &str, input: Value, auth: bool| {
         let mut request = client
             .post(format!("http://{addr}/trpc/{paths}?batch=1"))
@@ -528,7 +528,7 @@ read -r closed || true
     let cli = |input: Value| json!({"0":{"json":input}});
     for (paths, input, auth) in [
         (
-            "sessions.get",
+            "agents.run",
             cli(json!({"workspaceId":"fixture","sessionId":id})),
             true,
         ),
@@ -575,9 +575,14 @@ read -r closed || true
             "superjson error for {paths}: {body}"
         );
     }
+    for paths in ["sessions.get", "sessions.create", "panes.newTab"] {
+        let input = cli(json!({"workspaceId":"fixture","sessionId":id}));
+        let answer = host_call(paths, input, true).await;
+        assert_eq!(answer, (StatusCode::IM_A_TEAPOT, "node".into()), "{paths}");
+    }
     let rejected = client
         .get(format!(
-            "http://{addr}/trpc/sessions.read?input=%7B%22json%22%3A%7B%22workspaceId%22%3A%22fixture%22%2C%22sessionId%22%3A%22{}%22%7D%7D",
+            "http://{addr}/trpc/agents.list?input=%7B%22json%22%3A%7B%22workspaceId%22%3A%22fixture%22%2C%22sessionId%22%3A%22{}%22%7D%7D",
             id.replace(':', "%3A")
         ))
         .bearer_auth("s3cret")
@@ -595,7 +600,7 @@ read -r closed || true
         format!("input={input}&input=%7B%7D"),
     ] {
         let rejected = client
-            .get(format!("http://{addr}/trpc/sessions.get?{query}"))
+            .get(format!("http://{addr}/trpc/agents.list?{query}"))
             .bearer_auth("s3cret")
             .body("{}")
             .send()
@@ -604,7 +609,7 @@ read -r closed || true
         assert_eq!(rejected.status(), StatusCode::CONFLICT, "{query}");
     }
     let escaped = client
-        .post(format!("http://{addr}/trpc/sessions.get?batch=1"))
+        .post(format!("http://{addr}/trpc/agents.list?batch=1"))
         .bearer_auth("s3cret")
         .header("Content-Type", "application/json")
         .body(format!(
@@ -4544,6 +4549,125 @@ async fn a_stopped_node_chat_goes_on_in_rust() {
     assert!(open(7).await.1.contains(&id));
 }
 
+const AGENT_CONFIGS: &str = "create table host_agent_configs (id text primary key, preset_id text not null, icon_id text,
+           label text not null, command text not null, args_json text not null default '[]',
+           prompt_transport text not null default 'argv', prompt_args_json text not null default '[]',
+           resume_args_json text not null default '[]', fork_args_json text not null default '[]',
+           env_json text not null default '{}', display_order integer not null default 0,
+           parent_id text, role_key text);";
+
+/// host-service asks for the chats it starts itself, and starts those this host does not take.
+#[tokio::test]
+async fn host_service_creates_start_here() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    register_chat_workspace(&db, &cwd);
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(AGENT_CONFIGS)
+        .unwrap();
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), RESUMABLE_AGENT.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let create = async |secret: &str, n: u32, more: Value| {
+        let mut input = json!({"harness":"agy-acp","workspaceId":"fixture","terminalId":format!("t-{n}"),
+            "commandId":format!("{n:08}-1234-4234-8234-123456789abc")});
+        for (key, value) in more.as_object().unwrap() {
+            input[key] = value.clone();
+        }
+        let response = client
+            .post(format!("http://{host}/next/chats/create"))
+            .bearer_auth(secret)
+            .header("content-type", "application/json")
+            .body(input.to_string())
+            .send()
+            .await
+            .unwrap();
+        let status = response.status();
+        let body = response.text().await.unwrap();
+        (
+            status,
+            serde_json::from_str::<Value>(&body).unwrap_or_default(),
+        )
+    };
+    let (status, _) = create("wrong", 1, json!({})).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    for (n, not_taken) in [
+        (2, json!({"harness":"pi-acp"})),
+        (3, json!({"workspaceId":"unknown"})),
+        (4, json!({"modelId":"not offered"})),
+        (5, json!({"resume":{"harnessSessionId":"never seen"}})),
+    ] {
+        let answer = create("s3cret", n, not_taken.clone()).await;
+        assert_eq!(answer, (StatusCode::OK, Value::Null), "{not_taken}");
+    }
+    let (status, chat) = create("s3cret", 6, json!({})).await;
+    assert_eq!(status, StatusCode::OK, "{chat}");
+    assert!(chat["sessionId"].as_str().unwrap().starts_with("rust:"));
+    assert_eq!(chat["terminalId"], "t-6");
+    // The same command, and a resume of the chat that runs, name the chat and its own terminal.
+    assert_eq!(
+        create("s3cret", 6, json!({"terminalId":"t-7"})).await.1,
+        chat
+    );
+    let resume = json!({"resume":{"harnessSessionId":"native"}});
+    assert_eq!(create("s3cret", 8, resume.clone()).await.1, chat);
+
+    let mut other = resume.clone();
+    other["agentConfigId"] = json!("agy-work");
+    let (status, refused) = create("s3cret", 11, other).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+
+    // Its configuration is gone: it reopens on the default account only when asked to.
+    let close = async |chat: &Value| {
+        let closed = client
+            .post(format!("http://{host}/chat-v3/trpc/closeSession"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(json!({"sessionId":chat["sessionId"]}).to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(closed.status(), StatusCode::OK);
+    };
+    close(&chat).await;
+    rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .execute(
+            "update chat_sessions_local set agent_config_id = 'gone'",
+            [],
+        )
+        .unwrap();
+    let (status, refused) = create("s3cret", 9, resume.clone()).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let why = refused["error"]["message"].as_str().unwrap();
+    assert!(why.contains("configuration"), "{why}");
+    let mut default = resume.clone();
+    default["agentConfigId"] = Value::Null;
+    let (status, again) = create("s3cret", 10, default).await;
+    assert_eq!(status, StatusCode::OK, "{again}");
+    assert_eq!(again["terminalId"], "t-10");
+    close(&again).await;
+    let (status, later) = create("s3cret", 12, resume).await;
+    assert_eq!(status, StatusCode::OK, "it stays on that account: {later}");
+}
+
 /// A chat a restart cut off is offered at launch and goes on from there, queue and all, and a
 /// message to a chat whose agent stopped starts the agent again.
 #[tokio::test]
@@ -6347,12 +6471,7 @@ async fn claude_chats_run_on_a_gateway_once_the_owner_turns_it_on() {
     let host_db = rusqlite::Connection::open(&db).unwrap();
     for part in [
         include_str!("../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"),
-        "create table host_agent_configs (id text primary key, preset_id text not null, icon_id text,
-           label text not null, command text not null, args_json text not null default '[]',
-           prompt_transport text not null default 'argv', prompt_args_json text not null default '[]',
-           resume_args_json text not null default '[]', fork_args_json text not null default '[]',
-           env_json text not null default '{}', display_order integer not null default 0,
-           parent_id text, role_key text);",
+        AGENT_CONFIGS,
     ] {
         host_db.execute_batch(part).unwrap();
     }

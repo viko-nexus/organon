@@ -47,10 +47,11 @@ as indicated. It does not certify implementation or live acceptance for a moved 
         unwatched agents stop (first part of step 7, [#352](https://github.com/viko-nexus/organon/pull/352)).
       - Claude chats on 9Router and other gateways run in Rust; `9router` is on the switch since 2026-12-16 19:59 WITA ([#353](https://github.com/viko-nexus/organon/pull/353)).
         Installed with #352 on 2026-12-16 19:45 WITA; signature, hashes, local API and chat list checked, the UI not.
-      - A stopped Claude chat Node made goes on in Rust when it is opened ([#356](https://github.com/viko-nexus/organon/pull/356), D-105); to be checked live.
+      - A stopped Claude chat Node made goes on in Rust when it is opened ([#356](https://github.com/viko-nexus/organon/pull/356), D-105); installed 2026-12-16 21:17 WITA and seen live with the owner's own 9Router chat.
+      - Chats the CLI and automations start run in Rust too ([#357](https://github.com/viko-nexus/organon/pull/357)); to be checked live.
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live checks of step 4 with Codex (limited until 2026-12-22) and Pi;
-        the live checks of step 5; the rest of step 7, next the chats host-service starts itself
+        the live checks of step 5; the rest of step 7
         ([what still needs `chat-v3`](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)).
       - New Claude chats run in Rust; every other production chat runs in Node.
 

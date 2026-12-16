@@ -1,5 +1,5 @@
 import { presetForAcpHarness } from "@organon/chat/core";
-import type { ChatRuntime } from "@organon/chat-runtime";
+import { type ChatRuntime, isRustSession } from "@organon/chat-runtime";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -71,6 +71,31 @@ export function requireSessionWorkspace(
 	return workspace;
 }
 
+/** Whether the Rust host runs this chat, which no registry here knows. */
+export function runsInRust(
+	ctx: Pick<HostServiceContext, "terminalAgentStore">,
+	sessionId: string,
+): boolean {
+	return (
+		isRustSession(sessionId) &&
+		ctx.terminalAgentStore.terminalOfChat(sessionId) !== undefined
+	);
+}
+
+/** The terminal of a chat whose agent runs, in this host or the Rust one; `null` when it stopped. */
+export function runningTerminal(
+	ctx: Pick<HostServiceContext, "terminalAgentStore">,
+	chat: ChatRuntime,
+	sessionId: string,
+): string | null {
+	if (isRustSession(sessionId))
+		return ctx.terminalAgentStore.terminalOfChat(sessionId) ?? null;
+	const live = chat.live.get(sessionId);
+	return live && live.state.status !== "dead"
+		? (live.terminalId ?? sessionId)
+		: null;
+}
+
 export function requireChatSession(
 	ctx: SessionContext,
 	workspaceId: string,
@@ -89,7 +114,12 @@ export function requireChatSession(
 			code: "BAD_REQUEST",
 			message: "This is not an ACP chat session.",
 		});
-	return { chat, ...result, session: result.session };
+	return {
+		chat,
+		...result,
+		live: result.live || runsInRust(ctx, sessionId),
+		session: result.session,
+	};
 }
 
 /** `launch.terminalId` is host-internal: the id a cloud launch was promised. */
@@ -135,35 +165,41 @@ export async function createChatSessionInWorkspace(
 		const previous = chat.commands.getSession({
 			sessionId: input.continueSessionId,
 		});
-		const live = chat.live.get(input.continueSessionId);
+		const terminalId = runningTerminal(ctx, chat, input.continueSessionId);
 		const continued = chatContinuationTarget(
 			ctx.db,
 			ctx.terminalAgentStore,
 			chat.live,
 			{
 				...input,
-				continueTerminalId: live?.terminalId,
+				continueTerminalId: terminalId ?? undefined,
 			},
 		);
 		if (
-			previous.live &&
 			previous.session?.scopeId === input.workspaceId &&
 			previous.session.harness === target.harness &&
 			continued?.chatSessionId === input.continueSessionId
 		) {
-			if (input.prompt.trim())
+			let sessionId = input.continueSessionId;
+			const rustChats = isRustSession(sessionId) && ctx.runtime.rustChats;
+			if (rustChats && input.prompt.trim())
+				({ sessionId } = await rustChats.send({
+					workspaceId: input.workspaceId,
+					sessionId,
+					prompt: input.prompt,
+					commandId,
+				}));
+			else if (input.prompt.trim())
 				chat.commands.prompt({
 					commandId,
-					sessionId: input.continueSessionId,
+					sessionId,
 					clientId: sessionsClientId(commandId),
 					content: [{ type: "text", text: input.prompt }],
 				});
 			return {
 				kind: "chat",
-				sessionId: input.continueSessionId,
-				terminalId:
-					chat.live.get(input.continueSessionId)?.terminalId ??
-					input.continueSessionId,
+				sessionId,
+				terminalId: terminalId ?? input.continueSessionId,
 				label: target.label,
 			};
 		}
@@ -175,6 +211,7 @@ export async function createChatSessionInWorkspace(
 	}
 	return createChatSession(
 		chat,
+		ctx.runtime.rustChats,
 		target,
 		{ ...input, commandId },
 		workspace.worktreePath,

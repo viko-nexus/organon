@@ -839,6 +839,8 @@ pub(crate) struct Start {
     /// The registered workspace the chat runs in; one this host does not know goes to Node.
     pub(crate) workspace: String,
     pub(crate) agent_config_id: Option<String>,
+    /// `agentConfigId: null`: the default account, with no configuration from the resumed chat.
+    pub(crate) default_config: bool,
     pub(crate) agent_profile_id: Option<String>,
     pub(crate) terminal_id: Option<String>,
     pub(crate) model: Option<String>,
@@ -929,10 +931,16 @@ impl Start {
             .get("rememberSelections")
             .is_none_or(Value::is_boolean);
         (known && profile_shape && remember).then_some(())?;
+        let default_config = fields.get("agentConfigId") == Some(&Value::Null);
         Some(Self {
             harness: text("harness")??,
             workspace: text("workspaceId")??,
-            agent_config_id: text("agentConfigId")?,
+            agent_config_id: if default_config {
+                None
+            } else {
+                text("agentConfigId")?
+            },
+            default_config,
             agent_profile_id: profile,
             terminal_id: text("terminalId")?,
             model: text("modelId")?,
@@ -1278,7 +1286,10 @@ impl NativeChat {
             let _ = ended.send(());
         });
         if let Some(report) = report {
-            tokio::spawn(report.follow(started, seen, end));
+            let (told, heard) = oneshot::channel();
+            tokio::spawn(report.follow(started, seen, end, told));
+            // host-service finds the chat by this report, so a caller's next call must not beat it.
+            let _ = tokio::time::timeout(Duration::from_secs(1), heard).await;
         }
         result
     }
@@ -1371,6 +1382,10 @@ impl NativeChat {
             .iter()
             .find(|row| row.status != "dead" && !row.is_closed() && live.contains(&row.session_id))
         {
+            ensure!(
+                start.agent_config_id.is_none() || start.agent_config_id == running.agent_config_id,
+                "This conversation is running under another agent. Close it before opening it here."
+            );
             let answer = json!({"sessionId":running.session_id,"epoch":running.epoch});
             let session = Session {
                 id: running.session_id.clone(),
@@ -1400,9 +1415,12 @@ impl NativeChat {
         start.agent_profile_id = start
             .agent_profile_id
             .or_else(|| source.agent_profile_id.clone());
-        start.agent_config_id = start
-            .agent_config_id
-            .or_else(|| source.agent_config_id.clone());
+        start.agent_config_id = start.agent_config_id.or_else(|| {
+            source
+                .agent_config_id
+                .clone()
+                .filter(|_| !start.default_config)
+        });
         let session = Session {
             id: source.session_id.clone(),
             epoch: source.epoch.clone(),
@@ -1455,9 +1473,16 @@ impl NativeChat {
             return Ok(None);
         }
         let (command_id, id) = (command_id.to_owned(), agent_id.clone());
+        let config = start.agent_config_id.clone();
         let opened = write(self.db.clone(), move |journal| {
-            let (session, queue) =
-                journal.resume_ready(&session, &command_id, now(), &id, &launched)?;
+            let (session, queue) = journal.resume_ready(
+                &session,
+                &command_id,
+                now(),
+                &id,
+                config.as_deref(),
+                &launched,
+            )?;
             if from_node {
                 // Node leaves the background tasks of a stopped chat on it, and what a crash cut
                 // off as running. The chat is open either way, so this failing is not its end.

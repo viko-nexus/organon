@@ -1,4 +1,7 @@
+import type { CreateSessionInput, PromptInput } from "@organon/chat/protocol";
+import { isRustSession } from "@organon/chat-runtime";
 import { z } from "zod";
+import type { TerminalAgentStore } from "../terminal-agents/store";
 import type { ClosedMidTurnChat } from "./closedMidTurn";
 
 export interface FrontDoorConfig {
@@ -9,11 +12,26 @@ export interface FrontDoorConfig {
 
 /** What this process needs of the chats the Rust host runs. Goes when host-service retires (phase 20). */
 export interface RustHostChats {
-	/** Starts the chat's agent again when it had stopped. */
+	/** Starts a chat there when the Rust host takes its agent; `null` leaves it to this host. */
+	create(
+		input: Omit<CreateSessionInput, "agentConfigId"> & {
+			/** `null`: the default account, with no config inherited from another chat. */
+			agentConfigId?: string | null;
+		},
+	): Promise<{ sessionId: string; terminalId: string | null } | null>;
+	/** Prompts a chat that runs, attachments included. */
+	prompt(input: PromptInput): Promise<void>;
+	/** Starts the chat's agent again when it had stopped, which gives the chat a new ID. */
 	send(
-		message: { workspaceId: string; sessionId: string; prompt: string },
+		message: {
+			workspaceId: string;
+			sessionId: string;
+			prompt: string;
+			commandId?: string;
+		},
 		signal?: AbortSignal,
-	): Promise<void>;
+	): Promise<{ sessionId: string }>;
+	close(input: { sessionId: string; userClosed?: boolean }): Promise<void>;
 	/** Open chats the last restart cut off mid-turn. */
 	cutOff(): Promise<ClosedMidTurnChat[]>;
 	resumeCutOff(): Promise<number>;
@@ -27,9 +45,22 @@ const cutOffSchema = z.array(
 		title: z.string().nullable(),
 	}),
 );
+const createdSchema = z.object({
+	sessionId: z.string(),
+	terminalId: z.string().nullable(),
+});
+const sentSchema = z.object({
+	result: z.object({
+		data: z.object({ json: z.object({ sessionId: z.string() }) }),
+	}),
+});
 const resumedSchema = z.object({ resumed: z.number() });
+const messageSchema = z.object({ message: z.string() });
 const refusalSchema = z.object({
-	error: z.object({ json: z.object({ message: z.string() }) }),
+	error: z.union([
+		messageSchema,
+		z.object({ json: messageSchema }).transform(({ json }) => json),
+	]),
 });
 
 export function createRustHostChats(
@@ -57,13 +88,28 @@ export function createRustHostChats(
 		const refusal = refusalSchema.safeParse(answer);
 		throw new Error(
 			refusal.success
-				? refusal.data.error.json.message
+				? refusal.data.error.message
 				: `The Rust host answered ${response.status}`,
 		);
 	};
 	return {
+		create: async (input) => {
+			const answer = await call("/next/chats/create", input);
+			return answer === null ? null : createdSchema.parse(answer);
+		},
+		prompt: async (input) => {
+			await call("/chat-v3/trpc/prompt", input);
+		},
 		send: async (message, signal) => {
-			await call("/trpc/sessions.send", { json: message }, signal);
+			const answer = await call(
+				"/trpc/sessions.send",
+				{ json: message },
+				signal,
+			);
+			return sentSchema.parse(answer).result.data.json;
+		},
+		close: async (input) => {
+			await call("/chat-v3/trpc/closeSession", input);
 		},
 		cutOff: async () => {
 			const answer = await call("/next/chats/cut-off");
@@ -77,4 +123,17 @@ export function createRustHostChats(
 			await call("/next/chats/cut-off/keep-paused", {});
 		},
 	};
+}
+
+/** Stops the agents the Rust host runs in a workspace, before its folder goes. */
+export async function closeRustChats(
+	chats: Pick<RustHostChats, "close">,
+	store: Pick<TerminalAgentStore, "listByWorkspace">,
+	workspaceId: string,
+): Promise<void> {
+	const running = store
+		.listByWorkspace(workspaceId)
+		.flatMap(({ chatSessionId }) => chatSessionId ?? [])
+		.filter(isRustSession);
+	await Promise.all(running.map((sessionId) => chats.close({ sessionId })));
 }
