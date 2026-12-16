@@ -9,7 +9,7 @@ use std::{
     time::Duration,
 };
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use serde::Serialize;
 use tokio::time::Instant;
 
@@ -293,9 +293,20 @@ impl Repo {
         })
     }
 
-    /// Git with an index that holds the worktree as it is now. The kept one gives way to a copy of
-    /// the real index when it cannot be used, such as while the other host holds its lock.
-    async fn staged(&self, until: Option<Instant>) -> Result<Git> {
+    /// Git with an index that holds the worktree as it is now, and its tree. The kept index gives
+    /// way to a copy of the real one when it cannot be used, such as while the other host holds its
+    /// lock, or once `git gc` dropped a blob that only this index names.
+    async fn staged(&self, until: Option<Instant>) -> Result<(Git, String)> {
+        async fn stage(git: Git) -> Result<(Git, String), (Git, anyhow::Error)> {
+            let tree = async {
+                git.run(&["add", "-A"]).await?;
+                git.run(&["write-tree"]).await
+            };
+            match tree.await {
+                Ok(tree) => Ok((git, tree.trim().to_owned())),
+                Err(error) => Err((git, error)),
+            }
+        }
         if !self.snapshot_index.exists() {
             self.seed(&self.snapshot_index)?;
         }
@@ -305,8 +316,9 @@ impl Repo {
             until,
             _scratch: None,
         };
-        let Err(error) = kept.run(&["add", "-A"]).await else {
-            return Ok(kept);
+        let (kept, error) = match stage(kept).await {
+            Ok(staged) => return Ok(staged),
+            Err(failed) => failed,
         };
         if until.is_some_and(|until| Instant::now() >= until) {
             return Err(error);
@@ -315,17 +327,16 @@ impl Repo {
         if kept.run(&["ls-files", "--", ".git"]).await.is_err() {
             let _ = std::fs::remove_file(&self.snapshot_index);
         }
-        let scratch = self.scratch(until)?;
-        scratch.run(&["add", "-A"]).await?;
-        Ok(scratch)
+        stage(self.scratch(until)?)
+            .await
+            .map_err(|(_, error)| error)
     }
 
     /// The worktree as a commit whose parent is HEAD, so a later diff can tell a moved HEAD apart.
     async fn snapshot(&self, message: &str, until: Option<Instant>) -> Result<String> {
-        let git = self.staged(until).await?;
-        let tree = git.run(&["write-tree"]).await?;
+        let (git, tree) = self.staged(until).await?;
         let head = git.commit_at("HEAD").await;
-        let mut args = vec!["commit-tree", tree.trim(), "-m", message];
+        let mut args = vec!["commit-tree", &tree, "-m", message];
         if let Some(head) = &head {
             args.extend(["-p", head]);
         }
@@ -341,6 +352,8 @@ pub(super) async fn begin(cwd: &Path, session: &str, turn: &str, until: Instant)
     let commit = repo
         .snapshot("organon chat turn before", Some(until))
         .await?;
+    // The turn went on without it, and would never get the snapshot that ends it.
+    ensure!(Instant::now() < until, "the snapshot came too late");
     let name = format!("{}/before", turn_base(session, turn));
     Git::at(&repo.root).update_ref(&name, &commit).await?;
     Ok(true)
@@ -752,13 +765,29 @@ async fn undone_commit(
         .iter()
         .flat_map(|entry| ["--cacheinfo", entry])
         .collect();
-    git.run_on(&["update-index", "--add"], &kept).await?;
+    git.run_on(&["update-index", "--add", "--replace"], &kept)
+        .await?;
     let tree = git.run(&["write-tree"]).await?;
     let message = "organon chat turn undone";
     let commit = git
         .run(&["commit-tree", tree.trim(), "-p", before, "-m", message])
         .await?;
     Ok(commit.trim().to_owned())
+}
+
+/// Drops from `remove` what stands where a file that cannot be put back was: the turn made a folder
+/// of a file, a file of a folder, or changed only the case of its name. Removed, it would leave
+/// neither there.
+fn keep_replacements(remove: &mut Vec<&str>, blocked: &[&str]) {
+    let name = |path: &Path| path.to_string_lossy().to_lowercase();
+    let files: HashSet<String> = blocked.iter().map(|path| name(Path::new(path))).collect();
+    let above: HashSet<String> = blocked.iter().flat_map(|p| folders(p).map(name)).collect();
+    remove.retain(|path| {
+        let own = name(Path::new(path));
+        !files.contains(&own)
+            && !above.contains(&own)
+            && !folders(path).any(|folder| files.contains(&name(folder)))
+    });
 }
 
 /// Puts files back as they were before the turn, but only those that still hold exactly what the
@@ -789,6 +818,7 @@ pub(super) async fn undo(cwd: &Path, turn: &Turn, requested: &[String]) -> Resul
     if git.message(&after).await?.contains(SHARED_TURN_TRAILER) {
         return Ok(Undo::refused("shared"));
     }
+    let requested: HashSet<&String> = requested.iter().collect();
     let changed: Vec<String> = diff_files(&git, &before, &after)
         .await?
         .into_iter()
@@ -800,9 +830,9 @@ pub(super) async fn undo(cwd: &Path, turn: &Turn, requested: &[String]) -> Resul
         tree_entries(&git, &before, &paths),
         tree_entries(&git, &after, &paths),
     )?;
-    let now = index_entries(&repo.staged(None).await?, &paths).await?;
+    let now = index_entries(&repo.staged(None).await?.0, &paths).await?;
 
-    let (mut remove, mut recreate) = (Vec::new(), Vec::new());
+    let (mut remove, mut recreate, mut blocked) = (Vec::new(), Vec::new(), Vec::new());
     for path in &paths {
         let (was, left) = (original.get(*path), result.get(*path));
         let unchanged_since = was.is_none_or(Entry::is_file)
@@ -824,10 +854,23 @@ pub(super) async fn undo(cwd: &Path, turn: &Turn, requested: &[String]) -> Resul
             } else {
                 remove.push(*path);
             }
+        } else if was.is_some() {
+            blocked.push(*path);
         }
     }
-    let restored = [remove.as_slice(), &recreate].concat();
-    unstage(&git, &restored, &original, &result, head.as_deref()).await?;
+    keep_replacements(&mut remove, &blocked);
+    let back = [remove.as_slice(), &recreate].concat();
+    let restoring: HashSet<&str> = back.iter().copied().collect();
+    let (restored, skipped): (Vec<String>, Vec<String>) = changed
+        .iter()
+        .cloned()
+        .partition(|path| restoring.contains(path.as_str()));
+    if restored.is_empty() {
+        return Ok(Undo::Undone { restored, skipped });
+    }
+    // All that can fail without touching a file comes first.
+    let undone = undone_commit(&repo, &before, &skipped, &result).await?;
+    unstage(&git, &back, &original, &result, head.as_deref()).await?;
     for path in &remove {
         std::fs::remove_file(repo.root.join(path))
             .with_context(|| format!("could not remove {path}"))?;
@@ -842,17 +885,10 @@ pub(super) async fn undo(cwd: &Path, turn: &Turn, requested: &[String]) -> Resul
             .run_on(&["checkout-index", "-f", "--"], &recreate)
             .await?;
     }
-    let (restored, skipped): (Vec<String>, Vec<String>) = changed
-        .iter()
-        .cloned()
-        .partition(|path| restored.contains(&path.as_str()));
-    if !restored.is_empty() {
-        let undone = undone_commit(&repo, &before, &skipped, &result).await?;
-        let aliases = turn.anchors(&git).await?.into_iter();
-        let aliases = aliases.filter(|(_, snapshot)| *snapshot == before);
-        for base in std::iter::once(base).chain(aliases.map(|(base, _)| base)) {
-            git.update_ref(&format!("{base}/undone"), &undone).await?;
-        }
+    let aliases = turn.anchors(&git).await?.into_iter();
+    let aliases = aliases.filter(|(_, snapshot)| *snapshot == before);
+    for base in std::iter::once(base).chain(aliases.map(|(base, _)| base)) {
+        git.update_ref(&format!("{base}/undone"), &undone).await?;
     }
     Ok(Undo::Undone { restored, skipped })
 }

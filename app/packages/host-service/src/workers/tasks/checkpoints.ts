@@ -475,6 +475,7 @@ async function undoneCommit(
 			await scratch.raw([
 				"update-index",
 				"--add",
+				"--replace",
 				...batch.flatMap((info) => ["--cacheinfo", info]),
 			]);
 		}
@@ -672,15 +673,7 @@ async function kindAt(
 
 /** Every folder above `path`, inside the repo, is a real folder or not there yet. */
 async function plainFolders(root: string, path: string): Promise<boolean> {
-	const folders: string[] = [];
-	for (
-		let dir = dirname(path);
-		dir !== "." && dir !== "/";
-		dir = dirname(dir)
-	) {
-		folders.push(dir);
-	}
-	for (const folder of folders) {
+	for (const folder of foldersAbove(path)) {
 		const kind = await kindAt(join(root, folder));
 		if (kind !== null && kind !== "folder") return false;
 	}
@@ -714,6 +707,41 @@ async function removeEmptyFolders(
 		);
 		if (!removed) return;
 	}
+}
+
+function foldersAbove(path: string): string[] {
+	const folders: string[] = [];
+	for (
+		let dir = dirname(path);
+		dir !== "." && dir !== "/";
+		dir = dirname(dir)
+	) {
+		folders.push(dir);
+	}
+	return folders;
+}
+
+/**
+ * Leaves out what stands where a file that cannot be put back was: the turn
+ * made a folder of a file, a file of a folder, or changed only the case of its
+ * name. Removed, it would leave neither there.
+ */
+function withoutReplacements(
+	removals: readonly string[],
+	blocked: readonly string[],
+): string[] {
+	const files = new Set(blocked.map((path) => path.toLowerCase()));
+	const above = new Set(
+		blocked.flatMap((path) => foldersAbove(path.toLowerCase())),
+	);
+	return removals.filter((path) => {
+		const own = path.toLowerCase();
+		return (
+			!files.has(own) &&
+			!above.has(own) &&
+			!foldersAbove(own).some((folder) => files.has(folder))
+		);
+	});
 }
 
 /**
@@ -802,11 +830,16 @@ export const checkpointUndoTask = defineWorkerTask<
 				recreate.push(path);
 			}
 		}
-		const restored = [...removals, ...recreate];
+		const puttingBack = new Set(recreate);
+		const kept = withoutReplacements(
+			removals,
+			changed.filter((path) => original.has(path) && !puttingBack.has(path)),
+		);
+		const restored = [...kept, ...recreate];
 		await unstageTurnResult(git, restored, original, result, head);
 
 		const capturedAtMs = Number(heads.capturedAt) * 1000;
-		for (const path of removals) {
+		for (const path of kept) {
 			await rm(join(repo.root, path));
 			await removeEmptyFolders(repo.root, path, capturedAtMs);
 		}

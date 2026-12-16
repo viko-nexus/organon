@@ -6,6 +6,7 @@ use std::{
     collections::HashMap,
     path::{Path, PathBuf},
     sync::{Arc, LazyLock, Mutex},
+    task::Poll,
     time::Duration,
 };
 
@@ -115,7 +116,7 @@ async fn any_runs(chats: &[String], bridge: Option<&Bridge>) -> bool {
             Some(live) => chats.iter().any(|id| live.contains_key(id)),
             None => true,
         },
-        _ => false,
+        _ => !chats.is_empty(),
     }
 }
 
@@ -236,8 +237,9 @@ impl Checkpoints {
         }
     }
 
-    /// `began` is what `capture` returned. Returns once the snapshot is under way: a read of the
-    /// turn's changes, which the desktop asks for as soon as the turn ends, then waits for it.
+    /// `began` is what `capture` returned. Returns once the snapshot has its place in line, without
+    /// waiting for what other chats do in the worktree: a read of the turn's changes, which the
+    /// desktop asks for as soon as the turn ends, comes after it.
     /// `anchor`, the agent's session and the turn's first tool call, finds it after a resume.
     pub(crate) async fn turn_settled(
         &self,
@@ -250,11 +252,15 @@ impl Checkpoints {
         let Some(Place { cwd, workspaces }) = place(&self.db, &self.workspace).await else {
             return;
         };
-        let alone = turn_taking(&cwd).write_owned().await;
+        let mut in_line = Box::pin(turn_taking(&cwd).write_owned());
+        let alone = futures_util::poll!(&mut in_line);
         let (db, bridge) = (self.db.clone(), self.bridge.clone());
         let (session, turn) = (self.session.clone(), turn.to_owned());
         tokio::spawn(async move {
-            let _alone = alone;
+            let _alone = match alone {
+                Poll::Ready(alone) => alone,
+                Poll::Pending => in_line.await,
+            };
             let shared =
                 others_worked(&db, bridge.as_ref(), workspaces, session.clone(), began).await;
             if let Err(error) = git::settle(&cwd, &session, &turn, shared, anchor).await {
@@ -363,4 +369,60 @@ pub(crate) async fn undo(db: &Path, bridge: Option<&Bridge>, input: &Value) -> R
         git::undo(&cwd, &turn, &paths).await
     });
     Ok(serde_json::to_value(undone.await??)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const CHAT: &str = "rust:00000000-1234-4234-8234-123456789abc";
+
+    #[tokio::test]
+    async fn a_turn_ends_without_waiting_for_the_worktree_and_its_card_comes_after() {
+        let dir = tempfile::tempdir().unwrap();
+        let (db, cwd) = (dir.path().join("host.db"), dir.path().join("work"));
+        std::fs::create_dir(&cwd).unwrap();
+        let init = std::process::Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(&cwd)
+            .status();
+        assert!(init.unwrap().success());
+        let host = Connection::open(&db).unwrap();
+        host.execute_batch("create table workspaces (id text, worktree_path text)")
+            .unwrap();
+        host.execute(
+            "insert into workspaces values ('w', ?1)",
+            [cwd.to_str().unwrap()],
+        )
+        .unwrap();
+        let chat = Connection::open(dir.path().join("chat.db")).unwrap();
+        chat.execute_batch(&format!(
+            "create table chat_sessions_local (session_id text, scope_id text, harness text,
+                harness_session_id text, agent_config_id text, epoch text, status text, title text,
+                queued_count integer default 0, updated_at integer, closed_at integer,
+                closed_by_user integer);
+             create table chat_journal (session_id text, epoch text, seq integer, ts integer, event_json text);
+             insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at)
+             values ('{CHAT}', 'w', 'claude-acp', 'e', 'idle', 1);"
+        ))
+        .unwrap();
+        let checkpoints = Checkpoints::new(db.clone(), None, CHAT.into(), "w".into());
+        let began = checkpoints.capture("t").await;
+        assert!(began.is_some());
+        std::fs::write(cwd.join("a.txt"), "agent").unwrap();
+
+        let other = turn_taking(&cwd).write_owned().await;
+        let settled = checkpoints.turn_settled("t", began, None);
+        tokio::time::timeout(Duration::from_secs(5), settled)
+            .await
+            .expect("the turn ends while another chat has the worktree");
+        let input = json!({"sessionId":CHAT,"workspaceId":"w","turnId":"t"});
+        let card = changes(&db, None, &input);
+        let free = async {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            drop(other);
+        };
+        let (card, ()) = tokio::join!(card, free);
+        assert_eq!(card.unwrap()["files"][0]["path"], "a.txt");
+    }
 }

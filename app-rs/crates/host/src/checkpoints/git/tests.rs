@@ -242,13 +242,92 @@ async fn leaves_alone_a_swapped_file_or_folder_and_a_name_git_could_misread() {
     assert_eq!(
         work.undo(&[":weird", "config", "config/a.json", "dir", "dir/x.txt"])
             .await,
-        json!({"status":"undone","restored":["config/a.json"],
-            "skipped":[":weird","config","dir","dir/x.txt"]})
+        json!({"status":"undone","restored":[],
+            "skipped":[":weird","config","config/a.json","dir","dir/x.txt"]})
     );
     assert_eq!(work.read("config/user.json").unwrap(), "mine\n");
     assert_eq!(work.read("dir").unwrap(), "edited by the user\n");
     assert_eq!(work.read(":weird").unwrap(), "edited by the user\n");
-    assert_eq!(work.read("config/a.json"), None);
+    assert_eq!(work.read("config/a.json").unwrap(), "{}\n");
+}
+
+/// Removing only the replacement would leave neither it nor the user's file.
+#[tokio::test]
+async fn keeps_a_replacement_when_what_it_replaced_cannot_come_back() {
+    let work = Worktree::new();
+    work.write("config", "the user's\n");
+    work.write("dir/x.txt", "the user's\n");
+    work.write("Name.txt", "the user's\n");
+    work.begin().await;
+    work.remove("config");
+    work.write("config/deep/a.json", "agent\n");
+    std::fs::remove_dir_all(work.path("dir")).unwrap();
+    work.write("dir", "agent\n");
+    work.remove("Name.txt");
+    // A card read meanwhile makes the new name another file to git.
+    work.changes(true).await;
+    work.write("name.txt", "agent\n");
+    work.write("other.txt", "agent\n");
+    work.settle().await;
+    let swapped = [
+        "Name.txt",
+        "config",
+        "config/deep/a.json",
+        "dir",
+        "dir/x.txt",
+        "name.txt",
+    ];
+
+    let undone = work.undo(&[&swapped[..], &["other.txt"]].concat()).await;
+
+    assert_eq!(work.read("config/deep/a.json").unwrap(), "agent\n");
+    assert_eq!(work.read("dir").unwrap(), "agent\n");
+    assert_eq!(work.read("other.txt"), None);
+    if work.path("NAME.TXT").exists() {
+        assert_eq!(work.read("name.txt").unwrap(), "agent\n");
+        assert_eq!(
+            undone,
+            json!({"status":"undone","restored":["other.txt"],"skipped":swapped})
+        );
+    } else {
+        assert_eq!(work.read("Name.txt").unwrap(), "the user's\n");
+    }
+}
+
+/// The folder the turn made in place of a file is gone again, so the file can come back, while
+/// the turn's file in it is one the user removed.
+#[tokio::test]
+async fn puts_a_file_back_where_the_user_removed_its_replacement() {
+    let work = Worktree::new();
+    work.write("config", "the user's\n");
+    work.begin().await;
+    work.remove("config");
+    work.write("config/a.json", "agent\n");
+    work.settle().await;
+    std::fs::remove_dir_all(work.path("config")).unwrap();
+
+    assert_eq!(
+        work.undo(&["config", "config/a.json"]).await,
+        json!({"status":"undone","restored":["config"],"skipped":["config/a.json"]})
+    );
+    assert_eq!(work.read("config").unwrap(), "the user's\n");
+    assert_eq!(work.changes(false).await["undone"], true);
+}
+
+/// The kept index then names a blob that no commit does.
+#[tokio::test]
+async fn snapshots_after_git_dropped_what_only_the_kept_index_names() {
+    let work = Worktree::new();
+    work.edited_turn().await;
+    work.write("notes.txt", "the user's\n");
+    work.undo(&["tracked.txt"]).await;
+    work.git(&["gc", "-q", "--prune=now"]);
+
+    work.begin().await;
+
+    let base = turn_base("rust:s1", "t1");
+    let seen = work.git(&["show", &format!("{base}/before:notes.txt")]);
+    assert_eq!(seen, "the user's\n");
 }
 
 /// A folder swapped for a link would send the write or the removal outside the repository.

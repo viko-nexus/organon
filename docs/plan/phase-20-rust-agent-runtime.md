@@ -638,6 +638,10 @@ mid-turn.
        Node of its turns over the bridge, since Node marks its own from memory.
      - Compared on the same repositories, with 462 changed files: Node and Rust gave the same card,
        the same Undo and the same files, index and refs after it, also when one undid the other's turn.
+     - Found by the independent review and fixed in both hosts: when a turn had replaced a file with a
+       folder, or the other way round, Undo could remove the replacement and not put the original
+       back. Both now stay as they are. Fixed in Rust: after a `git gc`, snapshots could fail in a
+       worktree on every turn, and a turn's end waited for other chats' git work.
    - [ ] The card and Undo in the installed app, with the snapshot setting turned on (off by default).
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource

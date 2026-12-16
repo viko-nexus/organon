@@ -2182,7 +2182,7 @@ async fn native_turns_are_snapshotted_and_undone() {
     git(&["config", "user.email", "t@t"]);
     git(&["config", "user.name", "t"]);
     git(&["config", "commit.gpgsign", "false"]);
-    git(&["config", "filter.slow.clean", "sleep 3; cat"]);
+    git(&["config", "filter.slow.clean", "sleep 2; cat"]);
     std::fs::write(cwd.join(".gitattributes"), "*.slow filter=slow\n").unwrap();
     std::fs::write(cwd.join("notes.txt"), "mine\n").unwrap();
     git(&["add", "-A"]);
@@ -2455,6 +2455,12 @@ done
     let log = std::fs::read_to_string(dir.path().join("child-log")).unwrap();
     assert_eq!(log, "prompt\n".repeat(5));
     assert_eq!(changes(&running).await, Value::Null);
+    // The stopped snapshot leaves nothing in the way of the next.
+    assert!(!cwd.join(".git/organon-checkpoint-index.lock").exists());
+    prompt(22, true).await;
+    let next = ends("completed").await;
+    assert_ne!(next, running);
+    assert_eq!(changes(&next).await["files"][0]["path"], "notes.txt");
 
     // The desktop asks for a turn's changes together with the chat's state. Node would answer
     // that the chat is stopped, and the pane would close it and open it again. A chat this host
