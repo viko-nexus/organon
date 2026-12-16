@@ -25,14 +25,23 @@ const sessionInput = z.object({
 });
 
 export const sessionsRouter = router({
-	closedMidTurn: queryProcedure.query(
-		({ ctx }) => ctx.runtime.closedMidTurn?.list() ?? [],
-	),
-	resumeClosedMidTurn: protectedProcedure.mutation(async ({ ctx }) => ({
-		resumed: (await ctx.runtime.closedMidTurn?.resume()) ?? 0,
-	})),
-	keepClosedMidTurnPaused: protectedProcedure.mutation(({ ctx }) => {
+	closedMidTurn: queryProcedure.query(async ({ ctx }) => {
+		const rustChats = await ctx.runtime.rustChats
+			?.cutOff()
+			.catch((error: unknown) => {
+				console.warn("[sessions] the Rust host's cut-off chats:", error);
+				return [];
+			});
+		return [...(ctx.runtime.closedMidTurn?.list() ?? []), ...(rustChats ?? [])];
+	}),
+	resumeClosedMidTurn: protectedProcedure.mutation(async ({ ctx }) => {
+		const here = (await ctx.runtime.closedMidTurn?.resume()) ?? 0;
+		const there = (await ctx.runtime.rustChats?.resumeCutOff()) ?? 0;
+		return { resumed: here + there };
+	}),
+	keepClosedMidTurnPaused: protectedProcedure.mutation(async ({ ctx }) => {
 		ctx.runtime.closedMidTurn?.keepPaused();
+		await ctx.runtime.rustChats?.keepCutOffPaused();
 		return { ok: true };
 	}),
 	capabilities: protectedProcedure

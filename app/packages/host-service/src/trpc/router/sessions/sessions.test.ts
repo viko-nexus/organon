@@ -116,6 +116,35 @@ afterEach(async () => {
 	await runtime.dispose();
 });
 
+test("the launch prompt covers the chats both hosts cut off", async () => {
+	const here = { sessionId: "node-1", workspaceId: WORKSPACE, title: "Node" };
+	const there = { sessionId: "rust-1", workspaceId: WORKSPACE, title: null };
+	let reachable = true;
+	const answered: string[] = [];
+	ctx.runtime.closedMidTurn = {
+		list: () => [here],
+		resume: async () => 1,
+		keepPaused: () => answered.push("node"),
+	};
+	ctx.runtime.rustChats = {
+		send: async () => undefined,
+		cutOff: async () => {
+			if (!reachable) throw new Error("connection refused");
+			return [there];
+		},
+		resumeCutOff: async () => 2,
+		keepCutOffPaused: async () => {
+			answered.push("rust");
+		},
+	};
+	expect(await caller.closedMidTurn()).toEqual([here, there]);
+	expect(await caller.resumeClosedMidTurn()).toEqual({ resumed: 3 });
+	await caller.keepClosedMidTurnPaused();
+	expect(answered).toEqual(["node", "rust"]);
+	reachable = false;
+	expect(await caller.closedMidTurn()).toEqual([here]);
+});
+
 describe("sessions router", () => {
 	test("continues the same conversation for a second config of the provider", async () => {
 		db.insert(schema.hostAgentConfigs)

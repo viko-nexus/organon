@@ -18,6 +18,7 @@ export * from "./commands";
 export * from "./db";
 export * from "./harness";
 export * from "./journal";
+export { isRustSession } from "./ownership";
 export * from "./projection";
 export * from "./replay";
 export * from "./retention";

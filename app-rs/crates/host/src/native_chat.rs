@@ -28,10 +28,12 @@ use crate::{
 mod background;
 mod branch;
 mod moves;
+mod stopped;
 
 use background::Background;
 pub(crate) use moves::Leaving;
 use moves::{Mover, Why};
+pub(crate) use stopped::{CutOff, offered};
 
 pub(crate) struct NativeChat {
     db: PathBuf,
@@ -47,6 +49,11 @@ pub(crate) struct NativeChat {
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
     resumes: Mutex<()>,
     sessions: Mutex<HashMap<String, Live>>,
+    /// The chats that went on after a restart cut them off. Held meanwhile, so a second answer
+    /// does not send them on again.
+    continued: Arc<Mutex<HashSet<String>>>,
+    /// Running chats no pane shows, and since when.
+    unwatched: Mutex<HashMap<String, i64>>,
     /// Chats that leave their provider, for `move_chats`.
     moves: mpsc::UnboundedSender<Leaving>,
     /// Provider keys no chat moves to, and until when.
@@ -59,6 +66,8 @@ struct Live {
     events: broadcast::Sender<Value>,
     /// The pane's terminal, which the desktop finds a running chat by.
     terminal: Option<String>,
+    /// What host-service was told when the chat started.
+    started: Value,
     agent: AcpCaller,
     native_id: String,
     forks: Option<Forks>,
@@ -366,6 +375,12 @@ pub(crate) enum Work {
     /// This host is stopping.
     HostStop {
         reply: Reply,
+    },
+    /// No pane shows the chat. Answered with whether it rests: nothing runs and nothing waits.
+    /// `stop`: its agent then ends, and the chat stays open without one.
+    Rest {
+        stop: bool,
+        reply: oneshot::Sender<bool>,
     },
     /// `setConfigOption` names an option; `setMode` names none and sets the mode.
     Config {
@@ -988,6 +1003,8 @@ impl NativeChat {
             creates: Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
+            continued: Arc::default(),
+            unwatched: Mutex::default(),
             moves,
             holds: std::sync::Mutex::default(),
         };
@@ -1175,13 +1192,13 @@ impl NativeChat {
             .map(|bridge| crate::chat_report::Report {
                 bridge,
                 session: session.id.clone(),
-                workspace,
+                workspace: workspace.clone(),
                 queued: prompts.queue.iter().map(|p| p.item.clone()).collect(),
                 commands,
                 turns: 0,
             });
         let started = json!({
-            "type":"started","sessionId":session.id,"harness":launched.harness,
+            "type":"started","sessionId":session.id,"workspaceId":workspace,"harness":launched.harness,
             "terminalId":launched.terminal,"resumed":agent_id,"pid":acp.pid(),
             "login":launched.account.as_ref().map(|(agent, profile, key)| {
                 json!({"agent":agent,"profile":profile,"apiKey":key})
@@ -1193,6 +1210,7 @@ impl NativeChat {
                 commands: send,
                 events: events.clone(),
                 terminal: launched.terminal,
+                started: started.clone(),
                 agent: acp.caller(),
                 native_id: agent_id.clone(),
                 forks: launched.forks,
@@ -1271,6 +1289,8 @@ impl NativeChat {
                 journal.answer_create(&command_id, &session)
             })
             .await?;
+            self.adopt_terminal(&running.session_id, start.terminal_id.as_deref())
+                .await;
             return Ok(Some(answer));
         }
         let source = rows
@@ -2801,6 +2821,25 @@ async fn run(
                         reply.send(stop_for_host(&db, &session, &mut acp, &mut background).await);
                     return;
                 }
+                Some(Work::Rest { stop, reply }) => {
+                    let rests = prompts.queue.is_empty()
+                        && prompts.limit.is_none()
+                        && !prompts.moving
+                        && background.idle();
+                    if rests && stop {
+                        // Work that came meanwhile is refused, not lost: its reply is dropped.
+                        commands.close();
+                        if let Err(error) =
+                            stop_for_host(&db, &session, &mut acp, &mut background).await
+                        {
+                            eprintln!("[native-chat] an unwatched agent did not end: {error:#}");
+                        }
+                        let _ = reply.send(true);
+                        return;
+                    }
+                    let _ = reply.send(rests);
+                    continue;
+                }
                 None => break,
             }
         };
@@ -3335,6 +3374,7 @@ async fn drive_turn(
                     Some(Work::Memory{turn,updates})=>{note_memory(db,session,events,turn,updates).await;continue;}
                     // The chat works here again, so it does not go.
                     Some(Work::HandOver{..}|Work::Stay{..})=>{prompts.moving=false;continue;}
+                    Some(Work::Rest{reply,..})=>{let _=reply.send(false);continue;}
                     Some(Work::Approval{id,decision,reply})=>{
                         let (answer,lost)=background.answer(acp,&id,decision).await;
                         let _=reply.send(answer);

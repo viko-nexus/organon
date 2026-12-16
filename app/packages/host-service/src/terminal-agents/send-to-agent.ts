@@ -1,6 +1,7 @@
 import type { ChatRuntime } from "@organon/chat-runtime";
 import { promptChatSession } from "../chat-v3/promptChatSession";
 import { createResolveCwd } from "../chat-v3/resolveCwd";
+import type { RustHostChats } from "../chat-v3/rustHostChats";
 import {
 	sendAgentMessage,
 	type TerminalSessionError,
@@ -12,10 +13,12 @@ type TerminalAgentMessage = Parameters<typeof sendAgentMessage>[0];
 
 export async function sendToAgent({
 	chatRuntime,
+	rustChats,
 	...input
 }: Omit<TerminalAgentMessage, "terminalAgentStore"> & {
 	terminalAgentStore: Pick<TerminalAgentStore, "get" | "getChat">;
 	chatRuntime: () => ChatRuntime | undefined;
+	rustChats?: RustHostChats;
 }): Promise<{ success: true } | TerminalSessionError> {
 	const chat = input.terminalAgentStore.getChat(input.terminalId);
 	const chatSessionId = chat?.chatSessionId;
@@ -55,6 +58,15 @@ export async function sendToAgent({
 				input.acquireDelivery ?? (async () => ({ isValid: () => true })),
 			signal: input.signal ?? new AbortController().signal,
 			resolveCwd: createResolveCwd(input.db),
+			...(rustChats
+				? {
+						rustChat: {
+							chats: rustChats,
+							workspaceId: input.workspaceId,
+							terminalId: input.terminalId,
+						},
+					}
+				: {}),
 		});
 	} catch (error) {
 		return {

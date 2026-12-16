@@ -114,6 +114,12 @@ async function main(): Promise<void> {
 					`http://127.0.0.1:${env.DESKTOP_VITE_PORT}`,
 				],
 				browserBridge: resolveBrowserBridgeFromEnv(env),
+				frontDoor: env.HOST_SERVICE_PUBLIC_ENDPOINT
+					? {
+							endpoint: env.HOST_SERVICE_PUBLIC_ENDPOINT,
+							secret: env.HOST_SERVICE_SECRET,
+						}
+					: undefined,
 			},
 			providers: {
 				auth: authProvider,
