@@ -642,6 +642,8 @@ mid-turn.
        folder, or the other way round, Undo could remove the replacement and not put the original
        back. Both now stay as they are. Fixed in Rust: after a `git gc`, snapshots could fail in a
        worktree on every turn, and a turn's end waited for other chats' git work.
+   - [x] #363 installed 2026-12-16 23:50 WITA (commit `b287951372`): signature, bundle hashes, local API
+     and chat list checked.
    - [ ] The card and Undo in the installed app, with the snapshot setting turned on (off by default).
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
