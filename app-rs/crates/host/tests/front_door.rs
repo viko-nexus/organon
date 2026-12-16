@@ -2160,20 +2160,39 @@ done
     assert_eq!(log[1..], ["stop server", "stop wake-1"]);
 }
 
-/// host-service snapshots the worktree around a Rust turn that asks for it, hears of every turn, and
-/// answers the turn's changes and Undo itself.
+/// This host snapshots the worktree around a turn that asks for it, and answers the turn's changes
+/// and Undo. host-service only hears of every turn.
 #[tokio::test]
-async fn native_turns_are_snapshotted_by_the_original() {
+async fn native_turns_are_snapshotted_and_undone() {
     use organon_next_host::front_door::router_with_native_chat;
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
+    let git = |args: &[&str]| {
+        let done = std::process::Command::new("git")
+            .args(args)
+            .current_dir(&cwd)
+            .output()
+            .unwrap();
+        assert!(done.status.success(), "git {args:?}: {done:?}");
+    };
+    git(&["init", "-q"]);
+    git(&["config", "user.email", "t@t"]);
+    git(&["config", "user.name", "t"]);
+    git(&["config", "commit.gpgsign", "false"]);
+    git(&["config", "filter.slow.clean", "sleep 3; cat"]);
+    std::fs::write(cwd.join(".gitattributes"), "*.slow filter=slow\n").unwrap();
+    std::fs::write(cwd.join("notes.txt"), "mine\n").unwrap();
+    git(&["add", "-A"]);
+    git(&["commit", "-q", "-m", "init"]);
+
     let seen: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
     let steps = seen.clone();
-    let busy: std::sync::Arc<std::sync::atomic::AtomicBool> = Default::default();
-    let node_busy = busy.clone();
+    // What host-service says it runs; `null` is no answer.
+    let node_runs = std::sync::Arc::new(std::sync::Mutex::new(json!({})));
+    let runs = node_runs.clone();
     let original = spawn(
         Router::new()
             .route(
@@ -2182,47 +2201,27 @@ async fn native_turns_are_snapshotted_by_the_original() {
                     let message = &body["messages"][0];
                     if message["kind"] == "checkpoint" {
                         assert_eq!(message["workspaceId"], "fixture");
-                        let captures = {
-                            let mut steps = steps.lock().unwrap();
-                            steps.push(message["checkpoint"].clone());
-                            steps.iter().filter(|s| s["step"] == "capture").count()
-                        };
-                        if captures == 2 {
-                            std::future::pending::<()>().await;
-                        }
+                        steps.lock().unwrap().push(message["checkpoint"].clone());
                     }
-                    axum::Json(json!({"applied":1,"missing":[],"snapshot":"abc"}))
+                    axum::Json(json!({"applied":1,"missing":[]}))
                 }),
             )
             .route(
-                "/chat-v3/trpc/undoTurnFiles",
-                axum::routing::post(|| async { "undone by node" }),
+                "/chat-v3/trpc/getSession",
+                get(|| async { r#"[{"result":{"data":"gone"}}]"# }),
             )
             .route(
                 "/chat-v3/trpc/getTurnChanges",
-                get(|request: Request| async move {
-                    let query = request.uri().query().unwrap_or_default().to_owned();
-                    if query.starts_with("batch=1&") {
-                        assert!(!query.contains("%221%22"), "only its own call: {query}");
-                        r#"[{"result":{"data":"changes by node"}}]"#
-                    } else {
-                        "changes by node"
-                    }
-                }),
-            )
-            .route(
-                "/chat-v3/trpc/getTurnChanges,getSession",
-                get(|| async {
-                    r#"[{"result":{"data":"changes by node"}},{"result":{"data":"gone"}}]"#
-                }),
+                get(|| async { "changes by node" }),
             )
             .route(
                 "/front-door/chat-live",
                 get(move || async move {
-                    if node_busy.load(std::sync::atomic::Ordering::Relaxed) {
+                    let runs = runs.lock().unwrap().clone();
+                    if runs.is_null() {
                         return StatusCode::SERVICE_UNAVAILABLE.into_response();
                     }
-                    axum::Json(json!({})).into_response()
+                    axum::Json(runs).into_response()
                 }),
             )
             .fallback(|| async { StatusCode::IM_A_TEAPOT }),
@@ -2234,15 +2233,17 @@ async fn native_turns_are_snapshotted_by_the_original() {
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
     );
+    // Each prompt adds a line to the notes.
     let script = r#"
 while read -r line; do
   id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
   case "$line" in
     *'"method":"initialize"'*) r='{"protocolVersion":1}' ;;
     *'"method":"session/new"'*) r='{"sessionId":"native","modes":{"currentModeId":"accept-edits","availableModes":[{"id":"accept-edits","name":"Accept edits"}]}}' ;;
-    *'"method":"session/cancel"'*) echo cancel >> child-log; continue ;;
-    *) echo prompt >> child-log; r='{"stopReason":"end_turn"}'
-      printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"tool_call","toolCallId":"call","title":"Edit","kind":"edit","status":"completed"}}}\n' ;;
+    *'"method":"session/cancel"'*) echo cancel >> ../child-log; continue ;;
+    *) echo prompt >> ../child-log; r='{"stopReason":"end_turn"}'
+      printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"tool_call","toolCallId":"call","title":"Edit","kind":"edit","status":"completed"}}}\n'
+      echo agent >> notes.txt ;;
   esac
   printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$r"
 done
@@ -2261,7 +2262,12 @@ done
             .bearer_auth("s3cret")
             .header("content-type", "application/json")
             .body(input.to_string());
-        async move { request.send().await.unwrap().text().await.unwrap() }
+        async move {
+            let answer: Value =
+                serde_json::from_slice(&request.send().await.unwrap().bytes().await.unwrap())
+                    .unwrap();
+            answer["result"]["data"].clone()
+        }
     };
     let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
     let created = send(
@@ -2269,123 +2275,219 @@ done
         json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1)}),
     )
     .await;
-    let created: Value = serde_json::from_str(&created).unwrap();
-    let id = created["result"]["data"]["sessionId"].as_str().unwrap();
-    for (n, snapshot) in [(2, true), (3, false)] {
+    let id = created["sessionId"].as_str().unwrap();
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let last_turn = || -> Value {
+        let event: Option<String> = chat
+            .query_row(
+                "select event_json from chat_journal where session_id = ?1 and event_json like '%\"type\":\"turn\"%' order by seq desc limit 1",
+                [id],
+                |row| row.get(0),
+            )
+            .ok();
+        event.map_or(Value::Null, |event| {
+            serde_json::from_str::<Value>(&event).unwrap()["turn"].clone()
+        })
+    };
+    let prompt = async |n: u32, snapshot: bool| {
         let prompt = json!({"sessionId":id,"commandId":command(n),"clientId":"c","snapshotWorktree":snapshot,
             "content":[{"type":"text","text":"hi"}]});
         send("prompt", prompt).await;
-    }
-    for _ in 0..200 {
-        if seen.lock().unwrap().len() == 5 {
+    };
+    let ends = async |status: &str| -> Value {
+        for _ in 0..500 {
+            if last_turn()["status"] == status {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        assert_eq!(last_turn()["status"], status);
+        last_turn()["id"].clone()
+    };
+    let read = async |names: &str, input: Value| -> Value {
+        let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/{names}")).unwrap();
+        url.query_pairs_mut()
+            .append_pair("batch", "1")
+            .append_pair("input", &input.to_string());
+        let answer = client.get(url).bearer_auth("s3cret").send().await.unwrap();
+        serde_json::from_slice(&answer.bytes().await.unwrap()).unwrap()
+    };
+    let of = |turn: &Value| json!({"sessionId":id,"workspaceId":"fixture","turnId":turn});
+    let changes = async |turn: &Value| -> Value {
+        read("getTurnChanges", json!({"0":of(turn)})).await[0]["result"]["data"].clone()
+    };
+    let undo = async |n: u32, turn: &Value| -> Value {
+        let mut input = of(turn);
+        input["commandId"] = json!(command(n));
+        input["paths"] = json!(["notes.txt"]);
+        send("undoTurnFiles", input).await
+    };
+    let notes = || std::fs::read_to_string(cwd.join("notes.txt")).unwrap();
+
+    prompt(2, true).await;
+    let first = ends("completed").await;
+    let card = changes(&first).await;
+    assert_eq!(
+        card["files"],
+        json!([{"path":"notes.txt","status":"modified","additions":1,"deletions":0}])
+    );
+    assert_eq!(card["root"], cwd.to_str().unwrap());
+    assert_eq!(card["shared"], false);
+    // After a resume the chat and its turn have new IDs, and the tool call finds the snapshots.
+    chat.execute_batch(
+        "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at, harness_session_id)
+         values ('rust:00000000-1234-4234-8234-123456789abc', 'fixture', 'agy-acp', 'e', 'idle', 1, 'native')",
+    )
+    .unwrap();
+    let resumed = json!({"0":{"sessionId":"rust:00000000-1234-4234-8234-123456789abc",
+        "workspaceId":"fixture","turnId":"new","anchorItemIds":["call"]}});
+    let resumed = read("getTurnChanges", resumed).await;
+    assert_eq!(resumed[0]["result"]["data"], card);
+
+    prompt(3, false).await;
+    for _ in 0..500 {
+        if last_turn()["id"] != first {
             break;
         }
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
-    let steps = seen.lock().unwrap().clone();
-    let names: Vec<_> = steps.iter().map(|s| s["step"].as_str().unwrap()).collect();
+    let second = ends("completed").await;
+    assert_eq!(changes(&second).await, Value::Null, "it asked for none");
+    for _ in 0..200 {
+        if seen.lock().unwrap().len() == 4 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
     assert_eq!(
-        names,
-        [
-            "capture",
-            "turnStarted",
-            "turnSettled",
-            "turnStarted",
-            "turnSettled"
-        ]
+        json!(*seen.lock().unwrap()),
+        json!([
+            {"step":"turnStarted","turnId":first,"before":null},
+            {"step":"turnSettled","turnId":first},
+            {"step":"turnStarted","turnId":second,"before":null},
+            {"step":"turnSettled","turnId":second}
+        ])
     );
-    assert_eq!(steps[1]["before"], "abc");
-    assert_eq!(steps[3]["before"], Value::Null);
-    assert_eq!(steps[1]["turnId"], steps[2]["turnId"]);
+
+    // The second turn changed the file again, so undoing the first leaves it.
     assert_eq!(
-        steps[2]["anchor"],
-        json!({"harnessSessionId":"native","itemId":"call"})
+        undo(4, &first).await,
+        json!({"status":"undone","restored":[],"skipped":["notes.txt"]})
     );
+    assert_eq!(notes(), "mine\nagent\nagent\n");
+    std::fs::write(cwd.join("notes.txt"), "mine\nagent\n").unwrap();
+
+    // A chat of host-service's that works here holds Undo back; a row it left as running does not.
+    chat.execute_batch(
+        "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at)
+         values ('node', 'fixture', 'pi', 'e', 'running', 1)",
+    )
+    .unwrap();
+    let busy = json!({"status":"refused","reason":"busy"});
+    *node_runs.lock().unwrap() = json!({"node":null});
+    assert_eq!(undo(5, &first).await, busy);
+    *node_runs.lock().unwrap() = Value::Null;
+    assert_eq!(undo(6, &first).await, busy, "it does not say");
+    assert_eq!(notes(), "mine\nagent\n");
+    *node_runs.lock().unwrap() = json!({});
+    let set = |status: &str| {
+        let resumed =
+            "update chat_sessions_local set status = ?1 where session_id like 'rust:00000000-%'";
+        chat.execute(resumed, [status]).unwrap();
+    };
+    set("awaiting_input");
+    assert_eq!(
+        undo(11, &first).await,
+        busy,
+        "a chat of this host works here"
+    );
+    set("idle");
+    assert_eq!(
+        undo(7, &first).await,
+        json!({"status":"undone","restored":["notes.txt"],"skipped":[]})
+    );
+    assert_eq!(notes(), "mine\n");
+    assert_eq!(changes(&first).await["undone"], true);
+
+    // A turn beside a running one, and one beside a turn that began and ended meanwhile.
+    let mut last = second;
+    for (n, beside) in [(8, "running"), (9, "ended"), (10, "before")] {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as i64;
+        let (at, live) = match beside {
+            "running" => (1, json!({"node":null})),
+            "ended" => (now + 60_000, json!({})),
+            _ => (now - 1, json!({})),
+        };
+        *node_runs.lock().unwrap() = live;
+        chat.execute(
+            "update chat_sessions_local set updated_at = ?1 where session_id = 'node'",
+            [at],
+        )
+        .unwrap();
+        chat.execute(
+            "insert or replace into chat_journal (session_id, epoch, seq, ts, event_json)
+             values ('node', 'e', 1, ?1, '{\"type\":\"turn\",\"turn\":{\"id\":\"n\",\"status\":\"completed\"}}')",
+            [at],
+        )
+        .unwrap();
+        prompt(n, true).await;
+        for _ in 0..500 {
+            if last_turn()["id"] != last {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        last = ends("completed").await;
+        let shared = beside != "before";
+        assert_eq!(changes(&last).await["shared"], shared, "{beside}");
+    }
 
     // Stopped while its snapshot is still being taken, so the agent never sees it.
-    let prompt = json!({"sessionId":id,"commandId":command(5),"clientId":"c","snapshotWorktree":true,
-        "content":[{"type":"text","text":"hi"}]});
-    send("prompt", prompt).await;
-    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
-    let last_turn = || -> Value {
-        let event: String = chat
-            .query_row(
-                "select event_json from chat_journal where event_json like '%\"type\":\"turn\"%' order by seq desc limit 1",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        serde_json::from_str::<Value>(&event).unwrap()["turn"].clone()
-    };
-    let turn = last_turn();
-    assert_eq!(turn["status"], "running");
-    let cancel = json!({"sessionId":id,"commandId":command(6),"turnId":turn["id"]});
+    std::fs::write(cwd.join("big.slow"), "x").unwrap();
+    prompt(20, true).await;
+    let running = ends("running").await;
+    let cancel = json!({"sessionId":id,"commandId":command(21),"turnId":running});
     send("cancelTurn", cancel).await;
-    for _ in 0..200 {
-        if last_turn()["status"] == "interrupted" {
-            break;
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-    }
-    assert_eq!(last_turn()["status"], "interrupted");
-    let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
-    assert_eq!(log, "prompt\nprompt\n");
-
-    let undo = json!({"sessionId":id,"workspaceId":"fixture","commandId":command(4),"turnId":"t","paths":["a"]});
-    assert_eq!(send("undoTurnFiles", undo).await, "undone by node");
-    let asked = json!({"sessionId":id,"turnId":"t"}).to_string();
-    let asked = percent_encoding::utf8_percent_encode(&asked, percent_encoding::NON_ALPHANUMERIC);
-    let changes = client
-        .get(format!(
-            "http://{host}/chat-v3/trpc/getTurnChanges?input={asked}"
-        ))
-        .bearer_auth("s3cret")
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(changes.text().await.unwrap(), "changes by node");
+    assert_eq!(ends("interrupted").await, running);
+    let log = std::fs::read_to_string(dir.path().join("child-log")).unwrap();
+    assert_eq!(log, "prompt\n".repeat(5));
+    assert_eq!(changes(&running).await, Value::Null);
 
     // The desktop asks for a turn's changes together with the chat's state. Node would answer
-    // that the chat is stopped, and the pane would close it and open it again.
-    let asked =
-        json!({"0":{"sessionId":id,"workspaceId":"fixture","turnId":"t"},"1":{"sessionId":id}})
-            .to_string();
-    let read_both = || {
-        client
-            .get(format!(
-                "http://{host}/chat-v3/trpc/getTurnChanges,getSession?batch=1&input={asked}"
-            ))
-            .bearer_auth("s3cret")
-            .send()
-    };
-    let both: Value =
-        serde_json::from_slice(&read_both().await.unwrap().bytes().await.unwrap()).unwrap();
-    assert_eq!(both[0]["result"]["data"], "changes by node");
-    assert_eq!(both[1]["result"]["data"]["live"], true, "{both}");
-    assert_eq!(both[1]["result"]["data"]["session"]["sessionId"], id);
+    // that the chat is stopped, and the pane would close it and open it again. A chat this host
+    // cannot answer for is Node's, and does not hold back the others.
+    let both = json!({"0":of(&first),"1":{"sessionId":id},"2":{"sessionId":"deleted"}});
+    let names = "getTurnChanges,getSession,getSession";
+    let answers = read(names, both.clone()).await;
+    assert_eq!(answers[0]["result"]["data"]["undone"], true, "{answers}");
+    assert_eq!(answers[1]["result"]["data"]["live"], true, "{answers}");
+    assert_eq!(answers[2]["result"]["data"], "gone", "{answers}");
 
-    // A chat this host cannot answer for is Node's, and does not hold back the others.
-    let asked = json!({"0":{"sessionId":id,"workspaceId":"fixture","turnId":"t"},
-        "1":{"sessionId":id},"2":{"sessionId":"deleted"}})
-    .to_string();
-    let three = client
-        .get(format!(
-            "http://{host}/chat-v3/trpc/getTurnChanges,getSession,getSession?batch=1&input={asked}"
-        ))
-        .bearer_auth("s3cret")
-        .send()
-        .await
-        .unwrap();
-    let three: Value = serde_json::from_slice(&three.bytes().await.unwrap()).unwrap();
-    assert_eq!(three[1]["result"]["data"]["live"], true, "{three}");
-    assert_eq!(three[2]["result"]["data"], "gone", "{three}");
+    // A chat of another workspace, and one of Node's.
+    let mut elsewhere = of(&first);
+    elsewhere["workspaceId"] = json!("other");
+    let answers = read("getTurnChanges", json!({"0":elsewhere})).await;
+    assert_eq!(answers[0]["result"]["data"], Value::Null);
+    let mut of_node =
+        reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/getTurnChanges")).unwrap();
+    of_node.query_pairs_mut().append_pair(
+        "input",
+        &json!({"sessionId":"node","workspaceId":"fixture","turnId":"n"}).to_string(),
+    );
+    let answer = client.get(of_node).bearer_auth("s3cret").send().await;
+    assert_eq!(answer.unwrap().text().await.unwrap(), "changes by node");
 
     // With no word from Node on its own chats, this host's chat is still not handed to it.
-    busy.store(true, std::sync::atomic::Ordering::Relaxed);
-    assert_eq!(
-        read_both().await.unwrap().status(),
-        StatusCode::SERVICE_UNAVAILABLE
-    );
+    *node_runs.lock().unwrap() = Value::Null;
+    let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/{names}")).unwrap();
+    url.query_pairs_mut()
+        .append_pair("batch", "1")
+        .append_pair("input", &both.to_string());
+    let answer = client.get(url).bearer_auth("s3cret").send().await.unwrap();
+    assert_eq!(answer.status(), StatusCode::SERVICE_UNAVAILABLE);
 }
 
 /// Editing a message opens a chat with the history before it: an agent that can copy its

@@ -629,6 +629,16 @@ mid-turn.
        fields Node cannot know of a Rust chat: its terminal while it runs, and `movedTo`.
      - The outside conversations of four workspaces: the same lists from both, in 0.3 to 0.4 s.
    - [ ] The `organon` command itself, from a terminal in the app; outside one it asks for a login.
+   - [x] Turn snapshots, the changes card and Undo of Rust chats run in Rust, 2026-12-16 ([#363](https://github.com/viko-nexus/organon/pull/363)).
+     The git refs are the same as Node's, so each host reads and undoes the other's turns. Node still
+     does this for its own chats.
+     - Undo takes back only files that still hold exactly what the turn left. It is refused while a
+       chat works in the worktree, when another chat ran at the same time, and after a commit.
+     - What ran beside a turn is read from `chat.db`, where both hosts write their turns. Rust tells
+       Node of its turns over the bridge, since Node marks its own from memory.
+     - Compared on the same repositories, with 462 changed files: Node and Rust gave the same card,
+       the same Undo and the same files, index and refs after it, also when one undid the other's turn.
+   - [ ] The card and Undo in the installed app, with the snapshot setting turned on (off by default).
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -648,7 +658,8 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Lists the conversations an agent had outside Organon, for agents that are not on the switch | Their names on the switch; Rust lists its own since [#359](https://github.com/viko-nexus/organon/pull/359) |
 | Resumes a chat by ID (`sessions.resume`) and puts one in a new tab (`panes.newTab`), and refuses unknown chats in `sessions.list`, `get` and `read` | To build in Rust; the reads themselves are in Rust since [#361](https://github.com/viko-nexus/organon/pull/361) |
 | Opens chats it made before the switch | Rust takes over Claude's ([#356](https://github.com/viko-nexus/organon/pull/356)); the others follow with their agent's name on the switch |
-| Sidebar status and notifications, turn snapshots and Undo, memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
+| Sidebar status and notifications, and memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
+| Turn snapshots and Undo, for its own chats | Their agents' names on the switch; Rust does its own since [#363](https://github.com/viko-nexus/organon/pull/363) |
 | Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
 
 Also open, not tied to Node:
