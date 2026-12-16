@@ -9,25 +9,22 @@ use tokio::sync::{broadcast, mpsc, oneshot};
 
 use crate::{
     bridge::{Bridge, Message},
+    memory::review::Reviewer,
     native_chat::Work,
 };
 
 /// `MAX_PREVIEW_LENGTH`: how much of a reply a notification shows.
 const PREVIEW: usize = 4000;
 
-/// `REVIEW_EVERY_TURNS`: how often a chat is read for the owner's memory (D-89).
-const REVIEW_EVERY: usize = 10;
-
 pub(crate) struct Report {
     pub(crate) bridge: Bridge,
+    pub(crate) reviewer: Reviewer,
     pub(crate) session: String,
     pub(crate) workspace: String,
     /// Prompts waiting in the chat's queue.
     pub(crate) queued: HashSet<String>,
     /// The chat, which writes the notice of a memory review. Weak, so a closed chat still ends.
     pub(crate) commands: mpsc::WeakSender<Work>,
-    /// Prompts delivered since the chat opened, as Node's `createTurnCounter` counts them.
-    pub(crate) turns: usize,
 }
 
 impl Report {
@@ -75,11 +72,9 @@ impl Report {
                 } else {
                     self.queued.remove(id)
                 };
-                if item["queued"] != true && item["discarded"] != true {
-                    self.turns += 1;
-                    if self.turns.is_multiple_of(REVIEW_EVERY) {
-                        self.review(event["turnId"].as_str().unwrap_or_default());
-                    }
+                // The owner's own prompt, delivered: a sub-agent's has no client ID.
+                if item["clientId"].is_string() && item["queued"] != true {
+                    self.review(envelope, id);
                 }
                 changed.then(|| queue_marker(id))
             }
@@ -91,11 +86,16 @@ impl Report {
     }
 
     /// Runs beside the chat: a review takes up to 90 seconds.
-    fn review(&self, turn: &str) {
-        let (bridge, commands) = (self.bridge.clone(), self.commands.clone());
-        let (session, turn) = (self.session.clone(), turn.to_owned());
+    fn review(&self, envelope: &Value, prompt: &str) {
+        let (reviewer, commands) = (self.reviewer.clone(), self.commands.clone());
+        let (session, prompt) = (self.session.clone(), prompt.to_owned());
+        let turn = envelope["event"]["turnId"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned();
+        let seq = envelope["cursor"]["seq"].as_i64().unwrap_or_default();
         tokio::spawn(async move {
-            match bridge.review_memory(session.clone()).await {
+            match reviewer.prompted(&session, &prompt, seq).await {
                 Ok(0) => {}
                 Ok(updates) => {
                     if let Some(chat) = commands.upgrade() {
@@ -179,19 +179,24 @@ mod tests {
 
     use super::*;
 
+    fn report(url: &str, queued: HashSet<String>) -> Report {
+        let bridge = Bridge::new(url, "s3cret".into(), reqwest::Client::new());
+        Report {
+            reviewer: Reviewer::new("host.db".into(), None, bridge.clone(), Default::default()),
+            bridge,
+            session: "rust:1".into(),
+            workspace: "w1".into(),
+            queued,
+            commands: mpsc::channel(1).0.downgrade(),
+        }
+    }
+
     #[tokio::test]
     async fn a_chat_reports_its_start_state_queue_and_end_in_order() {
         let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
         let (events, receiver) = broadcast::channel(16);
         let (ended, end) = oneshot::channel();
-        let report = Report {
-            bridge: Bridge::new(&url, "s3cret".into(), reqwest::Client::new()),
-            session: "rust:1".into(),
-            workspace: "w1".into(),
-            queued: HashSet::from(["kept".to_owned()]),
-            commands: mpsc::channel(1).0.downgrade(),
-            turns: 0,
-        };
+        let report = report(&url, HashSet::from(["kept".to_owned()]));
         let envelope = |event: Value| json!({"v":1,"sessionId":"rust:1","cursor":{"epoch":"e","seq":1},"ts":1,"event":event});
         for event in [
             json!({"type":"item","turnId":"t2","item":{"id":"q","kind":"user_message","queued":true,"content":["long"]}}),
@@ -246,46 +251,6 @@ mod tests {
         assert_eq!(
             sent[5]["envelope"]["event"]["session"],
             json!({"status":"idle","harness":"agy-acp"})
-        );
-    }
-
-    #[tokio::test]
-    async fn every_tenth_delivered_prompt_asks_for_one_memory_review() {
-        let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-        let (chat, mut work) = mpsc::channel(4);
-        let mut report = Report {
-            bridge: Bridge::new(&url, "s3cret".into(), reqwest::Client::new()),
-            session: "rust:1".into(),
-            workspace: "w1".into(),
-            queued: HashSet::new(),
-            commands: chat.downgrade(),
-            turns: 0,
-        };
-        let prompt = |n: usize, field: &str| {
-            let mut item = json!({"id":format!("p{n}"),"kind":"user_message","content":[]});
-            item[field] = json!(true);
-            json!({"event":{"type":"item","turnId":format!("t{n}"),"item":item}})
-        };
-        // A prompt that waited counts once, when it is delivered; a removed one never does.
-        report.published(&prompt(1, "queued")).await;
-        report.published(&prompt(99, "discarded")).await;
-        for n in 1..=11 {
-            report.published(&prompt(n, "sent")).await;
-        }
-        let Some(Work::Memory { turn, updates }) = work.recv().await else {
-            panic!("no review came back");
-        };
-        assert_eq!((turn.as_str(), updates), ("t10", 2));
-        let reviews: Vec<Value> = seen
-            .lock()
-            .unwrap()
-            .iter()
-            .flat_map(|(_, body)| body["messages"].as_array().cloned().unwrap_or_default())
-            .filter(|message| message["kind"] == "memoryReview")
-            .collect();
-        assert_eq!(
-            reviews,
-            [json!({"kind":"memoryReview","sessionId":"rust:1"})]
         );
     }
 }

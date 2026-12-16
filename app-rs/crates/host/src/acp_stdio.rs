@@ -41,6 +41,31 @@ pub fn kill_agents() {
     }
 }
 
+#[cfg(test)]
+pub(crate) fn is_listed(group: u32) -> bool {
+    groups()
+        .as_ref()
+        .is_some_and(|groups| groups.contains(&group))
+}
+
+/// A one-shot agent run's process group, which `kill_agents` ends too while this is held.
+pub(crate) struct OneShot(u32);
+
+impl OneShot {
+    pub(crate) fn new(group: u32) -> Self {
+        groups().get_or_insert_default().insert(group);
+        Self(group)
+    }
+}
+
+impl Drop for OneShot {
+    fn drop(&mut self) {
+        if let Some(groups) = groups().as_mut() {
+            groups.remove(&self.0);
+        }
+    }
+}
+
 /// An error the agent answered a request with, kept as Node's `AcpRpcError` keeps it: the code,
 /// and the agent's message with its `data.details`.
 #[derive(Debug)]

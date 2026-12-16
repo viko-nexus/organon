@@ -247,7 +247,8 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
    - [ ] Verify actual skill discovery for Claude, Codex, and Antigravity with disposable profiles.
 10. [ ] Skills dialog (All / Local / Enabled, switch, ⋯ menu, Create skill) and the local library
     with revisions; the copied `skill-creator` skill with `organon` CLI commands.
-11. [ ] Memory review moves to the Rust host (D-93), same behaviour as D-89; then skill learning in
+11. [ ] Memory review moves to the Rust host (D-93), same behaviour as D-89: done 2026-12-17 for the
+    chats Rust runs ([#365](https://github.com/viko-nexus/organon/pull/365)). Then skill learning in
     it (Automatic / Ask first / Off) with OpenBot's prompts. Choose the control surface in this
     step; [D-101](../product/decisions.md#d-101--2026-12-13--memory-updates-in-chat-with-an-opt-in) removes the standalone Memory page.
 

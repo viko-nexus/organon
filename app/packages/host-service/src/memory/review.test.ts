@@ -7,11 +7,7 @@ import {
 	type DurableEnvelope,
 	isDurableEnvelope,
 } from "@organon/chat/protocol";
-import {
-	chatJournal,
-	chatSessionsLocal,
-	createChatRuntime,
-} from "@organon/chat-runtime";
+import { createChatRuntime } from "@organon/chat-runtime";
 import { createBunChatDb } from "@organon/chat-runtime/testing";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
@@ -591,81 +587,6 @@ describe("memory update flow", () => {
 				item: { kind: "notice", memoryUpdates: 1 },
 			});
 			expect(JSON.stringify(last)).not.toContain("short paragraphs");
-		} finally {
-			await runtime.dispose();
-			sqlite.close();
-			rmSync(dir, { recursive: true, force: true });
-		}
-	});
-
-	it("reviews a chat the Rust host runs without writing to its journal", async () => {
-		const dir = mkdtempSync(join(tmpdir(), "memory-rust-"));
-		const sqlite = new Database(":memory:");
-		const db = drizzle(sqlite, { schema });
-		const runtime = createChatRuntime({
-			dataDir: dir,
-			openDatabase: createBunChatDb,
-		});
-		try {
-			migrate(db, { migrationsFolder: join(import.meta.dir, "../../drizzle") });
-			const sessionId = "rust:12345678-1234-4234-8234-123456789abc";
-			const epoch = "e";
-			runtime.db
-				.insert(chatSessionsLocal)
-				.values({
-					sessionId,
-					epoch,
-					scopeId: "w1",
-					harness: "agy-acp",
-					status: "idle",
-					updatedAt: 1,
-				})
-				.run();
-			const { event } = user(
-				sessionId,
-				"p1",
-				{},
-				"I always want short replies",
-			);
-			runtime.db
-				.insert(chatJournal)
-				.values({
-					sessionId,
-					epoch,
-					seq: 1,
-					ts: 1,
-					eventJson: JSON.stringify(event),
-				})
-				.run();
-			const store = createMemoryStore(dir);
-			let prompt = "";
-			const reviewer = createMemoryReviewer({
-				db: db as unknown as HostDb,
-				runtime: () => runtime,
-				store,
-				enabled: () => true,
-				atLimit: async () => false,
-				run: async (_command, input) => {
-					prompt = input;
-					return JSON.stringify({
-						proposals: [
-							{
-								action: "add",
-								store: "global",
-								text: "Owner prefers short replies.",
-							},
-						],
-					});
-				},
-			});
-			const both = [
-				reviewer.reviewNow(sessionId),
-				reviewer.reviewNow(sessionId),
-			];
-			expect(await Promise.all(both)).toEqual([1, 0]);
-			expect(prompt).toContain("I always want short replies");
-			expect(store.promptBlock(null)).toContain("Owner prefers short replies.");
-			expect(runtime.journal.cursor(sessionId)).toEqual({ epoch, seq: 1 });
 		} finally {
 			await runtime.dispose();
 			sqlite.close();

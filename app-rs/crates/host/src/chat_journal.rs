@@ -936,7 +936,7 @@ impl ChatJournal {
         session: &Session,
         turn: &str,
         now: i64,
-        updates: u64,
+        updates: usize,
     ) -> Result<Vec<Value>> {
         let id = js::random_uuid().context("could not mint item ID")?;
         let item = json!({

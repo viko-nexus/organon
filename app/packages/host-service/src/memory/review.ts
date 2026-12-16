@@ -61,7 +61,6 @@ export function createTurnCounter(
 		}
 	}
 	return {
-		exclusive,
 		note(envelope: DurableEnvelope): void {
 			if (
 				!isCountedUserTurn(envelope) ||

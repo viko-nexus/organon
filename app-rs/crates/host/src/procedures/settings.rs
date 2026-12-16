@@ -263,7 +263,7 @@ pub async fn branch_prefix_set(ctx: Ctx, call: Call) -> Answer {
 
 // ── chatRetention ────────────────────────────────────────────────────
 
-/// Node's existing review worker reads this host-wide preference until phase 19 moves it to Rust.
+/// Both hosts' memory reviews read this host-wide preference.
 pub async fn memory_auto_update(ctx: Ctx, call: Call, write: bool) -> Answer {
     let Some(home) = ctx.app_home() else {
         return Answer::Original;
@@ -290,41 +290,20 @@ pub async fn memory_auto_update(ctx: Ctx, call: Call, write: bool) -> Answer {
     }
 }
 
-fn memory_auto_update_file(
+pub(crate) fn memory_auto_update_file(
     path: &std::path::Path,
     selected: Option<bool>,
 ) -> std::io::Result<bool> {
-    use std::io::{Error, ErrorKind, Write};
-    use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
     let Some(enabled) = selected else {
         return match std::fs::read_to_string(path) {
             Ok(text) => Ok(text.trim() == "true"),
-            Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
             Err(error) => Err(error),
         };
     };
-    let parent = path
-        .parent()
-        .ok_or_else(|| Error::other("Missing memory directory"))?;
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(parent)?;
-    let id = js::random_uuid().ok_or_else(|| Error::other("Could not mint temporary name"))?;
-    let temporary = parent.join(format!(".auto-update-{id}"));
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&temporary)?;
-    let result = file
-        .write_all(if enabled { b"true" } else { b"false" })
-        .and_then(|()| file.sync_all())
-        .and_then(|()| std::fs::rename(&temporary, path));
-    if result.is_err() {
-        let _ = std::fs::remove_file(temporary);
-    }
-    result.map(|()| enabled)
+    let text: &[u8] = if enabled { b"true" } else { b"false" };
+    crate::memory::store::write_private(path, text)?;
+    Ok(enabled)
 }
 
 #[test]

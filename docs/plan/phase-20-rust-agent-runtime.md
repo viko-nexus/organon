@@ -645,6 +645,18 @@ mid-turn.
    - [x] #363 installed 2026-12-16 23:50 WITA (commit `b287951372`): signature, bundle hashes, local API
      and chat list checked.
    - [ ] The card and Undo in the installed app, with the snapshot setting turned on (off by default).
+   - [x] The Rust host reviews its own chats for the owner's memory, 2026-12-17 ([#365](https://github.com/viko-nexus/organon/pull/365)), as
+     [D-93](../product/decisions.md#d-93--2026-12-12--agent-settings-in-two-places-memory-review-moves-to-the-rust-host) asked. The rules are D-89's and D-101's: every tenth prompt, off by default, one at a time.
+     - Both hosts write the same memory files, under the same lock and with the same safety gate.
+     - The agent's CLI runs on the default account picked in Usage, the one whose quota is checked.
+       host-service runs it on the system login.
+     - Prompts are counted from the chat's journal, so the count goes on after an idle stop or a
+       restart. Sub-agents' prompts no longer count. Node still counts in memory, from 0.
+     - A review still running when the app quits is stopped with the other agents.
+     - A chat on 9Router is reviewed by Claude's own CLI on that account, as host-service does.
+     - Compared with host-service on the same input: the same prompt, the same verdicts, and
+       byte-identical memory files. One real run with Claude Haiku gave a valid proposal in 4.3 s.
+   - [ ] A review in the installed app, and real ones with Codex, Antigravity, OpenCode and Pi.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -664,7 +676,8 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Lists the conversations an agent had outside Organon, for agents that are not on the switch | Their names on the switch; Rust lists its own since [#359](https://github.com/viko-nexus/organon/pull/359) |
 | Resumes a chat by ID (`sessions.resume`) and puts one in a new tab (`panes.newTab`), and refuses unknown chats in `sessions.list`, `get` and `read` | To build in Rust; the reads themselves are in Rust since [#361](https://github.com/viko-nexus/organon/pull/361) |
 | Opens chats it made before the switch | Rust takes over Claude's ([#356](https://github.com/viko-nexus/organon/pull/356)); the others follow with their agent's name on the switch |
-| Sidebar status and notifications, and memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
+| Sidebar status and notifications, for Rust chats too | To build in Rust; today over the front-door bridge |
+| Reviews its own chats for the owner's memory, and tells Rust which logins are at their limit | Their agents' names on the switch; Rust reviews its own since [#365](https://github.com/viko-nexus/organon/pull/365). The usage reading stays in host-service until it retires |
 | Turn snapshots and Undo, for its own chats | Their agents' names on the switch; Rust does its own since [#363](https://github.com/viko-nexus/organon/pull/363) |
 | Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
 

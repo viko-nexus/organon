@@ -39,7 +39,7 @@ mod start_option;
 mod stopped;
 
 use background::Background;
-pub(crate) use moves::Leaving;
+pub(crate) use moves::{Leaving, at_limit, newest};
 use moves::{Mover, Why};
 use start_option::start_option_id;
 pub(crate) use stopped::{CutOff, offered, reopening};
@@ -54,6 +54,8 @@ pub(crate) struct NativeChat {
     attachments: Option<String>,
     /// Where a chat's status is reported for the sidebar and notifications.
     bridge: Option<crate::bridge::Bridge>,
+    /// Held while a memory review runs, of any chat.
+    reviewing: Arc<Mutex<()>>,
     creates: Mutex<()>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
     resumes: Mutex<()>,
@@ -398,7 +400,7 @@ pub(crate) enum Work {
     /// The memory review that started with `turn` changed this many entries.
     Memory {
         turn: String,
-        updates: u64,
+        updates: usize,
     },
     /// The next provider is ready. Answered with what waits here; the chat then holds still until
     /// `moved` says where it went on, or is dropped and the chat stays.
@@ -525,6 +527,11 @@ struct Profile {
     adapter_env: &'static [(&'static str, &'static str)],
     /// `forkAtMessage`.
     fork_at_message: bool,
+}
+
+/// The agent a chat's harness runs.
+pub(crate) fn preset(harness: &str) -> Option<&'static str> {
+    Some(profile(harness)?.preset)
 }
 
 fn profile(harness: &str) -> Option<Profile> {
@@ -760,6 +767,19 @@ fn inherited(key: &str) -> bool {
         && (!key.starts_with("ORGANON_") || key == "ORGANON_HOME_DIR")
 }
 
+/// What an agent gets of the login shell's environment.
+pub(crate) fn agent_env(base: crate::git_env::Env) -> crate::git_env::Env {
+    let mut env: crate::git_env::Env = base.into_iter().filter(|(key, _)| inherited(key)).collect();
+    // A GUI app's children cannot reach the Keychain for TLS, so Go tools need the file bundle.
+    if cfg!(target_os = "macos")
+        && !env.contains_key("SSL_CERT_FILE")
+        && std::path::Path::new("/etc/ssl/cert.pem").is_file()
+    {
+        env.insert("SSL_CERT_FILE".into(), "/etc/ssl/cert.pem".into());
+    }
+    env
+}
+
 /// The workspace a chat runs in, as its launch environment names it.
 struct LaunchPaths<'a> {
     workspace: &'a str,
@@ -788,7 +808,7 @@ fn set_launch_env(
     paths: &LaunchPaths<'_>,
     overlay: crate::git_env::Env,
 ) -> crate::git_env::Env {
-    let mut env: crate::git_env::Env = base.into_iter().filter(|(key, _)| inherited(key)).collect();
+    let mut env = agent_env(base);
     let utf8 = |key: &str| {
         env.get(key)
             .filter(|value| value.to_ascii_lowercase().replace('-', "").contains("utf8"))
@@ -840,13 +860,6 @@ fn set_launch_env(
             .collect::<Vec<_>>()
             .join(":");
         env.insert("PATH".into(), path);
-    }
-    // A GUI app's children cannot reach the Keychain for TLS, so Go tools need the file bundle.
-    if cfg!(target_os = "macos")
-        && !env.contains_key("SSL_CERT_FILE")
-        && std::path::Path::new("/etc/ssl/cert.pem").is_file()
-    {
-        env.insert("SSL_CERT_FILE".into(), "/etc/ssl/cert.pem".into());
     }
     cmd.env_clear().envs(&env);
     env
@@ -1069,6 +1082,7 @@ impl NativeChat {
             app_home,
             attachments,
             bridge,
+            reviewing: Arc::default(),
             creates: Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
@@ -1290,12 +1304,17 @@ impl NativeChat {
             .bridge
             .clone()
             .map(|bridge| crate::chat_report::Report {
+                reviewer: crate::memory::review::Reviewer::new(
+                    self.db.clone(),
+                    self.app_home.clone(),
+                    bridge.clone(),
+                    self.reviewing.clone(),
+                ),
                 bridge,
                 session: session.id.clone(),
                 workspace,
                 queued: prompts.queue.iter().map(|p| p.item.clone()).collect(),
                 commands,
-                turns: 0,
             });
         let started = json!({
             "type":"started","sessionId":session.id,"harness":launched.harness,
@@ -2678,13 +2697,13 @@ async fn apply_config(
     Ok(Value::Null)
 }
 
-/// The count-only notice Node's reviewer writes; the entries themselves stay out of the chat.
+/// The count-only notice of a memory review; the entries themselves stay out of the chat.
 async fn note_memory(
     db: &Path,
     session: &Arc<Session>,
     events: &broadcast::Sender<Value>,
     turn: String,
-    updates: u64,
+    updates: usize,
 ) {
     let handle = session.clone();
     let noted = write(db.to_path_buf(), move |j| {
