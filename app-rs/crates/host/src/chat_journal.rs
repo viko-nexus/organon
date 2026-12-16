@@ -739,8 +739,7 @@ impl ChatJournal {
     ) -> Result<(String, Vec<Value>)> {
         ensure!(!client_id.is_empty(), "missing prompt client ID");
         let (tx, mut row) = self.open_session(session)?;
-        ensure!(row.status == "idle", "chat is not idle");
-        row.status = "running".into();
+        begin(&mut row)?;
         let events = vec![
             json!({"type":"item", "turnId":turn, "item":{
                 "id":item,"kind":"user_message","clientId":client_id,"startedAtMs":now,
@@ -827,17 +826,57 @@ impl ChatJournal {
         updates: u64,
     ) -> Result<Vec<Value>> {
         let id = js::random_uuid().context("could not mint item ID")?;
-        let (tx, row) = self.open_session(session)?;
         let item = json!({
             "id":id,"kind":"notice","noticeKind":"info","startedAtMs":now,"completedAtMs":now,
             "memoryUpdates":updates
         });
+        self.record_late(session, turn, item, now)
+    }
+
+    /// An item of work that can outlive its turn.
+    pub(crate) fn record_late(
+        &mut self,
+        session: &Session,
+        turn: &str,
+        item: Value,
+        now: i64,
+    ) -> Result<Vec<Value>> {
+        let (tx, row) = self.open_session(session)?;
         append_events(
             tx,
             &row,
             now,
             vec![json!({"type":"item","turnId":turn,"item":item})],
         )
+    }
+
+    /// A turn the agent starts by itself: `reopen`, the chat's last turn, or one of its own.
+    /// Returns its ID and start.
+    pub(crate) fn begin_own_turn(
+        &mut self,
+        session: &Session,
+        now: i64,
+        reopen: Option<&str>,
+    ) -> Result<(String, i64, Vec<Value>)> {
+        let (tx, mut row) = self.open_session(session)?;
+        begin(&mut row)?;
+        let mut turn = match reopen {
+            Some(id) => last_turn(&tx, &row)?
+                .filter(|turn| turn["id"] == id)
+                .context("turn is not the last one")?,
+            None => {
+                let id = js::random_uuid().context("could not mint turn ID")?;
+                json!({"id":id,"startedAtMs":now})
+            }
+        };
+        turn["status"] = json!("running");
+        if let Some(fields) = turn.as_object_mut() {
+            fields.remove("completedAtMs");
+        }
+        let id = turn["id"].as_str().context("invalid turn ID")?.to_owned();
+        let started = turn["startedAtMs"].as_i64().unwrap_or(now);
+        let events = vec![json!({"type":"turn","turn":turn}), session_event(&row)];
+        Ok((id, started, append_events(tx, &row, now, events)?))
     }
 
     /// Writes the running turn again with the agent's latest report on the whole session.
@@ -849,21 +888,13 @@ impl ChatJournal {
         usage: &Value,
     ) -> Result<Vec<Value>> {
         let (tx, row) = self.open_session(session)?;
-        let last: Option<String> = tx
-            .query_row(
-                "select event_json from chat_journal where session_id=?1 and epoch=?2
-                  and json_extract(event_json,'$.type')='turn' order by seq desc limit 1",
-                params![row.session_id, row.epoch],
-                |event| event.get(0),
-            )
-            .optional()?;
-        let mut event: Value = serde_json::from_str(&last.context("missing active turn")?)?;
+        let mut last = last_turn(&tx, &row)?.context("missing active turn")?;
         ensure!(
-            event["turn"]["id"] == turn && event["turn"]["status"] == "running",
+            last["id"] == turn && last["status"] == "running",
             "turn is not active"
         );
-        event["turn"]["sessionUsage"] = usage.clone();
-        append_events(tx, &row, now, vec![event])
+        last["sessionUsage"] = usage.clone();
+        append_events(tx, &row, now, vec![json!({"type":"turn","turn":last})])
     }
 
     pub(crate) fn record_approval(
@@ -875,17 +906,17 @@ impl ChatJournal {
         waiting: bool,
     ) -> Result<Vec<Value>> {
         let (tx, mut row) = self.open_session(session)?;
-        let active: Option<String> = tx.query_row(
-            "select json_extract(event_json,'$.turn.id') from chat_journal where session_id=?1 and epoch=?2
-             and json_extract(event_json,'$.type')='turn' order by seq desc limit 1",
-            params![row.session_id,row.epoch], |event|event.get(0),
-        ).optional()?;
         ensure!(
-            active.as_deref() == Some(turn)
-                && matches!(row.status.as_str(), "running" | "awaiting_input"),
-            "turn is not active"
+            matches!(row.status.as_str(), "running" | "awaiting_input" | "idle"),
+            "chat does not run"
         );
-        row.status = if waiting { "awaiting_input" } else { "running" }.into();
+        let running = last_turn(&tx, &row)?.is_some_and(|turn| turn["status"] == "running");
+        row.status = match (waiting, running) {
+            (true, _) => "awaiting_input",
+            (false, true) => "running",
+            (false, false) => "idle",
+        }
+        .into();
         let state = session_event(&row);
         append_events(
             tx,
@@ -926,19 +957,12 @@ impl ChatJournal {
             matches!(row.status.as_str(), "running" | "awaiting_input"),
             "chat is not running"
         );
-        let (id, started_at, status): (String, i64, String) = tx
-            .query_row(
-                "select json_extract(event_json, '$.turn.id'),
-                    json_extract(event_json, '$.turn.startedAtMs'),
-                    json_extract(event_json, '$.turn.status')
-               from chat_journal where session_id=?1 and epoch=?2
-                and json_extract(event_json, '$.type') = 'turn' order by seq desc limit 1",
-                params![row.session_id, row.epoch],
-                |event| Ok((event.get(0)?, event.get(1)?, event.get(2)?)),
-            )
-            .optional()?
-            .context("missing active turn")?;
-        ensure!(id == turn && status == "running", "turn is not active");
+        let mut last = last_turn(&tx, &row)?.context("missing active turn")?;
+        ensure!(
+            last["id"] == turn && last["status"] == "running",
+            "turn is not active"
+        );
+        let started_at = last["startedAtMs"].as_i64().unwrap_or(now);
         let (status, error) = match outcome {
             TextTurnOutcome::Completed => ("completed", None),
             TextTurnOutcome::Interrupted => ("interrupted", None),
@@ -962,9 +986,9 @@ impl ChatJournal {
             }
             events.push(json!({"type":"item","turnId":turn,"item":item}));
         }
-        let mut settled = json!({"type":"turn","turn":{
-            "id":turn,"status":status,"startedAtMs":started_at,"completedAtMs":now
-        }});
+        last["status"] = json!(status);
+        last["completedAtMs"] = json!(now);
+        let mut settled = json!({"type":"turn","turn":last});
         merge_into(&mut settled["turn"], &Value::Object(ending.usage));
         let notice = match &error {
             Some(error) => Some(("error", error.message.clone())),
@@ -975,6 +999,8 @@ impl ChatJournal {
         }
         row.status = if status == "failed" && !ending.alive {
             "dead"
+        } else if ending.waiting {
+            "awaiting_input"
         } else {
             "idle"
         }
@@ -1041,7 +1067,8 @@ impl ChatJournal {
 
     /// Node's `strandedEvents` with `HOST_STOPPED`: running tool calls are canceled, pending
     /// approvals go stale, running turns are interrupted, and the chat is idle. Prompts still
-    /// queued stay queued, for the chat that resumes this one.
+    /// queued stay queued, for the chat that resumes this one. An idle chat can have background
+    /// work to settle.
     pub(crate) fn settle_one(&mut self, id: &str, now: i64) -> Result<()> {
         let tx = self
             .0
@@ -1049,17 +1076,15 @@ impl ChatJournal {
         let Some(mut row) = chat_db::read_session_row(&tx, id)? else {
             return Ok(());
         };
-        if !matches!(
+        let active = matches!(
             row.status.as_str(),
             "starting" | "running" | "awaiting_input"
-        ) {
-            return Ok(());
-        }
+        );
         // The latest version of each item and turn, in the order each first appeared.
         let mut items: Vec<(String, Value)> = Vec::new();
         let mut turns: Vec<Value> = Vec::new();
         let mut seen: std::collections::HashMap<(bool, String), usize> = Default::default();
-        let mut session_active = false;
+        let (mut session_active, mut tasks) = (false, false);
         {
             let mut events = tx.prepare(
                 "select event_json from chat_journal where session_id = ?1 and epoch = ?2 order by seq",
@@ -1098,6 +1123,9 @@ impl ChatJournal {
                             event["session"]["status"].as_str(),
                             Some("starting" | "running" | "awaiting_input")
                         );
+                        if let Some(listed) = event["session"]["backgroundTasks"].as_array() {
+                            tasks = !listed.is_empty();
+                        }
                     }
                     _ => {}
                 }
@@ -1127,12 +1155,18 @@ impl ChatJournal {
             });
             settled.push(json!({"type":"turn","turn":turn}));
         }
-        if session_active {
-            settled.push(json!({"type":"session","session":{
-                "status":"idle","backgroundTasks":[],"awaitingBackground":false
-            }}));
+        if session_active || tasks {
+            let mut session = json!({"backgroundTasks":[],"awaitingBackground":false});
+            if session_active {
+                session["status"] = json!("idle");
+            }
+            settled.push(json!({"type":"session","session":session}));
         }
-        row.status = "idle".into();
+        if active {
+            row.status = "idle".into();
+        } else if settled.is_empty() {
+            return Ok(());
+        }
         if settled.is_empty() {
             tx.execute(
                 "update chat_sessions_local set status = 'idle', updated_at = ?1
@@ -1179,6 +1213,8 @@ pub(crate) struct TurnEnding {
     pub(crate) usage: Map<String, Value>,
     /// A notice for a turn that did not fail.
     pub(crate) notice: Option<String>,
+    /// Background work still waits for a person's answer.
+    pub(crate) waiting: bool,
     /// Session fields that change with it, such as a usage limit.
     pub(crate) session: Map<String, Value>,
 }
@@ -1295,6 +1331,31 @@ fn merge_into(target: &mut Value, patch: &Value) {
     if let (Some(target), Some(patch)) = (target.as_object_mut(), patch.as_object()) {
         target.extend(patch.clone());
     }
+}
+
+fn last_turn(tx: &Transaction<'_>, row: &chat_db::ChatSessionRow) -> Result<Option<Value>> {
+    let event: Option<String> = tx
+        .query_row(
+            "select event_json from chat_journal where session_id=?1 and epoch=?2
+              and json_extract(event_json,'$.type')='turn' order by seq desc limit 1",
+            params![row.session_id, row.epoch],
+            |event| event.get(0),
+        )
+        .optional()?;
+    Ok(match event {
+        Some(text) => Some(serde_json::from_str::<Value>(&text)?["turn"].take()),
+        None => None,
+    })
+}
+
+/// A chat between turns begins one. A question background work asked stays open meanwhile.
+fn begin(row: &mut chat_db::ChatSessionRow) -> Result<()> {
+    match row.status.as_str() {
+        "idle" => row.status = "running".into(),
+        "awaiting_input" => {}
+        _ => anyhow::bail!("chat is not idle"),
+    }
+    Ok(())
 }
 
 fn cancel_running_tool(item: &mut Value, now: i64) {

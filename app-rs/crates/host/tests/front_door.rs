@@ -464,7 +464,7 @@ read -r closed || true
         serde_json::from_slice(&std::fs::read(cwd.join("child-init")).unwrap()).unwrap();
     assert_eq!(
         init["params"]["clientCapabilities"],
-        json!({"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"elicitation":{"form":{}},"plan":{},"session":{"notices":{},"compaction":{}}})
+        json!({"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"elicitation":{"form":{}},"plan":{},"session":{"notices":{},"compaction":{}},"_meta":{"jetbrains":{"air":{"version":1,"capabilities":["asyncTasks","nativeSubagentSessions","backgroundSubagents"]}}}})
     );
     let process_cwd = std::fs::read_to_string(cwd.join("child-cwd")).unwrap();
     assert_eq!(process_cwd.strip_suffix('\n'), cwd.to_str());
@@ -1803,6 +1803,244 @@ done
     assert_eq!(two["item"]["agentMessageId"], "m-two");
     assert_ne!(at("own")["turnId"], again);
     assert!(!spoken(&events, "own"), "shown under the wrong turn");
+}
+
+/// Sub-agents and background tasks go on after the turn that started them, with their own items,
+/// questions and Stop. The agent's reply to finished work goes on in that turn.
+#[tokio::test]
+async fn native_background_work_outlives_its_turn() {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let script = r#"
+reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$1" "$2"; }
+update() { printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":%s}}}\n' "$1" "$2"; }
+say() { update "$1" "\"agent_message_chunk\",\"content\":{\"type\":\"text\",\"text\":\"$2\"}"; }
+task() { update "$1" "\"async_task_spawned\",\"asyncTaskId\":\"$2\",\"name\":\"$2\",\"canStop\":true,\"taskType\":\"$3\""; }
+state() { update native "\"async_task_state_update\",\"asyncTaskId\":\"$1\",\"state\":\"$2\""; }
+while read -r line; do
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  text=$(printf '%s' "$line" | sed 's/.*"text":"\([^"]*\)".*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) reply "$id" '{"protocolVersion":1}' ;;
+    *'"method":"session/new"'*) reply "$id" '{"sessionId":"native","modes":{"currentModeId":"accept-edits","availableModes":[{"id":"accept-edits","name":"Accept edits"}]}}' ;;
+    *'"method":"_session/async_task/stop"'*)
+      task=$(printf '%s' "$line" | sed 's/.*"asyncTaskId":"\([^"]*\)".*/\1/')
+      echo "stop $task" >> child-log
+      reply "$id" '{"stopped":true}'; state "$task" cancelled ;;
+    *'"method":"session/cancel"'*) echo cancel >> child-log ;;
+    *'"method":"session/prompt"'*)
+      case "$text" in
+        delegate)
+          say native starting
+          update native '"subagent_spawned","subagentSessionId":"kid","name":"Scout","task":"Look around"'
+          update native '"tool_call_update","toolCallId":"agent-call","status":"completed","_meta":{"claudeCode":{"toolName":"Agent"}}'
+          say kid looking
+          update kid '"tool_call","toolCallId":"call","title":"Read a file","kind":"read","status":"in_progress"'
+          task kid build shell
+          task native server shell
+          reply "$id" '{"stopReason":"end_turn"}'
+          while [ ! -e ask ]; do sleep 0.02; done
+          printf '{"jsonrpc":"2.0","id":"ask","method":"session/request_permission","params":{"sessionId":"kid","toolCall":{"toolCallId":"call","title":"Read a file","kind":"read"},"options":[{"optionId":"yes","name":"Yes","kind":"allow_once"}]}}\n' ;;
+        wake) reply "$id" '{"stopReason":"end_turn"}'; task native wake-1 turn; say native awake ;;
+      esac ;;
+    *'"id":"ask"'*) echo "answer $line" >> child-log
+      update kid '"tool_call_update","toolCallId":"call","status":"completed"'
+      say kid found
+      update native '"subagent_state_update","subagentSessionId":"kid","state":"completed"'
+      task native own-1 turn
+      say native summary
+      state own-1 completed ;;
+  esac
+done
+"#;
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), script.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{body}");
+            serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+        }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let created = call(
+        "createSession",
+        json!({"harness":"agy-acp","workspaceId":"fixture","commandId":command(1)}),
+    )
+    .await;
+    let id = created["sessionId"].as_str().unwrap().to_owned();
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = || -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([&id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let until = async |what: &str, done: &dyn Fn(&[Value]) -> bool| {
+        for _ in 0..200 {
+            if done(&events()) {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        panic!("{what}: {:#?}", events());
+    };
+    fn item<'a>(events: &'a [Value], id: &str) -> &'a Value {
+        events
+            .iter()
+            .rfind(|e| e["item"]["id"] == id)
+            .unwrap_or(&Value::Null)
+    }
+    fn said<'a>(events: &'a [Value], text: &str) -> &'a Value {
+        events
+            .iter()
+            .rfind(|e| e["item"]["kind"] == "agent_message" && e["item"]["text"] == text)
+            .unwrap_or(&Value::Null)
+    }
+    fn tasks(events: &[Value]) -> Vec<&str> {
+        events
+            .iter()
+            .rev()
+            .find_map(|e| e["session"]["backgroundTasks"].as_array())
+            .into_iter()
+            .flatten()
+            .filter_map(|task| task["id"].as_str())
+            .collect()
+    }
+    fn status(events: &[Value]) -> &Value {
+        events
+            .iter()
+            .rev()
+            .find_map(|e| e["session"].get("status"))
+            .unwrap()
+    }
+    fn turns(events: &[Value], status: &str) -> usize {
+        events
+            .iter()
+            .filter(|e| e["turn"]["status"] == status)
+            .count()
+    }
+    let prompt = |n: u32, text: &str| {
+        call(
+            "prompt",
+            json!({"sessionId":id,"commandId":command(n),"clientId":text,"content":[{"type":"text","text":text}]}),
+        )
+    };
+    let stop = |n: u32, task: &str| {
+        call(
+            "stopBackgroundTask",
+            json!({"sessionId":id,"commandId":command(n),"taskId":task}),
+        )
+    };
+
+    prompt(2, "delegate").await;
+    until("the turn ends", &|e| {
+        turns(e, "completed") == 1 && status(e) == "idle"
+    })
+    .await;
+    let seen = events();
+    let turn = seen.iter().find(|e| e["type"] == "turn").unwrap()["turn"]["id"].clone();
+    assert_eq!(tasks(&seen), ["subagent:kid", "build", "server"]);
+    let kid = &item(&seen, "subagent:kid")["item"];
+    assert_eq!(kid["title"], "Scout");
+    assert_eq!(kid["status"], "running", "it outlives the turn");
+    assert_eq!(kid["content"][0]["text"], "Look around");
+    assert_eq!(item(&seen, "agent-call"), &Value::Null, "shown twice");
+    assert_eq!(
+        said(&seen, "looking")["item"]["parentItemId"],
+        "subagent:kid"
+    );
+    assert_eq!(
+        item(&seen, "sub:kid:call")["item"]["parentItemId"],
+        "subagent:kid"
+    );
+
+    // It asks while no turn runs.
+    std::fs::write(cwd.join("ask"), "").unwrap();
+    until("the sub-agent asks", &|e| status(e) == "awaiting_input").await;
+    let asked = item(&events(), "approval:sub:kid:call")["item"].clone();
+    assert_eq!(asked["targetItemId"], "sub:kid:call");
+    assert_eq!(asked["parentItemId"], "subagent:kid");
+    call(
+        "respondToApproval",
+        json!({"sessionId":id,"commandId":command(3),"approvalId":asked["id"],"decision":{"type":"option","optionId":"yes"}}),
+    )
+    .await;
+
+    // The agent's reply to the finished work goes on in the same turn.
+    until("the agent sums up", &|e| {
+        turns(e, "completed") == 2 && status(e) == "idle"
+    })
+    .await;
+    let seen = events();
+    assert_eq!(said(&seen, "summary")["turnId"], turn);
+    assert_ne!(
+        said(&seen, "summary")["item"]["id"],
+        said(&seen, "starting")["item"]["id"]
+    );
+    assert_eq!(said(&seen, "found")["item"]["parentItemId"], "subagent:kid");
+    assert_eq!(item(&seen, "subagent:kid")["item"]["status"], "completed");
+    assert_eq!(tasks(&seen), ["server"], "a task ends with its sub-agent");
+
+    assert_eq!(stop(4, "gone").await, false);
+    assert_eq!(stop(5, "server").await, true);
+    until("the task stops", &|e| tasks(e).is_empty()).await;
+
+    // With no work to reply to, the agent's own turn is a new one, and Stop ends only its task.
+    prompt(6, "wake").await;
+    until("the agent wakes up", &|e| {
+        e.iter().any(|e| {
+            e["item"]["id"]
+                .as_str()
+                .is_some_and(|id| id.starts_with("reply:"))
+                && e["item"]["text"] == ""
+        }) && status(e) == "running"
+            && turns(e, "completed") == 3
+    })
+    .await;
+    let running = events()
+        .iter()
+        .rfind(|e| e["turn"]["status"] == "running")
+        .unwrap()["turn"]["id"]
+        .clone();
+    assert_ne!(running, turn);
+    call(
+        "cancelTurn",
+        json!({"sessionId":id,"commandId":command(7),"turnId":running}),
+    )
+    .await;
+    until("Stop ends the wakeup", &|e| turns(e, "interrupted") == 1).await;
+    assert_eq!(said(&events(), "awake")["turnId"], running);
+    let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
+    let log: Vec<&str> = log.lines().collect();
+    assert!(log[0].contains(r#""optionId":"yes""#), "{log:?}");
+    assert_eq!(log[1..], ["stop server", "stop wake-1"]);
 }
 
 /// host-service snapshots the worktree around a Rust turn that asks for it, hears of every turn, and
@@ -4008,6 +4246,18 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
 
     // A conversation that fails to open is reported, not started again or sent to Node.
     call(&host, "closeSession", json!({"sessionId":second})).await;
+    // The host was killed while only a sub-agent worked.
+    for event in [
+        json!({"type":"item","turnId":"t","item":{"id":"subagent:kid","kind":"tool_call","status":"running","startedAtMs":1}}),
+        json!({"type":"session","session":{"backgroundTasks":[{"id":"subagent:kid"}]}}),
+    ] {
+        chat.execute(
+            "insert into chat_journal (session_id, epoch, seq, ts, event_json)
+             select session_id, epoch, max(seq) + 1, 1, ?2 from chat_journal where session_id = ?1",
+            rusqlite::params![second, event.to_string()],
+        )
+        .unwrap();
+    }
     std::fs::write(cwd.join("load-mode"), "broken").unwrap();
     let (status, failed) = call(&host, "createSession", resume(10, "native", Some(&second))).await;
     assert_eq!(status, StatusCode::CONFLICT);
@@ -4019,6 +4269,12 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
     assert_eq!(status, StatusCode::OK, "{created}");
     let third = events(&session_of(&created));
     assert!(third.iter().any(|e| e["item"]["kind"] == "notice"));
+    let kid = third.iter().rfind(|e| e["item"]["id"] == "subagent:kid");
+    assert_eq!(kid.unwrap()["item"]["status"], "canceled");
+    assert_eq!(
+        third.last().unwrap()["session"]["backgroundTasks"],
+        json!([])
+    );
     assert_eq!(
         third.last().unwrap()["session"]["harnessSessionId"],
         "fresh"

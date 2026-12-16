@@ -135,19 +135,21 @@ impl NativeChat {
     /// `None` when the agent does not run or cannot do that.
     async fn copy_agent_session(&self, id: &str, message: Option<&str>) -> Result<Option<String>> {
         let live = self.sessions.lock().await.get(id).cloned();
+        let Some(live) = live.filter(|live| !live.commands.is_closed()) else {
+            return Ok(None);
+        };
         let Some(forks) = live
-            .filter(|live| !live.commands.is_closed())
-            .and_then(|live| live.forks)
+            .forks
             .filter(|forks| message.is_none() || forks.at_message)
         else {
             return Ok(None);
         };
-        let mut params = json!({"sessionId":forks.native_id,"cwd":forks.cwd,"mcpServers":[]});
+        let mut params = json!({"sessionId":live.native_id,"cwd":forks.cwd,"mcpServers":[]});
         if let Some(message) = message {
             params["_meta"] =
                 json!({"jetbrains":{"air":{"fork":{"version":1,"messageId":message}}}});
         }
-        let copy = forks
+        let copy = live
             .agent
             .request("session/fork", params, TRANSLATED_START)
             .await?;
