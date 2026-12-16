@@ -13,6 +13,7 @@ mod chat_report;
 pub mod db;
 mod default_accounts;
 pub mod effects;
+mod forms;
 pub mod front_door;
 pub mod fuzzy;
 pub mod git;

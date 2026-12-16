@@ -464,7 +464,7 @@ read -r closed || true
         serde_json::from_slice(&std::fs::read(cwd.join("child-init")).unwrap()).unwrap();
     assert_eq!(
         init["params"]["clientCapabilities"],
-        json!({"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"plan":{},"session":{"notices":{}}})
+        json!({"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"elicitation":{"form":{}},"plan":{},"session":{"notices":{}}})
     );
     let process_cwd = std::fs::read_to_string(cwd.join("child-cwd")).unwrap();
     assert_eq!(process_cwd.strip_suffix('\n'), cwd.to_str());
@@ -1216,6 +1216,9 @@ update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"
 reply "$prompt" '{"stopReason":"end_turn"}'
 read -r second
 update '{"sessionUpdate":"tool_call","toolCallId":"t2","title":"Long build","kind":"execute","status":"in_progress"}'
+ask() { printf '{"jsonrpc":"2.0","id":"%s","method":"elicitation/create","params":{"sessionId":"native","toolCallId":"t2","mode":"form","message":"Which one?","requestedSchema":{"required":["pick"],"properties":{"pick":{"type":"string","enum":["a","b"]}}}}}\n' "$1"; }
+ask e1; read -r answer; case "$answer" in *'"id":"e1"'*'"action":"accept","content":{"pick":"b"}'*) ;; *) exit 6 ;; esac
+ask e2; read -r answer; case "$answer" in *'"id":"e2"'*'"action":"cancel"'*) ;; *) exit 7 ;; esac
 read -r cancel; case "$cancel" in *session/cancel*) ;; *) exit 5 ;; esac
 reply "$second" '{"stopReason":"cancelled"}'
 read -r _ || true
@@ -1359,6 +1362,40 @@ read -r _ || true
         waited += 1;
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
+    // A question with a form takes an answer once its required field is given.
+    let question = async |nth: usize| {
+        for _ in 0..100 {
+            let mut asked: Vec<Value> = Vec::new();
+            for event in events(&chat) {
+                let item = &event["item"];
+                if item["form"].is_object() && !asked.iter().any(|a| a["id"] == item["id"]) {
+                    asked.push(item.clone());
+                }
+            }
+            if let Some(item) = asked.get(nth) {
+                return item.clone();
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        panic!("question {nth} never recorded");
+    };
+    let asked = question(0).await;
+    assert_eq!(asked["targetItemId"], "t2");
+    assert_eq!(asked["title"], "Which one?");
+    assert_eq!(asked["form"]["fields"][0]["input"], "single");
+    let respond = |n: u32, values: Value| {
+        call(
+            "respondToApproval",
+            json!({"sessionId":id,"commandId":format!("{n:08}-1234-4234-8234-123456789abc"),"approvalId":asked["id"],"decision":{"type":"form","values":values}}),
+        )
+    };
+    let (status, body) = respond(71, json!({})).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert!(body.contains("missing a required field"), "{body}");
+    let (status, body) = respond(72, json!({"pick":"b"})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    // One left open ends with its turn.
+    let open = question(1).await;
     let second = events(&chat)
         .iter()
         .rev()
@@ -1387,6 +1424,17 @@ read -r _ || true
         .unwrap();
     assert_eq!(t2["item"]["status"], "canceled");
     assert!(t2["item"]["completedAtMs"].is_number());
+    let last = |item: &Value| {
+        events(&chat)
+            .into_iter()
+            .rev()
+            .find(|e| e["item"]["id"] == item["id"])
+            .unwrap()["item"]
+            .clone()
+    };
+    assert_eq!(last(&asked)["status"], "answered");
+    assert_eq!(last(&asked)["decision"]["values"]["pick"], "b");
+    assert_eq!(last(&open)["status"], "stale");
 }
 
 /// Thoughts, plans and notices stream as their own items, in order with the reply, as Node's

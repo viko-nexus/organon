@@ -15,7 +15,7 @@ use tokio::{
 };
 
 use crate::{
-    acp_stdio::{AcpStdio, RpcError},
+    acp_stdio::{AcpStdio, RpcError, asks_a_person, undecided},
     chat_journal::{
         ChatJournal, CreateReceipt, QueuedPrompt, Session, SessionState, SessionStatus,
         TextTurnOutcome, TurnEnding,
@@ -534,13 +534,14 @@ fn session_lost(error: &anyhow::Error) -> bool {
 }
 
 /// What this client serves, in Node's protocol-1 shape (`clientCapabilitiesFor`) without what the
-/// Rust chat cannot answer yet: forms (`elicitation`), compaction, JetBrains AIR tasks and
+/// Rust chat cannot answer yet: compaction, JetBrains AIR tasks and
 /// boolean config options (only `select` options are read). Files and terminals stay with the
 /// agent, as in Node.
 fn client_capabilities() -> Value {
     json!({
         "fs": {"readTextFile": false, "writeTextFile": false},
         "terminal": false,
+        "elicitation": {"form": {}},
         "plan": {},
         "session": {"notices": {}},
     })
@@ -2293,8 +2294,8 @@ async fn run(
                 }
                 event = notifications.recv() => {
                     match event {
-                        Ok(frame) if frame["method"]=="session/request_permission" => {
-                            if acp.answer_permission(&frame["id"],None).await.is_err() {failed=true;break;}
+                        Ok(frame) if frame["method"].as_str().is_some_and(asks_a_person) => {
+                            if acp.dismiss(&frame).await.is_err() {failed=true;break;}
                         }
                         Ok(frame) => {
                             if let Some(patch) = session_patch(&frame, &native_id) {
@@ -2569,8 +2570,8 @@ async fn drive_turn(
                 loop {
                     match notifications.try_recv() {
                         Ok(frame) => {
-                            let result = if frame["method"]=="session/request_permission" {
-                                acp.answer_permission(&frame["id"],None).await
+                            let result = if frame["method"].as_str().is_some_and(asks_a_person) {
+                                acp.dismiss(&frame).await
                             } else {stream.update(&frame).await};
                             if let Err(e)=result {drained=Err(e);break}
                         },
@@ -2605,7 +2606,7 @@ async fn drive_turn(
                     deadline.as_mut().reset(tokio::time::Instant::now()+idle);
                 }
                 match frame {
-                    Ok(v) if v["method"]=="session/request_permission" => {
+                    Ok(v) if v["method"].as_str().is_some_and(asks_a_person) => {
                         let new = if !cancel {Approval::parse(&v,native_id)}else{None};
                         if let Some(mut new)=new {
                             let base=new.item["id"].as_str().unwrap_or_default().to_owned();
@@ -2614,11 +2615,11 @@ async fn drive_turn(
                             stream.approvals.insert(id.clone());
                             new.item["id"]=json!(id);
                             if new.record(db,session,turn,events,true).await.is_err() {
-                                let _=acp.answer_permission(&v["id"],None).await;
+                                let _=acp.dismiss(&v).await;
                                 break Err(anyhow::anyhow!("Permission could not be recorded"));
                             }
                             waiting.push(new);
-                        } else if acp.answer_permission(&v["id"],None).await.is_err() {
+                        } else if acp.dismiss(&v).await.is_err() {
                             break Err(anyhow::anyhow!("Permission could not be cancelled"));
                         }
                     }
@@ -2659,12 +2660,13 @@ async fn drive_turn(
                         let Some(at)=waiting.iter().position(|a|a.item["id"]==id && !cancel) else {
                             let _=reply.send(Err(anyhow::anyhow!("Approval is no longer pending")));continue;
                         };
-                        let Ok(option)=waiting[at].option(&decision) else {
-                            let _=reply.send(Err(anyhow::anyhow!("Unknown approval option")));continue;
+                        let outcome=match waiting[at].outcome(&decision) {
+                            Ok(outcome)=>outcome,
+                            Err(e)=>{let _=reply.send(Err(e));continue;}
                         };
                         let mut pending=waiting.remove(at);
                         let result = async {
-                            acp.answer_permission(&pending.request,option.as_deref()).await?;
+                            acp.respond(&pending.request,outcome).await?;
                             pending.item["status"]=json!("answered");
                             pending.item["decision"]=decision;
                             pending.item["completedAtMs"]=json!(now());
@@ -3215,7 +3217,13 @@ struct Approval {
 impl Approval {
     fn parse(frame: &Value, native: &str) -> Option<Self> {
         let params = &frame["params"];
-        if !(frame["id"].is_string() || frame["id"].is_number()) || params["sessionId"] != native {
+        if !(frame["id"].is_string() || frame["id"].is_number()) {
+            return None;
+        }
+        if frame["method"] == "elicitation/create" {
+            return Self::question(frame, native);
+        }
+        if params["sessionId"] != native {
             return None;
         }
         let options = params["options"].as_array()?;
@@ -3271,6 +3279,38 @@ impl Approval {
         })
     }
 
+    /// `handleElicitation`. An MCP server's question may name no session.
+    fn question(frame: &Value, native: &str) -> Option<Self> {
+        let params = &frame["params"];
+        if !params["sessionId"].is_null() && params["sessionId"] != native {
+            return None;
+        }
+        let form = crate::forms::parse(params)?;
+        let target = params["toolCallId"].as_str().filter(|id| !id.is_empty());
+        let item = json!({
+            "id":format!("elicitation:{}", crate::js::random_uuid()?),
+            "kind":"approval_request","targetItemId":target,"title":form["message"],
+            "form":form,"status":"pending","startedAtMs":now()
+        });
+        Some(Self {
+            request: frame["id"].clone(),
+            item,
+        })
+    }
+
+    /// What the agent is told for a decision.
+    fn outcome(&self, decision: &Value) -> Result<Value> {
+        if let Some(form) = self.item.get("form") {
+            return crate::forms::outcome(form, decision).context(
+                "That answer is missing a required field or has an invalid number, so it was not sent.",
+            );
+        }
+        Ok(match self.option(decision)? {
+            Some(id) => json!({"outcome":{"outcome":"selected","optionId":id}}),
+            None => undecided("session/request_permission"),
+        })
+    }
+
     fn option(&self, decision: &Value) -> Result<Option<String>> {
         match decision["type"].as_str() {
             Some("cancel") => Ok(None),
@@ -3319,7 +3359,12 @@ impl Approval {
         acp: &AcpStdio,
     ) -> Result<()> {
         let result = self.mark_stale(db, session, turn, events).await;
-        let sent = acp.answer_permission(&self.request, None).await;
+        let method = if self.item.get("form").is_some() {
+            "elicitation/create"
+        } else {
+            "session/request_permission"
+        };
+        let sent = acp.respond(&self.request, undecided(method)).await;
         result.and(sent)
     }
 

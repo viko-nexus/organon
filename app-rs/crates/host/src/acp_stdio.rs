@@ -264,14 +264,17 @@ impl AcpStdio {
             .await
     }
 
-    pub(crate) async fn answer_permission(&self, id: &Value, option: Option<&str>) -> Result<()> {
-        let outcome = match option {
-            Some(id) => json!({"outcome":"selected","optionId":id}),
-            None => json!({"outcome":"cancelled"}),
-        };
+    /// Answers one of the agent's own requests.
+    pub(crate) async fn respond(&self, id: &Value, result: Value) -> Result<()> {
         self.wire
-            .send(json!({"jsonrpc":"2.0","id":id,"result":{"outcome":outcome}}))
+            .send(json!({"jsonrpc":"2.0","id":id,"result":result}))
             .await
+    }
+
+    /// Tells the agent that nobody will decide on its request.
+    pub(crate) async fn dismiss(&self, request: &Value) -> Result<()> {
+        let method = request["method"].as_str().unwrap_or_default();
+        self.respond(&request["id"], undecided(method)).await
     }
 
     pub async fn close(&mut self) -> Result<()> {
@@ -321,7 +324,7 @@ async fn dispatch(wire: &Wire, frame: Value) -> Result<()> {
     match (frame.get("method").and_then(Value::as_str), id) {
         (Some(method), Some(id)) if id.is_string() || id.is_number() => {
             if wire.interactive.load(Ordering::Relaxed)
-                && method == "session/request_permission"
+                && asks_a_person(method)
                 && wire
                     .pending()
                     .updates
@@ -330,14 +333,14 @@ async fn dispatch(wire: &Wire, frame: Value) -> Result<()> {
             {
                 return Ok(());
             }
-            let response = if method == "session/request_permission" {
-                json!({"jsonrpc":"2.0", "id":id, "result":{"outcome":{"outcome":"cancelled"}}})
+            let response = if asks_a_person(method) {
+                json!({"jsonrpc":"2.0", "id":id, "result":undecided(method)})
             } else {
                 json!({"jsonrpc":"2.0", "id":id, "error":{"code":-32601, "message":"Method not supported"}})
             };
             wire.send(response).await?;
         }
-        (Some("session/request_permission"), None) => {}
+        (Some(method), None) if asks_a_person(method) => {}
         (Some(_), None) => {
             if let Some(updates) = &wire.pending().updates {
                 let _ = updates.send(Arc::new(frame));
@@ -358,6 +361,20 @@ async fn dispatch(wire: &Wire, frame: Value) -> Result<()> {
         _ => {}
     }
     Ok(())
+}
+
+/// Requests that only a person can answer.
+pub(crate) fn asks_a_person(method: &str) -> bool {
+    matches!(method, "session/request_permission" | "elicitation/create")
+}
+
+/// The answer to such a request when nobody decides.
+pub(crate) fn undecided(method: &str) -> Value {
+    if method == "elicitation/create" {
+        json!({"action":"cancel"})
+    } else {
+        json!({"outcome":{"outcome":"cancelled"}})
+    }
 }
 
 fn rpc_error(error: &Value) -> RpcError {
