@@ -203,6 +203,7 @@ impl NativeChat {
             account: state["account"].as_str().map(str::to_owned),
             home: state.get("home").cloned(),
             tried: Vec::new(),
+            keep_replay: false,
         };
         Ok((start, row.title))
     }

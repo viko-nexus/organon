@@ -33,6 +33,7 @@ use crate::{
 mod background;
 mod branch;
 mod gateway;
+mod import;
 mod moves;
 mod start_option;
 mod stopped;
@@ -616,12 +617,13 @@ fn claude_instructions(host: &rusqlite::Connection) -> Result<String> {
 }
 
 /// Opens a stored conversation. The agent replays it as notifications first; the journal already
-/// has it, so only options the answer leaves out are kept from them.
+/// has it, so only options the answer leaves out are kept from them, unless `replay` takes them.
 async fn load_session(
     acp: &AcpStdio,
     native_id: &str,
     params: Value,
     updates: &mut broadcast::Receiver<Arc<Value>>,
+    mut replay: Option<&mut Vec<Arc<Value>>>,
 ) -> Result<Value> {
     let request = acp.request("session/load", params, LOAD);
     tokio::pin!(request);
@@ -639,13 +641,29 @@ async fn load_session(
         tokio::select! {
             biased;
             frame = updates.recv() => match frame {
-                Ok(frame) => keep(&frame),
-                Err(broadcast::error::RecvError::Lagged(_)) => {}
+                Ok(frame) => {
+                    keep(&frame);
+                    if let Some(replay) = &mut replay {
+                        replay.push(frame);
+                    }
+                }
+                Err(broadcast::error::RecvError::Lagged(_)) => {
+                    ensure!(replay.is_none(), "The agent replayed its history too fast");
+                }
                 Err(broadcast::error::RecvError::Closed) => break request.await,
             },
             answer = &mut request => break answer,
         }
     }?;
+    // The last frames can arrive together with the answer.
+    while replay.is_some()
+        && let Ok(frame) = updates.try_recv()
+    {
+        keep(&frame);
+        if let Some(replay) = &mut replay {
+            replay.push(frame);
+        }
+    }
     // Some agents answer `null` once the history is replayed.
     let mut result = if answer.is_object() {
         answer
@@ -857,6 +875,8 @@ pub(crate) struct Start {
     /// Carried over as `Prompts` keeps them.
     pub(crate) home: Option<Value>,
     pub(crate) tried: Vec<String>,
+    /// The agent's replay is this chat's only history, so the launch keeps it.
+    pub(crate) keep_replay: bool,
 }
 
 /// A create's `resume`: the agent session to open again, and the stopped chat it takes over.
@@ -955,6 +975,7 @@ impl Start {
             account: None,
             home: None,
             tried: Vec::new(),
+            keep_replay: false,
         })
     }
 
@@ -987,6 +1008,8 @@ pub(crate) struct Launched {
     login: Option<String>,
     /// The agent had no conversation left to open, so it started an empty one.
     pub(crate) lost: bool,
+    /// What the agent replayed, for a chat that has no history of its own.
+    replay: Vec<Arc<Value>>,
     pub(crate) sending: Sending,
     steers: bool,
     forks: Option<Forks>,
@@ -1362,7 +1385,7 @@ impl NativeChat {
                 "This chat is not bound to that agent session"
             );
             if self.stopped_in_node(&start).await?.is_empty() {
-                return Ok(None);
+                return self.import(command_id, start).await;
             }
         }
         let _serial = self.resumes.lock().await;
@@ -1783,6 +1806,7 @@ impl NativeChat {
             acp.request("authenticate", json!({"methodId":"gemini-api-key"}), START)
                 .await?;
         }
+        let mut replay = Vec::new();
         let opened = match start.resume.as_ref().filter(|_| resuming) {
             None => None,
             Some(resume) => {
@@ -1792,7 +1816,9 @@ impl NativeChat {
                 );
                 let mut params = session_new(&cwd, context, &text, rules.as_ref());
                 params["sessionId"] = json!(resume.native_id);
-                match load_session(&acp, &resume.native_id, params, &mut startup_updates).await {
+                let keep = start.keep_replay.then_some(&mut replay);
+                let updates = &mut startup_updates;
+                match load_session(&acp, &resume.native_id, params, updates, keep).await {
                     Ok(result) => Some((result, resume.native_id.clone())),
                     // Never prompted, or removed by the agent: it has nothing to open.
                     Err(error) if session_lost(&error) => None,
@@ -1943,6 +1969,7 @@ impl NativeChat {
             updates: startup_updates,
             login,
             lost,
+            replay,
             sending: Sending {
                 images: init["agentCapabilities"]["promptCapabilities"]["image"] == true,
                 attachments: self.attachments.clone(),
@@ -3747,6 +3774,8 @@ struct TurnStream {
     /// The quota notice the last closed reply segment ended in, when the agent states one so.
     quota: Option<(String, serde_json::Map<String, Value>)>,
     quota_notices: bool,
+    /// The items of a replayed turn, which are kept here instead of written.
+    replay: Option<Vec<Value>>,
 }
 
 impl TurnStream {
@@ -3784,7 +3813,15 @@ impl TurnStream {
             says_limit: false,
             quota: None,
             quota_notices: false,
+            replay: None,
         }
+    }
+
+    /// Makes this the stream of a sub-agent, under its item.
+    fn belongs_to(&mut self, child: &str) {
+        self.child = Some(format!("subagent:{child}"));
+        self.late = true;
+        self.prefix = format!("sub:{child}:");
     }
 
     /// A tool still runs, or the agent compacts: it may say nothing for long.
@@ -3924,7 +3961,10 @@ impl TurnStream {
             return Ok(());
         }
         self.context = context;
-        if !(self.context.contains_key("contextUsed") && self.context.contains_key("contextSize")) {
+        if self.replay.is_some()
+            || !(self.context.contains_key("contextUsed")
+                && self.context.contains_key("contextSize"))
+        {
             return Ok(());
         }
         let (handle, turn) = (self.session.clone(), self.turn.to_owned());
@@ -4024,12 +4064,19 @@ impl TurnStream {
         Ok(())
     }
 
-    async fn record(&self, mut item: Value) -> Result<()> {
-        let (handle, turn) = (self.session.clone(), self.turn.clone());
-        let late = self.late;
+    async fn record(&mut self, mut item: Value) -> Result<()> {
         if let Some(child) = &self.child {
             item["parentItemId"] = json!(child);
         }
+        if let Some(items) = &mut self.replay {
+            match items.iter_mut().rev().find(|old| old["id"] == item["id"]) {
+                Some(old) => *old = item,
+                None => items.push(item),
+            }
+            return Ok(());
+        }
+        let (handle, turn) = (self.session.clone(), self.turn.clone());
+        let late = self.late;
         let durable = write(self.db.clone(), move |j| {
             if late {
                 j.record_late(&handle, &turn, item, now())
@@ -4724,7 +4771,7 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
     #[tokio::test]
     async fn a_cancelled_turn_that_keeps_streaming_still_ends() {
         let script = format!(
-            "{PROMPTED}i=0; while [ $i -lt 160 ]; do sleep 0.05; chunk; i=$((i+1)); done; done_turn"
+            "{PROMPTED}i=0; while [ $i -lt 400 ]; do sleep 0.05; chunk; i=$((i+1)); done; done_turn"
         );
         let started = std::time::Instant::now();
         let outcome = idle_turn(&script, Some(Step::Cancel(Duration::from_millis(200)))).await;
@@ -4732,7 +4779,8 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
             outcome,
             TextTurnOutcome::Failed(error) if error.message == "Native ACP turn timed out" && error.kind == "timeout"
         ));
-        assert!(started.elapsed() < Duration::from_secs(7));
+        // Well before the 20 s the agent streams, with room for a slow machine.
+        assert!(started.elapsed() < Duration::from_secs(12));
     }
 
     #[tokio::test]

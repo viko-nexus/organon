@@ -4668,6 +4668,78 @@ async fn host_service_creates_start_here() {
     assert_eq!(status, StatusCode::OK, "it stays on that account: {later}");
 }
 
+/// A conversation the agent had outside Organon opens with its history when Node lets it go.
+#[tokio::test]
+async fn a_conversation_from_outside_opens_with_its_history() {
+    use organon_next_host::front_door::router_with_native_chat;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let released = std::sync::Arc::new(AtomicBool::new(false));
+    let says = released.clone();
+    let original = spawn(Router::new().fallback(move || {
+        let released = says.load(Ordering::Relaxed);
+        async move { axum::Json(json!({"result":{"data":{"released":released}}})) }
+    }))
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), RESUMABLE_AGENT.into()],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let import = async |n: u32| {
+        let input = json!({"harness":"agy-acp","workspaceId":"fixture","terminalId":"t",
+            "commandId":format!("{n:08}-1234-4234-8234-123456789abc"),
+            "resume":{"harnessSessionId":"native"}});
+        let response = client
+            .post(format!("http://{host}/next/chats/create"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        serde_json::from_str::<Value>(&response.text().await.unwrap()).unwrap()
+    };
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    assert_eq!(import(1).await, Value::Null, "Node runs it");
+    assert!(!cwd.join("child-log").exists());
+    released.store(true, Ordering::Relaxed);
+    for (n, mode) in [(2, "broken"), (3, "lost")] {
+        std::fs::write(cwd.join("load-mode"), mode).unwrap();
+        assert_eq!(import(n).await, Value::Null, "{mode}");
+    }
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    let (chat, twice) = tokio::join!(import(4), import(6));
+    assert_eq!(chat, twice, "opened twice at once");
+    let id = chat["sessionId"].as_str().unwrap();
+    assert!(id.starts_with("rust:"), "{chat}");
+    let said: String = rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .query_row(
+            "select json_extract(event_json, '$.item.text') from chat_journal
+              where session_id = ?1 and json_extract(event_json, '$.type') = 'item'",
+            [id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(said, "replayed".repeat(60));
+    assert_eq!(import(5).await, chat, "it is the same chat from now on");
+}
+
 /// A chat a restart cut off is offered at launch and goes on from there, queue and all, and a
 /// message to a chat whose agent stopped starts the agent again.
 #[tokio::test]
@@ -5151,6 +5223,66 @@ async fn real_claude_replies_when_its_background_work_ends() {
         .unwrap();
     assert!(tasks.is_empty(), "{tasks:?}");
     call("closeSession", json!({"sessionId":id})).await;
+}
+
+/// A conversation Claude has on this Mac, opened without a prompt, so it costs no quota: the
+/// folder it ran in and its ID.
+#[tokio::test]
+#[ignore = "live test: requires TEST_IMPORT_CWD, TEST_IMPORT_SESSION, TEST_TRANSLATOR_NODE and TEST_TRANSLATOR_MODULES"]
+async fn real_claude_opens_a_conversation_from_outside() {
+    use organon_next_host::front_door::router_with_native_agents;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = std::env::var("TEST_IMPORT_CWD").unwrap();
+    register_chat_workspace(&db, std::path::Path::new(&cwd));
+    let original = spawn(
+        Router::new()
+            .fallback(|| async { axum::Json(json!({"result":{"data":{"released":true}}})) }),
+    )
+    .await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let host = spawn(router_with_native_agents(
+        door,
+        vec![translated("claude")],
+        None,
+    ))
+    .await;
+    let session = std::env::var("TEST_IMPORT_SESSION").unwrap();
+    let response = reqwest::Client::new()
+        .post(format!("http://{host}/next/chats/create"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(
+            json!({"harness":"claude-acp","workspaceId":"fixture",
+                "commandId":"00000001-1234-4234-8234-123456789abc",
+                "resume":{"harnessSessionId":session}})
+            .to_string(),
+        )
+        .send()
+        .await
+        .unwrap();
+    let body = response.text().await.unwrap();
+    assert!(body.contains("rust:"), "{body}");
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events: Vec<Value> = chat
+        .prepare("select event_json from chat_journal order by seq")
+        .unwrap()
+        .query_map([], |row| row.get::<_, String>(0))
+        .unwrap()
+        .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+        .collect();
+    for event in &events {
+        let text: String = event.to_string().chars().take(420).collect();
+        println!("{text}");
+    }
+    for kind in ["user_message", "agent_message"] {
+        assert!(events.iter().any(|e| e["item"]["kind"] == kind), "{kind}");
+    }
 }
 
 fn translated(preset: &str) -> organon_next_host::NativeAgent {
