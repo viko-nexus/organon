@@ -13,7 +13,7 @@ new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 13:10 
 | 5 Usage limits and handoffs | Built, host-run move included ([#350](https://github.com/viko-nexus/organon/pull/350)), installed 2026-12-16; the live checks are open |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); one box open: Antigravity resume, live |
 | 6a Agents and roles in chats | Built 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)); verified in a test app with the real Claude; installed 2026-12-16 18:00 WITA |
-| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352), [#353](https://github.com/viko-nexus/organon/pull/353)); [what still needs it](#what-still-needs-chat-v3) |
+| 7 `chat-v3` retires | Started ([#352](https://github.com/viko-nexus/organon/pull/352), [#353](https://github.com/viko-nexus/organon/pull/353)), both installed 2026-12-16 19:45 WITA with the switch still on `claude` only; [what still needs it](#what-still-needs-chat-v3) |
 
 The owner chose to move the agent runtime into the Rust host now, before the rest of phase 19's
 fallback, so the fallback, the handoff and the return to the first provider run entirely in the
@@ -577,9 +577,11 @@ mid-turn.
      models are backups of their own. Off until `rust-chat-on` says `claude 9router`.
      - Checked in a test app with the real Claude CLI against a stand-in gateway: its models, the
        picked model and the configured token reached it, and the turn finished.
-     - Not checked live: 9Router itself, which has no signed-in account on this Mac (it answers "No
-       active credentials"), and a custom provider's Keychain key.
-   - [ ] `9router` on the switch: the owner's yes, then a live turn on a 9Router with an account.
+     - Not checked live: the owner's 9Router with its accounts, and a custom provider's Keychain key.
+   - [ ] `9router` on the switch: the owner's yes, then a live turn on the owner's 9Router.
+     - Why it matters: by 19:12 WITA on 2026-12-16, six hours after Claude went on the switch, the
+       installed app had run no Rust chat. The day's new Claude conversations were on 9Router, and
+       the others went on from chats made before, which stay in Node.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -598,7 +600,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Runs Gemini CLI chats | Deferred in step 3 |
 | Creates the chats host-service starts itself: `sessions.create` (CLI), `agents.run` (automations) | To build: send those creates through the front door |
 | Answers `sessions.get`, `sessions.read` and `sessions.resume`, which refuse a Rust chat | To build in Rust |
-| Opens chats it made before the switch | To decide: Rust takes them over, or they stay readable only |
+| Opens chats it made before the switch, which is most of the owner's Claude work today | To decide: Rust takes them over, or they stay readable only |
 | Sidebar status and notifications, turn snapshots and Undo, memory review, for Rust chats too | To build in Rust; today over the front-door bridge |
 | Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
 
