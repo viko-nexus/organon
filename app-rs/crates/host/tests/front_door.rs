@@ -3533,6 +3533,60 @@ async fn text_split_inside_a_character_arrives_whole() {
     assert_eq!(json_of(&outcomes[1])["name"], "café");
 }
 
+/// The CLI's link asks without a stream: one JSON answer, under the status tRPC would give.
+#[tokio::test]
+async fn a_request_without_a_stream_gets_one_json_answer() {
+    let home = tempfile::tempdir().unwrap();
+    let addr = front_door_with(Some("9.9.9"), |key| {
+        (key == "HOME").then(|| home.path().display().to_string())
+    })
+    .await;
+    let ask = async |path: &str, body: Value| {
+        let response = reqwest::Client::new()
+            .post(format!("http://{addr}/trpc/{path}"))
+            .header("content-type", "application/json")
+            .bearer_auth("s3cret")
+            .body(body.to_string())
+            .send()
+            .await
+            .unwrap();
+        let status = response.status().as_u16();
+        (status, response.text().await.unwrap())
+    };
+    let stats = async || {
+        let text = reqwest::Client::new()
+            .get(format!("http://{addr}/next/stats"))
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .unwrap()
+            .text()
+            .await
+            .unwrap();
+        serde_json::from_str::<Value>(&text).unwrap()["rustCalls"].clone()
+    };
+    let browse = json!({"json":{"path":home.path()}});
+    let (status, text) = ask("filesystem.browseHost?batch=1", json!({"0":browse})).await;
+    let answer: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(status, 200, "{text}");
+    assert!(answer[0]["result"]["data"]["json"].is_object(), "{text}");
+    let (status, text) = ask("filesystem.browseHost", browse.clone()).await;
+    let answer: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(status, 200, "{text}");
+    assert!(answer["result"]["data"]["json"].is_object(), "{text}");
+    assert_eq!(stats().await, 2);
+
+    for path in [
+        "filesystem.browseHost,who.am?batch=1",
+        // It asks whether the original is alive.
+        "health.check",
+    ] {
+        let (_, text) = ask(path, json!({"0":browse})).await;
+        assert!(text.contains("café"), "the original answers: {text}");
+    }
+    assert_eq!(stats().await, 2);
+}
+
 #[tokio::test]
 async fn a_failing_original_fails_only_its_calls() {
     let addr = front_door().await;

@@ -148,6 +148,8 @@ impl FrontDoor {
             .post(format!("{}/trpc/health.check?batch=1", self.upstream))
             .header("trpc-accept", "application/jsonl")
             .header(header::CONTENT_TYPE, "application/json")
+            // An original that accepts calls but answers none has no version to vouch for.
+            .timeout(std::time::Duration::from_secs(2))
             .body("{}")
             .send()
             .await
@@ -1143,7 +1145,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     if is_websocket(request.headers()) {
         return fallback(State(door), request).await;
     }
-    let (parts, body) = request.into_parts();
+    let (mut parts, body) = request.into_parts();
     let path_and_query = parts
         .uri
         .path_and_query()
@@ -1157,10 +1159,18 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         }
         Err(_) => return StatusCode::BAD_REQUEST.into_response(),
     };
-    let wants_stream = parts
-        .headers
-        .get("trpc-accept")
-        .is_some_and(|v| v.as_bytes() == b"application/jsonl");
+    let batch = trpc::is_batch(parts.uri.query());
+    // The CLI and the desktop's main process ask without a stream and get one JSON answer.
+    let plain = !parts.headers.contains_key("trpc-accept")
+        && parts
+            .headers
+            .get(header::ACCEPT)
+            .is_none_or(|v| v.as_bytes() != b"application/jsonl");
+    let wants_stream = batch
+        && parts
+            .headers
+            .get("trpc-accept")
+            .is_some_and(|v| v.as_bytes() == b"application/jsonl");
     let calls = parts
         .uri
         .path()
@@ -1184,13 +1194,8 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
             && calls
                 .as_ref()
                 .is_some_and(|c| !c.iter().any(|c| procedures::is_mutation(&c.path))));
-    let (Some(calls), true, true, true, true) = (
-        calls,
-        wants_stream,
-        method_ok,
-        trpc::is_batch(parts.uri.query()),
-        json_body,
-    ) else {
+    let (Some(calls), true, true, true) = (calls, wants_stream || plain, method_ok, json_body)
+    else {
         if parts.method != Method::OPTIONS {
             door.count_whole(parts.uri.path());
         }
@@ -1218,7 +1223,11 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     // waiting write in the order sent. Split between two hosts not even that holds, so such a
     // batch goes to the original whole; one Rust answers runs its calls one after another.
     let in_order = calls.len() > 1 && calls.iter().any(|c| procedures::is_mutation(&c.path));
-    if in_order && here < calls.len() as u64 {
+    // A plain answer is not spliced from two hosts either. A plain `health.check` is the CLI and
+    // the desktop asking whether the original itself still answers.
+    if (in_order || plain) && here < calls.len() as u64
+        || plain && calls.iter().any(|call| call.path == "health.check")
+    {
         here = 0;
     }
     door.rust_calls.fetch_add(here, Ordering::Relaxed);
@@ -1228,7 +1237,12 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
     }
 
-    let (tx, rx) = mpsc::unbounded_channel::<Bytes>();
+    if plain {
+        // For a call Rust hands back to the original.
+        let stream = HeaderValue::from_static("application/jsonl");
+        parts.headers.insert("trpc-accept", stream);
+    }
+    let (tx, mut rx) = mpsc::unbounded_channel::<Bytes>();
     // Dropped with the answer stream, when the client has gone.
     let (reader, gone) = tokio::sync::watch::channel(());
     caller.gone = procedures::Gone::watching(gone);
@@ -1284,6 +1298,29 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         HeaderValue::from_static("trpc-accept, accept, Origin"),
     );
     door.cors_headers(&parts.headers, &mut response_headers);
+    if plain {
+        let mut lines = Vec::new();
+        while let Some(line) = rx.recv().await {
+            if line.is_empty() {
+                return StatusCode::BAD_GATEWAY.into_response();
+            }
+            lines.extend_from_slice(&line);
+        }
+        drop(reader);
+        let answer = trpc::plain_answer(&String::from_utf8_lossy(&lines), batch);
+        return match answer {
+            Ok((status, answer)) => (
+                StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
+                response_headers,
+                axum::Json(answer),
+            )
+                .into_response(),
+            Err(error) => {
+                eprintln!("[front-door] could not write a plain answer: {error}");
+                StatusCode::BAD_GATEWAY.into_response()
+            }
+        };
+    }
     let stream = futures_util::stream::unfold((rx, reader), |(mut rx, reader)| async move {
         let bytes = rx.recv().await?;
         if bytes.is_empty() {

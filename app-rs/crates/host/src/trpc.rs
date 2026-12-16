@@ -444,6 +444,54 @@ pub fn decode_stream(text: &str) -> Result<Vec<Outcome>, String> {
     Ok(out)
 }
 
+/// A complete stream as tRPC answers without one, for `httpBatchLink` and plain requests, with its
+/// HTTP status: the one all calls share, or 207.
+pub fn plain_answer(stream: &str, batch: bool) -> Result<(u16, Value), String> {
+    let superjson = |json: Value, meta: BTreeMap<String, Value>| {
+        let mut value = json!({ "json": json });
+        // A value that is itself `undefined` has its kind without a path.
+        if let Some(root) = meta.get("") {
+            value["meta"] = json!({ "values": root, "v": 1 });
+        } else if !meta.is_empty() {
+            value["meta"] = json!({ "values": meta, "v": 1 });
+        }
+        value
+    };
+    let mut statuses = std::collections::BTreeSet::new();
+    let mut answers = Vec::new();
+    for outcome in decode_stream(stream)? {
+        let (status, answer) = match outcome {
+            Outcome::Result(Output::Value { json, meta }) => {
+                (200, json!({ "result": { "data": superjson(json, meta) } }))
+            }
+            Outcome::Result(Output::Undefined) => {
+                let meta = BTreeMap::from([(String::new(), json!(["undefined"]))]);
+                (
+                    200,
+                    json!({ "result": { "data": superjson(Value::Null, meta) } }),
+                )
+            }
+            Outcome::Error(shape, meta) => {
+                let status = shape["data"]["httpStatus"].as_u64().unwrap_or(500);
+                (status, json!({ "error": superjson(shape, meta) }))
+            }
+            Outcome::Iterable(_) => return Err("a stream cannot be answered at once".into()),
+        };
+        statuses.insert(status);
+        answers.push(answer);
+    }
+    let status = match statuses.iter().collect::<Vec<_>>()[..] {
+        [one] => u16::try_from(*one).map_err(|e| e.to_string())?,
+        _ => 207,
+    };
+    let answer = if batch {
+        Value::Array(answers)
+    } else {
+        answers.into_iter().next().ok_or("no answer")?
+    };
+    Ok((status, answer))
+}
+
 /// Superjson meta paths under `root`, rewritten relative to it.
 fn relative_meta(meta: &BTreeMap<String, Value>, root: &str) -> BTreeMap<String, Value> {
     meta.iter()
@@ -620,5 +668,40 @@ mod tests {
             }
         }
         out
+    }
+
+    /// Shapes as superjson 2 and tRPC 11's `getHTTPStatusCode` write them (checked 2026-12-16).
+    #[test]
+    fn a_stream_reads_as_a_plain_answer() {
+        let mut ids = ChunkIds::after_head(3);
+        let dated = Output::Value {
+            json: json!({"at":"1970"}),
+            meta: BTreeMap::from([("at".to_owned(), json!(["Date"]))]),
+        };
+        let (shape, meta) = procedure_error("NOT_FOUND", "gone", "a.b");
+        let mut text = head_line(3);
+        text.extend(result_lines(0, &dated, &mut ids));
+        text.extend(result_lines(1, &Output::Undefined, &mut ids));
+        text.push_str(&error_line(2, &shape, &meta));
+        let (status, answer) = plain_answer(&text, true).unwrap();
+        assert_eq!(status, 207);
+        assert_eq!(
+            answer[0],
+            json!({"result":{"data":{"json":{"at":"1970"},"meta":{"values":{"at":["Date"]},"v":1}}}})
+        );
+        assert_eq!(
+            answer[1],
+            json!({"result":{"data":{"json":null,"meta":{"values":["undefined"],"v":1}}}})
+        );
+        assert_eq!(answer[2]["error"]["json"]["message"], "gone");
+        let fields = &answer[2]["error"]["meta"]["values"];
+        assert_eq!(fields["data.projectNotSetup"], json!(["undefined"]));
+
+        let alone = head_line(1) + &error_line(0, &shape, &meta);
+        let (status, answer) = plain_answer(&alone, false).unwrap();
+        assert_eq!(
+            (status, &answer["error"]["json"]["code"]),
+            (404, &json!(-32004))
+        );
     }
 }
