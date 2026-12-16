@@ -1966,6 +1966,201 @@ done
     assert_eq!(changes.text().await.unwrap(), "changes by node");
 }
 
+/// Editing a message opens a chat with the history before it: an agent that can copy its
+/// conversation up to there goes on from the copy, any other is handed the conversation. A fork
+/// copies the whole chat.
+#[tokio::test]
+async fn native_chats_fork_and_rewind() {
+    use organon_next_host::{NativeAgent, Translator, front_door::router_with_native_agents};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let script = dir.path().join("agent.sh");
+    std::fs::write(
+        &script,
+        r#"
+reply() { printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$1"; }
+if [ -n "${CODEX_PATH-}" ]; then log=codex-log caps=',"sessionCapabilities":{"fork":{}}' mode=agent-full-access; else log=agy-log caps= mode=accept-edits; fi
+while read -r line; do
+  printf '%s\n' "$line" >> "$log"
+  id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
+  session=$(printf '%s' "$line" | sed 's/.*"sessionId":"\([^"]*\)".*/\1/')
+  case "$line" in
+    *'"method":"initialize"'*) reply "{\"protocolVersion\":1,\"agentCapabilities\":{\"loadSession\":true$caps}}" ;;
+    *'"method":"session/new"'*) reply "{\"sessionId\":\"first\",\"modes\":{\"currentModeId\":\"$mode\",\"availableModes\":[{\"id\":\"$mode\",\"name\":\"Mode\"}]}}" ;;
+    *'"method":"session/fork"'*) reply '{"sessionId":"copy"}' ;;
+    *'"method":"session/prompt"'*) text=$(printf '%s' "$line" | sed 's/.*"text":"\([^"]*\)".*/\1/')
+      printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_message_chunk","messageId":"m-%s","content":{"type":"text","text":"re %s"}}}}\n' "$session" "$text" "$text"
+      reply '{"stopReason":"end_turn"}' ;;
+    *) reply '{}' ;;
+  esac
+done
+"#,
+    )
+    .unwrap();
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
+        vec![],
+    );
+    let agents = vec![
+        NativeAgent {
+            harness: "codex-acp".into(),
+            command: "/fixture/bin/codex".into(),
+            args: vec![],
+            translator: Some(Translator {
+                node: "/bin/sh".into(),
+                entry: script.clone(),
+            }),
+        },
+        NativeAgent {
+            harness: "agy-acp".into(),
+            command: "/bin/sh".into(),
+            args: vec![script.display().to_string()],
+            translator: None,
+        },
+    ];
+    let addr = spawn(router_with_native_agents(door, agents, None)).await;
+    let client = reqwest::Client::new();
+    let call = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{addr}/chat-v3/trpc/{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{body}");
+            serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+        }
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    // What each settled chat shows: who said what, in order.
+    let said = async |id: &str, turns: usize| -> Vec<(String, String)> {
+        for _ in 0..200 {
+            let events: Vec<Value> = chat
+                .prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+                .unwrap()
+                .query_map([id], |row| row.get::<_, String>(0))
+                .unwrap()
+                .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+                .collect();
+            let done = |e: &&Value| e["turn"]["status"] == "completed";
+            if events.iter().filter(done).count() < turns {
+                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+                continue;
+            }
+            return events
+                .iter()
+                .filter_map(|e| {
+                    let item = &e["item"];
+                    let text = item["text"]
+                        .as_str()
+                        .or(item["content"][0]["text"].as_str())?;
+                    let shown = !text.is_empty() && item["queued"] != true;
+                    shown.then(|| (item["id"].as_str().unwrap().to_owned(), text.to_owned()))
+                })
+                .collect();
+        }
+        panic!("{id} did not finish {turns} turns");
+    };
+    let texts = |said: &[(String, String)]| -> Vec<String> {
+        said.iter().map(|(_, text)| text.clone()).collect()
+    };
+    let start = async |harness: &str, n: u32| -> (String, Vec<(String, String)>) {
+        let created = call(
+            "createSession",
+            json!({"harness":harness,"workspaceId":"fixture","commandId":command(n)}),
+        )
+        .await;
+        let id = created["sessionId"].as_str().unwrap().to_owned();
+        for (at, text) in [(1, "one"), (2, "two")] {
+            let prompt = json!({"sessionId":id,"commandId":command(n + at),"clientId":text,
+                "content":[{"type":"text","text":text}]});
+            call("prompt", prompt).await;
+        }
+        let said = said(&id, 2).await;
+        (id, said)
+    };
+    let sent = |log: &str, method: &str| -> Vec<Value> {
+        std::fs::read_to_string(cwd.join(log))
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .filter(|frame| frame["method"] == method)
+            .map(|frame| frame["params"].clone())
+            .collect()
+    };
+    let rewind = |n: u32, id: &str, item: &str| {
+        call(
+            "rewindSession",
+            json!({"sessionId":id,"workspaceId":"fixture","commandId":command(n),"itemId":item,
+                "prompt":"edited","handoffPrompt":"earlier talk"}),
+        )
+    };
+
+    let (codex, spoken) = start("codex-acp", 100).await;
+    assert_eq!(texts(&spoken), ["one", "re one", "two", "re two"]);
+    let rewound = rewind(110, &codex, &spoken[2].0).await;
+    let edited = rewound["sessionId"].as_str().unwrap();
+    assert_ne!(edited, codex);
+    assert_eq!(
+        texts(&said(edited, 2).await),
+        ["one", "re one", "edited", "re edited"]
+    );
+    let cut = &sent("codex-log", "session/fork")[0];
+    assert_eq!(cut["sessionId"], "first");
+    assert_eq!(
+        cut["_meta"]["jetbrains"]["air"]["fork"]["messageId"],
+        "m-one"
+    );
+    assert_eq!(sent("codex-log", "session/load")[0]["sessionId"], "copy");
+    let last = sent("codex-log", "session/prompt").pop().unwrap();
+    assert_eq!(last["prompt"], json!([{"type":"text","text":"edited"}]));
+    assert_eq!(
+        rewind(110, &codex, &spoken[2].0).await,
+        rewound,
+        "sent twice"
+    );
+
+    let forked = call(
+        "forkSession",
+        json!({"sessionId":codex,"workspaceId":"fixture","commandId":command(120)}),
+    )
+    .await;
+    let forked = forked["sessionId"].as_str().unwrap();
+    assert_eq!(
+        texts(&said(forked, 2).await),
+        ["one", "re one", "two", "re two"]
+    );
+    assert!(sent("codex-log", "session/fork")[1].get("_meta").is_none());
+
+    let (agy, spoken) = start("agy-acp", 200).await;
+    let rewound = rewind(210, &agy, &spoken[2].0).await;
+    let edited = rewound["sessionId"].as_str().unwrap();
+    let after = said(edited, 2).await;
+    assert_eq!(texts(&after)[..2], ["one", "re one"]);
+    let last = sent("agy-log", "session/prompt").pop().unwrap();
+    assert_eq!(
+        last["prompt"][0]["text"],
+        "<organon-context>earlier talk</organon-context>"
+    );
+    assert_eq!(last["prompt"][1]["text"], "edited");
+    let forked = call(
+        "forkSession",
+        json!({"sessionId":agy,"workspaceId":"fixture","commandId":command(220)}),
+    )
+    .await;
+    assert_eq!(forked, Value::Null);
+}
+
 /// Prompts sent during a turn queue as Node queues them: a batch queues in order, a queued
 /// prompt can be edited, removed or steered, a cancel can pause the queue, and queued prompts
 /// run one turn each once the chat is free.

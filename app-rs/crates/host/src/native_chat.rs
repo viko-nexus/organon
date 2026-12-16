@@ -15,7 +15,7 @@ use tokio::{
 };
 
 use crate::{
-    acp_stdio::{AcpStdio, RpcError, asks_a_person, undecided},
+    acp_stdio::{AcpCaller, AcpStdio, RpcError, asks_a_person, undecided},
     chat_journal::{
         ChatJournal, CreateReceipt, QueuedPrompt, Session, SessionState, SessionStatus,
         TextTurnOutcome, TurnEnding,
@@ -23,6 +23,8 @@ use crate::{
     checkpoints::Checkpoints,
     turn_failure::TurnError,
 };
+
+mod branch;
 
 pub(crate) struct NativeChat {
     db: PathBuf,
@@ -44,6 +46,17 @@ struct Live {
     events: broadcast::Sender<Value>,
     /// The pane's terminal, which the desktop finds a running chat by.
     terminal: Option<String>,
+    forks: Option<Forks>,
+}
+
+/// How to copy a running agent's conversation (`session/fork`), when the agent can.
+#[derive(Clone)]
+struct Forks {
+    agent: AcpCaller,
+    native_id: String,
+    cwd: PathBuf,
+    /// The agent can also cut the copy at a message.
+    at_message: bool,
 }
 
 pub(crate) type Reply = oneshot::Sender<Result<Value>>;
@@ -435,6 +448,8 @@ struct Profile {
     executable_env: Option<&'static str>,
     /// `adapterEnv`: variables the translator itself reads.
     adapter_env: &'static [(&'static str, &'static str)],
+    /// `forkAtMessage`.
+    fork_at_message: bool,
 }
 
 fn profile(harness: &str) -> Option<Profile> {
@@ -445,6 +460,7 @@ fn profile(harness: &str) -> Option<Profile> {
         context: Briefing::None,
         executable_env: None,
         adapter_env: &[],
+        fork_at_message: false,
     };
     Some(match harness {
         "agy-acp" => Profile {
@@ -466,6 +482,7 @@ fn profile(harness: &str) -> Option<Profile> {
             context: Briefing::Claude,
             executable_env: Some("CLAUDE_CODE_EXECUTABLE"),
             adapter_env: &[("CLAUDE_AGENT_ACP_PROTOCOL", "v1")],
+            fork_at_message: true,
         },
         "codex-acp" => Profile {
             preset: "codex",
@@ -473,6 +490,7 @@ fn profile(harness: &str) -> Option<Profile> {
             login: Some(("codex login", Some("CODEX_HOME"))),
             context: Briefing::Codex,
             executable_env: Some("CODEX_PATH"),
+            fork_at_message: true,
             ..native
         },
         "pi-acp" => Profile {
@@ -857,6 +875,7 @@ pub(crate) struct Launched {
     pub(crate) lost: bool,
     pub(crate) sending: Sending,
     steers: bool,
+    forks: Option<Forks>,
     pub(crate) harness: String,
     pub(crate) selection_scope: String,
     pub(crate) session: Value,
@@ -982,12 +1001,11 @@ impl NativeChat {
             .await?;
             return Ok(None);
         };
-        let workspace = start.workspace.clone();
-        let live_in = workspace.clone();
+        let live_in = start.workspace.clone();
         let id = agent_id.clone();
         let (session, launched) = write(self.db.clone(), move |journal| {
             journal
-                .create_ready(&workspace, &command_id, now(), id, start, &launched)
+                .create_ready(&command_id, now(), id, start, &launched, Vec::new())
                 .map(|session| (session, launched))
         })
         .await?;
@@ -1045,6 +1063,7 @@ impl NativeChat {
                 commands: send,
                 events: events.clone(),
                 terminal: launched.terminal,
+                forks: launched.forks,
             },
         );
         let (ended, end) = oneshot::channel();
@@ -1542,6 +1561,14 @@ impl NativeChat {
                 attachments: self.attachments.clone(),
             },
             steers: init["_meta"]["steering"]["supported"] == true,
+            forks: init["agentCapabilities"]["sessionCapabilities"]
+                .get("fork")
+                .map(|_| Forks {
+                    agent: acp.caller(),
+                    native_id: agent_id.clone(),
+                    cwd,
+                    at_message: profile.fork_at_message,
+                }),
             harness: agent.harness.clone(),
             selection_scope: scope,
             session,
@@ -1579,7 +1606,23 @@ impl NativeChat {
             .collect()
     }
 
-    pub(crate) async fn command(&self, id: &str, name: &str, input: &Value) -> Result<Value> {
+    pub(crate) async fn command(
+        self: &Arc<Self>,
+        id: &str,
+        name: &str,
+        input: &Value,
+    ) -> Result<Value> {
+        if matches!(name, "forkSession" | "rewindSession") {
+            let branch = self
+                .clone()
+                .branch(id.to_owned(), name == "rewindSession", input.clone());
+            // As for a create, a disconnected caller must not leave a chat half made.
+            return tokio::spawn(branch).await?;
+        }
+        self.live_command(id, name, input).await
+    }
+
+    async fn live_command(&self, id: &str, name: &str, input: &Value) -> Result<Value> {
         let (tx, rx) = oneshot::channel();
         let work = match name {
             "prompt" => {

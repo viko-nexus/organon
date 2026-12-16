@@ -123,6 +123,37 @@ pub struct AcpStdio {
     stderr_reader: JoinHandle<()>,
 }
 
+/// Sends requests to an agent another task owns. They fail once it is closed.
+#[derive(Clone)]
+pub(crate) struct AcpCaller(Arc<Wire>);
+
+impl AcpCaller {
+    pub(crate) async fn request(
+        &self,
+        method: &str,
+        params: Value,
+        timeout: Duration,
+    ) -> Result<Value> {
+        let id = self.0.next_id.fetch_add(1, Ordering::Relaxed);
+        let (tx, rx) = oneshot::channel();
+        {
+            let mut pending = self.0.pending();
+            if pending.closed {
+                bail!("agent stdout closed");
+            }
+            pending.replies.insert(id, tx);
+        }
+        let _guard = RequestGuard { wire: &self.0, id };
+        self.0
+            .send(json!({"jsonrpc":"2.0", "id":id, "method":method, "params":params}))
+            .await?;
+        tokio::time::timeout(timeout, rx)
+            .await
+            .with_context(|| format!("{method}: ACP response timed out"))?
+            .context("agent stdout closed")?
+    }
+}
+
 impl AcpStdio {
     pub fn spawn(command: &mut Command) -> Result<Self> {
         let mut child = command
@@ -236,26 +267,11 @@ impl AcpStdio {
     }
 
     pub async fn request(&self, method: &str, params: Value, timeout: Duration) -> Result<Value> {
-        let id = self.wire.next_id.fetch_add(1, Ordering::Relaxed);
-        let (tx, rx) = oneshot::channel();
-        {
-            let mut pending = self.wire.pending();
-            if pending.closed {
-                bail!("agent stdout closed");
-            }
-            pending.replies.insert(id, tx);
-        }
-        let _guard = RequestGuard {
-            wire: &self.wire,
-            id,
-        };
-        self.wire
-            .send(json!({"jsonrpc":"2.0", "id":id, "method":method, "params":params}))
-            .await?;
-        tokio::time::timeout(timeout, rx)
-            .await
-            .with_context(|| format!("{method}: ACP response timed out"))?
-            .context("agent stdout closed")?
+        self.caller().request(method, params, timeout).await
+    }
+
+    pub(crate) fn caller(&self) -> AcpCaller {
+        AcpCaller(self.wire.clone())
     }
 
     pub async fn notify(&self, method: &str, params: Value) -> Result<()> {

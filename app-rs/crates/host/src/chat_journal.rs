@@ -79,6 +79,12 @@ impl ChatJournal {
         }))
     }
 
+    pub(crate) fn row(&self, session: &Session) -> Result<chat_db::ChatSessionRow> {
+        let row = chat_db::read_session_row(&self.0, &session.id)?.context("session not found")?;
+        ensure!(row.epoch == session.epoch, "chat epoch changed");
+        Ok(row)
+    }
+
     /// The workspace a Rust chat belongs to.
     pub(crate) fn scope(&self, id: &str) -> Result<Option<String>> {
         if !rust_owned(id) {
@@ -281,8 +287,7 @@ impl ChatJournal {
     /// The chat's current session state, as its last session event holds it.
     pub(crate) fn session_state(&self, session: &Session) -> Result<Value> {
         // A plain read: Node writes this database too, so no write lock is taken for it.
-        let row = chat_db::read_session_row(&self.0, &session.id)?.context("session not found")?;
-        ensure!(row.epoch == session.epoch, "chat epoch changed");
+        let row = self.row(session)?;
         Ok(Value::Object(last_session_state(&self.0, &row)?))
     }
 
@@ -310,14 +315,14 @@ impl ChatJournal {
 
     pub(crate) fn create_ready(
         &mut self,
-        scope: &str,
         command_id: &str,
         now: i64,
         native_id: String,
         start: crate::native_chat::Start,
         launched: &crate::native_chat::Launched,
+        history: Vec<Value>,
     ) -> Result<Session> {
-        let harness = launched.harness.as_str();
+        let (scope, harness) = (start.workspace.as_str(), launched.harness.as_str());
         ensure!(
             !scope.is_empty() && !native_id.is_empty(),
             "missing session fields"
@@ -354,8 +359,91 @@ impl ChatJournal {
         }
         let mut state = session_event(&row);
         merge_into(&mut state["session"], &launched.session);
-        append_events(tx, &row, now, vec![state])?;
+        let mut events = history;
+        events.push(state);
+        append_events(tx, &row, now, events)?;
         Ok(session)
+    }
+
+    /// `transcriptBefore`: each turn and item shown before `item`, in its last version, for a new
+    /// chat to start with. All of them without an `item`.
+    pub(crate) fn transcript(&self, session: &Session, item: Option<&str>) -> Result<Transcript> {
+        let mut rows = self.0.prepare(
+            "select event_json from chat_journal where session_id = ?1 and epoch = ?2 order by seq",
+        )?;
+        let envelopes = rows
+            .query_map([&session.id, &session.epoch], |row| row.get::<_, String>(0))?
+            .enumerate()
+            .map(|(seq, text)| {
+                let event: Value = serde_json::from_str(&text?)?;
+                Ok(json!({"cursor":{"epoch":session.epoch,"seq":seq},"event":event}))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let snapshot = chat_db::reduce_envelopes(&envelopes);
+        let mut turns: Vec<(String, Vec<Value>)> = Vec::new();
+        for (_, stored) in &snapshot.items {
+            let (item, turn) = (
+                &stored["item"],
+                stored["turnId"].as_str().unwrap_or_default(),
+            );
+            if item["queued"] == true || item["discarded"] == true {
+                continue;
+            }
+            match turns.iter_mut().find(|(id, _)| id == turn) {
+                Some((_, items)) => items.push(item.clone()),
+                None => turns.push((turn.to_owned(), vec![item.clone()])),
+            }
+        }
+        let start = |value: &Value| value["startedAtMs"].as_i64().unwrap_or_default();
+        for (_, items) in &mut turns {
+            items.sort_by(|a, b| (start(a), a["id"].as_str()).cmp(&(start(b), b["id"].as_str())));
+        }
+        let mut turns: Vec<_> = turns
+            .into_iter()
+            .map(|(id, items)| {
+                let turn = snapshot.turns.iter().find(|(other, _)| *other == id);
+                let turn = turn.map(|(_, turn)| turn.clone());
+                (start(turn.as_ref().unwrap_or(&items[0])), id, turn, items)
+            })
+            .collect();
+        turns.sort_by(|a, b| (a.0, &a.1).cmp(&(b.0, &b.1)));
+
+        let mut transcript = Transcript::default();
+        for (_, id, turn, items) in turns {
+            let at = item.and_then(|item| items.iter().position(|other| other["id"] == item));
+            let before = at.unwrap_or(items.len());
+            let kept = items
+                .into_iter()
+                .take(before)
+                .filter(|item| item["kind"] != "approval_request" || item["status"] != "pending");
+            let kept: Vec<Value> = kept.collect();
+            if !kept.is_empty()
+                && let Some(mut turn) = turn
+            {
+                // Only the chat it came from still runs it.
+                if turn["status"] == "running" {
+                    turn["status"] = json!("interrupted");
+                }
+                transcript.events.push(json!({"type":"turn","turn":turn}));
+            }
+            for item in kept {
+                if item["kind"] == "agent_message"
+                    && item.get("parentItemId").is_none()
+                    && let Some(message) = item["agentMessageId"].as_str()
+                {
+                    transcript.last_message = Some(message.to_owned());
+                }
+                transcript
+                    .events
+                    .push(json!({"type":"item","item":item,"turnId":id}));
+            }
+            if let Some(at) = at {
+                transcript.mid_turn = at > 0;
+                return Ok(transcript);
+            }
+        }
+        ensure!(item.is_none(), "That message is not in this chat");
+        Ok(transcript)
     }
 
     /// The Rust chats in `scope` bound to this agent session, open ones and the latest first.
@@ -1073,6 +1161,16 @@ pub(crate) struct TurnEnding {
     pub(crate) notice: Option<String>,
     /// Session fields that change with it, such as a usage limit.
     pub(crate) session: Map<String, Value>,
+}
+
+/// A chat's history up to a point, as events for another chat's journal.
+#[derive(Default)]
+pub(crate) struct Transcript {
+    pub(crate) events: Vec<Value>,
+    /// The agent's own ID for the last thing it said there.
+    pub(crate) last_message: Option<String>,
+    /// The point is inside a turn, so a copy cut there would keep what came after it.
+    pub(crate) mid_turn: bool,
 }
 
 /// A prompt waiting for the chat's turn to end.
