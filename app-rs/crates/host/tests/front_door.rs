@@ -4797,8 +4797,9 @@ while read -r line; do
   id=$(printf '%s' "$line" | sed 's/.*"id":\([0-9]*\),.*/\1/')
   case "$line" in
     *'"method":"initialize"'*) reply '{"protocolVersion":1,"agentCapabilities":{"loadSession":true}}' ;;
-    *'"method":"session/new"'*) reply "{\"sessionId\":\"native\",\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"auto\",\"options\":[{\"value\":\"auto\"},{\"value\":\"$mode\"}]}]}" ;;
-    *'"method":"session/set_config_option"'*) reply "{\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"$mode\",\"options\":[{\"value\":\"$mode\"}]}]}" ;;
+    *'"method":"session/new"'*) reply "{\"sessionId\":\"native\",\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"auto\",\"options\":[{\"value\":\"auto\"},{\"value\":\"workspace-write\"},{\"value\":\"$mode\"}]}]}" ;;
+    *'"method":"session/set_config_option"'*) mode=$(printf '%s' "$line" | sed 's/.*"value":"\([^"]*\)".*/\1/')
+      reply "{\"configOptions\":[{\"id\":\"mode\",\"category\":\"mode\",\"type\":\"select\",\"currentValue\":\"$mode\",\"options\":[{\"value\":\"$mode\"}]}]}" ;;
     *'sign out'*) printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32000,"message":"Authentication required"}}\n' "$id" ;;
     *'"method":"session/prompt"'*) turn=$id
       printf '%s\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"native","update":{"sessionUpdate":"tool_call","toolCallId":"p1","title":"Run p1","kind":"execute","status":"pending","_meta":{"claudeCode":{"toolName":"Bash"}}}}}'
@@ -4833,6 +4834,7 @@ done
     let agents = vec![
         agent("claude-acp", "/fixture/bin/claude"),
         agent("codex-acp", "/fixture/bin/codex"),
+        agent("opencode-acp", "/fixture/bin/opencode"),
     ];
     let addr = spawn(router_with_native_agents(door, agents, None)).await;
     let client = reqwest::Client::new();
@@ -4985,6 +4987,56 @@ done
             account.display().to_string().replace('\'', r"'\''")
         ))
     );
+
+    // An agent's chats start with its instructions and rules. Codex takes no rules, so there the
+    // chat starts in the mode that asks, whatever was picked.
+    let agent = json!({"id":"deployer","name":"Deployer","instructions":"You ship.",
+        "rules":{"ask":["Bash(gh pr merge *)"],"deny":["Edit(./**)"]}});
+    host.execute_batch(include_str!(
+        "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+    ))
+    .unwrap();
+    host.execute(
+        "insert into agent_profiles values ('deployer', 1, ?1, 0)",
+        [agent.to_string()],
+    )
+    .unwrap();
+    for (n, harness, mode) in [
+        (7, "claude-acp", "bypassPermissions"),
+        (8, "codex-acp", "agent-full-access"),
+    ] {
+        let log = format!("{}-log", harness.trim_end_matches("-acp"));
+        std::fs::remove_file(cwd.join(&log)).unwrap();
+        call(
+            "createSession",
+            json!({"harness":harness,"workspaceId":"fixture","commandId":command(n),"agentProfileId":"deployer","modeId":mode}),
+        )
+        .await;
+    }
+    let meta = new("claude-log")["params"]["_meta"].clone();
+    let told = meta["systemPrompt"]["append"].as_str().unwrap();
+    assert!(
+        told.starts_with("Be brief.\n\nYou ship.\n\nMemory Organon kept"),
+        "{told}"
+    );
+    assert_eq!(
+        meta["claudeCode"]["options"]["settings"]["permissions"],
+        json!({"ask":["Bash(gh pr merge *)","Bash(rtk gh pr merge *)"],"deny":["Edit(./**)"]})
+    );
+    assert!(read("claude-log").contains(r#""value":"bypassPermissions""#));
+    assert!(read("codex-env").contains(r#""developer_instructions":"You ship.\n\nMemory"#));
+    assert!(read("codex-log").contains(r#""value":"workspace-write""#));
+    assert!(!read("codex-log").contains("agent-full-access"));
+    // OpenCode can neither keep them nor ask, so the create goes to the original, which refuses too.
+    let refused = client
+        .post(format!("http://{addr}/chat-v3/trpc/createSession"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(json!({"harness":"opencode-acp","workspaceId":"fixture","commandId":command(9),"agentProfileId":"deployer"}).to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(refused.status(), StatusCode::IM_A_TEAPOT);
 }
 
 /// A failed turn leaves the chat open when the agent still answers, and a usage limit holds the

@@ -21,6 +21,7 @@ use crate::{
         TextTurnOutcome, TurnEnding,
     },
     checkpoints::Checkpoints,
+    procedures::agent_profiles::{self, Rules},
     turn_failure::TurnError,
 };
 
@@ -469,6 +470,17 @@ enum Briefing {
     None,
 }
 
+/// How an agent's rules (`agent_profiles.rs`) bind its chats on a provider.
+#[derive(Clone, Copy)]
+enum RulesBy {
+    /// Its own permission rules, which hold in every mode (checked 2026-12-16, CLI 2.1.326).
+    Claude,
+    /// It takes no rules, so the chat starts in this mode, which asks the owner.
+    Asking(&'static str),
+    /// It has no mode that asks: an agent with rules does not run on it.
+    None,
+}
+
 /// What differs between the native agents, as Node's harness entries and launch read them.
 struct Profile {
     /// The preset whose CLI and version floor it runs (`providers.rs`, `ACP_HARNESSES`).
@@ -479,6 +491,7 @@ struct Profile {
     /// given with an `auth` failure.
     login: Option<(&'static str, Option<&'static str>)>,
     context: Briefing,
+    rules: RulesBy,
     /// `executableEnv`: where the translator reads the CLI's path.
     executable_env: Option<&'static str>,
     /// `adapterEnv`: variables the translator itself reads.
@@ -493,6 +506,7 @@ fn profile(harness: &str) -> Option<Profile> {
         start_mode: None,
         login: None,
         context: Briefing::None,
+        rules: RulesBy::None,
         executable_env: None,
         adapter_env: &[],
         fork_at_message: false,
@@ -503,6 +517,7 @@ fn profile(harness: &str) -> Option<Profile> {
             start_mode: Some(START_MODE),
             login: Some(("agy", None)),
             context: Briefing::Antigravity,
+            rules: RulesBy::Asking("default"),
             ..native
         },
         "opencode-acp" => Profile {
@@ -515,6 +530,7 @@ fn profile(harness: &str) -> Option<Profile> {
             start_mode: Some("bypassPermissions"),
             login: Some(("claude auth login", Some("CLAUDE_CONFIG_DIR"))),
             context: Briefing::Claude,
+            rules: RulesBy::Claude,
             executable_env: Some("CLAUDE_CODE_EXECUTABLE"),
             adapter_env: &[("CLAUDE_AGENT_ACP_PROTOCOL", "v1")],
             fork_at_message: true,
@@ -524,6 +540,7 @@ fn profile(harness: &str) -> Option<Profile> {
             start_mode: Some("agent-full-access"),
             login: Some(("codex login", Some("CODEX_HOME"))),
             context: Briefing::Codex,
+            rules: RulesBy::Asking("workspace-write"),
             executable_env: Some("CODEX_PATH"),
             fork_at_message: true,
             ..native
@@ -537,8 +554,8 @@ fn profile(harness: &str) -> Option<Profile> {
     })
 }
 
-/// `session/new`, with the instructions and memory where the agent reads them.
-fn session_new(cwd: &Path, context: Briefing, text: &str) -> Value {
+/// `session/new`, with the instructions, memory and rules where the agent reads them.
+fn session_new(cwd: &Path, context: Briefing, text: &str, rules: Option<&Rules>) -> Value {
     let mut params = json!({"cwd":cwd,"mcpServers":[]});
     match context {
         Briefing::Antigravity if !text.is_empty() => {
@@ -548,6 +565,10 @@ fn session_new(cwd: &Path, context: Briefing, text: &str) -> Value {
             params["_meta"] = json!({"systemPrompt":{"append":text}});
         }
         _ => {}
+    }
+    if let (Briefing::Claude, Some(rules)) = (context, rules) {
+        params["_meta"]["claudeCode"] =
+            json!({"options":{"settings":{"permissions":rules.claude_permissions()}}});
     }
     params
 }
@@ -1386,8 +1407,9 @@ impl NativeChat {
         let config_id = start.agent_config_id.clone();
         let app_home = self.app_home.clone();
         let own_login = start.account.clone();
+        let agent_profile = start.agent_profile_id.clone();
         let (preset, context) = (profile.preset, profile.context);
-        let (cwd, root, overlay, accounts, text) = tokio::task::spawn_blocking(move || {
+        let (cwd, root, overlay, accounts, text, rules) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let path: String = host
                 .query_row(
@@ -1447,18 +1469,28 @@ impl NativeChat {
                     String::new()
                 }
             };
-            let text = if context == Briefing::Claude {
-                [claude_instructions(&host)?, memory]
-                    .into_iter()
-                    .filter(|part| !part.is_empty())
-                    .collect::<Vec<_>>()
-                    .join("\n\n")
+            let own = if context == Briefing::Claude {
+                claude_instructions(&host)?
             } else {
-                memory
+                String::new()
             };
-            Ok::<_, anyhow::Error>((cwd, root, overlay, accounts, text))
+            let briefing = agent_profiles::briefing(&host, agent_profile.as_deref())?;
+            let text = [own, briefing.instructions, memory]
+                .into_iter()
+                .filter(|part| !part.is_empty())
+                .collect::<Vec<_>>()
+                .join("\n\n");
+            Ok::<_, anyhow::Error>((cwd, root, overlay, accounts, text, briefing.rules))
         })
         .await??;
+        let asking = match (&rules, profile.rules) {
+            (None, _) | (_, RulesBy::Claude) => None,
+            (Some(_), RulesBy::Asking(mode)) => Some(mode),
+            (Some(_), RulesBy::None) => bail!(
+                "This agent has rules, which {} cannot keep. Run it on Claude, Codex or Antigravity.",
+                profile.preset
+            ),
+        };
         let base = crate::git_env::tool_env().await;
         // A bare name is resolved as Node resolves it, at its version floor; a path runs as is.
         let command = if agent.command.is_absolute() {
@@ -1574,7 +1606,7 @@ impl NativeChat {
                     init["agentCapabilities"]["loadSession"] == true,
                     "This agent cannot reopen a conversation"
                 );
-                let mut params = session_new(&cwd, context, &text);
+                let mut params = session_new(&cwd, context, &text, rules.as_ref());
                 params["sessionId"] = json!(resume.native_id);
                 match load_session(&acp, &resume.native_id, params, &mut startup_updates).await {
                     Ok(result) => Some((result, resume.native_id.clone())),
@@ -1591,7 +1623,7 @@ impl NativeChat {
                 let result = acp
                     .request(
                         "session/new",
-                        session_new(&cwd, context, &text),
+                        session_new(&cwd, context, &text, rules.as_ref()),
                         // A translator starts the CLI only now.
                         if agent.translator.is_some() {
                             TRANSLATED_START
@@ -1611,7 +1643,12 @@ impl NativeChat {
         // `agent-default` asks for the agent's own start mode, so none is set.
         let mut latest = result.clone();
         let mut legacy_mode = None;
-        match start.mode.as_deref() {
+        let picked = match (asking, start.mode.as_deref()) {
+            (Some(_), mode @ Some("plan" | "read-only")) => mode,
+            (Some(asking), _) => Some(asking),
+            (None, mode) => mode,
+        };
+        match picked {
             Some(AGENT_DEFAULT_MODE) => {}
             mode => {
                 // An opened conversation stays in its own mode when nothing names one.
@@ -1622,7 +1659,7 @@ impl NativeChat {
                     {
                         Ok(Some(accepted)) => latest = merge_config(&latest, &accepted, "mode"),
                         Ok(None) => legacy_mode = Some(mode),
-                        Err(_) if resuming => {}
+                        Err(_) if resuming && asking.is_none() => {}
                         Err(error) => return Err(error),
                     }
                 }
