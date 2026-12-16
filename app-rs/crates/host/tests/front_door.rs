@@ -3515,6 +3515,24 @@ async fn real_opencode_remembers_its_conversation_after_a_restart() {
     .await;
 }
 
+/// On this Mac's Google account, never the API key: an API-key run makes `agy acp` keep to the key
+/// until a client signs in with `oauth-personal` again.
+#[tokio::test]
+#[ignore = "live test: requires TEST_AGY_BIN, a signed-in agy and subscription quota"]
+async fn real_antigravity_remembers_its_conversation_after_a_restart() {
+    let command = std::env::var_os("TEST_AGY_BIN").expect("set TEST_AGY_BIN to agy");
+    remembers_after_a_restart(
+        organon_next_host::NativeAgent {
+            harness: "agy-acp".into(),
+            command: command.into(),
+            args: vec!["acp".into()],
+            translator: None,
+        },
+        Some("gemini-4-hydrogen"),
+    )
+    .await;
+}
+
 /// Claude and Codex, on the logins of this Mac: two short prompts each. `TEST_TRANSLATOR_NODE`
 /// and `TEST_TRANSLATOR_MODULES` are what the desktop passes, such as the installed app's own
 /// binary and its `app.asar/node_modules`.
@@ -3906,6 +3924,9 @@ while read -r line; do
       update '{"sessionUpdate":"available_commands_update","availableCommands":[{"name":"plan","description":"Plan first","input":{"hint":"what"}},{"name":" "}]}' ;;
     *broken*) fail 'fetch failed' ;;
     *declined*) reply '{"stopReason":"refusal"}' ;;
+    *agyquota*) update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"\n⚠ Individual quota reached. Please upgrade. Resets in 74h27m26s.\n"}}'
+      update '{"sessionUpdate":"tool_call","toolCallId":"late","title":"Build","status":"failed"}'
+      reply '{"stopReason":"end_turn","usage":{"inputTokens":7,"outputTokens":1}}' ;;
     *limited*) update '{"sessionUpdate":"usage_update","used":50,"size":200,"cost":{"amount":0.5,"currency":"USD"},"_meta":{"_claude/model":"opus","_claude/rateLimit":{"status":"rejected","resetsAt":1000,"rateLimitType":"five_hour"}}}'
       sleep 0.3; fail 'refused' ;;
     *'"method":"session/prompt"'*)
@@ -3928,6 +3949,9 @@ done
                 "/front-door/bridge",
                 axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
                     let messages = body["messages"].as_array().cloned().unwrap_or_default();
+                    if messages[0]["kind"] == "memoryReview" {
+                        return axum::Json(json!({"applied":1,"missing":[],"memoryUpdates":3}));
+                    }
                     heard
                         .lock()
                         .unwrap()
@@ -4116,6 +4140,16 @@ done
     answer(12, "dismiss").await;
     assert!(state().get("usageLimit").is_none());
     assert_eq!(turns("completed").len(), 5);
+    let memory = || {
+        events()
+            .into_iter()
+            .find(|e| e["item"]["memoryUpdates"] == 3)
+    };
+    assert!(memory().is_none());
+    // The tenth prompt delivered has the chat read for the owner's memory.
+    prompt(13, "ping").await;
+    wait!(turns("completed").len() == 6 && memory().is_some());
+    assert_eq!(memory().unwrap()["turnId"], turns("completed")[5]["id"]);
 
     let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/getSession")).unwrap();
     url.query_pairs_mut()
@@ -4123,6 +4157,19 @@ done
     let stored = client.get(url).bearer_auth("s3cret").send().await.unwrap();
     let stored: Value = serde_json::from_str(&stored.text().await.unwrap()).unwrap();
     assert_eq!(stored["result"]["data"]["live"], true);
+    // Antigravity ends a refused turn as if it had answered.
+    prompt(14, "agyquota").await;
+    wait!(turns("failed").len() == 5);
+    let refused = turns("failed")[4]["error"].clone();
+    assert_eq!(refused["kind"], "usage_limit");
+    assert!(
+        refused["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("Individual quota")
+    );
+    assert!(state()["usageLimit"]["resetsAtMs"].is_i64());
+    assert_eq!(turns("failed")[4]["usage"]["inputTokens"], 7);
     call("closeSession", json!({"sessionId":id})).await;
     wait!(
         reported

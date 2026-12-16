@@ -710,6 +710,29 @@ impl ChatJournal {
         )
     }
 
+    /// Says how many memory entries a review changed, under the turn that started it. That turn may
+    /// have ended since.
+    pub(crate) fn note_memory(
+        &mut self,
+        session: &Session,
+        turn: &str,
+        now: i64,
+        updates: u64,
+    ) -> Result<Vec<Value>> {
+        let id = js::random_uuid().context("could not mint item ID")?;
+        let (tx, row) = self.open_session(session)?;
+        let item = json!({
+            "id":id,"kind":"notice","noticeKind":"info","startedAtMs":now,"completedAtMs":now,
+            "memoryUpdates":updates
+        });
+        append_events(
+            tx,
+            &row,
+            now,
+            vec![json!({"type":"item","turnId":turn,"item":item})],
+        )
+    }
+
     /// Writes the running turn again with the agent's latest report on the whole session.
     pub(crate) fn note_session_usage(
         &mut self,

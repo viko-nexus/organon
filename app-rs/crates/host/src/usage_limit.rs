@@ -38,9 +38,61 @@ pub(crate) fn refused_window(info: &Value) -> Option<Map<String, Value>> {
     Some(window)
 }
 
+/// Antigravity answers a prompt its quota refused as a finished turn, whose last line is
+/// `⚠ Individual quota reached. … Resets in 74h27m26s.` (seen in 1.5.31). Returns those words
+/// and the limit's fields.
+pub(crate) fn quota_notice(reply: &str, now: i64) -> Option<(String, Map<String, Value>)> {
+    static NOTICE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^⚠\u{fe0f}?\s*(.*\bquota reached\b.*)$").expect("valid pattern")
+    });
+    static RESET: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"\bResets in (?:(\d{1,3})d)?(?:(\d{1,4})h)?(?:(\d{1,4})m)?(?:(\d{1,5})(?:\.\d+)?s)?",
+        )
+        .expect("valid pattern")
+    });
+    let found = NOTICE.captures(reply.trim_end().lines().next_back()?)?;
+    let words = found[1].to_owned();
+    let mut limit = Map::new();
+    if let Some(reset) = RESET.captures(&words) {
+        let seconds: i64 = [86_400, 3_600, 60, 1]
+            .iter()
+            .enumerate()
+            .filter_map(|(at, unit)| Some(reset.get(at + 1)?.as_str().parse::<i64>().ok()? * unit))
+            .sum();
+        if seconds > 0 {
+            limit.insert("resetsAtMs".into(), json!(now + seconds * 1000));
+        }
+    }
+    Some((words, limit))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn antigravitys_quota_notice_is_a_limit_with_its_reset() {
+        let notice = "\n⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 74h27m26s.\n";
+        let (words, limit) = quota_notice(notice, 1_000).unwrap();
+        assert!(words.starts_with("Individual quota reached."));
+        assert_eq!(
+            Value::Object(limit),
+            json!({"resetsAtMs":1_000 + (74 * 3600 + 27 * 60 + 26) * 1000})
+        );
+        // The quota can end in the middle of the work, after other text.
+        assert!(quota_notice(&format!("Reading the file.{notice}"), 0).is_some());
+        // Without a duration we can read, it is still a limit.
+        let (_, unknown) = quota_notice("⚠ Weekly quota reached. Resets in 3 days.", 0).unwrap();
+        assert!(unknown.is_empty());
+        for reply in [
+            "The log says: ⚠ Individual quota reached. Resets in 1h.",
+            "⚠ Individual quota reached. Resets in 1h.\nThat line is what the CLI prints.",
+            "",
+        ] {
+            assert!(quota_notice(reply, 0).is_none(), "{reply}");
+        }
+    }
 
     #[test]
     fn a_usage_refusal_is_told_from_a_rate_limit() {

@@ -50,7 +50,18 @@ export function createTurnCounter(
 	// closes or is discarded (a chat closed while its agent was stopped keeps one small entry
 	// until restart); derive them from chat.db off the main loop if reviews must survive restarts.
 	const counts = new Map<string, { turns: number; recentIds: string[] }>();
+	/** Takes the one review slot, or skips the review when it is taken. */
+	async function exclusive<T>(run: () => Promise<T>): Promise<T | undefined> {
+		if (running >= MAX_RUNNING_REVIEWS) return undefined;
+		running += 1;
+		try {
+			return await run();
+		} finally {
+			running -= 1;
+		}
+	}
 	return {
+		exclusive,
 		note(envelope: DurableEnvelope): void {
 			if (
 				!isCountedUserTurn(envelope) ||
@@ -66,21 +77,11 @@ export function createTurnCounter(
 			if (state.recentIds.includes(itemId)) return;
 			state.recentIds = [...state.recentIds, itemId].slice(-RECENT_IDS);
 			state.turns += 1;
-			if (state.turns % every !== 0 || running >= MAX_RUNNING_REVIEWS) return;
-			running += 1;
-			let started: Promise<void>;
-			try {
-				started = review(sessionId, envelope.event.turnId);
-			} catch (error) {
-				started = Promise.reject(error);
-			}
-			void started
-				.catch((error: unknown) =>
-					console.warn("[memory] review failed", { sessionId }, error),
-				)
-				.finally(() => {
-					running -= 1;
-				});
+			if (state.turns % every !== 0) return;
+			const { turnId } = envelope.event;
+			void exclusive(() => review(sessionId, turnId)).catch((error: unknown) =>
+				console.warn("[memory] review failed", { sessionId }, error),
+			);
 		},
 		/** Drops a closed chat's count. */
 		forget(sessionId: string): void {

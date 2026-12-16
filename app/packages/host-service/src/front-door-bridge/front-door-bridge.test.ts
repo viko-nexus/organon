@@ -318,6 +318,25 @@ describe("applyBridgeMessages", () => {
 		expect(result).toEqual({ applied: 1, missing: [] });
 	});
 
+	it("answers a memory review with the entries it changed", async () => {
+		const reviewed: string[] = [];
+		const result = await applyBridgeMessages(
+			{
+				db: createTestDb(),
+				eventBus: recordingBus().bus,
+				memoryReviewer: {
+					reviewNow: async (sessionId) => {
+						reviewed.push(sessionId);
+						return 2;
+					},
+				},
+			},
+			[{ kind: "memoryReview", sessionId: "rust:1" }],
+		);
+		expect(result).toEqual({ applied: 1, missing: [], memoryUpdates: 2 });
+		expect(reviewed).toEqual(["rust:1"]);
+	});
+
 	it("keeps the branch the user chose, as updateLocalWorkspace does", async () => {
 		const db = createTestDb();
 		seed(db);
