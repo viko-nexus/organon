@@ -1280,8 +1280,12 @@ impl NativeChat {
             key: launched.key,
         };
         let (events, seen) = broadcast::channel(128);
-        let checkpoints =
-            Checkpoints::new(self.bridge.clone(), session.id.clone(), workspace.clone());
+        let checkpoints = Checkpoints::new(
+            self.db.clone(),
+            self.bridge.clone(),
+            session.id.clone(),
+            workspace.clone(),
+        );
         let report = self
             .bridge
             .clone()
@@ -2100,7 +2104,20 @@ impl NativeChat {
             // As for a create, a disconnected caller must not leave a chat half made.
             return tokio::spawn(branch).await?;
         }
+        if name == "undoTurnFiles" {
+            command_id(input)?;
+            return crate::checkpoints::undo(&self.db, self.bridge.as_ref(), input).await;
+        }
         self.live_command(id, name, input).await
+    }
+
+    /// What a turn of a Rust chat changed. `None` leaves the answer to host-service, which reads
+    /// the same snapshots.
+    pub(crate) async fn turn_changes(&self, input: &Value) -> Option<Value> {
+        crate::checkpoints::changes(&self.db, self.bridge.as_ref(), input)
+            .await
+            .inspect_err(|error| eprintln!("[checkpoints] {error:#}"))
+            .ok()
     }
 
     /// `stopBackgroundTask`. `false` when there is nothing to stop.
@@ -3142,18 +3159,15 @@ async fn run(
                 }
             },
         };
-        let mut snapshotted = None;
+        let mut snapshot = None;
         let prepared = async {
             let Some(prompt) = &prompt else {
                 return std::future::pending().await;
             };
-            let before = if prompt.snapshot {
-                checkpoints.capture().await
-            } else {
-                None
-            };
-            snapshotted = Some(before.is_some());
-            checkpoints.turn_started(&turn, before);
+            checkpoints.turn_started(&turn);
+            if prompt.snapshot {
+                snapshot = checkpoints.capture(&turn).await;
+            }
             let (blocks, dropped) = prompt_blocks(&prompt.content, &sending).await;
             if !dropped.is_empty() {
                 note_dropped(&db, &session, &events, &turn, &dropped).await;
@@ -3188,9 +3202,9 @@ async fn run(
             return;
         }
         own = follow;
-        if let Some(snapshotted) = snapshotted {
-            let anchor = anchor.map(|item| json!({"harnessSessionId":native_id,"itemId":item}));
-            checkpoints.turn_settled(&turn, snapshotted, anchor).await;
+        if prompt.is_some() {
+            let anchor = anchor.map(|item| (native_id.clone(), item));
+            checkpoints.turn_settled(&turn, snapshot, anchor).await;
         }
         failed = matches!(outcome, TextTurnOutcome::Failed(_)) && !ending.alive;
         let why = match &outcome {

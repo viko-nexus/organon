@@ -78,7 +78,7 @@ pub enum Message {
     /// What a chat this host runs did (`chat_report.rs`), for the sidebar and notifications.
     #[serde(rename = "chat")]
     Chat { event: serde_json::Value },
-    /// A worktree snapshot around a turn this host runs (`checkpoints.rs`).
+    /// A turn this host runs, which may overlap one of the original's (`checkpoints.rs`).
     #[serde(rename = "checkpoint")]
     Checkpoint {
         #[serde(rename = "sessionId")]
@@ -98,9 +98,6 @@ pub enum Message {
 /// The agent's CLI reads the chat for up to 90 seconds (`REVIEW_TIMEOUT_MS`, runner.ts), after a
 /// quota read of about 10.
 const REVIEW_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(150);
-
-/// The original stops waiting for a snapshot after 5 seconds (`CAPTURE_TIMEOUT_MS`).
-const CHECKPOINT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(7);
 
 /// The original answers a bridge call from memory; a stuck one must not hold the procedure.
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
@@ -164,21 +161,10 @@ impl Bridge {
         Ok(answer["memoryUpdates"].as_u64().unwrap_or(0))
     }
 
-    /// Passes one snapshot step on. Returns the snapshot a `capture` took.
-    pub(crate) async fn checkpoint(
-        &self,
-        session_id: String,
-        workspace_id: String,
-        checkpoint: serde_json::Value,
-    ) -> Result<Option<String>> {
-        let message = Message::Checkpoint {
-            session_id,
-            workspace_id,
-            checkpoint,
-        };
-        let body = self.send(&[message], CHECKPOINT_TIMEOUT, 1).await?;
-        let answer: serde_json::Value = serde_json::from_slice(&body)?;
-        Ok(answer["snapshot"].as_str().map(str::to_owned))
+    /// The chats the original runs. `None` when it does not say.
+    pub(crate) async fn live_chats(&self) -> Option<crate::chat_reads::LiveSessions> {
+        let upstream = self.url.trim_end_matches("/front-door/bridge");
+        live_chats(&self.client, upstream, &self.secret).await
     }
 
     /// One of the original's own tRPC calls, sent once. Returns the call's data.
@@ -247,6 +233,23 @@ impl Bridge {
         }
         Err(last)
     }
+}
+
+pub(crate) async fn live_chats(
+    client: &reqwest::Client,
+    upstream: &str,
+    secret: &str,
+) -> Option<crate::chat_reads::LiveSessions> {
+    let response = client
+        .get(format!("{upstream}/front-door/chat-live"))
+        .bearer_auth(secret)
+        .timeout(std::time::Duration::from_secs(2))
+        .send()
+        .await
+        .ok()?
+        .error_for_status()
+        .ok()?;
+    serde_json::from_slice(&response.bytes().await.ok()?).ok()
 }
 
 /// A stand-in for the original's bridge route, which records what it was sent.

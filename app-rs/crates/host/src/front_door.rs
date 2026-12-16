@@ -90,17 +90,7 @@ impl FrontDoor {
 
     // Node owns startup migrations and recovery of interrupted turns.
     async fn chat_live(&self) -> Option<crate::chat_reads::LiveSessions> {
-        let response = self
-            .client
-            .get(format!("{}/front-door/chat-live", self.upstream))
-            .bearer_auth(&self.secret)
-            .timeout(std::time::Duration::from_secs(2))
-            .send()
-            .await
-            .ok()?
-            .error_for_status()
-            .ok()?;
-        serde_json::from_slice(&response.bytes().await.ok()?).ok()
+        crate::bridge::live_chats(&self.client, &self.upstream, &self.secret).await
     }
 
     /// Hono's `cors()` as host-service configures it: a list of origins.
@@ -295,12 +285,9 @@ async fn native_trpc(
         .chain(value["resume"]["replacesSessionId"].as_str())
         .any(crate::chat_journal::rust_owned)
     };
-    // Undo changes only the worktree, which host-service snapshots for every chat.
-    let undoes = name.split(',').all(|call| call == "undoTurnFiles");
-    let contains_owned = !undoes
-        && payload.as_ref().is_some_and(|value| {
-            owned(value) || value.as_object().is_some_and(|obj| obj.values().any(owned))
-        });
+    let contains_owned = payload.as_ref().is_some_and(|value| {
+        owned(value) || value.as_object().is_some_and(|obj| obj.values().any(owned))
+    });
     let calls = name.split(',').count();
     let creates = payload
         .as_ref()
@@ -1072,10 +1059,17 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                 None => elsewhere.push((index, call.path, call.input)),
             }
         }
-        let (lists, mut elsewhere): (Vec<_>, Vec<_>) = elsewhere
-            .into_iter()
-            .partition(|(_, path, _)| native.is_some() && path == "discoverSessions");
-        if (here.is_empty() && lists.is_empty()) || (!elsewhere.is_empty() && !only_here) {
+        // Answered by the chats' own host: what git or an agent says, not `chat.db`.
+        let (asked, mut elsewhere): (Vec<_>, Vec<_>) =
+            elsewhere.into_iter().partition(|(_, path, input)| {
+                let of_rust = || {
+                    let id = input["sessionId"].as_str();
+                    id.is_some_and(crate::chat_journal::rust_owned)
+                };
+                native.is_some()
+                    && (path == "discoverSessions" || path == "getTurnChanges" && of_rust())
+            });
+        if (here.is_empty() && asked.is_empty()) || (!elsewhere.is_empty() && !only_here) {
             return None;
         }
         if !here.is_empty() {
@@ -1094,15 +1088,26 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                 }
             }
         }
-        // Last, since each one starts an agent.
-        for call in lists {
-            match native.as_ref()?.discover(&call.2).await {
-                Some(page) => {
+        // Last, since each list starts an agent. A chat opens with the changes of all its turns.
+        let asked = asked.into_iter().map(|call| {
+            let native = native.as_ref();
+            async move {
+                let answer = match call.1.as_str() {
+                    "getTurnChanges" => native?.turn_changes(&call.2).await,
+                    _ => native?.discover(&call.2).await,
+                };
+                Some((call, answer))
+            }
+        });
+        let mut asked = futures_util::stream::iter(asked).buffered(4);
+        while let Some(answered) = asked.next().await {
+            match answered? {
+                (call, Some(data)) => {
                     door.rust_calls.fetch_add(1, Ordering::Relaxed);
-                    answers[call.0] = Some(json!({"result":{"data":page}}));
+                    answers[call.0] = Some(json!({"result":{"data":data}}));
                 }
-                None if only_here => elsewhere.push(call),
-                None => return None,
+                (call, None) if only_here => elsewhere.push(call),
+                _ => return None,
             }
         }
         let mut status = StatusCode::OK;

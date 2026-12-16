@@ -214,8 +214,8 @@ describe("createGitCheckpoints", () => {
 
 		expect(result).toEqual({
 			status: "undone",
-			restored: ["config/a.json"],
-			skipped: [":weird", "config", "dir", "dir/x.txt"],
+			restored: [],
+			skipped: [":weird", "config", "config/a.json", "dir", "dir/x.txt"],
 		});
 		expect(await readFile(join(repo, "config/user.json"), "utf8")).toBe(
 			"mine\n",
@@ -226,7 +226,35 @@ describe("createGitCheckpoints", () => {
 		expect(await readFile(join(repo, ":weird"), "utf8")).toBe(
 			"edited by the user\n",
 		);
-		expect(existsSync(join(repo, "config/a.json"))).toBe(false);
+		expect(existsSync(join(repo, "config/a.json"))).toBe(true);
+	});
+
+	test("keeps a replacement when what it replaced cannot come back", async () => {
+		await mkdir(join(repo, "dir"));
+		await writeFile(join(repo, "dir/x.txt"), "the user's\n");
+		await writeFile(join(repo, "config"), "the user's\n");
+		await startTurn("s1", "t1");
+		await rm(join(repo, "config"));
+		await mkdir(join(repo, "config"));
+		await writeFile(join(repo, "config/a.json"), "agent\n");
+		await rm(join(repo, "dir"), { recursive: true });
+		await writeFile(join(repo, "dir"), "agent\n");
+		await writeFile(join(repo, "other.txt"), "agent\n");
+		await checkpoints.turnSettled({ cwd: repo, sessionId: "s1", turnId: "t1" });
+
+		const result = await checkpoints.undo({
+			...t1,
+			cwd: repo,
+			paths: ["config", "config/a.json", "dir", "dir/x.txt", "other.txt"],
+		});
+
+		expect(result).toEqual({
+			status: "undone",
+			restored: ["other.txt"],
+			skipped: ["config", "config/a.json", "dir", "dir/x.txt"],
+		});
+		expect(existsSync(join(repo, "config/a.json"))).toBe(true);
+		expect(await readFile(join(repo, "dir"), "utf8")).toBe("agent\n");
 	});
 
 	test("removes the folders a turn made for a file it added", async () => {
