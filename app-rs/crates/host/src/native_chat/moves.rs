@@ -174,6 +174,18 @@ fn provider_of(key: &str) -> &str {
     key.split(':').next().unwrap_or(key)
 }
 
+/// Whether two keys can name one login: a provider without a login stands for any of its own.
+fn same(a: &str, b: &str) -> bool {
+    a == b || a == provider_of(b) || b == provider_of(a)
+}
+
+fn unrestricted(mode: Option<&str>) -> bool {
+    matches!(
+        mode,
+        Some("bypassPermissions" | "full-access" | "agent-full-access")
+    )
+}
+
 fn has_logins(provider: &str) -> bool {
     matches!(provider, "claude" | "codex")
 }
@@ -235,7 +247,7 @@ fn ready(order: &[Backup], expand: bool, logins: &[Login]) -> Vec<Backup> {
     let spent = |key: &str| {
         let mut mine = logins
             .iter()
-            .filter(|login| login.key == key || login.agent == key)
+            .filter(|login| same(&login.key, key))
             .peekable();
         mine.peek().is_some() && mine.all(|login| login.spent)
     };
@@ -298,7 +310,9 @@ impl NativeChat {
 
     fn held(&self, key: &str) -> bool {
         let holds = self.holds.lock().unwrap_or_else(|held| held.into_inner());
-        holds.get(key).is_some_and(|until| *until > now())
+        holds
+            .iter()
+            .any(|(held, until)| same(held, key) && *until > now())
     }
 
     async fn leave(&self, leaving: Leaving) -> Result<Left> {
@@ -368,22 +382,33 @@ impl NativeChat {
         let key = home["key"].as_str()?;
         let closed = logins
             .iter()
-            .any(|login| login.key == key && (login.spent || !login.usable));
+            .any(|login| same(&login.key, key) && (login.spent || !login.usable));
         if closed || self.held(key) || !self.serves(&home["harness"], false) {
             return None;
         }
         let text = |name: &str| home[name].as_str().map(str::to_owned);
-        let start = Start {
+        let mut start = Start {
             harness: text("harness")?,
             agent_config_id: text("agentConfigId"),
-            account: text("account"),
-            model: text("model"),
-            effort: text("effort"),
-            fast: text("fast"),
-            mode: text("mode"),
+            // Named, for the default login may have changed since.
+            account: key.split_once(':').map(|(_, folder)| folder.to_owned()),
             home: None,
             ..like.clone()
         };
+        // What the person picked meanwhile stays on another login of the same agent.
+        if start.harness != like.harness {
+            start.model = text("model");
+            start.effort = text("effort");
+            start.fast = text("fast");
+            start.mode = text("mode");
+            // Access taken away meanwhile does not come back.
+            if unrestricted(start.mode.as_deref())
+                && like.mode.is_some()
+                && !unrestricted(like.mode.as_deref())
+            {
+                start.mode = Some(AGENT_DEFAULT_MODE.to_owned());
+            }
+        }
         let backup = Backup {
             key: key.to_owned(),
             model: None,
@@ -424,7 +449,9 @@ impl NativeChat {
         tried.push(leaving.key.clone());
         Ok(ready(&order, !own, logins)
             .into_iter()
-            .filter(|backup| !tried.contains(&backup.key) && !self.held(&backup.key))
+            .filter(|backup| {
+                !tried.iter().any(|tried| same(tried, &backup.key)) && !self.held(&backup.key)
+            })
             .filter_map(|backup| self.target(backup, like, home, &tried, configs.as_slice()))
             .collect())
     }
@@ -453,10 +480,7 @@ impl NativeChat {
         // Another login of the same agent keeps the chat's settings.
         if router || harness != like.harness {
             // Never more access than the chat being left.
-            let full = matches!(
-                like.mode.as_deref(),
-                Some("bypassPermissions" | "full-access" | "agent-full-access")
-            );
+            let full = unrestricted(like.mode.as_deref());
             start.mode = (!full).then(|| AGENT_DEFAULT_MODE.to_owned());
             start.model = backup.model.clone();
             start.effort = backup.effort.clone();
@@ -526,6 +550,14 @@ impl NativeChat {
             return Ok(false);
         };
         // The chat holds still from here until `moved` is sent or dropped.
+        if leaving.why == Why::Back && queue.is_empty() {
+            // The message it would go back for was taken away.
+            return Ok(false);
+        }
+        if self.start_like(&leaving.session).await?.0.mode != like.mode {
+            // The next chat started with the access this one had before.
+            return Ok(false);
+        }
         let history = self.transcript(&leaving.session, None).await?.events;
         let handoff = (!remembers).then(|| handoff(&history, &like.harness));
         let prompts = opening(queue, handoff)?;
@@ -538,15 +570,34 @@ impl NativeChat {
         if let Some(config) = &target.start.agent_config_id {
             to["configId"] = json!(config);
         }
-        to["sessionId"] = json!(match launched {
+        let id = match launched {
             Some(launched) => {
                 self.open_here(launched, history, target.start, title.clone(), prompts)
                     .await?
             }
             None => self.open_in_node(&target, logins, prompts).await?,
-        });
-        let _ = moved.send(to);
+        };
+        to["sessionId"] = json!(id);
+        if moved.send(to).is_err() {
+            // The person closed the chat meanwhile, and its work ends with it.
+            self.close_next(&id, target.node).await;
+            return Ok(false);
+        }
         Ok(true)
+    }
+
+    async fn close_next(&self, id: &str, node: bool) {
+        let input = json!({"sessionId":id});
+        let closed = match (&self.bridge, node) {
+            (Some(bridge), true) => {
+                let path = "/chat-v3/trpc/closeSession";
+                bridge.call(path, &input, NODE_CHAT).await
+            }
+            _ => self.live_command(id, "closeSession", &input).await,
+        };
+        if let Err(error) = closed {
+            eprintln!("[native-chat] {id} could not be closed: {error:#}");
+        }
     }
 
     async fn open_here(
@@ -578,7 +629,7 @@ impl NativeChat {
         for mut prompt in prompts {
             prompt["sessionId"] = json!(id);
             if let Err(error) = self.live_command(&id, "prompt", &prompt).await {
-                let _ = self.live_command(&id, "closeSession", &json!({})).await;
+                self.close_next(&id, false).await;
                 return Err(error);
             }
         }
@@ -631,10 +682,7 @@ impl NativeChat {
                 .call("/chat-v3/trpc/prompt", &prompt, NODE_CHAT)
                 .await
             {
-                let close = json!({"sessionId":id});
-                let _ = bridge
-                    .call("/chat-v3/trpc/closeSession", &close, NODE_CHAT)
-                    .await;
+                self.close_next(&id, true).await;
                 return Err(error);
             }
         }
@@ -735,6 +783,7 @@ First inspect git status and the relevant files to confirm the actual state. Bri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::native_chat::NativeAgent;
 
     fn order(keys: &[&str]) -> Vec<Backup> {
         keys.iter()
@@ -788,6 +837,43 @@ mod tests {
             keys(&["claude:/work", "claude", "agy"], true, &[]),
             ["claude", "agy"]
         );
+    }
+
+    #[test]
+    fn a_provider_without_a_login_can_be_any_of_its_own() {
+        assert!(same("claude", "claude:/work") && same("agy:", "agy"));
+        assert!(!same("claude:", "claude:/work") && !same("claude", "codex:"));
+    }
+
+    #[test]
+    fn the_way_back_keeps_the_login_and_never_gives_back_access() {
+        let agents = vec![NativeAgent {
+            harness: "claude-acp".into(),
+            command: "claude".into(),
+            args: vec![],
+            translator: None,
+        }];
+        let (native, _leaving) = NativeChat::new("".into(), agents, vec![], None, None, None, None);
+        let like = |harness: &str, mode: &str| Start {
+            harness: harness.into(),
+            mode: Some(mode.into()),
+            model: Some("picked".into()),
+            home: Some(
+                json!({"key":"claude:","harness":"claude-acp","account":null,
+                "model":"opus","mode":"bypassPermissions"}),
+            ),
+            ..Start::default()
+        };
+        let back = |like: &Start| native.way_back(like, &[]).unwrap().start;
+        let same_agent = back(&like("claude-acp", "plan"));
+        assert_eq!(same_agent.account.as_deref(), Some(""));
+        assert_eq!(same_agent.mode.as_deref(), Some("plan"));
+        assert_eq!(same_agent.model.as_deref(), Some("picked"));
+        let lowered = back(&like("agy-acp", "accept-edits"));
+        assert_eq!(lowered.mode.as_deref(), Some(AGENT_DEFAULT_MODE));
+        assert_eq!(lowered.model.as_deref(), Some("opus"));
+        let spent = [login("claude:", "ok", 100)];
+        assert!(native.way_back(&like("agy-acp", "x"), &spent).is_none());
     }
 
     #[test]

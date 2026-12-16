@@ -2500,6 +2500,8 @@ async fn run(
     let mut own: Option<String> = None;
     // After a limit the work goes on with the next queued prompt, else with a plain "Continue".
     let mut go_on = false;
+    // What came in while the chat held still for a move that then failed.
+    let mut later: std::collections::VecDeque<Work> = std::collections::VecDeque::new();
     loop {
         // The next queued prompt runs once the chat is idle, unless the queue is paused.
         let queued = if prompts.paused || prompts.moving || own.is_some() {
@@ -2554,7 +2556,12 @@ async fn run(
                 .resumes_at()
                 .map(|at| Duration::from_millis((at - now()).clamp(0, 20_000).unsigned_abs()));
             let work = tokio::select! {
-                work = commands.recv() => work,
+                work = async {
+                    match later.pop_front() {
+                        Some(work) => Some(work),
+                        None => commands.recv().await,
+                    }
+                } => work,
                 () = tokio::time::sleep(due.unwrap_or_default()), if due.is_some() => {
                     if prompts.resumes_at().is_some_and(|at| at <= now()) {
                         go_on = prompts
@@ -2651,14 +2658,30 @@ async fn run(
                     let _ = reply.send(prompts.apply(op, &db, &session, &events).await);
                     continue;
                 }
-                Some(Work::HandOver { reply, moved }) => {
+                Some(Work::HandOver { reply, mut moved }) => {
                     // A person who answered the limit meanwhile keeps the chat here.
                     if !std::mem::take(&mut prompts.moving)
                         || reply.send(prompts.queue.iter().cloned().collect()).is_err()
                     {
                         continue;
                     }
-                    let Ok(to) = moved.await else {
+                    let to = loop {
+                        tokio::select! {
+                            biased;
+                            to = &mut moved => break to.ok(),
+                            work = commands.recv() => match work {
+                                Some(work @ (Work::Close { .. } | Work::HostStop { .. })) => {
+                                    // Dropping `moved` ends the next chat too.
+                                    later.push_front(work);
+                                    moved.close();
+                                    break moved.try_recv().ok();
+                                }
+                                Some(work) => later.push_back(work),
+                                None => break None,
+                            },
+                        }
+                    };
+                    let Some(to) = to else {
                         // The next provider may still take it.
                         prompts.moving = true;
                         continue;
@@ -2842,7 +2865,8 @@ async fn run(
         if failed {
             break;
         }
-        if let Some(why) = why {
+        // Background work goes on through a provider's error, and a move would end it.
+        if let Some(why) = why.filter(|why| *why != Why::Error || background.idle()) {
             prompts.moving = mover.leave(why, &prompts);
         }
     }

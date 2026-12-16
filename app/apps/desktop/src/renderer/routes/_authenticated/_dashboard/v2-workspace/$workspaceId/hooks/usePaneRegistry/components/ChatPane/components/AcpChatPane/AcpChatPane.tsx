@@ -923,6 +923,13 @@ export function AcpChatPane({
 	const follow = (to: ChatMovedTo) => {
 		if (!onMovedByHost || followed.current === to.sessionId) return;
 		followed.current = to.sessionId;
+		// The person is moving this chat elsewhere, so the host's chat must not work on beside it.
+		if (recoveryInFlight.current) {
+			void wiring.transport
+				.closeSession({ sessionId: to.sessionId })
+				.catch(() => undefined);
+			return;
+		}
 		const labelOf = (key: string) => {
 			const provider = key.split(":")[0] ?? key;
 			return (

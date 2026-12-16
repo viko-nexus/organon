@@ -5533,6 +5533,7 @@ async fn native_chats_move_along_their_backups_and_back() {
                     json!({"agent":agent,"selection":folder,"status":"ok","isDefault":default,
                         "windows":[{"usedPercent":10}]})
                 };
+                let slow = path == "/chat-v3/trpc/createSession" && body["terminalId"] == "t-slow";
                 let data = match path.as_str() {
                     "/trpc/usage.quota" => json!({"json":[login("claude", None, true),
                         login("claude", Some(&work), false), login("codex", None, false)]}),
@@ -5540,6 +5541,9 @@ async fn native_chats_move_along_their_backups_and_back() {
                     _ => json!({}),
                 };
                 heard.lock().unwrap().push((path, body));
+                if slow {
+                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+                }
                 axum::Json(json!({"result":{"data":data}}))
             }),
     )
@@ -5740,6 +5744,27 @@ async fn native_chats_move_along_their_backups_and_back() {
     assert_eq!(sent["sessionId"], "node-chat");
     assert_eq!(sent["content"][0]["hidden"], true);
     assert_eq!(sent["content"][1]["text"], "Continue where you left off.");
+
+    // Closed while the next chat opens, the chat ends and the next one with it.
+    let created = call(
+        "createSession",
+        json!({"harness":"agy-acp","workspaceId":"fixture","terminalId":"t-slow","commandId":command(12)}),
+    )
+    .await;
+    let closing = created["sessionId"].as_str().unwrap().to_owned();
+    prompt(&closing, 13, "limit agy now").await;
+    wait!(
+        asked
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|(_, body)| body["terminalId"] == "t-slow")
+    );
+    call("closeSession", json!({"sessionId":closing})).await;
+    wait!(asked.lock().unwrap().iter().any(
+        |(path, body)| path == "/chat-v3/trpc/closeSession" && body["sessionId"] == "node-chat"
+    ));
+    assert_eq!(stored(&closing).await["movedTo"], Value::Null);
 
     // Asking first leaves the move to the person.
     backups(false);
