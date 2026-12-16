@@ -45,6 +45,9 @@ msgstr "„{0}“ bude sloučen do {1} pomocí {2}. Kontroly zatím neprošly, t
 msgid "\"{0}\" will be merged into {1} via {2}. This can't be undone from here."
 msgstr "„{0}“ bude sloučen do {1} pomocí {2}. Odsud to nelze vrátit zpět."
 
+msgid "\"{bad}\" is not a rule. Write the tool first, for example {RULE_EXAMPLE}."
+msgstr "„{bad}“ není pravidlo. Nejprve napište nástroj, například {RULE_EXAMPLE}."
+
 msgid "\"{name}\" is {size}. Files over {limit} can't be attached"
 msgstr "„{name}“ má {size}. Soubory nad {limit} nelze připojit"
 
@@ -666,9 +669,6 @@ msgstr "Přístup role {label} k {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} se vrátí do nenastaveného stavu. V pracovních prostorech se nic nezmění: váš skript a přihlášení, které udržuje, zůstanou, dokud je neodstraníte."
 
-msgid "{label} is active"
-msgstr "{label} je aktivní"
-
 msgid "{label} is set to manual"
 msgstr "{label} nyní používá ruční přihlášení"
 
@@ -826,15 +826,9 @@ msgstr "{plugin} zatím nemá v tomto nasazení nakonfigurovaného klienta OAuth
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} už není nainstalován."
 
-msgid "{presetName} (default)"
-msgstr "{presetName} (výchozí)"
-
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize} px · výška řádku {0}"
-
-msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
-msgstr "{providerLabel} zatím nemůže spouštět agenty. Organon spouští agenta jen u poskytovatele, který zachová jeho personu, dovednosti a pravidla schvalování."
 
 msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
 msgstr "{providerName} vyžaduje heslo aplikace, ne vaše běžné heslo. <0>Jak ho vytvořit</0>"
@@ -876,9 +870,6 @@ msgstr "{seconds} s"
 
 msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
 msgstr "{selectedCount, plural, one {Přidat # projekt} few {Přidat # projekty} many {Přidat # projektů} other {Přidat # projektu}}"
-
-msgid "{selectedCount} selected"
-msgstr "vybráno: {selectedCount}"
 
 #. placeholder {0}: formatUsd(shownUsd)
 #. placeholder {1}: formatTokens(shownTokens)
@@ -1499,9 +1490,6 @@ msgstr "Agenti nemají přístup k nástrojům {0}"
 msgid "Agents could not be loaded."
 msgstr "Agenty nelze načíst."
 
-msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
-msgstr "Agenti, kteří běží na {providerLabel}; vybírají se šipkou vedle {providerLabel} v liště pracovního prostoru. Kde agent běží, zvolíte na jeho stránce."
-
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
 msgstr "aliasy: {0}"
@@ -1584,9 +1572,6 @@ msgstr "Všechny tarify"
 msgid "All projects"
 msgstr "Všechny projekty"
 
-msgid "All projects (user)"
-msgstr "Všechny projekty (user)"
-
 msgid "All releases"
 msgstr "Všechna vydání"
 
@@ -1664,9 +1649,6 @@ msgstr "Vždy zapnuto"
 
 msgid "Always show images"
 msgstr "Vždy zobrazovat obrázky"
-
-msgid "An agent, run by the providers you pick below"
-msgstr "Agent, kterého spouštějí poskytovatelé vybraní níže"
 
 msgid "An Anthropic API key."
 msgstr "Klíč API od Anthropic."
@@ -1906,6 +1888,9 @@ msgstr "Žádat o schválení"
 
 msgid "Ask for this to be removed"
 msgstr "Požádat o odstranění"
+
+msgid "Ask me first"
+msgstr "Nejdřív se mě zeptat"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Zeptejte se agenta, @zmiňte soubory, spusťte /příkazy"
@@ -2700,9 +2685,6 @@ msgstr "Touto volbou odstraníte všechny přihlašovací údaje uložené zde p
 msgid "Clarify this"
 msgstr "Vyjasni to"
 
-msgid "Claude agent"
-msgstr "Agent Claude"
-
 msgid "Clean cache"
 msgstr "Vyčistit mezipaměť"
 
@@ -2987,9 +2969,6 @@ msgstr "Kód"
 
 msgid "Code block"
 msgstr "Blok kódu"
-
-msgid "Code Reviewer"
-msgstr "Revizor kódu"
 
 msgid "Collapse"
 msgstr "Sbalit"
@@ -3671,9 +3650,6 @@ msgstr "Pozvánku se nepodařilo znovu odeslat"
 msgid "Could not restart the host service"
 msgstr "Službu hostitele se nepodařilo restartovat"
 
-msgid "Could not run the agents here"
-msgstr "Agenty zde nelze spustit"
-
 msgid "Could not save the change."
 msgstr "Změnu se nepodařilo uložit."
 
@@ -4006,9 +3982,6 @@ msgstr "Vytvořte nový projekt naklonováním repozitáře nebo z lokální ces
 msgid "Create a team"
 msgstr "Vytvořit tým"
 
-msgid "Create agent"
-msgstr "Vytvořit agenta"
-
 msgid "Create an automation from this prompt"
 msgstr "Vytvořit automatizaci z tohoto promptu"
 
@@ -4198,9 +4171,6 @@ msgstr "Přizpůsobte si, jak Organon na vašem zařízení vypadá"
 #. placeholder {0}: showHotkeysKeys.map((key) => ( <Kbd key={key}>{key}</Kbd> ))
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Přizpůsobte si klávesové zkratky svému workflow. Tuto stránku kdykoli otevřete stiskem <0>{0}</0>."
-
-msgid "Customized"
-msgstr "Upraveno"
 
 msgid "Cyan"
 msgstr "Azurová"
@@ -4868,6 +4838,9 @@ msgstr "Získáno: {name} ×{tier}"
 msgid "Edit"
 msgstr "Upravit"
 
+msgid "Edit {title}"
+msgstr "Upravit: {title}"
+
 msgid "Edit address"
 msgstr "Upravit adresu"
 
@@ -5410,9 +5383,6 @@ msgstr "Nepodařilo se otevřít: {0}"
 msgid "Failed to post reply"
 msgstr "Nepodařilo se odeslat odpověď"
 
-msgid "Failed to read the agent file"
-msgstr "Soubor agenta se nepodařilo načíst"
-
 msgid "Failed to record page version"
 msgstr "Nepodařilo se zaznamenat verzi stránky"
 
@@ -5694,9 +5664,6 @@ msgstr "Filtrovat projekty…"
 
 msgid "Filter workspaces…"
 msgstr "Filtrovat pracovní prostory…"
-
-msgid "Filter, or type a skill name to add"
-msgstr "Filtrujte, nebo zadejte název skillu k přidání"
 
 msgid "Filters"
 msgstr "Filtry"
@@ -7119,9 +7086,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Vypsáno"
 
-msgid "Listed in the menu of each provider it runs on, in the workspace bar."
-msgstr "Zobrazí se v nabídce každého poskytovatele, na kterém běží, v liště pracovního prostoru."
-
 msgid "Listening agents"
 msgstr "Naslouchající agenti"
 
@@ -7164,9 +7128,6 @@ msgstr "Načítat obrázky v e-mailech"
 
 msgid "Load more"
 msgstr "Načíst další"
-
-msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
-msgstr "Načte se na začátku každé relace této role. Ostatní nainstalované skills zůstávají k dispozici podle potřeby."
 
 msgid "Loader"
 msgstr "Načítání"
@@ -7445,9 +7406,6 @@ msgstr "Markdown zkopírován"
 msgid "Markdown style"
 msgstr "Styl Markdownu"
 
-msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
-msgstr "Markdown. Nahrazuje systémový prompt Claude Code pro tuto roli; soubory CLAUDE.md se načítají dál."
-
 msgid "Marked as viewed"
 msgstr "Označeno jako zobrazené"
 
@@ -7521,10 +7479,6 @@ msgstr "Členové"
 msgid "Members cannot modify roles"
 msgstr "Členové nemohou měnit role"
 
-msgid "Memory"
-msgstr "Paměť"
-
-msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Paměť"
 
@@ -7835,9 +7789,6 @@ msgstr "Název a slug vhodný do URL. Obojí jde později změnit."
 msgid "Name for {defaultName}"
 msgstr "Název pro {defaultName}"
 
-msgid "Name it, then write its persona and pick its skills on its page."
-msgstr "Pojmenujte ho a pak na jeho stránce napište personu a vyberte skills."
-
 msgid "Name Not Resolved"
 msgstr "Název se nepodařilo přeložit"
 
@@ -7904,6 +7855,9 @@ msgstr "Síť se změnila"
 
 msgid "Never"
 msgstr "Nikdy"
+
+msgid "Never allow"
+msgstr "Nikdy nepovolit"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -8124,9 +8078,6 @@ msgstr "Žádný agent"
 
 msgid "No agent is configured on this host"
 msgstr "Na tomto hostiteli není nakonfigurován žádný agent"
-
-msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
-msgstr "Na {providerLabel} neběží žádný agent. Kde agent běží, zvolíte na jeho stránce v části Agenti."
 
 msgid "No agents match \"{q}\"."
 msgstr "Žádný agent neodpovídá „{q}“."
@@ -8456,9 +8407,6 @@ msgstr "Hledání „{searchQuery}“ neodpovídají žádné zkratky"
 msgid "No sites are signed in"
 msgstr "Nikde nejste přihlášeni"
 
-msgid "No skills match."
-msgstr "Žádné odpovídající skills."
-
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Server nepřijímá žádný SSH klíč. Organon nikdy nežádá heslo; přidejte svůj klíč do ssh-agent nebo ~/.ssh/config."
 
@@ -8537,6 +8485,9 @@ msgstr "Zatím žádné pracovní prostory"
 msgid "Nobody on your team has shared automations yet."
 msgstr "Nikdo z vašeho týmu zatím nesdílel automatizace."
 
+msgid "None"
+msgstr "Žádné"
+
 msgid "None of this turn's files have changes here"
 msgstr "Žádný ze souborů tohoto tahu tu nemá změny"
 
@@ -8569,9 +8520,6 @@ msgstr "Nepřipojeno · cloudové pracovní prostory pushují jako GitHub App va
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Nepřipojeno: tento Mac nemá adresu v rozsahu <0>{range}</0>. Otevřete {appName} a připojte se."
-
-msgid "Not created yet"
-msgstr "Zatím nevytvořeno"
 
 msgid "Not found"
 msgstr "Nenalezeno"
@@ -8623,9 +8571,6 @@ msgstr "Nepřihlášeno"
 
 msgid "not sorted"
 msgstr "neseřazeno"
-
-msgid "Not supported yet: {otherProviderNames}"
-msgstr "Zatím nepodporováno: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Zatím nesynchronizováno"
@@ -8729,6 +8674,9 @@ msgstr "Při změně okna"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "Zapnuto. Připojit se může jiný počítač v privátní síti."
+
+msgid "One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules."
+msgstr "Jedno pravidlo oprávnění Claude na řádek. Změna platí od příštího spuštění chatu. Codex a Antigravity neumí dodržovat jednotlivá pravidla, proto jejich chaty začínají v režimu, který žádá o vaše schválení. OpenCode a Pi nemohou spustit agenta s pravidly."
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "Jeden příkaz na řádek. Přidáním více spustíte seskupený terminálový skript."
@@ -9603,9 +9551,6 @@ msgstr "Oprávnění"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "Trvalý přístup k Dokumentům, Stahování, Ploše a iCloudu."
 
-msgid "Persona"
-msgstr "Persona"
-
 msgid "Personal"
 msgstr "Osobní"
 
@@ -10069,9 +10014,6 @@ msgstr "Pushování…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Naplánujte opakující se práci podle rozvrhu nebo události. Agenti běží sami a výsledek skončí v pracovním prostoru, kde ho zkontrolujete."
-
-msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
-msgstr "Vrátí personu, skills, paměť a pravidla oprávnění, která Organon pro tuto roli dodává."
 
 msgid "px"
 msgstr "px"
@@ -10553,9 +10495,6 @@ msgstr "{removedLabel} odebrán."
 msgid "Removed from the merge queue"
 msgstr "Odebráno z fronty slučování"
 
-msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
-msgstr "Odebere ho ze všech poskytovatelů na tomto zařízení. Jeho soubory ve složce Claude zůstanou."
-
 msgid "Removes this provider from this device only."
 msgstr "Odebere tohoto poskytovatele jen z tohoto zařízení."
 
@@ -10731,9 +10670,6 @@ msgstr "Vyhrazeno terminálem"
 
 msgid "Reset"
 msgstr "Obnovit"
-
-msgid "Reset {agentName} to default?"
-msgstr "Obnovit {agentName} na výchozí?"
 
 msgid "reset agents"
 msgstr "resetovat agenty"
@@ -11065,20 +11001,8 @@ msgstr "Role"
 msgid "Role changed to {newRoleName}"
 msgstr "Role změněna na {newRoleName}"
 
-msgid "Role reset to default"
-msgstr "Role obnovena na výchozí"
-
-msgid "Role saved"
-msgstr "Role uložena"
-
 msgid "Role updated"
 msgstr "Role změněna"
-
-msgid "Roles"
-msgstr "Role"
-
-msgid "Roles of {presetName}"
-msgstr "Role pro {presetName}"
 
 msgid "Rotate device"
 msgstr "Otočit zařízení"
@@ -11091,6 +11015,9 @@ msgstr "Rutina nenalezena"
 
 msgid "Row actions"
 msgstr "Akce řádku"
+
+msgid "Rules"
+msgstr "Pravidla"
 
 msgid "Run"
 msgstr "Spustit"
@@ -11110,13 +11037,6 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Spustit znovu"
-
-msgid "Run all active agents here"
-msgstr "Spustit zde všechny aktivní agenty"
-
-#. placeholder {0}: role.label
-msgid "Run as {0}"
-msgstr "Spustit jako {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Spouštějte automatizace při aktivitě ve zdrojích dat a komentářích."
@@ -11207,9 +11127,6 @@ msgstr "Běží uvnitř aplikace Organon na tom zařízení, takže aktualizace 
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Běhy skončí v pracovním prostoru. Projděte rozdíly a slučte, co je dobré."
-
-msgid "Runs on"
-msgstr "Běží na"
 
 msgid "Runs that found no host online"
 msgstr "Běhy, které nenašly hostitele online"
@@ -13355,9 +13272,6 @@ msgstr "Tento model není dostupný"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Tento přesun se zastavil. Chat je stále v původním pracovním prostoru."
 
-msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
-msgstr "Tím se přepíše {agentPath} a jeho soubor s pravidly oprávnění. Paměť, kterou role už zapsala, zůstane zachována."
-
 msgid "This page could not be opened"
 msgstr "Tuto stránku se nepodařilo otevřít"
 
@@ -13393,12 +13307,6 @@ msgstr "Tento náhled je příliš velký na zobrazení."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Tento projekt stále používá starší config.json. Dál funguje; převeďte ho na config.toml, abyste mohli používat nové sekce."
-
-msgid "This project, kept out of git (local)"
-msgstr "Tento projekt, mimo git (local)"
-
-msgid "This project, shared in git (project)"
-msgstr "Tento projekt, sdíleno v gitu (project)"
 
 msgid "This project's host is offline"
 msgstr "Host tohoto projektu je offline"
@@ -13489,6 +13397,9 @@ msgstr "Tento uživatel provozuje host service pro toto zařízení a musí zůs
 
 msgid "This view hit an error"
 msgstr "V tomto zobrazení došlo k chybě"
+
+msgid "This was changed somewhere else while you were editing. Saving replaces that change."
+msgstr "Během vašich úprav se tento obsah změnil jinde. Uložením tuto změnu nahradíte."
 
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using a merge commit."
 msgstr "Všechny otevřené pull requesty až po #{prNumber} budou atomicky sloučeny do {base} pomocí slučovacího commitu."
@@ -14502,11 +14413,11 @@ msgstr "Co má stránka zobrazovat?"
 msgid "What should we build next?"
 msgstr "Co postavíme dál?"
 
-msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
-msgstr "Co se role naučí, zůstává mezi relacemi. Paměť local a project je ve složce .claude každého projektu."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "To, k čemu byly napsané, už na stránce není, takže nemají značku."
+
+msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
+msgstr "Co se tomuto agentovi řekne na začátku každého chatu. Změna platí od příštího spuštění chatu. OpenCode a Pi to nečtou."
 
 msgid "What would you like to know?"
 msgstr "Co byste chtěli vědět?"

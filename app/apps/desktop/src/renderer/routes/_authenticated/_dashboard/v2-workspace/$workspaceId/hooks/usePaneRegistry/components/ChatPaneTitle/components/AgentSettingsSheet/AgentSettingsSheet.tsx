@@ -49,6 +49,9 @@ export function AgentSettingsSheet({
 							key={`${agent.id}-${reset}`}
 							agent={agent}
 							hostUrl={hostUrl}
+							onSaveLong={(patch) =>
+								update.mutateAsync({ id: agent.id, ...patch })
+							}
 							onSave={(patch) =>
 								update.mutate(
 									{ id: agent.id, ...patch },

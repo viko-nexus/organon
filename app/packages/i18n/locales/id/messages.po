@@ -45,6 +45,9 @@ msgstr "\"{0}\" akan di-merge ke {1} lewat {2}. Check-nya belum lulus, ini menim
 msgid "\"{0}\" will be merged into {1} via {2}. This can't be undone from here."
 msgstr "\"{0}\" akan di-merge ke {1} lewat {2}. Ini tidak bisa dibatalkan dari sini."
 
+msgid "\"{bad}\" is not a rule. Write the tool first, for example {RULE_EXAMPLE}."
+msgstr "\"{bad}\" bukan aturan. Tulis alatnya dulu, misalnya {RULE_EXAMPLE}."
+
 msgid "\"{name}\" is {size}. Files over {limit} can't be attached"
 msgstr "\"{name}\" berukuran {size}. File di atas {limit} tidak dapat dilampirkan"
 
@@ -666,9 +669,6 @@ msgstr "Akses {label} ke {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} kembali menjadi belum diatur. Tidak ada yang berubah di dalam workspace Anda: skrip Anda dan login yang dijaganya tetap ada sampai Anda menghapusnya."
 
-msgid "{label} is active"
-msgstr "{label} aktif"
-
 msgid "{label} is set to manual"
 msgstr "{label} kini memakai login manual"
 
@@ -826,15 +826,9 @@ msgstr "{plugin} belum memiliki klien OAuth yang dikonfigurasi di deployment ini
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} sudah tidak terpasang."
 
-msgid "{presetName} (default)"
-msgstr "{presetName} (bawaan)"
-
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · tinggi baris {0}"
-
-msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
-msgstr "{providerLabel} belum bisa menjalankan agen. Organon hanya menjalankan agen di provider yang mempertahankan persona, skill, dan aturan persetujuannya."
 
 msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
 msgstr "{providerName} memerlukan app password, bukan password biasa Anda. <0>Cara membuatnya</0>"
@@ -876,9 +870,6 @@ msgstr "{seconds} dtk"
 
 msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
 msgstr "{selectedCount, plural, one {Tambah # proyek} other {Tambah # proyek}}"
-
-msgid "{selectedCount} selected"
-msgstr "{selectedCount} dipilih"
 
 #. placeholder {0}: formatUsd(shownUsd)
 #. placeholder {1}: formatTokens(shownTokens)
@@ -1499,9 +1490,6 @@ msgstr "Agen tidak dapat menjangkau alat {0}"
 msgid "Agents could not be loaded."
 msgstr "Agent tidak bisa dimuat."
 
-msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
-msgstr "Agen yang jalan di {providerLabel}, dipilih dari panah di sebelah {providerLabel} di bar workspace. Tentukan di mana agen jalan di halaman agen itu."
-
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
 msgstr "alias: {0}"
@@ -1584,9 +1572,6 @@ msgstr "Semua paket"
 msgid "All projects"
 msgstr "Semua proyek"
 
-msgid "All projects (user)"
-msgstr "Semua project (user)"
-
 msgid "All releases"
 msgstr "Semua rilis"
 
@@ -1664,9 +1649,6 @@ msgstr "Selalu aktif"
 
 msgid "Always show images"
 msgstr "Selalu tampilkan gambar"
-
-msgid "An agent, run by the providers you pick below"
-msgstr "Agen yang dijalankan oleh provider yang Anda pilih di bawah"
 
 msgid "An Anthropic API key."
 msgstr "Kunci API Anthropic."
@@ -1906,6 +1888,9 @@ msgstr "Minta persetujuan"
 
 msgid "Ask for this to be removed"
 msgstr "Minta ini dihapus"
+
+msgid "Ask me first"
+msgstr "Tanya saya dulu"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Tanya agen, @sebut berkas, jalankan /perintah"
@@ -2700,9 +2685,6 @@ msgstr "Memilih ini menghapus semua kredensial yang tersimpan di sini untuk {lab
 msgid "Clarify this"
 msgstr "Perjelas ini"
 
-msgid "Claude agent"
-msgstr "Agen Claude"
-
 msgid "Clean cache"
 msgstr "Bersihkan cache"
 
@@ -2987,9 +2969,6 @@ msgstr "Kode"
 
 msgid "Code block"
 msgstr "Blok kode"
-
-msgid "Code Reviewer"
-msgstr "Code Reviewer"
 
 msgid "Collapse"
 msgstr "Ciutkan"
@@ -3671,9 +3650,6 @@ msgstr "Tidak bisa mengirim ulang undangan"
 msgid "Could not restart the host service"
 msgstr "Tidak dapat memulai ulang layanan host"
 
-msgid "Could not run the agents here"
-msgstr "Gagal menjalankan agen di sini"
-
 msgid "Could not save the change."
 msgstr "Tidak dapat menyimpan perubahan."
 
@@ -4006,9 +3982,6 @@ msgstr "Buat proyek baru dengan meng-clone repositori atau path lokal."
 msgid "Create a team"
 msgstr "Buat sebuah tim"
 
-msgid "Create agent"
-msgstr "Buat agen"
-
 msgid "Create an automation from this prompt"
 msgstr "Buat otomatisasi dari prompt ini"
 
@@ -4198,9 +4171,6 @@ msgstr "Sesuaikan tampilan Organon di perangkat Anda"
 #. placeholder {0}: showHotkeysKeys.map((key) => ( <Kbd key={key}>{key}</Kbd> ))
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Sesuaikan pintasan keyboard untuk alur kerja Anda. Tekan <0>{0}</0> untuk membuka halaman ini kapan saja."
-
-msgid "Customized"
-msgstr "Diubah"
 
 msgid "Cyan"
 msgstr "Sian"
@@ -4868,6 +4838,9 @@ msgstr "{name} ×{tier} diraih"
 msgid "Edit"
 msgstr "Edit"
 
+msgid "Edit {title}"
+msgstr "Ubah {title}"
+
 msgid "Edit address"
 msgstr "Edit alamat"
 
@@ -5410,9 +5383,6 @@ msgstr "Gagal membuka: {0}"
 msgid "Failed to post reply"
 msgstr "Gagal mengirim balasan"
 
-msgid "Failed to read the agent file"
-msgstr "Gagal membaca file agen"
-
 msgid "Failed to record page version"
 msgstr "Gagal mencatat versi halaman"
 
@@ -5694,9 +5664,6 @@ msgstr "Filter proyek…"
 
 msgid "Filter workspaces…"
 msgstr "Filter workspace…"
-
-msgid "Filter, or type a skill name to add"
-msgstr "Saring, atau ketik nama skill untuk ditambahkan"
 
 msgid "Filters"
 msgstr "Filter"
@@ -7119,9 +7086,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Ditampilkan"
 
-msgid "Listed in the menu of each provider it runs on, in the workspace bar."
-msgstr "Tampil di menu setiap provider tempat agen ini jalan, di bar workspace."
-
 msgid "Listening agents"
 msgstr "Agen pendengar"
 
@@ -7164,9 +7128,6 @@ msgstr "Muat gambar di email"
 
 msgid "Load more"
 msgstr "Muat lagi"
-
-msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
-msgstr "Dimuat di awal setiap sesi peran ini. Skill lain yang terpasang tetap bisa dipakai saat dibutuhkan."
 
 msgid "Loader"
 msgstr "Loader"
@@ -7445,9 +7406,6 @@ msgstr "Markdown disalin"
 msgid "Markdown style"
 msgstr "Gaya markdown"
 
-msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
-msgstr "Markdown. Menggantikan system prompt Claude Code untuk peran ini; file CLAUDE.md tetap dimuat."
-
 msgid "Marked as viewed"
 msgstr "Ditandai sudah dilihat"
 
@@ -7523,10 +7481,6 @@ msgstr "Anggota tidak bisa mengubah peran"
 
 msgid "Memory"
 msgstr "Memori"
-
-msgctxt "what a role agent learns"
-msgid "Memory"
-msgstr "Ingatan"
 
 msgid "Memory is back to normal."
 msgstr "Memori sudah normal lagi."
@@ -7835,9 +7789,6 @@ msgstr "Nama dan slug yang ramah URL. Keduanya bisa diubah nanti."
 msgid "Name for {defaultName}"
 msgstr "Nama untuk {defaultName}"
 
-msgid "Name it, then write its persona and pick its skills on its page."
-msgstr "Beri nama, lalu tulis persona dan pilih skill-nya di halaman agen itu."
-
 msgid "Name Not Resolved"
 msgstr "Nama Tidak Ditemukan"
 
@@ -7904,6 +7855,9 @@ msgstr "Jaringan Berubah"
 
 msgid "Never"
 msgstr "Tidak pernah"
+
+msgid "Never allow"
+msgstr "Jangan pernah izinkan"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -8124,9 +8078,6 @@ msgstr "Tanpa agen"
 
 msgid "No agent is configured on this host"
 msgstr "Tidak ada agen yang dikonfigurasi di host ini"
-
-msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
-msgstr "Belum ada agen yang jalan di {providerLabel}. Tentukan di mana agen jalan di halaman agen itu, di bagian Agents."
 
 msgid "No agents match \"{q}\"."
 msgstr "Tidak ada agen yang cocok dengan \"{q}\"."
@@ -8456,9 +8407,6 @@ msgstr "Tidak ada pintasan yang cocok dengan \"{searchQuery}\""
 msgid "No sites are signed in"
 msgstr "Tidak ada situs yang sedang masuk"
 
-msgid "No skills match."
-msgstr "Tidak ada skill yang cocok."
-
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Tidak ada key SSH yang diterima server ini. Organon tidak pernah meminta password; tambahkan key Anda ke ssh-agent atau ~/.ssh/config."
 
@@ -8537,6 +8485,9 @@ msgstr "Belum ada workspace"
 msgid "Nobody on your team has shared automations yet."
 msgstr "Belum ada anggota tim Anda yang membagikan otomatisasi."
 
+msgid "None"
+msgstr "Tidak ada"
+
 msgid "None of this turn's files have changes here"
 msgstr "Tidak ada file giliran ini yang berubah di sini"
 
@@ -8569,9 +8520,6 @@ msgstr "Belum terhubung · workspace cloud melakukan push sebagai GitHub App org
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Tidak tersambung: Mac ini tidak punya alamat di <0>{range}</0>. Buka {appName} lalu sambungkan."
-
-msgid "Not created yet"
-msgstr "Belum dibuat"
 
 msgid "Not found"
 msgstr "Tidak ditemukan"
@@ -8623,9 +8571,6 @@ msgstr "Belum masuk"
 
 msgid "not sorted"
 msgstr "tidak diurutkan"
-
-msgid "Not supported yet: {otherProviderNames}"
-msgstr "Belum didukung: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Belum disinkronkan"
@@ -8729,6 +8674,9 @@ msgstr "Saat jendela berubah"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "Menyala. Komputer lain di jaringan privat bisa tersambung."
+
+msgid "One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules."
+msgstr "Satu aturan izin Claude per baris. Perubahan berlaku saat chat berikutnya dimulai. Codex dan Antigravity tidak bisa memegang aturan satu per satu, jadi chat-nya dimulai dalam mode yang meminta persetujuan Anda. OpenCode dan Pi tidak bisa menjalankan agen yang punya aturan."
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "Satu perintah per baris. Tambahkan beberapa untuk menjalankan skrip terminal berkelompok."
@@ -9603,9 +9551,6 @@ msgstr "Izin"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "Akses permanen ke Documents, Downloads, Desktop, dan iCloud."
 
-msgid "Persona"
-msgstr "Persona"
-
 msgid "Personal"
 msgstr "Pribadi"
 
@@ -10069,9 +10014,6 @@ msgstr "Melakukan push…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Jadwalkan pekerjaan berulang berdasarkan waktu atau picu lewat event. Agen berjalan sendiri dan hasilnya mendarat di sebuah workspace untuk Anda tinjau."
-
-msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
-msgstr "Mengembalikan persona, skill, ingatan, dan aturan izin bawaan Organon untuk peran ini."
 
 msgid "px"
 msgstr "px"
@@ -10553,9 +10495,6 @@ msgstr "Menghapus {removedLabel}."
 msgid "Removed from the merge queue"
 msgstr "Dikeluarkan dari antrean merge"
 
-msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
-msgstr "Menghapusnya dari semua provider di perangkat ini. File-nya di folder Claude tetap ada."
-
 msgid "Removes this provider from this device only."
 msgstr "Menghapus provider ini dari perangkat ini saja."
 
@@ -10731,9 +10670,6 @@ msgstr "Dipakai terminal"
 
 msgid "Reset"
 msgstr "Reset"
-
-msgid "Reset {agentName} to default?"
-msgstr "Reset {agentName} ke bawaan?"
 
 msgid "reset agents"
 msgstr "mereset agen"
@@ -11065,20 +11001,8 @@ msgstr "Peran"
 msgid "Role changed to {newRoleName}"
 msgstr "Peran diubah menjadi {newRoleName}"
 
-msgid "Role reset to default"
-msgstr "Peran dikembalikan ke bawaan"
-
-msgid "Role saved"
-msgstr "Peran disimpan"
-
 msgid "Role updated"
 msgstr "Peran diperbarui"
-
-msgid "Roles"
-msgstr "Peran"
-
-msgid "Roles of {presetName}"
-msgstr "Peran {presetName}"
 
 msgid "Rotate device"
 msgstr "Putar perangkat"
@@ -11091,6 +11015,9 @@ msgstr "Rutinitas tidak ditemukan"
 
 msgid "Row actions"
 msgstr "Aksi baris"
+
+msgid "Rules"
+msgstr "Aturan"
 
 msgid "Run"
 msgstr "Jalankan"
@@ -11110,13 +11037,6 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Jalankan lagi"
-
-msgid "Run all active agents here"
-msgstr "Jalankan semua agen aktif di sini"
-
-#. placeholder {0}: role.label
-msgid "Run as {0}"
-msgstr "Jalankan sebagai {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Jalankan otomatisasi pada aktivitas sumber data dan komentar."
@@ -11207,9 +11127,6 @@ msgstr "Berjalan di dalam aplikasi Organon di perangkat itu, jadi memperbaruinya
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Run mendarat di sebuah workspace. Review diff-nya, merge yang bagus."
-
-msgid "Runs on"
-msgstr "Jalan di"
 
 msgid "Runs that found no host online"
 msgstr "Run yang tidak menemukan host online"
@@ -13355,9 +13272,6 @@ msgstr "Model ini tidak tersedia"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Pemindahan ini berhenti. Chat masih ada di workspace lamanya."
 
-msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
-msgstr "Ini menimpa {agentPath} dan file aturan izinnya. Ingatan yang sudah dicatat peran ini tetap disimpan."
-
 msgid "This page could not be opened"
 msgstr "Halaman ini tidak bisa dibuka"
 
@@ -13393,12 +13307,6 @@ msgstr "Pratinjau ini terlalu besar untuk ditampilkan."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Proyek ini masih memakai config.json lama. File itu tetap berfungsi; konversikan ke config.toml untuk memakai bagian-bagian baru."
-
-msgid "This project, kept out of git (local)"
-msgstr "Project ini, tidak masuk git (local)"
-
-msgid "This project, shared in git (project)"
-msgstr "Project ini, dibagikan lewat git (project)"
 
 msgid "This project's host is offline"
 msgstr "Host proyek ini sedang offline"
@@ -13489,6 +13397,9 @@ msgstr "Pengguna ini menjalankan layanan host untuk perangkat ini dan harus teta
 
 msgid "This view hit an error"
 msgstr "Tampilan ini mengalami kesalahan"
+
+msgid "This was changed somewhere else while you were editing. Saving replaces that change."
+msgstr "Bagian ini diubah di tempat lain saat Anda mengedit. Menyimpan akan menggantikan perubahan itu."
 
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using a merge commit."
 msgstr "Ini akan me-merge secara atomik setiap pull request terbuka hingga #{prNumber} ke {base} menggunakan commit merge."
@@ -14502,11 +14413,11 @@ msgstr "Apa yang harus ditampilkan halaman ini?"
 msgid "What should we build next?"
 msgstr "Apa yang harus kita bangun berikutnya?"
 
-msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
-msgstr "Hal yang dipelajari peran disimpan antarsesi. Ingatan local dan project ada di folder .claude tiap project."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Yang menjadi acuannya sudah tidak ada di halaman, jadi tidak punya penanda."
+
+msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
+msgstr "Yang disampaikan ke agen ini di awal setiap chat. Perubahan berlaku saat chat berikutnya dimulai. OpenCode dan Pi tidak membacanya."
 
 msgid "What would you like to know?"
 msgstr "Apa yang ingin Anda ketahui?"

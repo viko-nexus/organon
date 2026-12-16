@@ -27,10 +27,7 @@ import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import type { HotkeyId } from "renderer/hotkeys";
-import {
-	findLinkedAgent,
-	getAgentCommandText,
-} from "renderer/lib/agent-launch-command";
+import { findLinkedAgent } from "renderer/lib/agent-launch-command";
 import { resolveV2PresetIcon } from "renderer/lib/preset-icon";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { V2TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
@@ -138,31 +135,6 @@ export function V2PresetsBar({
 
 		return orderedVisiblePresets;
 	}, [barPresets, localVisiblePresetIds]);
-
-	// Roles are launched from their provider's preset, never as presets of
-	// their own: same preset, with the role's name and launch command.
-	const rolesOf = useCallback(
-		(preset: V2TerminalPresetRow) => {
-			const provider = findLinkedAgent(agents, preset.agentId);
-			if (!provider || provider.parentId) return [];
-			return (agents ?? []).filter(
-				(agent) =>
-					agent.parentId === provider.id && agent.roleEnabled !== false,
-			);
-		},
-		[agents],
-	);
-	const runRole = useCallback(
-		(preset: V2TerminalPresetRow, role: NonNullable<typeof agents>[number]) => {
-			void executePreset({
-				...preset,
-				name: role.label,
-				agentId: role.id,
-				commands: [getAgentCommandText(role)],
-			});
-		},
-		[executePreset],
-	);
 
 	const visiblePresetIndexById = useMemo(
 		() =>
@@ -302,14 +274,6 @@ export function V2PresetsBar({
 										>
 											{preset.name}
 										</DropdownMenuItem>
-										{rolesOf(preset).map((role) => (
-											<DropdownMenuItem
-												key={role.id}
-												onSelect={() => runRole(preset, role)}
-											>
-												{role.label}
-											</DropdownMenuItem>
-										))}
 									</DropdownMenuSubContent>
 								</DropdownMenuSub>
 							);
@@ -414,8 +378,6 @@ export function V2PresetsBar({
 						isDark={isDark}
 						agents={agents}
 						onExecutePreset={executePreset}
-						roles={rolesOf(preset)}
-						onRunRole={(role) => runRole(preset, role)}
 						onEdit={(presetToEdit) => handleEditPreset(presetToEdit.id)}
 						onLocalReorder={handleLocalVisibleReorder}
 						onPersistReorder={handlePersistVisibleReorder}

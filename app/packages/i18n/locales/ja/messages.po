@@ -45,6 +45,9 @@ msgstr "「{0}」は{2}で{1}にマージされます。チェックはまだ通
 msgid "\"{0}\" will be merged into {1} via {2}. This can't be undone from here."
 msgstr "「{0}」は{2}で{1}にマージされます。ここからは元に戻せません。"
 
+msgid "\"{bad}\" is not a rule. Write the tool first, for example {RULE_EXAMPLE}."
+msgstr "「{bad}」はルールではありません。{RULE_EXAMPLE} のように、最初にツールを書いてください。"
+
 msgid "\"{name}\" is {size}. Files over {limit} can't be attached"
 msgstr "「{name}」は {size} です。{limit} を超えるファイルは添付できません"
 
@@ -666,9 +669,6 @@ msgstr "{label} の {pluginName} へのアクセス"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} は未設定の状態に戻ります。ワークスペース内では何も変わりません。スクリプトとそれが維持するログインは、削除するまで残ります。"
 
-msgid "{label} is active"
-msgstr "{label} は有効です"
-
 msgid "{label} is set to manual"
 msgstr "{label} を手動サインインに設定しました"
 
@@ -826,15 +826,9 @@ msgstr "{plugin} の OAuth クライアントはこのデプロイにまだ設�
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} はインストールされていません。"
 
-msgid "{presetName} (default)"
-msgstr "{presetName}（デフォルト）"
-
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · 行の高さ {0}"
-
-msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
-msgstr "{providerLabel} ではまだエージェントを動かせません。Organon は、ペルソナ、スキル、承認ルールを保てるプロバイダーでのみエージェントを動かします。"
 
 msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
 msgstr "{providerName} では通常のパスワードではなく、アプリ パスワードが必要です。<0>作成方法</0>"
@@ -876,9 +870,6 @@ msgstr "{seconds}秒"
 
 msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
 msgstr "{selectedCount, plural, one {#個のプロジェクトを追加} other {#個のプロジェクトを追加}}"
-
-msgid "{selectedCount} selected"
-msgstr "{selectedCount}件選択中"
 
 #. placeholder {0}: formatUsd(shownUsd)
 #. placeholder {1}: formatTokens(shownTokens)
@@ -1499,9 +1490,6 @@ msgstr "エージェントは {0} のツールにアクセスできません"
 msgid "Agents could not be loaded."
 msgstr "エージェントを読み込めませんでした。"
 
-msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
-msgstr "{providerLabel} で動くエージェントです。ワークスペースバーの {providerLabel} の横の矢印から選びます。エージェントをどこで動かすかは、そのエージェントのページで選びます。"
-
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
 msgstr "エイリアス: {0}"
@@ -1584,9 +1572,6 @@ msgstr "すべてのプラン"
 msgid "All projects"
 msgstr "すべてのプロジェクト"
 
-msgid "All projects (user)"
-msgstr "すべてのプロジェクト (user)"
-
 msgid "All releases"
 msgstr "すべてのリリース"
 
@@ -1664,9 +1649,6 @@ msgstr "常にオン"
 
 msgid "Always show images"
 msgstr "常に画像を表示"
-
-msgid "An agent, run by the providers you pick below"
-msgstr "下で選んだプロバイダーが実行するエージェント"
 
 msgid "An Anthropic API key."
 msgstr "AnthropicのAPIキー。"
@@ -1906,6 +1888,9 @@ msgstr "承認を求める"
 
 msgid "Ask for this to be removed"
 msgstr "削除を依頼"
+
+msgid "Ask me first"
+msgstr "先に確認する"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "エージェントに依頼、@でファイルを指定、/コマンドを実行"
@@ -2700,9 +2685,6 @@ msgstr "これを選ぶと、ここに保存されている {label} の認証情
 msgid "Clarify this"
 msgstr "これを明確にして"
 
-msgid "Claude agent"
-msgstr "Claude エージェント"
-
 msgid "Clean cache"
 msgstr "キャッシュを消去"
 
@@ -2987,9 +2969,6 @@ msgstr "コード"
 
 msgid "Code block"
 msgstr "コードブロック"
-
-msgid "Code Reviewer"
-msgstr "コードレビュアー"
 
 msgid "Collapse"
 msgstr "折りたたむ"
@@ -3671,9 +3650,6 @@ msgstr "招待を再送信できませんでした"
 msgid "Could not restart the host service"
 msgstr "ホストサービスを再起動できませんでした"
 
-msgid "Could not run the agents here"
-msgstr "ここでエージェントを動かせませんでした"
-
 msgid "Could not save the change."
 msgstr "変更を保存できませんでした。"
 
@@ -4006,9 +3982,6 @@ msgstr "リポジトリまたはローカルパスをクローンして新しい
 msgid "Create a team"
 msgstr "チームを作成"
 
-msgid "Create agent"
-msgstr "エージェントを作成"
-
 msgid "Create an automation from this prompt"
 msgstr "このプロンプトからオートメーションを作成"
 
@@ -4198,9 +4171,6 @@ msgstr "デバイスでのOrganonの見た目をカスタマイズ"
 #. placeholder {0}: showHotkeysKeys.map((key) => ( <Kbd key={key}>{key}</Kbd> ))
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "ワークフローに合わせてキーボードショートカットをカスタマイズ。<0>{0}</0>でいつでもこのページを開けます。"
-
-msgid "Customized"
-msgstr "カスタマイズ済み"
 
 msgid "Cyan"
 msgstr "シアン"
@@ -4868,6 +4838,9 @@ msgstr "「{name}」×{tier} を獲得"
 msgid "Edit"
 msgstr "編集"
 
+msgid "Edit {title}"
+msgstr "{title}を編集"
+
 msgid "Edit address"
 msgstr "アドレスを編集"
 
@@ -5410,9 +5383,6 @@ msgstr "開けませんでした: {0}"
 msgid "Failed to post reply"
 msgstr "返信の投稿に失敗しました"
 
-msgid "Failed to read the agent file"
-msgstr "エージェントファイルを読み込めませんでした"
-
 msgid "Failed to record page version"
 msgstr "ページバージョンの記録に失敗しました"
 
@@ -5694,9 +5664,6 @@ msgstr "プロジェクトを絞り込み…"
 
 msgid "Filter workspaces…"
 msgstr "ワークスペースを絞り込み…"
-
-msgid "Filter, or type a skill name to add"
-msgstr "絞り込むか、追加するスキル名を入力"
 
 msgid "Filters"
 msgstr "フィルター"
@@ -7119,9 +7086,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "一覧表示済み"
 
-msgid "Listed in the menu of each provider it runs on, in the workspace bar."
-msgstr "ワークスペースバーで、実行先の各プロバイダーのメニューに表示されます。"
-
 msgid "Listening agents"
 msgstr "コメントを受け取るエージェント"
 
@@ -7164,9 +7128,6 @@ msgstr "メール内の画像を読み込む"
 
 msgid "Load more"
 msgstr "もっと見る"
-
-msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
-msgstr "このロールの各セッション開始時に読み込まれます。ほかのインストール済みスキルも必要に応じて使えます。"
 
 msgid "Loader"
 msgstr "ローダー"
@@ -7445,9 +7406,6 @@ msgstr "Markdownをコピーしました"
 msgid "Markdown style"
 msgstr "Markdownスタイル"
 
-msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
-msgstr "Markdown。このロールでは Claude Code のシステムプロンプトを置き換えます。CLAUDE.md ファイルは引き続き読み込まれます。"
-
 msgid "Marked as viewed"
 msgstr "確認済み"
 
@@ -7523,10 +7481,6 @@ msgstr "メンバーはロールを変更できません"
 
 msgid "Memory"
 msgstr "メモリ"
-
-msgctxt "what a role agent learns"
-msgid "Memory"
-msgstr "記憶"
 
 msgid "Memory is back to normal."
 msgstr "メモリが通常に戻りました。"
@@ -7835,9 +7789,6 @@ msgstr "名前とURLフレンドリーなスラッグ。どちらも後で変更
 msgid "Name for {defaultName}"
 msgstr "{defaultName} の名前"
 
-msgid "Name it, then write its persona and pick its skills on its page."
-msgstr "名前を付けてから、そのページでペルソナを書き、スキルを選びます。"
-
 msgid "Name Not Resolved"
 msgstr "名前を解決できません"
 
@@ -7904,6 +7855,9 @@ msgstr "ネットワークが変更されました"
 
 msgid "Never"
 msgstr "未使用"
+
+msgid "Never allow"
+msgstr "常に禁止"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -8124,9 +8078,6 @@ msgstr "エージェントなし"
 
 msgid "No agent is configured on this host"
 msgstr "このホストにはエージェントが設定されていません"
-
-msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
-msgstr "{providerLabel} で動くエージェントはありません。エージェントをどこで動かすかは、エージェントのページで選びます。"
 
 msgid "No agents match \"{q}\"."
 msgstr "「{q}」に一致するエージェントはありません。"
@@ -8456,9 +8407,6 @@ msgstr "「{searchQuery}」に一致するショートカットがありませ�
 msgid "No sites are signed in"
 msgstr "サインイン中のサイトはありません"
 
-msgid "No skills match."
-msgstr "一致するスキルはありません。"
-
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "このサーバーが受け付ける SSH 鍵がありません。Organon はパスワードを求めません。鍵を ssh-agent か ~/.ssh/config に追加してください。"
 
@@ -8537,6 +8485,9 @@ msgstr "ワークスペースはまだありません"
 msgid "Nobody on your team has shared automations yet."
 msgstr "チームで共有されたオートメーションはまだありません。"
 
+msgid "None"
+msgstr "なし"
+
 msgid "None of this turn's files have changes here"
 msgstr "このターンのファイルにはここで変更がありません"
 
@@ -8569,9 +8520,6 @@ msgstr "未接続 · クラウドワークスペースは組織の GitHub App �
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "未接続: この Mac には <0>{range}</0> のアドレスがありません。{appName} を開いて接続してください。"
-
-msgid "Not created yet"
-msgstr "未作成"
 
 msgid "Not found"
 msgstr "見つかりません"
@@ -8623,9 +8571,6 @@ msgstr "未サインイン"
 
 msgid "not sorted"
 msgstr "並べ替えなし"
-
-msgid "Not supported yet: {otherProviderNames}"
-msgstr "まだ対応していません: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "未同期"
@@ -8729,6 +8674,9 @@ msgstr "ウィンドウ変更時"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "オンです。プライベートネットワーク上の別のコンピュータから接続できます。"
+
+msgid "One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules."
+msgstr "Claude の権限ルールを1行に1つ書きます。変更は次にチャットを開始したときから適用されます。Codex と Antigravity は個別のルールを守れないため、チャットは承認を求めるモードで始まります。OpenCode と Pi はルールのあるエージェントを実行できません。"
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "1行に1コマンド。複数追加するとグループ化されたターミナルスクリプトとして起動します。"
@@ -9603,9 +9551,6 @@ msgstr "権限"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "書類、ダウンロード、デスクトップ、iCloudへの継続的なアクセス。"
 
-msgid "Persona"
-msgstr "ペルソナ"
-
 msgid "Personal"
 msgstr "個人"
 
@@ -10069,9 +10014,6 @@ msgstr "プッシュ中…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "繰り返しの作業をスケジュールやイベントで実行しましょう。エージェントは自動で動き、結果はレビュー用のワークスペースに入ります。"
-
-msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
-msgstr "Organon がこのロールに用意しているペルソナ、スキル、記憶、権限ルールに戻します。"
 
 msgid "px"
 msgstr "px"
@@ -10553,9 +10495,6 @@ msgstr "{removedLabel}を削除しました。"
 msgid "Removed from the merge queue"
 msgstr "マージキューから外しました"
 
-msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
-msgstr "このデバイスのすべてのプロバイダーから削除します。Claude フォルダー内のファイルは残ります。"
-
 msgid "Removes this provider from this device only."
 msgstr "このプロバイダーをこのデバイスからのみ削除します。"
 
@@ -10731,9 +10670,6 @@ msgstr "ターミナルが予約済み"
 
 msgid "Reset"
 msgstr "リセット"
-
-msgid "Reset {agentName} to default?"
-msgstr "{agentName} をデフォルトに戻しますか?"
 
 msgid "reset agents"
 msgstr "エージェントをリセットする"
@@ -11065,20 +11001,8 @@ msgstr "ロール"
 msgid "Role changed to {newRoleName}"
 msgstr "ロールを{newRoleName}に変更しました"
 
-msgid "Role reset to default"
-msgstr "ロールをデフォルトに戻しました"
-
-msgid "Role saved"
-msgstr "ロールを保存しました"
-
 msgid "Role updated"
 msgstr "ロールを更新しました"
-
-msgid "Roles"
-msgstr "ロール"
-
-msgid "Roles of {presetName}"
-msgstr "{presetName} のロール"
 
 msgid "Rotate device"
 msgstr "デバイスを回転"
@@ -11091,6 +11015,9 @@ msgstr "ルーティンが見つかりません"
 
 msgid "Row actions"
 msgstr "行の操作"
+
+msgid "Rules"
+msgstr "ルール"
 
 msgid "Run"
 msgstr "実行"
@@ -11110,13 +11037,6 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "再実行"
-
-msgid "Run all active agents here"
-msgstr "有効なエージェントをすべてここで動かす"
-
-#. placeholder {0}: role.label
-msgid "Run as {0}"
-msgstr "{0} として実行"
 
 msgid "Run automations on data source and comment activity."
 msgstr "データソースやコメントの動きに応じてオートメーションを実行します。"
@@ -11207,9 +11127,6 @@ msgstr "そのデバイスのOrganonアプリ内で動作しているため、�
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "実行結果はワークスペースに入ります。差分を確認し、良いものをマージしてください。"
-
-msgid "Runs on"
-msgstr "実行先"
 
 msgid "Runs that found no host online"
 msgstr "オンラインのホストが見つからなかった実行"
@@ -13355,9 +13272,6 @@ msgstr "このモデルは利用できません"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "この移動は停止しました。チャットは元のワークスペースにあります。"
 
-msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
-msgstr "{agentPath} とその権限ルールファイルを上書きします。ロールがすでに記録した記憶は残ります。"
-
 msgid "This page could not be opened"
 msgstr "このページを開けませんでした"
 
@@ -13393,12 +13307,6 @@ msgstr "このプレビューは大きすぎて表示できません。"
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "このプロジェクトはまだ以前の config.json を使っています。引き続き動作しますが、新しいセクションを使うには config.toml に変換してください。"
-
-msgid "This project, kept out of git (local)"
-msgstr "このプロジェクト、git に含めない (local)"
-
-msgid "This project, shared in git (project)"
-msgstr "このプロジェクト、git で共有 (project)"
 
 msgid "This project's host is offline"
 msgstr "このプロジェクトのホストはオフラインです"
@@ -13489,6 +13397,9 @@ msgstr "このユーザーはこのデバイスのホストサービスを実行
 
 msgid "This view hit an error"
 msgstr "このビューでエラーが発生しました"
+
+msgid "This was changed somewhere else while you were editing. Saving replaces that change."
+msgstr "編集中に別の場所で変更されました。保存するとその変更は置き換えられます。"
 
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using a merge commit."
 msgstr "#{prNumber} までのすべてのオープンなプルリクエストを マージコミットで {base} にアトミックにマージします。"
@@ -14502,11 +14413,11 @@ msgstr "ページに何を表示しますか?"
 msgid "What should we build next?"
 msgstr "次は何を作りますか?"
 
-msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
-msgstr "ロールが学んだことはセッションをまたいで保持されます。local と project の記憶は各プロジェクトの .claude フォルダーにあります。"
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "これらが書かれた対象はページ上に存在しないため、ピンがありません。"
+
+msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
+msgstr "各チャットの開始時にこのエージェントへ伝える内容です。変更は次にチャットを開始したときから適用されます。OpenCode と Pi は読み込みません。"
 
 msgid "What would you like to know?"
 msgstr "何を知りたいですか?"

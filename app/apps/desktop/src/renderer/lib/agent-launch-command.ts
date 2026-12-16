@@ -5,8 +5,6 @@ import { joinCommandArgsWithEnv, parseLaunchCommandString } from "./argv";
 export interface AgentLaunchConfig {
 	id?: string;
 	presetId?: string;
-	/** Set on a role, which shares its provider's preset id. */
-	parentId?: string | null;
 	command: string;
 	args: string[];
 	env?: Record<string, string>;
@@ -66,15 +64,12 @@ export function findLinkedAgent<TAgent extends AgentLaunchConfig>(
 	agentId: string | undefined,
 ): TAgent | null {
 	if (!agents || !agentId) return null;
-	// A built-in preset id names the provider; its roles share that id. A custom provider
-	// shares Claude's id too, but only its own id may launch it.
-	const byPreset = agents.filter(
-		(agent) => agent.presetId === agentId && !agent.env?.[PROVIDER_KEY_ENV],
-	);
+	// A custom provider shares Claude's preset id, but only its own id may launch it.
 	return (
 		agents.find((agent) => agent.id === agentId) ??
-		byPreset.find((agent) => !agent.parentId) ??
-		byPreset[0] ??
+		agents.find(
+			(agent) => agent.presetId === agentId && !agent.env?.[PROVIDER_KEY_ENV],
+		) ??
 		null
 	);
 }

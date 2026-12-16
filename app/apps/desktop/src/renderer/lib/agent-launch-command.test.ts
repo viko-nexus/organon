@@ -89,19 +89,6 @@ describe("agent launch command helpers", () => {
 		expect(findLinkedAgent([custom], "custom-uuid")).toBe(custom);
 	});
 
-	it("resolves a built-in preset id to the provider, not one of its roles", () => {
-		const provider = { ...agent, id: "claude-uuid", parentId: null };
-		const role = {
-			...agent,
-			id: "tester-uuid",
-			parentId: "claude-uuid",
-			args: [...agent.args, "--agent", "tester"],
-		};
-
-		expect(findLinkedAgent([role, provider], "claude")).toBe(provider);
-		expect(findLinkedAgent([role, provider], "tester-uuid")).toBe(role);
-	});
-
 	it("falls back to snapshot commands when the linked agent is unavailable", () => {
 		expect(
 			resolvePresetLaunchCommands(

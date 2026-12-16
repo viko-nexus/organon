@@ -1,8 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type {
-	HostAgentConfig,
-	HostRolesList,
-} from "@organon/host-service/settings";
+import type { HostAgentConfig } from "@organon/host-service/settings";
 import { errorMessage } from "@organon/i18n/errors";
 import {
 	HOST_AGENT_PRESETS,
@@ -11,7 +8,7 @@ import {
 import { Skeleton } from "@organon/ui/skeleton";
 import { toast } from "@organon/ui/sonner";
 import { useLiveQuery } from "@tanstack/react-db";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -30,20 +27,12 @@ import { useCollections } from "renderer/routes/_authenticated/providers/Collect
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useScrollReset } from "renderer/routes/_authenticated/settings/hooks/useScrollReset";
 import { AgentDetail } from "./components/AgentDetail";
-import { AgentRoleDetail } from "./components/AgentRoleDetail";
-import {
-	AgentsSettingsSidebar,
-	agentSelectionId,
-} from "./components/AgentsSettingsSidebar";
+import { AgentsSettingsSidebar } from "./components/AgentsSettingsSidebar";
 import {
 	type CreateCustomAgentInput,
 	NewCustomAgentDetail,
 } from "./components/NewCustomAgentDetail";
-import { NewRoleDetail } from "./components/NewRoleDetail";
-import { ProviderRoles } from "./components/ProviderRoles";
 import { linkedPresets, planBarMove } from "./utils/agent-list-groups";
-
-const ROLE_PREFIX = "role:";
 
 const KNOWN_PRESETS: HostAgentPreset[] = HOST_AGENT_PRESETS.map((preset) => ({
 	...preset,
@@ -103,36 +92,9 @@ export function V2AgentsSettings({
 	const queryKey = [...QUERY_KEY, activeHostUrl] as const;
 	const queryFamily = { queryKey: QUERY_KEY };
 
-	const rolesKey = ["v2-roles", activeHostUrl] as const;
-	const rolesQuery = useQuery({
-		queryKey: rolesKey,
-		queryFn: () => {
-			if (!activeHostUrl) throw new Error("No host service");
-			return getHostServiceClientByUrl(
-				activeHostUrl,
-			).settings.roles.list.query();
-		},
-		enabled: Boolean(activeHostUrl),
-	});
-
 	const invalidate = () => {
 		void queryClient.invalidateQueries(queryFamily);
 		void queryClient.refetchQueries(queryFamily);
-		void queryClient.invalidateQueries({ queryKey: ["v2-roles"] });
-	};
-
-	const onRolesChanged = (list: HostRolesList) => {
-		queryClient.setQueryData(rolesKey, list);
-		invalidate();
-	};
-
-	const rolesClient = () => {
-		if (!activeHostUrl) {
-			throw new Error(
-				getHostServiceUnavailableMessage(hostService, { action: "addAgent" }),
-			);
-		}
-		return getHostServiceClientByUrl(activeHostUrl).settings.roles;
 	};
 
 	const updateCachedConfig = (updated: HostAgentConfig) => {
@@ -357,39 +319,7 @@ export function V2AgentsSettings({
 			),
 	});
 
-	const createRoleMutation = useMutation({
-		mutationFn: (label: string) => rolesClient().create.mutate({ label }),
-		onSuccess: ({ key }) => {
-			setIsCreatingRole(false);
-			invalidate();
-			selectAgent(agentSelectionId(key));
-		},
-		onError: (err) =>
-			toast.error(errorMessage(err, t({ message: "Failed to add agent" }))),
-	});
-
-	const runAllAgentsMutation = useMutation({
-		mutationFn: (providerId: string) =>
-			rolesClient().runAllOnProvider.mutate({ providerId }),
-		onSuccess: onRolesChanged,
-		onError: (err) =>
-			toast.error(
-				errorMessage(err, t({ message: "Could not run the agents here" })),
-			),
-	});
-
-	const toggleRoleMutation = useMutation({
-		mutationFn: (input: { key: string; enabled: boolean }) =>
-			rolesClient().update.mutate(input),
-		onSuccess: onRolesChanged,
-		onError: (err) =>
-			toast.error(errorMessage(err, t({ message: "Failed to save" }))),
-	});
-
 	const configs = configsQuery.data ?? [];
-	const roles = rolesQuery.data?.roles ?? [];
-	const supportedPresetIds = rolesQuery.data?.supportedPresetIds ?? [];
-	const providers = configs.filter((config) => !config.parentId);
 	const installedPresetIds = new Set(configs.map((row) => row.presetId));
 	const addablePresets = KNOWN_PRESETS.filter(
 		(preset) => !installedPresetIds.has(preset.presetId),
@@ -401,9 +331,8 @@ export function V2AgentsSettings({
 
 	const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
 	const [isCreating, setIsCreating] = useState(false);
-	const [isCreatingRole, setIsCreatingRole] = useState(false);
 	const detailRef = useScrollReset<HTMLDivElement>(
-		isCreating ? "new" : isCreatingRole ? "new-agent" : selectedAgentId,
+		isCreating ? "new" : selectedAgentId,
 	);
 	const consumedInitialAgentIdRef = useRef<string | null>(null);
 
@@ -419,50 +348,24 @@ export function V2AgentsSettings({
 		if (!initialAgentId) {
 			consumedInitialAgentIdRef.current = null;
 		} else if (consumedInitialAgentIdRef.current !== initialAgentId) {
-			if (
-				initialAgentId.startsWith(ROLE_PREFIX) &&
-				roles.some((role) => agentSelectionId(role.key) === initialAgentId)
-			) {
-				consumedInitialAgentIdRef.current = initialAgentId;
-				setSelectedAgentId(initialAgentId);
-				return;
-			}
 			const match = findLinkedAgent(configs, initialAgentId);
 			if (match) {
 				consumedInitialAgentIdRef.current = initialAgentId;
-				// A role row's page is now its agent's page.
-				setSelectedAgentId(
-					match.roleKey ? agentSelectionId(match.roleKey) : match.id,
-				);
+				setSelectedAgentId(match.id);
 				return;
 			}
 		}
-		const stillExists = selectedAgentId?.startsWith(ROLE_PREFIX)
-			? roles.some((role) => agentSelectionId(role.key) === selectedAgentId) ||
-				rolesQuery.isLoading
-			: providers.some((c) => c.id === selectedAgentId);
-		if (!stillExists) setSelectedAgentId(providers[0]?.id ?? null);
-	}, [
-		configs,
-		providers,
-		roles,
-		rolesQuery.isLoading,
-		selectedAgentId,
-		initialAgentId,
-	]);
+		if (!configs.some((config) => config.id === selectedAgentId)) {
+			setSelectedAgentId(configs[0]?.id ?? null);
+		}
+	}, [configs, selectedAgentId, initialAgentId]);
 
-	const selectedRole = selectedAgentId?.startsWith(ROLE_PREFIX)
-		? (roles.find((role) => agentSelectionId(role.key) === selectedAgentId) ??
-			null)
-		: null;
-	const selectedAgent = selectedRole
-		? null
-		: (providers.find((c) => c.id === selectedAgentId) ?? null);
+	const selectedAgent =
+		configs.find((config) => config.id === selectedAgentId) ?? null;
 
 	const selectAgent = (id: string) => {
 		setSelectedAgentId(id);
 		setIsCreating(false);
-		setIsCreatingRole(false);
 		void navigate({
 			to: "/settings/agents/$agentId",
 			params: { agentId: id },
@@ -489,22 +392,11 @@ export function V2AgentsSettings({
 			) : (
 				<AgentsSettingsSidebar
 					configs={configs}
-					roles={roles}
-					onCreateRole={() => {
-						setIsCreating(false);
-						setIsCreatingRole(true);
-					}}
-					onToggleRole={(role, enabled) =>
-						toggleRoleMutation.mutate({ key: role.key, enabled })
-					}
 					presets={addablePresets}
 					selectedAgentId={selectedAgentId}
 					onSelectAgent={selectAgent}
 					onAddAgent={(preset) => addMutation.mutate(preset)}
-					onCreateCustomAgent={() => {
-						setIsCreatingRole(false);
-						setIsCreating(true);
-					}}
+					onCreateCustomAgent={() => setIsCreating(true)}
 					onReorder={(ids) => reorderMutation.mutate(ids)}
 					barPresets={barPresets}
 					onToggleBar={handleToggleBar}
@@ -520,25 +412,6 @@ export function V2AgentsSettings({
 						onCreate={(input) => addCustomMutation.mutate(input)}
 						onCancel={() => setIsCreating(false)}
 						isSubmitting={addCustomMutation.isPending}
-					/>
-				) : isCreatingRole ? (
-					<NewRoleDetail
-						onCreate={(label) => createRoleMutation.mutate(label)}
-						onCancel={() => setIsCreatingRole(false)}
-						isSubmitting={createRoleMutation.isPending}
-					/>
-				) : selectedRole ? (
-					<AgentRoleDetail
-						key={selectedRole.key}
-						role={selectedRole}
-						providers={providers}
-						supportedPresetIds={supportedPresetIds}
-						onChanged={onRolesChanged}
-						onDeleted={() => {
-							invalidate();
-							setSelectedAgentId(null);
-							void navigate({ to: "/settings/agents" });
-						}}
 					/>
 				) : selectedAgent ? (
 					<AgentDetail
@@ -560,28 +433,7 @@ export function V2AgentsSettings({
 							void navigate({ to: "/settings/agents" });
 							invalidate();
 						}}
-					>
-						<ProviderRoles
-							key={`roles-${selectedAgent.id}`}
-							provider={selectedAgent}
-							roles={configs.filter((c) => c.parentId === selectedAgent.id)}
-							canRunAgents={supportedPresetIds.includes(selectedAgent.presetId)}
-							missingActiveAgents={
-								roles.filter(
-									(role) =>
-										role.enabled &&
-										!role.providers.some(
-											(p) => p.providerId === selectedAgent.id,
-										),
-								).length
-							}
-							onRunAll={() => runAllAgentsMutation.mutate(selectedAgent.id)}
-							isRunningAll={runAllAgentsMutation.isPending}
-							onSelectRole={(role) => {
-								if (role.roleKey) selectAgent(agentSelectionId(role.roleKey));
-							}}
-						/>
-					</AgentDetail>
+					/>
 				) : (
 					<EmptyState />
 				)}

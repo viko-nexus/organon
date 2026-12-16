@@ -5,7 +5,6 @@ const config = (id: string, presetId: string, extra = {}) => ({
 	id,
 	presetId,
 	label: id,
-	parentId: null,
 	env: {},
 	...extra,
 });
@@ -13,13 +12,12 @@ const config = (id: string, presetId: string, extra = {}) => ({
 describe("brainChoices", () => {
 	const configs = [
 		config("claude-1", "claude"),
-		config("role-1", "claude", { parentId: "claude-1" }),
 		config("custom-1", "claude", { env: { ORGANON_PROVIDER_KEY: "a" } }),
 		config("amp-1", "amp"),
 	];
 	const opens = (presetId: string) => presetId !== "amp";
 
-	test("providers are chat configs without roles, custom providers included", () => {
+	test("providers are chat configs, custom providers included", () => {
 		expect(
 			brainChoices(configs, opens, null, null).providers.map((p) => p.id),
 		).toEqual(["claude-1", "custom-1"]);

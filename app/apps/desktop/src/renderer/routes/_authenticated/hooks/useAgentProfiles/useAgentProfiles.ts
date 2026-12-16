@@ -14,6 +14,8 @@ type ProfileFields = Partial<
 		| "name"
 		| "title"
 		| "description"
+		| "instructions"
+		| "rules"
 		| "provider"
 		| "model"
 		| "reasoningEffort"

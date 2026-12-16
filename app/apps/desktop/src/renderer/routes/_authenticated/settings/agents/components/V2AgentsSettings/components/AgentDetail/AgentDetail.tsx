@@ -22,7 +22,7 @@ import { Switch } from "@organon/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useMutation } from "@tanstack/react-query";
 import { Info, RotateCcw, Trash2 } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	getAgentCommandText,
 	isAgentCommandPatchChanged,
@@ -45,8 +45,6 @@ interface AgentDetailProps {
 	description: string;
 	onChanged: (updated: HostAgentConfig) => void;
 	onDeleted: () => void;
-	/** Shown above the reset and delete actions, which stay last. */
-	children?: ReactNode;
 }
 
 export function AgentDetail({
@@ -54,7 +52,6 @@ export function AgentDetail({
 	description,
 	onChanged,
 	onDeleted,
-	children,
 }: AgentDetailProps) {
 	const { t } = useLingui();
 	const hostService = useLocalHostService();
@@ -376,8 +373,6 @@ export function AgentDetail({
 						</div>
 					</div>
 				) : null}
-
-				{children}
 
 				{hasBundledDefault ? (
 					<div className="pt-2">

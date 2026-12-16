@@ -108,6 +108,9 @@ export function AgentProfilesSettings() {
 						key={`${selected.id}-${panelReset}`}
 						agent={selected}
 						hostUrl={activeHostUrl}
+						onSaveLong={(patch) =>
+							update.mutateAsync({ id: selected.id, ...patch })
+						}
 						onSave={(patch) =>
 							update.mutate(
 								{ id: selected.id, ...patch },

@@ -4,12 +4,8 @@ import type { CreatePaneInput, Pane, WorkspaceStore } from "@organon/panes";
 import { toast } from "@organon/ui/sonner";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { useLiveQuery } from "@tanstack/react-db";
-import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import {
-	useV2AgentConfigs,
-	v2AgentConfigsQueryOptions,
-} from "renderer/hooks/useV2AgentConfigs";
+import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import {
 	findLinkedAgent,
 	resolvePresetLaunchCommands,
@@ -111,7 +107,7 @@ export function useV2PresetExecution({
 	);
 	const sendToTerminal = workspaceTrpc.terminal.send.useMutation();
 
-	const { data: storedPresets = [] } = useLiveQuery(
+	const { data: allPresets = [] } = useLiveQuery(
 		(query) =>
 			query
 				.from({ v2TerminalPresets: collections.v2TerminalPresets })
@@ -124,23 +120,6 @@ export function useV2PresetExecution({
 	// already invalidated by mutations in the agents settings page.
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents = [] } = useV2AgentConfigs(activeHostUrl);
-	const { data: unfilteredAgents } = useQuery({
-		...v2AgentConfigsQueryOptions(activeHostUrl),
-		enabled: !!activeHostUrl,
-	});
-	const allPresets = useMemo(() => {
-		// A role is launched from its provider's preset in the bar; presets
-		// that link a role directly (made before roles existed) are left out.
-		const roleIds = new Set(
-			(unfilteredAgents ?? [])
-				.filter((agent) => agent.parentId)
-				.map((agent) => agent.id),
-		);
-		return storedPresets.filter(
-			(preset) => !(preset.agentId && roleIds.has(preset.agentId)),
-		);
-	}, [storedPresets, unfilteredAgents]);
-
 	const matchedPresets = useMemo(
 		() => filterMatchingPresetsForProject(allPresets, projectId),
 		[allPresets, projectId],

@@ -2,9 +2,8 @@ import { expect, test } from "bun:test";
 import { agentChatPane } from "./agentChatPane";
 
 const configs = [
-	{ id: "claude-cfg", presetId: "claude", parentId: null },
-	{ id: "custom-cfg", presetId: "claude", parentId: null },
-	{ id: "role-cfg", presetId: "claude", parentId: "claude-cfg" },
+	{ id: "claude-cfg", presetId: "claude" },
+	{ id: "custom-cfg", presetId: "claude" },
 ];
 const profile = {
 	id: "a1",
@@ -24,7 +23,7 @@ test("an agent's chat runs on its provider config, model and effort, named after
 });
 
 test("with no provider, or one gone, it runs on the current chat's provider and its own model is not forced", () => {
-	for (const provider of [null, "gone", "role-cfg"]) {
+	for (const provider of [null, "gone"]) {
 		const pane = agentChatPane({ ...profile, provider }, configs, {
 			id: "codex",
 		});

@@ -45,10 +45,9 @@ describe("customProviderConfig", () => {
 		expect(config.presetId).toBe("claude");
 	});
 
-	test("a role of a custom provider is not listed as one", () => {
+	test("a provider with a stored key is a custom one", () => {
 		const env = { ORGANON_PROVIDER_KEY: "acct-1" };
-		expect(isCustomProvider({ parentId: null, env })).toBe(true);
-		expect(isCustomProvider({ parentId: "p", env })).toBe(false);
-		expect(isCustomProvider({ parentId: null, env: {} })).toBe(false);
+		expect(isCustomProvider({ env })).toBe(true);
+		expect(isCustomProvider({ env: {} })).toBe(false);
 	});
 });

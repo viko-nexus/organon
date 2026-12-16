@@ -45,6 +45,9 @@ msgstr "\"{0}\", {2} ile {1} dalına birleştirilecek. Kontroller henüz geçmed
 msgid "\"{0}\" will be merged into {1} via {2}. This can't be undone from here."
 msgstr "\"{0}\", {2} ile {1} dalına birleştirilecek. Buradan geri alınamaz."
 
+msgid "\"{bad}\" is not a rule. Write the tool first, for example {RULE_EXAMPLE}."
+msgstr "\"{bad}\" bir kural değil. Önce aracı yazın, örneğin {RULE_EXAMPLE}."
+
 msgid "\"{name}\" is {size}. Files over {limit} can't be attached"
 msgstr "\"{name}\" {size} boyutunda. {limit} üzerindeki dosyalar eklenemez"
 
@@ -666,9 +669,6 @@ msgstr "{label} rolünün {pluginName} erişimi"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} yeniden ayarlanmamış duruma döner. Çalışma alanlarınızda hiçbir şey değişmez: betiğiniz ve onun sürdürdüğü oturum, siz kaldırana kadar yerinde kalır."
 
-msgid "{label} is active"
-msgstr "{label} etkin"
-
 msgid "{label} is set to manual"
 msgstr "{label} artık manuel oturum açma kullanıyor"
 
@@ -826,15 +826,9 @@ msgstr "{plugin} için bu dağıtımda henüz bir OAuth istemcisi yapılandırı
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} artık yüklü değil."
 
-msgid "{presetName} (default)"
-msgstr "{presetName} (varsayılan)"
-
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · {0} satır yüksekliği"
-
-msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
-msgstr "{providerLabel} henüz ajan çalıştıramıyor. Organon bir ajanı yalnızca kişiliğini, becerilerini ve onay kurallarını koruyan bir sağlayıcıda çalıştırır."
 
 msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
 msgstr "{providerName} normal parolanızı değil, bir uygulama parolası ister. <0>Nasıl oluşturulur</0>"
@@ -876,9 +870,6 @@ msgstr "{seconds} sn"
 
 msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
 msgstr "{selectedCount, plural, one {# proje ekle} other {# proje ekle}}"
-
-msgid "{selectedCount} selected"
-msgstr "{selectedCount} seçildi"
 
 #. placeholder {0}: formatUsd(shownUsd)
 #. placeholder {1}: formatTokens(shownTokens)
@@ -1499,9 +1490,6 @@ msgstr "Ajanlar {0} araçlarına erişemiyor"
 msgid "Agents could not be loaded."
 msgstr "Ajanlar yüklenemedi."
 
-msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
-msgstr "{providerLabel} üzerinde çalışan ajanlar; çalışma alanı çubuğunda {providerLabel} yanındaki oktan seçilir. Bir ajanın nerede çalışacağını kendi sayfasında seçin."
-
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
 msgstr "takma adlar: {0}"
@@ -1584,9 +1572,6 @@ msgstr "Tüm planlar"
 msgid "All projects"
 msgstr "Tüm projeler"
 
-msgid "All projects (user)"
-msgstr "Tüm projeler (user)"
-
 msgid "All releases"
 msgstr "Tüm sürümler"
 
@@ -1664,9 +1649,6 @@ msgstr "Her zaman açık"
 
 msgid "Always show images"
 msgstr "Görselleri her zaman göster"
-
-msgid "An agent, run by the providers you pick below"
-msgstr "Aşağıda seçtiğiniz sağlayıcıların çalıştırdığı bir ajan"
 
 msgid "An Anthropic API key."
 msgstr "Bir Anthropic API anahtarı."
@@ -1906,6 +1888,9 @@ msgstr "Onay iste"
 
 msgid "Ask for this to be removed"
 msgstr "Kaldırılmasını iste"
+
+msgid "Ask me first"
+msgstr "Önce bana sor"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Aracıya sorun, @ile dosya belirtin, /komut çalıştırın"
@@ -2700,9 +2685,6 @@ msgstr "Bunu seçmek, burada {label} için kayıtlı tüm kimlik bilgilerini kal
 msgid "Clarify this"
 msgstr "Bunu netleştir"
 
-msgid "Claude agent"
-msgstr "Claude ajanı"
-
 msgid "Clean cache"
 msgstr "Önbelleği temizle"
 
@@ -2987,9 +2969,6 @@ msgstr "Kod"
 
 msgid "Code block"
 msgstr "Kod bloğu"
-
-msgid "Code Reviewer"
-msgstr "Kod İnceleyici"
 
 msgid "Collapse"
 msgstr "Daralt"
@@ -3671,9 +3650,6 @@ msgstr "Davet yeniden gönderilemedi"
 msgid "Could not restart the host service"
 msgstr "Ana makine hizmeti yeniden başlatılamadı"
 
-msgid "Could not run the agents here"
-msgstr "Ajanlar burada çalıştırılamadı"
-
 msgid "Could not save the change."
 msgstr "Değişiklik kaydedilemedi."
 
@@ -4006,9 +3982,6 @@ msgstr "Bir depoyu veya yerel yolu klonlayarak yeni bir proje oluşturun."
 msgid "Create a team"
 msgstr "Takım oluştur"
 
-msgid "Create agent"
-msgstr "Ajan oluştur"
-
 msgid "Create an automation from this prompt"
 msgstr "Bu istemden otomasyon oluştur"
 
@@ -4198,9 +4171,6 @@ msgstr "Organon'in cihazınızda nasıl göründüğünü özelleştirin"
 #. placeholder {0}: showHotkeysKeys.map((key) => ( <Kbd key={key}>{key}</Kbd> ))
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Klavye kısayollarını iş akışınıza göre özelleştirin. Bu sayfayı istediğiniz zaman açmak için <0>{0}</0> tuşlarına basın."
-
-msgid "Customized"
-msgstr "Özelleştirildi"
 
 msgid "Cyan"
 msgstr "Camgöbeği"
@@ -4868,6 +4838,9 @@ msgstr "{name} ×{tier} kazanıldı"
 msgid "Edit"
 msgstr "Düzenle"
 
+msgid "Edit {title}"
+msgstr "{title} düzenle"
+
 msgid "Edit address"
 msgstr "Adresi düzenle"
 
@@ -5410,9 +5383,6 @@ msgstr "Açılamadı: {0}"
 msgid "Failed to post reply"
 msgstr "Yanıt gönderilemedi"
 
-msgid "Failed to read the agent file"
-msgstr "Ajan dosyası okunamadı"
-
 msgid "Failed to record page version"
 msgstr "Sayfa sürümü kaydedilemedi"
 
@@ -5694,9 +5664,6 @@ msgstr "Projeleri filtrele…"
 
 msgid "Filter workspaces…"
 msgstr "Çalışma alanlarını filtrele…"
-
-msgid "Filter, or type a skill name to add"
-msgstr "Filtreleyin veya eklenecek bir beceri adı yazın"
 
 msgid "Filters"
 msgstr "Filtreler"
@@ -7119,9 +7086,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Listelendi"
 
-msgid "Listed in the menu of each provider it runs on, in the workspace bar."
-msgstr "Çalışma alanı çubuğunda, çalıştığı her sağlayıcının menüsünde listelenir."
-
 msgid "Listening agents"
 msgstr "Dinleyen ajanlar"
 
@@ -7164,9 +7128,6 @@ msgstr "E-postalardaki görselleri yükle"
 
 msgid "Load more"
 msgstr "Daha fazla yükle"
-
-msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
-msgstr "Bu rolün her oturumunun başında yüklenir. Yüklü diğer beceriler gerektiğinde kullanılabilir."
 
 msgid "Loader"
 msgstr "Yükleyici"
@@ -7445,9 +7406,6 @@ msgstr "Markdown kopyalandı"
 msgid "Markdown style"
 msgstr "Markdown stili"
 
-msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
-msgstr "Markdown. Bu rol için Claude Code'un sistem istemini değiştirir; CLAUDE.md dosyaları yine yüklenir."
-
 msgid "Marked as viewed"
 msgstr "Görüldü olarak işaretlendi"
 
@@ -7521,10 +7479,6 @@ msgstr "Üyeler"
 msgid "Members cannot modify roles"
 msgstr "Üyeler rolleri değiştiremez"
 
-msgid "Memory"
-msgstr "Bellek"
-
-msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Bellek"
 
@@ -7835,9 +7789,6 @@ msgstr "Bir ad ve URL dostu bir slug. İkisi de sonradan değiştirilebilir."
 msgid "Name for {defaultName}"
 msgstr "{defaultName} için ad"
 
-msgid "Name it, then write its persona and pick its skills on its page."
-msgstr "Ona bir ad verin, sonra sayfasında personasını yazın ve becerilerini seçin."
-
 msgid "Name Not Resolved"
 msgstr "Ad çözümlenemedi"
 
@@ -7904,6 +7855,9 @@ msgstr "Ağ değişti"
 
 msgid "Never"
 msgstr "Hiç"
+
+msgid "Never allow"
+msgstr "Asla izin verme"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -8124,9 +8078,6 @@ msgstr "Ajan yok"
 
 msgid "No agent is configured on this host"
 msgstr "Bu ana makinede yapılandırılmış bir ajan yok"
-
-msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
-msgstr "{providerLabel} üzerinde çalışan ajan yok. Bir ajanın nerede çalışacağını Ajanlar altında kendi sayfasında seçin."
 
 msgid "No agents match \"{q}\"."
 msgstr "\"{q}\" ile eşleşen ajan yok."
@@ -8456,9 +8407,6 @@ msgstr "\"{searchQuery}\" ile eşleşen kısayol bulunamadı"
 msgid "No sites are signed in"
 msgstr "Oturum açılmış site yok"
 
-msgid "No skills match."
-msgstr "Eşleşen beceri yok."
-
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Bu sunucunun kabul ettiği bir SSH anahtarı yok. Organon asla parola sormaz; anahtarınızı ssh-agent'a veya ~/.ssh/config dosyasına ekleyin."
 
@@ -8537,6 +8485,9 @@ msgstr "Henüz çalışma alanı yok"
 msgid "Nobody on your team has shared automations yet."
 msgstr "Takımınızdan henüz kimse otomasyon paylaşmadı."
 
+msgid "None"
+msgstr "Yok"
+
 msgid "None of this turn's files have changes here"
 msgstr "Bu turun dosyalarının hiçbirinde burada değişiklik yok"
 
@@ -8569,9 +8520,6 @@ msgstr "Bağlı değil · bulut çalışma alanları organizasyonunun GitHub App
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Bağlı değil: bu Mac'in <0>{range}</0> aralığında adresi yok. {appName} uygulamasını açıp bağlanın."
-
-msgid "Not created yet"
-msgstr "Henüz oluşturulmadı"
 
 msgid "Not found"
 msgstr "Bulunamadı"
@@ -8623,9 +8571,6 @@ msgstr "Oturum açılmadı"
 
 msgid "not sorted"
 msgstr "sıralanmamış"
-
-msgid "Not supported yet: {otherProviderNames}"
-msgstr "Henüz desteklenmiyor: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Henüz eşitlenmedi"
@@ -8729,6 +8674,9 @@ msgstr "Pencere değiştiğinde"
 
 msgid "On. Another computer on the private network can connect."
 msgstr "Açık. Özel ağdaki başka bir bilgisayar bağlanabilir."
+
+msgid "One Claude permission rule per line. A change applies the next time a chat starts. Codex and Antigravity cannot keep single rules, so their chats start in the mode that asks for your approval. OpenCode and Pi cannot run an agent with rules."
+msgstr "Her satıra bir Claude izin kuralı yazın. Değişiklik, bir sohbetin sonraki başlatılışında geçerli olur. Codex ve Antigravity tek tek kurallara uyamaz, bu yüzden sohbetleri onayınızı isteyen modda başlar. OpenCode ve Pi, kuralları olan bir ajanı çalıştıramaz."
 
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "Her satıra bir komut. Gruplanmış bir terminal betiği başlatmak için birden fazla ekleyin."
@@ -9603,9 +9551,6 @@ msgstr "İzinler"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "Belgeler, İndirilenler, Masaüstü ve iCloud'a kalıcı erişim."
 
-msgid "Persona"
-msgstr "Persona"
-
 msgid "Personal"
 msgstr "Kişisel"
 
@@ -10069,9 +10014,6 @@ msgstr "Push ediliyor…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Tekrarlayan işleri bir zamanlamaya veya olaya bağlayın. Ajanlar kendi başına çalışır ve sonuç, incelemeniz için bir çalışma alanına düşer."
-
-msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
-msgstr "Organon'un bu rol için sunduğu persona, beceriler, bellek ve izin kurallarını geri yükler."
 
 msgid "px"
 msgstr "px"
@@ -10553,9 +10495,6 @@ msgstr "{removedLabel} kaldırıldı."
 msgid "Removed from the merge queue"
 msgstr "Birleştirme kuyruğundan çıkarıldı"
 
-msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
-msgstr "Bu cihazdaki tüm sağlayıcılardan kaldırır. Claude klasöründeki dosyaları kalır."
-
 msgid "Removes this provider from this device only."
 msgstr "Bu sağlayıcıyı yalnızca bu cihazdan kaldırır."
 
@@ -10731,9 +10670,6 @@ msgstr "Terminal tarafından ayrılmış"
 
 msgid "Reset"
 msgstr "Sıfırla"
-
-msgid "Reset {agentName} to default?"
-msgstr "{agentName} varsayılana sıfırlansın mı?"
 
 msgid "reset agents"
 msgstr "ajanları sıfırlama"
@@ -11065,20 +11001,8 @@ msgstr "Rol"
 msgid "Role changed to {newRoleName}"
 msgstr "Rol {newRoleName} olarak değiştirildi"
 
-msgid "Role reset to default"
-msgstr "Rol varsayılana sıfırlandı"
-
-msgid "Role saved"
-msgstr "Rol kaydedildi"
-
 msgid "Role updated"
 msgstr "Rol güncellendi"
-
-msgid "Roles"
-msgstr "Roller"
-
-msgid "Roles of {presetName}"
-msgstr "{presetName} rolleri"
 
 msgid "Rotate device"
 msgstr "Cihazı döndür"
@@ -11091,6 +11015,9 @@ msgstr "Rutin bulunamadı"
 
 msgid "Row actions"
 msgstr "Satır eylemleri"
+
+msgid "Rules"
+msgstr "Kurallar"
 
 msgid "Run"
 msgstr "Çalıştır"
@@ -11110,13 +11037,6 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Yeniden çalıştır"
-
-msgid "Run all active agents here"
-msgstr "Tüm etkin ajanları burada çalıştır"
-
-#. placeholder {0}: role.label
-msgid "Run as {0}"
-msgstr "{0} olarak çalıştır"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Veri kaynağı ve yorum etkinliğinde otomasyon çalıştırın."
@@ -11207,9 +11127,6 @@ msgstr "O cihazdaki Organon uygulamasının içinde çalışır; bu yüzden gün
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Çalıştırmalar bir çalışma alanına düşer. Farkı inceleyin, iyi olanı birleştirin."
-
-msgid "Runs on"
-msgstr "Çalıştığı yer"
 
 msgid "Runs that found no host online"
 msgstr "Çevrimiçi ana makine bulamayan çalıştırmalar"
@@ -13355,9 +13272,6 @@ msgstr "Bu model kullanılamıyor"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Bu taşıma durdu. Sohbet hâlâ eski çalışma alanında."
 
-msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
-msgstr "Bu, {agentPath} dosyasının ve izin kuralları dosyasının üzerine yazar. Rolün zaten kaydettiği bellek korunur."
-
 msgid "This page could not be opened"
 msgstr "Bu sayfa açılamadı"
 
@@ -13393,12 +13307,6 @@ msgstr "Bu önizleme gösterilemeyecek kadar büyük."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Bu proje hâlâ eski config.json dosyasını kullanıyor. Çalışmaya devam eder; yeni bölümleri kullanmak için config.toml'a dönüştürün."
-
-msgid "This project, kept out of git (local)"
-msgstr "Bu proje, git dışında (local)"
-
-msgid "This project, shared in git (project)"
-msgstr "Bu proje, git ile paylaşılır (project)"
 
 msgid "This project's host is offline"
 msgstr "Bu projenin host'u çevrimdışı"
@@ -13489,6 +13397,9 @@ msgstr "Bu kullanıcı bu cihazın host hizmetini çalıştırıyor ve sahip ola
 
 msgid "This view hit an error"
 msgstr "Bu görünüm bir hatayla karşılaştı"
+
+msgid "This was changed somewhere else while you were editing. Saving replaces that change."
+msgstr "Siz düzenlerken bu içerik başka bir yerde değiştirildi. Kaydetmek o değişikliğin yerine geçer."
 
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using a merge commit."
 msgstr "#{prNumber} dahil tüm açık pull request'ler birleştirme commit'i ile {base} dalına atomik olarak birleştirilecek."
@@ -14502,11 +14413,11 @@ msgstr "Sayfa ne göstermeli?"
 msgid "What should we build next?"
 msgstr "Sırada ne geliştirelim?"
 
-msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
-msgstr "Rolün öğrendikleri oturumlar arasında saklanır. local ve project bellek, her projenin .claude klasöründe bulunur."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Yazıldıkları öğe artık sayfada olmadığı için işaretleri yok."
+
+msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
+msgstr "Her sohbetin başında bu ajana söylenenler. Değişiklik, bir sohbetin sonraki başlatılışında geçerli olur. OpenCode ve Pi bunu okumaz."
 
 msgid "What would you like to know?"
 msgstr "Ne öğrenmek istersiniz?"
