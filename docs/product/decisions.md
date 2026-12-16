@@ -2051,7 +2051,8 @@ Evidence: owner decision in chat on 2026-12-13 and the [Phase 15 revision](../pl
 
 New chats run in the Rust host only for the agents named in `~/.organon/rust-chat-on`, read at
 start. No file means none; an empty file means Antigravity. Removing it and restarting sends new
-chats to Node again. Each chat keeps the host that created it (D-95): since [#347](https://github.com/viko-nexus/organon/pull/347), chats already in
+chats to Node again. Each chat keeps the host that created it (D-95), until
+[D-105](#d-105--2026-12-16--rust-takes-over-the-chats-node-made-9router-goes-on) for Node's: since [#347](https://github.com/viko-nexus/organon/pull/347), chats already in
 Rust still open there without the file. Before, they stopped until it was back.
 
 An agent goes in the file only after its live check, resume included, and once the gaps its step
@@ -2059,7 +2060,7 @@ lists in [phase 20](../plan/phase-20-rust-agent-runtime.md#how) are closed. Anti
 
 Claude on a gateway (9Router or a custom provider) has a name of its own, `9router`, which counts
 only beside `claude` ([#353](https://github.com/viko-nexus/organon/pull/353)). Those chats were checked against a stand-in gateway only, so turning
-them on is the owner's separate choice.
+them on is the owner's separate choice. Made on 2026-12-16 (D-105).
 
 Evidence: owner approval of the cutover plan in chat on 2026-12-16, [#335](https://github.com/viko-nexus/organon/pull/335) and
 [#338](https://github.com/viko-nexus/organon/pull/338).
@@ -2101,3 +2102,21 @@ An agent's rules (D-98) are Claude Code permission rules in two lists: ask first
 
 Evidence: live runs on 2026-12-16 ([phase 4 finding](../plan/phase-04-role-agents.md#finding-2026-12-16-ask-rules-hold-in-every-mode-unless-a-hook-rewrites-the-command))
 and [#351](https://github.com/viko-nexus/organon/pull/351).
+
+## D-105 · 2026-12-16 · Rust takes over the chats Node made; `9router` goes on
+
+Two choices of the owner, both so that the daily Claude work runs in the Rust host and `chat-v3`
+can go:
+
+- **`9router` is on** in `~/.organon/rust-chat-on`, beside `claude`, since 19:59 WITA. New Claude
+  chats on 9Router and other gateways run in Rust.
+- **A chat Node made goes on in Rust** the next time a pane opens it, when its agent is on the
+  switch. The alternative was to leave those chats readable only. This replaces D-102's "each chat
+  keeps the host that created it" for Node's chats; a Rust chat still never goes back to Node.
+
+How it takes one over: only a chat Node is not running, with its history copied and Node's copy
+closed in one transaction, so two hosts never drive one agent session. When Node cannot be asked,
+the agent cannot open the conversation, or eight Rust chats already run, Node opens it as before.
+
+Evidence: the owner in chat on 2026-12-16 ("ya, nyalakan 9Router, chat lama dilanjutkan oleh
+Rust") and [#356](https://github.com/viko-nexus/organon/pull/356).

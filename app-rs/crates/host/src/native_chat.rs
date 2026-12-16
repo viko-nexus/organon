@@ -16,6 +16,7 @@ use tokio::{
 
 use crate::{
     acp_stdio::{AcpCaller, AcpStdio, RpcError, asks_a_person, undecided},
+    chat_db::ChatSessionRow,
     chat_journal::{
         ChatJournal, CreateReceipt, QueuedPrompt, Session, SessionState, SessionStatus,
         TextTurnOutcome, TurnEnding,
@@ -863,6 +864,8 @@ pub(crate) struct Resume {
     replaces: Option<String>,
     /// A person picked the login, which is now the default: the chat drops its own and its way back.
     default_account: bool,
+    /// The chats Node runs now, once the front door has asked. Unknown leaves Node's chats there.
+    node_live: Option<HashSet<String>>,
 }
 
 impl Resume {
@@ -885,7 +888,29 @@ impl Resume {
                 None => false,
                 Some(value) => value.as_bool()?,
             },
+            node_live: None,
         })
+    }
+}
+
+impl Start {
+    /// Whether this opens a chat that may still be Node's.
+    pub(crate) fn may_take_over(&self) -> bool {
+        let replaces = |resume: &Resume| {
+            resume
+                .replaces
+                .as_deref()
+                .map(crate::chat_journal::rust_owned)
+        };
+        self.resume
+            .as_ref()
+            .is_some_and(|resume| replaces(resume) != Some(true))
+    }
+
+    pub(crate) fn node_runs(&mut self, live: Option<HashSet<String>>) {
+        if let Some(resume) = &mut self.resume {
+            resume.node_live = live;
+        }
     }
 }
 
@@ -1282,9 +1307,43 @@ impl NativeChat {
         result
     }
 
-    /// Opens a stopped Rust chat's agent session again, as Node's `createSession` with `resume`.
-    /// `None` when no Rust chat holds that agent session. A failure is the caller's to show:
-    /// Node must never drive a Rust chat's agent session.
+    /// The stopped Node chats on the agent session `start` opens, when this host takes them over:
+    /// its agent's new chats run here, and Node runs none of them. Empty leaves the chat to Node.
+    async fn stopped_in_node(&self, start: &Start) -> Result<Vec<ChatSessionRow>> {
+        let Some((resume, node_live)) = start
+            .resume
+            .as_ref()
+            .and_then(|resume| Some((resume, resume.node_live.as_ref()?)))
+        else {
+            return Ok(Vec::new());
+        };
+        if !self.serves(&json!(start.harness), false) {
+            return Ok(Vec::new());
+        }
+        let (scope, harness, native_id) = (
+            start.workspace.clone(),
+            start.harness.clone(),
+            resume.native_id.clone(),
+        );
+        let rows = write(self.db.clone(), move |journal| {
+            journal.any_on_agent_session(&scope, &harness, &native_id)
+        })
+        .await?;
+        // A dead agent's chat stays listed as live until Node opens it again.
+        let node_has = |row: &ChatSessionRow| {
+            !matches!(row.status.as_str(), "idle" | "dead")
+                || row.status != "dead" && node_live.contains(&row.session_id)
+        };
+        Ok(if rows.iter().any(node_has) {
+            Vec::new()
+        } else {
+            rows
+        })
+    }
+
+    /// Opens a stopped chat's agent session again, as Node's `createSession` with `resume`: a Rust
+    /// chat's, or one Node made before this host took its agent. `None` leaves it to Node. A
+    /// Rust chat's failure is the caller's to show: Node must never drive its agent session.
     async fn resume_once(&self, command_id: &str, mut start: Start) -> Result<Option<Value>> {
         let Some(resume) = &start.resume else {
             return Ok(None);
@@ -1302,18 +1361,28 @@ impl NativeChat {
         };
         let replaced = resume.replaces.as_deref();
         // Ahead of the lock: Node's chats must not wait for a Rust chat that opens.
-        if held().await?.is_empty() {
+        let ours = !held().await?.is_empty();
+        if !ours {
             ensure!(
                 !replaced.is_some_and(crate::chat_journal::rust_owned),
                 "This chat is not bound to that agent session"
             );
-            return Ok(None);
+            if self.stopped_in_node(&start).await?.is_empty() {
+                return Ok(None);
+            }
         }
         let _serial = self.resumes.lock().await;
-        let rows = held().await?;
+        let mut rows = held().await?;
+        if rows.is_empty() && !ours {
+            rows = self.stopped_in_node(&start).await?;
+            if rows.is_empty() {
+                return Ok(None);
+            }
+        }
         let first = rows
             .first()
             .context("This chat was deleted while it opened")?;
+        let from_node = !crate::chat_journal::rust_owned(&first.session_id);
         let live = self.live_ids().await;
         if let Some(running) = rows
             .iter()
@@ -1356,8 +1425,11 @@ impl NativeChat {
             epoch: source.epoch.clone(),
         };
         let (session, state) = write(self.db.clone(), move |journal| {
-            // A chat whose turn could not be written as finished has no agent any more.
-            journal.settle_one(&session.id, now())?;
+            // A chat whose turn could not be written as finished has no agent any more. Node
+            // settles its own.
+            if !from_node {
+                journal.settle_one(&session.id, now())?;
+            }
             let state = journal.session_state(&session)?;
             Ok((session, state))
         })
@@ -1381,8 +1453,23 @@ impl NativeChat {
             start.account = state["account"].as_str().map(str::to_owned);
             start.home = state.get("home").cloned();
         }
-        self.check_room(MAX_SESSIONS).await?;
-        let (acp, agent_id, launched) = self.launch(&start, true).await?;
+        let launched = match self.check_room(MAX_SESSIONS).await {
+            Ok(()) if from_node && self.leaves_to_node(&start).await => return Ok(None),
+            Ok(()) => self.launch(&start, true).await,
+            Err(full) => Err(full),
+        };
+        let (acp, agent_id, launched) = match launched {
+            // Nothing is written yet, so the chat is still Node's, which can open it as before.
+            Err(error) if from_node => {
+                eprintln!("[native-chat] Node keeps a chat of its own: {error:#}");
+                return Ok(None);
+            }
+            launched => launched?,
+        };
+        if from_node && launched.lost {
+            // Node may still find the conversation; here the chat would go on without it.
+            return Ok(None);
+        }
         let (command_id, id) = (command_id.to_owned(), agent_id.clone());
         let (session, queue, launched) = write(self.db.clone(), move |journal| {
             journal

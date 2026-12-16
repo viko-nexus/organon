@@ -563,6 +563,7 @@ impl NativeChat {
                     native_id: live.native_id.clone(),
                     replaces: None,
                     default_account: false,
+                    node_live: None,
                 });
             }
             let resuming = target.start.resume.is_some();

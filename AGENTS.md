@@ -10,8 +10,8 @@ This file is the working procedure for every coding agent and for people. `CLAUD
 **Current status (2026-12-16).** The installed Organon app runs the Rust front door in place.
 [Phase 20](docs/plan/phase-20-rust-agent-runtime.md): the Rust host can run Antigravity, OpenCode,
 Claude, Codex and Pi chats, but only for agents named in `~/.organon/rust-chat-on` (D-102). That
-file names `claude` since 2026-12-16, so new Claude chats run in Rust. Node runs the rest, and Claude
-on 9Router until the owner adds `9router` to that file. Next: the live Antigravity check, then
+file names `claude` and `9router` since 2026-12-16, so Claude chats run in Rust, also older ones once
+they are opened again (D-105). Node runs the rest. Next: the live Antigravity check, then
 Antigravity goes on the switch.
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the

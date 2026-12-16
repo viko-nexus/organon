@@ -339,9 +339,13 @@ async fn native_trpc(
     } else if let Some(input) = input
         && supported
         && name == "createSession"
-        && let Some(start) = crate::native_chat::Start::parse(input)
+        && let Some(mut start) = crate::native_chat::Start::parse(input)
         && native.serves(&input["harness"], start.resume.is_some())
     {
+        if start.may_take_over() {
+            let live = door.chat_live().await;
+            start.node_runs(live.map(|live| live.into_keys().collect()));
+        }
         // Ahead of the owned calls below: a resume may name the stopped Rust chat it takes over.
         let resuming = start.resume.is_some();
         match command_id(input) {
