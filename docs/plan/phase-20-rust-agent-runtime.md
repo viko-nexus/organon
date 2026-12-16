@@ -1,13 +1,14 @@
 # Phase 20 · The agent runtime moves to the Rust host
 
 **Status (2026-12-16):** the Rust host can run Antigravity, OpenCode, Claude, Codex and Pi chats:
-create, prompt, queue, approvals, resume, attachments and retention. All of it is behind
-`~/.organon/rust-chat-on`, which does not exist, so **production chat still runs in Node**.
+create, prompt, queue, approvals, resume, attachments and retention. Which agents'
+new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 13:10 WITA it names
+`claude`, so **new Claude chats run in Rust; every other chat still runs in Node**.
 
 | Step | State |
 |---|---|
 | 1 Spike, 2 read side | Done 2026-12-12, read side installed |
-| 3 Native agents | Antigravity and OpenCode done; Gemini deferred; switch installed, off |
+| 3 Native agents | Antigravity and OpenCode done; Gemini deferred; Antigravity not on the switch yet |
 | 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude verified live, and in the desktop UI of a test app ([#347](https://github.com/viko-nexus/organon/pull/347)); Codex and Pi not |
 | 5 Usage limits and handoffs | Limits, failed turns and sidebar status built; the host-run move waits for Claude and Codex on the switch |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); three boxes open |
@@ -379,6 +380,9 @@ mid-turn.
        ([#344](https://github.com/viko-nexus/organon/pull/344) merge `8eb0c9071b`, switch off).
        The same checks passed; the installed UI was not checked. Rollback bundle:
        `~/.organon/install-344/Organon-prev.app`.
+     - [x] Install and verify the build with Claude's desktop fixes, 2026-12-16 13:04 WITA
+       ([#347](https://github.com/viko-nexus/organon/pull/347) merge `2d115d5b12`, switch off). The same checks passed; the installed UI was not
+       checked. Rollback bundle: `~/.organon/install-347/Organon-prev.app`.
      - [x] The memory review follows Rust chats, 2026-12-16 ([#341](https://github.com/viko-nexus/organon/pull/341)). The Rust host counts delivered
        prompts and, on every tenth, asks host-service over the front-door bridge to review the
        chat. host-service's own reviewer reads it and updates the memory, one review at a time
@@ -428,6 +432,9 @@ mid-turn.
      - Found and fixed: removing the switch file left Rust chats closed. It now decides only where
        new chats run (D-102).
      - Same in Node, left as it is: the card that asks to approve a plan does not show the plan.
+   - [x] Claude on the switch, 2026-12-16 13:10 WITA, with the owner's yes. After the restart the
+     front door reported `claude-acp`, and the desktop API and the chat read passed. No chat has
+     been run in the installed app yet. Chats made before stay in Node.
    - [ ] Codex verified live. On 2026-12-16 it launched, opened a session and took the prompt, then
      answered that the account's usage limit lasts until 2026-12-22 01:52. The chat shows that text.
    - [ ] Pi verified live. `pi` is not installed on this Mac.
