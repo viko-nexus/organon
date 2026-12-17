@@ -1,6 +1,6 @@
 # Phase 19 · Agents and provider fallback the OpenBot way
 
-**Status: approved 2026-12-12 ([D-91](../product/decisions.md#d-91--2026-12-12--agents-and-fallback-follow-openbot-in-the-rust-host)). Agent storage and the first settings and chat surfaces have shipped; runtime work remains.**
+**Status: approved 2026-12-12 ([D-91](../product/decisions.md#d-91--2026-12-12--agents-and-fallback-follow-openbot-in-the-rust-host)). Parts A and B are done: agents, their settings, and the fallback, which runs in the Rust host since [phase 20](phase-20-rust-agent-runtime.md#how). Open: part C, skills (steps 9 to 11), and account pools (step 12).**
 The owner asked on 2026-12-12 to study how [OpenBot](https://github.com/nightly-labs/openbot) sets
 up and uses providers and agents (title, description, instructions, skills, memory, provider,
 fallback), and to adopt it in Organon. Where the two conflict, OpenBot is the reference.
@@ -178,7 +178,7 @@ one-time seeding were built there on 2026-12-16, [#350](https://github.com/viko-
   `agent.json` is reported, not overwritten) and one host-service test for the declaration.
 - Nothing changes on screen yet; the fallback still runs the old way until step 2.
 
-**B. Settings design**
+### B. Settings design
 6. [x] **Settings shell.**
    - [x] Greek icons and Agents navigation group, 2026-12-12 ([#264](https://github.com/viko-nexus/organon/pull/264)).
    - [x] Shared link group/row, navigation row styling and active-page semantics, detail header,
@@ -232,7 +232,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
 2. The Deployer's stop-for-a-yes applies **in chat too**, not only in its terminal.
 3. The five roles stay as they are (not changed by the owner's answer).
 
-**C. Skills**
+### C. Skills
 9. [ ] Per-agent skill store in Rust (`skills/`, lock with hashes, disabled, limit 32, keep user
    changes) and making each CLI see it.
    - [x] Claude plugin transport proof, 2026-12-13: installed [#306](https://github.com/viko-nexus/organon/pull/306)
@@ -247,12 +247,13 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
    - [ ] Verify actual skill discovery for Claude, Codex, and Antigravity with disposable profiles.
 10. [ ] Skills dialog (All / Local / Enabled, switch, ⋯ menu, Create skill) and the local library
     with revisions; the copied `skill-creator` skill with `organon` CLI commands.
-11. [ ] Memory review moves to the Rust host (D-93), same behaviour as D-89: done 2026-12-17 for the
-    chats Rust runs ([#365](https://github.com/viko-nexus/organon/pull/365)). Then skill learning in
-    it (Automatic / Ask first / Off) with OpenBot's prompts. Choose the control surface in this
-    step; [D-101](../product/decisions.md#d-101--2026-12-13--memory-updates-in-chat-with-an-opt-in) removes the standalone Memory page.
+11. [ ] Memory review and skill learning in the Rust host.
+    - [x] Memory review moves to the Rust host (D-93), same behaviour as D-89: done 2026-12-17 for the
+      chats Rust runs ([#365](https://github.com/viko-nexus/organon/pull/365)).
+    - [ ] Skill learning in it (Automatic / Ask first / Off) with OpenBot's prompts. Choose the control
+      surface in this step; [D-101](../product/decisions.md#d-101--2026-12-13--memory-updates-in-chat-with-an-opt-in) removes the standalone Memory page.
 
-**D. Later**
+### D. Later
 12. [ ] Account pools (Fill first / Spread) and usage-read pacing.
 13. [x] **Moved, not started** (2026-12-12): Delegation is tracked in [phase 21](phase-21-team-chat.md), team chat (D-97).
 

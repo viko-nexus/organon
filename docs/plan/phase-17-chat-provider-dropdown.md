@@ -3,7 +3,8 @@
 **Status: approved 2026-12-04.** The owner approved the design after reviewing the existing
 provider bar and model picker. [#228](https://github.com/viko-nexus/organon/pull/228) was
 installed on 2026-12-04. The [#306 follow-up](#installed-ui-follow-up--2026-12-13) verified
-manual provider changes and identity. Live automatic fallback still has no passing evidence.
+manual provider changes and identity. Automatic fallback was seen live on 2026-12-17, in the host
+([phase 20 step 5](phase-20-rust-agent-runtime.md#how)).
 
 **Goal:** Choose the provider inside each chat without a duplicate provider launcher bar, and
 show the provider that actually runs the chat in its tab and panel header.
@@ -88,9 +89,12 @@ Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather t
 - [x] Build, merge and install, 2026-12-04 ([#228](https://github.com/viko-nexus/organon/pull/228)).
 - [x] Complete the installed manual-switch, title, chooser, and narrow-layout journeys on
   [#306](https://github.com/viko-nexus/organon/pull/306).
-- [ ] Verify the still-uncovered live cases: an accepted move to 9Router Claude, a rejected
-  provider move in the installed UI, and automatic fallback from a real provider limit. Do not
-  induce rate limits or send real work to exercise a branch.
+- [x] Automatic fallback from a real provider limit, 2026-12-17 00:25 WITA: two chats of the owner
+  moved from Claude to 9Router and went on there. Read from the installed app's `chat.db`; details in
+  [phase 20 step 5](phase-20-rust-agent-runtime.md#how). The tab label after the move was not checked.
+- [ ] Verify the still-uncovered live cases: an accepted move to a Claude model on 9Router, and a
+  rejected provider move in the installed UI. Do not induce rate limits or send real work to exercise
+  a branch.
 
 ## Implementation verification record · 2026-12-04
 

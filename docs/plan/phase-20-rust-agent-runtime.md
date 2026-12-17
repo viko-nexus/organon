@@ -29,7 +29,7 @@ host, for every chat, on screen or not (option A of 2026-12-12).
 | `chat-runtime`: sessions, commands, journal, stream, router, projection, replay, db, other | [`app/packages/chat-runtime/src`](https://github.com/viko-nexus/organon/tree/dda90087c/app/packages/chat-runtime/src) | 5,348 |
 | host-service `chat-v3`: ACP catalogue, launch, login, attachments, retention, resume, the `/chat-v3/trpc` and `/chat-v3/sessions/:sessionId/stream` routes | [`app/packages/host-service/src/chat-v3`](https://github.com/viko-nexus/organon/tree/dda90087c/app/packages/host-service/src/chat-v3) | 2,317 |
 
-How each agent runs ([acpCatalogue.ts](https://github.com/viko-nexus/organon/blob/dda90087c/app/packages/host-service/src/chat-v3/acpCatalogue.ts)):
+How each agent ran when this plan was written ([acpCatalogue.ts](https://github.com/viko-nexus/organon/blob/dda90087c/app/packages/host-service/src/chat-v3/acpCatalogue.ts)):
 - **Gemini, OpenCode, Antigravity** speak ACP from their own CLI (`--acp`, `acp`).
 - **Claude, Codex and Pi** go through ACP translators that ship as npm packages
   (`@agentclientprotocol/claude-agent-acp`, `@agentclientprotocol/codex-acp`, `pi-acp`), started as
@@ -42,7 +42,7 @@ How each agent runs ([acpCatalogue.ts](https://github.com/viko-nexus/organon/blo
   and turn-failure detection, handoffs, memory and instruction injection, attachments, retention,
   resume after an update, and the `/chat-v3` routes. Rust has an ACP crate,
   `agent-client-protocol` 5.9.0 on crates.io (seen 2026-12-12, not yet tried).
-- **Stays as it is:** the translators for Claude, Codex and Pi stay Node processes; the Rust host
+- **Stays as it is:** the translators for Claude and Codex stay Node processes; the Rust host
   starts and drives them, as host-service does today. The renderer's chat UI and its calls do not
   change. Chats keep working the same for the owner (D-94).
 
@@ -71,7 +71,8 @@ mid-turn.
    - [x] Resource snapshot comparison: desktop main 271 to 274 MB and Node host 195 to 164 MB
      (resource journal, 09:39:38 and 10:11:32 UTC); Rust host RSS 15.7 to 52.8 MiB (`ps`).
      These snapshots reflect different workloads and do not establish a performance trend.
-3. [ ] **New sessions in Rust** for the native-ACP agents (Gemini, OpenCode, Antigravity): launch,
+3. [ ] **New sessions in Rust** for the native-ACP agents (OpenCode, Antigravity; Gemini CLI was
+   dropped, [D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)): launch,
    prompt, stream, cancel, close, with host-service still serving the others.
    - [x] Extract the ACP stdio transport and reuse it in the spike. Four subprocess tests cover
      two turns, cancel, permission refusal, EOF, and an interrupted pipe write. Installed and
@@ -440,7 +441,8 @@ mid-turn.
      been run in the installed app yet. Chats made before stay in Node.
    - [ ] Codex verified live. On 2026-12-16 it launched, opened a session and took the prompt, then
      answered that the account's usage limit lasts until 2026-12-22 01:52. The chat shows that text.
-   - [ ] Before Claude or Codex go on the switch, what Node still does for them and Rust does not.
+   - [x] Before Claude or Codex go on the switch, what Node still does for them and Rust does not.
+     Closed 2026-12-17: every part below is done, and the three small ones left out are a box in step 7.
      Roles and gateway configurations such as 9Router stayed with Node until step 6a and [#353](https://github.com/viko-nexus/organon/pull/353).
      - [x] Questions with a form (`elicitation`), 2026-12-16 ([#342](https://github.com/viko-nexus/organon/pull/342)). The answer is checked against
        the form before it is sent. A question the agent withdraws closes.
@@ -466,8 +468,6 @@ mid-turn.
        - Claude verified live, 2026-12-16 (Haiku): a sub-agent and a command outlived their turn,
          the sub-agent's command showed inside it, and Claude's reply went on in the same turn
          (`real_claude_replies_when_its_background_work_ends`). Codex is not, nor the desktop view.
-       - Not carried over from Node: taking Claude's task-notification text out of replies, the
-         "waiting for background work" state, and options that are on or off.
      - [x] Pi: a permission option without a `kind` is shown, with the kind read from its label, as
        in Node, 2026-12-16 ([#344](https://github.com/viko-nexus/organon/pull/344)).
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
@@ -501,8 +501,16 @@ mid-turn.
      - Checked with scripted agents in `native_chats_move_along_their_backups_and_back`, and in the
        dev app with a stand-in for Antigravity and the real Claude: a move on screen and one with
        another tab in front.
-   - [ ] Live: a real usage limit, a second real Claude login, a move to the real Codex (after
-     2026-12-22), and the way back in the app.
+   - [x] Live, in the installed app: a real usage limit, and the move to another Claude login and to
+     9Router. Read from the app's `chat.db` on 2026-12-17.
+     - 2026-12-17 00:25 WITA: a chat hit the five-hour limit on one Claude login. The host moved it to
+       the second login and then to the third, which were at their limit too, and then to 9Router, in
+       10 seconds. It kept its history, and its next turn there completed at 00:28.
+     - The same minute a chat in another workspace moved from Claude to 9Router and went on.
+     - On 2026-12-16 19:27 WITA a limit moved a Rust chat to 9Router while that still ran in Node.
+     - Not seen: an answer from the second Claude login, since it was at its limit as well.
+   - [ ] Live: a move to the real Codex (after 2026-12-22), and the way back. Nobody has written in a
+     moved chat since its reset, and the way back starts with the next message.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
    Verify resume for each supported provider; this is also the open resume check from [phase 14](phase-14-owner-review-2026-12-01.md).
    - [x] Memory on `session/new` ([#332](https://github.com/viko-nexus/organon/pull/332)) and on
@@ -519,6 +527,10 @@ mid-turn.
    - [x] Resume verified live for OpenCode 1.19.6, 2026-12-16: after a restart the agent named the
      code word from the turn before (`real_opencode_remembers_its_conversation_after_a_restart`,
      15 s, free model, scratch home).
+   - [x] Resume verified live for Claude in the installed app, 2026-12-17: Organon was reopened for the
+     install of 09:02 WITA, and a chat of that morning went on in Rust on the same agent session; its
+     next turn completed at 09:39.
+   - [ ] Resume verified live for Codex (after 2026-12-22 01:52 WITA).
    - [ ] Resume verified live for Antigravity. `session/load` in a new process opens the session
      (`agy` 1.5.31, 2026-12-16, [#341](https://github.com/viko-nexus/organon/pull/341)); that the agent still knows the conversation waits for quota.
    - [x] Attachments, 2026-12-16 ([#337](https://github.com/viko-nexus/organon/pull/337)). A prompt may carry hidden text, images (inline
@@ -671,6 +683,8 @@ mid-turn.
    - [ ] Seen in the installed app: the sidebar status, a notification and background work of a Rust chat.
    - [ ] Not built: the port hints read from streamed text (ports are still found by the regular scan),
      and an unseen mark in the sidebar on Rust chats a restart cut off (the launch dialog offers them).
+   - [ ] Not carried over from Node: taking Claude's task-notification text out of replies, the
+     "waiting for background work" state, and options that are on or off.
    - [x] The CLI's `sessions resume` opens a stopped chat in Rust, 2026-12-17 ([#367](https://github.com/viko-nexus/organon/pull/367)): a Rust
      chat, or one Node made with an agent on the switch. It keeps the agent configuration the chat
      ran under, and says so when that one is gone. Rust also refuses unknown workspaces and chats
@@ -712,8 +726,8 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 |---|---|
 | Runs new Antigravity chats | Live check after 2026-12-19 12:33 WITA, then its name on the switch |
 | Runs new Codex chats | Live check after 2026-12-22 01:52 WITA, then the owner's yes for the switch |
-| Runs Claude chats on 9Router and other gateways | On the switch since 2026-12-16 ([#353](https://github.com/viko-nexus/organon/pull/353)), live turn seen that day |
-| Runs OpenCode chats | On the switch since 2026-12-17 ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)); in use since 09:02 WITA. The CLI is not installed on this Mac |
+| Runs Claude chats on 9Router and other gateways | Nothing: on the switch since 2026-12-16 ([#353](https://github.com/viko-nexus/organon/pull/353)), live turn seen that day |
+| Runs OpenCode chats | Nothing: on the switch since 2026-12-17 ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)); in use since 09:02 WITA. The CLI is not installed on this Mac |
 | Runs Pi and Gemini CLI chats | Nothing: dropped on 2026-12-17 ([#372](https://github.com/viko-nexus/organon/pull/372)) |
 | Lists the conversations an agent had outside Organon, for agents that are not on the switch | Their names on the switch; Rust lists its own since [#359](https://github.com/viko-nexus/organon/pull/359) |
 | Resumes a chat by ID (`sessions.resume`), for its own agents | Their agents' names on the switch; Rust resumes the others since [#367](https://github.com/viko-nexus/organon/pull/367) |

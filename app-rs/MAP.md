@@ -52,7 +52,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |
 | cloud | `attachments.importFromCloud`, `attachments.materializeIntoWorkspace` | | the CLI's upload to cloud storage; the local API has none: part of the cloud-only check |
 | 5-2 | `settings.branchPrefix.gitInfo` | `settings::branch_prefix_git_info` | done 2026-12-01 ([#178](https://github.com/viko-nexus/organon/pull/178)), replay 27/27 |
-| 6 | `sessions` | | moves with the chat runtime |
+| 6 | `sessions` | `list`, `get`, `read`, `resume`; `send`, `close` for Rust's chats | done 2026-12-16/17 ([#361](https://github.com/viko-nexus/organon/pull/361), [#367](https://github.com/viko-nexus/organon/pull/367)), reads equal to Node's on 193 chats; `create` and `import` still enter host-service, which asks the front door to run the chat first |
 | 3 | `git` (writes), `workspaceCreation`, `workspaceCleanup`, `project` | the parts above (3-0 to 3e) | wave 3 done 2026-11-27 as scoped; moved on: workspace create, restore and destroy after waves 4 and 6, `project.remove` and `project.purge` to wave 4, `workspaceCreation.adopt` with the v1 migration, `searchRemoteBranches` to wave 5 |
 | 5-1 | `pullRequests.historyByWorkspaces`, `getLinkedWorkspace`, `unlinkFromWorkspace` | `pull_requests::history_by_workspaces`, `get_linked_workspace`, `unlink_from_workspace` | done 2026-11-28 ([#176](https://github.com/viko-nexus/organon/pull/176)), replay 24/24 |
 | 5-4a | `github.getWorkItem` | `github::get_work_item` | done 2026-12-01 ([#180](https://github.com/viko-nexus/organon/pull/180)), replay 25/25 |
@@ -68,7 +68,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 |---|---|---|
 | 0 | every other HTTP route and WebSocket | proxied to the original |
 | 4 | `/events`, `/terminal/*`, `/fwd`, `/browser/*` | open |
-| 20.2 | `/chat-v3/trpc` | Rust reads lists, session metadata, pages, outlines, and item bodies; Node owns live metadata and fallback |
-| 20.2 | `/chat-v3/sessions/:sessionId/stream` | Rust replays stored events for closed sessions; Node handles resets and continues the stream |
-| 20.3+ | Other `/chat-v3/*` calls | proxied to the original |
+| 20.2 | `/chat-v3/trpc` | Rust reads lists, session metadata, pages, outlines, and item bodies, and runs the chats of the agents named in `~/.organon/rust-chat-on`; Node serves the others |
+| 20.2 | `/chat-v3/sessions/:sessionId/stream` | Rust replays stored events for closed sessions; Node handles resets and continues the stream of its own chats; Rust streams the chats it runs |
+| 20.3+ | Other `/chat-v3/*` calls | answered by Rust for its own chats ([phase 20](../docs/plan/phase-20-rust-agent-runtime.md)), else proxied to the original |
 | ? | `/desktop/*` (cloud sandboxes only) | check reachability first |
