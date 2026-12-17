@@ -304,7 +304,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
        it. Not checked: an agent writing a skill by itself in a chat, which costs a prompt.
    - [x] #380 installed 2026-12-17 16:39 WITA (commit `c8ae7a11e5`): signature, bundle hashes, local API,
      chat sessions and profile migration passed; the Library tab was not checked in the installed app.
-     Rollback bundle: `~/.organon/install-380/Organon-prev.app` (#378).
+     Its rollback bundle is deleted since #381.
 11. [x] Memory review and skill learning in the Rust host.
     - [x] Memory review moves to the Rust host (D-93), same behaviour as D-89: done 2026-12-17 for the
       chats Rust runs ([#365](https://github.com/viko-nexus/organon/pull/365)).
@@ -328,6 +328,9 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
         saved and stays saved after a reload, and an offer that can no longer be saved. The lines in
         the chat were put there by hand, and a stand-in CLI wrote the skill. Not checked: a real
         model's answer, which costs a prompt.
+    - [x] #381 installed 2026-12-17 22:31 WITA (commit `d1f8ca016c`): signature, bundle hashes, local API,
+      chat sessions and profile migration passed; the setting was not checked in the installed app.
+      Rollback bundle: `~/.organon/install-381/Organon-prev.app` (#380).
 
 ### D. Later
 12. [ ] Account pools (Fill first / Spread) and usage-read pacing.
