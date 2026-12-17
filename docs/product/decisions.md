@@ -2148,3 +2148,13 @@ What changes: opening Pi starts it in a terminal, also where chat is the default
 
 Evidence: the owner in chat on 2026-12-17 ("hentikan Pi dan Gemini CLI") and
 [#372](https://github.com/viko-nexus/organon/pull/372).
+
+## D-108 · 2026-12-17 · `panes.newTab` moves to Rust in phase 13
+
+It opens a chat or terminal in a new tab of the desktop, over a pane bridge that host-service holds.
+That bridge moves in phase 13, so moving the one call earlier would mean building the bridge twice.
+
+It no longer holds back the removal of `chat-v3`, with one condition: it [looks the chat up](https://github.com/viko-nexus/organon/blob/2447670f90/app/packages/host-service/src/trpc/router/sessions/session-service.ts#L99-L123)
+in `chat-runtime` today. The PR that removes `chat-v3` makes that lookup ask the Rust host.
+
+Evidence: the owner in chat on 2026-12-17 ("setuju, pindahkan panes.newTab ke fase 13").
