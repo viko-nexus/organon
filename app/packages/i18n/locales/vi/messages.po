@@ -611,6 +611,9 @@ msgstr "{duration, plural, one {Đã suy nghĩ # giây} other {Đã suy nghĩ # 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {# chỉnh sửa chưa lưu}}"
 
+msgid "{enabled} of {total} on"
+msgstr "Đang bật {enabled}/{total}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} trong workspace này đã được xuất bản thành một trang ở tổ chức khác. Hãy di chuyển tệp hoặc xuất bản kèm id của trang đó."
@@ -1131,6 +1134,9 @@ msgstr "Một hồ sơ riêng tính phí theo token. Khóa nằm trong CLI {0}."
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Một hồ sơ riêng dùng chung skill, plugin, server MCP và cài đặt của bạn."
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "Skill là một thư mục có tệp SKILL.md. Thêm skill trùng tên sẽ cập nhật skill đó."
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "Không thể kết nối tới máy Mac đang ngủ. Màn hình vẫn có thể tắt, và khi dùng pin máy Mac vẫn ngủ như bình thường."
 
@@ -1293,6 +1299,9 @@ msgstr "Thêm tệp, ứng dụng và hơn thế"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Thêm tệp, ứng dụng và hơn thế (@)"
+
+msgid "Add from folder…"
+msgstr "Thêm từ thư mục…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Thêm Gmail, Yahoo hoặc email trên tên miền riêng. Organon kiểm tra thư mới ở chế độ nền mà không cần mở trang web."
@@ -2504,6 +2513,9 @@ msgstr "Đổi vị trí worktree"
 msgid "Change your privacy-related settings"
 msgstr "Thay đổi các tùy chọn cài đặt liên quan đến quyền riêng tư"
 
+msgid "Changed by hand"
+msgstr "Đã sửa thủ công"
+
 msgid "Changes"
 msgstr "Thay đổi"
 
@@ -2651,6 +2663,9 @@ msgstr "Chọn một dự án để tìm issue của dự án đó"
 
 msgid "Choose a project to search its pull requests"
 msgstr "Chọn một dự án để tìm pull request của dự án đó"
+
+msgid "Choose a skill folder"
+msgstr "Chọn thư mục skill"
 
 msgid "Choose agent"
 msgstr "Chọn agent"
@@ -4959,6 +4974,9 @@ msgstr "Bật truy cập từ xa và giữ máy tính này hoạt động với 
 msgid "Enable skill"
 msgstr "Bật skill"
 
+msgid "Enabled"
+msgstr "Đang bật"
+
 msgid "Ensure no regression"
 msgstr "Đảm bảo không có hồi quy"
 
@@ -5619,6 +5637,9 @@ msgstr "Tệp và trình soạn thảo"
 
 msgid "Files changed"
 msgstr "Tệp đã thay đổi"
+
+msgid "Files missing"
+msgstr "Thiếu tệp"
 
 msgid "Filter"
 msgstr "Lọc"
@@ -6727,11 +6748,20 @@ msgstr "Có thể nó đã bị xóa, hoặc thuộc về một tổ chức khá
 msgid "It must join again and pass its checks to merge."
 msgstr "Để merge, nó phải vào lại hàng đợi và vượt qua các kiểm tra."
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "Skill này đã được sửa thủ công hoặc không do Organon cài đặt. Các tệp của nó sẽ bị xóa và không thể khôi phục."
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "Skill này đã được sửa thủ công. Những thay đổi đó sẽ bị mất."
+
 msgid "Italic"
 msgstr "Nghiêng"
 
 msgid "Its connected accounts were disconnected."
 msgstr "Các tài khoản đã kết nối đã bị ngắt kết nối."
+
+msgid "Its files are deleted from this agent."
+msgstr "Các tệp của nó sẽ bị xóa khỏi tác nhân này."
 
 msgid "Its own branch and copy of the files"
 msgstr "Nhánh riêng và bản sao tệp riêng"
@@ -6739,8 +6769,8 @@ msgstr "Nhánh riêng và bản sao tệp riêng"
 msgid "Its plugins appear when the sync finishes."
 msgstr "Plugin của nó sẽ hiện khi đồng bộ xong."
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "Cài đặt của nó bị xóa. Các cuộc trò chuyện đã chạy vẫn giữ nguyên."
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "Cài đặt và skill của nó bị xóa, trừ các skill đã sửa thủ công hoặc không do Organon cài đặt. Các cuộc trò chuyện đã chạy vẫn giữ nguyên."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Các workspace và terminal của nó không khả dụng cho đến khi khởi động lại. Dùng menu khay Organon > Host Service > Restart."
@@ -8407,6 +8437,9 @@ msgstr "Không có phím tắt nào khớp \"{searchQuery}\""
 msgid "No sites are signed in"
 msgstr "Không có trang nào đang đăng nhập"
 
+msgid "No skill is on."
+msgstr "Không có skill nào đang bật."
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Máy chủ này không chấp nhận khóa SSH nào. Organon không bao giờ hỏi mật khẩu; hãy thêm khóa vào ssh-agent hoặc ~/.ssh/config."
 
@@ -8532,6 +8565,9 @@ msgstr "Không có"
 
 msgid "Not installed"
 msgstr "Chưa cài đặt"
+
+msgid "Not installed by Organon"
+msgstr "Không do Organon cài đặt"
 
 msgid "Not loaded"
 msgstr "Chưa tải"
@@ -10459,6 +10495,14 @@ msgstr "Gỡ repository"
 msgid "Remove script"
 msgstr "Gỡ script"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "Gỡ skill {0}"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "Gỡ skill {0}?"
+
 msgid "Remove team member?"
 msgstr "Gỡ thành viên khỏi nhóm?"
 
@@ -10586,6 +10630,9 @@ msgstr "Thay thế tất cả"
 
 msgid "Replace custom audio"
 msgstr "Thay âm thanh riêng"
+
+msgid "Replace the skill this agent has?"
+msgstr "Thay thế skill mà tác nhân này đang có?"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Thay cài đặt khởi chạy của agent này bằng cấu hình đi kèm hiện tại."
@@ -12042,6 +12089,12 @@ msgstr "Skill"
 msgid "Skills"
 msgstr "Skill"
 
+msgid "Skills could not be loaded."
+msgstr "Không thể tải skill."
+
+msgid "Skills of {agentName}"
+msgstr "Skill của {agentName}"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Skill đi kèm plugin Organon và được tự động cập nhật trong mọi agent bạn dùng. Nhấp vào một skill để xem trước."
 
@@ -13123,6 +13176,12 @@ msgstr "Tác nhân này không thể tạo nhánh hội thoại"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "Agent này không thể chạy trong workspace cloud"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "Tác nhân này đã có đủ {limit} skill tối đa. Hãy gỡ một skill để thêm skill khác."
+
+msgid "This agent has no skills yet."
+msgstr "Tác nhân này chưa có skill nào."
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Agent này không còn tồn tại trên thiết bị đã chọn (agent trên đó có thể đã bị đặt lại). Các lần chạy sẽ thất bại cho đến khi bạn chọn agent khác."
@@ -14418,6 +14477,9 @@ msgstr "Nội dung mà chúng được viết cho đã không còn trên trang, 
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Những gì tác nhân này được cho biết khi bắt đầu mỗi cuộc trò chuyện. Thay đổi có hiệu lực từ lần bắt đầu cuộc trò chuyện tiếp theo. OpenCode và Pi không đọc nội dung này."
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "Những gì tác nhân này tra cứu khi có tác vụ phù hợp. Hiện chỉ các cuộc trò chuyện Claude và 9Router dùng skill. Thay đổi có hiệu lực từ lần bắt đầu cuộc trò chuyện tiếp theo."
 
 msgid "What would you like to know?"
 msgstr "Bạn muốn biết điều gì?"

@@ -469,7 +469,7 @@ impl Store {
         for slug in self.lock()?.skills.into_keys() {
             for enabled in [true, false] {
                 match self.remove(&slug, enabled, false) {
-                    Ok(()) | Err(("CONFLICT" | "NOT_FOUND", _)) => {}
+                    Ok(()) | Err(("PRECONDITION_FAILED" | "NOT_FOUND", _)) => {}
                     Err(refusal) => return Err(refusal),
                 }
             }
@@ -487,9 +487,10 @@ impl Store {
     }
 }
 
+/// Its own code, so that the app can ask for the yes.
 fn changed(slug: &str) -> Refusal {
     (
-        "CONFLICT",
+        "PRECONDITION_FAILED",
         format!("{slug} was changed by hand. Replacing or removing it loses those changes."),
     )
 }
@@ -818,8 +819,11 @@ mod tests {
         let mine = format!("{}Mine.", std::fs::read_to_string(&text).expect("read"));
         std::fs::write(&text, &mine).expect("edit");
         assert_eq!(f.rows(), [row("notes", true, "modified")]);
-        assert_eq!(code(f.store.install(&source, false)), "CONFLICT");
-        assert_eq!(code(f.store.remove("notes", true, false)), "CONFLICT");
+        assert_eq!(code(f.store.install(&source, false)), "PRECONDITION_FAILED");
+        assert_eq!(
+            code(f.store.remove("notes", true, false)),
+            "PRECONDITION_FAILED"
+        );
         // Switching moves the changed copy, and deleting the agent leaves it.
         f.store.set_enabled("notes", false).expect("off");
         f.store.set_enabled("notes", true).expect("on");
@@ -851,7 +855,10 @@ mod tests {
         assert_eq!(f.rows(), [row("notes", true, "own")]);
         assert!(f.store.list().expect("list")["skills"][0]["problem"].is_string());
         assert_eq!(code(f.store.install(&source, true)), "CONFLICT");
-        assert_eq!(code(f.store.remove("notes", true, false)), "CONFLICT");
+        assert_eq!(
+            code(f.store.remove("notes", true, false)),
+            "PRECONDITION_FAILED"
+        );
         // One that cannot be read does not reach a chat.
         assert!(for_chat(f.dir.path(), "dev").instructions().is_empty());
         f.store.remove("notes", true, true).expect("remove");
@@ -874,7 +881,10 @@ mod tests {
             ]
         );
         assert_eq!(code(f.store.install(&source, true)), "CONFLICT");
-        assert_eq!(code(f.store.remove("notes", false, false)), "CONFLICT");
+        assert_eq!(
+            code(f.store.remove("notes", false, false)),
+            "PRECONDITION_FAILED"
+        );
         // Removing one leaves the other, and the agent's end leaves the draft.
         f.store.forget().expect("forget");
         assert_eq!(f.rows(), [row("notes", false, "modified")]);

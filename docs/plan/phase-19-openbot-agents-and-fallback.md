@@ -247,7 +247,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
    - [x] The store, 2026-12-17 ([#376](https://github.com/viko-nexus/organon/pull/376)). Each agent has `skills/`, `skills-disabled/` and
      `skills-lock.json` in `~/.organon/agents/<id>/`, never in a project (D-83).
      - `agentProfiles.listSkills`, `installSkill` (from a folder on this Mac; the same name updates),
-       `setSkillEnabled` and `removeSkill`, answered by the Rust host. No page calls them yet: step 10.
+       `setSkillEnabled` and `removeSkill`, answered by the Rust host and used by the Skills dialog (step 10).
      - The lock holds a hash of each installed file, so a skill shows as installed, modified, in need
        of repair, or the agent's own (not installed by Organon). A modified or own one is replaced or
        removed only with a yes, and stays on disk when its agent is deleted.
@@ -268,8 +268,20 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
      the earlier one is deleted.
    - [ ] Claude uses a skill of its agent in the installed app when a task matches.
    - [ ] Codex (after 2026-12-22) and Antigravity (after 2026-12-19) use a skill from the list.
-10. [ ] Skills dialog (All / Local / Enabled, switch, ⋯ menu, Create skill) and the local library
-    with revisions; the copied `skill-creator` skill with `organon` CLI commands.
+10. [ ] Skills dialog, local library and `skill-creator`, in two pull requests.
+   - [x] The dialog, 2026-12-17 ([#378](https://github.com/viko-nexus/organon/pull/378)). The agent panel, in Settings and in a chat, has a Skills section
+     that shows how many are on and opens the dialog: All / Enabled, a switch and Remove on each row,
+     and Add from folder, which also updates and repairs.
+     - Simpler than OpenBot: no ⋯ menu. Update and Repair are both "add the folder again", since the
+       store does not record where a skill came from.
+     - Replacing a skill changed by hand, and every removal, asks first. The host answers
+       `PRECONDITION_FAILED` when it needs that yes.
+     - Checked by clicking through a dev app with the Rust host: add, refusals, switch, hand edit,
+       replace, repair, remove, the limit of 32, and the panel inside a chat. Only the macOS folder
+       picker was replaced by a fixed answer.
+     - Also fixed: Escape in any dialog in Settings closed the dialog and left Settings too.
+   - [ ] Create skill, the local library with revisions (the Local tab), and the copied
+     `skill-creator` skill with `organon` CLI commands.
 11. [ ] Memory review and skill learning in the Rust host.
     - [x] Memory review moves to the Rust host (D-93), same behaviour as D-89: done 2026-12-17 for the
       chats Rust runs ([#365](https://github.com/viko-nexus/organon/pull/365)).

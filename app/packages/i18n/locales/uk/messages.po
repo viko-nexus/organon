@@ -605,6 +605,9 @@ msgstr "{duration, plural, one {Думав # секунду} few {Думав # �
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# незбережена зміна} few {# незбережені зміни} many {# незбережених змін} other {# незбереженої зміни}}"
 
+msgid "{enabled} of {total} on"
+msgstr "Увімкнено: {enabled} з {total}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} у цьому робочому просторі вже опубліковано як сторінку в іншій організації. Перемістіть файл або опублікуйте його з ідентифікатором тієї сторінки."
@@ -1125,6 +1128,9 @@ msgstr "Окремий профіль з оплатою за токени. Кл�
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Окремий профіль, який використовує ваші навички, плагіни, MCP-сервери й налаштування."
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "Навичка — це папка з файлом SKILL.md. Якщо додати навичку з тією самою назвою, вона оновиться."
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "Mac у режимі сну недоступний. Дисплей при цьому може вимикатися, а від батареї Mac засинає як зазвичай."
 
@@ -1287,6 +1293,9 @@ msgstr "Додати файли, застосунки тощо"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Додати файли, застосунки тощо (@)"
+
+msgid "Add from folder…"
+msgstr "Додати з папки…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Додайте Gmail, Yahoo або пошту на власному домені. Organon перевіряє нову пошту у фоні, не тримаючи відкритою вебсторінку."
@@ -2498,6 +2507,9 @@ msgstr "Змінити розташування worktree"
 msgid "Change your privacy-related settings"
 msgstr "Змінювати налаштування конфіденційності"
 
+msgid "Changed by hand"
+msgstr "Змінено вручну"
+
 msgid "Changes"
 msgstr "Зміни"
 
@@ -2645,6 +2657,9 @@ msgstr "Виберіть проєкт, щоб шукати в його issues"
 
 msgid "Choose a project to search its pull requests"
 msgstr "Виберіть проєкт, щоб шукати в його пул-реквестах"
+
+msgid "Choose a skill folder"
+msgstr "Виберіть папку навички"
 
 msgid "Choose agent"
 msgstr "Вибрати агента"
@@ -4953,6 +4968,9 @@ msgstr "Увімкніть віддалений доступ і не перев�
 msgid "Enable skill"
 msgstr "Увімкнути навичку"
 
+msgid "Enabled"
+msgstr "Увімкнені"
+
 msgid "Ensure no regression"
 msgstr "Переконайся, що немає регресії"
 
@@ -5613,6 +5631,9 @@ msgstr "Файли та редактор"
 
 msgid "Files changed"
 msgstr "Змінені файли"
+
+msgid "Files missing"
+msgstr "Бракує файлів"
 
 msgid "Filter"
 msgstr "Фільтр"
@@ -6721,11 +6742,20 @@ msgstr "Можливо, його видалено або він належить
 msgid "It must join again and pass its checks to merge."
 msgstr "Щоб його злити, він має знову стати в чергу й пройти перевірки."
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "Її змінено вручну або встановлено не через Organon. Її файли буде видалено без можливості відновлення."
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "Її змінено вручну. Ці зміни буде втрачено."
+
 msgid "Italic"
 msgstr "Курсив"
 
 msgid "Its connected accounts were disconnected."
 msgstr "Його підключені облікові записи від'єднано."
+
+msgid "Its files are deleted from this agent."
+msgstr "Її файли буде видалено в цього агента."
 
 msgid "Its own branch and copy of the files"
 msgstr "Власна гілка й власна копія файлів"
@@ -6733,8 +6763,8 @@ msgstr "Власна гілка й власна копія файлів"
 msgid "Its plugins appear when the sync finishes."
 msgstr "Його плагіни з'являться, коли синхронізація завершиться."
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "Його налаштування видаляються. Уже проведені чати залишаються."
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "Його налаштування та навички видаляються, крім навичок, змінених вручну або встановлених не через Organon. Уже проведені чати залишаються."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Його робочі простори й термінали недоступні, доки він не перезапуститься. Скористайтеся меню Organon у треї > Host Service > Перезапустити."
@@ -8401,6 +8431,9 @@ msgstr "Не знайдено комбінацій клавіш за запит�
 msgid "No sites are signed in"
 msgstr "Немає сайтів, на яких виконано вхід"
 
+msgid "No skill is on."
+msgstr "Немає ввімкнених навичок."
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Сервер не приймає жодного SSH-ключа. Organon ніколи не питає пароль; додайте ключ до ssh-agent або ~/.ssh/config."
 
@@ -8526,6 +8559,9 @@ msgstr "Не входить"
 
 msgid "Not installed"
 msgstr "Не встановлено"
+
+msgid "Not installed by Organon"
+msgstr "Встановлено не через Organon"
 
 msgid "Not loaded"
 msgstr "Не завантажено"
@@ -10453,6 +10489,14 @@ msgstr "Прибрати репозиторій"
 msgid "Remove script"
 msgstr "Видалити скрипт"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "Видалити навичку {0}"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "Видалити навичку {0}?"
+
 msgid "Remove team member?"
 msgstr "Видалити учасника команди?"
 
@@ -10580,6 +10624,9 @@ msgstr "Замінити все"
 
 msgid "Replace custom audio"
 msgstr "Замінити власне аудіо"
+
+msgid "Replace the skill this agent has?"
+msgstr "Замінити навичку цього агента?"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Замінити параметри запуску цього агента поточною вбудованою конфігурацією."
@@ -12036,6 +12083,12 @@ msgstr "Навичка"
 msgid "Skills"
 msgstr "Навички"
 
+msgid "Skills could not be loaded."
+msgstr "Не вдалося завантажити навички."
+
+msgid "Skills of {agentName}"
+msgstr "Навички агента {agentName}"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Навички постачаються з плагіном Organon і автоматично оновлюються в усіх агентах, якими ви користуєтеся. Натисніть навичку, щоб переглянути її."
 
@@ -13117,6 +13170,12 @@ msgstr "Цей агент не може створити гілку розмов
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "Цей агент не може працювати в хмарному робочому просторі"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "У цього агента вже максимум навичок: {limit}. Видаліть одну, щоб додати іншу."
+
+msgid "This agent has no skills yet."
+msgstr "У цього агента ще немає навичок."
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Цього агента більше немає на вибраному пристрої (можливо, агентів пристрою скинули). Запуски завершуватимуться помилкою, доки ви не виберете іншого."
@@ -14412,6 +14471,9 @@ msgstr "Того, до чого їх було написано, більше н�
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Що повідомляється цьому агенту на початку кожного чату. Зміна діє з наступного запуску чату. OpenCode і Pi цього не читають."
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "До чого цей агент звертається, коли завдання підходить. Наразі навички використовують лише чати Claude і 9Router. Зміна діє з наступного запуску чату."
 
 msgid "What would you like to know?"
 msgstr "Що ви хочете дізнатися?"
