@@ -281,7 +281,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
      - Also fixed: Escape in any dialog in Settings closed the dialog and left Settings too.
    - [x] #378 installed 2026-12-17 11:32 WITA (commit `052da141df`): signature, bundle hashes, local API,
      chat sessions and profile migration passed; the dialog was not checked in the installed app.
-     Rollback bundle: `~/.organon/install-378/Organon-prev.app` (#376).
+     Its rollback bundle is deleted since #380.
    - [x] Create skill, the library with revisions, and `skill-creator`, 2026-12-17 ([#380](https://github.com/viko-nexus/organon/pull/380)).
      - The library is `~/.organon/skill-library/<name>/<revision>/`, kept by the Rust host
        (`skillLibrary.list`, `get`, `write`, `saveFolder`, `remove`). A saved revision does not change.
@@ -302,11 +302,29 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
      - A skill added with Add from folder goes to the agent only and has no history.
      - Checked by clicking through a dev app with the Rust host (37 checks), and with the CLI against
        it. Not checked: an agent writing a skill by itself in a chat, which costs a prompt.
-11. [ ] Memory review and skill learning in the Rust host.
+   - [x] #380 installed 2026-12-17 16:39 WITA (commit `c8ae7a11e5`): signature, bundle hashes, local API,
+     chat sessions and profile migration passed; the Library tab was not checked in the installed app.
+     Rollback bundle: `~/.organon/install-380/Organon-prev.app` (#378).
+11. [x] Memory review and skill learning in the Rust host.
     - [x] Memory review moves to the Rust host (D-93), same behaviour as D-89: done 2026-12-17 for the
       chats Rust runs ([#365](https://github.com/viko-nexus/organon/pull/365)).
-    - [ ] Skill learning in it (Automatic / Ask first / Off) with OpenBot's prompts. Choose the control
-      surface in this step; [D-101](../product/decisions.md#d-101--2026-12-13--memory-updates-in-chat-with-an-opt-in) removes the standalone Memory page.
+    - [x] Skill learning (Automatic / Ask first / Off) with OpenBot's prompts, 2026-12-17 (PR_LINK,
+      [D-109](../product/decisions.md#d-109--2026-12-17--agents-learn-skills-when-the-owner-lets-them)).
+      - The control is Settings › General, below the memory switch; it starts Off.
+      - After the memory review of every tenth prompt, a second question looks for one lesson for a
+        skill of the chat's agent. It runs on the chat's own CLI and account, and not at a usage limit.
+      - Ask first: the chat shows the lesson with a Save button. Automatic: the skill is saved at once
+        and the chat says which one. A second run writes the text, and the result is the next revision
+        in the library, so every earlier version stays.
+      - Left alone: a skill that is off, was changed by hand, or is not at its latest version; a rewrite
+        that drops a quarter of the skill; and text that the memory safety check refuses. Automatic
+        also saves no link that the owner did not write; the chat then offers the skill instead.
+      - Agents that share a skill each keep their own version: when one learns, the others stay where
+        they are until the owner updates them in the Library tab.
+      - Different from OpenBot: a question of its own, so the memory review stays as it was and can be
+        off while learning is on; skills are named, not numbered.
+      - Only chats with an agent that the Rust host runs. Not checked: a real model's answer, which
+        costs a prompt; the tests use a stand-in CLI.
 
 ### D. Later
 12. [ ] Account pools (Fill first / Spread) and usage-read pacing.

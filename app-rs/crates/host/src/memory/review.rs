@@ -36,14 +36,21 @@ const MAX_PROPOSALS: usize = 10;
 /// `MAX_EVENTS_BYTES` (feature-events.ts).
 const MAX_EVENTS: u64 = 5 * 1024 * 1024;
 
-/// Reads a chat for the owner's memory. Its clones share one slot: each review is a CLI process, and
-/// more at once would weigh on a laptop.
+/// Each review is a CLI process, and more of a kind at once would weigh on a laptop.
+#[derive(Default)]
+pub(crate) struct Slots {
+    memory: Mutex<()>,
+    /// Holds the notices whose skill is saved: the chat shows that only a moment later.
+    pub(super) skills: Mutex<HashSet<String>>,
+}
+
+/// Reads a chat for the owner's memory and for what its agent can learn.
 #[derive(Clone)]
 pub(crate) struct Reviewer {
     pub(super) db: PathBuf,
     pub(super) app_home: Option<PathBuf>,
     bridge: Bridge,
-    pub(super) slot: Arc<Mutex<()>>,
+    pub(super) slots: Arc<Slots>,
 }
 
 /// What a review needs of the chat it reads.
@@ -64,13 +71,13 @@ impl Reviewer {
         db: PathBuf,
         app_home: Option<String>,
         bridge: Bridge,
-        slot: Arc<Mutex<()>>,
+        slots: Arc<Slots>,
     ) -> Self {
         Self {
             db,
             app_home: app_home.map(PathBuf::from),
             bridge,
-            slot,
+            slots,
         }
     }
 
@@ -87,7 +94,7 @@ impl Reviewer {
         let Some(home) = &self.app_home else {
             return Ok(0);
         };
-        let Ok(_slot) = self.slot.try_lock() else {
+        let Ok(_slot) = self.slots.memory.try_lock() else {
             return Ok(0);
         };
         if !enabled(home) {
@@ -339,8 +346,8 @@ async fn run(mut command: Command, timeout: Duration) -> Result<String> {
 
 #[derive(Debug, PartialEq)]
 pub(super) struct Line {
-    user: bool,
-    text: String,
+    pub(super) user: bool,
+    pub(super) text: String,
 }
 
 /// Said or done by the chat's own agent or its owner, not by another agent.

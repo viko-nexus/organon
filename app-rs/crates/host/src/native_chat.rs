@@ -58,7 +58,7 @@ pub(crate) struct NativeChat {
     /// What the sidebar shows in each terminal. `None` without a host-service to tell.
     terminals: Option<crate::chat_report::Terminals>,
     /// Held while a memory review runs, of any chat.
-    reviewing: Arc<Mutex<()>>,
+    reviewing: Arc<crate::memory::review::Slots>,
     creates: Mutex<()>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
     resumes: Mutex<()>,
@@ -1309,8 +1309,8 @@ impl NativeChat {
     }
 
     fn reviewer(&self, bridge: crate::bridge::Bridge) -> crate::memory::review::Reviewer {
-        let slot = self.reviewing.clone();
-        crate::memory::review::Reviewer::new(self.db.clone(), self.app_home.clone(), bridge, slot)
+        let slots = self.reviewing.clone();
+        crate::memory::review::Reviewer::new(self.db.clone(), self.app_home.clone(), bridge, slots)
     }
 
     /// The owner's yes to a skill that a review offered in the notice `item`. Returns the notice's
@@ -1330,11 +1330,13 @@ impl NativeChat {
         };
         if !told {
             let id = id.to_owned();
-            write(self.db.clone(), move |j| {
+            let noted = write(self.db.clone(), move |j| {
                 let session = j.session(&id)?.context("Native session not found")?;
                 j.note_review(&session, &turn, now(), &item)
-            })
-            .await?;
+            });
+            if let Err(error) = noted.await {
+                eprintln!("[review] the notice of a saved skill could not be written: {error:#}");
+            }
         }
         Ok(skill)
     }

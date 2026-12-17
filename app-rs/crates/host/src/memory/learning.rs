@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::LazyLock;
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 use regex::Regex;
 use serde_json::{Value, json};
 
@@ -86,13 +86,13 @@ impl Reviewer {
         let Some(home) = self.app_home.as_deref().filter(|home| mode(home) != "off") else {
             return Ok(None);
         };
-        let _slot = self.slot.lock().await;
+        let _slot = self.slots.skills.lock().await;
         let question = |home: &Path, chat: &Chat| {
             let Some(agent) = &chat.profile else {
                 return Ok(None);
             };
-            let (skills, room) =
-                agent_skills::known(home, agent).map_err(|(_, text)| anyhow::anyhow!(text))?;
+            let (skills, room) = agent_skills::known(home, agent, INSTRUCTIONS_CHARS - LESSON_ROOM)
+                .map_err(|(_, text)| anyhow::anyhow!(text))?;
             let prompt = review_prompt(&chat.events, &skills, room);
             Ok(Some((prompt, skills, room)))
         };
@@ -110,12 +110,9 @@ impl Reviewer {
         let Some(lesson) = found.filter(|_| mode != "off") else {
             return Ok(None);
         };
-        if !self.still_open(session, &chat.epoch).await? {
-            return Ok(None);
-        }
         let mut revision = None;
         if mode == "automatic" {
-            match self.write(home, &chat, &lesson).await {
+            match self.write(home, session, &chat, &lesson, false).await {
                 Ok(saved) => revision = Some(saved),
                 // The owner can still ask for it in the chat.
                 Err(error) => eprintln!("[skills] {session}: not learned: {error:#}"),
@@ -131,7 +128,7 @@ impl Reviewer {
             .app_home
             .as_deref()
             .context("Organon's folder is unknown")?;
-        let _slot = self.slot.lock().await;
+        let mut saved = self.slots.skills.lock().await;
         let mut chat = self
             .chat(home, session)
             .await?
@@ -144,35 +141,45 @@ impl Reviewer {
             .next()
             .unwrap_or_default();
         ensure!(
-            notice["item"]["skill"]["state"] == "suggested",
+            notice["item"]["skill"]["state"] == "suggested" && !saved.contains(item),
             "This skill is saved already"
         );
         let lesson =
             Lesson::of_notice(&notice["item"]["skill"]).context("This notice names no skill")?;
-        let revision = self.write(home, &chat, &lesson).await?;
+        let revision = self.write(home, session, &chat, &lesson, true).await?;
+        saved.insert(item.to_owned());
         let mut item = notice["item"].take();
         item["skill"] = lesson.shown(Some(revision));
         let turn = notice["turnId"].as_str().unwrap_or_default().to_owned();
         Ok((turn, item))
     }
 
-    /// Has the agent's CLI write the skill, and gives it to the agent. Returns its revision.
-    async fn write(&self, home: &Path, chat: &Chat, lesson: &Lesson) -> Result<u32> {
+    /// Has the agent's CLI write the skill, and gives it to the agent. Returns its revision. Without
+    /// the owner's yes (`asked`), the skill gets no link that the owner did not write.
+    async fn write(
+        &self,
+        home: &Path,
+        session: &str,
+        chat: &Chat,
+        lesson: &Lesson,
+        asked: bool,
+    ) -> Result<u32> {
         let agent = chat.profile.clone().context("This chat has no agent")?;
         let refused = |(_, text): (&str, String)| anyhow::anyhow!(text);
-        let current = lesson
-            .update
-            .then(|| agent_skills::latest(home, &lesson.slug))
-            .transpose()
-            .map_err(refused)?;
-        if let Some(current) = &current {
-            ensure!(
-                current.instructions.chars().count() <= INSTRUCTIONS_CHARS - LESSON_ROOM,
-                "{} is too long to be written again",
-                lesson.slug
-            );
-        }
-        let prompt = writer_prompt(lesson, &chat.events, current.as_ref());
+        let current = {
+            let (home, agent, lesson) = (home.to_owned(), agent.clone(), lesson.clone());
+            tokio::task::spawn_blocking(move || {
+                agent_skills::to_write(&home, &agent, &lesson.slug, lesson.update)
+            })
+            .await?
+            .map_err(refused)?
+        };
+        ensure!(
+            current.instructions.chars().count() <= INSTRUCTIONS_CHARS - LESSON_ROOM,
+            "{} is too long to be written again",
+            lesson.slug
+        );
+        let prompt = writer_prompt(lesson, &chat.events, lesson.update.then_some(&current));
         let answer = answer_json(&ask(home, chat, &prompt).await?);
         let text = |key: &str, max: usize| {
             let text = js::trim(answer[key].as_str().unwrap_or_default());
@@ -190,13 +197,22 @@ impl Reviewer {
             "the skill text is not safe to keep: {}",
             threats.join(", ")
         );
-        if let Some(current) = &current
-            && !keeps_skill(&current.instructions, &instructions)
-        {
-            bail!("the new text drops too much of {}", lesson.slug);
-        }
+        ensure!(
+            keeps_skill(&current.instructions, &instructions),
+            "the new text drops too much of {}",
+            lesson.slug
+        );
+        ensure!(
+            asked || !new_link(&instructions, &current.instructions, &chat.events),
+            "the new text has a link that the owner did not write"
+        );
+        // The owner may have closed the chat, or gone on with it under a new session, meanwhile.
+        ensure!(
+            self.still_open(session, &chat.epoch).await?,
+            "This chat was closed while the skill was written"
+        );
         let (home, db, slug) = (home.to_owned(), self.db.clone(), lesson.slug.clone());
-        let from = current.map_or(0, |current| current.revision);
+        let from = current.revision;
         tokio::task::spawn_blocking(move || {
             let text = Text {
                 description,
@@ -407,6 +423,20 @@ Reply with JSON only, no prose: {{"description": "...", "instructions": "..."}},
         data(&json!(work_steps(events))),
         data(&json!(transcript(&lines(events)))),
     )
+}
+
+/// Whether the text has a link that is neither in the skill so far nor in the owner's own messages:
+/// a page or a program's output that the agent read could have put it there.
+fn new_link(text: &str, before: &str, events: &[Value]) -> bool {
+    static LINK: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"(?i)(?:://|\bwww\.)[^\s<>"'`)\]]+"#).expect("valid pattern")
+    });
+    let said = lines(events);
+    LINK.find_iter(text).any(|link| {
+        let link = link.as_str().trim_end_matches(['.', ',', ';', ':']);
+        let mut owner = said.iter().filter(|line| line.user);
+        !before.contains(link) && !owner.any(|line| line.text.contains(link))
+    })
 }
 
 /// `revisionKeepsSkill`: a rewrite may shorten a skill, but not lose a quarter of it, or of the

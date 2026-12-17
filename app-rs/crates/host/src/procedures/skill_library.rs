@@ -61,7 +61,7 @@ impl Library {
         })
     }
 
-    fn list(&self) -> R<Value> {
+    pub(super) fn list(&self) -> R<Value> {
         let entries = match std::fs::read_dir(&self.0) {
             Ok(entries) => entries,
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(json!({"skills": []})),

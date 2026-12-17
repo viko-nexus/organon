@@ -2158,3 +2158,19 @@ It no longer holds back the removal of `chat-v3`, with one condition: it [looks 
 in `chat-runtime` today. The PR that removes `chat-v3` makes that lookup ask the Rust host.
 
 Evidence: the owner in chat on 2026-12-17 ("setuju, pindahkan panes.newTab ke fase 13").
+
+## D-109 · 2026-12-17 · Agents learn skills when the owner lets them
+
+A chat that went through a correction or a hard fix can leave its lesson in a skill of its agent. The
+prompts come from OpenBot (D-92). How it works here:
+
+- **One setting, three choices**, in Settings › General below the memory switch: Automatic, Ask first
+  and Off. It starts **Off**, as the memory review did (D-101), since it spends the chat's own quota.
+- **Its own question.** OpenBot asks for memory and skills in one prompt. Here the skill question runs
+  after the memory review, so that review stays unchanged and either can be on without the other. The
+  price is one more small run per ten prompts, and one more when a skill is written.
+- **Ask first is a button in the chat**, beside the lesson it is about, not a list in Settings.
+- **Nothing is lost.** Each save is a new revision in the skill library. A skill the owner turned off,
+  changed by hand or set back to an older version is not touched.
+
+Evidence: the owner in chat on 2026-12-17 ("lanjut langkah 11 skill learning + PR") and PR_LINK.
