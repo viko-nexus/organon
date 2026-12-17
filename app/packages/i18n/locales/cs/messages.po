@@ -2594,6 +2594,12 @@ msgstr "Chat s agentem"
 msgid "Chats"
 msgstr "Chaty"
 
+msgid "Chats spread over the accounts with the most usage left. A chat changes accounts only when another account has much more room."
+msgstr "Chaty se rozloží mezi účty s největším zbývajícím využitím. Chat změní účet jen tehdy, když má jiný účet mnohem více místa."
+
+msgid "Chats use one account until it nears a usage limit, then the account whose limit resets first."
+msgstr "Chaty používají jeden účet, dokud se nepřiblíží limitu využití, a pak účet, jehož limit se obnoví nejdříve."
+
 msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
 msgstr "Chaty bez aktivity déle než tuto dobu se z tohoto Macu jednou denně smažou. Běžící chaty zůstanou."
 
@@ -5676,6 +5682,9 @@ msgstr "Změněné soubory"
 msgid "Files missing"
 msgstr "Chybí soubory"
 
+msgid "Fill first"
+msgstr "Nejdřív vyčerpat"
+
 msgid "Filter"
 msgstr "Filtr"
 
@@ -6600,6 +6609,9 @@ msgstr "Ve frontě slučování"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Ve frontě slučování. GitHub ho sloučí, až přijde na řadu."
 
+msgid "In use"
+msgstr "Používá se"
+
 msgid "In your next chat"
 msgstr "V příštím chatu"
 
@@ -7020,6 +7032,9 @@ msgstr "Opustit organizaci?"
 
 msgid "Leave organization..."
 msgstr "Opustit organizaci..."
+
+msgid "Leave out of pool"
+msgstr "Vynechat ze sdílení"
 
 msgid "Leave plan mode"
 msgstr "Ukončit režim plánování"
@@ -8610,6 +8625,9 @@ msgstr "Nenalezeno"
 msgid "Not granted"
 msgstr "Nepovoleno"
 
+msgid "Not in pool"
+msgstr "Nesdílený"
+
 msgid "Not included"
 msgstr "Není zahrnuto"
 
@@ -9767,6 +9785,9 @@ msgstr "Plugin {plugin} není nainstalován"
 msgid "Plugins"
 msgstr "Pluginy"
 
+msgid "Pool accounts"
+msgstr "Sdílet účty"
+
 msgid "Port"
 msgstr "Port"
 
@@ -10097,6 +10118,9 @@ msgstr "Nový push"
 
 msgid "Pushing..."
 msgstr "Pushování…"
+
+msgid "Put back in pool"
+msgstr "Vrátit do sdílení"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Naplánujte opakující se práci podle rozvrhu nebo události. Agenti běží sami a výsledek skončí v pracovním prostoru, kde ho zkontrolujete."
@@ -12327,6 +12351,9 @@ msgstr "Rozdělené zobrazení"
 msgid "Split with New Browser"
 msgstr "Rozdělit s novým prohlížečem"
 
+msgid "Spread"
+msgstr "Rozložit"
+
 msgid "Squash and merge"
 msgstr "Squash a sloučit"
 
@@ -12879,6 +12906,9 @@ msgstr "Typografie terminálu"
 
 msgid "Terminals aren't responding"
 msgstr "Terminály neodpovídají"
+
+msgid "Terminals keep using the default account."
+msgstr "Terminály dál používají výchozí účet."
 
 msgid "Terminals restarted"
 msgstr "Terminály restartovány"
@@ -14209,6 +14239,9 @@ msgstr "Používat {defaultName}"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Použijte cestu relativní k pracovnímu prostoru nebo absolutní složku."
+
+msgid "Use accounts"
+msgstr "Použití účtů"
 
 msgid "Use another port"
 msgstr "Použít jiný port"

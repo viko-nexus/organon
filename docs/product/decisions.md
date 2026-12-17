@@ -2174,3 +2174,23 @@ prompts come from OpenBot (D-92). How it works here:
   changed by hand or set back to an older version is not touched.
 
 Evidence: the owner in chat on 2026-12-17 ("lanjut langkah 11 skill learning + PR") and [#381](https://github.com/viko-nexus/organon/pull/381).
+
+## D-110 · 2026-12-17 · Chats can share the accounts of a provider
+
+With two or more accounts of one provider, chats can use them as one pool. The rules are OpenBot's
+([provider-account-pool.ts](https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/src/backend/agent/provider-account-pool.ts), D-92):
+Fill first empties one account before the next, Spread keeps them level.
+
+- **It starts Off.** A move costs the provider's prompt cache, and which account pays is the owner's
+  choice. Without a pool nothing changes: a new chat uses the default account.
+- **A picked account wins.** A chat whose account was chosen by hand is not moved by the pool, only by a
+  limit or an error. The same holds for an agent whose configuration fixes its account.
+- **At a limit the pool comes before the backup models**, because the same model on another account is
+  closer to what the owner asked for than another model. It also applies to an agent without backups
+  or one that asks first: turning the pool on is the yes.
+- **Usage reads back off only after a refusal** (429 or 5xx), per account. A lost network is tried again
+  at once, so that the page recovers when the laptop wakes.
+- **Terminals stay on the default account**: Organon does not start each of their prompts, so it cannot
+  move them between two.
+
+Evidence: the owner in chat on 2026-12-17 ("lanjut langkah 12 kumpulan akun + PR") and [#383](https://github.com/viko-nexus/organon/pull/383).

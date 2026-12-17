@@ -36,12 +36,15 @@ mod branch;
 mod gateway;
 mod import;
 mod moves;
+mod pools;
 mod start_option;
 mod stopped;
 
 use background::Background;
 pub(crate) use moves::{Leaving, at_limit, newest};
 use moves::{Mover, Why};
+use pools::Accounts;
+pub(crate) use pools::Pool;
 use start_option::start_option_id;
 pub(crate) use stopped::{CutOff, offered, reopening};
 
@@ -70,8 +73,8 @@ pub(crate) struct NativeChat {
     unwatched: Mutex<HashMap<String, i64>>,
     /// Chats that leave their provider, for `move_chats`.
     moves: mpsc::UnboundedSender<Leaving>,
-    /// Provider keys no chat moves to, and until when.
-    holds: std::sync::Mutex<HashMap<String, i64>>,
+    /// The logins chats run on, and the pools that share them.
+    accounts: Arc<Accounts>,
 }
 
 #[derive(Clone)]
@@ -900,6 +903,8 @@ pub(crate) struct Start {
     /// This chat's own login: a profile folder, or empty for the system login. Without one it runs
     /// on the default login.
     pub(crate) account: Option<String>,
+    /// The person put the chat on its login, so its pool leaves it there.
+    pub(crate) pinned: bool,
     /// Carried over as `Prompts` keeps them.
     pub(crate) home: Option<Value>,
     pub(crate) tried: Vec<String>,
@@ -1001,6 +1006,7 @@ impl Start {
                 Some(resume) => Some(Resume::parse(resume)?),
             },
             account: None,
+            pinned: false,
             home: None,
             tried: Vec::new(),
             keep_replay: false,
@@ -1044,6 +1050,7 @@ struct Connected<'a> {
     login: Option<String>,
     account: Option<(&'static str, String, bool)>,
     key: String,
+    own_login: bool,
     api_key: bool,
 }
 
@@ -1067,6 +1074,9 @@ pub(crate) struct Launched {
     /// The provider and login it runs on, as the backup orders name it (`claude:<folder>`), or a
     /// custom provider's configuration.
     key: String,
+    /// Another login of the provider can take it: none is fixed by its configuration.
+    own_login: bool,
+    pinned: bool,
     home: Option<Value>,
     tried: Vec<String>,
     pub(crate) harness: String,
@@ -1089,6 +1099,7 @@ impl NativeChat {
         bridge: Option<crate::bridge::Bridge>,
     ) -> (Self, mpsc::UnboundedReceiver<Leaving>) {
         let (moves, leaving) = mpsc::unbounded_channel();
+        let accounts = Accounts::new(bridge.clone(), app_home.as_deref());
         let native = Self {
             db,
             agents,
@@ -1105,7 +1116,7 @@ impl NativeChat {
             continued: Arc::default(),
             unwatched: Mutex::default(),
             moves,
-            holds: std::sync::Mutex::default(),
+            accounts,
         };
         (native, leaving)
     }
@@ -1239,7 +1250,7 @@ impl NativeChat {
         Ok(Some(chat))
     }
 
-    async fn create_once(&self, command_id: String, start: Start) -> Result<Option<Value>> {
+    async fn create_once(&self, command_id: String, mut start: Start) -> Result<Option<Value>> {
         let serial = self.creates.lock().await;
         let lookup = command_id.clone();
         match write(self.db.clone(), move |journal| {
@@ -1277,7 +1288,10 @@ impl NativeChat {
         }
         let launched = match self.check_room(MAX_SESSIONS).await {
             Ok(()) if self.leaves_to_node(&start).await => Err(anyhow!("Node runs this gateway")),
-            Ok(()) => self.launch(&start, false).await,
+            Ok(()) => {
+                start.account = self.pool_login(&start).await;
+                self.launch(&start, false).await
+            }
             Err(full) => Err(full),
         };
         let Ok((acp, agent_id, launched)) = launched else {
@@ -1306,6 +1320,45 @@ impl NativeChat {
             )
             .await,
         ))
+    }
+
+    /// The login its provider's pool gives a new chat, unless its configuration names one.
+    async fn pool_login(&self, start: &Start) -> Option<String> {
+        let preset = preset(&start.harness)?;
+        if !self.accounts.pools(preset) {
+            return None;
+        }
+        if let Some(config) = start.agent_config_id.clone() {
+            let db = self.db.clone();
+            let config = tokio::task::spawn_blocking(move || {
+                let host = crate::db::open_read_only(&db).ok()?;
+                agent_configs::chat_env(&host, &config, preset).ok()
+            });
+            let config = config.await.ok()??;
+            let names_one = [
+                "CLAUDE_CONFIG_DIR",
+                "CODEX_HOME",
+                "ANTHROPIC_API_KEY",
+                "ANTHROPIC_AUTH_TOKEN",
+                "OPENAI_API_KEY",
+            ];
+            if config.gateway.is_some() || names_one.iter().any(|k| config.env.contains_key(*k)) {
+                return None;
+            }
+        }
+        self.accounts.for_new_chat(preset).await
+    }
+
+    /// `accountPools.get`.
+    pub(crate) async fn pools(&self) -> Value {
+        let runs = |provider: &str| self.serves(&json!(format!("{provider}-acp")), false);
+        self.accounts.shown(runs).await
+    }
+
+    pub(crate) async fn set_pool(&self, provider: String, pool: Pool) -> Result<Value> {
+        let accounts = self.accounts.clone();
+        tokio::task::spawn_blocking(move || accounts.save(&provider, &pool)).await??;
+        Ok(self.pools().await)
     }
 
     fn reviewer(&self, bridge: crate::bridge::Bridge) -> crate::memory::review::Reviewer {
@@ -1362,7 +1415,12 @@ impl NativeChat {
             commands: commands.clone(),
             session: session.id.clone(),
             key: launched.key,
+            own_login: launched.own_login,
+            pinned: launched.pinned,
+            accounts: self.accounts.clone(),
         };
+        self.accounts.sits(&session.id, &mover.key);
+        let (accounts, sitting) = (self.accounts.clone(), session.id.clone());
         let (events, seen) = broadcast::channel(128);
         let checkpoints = Checkpoints::new(
             self.db.clone(),
@@ -1423,6 +1481,7 @@ impl NativeChat {
         );
         tokio::spawn(async move {
             chat.await;
+            accounts.leaves(&sitting);
             let _ = ended.send(());
         });
         if let Some(report) = report {
@@ -1590,6 +1649,7 @@ impl NativeChat {
             .or_else(|| state["modeId"].as_str().map(str::to_owned));
         start.model = start.model.or_else(|| picked("model"));
         start.effort = start.effort.or_else(|| picked("thought_level"));
+        start.pinned = resume.default_account || state["pinned"] == true;
         if !resume.default_account {
             start.account = state["account"].as_str().map(str::to_owned);
             start.home = state.get("home").cloned();
@@ -1877,6 +1937,9 @@ impl NativeChat {
         }
         let silent = config.gateway.as_deref() == Some(agent_configs::NINE_ROUTER)
             && !overlay.contains_key("CLAUDE_MODEL_CONFIG");
+        let own_folder = ["CLAUDE_CONFIG_DIR", "CODEX_HOME"]
+            .iter()
+            .any(|k| overlay.contains_key(*k));
         let env = set_launch_env(&mut cmd, base, &paths, overlay);
         let login = profile.login.map(|(command, folder)| {
             // Claude Code keys its login on the literal folder, so the launch's own goes with it.
@@ -1908,6 +1971,7 @@ impl NativeChat {
             }
             _ => profile.preset.to_owned(),
         };
+        let own_login = !on_gateway && !own_folder && key.contains(':');
         if agent.translator.is_some() {
             cmd.env("ELECTRON_RUN_AS_NODE", "1")
                 .envs(profile.adapter_env.iter().copied());
@@ -1959,6 +2023,7 @@ impl NativeChat {
             login,
             account,
             key,
+            own_login,
             api_key: api_key.is_some(),
         })
     }
@@ -1986,6 +2051,7 @@ impl NativeChat {
             login,
             account,
             key,
+            own_login,
             api_key,
         } = self.connect(start).await?;
         let context = profile.context;
@@ -2143,7 +2209,12 @@ impl NativeChat {
         }
         // The desktop offers steer, edit and remove on queued prompts only with this.
         session["queueControls"] = json!(true);
-        session["account"] = json!(start.account);
+        // The login the person picked was the default one then, and a pool keeps to it.
+        let picked = (start.pinned && own_login && self.accounts.pools(profile.preset))
+            .then(|| moves::login_of(&key))
+            .flatten();
+        session["account"] = json!(start.account.clone().or(picked));
+        session["pinned"] = json!(start.pinned);
         session["home"] = json!(start.home);
         // For a resume that comes without the pane.
         session["terminalId"] = json!(start.terminal_id);
@@ -2166,6 +2237,8 @@ impl NativeChat {
                     at_message: profile.fork_at_message,
                 }),
             key,
+            own_login,
+            pinned: start.pinned,
             home: start.home.clone(),
             tried: start.tried.clone(),
             harness: agent.harness.clone(),
@@ -3093,6 +3166,13 @@ async fn run(
                     // The provider this chat left may take it again, so this prompt goes there.
                     if prompts.goes_back(now()) && background.idle() {
                         prompts.moving = mover.leave(Why::Back, &prompts);
+                    } else if !prompts.moving
+                        && prompts.limit.is_none()
+                        && prompts.queue.is_empty()
+                        && background.idle()
+                        && mover.pool_moves()
+                    {
+                        prompts.moving = mover.leave(Why::Pool, &prompts);
                     }
                     // A paused queue keeps later prompts behind the ones already waiting.
                     if !prompts.queue.is_empty() || prompts.limit.is_some() || prompts.moving {

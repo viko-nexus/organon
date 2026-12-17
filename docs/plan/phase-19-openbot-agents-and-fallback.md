@@ -1,6 +1,6 @@
 # Phase 19 · Agents and provider fallback the OpenBot way
 
-**Status: approved 2026-12-12 ([D-91](../product/decisions.md#d-91--2026-12-12--agents-and-fallback-follow-openbot-in-the-rust-host)). Parts A and B are done: agents, their settings, and the fallback, which runs in the Rust host since [phase 20](phase-20-rust-agent-runtime.md#how). Open: part C, skills (steps 9 to 11), and account pools (step 12).**
+**Status: approved 2026-12-12 ([D-91](../product/decisions.md#d-91--2026-12-12--agents-and-fallback-follow-openbot-in-the-rust-host)). Parts A and B are done: agents, their settings, and the fallback, which runs in the Rust host since [phase 20](phase-20-rust-agent-runtime.md#how). Part C, skills, and account pools (step 12) are done in the chats that Rust runs. Open: Antigravity and Codex chats get skills and pools when phase 20 puts them on the switch.**
 The owner asked on 2026-12-12 to study how [OpenBot](https://github.com/nightly-labs/openbot) sets
 up and uses providers and agents (title, description, instructions, skills, memory, provider,
 fallback), and to adopt it in Organon. Where the two conflict, OpenBot is the reference.
@@ -333,7 +333,34 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
       Rollback bundle: `~/.organon/install-381/Organon-prev.app` (#380).
 
 ### D. Later
-12. [ ] Account pools (Fill first / Spread) and usage-read pacing.
+12. [x] Account pools (Fill first / Spread) and usage-read pacing, 2026-12-17 ([#383](https://github.com/viko-nexus/organon/pull/383),
+    [D-110](../product/decisions.md#d-110--2026-12-17--chats-can-share-the-accounts-of-a-provider)).
+    - The control is on the provider's page (Settings › Providers › Claude), above its accounts, when
+      it has two or more of them:
+      **Pool accounts**, then Fill first or Spread. It starts Off. An account's menu leaves it out of
+      the pool or puts it back, and a badge shows which accounts chats use now.
+    - Fill first uses one account until it is nearly spent (85% of a 5-hour limit, 95% of a weekly
+      one), then the account whose limit resets first. Spread gives a chat the account with the most
+      room left per chat, and moves it only when another has a quarter more.
+    - A chat changes account before a prompt, never during one, and keeps its conversation. At a usage
+      limit or a provider error the pool's other accounts come first, then the agent's backup models.
+    - A chat whose account the owner picked by hand stays on it until a limit or an error.
+    - The setting is kept in `~/.organon/account-pools.json` by the Rust host (`accountPools.get`, `set`).
+    - Usage reads: after a refusal (429 or 5xx) the next read of that account waits 5 minutes, then
+      twice as long each time, up to an hour. Refresh does not skip the wait.
+    - A pool that is turned off keeps its choices for the next time.
+    - Limits: only chats that the Rust host runs, so today Claude; Codex follows when it is on the
+      switch. Antigravity has no pool, as in OpenBot. Terminals, memory reviews and skill learning keep
+      the default account. Each move loses the provider's prompt cache. A limit of one model holds the
+      whole account until its reset. Which accounts are held is forgotten on a restart.
+    - Different from OpenBot: an account that is all spent is never picked; two folders of one account
+      count as one; and when all are nearly full a chat stays unless another has 5% more left.
+    - Checked: host tests with a stand-in agent and two logins, and clicking through a dev app with
+      three stand-in logins (on, Spread, leave out, put back, off and on again). Not checked: real
+      accounts near a limit, which costs quota.
+    - One independent review found nine problems, the worst a chat that could change accounts in a
+      circle when the pool's choice was gone. All nine are fixed.
+    - [ ] Installed, with the setting looked at in the installed app.
 13. [x] **Moved, not started** (2026-12-12): Delegation is tracked in [phase 21](phase-21-team-chat.md), team chat (D-97).
 
 Not planned: a per-agent memory layer (D-91 item 4); OpenBot's marketplace service.

@@ -4,6 +4,7 @@
 //! it does not validate itself, or a case it does not cover, so the original's own answer,
 //! errors included, is what the client gets.
 
+mod account_pools;
 pub(crate) mod agent_configs;
 pub(crate) mod agent_profiles;
 pub(crate) mod agent_skills;
@@ -40,6 +41,8 @@ mod tag_folders;
 mod workspace;
 mod workspace_creation;
 mod workspace_update;
+
+pub(crate) use pull_request_rows::iso_millis;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -309,7 +312,8 @@ pub async fn settle(procedure: &Procedure, ctx: Ctx, call: Call, caller: Caller)
 pub fn is_mutation(path: &str) -> bool {
     matches!(
         path,
-        "agentProfiles.create"
+        "accountPools.set"
+            | "agentProfiles.create"
             | "sessions.resume"
             | "providers.saveKey"
             | "providers.deleteKey"
@@ -731,6 +735,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_skills::remove(ctx, call)),
+        }),
+        "accountPools.get" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, caller| Box::pin(account_pools::get(call, caller)),
+        }),
+        "accountPools.set" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, caller| Box::pin(account_pools::set(call, caller)),
         }),
         "skillLearning.get" if ctx.app_home().is_some() => Some(Procedure {
             protected: true,

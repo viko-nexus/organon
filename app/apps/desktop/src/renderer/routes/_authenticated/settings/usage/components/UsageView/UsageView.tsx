@@ -34,10 +34,12 @@ import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
+import { type AccountPool, useAccountPool } from "../../hooks/useAccountPool";
 import { useRemoveUsageAccount } from "../../hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "../../hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "../../hooks/useSetDefaultUsageAccount";
 import { NineRouterUsageSection } from "../NineRouterUsageSection";
+import { AccountPoolSetting } from "./components/AccountPoolSetting";
 import type { SwitchSignInTarget } from "./components/AddAccountDialog";
 import { AddAccountDialog } from "./components/AddAccountDialog";
 import { RemoveAccountDialog } from "./components/RemoveAccountDialog";
@@ -184,6 +186,8 @@ function AccountCard({
 	isSwitching,
 	selectable,
 	hideEmails,
+	pool,
+	onPoolChange,
 }: {
 	account: UsageAccount;
 	onMakeDefault: (() => void) | null;
@@ -196,9 +200,14 @@ function AccountCard({
 	selectable: boolean;
 	/** Replaces account emails so screenshots do not retain identifying pixels. */
 	hideEmails: boolean;
+	/** The pool this account can be in; null when its provider has none. */
+	pool: AccountPool | null;
+	onPoolChange: (pool: AccountPool) => void;
 }) {
 	const { t } = useLingui();
 	const actions = accountActions(account);
+	const folder = account.selection ?? "";
+	const leftOut = pool?.leftOut.includes(folder) ?? false;
 	const credits = creditsLine(account);
 	const { copyToClipboard, copied } = useCopyToClipboard();
 	const expiredCommand =
@@ -272,6 +281,11 @@ function AccountCard({
 						)}
 					</span>
 				)}
+				{pool && (leftOut || pool.inUse === folder) && (
+					<span className="shrink-0 rounded bg-muted px-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+						{leftOut ? <Trans>Not in pool</Trans> : <Trans>In use</Trans>}
+					</span>
+				)}
 				<span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
 					{/* Source label always shows — it is the only thing that tells two
 					    profiles of the same account apart. */}
@@ -298,6 +312,25 @@ function AccountCard({
 						>
 							<Trans>Switch sign-in…</Trans>
 						</AccountMenuItem>
+						{pool && (
+							<DropdownMenuItem
+								disabled={isSwitching}
+								onClick={() =>
+									onPoolChange({
+										...pool,
+										leftOut: leftOut
+											? pool.leftOut.filter((left) => left !== folder)
+											: [...pool.leftOut, folder],
+									})
+								}
+							>
+								{leftOut ? (
+									<Trans>Put back in pool</Trans>
+								) : (
+									<Trans>Leave out of pool</Trans>
+								)}
+							</DropdownMenuItem>
+						)}
 						<AccountMenuItem
 							action={actions.remove}
 							agent={account.agent}
@@ -449,6 +482,11 @@ export function UsageView({
 	const quotaQuery = useHostUsageQuota(hostUrl);
 	const setDefault = useSetDefaultUsageAccount(hostUrl);
 	const removeAccount = useRemoveUsageAccount(hostUrl);
+	const { poolOf, save: savePool } = useAccountPool(hostUrl);
+	const changePool = (pool: AccountPool) =>
+		savePool.mutate(pool, {
+			onError: (error) => toast.error(errorMessage(error)),
+		});
 	const isDark = useIsDarkTheme();
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [hideEmails, setHideEmails] = useState(false);
@@ -636,6 +674,10 @@ export function UsageView({
 						(account) => account.agent === agent,
 					);
 					const icon = getPresetIcon(agent, isDark);
+					const pool = poolOf(agent);
+					const planAccounts = agentAccounts.filter(
+						(account) => account.credentialKind === "subscription",
+					);
 					return (
 						<section key={agent} className="flex flex-col gap-1.5">
 							<div className="flex items-center gap-1.5">
@@ -651,6 +693,13 @@ export function UsageView({
 									}}
 								/>
 							</div>
+							{pool && (pool.enabled || planAccounts.length > 1) && (
+								<AccountPoolSetting
+									pool={pool}
+									isSaving={savePool.isPending}
+									onChange={changePool}
+								/>
+							)}
 							{quotaQuery.isPending ? (
 								<div className="flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-2 text-[11px] text-muted-foreground">
 									<LuRefreshCw className="size-3 animate-spin" />
@@ -691,11 +740,18 @@ export function UsageView({
 												}
 												onSwitchSignIn={() => openSwitchSignIn(account)}
 												onRemove={() => setRemoveTarget(account)}
-												isSwitching={setDefault.isPending}
+												isSwitching={setDefault.isPending || savePool.isPending}
 												selectable={
 													isManagedAgent(agent) && agentAccounts.length > 1
 												}
 												hideEmails={hideEmails}
+												pool={
+													pool?.enabled &&
+													account.credentialKind === "subscription"
+														? pool
+														: null
+												}
+												onPoolChange={changePool}
 											/>
 										</div>
 									))}

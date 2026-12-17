@@ -20,6 +20,7 @@ import {
 	readKeychainSecrets,
 } from "./profiles";
 import { readClaudeQuotaIdentity } from "./read-claude-quota-identity";
+import { createReadGate, isRefusal } from "./read-gate";
 import type {
 	UsageAccount,
 	UsageAccountStatus,
@@ -435,14 +436,22 @@ export interface ClaudeSubscriptionQuota {
 	extraUsage: UsageAccount["extraUsage"];
 }
 
+const spaced = createReadGate<ClaudeSubscriptionQuota>();
+
 /**
  * Reads the subscription quota behind a live Claude OAuth access token. The
  * OpenCode reader shares this: its Anthropic login is the same OAuth client,
  * so the same endpoint answers.
  */
-export async function fetchClaudeSubscriptionQuota(
+export function fetchClaudeSubscriptionQuota(
 	accessToken: string,
 ): Promise<ClaudeSubscriptionQuota> {
+	return spaced(accessToken, () => readClaudeQuota(accessToken));
+}
+
+async function readClaudeQuota(
+	accessToken: string,
+): Promise<{ answer: ClaudeSubscriptionQuota; refused: boolean }> {
 	try {
 		const [usageResponse, apiEmail] = await Promise.all([
 			fetch(CLAUDE_USAGE_URL, {
@@ -457,20 +466,26 @@ export async function fetchClaudeSubscriptionQuota(
 
 		if (usageResponse.status === 401 || usageResponse.status === 403) {
 			return {
-				email: apiEmail,
-				status: "token_expired",
-				statusDetail: EXPIRED_TOKEN_DETAIL,
-				windows: [],
-				extraUsage: null,
+				answer: {
+					email: apiEmail,
+					status: "token_expired",
+					statusDetail: EXPIRED_TOKEN_DETAIL,
+					windows: [],
+					extraUsage: null,
+				},
+				refused: false,
 			};
 		}
 		if (!usageResponse.ok) {
 			return {
-				email: apiEmail,
-				status: "unavailable",
-				statusDetail: `Usage endpoint returned ${usageResponse.status}.`,
-				windows: [],
-				extraUsage: null,
+				answer: {
+					email: apiEmail,
+					status: "unavailable",
+					statusDetail: `Usage endpoint returned ${usageResponse.status}.`,
+					windows: [],
+					extraUsage: null,
+				},
+				refused: isRefusal(usageResponse.status),
 			};
 		}
 
@@ -487,30 +502,39 @@ export async function fetchClaudeSubscriptionQuota(
 
 		if (windows.length === 0) {
 			return {
-				email: apiEmail,
-				status: "unavailable",
-				statusDetail:
-					"No quota data returned (org-managed and education plans do not expose limits).",
-				windows: [],
-				extraUsage,
+				answer: {
+					email: apiEmail,
+					status: "unavailable",
+					statusDetail:
+						"No quota data returned (org-managed and education plans do not expose limits).",
+					windows: [],
+					extraUsage,
+				},
+				refused: false,
 			};
 		}
 
 		return {
-			email: apiEmail,
-			status: "ok",
-			statusDetail: null,
-			windows,
-			extraUsage,
+			answer: {
+				email: apiEmail,
+				status: "ok",
+				statusDetail: null,
+				windows,
+				extraUsage,
+			},
+			refused: false,
 		};
 	} catch (error) {
 		return {
-			email: null,
-			status: "unavailable",
-			statusDetail:
-				error instanceof Error ? error.message : "Failed to fetch usage.",
-			windows: [],
-			extraUsage: null,
+			answer: {
+				email: null,
+				status: "unavailable",
+				statusDetail:
+					error instanceof Error ? error.message : "Failed to fetch usage.",
+				windows: [],
+				extraUsage: null,
+			},
+			refused: false,
 		};
 	}
 }

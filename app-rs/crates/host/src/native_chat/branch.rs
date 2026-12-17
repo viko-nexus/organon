@@ -201,6 +201,7 @@ impl NativeChat {
             remember: false,
             resume: None,
             account: state["account"].as_str().map(str::to_owned),
+            pinned: state["pinned"] == true,
             home: state.get("home").cloned(),
             tried: Vec::new(),
             keep_replay: false,

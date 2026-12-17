@@ -74,7 +74,7 @@ fn query(numbers: &[i64]) -> String {
 
 /// `Date.parse` of the strict ISO form GitHub sends (`2026-01-02T03:04:05Z`, up to 3 fraction
 /// digits), in milliseconds; `None` for any other text, whose reading Rust does not copy.
-fn iso_millis(text: &str) -> Option<f64> {
+pub(crate) fn iso_millis(text: &str) -> Option<f64> {
     let b = text.as_bytes();
     let digits = |r: std::ops::Range<usize>| -> Option<i64> {
         let s = text.get(r)?;
