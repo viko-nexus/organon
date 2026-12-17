@@ -308,7 +308,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
 11. [x] Memory review and skill learning in the Rust host.
     - [x] Memory review moves to the Rust host (D-93), same behaviour as D-89: done 2026-12-17 for the
       chats Rust runs ([#365](https://github.com/viko-nexus/organon/pull/365)).
-    - [x] Skill learning (Automatic / Ask first / Off) with OpenBot's prompts, 2026-12-17 (PR_LINK,
+    - [x] Skill learning (Automatic / Ask first / Off) with OpenBot's prompts, 2026-12-17 ([#381](https://github.com/viko-nexus/organon/pull/381),
       [D-109](../product/decisions.md#d-109--2026-12-17--agents-learn-skills-when-the-owner-lets-them)).
       - The control is Settings › General, below the memory switch; it starts Off.
       - After the memory review of every tenth prompt, a second question looks for one lesson for a

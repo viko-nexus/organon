@@ -28,7 +28,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       is the groundwork for skills. The skill store is built ([#376](https://github.com/viko-nexus/organon/pull/376), installed 2026-12-17), and Claude finds an agent's skills; the
       skills dialog is installed ([#378](https://github.com/viko-nexus/organon/pull/378)). Skills can be created and
       keep every version ([#380](https://github.com/viko-nexus/organon/pull/380)). Agents can learn skills from
-      their chats (PR_LINK). Account pools remain).
+      their chats ([#381](https://github.com/viko-nexus/organon/pull/381)). Account pools remain).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
       (D-95). State on 2026-12-17; details and evidence are in the phase file.
       - Done: steps 1 and 2. Step 3 for Antigravity and OpenCode ([#317](https://github.com/viko-nexus/organon/pull/317) to

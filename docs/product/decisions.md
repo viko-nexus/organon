@@ -2173,4 +2173,4 @@ prompts come from OpenBot (D-92). How it works here:
 - **Nothing is lost.** Each save is a new revision in the skill library. A skill the owner turned off,
   changed by hand or set back to an older version is not touched.
 
-Evidence: the owner in chat on 2026-12-17 ("lanjut langkah 11 skill learning + PR") and PR_LINK.
+Evidence: the owner in chat on 2026-12-17 ("lanjut langkah 11 skill learning + PR") and [#381](https://github.com/viko-nexus/organon/pull/381).
