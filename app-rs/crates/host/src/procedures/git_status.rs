@@ -235,9 +235,7 @@ async fn renames(env: &Env, root: &str, untracked: &[String]) -> Option<Vec<Chan
         .tempdir()
         .ok()?;
     let copy = folder.path().join("index");
-    tokio::fs::copy(Path::new(root).join(index), &copy)
-        .await
-        .ok()?;
+    crate::git::copy_index(&Path::new(root).join(index), &copy).ok()?;
     let mut env: Env = std::env::vars_os()
         .filter_map(|(key, value)| Some((key.into_string().ok()?, value.into_string().ok()?)))
         .collect();

@@ -266,7 +266,7 @@ impl Repo {
     /// Copies the real index with its time: with a newer one, git would trust what it knows of a
     /// file edited in the same second as the index was written. A new repository has none to copy.
     fn seed(&self, to: &Path) -> std::io::Result<()> {
-        if std::fs::copy(&self.index, to).is_err() {
+        if crate::git::copy_index(&self.index, to).is_err() {
             return Ok(());
         }
         let times = self.index.metadata()?;
