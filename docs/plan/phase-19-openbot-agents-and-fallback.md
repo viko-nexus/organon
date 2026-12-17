@@ -323,8 +323,11 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
         they are until the owner updates them in the Library tab.
       - Different from OpenBot: a question of its own, so the memory review stays as it was and can be
         off while learning is on; skills are named, not numbered.
-      - Only chats with an agent that the Rust host runs. Not checked: a real model's answer, which
-        costs a prompt; the tests use a stand-in CLI.
+      - Only chats with an agent that the Rust host runs.
+      - Checked by clicking through a dev app with the Rust host: the three choices, an offer that is
+        saved and stays saved after a reload, and an offer that can no longer be saved. The lines in
+        the chat were put there by hand, and a stand-in CLI wrote the skill. Not checked: a real
+        model's answer, which costs a prompt.
 
 ### D. Later
 12. [ ] Account pools (Fill first / Spread) and usage-read pacing.
