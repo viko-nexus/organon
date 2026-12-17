@@ -1,5 +1,6 @@
 import type {
 	ChatTransport,
+	ChatTrpcClient,
 	SessionClient,
 	StreamSocket,
 } from "@organon/chat/client";
@@ -7,7 +8,6 @@ import {
 	chatTransportFromTrpc,
 	createSessionClient,
 } from "@organon/chat/client";
-import type { ChatRouter } from "@organon/chat-runtime";
 import { useWorkspaceClient } from "@organon/workspace-client";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { useEffect, useMemo } from "react";
@@ -22,14 +22,14 @@ export type ChatWiring = {
 /** The chat API of one host, which need not be the current workspace's. */
 export function chatTransportFor(hostUrl: string): ChatTransport {
 	return chatTransportFromTrpc(
-		createTRPCClient<ChatRouter>({
+		createTRPCClient({
 			links: [
 				httpBatchLink({
 					url: `${hostUrl}/chat-v3/trpc`,
 					headers: () => getHostServiceHeaders(hostUrl),
 				}),
 			],
-		}),
+		}) as unknown as ChatTrpcClient,
 	);
 }
 

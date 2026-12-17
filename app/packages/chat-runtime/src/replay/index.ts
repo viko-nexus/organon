@@ -1,2 +1,2 @@
-export type { ChatResetReason, PageResult, ReplayResult } from "./replay";
+export type { ReplayResult } from "./replay";
 export { latestSeq, parseJournalRow, readPage, readSince } from "./replay";

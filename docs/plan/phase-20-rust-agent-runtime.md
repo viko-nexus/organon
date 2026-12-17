@@ -678,7 +678,18 @@ mid-turn.
      ran under, and says so when that one is gone. Rust also refuses unknown workspaces and chats
      itself in `sessions.list`, `get`, `read` and `resume`, with host-service's messages. Covered by
      fixture tests.
+   - [ ] #367 installed 2026-12-17 07:55 WITA (commit `f455a69503`): signature and bundle hashes passed.
+     The check of the Rust host failed: the Mac was busy as the owner came back to it, the front door
+     did not answer within its 10 seconds, and the app went on with host-service alone. No rollback,
+     since a chat was running. To do: open Organon again and check the Rust host.
    - [ ] A real `organon sessions resume` in the installed app.
+   - [x] The chat API's types left `chat-runtime`, 2026-12-17 (PR_LINK). They are in
+     [`chatApi.ts`](https://github.com/viko-nexus/organon/blob/feat/chat-api-types/app/packages/chat/src/client/chatApi/chatApi.ts)
+     of the chat package, and the UI reads only those. While Node still serves the API, its router
+     does not compile when it differs from them.
+   - [ ] What still imports `chat-runtime` outside host-service, and goes with it: the tests of the chat
+     package and one of the desktop (they run the real Node runtime as their host), the
+     `agent-harness` package (`acp-stream`), and the database migrations the desktop bundles.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
@@ -702,7 +713,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Sidebar status and notifications, for its own chats | Their agents' names on the switch; Rust decides its own since [#366](https://github.com/viko-nexus/organon/pull/366). The list and the event bus stay in host-service until it retires (phase 13) |
 | Reviews its own chats for the owner's memory, and tells Rust which logins are at their limit | Their agents' names on the switch; Rust reviews its own since [#365](https://github.com/viko-nexus/organon/pull/365). The usage reading stays in host-service until it retires |
 | Turn snapshots and Undo, for its own chats | Their agents' names on the switch; Rust does its own since [#363](https://github.com/viko-nexus/organon/pull/363) |
-| Gives the UI and the CLI their API types | Types move out of `chat-runtime` last |
+| Gives the CLI the types of `sessions.*` | They come from host-service's own router, so they move with it (phase 13). The UI's moved on 2026-12-17 (PR_LINK) |
 
 Also open, not tied to Node:
 

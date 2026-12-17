@@ -1,3 +1,4 @@
+import type { ChatTransport, TurnUndoResult } from "@organon/chat/client";
 import {
 	backgroundSubagentInputSchema,
 	cancelTurnInputSchema,
@@ -24,10 +25,8 @@ import {
 	undoTurnFilesInputSchema,
 	updateQueuedPromptInputSchema,
 } from "@organon/chat/protocol";
-import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";
-import type { TurnUndoResult } from "../../checkpoints";
 import type { ChatRuntime } from "../../index";
 
 const t = initTRPC.create();
@@ -299,7 +298,15 @@ export function createChatRouter(
 	});
 }
 
-export type ChatRouter = ReturnType<typeof createChatRouter>;
+type Conforms<Served extends ChatTransport> = Served;
 
-export type ChatRouterInputs = inferRouterInputs<ChatRouter>;
-export type ChatRouterOutputs = inferRouterOutputs<ChatRouter>;
+/** Does not compile when the router stops serving what the clients' `ChatTransport` promises. */
+export type ChatCaller = Conforms<
+	ReturnType<
+		ReturnType<
+			typeof createChatCallerFactory<
+				ReturnType<typeof createChatRouter>["_def"]["record"]
+			>
+		>
+	>
+>;

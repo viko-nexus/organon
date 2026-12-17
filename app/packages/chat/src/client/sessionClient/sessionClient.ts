@@ -1,12 +1,18 @@
-import type {
-	ChatRouterInputs,
-	ChatRouterOutputs,
-} from "@organon/chat-runtime";
 import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
 import type { UsageLimitAction } from "../../protocol/commands";
 import type { Cursor } from "../../protocol/cursor";
 import type { DeltaChannel, Envelope } from "../../protocol/envelope";
 import type { Decision, UserContent } from "../../protocol/items";
+import type {
+	ChatTransport,
+	GetSessionResult,
+	ItemBodiesResult,
+	OutlineResult,
+	PageResult,
+	PromptResult,
+	TurnChanges,
+	TurnUndoResult,
+} from "../chatApi";
 import type {
 	SessionStream,
 	StreamSocketFactory,
@@ -14,12 +20,6 @@ import type {
 	Wait,
 } from "../subscribeToSession";
 import { buildStreamUrl, subscribeToSession } from "../subscribeToSession";
-
-export type ChatTransport = {
-	[Procedure in keyof ChatRouterInputs & keyof ChatRouterOutputs]: (
-		input: ChatRouterInputs[Procedure],
-	) => Promise<ChatRouterOutputs[Procedure]>;
-};
 
 export type SteerSubagentResult = "steered" | "finished" | "unsupported";
 export type BackgroundSubagentResult = "moved" | "refused" | "unsupported";
@@ -70,24 +70,24 @@ export type SessionClientOptions = {
 
 export type SessionClient = {
 	sessionId: string;
-	getSession(): Promise<ChatRouterOutputs["getSession"]>;
-	getItems(page?: GetItemsPage): Promise<ChatRouterOutputs["getItems"]>;
-	getOutline(): Promise<ChatRouterOutputs["getOutline"]>;
-	getItemBodies(itemIds: string[]): Promise<ChatRouterOutputs["getItemBodies"]>;
+	getSession(): Promise<GetSessionResult>;
+	getItems(page?: GetItemsPage): Promise<PageResult>;
+	getOutline(): Promise<OutlineResult>;
+	getItemBodies(itemIds: string[]): Promise<ItemBodiesResult>;
 	/** "unsupported" when the host predates turn snapshots. */
 	getTurnChanges(input: {
 		workspaceId: string;
 		turnId: string;
 		live?: boolean;
 		anchorItemIds?: string[];
-	}): Promise<ChatRouterOutputs["getTurnChanges"] | "unsupported">;
+	}): Promise<TurnChanges | null | "unsupported">;
 	undoTurnFiles(input: {
 		workspaceId: string;
 		turnId: string;
 		paths: string[];
 		anchorItemIds?: string[];
-	}): Promise<ChatRouterOutputs["undoTurnFiles"] | "unsupported">;
-	prompt(options: PromptOptions): Promise<ChatRouterOutputs["prompt"]>;
+	}): Promise<TurnUndoResult | "unsupported">;
+	prompt(options: PromptOptions): Promise<PromptResult>;
 	removeQueuedPrompt(itemId: string): Promise<void>;
 	steerQueuedPrompt(itemId: string): Promise<void>;
 	updateQueuedPrompt(itemId: string, content: UserContent[]): Promise<void>;

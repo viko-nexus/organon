@@ -1,3 +1,4 @@
+import type { ChatResetReason } from "@organon/chat/client";
 import { type Coalescer, createCoalescer } from "@organon/chat/core";
 import type {
 	Cursor,
@@ -7,7 +8,6 @@ import type {
 } from "@organon/chat/protocol";
 import { isDeltaEnvelope } from "@organon/chat/protocol";
 import type { ChatDb } from "../../db";
-import type { ChatResetReason } from "../../replay";
 import { readPage, readSince } from "../../replay";
 import { SubagentItems } from "../subagentItems";
 

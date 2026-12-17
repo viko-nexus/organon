@@ -1,6 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { resolve, win32 } from "node:path";
+import type {
+	ChatResetReason,
+	ChatSessionListEntry,
+	CreateSessionResult,
+	GetQueueResult,
+	GetSessionResult,
+	ItemBodiesResult,
+	OutlineResult,
+	PageResult,
+	PromptResult,
+	TurnChanges,
+	TurnUndoResult,
+} from "@organon/chat/client";
 import {
 	type ChatSelections,
 	deriveQueuedPrompts,
@@ -11,9 +24,7 @@ import {
 	reduceMany,
 	SELECTION_CATEGORIES,
 	type SelectionCategory,
-	type SessionOutline,
 	type SessionSnapshot,
-	type StoredItem,
 	selectionCategoryOf,
 	selectionKey,
 	sessionSelections,
@@ -24,9 +35,7 @@ import type {
 	ApprovalRequest,
 	BackgroundSubagentInput,
 	CancelTurnInput,
-	ChatMovedTo,
 	CloseSessionInput,
-	Cursor,
 	DiscoverSessionsResult,
 	DurableEvent,
 	GetItemsInput,
@@ -74,12 +83,7 @@ import {
 	updateQueuedPromptInputSchema,
 } from "@organon/chat/protocol";
 import { z } from "zod";
-import type {
-	ChatCheckpoints,
-	TurnAnchors,
-	TurnChanges,
-	TurnUndoResult,
-} from "../../checkpoints";
+import type { ChatCheckpoints, TurnAnchors } from "../../checkpoints";
 import type { ChatDb, ChatSessionRow } from "../../db";
 import type { ChatJournal } from "../../journal";
 import {
@@ -88,14 +92,11 @@ import {
 	refuseRustSessions,
 } from "../../ownership";
 import type { ChatSessionStore } from "../../projection";
-import type { ChatResetReason, PageResult } from "../../replay";
 import { latestSeq, readPage, readSince } from "../../replay";
 import type { SelectionMemory, SelectionScope } from "../../selections";
 import type {
 	CarriedSession,
 	LiveSessionRegistry,
-	PromptResult,
-	QueueState,
 	UnfinishedSession,
 } from "../../sessions";
 import { replayKey } from "../../sessions";
@@ -246,26 +247,6 @@ export type DiscoverSessionsCommandInput = z.input<
 	typeof discoverSessionsCommandSchema
 >;
 
-export type CreateSessionResult = {
-	sessionId: string;
-	epoch: string;
-};
-
-export type GetSessionResult = {
-	session: ChatSessionRow | null;
-	cursor: Cursor | null;
-	/**
-	 * Whether a harness process is still behind this session. The stored row
-	 * outlives the process — after a host restart it still reads "idle" — so a
-	 * caller that wants to prompt has to ask this, not the status.
-	 */
-	live: boolean;
-	/** For a dead session, why it died, when the journal says. */
-	lastError?: string;
-	/** Set by the Rust host for a chat it moved to another provider. */
-	movedTo?: ChatMovedTo;
-};
-
 export type ResumeSessionInput = Omit<
 	UnfinishedSession,
 	"sessionId" | "interrupted"
@@ -291,13 +272,6 @@ type ResumedChat = {
 	harness: string;
 	harnessSessionId: string;
 	pending: Pick<ResumeSessionInput, "prompts" | "pausedPrompts"> | null;
-};
-
-export type GetQueueResult = QueueState & { live: boolean };
-
-export type ChatSessionListEntry = ChatSessionRow & {
-	live: boolean;
-	terminalId: string | null;
 };
 
 export type ChatCommands = {
@@ -341,14 +315,6 @@ export type ChatCommands = {
 		input: z.input<typeof getItemBodiesInputSchema>,
 	): ItemBodiesResult;
 };
-
-export type OutlineResult =
-	| { ok: true; outline: SessionOutline }
-	| { ok: false; reset: ChatResetReason };
-
-export type ItemBodiesResult =
-	| { ok: true; items: StoredItem[] }
-	| { ok: false; reset: ChatResetReason };
 
 export type CommandsOptions = {
 	journal: ChatJournal;

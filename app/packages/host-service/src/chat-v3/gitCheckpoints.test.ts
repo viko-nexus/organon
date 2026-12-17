@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { TurnChangedFile } from "@organon/chat-runtime";
+import type { TurnChangedFile } from "@organon/chat/client";
 import { type SimpleGit, simpleGit } from "simple-git";
 import { SHARED_TURN_TRAILER } from "../workers/tasks/checkpoints";
 import { createGitCheckpoints } from "./gitCheckpoints";

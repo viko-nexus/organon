@@ -1,40 +1,10 @@
-import type { ChatTransport } from "../sessionClient";
-
-type Mutation =
-	| "createSession"
-	| "prompt"
-	| "removeQueuedPrompt"
-	| "steerQueuedPrompt"
-	| "updateQueuedPrompt"
-	| "resumeQueue"
-	| "respondToUsageLimit"
-	| "cancelTurn"
-	| "stopBackgroundTask"
-	| "steerSubagent"
-	| "backgroundSubagent"
-	| "respondToApproval"
-	| "setMode"
-	| "setConfigOption"
-	| "closeSession"
-	| "forkSession"
-	| "rewindSession"
-	| "undoTurnFiles";
-
-type Query =
-	| "getSession"
-	| "getQueue"
-	| "listSessions"
-	| "discoverSessions"
-	| "getItems"
-	| "getOutline"
-	| "getItemBodies"
-	| "getTurnChanges";
+import type { ChatMutations, ChatQueries, ChatTransport } from "../chatApi";
 
 /** A tRPC client for the chat router, by shape rather than by router type. */
 export type ChatTrpcClient = {
-	[K in Mutation]: { mutate: ChatTransport[K] };
+	[K in keyof ChatMutations]: { mutate: ChatTransport[K] };
 } & {
-	[K in Query]: { query: ChatTransport[K] };
+	[K in keyof ChatQueries]: { query: ChatTransport[K] };
 };
 
 /** Each app builds its own client (auth, links); the mapping is the same. */

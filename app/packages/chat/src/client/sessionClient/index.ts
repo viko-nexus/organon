@@ -1,6 +1,5 @@
 export type {
 	BackgroundSubagentResult,
-	ChatTransport,
 	GetItemsPage,
 	PromptOptions,
 	SessionClient,

@@ -1,22 +1,13 @@
-import type {
-	Cursor,
-	DurableEnvelope,
-	RESET_REASONS,
-} from "@organon/chat/protocol";
+import type { ChatResetReason, PageResult } from "@organon/chat/client";
+import type { Cursor, DurableEnvelope } from "@organon/chat/protocol";
 import { envelopeSchema, isDurableEnvelope } from "@organon/chat/protocol";
 import { and, asc, desc, eq, gt, lt, max } from "drizzle-orm";
 import type { ChatDb, JournalRow } from "../db";
 import { chatJournal } from "../db";
 import { readSessionRow } from "../projection";
 
-export type ChatResetReason = (typeof RESET_REASONS)[number];
-
 export type ReplayResult =
 	| { ok: true; envelopes: DurableEnvelope[] }
-	| { ok: false; reset: ChatResetReason };
-
-export type PageResult =
-	| { ok: true; envelopes: DurableEnvelope[]; nextBefore: Cursor | null }
 	| { ok: false; reset: ChatResetReason };
 
 export function parseJournalRow(row: JournalRow): DurableEnvelope {

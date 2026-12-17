@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { PromptResult, QueueState } from "@organon/chat/client";
 import {
 	type ChatSelections,
 	CONTINUE_PROMPT,
@@ -54,23 +55,6 @@ export const USAGE_LIMIT_GRACE_MS = 30_000;
 const MAX_TIMER_MS = 2_147_483_647;
 
 const CONTINUE: UserContent[] = [{ type: "text", text: CONTINUE_PROMPT }];
-
-export type PromptResult = {
-	itemId: string;
-	queued: boolean;
-};
-
-export type QueueState = {
-	paused: boolean;
-	prompts: {
-		itemId: string;
-		clientId: string | undefined;
-		content: UserContent[];
-		/** `content` plus the hidden parts it leaves out. */
-		fullContent: UserContent[];
-		queuedAtMs: number;
-	}[];
-};
 
 export type CarriedSession = {
 	turn: Turn | null;
