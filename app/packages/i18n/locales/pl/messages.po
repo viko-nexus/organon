@@ -2594,6 +2594,12 @@ msgstr "Czat z agentem"
 msgid "Chats"
 msgstr "Czaty"
 
+msgid "Chats spread over the accounts with the most usage left. A chat changes accounts only when another account has much more room."
+msgstr "Czaty rozkładają się na konta z największym pozostałym użyciem. Czat zmienia konto tylko wtedy, gdy inne ma znacznie większy zapas."
+
+msgid "Chats use one account until it nears a usage limit, then the account whose limit resets first."
+msgstr "Czaty używają jednego konta, aż zbliży się ono do limitu użycia, a potem konta, którego limit odnowi się najwcześniej."
+
 msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
 msgstr "Czaty bez aktywności dłużej niż ten okres są usuwane z tego Maca raz dziennie. Trwające czaty zostają."
 
@@ -5676,6 +5682,9 @@ msgstr "Zmienione pliki"
 msgid "Files missing"
 msgstr "Brak plików"
 
+msgid "Fill first"
+msgstr "Najpierw wyczerp"
+
 msgid "Filter"
 msgstr "Filtr"
 
@@ -6600,6 +6609,9 @@ msgstr "W kolejce scalania"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "W kolejce scalania. GitHub scali go, gdy nadejdzie jego kolej."
 
+msgid "In use"
+msgstr "W użyciu"
+
 msgid "In your next chat"
 msgstr "W następnym czacie"
 
@@ -7020,6 +7032,9 @@ msgstr "Opuścić organizację?"
 
 msgid "Leave organization..."
 msgstr "Opuść organizację..."
+
+msgid "Leave out of pool"
+msgstr "Wyłącz z puli"
 
 msgid "Leave plan mode"
 msgstr "Wyjdź z trybu planowania"
@@ -8610,6 +8625,9 @@ msgstr "Nie znaleziono"
 msgid "Not granted"
 msgstr "Nieprzyznane"
 
+msgid "Not in pool"
+msgstr "Poza pulą"
+
 msgid "Not included"
 msgstr "Poza pakietem"
 
@@ -9767,6 +9785,9 @@ msgstr "Wtyczka {plugin} nie jest zainstalowana"
 msgid "Plugins"
 msgstr "Wtyczki"
 
+msgid "Pool accounts"
+msgstr "Połącz konta w pulę"
+
 msgid "Port"
 msgstr "Port"
 
@@ -10097,6 +10118,9 @@ msgstr "Wypchnięty"
 
 msgid "Pushing..."
 msgstr "Wykonywanie push…"
+
+msgid "Put back in pool"
+msgstr "Przywróć do puli"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Ustaw powtarzalną pracę według harmonogramu lub po wystąpieniu zdarzenia. Agenci działają sami, a wynik ląduje w obszarze roboczym do Twojego przeglądu."
@@ -12327,6 +12351,9 @@ msgstr "Widok dzielony"
 msgid "Split with New Browser"
 msgstr "Podziel z nową przeglądarką"
 
+msgid "Spread"
+msgstr "Rozłóż"
+
 msgid "Squash and merge"
 msgstr "Squash i scal"
 
@@ -12879,6 +12906,9 @@ msgstr "Typografia terminala"
 
 msgid "Terminals aren't responding"
 msgstr "Terminale nie odpowiadają"
+
+msgid "Terminals keep using the default account."
+msgstr "Terminale nadal używają konta domyślnego."
 
 msgid "Terminals restarted"
 msgstr "Terminale zrestartowane"
@@ -14209,6 +14239,9 @@ msgstr "Używaj {defaultName}"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Użyj ścieżki względem obszaru roboczego albo folderu bezwzględnego."
+
+msgid "Use accounts"
+msgstr "Używanie kont"
 
 msgid "Use another port"
 msgstr "Użyj innego portu"

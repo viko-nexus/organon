@@ -8,6 +8,7 @@ import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { type CodexHome, discoverCodexHomes } from "./profiles";
+import { createReadGate, isRefusal } from "./read-gate";
 import type {
 	UsageAccount,
 	UsageAccountStatus,
@@ -151,14 +152,23 @@ export interface CodexSubscriptionQuota {
 export const CODEX_EXPIRED_TOKEN_DETAIL =
 	"Codex token expired — run `codex` to refresh it.";
 
+const spaced = createReadGate<CodexSubscriptionQuota>();
+
 /**
  * Reads the subscription quota behind a ChatGPT OAuth access token. The
  * OpenCode reader shares this: its OpenAI login is the same OAuth client.
  */
-export async function fetchCodexSubscriptionQuota(
+export function fetchCodexSubscriptionQuota(
 	accessToken: string,
 	accountId?: string,
 ): Promise<CodexSubscriptionQuota> {
+	return spaced(accessToken, () => readCodexQuota(accessToken, accountId));
+}
+
+async function readCodexQuota(
+	accessToken: string,
+	accountId?: string,
+): Promise<{ answer: CodexSubscriptionQuota; refused: boolean }> {
 	const empty = { email: null, plan: null, windows: [], creditsBalance: null };
 	try {
 		const headers: Record<string, string> = {
@@ -172,16 +182,22 @@ export async function fetchCodexSubscriptionQuota(
 
 		if (response.status === 401 || response.status === 403) {
 			return {
-				...empty,
-				status: "token_expired",
-				statusDetail: CODEX_EXPIRED_TOKEN_DETAIL,
+				answer: {
+					...empty,
+					status: "token_expired",
+					statusDetail: CODEX_EXPIRED_TOKEN_DETAIL,
+				},
+				refused: false,
 			};
 		}
 		if (!response.ok) {
 			return {
-				...empty,
-				status: "unavailable",
-				statusDetail: `Usage endpoint returned ${response.status}.`,
+				answer: {
+					...empty,
+					status: "unavailable",
+					statusDetail: `Usage endpoint returned ${response.status}.`,
+				},
+				refused: isRefusal(response.status),
 			};
 		}
 
@@ -189,20 +205,26 @@ export async function fetchCodexSubscriptionQuota(
 		const windows = mapWindows(usage);
 		const balance = Number.parseFloat(usage.credits?.balance ?? "");
 		return {
-			email: usage.email ?? null,
-			plan: usage.plan_type ?? null,
-			status: windows.length > 0 ? "ok" : "unavailable",
-			statusDetail:
-				windows.length > 0 ? null : "No quota data returned for this plan.",
-			windows,
-			creditsBalance: Number.isFinite(balance) ? balance : null,
+			answer: {
+				email: usage.email ?? null,
+				plan: usage.plan_type ?? null,
+				status: windows.length > 0 ? "ok" : "unavailable",
+				statusDetail:
+					windows.length > 0 ? null : "No quota data returned for this plan.",
+				windows,
+				creditsBalance: Number.isFinite(balance) ? balance : null,
+			},
+			refused: false,
 		};
 	} catch (error) {
 		return {
-			...empty,
-			status: "unavailable",
-			statusDetail:
-				error instanceof Error ? error.message : "Failed to fetch usage.",
+			answer: {
+				...empty,
+				status: "unavailable",
+				statusDetail:
+					error instanceof Error ? error.message : "Failed to fetch usage.",
+			},
+			refused: false,
 		};
 	}
 }

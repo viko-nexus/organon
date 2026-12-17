@@ -10,6 +10,7 @@ use regex::Regex;
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, oneshot};
 
+use super::pools::{Accounts, Asking, Login, logins};
 use super::{
     AGENT_DEFAULT_MODE, MAX_SESSIONS, NativeChat, Prompts, QueuedPrompt, Resume, Start, Work, now,
     profile, write,
@@ -30,9 +31,9 @@ const ERROR_HOLD: i64 = 10 * 60 * 1000;
 const LIMIT_HOLD: i64 = 15 * 60 * 1000;
 /// `TERMINAL_HANDOFF_MAX_CHARS`.
 const HANDOFF_MAX: usize = 36_000;
-/// host-service asks each provider for its usage when its last reading is 5 minutes old.
-const QUOTA: Duration = Duration::from_secs(30);
 const NODE_CHAT: Duration = Duration::from_secs(60);
+/// More logins than anyone has, so that a broken provider cannot be tried without end.
+const MAX_POOLED: usize = 8;
 const SYSTEM_LOGIN: &str = "system-login";
 
 /// Why a chat leaves its provider.
@@ -44,6 +45,8 @@ pub(super) enum Why {
     Error,
     /// The provider it left should be open again.
     Back,
+    /// The provider's pool has a better login for the next message.
+    Pool,
 }
 
 impl Why {
@@ -71,6 +74,8 @@ pub(crate) struct Leaving {
     key: String,
     why: Why,
     tried: Vec<String>,
+    /// Its login can change: no configuration of its own says which one it is.
+    own_login: bool,
 }
 
 /// How a running chat asks for the move.
@@ -79,6 +84,10 @@ pub(super) struct Mover {
     pub(super) commands: mpsc::WeakSender<Work>,
     pub(super) session: String,
     pub(super) key: String,
+    pub(super) own_login: bool,
+    /// The person put this chat on its login, so only a limit or an error moves it.
+    pub(super) pinned: bool,
+    pub(super) accounts: Arc<Accounts>,
 }
 
 impl Mover {
@@ -91,8 +100,13 @@ impl Mover {
                 key: self.key.clone(),
                 why,
                 tried: prompts.tried.clone(),
+                own_login: self.own_login,
             })
             .is_ok()
+    }
+
+    pub(super) fn pool_moves(&self) -> bool {
+        self.own_login && !self.pinned && self.accounts.should_move(&self.session, &self.key)
     }
 }
 
@@ -142,61 +156,15 @@ impl Backup {
     }
 }
 
-/// An account as `usage.quota` lists it.
-#[derive(Clone, Debug)]
-struct Login {
-    key: String,
-    agent: String,
-    /// `switchableAccounts`: a chat can run on it.
-    usable: bool,
-    spent: bool,
-    is_default: bool,
-}
-
-impl Login {
-    fn parse(account: &Value) -> Option<Self> {
-        let agent = account["agent"].as_str()?;
-        let folder = account["selection"].as_str().unwrap_or_default();
-        Some(Self {
-            key: format!("{agent}:{folder}"),
-            agent: agent.to_owned(),
-            usable: !matches!(
-                account["status"].as_str(),
-                Some("signed_out" | "token_expired")
-            ),
-            spent: account["windows"].as_array().is_some_and(|windows| {
-                windows.iter().any(|window| {
-                    window["usedPercent"]
-                        .as_f64()
-                        .is_some_and(|used| used >= 100.0)
-                })
-            }),
-            is_default: account["isDefault"] == true,
-        })
-    }
-}
-
-async fn logins(bridge: &Bridge) -> Vec<Login> {
-    match bridge
-        .call("/trpc/usage.quota", &json!({"json":{}}), QUOTA)
-        .await
-    {
-        Ok(answer) => answer["json"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Login::parse)
-            .collect(),
-        Err(error) => {
-            eprintln!("[native-chat] usage could not be read: {error:#}");
-            Vec::new()
-        }
-    }
-}
-
 /// `defaultAccountAtLimit`: whether the login a new chat of this agent starts on has no usage left.
 pub(crate) async fn at_limit(bridge: &Bridge, agent: &str) -> bool {
-    default_is_spent(&logins(bridge).await, agent)
+    match logins(bridge).await {
+        Ok(logins) => default_is_spent(&logins, agent),
+        Err(error) => {
+            eprintln!("[native-chat] usage could not be read: {error:#}");
+            false
+        }
+    }
 }
 
 fn default_is_spent(logins: &[Login], agent: &str) -> bool {
@@ -206,17 +174,17 @@ fn default_is_spent(logins: &[Login], agent: &str) -> bool {
         .is_some_and(|login| login.spent)
 }
 
-fn provider_of(key: &str) -> &str {
+pub(super) fn provider_of(key: &str) -> &str {
     key.split(':').next().unwrap_or(key)
 }
 
 /// Whether two keys can name one login: a provider without a login stands for any of its own.
-fn same(a: &str, b: &str) -> bool {
+pub(super) fn same(a: &str, b: &str) -> bool {
     a == b || a == provider_of(b) || b == provider_of(a)
 }
 
 /// The profile folder a key names.
-fn login_of(key: &str) -> Option<String> {
+pub(super) fn login_of(key: &str) -> Option<String> {
     let (provider, folder) = key.split_once(':')?;
     (provider != NINE_ROUTER).then(|| folder.to_owned())
 }
@@ -352,31 +320,24 @@ impl NativeChat {
         }
     }
 
-    fn hold(&self, key: &str, until: i64) {
-        let mut holds = self.holds.lock().unwrap_or_else(|held| held.into_inner());
-        let held = holds.entry(key.to_owned()).or_insert(until);
-        *held = until.max(*held);
-    }
-
-    fn held(&self, key: &str) -> bool {
-        let holds = self.holds.lock().unwrap_or_else(|held| held.into_inner());
-        holds
-            .iter()
-            .any(|(held, until)| same(held, key) && *until > now())
-    }
-
     async fn leave(&self, leaving: Leaving) -> Result<Left> {
         let at = now();
         let until = match leaving.why {
             Why::Limit { until } => until.filter(|until| *until > at).unwrap_or(at + LIMIT_HOLD),
-            Why::Error | Why::Back => at + ERROR_HOLD,
+            Why::Error | Why::Back | Why::Pool => at + ERROR_HOLD,
         };
-        if leaving.why != Why::Back {
-            self.hold(&leaving.key, until);
+        let failed = !matches!(leaving.why, Why::Back | Why::Pool);
+        if failed {
+            self.accounts.hold(&leaving.key, until);
         }
         let (like, title) = self.start_like(&leaving.session).await?;
-        let logins = self.logins().await;
-        let targets = if leaving.why == Why::Back {
+        let logins = match leaving.why {
+            Why::Pool => Vec::new(),
+            _ => self.accounts.read().await,
+        };
+        let targets = if leaving.why == Why::Pool {
+            self.pool_targets(&leaving, &like, 1)
+        } else if leaving.why == Why::Back {
             match self.way_back(&leaving.key, &like, &logins) {
                 Some(target) => vec![target],
                 None => return Ok(Left::Stays(None)),
@@ -387,7 +348,16 @@ impl NativeChat {
                     "agentConfigId":like.agent_config_id,"account":like.account,
                     "model":like.model,"effort":like.effort,"fast":like.fast,"mode":like.mode})
             });
-            self.backups(&leaving, &like, &home, &logins).await?
+            // The same provider first, so the chat keeps its model and its conversation.
+            let mut targets = self.pool_targets(&leaving, &like, MAX_POOLED);
+            match self.backups(&leaving, &like, &home, &logins).await {
+                Ok(backups) => targets.extend(backups),
+                Err(error) if targets.is_empty() => return Err(error),
+                Err(error) => eprintln!("[native-chat] no backups could be read: {error:#}"),
+            }
+            let mut seen = std::collections::HashSet::new();
+            targets.retain(|target| seen.insert(target.backup.key.clone()));
+            targets
         };
         for target in targets {
             let key = target.backup.key.clone();
@@ -397,29 +367,77 @@ impl NativeChat {
                 Ok(false) => return Ok(Left::Stays(None)),
                 Err(error) => {
                     eprintln!("[native-chat] {key} could not take a chat: {error:#}");
-                    self.hold(&key, now() + ERROR_HOLD);
+                    self.accounts.hold(&key, now() + ERROR_HOLD);
                 }
             }
         }
         Ok(Left::Stays(None))
     }
 
-    /// The logins host-service knows, with their usage. None when it cannot say.
-    async fn logins(&self) -> Vec<Login> {
-        match &self.bridge {
-            Some(bridge) => logins(bridge).await,
-            None => Vec::new(),
+    /// The chat as it is, on up to `most` other logins of its provider's pool, the best first.
+    fn pool_targets(&self, leaving: &Leaving, like: &Start, most: usize) -> Vec<Target> {
+        if !leaving.own_login {
+            return Vec::new();
         }
+        let mut not = leaving.tried.clone();
+        if leaving.why != Why::Pool {
+            not.push(leaving.key.clone());
+        }
+        let tried = not.clone();
+        let mut targets = Vec::new();
+        while targets.len() < most {
+            let asking = Asking {
+                session: Some(&leaving.session),
+                current: Some(&leaving.key),
+                not: &not,
+                open_only: false,
+            };
+            let Some(key) = self.accounts.pick(provider_of(&leaving.key), &asking) else {
+                break;
+            };
+            if key == leaving.key {
+                break;
+            }
+            not.push(key.clone());
+            let start = Start {
+                account: login_of(&key),
+                pinned: false,
+                tried: tried.clone(),
+                ..like.clone()
+            };
+            targets.push(Target {
+                backup: Backup {
+                    key,
+                    model: None,
+                    effort: None,
+                },
+                start,
+                node: false,
+            });
+        }
+        targets
     }
 
     /// The provider the chat left, when its hold is over and its usage says the same.
     fn way_back(&self, from: &str, like: &Start, logins: &[Login]) -> Option<Target> {
         let home = like.home.as_ref()?;
-        let key = home["key"].as_str()?;
-        let closed = logins
-            .iter()
-            .any(|login| same(&login.key, key) && (login.spent || !login.usable));
-        if closed || self.held(key) || !self.serves(&home["harness"], false) {
+        let shut = |key: &str| {
+            self.accounts.held(key)
+                || logins
+                    .iter()
+                    .any(|login| same(&login.key, key) && (login.spent || !login.usable))
+        };
+        let mut key = home["key"].as_str()?.to_owned();
+        if shut(&key) {
+            // Any login of its pool with usage left is as good.
+            let open = Asking {
+                open_only: true,
+                ..Asking::default()
+            };
+            key = self.accounts.pick(provider_of(&key), &open)?;
+        }
+        let key = key.as_str();
+        if !self.serves(&home["harness"], false) {
             return None;
         }
         // A gateway is not the harness's own provider.
@@ -434,6 +452,7 @@ impl NativeChat {
             // Named, for the default login may have changed since.
             account: login_of(key),
             home: None,
+            pinned: false,
             ..like.clone()
         };
         // What the person picked meanwhile stays on another login of the same provider.
@@ -495,7 +514,8 @@ impl NativeChat {
         Ok(ready(&order, !own, logins)
             .into_iter()
             .filter(|backup| {
-                !tried.iter().any(|tried| same(tried, &backup.key)) && !self.held(&backup.key)
+                !tried.iter().any(|tried| same(tried, &backup.key))
+                    && !self.accounts.held(&backup.key)
             })
             .filter_map(|backup| {
                 self.target(backup, &leaving.key, like, home, &tried, configs.as_slice())
@@ -528,6 +548,7 @@ impl NativeChat {
             account: login_of(&backup.key),
             home: (home["key"] != backup.key.as_str()).then(|| home.clone()),
             tried: tried.to_vec(),
+            pinned: false,
             ..like.clone()
         };
         // Another login of the same provider keeps the chat's settings.
@@ -609,8 +630,8 @@ impl NativeChat {
             return Ok(false);
         };
         // The chat holds still from here until `moved` is sent or dropped.
-        if leaving.why == Why::Back && queue.is_empty() {
-            // The message it would go back for was taken away.
+        if matches!(leaving.why, Why::Back | Why::Pool) && queue.is_empty() {
+            // The message it would move for was taken away.
             return Ok(false);
         }
         if self.start_like(&leaving.session).await?.0.mode != like.mode {
@@ -618,7 +639,8 @@ impl NativeChat {
             return Ok(false);
         }
         let history = self.transcript(&leaving.session, None).await?.events;
-        let handoff = (!remembers).then(|| handoff(&history, &like.harness));
+        let worked = history.iter().any(|event| event["type"] == "turn");
+        let handoff = (!remembers && worked).then(|| handoff(&history, &like.harness));
         let prompts = opening(queue, handoff)?;
         let mut to = json!({"key":target.backup.key,"from":leaving.key,
             "agent":profile(&target.start.harness).context("Unknown agent")?.preset,

@@ -2588,6 +2588,12 @@ msgstr "Чат з агентом"
 msgid "Chats"
 msgstr "Чати"
 
+msgid "Chats spread over the accounts with the most usage left. A chat changes accounts only when another account has much more room."
+msgstr "Чати розподіляються між акаунтами з найбільшим залишком використання. Чат змінює акаунт, лише якщо інший має значно більший запас."
+
+msgid "Chats use one account until it nears a usage limit, then the account whose limit resets first."
+msgstr "Чати використовують один акаунт, доки він не наблизиться до ліміту, а потім акаунт, ліміт якого скинеться найраніше."
+
 msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
 msgstr "Чати без активності довше за цей термін видаляються з цього Mac раз на день. Активні чати зберігаються."
 
@@ -5670,6 +5676,9 @@ msgstr "Змінені файли"
 msgid "Files missing"
 msgstr "Бракує файлів"
 
+msgid "Fill first"
+msgstr "Спочатку вичерпати один"
+
 msgid "Filter"
 msgstr "Фільтр"
 
@@ -6594,6 +6603,9 @@ msgstr "У черзі злиття"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "У черзі злиття. GitHub зіллє його, коли настане його черга."
 
+msgid "In use"
+msgstr "Використовується"
+
 msgid "In your next chat"
 msgstr "У наступному чаті"
 
@@ -7014,6 +7026,9 @@ msgstr "Вийти з організації?"
 
 msgid "Leave organization..."
 msgstr "Вийти з організації..."
+
+msgid "Leave out of pool"
+msgstr "Вилучити з пулу"
 
 msgid "Leave plan mode"
 msgstr "Вийти з режиму планування"
@@ -8604,6 +8619,9 @@ msgstr "Не знайдено"
 msgid "Not granted"
 msgstr "Не надано"
 
+msgid "Not in pool"
+msgstr "Не в пулі"
+
 msgid "Not included"
 msgstr "Не входить"
 
@@ -9761,6 +9779,9 @@ msgstr "Плагін {plugin} не встановлено"
 msgid "Plugins"
 msgstr "Плагіни"
 
+msgid "Pool accounts"
+msgstr "Об’єднати акаунти в пул"
+
 msgid "Port"
 msgstr "Порт"
 
@@ -10091,6 +10112,9 @@ msgstr "Запушено"
 
 msgid "Pushing..."
 msgstr "Пуш..."
+
+msgid "Put back in pool"
+msgstr "Повернути до пулу"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Запускайте регулярну роботу за розкладом або за подією. Агенти працюють самостійно, а результат з'являється в робочому просторі для вашого рев'ю."
@@ -12321,6 +12345,9 @@ msgstr "Розділений вигляд"
 msgid "Split with New Browser"
 msgstr "Розділити з новим браузером"
 
+msgid "Spread"
+msgstr "Розподіляти"
+
 msgid "Squash and merge"
 msgstr "Squash і злити"
 
@@ -12873,6 +12900,9 @@ msgstr "Типографіка термінала"
 
 msgid "Terminals aren't responding"
 msgstr "Термінали не відповідають"
+
+msgid "Terminals keep using the default account."
+msgstr "Термінали й далі використовують акаунт за замовчуванням."
 
 msgid "Terminals restarted"
 msgstr "Термінали перезапущено"
@@ -14203,6 +14233,9 @@ msgstr "Використовувати {defaultName}"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Використовуйте шлях відносно робочого простору або абсолютний шлях до папки."
+
+msgid "Use accounts"
+msgstr "Використання акаунтів"
 
 msgid "Use another port"
 msgstr "Використати інший порт"

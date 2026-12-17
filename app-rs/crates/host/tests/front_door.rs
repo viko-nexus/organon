@@ -7427,6 +7427,189 @@ async fn native_chats_move_along_their_backups_and_back() {
     wait!(says(&asks, "pong from agy"));
 }
 
+#[tokio::test]
+async fn chats_share_the_logins_of_their_providers_pool() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let [cwd, second, app_home] = ["work", "second", "app-home"].map(|name| {
+        let folder = dir.path().join(name);
+        std::fs::create_dir_all(&folder).unwrap();
+        folder
+    });
+    register_chat_workspace(&db, &cwd);
+    std::fs::write(cwd.join("resets-at"), "9999999999").unwrap();
+    let folder = second.display().to_string();
+    // How much of its five hours each login has used.
+    let used = std::sync::Arc::new(std::sync::Mutex::new((50, 10)));
+    let prepared: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
+    let (reads, hears, work) = (used.clone(), prepared.clone(), folder.clone());
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/chat-live",
+                get(|| async { axum::Json(json!({})) }),
+            )
+            .fallback(move |request: Request| async move {
+                let path = request.uri().path().to_owned();
+                let body = axum::body::to_bytes(request.into_body(), 1 << 20)
+                    .await
+                    .unwrap();
+                let (own, other) = *reads.lock().unwrap();
+                let login = |folder: Option<&str>, used: i64| {
+                    json!({"agent":"claude","selection":folder,"status":"ok",
+                        "isDefault":folder.is_none(),"windows":[{"id":"five_hour",
+                        "label":"Session (5h)","usedPercent":used,
+                        "resetsAt":"2100-01-01T00:00:00.000Z"}]})
+                };
+                let data = match path.as_str() {
+                    "/trpc/usage.quota" => {
+                        json!({"json":[login(None, own), login(Some(&work), other)]})
+                    }
+                    "/trpc/usage.prepareAccount" => {
+                        let body: Value = serde_json::from_slice(&body).unwrap();
+                        hears.lock().unwrap().push(body["json"].clone());
+                        json!({})
+                    }
+                    _ => json!({}),
+                };
+                axum::Json(json!({"result":{"data":data}}))
+            }),
+    )
+    .await;
+    let host = || {
+        let door = FrontDoor::new(
+            format!("http://{original}"),
+            "s3cret".into(),
+            Ctx::from_env(|key| match key {
+                "HOST_DB_PATH" => Some(db.display().to_string()),
+                "ORGANON_HOME_DIR" => Some(app_home.display().to_string()),
+                _ => None,
+            }),
+            vec![],
+        );
+        let agent = NativeAgent {
+            harness: "claude-acp".into(),
+            gateways: false,
+            command: "/bin/sh".into(),
+            args: ["-c", MOVING_AGENT, "sh", "claude"]
+                .map(String::from)
+                .to_vec(),
+            translator: None,
+        };
+        spawn(router_with_native_agents(door, vec![agent], None))
+    };
+    let client = reqwest::Client::new();
+    let post = async |host: &str, path: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/{path}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        let response = request.send().await.unwrap();
+        let status = response.status();
+        let body = response.text().await.unwrap();
+        assert_eq!(status, StatusCode::OK, "{body}");
+        serde_json::from_str::<Value>(&body).unwrap()["result"]["data"].clone()
+    };
+    let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
+    let create = async |host: &str, n: u32| {
+        let input = json!({"harness":"claude-acp","workspaceId":"fixture","commandId":command(n)});
+        let chat = post(host, "chat-v3/trpc/createSession", input).await;
+        chat["sessionId"].as_str().unwrap().to_owned()
+    };
+    let prompt = async |host: &str, id: &str, n: u32, text: &str| {
+        let input = json!({"sessionId":id,"commandId":command(n),"clientId":format!("c-{n}"),
+            "content":[{"type":"text","text":text}]});
+        post(host, "chat-v3/trpc/prompt", input).await
+    };
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let events = |id: &str| -> Vec<Value> {
+        chat.prepare("select event_json from chat_journal where session_id = ?1 order by seq")
+            .unwrap()
+            .query_map([id], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|text| serde_json::from_str(&text.unwrap()).unwrap())
+            .collect()
+    };
+    let until = async |id: &str, seen: &dyn Fn(&Value) -> bool| {
+        for _ in 0..200 {
+            if let Some(event) = events(id).into_iter().find(|event| seen(event)) {
+                return event;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+        }
+        panic!("{id}: {:#?}", events(id).last());
+    };
+    let said = |text: &'static str| move |event: &Value| event["item"]["text"] == text;
+    let moved = |event: &Value| event["session"]["movedTo"].is_object();
+
+    // Without a pool a new chat starts on the default login.
+    let first = &host().await;
+    let plain = create(first, 1).await;
+    prompt(first, &plain, 2, "hello").await;
+    until(&plain, &said("pong from claude")).await;
+
+    let on = json!({"json":{"provider":"claude","enabled":true,"strategy":"spread","leftOut":[]}});
+    let pools = post(first, "trpc/accountPools.set", on).await;
+    assert_eq!(
+        pools["json"],
+        json!({"pools":[{"provider":"claude","enabled":true,"strategy":"spread",
+            "leftOut":[],"inUse":null}]})
+    );
+    // The chat that runs moves to the login with more room, with its conversation.
+    assert_eq!(prompt(first, &plain, 3, "again").await["queued"], true);
+    let to = until(&plain, &moved).await["session"]["movedTo"].clone();
+    assert_eq!(
+        (&to["key"], &to["reason"], &to["keepsHistory"]),
+        (
+            &json!(format!("claude:{folder}")),
+            &Value::Null,
+            &json!(true)
+        )
+    );
+    let here = to["sessionId"].as_str().unwrap().to_owned();
+    until(&here, &said("pong from claudesecond")).await;
+    let log = || std::fs::read_to_string(cwd.join("moves-log")).unwrap();
+    assert!(!log().contains("chat-session-context"));
+    assert_eq!(
+        *prepared.lock().unwrap(),
+        [json!({"agent":"claude","selection":folder})]
+    );
+    // It stays there: 35 of room is not more than 75 on its own.
+    assert_eq!(prompt(first, &here, 4, "more").await["queued"], false);
+
+    // Where the person puts a chat, the pool leaves it.
+    post(
+        first,
+        "chat-v3/trpc/closeSession",
+        json!({"sessionId":here}),
+    )
+    .await;
+    let input = json!({"harness":"claude-acp","workspaceId":"fixture","commandId":command(7),
+        "resume":{"harnessSessionId":"claude-native","replacesSessionId":here,"defaultAccount":true}});
+    let chat = post(first, "chat-v3/trpc/createSession", input).await;
+    let pinned = chat["sessionId"].as_str().unwrap();
+    assert_eq!(prompt(first, pinned, 8, "stay").await["queued"], false);
+
+    // Near its limit a login takes no new chats, and one that has none left hands its chats over
+    // although this agent has no backups.
+    *used.lock().unwrap() = (10, 90);
+    let next = &host().await;
+    let new = create(next, 5).await;
+    prompt(next, &new, 6, "limit claude now").await;
+    let to = until(&new, &moved).await["session"]["movedTo"].clone();
+    assert_eq!(
+        (&to["key"], &to["reason"]),
+        (&json!(format!("claude:{folder}")), &json!("usage_limit"))
+    );
+
+    let off =
+        json!({"json":{"provider":"claude","enabled":false,"strategy":"spread","leftOut":[]}});
+    let pools = post(next, "trpc/accountPools.set", off).await;
+    assert_eq!(pools["json"]["pools"][0]["enabled"], false);
+}
+
 /// Claude on its own login or on the gateway its environment names: each fails on the words that
 /// name it, says where it runs, and only the gateway offers the gateway's model.
 const GATEWAY_AGENT: &str = r#"
