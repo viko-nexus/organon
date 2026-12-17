@@ -683,8 +683,8 @@ mid-turn.
      did not answer within its 10 seconds, and the app went on with host-service alone. No rollback,
      since a chat was running. To do: open Organon again and check the Rust host.
    - [ ] A real `organon sessions resume` in the installed app.
-   - [x] The chat API's types left `chat-runtime`, 2026-12-17 (PR_LINK). They are in
-     [`chatApi.ts`](https://github.com/viko-nexus/organon/blob/feat/chat-api-types/app/packages/chat/src/client/chatApi/chatApi.ts)
+   - [x] The chat API's types left `chat-runtime`, 2026-12-17 ([#368](https://github.com/viko-nexus/organon/pull/368)). They are in
+     [`chatApi.ts`](https://github.com/viko-nexus/organon/blob/71292fac32118e63b10240569b4a3d4806525e2f/app/packages/chat/src/client/chatApi/chatApi.ts)
      of the chat package, and the UI reads only those. While Node still serves the API, its router
      does not compile when it differs from them.
    - [ ] What still imports `chat-runtime` outside host-service, and goes with it: the tests of the chat
@@ -713,7 +713,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Sidebar status and notifications, for its own chats | Their agents' names on the switch; Rust decides its own since [#366](https://github.com/viko-nexus/organon/pull/366). The list and the event bus stay in host-service until it retires (phase 13) |
 | Reviews its own chats for the owner's memory, and tells Rust which logins are at their limit | Their agents' names on the switch; Rust reviews its own since [#365](https://github.com/viko-nexus/organon/pull/365). The usage reading stays in host-service until it retires |
 | Turn snapshots and Undo, for its own chats | Their agents' names on the switch; Rust does its own since [#363](https://github.com/viko-nexus/organon/pull/363) |
-| Gives the CLI the types of `sessions.*` | They come from host-service's own router, so they move with it (phase 13). The UI's moved on 2026-12-17 (PR_LINK) |
+| Gives the CLI the types of `sessions.*` | They come from host-service's own router, so they move with it (phase 13). The UI's moved on 2026-12-17 ([#368](https://github.com/viko-nexus/organon/pull/368)) |
 
 Also open, not tied to Node:
 

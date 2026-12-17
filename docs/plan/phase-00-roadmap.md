@@ -55,7 +55,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - The Rust host reviews its own chats for the owner's memory ([#365](https://github.com/viko-nexus/organon/pull/365)); installed 2026-12-17 00:40, to be seen live.
       - The Rust host decides the sidebar status and notifications of its chats ([#366](https://github.com/viko-nexus/organon/pull/366)); installed 2026-12-17 01:19, to be seen live.
       - The CLI's `sessions resume` runs in Rust ([#367](https://github.com/viko-nexus/organon/pull/367)); installed 2026-12-17, its Rust host still to be checked, and to be seen live.
-      - The chat API's types are in the chat package, so the UI no longer needs `chat-runtime` (PR_LINK).
+      - The chat API's types are in the chat package, so the UI no longer needs `chat-runtime` ([#368](https://github.com/viko-nexus/organon/pull/368)).
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live checks of step 4 with Codex (limited until 2026-12-22) and Pi;
         the live checks of step 5; the rest of step 7
