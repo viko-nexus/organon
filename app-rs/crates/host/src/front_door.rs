@@ -30,6 +30,8 @@ pub struct FrontDoor {
     native: std::sync::OnceLock<Arc<crate::native_chat::NativeChat>>,
     rust_calls: AtomicU64,
     original_calls: AtomicU64,
+    /// The original's calls by procedure, to see what is left to move.
+    original_paths: Mutex<BTreeMap<String, u64>>,
 }
 
 impl FrontDoor {
@@ -72,6 +74,7 @@ impl FrontDoor {
             native: std::sync::OnceLock::new(),
             rust_calls: AtomicU64::new(0),
             original_calls: AtomicU64::new(0),
+            original_paths: Mutex::default(),
         })
     }
 
@@ -126,10 +129,22 @@ impl FrontDoor {
 
     /// Counts the calls of a `/trpc/` request the original answers whole.
     fn count_whole(&self, path: &str) {
-        let calls = path
-            .strip_prefix("/trpc/")
-            .map_or(0, |paths| paths.split(',').count()) as u64;
-        self.original_calls.fetch_add(calls, Ordering::Relaxed);
+        if let Some(paths) = path.strip_prefix("/trpc/") {
+            paths.split(',').for_each(|path| self.count_original(path));
+        }
+    }
+
+    fn count_original(&self, path: &str) {
+        // A caller picks the names, so only this many are kept.
+        const MAX_PATHS: usize = 500;
+        self.original_calls.fetch_add(1, Ordering::Relaxed);
+        if let Ok(mut paths) = self.original_paths.lock() {
+            if let Some(calls) = paths.get_mut(path) {
+                *calls += 1;
+            } else if paths.len() < MAX_PATHS && path.len() <= 100 {
+                paths.insert(path.to_owned(), 1);
+            }
+        }
     }
 
     async fn read_original_version(&self) -> Option<String> {
@@ -794,6 +809,7 @@ async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Respon
         "rustCalls": rust,
         "originalCalls": original,
         "fallbackRate": if total == 0 { 0.0 } else { original as f64 / total as f64 },
+        "originalPaths": door.original_paths.lock().map(|p| p.clone()).unwrap_or_default(),
     }))
     .into_response()
 }
@@ -875,7 +891,7 @@ impl Turn {
             Answer::Error(shape, meta) => vec![trpc::error_line(index, &shape, &meta)],
             Answer::Original => {
                 self.door.rust_calls.fetch_sub(1, Ordering::Relaxed);
-                self.door.original_calls.fetch_add(1, Ordering::Relaxed);
+                self.door.count_original(&path);
                 forward_calls(
                     &self.door,
                     &self.headers,
@@ -1224,8 +1240,11 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         here = 0;
     }
     door.rust_calls.fetch_add(here, Ordering::Relaxed);
-    door.original_calls
-        .fetch_add(calls.len() as u64 - here, Ordering::Relaxed);
+    for (call, procedure) in calls.iter().zip(&answered_here) {
+        if here == 0 || procedure.is_none() {
+            door.count_original(&call.path);
+        }
+    }
     if here == 0 {
         return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
     }

@@ -549,6 +549,46 @@ for r in people bots empty plain-text object deep rows rows-paged rows-oddtime r
   git -C "$G54/$r" remote add origin "https://github.com/Fixture/$r.git"
   printf "insert into projects (id, repo_path, name, created_at, updated_at) values ('%s%02d', '%s', 'g54 %s', 1789000000090, 1789000000090);\n" "$P54" "$i" "$G54/$r" "$r"
 done | sqlite3 "$S/data/host.db"
+# Wave 6-1: stored checks of every shape, and MCP servers set up for Claude and Codex in the home
+# folder, a repository and a folder inside it.
+P61=61000000-0000-4000-8000-0000000000
+G61="$S/g61"
+rm -rf "$G61"; mkdir -p "$G61/repo/web/.codex" "$G61/repo/.codex" "$S/home/.codex"
+git init -q "$G61/repo"
+git -C "$G61/repo" worktree list > /dev/null
+mkdir -p "$G61/wt/.codex"; printf 'gitdir: %s/repo/.git/worktrees/wt\n' "$G61" > "$G61/wt/.git"
+cat > "$S/home/.claude.json" <<JSON
+{"mcpServers": {"mine": {"command": "x"}, "off": {"url": "https://off.test", "disabled": true}, "ünï": {"type": "ws", "url": ""}, "odd": 5},
+ "projects": {"$G61/repo/web": {"mcpServers": {"here": {"type": "sse", "url": "https://here.test"}, "Mine": {}},
+   "disabledMcpServers": ["here", 5], "disabledMcpjsonServers": ["shared"]}}}
+JSON
+echo '{"mcpServers": {"shared": {"command": "x"}, "near": {"command": "far"}}}' > "$G61/repo/.mcp.json"
+echo '{"mcpServers": {"near": {"url": "https://near.test", "enabled": false}}}' > "$G61/repo/web/.mcp.json"
+echo '{oops' > "$G61/wt/.mcp.json"
+cat > "$S/home/.codex/config.toml" <<TOML
+[mcp_servers.docs]
+url = "https://docs.test"
+[mcp_servers.docs.env]
+url = "not the server's"
+[ mcp_servers."two words" ]
+enabled = false
+[projects."$G61/repo"]
+trust_level = "trusted"
+TOML
+printf "[mcp_servers.shared]\r\nurl = 'https://codex.test'\r\n" > "$G61/repo/.codex/config.toml"
+printf '[mcp_servers.inner]\ncommand = "x"\n' > "$G61/repo/web/.codex/config.toml"
+printf '[mcp_servers.linked]\ncommand = "x"\n' > "$G61/wt/.codex/config.toml"
+sqlite3 "$S/data/host.db" <<SQL
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at) values
+  ('${P61}01', null, '$G61/repo', 'main', 'g61 repo', 'worktree', 1789000000100),
+  ('${P61}02', null, '$G61/repo/web', 'main', 'g61 inside', 'worktree', 1789000000101),
+  ('${P61}03', null, '$G61/wt', 'main', 'g61 worktree', 'worktree', 1789000000102),
+  ('${P61}04', null, '$G61/gone', 'main', 'g61 gone', 'worktree', 1789000000103);
+update pull_requests set checks_json = '[{"name":"ci","status":"completed","conclusion":"failure","url":"https://github.com/x/y/actions/runs/1/job/77","startedAt":"2026-01-01T00:00:00Z","completedAt":null,"extra":1},{"status":"queued"}]' where id = '${P51}25';
+update pull_requests set checks_json = '{oops' where id = '${P51}26';
+update pull_requests set checks_json = '{"a":1}' where id = '${P51}24';
+update pull_requests set checks_json = '[null]' where id = '${P51}23';
+SQL
 # Wave 5, second part: a stand-in for gh, first on the login shell's PATH (.zshrc and
 # .bash_profile run after macOS's path_helper), so neither host reaches GitHub. It answers
 # `api user` and `issue view <n>`, one shape per issue number, and fails everything else as
@@ -558,6 +598,15 @@ cat > "$S/bin/gh" <<'GH'
 #!/bin/sh
 if [ "$1 $2 $3 $4" = "api user --jq .login" ]; then echo fixture-login; exit 0; fi
 case "$1 $2 $3 $4 $5 $6" in
+  "api --method GET user/repos -f affiliation="*)
+    if [ "${12}" = page=1 ]; then
+      printf '['; i=1
+      while [ $i -lt 100 ]; do printf '{"full_name":"Fixture/r%s","clone_url":"https://github.com/Fixture/r%s.git"},' $i $i; i=$((i + 1)); done
+      echo '{"full_name":"Fixture/last","clone_url":"https://github.com/Fixture/last.git"}]'
+    else
+      echo '[{"full_name":"Fixture/second-page","clone_url":"https://github.com/Fixture/second-page.git"}]'
+    fi
+    exit 0 ;;
   "api repos/"*"/contributors -X GET -f per_page=100")
     case "$2" in
       repos/Fixture/people/*) echo '[{"login":"ann","type":"User","id":1},{"login":"bo","type":"User"},{"login":"cy"}]' ;;
@@ -641,7 +690,7 @@ cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C FIXED_GIT_DATE=$FIXED_GIT_DATE
-export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E G3E2=$G2 P3F=$P3F W3F=$W3F G3E3=$G3 P3G=$P3G P51=$P51 P54=$P54
+export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E G3E2=$G2 P3F=$P3F W3F=$W3F G3E3=$G3 P3G=$P3G P51=$P51 P54=$P54 P61=$P61
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION

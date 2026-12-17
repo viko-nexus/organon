@@ -351,6 +351,35 @@ enum Fetched {
     Other,
 }
 
+/// `octokit.actions.downloadJobLogsForWorkflowRun`: the text GitHub redirects to, read as
+/// `Response.text()` reads it. `None` for any other answer, which is the original's to write.
+pub(super) async fn job_logs(ctx: &Ctx, owner: &str, repo: &str, job: u64) -> Option<String> {
+    let token = crate::git_env::github_token().await?;
+    let [owner, repo] = [owner, repo].map(|part| utf8_percent_encode(part, PATH_VALUE));
+    let api = &ctx.github_api_url;
+    let response = CLIENT
+        .as_ref()?
+        .get(format!(
+            "{api}/repos/{owner}/{repo}/actions/jobs/{job}/logs"
+        ))
+        .header("accept", "application/vnd.github.v3+json")
+        .header("authorization", authorization(bare_token(&token)))
+        .send()
+        .await
+        .ok()?;
+    let is_text = response
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("text/"));
+    if !response.status().is_success() || !is_text {
+        return None;
+    }
+    let body = response.bytes().await.ok()?;
+    let body = body.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&body);
+    Some(String::from_utf8_lossy(body).into_owned())
+}
+
 /// `octokit.pulls.get` or `octokit.issues.get`: a JSON object on success, or GitHub's 404.
 async fn fetch(ctx: &Ctx, token: &str, path: &str) -> Fetched {
     let Some(client) = CLIENT.as_ref() else {

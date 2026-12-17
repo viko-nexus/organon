@@ -1,16 +1,19 @@
 //! `pullRequests` calls that need no GitHub call (trpc/router/pull-requests, wave 5-1):
-//! `historyByWorkspaces`, `getLinkedWorkspace` and `unlinkFromWorkspace`. The pull request
+//! `historyByWorkspaces`, `getLinkedWorkspace` and `unlinkFromWorkspace`, and `git.getPullRequest`
+//! and `git.getCheckJobLogs`, which read a workspace's linked pull request. The pull request
 //! runtime keeps no copy of the rows they read or write, so its sweep reads what is written here.
 
 use std::collections::HashMap;
+use std::sync::LazyLock;
 
+use regex::Regex;
 use rusqlite::{Connection, OptionalExtension, params, params_from_iter, types::ValueRef};
 use serde_json::{Value, json};
 
 use super::project_create::{remote_urls, run};
 use super::{Answer, Ctx, read_db, write_db};
 use crate::github_remote::{GitHubRemote, parse_github_remote};
-use crate::trpc::{Call, Output};
+use crate::trpc::{Call, Output, procedure_error};
 
 /// `Number.MAX_SAFE_INTEGER`: past it a JavaScript number is not the integer SQLite holds.
 const MAX_SAFE: i64 = 9_007_199_254_740_991;
@@ -350,6 +353,154 @@ pub async fn unlink_from_workspace(ctx: Ctx, call: Call) -> Answer {
     }
 }
 
+/// A workspace's linked pull request, as the database has it.
+enum Linked<T> {
+    NoWorkspace,
+    NoPullRequest,
+    Found(T),
+}
+
+/// `None` for a database this cannot read and for a link to a row that is gone, whose error is the
+/// original's to write.
+async fn linked<T: Send + 'static>(
+    ctx: &Ctx,
+    workspace_id: String,
+    columns: &'static str,
+    read: impl FnOnce(&rusqlite::Row<'_>) -> rusqlite::Result<T> + Send + 'static,
+) -> Option<Linked<T>> {
+    read_db(ctx, move |conn| {
+        let link: Option<Option<String>> = conn
+            .query_row(
+                "select pull_request_id from workspaces where id = ?1",
+                [&workspace_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let Some(link) = link else {
+            return Ok(Linked::NoWorkspace);
+        };
+        let Some(id) = link.filter(|id| !id.is_empty()) else {
+            return Ok(Linked::NoPullRequest);
+        };
+        let sql = format!("select {columns} from pull_requests where id = ?1");
+        conn.query_row(&sql, [id], read).map(Linked::Found)
+    })
+    .await
+}
+
+/// The checks the pull request runtime stored, under the names the desktop reads. Anything that is
+/// not a list of checks is no checks; `None` for text only JavaScript might read.
+fn check_runs(stored: &str) -> Option<Vec<Value>> {
+    let Value::Array(stored) = serde_json::from_str(stored).ok()? else {
+        return Some(Vec::new());
+    };
+    stored
+        .iter()
+        .map(|check| {
+            let check = check.as_object()?;
+            let or = |key: &str, fallback: Value| match check.get(key) {
+                None | Some(Value::Null) => fallback,
+                Some(value) => value.clone(),
+            };
+            Some(json!({
+                "name": or("name", json!("")),
+                "status": or("status", json!("completed")),
+                "conclusion": or("conclusion", Value::Null),
+                "detailsUrl": or("url", Value::Null),
+                "startedAt": or("startedAt", Value::Null),
+                "completedAt": or("completedAt", Value::Null),
+            }))
+        })
+        .collect()
+}
+
+/// `git.getPullRequest`: the pull request the runtime last stored for this workspace.
+pub async fn get_pull_request(ctx: Ctx, call: Call) -> Answer {
+    let Some(id) = super::workspace::input_string(&call, "workspaceId") else {
+        return Answer::Original;
+    };
+    let columns = "pr_number, url, title, state, is_draft, review_decision, head_branch, updated_at, repo_owner, repo_name, checks_json";
+    let found = linked(&ctx, id, columns, |r| {
+        let text = |i: usize| r.get::<_, String>(i);
+        let updated: i64 = r.get(7)?;
+        let updated = match updated {
+            0 => String::new(),
+            ms => crate::js::iso_string(ms),
+        };
+        Ok(check_runs(&text(10)?).map(|checks| {
+            Ok::<_, rusqlite::Error>(json!({
+                "number": r.get::<_, i64>(0)?,
+                "url": text(1)?,
+                "title": text(2)?,
+                "body": null,
+                "state": text(3)?,
+                "isDraft": r.get::<_, i64>(4)? == 1,
+                "reviewDecision": r.get::<_, Option<String>>(5)?,
+                "mergeable": "unknown",
+                "headRefName": text(6)?,
+                "updatedAt": updated,
+                "checks": checks,
+                "repoOwner": text(8)?,
+                "repoName": text(9)?,
+            }))
+        }))
+    })
+    .await;
+    match found {
+        Some(Linked::NoWorkspace) => Answer::not_found("Workspace not found", &call.path),
+        Some(Linked::NoPullRequest) => Answer::Value(Output::json(Value::Null)),
+        Some(Linked::Found(Some(Ok(found)))) => Answer::Value(Output::json(found)),
+        _ => Answer::Original,
+    }
+}
+
+/// The job in a GitHub Actions check's address, `.../actions/runs/<run>/job/<job>`.
+fn job_id(details_url: &str) -> Option<&str> {
+    let url = reqwest::Url::parse(details_url).ok()?;
+    if url.host_str() != Some("github.com") {
+        return None;
+    }
+    static JOB: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"/job/([0-9]+)").ok());
+    Some(JOB.as_ref()?.captures(details_url)?.get(1)?.as_str())
+}
+
+/// `git.getCheckJobLogs`: one GitHub Actions job's log.
+pub async fn get_check_job_logs(ctx: Ctx, call: Call) -> Answer {
+    let (Some(id), Some(details_url)) = (
+        super::workspace::input_string(&call, "workspaceId"),
+        super::workspace::input_string(&call, "detailsUrl"),
+    ) else {
+        return Answer::Original;
+    };
+    let found = linked(&ctx, id, "repo_owner, repo_name", |r| {
+        Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+    })
+    .await;
+    let (owner, repo) = match found {
+        Some(Linked::Found(repository)) => repository,
+        Some(Linked::NoWorkspace | Linked::NoPullRequest) => {
+            return Answer::not_found("Workspace has no associated pull request", &call.path);
+        }
+        None => return Answer::Original,
+    };
+    let Some(job) = job_id(&details_url) else {
+        let message = "Check is not a GitHub Actions job with downloadable logs";
+        let (shape, meta) = procedure_error("BAD_REQUEST", message, &call.path);
+        return Answer::Error(shape, meta);
+    };
+    let Some(job) = job
+        .parse()
+        .ok()
+        .filter(|job| *job <= MAX_SAFE.unsigned_abs())
+    else {
+        return Answer::Original;
+    };
+    match super::github::job_logs(&ctx, &owner, &repo, job).await {
+        Some(logs) => Answer::Value(Output::json(json!({ "logs": logs }))),
+        None => Answer::Original,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -403,6 +554,33 @@ mod tests {
         )?;
         assert!(history_rows(&conn, &ids)?.is_none());
         Ok(())
+    }
+
+    #[test]
+    fn stored_checks_are_renamed_and_filled_in() {
+        assert_eq!(
+            check_runs(r#"[{"name":"ci","status":"in_progress","url":"u","startedAt":"s"},{}]"#),
+            Some(vec![
+                json!({ "name": "ci", "status": "in_progress", "conclusion": null,
+                    "detailsUrl": "u", "startedAt": "s", "completedAt": null }),
+                json!({ "name": "", "status": "completed", "conclusion": null,
+                    "detailsUrl": null, "startedAt": null, "completedAt": null }),
+            ])
+        );
+        assert_eq!(check_runs("{}"), Some(vec![]));
+        assert_eq!(check_runs("[null]"), None);
+        assert_eq!(check_runs("oops"), None);
+    }
+
+    #[test]
+    fn only_a_github_actions_job_has_logs() {
+        let job = |path: &str| job_id(path).map(str::to_owned);
+        let url = "https://github.com/a/b/actions/runs/5/job/77?pr=1";
+        assert_eq!(job(url).as_deref(), Some("77"));
+        assert_eq!(job("https://github.com/a/job/job/8").as_deref(), Some("8"));
+        assert_eq!(job("https://github.com/a/b/runs/5"), None);
+        assert_eq!(job("https://ci.test/job/5"), None);
+        assert_eq!(job("not a url/job/5"), None);
     }
 
     #[tokio::test]

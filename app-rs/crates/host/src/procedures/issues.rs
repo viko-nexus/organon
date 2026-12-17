@@ -19,7 +19,7 @@ use crate::trpc::{Call, Output, procedure_error};
 const MAX_SAFE: i64 = 9_007_199_254_740_991;
 /// `execGh`'s limits: 10 seconds, and 10 MB on each of stdout and stderr.
 const GH_TIMEOUT: Duration = Duration::from_secs(10);
-const GH_MAX_OUTPUT: usize = 10 * 1024 * 1024;
+pub(super) const GH_MAX_OUTPUT: usize = 10 * 1024 * 1024;
 const FIELDS: &str = "number,title,body,url,state,author,createdAt,updatedAt";
 
 pub(super) enum Gh {

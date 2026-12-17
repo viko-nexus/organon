@@ -19,9 +19,11 @@ mod git_branch;
 mod git_remote;
 mod git_write;
 mod github;
+mod github_repositories;
 mod input;
 mod issue_search;
 mod issues;
+mod mcp_servers;
 mod pr_search;
 mod project;
 mod project_clone;
@@ -548,6 +550,26 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(60_000),
             run: |ctx, call, _| Box::pin(git::get_diff_patch(ctx, call)),
+        }),
+        "git.getPullRequest" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, call, _| Box::pin(pull_requests::get_pull_request(ctx, call)),
+        }),
+        "git.getCheckJobLogs" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(30_000),
+            run: |ctx, call, _| Box::pin(pull_requests::get_check_job_logs(ctx, call)),
+        }),
+        "agentTooling.listMcpServers" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, call, _| Box::pin(mcp_servers::list(ctx, call)),
+        }),
+        "project.listGitHubRepositories" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, _, _| Box::pin(github_repositories::list()),
         }),
         "config.getConfigContent" if with_db => Some(Procedure {
             protected: true,

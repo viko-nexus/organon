@@ -3725,6 +3725,7 @@ async fn a_batch_rust_does_not_answer_passes_through() {
     let stats: Value = serde_json::from_str(&stats).expect("json");
     assert_eq!(stats["originalCalls"], 1);
     assert_eq!(stats["rustCalls"], 0);
+    assert_eq!(stats["originalPaths"], json!({ "git.status": 1 }));
 }
 
 #[tokio::test]

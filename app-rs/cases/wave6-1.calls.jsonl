@@ -1,0 +1,34 @@
+{"path": "git.getPullRequest", "input": {"json": {"workspaceId": "${P51}36"}}}
+{"path": "git.getPullRequest", "input": {"json": {"workspaceId": "${P51}38"}}}
+{"path": "git.getPullRequest", "input": {"json": {"workspaceId": "${P51}35"}}}
+{"path": "git.getPullRequest", "input": {"json": {"workspaceId": "${P51}34"}}}
+{"path": "git.getPullRequest", "input": {"json": {"workspaceId": "${P51}32"}}}
+{"path": "git.getPullRequest", "input": {"json": {"workspaceId": "${P51}37"}}}
+{"path": "git.getPullRequest", "input": {"json": {"workspaceId": "nope"}}}
+{"path": "git.getPullRequest", "input": {"json": {"workspaceId": 5}}}
+{"path": "git.getPullRequest", "input": {"json": {}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}38", "detailsUrl": "https://github.com/Acme-Fix/Widget/actions/runs/1/job/77"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}38", "detailsUrl": "https://github.com/Acme-Fix/Widget/actions/runs/1/job/78?pr=8"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}38", "detailsUrl": "https://github.com/Acme-Fix/Widget/actions/runs/1/job/79"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}38", "detailsUrl": "https://github.com/Acme-Fix/Widget/actions/runs/1/job/80"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}38", "detailsUrl": "https://github.com/Acme-Fix/Widget/actions/runs/1/job/404"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}38", "detailsUrl": "https://github.com/Acme-Fix/Widget/runs/7"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}38", "detailsUrl": "https://ci.test/job/77"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}38", "detailsUrl": "not a url"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}37", "detailsUrl": "https://github.com/Acme-Fix/Widget/actions/runs/1/job/77"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "nope", "detailsUrl": "https://github.com/Acme-Fix/Widget/actions/runs/1/job/77"}}}
+{"path": "git.getCheckJobLogs", "input": {"json": {"workspaceId": "${P51}38", "detailsUrl": 5}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}01", "agent": "claude"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}01", "agent": "codex"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}02", "agent": "claude"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}02", "agent": "codex"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}03", "agent": "claude"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}03", "agent": "codex"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}04", "agent": "claude"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}04", "agent": "codex"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}02", "agent": "claude", "refresh": true}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}02", "agent": "opencode"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "nope", "agent": "claude"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}02"}}}
+{"path": "agentTooling.listMcpServers", "input": {"json": {"workspaceId": "${P61}02", "agent": "claude", "refresh": "yes"}}}
+{"path": "project.listGitHubRepositories"}
