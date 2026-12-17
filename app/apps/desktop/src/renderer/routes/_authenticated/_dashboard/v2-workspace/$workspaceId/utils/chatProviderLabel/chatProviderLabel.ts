@@ -29,7 +29,6 @@ export function chatProviderLabel(
 				codex: "Codex",
 				agy: "Antigravity",
 				opencode: "OpenCode",
-				pi: "Pi",
 			} as Record<string, string>
 		)[chat.agent?.id ?? ""] ?? chat.agent?.id
 	);

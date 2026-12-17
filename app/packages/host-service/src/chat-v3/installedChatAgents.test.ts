@@ -41,7 +41,6 @@ describe("installedChatPresets", () => {
 		expect(presets).toContain("claude");
 		expect(presets).toContain("agy");
 		expect(presets).not.toContain("opencode");
-		expect(presets).not.toContain("pi");
 	});
 
 	it("does not count wrappers inherited from another Organon home", () => {
@@ -50,7 +49,7 @@ describe("installedChatPresets", () => {
 		mkdirSync(personalWrappers, { recursive: true });
 		mkdirSync(otherWrappers, { recursive: true });
 		executable(personalWrappers, "opencode");
-		executable(otherWrappers, "pi");
+		executable(otherWrappers, "codex");
 		const presets = installedChatPresets(
 			{
 				HOME: root,
@@ -59,7 +58,7 @@ describe("installedChatPresets", () => {
 			wrappers,
 		);
 		expect(presets).not.toContain("opencode");
-		expect(presets).not.toContain("pi");
+		expect(presets).not.toContain("codex");
 		expect(presets).toContain("claude");
 	});
 

@@ -2135,3 +2135,16 @@ The choice closes OpenCode's line in what still needs `chat-v3`.
 Evidence: the owner in chat on 2026-12-17 ("ya, nyalakan OpenCode di Rust"),
 [#334](https://github.com/viko-nexus/organon/pull/334) and
 [#337](https://github.com/viko-nexus/organon/pull/337).
+
+## D-107 · 2026-12-17 · Pi and Gemini CLI no longer run as chats
+
+Both stay agents for a terminal; only their chats go. Neither could be checked: `pi` is not installed
+on this Mac, and the spike's `session/new` was rejected for the available Gemini account. No chat with
+either exists in the owner's `chat.db`, and Gemini CLI had only a harness in host-service, which the
+app never offered. Waiting for them would have kept `chat-v3` alive for agents nobody chats with.
+
+What changes: opening Pi starts it in a terminal, also where chat is the default. `pi` in
+`~/.organon/rust-chat-on` is ignored with a line in the log. The `pi-acp` package is no longer shipped.
+
+Evidence: the owner in chat on 2026-12-17 ("hentikan Pi dan Gemini CLI") and
+[#372](https://github.com/viko-nexus/organon/pull/372).

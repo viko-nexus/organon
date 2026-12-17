@@ -238,7 +238,6 @@ fn one_shot(preset: &str) -> Option<&'static [&'static str]> {
         ],
         "agy" => &["--mode", "plan", "-p"],
         "opencode" => &["run", "--agent", "plan"],
-        "pi" => &["--no-tools", "-p"],
         _ => return None,
     })
 }

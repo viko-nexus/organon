@@ -1,16 +1,17 @@
 # Phase 20 · The agent runtime moves to the Rust host
 
-**Status (2026-12-16):** the Rust host can run Antigravity, OpenCode, Claude, Codex and Pi chats:
+**Status (2026-12-17):** the Rust host can run Antigravity, OpenCode, Claude and Codex chats:
 create, prompt, queue, approvals, resume, attachments and retention. Which agents'
 new chats run there is set in `~/.organon/rust-chat-on`. It names
 `claude` and `9router` since 2026-12-16 and `opencode` since 2026-12-17, so **Claude and OpenCode
-chats run in Rust; every other chat still runs in Node**.
+chats run in Rust; Antigravity and Codex chats still run in Node**. Pi and Gemini CLI no longer
+run as chats ([D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)).
 
 | Step | State |
 |---|---|
 | 1 Spike, 2 read side | Done 2026-12-12, read side installed |
-| 3 Native agents | Antigravity and OpenCode done; Gemini deferred; Antigravity not on the switch yet |
-| 4 Claude, Codex, Pi | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude verified live, and in the desktop UI of a test app ([#347](https://github.com/viko-nexus/organon/pull/347)); Codex and Pi not |
+| 3 Native agents | Antigravity and OpenCode done; Gemini dropped ([D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)); Antigravity not on the switch yet |
+| 4 Claude, Codex | Built ([#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342) to [#344](https://github.com/viko-nexus/organon/pull/344)); Claude verified live, and in the desktop UI of a test app ([#347](https://github.com/viko-nexus/organon/pull/347)); Codex not; Pi dropped ([D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)) |
 | 5 Usage limits and handoffs | Built, host-run move included ([#350](https://github.com/viko-nexus/organon/pull/350)), installed 2026-12-16; the live checks are open |
 | 6 Context, attachments, retention, resume | Built ([#337](https://github.com/viko-nexus/organon/pull/337)); one box open: Antigravity resume, live |
 | 6a Agents and roles in chats | Built 2026-12-16 ([#351](https://github.com/viko-nexus/organon/pull/351)); verified in a test app with the real Claude; installed 2026-12-16 18:00 WITA |
@@ -401,10 +402,9 @@ mid-turn.
        - Found and fixed: a prompt the quota refuses ends as a finished turn whose text is the
          notice. The Rust host now fails it as a usage limit with its reset time, so the queue
          waits. Node still shows it as an answer.
-   - **Gemini CLI — deferred, not a blocker for the other providers.** The spike's `session/new`
-     was rejected for the available account. Keep existing routing for this CLI. Reopen its
-     native cutover only with a supported account; this is not the Antigravity Gemini API-key path.
-4. [ ] **Claude, Codex and Pi** through their translators.
+   - **Gemini CLI — dropped 2026-12-17 ([D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)).** The spike's `session/new`
+     was rejected for the available account. This is not the Antigravity Gemini API-key path.
+4. [ ] **Claude and Codex** through their translators. Pi was built too, and dropped ([D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)).
    - [x] Launch and chat, switch off by default, 2026-12-16 ([#338](https://github.com/viko-nexus/organon/pull/338)). The Rust host starts
      each npm translator with Electron's own Node, whose path and `node_modules` the desktop now
      passes, and gives it the CLI's path, the account chosen in Usage (or a saved configuration's
@@ -412,7 +412,7 @@ mid-turn.
      agent's full-access mode, as in Node. Several permission requests can wait at once; a second
      one used to be cancelled. An auth failure names the sign-in command for the chat's account.
    - [x] `~/.organon/rust-chat-on` now names the agents that run in Rust (`agy`, `opencode`,
-     `claude`, `codex`, `pi`). An empty file still means Antigravity only.
+     `claude`, `codex`). An empty file still means Antigravity only.
    - [x] Claude verified live, 2026-12-16: through the installed app's Node and translator, on this
      Mac's login, Haiku named a code word after a restart (25.7 s).
    - [x] Claude checked through the desktop UI, 2026-12-16 ([#347](https://github.com/viko-nexus/organon/pull/347)): a dev app with its own data, the
@@ -440,7 +440,6 @@ mid-turn.
      been run in the installed app yet. Chats made before stay in Node.
    - [ ] Codex verified live. On 2026-12-16 it launched, opened a session and took the prompt, then
      answered that the account's usage limit lasts until 2026-12-22 01:52. The chat shows that text.
-   - [ ] Pi verified live. `pi` is not installed on this Mac.
    - [ ] Before Claude or Codex go on the switch, what Node still does for them and Rust does not.
      Roles and gateway configurations such as 9Router stayed with Node until step 6a and [#353](https://github.com/viko-nexus/organon/pull/353).
      - [x] Questions with a form (`elicitation`), 2026-12-16 ([#342](https://github.com/viko-nexus/organon/pull/342)). The answer is checked against
@@ -471,8 +470,6 @@ mid-turn.
          "waiting for background work" state, and options that are on or off.
      - [x] Pi: a permission option without a `kind` is shown, with the kind read from its label, as
        in Node, 2026-12-16 ([#344](https://github.com/viko-nexus/organon/pull/344)).
-     - [ ] Pi: its background shells are not listed, and its questions show as options instead of a
-       form with room for another answer. `pi` is not installed on this Mac.
 5. [ ] **Usage limits, turn failures and handoffs** in Rust; phase 19's fallback steps 2 to 5 are
    built here.
    - [x] Usage limits and failed turns, as Node has them, 2026-12-16 ([#339](https://github.com/viko-nexus/organon/pull/339)). A limit is
@@ -660,7 +657,7 @@ mid-turn.
    - [x] #365 installed 2026-12-17 00:40 WITA (commit `dc7c9ac183`): signature, bundle hashes, local API,
      chat sessions and profile migration passed; the installed UI was not checked. Rollback bundle:
      `~/.organon/install-365/Organon-prev.app`.
-   - [ ] A review in the installed app, and real ones with Codex, Antigravity, OpenCode and Pi.
+   - [ ] A review in the installed app, and real ones with Codex, Antigravity and OpenCode.
    - [x] The Rust host decides what the sidebar and notifications show of its chats, 2026-12-17
      ([#366](https://github.com/viko-nexus/organon/pull/366)). `chat_report.rs` holds each terminal's chat, its state, queue and background
      work, and the notification with the agent's reply. host-service puts that on its list and its
@@ -690,6 +687,8 @@ mid-turn.
    - [ ] A real `organon sessions resume` in the installed app.
    - [x] `opencode` on the switch, 2026-12-17 08:40 WITA, with the owner's yes ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)).
    - [ ] An OpenCode chat in the installed app, once its CLI is installed (1.15.5 or later).
+   - [x] Pi and Gemini CLI no longer run as chats, 2026-12-17 ([#372](https://github.com/viko-nexus/organon/pull/372), [D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)). Their chat
+     code is gone from both hosts and the UI, with the `pi-acp` package. Both still run in a terminal.
    - [x] The chat API's types left `chat-runtime`, 2026-12-17 ([#368](https://github.com/viko-nexus/organon/pull/368)). They are in
      [`chatApi.ts`](https://github.com/viko-nexus/organon/blob/71292fac32118e63b10240569b4a3d4806525e2f/app/packages/chat/src/client/chatApi/chatApi.ts)
      of the chat package, and the UI reads only those. While Node still serves the API, its router
@@ -711,8 +710,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Runs new Codex chats | Live check after 2026-12-22 01:52 WITA, then the owner's yes for the switch |
 | Runs Claude chats on 9Router and other gateways | On the switch since 2026-12-16 ([#353](https://github.com/viko-nexus/organon/pull/353)), live turn seen that day |
 | Runs OpenCode chats | On the switch since 2026-12-17 ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)); counts from the next start of the app. The CLI is not installed on this Mac |
-| Runs Pi chats | `pi` installed on this Mac, then a live check |
-| Runs Gemini CLI chats | Deferred in step 3 |
+| Runs Pi and Gemini CLI chats | Nothing: dropped on 2026-12-17 ([#372](https://github.com/viko-nexus/organon/pull/372)) |
 | Lists the conversations an agent had outside Organon, for agents that are not on the switch | Their names on the switch; Rust lists its own since [#359](https://github.com/viko-nexus/organon/pull/359) |
 | Resumes a chat by ID (`sessions.resume`), for its own agents | Their agents' names on the switch; Rust resumes the others since [#367](https://github.com/viko-nexus/organon/pull/367) |
 | Puts a chat in a new tab (`panes.newTab`) | To build in Rust; it needs the desktop's pane bridge, which host-service holds |

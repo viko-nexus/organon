@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { switchableChatPresets } from "./switchableChatPresets";
 
-const all = ["claude", "codex", "opencode", "pi", "agy"];
+const all = ["claude", "codex", "opencode", "agy"];
 
 describe("switchableChatPresets", () => {
 	it("keeps only the agents whose CLI is installed", () => {

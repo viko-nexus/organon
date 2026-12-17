@@ -456,7 +456,7 @@ pub struct Translator {
 }
 
 impl NativeAgent {
-    /// The agent of `preset` (`agy`, `opencode`, `claude`, `codex`, `pi`). `translators` is the
+    /// The agent of `preset` (`agy`, `opencode`, `claude`, `codex`). `translators` is the
     /// Node to run them with and the `node_modules` they are in.
     pub fn for_preset(preset: &str, translators: Option<(&Path, &Path)>) -> Option<Self> {
         let (harness, args, package) = match preset {
@@ -468,7 +468,6 @@ impl NativeAgent {
                 Some("@agentclientprotocol/claude-agent-acp"),
             ),
             "codex" => ("codex-acp", vec![], Some("@agentclientprotocol/codex-acp")),
-            "pi" => ("pi-acp", vec![], Some("pi-acp")),
             _ => return None,
         };
         let translator = match (package, translators) {
@@ -579,11 +578,6 @@ fn profile(harness: &str) -> Option<Profile> {
             rules: RulesBy::Asking("read-only"),
             executable_env: Some("CODEX_PATH"),
             fork_at_message: true,
-            ..native
-        },
-        "pi-acp" => Profile {
-            preset: "pi",
-            executable_env: Some("PI_ACP_PI_COMMAND"),
             ..native
         },
         _ => return None,
@@ -4543,7 +4537,7 @@ impl Approval {
         for option in options {
             let id = string(option, "optionId").ok()?;
             let label = string(option, "name").ok()?;
-            // Pi names no kind, so its label tells it (`optionKindFromLabel`).
+            // An agent may name no kind; the label tells it then (`optionKindFromLabel`).
             let kind = option["kind"]
                 .as_str()
                 .unwrap_or_else(|| option_kind(label));
@@ -4974,7 +4968,7 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
             of("codex-acp"),
             (Some("codex login"), Some("agent-full-access"))
         );
-        assert_eq!(of("pi-acp"), (None, None));
+        assert!(profile("pi-acp").is_none());
         assert!(profile("gemini-acp").is_none());
     }
 

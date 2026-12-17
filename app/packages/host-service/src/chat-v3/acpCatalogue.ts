@@ -57,14 +57,6 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		forkAtMessage: true,
 		note: "Conservative: the adapter drives `codex app-server`, and the release that introduced it is not pinned. The native codex adapter's MIN_CODEX_VERSION is 0.143.0, so this floor is probably lowerable once app-server is verified against an older build.",
 	},
-	"gemini-acp": {
-		registryId: "gemini",
-		binary: "gemini",
-		args: ["--acp"],
-		minVersion: "0.62.0",
-		upgrade: AGENT_CLI_INSTALL_COMMANDS.gemini,
-		note: "Conservative. `--acp` replaced `--experimental-acp`, and the rename release is not pinned beyond being above 0.20.0, which defined only the experimental spelling. Sending `--acp` to a CLI that predates it prints usage and exits 0, which reads as a crash, so the floor errs high.",
-	},
 	"opencode-acp": {
 		registryId: "opencode",
 		binary: "opencode",
@@ -72,15 +64,6 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		minVersion: "1.15.5",
 		upgrade: AGENT_CLI_INSTALL_COMMANDS.opencode,
 		note: "1.15.5 verified: initialize reports OpenCode 1.15.5 and session/new returns a session with model options.",
-	},
-	"pi-acp": {
-		registryId: "pi-acp",
-		binary: "pi",
-		args: [],
-		minVersion: UNGATED_VERSION,
-		adapter: "pi-acp",
-		executableEnv: "PI_ACP_PI_COMMAND",
-		note: "Ungated: no pi install was available to verify a floor against, and gating on a guess would reject working versions. It reached the same state before this catalogue, since the harness resolved pi off PATH either way.",
 	},
 	"agy-acp": {
 		registryId: "agy-acp",
@@ -112,7 +95,6 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	claude: "claude-acp",
 	codex: "codex-acp",
 	opencode: "opencode-acp",
-	pi: "pi-acp",
 	agy: "agy-acp",
 };
 
