@@ -253,5 +253,37 @@
    "assignees": [],
    "updated_at": "2026-01-02T00:00:00Z"
   }
+ },
+ "GET /repos/Acme-Fix/Widget/actions/jobs/77/logs": {
+  "status": 302,
+  "headers": {
+   "location": "/job-logs/77",
+   "content-type": "text/html"
+  },
+  "body": ""
+ },
+ "GET /job-logs/77": {
+  "headers": {
+   "content-type": "text/plain; charset=utf-8"
+  },
+  "body": "﻿2026-01-01T00:00:00Z ünï ✓\r\nline two\n"
+ },
+ "GET /repos/Acme-Fix/Widget/actions/jobs/78/logs": {
+  "headers": {
+   "content-type": "text/plain"
+  },
+  "body": ""
+ },
+ "GET /repos/Acme-Fix/Widget/actions/jobs/79/logs": {
+  "headers": {
+   "content-type": "application/octet-stream"
+  },
+  "body": "bytes"
+ },
+ "GET /repos/Acme-Fix/Widget/actions/jobs/80/logs": {
+  "status": 410,
+  "body": {
+   "message": "Server Error"
+  }
  }
 }
