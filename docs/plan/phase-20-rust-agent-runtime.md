@@ -678,10 +678,14 @@ mid-turn.
      ran under, and says so when that one is gone. Rust also refuses unknown workspaces and chats
      itself in `sessions.list`, `get`, `read` and `resume`, with host-service's messages. Covered by
      fixture tests.
-   - [ ] #367 installed 2026-12-17 07:55 WITA (commit `f455a69503`): signature and bundle hashes passed.
-     The check of the Rust host failed: the Mac was busy as the owner came back to it, the front door
-     did not answer within its 10 seconds, and the app went on with host-service alone. No rollback,
-     since a chat was running. To do: open Organon again and check the Rust host.
+   - [x] #367 installed 2026-12-17 07:55 WITA (commit `f455a69503`): signature and bundle hashes passed,
+     but the app ran on host-service alone. The Mac was busy as the owner came back to it, and the
+     front door did not answer within its 10 seconds. The limit is 30 seconds since
+     [#369](https://github.com/viko-nexus/organon/pull/369).
+   - [x] #368 and #369 installed 2026-12-17 08:33 WITA (commit `c44c89083d`), with #367 in them: the front
+     door runs, and signature, bundle hashes, local API, chat sessions and profile migration passed;
+     the installed UI was not checked. Rollback bundles: `~/.organon/install-369/Organon-prev.app`
+     (#367) and `~/.organon/install-367/Organon-prev.app` (#366).
    - [ ] A real `organon sessions resume` in the installed app.
    - [x] The chat API's types left `chat-runtime`, 2026-12-17 ([#368](https://github.com/viko-nexus/organon/pull/368)). They are in
      [`chatApi.ts`](https://github.com/viko-nexus/organon/blob/71292fac32118e63b10240569b4a3d4806525e2f/app/packages/chat/src/client/chatApi/chatApi.ts)
