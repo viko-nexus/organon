@@ -1901,6 +1901,9 @@ msgstr "Perguntar antes de trocar"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Perguntar antes de fechar um terminal, aba ou porta que ainda tem um processo em execução"
 
+msgid "Ask first"
+msgstr "Perguntar antes"
+
 msgid "Ask for approval"
 msgstr "Pedir aprovação"
 
@@ -2017,6 +2020,9 @@ msgstr "As atualizações automáticas estão disponíveis apenas no macOS e no 
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatize a preparação das áreas de trabalho de {projectName}"
+
+msgid "Automatic"
+msgstr "Automático"
 
 msgid "Automatically update memory"
 msgstr "Atualizar a memória automaticamente"
@@ -3738,6 +3744,9 @@ msgstr "Não foi possível ramificar para um novo worktree"
 msgid "Couldn't branch the conversation"
 msgstr "Não foi possível ramificar a conversa"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Não foi possível alterar como os agentes aprendem skills"
+
 msgid "Couldn't change the memory"
 msgstr "Não foi possível alterar a memória"
 
@@ -3903,6 +3912,9 @@ msgstr "Não foi possível salvar as edições"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Não foi possível salvar as instruções para o Claude"
+
+msgid "Couldn't save the skill"
+msgstr "Não foi possível salvar a skill"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Não foi possível salvar sua escolha. Tente novamente."
@@ -6982,6 +6994,9 @@ msgstr "Layout"
 msgid "Leaf"
 msgstr "Folha"
 
+msgid "Learn skills from chats"
+msgstr "Aprender skills com os chats"
+
 msgid "Leave a comment"
 msgstr "Deixe um comentário"
 
@@ -8009,6 +8024,9 @@ msgstr "Nova sessão"
 
 msgid "New shell"
 msgstr "Novo shell"
+
+msgid "New skill saved: {name}"
+msgstr "Nova skill salva: {name}"
 
 msgid "New stars"
 msgstr "Novas estrelas"
@@ -11022,6 +11040,9 @@ msgstr "Revisão"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Analise os chats e salve automaticamente as atualizações seguras da memória."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Revisar os chats com um agente e guardar o que funciona como skill desse agente. A revisão usa a conta do chat."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Revise cada falha antes de decidir se continua."
 
@@ -12124,6 +12145,9 @@ msgstr "Tamanho"
 msgid "Skill"
 msgstr "Skill"
 
+msgid "Skill updated: {name}"
+msgstr "Skill atualizada: {name}"
+
 msgid "Skills"
 msgstr "Skills"
 
@@ -12559,6 +12583,12 @@ msgstr "Sugerir o próximo prompt"
 
 msgid "Suggested"
 msgstr "Sugestões"
+
+msgid "Suggested new skill: {name}"
+msgstr "Nova skill sugerida: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Atualização de skill sugerida: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Resuma as alterações desta área de trabalho"

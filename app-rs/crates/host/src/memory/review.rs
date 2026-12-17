@@ -36,25 +36,34 @@ const MAX_PROPOSALS: usize = 10;
 /// `MAX_EVENTS_BYTES` (feature-events.ts).
 const MAX_EVENTS: u64 = 5 * 1024 * 1024;
 
-/// Reads a chat for the owner's memory. Its clones share one slot: each review is a CLI process, and
-/// more at once would weigh on a laptop.
+/// Each review is a CLI process, and more of a kind at once would weigh on a laptop.
+#[derive(Default)]
+pub(crate) struct Slots {
+    memory: Mutex<()>,
+    /// Holds the notices whose skill is saved: the chat shows that only a moment later.
+    pub(super) skills: Mutex<HashSet<String>>,
+}
+
+/// Reads a chat for the owner's memory and for what its agent can learn.
 #[derive(Clone)]
 pub(crate) struct Reviewer {
-    db: PathBuf,
-    app_home: Option<PathBuf>,
+    pub(super) db: PathBuf,
+    pub(super) app_home: Option<PathBuf>,
     bridge: Bridge,
-    slot: Arc<Mutex<()>>,
+    pub(super) slots: Arc<Slots>,
 }
 
 /// What a review needs of the chat it reads.
-struct Chat {
-    epoch: String,
+pub(super) struct Chat {
+    pub(super) epoch: String,
     /// The agent's configuration, else its preset: the name in the event log.
-    agent: String,
+    pub(super) agent: String,
     preset: &'static str,
     project: Option<String>,
+    /// The agent the chat runs as.
+    pub(super) profile: Option<String>,
     accounts: Env,
-    prompt: String,
+    pub(super) events: Vec<Value>,
 }
 
 impl Reviewer {
@@ -62,56 +71,81 @@ impl Reviewer {
         db: PathBuf,
         app_home: Option<String>,
         bridge: Bridge,
-        slot: Arc<Mutex<()>>,
+        slots: Arc<Slots>,
     ) -> Self {
         Self {
             db,
             app_home: app_home.map(PathBuf::from),
             bridge,
-            slot,
+            slots,
         }
     }
 
-    /// Reviews the chat at every tenth prompt its owner sent. Returns how many entries changed.
-    pub(crate) async fn prompted(&self, session: &str, prompt: &str, seq: i64) -> Result<usize> {
+    /// Whether the chat is to be read now: at every tenth prompt its owner sent.
+    pub(crate) async fn due(&self, session: &str, prompt: &str, seq: i64) -> Result<bool> {
         let (db, id, item) = (self.db.clone(), session.to_owned(), prompt.to_owned());
         let sent = tokio::task::spawn_blocking(move || sent(&db, &id, &item, seq)).await??;
-        if sent % REVIEW_EVERY != 0 || sent == 0 {
-            return Ok(0);
-        }
-        self.review(session).await
+        Ok(sent % REVIEW_EVERY == 0 && sent != 0)
     }
 
     /// Returns how many entries changed: none when the owner has the review off, another one runs,
     /// or the provider is at its limit.
-    async fn review(&self, session: &str) -> Result<usize> {
+    pub(crate) async fn review(&self, session: &str) -> Result<usize> {
         let Some(home) = &self.app_home else {
             return Ok(0);
         };
-        let Ok(_slot) = self.slot.try_lock() else {
+        let Ok(_slot) = self.slots.memory.try_lock() else {
             return Ok(0);
         };
         if !enabled(home) {
             return Ok(0);
         }
-        let Some(chat) = self.read(home.clone(), session).await? else {
+        let question = |home: &Path, chat: &Chat| memory_prompt(home, chat).map(Some);
+        let Some((chat, prompt)) = self
+            .read(home, session, "memory_review_skipped", question)
+            .await?
+        else {
             return Ok(0);
         };
-        if native_chat::at_limit(&self.bridge, chat.preset).await {
-            let event = json!({"agent":chat.agent,"reason":"at_limit"});
-            log_event(home, "memory_review_skipped", event);
-            return Ok(0);
-        }
         if !enabled(home) {
             return Ok(0);
         }
-        let output = ask(home, &chat).await?;
+        let output = ask(home, &chat, &prompt).await?;
         let (db, home, id) = (self.db.clone(), home.clone(), session.to_owned());
         tokio::task::spawn_blocking(move || save(&db, &home, &id, &chat, &output)).await?
     }
 
-    async fn read(&self, home: PathBuf, session: &str) -> Result<Option<Chat>> {
-        let (db, id) = (self.db.clone(), session.to_owned());
+    /// The open chat with what `question` makes of it. `None` without a question, or when the
+    /// provider is at its limit, which is logged as `skipped`.
+    pub(super) async fn read<T: Send + 'static>(
+        &self,
+        home: &Path,
+        session: &str,
+        skipped: &str,
+        question: impl FnOnce(&Path, &Chat) -> Result<Option<T>> + Send + 'static,
+    ) -> Result<Option<(Chat, T)>> {
+        let Some(chat) = self.chat(home, session).await? else {
+            return Ok(None);
+        };
+        let folder = home.to_owned();
+        let (chat, asked) = tokio::task::spawn_blocking(move || {
+            let asked = question(&folder, &chat);
+            (chat, asked)
+        })
+        .await?;
+        let Some(asked) = asked? else {
+            return Ok(None);
+        };
+        if native_chat::at_limit(&self.bridge, chat.preset).await {
+            let event = json!({"agent":chat.agent,"reason":"at_limit"});
+            log_event(home, skipped, event);
+            return Ok(None);
+        }
+        Ok(Some((chat, asked)))
+    }
+
+    pub(super) async fn chat(&self, home: &Path, session: &str) -> Result<Option<Chat>> {
+        let (db, home, id) = (self.db.clone(), home.to_owned(), session.to_owned());
         tokio::task::spawn_blocking(move || {
             let journal = ChatJournal::open(&db)?;
             let session = journal.session(&id)?.context("Native session not found")?;
@@ -138,29 +172,47 @@ impl Reviewer {
             let events = journal
                 .transcript(&session, None, native_chat::now())?
                 .events;
-            let store = Store::new(&home);
-            let prompt = review_prompt(
-                &transcript(&lines(&events)),
-                &store.entries(Scope::Global)?,
-                project
-                    .as_deref()
-                    .map(|id| store.entries(Scope::Project(id)))
-                    .transpose()?
-                    .as_deref(),
-                &store.dismissed("add"),
-                &store.dismissed("remove"),
-            );
             Ok(Some(Chat {
                 agent: row.agent_config_id.unwrap_or_else(|| preset.to_owned()),
                 epoch: row.epoch,
                 preset,
                 project,
+                profile: row.agent_profile_id,
                 accounts,
-                prompt,
+                events,
             }))
         })
         .await?
     }
+
+    pub(super) async fn still_open(&self, session: &str, epoch: &str) -> Result<bool> {
+        let (db, id, epoch) = (self.db.clone(), session.to_owned(), epoch.to_owned());
+        tokio::task::spawn_blocking(move || is_open(&db, &id, &epoch)).await?
+    }
+}
+
+/// Whether the chat is the one that was read, and not closed since.
+fn is_open(db: &Path, session: &str, epoch: &str) -> Result<bool> {
+    let journal = ChatJournal::open(db)?;
+    Ok(match journal.session(session)? {
+        Some(session) if session.epoch == epoch => journal.row(&session)?.closed_at.is_none(),
+        _ => false,
+    })
+}
+
+fn memory_prompt(home: &Path, chat: &Chat) -> Result<String> {
+    let store = Store::new(home);
+    Ok(review_prompt(
+        &transcript(&lines(&chat.events)),
+        &store.entries(Scope::Global)?,
+        chat.project
+            .as_deref()
+            .map(|id| store.entries(Scope::Project(id)))
+            .transpose()?
+            .as_deref(),
+        &store.dismissed("add"),
+        &store.dismissed("remove"),
+    ))
 }
 
 fn enabled(home: &Path) -> bool {
@@ -197,12 +249,7 @@ fn sent(db: &Path, session: &str, item: &str, seq: i64) -> Result<i64> {
 /// Makes the changes the agent asked for, unless the owner turned the review off or closed the chat
 /// while it read.
 fn save(db: &Path, home: &Path, session: &str, chat: &Chat, output: &str) -> Result<usize> {
-    let journal = ChatJournal::open(db)?;
-    let open = match journal.session(session)? {
-        Some(session) if session.epoch == chat.epoch => journal.row(&session)?.closed_at.is_none(),
-        _ => false,
-    };
-    if !open || !enabled(home) {
+    if !is_open(db, session, &chat.epoch)? || !enabled(home) {
         return Ok(0);
     }
     let outcome = apply(
@@ -244,7 +291,7 @@ fn one_shot(preset: &str) -> Option<&'static [&'static str]> {
 
 /// Runs the CLI chat runs, on the login a new chat starts on, in a scratch folder: it must not read
 /// a repository or act on files.
-async fn ask(home: &Path, chat: &Chat) -> Result<String> {
+pub(super) async fn ask(home: &Path, chat: &Chat, prompt: &str) -> Result<String> {
     let args = one_shot(chat.preset).context("This agent has no one-shot run")?;
     let mut env = native_chat::agent_env(crate::git_env::tool_env().await);
     env.remove("OPENAI_API_KEY");
@@ -256,7 +303,7 @@ async fn ask(home: &Path, chat: &Chat) -> Result<String> {
     command
         .args(args)
         // An argument cannot hold a NUL, which a message can.
-        .arg(chat.prompt.replace('\0', ""))
+        .arg(prompt.replace('\0', ""))
         .env_clear()
         .envs(&env)
         .current_dir(std::env::temp_dir());
@@ -298,15 +345,19 @@ async fn run(mut command: Command, timeout: Duration) -> Result<String> {
 }
 
 #[derive(Debug, PartialEq)]
-struct Line {
-    user: bool,
-    text: String,
+pub(super) struct Line {
+    pub(super) user: bool,
+    pub(super) text: String,
+}
+
+/// Said or done by the chat's own agent or its owner, not by another agent.
+pub(super) fn own(item: &Value) -> bool {
+    item.get("parentItemId").is_none() && item.get("from").is_none()
 }
 
 /// `transcriptLines`: the chat's user and agent messages, in order, hidden parts and messages of
 /// other agents left out.
-fn lines(events: &[Value]) -> Vec<Line> {
-    let own = |item: &Value| item.get("parentItemId").is_none() && item.get("from").is_none();
+pub(super) fn lines(events: &[Value]) -> Vec<Line> {
     events
         .iter()
         .map(|event| &event["item"])
@@ -342,7 +393,7 @@ fn without_chat_tags(text: &str) -> String {
 }
 
 /// A digest of older turns plus the last 24 messages, bounded in size.
-fn transcript(lines: &[Line]) -> String {
+pub(super) fn transcript(lines: &[Line]) -> String {
     let (older, recent) = lines.split_at(lines.len().saturating_sub(RECENT_MESSAGES));
     let digest: Vec<String> = older
         .iter()
@@ -466,14 +517,17 @@ impl Proposal {
     }
 }
 
-/// The valid proposals in a model's answer, which can have prose around it.
-fn proposals(output: &str) -> Vec<Proposal> {
+/// The JSON object in a model's answer, which can have prose around it.
+pub(super) fn answer_json(output: &str) -> Value {
     let (Some(start), Some(end)) = (output.find('{'), output.rfind('}')) else {
-        return Vec::new();
+        return Value::Null;
     };
     let answer = output.get(start..=end).unwrap_or_default();
-    let answer: Value = serde_json::from_str(answer).unwrap_or_default();
-    answer["proposals"]
+    serde_json::from_str(answer).unwrap_or_default()
+}
+
+fn proposals(output: &str) -> Vec<Proposal> {
+    answer_json(output)["proposals"]
         .as_array()
         .into_iter()
         .flatten()
@@ -590,7 +644,7 @@ fn apply_one(store: &Store, proposal: &Proposal, project: Option<&str>) -> std::
 }
 
 /// `appendFeatureEvent`: one line in `events.jsonl` on this Mac, best effort.
-fn log_event(home: &Path, name: &str, mut event: Value) {
+pub(super) fn log_event(home: &Path, name: &str, mut event: Value) {
     use std::io::Write;
     use std::os::unix::fs::OpenOptionsExt;
     let file = home.join("events.jsonl");
@@ -608,4 +662,4 @@ fn log_event(home: &Path, name: &str, mut event: Value) {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

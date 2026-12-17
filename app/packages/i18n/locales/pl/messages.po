@@ -1901,6 +1901,9 @@ msgstr "Pytaj przed przełączeniem"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Pytaj przed zamknięciem terminala, karty lub portu, w którym nadal działa proces"
 
+msgid "Ask first"
+msgstr "Najpierw pytaj"
+
 msgid "Ask for approval"
 msgstr "Proś o zatwierdzenie"
 
@@ -2017,6 +2020,9 @@ msgstr "Automatyczne aktualizacje są dostępne tylko na macOS i Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Zautomatyzuj konfigurację obszaru roboczego dla {projectName}"
+
+msgid "Automatic"
+msgstr "Automatycznie"
 
 msgid "Automatically update memory"
 msgstr "Automatycznie aktualizuj pamięć"
@@ -3738,6 +3744,9 @@ msgstr "Nie udało się rozgałęzić do nowego worktree"
 msgid "Couldn't branch the conversation"
 msgstr "Nie udało się rozgałęzić rozmowy"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Nie udało się zmienić sposobu, w jaki agenci uczą się umiejętności"
+
 msgid "Couldn't change the memory"
 msgstr "Nie udało się zmienić pamięci"
 
@@ -3903,6 +3912,9 @@ msgstr "Nie udało się zapisać zmian"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Nie udało się zapisać instrukcji dla Claude"
+
+msgid "Couldn't save the skill"
+msgstr "Nie udało się zapisać umiejętności"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Nie udało się zapisać wyboru. Spróbuj ponownie."
@@ -6982,6 +6994,9 @@ msgstr "Układ"
 msgid "Leaf"
 msgstr "Liść"
 
+msgid "Learn skills from chats"
+msgstr "Ucz się umiejętności z czatów"
+
 msgid "Leave a comment"
 msgstr "Zostaw komentarz"
 
@@ -8009,6 +8024,9 @@ msgstr "Nowa sesja"
 
 msgid "New shell"
 msgstr "Nowa powłoka"
+
+msgid "New skill saved: {name}"
+msgstr "Zapisano nową umiejętność: {name}"
 
 msgid "New stars"
 msgstr "Nowe gwiazdki"
@@ -11022,6 +11040,9 @@ msgstr "Przegląd"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Przeglądaj czaty i automatycznie zapisuj bezpieczne zmiany w pamięci."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Przeglądaj czaty z agentem i zachowuj to, co działa, jako umiejętność tego agenta. Przegląd korzysta z konta czatu."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Przejrzyj każdy błąd, zanim zdecydujesz o kontynuacji."
 
@@ -12124,6 +12145,9 @@ msgstr "Wielkość"
 msgid "Skill"
 msgstr "Umiejętność"
 
+msgid "Skill updated: {name}"
+msgstr "Zaktualizowano umiejętność: {name}"
+
 msgid "Skills"
 msgstr "Umiejętności"
 
@@ -12559,6 +12583,12 @@ msgstr "Sugeruj następny prompt"
 
 msgid "Suggested"
 msgstr "Sugerowane"
+
+msgid "Suggested new skill: {name}"
+msgstr "Propozycja nowej umiejętności: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Propozycja aktualizacji umiejętności: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Podsumuj zmiany w tym obszarze roboczym"

@@ -651,6 +651,141 @@ fn plugin(store: &Store) -> R<PathBuf> {
     Ok(store.0.clone())
 }
 
+/// A skill, as the review of an agent's chat sees it.
+pub(crate) struct Known {
+    pub(crate) slug: String,
+    pub(crate) description: String,
+    pub(crate) can_update: bool,
+}
+
+/// The text of a skill that the review reads or writes.
+pub(crate) struct Text {
+    pub(crate) description: String,
+    pub(crate) instructions: String,
+    /// Its revision, or the one it was written from; 0 for a new skill.
+    pub(crate) revision: u32,
+}
+
+/// The library's latest revision of a skill, when the agent uses it as it is. A skill that is off,
+/// was changed by hand or stays at an older version is the owner's choice, and not updated.
+fn in_use(library: &Library, skill: &Value) -> R<Option<u32>> {
+    if skill["enabled"] != true || skill["state"] != State::Installed.name() {
+        return Ok(None);
+    }
+    let slug = skill["slug"].as_str().unwrap_or_default();
+    let latest = library.latest(slug)?;
+    Ok(latest.filter(|latest| skill["revision"] == *latest))
+}
+
+/// The agent's skills, then the others in the library, whose names are taken; and whether the agent
+/// can get another. A skill with more than `max` characters is not updated.
+pub(crate) fn known(app_home: &Path, id: &str, max: usize) -> R<(Vec<Known>, bool)> {
+    if !agent_profiles::is_id(id) {
+        return Err(("NOT_FOUND", format!("No agent {id}")));
+    }
+    let (store, library) = (Store::new(app_home, id), Library::new(app_home));
+    let _one = CHANGING.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut skills: Vec<Known> = Vec::new();
+    for list in [store.list(&library)?, library.list()?] {
+        for skill in list["skills"].as_array().into_iter().flatten() {
+            let slug = skill["slug"].as_str().unwrap_or_default();
+            if skills.iter().any(|known| known.slug == slug) {
+                continue;
+            }
+            let can_update = in_use(&library, skill)?.is_some()
+                && latest(&library, slug)
+                    .is_ok_and(|text| text.instructions.chars().count() <= max);
+            skills.push(Known {
+                slug: slug.to_owned(),
+                description: skill["description"].as_str().unwrap_or_default().to_owned(),
+                can_update,
+            });
+        }
+    }
+    let room = store.lock()?.skills.len() < LIMIT;
+    Ok((skills, room))
+}
+
+fn latest(library: &Library, slug: &str) -> R<Text> {
+    let found = library.get(slug, None)?;
+    if let Some(problem) = found["problem"].as_str() {
+        return Err(("CONFLICT", problem.to_owned()));
+    }
+    let text = |key: &str| found[key].as_str().unwrap_or_default().to_owned();
+    Ok(Text {
+        description: text("description"),
+        instructions: text("instructions"),
+        revision: found["revision"]
+            .as_u64()
+            .and_then(|revision| revision.try_into().ok())
+            .unwrap_or_default(),
+    })
+}
+
+/// Whether the agent can still get the revision that follows `from`.
+fn takes(store: &Store, library: &Library, slug: &str, from: u32) -> R<()> {
+    let list = store.list(library)?;
+    let mut skills = list["skills"].as_array().into_iter().flatten();
+    let has = skills.find(|skill| skill["slug"] == slug);
+    let message = match has {
+        None if from == 0 && library.latest(slug)?.is_some() => {
+            format!("There is already a skill named {slug}.")
+        }
+        None if from == 0 && store.lock()?.skills.len() >= LIMIT => {
+            format!("An agent can have at most {LIMIT} skills.")
+        }
+        None if from == 0 => return Ok(()),
+        Some(_) if from == 0 => format!("This agent already has a skill named {slug}."),
+        Some(skill) if !store.has_both(slug) && in_use(library, skill)? == Some(from) => {
+            return Ok(());
+        }
+        _ => format!("This agent no longer uses the version of {slug} that this lesson is for."),
+    };
+    Err(("CONFLICT", message))
+}
+
+/// What a lesson is to be written into: the skill's text, or an empty one for a new skill.
+pub(crate) fn to_write(app_home: &Path, id: &str, slug: &str, update: bool) -> R<Text> {
+    let (store, library) = (Store::new(app_home, id), Library::new(app_home));
+    let _one = CHANGING.lock().unwrap_or_else(PoisonError::into_inner);
+    let text = if update {
+        latest(&library, slug)?
+    } else {
+        Text {
+            description: String::new(),
+            instructions: String::new(),
+            revision: 0,
+        }
+    };
+    takes(&store, &library, slug, text.revision)?;
+    Ok(text)
+}
+
+/// Saves a skill the review wrote as the next revision, and gives it to the agent. Nothing is
+/// saved when the agent could not get it.
+pub(crate) fn save_learned(
+    app_home: &Path,
+    db: &Path,
+    id: &str,
+    slug: &str,
+    text: &Text,
+) -> R<u32> {
+    let (store, library) = (Store::new(app_home, id), Library::new(app_home));
+    let _one = CHANGING.lock().unwrap_or_else(PoisonError::into_inner);
+    let exists = crate::db::open_read_only(db)
+        .ok()
+        .and_then(|conn| agent_profiles::exists(&conn, id).ok())
+        .unwrap_or(false);
+    if !agent_profiles::is_id(id) || !exists {
+        return Err(("NOT_FOUND", format!("No agent {id}")));
+    }
+    takes(&store, &library, slug, text.revision)?;
+    let saved = library.write(slug, &text.description, &text.instructions, text.revision)?;
+    let folder = saved["path"].as_str().unwrap_or_default();
+    store.install(Path::new(folder), false)?;
+    Ok(text.revision + 1)
+}
+
 /// Removes a deleted agent's skills. The agent is gone already, so a failure is only logged.
 pub(super) async fn forget(ctx: &Ctx, id: String) {
     let Some(home) = ctx.app_home().filter(|_| !ctx.paths_not_unicode) else {

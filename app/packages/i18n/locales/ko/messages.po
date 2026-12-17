@@ -1901,6 +1901,9 @@ msgstr "전환 전에 묻기"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "프로세스가 아직 실행 중인 터미널, 탭 또는 포트를 닫기 전에 확인합니다"
 
+msgid "Ask first"
+msgstr "먼저 묻기"
+
 msgid "Ask for approval"
 msgstr "승인 요청"
 
@@ -2017,6 +2020,9 @@ msgstr "자동 업데이트는 macOS와 Linux에서만 사용할 수 있습니�
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName}의 워크스페이스 설정 자동화"
+
+msgid "Automatic"
+msgstr "자동"
 
 msgid "Automatically update memory"
 msgstr "메모리 자동 업데이트"
@@ -3738,6 +3744,9 @@ msgstr "새 worktree로 분기할 수 없습니다"
 msgid "Couldn't branch the conversation"
 msgstr "대화를 분기할 수 없습니다"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "에이전트의 스킬 학습 방식을 변경할 수 없습니다"
+
 msgid "Couldn't change the memory"
 msgstr "메모리를 변경할 수 없습니다"
 
@@ -3903,6 +3912,9 @@ msgstr "편집을 저장하지 못했습니다"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Claude 지침을 저장하지 못했습니다"
+
+msgid "Couldn't save the skill"
+msgstr "스킬을 저장할 수 없습니다"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "선택을 저장하지 못했습니다. 다시 시도하세요."
@@ -6982,6 +6994,9 @@ msgstr "레이아웃"
 msgid "Leaf"
 msgstr "잎"
 
+msgid "Learn skills from chats"
+msgstr "채팅에서 스킬 학습"
+
 msgid "Leave a comment"
 msgstr "댓글 남기기"
 
@@ -8009,6 +8024,9 @@ msgstr "새 세션"
 
 msgid "New shell"
 msgstr "새 셸"
+
+msgid "New skill saved: {name}"
+msgstr "새 스킬 저장됨: {name}"
 
 msgid "New stars"
 msgstr "신규 스타"
@@ -11022,6 +11040,9 @@ msgstr "리뷰"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "채팅을 검토하고 안전한 메모리 변경을 자동으로 저장합니다."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "에이전트와의 채팅을 검토하여 효과가 있었던 방법을 해당 에이전트의 스킬로 보관합니다. 검토에는 채팅의 계정이 사용됩니다."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "계속할지 결정하기 전에 각 실패를 확인하세요."
 
@@ -12124,6 +12145,9 @@ msgstr "크기"
 msgid "Skill"
 msgstr "스킬"
 
+msgid "Skill updated: {name}"
+msgstr "스킬 업데이트됨: {name}"
+
 msgid "Skills"
 msgstr "스킬"
 
@@ -12559,6 +12583,12 @@ msgstr "다음 프롬프트 제안"
 
 msgid "Suggested"
 msgstr "추천"
+
+msgid "Suggested new skill: {name}"
+msgstr "새 스킬 제안: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "스킬 업데이트 제안: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "이 워크스페이스의 변경 사항을 요약해 줘"

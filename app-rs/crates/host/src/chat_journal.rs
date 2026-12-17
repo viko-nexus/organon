@@ -929,20 +929,20 @@ impl ChatJournal {
         )
     }
 
-    /// Says how many memory entries a review changed, under the turn that started it. That turn may
-    /// have ended since.
-    pub(crate) fn note_memory(
+    /// Says what a review did, under the turn that started it, which may have ended since. `said`
+    /// is what the notice holds, or a whole earlier one to write again.
+    pub(crate) fn note_review(
         &mut self,
         session: &Session,
         turn: &str,
         now: i64,
-        updates: usize,
+        said: &Value,
     ) -> Result<Vec<Value>> {
         let id = js::random_uuid().context("could not mint item ID")?;
-        let item = json!({
-            "id":id,"kind":"notice","noticeKind":"info","startedAtMs":now,"completedAtMs":now,
-            "memoryUpdates":updates
+        let mut item = json!({
+            "id":id,"kind":"notice","noticeKind":"info","startedAtMs":now,"completedAtMs":now
         });
+        merge_into(&mut item, said);
         self.record_late(session, turn, item, now)
     }
 

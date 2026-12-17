@@ -1901,6 +1901,9 @@ msgstr "Tanya sebelum pindah"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Tanyakan sebelum menutup terminal, tab, atau port yang masih menjalankan proses"
 
+msgid "Ask first"
+msgstr "Tanya dulu"
+
 msgid "Ask for approval"
 msgstr "Minta persetujuan"
 
@@ -2017,6 +2020,9 @@ msgstr "Pembaruan otomatis hanya tersedia di macOS dan Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Otomatiskan penyiapan workspace untuk {projectName}"
+
+msgid "Automatic"
+msgstr "Otomatis"
 
 msgid "Automatically update memory"
 msgstr "Perbarui ingatan secara otomatis"
@@ -3738,6 +3744,9 @@ msgstr "Tidak dapat mencabangkan ke worktree baru"
 msgid "Couldn't branch the conversation"
 msgstr "Tidak dapat mencabangkan percakapan"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Tidak dapat mengubah cara agen belajar skill"
+
 msgid "Couldn't change the memory"
 msgstr "Tidak dapat mengubah memori"
 
@@ -3903,6 +3912,9 @@ msgstr "Tidak bisa menyimpan suntingan"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Gagal menyimpan instruksi untuk Claude"
+
+msgid "Couldn't save the skill"
+msgstr "Tidak dapat menyimpan skill"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Pilihan Anda tidak dapat disimpan. Coba lagi."
@@ -6982,6 +6994,9 @@ msgstr "Tata letak"
 msgid "Leaf"
 msgstr "Daun"
 
+msgid "Learn skills from chats"
+msgstr "Belajar skill dari chat"
+
 msgid "Leave a comment"
 msgstr "Tinggalkan komentar"
 
@@ -8009,6 +8024,9 @@ msgstr "Sesi baru"
 
 msgid "New shell"
 msgstr "Shell baru"
+
+msgid "New skill saved: {name}"
+msgstr "Skill baru tersimpan: {name}"
 
 msgid "New stars"
 msgstr "Star baru"
@@ -11022,6 +11040,9 @@ msgstr "Review"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Tinjau chat dan simpan perubahan ingatan yang aman secara otomatis."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Tinjau chat dengan agen dan simpan cara yang berhasil sebagai skill agen itu. Tinjauan memakai akun chat tersebut."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Tinjau tiap kegagalan sebelum memutuskan untuk melanjutkan."
 
@@ -12124,6 +12145,9 @@ msgstr "Ukuran"
 msgid "Skill"
 msgstr "Skill"
 
+msgid "Skill updated: {name}"
+msgstr "Skill diperbarui: {name}"
+
 msgid "Skills"
 msgstr "Skill"
 
@@ -12559,6 +12583,12 @@ msgstr "Sarankan prompt berikutnya"
 
 msgid "Suggested"
 msgstr "Disarankan"
+
+msgid "Suggested new skill: {name}"
+msgstr "Saran skill baru: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Saran pembaruan skill: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Rangkum perubahan di workspace ini"

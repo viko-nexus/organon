@@ -10,6 +10,7 @@ use regex::{Regex, RegexBuilder};
 
 use store::{Scope, Store};
 
+pub(crate) mod learning;
 pub(crate) mod review;
 pub(crate) mod store;
 

@@ -29,6 +29,7 @@ import { KeepPagesLoadedSetting } from "./components/KeepPagesLoadedSetting";
 import { MemoryAutoUpdateSetting } from "./components/MemoryAutoUpdateSetting";
 import { NineRouterSetting } from "./components/NineRouterSetting";
 import { PromptSuggestionsSetting } from "./components/PromptSuggestionsSetting";
+import { SkillLearningSetting } from "./components/SkillLearningSetting";
 
 interface BehaviorSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -188,6 +189,11 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 					SETTING_ITEM_ID.BEHAVIOR_MEMORY_AUTO_UPDATE,
 					visibleItems,
 				) && <MemoryAutoUpdateSetting />}
+
+				{isItemVisible(
+					SETTING_ITEM_ID.BEHAVIOR_SKILL_LEARNING,
+					visibleItems,
+				) && <SkillLearningSetting />}
 
 				{isItemVisible(
 					SETTING_ITEM_ID.BEHAVIOR_CHAT_RETENTION,

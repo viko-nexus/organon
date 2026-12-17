@@ -49,7 +49,7 @@ impl Library {
         Ok(revisions)
     }
 
-    fn latest(&self, slug: &str) -> R<Option<u32>> {
+    pub(super) fn latest(&self, slug: &str) -> R<Option<u32>> {
         Ok(self.revisions(slug)?.pop())
     }
 
@@ -61,7 +61,7 @@ impl Library {
         })
     }
 
-    fn list(&self) -> R<Value> {
+    pub(super) fn list(&self) -> R<Value> {
         let entries = match std::fs::read_dir(&self.0) {
             Ok(entries) => entries,
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(json!({"skills": []})),
@@ -91,7 +91,7 @@ impl Library {
     }
 
     /// One revision, the latest when none is asked for.
-    fn get(&self, slug: &str, revision: Option<u32>) -> R<Value> {
+    pub(super) fn get(&self, slug: &str, revision: Option<u32>) -> R<Value> {
         let revisions = self.revisions(slug)?;
         let Some(latest) = revisions.last().copied() else {
             return Err(missing(slug));
@@ -176,7 +176,13 @@ impl Library {
 
     /// Saves what the app's form holds: the text of `SKILL.md`. A skill's other files, and what
     /// else the block at the top says, stay as they were.
-    fn write(&self, slug: &str, description: &str, instructions: &str, expected: u32) -> R<Value> {
+    pub(super) fn write(
+        &self,
+        slug: &str,
+        description: &str,
+        instructions: &str,
+        expected: u32,
+    ) -> R<Value> {
         let refuse = |message: &str| Err(("BAD_REQUEST", message.to_owned()));
         let (description, instructions) = (js::trim(description), js::trim(instructions));
         if instructions.is_empty() {

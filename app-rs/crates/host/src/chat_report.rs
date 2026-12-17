@@ -211,7 +211,7 @@ pub(crate) struct Report {
     pub(crate) status: Status,
     /// Prompts waiting in the chat's queue.
     pub(crate) queued: HashSet<String>,
-    /// The chat, which writes the notice of a memory review. Weak, so a closed chat still ends.
+    /// The chat, which writes the notice of a review. Weak, so a closed chat still ends.
     pub(crate) commands: mpsc::WeakSender<Work>,
 }
 
@@ -281,7 +281,7 @@ impl Report {
         change
     }
 
-    /// Runs beside the chat: a review takes up to 90 seconds.
+    /// Runs beside the chat: each question takes the agent up to 90 seconds.
     fn review(&self, envelope: &Value, prompt: &str) {
         let (reviewer, commands) = (self.reviewer.clone(), self.commands.clone());
         let (session, prompt) = (self.session.clone(), prompt.to_owned());
@@ -291,14 +291,29 @@ impl Report {
             .to_owned();
         let seq = envelope["cursor"]["seq"].as_i64().unwrap_or_default();
         tokio::spawn(async move {
-            match reviewer.prompted(&session, &prompt, seq).await {
-                Ok(0) => {}
-                Ok(updates) => {
-                    if let Some(chat) = commands.upgrade() {
-                        let _ = chat.send(Work::Memory { turn, updates }).await;
-                    }
+            let tell = async |item: Value| {
+                if let Some(chat) = commands.upgrade() {
+                    let turn = turn.clone();
+                    let _ = chat.send(Work::Notice { turn, item }).await;
                 }
+            };
+            match reviewer.due(&session, &prompt, seq).await {
+                Ok(true) => {}
+                Ok(false) => return,
+                Err(error) => {
+                    eprintln!("[memory] {session} could not be read: {error:#}");
+                    return;
+                }
+            }
+            match reviewer.review(&session).await {
+                Ok(0) => {}
+                Ok(updates) => tell(json!({"memoryUpdates":updates})).await,
                 Err(error) => eprintln!("[memory] {session} could not be reviewed: {error:#}"),
+            }
+            match reviewer.learn(&session).await {
+                Ok(None) => {}
+                Ok(Some(skill)) => tell(skill).await,
+                Err(error) => eprintln!("[skills] {session} could not be reviewed: {error:#}"),
             }
         });
     }

@@ -6530,6 +6530,12 @@ done
         r#"#!/bin/sh
 if [ "$1" = --version ]; then echo 1.5.13; exit; fi
 printf '%s\n' "$@" >> "$0.asked"
+case "$*" in
+*'{"skill": null}'*)
+  echo '{"skill":{"action":"create","signal":"correction","name":"Short notes","message":"Keep notes short."}}'
+  exit ;;
+*'"instructions": "..."'*) echo '{"description":"Writes notes.","instructions":"One line each."}'; exit ;;
+esac
 echo 'Here: {"proposals":[{"action":"add","store":"global","text":"Owner likes short answers."},
   {"action":"add","store":"project","text":"Use cargo for this project."},
   {"action":"add","store":"global","text":"See https://example.com."}]}'
@@ -6748,6 +6754,27 @@ echo 'Here: {"proposals":[{"action":"add","store":"global","text":"Owner likes s
             .find(|e| e["item"]["memoryUpdates"] == 2)
     };
     assert!(memory().is_none());
+    let learning = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/trpc/skillLearning.{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(json!({"json":input}).to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+            (status, body)
+        }
+    };
+    let (status, chosen) = learning("set", json!({"mode":"ask"})).await;
+    assert_eq!(status, StatusCode::OK, "{chosen}");
+    assert_eq!(chosen["result"]["data"]["json"], json!({"mode":"ask"}));
+    chat.execute(
+        "update chat_sessions_local set agent_profile_id = 'default' where session_id = ?1",
+        [&id],
+    )
+    .unwrap();
     // The tenth prompt delivered has the chat read for the owner's memory.
     prompt(13, "ping").await;
     wait!(turns("completed").len() == 6 && memory().is_some());
@@ -6758,12 +6785,44 @@ echo 'Here: {"proposals":[{"action":"add","store":"global","text":"Owner likes s
     assert!(asked.starts_with("--mode\nplan\n-p\nYou review a chat"));
     assert!(asked.contains("Recent messages:\nUser: broken\n"));
     assert_eq!(asked.matches("You review a chat").count(), 1);
-    let logged: Value = serde_json::from_str(saved("events.jsonl").trim()).unwrap();
+    let logged = saved("events.jsonl");
+    let logged: Value = serde_json::from_str(logged.lines().next().unwrap()).unwrap();
     assert_eq!(logged["event"], "memory_reviewed");
     assert_eq!(
         (&logged["added"], &logged["rejected"]),
         (&json!(2), &json!(1))
     );
+
+    // The same reading finds a lesson for the agent, which the owner then has saved.
+    let skill = || {
+        let mut notices: Vec<Value> = events()
+            .into_iter()
+            .filter(|e| e["item"]["skill"].is_object())
+            .collect();
+        notices.pop()
+    };
+    wait!(skill().is_some());
+    let offer = skill().unwrap();
+    assert_eq!(
+        offer["item"]["skill"],
+        json!({"state":"suggested","action":"create","slug":"short-notes","lesson":"Keep notes short."})
+    );
+    let yes = json!({"sessionId":id,"itemId":offer["item"]["id"]});
+    let (status, learned) = learning("save", yes.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{learned}");
+    let learned = &learned["result"]["data"]["json"];
+    assert_eq!(
+        (&learned["state"], &learned["revision"]),
+        (&json!("saved"), &json!(1))
+    );
+    wait!(skill().is_some_and(|e| &e["item"]["skill"] == learned));
+    let told = skill().unwrap();
+    assert_eq!(
+        (&told["item"]["id"], &told["turnId"]),
+        (&offer["item"]["id"], &offer["turnId"])
+    );
+    assert!(saved("agents/default/skills/short-notes/SKILL.md").ends_with("One line each.\n"));
+    assert_eq!(learning("save", yes).await.0, StatusCode::CONFLICT);
 
     let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/getSession")).unwrap();
     url.query_pairs_mut()

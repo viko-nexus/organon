@@ -1901,6 +1901,9 @@ msgstr "Vragen voor het wisselen"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Vragen voordat je een terminal, tabblad of poort sluit waarin nog een proces draait"
 
+msgid "Ask first"
+msgstr "Eerst vragen"
+
 msgid "Ask for approval"
 msgstr "Om goedkeuring vragen"
 
@@ -2017,6 +2020,9 @@ msgstr "Automatische updates zijn alleen beschikbaar op macOS en Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatiseer het instellen van werkruimtes voor {projectName}"
+
+msgid "Automatic"
+msgstr "Automatisch"
 
 msgid "Automatically update memory"
 msgstr "Geheugen automatisch bijwerken"
@@ -3738,6 +3744,9 @@ msgstr "Kon niet afsplitsen naar een nieuwe worktree"
 msgid "Couldn't branch the conversation"
 msgstr "Kon het gesprek niet afsplitsen"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Kon niet wijzigen hoe agents skills leren"
+
 msgid "Couldn't change the memory"
 msgstr "Kon het geheugen niet wijzigen"
 
@@ -3903,6 +3912,9 @@ msgstr "Kan bewerkingen niet opslaan"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Kon de instructies voor Claude niet opslaan"
+
+msgid "Couldn't save the skill"
+msgstr "Kon de skill niet opslaan"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Je keuze kon niet worden opgeslagen. Probeer het opnieuw."
@@ -6982,6 +6994,9 @@ msgstr "Indeling"
 msgid "Leaf"
 msgstr "Blad"
 
+msgid "Learn skills from chats"
+msgstr "Skills leren van chats"
+
 msgid "Leave a comment"
 msgstr "Laat een reactie achter"
 
@@ -8009,6 +8024,9 @@ msgstr "Nieuwe sessie"
 
 msgid "New shell"
 msgstr "Nieuwe shell"
+
+msgid "New skill saved: {name}"
+msgstr "Nieuwe skill opgeslagen: {name}"
 
 msgid "New stars"
 msgstr "Nieuwe sterren"
@@ -11022,6 +11040,9 @@ msgstr "Review"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Controleer chats en sla veilige geheugenwijzigingen automatisch op."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Chats met een agent nalezen en wat werkt bewaren als skill van die agent. Dit gebruikt het account van de chat."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Bekijk elke fout voordat je besluit door te gaan."
 
@@ -12124,6 +12145,9 @@ msgstr "Grootte"
 msgid "Skill"
 msgstr "Skill"
 
+msgid "Skill updated: {name}"
+msgstr "Skill bijgewerkt: {name}"
+
 msgid "Skills"
 msgstr "Skills"
 
@@ -12559,6 +12583,12 @@ msgstr "Volgende prompt voorstellen"
 
 msgid "Suggested"
 msgstr "Suggesties"
+
+msgid "Suggested new skill: {name}"
+msgstr "Nieuwe skill voorgesteld: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Skill-update voorgesteld: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Vat de wijzigingen in deze werkruimte samen"

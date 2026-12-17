@@ -53,7 +53,7 @@ only when something is committed; no approval cards or notification containing m
   credentials, prompts, or memory into it.
 
 Runtime injection migration remains in [phase 20](phase-20-rust-agent-runtime.md#how). Review
-worker migration and skill learning remain in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
+worker migration and skill learning were done in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
 
 ## What Hermes does
 
@@ -237,7 +237,7 @@ and a review ran with no new message; fixed in stage 1 tasks below.
 
 **Migration boundary:** verify installed opt-in, chat notices, and recall here. Runtime injection
 moved in [phase 20 step 6](phase-20-rust-agent-runtime.md#how). The Rust host reviews its own chats
-since [#365](https://github.com/viko-nexus/organon/pull/365); skill learning is tracked in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
+since [#365](https://github.com/viko-nexus/organon/pull/365); skill learning was built in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
 
 ## Not verified
 

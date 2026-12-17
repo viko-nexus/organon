@@ -1901,6 +1901,9 @@ msgstr "Спрашивать перед сменой"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Спрашивать перед закрытием терминала, вкладки или порта, в котором ещё работает процесс"
 
+msgid "Ask first"
+msgstr "Сначала спрашивать"
+
 msgid "Ask for approval"
 msgstr "Запрашивать одобрение"
 
@@ -2017,6 +2020,9 @@ msgstr "Автообновления доступны только в macOS и L
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Автоматизируйте настройку рабочих областей для {projectName}"
+
+msgid "Automatic"
+msgstr "Автоматически"
 
 msgid "Automatically update memory"
 msgstr "Автоматически обновлять память"
@@ -3738,6 +3744,9 @@ msgstr "Не удалось ответвить в новый worktree"
 msgid "Couldn't branch the conversation"
 msgstr "Не удалось ответвить разговор"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Не удалось изменить обучение агентов навыкам"
+
 msgid "Couldn't change the memory"
 msgstr "Не удалось изменить память"
 
@@ -3903,6 +3912,9 @@ msgstr "Не удалось сохранить правки"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Не удалось сохранить инструкции для Claude"
+
+msgid "Couldn't save the skill"
+msgstr "Не удалось сохранить навык"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Не удалось сохранить выбор. Попробуйте ещё раз."
@@ -6982,6 +6994,9 @@ msgstr "Раскладка"
 msgid "Leaf"
 msgstr "Лист"
 
+msgid "Learn skills from chats"
+msgstr "Учиться навыкам из чатов"
+
 msgid "Leave a comment"
 msgstr "Оставить комментарий"
 
@@ -8009,6 +8024,9 @@ msgstr "Новая сессия"
 
 msgid "New shell"
 msgstr "Новая оболочка"
+
+msgid "New skill saved: {name}"
+msgstr "Новый навык сохранён: {name}"
 
 msgid "New stars"
 msgstr "Новые звёзды"
@@ -11022,6 +11040,9 @@ msgstr "Ревью"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Просматривать чаты и автоматически сохранять безопасные изменения памяти."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Просматривать чаты с агентом и сохранять то, что работает, как навык этого агента. Для просмотра используется аккаунт чата."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Просмотрите каждую ошибку, прежде чем решать, продолжать ли."
 
@@ -12124,6 +12145,9 @@ msgstr "Размер"
 msgid "Skill"
 msgstr "Навык"
 
+msgid "Skill updated: {name}"
+msgstr "Навык обновлён: {name}"
+
 msgid "Skills"
 msgstr "Навыки"
 
@@ -12559,6 +12583,12 @@ msgstr "Предлагать следующий запрос"
 
 msgid "Suggested"
 msgstr "Предложения"
+
+msgid "Suggested new skill: {name}"
+msgstr "Предложен новый навык: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Предложено обновление навыка: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Кратко опиши изменения в этой рабочей области"

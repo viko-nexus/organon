@@ -1901,6 +1901,9 @@ msgstr "Geçmeden önce sor"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "İçinde hâlâ çalışan bir işlem olan bir terminali, sekmeyi veya portu kapatmadan önce sor"
 
+msgid "Ask first"
+msgstr "Önce sor"
+
 msgid "Ask for approval"
 msgstr "Onay iste"
 
@@ -2017,6 +2020,9 @@ msgstr "Otomatik güncellemeler yalnızca macOS ve Linux'ta kullanılabilir."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName} için çalışma alanı kurulumunu otomatikleştirin"
+
+msgid "Automatic"
+msgstr "Otomatik"
 
 msgid "Automatically update memory"
 msgstr "Belleği otomatik güncelle"
@@ -3738,6 +3744,9 @@ msgstr "Yeni bir worktree'ye çatallanamadı"
 msgid "Couldn't branch the conversation"
 msgstr "Konuşma çatallanamadı"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Ajanların beceri öğrenme şekli değiştirilemedi"
+
 msgid "Couldn't change the memory"
 msgstr "Bellek değiştirilemedi"
 
@@ -3903,6 +3912,9 @@ msgstr "Düzenlemeler kaydedilemedi"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Claude talimatları kaydedilemedi"
+
+msgid "Couldn't save the skill"
+msgstr "Beceri kaydedilemedi"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Seçiminiz kaydedilemedi. Tekrar deneyin."
@@ -6982,6 +6994,9 @@ msgstr "Düzen"
 msgid "Leaf"
 msgstr "Yaprak"
 
+msgid "Learn skills from chats"
+msgstr "Sohbetlerden beceri öğren"
+
 msgid "Leave a comment"
 msgstr "Yorum bırak"
 
@@ -8009,6 +8024,9 @@ msgstr "Yeni oturum"
 
 msgid "New shell"
 msgstr "Yeni kabuk"
+
+msgid "New skill saved: {name}"
+msgstr "Yeni beceri kaydedildi: {name}"
 
 msgid "New stars"
 msgstr "Yeni yıldızlar"
@@ -11022,6 +11040,9 @@ msgstr "İnceleme"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Sohbetleri inceleyin ve güvenli bellek güncellemelerini otomatik kaydedin."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Bir ajanla yapılan sohbetleri gözden geçirir ve işe yarayanı o ajanın becerisi olarak saklar. Gözden geçirme, sohbetin hesabını kullanır."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Devam edip etmemeye karar vermeden önce her hatayı inceleyin."
 
@@ -12124,6 +12145,9 @@ msgstr "Boyut"
 msgid "Skill"
 msgstr "Beceri"
 
+msgid "Skill updated: {name}"
+msgstr "Beceri güncellendi: {name}"
+
 msgid "Skills"
 msgstr "Beceriler"
 
@@ -12559,6 +12583,12 @@ msgstr "Sonraki istemi öner"
 
 msgid "Suggested"
 msgstr "Önerilen"
+
+msgid "Suggested new skill: {name}"
+msgstr "Önerilen yeni beceri: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Önerilen beceri güncellemesi: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Bu çalışma alanındaki değişiklikleri özetle"
