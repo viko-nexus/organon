@@ -17,6 +17,7 @@ mod fs_write;
 mod git;
 mod git_branch;
 mod git_remote;
+mod git_status;
 mod git_write;
 mod github;
 mod github_repositories;
@@ -526,6 +527,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(15_000),
             run: |ctx, call, _| Box::pin(git::get_commit_files(ctx, call)),
+        }),
+        "git.getStatus" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(15_000),
+            run: |ctx, call, _| Box::pin(git_status::get_status(ctx, call)),
+        }),
+        "git.getDiffStatsByWorkspaces" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(60_000),
+            run: |ctx, call, _| Box::pin(git_status::get_diff_stats_by_workspaces(ctx, call)),
         }),
         "git.getBranchSyncStatus" if with_db => Some(Procedure {
             protected: true,

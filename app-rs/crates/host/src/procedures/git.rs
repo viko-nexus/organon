@@ -35,7 +35,10 @@ pub(super) async fn git(cwd: &str, args: &[&str]) -> Result<String, ()> {
 /// the workspace exists, its worktree is a readable directory, and it is a git workspace (a
 /// branch, or a `.git` entry `existsSync` sees, D-77). Anything else is the original's error.
 pub(super) async fn worktree(ctx: &Ctx, call: &Call, key: &str) -> Option<String> {
-    let id = input_string(call, key)?;
+    worktree_of(ctx, input_string(call, key)?).await
+}
+
+pub(super) async fn worktree_of(ctx: &Ctx, id: String) -> Option<String> {
     let row = read_db(ctx, move |conn| find_workspace(conn, &id)).await??;
     let path = text(&row, "worktreePath")
         .filter(|p| !p.is_empty())?
@@ -47,7 +50,7 @@ pub(super) async fn worktree(ctx: &Ctx, call: &Call, key: &str) -> Option<String
 }
 
 /// An optional string input: `Ok(None)` when absent, `Err` for any other type.
-fn optional_string(call: &Call, key: &str) -> Result<Option<String>, ()> {
+pub(super) fn optional_string(call: &Call, key: &str) -> Result<Option<String>, ()> {
     match super::input::plain(call)?.as_ref().and_then(|i| i.get(key)) {
         None => Ok(None),
         Some(Value::String(s)) => Ok(Some(s.clone())),
@@ -214,9 +217,33 @@ pub async fn get_base_branch(ctx: Ctx, call: Call) -> Answer {
     })))
 }
 
-/// `resolveBaseComparison` (git-helpers.ts), the `baseRef` part. `""` as the explicit branch,
-/// or an empty `origin/HEAD`, stops the search like JavaScript's `??` does.
-async fn base_ref(cwd: &str, explicit: Option<String>) -> Option<String> {
+/// `resolveBaseComparison`'s answer (git-helpers.ts). The default is what its callers use when
+/// there is none: compare with `HEAD`.
+pub(super) struct Base {
+    pub branch: Option<String>,
+    pub base_ref: String,
+    /// The remote and branch that keep `base_ref` current; none for a local one.
+    pub fetch: Option<(String, String)>,
+}
+
+impl Default for Base {
+    fn default() -> Self {
+        Self {
+            branch: None,
+            base_ref: "HEAD".into(),
+            fetch: None,
+        }
+    }
+}
+
+async fn base_ref(cwd: &str, explicit: Option<String>) -> String {
+    let base = base_comparison(cwd, explicit).await;
+    base.unwrap_or_default().base_ref
+}
+
+/// `resolveBaseComparison` (git-helpers.ts). `""` as the explicit branch, or an empty
+/// `origin/HEAD`, stops the search like JavaScript's `??` does.
+pub(super) async fn base_comparison(cwd: &str, explicit: Option<String>) -> Option<Base> {
     let branch = match explicit {
         Some(branch) => branch,
         None => match git(
@@ -259,14 +286,23 @@ async fn base_ref(cwd: &str, explicit: Option<String>) -> Option<String> {
         let remote_branch = merge.strip_prefix("refs/heads/").unwrap_or(merge);
         let remote = js::trim(&remote);
         if !remote.is_empty() && !remote_branch.is_empty() {
-            return Some(if remote == "." {
-                remote_branch.to_owned()
-            } else {
-                format!("{remote}/{remote_branch}")
+            let local = remote == ".";
+            return Some(Base {
+                base_ref: if local {
+                    remote_branch.to_owned()
+                } else {
+                    format!("{remote}/{remote_branch}")
+                },
+                fetch: (!local).then(|| (remote.to_owned(), remote_branch.to_owned())),
+                branch: Some(branch),
             });
         }
     }
-    Some(format!("origin/{branch}"))
+    Some(Base {
+        base_ref: format!("origin/{branch}"),
+        fetch: Some(("origin".into(), branch.clone())),
+        branch: Some(branch),
+    })
 }
 
 pub async fn list_commits(ctx: Ctx, call: Call) -> Answer {
@@ -276,9 +312,7 @@ pub async fn list_commits(ctx: Ctx, call: Call) -> Answer {
     let Some(path) = worktree(&ctx, &call, "workspaceId").await else {
         return Answer::Original;
     };
-    let base = base_ref(&path, explicit)
-        .await
-        .unwrap_or_else(|| "HEAD".into());
+    let base = base_ref(&path, explicit).await;
     let range = format!("{base}..HEAD");
     let raw = git(
         &path,
@@ -306,7 +340,7 @@ pub async fn list_commits(ctx: Ctx, call: Call) -> Answer {
 }
 
 /// `mapGitStatus` (git-helpers.ts).
-fn file_status(code: &str) -> &'static str {
+pub(super) fn file_status(code: &str) -> &'static str {
     match code {
         "A" => "added",
         "D" => "deleted",
@@ -318,10 +352,83 @@ fn file_status(code: &str) -> &'static str {
     }
 }
 
-struct Numstat {
+pub(super) struct Numstat {
     additions: i64,
     deletions: i64,
     binary: bool,
+}
+
+/// `ChangedFile` (trpc/router/git/types.ts).
+pub(super) struct ChangedFile {
+    pub path: String,
+    /// `None` is a field left out, `Some(None)` one set to `undefined`, which superjson keeps.
+    old_path: Option<Option<String>>,
+    pub status: &'static str,
+    pub additions: Option<i64>,
+    pub deletions: Option<i64>,
+    /// `None` is a field left out.
+    pub binary: Option<bool>,
+}
+
+impl ChangedFile {
+    /// A file of a diff; one its numstat does not name has no changed lines.
+    pub fn new(
+        stats: Option<&Numstat>,
+        path: String,
+        old_path: Option<String>,
+        status: &'static str,
+    ) -> Self {
+        Self {
+            path,
+            old_path: Some(old_path),
+            status,
+            additions: Some(stats.map_or(0, |s| s.additions)),
+            deletions: Some(stats.map_or(0, |s| s.deletions)),
+            binary: Some(stats.is_some_and(|s| s.binary)),
+        }
+    }
+
+    pub fn untracked(path: String) -> Self {
+        Self {
+            path,
+            old_path: None,
+            status: "untracked",
+            additions: None,
+            deletions: None,
+            binary: None,
+        }
+    }
+
+    pub fn old_path(&self) -> Option<&str> {
+        self.old_path.as_ref()?.as_deref()
+    }
+}
+
+/// The files as the answer's field `name` holds them.
+pub(super) fn files_json(
+    name: &str,
+    files: &[ChangedFile],
+    meta: &mut BTreeMap<String, Value>,
+) -> Value {
+    let rows = files.iter().enumerate().map(|(at, file)| {
+        let mut row = json!({
+            "path": file.path,
+            "status": file.status,
+            "additions": file.additions,
+            "deletions": file.deletions,
+        });
+        if let Some(old) = &file.old_path {
+            row["oldPath"] = json!(old);
+            if old.is_none() {
+                meta.insert(format!("{name}.{at}.oldPath"), json!(["undefined"]));
+            }
+        }
+        if let Some(binary) = file.binary {
+            row["isBinary"] = json!(binary);
+        }
+        row
+    });
+    Value::Array(rows.collect())
 }
 
 /// `Number.parseInt(s, 10)` for git's numbers: leading digits, or 0 when there are none
@@ -336,7 +443,7 @@ fn parse_int(s: &str) -> i64 {
 }
 
 /// `parseNumstat` (git-helpers.ts).
-fn parse_numstat(raw: &str) -> HashMap<String, Numstat> {
+pub(super) fn parse_numstat(raw: &str) -> HashMap<String, Numstat> {
     let mut out = HashMap::new();
     let entries: Vec<&str> = raw.split('\0').collect();
     let mut i = 0;
@@ -381,7 +488,7 @@ fn parse_numstat(raw: &str) -> HashMap<String, Numstat> {
 }
 
 /// `parseNameStatus` (git-helpers.ts): (status, path, oldPath).
-fn parse_name_status(raw: &str) -> Vec<(String, String, Option<String>)> {
+pub(super) fn parse_name_status(raw: &str) -> Vec<(String, String, Option<String>)> {
     let fields: Vec<&str> = raw.split('\0').collect();
     let mut out = Vec::new();
     let mut i = 0;
@@ -431,30 +538,14 @@ pub async fn get_commit_files(ctx: Ctx, call: Call) -> Answer {
     if let (Ok(names), Ok(numbers)) = (names, numbers) {
         let numstat = parse_numstat(&numbers);
         for (status, file, old) in parse_name_status(&names) {
-            if file.is_empty() {
-                continue;
+            if !file.is_empty() {
+                let stats = numstat.get(&file);
+                files.push(ChangedFile::new(stats, file, old, file_status(&status)));
             }
-            let stats = numstat.get(&file);
-            if old.is_none() {
-                meta.insert(
-                    format!("files.{}.oldPath", files.len()),
-                    json!(["undefined"]),
-                );
-            }
-            files.push(json!({
-                "path": file,
-                "oldPath": old,
-                "status": file_status(&status),
-                "additions": stats.map_or(0, |s| s.additions),
-                "deletions": stats.map_or(0, |s| s.deletions),
-                "isBinary": stats.is_some_and(|s| s.binary),
-            }));
         }
     }
-    Answer::Value(Output::Value {
-        json: json!({ "files": files }),
-        meta,
-    })
+    let json = json!({ "files": files_json("files", &files, &mut meta) });
+    Answer::Value(Output::Value { json, meta })
 }
 
 /// `getDefaultBranchName` (git-helpers.ts): `origin/HEAD`'s branch, `None` when unset.
@@ -580,9 +671,7 @@ enum Refs {
 async fn diff_refs(root: &str, query: DiffQuery) -> Refs {
     match query.category.as_str() {
         "against-base" => {
-            let base = base_ref(root, query.base)
-                .await
-                .unwrap_or_else(|| "HEAD".into());
+            let base = base_ref(root, query.base).await;
             let origin = match git(root, &["merge-base", &base, "HEAD"]).await {
                 Ok(out) => js::trim(&out).to_owned(),
                 Err(()) => base,

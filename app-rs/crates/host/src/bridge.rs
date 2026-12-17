@@ -46,6 +46,12 @@ pub enum Message {
         #[serde(rename = "workspaceId")]
         workspace_id: String,
     },
+    /// The same, and `git:changed` to every client: a change the original's watcher does not see.
+    #[serde(rename = "gitChanged")]
+    GitChanged {
+        #[serde(rename = "workspaceId")]
+        workspace_id: String,
+    },
     /// `cancelAndWaitWorkspaceTitleCommit`: the naming job is cancelled, and a branch rename it
     /// is committing has finished, when the bridge answers. Sent before a branch checkout or
     /// rename (wave 3d), once, with `CANCEL_NAMING_TIMEOUT`.

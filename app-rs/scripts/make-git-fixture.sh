@@ -49,6 +49,26 @@ printf 'local\n' > "$G/tracking/local.txt"; q "$G/tracking" add -A; q "$G/tracki
 printf 'remote\n' > "$G/seed/remote.txt"; q "$G/seed" add -A; q "$G/seed" commit -m "remote ahead"; q "$G/seed" push origin main
 q "$G/tracking" fetch origin
 
+# Every kind of change git.getStatus tells apart: renames git finds only among untracked files,
+# collapsed untracked folders, ignored ones, binary, media and large files, intent to add.
+git clone -q "$G/origin.git" "$G/status"
+q "$G/status" checkout -b changes
+for f in moved gone typed mode edited; do printf '%s\nline 2\nline 3\nline 4\nline 5\n' $f > "$G/status/$f.txt"; done
+printf '*.log\nbuild/\n' > "$G/status/.gitignore"
+q "$G/status" add -A; q "$G/status" commit -m "base of the changes"
+( cd "$G/status"
+  mkdir -p build/deep fresh/inner fresh/build
+  printf 'x\n' > build/deep/a.o; printf 'x\n' > app.log; printf 'x\n' > fresh/app.log; printf 'x\n' > fresh/build/b.o
+  printf 'one\ntwo' > fresh/inner/open.txt; printf 'ü\n' > 'fresh/ünï code.txt'; printf 'x\n' > 'fresh/[a]*.txt'
+  mv moved.txt moved-here.txt; printf 'more\n' >> moved-here.txt
+  rm gone.txt; rm typed.txt; ln -s a.txt typed.txt; chmod +x mode.txt
+  printf 'staged\n' >> edited.txt; git add edited.txt; printf 'then\n' >> edited.txt
+  git mv a.txt a-moved.txt; printf 'after\n' >> a-moved.txt
+  printf 'planned\n' > planned.txt; git add -N planned.txt
+  printf 'a\0b\n' > nul.dat; printf 'text\n' > Picture.PNG; : > empty.txt
+  head -c 1100000 /dev/zero | tr '\0' 'a' > large.txt; ln -s /etc/hosts outside; ln -s nowhere dangling
+  git init -q nested; printf 'n\n' > nested/n.txt; git -C nested add -A; git -C nested commit -m nested ) >/dev/null 2>&1
+
 # No commits yet, and a detached HEAD.
 git init -q -b trunk "$G/unborn"; printf 'x\n' > "$G/unborn/x.txt"
 git clone -q "$G/origin.git" "$G/detached"; q "$G/detached" checkout --detach HEAD
@@ -99,6 +119,7 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('gitfix-detached', null, '$G/detached', 'main', 'gitfix detached', 'session', 1789000000004, 0),
   ('gitfix-gone', null, '$G/does-not-exist', 'main', 'gitfix gone', 'session', 1789000000005, 0),
   ('gitfix-tracking', null, '$G/tracking', 'main', 'gitfix tracking', 'session', 1789000000006, 0),
+  ('gitfix-status', null, '$G/status', 'changes', 'gitfix status', 'session', 1789000000011, 0),
   ('gitfix-refs', null, '$G/refs', 'main', 'gitfix refs', 'session', 1789000000007, 0),
   ('gitfix-search', null, '$G/search', 'main', 'gitfix search', 'session', 1789000000008, 0),
   ('gitfix-case-tie', null, '$G/case-tie', 'main', 'gitfix case tie', 'session', 1789000000009, 0),
