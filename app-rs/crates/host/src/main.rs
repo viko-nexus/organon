@@ -64,9 +64,10 @@ const NATIVE_CHAT_SWITCH: &str = "rust-chat-on";
 const GATEWAYS: &str = "9router";
 
 /// The agents whose new chats run in this host instead of host-service, and those it only opens
-/// its own earlier chats for. None of the first unless the owner created `<app home>/rust-chat-on`, read at start. An empty
-/// file means Antigravity; otherwise it names the agents: `agy`, `opencode`, `claude`, `codex`,
-/// `pi`, and `9router` beside `claude` for its chats on a gateway. The desktop says where its Node and the translators for Claude, Codex and pi are.
+/// its own earlier chats for. None of the first unless the owner created
+/// `<app home>/rust-chat-on`, read at start. An empty file means Antigravity; otherwise it names
+/// the agents: `agy`, `opencode`, `claude`, `codex`, and `9router` beside `claude` for its chats on
+/// a gateway. The desktop says where its Node and the translators for Claude and Codex are.
 fn native_agents(ctx: &procedures::Ctx) -> (Vec<NativeAgent>, Vec<NativeAgent>) {
     let named = ctx
         .app_home()
@@ -104,7 +105,7 @@ fn native_agents(ctx: &procedures::Ctx) -> (Vec<NativeAgent>, Vec<NativeAgent>) 
             agent
         })
         .collect();
-    let resume_only = ["agy", "opencode", "claude", "codex", "pi"]
+    let resume_only = ["agy", "opencode", "claude", "codex"]
         .into_iter()
         .filter(|preset| !named.contains(preset))
         .filter_map(|preset| NativeAgent::for_preset(preset, translators))

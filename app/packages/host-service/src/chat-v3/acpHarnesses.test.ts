@@ -13,7 +13,9 @@ describe("ACP_HARNESSES", () => {
 		const ids = entries.map(([id]) => id);
 		expect(ids).toContain("claude-acp");
 		expect(ids).toContain("codex-acp");
-		expect(ids).toContain("pi-acp");
+		expect(ids).toContain("opencode-acp");
+		expect(ids).not.toContain("pi-acp");
+		expect(ids).not.toContain("gemini-acp");
 	});
 
 	it("runs Antigravity as its own ACP server, starting in accept-edits", () => {

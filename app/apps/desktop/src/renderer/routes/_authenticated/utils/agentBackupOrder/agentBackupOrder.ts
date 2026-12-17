@@ -89,8 +89,7 @@ export function chatBackups(
 	const shared = find(DEFAULT_AGENT_ID)?.backupModels;
 	const order = agentBackupKeys(shared);
 	// An agent with rules does not run where they cannot be kept (`RulesBy::None`).
-	const keeps = (key: string) =>
-		!named?.rules || !/^(opencode|pi)(:|$)/.test(key);
+	const keeps = (key: string) => !named?.rules || !/^opencode(:|$)/.test(key);
 	return {
 		own: own?.filter(keeps) ?? null,
 		base: shared

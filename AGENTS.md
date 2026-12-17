@@ -7,12 +7,12 @@ for our own use only and is never sold or distributed.
 
 This file is the working procedure for every coding agent and for people. `CLAUDE.md` imports it.
 
-**Current status (2026-12-16).** The installed Organon app runs the Rust front door in place.
+**Current status (2026-12-17).** The installed Organon app runs the Rust front door in place.
 [Phase 20](docs/plan/phase-20-rust-agent-runtime.md): the Rust host can run Antigravity, OpenCode,
-Claude, Codex and Pi chats, but only for agents named in `~/.organon/rust-chat-on` (D-102). That
-file names `claude` and `9router` since 2026-12-16, so Claude chats run in Rust, also older ones once
-they are opened again (D-105). Node runs the rest. Next: the live Antigravity check, then
-Antigravity goes on the switch.
+Claude and Codex chats, but only for agents named in `~/.organon/rust-chat-on` (D-102). That file
+names `claude`, `9router` and `opencode`, so their chats run in Rust, also older ones once they are
+opened again (D-105). Node runs Antigravity and Codex; Pi and Gemini CLI run only in a terminal
+(D-107). Next: the live Antigravity check, then Antigravity goes on the switch.
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
 Agents page and chat panel. The five [terminal roles](roles/README.md) became agents, with
@@ -56,7 +56,7 @@ Instructions and Rules that hold in chats, in phase 20 step 6a. For open work, u
    ([phase 13](docs/plan/phase-13-rust-host-cleanup.md)). The UI stays React + Vite TypeScript and
    the shell stays Electron. The agent runtime (`chat-runtime` and host-service's `chat-v3`) moves
    to the Rust host as well (D-95, [phase 20](docs/plan/phase-20-rust-agent-runtime.md)); only the
-   agents' own ACP translators that ship as npm packages (Claude, Codex, Pi) stay Node processes,
+   agents' own ACP translators that ship as npm packages (Claude, Codex) stay Node processes,
    started and driven by the Rust host. New host and chat logic is written in `app-rs`. Rules 1
    to 6 apply to the Rust code as well. Analysis: [docs/app-rs/](docs/app-rs/README.md).
 

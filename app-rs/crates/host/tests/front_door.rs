@@ -4906,7 +4906,7 @@ async fn host_service_creates_start_here() {
     let (status, _) = create("wrong", 1, json!({})).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     for (n, not_taken) in [
-        (2, json!({"harness":"pi-acp"})),
+        (2, json!({"harness":"codex-acp"})),
         (3, json!({"workspaceId":"unknown"})),
         (4, json!({"modelId":"not offered"})),
         (5, json!({"resume":{"harnessSessionId":"never seen"}})),
@@ -4992,7 +4992,7 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
         .execute_batch(&format!(
             "insert into chat_sessions_local
                 (session_id, scope_id, harness, harness_session_id, agent_config_id, epoch, status, updated_at)
-             values ('node-pi', '{WORK}', 'pi-acp', 'pi', null, 'e', 'dead', 1),
+             values ('node-codex', '{WORK}', 'codex-acp', 'codex', null, 'e', 'dead', 1),
                 ('node-agy', '{WORK}', 'agy-acp', 'native', 'agy-work', 'e', 'idle', 1)"
         ))
         .unwrap();
@@ -5003,7 +5003,7 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
         Router::new()
             .route(
                 "/front-door/chat-live",
-                axum::routing::get(|| async { axum::Json(json!({"node-pi":"t-9"})) }),
+                axum::routing::get(|| async { axum::Json(json!({"node-codex":"t-9"})) }),
             )
             .route("/front-door/chat-release", axum::routing::post(released))
             .route(
@@ -5128,8 +5128,8 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
         "The agent this chat ran under was deleted, so the chat resumed on the default agy account."
     );
 
-    let pi = json!({"json":{"workspaceId":WORK,"sessionId":"node-pi"}});
-    let (_, body) = post("/trpc/sessions.resume", pi).await;
+    let codex = json!({"json":{"workspaceId":WORK,"sessionId":"node-codex"}});
+    let (_, body) = post("/trpc/sessions.resume", codex).await;
     assert!(
         body.contains("host-service answered 418"),
         "it died, and Node opens an agent this host does not run: {body}"

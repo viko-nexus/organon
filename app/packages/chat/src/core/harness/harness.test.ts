@@ -11,7 +11,6 @@ describe("acpHarnessForPreset", () => {
 		expect(acpHarnessForPreset("claude")).toBe("claude-acp");
 		expect(acpHarnessForPreset("codex")).toBe("codex-acp");
 		expect(acpHarnessForPreset("opencode")).toBe("opencode-acp");
-		expect(acpHarnessForPreset("pi")).toBe("pi-acp");
 		expect(acpHarnessForPreset("agy")).toBe("agy-acp");
 	});
 
@@ -20,6 +19,7 @@ describe("acpHarnessForPreset", () => {
 			acpHarnessForPreset("3f1d9c2a-7b55-4e41-9a3e-6f0b2c8d1e77"),
 		).toBeUndefined();
 		expect(acpHarnessForPreset("amp")).toBeUndefined();
+		expect(acpHarnessForPreset("pi")).toBeUndefined();
 		expect(acpHarnessForPreset(null)).toBeUndefined();
 		expect(acpHarnessForPreset(undefined)).toBeUndefined();
 	});

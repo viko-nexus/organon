@@ -794,7 +794,6 @@ fn handoff(history: &[Value], harness: &str) -> String {
         "codex" => "Codex",
         "agy" => "Antigravity",
         "opencode" => "OpenCode",
-        "pi" => "Pi",
         _ => "Agent",
     };
     let mut lines = Vec::new();
@@ -1007,7 +1006,7 @@ mod tests {
         assert!(default_is_spent(&logins, "codex"));
         // It has one login, which the usage list never marks.
         assert!(default_is_spent(&logins, "agy"));
-        assert!(!default_is_spent(&logins, "pi"));
+        assert!(!default_is_spent(&logins, "opencode"));
     }
 
     #[test]
