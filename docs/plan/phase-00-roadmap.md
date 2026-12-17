@@ -26,7 +26,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       [backup models](https://github.com/viko-nexus/organon/pull/274); runtime fallback and role
       migration were done in phase 20. [Chat profile binding](phase-19-openbot-agents-and-fallback.md#c-skills)
       is the groundwork for skills. The skill store is built ([#376](https://github.com/viko-nexus/organon/pull/376), installed 2026-12-17), and Claude finds an agent's skills; the
-      skills dialog is built ([#378](https://github.com/viko-nexus/organon/pull/378)). Creating skills, skill learning and account pools remain).
+      skills dialog is installed ([#378](https://github.com/viko-nexus/organon/pull/378)). Creating skills, skill learning and account pools remain).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
       (D-95). State on 2026-12-17; details and evidence are in the phase file.
       - Done: steps 1 and 2. Step 3 for Antigravity and OpenCode ([#317](https://github.com/viko-nexus/organon/pull/317) to

@@ -264,8 +264,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
      That Claude also uses the skill when a task matches was not checked.
    - [x] #376 installed 2026-12-17 10:20 WITA (commit `91aed43e4f`): signature, bundle hashes, local API,
      chat sessions and profile migration passed, and the installed host answers `listSkills`; the
-     installed UI was not checked. Rollback bundle: `~/.organon/install-376/Organon-prev.app` (#372);
-     the earlier one is deleted.
+     installed UI was not checked. Its rollback bundle is deleted since #378.
    - [ ] Claude uses a skill of its agent in the installed app when a task matches.
    - [ ] Codex (after 2026-12-22) and Antigravity (after 2026-12-19) use a skill from the list.
 10. [ ] Skills dialog, local library and `skill-creator`, in two pull requests.
@@ -280,6 +279,9 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
        replace, repair, remove, the limit of 32, and the panel inside a chat. Only the macOS folder
        picker was replaced by a fixed answer.
      - Also fixed: Escape in any dialog in Settings closed the dialog and left Settings too.
+   - [x] #378 installed 2026-12-17 11:32 WITA (commit `052da141df`): signature, bundle hashes, local API,
+     chat sessions and profile migration passed; the dialog was not checked in the installed app.
+     Rollback bundle: `~/.organon/install-378/Organon-prev.app` (#376).
    - [ ] Create skill, the local library with revisions (the Local tab), and the copied
      `skill-creator` skill with `organon` CLI commands.
 11. [ ] Memory review and skill learning in the Rust host.
