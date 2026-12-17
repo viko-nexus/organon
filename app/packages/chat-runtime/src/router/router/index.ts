@@ -1,7 +1,5 @@
 export type {
-	ChatRouter,
-	ChatRouterInputs,
+	ChatCaller,
 	ChatRouterOptions,
-	ChatRouterOutputs,
 } from "./router";
 export { createChatCallerFactory, createChatRouter } from "./router";

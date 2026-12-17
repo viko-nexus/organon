@@ -1,7 +1,13 @@
-import type { ChatRouterOutputs } from "@organon/chat-runtime";
 import type { Cursor } from "../../protocol/cursor";
 import { serializeCursor } from "../../protocol/cursor";
 import type { DurableEnvelope, SessionState } from "../../protocol/envelope";
+import type {
+	GetSessionResult,
+	ItemBodiesResult,
+	OutlineResult,
+	PageResult,
+	PromptResult,
+} from "../chatApi";
 import type { SessionClient } from "../sessionClient";
 import type { StreamSocket, Wait } from "../subscribeToSession";
 import { buildStreamUrl, subscribeToSession } from "../subscribeToSession";
@@ -135,7 +141,7 @@ export function createAgentSessionClient(
 	return {
 		sessionId,
 
-		async getSession(): Promise<ChatRouterOutputs["getSession"]> {
+		async getSession(): Promise<GetSessionResult> {
 			const head = await read<HeadResponse>("head");
 			return {
 				session: {
@@ -157,7 +163,7 @@ export function createAgentSessionClient(
 			};
 		},
 
-		async getItems(page = {}): Promise<ChatRouterOutputs["getItems"]> {
+		async getItems(page = {}): Promise<PageResult> {
 			const params = new URLSearchParams({
 				before: page.before ? serializeCursor(page.before) : "",
 				limit: String(page.limit ?? PAGE_LIMIT),
@@ -173,11 +179,11 @@ export function createAgentSessionClient(
 			};
 		},
 
-		async getOutline(): Promise<ChatRouterOutputs["getOutline"]> {
+		async getOutline(): Promise<OutlineResult> {
 			throw new Error("Agent sessions have no outline; load items instead.");
 		},
 
-		async getItemBodies(): Promise<ChatRouterOutputs["getItemBodies"]> {
+		async getItemBodies(): Promise<ItemBodiesResult> {
 			return { ok: true, items: [] };
 		},
 
@@ -189,7 +195,7 @@ export function createAgentSessionClient(
 			return "unsupported" as const;
 		},
 
-		async prompt(prompt): Promise<ChatRouterOutputs["prompt"]> {
+		async prompt(prompt): Promise<PromptResult> {
 			if (prompt.content.some((part) => part.type !== "text")) {
 				throw new Error("Agent sessions take text only for now.");
 			}

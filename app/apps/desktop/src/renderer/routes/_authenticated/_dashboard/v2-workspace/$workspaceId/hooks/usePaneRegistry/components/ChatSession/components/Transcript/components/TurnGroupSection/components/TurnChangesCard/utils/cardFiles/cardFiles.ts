@@ -1,4 +1,4 @@
-import type { TurnChangedFile, TurnChanges } from "@organon/chat-runtime";
+import type { TurnChangedFile, TurnChanges } from "@organon/chat/client";
 import {
 	type FilePlace,
 	filePlace,

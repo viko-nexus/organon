@@ -14,7 +14,7 @@ import type {
 	TurnChangedFile,
 	TurnChanges,
 	TurnUndoResult,
-} from "@organon/chat-runtime";
+} from "@organon/chat/client";
 import type { SimpleGit } from "simple-git";
 import { createUserSimpleGit } from "../../runtime/git/simple-git.ts";
 import { defineWorkerTask } from "../define-worker-task.ts";

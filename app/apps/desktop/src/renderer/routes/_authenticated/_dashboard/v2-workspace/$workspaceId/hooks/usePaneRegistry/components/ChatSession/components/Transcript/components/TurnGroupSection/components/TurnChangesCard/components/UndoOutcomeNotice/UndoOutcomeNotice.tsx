@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { TurnUndoResult } from "@organon/chat-runtime";
+import type { TurnUndoResult } from "@organon/chat/client";
 import { formatList } from "@organon/i18n/format";
 import { fileName } from "../../../../../../utils/fileChange";
 

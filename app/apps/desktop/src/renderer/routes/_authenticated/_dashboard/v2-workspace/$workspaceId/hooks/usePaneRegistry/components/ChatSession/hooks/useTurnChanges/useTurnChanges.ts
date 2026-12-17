@@ -1,4 +1,4 @@
-import type { TurnChanges } from "@organon/chat-runtime";
+import type { TurnChanges } from "@organon/chat/client";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";

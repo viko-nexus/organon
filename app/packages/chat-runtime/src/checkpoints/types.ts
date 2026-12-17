@@ -1,3 +1,4 @@
+import type { TurnChanges, TurnUndoResult } from "@organon/chat/client";
 export type TurnCheckpointTarget = {
 	cwd: string;
 	sessionId: string;
@@ -13,45 +14,6 @@ export type TurnAnchors = {
 	harnessSessionId?: string;
 	anchorItemIds?: string[];
 };
-
-export type TurnChangedFile = {
-	/** Relative to the repository root. */
-	path: string;
-	status: "added" | "modified" | "deleted";
-	/** Null for a binary file. */
-	additions: number | null;
-	deletions: number | null;
-};
-
-export type TurnChanges = {
-	/** The repository root the paths are relative to. */
-	root: string;
-	before: string;
-	after: string;
-	files: TurnChangedFile[];
-	/** Another chat in the same worktree ran a turn at the same time. */
-	shared: boolean;
-	/** `after` is a snapshot of a turn still running. */
-	live: boolean;
-	/** Its file changes were undone. */
-	undone: boolean;
-	/** Files that Undo left alone, because they had changed again since. */
-	undoSkipped?: string[];
-	/** Files whose turn result HEAD now holds, with nothing left to commit. */
-	committed: string[];
-};
-
-export type TurnUndoResult =
-	| {
-			status: "undone";
-			restored: string[];
-			/** Changed again since the turn, by anyone, so left as they are. */
-			skipped: string[];
-	  }
-	| {
-			status: "refused";
-			reason: "busy" | "head-moved" | "missing" | "shared" | "unsupported";
-	  };
 
 /**
  * Snapshots of the worktree around each turn, kept as commits under hidden
