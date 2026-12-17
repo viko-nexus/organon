@@ -282,7 +282,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
    - [x] #378 installed 2026-12-17 11:32 WITA (commit `052da141df`): signature, bundle hashes, local API,
      chat sessions and profile migration passed; the dialog was not checked in the installed app.
      Rollback bundle: `~/.organon/install-378/Organon-prev.app` (#376).
-   - [x] Create skill, the library with revisions, and `skill-creator`, 2026-12-17 (PR_LINK).
+   - [x] Create skill, the library with revisions, and `skill-creator`, 2026-12-17 ([#380](https://github.com/viko-nexus/organon/pull/380)).
      - The library is `~/.organon/skill-library/<name>/<revision>/`, kept by the Rust host
        (`skillLibrary.list`, `get`, `write`, `saveFolder`, `remove`). A saved revision does not change.
        A save names the revision it started from and is refused when that is not the latest.
@@ -300,7 +300,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
        Settings has no chat; asking an agent in a chat works as well. The tab is called Library, not
        Local. Revisions are plain folders, not zip files, and skills have no icon.
      - A skill added with Add from folder goes to the agent only and has no history.
-     - Checked by clicking through a dev app with the Rust host (27 checks), and with the CLI against
+     - Checked by clicking through a dev app with the Rust host (37 checks), and with the CLI against
        it. Not checked: an agent writing a skill by itself in a chat, which costs a prompt.
 11. [ ] Memory review and skill learning in the Rust host.
     - [x] Memory review moves to the Rust host (D-93), same behaviour as D-89: done 2026-12-17 for the
