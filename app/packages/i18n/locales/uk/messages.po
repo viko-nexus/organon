@@ -1895,6 +1895,9 @@ msgstr "Питати перед зміною"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Запитувати перед закриттям термінала, вкладки або порту, у якому ще працює процес"
 
+msgid "Ask first"
+msgstr "Спочатку запитувати"
+
 msgid "Ask for approval"
 msgstr "Запитувати схвалення"
 
@@ -2011,6 +2014,9 @@ msgstr "Автооновлення доступні лише в macOS і Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Автоматизуйте налаштування робочих просторів для {projectName}"
+
+msgid "Automatic"
+msgstr "Автоматично"
 
 msgid "Automatically update memory"
 msgstr "Оновлювати пам’ять автоматично"
@@ -3732,6 +3738,9 @@ msgstr "Не вдалося створити гілку в новому worktree
 msgid "Couldn't branch the conversation"
 msgstr "Не вдалося створити гілку розмови"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Не вдалося змінити навчання агентів навичок"
+
 msgid "Couldn't change the memory"
 msgstr "Не вдалося змінити пам'ять"
 
@@ -3897,6 +3906,9 @@ msgstr "Не вдалося зберегти зміни"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Не вдалося зберегти інструкції для Claude"
+
+msgid "Couldn't save the skill"
+msgstr "Не вдалося зберегти навичку"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Не вдалося зберегти вибір. Спробуйте ще раз."
@@ -6976,6 +6988,9 @@ msgstr "Макет"
 msgid "Leaf"
 msgstr "Листок"
 
+msgid "Learn skills from chats"
+msgstr "Навчатися навичок із чатів"
+
 msgid "Leave a comment"
 msgstr "Залишити коментар"
 
@@ -8003,6 +8018,9 @@ msgstr "Новий сеанс"
 
 msgid "New shell"
 msgstr "Нова оболонка"
+
+msgid "New skill saved: {name}"
+msgstr "Нову навичку збережено: {name}"
 
 msgid "New stars"
 msgstr "Нові зірки"
@@ -11016,6 +11034,9 @@ msgstr "Рев'ю"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Переглядайте чати й автоматично зберігайте безпечні зміни пам’яті."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Переглядати чати з агентом і зберігати те, що працює, як навичку цього агента. Для перегляду використовується обліковий запис чату."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Перегляньте кожну помилку, перш ніж вирішувати, чи продовжувати."
 
@@ -12118,6 +12139,9 @@ msgstr "Розмір"
 msgid "Skill"
 msgstr "Навичка"
 
+msgid "Skill updated: {name}"
+msgstr "Навичку оновлено: {name}"
+
 msgid "Skills"
 msgstr "Навички"
 
@@ -12553,6 +12577,12 @@ msgstr "Пропонувати наступний запит"
 
 msgid "Suggested"
 msgstr "Рекомендовані"
+
+msgid "Suggested new skill: {name}"
+msgstr "Запропоновано нову навичку: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Запропоновано оновлення навички: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Стисло опиши зміни в цьому робочому просторі"

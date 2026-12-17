@@ -34,6 +34,7 @@ pub mod role_agents;
 mod search;
 pub(crate) mod sessions;
 pub(crate) mod settings;
+mod skill_learning;
 mod skill_library;
 mod tag_folders;
 mod workspace;
@@ -318,6 +319,8 @@ pub fn is_mutation(path: &str) -> bool {
             | "agentProfiles.installSkill"
             | "agentProfiles.setSkillEnabled"
             | "agentProfiles.removeSkill"
+            | "skillLearning.save"
+            | "skillLearning.set"
             | "skillLibrary.write"
             | "skillLibrary.saveFolder"
             | "skillLibrary.remove"
@@ -728,6 +731,21 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_skills::remove(ctx, call)),
+        }),
+        "skillLearning.get" if ctx.app_home().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(skill_learning::mode(ctx, call, false)),
+        }),
+        "skillLearning.set" if ctx.app_home().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(skill_learning::mode(ctx, call, true)),
+        }),
+        "skillLearning.save" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, caller| Box::pin(skill_learning::save(call, caller)),
         }),
         "skillLibrary.list" => Some(Procedure {
             protected: true,

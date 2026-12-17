@@ -651,6 +651,110 @@ fn plugin(store: &Store) -> R<PathBuf> {
     Ok(store.0.clone())
 }
 
+/// A skill of an agent, as the review of its chat sees it.
+pub(crate) struct Known {
+    pub(crate) slug: String,
+    pub(crate) description: String,
+    /// It is on, and a copy of the latest revision in the library. One that is off, was changed by
+    /// hand or went back to an older version is the owner's choice.
+    pub(crate) can_update: bool,
+}
+
+/// What the review writes of a skill.
+pub(crate) struct Text {
+    pub(crate) description: String,
+    pub(crate) instructions: String,
+    /// Its revision, or the one it was written from; 0 for a new skill.
+    pub(crate) revision: u32,
+}
+
+/// The agent's skills, and whether it can get another.
+pub(crate) fn known(app_home: &Path, id: &str) -> R<(Vec<Known>, bool)> {
+    if !agent_profiles::is_id(id) {
+        return Err(("NOT_FOUND", format!("No agent {id}")));
+    }
+    let (store, library) = (Store::new(app_home, id), Library::new(app_home));
+    let _one = CHANGING.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut skills = Vec::new();
+    for skill in store.list(&library)?["skills"]
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        let slug = skill["slug"].as_str().unwrap_or_default().to_owned();
+        let latest = match skill["revision"].as_u64() {
+            Some(revision) => library.latest(&slug)?.map(u64::from) == Some(revision),
+            None => false,
+        };
+        skills.push(Known {
+            can_update: latest && skill["enabled"] == true,
+            description: skill["description"].as_str().unwrap_or_default().to_owned(),
+            slug,
+        });
+    }
+    let room = store.lock()?.skills.len() < LIMIT;
+    Ok((skills, room))
+}
+
+/// The latest revision of a skill in the library.
+pub(crate) fn latest(app_home: &Path, slug: &str) -> R<Text> {
+    let found = Library::new(app_home).get(slug, None)?;
+    if let Some(problem) = found["problem"].as_str() {
+        return Err(("CONFLICT", problem.to_owned()));
+    }
+    let text = |key: &str| found[key].as_str().unwrap_or_default().to_owned();
+    Ok(Text {
+        description: text("description"),
+        instructions: text("instructions"),
+        revision: found["revision"]
+            .as_u64()
+            .and_then(|revision| revision.try_into().ok())
+            .unwrap_or_default(),
+    })
+}
+
+/// Saves a skill the review wrote as the next revision, and gives it to the agent. Nothing is
+/// saved when the agent could not get it.
+pub(crate) fn save_learned(
+    app_home: &Path,
+    db: &Path,
+    id: &str,
+    slug: &str,
+    text: &Text,
+) -> R<u32> {
+    let (store, library) = (Store::new(app_home, id), Library::new(app_home));
+    let _one = CHANGING.lock().unwrap_or_else(PoisonError::into_inner);
+    let known = crate::db::open_read_only(db)
+        .ok()
+        .and_then(|conn| agent_profiles::exists(&conn, id).ok())
+        .unwrap_or(false);
+    if !agent_profiles::is_id(id) || !known {
+        return Err(("NOT_FOUND", format!("No agent {id}")));
+    }
+    let lock = store.lock()?;
+    let enabled = store.is_enabled(slug);
+    if text.revision == 0 {
+        if lock.skills.contains_key(slug)
+            || [true, false]
+                .iter()
+                .any(|on| exists(&store.folder(slug, *on)))
+        {
+            let message = format!("This agent already has a skill named {slug}.");
+            return Err(("CONFLICT", message));
+        }
+        if lock.skills.len() >= LIMIT {
+            let message = format!("An agent can have at most {LIMIT} skills.");
+            return Err(("BAD_REQUEST", message));
+        }
+    } else if store.state(&lock, slug, enabled) != State::Installed || store.has_both(slug) {
+        return Err(changed(slug));
+    }
+    let saved = library.write(slug, &text.description, &text.instructions, text.revision)?;
+    let folder = saved["path"].as_str().unwrap_or_default();
+    store.install(Path::new(folder), false)?;
+    Ok(text.revision + 1)
+}
+
 /// Removes a deleted agent's skills. The agent is gone already, so a failure is only logged.
 pub(super) async fn forget(ctx: &Ctx, id: String) {
     let Some(home) = ctx.app_home().filter(|_| !ctx.paths_not_unicode) else {

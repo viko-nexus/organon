@@ -1901,6 +1901,9 @@ msgstr "切り替える前に確認"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "プロセスが実行中のターミナル、タブ、ポートを閉じる前に確認します"
 
+msgid "Ask first"
+msgstr "先に確認する"
+
 msgid "Ask for approval"
 msgstr "承認を求める"
 
@@ -2017,6 +2020,9 @@ msgstr "自動アップデートはmacOSとLinuxでのみ利用できます。"
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName}のワークスペースのセットアップを自動化"
+
+msgid "Automatic"
+msgstr "自動"
 
 msgid "Automatically update memory"
 msgstr "メモリを自動更新"
@@ -3738,6 +3744,9 @@ msgstr "新しい worktree へ分岐できませんでした"
 msgid "Couldn't branch the conversation"
 msgstr "会話を分岐できませんでした"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "エージェントのスキル学習の設定を変更できませんでした"
+
 msgid "Couldn't change the memory"
 msgstr "メモリを変更できませんでした"
 
@@ -3903,6 +3912,9 @@ msgstr "編集を保存できませんでした"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Claudeへの指示を保存できませんでした"
+
+msgid "Couldn't save the skill"
+msgstr "スキルを保存できませんでした"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "選択を保存できませんでした。もう一度お試しください。"
@@ -6982,6 +6994,9 @@ msgstr "レイアウト"
 msgid "Leaf"
 msgstr "葉"
 
+msgid "Learn skills from chats"
+msgstr "チャットからスキルを学習"
+
 msgid "Leave a comment"
 msgstr "コメントを残す"
 
@@ -8009,6 +8024,9 @@ msgstr "新規セッション"
 
 msgid "New shell"
 msgstr "新しいシェル"
+
+msgid "New skill saved: {name}"
+msgstr "新しいスキルを保存しました: {name}"
 
 msgid "New stars"
 msgstr "新規スター"
@@ -11022,6 +11040,9 @@ msgstr "レビュー"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "チャットを確認し、安全なメモリの更新を自動で保存します。"
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "エージェントとのチャットを見直し、うまくいった方法をそのエージェントのスキルとして残します。見直しにはチャットのアカウントを使用します。"
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "続行するか判断する前に、各失敗を確認してください。"
 
@@ -12124,6 +12145,9 @@ msgstr "サイズ"
 msgid "Skill"
 msgstr "スキル"
 
+msgid "Skill updated: {name}"
+msgstr "スキルを更新しました: {name}"
+
 msgid "Skills"
 msgstr "スキル"
 
@@ -12559,6 +12583,12 @@ msgstr "次のプロンプトを提案"
 
 msgid "Suggested"
 msgstr "提案"
+
+msgid "Suggested new skill: {name}"
+msgstr "新しいスキルの提案: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "スキル更新の提案: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "このワークスペースの変更を要約して"

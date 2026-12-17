@@ -1901,6 +1901,9 @@ msgstr "Ask before switching"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Ask before you close a terminal, tab, or port that still has a process running in it"
 
+msgid "Ask first"
+msgstr "Ask first"
+
 msgid "Ask for approval"
 msgstr "Ask for approval"
 
@@ -2017,6 +2020,9 @@ msgstr "Auto-updates are only available on macOS and Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automate workspace setup for {projectName}"
+
+msgid "Automatic"
+msgstr "Automatic"
 
 msgid "Automatically update memory"
 msgstr "Automatically update memory"
@@ -3738,6 +3744,9 @@ msgstr "Couldn't branch into a new worktree"
 msgid "Couldn't branch the conversation"
 msgstr "Couldn't branch the conversation"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Couldn't change how agents learn skills"
+
 msgid "Couldn't change the memory"
 msgstr "Couldn't change the memory"
 
@@ -3903,6 +3912,9 @@ msgstr "Couldn't save edits"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Couldn't save the instructions for Claude"
+
+msgid "Couldn't save the skill"
+msgstr "Couldn't save the skill"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Couldn't save your choice. Try again."
@@ -6982,6 +6994,9 @@ msgstr "Layout"
 msgid "Leaf"
 msgstr "Leaf"
 
+msgid "Learn skills from chats"
+msgstr "Learn skills from chats"
+
 msgid "Leave a comment"
 msgstr "Leave a comment"
 
@@ -8009,6 +8024,9 @@ msgstr "New session"
 
 msgid "New shell"
 msgstr "New shell"
+
+msgid "New skill saved: {name}"
+msgstr "New skill saved: {name}"
 
 msgid "New stars"
 msgstr "New stars"
@@ -11022,6 +11040,9 @@ msgstr "Review"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Review chats and save safe memory updates automatically."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Review each failure before deciding whether to continue."
 
@@ -12124,6 +12145,9 @@ msgstr "Size"
 msgid "Skill"
 msgstr "Skill"
 
+msgid "Skill updated: {name}"
+msgstr "Skill updated: {name}"
+
 msgid "Skills"
 msgstr "Skills"
 
@@ -12559,6 +12583,12 @@ msgstr "Suggest the next prompt"
 
 msgid "Suggested"
 msgstr "Suggested"
+
+msgid "Suggested new skill: {name}"
+msgstr "Suggested new skill: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Suggested skill update: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Summarize the changes in this workspace"

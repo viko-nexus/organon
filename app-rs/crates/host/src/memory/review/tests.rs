@@ -286,19 +286,19 @@ async fn a_late_or_failed_agent_gives_no_answer() {
     assert!(!mark.exists(), "the agent's children end with it");
 }
 
-const CHAT: &str = "rust:00000000-1234-4234-8234-123456789abc";
+pub(in crate::memory) const CHAT: &str = "rust:00000000-1234-4234-8234-123456789abc";
 
 /// A host with one Antigravity chat, and an `agy` that notes it was asked and answers after a while.
-struct Host {
+pub(in crate::memory) struct Host {
     dir: tempfile::TempDir,
-    chat: rusqlite::Connection,
-    reviewer: Reviewer,
+    pub(in crate::memory) chat: rusqlite::Connection,
+    pub(in crate::memory) reviewer: Reviewer,
     /// What host-service says `agy` has used.
     used: Arc<std::sync::atomic::AtomicI64>,
 }
 
 impl Host {
-    async fn new() -> Self {
+    pub(in crate::memory) async fn new() -> Self {
         use axum::{Json, Router, extract::State, routing::post};
         use std::sync::atomic::{AtomicI64, Ordering};
         let dir = tempfile::tempdir().unwrap();
@@ -358,7 +358,7 @@ echo '{"proposals":[{"action":"add","store":"global","text":"Owner likes short a
         }
     }
 
-    fn home(&self) -> PathBuf {
+    pub(in crate::memory) fn home(&self) -> PathBuf {
         self.dir.path().join("home")
     }
 
@@ -368,7 +368,7 @@ echo '{"proposals":[{"action":"add","store":"global","text":"Owner likes short a
     }
 
     /// How many times the agent was asked.
-    fn asked(&self) -> usize {
+    pub(in crate::memory) fn asked(&self) -> usize {
         std::fs::read_to_string(self.home().join("bin/agy.asked"))
             .map_or(0, |log| log.lines().count())
     }
@@ -386,7 +386,7 @@ echo '{"proposals":[{"action":"add","store":"global","text":"Owner likes short a
         updates.unwrap()
     }
 
-    fn write(&self, seq: i64, item: Value) -> i64 {
+    pub(in crate::memory) fn write(&self, seq: i64, item: Value) -> i64 {
         let event = json!({"type":"item","turnId":"t","item":item}).to_string();
         self.chat
             .execute(

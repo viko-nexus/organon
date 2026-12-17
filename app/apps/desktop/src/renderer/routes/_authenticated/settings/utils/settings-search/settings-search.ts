@@ -69,6 +69,7 @@ export const SETTING_ITEM_ID = {
 	MAIL_NOTIFICATIONS: "mail-notifications",
 	MAIL_IMAGES: "mail-images",
 	BEHAVIOR_MEMORY_AUTO_UPDATE: "behavior-memory-auto-update",
+	BEHAVIOR_SKILL_LEARNING: "behavior-skill-learning",
 	AGENT_PROFILES: "agent-profiles",
 	SERVERS_ENABLE: "servers-enable",
 	SERVERS_LIST: "servers-list",
@@ -1136,6 +1137,14 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		title: "Automatically update memory",
 		description: "Review chats and save safe memory updates automatically.",
 		keywords: ["memory", "remember", "learning", "automatic"],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_SKILL_LEARNING,
+		section: "behavior",
+		title: "Learn skills from chats",
+		description:
+			"Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat.",
+		keywords: ["skill", "learning", "agent", "automatic", "ask first"],
 	},
 	{
 		id: SETTING_ITEM_ID.SERVERS_ENABLE,

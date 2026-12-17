@@ -400,10 +400,10 @@ pub(crate) enum Work {
         value: String,
         reply: Reply,
     },
-    /// The memory review that started with `turn` changed this many entries.
-    Memory {
+    /// What a review that started with `turn` did, for the chat to show.
+    Notice {
         turn: String,
-        updates: usize,
+        item: Value,
     },
     /// The next provider is ready. Answered with what waits here; the chat then holds still until
     /// `moved` says where it went on, or is dropped and the chat stays.
@@ -1308,6 +1308,37 @@ impl NativeChat {
         ))
     }
 
+    fn reviewer(&self, bridge: crate::bridge::Bridge) -> crate::memory::review::Reviewer {
+        let slot = self.reviewing.clone();
+        crate::memory::review::Reviewer::new(self.db.clone(), self.app_home.clone(), bridge, slot)
+    }
+
+    /// The owner's yes to a skill that a review offered in the notice `item`. Returns the notice's
+    /// `skill` as it is now.
+    pub(crate) async fn save_skill(&self, id: &str, item: &str) -> Result<Value> {
+        let bridge = self.bridge.clone().context("Organon is not ready yet")?;
+        let (turn, item) = self.reviewer(bridge).save_offered(id, item).await?;
+        let skill = item["skill"].clone();
+        let live = self.sessions.lock().await.get(id).cloned();
+        let told = match live {
+            Some(live) => {
+                let (turn, item) = (turn.clone(), item.clone());
+                let notice = Work::Notice { turn, item };
+                live.commands.send(notice).await.is_ok()
+            }
+            None => false,
+        };
+        if !told {
+            let id = id.to_owned();
+            write(self.db.clone(), move |j| {
+                let session = j.session(&id)?.context("Native session not found")?;
+                j.note_review(&session, &turn, now(), &item)
+            })
+            .await?;
+        }
+        Ok(skill)
+    }
+
     async fn go_live(
         &self,
         session: Session,
@@ -1342,12 +1373,7 @@ impl NativeChat {
             .clone()
             .zip(self.terminals.clone())
             .map(|(bridge, terminals)| crate::chat_report::Report {
-                reviewer: crate::memory::review::Reviewer::new(
-                    self.db.clone(),
-                    self.app_home.clone(),
-                    bridge,
-                    self.reviewing.clone(),
-                ),
+                reviewer: self.reviewer(bridge),
                 terminals,
                 // `agentIdForHarness`: an agent is known by its CLI.
                 status: crate::chat_report::Status::new(
@@ -2766,22 +2792,23 @@ async fn apply_config(
     Ok(Value::Null)
 }
 
-/// The count-only notice of a memory review; the entries themselves stay out of the chat.
-async fn note_memory(
+/// The notice of a review. Of a memory review it holds only the count; the entries stay out of the
+/// chat.
+async fn note_review(
     db: &Path,
     session: &Arc<Session>,
     events: &broadcast::Sender<Value>,
     turn: String,
-    updates: usize,
+    item: Value,
 ) {
     let handle = session.clone();
     let noted = write(db.to_path_buf(), move |j| {
-        j.note_memory(&handle, &turn, now(), updates)
+        j.note_review(&handle, &turn, now(), &item)
     })
     .await;
     match noted {
         Ok(durable) => publish(events, durable),
-        Err(error) => eprintln!("[memory] the notice could not be written: {error:#}"),
+        Err(error) => eprintln!("[review] the notice could not be written: {error:#}"),
     }
 }
 
@@ -3192,8 +3219,8 @@ async fn run(
                     let _ = reply.send(Ok(Value::Null));
                     continue;
                 }
-                Some(Work::Memory { turn, updates }) => {
-                    note_memory(&db, &session, &events, turn, updates).await;
+                Some(Work::Notice { turn, item }) => {
+                    note_review(&db, &session, &events, turn, item).await;
                     continue;
                 }
                 Some(Work::Close { user, reply }) => {
@@ -3759,7 +3786,7 @@ async fn drive_turn(
                         (!cancel,Some(reply))
                     }
                     Some(Work::Cancel{reply,..})=>{let _=reply.send(Err(anyhow::anyhow!("Turn is not active")));continue;}
-                    Some(Work::Memory{turn,updates})=>{note_memory(db,session,events,turn,updates).await;continue;}
+                    Some(Work::Notice{turn,item})=>{note_review(db,session,events,turn,item).await;continue;}
                     // The chat works here again, so it does not go.
                     Some(Work::HandOver{..}|Work::Stay{..})=>{prompts.moving=false;continue;}
                     Some(Work::Rest{reply,..})=>{let _=reply.send(false);continue;}

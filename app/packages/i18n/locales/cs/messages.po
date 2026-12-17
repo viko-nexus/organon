@@ -1901,6 +1901,9 @@ msgstr "Zeptat se před přepnutím"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Zeptat se před zavřením terminálu, karty nebo portu, ve kterém stále běží proces"
 
+msgid "Ask first"
+msgstr "Nejdřív se zeptat"
+
 msgid "Ask for approval"
 msgstr "Žádat o schválení"
 
@@ -2017,6 +2020,9 @@ msgstr "Automatické aktualizace jsou dostupné jen na macOS a Linuxu."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Zautomatizujte nastavení pracovního prostoru pro {projectName}"
+
+msgid "Automatic"
+msgstr "Automaticky"
 
 msgid "Automatically update memory"
 msgstr "Automaticky aktualizovat paměť"
@@ -3738,6 +3744,9 @@ msgstr "Nepodařilo se rozvětvit do nového worktree"
 msgid "Couldn't branch the conversation"
 msgstr "Konverzaci se nepodařilo rozvětvit"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Nepodařilo se změnit, jak se agenti učí skilly"
+
 msgid "Couldn't change the memory"
 msgstr "Paměť se nepodařilo změnit"
 
@@ -3903,6 +3912,9 @@ msgstr "Nepodařilo se uložit úpravy"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Pokyny pro Claude se nepodařilo uložit"
+
+msgid "Couldn't save the skill"
+msgstr "Skill se nepodařilo uložit"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Volbu se nepodařilo uložit. Zkuste to znovu."
@@ -6982,6 +6994,9 @@ msgstr "Rozložení"
 msgid "Leaf"
 msgstr "List"
 
+msgid "Learn skills from chats"
+msgstr "Učit se skilly z chatů"
+
 msgid "Leave a comment"
 msgstr "Napsat komentář"
 
@@ -8009,6 +8024,9 @@ msgstr "Nová relace"
 
 msgid "New shell"
 msgstr "Nový shell"
+
+msgid "New skill saved: {name}"
+msgstr "Uložen nový skill: {name}"
 
 msgid "New stars"
 msgstr "Nové hvězdy"
@@ -11022,6 +11040,9 @@ msgstr "Revize"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Kontrolujte chaty a automaticky ukládejte bezpečné změny paměti."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Procházet chaty s agentem a uchovat, co funguje, jako skill daného agenta. Kontrola používá účet chatu."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Než se rozhodnete pokračovat, projděte si každé selhání."
 
@@ -12124,6 +12145,9 @@ msgstr "Velikost"
 msgid "Skill"
 msgstr "Skill"
 
+msgid "Skill updated: {name}"
+msgstr "Skill aktualizován: {name}"
+
 msgid "Skills"
 msgstr "Skills"
 
@@ -12559,6 +12583,12 @@ msgstr "Navrhovat další prompt"
 
 msgid "Suggested"
 msgstr "Návrhy"
+
+msgid "Suggested new skill: {name}"
+msgstr "Navržen nový skill: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Navržena aktualizace skillu: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Shrň změny v tomto pracovním prostoru"

@@ -1901,6 +1901,9 @@ msgstr "Demander avant de changer"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Demander avant de fermer un terminal, un onglet ou un port dans lequel un processus est encore en cours"
 
+msgid "Ask first"
+msgstr "Demander d’abord"
+
 msgid "Ask for approval"
 msgstr "Demander une approbation"
 
@@ -2017,6 +2020,9 @@ msgstr "Les mises à jour automatiques ne sont disponibles que sur macOS et Linu
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatiser la configuration des espaces de travail pour {projectName}"
+
+msgid "Automatic"
+msgstr "Automatique"
 
 msgid "Automatically update memory"
 msgstr "Mettre la mémoire à jour automatiquement"
@@ -3738,6 +3744,9 @@ msgstr "Impossible de dupliquer dans un nouveau worktree"
 msgid "Couldn't branch the conversation"
 msgstr "Impossible de dupliquer la conversation"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Impossible de modifier la façon dont les agents apprennent des compétences"
+
 msgid "Couldn't change the memory"
 msgstr "Impossible de modifier la mémoire"
 
@@ -3903,6 +3912,9 @@ msgstr "Impossible d'enregistrer les modifications"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Impossible d’enregistrer les instructions pour Claude"
+
+msgid "Couldn't save the skill"
+msgstr "Impossible d’enregistrer la compétence"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Impossible d'enregistrer votre choix. Réessayez."
@@ -6982,6 +6994,9 @@ msgstr "Disposition"
 msgid "Leaf"
 msgstr "Feuille"
 
+msgid "Learn skills from chats"
+msgstr "Apprendre des compétences à partir des chats"
+
 msgid "Leave a comment"
 msgstr "Laisser un commentaire"
 
@@ -8009,6 +8024,9 @@ msgstr "Nouvelle session"
 
 msgid "New shell"
 msgstr "Nouveau shell"
+
+msgid "New skill saved: {name}"
+msgstr "Nouvelle compétence enregistrée : {name}"
 
 msgid "New stars"
 msgstr "Nouvelles étoiles"
@@ -11022,6 +11040,9 @@ msgstr "Revue"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Examine les conversations et enregistre automatiquement les mises à jour sûres de la mémoire."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Examiner les chats avec un agent et garder ce qui fonctionne comme compétence de cet agent. L’examen utilise le compte du chat."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Examinez chaque échec avant de décider de continuer."
 
@@ -12124,6 +12145,9 @@ msgstr "Taille"
 msgid "Skill"
 msgstr "Compétence"
 
+msgid "Skill updated: {name}"
+msgstr "Compétence mise à jour : {name}"
+
 msgid "Skills"
 msgstr "Compétences"
 
@@ -12559,6 +12583,12 @@ msgstr "Suggérer la prochaine invite"
 
 msgid "Suggested"
 msgstr "Suggestions"
+
+msgid "Suggested new skill: {name}"
+msgstr "Nouvelle compétence suggérée : {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Mise à jour de compétence suggérée : {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Résume les changements de cet espace de travail"

@@ -1901,6 +1901,9 @@ msgstr "Hỏi trước khi chuyển"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Hỏi trước khi đóng terminal, tab hoặc cổng vẫn còn tiến trình đang chạy"
 
+msgid "Ask first"
+msgstr "Hỏi trước"
+
 msgid "Ask for approval"
 msgstr "Yêu cầu phê duyệt"
 
@@ -2017,6 +2020,9 @@ msgstr "Tự động cập nhật chỉ có trên macOS và Linux."
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Tự động thiết lập workspace cho {projectName}"
+
+msgid "Automatic"
+msgstr "Tự động"
 
 msgid "Automatically update memory"
 msgstr "Tự động cập nhật bộ nhớ"
@@ -3738,6 +3744,9 @@ msgstr "Không thể tạo nhánh sang worktree mới"
 msgid "Couldn't branch the conversation"
 msgstr "Không thể tạo nhánh hội thoại"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "Không thể thay đổi cách agent học skill"
+
 msgid "Couldn't change the memory"
 msgstr "Không thể thay đổi bộ nhớ"
 
@@ -3903,6 +3912,9 @@ msgstr "Không thể lưu chỉnh sửa"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "Không thể lưu hướng dẫn cho Claude"
+
+msgid "Couldn't save the skill"
+msgstr "Không thể lưu skill"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Không thể lưu lựa chọn của bạn. Hãy thử lại."
@@ -6982,6 +6994,9 @@ msgstr "Bố cục"
 msgid "Leaf"
 msgstr "Chiếc lá"
 
+msgid "Learn skills from chats"
+msgstr "Học skill từ các cuộc chat"
+
 msgid "Leave a comment"
 msgstr "Để lại bình luận"
 
@@ -8009,6 +8024,9 @@ msgstr "Phiên mới"
 
 msgid "New shell"
 msgstr "Shell mới"
+
+msgid "New skill saved: {name}"
+msgstr "Đã lưu skill mới: {name}"
 
 msgid "New stars"
 msgstr "Star mới"
@@ -11022,6 +11040,9 @@ msgstr "Review"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "Xem lại cuộc trò chuyện và tự động lưu các cập nhật bộ nhớ an toàn."
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "Xem lại các cuộc chat với agent và giữ lại cách làm hiệu quả thành skill của agent đó. Việc xem lại dùng tài khoản của cuộc chat."
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "Xem lại từng lỗi trước khi quyết định có tiếp tục hay không."
 
@@ -12124,6 +12145,9 @@ msgstr "Kích thước"
 msgid "Skill"
 msgstr "Skill"
 
+msgid "Skill updated: {name}"
+msgstr "Đã cập nhật skill: {name}"
+
 msgid "Skills"
 msgstr "Skill"
 
@@ -12559,6 +12583,12 @@ msgstr "Gợi ý lời nhắc tiếp theo"
 
 msgid "Suggested"
 msgstr "Gợi ý"
+
+msgid "Suggested new skill: {name}"
+msgstr "Đề xuất skill mới: {name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "Đề xuất cập nhật skill: {name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "Tóm tắt các thay đổi trong workspace này"

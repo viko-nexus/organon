@@ -277,12 +277,23 @@ export const approvalRequestSchema = z.looseObject({
 });
 export type ApprovalRequest = z.infer<typeof approvalRequestSchema>;
 
+/** A skill that the review of the chat offered or saved for the chat's agent. */
+export const learnedSkillSchema = z.looseObject({
+	state: z.enum(["suggested", "saved"]),
+	action: z.enum(["create", "update"]),
+	slug: z.string().min(1),
+	lesson: z.string(),
+	revision: z.number().int().positive().optional(),
+});
+export type LearnedSkill = z.infer<typeof learnedSkillSchema>;
+
 export const noticeSchema = z.looseObject({
 	...itemBaseFields,
 	kind: z.literal("notice"),
 	noticeKind: z.enum(["compaction", "config_change", "error", "info"]),
 	text: z.string().optional(),
 	memoryUpdates: z.number().int().positive().max(10).optional(),
+	skill: learnedSkillSchema.optional().catch(undefined),
 });
 export type Notice = z.infer<typeof noticeSchema>;
 

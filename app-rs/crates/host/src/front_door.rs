@@ -494,11 +494,12 @@ async fn forward_node_creates(
 
 /// Host procedures that take a Rust-owned chat: answered here, or in host-service, which reads the
 /// `chat.db` both hosts share and comes back here to start, resume or prompt the chat.
-const NODE_TAKES: [&str; 5] = [
+const NODE_TAKES: [&str; 6] = [
     "sessions.create",
     "sessions.get",
     "sessions.read",
     "sessions.resume",
+    "skillLearning.save",
     "panes.newTab",
 ];
 
@@ -1229,10 +1230,10 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
     }
 
-    let reads_chats = calls
-        .iter()
-        .zip(&answered_here)
-        .any(|(call, here)| here.is_some() && call.path.starts_with("sessions."));
+    let reads_chats = calls.iter().zip(&answered_here).any(|(call, here)| {
+        let chats = ["sessions.", "skillLearning."];
+        here.is_some() && chats.iter().any(|router| call.path.starts_with(router))
+    });
     if reads_chats {
         caller.chats = door.chat_live().await;
         caller.native = door.native.get().cloned();

@@ -1901,6 +1901,9 @@ msgstr "切换前询问"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "关闭仍有进程在运行的终端、标签页或端口前先询问"
 
+msgid "Ask first"
+msgstr "先询问"
+
 msgid "Ask for approval"
 msgstr "请求批准"
 
@@ -2017,6 +2020,9 @@ msgstr "自动更新仅在macOS和Linux上可用。"
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "为{projectName}自动化工作区初始化"
+
+msgid "Automatic"
+msgstr "自动"
 
 msgid "Automatically update memory"
 msgstr "自动更新记忆"
@@ -3738,6 +3744,9 @@ msgstr "无法分叉到新的 worktree"
 msgid "Couldn't branch the conversation"
 msgstr "无法分叉对话"
 
+msgid "Couldn't change how agents learn skills"
+msgstr "无法更改智能体学习技能的方式"
+
 msgid "Couldn't change the memory"
 msgstr "无法更改记忆"
 
@@ -3903,6 +3912,9 @@ msgstr "无法保存编辑"
 
 msgid "Couldn't save the instructions for Claude"
 msgstr "无法保存给 Claude 的指示"
+
+msgid "Couldn't save the skill"
+msgstr "无法保存技能"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "无法保存你的选择。请重试。"
@@ -6982,6 +6994,9 @@ msgstr "布局"
 msgid "Leaf"
 msgstr "叶子"
 
+msgid "Learn skills from chats"
+msgstr "从聊天中学习技能"
+
 msgid "Leave a comment"
 msgstr "留下评论"
 
@@ -8009,6 +8024,9 @@ msgstr "新建会话"
 
 msgid "New shell"
 msgstr "新建 Shell"
+
+msgid "New skill saved: {name}"
+msgstr "已保存新技能：{name}"
 
 msgid "New stars"
 msgstr "新增星标"
@@ -11022,6 +11040,9 @@ msgstr "审查"
 msgid "Review chats and save safe memory updates automatically."
 msgstr "检查聊天并自动保存安全的记忆更新。"
 
+msgid "Review chats with an agent and keep what works as a skill of that agent. The review uses the account of the chat."
+msgstr "回顾与智能体的聊天，把有效的做法保留为该智能体的技能。回顾会使用该聊天的账户。"
+
 msgid "Review each failure before deciding whether to continue."
 msgstr "在决定是否继续之前，请逐个查看失败原因。"
 
@@ -12124,6 +12145,9 @@ msgstr "大小"
 msgid "Skill"
 msgstr "技能"
 
+msgid "Skill updated: {name}"
+msgstr "技能已更新：{name}"
+
 msgid "Skills"
 msgstr "技能"
 
@@ -12559,6 +12583,12 @@ msgstr "建议下一条提示"
 
 msgid "Suggested"
 msgstr "推荐"
+
+msgid "Suggested new skill: {name}"
+msgstr "建议新技能：{name}"
+
+msgid "Suggested skill update: {name}"
+msgstr "建议更新技能：{name}"
 
 msgid "Summarize the changes in this workspace"
 msgstr "总结此工作区中的更改"
