@@ -6349,7 +6349,7 @@ done
     .unwrap();
     let skills = |name: &str, input: Value| {
         let request = client
-            .post(format!("http://{addr}/trpc/agentProfiles.{name}"))
+            .post(format!("http://{addr}/trpc/{name}"))
             .bearer_auth("s3cret")
             .header("content-type", "application/json")
             .body(json!({"json":input}).to_string());
@@ -6358,16 +6358,41 @@ done
             serde_json::from_str::<Value>(&text).unwrap()
         }
     };
-    let installed = skills("installSkill", json!({"id":"deployer","path":source})).await;
+    let installed = skills(
+        "agentProfiles.installSkill",
+        json!({"id":"deployer","path":source}),
+    )
+    .await;
     assert_eq!(
         installed["result"]["data"]["json"],
-        json!({"skills":[{"slug":"release-notes","enabled":true,"state":"installed",
+        json!({"skills":[{"slug":"release-notes","enabled":true,"state":"installed","revision":null,
             "description":"Writes notes.","problem":null}],"limit":32})
     );
-    let nobody = skills("installSkill", json!({"id":"nobody","path":source})).await;
+    let nobody = skills(
+        "agentProfiles.installSkill",
+        json!({"id":"nobody","path":source}),
+    )
+    .await;
     assert_eq!(
         nobody["error"]["json"]["data"]["code"], "NOT_FOUND",
         "{nobody}"
+    );
+    // A skill of the library is installed as any folder, and known by its revision.
+    let saved = skills(
+        "skillLibrary.write",
+        json!({"slug":"release-notes","description":"Writes notes.","instructions":"Write.","expectedRevision":0}),
+    )
+    .await;
+    let saved = &saved["result"]["data"]["json"];
+    assert_eq!(saved["revision"], 1, "{saved}");
+    let updated = skills(
+        "agentProfiles.installSkill",
+        json!({"id":"deployer","path":saved["path"]}),
+    )
+    .await;
+    assert_eq!(
+        updated["result"]["data"]["json"]["skills"][0]["revision"], 1,
+        "{updated}"
     );
     let kept = app_home.join("agents/deployer");
     let mut shipping = Value::Null;
@@ -6389,6 +6414,7 @@ done
     };
     wait!(logged("claude-log", "set_config_option"));
     wait!(logged("codex-log", "set_config_option"));
+    has("claude-env", "ORGANON_AGENT_PROFILE_ID=deployer");
     let meta = new("claude-log")["params"]["_meta"].clone();
     let told = meta["systemPrompt"]["append"].as_str().unwrap();
     assert!(
@@ -6439,7 +6465,7 @@ done
         load["params"]["_meta"]["claudeCode"]["options"]["plugins"][0]["path"],
         json!(kept)
     );
-    skills("delete", json!({"id":"deployer"})).await;
+    skills("agentProfiles.delete", json!({"id":"deployer"})).await;
     assert!(!kept.exists());
     host.execute(
         "insert into agent_profiles values ('deployer', 1, ?1, 0)",

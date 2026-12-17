@@ -1375,6 +1375,9 @@ msgstr "Add the /automation prompt back to your message?"
 msgid "Add the repositories in {folderName}?"
 msgstr "Add the repositories in {folderName}?"
 
+msgid "Add to agent"
+msgstr "Add to agent"
+
 msgid "Add to Dictionary"
 msgstr "Add to Dictionary"
 
@@ -1395,6 +1398,9 @@ msgstr "Add your first project"
 
 msgid "Add your own terminal agent to this device."
 msgstr "Add your own terminal agent to this device."
+
+msgid "Added"
+msgstr "Added"
 
 msgid "Added {added}"
 msgstr "Added {added}"
@@ -1553,6 +1559,9 @@ msgstr "All in current tab (split panes)"
 
 msgid "All inboxes"
 msgstr "All inboxes"
+
+msgid "All its versions are deleted. Agents that have the skill keep their copy."
+msgstr "All its versions are deleted. Agents that have the skill keep their copy."
 
 msgid "All mail"
 msgstr "All mail"
@@ -2094,6 +2103,9 @@ msgstr "Back to main chat"
 
 msgid "Back to pages"
 msgstr "Back to pages"
+
+msgid "Back to the library"
+msgstr "Back to the library"
 
 msgid "Background · {count}"
 msgstr "Background · {count}"
@@ -4025,6 +4037,9 @@ msgstr "Create PR failed: {0}"
 msgid "Create pull request"
 msgstr "Create pull request"
 
+msgid "Create skill"
+msgstr "Create skill"
+
 msgid "Create stack"
 msgstr "Create stack"
 
@@ -4283,6 +4298,10 @@ msgstr "Delete \"{projectName}\"?"
 
 msgid "Delete “{title}”?"
 msgstr "Delete “{title}”?"
+
+#. placeholder {0}: confirm.slug
+msgid "Delete {0} from the library?"
+msgstr "Delete {0} from the library?"
 
 #. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
@@ -4852,6 +4871,10 @@ msgstr "Earned {name} ×{tier}"
 
 msgid "Edit"
 msgstr "Edit"
+
+#. placeholder {0}: page.latest.slug
+msgid "Edit {0}"
+msgstr "Edit {0}"
 
 msgid "Edit {title}"
 msgstr "Edit {title}"
@@ -6748,11 +6771,11 @@ msgstr "It may have been deleted, or it belongs to another organization."
 msgid "It must join again and pass its checks to merge."
 msgstr "It must join again and pass its checks to merge."
 
+msgid "It was changed by hand or does not come from the library. Its files are lost."
+msgstr "It was changed by hand or does not come from the library. Its files are lost."
+
 msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
 msgstr "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
-
-msgid "It was changed by hand. Those changes are lost."
-msgstr "It was changed by hand. Those changes are lost."
 
 msgid "Italic"
 msgstr "Italic"
@@ -7019,6 +7042,9 @@ msgstr "Let an agent use your {browserName} logins?"
 
 msgid "Letter spacing (px)"
 msgstr "Letter spacing (px)"
+
+msgid "Library"
+msgstr "Library"
 
 msgid "LibreOffice could not convert this file."
 msgstr "LibreOffice could not convert this file."
@@ -7300,6 +7326,9 @@ msgstr "Low"
 
 msgid "Low severity"
 msgstr "Low severity"
+
+msgid "Lowercase letters, digits and hyphens."
+msgstr "Lowercase letters, digits and hyphens."
 
 msgid "Machine resources"
 msgstr "Machine resources"
@@ -8439,6 +8468,9 @@ msgstr "No sites are signed in"
 
 msgid "No skill is on."
 msgstr "No skill is on."
+
+msgid "No skills here yet. Create one, or ask an agent in a chat to make a skill out of what it just did."
+msgstr "No skills here yet. Create one, or ask an agent in a chat to make a skill out of what it just did."
 
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
@@ -10499,7 +10531,7 @@ msgstr "Remove script"
 msgid "Remove skill {0}"
 msgstr "Remove skill {0}"
 
-#. placeholder {0}: removing.slug
+#. placeholder {0}: confirm.skill.slug
 msgid "Remove skill {0}?"
 msgstr "Remove skill {0}?"
 
@@ -11219,6 +11251,12 @@ msgstr "Save edits (⌘S)"
 
 msgid "Save failed: {message}"
 msgstr "Save failed: {message}"
+
+msgid "Save new version"
+msgstr "Save new version"
+
+msgid "Save over a newer version?"
+msgstr "Save over a newer version?"
 
 msgid "Save profile"
 msgstr "Save profile"
@@ -12988,6 +13026,9 @@ msgstr "The host went back to its previous build."
 msgid "The image upload expired — attach it again"
 msgstr "The image upload expired — attach it again"
 
+msgid "The library keeps every version. An agent has a copy of one of them."
+msgstr "The library keeps every version. An agent has a copy of one of them."
+
 msgid "The linked agent is missing or disabled. Showing the snapshot."
 msgstr "The linked agent is missing or disabled. Showing the snapshot."
 
@@ -13107,11 +13148,17 @@ msgstr "The site's certificate has expired"
 msgid "The site's certificate is invalid"
 msgstr "The site's certificate is invalid"
 
+msgid "The skill library could not be loaded."
+msgstr "The skill library could not be loaded."
+
 msgid "The stack changed while this was open. Check it and try again."
 msgstr "The stack changed while this was open. Check it and try again."
 
 msgid "The stacked pull requests above it leave the queue too. Each must join again and pass its checks."
 msgstr "The stacked pull requests above it leave the queue too. Each must join again and pass its checks."
+
+msgid "The steps the agent follows, and how it checks them."
+msgstr "The steps the agent follows, and how it checks them."
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "The summary for a new chat did not finish. Try again when the agent is idle."
@@ -14181,6 +14228,9 @@ msgstr "Use this folder"
 msgid "Use this repo"
 msgstr "Use this repo"
 
+msgid "Use this version"
+msgstr "Use this version"
+
 msgid "Use this when calling the Organon API."
 msgstr "Use this when calling the Organon API."
 
@@ -14233,6 +14283,10 @@ msgstr "User not found"
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222, or an ssh config alias"
 
+#. placeholder {0}: skill.revision
+msgid "v{0}"
+msgstr "v{0}"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId does not match the workspace's project"
 
@@ -14254,6 +14308,13 @@ msgstr "Version"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "Version {0}"
+
+#. placeholder {0}: confirm.skill.expectedRevision
+msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
+msgstr "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
+
+msgid "Version {revision} · {date}"
+msgstr "Version {revision} · {date}"
 
 msgid "Version {version}"
 msgstr "Version {version}"
@@ -14462,6 +14523,9 @@ msgstr "What do you want to do?"
 
 msgid "What general access allows"
 msgstr "What general access allows"
+
+msgid "What it does and when to use it. The agent picks a skill by this text."
+msgstr "What it does and when to use it. The agent picks a skill by this text."
 
 msgid "What should run automatically?"
 msgstr "What should run automatically?"

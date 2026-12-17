@@ -1,0 +1,9 @@
+The instructions in SKILL.md are adapted from OpenBot's openbot-skill-creator skill:
+https://github.com/nightly-labs/openbot/blob/74c84ab77350f725f5fbe20bb7df2f75e31a56c0/resources/managed-skills/openbot-skill-creator/SKILL.md
+
+Copyright 2026 Synthetify Labs spółka z ograniczoną odpowiedzialnością
+
+Licensed under the PolyForm Noncommercial License 1.0.0:
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Changes: the tools are `organon skills library` commands, and the working folder is outside the project.

@@ -1375,6 +1375,9 @@ msgstr "/automation istemi mesajınıza geri eklensin mi?"
 msgid "Add the repositories in {folderName}?"
 msgstr "{folderName} içindeki depolar eklensin mi?"
 
+msgid "Add to agent"
+msgstr "Ajana ekle"
+
 msgid "Add to Dictionary"
 msgstr "Sözlüğe ekle"
 
@@ -1395,6 +1398,9 @@ msgstr "İlk projeni ekle"
 
 msgid "Add your own terminal agent to this device."
 msgstr "Bu cihaza kendi terminal ajanınızı ekleyin."
+
+msgid "Added"
+msgstr "Eklendi"
 
 msgid "Added {added}"
 msgstr "{added} eklendi"
@@ -1553,6 +1559,9 @@ msgstr "Tümü geçerli sekmede (bölünmüş bölmeler)"
 
 msgid "All inboxes"
 msgstr "Tüm gelen kutuları"
+
+msgid "All its versions are deleted. Agents that have the skill keep their copy."
+msgstr "Tüm sürümleri silinir. Beceriye sahip ajanlar kendi kopyalarını korur."
 
 msgid "All mail"
 msgstr "Tüm postalar"
@@ -2094,6 +2103,9 @@ msgstr "Ana sohbete dön"
 
 msgid "Back to pages"
 msgstr "Sayfalara dön"
+
+msgid "Back to the library"
+msgstr "Kitaplığa dön"
 
 msgid "Background · {count}"
 msgstr "Arka planda · {count}"
@@ -4025,6 +4037,9 @@ msgstr "PR oluşturulamadı: {0}"
 msgid "Create pull request"
 msgstr "Pull request oluştur"
 
+msgid "Create skill"
+msgstr "Beceri oluştur"
+
 msgid "Create stack"
 msgstr "Yığın oluştur"
 
@@ -4283,6 +4298,10 @@ msgstr "\"{projectName}\" silinsin mi?"
 
 msgid "Delete “{title}”?"
 msgstr "“{title}” silinsin mi?"
+
+#. placeholder {0}: confirm.slug
+msgid "Delete {0} from the library?"
+msgstr "{0} kitaplıktan silinsin mi?"
 
 #. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
@@ -4852,6 +4871,10 @@ msgstr "{name} ×{tier} kazanıldı"
 
 msgid "Edit"
 msgstr "Düzenle"
+
+#. placeholder {0}: page.latest.slug
+msgid "Edit {0}"
+msgstr "{0} becerisini düzenle"
 
 msgid "Edit {title}"
 msgstr "{title} düzenle"
@@ -6748,11 +6771,11 @@ msgstr "Silinmiş olabilir veya başka bir kuruluşa ait olabilir."
 msgid "It must join again and pass its checks to merge."
 msgstr "Birleştirilmesi için yeniden katılması ve kontrollerini geçmesi gerekir."
 
+msgid "It was changed by hand or does not come from the library. Its files are lost."
+msgstr "Elle değiştirilmiş veya kitaplıktan gelmiyor. Dosyaları kaybolur."
+
 msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
 msgstr "Elle değiştirilmiş veya Organon tarafından yüklenmemiş. Dosyaları silinir ve geri getirilemez."
-
-msgid "It was changed by hand. Those changes are lost."
-msgstr "Elle değiştirilmiş. Bu değişiklikler kaybolur."
 
 msgid "Italic"
 msgstr "İtalik"
@@ -7019,6 +7042,9 @@ msgstr "Bir ajanın {browserName} oturumlarınızı kullanmasına izin verilsin 
 
 msgid "Letter spacing (px)"
 msgstr "Harf aralığı (px)"
+
+msgid "Library"
+msgstr "Kitaplık"
 
 msgid "LibreOffice could not convert this file."
 msgstr "LibreOffice bu dosyayı dönüştüremedi."
@@ -7300,6 +7326,9 @@ msgstr "Düşük"
 
 msgid "Low severity"
 msgstr "Düşük önem"
+
+msgid "Lowercase letters, digits and hyphens."
+msgstr "Küçük harfler, rakamlar ve kısa çizgiler."
 
 msgid "Machine resources"
 msgstr "Makine kaynakları"
@@ -8439,6 +8468,9 @@ msgstr "Oturum açılmış site yok"
 
 msgid "No skill is on."
 msgstr "Açık beceri yok."
+
+msgid "No skills here yet. Create one, or ask an agent in a chat to make a skill out of what it just did."
+msgstr "Burada henüz beceri yok. Bir tane oluşturun veya sohbette bir ajandan az önce yaptığı işi beceriye dönüştürmesini isteyin."
 
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Bu sunucunun kabul ettiği bir SSH anahtarı yok. Organon asla parola sormaz; anahtarınızı ssh-agent'a veya ~/.ssh/config dosyasına ekleyin."
@@ -10499,7 +10531,7 @@ msgstr "Betiği kaldır"
 msgid "Remove skill {0}"
 msgstr "{0} becerisini kaldır"
 
-#. placeholder {0}: removing.slug
+#. placeholder {0}: confirm.skill.slug
 msgid "Remove skill {0}?"
 msgstr "{0} becerisi kaldırılsın mı?"
 
@@ -11219,6 +11251,12 @@ msgstr "Düzenlemeleri kaydet (⌘S)"
 
 msgid "Save failed: {message}"
 msgstr "Kaydedilemedi: {message}"
+
+msgid "Save new version"
+msgstr "Yeni sürümü kaydet"
+
+msgid "Save over a newer version?"
+msgstr "Daha yeni bir sürümün üzerine kaydedilsin mi?"
 
 msgid "Save profile"
 msgstr "Profili kaydet"
@@ -12988,6 +13026,9 @@ msgstr "Ana makine önceki derlemesine geri döndü."
 msgid "The image upload expired — attach it again"
 msgstr "Görsel yüklemesinin süresi doldu — yeniden ekleyin"
 
+msgid "The library keeps every version. An agent has a copy of one of them."
+msgstr "Kitaplık her sürümü saklar. Bir ajanda bunlardan birinin kopyası bulunur."
+
 msgid "The linked agent is missing or disabled. Showing the snapshot."
 msgstr "Bağlı ajan eksik veya devre dışı. Anlık görüntü gösteriliyor."
 
@@ -13107,11 +13148,17 @@ msgstr "Sitenin sertifikasının süresi dolmuş"
 msgid "The site's certificate is invalid"
 msgstr "Sitenin sertifikası geçersiz"
 
+msgid "The skill library could not be loaded."
+msgstr "Beceri kitaplığı yüklenemedi."
+
 msgid "The stack changed while this was open. Check it and try again."
 msgstr "Bu açıkken yığın değişti. Kontrol edip tekrar deneyin."
 
 msgid "The stacked pull requests above it leave the queue too. Each must join again and pass its checks."
 msgstr "Üstündeki yığılmış pull request'ler de kuyruktan çıkar. Her birinin yeniden katılması ve kontrollerini geçmesi gerekir."
+
+msgid "The steps the agent follows, and how it checks them."
+msgstr "Ajanın izlediği adımlar ve bunları nasıl denetlediği."
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "Yeni sohbet için özet tamamlanmadı. Ajan boştayken tekrar deneyin."
@@ -14181,6 +14228,9 @@ msgstr "Bu klasörü kullan"
 msgid "Use this repo"
 msgstr "Bu depoyu kullan"
 
+msgid "Use this version"
+msgstr "Bu sürümü kullan"
+
 msgid "Use this when calling the Organon API."
 msgstr "Organon API'yi çağırırken bunu kullanın."
 
@@ -14233,6 +14283,10 @@ msgstr "Kullanıcı bulunamadı"
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "kullanıcı@host, ssh://kullanıcı@host:2222 veya bir ssh yapılandırma takma adı"
 
+#. placeholder {0}: skill.revision
+msgid "v{0}"
+msgstr "v{0}"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId, çalışma alanının projesiyle eşleşmiyor"
 
@@ -14254,6 +14308,13 @@ msgstr "Sürüm"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "Sürüm {0}"
+
+#. placeholder {0}: confirm.skill.expectedRevision
+msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
+msgstr "Siz düzenlerken {0} sürümü kaydedildi. O sürüm geçmişte kalır ve sizinki en yenisi olur."
+
+msgid "Version {revision} · {date}"
+msgstr "Sürüm {revision} · {date}"
 
 msgid "Version {version}"
 msgstr "Sürüm {version}"
@@ -14462,6 +14523,9 @@ msgstr "Ne yapmak istiyorsunuz?"
 
 msgid "What general access allows"
 msgstr "Genel erişimin izin verdikleri"
+
+msgid "What it does and when to use it. The agent picks a skill by this text."
+msgstr "Ne yaptığı ve ne zaman kullanılacağı. Ajan beceriyi bu metne göre seçer."
 
 msgid "What should run automatically?"
 msgstr "Ne otomatik çalışmalı?"

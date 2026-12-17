@@ -1,1 +1,6 @@
-export { type AgentProfile, agentProfilesRouter } from "./agent-profiles";
+export {
+	type AgentProfile,
+	agentProfilesRouter,
+	needsRustHost,
+	skillSlug,
+} from "./agent-profiles";

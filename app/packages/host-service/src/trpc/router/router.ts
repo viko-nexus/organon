@@ -24,6 +24,7 @@ import { providersRouter } from "./providers";
 import { pullRequestsRouter } from "./pull-requests";
 import { sessionsRouter } from "./sessions";
 import { settingsRouter } from "./settings";
+import { skillLibraryRouter } from "./skill-library";
 import { systemRouter } from "./system";
 import { tagFoldersRouter } from "./tag-folders";
 import { terminalRouter } from "./terminal";
@@ -61,6 +62,7 @@ export const appRouter = router({
 	panes: panesRouter,
 	ports: portsRouter,
 	settings: settingsRouter,
+	skillLibrary: skillLibraryRouter,
 	system: systemRouter,
 	terminal: terminalRouter,
 	terminalAgents: terminalAgentsRouter,

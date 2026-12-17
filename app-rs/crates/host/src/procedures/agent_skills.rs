@@ -17,6 +17,7 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 use super::agent_profiles::{self, Outcome};
+use super::skill_library::Library;
 use super::{Answer, Ctx};
 use crate::js;
 use crate::trpc::Call;
@@ -29,19 +30,19 @@ const BYTES_MAX: u64 = 10 * 1024 * 1024;
 /// What the list in the instructions shows of a description.
 const SHORT_DESCRIPTION: usize = 200;
 
-const SKILL_FILE: &str = "SKILL.md";
+pub(super) const SKILL_FILE: &str = "SKILL.md";
 const LOCK_FILE: &str = "skills-lock.json";
 /// The plugin Claude Code loads an agent's skills as, so it lists them as `agent:<name>`.
 const PLUGIN: &str = "agent";
 
 /// One change at a time, in any agent's folder.
-static CHANGING: Mutex<()> = Mutex::new(());
+pub(super) static CHANGING: Mutex<()> = Mutex::new(());
 
 /// A tRPC error code and what the person reads.
-type Refusal = (&'static str, String);
-type R<T> = Result<T, Refusal>;
+pub(super) type Refusal = (&'static str, String);
+pub(super) type R<T> = Result<T, Refusal>;
 
-fn failed(doing: &str, path: &Path, error: &std::io::Error) -> Refusal {
+pub(super) fn failed(doing: &str, path: &Path, error: &std::io::Error) -> Refusal {
     (
         "INTERNAL_SERVER_ERROR",
         format!("Could not {doing} {}: {error}", path.display()),
@@ -49,7 +50,7 @@ fn failed(doing: &str, path: &Path, error: &std::io::Error) -> Refusal {
 }
 
 /// A skill's name is its folder's name: lowercase letters, digits and single hyphens.
-fn is_name(name: &str) -> bool {
+pub(super) fn is_name(name: &str) -> bool {
     name.len() <= 64
         && name.split('-').all(|part| {
             !part.is_empty()
@@ -60,31 +61,33 @@ fn is_name(name: &str) -> bool {
 }
 
 #[derive(Deserialize)]
-struct Front {
-    name: String,
-    description: String,
+pub(super) struct Front {
+    pub(super) name: String,
+    pub(super) description: String,
+}
+
+/// The block at the top of a `SKILL.md`, and what comes after it.
+pub(super) fn split(text: &str) -> Result<(&str, &str), &'static str> {
+    const MISSING: &str = "SKILL.md must start with a block between --- lines.";
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let (first, rest) = text.split_once('\n').ok_or(MISSING)?;
+    if first.trim_end() != "---" {
+        return Err(MISSING);
+    }
+    let mut end = 0;
+    for line in rest.split_inclusive('\n') {
+        if line.trim_end() == "---" {
+            return Ok((&rest[..end], &rest[end + line.len()..]));
+        }
+        end += line.len();
+    }
+    Err(MISSING)
 }
 
 /// The name and description a `SKILL.md` gives, or what is wrong with it.
-fn front(text: &str) -> Result<Front, &'static str> {
-    const MISSING: &str = "SKILL.md must start with a block between --- lines.";
-    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let mut lines = text.lines();
-    if lines.next().map(str::trim_end) != Some("---") {
-        return Err(MISSING);
-    }
-    let mut block = String::new();
-    loop {
-        match lines.next() {
-            None => return Err(MISSING),
-            Some(line) if line.trim_end() == "---" => break,
-            Some(line) => {
-                block.push_str(line);
-                block.push('\n');
-            }
-        }
-    }
-    let front: Front = serde_saphyr::from_str(&block).map_err(|_| {
+pub(super) fn front(text: &str) -> Result<Front, &'static str> {
+    let (block, _) = split(text)?;
+    let front: Front = serde_saphyr::from_str(block).map_err(|_| {
         "The block at the top of SKILL.md must be YAML with a name and a description. Put quotes around a text with a colon or brackets."
     })?;
     if !is_name(&front.name) {
@@ -103,7 +106,7 @@ fn front(text: &str) -> Result<Front, &'static str> {
 }
 
 /// The skill in `folder`, whose name must be `slug`.
-fn read_front(folder: &Path, slug: &str) -> Result<Front, &'static str> {
+pub(super) fn read_front(folder: &Path, slug: &str) -> Result<Front, &'static str> {
     const UNREADABLE: &str = "This folder has no SKILL.md that can be read.";
     let file = folder.join(SKILL_FILE);
     // The folder can be the agent's own, and a pipe or a device would never end.
@@ -119,12 +122,13 @@ fn read_front(folder: &Path, slug: &str) -> Result<Front, &'static str> {
     Ok(front)
 }
 
-struct File {
-    bytes: Vec<u8>,
-    executable: bool,
+#[derive(PartialEq)]
+pub(super) struct File {
+    pub(super) bytes: Vec<u8>,
+    pub(super) executable: bool,
 }
 
-type Files = BTreeMap<String, File>;
+pub(super) type Files = BTreeMap<String, File>;
 
 /// What tools and the Finder leave behind, which is no part of a skill.
 fn is_leftover(name: &str) -> bool {
@@ -142,7 +146,7 @@ fn is_leftover(name: &str) -> bool {
 /// Every file under `root` by its relative path. Links are refused, since they could bring files
 /// from outside the skill. A folder to install from may be a repository, whose history is left
 /// out; in an installed copy it is the owner's, so there it counts.
-fn files(root: &Path, skip_git: bool) -> R<Files> {
+pub(super) fn files(root: &Path, skip_git: bool) -> R<Files> {
     let refuse = |message: String| Err(("BAD_REQUEST", message));
     let mut files = Files::new();
     let mut size = 0;
@@ -194,11 +198,33 @@ fn hash(bytes: &[u8]) -> String {
         .collect()
 }
 
-fn hashes(files: &Files) -> BTreeMap<String, String> {
+pub(super) fn hashes(files: &Files) -> BTreeMap<String, String> {
     files
         .iter()
         .map(|(path, file)| (path.clone(), hash(&file.bytes)))
         .collect()
+}
+
+/// The name of the skill these files are.
+pub(super) fn skill_in(files: &Files) -> R<String> {
+    let text = files
+        .get(SKILL_FILE)
+        .and_then(|file| std::str::from_utf8(&file.bytes).ok());
+    let problem = match text.map(front) {
+        Some(Ok(front)) => return Ok(front.name),
+        Some(Err(problem)) => problem,
+        None => "SKILL.md must be a text file in the folder itself.",
+    };
+    Err(("BAD_REQUEST", problem.to_owned()))
+}
+
+/// The files of a folder on this Mac that holds a skill.
+pub(super) fn source(folder: &Path) -> R<Files> {
+    if !folder.is_absolute() || !folder.join(SKILL_FILE).is_file() {
+        let message = "Choose a folder with a SKILL.md in it.".to_owned();
+        return Err(("BAD_REQUEST", message));
+    }
+    files(folder, true)
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -338,7 +364,7 @@ impl Store {
         Ok(names)
     }
 
-    fn list(&self) -> R<Value> {
+    fn list(&self, library: &Library) -> R<Value> {
         let lock = self.lock()?;
         let mut rows = std::collections::BTreeSet::new();
         for slug in lock.skills.keys() {
@@ -352,10 +378,15 @@ impl Store {
             .map(|(slug, enabled)| {
                 let state = self.state(&lock, &slug, enabled);
                 let front = read_front(&self.folder(&slug, enabled), &slug);
+                let revision = (state == State::Installed)
+                    .then(|| files(&self.folder(&slug, enabled), false).ok())
+                    .flatten()
+                    .and_then(|copy| library.revision_of(&slug, &copy));
                 json!({
                     "slug": slug,
                     "enabled": enabled,
                     "state": state.name(),
+                    "revision": revision,
                     "description": front.as_ref().ok().map(|front| &front.description),
                     "problem": front.as_ref().err(),
                 })
@@ -367,19 +398,8 @@ impl Store {
     /// Copies the skill in `source` to the agent. The skill it already has from Organon is
     /// replaced and stays switched on or off; a changed one only with `replace_modified`.
     fn install(&self, source: &Path, replace_modified: bool) -> R<()> {
-        let refuse = |message: &str| Err(("BAD_REQUEST", message.to_owned()));
-        if !source.is_absolute() || !source.join(SKILL_FILE).is_file() {
-            return refuse("Choose a folder with a SKILL.md in it.");
-        }
-        let copy = files(source, true)?;
-        let text = copy
-            .get(SKILL_FILE)
-            .and_then(|file| std::str::from_utf8(&file.bytes).ok());
-        let slug = match text.map(front) {
-            Some(Ok(front)) => front.name,
-            Some(Err(problem)) => return refuse(problem),
-            None => return refuse("SKILL.md must be a text file in the folder itself."),
-        };
+        let copy = self::source(source)?;
+        let slug = skill_in(&copy)?;
 
         let mut lock = self.lock()?;
         let known = lock.skills.contains_key(&slug);
@@ -394,7 +414,8 @@ impl Store {
                 ));
             }
             if lock.skills.len() >= LIMIT {
-                return refuse(&format!("An agent can have at most {LIMIT} skills."));
+                let message = format!("An agent can have at most {LIMIT} skills.");
+                return Err(("BAD_REQUEST", message));
             }
         } else if self.has_both(&slug) {
             return Err(twice(&slug));
@@ -526,12 +547,12 @@ fn missing(slug: &str) -> Refusal {
 }
 
 /// Also true for a link whose target is gone.
-fn exists(path: &Path) -> bool {
+pub(super) fn exists(path: &Path) -> bool {
     path.symlink_metadata().is_ok()
 }
 
 /// Private, as the rest of what Organon keeps about its agents.
-fn make_folder(path: &Path) -> R<()> {
+pub(super) fn make_folder(path: &Path) -> R<()> {
     std::fs::DirBuilder::new()
         .recursive(true)
         .mode(0o700)
@@ -539,7 +560,7 @@ fn make_folder(path: &Path) -> R<()> {
         .map_err(|e| failed("create", path, &e))
 }
 
-fn write_files(root: &Path, files: &Files) -> R<()> {
+pub(super) fn write_files(root: &Path, files: &Files) -> R<()> {
     make_folder(root)?;
     for (name, file) in files {
         let path = root.join(name);
@@ -670,16 +691,19 @@ async fn change(
             return Some(Outcome::Refused("NOT_FOUND", message));
         }
         let store = Store::new(Path::new(&home), &id);
-        Some(match change(&store, &input)?.and_then(|()| store.list()) {
-            Ok(skills) => Outcome::Value(skills),
-            Err((code, message)) => Outcome::Refused(code, message),
-        })
+        let library = Library::new(Path::new(&home));
+        Some(
+            match change(&store, &input)?.and_then(|()| store.list(&library)) {
+                Ok(skills) => Outcome::Value(skills),
+                Err((code, message)) => Outcome::Refused(code, message),
+            },
+        )
     })
     .await;
     agent_profiles::answer(done.ok().flatten(), &call.path)
 }
 
-fn slug_of(input: &Map<String, Value>) -> Option<&str> {
+pub(super) fn slug_of(input: &Map<String, Value>) -> Option<&str> {
     input.get("slug")?.as_str().filter(|slug| is_name(slug))
 }
 
@@ -745,8 +769,12 @@ mod tests {
             folder
         }
 
+        fn list(&self) -> R<Value> {
+            self.store.list(&Library::new(self.dir.path()))
+        }
+
         fn rows(&self) -> Vec<(String, bool, String)> {
-            let listed = self.store.list().expect("list");
+            let listed = self.list().expect("list");
             let rows = listed["skills"].as_array().expect("skills").iter();
             rows.map(|row| {
                 (
@@ -778,7 +806,7 @@ mod tests {
         std::fs::write(source.join(".DS_Store"), "x").expect("finder");
         f.store.install(&source, false).expect("install");
         assert_eq!(f.rows(), [row("notes", true, "installed")]);
-        let listed = f.store.list().expect("list");
+        let listed = f.list().expect("list");
         assert_eq!(listed["skills"][0]["description"], "Does notes.");
         let copy = f.store.folder("notes", true);
         assert!(!copy.join(".git").exists() && !copy.join(".DS_Store").exists());
@@ -853,7 +881,7 @@ mod tests {
         std::fs::create_dir_all(&own).expect("own");
         std::fs::write(own.join(SKILL_FILE), "no block").expect("own");
         assert_eq!(f.rows(), [row("notes", true, "own")]);
-        assert!(f.store.list().expect("list")["skills"][0]["problem"].is_string());
+        assert!(f.list().expect("list")["skills"][0]["problem"].is_string());
         assert_eq!(code(f.store.install(&source, true)), "CONFLICT");
         assert_eq!(
             code(f.store.remove("notes", true, false)),
@@ -961,7 +989,7 @@ mod tests {
             .expect("update at the limit");
 
         std::fs::write(f.store.0.join(LOCK_FILE), "{ no").expect("lock");
-        assert_eq!(code(f.store.list()), "CONFLICT");
+        assert_eq!(code(f.list()), "CONFLICT");
         assert_eq!(code(f.store.remove("s1", true, true)), "CONFLICT");
     }
 

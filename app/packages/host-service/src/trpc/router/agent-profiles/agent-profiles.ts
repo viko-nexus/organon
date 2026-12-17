@@ -5,7 +5,7 @@ import { protectedProcedure, queryProcedure, router } from "../../index";
 // The Rust host answers these from the agent_profiles table (app-rs agent_profiles.rs,
 // D-94). This router only declares them for the typed client; a call reaches it when the
 // Rust host is off or handed the call on (no database, or input it could not read).
-function needsRustHost(): never {
+export function needsRustHost(): never {
 	throw new TRPCError({
 		code: "NOT_IMPLEMENTED",
 		message: "Agents are kept by the Rust host, which did not take this call.",
@@ -78,7 +78,7 @@ export interface AgentProfile {
 	updatedAt: number;
 }
 
-const slug = z
+export const skillSlug = z
 	.string()
 	.max(64)
 	.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
@@ -90,6 +90,8 @@ export interface AgentSkills {
 		enabled: boolean;
 		/** `modified`: changed since it was installed. `own`: not installed by Organon. */
 		state: "installed" | "modified" | "needs-repair" | "own";
+		/** The library's revision it is a copy of; null when it is none of them. */
+		revision: number | null;
 		description: string | null;
 		/** What is wrong with its SKILL.md. */
 		problem: string | null;
@@ -127,13 +129,13 @@ export const agentProfilesRouter = router({
 		)
 		.mutation((): AgentSkills => needsRustHost()),
 	setSkillEnabled: protectedProcedure
-		.input(z.object({ id, slug, enabled: z.boolean() }))
+		.input(z.object({ id, slug: skillSlug, enabled: z.boolean() }))
 		.mutation((): AgentSkills => needsRustHost()),
 	removeSkill: protectedProcedure
 		.input(
 			z.object({
 				id,
-				slug,
+				slug: skillSlug,
 				/** Which one: the list can have a name both on and off. */
 				enabled: z.boolean(),
 				removeModified: z.boolean().optional(),

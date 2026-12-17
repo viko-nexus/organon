@@ -1,3 +1,3 @@
 export default {
-	description: "Inspect the skills installed from plugins",
+	description: "Skills installed from plugins, and the library of your own",
 };

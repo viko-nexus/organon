@@ -267,7 +267,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
      installed UI was not checked. Its rollback bundle is deleted since #378.
    - [ ] Claude uses a skill of its agent in the installed app when a task matches.
    - [ ] Codex (after 2026-12-22) and Antigravity (after 2026-12-19) use a skill from the list.
-10. [ ] Skills dialog, local library and `skill-creator`, in two pull requests.
+10. [x] Skills dialog, local library and `skill-creator`, in two pull requests.
    - [x] The dialog, 2026-12-17 ([#378](https://github.com/viko-nexus/organon/pull/378)). The agent panel, in Settings and in a chat, has a Skills section
      that shows how many are on and opens the dialog: All / Enabled, a switch and Remove on each row,
      and Add from folder, which also updates and repairs.
@@ -282,8 +282,26 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
    - [x] #378 installed 2026-12-17 11:32 WITA (commit `052da141df`): signature, bundle hashes, local API,
      chat sessions and profile migration passed; the dialog was not checked in the installed app.
      Rollback bundle: `~/.organon/install-378/Organon-prev.app` (#376).
-   - [ ] Create skill, the local library with revisions (the Local tab), and the copied
-     `skill-creator` skill with `organon` CLI commands.
+   - [x] Create skill, the library with revisions, and `skill-creator`, 2026-12-17 ([#380](https://github.com/viko-nexus/organon/pull/380)).
+     - The library is `~/.organon/skill-library/<name>/<revision>/`, kept by the Rust host
+       (`skillLibrary.list`, `get`, `write`, `saveFolder`, `remove`). A saved revision does not change.
+       A save names the revision it started from and is refused when that is not the latest.
+     - The dialog has a Library tab: Create skill and Edit in a form, every version with its date,
+       Add, Update or go back to an older version for this agent, and Delete. Editing keeps the
+       skill's other files and what else the top of `SKILL.md` says.
+     - `organon skills library list`, `read`, `save` and `add` do the same for an agent. A chat knows
+       its agent by `ORGANON_AGENT_PROFILE_ID`. The bundled `skill-creator` skill explains the
+       commands; its text is adapted from OpenBot, with the notice beside it (D-92).
+     - An agent's copy that was changed by hand or does not come from the library is replaced only
+       with the owner's yes; the CLI refuses it.
+     - Saving over a version that someone else saved meanwhile asks first and keeps both. A version
+       damaged on disk shows what is wrong, and the others stay usable.
+     - Different from OpenBot: Create skill is a form, not a chat with `skill-creator`, because
+       Settings has no chat; asking an agent in a chat works as well. The tab is called Library, not
+       Local. Revisions are plain folders, not zip files, and skills have no icon.
+     - A skill added with Add from folder goes to the agent only and has no history.
+     - Checked by clicking through a dev app with the Rust host (37 checks), and with the CLI against
+       it. Not checked: an agent writing a skill by itself in a chat, which costs a prompt.
 11. [ ] Memory review and skill learning in the Rust host.
     - [x] Memory review moves to the Rust host (D-93), same behaviour as D-89: done 2026-12-17 for the
       chats Rust runs ([#365](https://github.com/viko-nexus/organon/pull/365)).
