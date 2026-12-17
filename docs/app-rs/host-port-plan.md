@@ -2126,7 +2126,7 @@ Merged in [#386](https://github.com/viko-nexus/organon/pull/386).
 
 ### 6-4a: git status
 
-Built in PRLINK.
+Built in [#387](https://github.com/viko-nexus/organon/pull/387).
 
 - **Ported:** `git.getStatus` and `git.getDiffStatsByWorkspaces`
   ([git_status.rs](../../app-rs/crates/host/src/procedures/git_status.rs)): the branch and its base,
