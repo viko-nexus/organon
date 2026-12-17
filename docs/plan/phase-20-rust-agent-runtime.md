@@ -706,7 +706,7 @@ mid-turn.
    - [x] #372 installed 2026-12-17 09:02 WITA (commit `2447670f90`): signature, bundle hashes, local API,
      chat sessions and profile migration passed, and the front door names Claude, 9Router and OpenCode
      as its agents; the installed UI was not checked. Rollback bundle:
-     `~/.organon/install-372/Organon-prev.app` (#369); the earlier ones are deleted.
+     `~/.organon/install-372/Organon-prev.app` (#369); deleted after the install of #376.
    - [x] The chat API's types left `chat-runtime`, 2026-12-17 ([#368](https://github.com/viko-nexus/organon/pull/368)). They are in
      [`chatApi.ts`](https://github.com/viko-nexus/organon/blob/71292fac32118e63b10240569b4a3d4806525e2f/app/packages/chat/src/client/chatApi/chatApi.ts)
      of the chat package, and the UI reads only those. While Node still serves the API, its router
