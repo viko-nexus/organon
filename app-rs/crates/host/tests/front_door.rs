@@ -5865,6 +5865,111 @@ async fn real_claude_opens_a_conversation_from_outside() {
     }
 }
 
+/// Claude Code finds an agent's own skill and not the one that is off. It starts signed out, on an
+/// empty profile, and is sent no prompt.
+#[tokio::test]
+#[ignore = "live test: requires TEST_TRANSLATOR_NODE, TEST_TRANSLATOR_MODULES and the Claude CLI"]
+async fn real_claude_finds_the_skills_of_its_agent() {
+    use organon_next_host::front_door::router_with_native_agents;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let work = tempfile::tempdir().unwrap();
+    register_chat_workspace(&db, work.path());
+    let host = rusqlite::Connection::open(&db).unwrap();
+    host.execute_batch(include_str!(
+        "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+    ))
+    .unwrap();
+    host.execute(
+        "insert into agent_profiles values ('dev', 1, '{\"id\":\"dev\",\"name\":\"Dev\"}', 0)",
+        [],
+    )
+    .unwrap();
+    let app_home = dir.path().join("app-home");
+    let profile = dir.path().join("profile");
+    std::fs::create_dir_all(app_home.join("state")).unwrap();
+    std::fs::create_dir(&profile).unwrap();
+    std::fs::write(
+        app_home.join("state/default-claude-config-dir"),
+        profile.to_str().unwrap(),
+    )
+    .unwrap();
+    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(|key| match key {
+            "HOST_DB_PATH" => Some(db.display().to_string()),
+            "ORGANON_HOME_DIR" => Some(app_home.display().to_string()),
+            _ => None,
+        }),
+        vec![],
+    );
+    let host = spawn(router_with_native_agents(
+        door,
+        vec![translated("claude")],
+        None,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let call = |path: &str, input: Value| {
+        let request = client
+            .post(format!("http://{host}/{path}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let status = response.status();
+            let body = response.text().await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{body}");
+        }
+    };
+    for name in ["shown-skill", "hidden-skill"] {
+        let source = dir.path().join(name);
+        std::fs::create_dir(&source).unwrap();
+        std::fs::write(
+            source.join("SKILL.md"),
+            format!("---\nname: {name}\ndescription: A test.\n---\nSay OK."),
+        )
+        .unwrap();
+        call(
+            "trpc/agentProfiles.installSkill",
+            json!({"json":{"id":"dev","path":source}}),
+        )
+        .await;
+    }
+    call(
+        "trpc/agentProfiles.setSkillEnabled",
+        json!({"json":{"id":"dev","slug":"hidden-skill","enabled":false}}),
+    )
+    .await;
+    call(
+        "chat-v3/trpc/createSession",
+        json!({"harness":"claude-acp","workspaceId":"fixture",
+            "commandId":"00000001-1234-4234-8234-123456789abc","agentProfileId":"dev"}),
+    )
+    .await;
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let journal = || -> String {
+        chat.query_row(
+            "select group_concat(event_json, char(10)) from chat_journal",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap()
+    };
+    for _ in 0..100 {
+        if journal().contains("agent:shown-skill") {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    let journal = journal();
+    assert!(journal.contains("agent:shown-skill"), "{journal}");
+    assert!(!journal.contains("hidden-skill"), "{journal}");
+}
+
 fn translated(preset: &str) -> organon_next_host::NativeAgent {
     let path = |key: &str| {
         std::path::PathBuf::from(std::env::var_os(key).unwrap_or_else(|| panic!("set {key}")))
@@ -6234,6 +6339,37 @@ done
         [agent.to_string()],
     )
     .unwrap();
+    // Its own skills: Claude loads the folder as a plugin, Codex gets a list of them.
+    let source = dir.path().join("release-notes");
+    std::fs::create_dir(&source).unwrap();
+    std::fs::write(
+        source.join("SKILL.md"),
+        "---\nname: release-notes\ndescription: Writes notes.\n---\nWrite.",
+    )
+    .unwrap();
+    let skills = |name: &str, input: Value| {
+        let request = client
+            .post(format!("http://{addr}/trpc/agentProfiles.{name}"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(json!({"json":input}).to_string());
+        async move {
+            let text = request.send().await.unwrap().text().await.unwrap();
+            serde_json::from_str::<Value>(&text).unwrap()
+        }
+    };
+    let installed = skills("installSkill", json!({"id":"deployer","path":source})).await;
+    assert_eq!(
+        installed["result"]["data"]["json"],
+        json!({"skills":[{"slug":"release-notes","enabled":true,"state":"installed",
+            "description":"Writes notes.","problem":null}],"limit":32})
+    );
+    let nobody = skills("installSkill", json!({"id":"nobody","path":source})).await;
+    assert_eq!(
+        nobody["error"]["json"]["data"]["code"], "NOT_FOUND",
+        "{nobody}"
+    );
+    let kept = app_home.join("agents/deployer");
     let mut shipping = Value::Null;
     for (n, harness, mode) in [
         (8, "codex-acp", "agent-full-access"),
@@ -6263,8 +6399,21 @@ done
         meta["claudeCode"]["options"]["settings"]["permissions"],
         json!({"ask":["Bash(gh pr merge *)","Bash(rtk gh pr merge *)","Bash(rtk * gh pr merge *)"],"deny":["Edit(./**)"]})
     );
+    assert_eq!(
+        meta["claudeCode"]["options"]["plugins"],
+        json!([{"type":"local","path":kept}])
+    );
     assert!(read("claude-log").contains(r#""value":"bypassPermissions""#));
-    assert!(read("codex-env").contains(r#""developer_instructions":"You ship.\n\nMemory"#));
+    let told = read("codex-env");
+    assert!(told.contains(r#""developer_instructions":"You ship.\n\nYou have skills"#));
+    let listed = kept.join("skills/release-notes/SKILL.md");
+    assert!(
+        told.contains(&format!(
+            r"- {}: Writes notes.\n\nMemory Organon kept",
+            listed.display()
+        )),
+        "{told}"
+    );
     assert!(read("codex-log").contains(r#""value":"read-only""#));
     assert!(!read("codex-log").contains("agent-full-access"));
     // Opened again without naming its agent, the chat still keeps the agent's rules.
@@ -6286,6 +6435,17 @@ done
         load["params"]["_meta"]["claudeCode"]["options"]["settings"]["permissions"]["deny"],
         json!(["Edit(./**)"])
     );
+    assert_eq!(
+        load["params"]["_meta"]["claudeCode"]["options"]["plugins"][0]["path"],
+        json!(kept)
+    );
+    skills("delete", json!({"id":"deployer"})).await;
+    assert!(!kept.exists());
+    host.execute(
+        "insert into agent_profiles values ('deployer', 1, ?1, 0)",
+        [agent.to_string()],
+    )
+    .unwrap();
     // OpenCode can neither keep them nor ask, so the create goes to the original, which refuses too.
     let refused = client
         .post(format!("http://{addr}/chat-v3/trpc/createSession"))
