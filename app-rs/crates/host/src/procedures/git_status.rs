@@ -430,22 +430,31 @@ fn scope(root: &Path, changed: &BTreeSet<String>) -> BTreeSet<String> {
     scope
 }
 
-/// The folders git's rules ignore, so that nothing in them can show in a status. `ls-files` also
-/// lists a folder that only happens to hold ignored files, where the next file may show.
-pub(crate) async fn ignored_folders(root: &Path) -> HashSet<String> {
+/// The folders in which no change shows in a status: those git's rules ignore, and untracked
+/// repositories, which show as their folder alone. `ls-files` also lists as ignored a folder that
+/// only happens to hold ignored files, where the next file may show.
+pub(crate) async fn quiet_folders(root: &Path) -> HashSet<String> {
     /// More would not fit on a command line; the rest is watched for nothing.
     const MOST: usize = 2_000;
     let root = root.to_string_lossy();
     let env = crate::git_env::for_repo(&root).await;
-    let listed = run(&env, &root, &IGNORED).await.unwrap_or_default();
+    let untracked = ["ls-files", "--others", "--exclude-standard", "-z"];
+    let (listed, untracked) =
+        tokio::join!(run(&env, &root, &IGNORED), run(&env, &root, &untracked));
+    let untracked = untracked.unwrap_or_default();
+    let repositories = untracked
+        .split('\0')
+        .filter_map(|path| path.strip_suffix('/'));
+    let mut quiet: HashSet<String> = repositories.map(str::to_owned).collect();
+    let listed = listed.unwrap_or_default();
     let folders = listed.split('\0').filter_map(|path| path.strip_suffix('/'));
     let mut args = vec!["-c", "core.quotePath=false", "check-ignore", "--"];
     args.extend(folders.take(MOST));
-    if args.len() == 4 {
-        return HashSet::new();
+    if args.len() > 4 {
+        let ignored = run(&env, &root, &args).await.unwrap_or_default();
+        quiet.extend(ignored.lines().map(str::to_owned));
     }
-    let ignored = run(&env, &root, &args).await.unwrap_or_default();
-    ignored.lines().map(str::to_owned).collect()
+    quiet
 }
 
 /// `getGitStatusPartial` and `applyStatusPartial`: the answer with the changed files read again.
@@ -526,8 +535,8 @@ struct Walk {
 }
 /// `Err` is for the original.
 type Found = Result<Arc<Snapshot>, ()>;
-/// The workspace and the base it is compared with.
-type Key = (String, Option<String>);
+/// The workspace, its worktree and the base it is compared with.
+type Key = (String, String, Option<String>);
 
 /// `GitStatusRefreshLimiter`: who asks while a walk runs waits for the next one, and all of them
 /// share it. At most four walks run, and the background ones leave a place free.
@@ -692,9 +701,12 @@ async fn refresh_base(
     }
     let messages: Vec<Message> = stale
         .into_iter()
-        .map(|workspace_id| Message::GitChanged {
-            workspace_id,
-            paths: None,
+        .map(|workspace_id| {
+            record(&workspace_id, None);
+            Message::GitChanged {
+                workspace_id,
+                paths: None,
+            }
         })
         .collect();
     if let Err(error) = bridge.publish(&messages).await {
@@ -712,7 +724,7 @@ async fn status(
 ) -> Option<Arc<Snapshot>> {
     let bridge = ctx.bridge.clone()?;
     let base = base.filter(|base| !base.is_empty());
-    let key = (id.clone(), base.clone());
+    let key = (id.clone(), root.clone(), base.clone());
     if let Some(found) = CACHE.fresh(&key) {
         return Some(found);
     }
@@ -837,7 +849,7 @@ mod tests {
     async fn who_asks_during_a_walk_shares_the_next_one() {
         let (walks, count) = (Walks::new(4, WALK_LIMIT), AtomicUsize::new(0));
         let read = |after: u64, base: Option<&str>| {
-            let key = ("w".to_owned(), base.map(str::to_owned));
+            let key = ("w".to_owned(), String::new(), base.map(str::to_owned));
             let (walks, count) = (&walks, &count);
             async move {
                 tokio::time::sleep(Duration::from_millis(after)).await;
@@ -863,7 +875,7 @@ mod tests {
     #[tokio::test]
     async fn a_walk_that_hangs_gives_its_place_back() {
         let walks = Walks::new(1, Duration::from_millis(20));
-        let key = || ("w".to_owned(), None);
+        let key = || ("w".to_owned(), String::new(), None);
         let hung = walks.read(key(), true, std::future::pending).await;
         assert!(hung.is_err());
         let next = walks.read(key(), true, || async { found() }).await;
@@ -884,7 +896,7 @@ mod tests {
                 };
                 assert!(
                     walks
-                        .read((id.into(), None), background, walk)
+                        .read((id.into(), String::new(), None), background, walk)
                         .await
                         .is_ok()
                 );

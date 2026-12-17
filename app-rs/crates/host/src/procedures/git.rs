@@ -359,7 +359,7 @@ pub(super) struct Numstat {
 }
 
 /// `ChangedFile` (trpc/router/git/types.ts).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone)]
 pub(super) struct ChangedFile {
     pub path: String,
     /// `None` is a field left out, `Some(None)` one set to `undefined`, which superjson keeps.

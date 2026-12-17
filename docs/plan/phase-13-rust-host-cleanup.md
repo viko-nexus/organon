@@ -169,7 +169,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   - [ ] 6-3: `usage` (account quota, history and switching), the largest part that stands alone.
   - [ ] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
     after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
-    terminal daemon's state (97), git status (51), hooks (50) and pull requests (43).
+    terminal daemon's state (97), git status (51), hooks (50) and pull requests (43). With #387
+    installed: 276 of 750 (37%), led by terminal agents (137) and hooks (72).
     - [x] 6-4a: `git.getStatus` and `git.getDiffStatsByWorkspaces`, 2026-12-18 ([#387](https://github.com/viko-nexus/organon/pull/387),
       [results](../app-rs/host-port-plan.md#6-4a-git-status)).
     - [x] 6-4b: the git watcher with the status cache, 2026-12-18 ([#388](https://github.com/viko-nexus/organon/pull/388),

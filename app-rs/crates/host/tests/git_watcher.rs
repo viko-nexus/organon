@@ -114,7 +114,7 @@ async fn changed(messages: &mut UnboundedReceiver<Value>, id: &str) -> Option<Ve
         if (message["kind"].as_str(), message["workspaceId"].as_str())
             == (Some("gitChanged"), Some(id))
         {
-            wait = Duration::from_millis(400);
+            wait = Duration::from_millis(600);
             let named = message["paths"].as_array();
             let named = named.map(|paths| paths.iter().filter_map(|p| p.as_str()));
             files = files.zip(named).map(|(mut files, named)| {
@@ -142,6 +142,7 @@ async fn a_watched_worktree_answers_as_one_read_in_full() {
     git(&main, &["commit", "-q", "-m", "one"]);
     git(&main, &["worktree", "add", "-q", "-b", "side", "../linked"]);
     write(&linked, "logs/a.log", "a\n");
+    write(&linked, "out/built.txt", "1\n");
     write(&linked, "nested/in.txt", "in\n");
     git(&linked.join("nested"), &["init", "-q"]);
     git(&linked.join("nested"), &["add", "."]);
@@ -185,14 +186,10 @@ async fn a_watched_worktree_answers_as_one_read_in_full() {
             true,
         ),
         (
-            "another repository",
-            &|| write(&linked, "nested/in.txt", "more\n"),
-            true,
-        ),
-        (
-            "ignored files",
+            "beside files that never show",
             &|| {
-                write(&linked, "new/d.log", "d\n");
+                write(&linked, "nested/in.txt", "more\n");
+                write(&linked, "out/built.txt", "2\n");
                 write(&linked, "e.txt", "e\n");
             },
             true,
@@ -204,6 +201,14 @@ async fn a_watched_worktree_answers_as_one_read_in_full() {
                 std::fs::rename(linked.join("a.txt"), linked.join("z.txt")).expect("renamed");
             },
             true,
+        ),
+        (
+            "tracked in an ignored folder",
+            &|| {
+                git(&linked, &["add", "-f", "out/built.txt"]);
+                write(&linked, "out/built.txt", "3\n4\n");
+            },
+            false,
         ),
         ("rules", &|| write(&linked, ".gitignore", "new/\n"), false),
         ("staged", &|| git(&linked, &["add", "app"]), false),
@@ -218,11 +223,11 @@ async fn a_watched_worktree_answers_as_one_read_in_full() {
         change();
         let files = changed(&mut messages, "watched").await;
         assert_eq!(files.is_some(), named, "{step}: {files:?}");
+        let quiet = |file: &String| file.starts_with("nested/") || file.ends_with(".log");
+        assert!(!files.iter().flatten().any(quiet), "{step}: {files:?}");
         let found = status(&addr, "watched").await;
         assert_eq!(found, status(&addr, "full").await, "{step}");
-        if step != "another repository" {
-            assert_ne!(found, last, "{step}");
-        }
+        assert_ne!(found, last, "{step}");
         last = found;
     }
 

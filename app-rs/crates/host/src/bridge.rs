@@ -197,15 +197,11 @@ impl Bridge {
         if messages.is_empty() {
             return Ok(());
         }
-        // Before anyone is told: who asks next must not get the old status from this host.
+        // Before anyone is told: who asks next must not get the old status from this host. The git
+        // watcher records what it sees itself.
         for message in messages {
-            match message {
-                Message::GitStatus { workspace_id } => git_status::record(workspace_id, None),
-                Message::GitChanged {
-                    workspace_id,
-                    paths,
-                } => git_status::record(workspace_id, paths.as_deref()),
-                _ => {}
+            if let Message::GitStatus { workspace_id } = message {
+                git_status::record(workspace_id, None);
             }
         }
         let body = serde_json::to_vec(&serde_json::json!({ "messages": messages }))?;

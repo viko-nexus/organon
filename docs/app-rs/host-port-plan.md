@@ -2172,8 +2172,21 @@ Built in [#388](https://github.com/viko-nexus/organon/pull/388).
     file written there did not show until something else changed. Now git's rules decide.
   - A change in another worktree of the same repository no longer makes the main one read again.
   - An ignored folder that is removed leaves the list of ignored paths.
-- **Known limit:** a file name outside ASCII counts as "any file may have changed", because macOS
-  may spell it another way than git does. It costs a full walk, not a wrong answer.
+- **From the review** (one round, eight findings; seven fixed, the last one is the second limit below):
+  - A change marks the kept answer the moment it is seen, not when it is announced 300 ms later, so
+    nobody who asks in between gets the old answer.
+  - A repository of its own inside the worktree that git does not track stays quiet: git shows only
+    its folder.
+  - `git add -f` in an ignored folder, and an edited `.git/info/exclude`, make the list of ignored
+    folders read again.
+  - A kept answer older than five minutes is read in full, in case macOS lost an event.
+  - At most four worktrees start at once, a failed database read does not end a watch, and the kept
+    answer belongs to the folder as well as the workspace.
+- **Known limits:**
+  - A file name outside ASCII counts as "any file may have changed", because macOS may spell it
+    another way than git does. It costs a full walk, not a wrong answer.
+  - A git write that host-service still does itself (the automatic branch rename, a call that fell
+    back to it) marks only its own cache. The watcher sees it within about a second.
 - **Open file limit.** macOS lets one program watch about a tenth as many folders as it may open
   files. An app starts with 256, so 12 linked worktrees, two folders each. The front door raises its
   limit to 10,240 at start.

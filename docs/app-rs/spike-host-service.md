@@ -61,7 +61,7 @@ start; host-service re-reads it every 30 seconds.
 
 Method:
 
-- [`measure-host.sh`](../../app-rs/scripts/measure-host.sh) ran the Rust host beside the running
+- [`measure-host.sh`](https://github.com/viko-nexus/organon/blob/7353a637bb7095648facc5d3d87c4206e2a8f88b/app-rs/scripts/measure-host.sh) ran the Rust host beside the running
   Organon host-service for 2 minutes 43 seconds, on the same 17 workspaces. It used a
   read-only copy of the host database.
 - It sampled `phys_footprint` with `footprint` every 10 seconds, and sent requests (refs and

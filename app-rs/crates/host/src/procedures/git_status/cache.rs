@@ -4,8 +4,9 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
+use std::time::Instant;
 
-use super::{Key, Snapshot};
+use super::{FETCH_EVERY, Key, Snapshot};
 
 /// `MAX_PENDING_PATHS`: with more, reading them costs as much as a full walk.
 const MAX_PENDING_PATHS: usize = 1_000;
@@ -18,12 +19,16 @@ struct Variant {
     read: u64,
     /// Taken by the read that patches it: one that fails leaves nothing.
     snapshot: Option<Arc<Snapshot>>,
+    /// When all of it was last read. The watcher does not see a branch that moved in the folder
+    /// linked worktrees share, so an answer is not kept for longer than its base branch is.
+    walked: Instant,
     /// The files changed since `snapshot`; `None` when any file may have.
     pending: Option<BTreeSet<String>>,
 }
 
 struct Watched {
     watch: u64,
+    root: String,
     /// The least recently walked one first.
     variants: Vec<Variant>,
 }
@@ -55,10 +60,13 @@ impl Cache {
     }
 
     /// The answer, when nothing changed since it was read.
-    pub(super) fn fresh(&self, (id, base): &Key) -> Option<Arc<Snapshot>> {
+    pub(super) fn fresh(&self, (id, root, base): &Key) -> Option<Arc<Snapshot>> {
         let workspaces = self.lock();
-        let mut variants = workspaces.get(id)?.variants.iter();
-        let variant = variants.find(|v| v.base == *base)?;
+        let watched = workspaces.get(id).filter(|w| w.root == *root)?;
+        let variant = watched.variants.iter().find(|v| v.base == *base)?;
+        if variant.walked.elapsed() >= FETCH_EVERY {
+            return None;
+        }
         let unchanged = variant.pending.as_ref().is_some_and(BTreeSet::is_empty);
         variant.snapshot.clone().filter(|_| unchanged)
     }
@@ -68,13 +76,17 @@ impl Cache {
             return Plan::Fresh(found);
         }
         let read = self.next_id();
-        let (id, base) = key;
+        let (id, root, base) = key;
         let mut workspaces = self.lock();
-        let Some(Watched { variants, .. }) = workspaces.get_mut(id) else {
+        let watched = workspaces.get_mut(id).filter(|w| w.root == *root);
+        let Some(Watched { variants, .. }) = watched else {
             return Plan::Full(read);
         };
         let known = variants.iter().position(|v| v.base == *base);
-        let mut before = known.map(|at| variants.remove(at));
+        let before = known
+            .map(|at| variants.remove(at))
+            .filter(|v| v.walked.elapsed() < FETCH_EVERY);
+        let last = before.and_then(|v| Some((v.walked, v.snapshot?, v.pending?)));
         if variants.len() >= MAX_BASES {
             variants.remove(0);
         }
@@ -82,20 +94,18 @@ impl Cache {
             base: base.clone(),
             read,
             snapshot: None,
+            walked: last.as_ref().map_or_else(Instant::now, |(at, ..)| *at),
             pending: Some(BTreeSet::new()),
         });
-        match before
-            .as_mut()
-            .map(|v| (v.snapshot.take(), v.pending.take()))
-        {
-            Some((Some(snapshot), Some(paths))) => Plan::Patch(read, snapshot, paths),
-            _ => Plan::Full(read),
+        match last {
+            Some((_, snapshot, paths)) => Plan::Patch(read, snapshot, paths),
+            None => Plan::Full(read),
         }
     }
 
     /// Keeps an answer, unless the workspace is no longer watched or any file may have changed
     /// since the read began.
-    pub(super) fn store(&self, (id, _): &Key, read: u64, snapshot: &Arc<Snapshot>) {
+    pub(super) fn store(&self, (id, ..): &Key, read: u64, snapshot: &Arc<Snapshot>) {
         if let Some(watched) = self.lock().get_mut(id)
             && let Some(variant) = watched.variants.iter_mut().find(|v| v.read == read)
             && variant.pending.is_some()
@@ -116,11 +126,14 @@ impl Cache {
         }
     }
 
-    fn attach(&self, id: &str) -> u64 {
-        let watch = self.next_id();
-        let variants = Vec::new();
-        self.lock()
-            .insert(id.to_owned(), Watched { watch, variants });
+    fn attach(&self, id: &str, root: &str) -> u64 {
+        let watched = Watched {
+            watch: self.next_id(),
+            root: root.to_owned(),
+            variants: Vec::new(),
+        };
+        let watch = watched.watch;
+        self.lock().insert(id.to_owned(), watched);
         watch
     }
 
@@ -137,11 +150,11 @@ pub(crate) fn record(workspace_id: &str, paths: Option<&[String]>) {
     CACHE.record(workspace_id, paths);
 }
 
-/// Answers for the workspace are kept while this is held: its changes are recorded.
+/// Answers for the workspace at `root` are kept while this is held: its changes are recorded.
 pub(crate) struct Attached(String, u64);
 
-pub(crate) fn attach(workspace_id: &str) -> Attached {
-    Attached(workspace_id.to_owned(), CACHE.attach(workspace_id))
+pub(crate) fn attach(workspace_id: &str, root: &str) -> Attached {
+    Attached(workspace_id.to_owned(), CACHE.attach(workspace_id, root))
 }
 
 impl Drop for Attached {
@@ -155,7 +168,7 @@ mod tests {
     use super::*;
 
     fn key(base: &str) -> Key {
-        ("w".into(), Some(base.into()))
+        ("w".into(), "/w".into(), Some(base.into()))
     }
 
     fn read(cache: &Cache, base: &str) {
@@ -170,10 +183,13 @@ mod tests {
         read(&cache, "a");
         assert!(cache.fresh(&key("a")).is_none(), "nobody watches it");
 
-        cache.attach("w");
+        cache.attach("w", "/w");
         read(&cache, "a");
         read(&cache, "b");
         assert!(cache.fresh(&key("a")).is_some());
+        let moved = ("w".into(), "/elsewhere".into(), Some("a".into()));
+        assert!(cache.fresh(&moved).is_none(), "another folder is watched");
+        assert!(matches!(cache.plan(&moved), Plan::Full(_)));
         let paths = |names: &[&str]| names.iter().map(|n| (*n).to_owned()).collect::<Vec<_>>();
         cache.record("w", Some(&paths(&["x", "y"])));
         cache.record("w", Some(&paths(&["x"])));
@@ -195,7 +211,7 @@ mod tests {
     #[test]
     fn a_change_to_any_file_during_a_read_is_not_kept_as_its_answer() {
         let cache = Cache::default();
-        cache.attach("w");
+        cache.attach("w", "/w");
         let Plan::Full(walk) = cache.plan(&key("a")) else {
             panic!("nothing is known yet");
         };
@@ -211,11 +227,11 @@ mod tests {
     #[test]
     fn a_watch_that_ended_takes_its_own_answers_only() {
         let cache = Cache::default();
-        let first = cache.attach("w");
+        let first = cache.attach("w", "/w");
         let Plan::Full(walk) = cache.plan(&key("a")) else {
             panic!("nothing is known yet");
         };
-        let second = cache.attach("w");
+        let second = cache.attach("w", "/w");
         cache.store(&key("a"), walk, &Arc::default());
         assert!(cache.fresh(&key("a")).is_none(), "read for the first watch");
         read(&cache, "a");

@@ -1,6 +1,6 @@
 //! Watches the worktree and git folder of each workspace a client looks at
-//! (events/git-watcher.ts, phase 13 wave 6). A change goes to the status answers kept here first
-//! (`git_status`), then over the bridge, where the original tells its clients `git:changed` and
+//! (events/git-watcher.ts, phase 13 wave 6). A change is recorded with the status answers kept here
+//! (`git_status`) as it is seen, then sent over the bridge, where the original tells its clients `git:changed` and
 //! reads the workspace's branch again.
 //!
 //! Clients ask with `git:watch` on `/events`. The front door takes those messages here and passes
@@ -8,12 +8,12 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use notify::{RecursiveMode, Watcher};
 use rusqlite::OptionalExtension;
-use tokio::sync::Notify;
+use tokio::sync::{Notify, Semaphore};
 use tokio::time::{Instant, sleep_until};
 
 use crate::bridge::Message;
@@ -27,7 +27,7 @@ const LONGEST_WAIT: Duration = Duration::from_secs(1);
 /// or archived is let go.
 const SWEEP: Duration = Duration::from_secs(30);
 /// `IGNORED_DIRS_REFRESH_MIN_MS`.
-const IGNORED_EVERY: Duration = Duration::from_secs(5);
+const QUIET_EVERY: Duration = Duration::from_secs(5);
 /// `MAX_WORKTREE_PATHS_PER_BATCH`: with more, the files are not named.
 const MAX_PATHS: usize = 128;
 /// `MAX_GIT_WATCHES_PER_CLIENT`.
@@ -124,30 +124,46 @@ impl Drop for Client {
 
 async fn keep_watching(ctx: Ctx, id: String) {
     loop {
-        if let Some(root) = worktree(&ctx, &id).await {
+        if let Ok(Some(root)) = worktree(&ctx, &id).await {
             watch(&ctx, &id, &root).await;
         }
         tokio::time::sleep(SWEEP).await;
     }
 }
 
-/// The worktree of a workspace that is not archived and has its folder.
-async fn worktree(ctx: &Ctx, id: &str) -> Option<PathBuf> {
+/// The worktree of a workspace that is not archived and has its folder. `Err` when the database
+/// could not be read.
+async fn worktree(ctx: &Ctx, id: &str) -> Result<Option<String>, ()> {
     let id = id.to_owned();
     let sql = "select worktree_path from workspaces where id = ?1 and archived_at is null";
     let path: Option<String> = read_db(ctx, move |conn| {
         conn.query_row(sql, [id], |r| r.get(0)).optional()
     })
-    .await?;
-    // FSEvents reports real paths.
-    tokio::fs::canonicalize(path?).await.ok()
+    .await
+    .ok_or(())?;
+    Ok(path.filter(|path| Path::new(path).is_dir()))
+}
+
+/// Stopping a watcher waits for its thread, so not on one that serves calls.
+struct Stopping(Option<notify::RecommendedWatcher>);
+
+impl Drop for Stopping {
+    fn drop(&mut self) {
+        let watcher = self.0.take();
+        tokio::task::spawn_blocking(move || drop(watcher));
+    }
 }
 
 /// Until the workspace or its folder is gone. `None` when it cannot be watched.
-async fn watch(ctx: &Ctx, id: &str, root: &Path) -> Option<()> {
-    let git_dir = crate::git::absolute_git_dir(root);
+async fn watch(ctx: &Ctx, id: &str, root: &str) -> Option<()> {
+    /// A window asks for all its workspaces at once.
+    static STARTING: LazyLock<Semaphore> = LazyLock::new(|| Semaphore::new(4));
+    let place = STARTING.acquire().await.ok()?;
+    // FSEvents reports real paths.
+    let real = tokio::fs::canonicalize(root).await.ok()?;
+    let git_dir = crate::git::absolute_git_dir(&real);
     let git_dir = tokio::time::timeout(GIT_LIMIT, git_dir).await.ok()?.ok()?;
-    let changes = Arc::new(Changes::new(root.to_owned(), git_dir));
+    let changes = Arc::new(Changes::new(id.to_owned(), real, git_dir));
     let seen = changes.clone();
     let start = tokio::task::spawn_blocking(move || {
         let on_event = seen.clone();
@@ -159,14 +175,15 @@ async fn watch(ctx: &Ctx, id: &str, root: &Path) -> Option<()> {
         notify::Result::Ok(watcher)
     });
     let _watcher = match start.await.ok()? {
-        Ok(watcher) => watcher,
+        Ok(watcher) => Stopping(Some(watcher)),
         Err(error) => {
-            eprintln!("[git-watcher] could not watch {}: {error}", root.display());
+            eprintln!("[git-watcher] could not watch {root}: {error}");
             return None;
         }
     };
-    let _answers = git_status::attach(id);
-    changes.list_ignored().await;
+    let _answers = git_status::attach(id, root);
+    changes.list_quiet().await;
+    drop(place);
     let mut listed = Instant::now();
     // What changed before the watch began was not seen.
     changes.all();
@@ -192,13 +209,13 @@ async fn watch(ctx: &Ctx, id: &str, root: &Path) -> Option<()> {
                     eprintln!("[git-watcher] could not tell that {id} changed: {error:#}");
                 }
                 // A change can also change what git ignores: a build folder that appears.
-                if changes.lock().rules_changed || listed.elapsed() >= IGNORED_EVERY {
-                    changes.list_ignored().await;
+                if changes.lock().rules_changed || listed.elapsed() >= QUIET_EVERY {
+                    changes.list_quiet().await;
                     listed = Instant::now();
                 }
             }
             _ = sweep.tick() => {
-                if worktree(ctx, id).await.as_deref() != Some(root) {
+                if worktree(ctx, id).await.is_ok_and(|now| now.as_deref() != Some(root)) {
                     return Some(());
                 }
             }
@@ -207,6 +224,7 @@ async fn watch(ctx: &Ctx, id: &str, root: &Path) -> Option<()> {
 }
 
 struct Changes {
+    id: String,
     root: PathBuf,
     git_dir: PathBuf,
     changed: Notify,
@@ -215,9 +233,10 @@ struct Changes {
 
 #[derive(Default)]
 struct State {
-    /// Folders git ignores, relative to the worktree: nothing in them shows in a status.
-    ignored: HashSet<String>,
-    /// Since they were listed.
+    /// Folders relative to the worktree in which no change shows in a status
+    /// (`git_status::quiet_folders`).
+    quiet: HashSet<String>,
+    /// Since they were listed: what git ignores or tracks.
     rules_changed: bool,
     batch: Option<Batch>,
 }
@@ -231,8 +250,9 @@ struct Batch {
 }
 
 impl Changes {
-    fn new(root: PathBuf, git_dir: PathBuf) -> Self {
+    fn new(id: String, root: PathBuf, git_dir: PathBuf) -> Self {
         Self {
+            id,
             root,
             git_dir,
             changed: Notify::new(),
@@ -256,8 +276,13 @@ impl Changes {
     }
 
     fn all(&self) {
-        self.lock()
-            .change(Instant::now(), |batch| batch.files = None);
+        self.any(&mut self.lock(), Instant::now());
+    }
+
+    /// Any file may have changed.
+    fn any(&self, state: &mut State, now: Instant) {
+        git_status::record(&self.id, None);
+        state.change(now, |batch| batch.files = None);
         self.changed.notify_one();
     }
 
@@ -278,52 +303,70 @@ impl Changes {
         let mut state = self.lock();
         if let Ok(inside) = path.strip_prefix(&self.git_dir) {
             let first = inside.iter().next().and_then(|name| name.to_str());
-            // Their change never changes a status. `worktrees` is the other worktrees' own state.
-            let quiet = ["objects", "lfs", "logs", "worktrees", "FETCH_HEAD"];
+            // Their change never changes a status. `worktrees` is the other worktrees' own state,
+            // and git status itself writes to `fsmonitor--daemon`.
+            let quiet = [
+                "objects",
+                "lfs",
+                "logs",
+                "worktrees",
+                "fsmonitor--daemon",
+                "FETCH_HEAD",
+            ];
             if first.is_some_and(|first| quiet.contains(&first)) {
                 return;
             }
-            state.rules_changed |= inside == Path::new("info/exclude");
+            // A file tracked now shows, also in a folder the rules ignore.
+            state.rules_changed |=
+                [Path::new("index"), Path::new("info/exclude")].contains(&inside);
+            git_status::record(&self.id, None);
             state.change(now, |batch| batch.in_git_dir = true);
-        } else if let Ok(inside) = path.strip_prefix(&self.root) {
-            // shortcut: a name outside ASCII may be spelled another way than git spells it, so it
-            // counts as any file. Normalize both to NFC if such files make the walks frequent.
-            let name = inside.to_str().filter(|n| !n.is_empty() && n.is_ascii());
-            let Some(name) = name else {
-                state.change(now, |batch| batch.files = None);
-                drop(state);
-                return self.changed.notify_one();
-            };
-            if state.hides(name) {
-                return;
-            }
-            if name == ".gitignore" || name.ends_with("/.gitignore") {
-                // Any file may be ignored now, or no longer.
-                state.ignored.clear();
-                state.rules_changed = true;
-                state.change(now, |batch| batch.files = None);
-            } else {
-                state.change(now, |batch| {
-                    batch.files = batch.files.take().and_then(|mut files| {
-                        files.insert(name.to_owned());
-                        (files.len() <= MAX_PATHS).then_some(files)
-                    });
-                });
-            }
-        } else {
+            self.changed.notify_one();
             return;
         }
-        drop(state);
+        let Ok(inside) = path.strip_prefix(&self.root) else {
+            return;
+        };
+        // shortcut: a name outside ASCII may be spelled another way than git spells it, so it
+        // counts as any file. Normalize both to NFC if such files make the walks frequent.
+        let name = inside.to_str().filter(|n| !n.is_empty() && n.is_ascii());
+        let Some(name) = name else {
+            return self.any(&mut state, now);
+        };
+        // A folder that becomes a repository, or no longer is one.
+        let repository = name.ends_with("/.git");
+        if state.hides(name) && !repository {
+            return;
+        }
+        if repository || name == ".gitignore" || name.ends_with("/.gitignore") {
+            // Any file may show now, or no longer.
+            state.quiet.clear();
+            state.rules_changed = true;
+            return self.any(&mut state, now);
+        }
+        git_status::record(&self.id, Some(&[name.to_owned()]));
+        state.change(now, |batch| {
+            batch.files = batch.files.take().and_then(|mut files| {
+                files.insert(name.to_owned());
+                (files.len() <= MAX_PATHS).then_some(files)
+            });
+        });
         self.changed.notify_one();
     }
 
-    async fn list_ignored(&self) {
+    async fn list_quiet(&self) {
         self.lock().rules_changed = false;
-        let listed = tokio::time::timeout(GIT_LIMIT, git_status::ignored_folders(&self.root)).await;
+        let listed = tokio::time::timeout(GIT_LIMIT, git_status::quiet_folders(&self.root)).await;
+        let listed = listed.unwrap_or_default();
         let mut state = self.lock();
         // The rules that changed meanwhile are listed after the next batch.
         if !state.rules_changed {
-            state.ignored = listed.unwrap_or_default();
+            // What changed in a folder before it left the list was not recorded.
+            let left = !state.quiet.is_subset(&listed);
+            state.quiet = listed;
+            if left {
+                self.any(&mut state, Instant::now());
+            }
         }
     }
 }
@@ -342,14 +385,14 @@ impl State {
         }
     }
 
-    /// Whether a change of this path never shows in a status: it is the link to the git folder, in
-    /// an ignored one, or in another worktree kept in this one.
+    /// Whether a change of this path is not looked at: it is the link to the git folder, in a quiet
+    /// one, or where other tools keep their worktrees.
     fn hides(&self, name: &str) -> bool {
         let of_git = name == ".git" || name.starts_with(".git/");
         let mut folders = name.match_indices('/').map(|(at, _)| &name[..at]);
         of_git
             || folders.any(|folder| {
-                self.ignored.contains(folder)
+                self.quiet.contains(folder)
                     || [".worktrees", ".conductor", ".claude/worktrees"]
                         .iter()
                         .any(|known| Path::new(folder).ends_with(known))
@@ -362,7 +405,7 @@ mod tests {
     use super::*;
 
     fn changes() -> Changes {
-        Changes::new("/r".into(), "/r/.git".into())
+        Changes::new("w".into(), "/r".into(), "/r/.git".into())
     }
 
     fn names(changes: &Changes) -> Option<Vec<String>> {
@@ -373,12 +416,13 @@ mod tests {
     #[test]
     fn only_what_can_change_a_status_counts() {
         let (changes, now) = (changes(), Instant::now());
-        changes.lock().ignored = ["target".to_owned(), "app/dist".to_owned()].into();
+        changes.lock().quiet = ["target".to_owned(), "app/dist".to_owned()].into();
         for quiet in [
             ".git/objects/ab/cdef",
             ".git/FETCH_HEAD",
             ".git/logs/HEAD",
             ".git/worktrees/other/HEAD",
+            ".git/fsmonitor--daemon/cookies/1",
             "target/debug/host",
             "app/dist/.gitignore",
             "app/.worktrees/other/a.rs",
@@ -394,7 +438,13 @@ mod tests {
         changes.see(Path::new("/r/targets/b.rs"), now);
         let files = ["src/a.rs".to_owned(), "targets/b.rs".to_owned()];
         assert_eq!(names(&changes), Some(files.to_vec()));
-        for any in ["/r/.git/index", "/r", "/r/src/é.rs", "/r/src/.gitignore"] {
+        for any in [
+            "/r/.git/index",
+            "/r",
+            "/r/src/é.rs",
+            "/r/sub/.git",
+            "/r/src/.gitignore",
+        ] {
             changes.see(Path::new("/r/src/a.rs"), now);
             changes.see(Path::new(any), now);
             assert_eq!(names(&changes), None, "{any}");
