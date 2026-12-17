@@ -2122,3 +2122,16 @@ cannot open the conversation, or eight Rust chats already run, Node opens the ch
 
 Evidence: the owner in chat on 2026-12-16 ("ya, nyalakan 9Router, chat lama dilanjutkan oleh
 Rust") and [#356](https://github.com/viko-nexus/organon/pull/356).
+
+## D-106 · 2026-12-17 · OpenCode goes on the Rust switch
+
+`opencode` is in `~/.organon/rust-chat-on` since 08:40 WITA, beside `claude` and `9router`. It counts
+from the next time Organon opens. Only the owner's yes was missing: turns, an
+approval, cancel and resume had passed with the real OpenCode.
+
+The OpenCode CLI is not installed on this Mac and no OpenCode chat exists, so nothing changes today.
+The choice closes OpenCode's line in what still needs `chat-v3`.
+
+Evidence: the owner in chat on 2026-12-17 ("ya, nyalakan OpenCode di Rust"),
+[#334](https://github.com/viko-nexus/organon/pull/334) and
+[#337](https://github.com/viko-nexus/organon/pull/337).
