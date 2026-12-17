@@ -45,6 +45,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - Agents' instructions and rules apply in their chats, and the five roles are agents (step 6a, [#351](https://github.com/viko-nexus/organon/pull/351)).
       - Messages from the rest of the app reach Rust chats, chats a restart cut off can go on, and
         unwatched agents stop (first part of step 7, [#352](https://github.com/viko-nexus/organon/pull/352)).
+      - OpenCode is on the switch since 2026-12-17 ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)); its CLI is not installed on this Mac.
       - Claude chats on 9Router and other gateways run in Rust; `9router` is on the switch since 2026-12-16 19:59 WITA ([#353](https://github.com/viko-nexus/organon/pull/353)).
         Installed with #352 on 2026-12-16 19:45 WITA; signature, hashes, local API and chat list checked, the UI not.
       - A stopped Claude chat Node made goes on in Rust when it is opened ([#356](https://github.com/viko-nexus/organon/pull/356), D-105); installed 2026-12-16 21:17 WITA and seen live with the owner's own 9Router chat.

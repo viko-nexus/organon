@@ -2,8 +2,9 @@
 
 **Status (2026-12-16):** the Rust host can run Antigravity, OpenCode, Claude, Codex and Pi chats:
 create, prompt, queue, approvals, resume, attachments and retention. Which agents'
-new chats run there is set in `~/.organon/rust-chat-on`. Since 2026-12-16 it names
-`claude` and `9router`, so **Claude chats run in Rust; every other chat still runs in Node**.
+new chats run there is set in `~/.organon/rust-chat-on`. It names
+`claude` and `9router` since 2026-12-16 and `opencode` since 2026-12-17, so **Claude and OpenCode
+chats run in Rust; every other chat still runs in Node**.
 
 | Step | State |
 |---|---|
@@ -687,6 +688,8 @@ mid-turn.
      the installed UI was not checked. Rollback bundles: `~/.organon/install-369/Organon-prev.app`
      (#367) and `~/.organon/install-367/Organon-prev.app` (#366).
    - [ ] A real `organon sessions resume` in the installed app.
+   - [x] `opencode` on the switch, 2026-12-17 08:40 WITA, with the owner's yes ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)).
+   - [ ] An OpenCode chat in the installed app, once its CLI is installed (1.15.5 or later).
    - [x] The chat API's types left `chat-runtime`, 2026-12-17 ([#368](https://github.com/viko-nexus/organon/pull/368)). They are in
      [`chatApi.ts`](https://github.com/viko-nexus/organon/blob/71292fac32118e63b10240569b4a3d4806525e2f/app/packages/chat/src/client/chatApi/chatApi.ts)
      of the chat package, and the UI reads only those. While Node still serves the API, its router
@@ -707,7 +710,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Runs new Antigravity chats | Live check after 2026-12-19 12:33 WITA, then its name on the switch |
 | Runs new Codex chats | Live check after 2026-12-22 01:52 WITA, then the owner's yes for the switch |
 | Runs Claude chats on 9Router and other gateways | On the switch since 2026-12-16 ([#353](https://github.com/viko-nexus/organon/pull/353)), live turn seen that day |
-| Runs OpenCode chats | The owner's yes for the switch; verified live in step 3 |
+| Runs OpenCode chats | On the switch since 2026-12-17 ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)); counts from the next start of the app. The CLI is not installed on this Mac |
 | Runs Pi chats | `pi` installed on this Mac, then a live check |
 | Runs Gemini CLI chats | Deferred in step 3 |
 | Lists the conversations an agent had outside Organon, for agents that are not on the switch | Their names on the switch; Rust lists its own since [#359](https://github.com/viko-nexus/organon/pull/359) |
