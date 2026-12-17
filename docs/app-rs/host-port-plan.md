@@ -2053,3 +2053,32 @@ Merged in [#180](https://github.com/viko-nexus/organon/pull/180).
   Rust. Wave 5 again on the final build: 144 of 144 against both hosts (7 waves); every other
   wave matched on #191's build (1080 of 1080), and this change touches only wave 5's procedures.
   Tests: 222 in the crate's library.
+
+## Wave 6: agents, and the reads left
+
+### 6-1: reads that need no state of the original
+
+Merged in [#385](https://github.com/viko-nexus/organon/pull/385).
+
+- **Ported:**
+  - `git.getPullRequest` and `git.getCheckJobLogs`
+    ([pull_requests.rs](../../app-rs/crates/host/src/procedures/pull_requests.rs)): the pull request
+    the runtime last stored for a workspace, with its checks, and one GitHub Actions job's log,
+    through Octokit's address and token as `github.getWorkItem` does.
+  - `agentTooling.listMcpServers`
+    ([mcp_servers.rs](../../app-rs/crates/host/src/procedures/mcp_servers.rs)): the MCP servers set up
+    for Claude and Codex, read from their files. The folders come from the default account, then the
+    login shell. The original keeps an answer for 30 seconds; Rust reads the files each time.
+  - `project.listGitHubRepositories`
+    ([github_repositories.rs](../../app-rs/crates/host/src/procedures/github_repositories.rs)): the
+    pages `gh api user/repos` gives.
+- **Goes to the original:** input its schemas refuse, stored checks or a JSON file that is not
+  readable here, a link to a pull request row that is gone, any failed `gh` or GitHub call, and a
+  log that is not sent as text.
+- **`/next/stats`** has `originalPaths`: how often Node answered each procedure since the front door
+  started (at most 500 names). On 2026-12-18 the installed app had sent 4,226 of 6,486 calls to Node
+  in an hour and a half, with no way to see which.
+- **Results:** [wave6-1.calls.jsonl](../../app-rs/cases/wave6-1.calls.jsonl), 34 calls: 34 of 34
+  against both hosts, 22 answered in Rust. Waves 5-1, 5-2 and 5-4, whose fixtures it shares: 76 of 76
+  against both. The other waves were not replayed: no code they use changed. Tests: 340 in the
+  crate's library, 48 in `front_door`.

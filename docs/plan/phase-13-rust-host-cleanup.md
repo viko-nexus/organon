@@ -12,6 +12,7 @@ Progress: 3-0, the bridge, done 2026-11-26 in [#151](https://github.com/viko-nex
 **Current checkpoint (2026-12-17):** wave 3 is shipped; wave 4 live host paths and the
 PR runtime portion of wave 5 remain. `panes.newTab` moves here with the pane bridge
 ([D-108](../product/decisions.md#d-108--2026-12-17--panesnewtab-moves-to-rust-in-phase-13)). Agent runtime work is tracked in [phase 20](phase-20-rust-agent-runtime.md).
+Wave 6 started on 2026-12-18 with four reads that need no Node state ([#385](https://github.com/viko-nexus/organon/pull/385)).
 Milestone B and Node host-service retirement remain open. [D-80](../product/decisions.md#d-80--2026-11-27--telemetry-code-is-removed-in-three-steps)
 records legacy Channels/Devs and Tasks removal ([#250](https://github.com/viko-nexus/organon/pull/250),
 [#251](https://github.com/viko-nexus/organon/pull/251)). The earlier wave estimates are historical.
@@ -157,6 +158,18 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   part, `searchGitHubIssues`, done 2026-12-02 in [#191](https://github.com/viko-nexus/organon/pull/191). 5-4b fourth
   part, `searchPullRequests`, done 2026-12-02 in [#193](https://github.com/viko-nexus/organon/pull/193). That ends what wave 5 can move now; the
   pull request runtime moves after wave 6.
+
+- **Wave 6 started 2026-12-18**, with what needs nothing from host-service's live parts:
+  - [x] 6-1: `git.getPullRequest`, `git.getCheckJobLogs`, `agentTooling.listMcpServers` and
+    `project.listGitHubRepositories`, 2026-12-18 ([#385](https://github.com/viko-nexus/organon/pull/385),
+    [results](../app-rs/host-port-plan.md#wave-6-agents-and-the-reads-left)). `/next/stats` now also
+    names the calls Node still answers, so the next parts follow real use.
+  - [ ] 6-2: `linkPreview.get`.
+  - [ ] 6-3: `usage` (account quota, history and switching), the largest part that stands alone.
+  - [ ] 6-4: the terminal layer, the port scanner, the git watcher, the pull request runtime and
+    the event bus, with `terminalAgents`, `agents`, `panes`, `notifications`, `project.remove` and
+    workspace create and destroy. They depend on each other and move together, with an E2E on
+    long-running terminals.
 
 ## Risks
 

@@ -17,7 +17,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 ### Active
 
 - [ ] 13 · [Rust host: finish the port and retire the Node host-service](phase-13-rust-host-cleanup.md)
-      (waves 3 and 5 independent reads shipped; live parts and PR runtime remain. Legacy
+      (waves 3, 5 and 6-1 shipped; link previews, usage, live parts and PR runtime remain. Legacy
       Channels/Devs and Tasks were removed in [#250](https://github.com/viko-nexus/organon/pull/250)
       and [#251](https://github.com/viko-nexus/organon/pull/251). Milestone B and Node retirement
       follow phase 20).

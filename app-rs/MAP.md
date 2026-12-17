@@ -60,7 +60,10 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 5 | `workspaceCreation.searchGitHubIssues`, `searchPullRequests`, `getRepoContributors`, `getPullRequestRowDetails` | | open: `gh` first, then Octokit; the replay's fake GitHub API (5-4a) serves both |
 | 4-6 | `pullRequests.getByWorkspaces`, `refreshByWorkspaces`, `createForWorkspace` | | after wave 6, with the pull request runtime, the git watcher and the event bus |
 | — | `pullRequests` (11) and `github` (13) that nothing calls, and `workspaceCreation.searchRemoteBranches` (cloud workspaces only) | | not ported ([D-82](../docs/product/decisions.md)) |
-| 6 | `agents`, `agentJobs`, `terminalAgents`, `agentTooling`, `usage`, `linkPreview` | | open |
+| 6-1 | `git.getPullRequest`, `git.getCheckJobLogs`, `agentTooling.listMcpServers`, `project.listGitHubRepositories` | `pull_requests::get_pull_request`, `get_check_job_logs`, `mcp_servers::list`, `github_repositories::list` | done 2026-12-18 ([#385](https://github.com/viko-nexus/organon/pull/385)), replay 34/34 |
+| 6 | `agents`, `terminalAgents`, `usage`, `linkPreview`, `promptSuggestions` | | open |
+| — | `agentJobs` (9), `agentTooling.listSlashCommands`, `workspaces.aiRename` and `generateBranchName`: no caller in the desktop, the CLI or the shared packages (searched 2026-12-18) | | not ported, as [D-82](../docs/product/decisions.md) |
+| — | `project.setTagSetting`, `deleteTagSetting`: the desktop's fallback for a host without `tagFolders`, which Rust answers since 4-1 | | not ported |
 | ? | `sandbox`, `teleport`, `mobile` | | check reachability first |
 
 ## Other routes
