@@ -10,7 +10,7 @@ Every plan in this folder is a numbered phase, in the order it was or will be de
 now runs in place behind the front door ([Rust host docs](../app-rs/README.md); Milestone A trial
 2026-11-24 to 2026-11-26: [passed](../app-rs/milestone-a.md#verdict-passed-2026-11-26)).
 
-Review dated 2026-12-12; phase 20 updated 2026-12-16. `[x]` closes an item in this roadmap: shipped, moved, superseded, or archived,
+Review dated 2026-12-12; every open phase checked again on 2026-12-17. `[x]` closes an item in this roadmap: shipped, moved, superseded, or archived,
 as indicated. It does not certify implementation or live acceptance for a moved or archived item.
 `[ ]` remains open, including deferred work. See [D-100](../product/decisions.md#d-100--2026-12-12--one-active-home-for-each-roadmap-item).
 
@@ -27,11 +27,11 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       migration were done in phase 20. [Chat profile binding](phase-19-openbot-agents-and-fallback.md#c-skills)
       is the groundwork for skills; skill storage, discovery, and learning remain).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
-      (D-95). State on 2026-12-16; details and evidence are in the phase file.
+      (D-95). State on 2026-12-17; details and evidence are in the phase file.
       - Done: steps 1 and 2. Step 3 for Antigravity and OpenCode ([#317](https://github.com/viko-nexus/organon/pull/317) to
         [#335](https://github.com/viko-nexus/organon/pull/335)), installed with its switch off ([#336](https://github.com/viko-nexus/organon/pull/336)).
       - In the host, mostly done: step 6, resume, attachments and retention ([#337](https://github.com/viko-nexus/organon/pull/337));
-        step 4, Claude, Codex and Pi through their translators ([#338](https://github.com/viko-nexus/organon/pull/338)).
+        step 4, Claude and Codex through their translators ([#338](https://github.com/viko-nexus/organon/pull/338)).
       - Usage limits and failed turns, the first part of step 5 ([#339](https://github.com/viko-nexus/organon/pull/339)).
       - Rust chats have status, notifications and account in the sidebar ([#340](https://github.com/viko-nexus/organon/pull/340)).
       - Rust chats add to the owner's memory, and Antigravity's spent quota is shown as a limit ([#341](https://github.com/viko-nexus/organon/pull/341)).
@@ -41,7 +41,9 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - Claude passed its check through the desktop UI in a test app, with five bugs fixed ([#347](https://github.com/viko-nexus/organon/pull/347)),
         and is on in the installed app since 2026-12-16 13:10 WITA.
       - The host moves a Rust chat to its next provider at a limit or a provider error, and back
-        after the reset (step 5, [#350](https://github.com/viko-nexus/organon/pull/350)); a real limit is still to be seen live.
+        after the reset (step 5, [#350](https://github.com/viko-nexus/organon/pull/350)).
+        Seen live on 2026-12-17: real limits moved two chats, one over three Claude logins, to 9Router.
+        A move to the real Codex and the way back are still to be seen.
       - Agents' instructions and rules apply in their chats, and the five roles are agents (step 6a, [#351](https://github.com/viko-nexus/organon/pull/351)).
       - Messages from the rest of the app reach Rust chats, chats a restart cut off can go on, and
         unwatched agents stop (first part of step 7, [#352](https://github.com/viko-nexus/organon/pull/352)).
@@ -59,7 +61,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - The chat API's types are in the chat package, so the UI no longer needs `chat-runtime` ([#368](https://github.com/viko-nexus/organon/pull/368)).
       - Open, in order: the live Antigravity check (after 2026-12-19), then Antigravity on the
         switch; live check of step 4 with Codex (limited until 2026-12-22);
-        the live checks of step 5; the rest of step 7
+        the rest of the live checks of steps 5 and 7; the rest of step 7
         ([what still needs `chat-v3`](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)).
       - Pi and Gemini CLI no longer run as chats ([#372](https://github.com/viko-nexus/organon/pull/372), [D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)); installed 2026-12-17.
       - New Claude and OpenCode chats run in Rust; Antigravity and Codex chats run in Node.
@@ -68,11 +70,11 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 
 - [ ] 03 · [Remote access](phase-03-remote-access.md) (built 2026-11-18, [#8](https://github.com/viko-nexus/organon/pull/8); a session
       from a second device still to be tested).
-- [ ] 14 · [Owner review findings, 2026-12-01](phase-14-owner-review-2026-12-01.md) — Live cache guard remains open here; provider resume is tracked only in [20](phase-20-rust-agent-runtime.md#how).
+- [ ] 14 · [Owner review findings, 2026-12-01](phase-14-owner-review-2026-12-01.md) — all findings are fixed; only the cache guard is still to be seen live. Provider resume is tracked in [20](phase-20-rust-agent-runtime.md#how).
 - [ ] 15 · [Self-learning memory, after Hermes Agent](phase-15-self-learning-memory.md)
       (automatic stage 1 and quota pre-check installed; approval and fresh-chat recall E2E remain).
 - [ ] 17 · [Chat provider dropdown and active provider identity](phase-17-chat-provider-dropdown.md)
-      (manual switching, picker, title, shortcuts, and narrow layout verified on [#306](https://github.com/viko-nexus/organon/pull/306); live gateway Claude, rejected move, and real-limit fallback remain).
+      (manual switching, picker, title, shortcuts, and narrow layout verified on [#306](https://github.com/viko-nexus/organon/pull/306); real-limit fallback seen live 2026-12-17; a move to a Claude model on 9Router and a rejected move remain).
 
 ### Deferred or blocked
 
@@ -81,7 +83,9 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 - [ ] 09 · [Token methodology](phase-09-token-methodology.md) — Output trimming stays deferred until measurements justify it. Live cache-guard acceptance is tracked in [14](phase-14-owner-review-2026-12-01.md#item-7-local-handoff-and-cache-guard-2026-12-02).
 - [ ] 11 · [Selling Organon](phase-11-commercial-release.md) (deferred proposal; no go decision).
 - [ ] 21 · [Team chat: an orchestrator agent hands work to other agents](phase-21-team-chat.md)
-      (approved 2026-12-12, D-97; Agents page shipped, runtime prerequisite still open; not started).
+      (approved 2026-12-12, D-97; Agents page shipped, and the runtime runs Claude,
+      9Router and OpenCode chats in Rust. Not started: it waits for the end of phase 20 and the owner's answers; a
+      revised plan is in [#309](https://github.com/viko-nexus/organon/pull/309), not merged).
 
 ### Completed, archived, or superseded
 

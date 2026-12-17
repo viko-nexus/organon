@@ -1,16 +1,17 @@
 # Phase 13 · Rust host: finish the port and retire the Node host-service
 
 The [phase 20 plan](phase-20-rust-agent-runtime.md) is authoritative for chat and agent execution
-(D-95). The Rust read side is installed ([#277](https://github.com/viko-nexus/organon/pull/277));
-Node still owns live sessions and writes. The port map tracks what can still reach Node.
+(D-95). By 2026-12-17 the Rust host runs Claude, 9Router and OpenCode chats, and answers the CLI's
+`sessions.*` reads and resume; Node still runs Antigravity and Codex chats. The port map tracks what can still reach Node.
 
 Status: **approved 2026-11-26** ("setuju semua, lanjut wave 3"), with the four open points below
 as recommended ([D-78](../product/decisions.md)). Wave 3 survey done, and the owner
 answered its two questions the same day ([host-port-plan.md](../app-rs/host-port-plan.md#wave-3-git-writes-projects-and-workspaces)).
 Progress: 3-0, the bridge, done 2026-11-26 in [#151](https://github.com/viko-nexus/organon/pull/151); 3a, first part (project reads), done 2026-11-26 in [#152](https://github.com/viko-nexus/organon/pull/152). 3a, second part (worktree and branch reads), done 2026-11-26 in [#153](https://github.com/viko-nexus/organon/pull/153). 3a, third part (find by path, other tools' worktrees), done 2026-11-26 in [#154](https://github.com/viko-nexus/organon/pull/154). 3b (project settings), done 2026-11-27 in [#155](https://github.com/viko-nexus/organon/pull/155). 3c, first part (git index writes), done 2026-11-27 in [#156](https://github.com/viko-nexus/organon/pull/156). 3c, second part (commit), done 2026-11-27 in [#157](https://github.com/viko-nexus/organon/pull/157). 3d, first part (git's environment, push, fetch), done 2026-11-27 in [#158](https://github.com/viko-nexus/organon/pull/158). 3d, second part (branch checkout and rename), done 2026-11-27 in [#159](https://github.com/viko-nexus/organon/pull/159). 3e, first part (projects from a folder, git started in one), done 2026-11-27 in [#160](https://github.com/viko-nexus/organon/pull/160); `project.remove` moves after wave 4. 3e, second part (projects cloned or made from a template, and set up from another host), done 2026-11-27 in [#161](https://github.com/viko-nexus/organon/pull/161). 3e, third part (projects restored), done 2026-11-27 in [#169](https://github.com/viko-nexus/organon/pull/169); `project.purge` moves to wave 4c and `workspaceCreation.adopt` goes with the v1 migration.
 
-**Current checkpoint (2026-12-12):** wave 3 is shipped; wave 4 live host paths and the
-PR runtime portion of wave 5 remain. Agent runtime work is tracked in [phase 20](phase-20-rust-agent-runtime.md).
+**Current checkpoint (2026-12-17):** wave 3 is shipped; wave 4 live host paths and the
+PR runtime portion of wave 5 remain. `panes.newTab` moves here with the pane bridge
+([D-108](../product/decisions.md#d-108--2026-12-17--panesnewtab-moves-to-rust-in-phase-13)). Agent runtime work is tracked in [phase 20](phase-20-rust-agent-runtime.md).
 Milestone B and Node host-service retirement remain open. [D-80](../product/decisions.md#d-80--2026-11-27--telemetry-code-is-removed-in-three-steps)
 records legacy Channels/Devs and Tasks removal ([#250](https://github.com/viko-nexus/organon/pull/250),
 [#251](https://github.com/viko-nexus/organon/pull/251)). The earlier wave estimates are historical.
@@ -30,10 +31,11 @@ Not every line becomes Rust. The shape was set by D-56 and D-57:
 - **TypeScript, kept:**
   - the React + Vite UI;
   - the thin Electron shell, which holds windows, web views, the browser pane and extensions;
-  - the agent runtime (`chat-runtime`), in its own process that the Rust host drives.
+  - the ACP translators of Claude and Codex, Node programs that the Rust host starts. The agent
+    runtime itself moves to Rust too (D-95, which replaces "`chat-runtime` stays TypeScript" here).
 
-"Retired" means the Node host-service no longer runs. Only the agent runtime stays a Node
-process.
+"Retired" means the Node host-service no longer runs. Only those translators stay Node
+processes.
 
 ## Where it stands (checked 2026-11-26)
 

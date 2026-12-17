@@ -119,7 +119,7 @@ is not: it is Electron APIs behind tRPC.
 | UI | React 19 + Vite in Electron's Chromium | The same React + Vite code, in Chromium |
 | UI ↔ core | `trpc-electron` | Shell calls stay on Electron IPC; core calls go to the Rust core over HTTP and WebSocket, behind clients with the same shape |
 | Workspaces, git, terminals, files | host-service on Node | Rust (tokio, axum) |
-| Agents (Claude, Codex, Pi) | `chat-runtime` inside host-service, on Node | Ported to the Rust host (D-95, phase 20); was "unchanged, in its own TypeScript process" ([browser-engine.md](browser-engine.md#recommendation-option-5)) |
+| Agents (Claude, Codex; Pi until 2026-12-17) | `chat-runtime` inside host-service, on Node | Ported to the Rust host (D-95, phase 20); was "unchanged, in its own TypeScript process" ([browser-engine.md](browser-engine.md#recommendation-option-5)) |
 | Local database | SQLite through `better-sqlite3` + Drizzle | SQLite through `rusqlite`, a new schema layer |
 
 ## Feature by feature
@@ -208,4 +208,4 @@ recommended Electron shell.
 - **A Node or Bun process for the Claude SDK:** allowed, or whatever is best without losing a
   feature.
 - **Code:** in `app-rs/`, next to `app/`. Docs in `docs/app-rs/`.
-- **Name and ids:** keep "Organon"; see [README.md](README.md#name-and-ids).
+- **Name and ids:** keep "Organon"; see [README.md](README.md#historical-name-and-ids-proposal).
