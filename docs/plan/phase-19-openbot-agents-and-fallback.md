@@ -244,7 +244,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
      to an existing profile binding before reattaching or creating a session, with or without a
      replacement session ID. Legacy chats reopen without taking on a new profile. The Rust reader
      works before and after the additive migration. This does not install or discover skills.
-   - [x] The store, 2026-12-17 (#PR). Each agent has `skills/`, `skills-disabled/` and
+   - [x] The store, 2026-12-17 ([#376](https://github.com/viko-nexus/organon/pull/376)). Each agent has `skills/`, `skills-disabled/` and
      `skills-lock.json` in `~/.organon/agents/<id>/`, never in a project (D-83).
      - `agentProfiles.listSkills`, `installSkill` (from a folder on this Mac; the same name updates),
        `setSkillEnabled` and `removeSkill`, answered by the Rust host. No page calls them yet: step 10.
@@ -253,7 +253,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
        removed only with a yes, and stays on disk when its agent is deleted.
      - Refused with the reason: a `SKILL.md` without a valid name and description, links, more than
        200 files or 10 MB, and a 33rd skill.
-   - [x] Chats get the skills that are on, when they start or reopen, 2026-12-17 (#PR). Claude gets the
+   - [x] Chats get the skills that are on, when they start or reopen, 2026-12-17 ([#376](https://github.com/viko-nexus/organon/pull/376)). Claude gets the
      agent's folder as a plugin and lists them as `agent:<name>`. Codex and Antigravity get a list of
      names, descriptions and paths in their instructions, which the model may ignore. OpenCode takes
      no instructions, so it gets no skills either.
