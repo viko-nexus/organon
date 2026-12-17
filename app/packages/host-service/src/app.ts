@@ -505,6 +505,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		app,
 		db,
 		eventBus,
+		gitWatcher,
 		hostAuth: providers.hostAuth,
 		chats: { ctx: chatAgentContext, nodeChats: chatAgents },
 		checkpoints: chatV3.checkpoints,

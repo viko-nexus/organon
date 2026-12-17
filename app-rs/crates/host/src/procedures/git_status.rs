@@ -1,14 +1,16 @@
 //! `git.getStatus` and `git.getDiffStatsByWorkspaces` (git/utils/git-status.ts, phase 13 wave 6):
 //! the branch, its base and every changed file, for the Changes tab and the sidebar's numbers.
 //!
-//! Each read walks the worktree in full. The original keeps the last answer and patches it from
-//! its git watcher; that comes here with the watcher. Until then, readers of one workspace share
-//! a walk, and few walks run at once.
+//! While the git watcher looks at a workspace its last answer is kept (`cache`), and only the files
+//! that changed are read again (git-status-partial.ts). Any other read walks the worktree in full.
+//! Readers of one workspace share a walk, and few walks run at once.
 //!
 //! The base branch's remote ref is fetched in the background, at most every five minutes, and the
 //! workspaces that compared with the old one are told through the bridge.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+mod cache;
+
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError, Weak};
 use std::time::{Duration, Instant};
@@ -17,9 +19,12 @@ use futures_util::StreamExt;
 use serde_json::{Map, Value, json};
 use tokio::sync::{Notify, Semaphore};
 
+use cache::{CACHE, Plan};
+pub(crate) use cache::{attach, record};
+
 use super::git::{
-    Base, ChangedFile, Numstat, base_comparison, file_status, files_json, optional_string,
-    parse_name_status, parse_numstat, parse_status, worktree,
+    Base, ChangedFile, Numstat, StatusFile, base_comparison, file_status, files_json,
+    optional_string, parse_name_status, parse_numstat, parse_status, worktree,
 };
 use super::git_write::run;
 use super::workspace::input_string;
@@ -49,6 +54,7 @@ const MEDIA: [&str; 21] = [
     "mkv", "mov", "mp4", "mpeg", "mpg", "ogv", "webm", "wmv",
 ];
 
+#[derive(Clone, Default)]
 struct Branch {
     name: String,
     is_head: bool,
@@ -73,6 +79,7 @@ impl Branch {
     }
 }
 
+#[derive(Clone, Default)]
 struct Snapshot {
     current: Branch,
     default: Branch,
@@ -257,49 +264,41 @@ async fn renames(env: &Env, root: &str, untracked: &[String]) -> Option<Vec<Chan
     Some(renamed)
 }
 
-/// `getGitStatusSnapshot`. `Err` is git status itself failing, which the original reports.
-async fn snapshot(
+const STATUS: [&str; 6] = [
+    "status",
+    "--porcelain",
+    "-b",
+    "-u",
+    "--null",
+    // The last one wins: `normal` uses git's untracked cache, which `-u` does not.
+    "--untracked-files=normal",
+];
+const IGNORED: [&str; 6] = [
+    "ls-files",
+    "--others",
+    "--ignored",
+    "--exclude-standard",
+    "--directory",
+    "-z",
+];
+const UNSTAGED: [&str; 3] = ["diff", "--numstat", "-z"];
+
+/// `parseIgnoredPaths`.
+fn ignored_paths(raw: &str) -> Vec<String> {
+    raw.split('\0')
+        .map(|path| path.strip_suffix('/').unwrap_or(path).to_owned())
+        .filter(|path| !path.is_empty())
+        .collect()
+}
+
+/// The staged and the unstaged files of a git status, and which of them are untracked.
+async fn files(
     env: &Env,
     root: &str,
-    explicit: Option<String>,
-) -> Result<(Snapshot, Option<(String, String)>), String> {
-    let head = run(env, root, &["rev-parse", "--abbrev-ref", "HEAD"]).await;
-    let head = js::trim(&head.unwrap_or_default()).to_owned();
-    let Base {
-        branch: base_branch,
-        base_ref,
-        fetch,
-    } = base_comparison(root, explicit).await.unwrap_or_default();
-    let status_args = [
-        "status",
-        "--porcelain",
-        "-b",
-        "-u",
-        "--null",
-        // The last one wins: `normal` uses git's untracked cache, which `-u` does not.
-        "--untracked-files=normal",
-    ];
-    let ignored_args = [
-        "ls-files",
-        "--others",
-        "--ignored",
-        "--exclude-standard",
-        "--directory",
-        "-z",
-    ];
-    let default_name = base_branch.as_deref().unwrap_or(&head);
-    let (current, default, status, ignored) = tokio::join!(
-        branch(env, root, &head, true, Some(&base_ref)),
-        branch(env, root, default_name, base_branch.is_none(), None),
-        run(env, root, &status_args),
-        run(env, root, &ignored_args),
-    );
-    let status = parse_status(&status?).files;
-    let against_base = changed_files(env, root, &format!("{base_ref}...HEAD")).await;
-    let staged_args = ["diff", "--numstat", "-z", "-M", "--cached"];
-    let staged_stats = parse_numstat(&run(env, root, &staged_args).await.unwrap_or_default());
-    let unstaged_args = ["diff", "--numstat", "-z"];
-    let unstaged_stats = parse_numstat(&run(env, root, &unstaged_args).await.unwrap_or_default());
+    status: Vec<StatusFile>,
+    staged_stats: &HashMap<String, Numstat>,
+    unstaged_stats: &HashMap<String, Numstat>,
+) -> Result<(Vec<ChangedFile>, Vec<ChangedFile>, Vec<String>), String> {
     let is_untracked = |index: &str, working: &str| index == "?" && working == "?";
     let entries: Vec<&str> = status
         .iter()
@@ -323,14 +322,14 @@ async fn snapshot(
         }
         if !matches!(file.index.as_str(), " " | "?") {
             let path = file.path.clone();
-            staged.push(tracked(&staged_stats, path, from.clone(), &file.index));
+            staged.push(tracked(staged_stats, path, from.clone(), &file.index));
         }
         if file.working != " " {
             let from = from.filter(|_| file.working == "R");
-            unstaged.push(tracked(&unstaged_stats, file.path, from, &file.working));
+            unstaged.push(tracked(unstaged_stats, file.path, from, &file.working));
         }
     }
-    if untracked.len() <= MAX_UNTRACKED_STAT_FILES {
+    if !untracked.is_empty() && untracked.len() <= MAX_UNTRACKED_STAT_FILES {
         let folder = root.to_owned();
         let counting = tokio::task::spawn_blocking(move || {
             let root = Path::new(&folder);
@@ -346,6 +345,38 @@ async fn snapshot(
             unstaged
         });
         unstaged = counting.await.map_err(|error| error.to_string())?;
+    }
+    Ok((staged, unstaged, untracked))
+}
+
+/// `getGitStatusSnapshot`. `Err` is git status itself failing, which the original reports.
+async fn snapshot(
+    env: &Env,
+    root: &str,
+    explicit: Option<String>,
+) -> Result<(Snapshot, Option<(String, String)>), String> {
+    let head = run(env, root, &["rev-parse", "--abbrev-ref", "HEAD"]).await;
+    let head = js::trim(&head.unwrap_or_default()).to_owned();
+    let Base {
+        branch: base_branch,
+        base_ref,
+        fetch,
+    } = base_comparison(root, explicit).await.unwrap_or_default();
+    let default_name = base_branch.as_deref().unwrap_or(&head);
+    let (current, default, status, ignored) = tokio::join!(
+        branch(env, root, &head, true, Some(&base_ref)),
+        branch(env, root, default_name, base_branch.is_none(), None),
+        run(env, root, &STATUS),
+        run(env, root, &IGNORED),
+    );
+    let status = parse_status(&status?).files;
+    let against_base = changed_files(env, root, &format!("{base_ref}...HEAD")).await;
+    let staged_args = ["diff", "--numstat", "-z", "-M", "--cached"];
+    let staged_stats = parse_numstat(&run(env, root, &staged_args).await.unwrap_or_default());
+    let unstaged_stats = parse_numstat(&run(env, root, &UNSTAGED).await.unwrap_or_default());
+    let (staged, mut unstaged, untracked) =
+        files(env, root, status, &staged_stats, &unstaged_stats).await?;
+    if untracked.len() <= MAX_UNTRACKED_STAT_FILES {
         let deleted = unstaged.iter().any(|file| file.status == "deleted");
         if deleted && !untracked.is_empty() {
             let renamed = renames(env, root, &untracked).await.unwrap_or_default();
@@ -365,14 +396,125 @@ async fn snapshot(
         against_base,
         staged,
         unstaged,
-        ignored: ignored
-            .unwrap_or_default()
-            .split('\0')
-            .map(|path| path.strip_suffix('/').unwrap_or(path).to_owned())
-            .filter(|path| !path.is_empty())
-            .collect(),
+        ignored: ignored_paths(&ignored.unwrap_or_default()),
     };
     Ok((snapshot, fetch))
+}
+
+/// Whether `path` is one of `scopes` or inside one.
+fn covered(scopes: &BTreeSet<String>, path: &str) -> bool {
+    let mut folders = path.match_indices('/').map(|(at, _)| &path[..at]);
+    scopes.contains(path) || folders.any(|folder| scopes.contains(folder))
+}
+
+/// The pathspecs for the changed files. Git shows a repository inside this one as its folder, so
+/// a file in there is asked for as that folder.
+fn scope(root: &Path, changed: &BTreeSet<String>) -> BTreeSet<String> {
+    let mut repositories: HashMap<&str, bool> = HashMap::new();
+    let mut scope = BTreeSet::new();
+    for path in changed {
+        let repository = path
+            .match_indices('/')
+            .map(|(at, _)| &path[..at])
+            .find(|at| {
+                *repositories
+                    .entry(at)
+                    .or_insert_with(|| root.join(at).join(".git").exists())
+            });
+        let path = repository.unwrap_or(path);
+        // A folder is sorted before what is in it.
+        if !covered(&scope, path) {
+            scope.insert(path.to_owned());
+        }
+    }
+    scope
+}
+
+/// The folders git's rules ignore, so that nothing in them can show in a status. `ls-files` also
+/// lists a folder that only happens to hold ignored files, where the next file may show.
+pub(crate) async fn ignored_folders(root: &Path) -> HashSet<String> {
+    /// More would not fit on a command line; the rest is watched for nothing.
+    const MOST: usize = 2_000;
+    let root = root.to_string_lossy();
+    let env = crate::git_env::for_repo(&root).await;
+    let listed = run(&env, &root, &IGNORED).await.unwrap_or_default();
+    let folders = listed.split('\0').filter_map(|path| path.strip_suffix('/'));
+    let mut args = vec!["-c", "core.quotePath=false", "check-ignore", "--"];
+    args.extend(folders.take(MOST));
+    if args.len() == 4 {
+        return HashSet::new();
+    }
+    let ignored = run(&env, &root, &args).await.unwrap_or_default();
+    ignored.lines().map(str::to_owned).collect()
+}
+
+/// `getGitStatusPartial` and `applyStatusPartial`: the answer with the changed files read again.
+/// `None` when only a full walk tells: git failed, or a file may be half of a rename.
+async fn patch(
+    env: &Env,
+    root: &str,
+    old: &Snapshot,
+    changed: BTreeSet<String>,
+) -> Option<Snapshot> {
+    let folder = root.to_owned();
+    let scope = tokio::task::spawn_blocking(move || scope(Path::new(&folder), &changed)).await;
+    let scope = scope.ok()?;
+    // Git names an ignored folder once, so the ignored are read by top folder.
+    let tops: BTreeSet<String> = scope
+        .iter()
+        .map(|path| path.split('/').next().unwrap_or(path).to_owned())
+        .collect();
+    let with = |args: &[&str], paths: &BTreeSet<String>| {
+        let specs = paths.iter().map(|path| format!(":(literal){path}"));
+        let args = args.iter().map(|arg| (*arg).to_owned());
+        let all: Vec<String> = args.chain(["--".to_owned()]).chain(specs).collect();
+        async move {
+            let all: Vec<&str> = all.iter().map(String::as_str).collect();
+            run(env, root, &all).await
+        }
+    };
+    let (status, numbers, ignored) = tokio::join!(
+        with(&STATUS, &scope),
+        with(&UNSTAGED, &scope),
+        with(&IGNORED, &tops),
+    );
+    let (status, stats) = (
+        parse_status(&status.ok()?).files,
+        parse_numstat(&numbers.ok()?),
+    );
+    let ignored = ignored_paths(&ignored.ok()?);
+    let (_, new, _) = files(env, root, status, &HashMap::new(), &stats)
+        .await
+        .ok()?;
+
+    let is = |file: &ChangedFile, wanted: &[&str]| wanted.contains(&file.status);
+    let half_of_rename = new.iter().any(|file| is(file, &["deleted"]))
+        || old.unstaged.iter().any(|file| {
+            let from = file.old_path();
+            from.is_some_and(|from| covered(&scope, from) || covered(&scope, &file.path))
+        })
+        || (new.iter().any(|file| is(file, &["untracked", "added"]))
+            && old
+                .unstaged
+                .iter()
+                .any(|file| is(file, &["deleted"]) || file.old_path().is_some()));
+    if half_of_rename {
+        return None;
+    }
+    let kept = old.unstaged.iter().filter(|f| !covered(&scope, &f.path));
+    let mut unstaged: Vec<ChangedFile> = kept.cloned().chain(new).collect();
+    // As a full walk lists them.
+    unstaged.sort_by(|a, b| {
+        let key = |file: &ChangedFile| (is(file, &["renamed"]), is(file, &["untracked"]));
+        (key(a), &a.path).cmp(&(key(b), &b.path))
+    });
+    let kept = old.ignored.iter().filter(|path| !covered(&tops, path));
+    let ignored: BTreeSet<String> = kept.cloned().chain(ignored).collect();
+    Some(Snapshot {
+        unstaged,
+        ignored: ignored.into_iter().collect(),
+        ..old.clone()
+    })
 }
 
 /// One walk of a workspace against one base, and what it found.
@@ -550,7 +692,10 @@ async fn refresh_base(
     }
     let messages: Vec<Message> = stale
         .into_iter()
-        .map(|workspace_id| Message::GitChanged { workspace_id })
+        .map(|workspace_id| Message::GitChanged {
+            workspace_id,
+            paths: None,
+        })
         .collect();
     if let Err(error) = bridge.publish(&messages).await {
         eprintln!("[git] could not tell that a base branch moved: {error}");
@@ -568,14 +713,33 @@ async fn status(
     let bridge = ctx.bridge.clone()?;
     let base = base.filter(|base| !base.is_empty());
     let key = (id.clone(), base.clone());
+    if let Some(found) = CACHE.fresh(&key) {
+        return Some(found);
+    }
+    let of = key.clone();
     let walk = || async move {
+        let (read, last) = match CACHE.plan(&of) {
+            Plan::Fresh(found) => return Ok(found),
+            Plan::Patch(read, last, changed) => (read, Some((last, changed))),
+            Plan::Full(read) => (read, None),
+        };
         let env = crate::git_env::for_repo(&root).await;
+        let keep = |found: Snapshot| {
+            let found = Arc::new(found);
+            CACHE.store(&of, read, &found);
+            Ok(found)
+        };
+        if let Some((last, changed)) = last
+            && let Some(found) = patch(&env, &root, &last, changed).await
+        {
+            return keep(found);
+        }
         let started = Instant::now();
         let (snapshot, fetch) = snapshot(&env, &root, base).await.map_err(|_| ())?;
         if let Some(target) = fetch {
             tokio::spawn(refresh_base((env, root), target, (id, started), bridge));
         }
-        Ok(Arc::new(snapshot))
+        keep(snapshot)
     };
     WALKS.read(key, background, walk).await.ok()
 }
@@ -666,23 +830,7 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     fn found() -> Found {
-        let branch = || Branch {
-            name: "main".into(),
-            is_head: true,
-            upstream: None,
-            ahead: 0,
-            behind: 0,
-            hash: String::new(),
-            date: String::new(),
-        };
-        Ok(Arc::new(Snapshot {
-            current: branch(),
-            default: branch(),
-            against_base: Vec::new(),
-            staged: Vec::new(),
-            unstaged: Vec::new(),
-            ignored: Vec::new(),
-        }))
+        Ok(Arc::default())
     }
 
     #[tokio::test]

@@ -522,7 +522,18 @@ export class GitWatcher {
 		const batch = this.pendingBatches.get(workspaceId);
 		this.discardBatch(workspaceId);
 		if (!batch) return;
-		const event = this.toChangedEvent(workspaceId, batch);
+		this.report(this.toChangedEvent(workspaceId, batch));
+		// Anything that emits may also have changed what git ignores (a
+		// build dir appearing, a .gitignore edit) — re-derive the filter
+		// set so the follow-up churn stops emitting.
+		const watchedEntry = this.watched.get(workspaceId);
+		if (watchedEntry) {
+			this.refreshIgnoredDirs(workspaceId, watchedEntry.worktreePath);
+		}
+	}
+
+	/** Also how the Rust host, which watches for the clients behind it, tells of a change. */
+	report(event: GitChangedEvent): void {
 		for (const listener of this.listeners) {
 			// Isolate per-listener throws so one bad subscriber can't skip
 			// siblings. Other escapes fall through to the process-level net.
@@ -533,13 +544,6 @@ export class GitWatcher {
 					error,
 				});
 			}
-		}
-		// Anything that emits may also have changed what git ignores (a
-		// build dir appearing, a .gitignore edit) — re-derive the filter
-		// set so the follow-up churn stops emitting.
-		const watchedEntry = this.watched.get(workspaceId);
-		if (watchedEntry) {
-			this.refreshIgnoredDirs(workspaceId, watchedEntry.worktreePath);
 		}
 	}
 

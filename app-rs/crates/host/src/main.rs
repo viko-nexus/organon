@@ -1,12 +1,10 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use organon_next_host::{
-    NativeAgent, acp_stdio, db, front_door, git, host, migrate, procedures, record,
-};
+use organon_next_host::{NativeAgent, acp_stdio, db, front_door, git, migrate, procedures, record};
 use serde_json::json;
 
-const USAGE: &str = "usage: organon-next-host [serve | spike | check-refs | record --calls F --out F [--effects F] | replay --cases F [--normalize F] [--effects F]]";
+const USAGE: &str = "usage: organon-next-host [serve | check-refs | record --calls F --out F [--effects F] | replay --cases F [--normalize F] [--effects F]]";
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
@@ -30,7 +28,6 @@ fn main() -> Result<()> {
 async fn run(args: Vec<String>) -> Result<()> {
     match args.first().map(String::as_str) {
         None | Some("serve") => serve().await,
-        Some("spike") => spike().await,
         Some("check-refs" | "--check-refs") => check_refs().await,
         Some("record") => {
             let upstream =
@@ -113,8 +110,23 @@ fn native_agents(ctx: &procedures::Ctx) -> (Vec<NativeAgent>, Vec<NativeAgent>) 
     (new_chats, resume_only)
 }
 
+/// An app starts with 256 open files on macOS, and watching takes a tenth of the limit at most:
+/// 12 linked worktrees (two folders each). This is the most macOS gives without asking its kernel.
+fn allow_many_watches() {
+    use rustix::process::{Resource, getrlimit, setrlimit};
+    const WANTED: u64 = 10_240;
+    let mut limit = getrlimit(Resource::Nofile);
+    if limit.current.is_some_and(|current| current < WANTED) {
+        limit.current = Some(limit.maximum.map_or(WANTED, |most| most.min(WANTED)));
+        if let Err(error) = setrlimit(Resource::Nofile, limit) {
+            eprintln!("[front-door] could not raise the open file limit: {error}");
+        }
+    }
+}
+
 /// The front door. The original host-service runs at `ORGANON_NEXT_UPSTREAM` with the same secret.
 async fn serve() -> Result<()> {
+    allow_many_watches();
     let upstream = env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
     let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
     let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
@@ -253,20 +265,6 @@ fn watch_parent(parent: Option<&str>, door: std::sync::Arc<front_door::FrontDoor
 fn workspaces() -> Result<Vec<db::Workspace>> {
     let db_path = PathBuf::from(env("HOST_DB_PATH").context("HOST_DB_PATH is required")?);
     db::live_workspaces(&db::open_read_only(&db_path)?)
-}
-
-/// The first spike's server (docs/app-rs/spike-host-service.md), kept for re-measuring.
-async fn spike() -> Result<()> {
-    let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
-    let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
-    let sweep = host::sweep_interval(env("ORGANON_NEXT_SWEEP_SECS").as_deref())?;
-    let host = host::Host::new(workspaces()?, secret);
-    let _watcher = host::start_watching(host.clone()).await?;
-    host::start_sweep(host.clone(), sweep);
-    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
-    println!("[host] listening on {}", listener.local_addr()?);
-    axum::serve(listener, host::router(host)).await?;
-    Ok(())
 }
 
 /// Compares the refs this host reads with what Organon stored in the database.

@@ -17,7 +17,7 @@ mod fs_write;
 mod git;
 mod git_branch;
 mod git_remote;
-mod git_status;
+pub(crate) mod git_status;
 mod git_write;
 mod github;
 mod github_repositories;

@@ -29,7 +29,6 @@ The host's commands:
 | `serve` | The front door. Needs `ORGANON_NEXT_UPSTREAM` (the original) and `HOST_SERVICE_SECRET`. |
 | `record --calls F --out F [--effects F]` | Records the original's answers to the calls in `F`; with `--effects`, also what each call changed. |
 | `replay --cases F [--normalize F] [--effects F]` | Replays recorded cases against `ORGANON_NEXT_TARGET`. |
-| `spike` | The first spike's server, kept for re-measuring. |
 | `check-refs` | Compares refs read in Rust with what Organon stored. |
 
 Point the host at a read-only copy of Organon's `host.db`, never at the live file.
