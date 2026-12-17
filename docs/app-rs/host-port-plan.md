@@ -2087,3 +2087,39 @@ Merged in [#385](https://github.com/viko-nexus/organon/pull/385).
   against both hosts, 22 answered in Rust. Waves 5-1, 5-2 and 5-4, whose fixtures it shares: 76 of 76
   against both. The other waves were not replayed: no code they use changed. Tests: 340 in the
   crate's library, 48 in `front_door`.
+
+### 6-2: link previews
+
+Built in [#386](https://github.com/viko-nexus/organon/pull/386).
+
+- **Ported:** `linkPreview.get`
+  ([link_preview.rs](../../app-rs/crates/host/src/procedures/link_preview.rs),
+  [page.rs](../../app-rs/crates/host/src/procedures/link_preview/page.rs)): the title, description,
+  icon and picture of a link in a chat, with the original's limits (5 redirects, 7 seconds, 512 KB
+  of a page, 1 MB of a picture, 200 answers kept, 20 with a picture).
+- **The address check is stricter.** The link comes from chat text an agent or a web page may have
+  written, so only public addresses may be reached. The original looks a name up, checks it, and
+  looks it up again to connect. Rust checks the addresses the connection itself uses, so they cannot
+  change in between.
+- **Goes to the original:** only input its schema refuses. Nothing a server answers may send a link
+  there, since the original's check can be led to a private address.
+- **New dependency:** `htmlize`, for the 2,231 named characters of HTML.
+- **Known difference:** a character name without its semicolon inside an address
+  (`href="/i?&ltcir "`). Rust follows the HTML standard; the npm `entities` package does not.
+- **Known gap:** a site that accepts only TLS 1.3 has no preview, because the `native-tls` crate does
+  not offer that version on macOS. No such site was found to test with. The other TLS library would
+  add its own certificate checks and a dozen crates.
+- **From the review** (one round):
+  - A page sent compressed went back to the original, so a hostile server could choose the weaker
+    check. Rust now asks for gzip and undoes it itself; any other compression has no preview.
+  - A 512 KB page of tags that never close kept the original's pattern busy for minutes, and the
+    front door has two workers. Rust finds the tags in one pass, checked against the pattern on
+    20,000 random pages.
+  - Ports `fetch` refuses, such as 25, are refused here too.
+  - IPv6 addresses that stand for an IPv4 one (NAT64, 6to4) are judged by that one; the original
+    takes them for public.
+- **Results:** both parsers read 6,315 samples (15 real pages, every named character, random broken
+  markup): the same except 13 of the kind above. [wave6-2.calls.jsonl](../../app-rs/cases/wave6-2.calls.jsonl),
+  14 addresses that must be refused: 14 of 14 against both hosts. Once, not kept as a case because
+  pages change: 32 calls for 16 live links, 32 of 32. Tests: 353 in the crate's library, 48 in
+  `front_door`.
