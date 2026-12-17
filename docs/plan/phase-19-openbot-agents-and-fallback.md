@@ -330,7 +330,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
         model's answer, which costs a prompt.
     - [x] #381 installed 2026-12-17 22:31 WITA (commit `d1f8ca016c`): signature, bundle hashes, local API,
       chat sessions and profile migration passed; the setting was not checked in the installed app.
-      Rollback bundle: `~/.organon/install-381/Organon-prev.app` (#380).
+      Its rollback bundle is deleted since #383.
 
 ### D. Later
 12. [x] Account pools (Fill first / Spread) and usage-read pacing, 2026-12-17 ([#383](https://github.com/viko-nexus/organon/pull/383),
@@ -338,7 +338,7 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
     - The control is on the provider's page (Settings › Providers › Claude), above its accounts, when
       it has two or more of them:
       **Pool accounts**, then Fill first or Spread. It starts Off. An account's menu leaves it out of
-      the pool or puts it back, and a badge shows which accounts chats use now.
+      the pool or puts it back. With Fill first a badge shows which account new chats use now.
     - Fill first uses one account until it is nearly spent (85% of a 5-hour limit, 95% of a weekly
       one), then the account whose limit resets first. Spread gives a chat the account with the most
       room left per chat, and moves it only when another has a quarter more.
@@ -360,7 +360,10 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
       accounts near a limit, which costs quota.
     - One independent review found nine problems, the worst a chat that could change accounts in a
       circle when the pool's choice was gone. All nine are fixed.
-    - [ ] Installed, with the setting looked at in the installed app.
+    - [x] #383 installed 2026-12-17 23:37 WITA (commit `6e28f317cd`): signature, bundle hashes, local API,
+      chat sessions and profile migration passed. Rollback bundle:
+      `~/.organon/install-383/Organon-prev.app` (#381).
+    - [ ] Looked at in the installed app, and a move between two real accounts seen.
 13. [x] **Moved, not started** (2026-12-12): Delegation is tracked in [phase 21](phase-21-team-chat.md), team chat (D-97).
 
 Not planned: a per-agent memory layer (D-91 item 4); OpenBot's marketplace service.
