@@ -6,8 +6,11 @@ export const FRONT_DOOR_BINARY = "organon-next-host";
 /** Creating this file in the app home turns the front door off at the next start. */
 export const FRONT_DOOR_OFF_FILE = "next-front-door-off";
 
-/** How long the front door may take to answer `health.check` before host-service runs alone. */
-export const FRONT_DOOR_HEALTH_TIMEOUT_MS = 10_000;
+/**
+ * How long the front door may take to answer `health.check` before host-service runs alone,
+ * which lasts until the app reopens. A Mac that just woke can need more than 10 seconds.
+ */
+export const FRONT_DOOR_HEALTH_TIMEOUT_MS = 30_000;
 
 /**
  * The front door to start in front of host-service, or null when host-service
