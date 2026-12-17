@@ -25,6 +25,7 @@ use crate::{
     procedures::{
         agent_configs,
         agent_profiles::{self, Rules},
+        agent_skills,
         provider_keys::KEY_ENV,
     },
     turn_failure::TurnError,
@@ -584,8 +585,14 @@ fn profile(harness: &str) -> Option<Profile> {
     })
 }
 
-/// `session/new`, with the instructions, memory and rules where the agent reads them.
-fn session_new(cwd: &Path, context: Briefing, text: &str, rules: Option<&Rules>) -> Value {
+/// `session/new`, with the instructions, memory, rules and skills where the agent reads them.
+fn session_new(
+    cwd: &Path,
+    context: Briefing,
+    text: &str,
+    rules: Option<&Rules>,
+    plugin: Option<&Path>,
+) -> Value {
     let mut params = json!({"cwd":cwd,"mcpServers":[]});
     match context {
         Briefing::Antigravity if !text.is_empty() => {
@@ -597,8 +604,12 @@ fn session_new(cwd: &Path, context: Briefing, text: &str, rules: Option<&Rules>)
         _ => {}
     }
     if let (Briefing::Claude, Some(rules)) = (context, rules) {
-        params["_meta"]["claudeCode"] =
-            json!({"options":{"settings":{"permissions":rules.claude_permissions()}}});
+        params["_meta"]["claudeCode"]["options"]["settings"] =
+            json!({"permissions":rules.claude_permissions()});
+    }
+    if let (Briefing::Claude, Some(plugin)) = (context, plugin) {
+        params["_meta"]["claudeCode"]["options"]["plugins"] =
+            json!([{"type":"local","path":plugin}]);
     }
     params
 }
@@ -1017,6 +1028,8 @@ struct Connected<'a> {
     cwd: PathBuf,
     text: String,
     rules: Option<Rules>,
+    /// The agent's skills, as a Claude Code plugin.
+    plugin: Option<PathBuf>,
     /// The mode rules are kept in, for an agent that asks before each tool.
     asking: Option<&'static str>,
     on_gateway: bool,
@@ -1674,7 +1687,7 @@ impl NativeChat {
         let own_login = start.account.clone();
         let agent_profile = start.agent_profile_id.clone();
         let (preset, context) = (profile.preset, profile.context);
-        let (cwd, root, config, accounts, text, rules) = tokio::task::spawn_blocking(move || {
+        let (cwd, root, config, accounts, text, rules, plugin) = tokio::task::spawn_blocking(move || {
             let host = crate::db::open_read_only(&db)?;
             let path: String = host
                 .query_row(
@@ -1721,6 +1734,15 @@ impl NativeChat {
             if let Some(folder) = &own_login {
                 crate::default_accounts::choose(&mut accounts, preset, folder);
             }
+            let skills = match (app_home.as_deref(), agent_profile.as_deref()) {
+                // A deleted agent's chats lose its skills with its instructions.
+                (Some(home), Some(id))
+                    if context != Briefing::None && agent_profiles::exists(&host, id)? =>
+                {
+                    agent_skills::for_chat(Path::new(home), id)
+                }
+                _ => agent_skills::ChatSkills::default(),
+            };
             let memory = match (app_home.filter(|_| context != Briefing::None), project) {
                 (None, _) => String::new(),
                 (Some(home), Ok(project)) => {
@@ -1740,12 +1762,25 @@ impl NativeChat {
                 String::new()
             };
             let briefing = agent_profiles::briefing(&host, agent_profile.as_deref())?;
-            let text = [own, briefing.instructions, memory]
+            // Claude loads them itself, from the plugin.
+            let listed = match context {
+                Briefing::Claude => String::new(),
+                _ => skills.instructions(),
+            };
+            let text = [own, briefing.instructions, listed, memory]
                 .into_iter()
                 .filter(|part| !part.is_empty())
                 .collect::<Vec<_>>()
                 .join("\n\n");
-            Ok::<_, anyhow::Error>((cwd, root, config, accounts, text, briefing.rules))
+            Ok::<_, anyhow::Error>((
+                cwd,
+                root,
+                config,
+                accounts,
+                text,
+                briefing.rules,
+                skills.plugin,
+            ))
         })
         .await??;
         let asking = match (&rules, profile.rules) {
@@ -1881,6 +1916,7 @@ impl NativeChat {
             cwd,
             text,
             rules,
+            plugin,
             asking,
             on_gateway,
             silent,
@@ -1907,6 +1943,7 @@ impl NativeChat {
             cwd,
             text,
             rules,
+            plugin,
             asking,
             on_gateway,
             silent,
@@ -1925,7 +1962,8 @@ impl NativeChat {
                     init["agentCapabilities"]["loadSession"] == true,
                     "This agent cannot reopen a conversation"
                 );
-                let mut params = session_new(&cwd, context, &text, rules.as_ref());
+                let mut params =
+                    session_new(&cwd, context, &text, rules.as_ref(), plugin.as_deref());
                 params["sessionId"] = json!(resume.native_id);
                 let keep = start.keep_replay.then_some(&mut replay);
                 let updates = &mut startup_updates;
@@ -1944,7 +1982,7 @@ impl NativeChat {
                 let result = acp
                     .request(
                         "session/new",
-                        session_new(&cwd, context, &text, rules.as_ref()),
+                        session_new(&cwd, context, &text, rules.as_ref(), plugin.as_deref()),
                         // A translator starts the CLI only now.
                         if agent.translator.is_some() {
                             TRANSLATED_START

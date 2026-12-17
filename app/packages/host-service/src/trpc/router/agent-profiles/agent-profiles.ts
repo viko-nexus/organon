@@ -78,6 +78,25 @@ export interface AgentProfile {
 	updatedAt: number;
 }
 
+const slug = z
+	.string()
+	.max(64)
+	.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
+/** The skills an agent has of its own, in `~/.organon/agents/<id>/`. */
+export interface AgentSkills {
+	skills: {
+		slug: string;
+		enabled: boolean;
+		/** `modified`: changed since it was installed. `own`: not installed by Organon. */
+		state: "installed" | "modified" | "needs-repair" | "own";
+		description: string | null;
+		/** What is wrong with its SKILL.md. */
+		problem: string | null;
+	}[];
+	limit: number;
+}
+
 export const agentProfilesRouter = router({
 	list: queryProcedure.query((): { agents: AgentProfile[]; broken: string[] } =>
 		needsRustHost(),
@@ -94,6 +113,33 @@ export const agentProfilesRouter = router({
 	delete: protectedProcedure
 		.input(z.object({ id }))
 		.mutation((): { id: string } => needsRustHost()),
+	listSkills: queryProcedure
+		.input(z.object({ id }))
+		.query((): AgentSkills => needsRustHost()),
+	/** Copies the skill in a folder of this Mac; the one of that name is updated. */
+	installSkill: protectedProcedure
+		.input(
+			z.object({
+				id,
+				path: z.string().min(1),
+				replaceModified: z.boolean().optional(),
+			}),
+		)
+		.mutation((): AgentSkills => needsRustHost()),
+	setSkillEnabled: protectedProcedure
+		.input(z.object({ id, slug, enabled: z.boolean() }))
+		.mutation((): AgentSkills => needsRustHost()),
+	removeSkill: protectedProcedure
+		.input(
+			z.object({
+				id,
+				slug,
+				/** Which one: the list can have a name both on and off. */
+				enabled: z.boolean(),
+				removeModified: z.boolean().optional(),
+			}),
+		)
+		.mutation((): AgentSkills => needsRustHost()),
 	seedDefault: protectedProcedure
 		.input(z.object({ backupModels: backupModelsSchema }))
 		.mutation((): AgentProfile => needsRustHost()),

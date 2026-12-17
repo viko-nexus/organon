@@ -6,6 +6,7 @@
 
 pub(crate) mod agent_configs;
 pub(crate) mod agent_profiles;
+pub(crate) mod agent_skills;
 pub(crate) mod attachments;
 mod config;
 mod contributors;
@@ -313,6 +314,9 @@ pub fn is_mutation(path: &str) -> bool {
             | "agentProfiles.update"
             | "agentProfiles.delete"
             | "agentProfiles.seedDefault"
+            | "agentProfiles.installSkill"
+            | "agentProfiles.setSkillEnabled"
+            | "agentProfiles.removeSkill"
             | "attachments.upload"
             | "attachments.delete"
             | "config.updateConfig"
@@ -700,6 +704,26 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_profiles::delete_agent(ctx, call)),
+        }),
+        "agentProfiles.listSkills" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agent_skills::list(ctx, call)),
+        }),
+        "agentProfiles.installSkill" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agent_skills::install(ctx, call)),
+        }),
+        "agentProfiles.setSkillEnabled" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agent_skills::set_enabled(ctx, call)),
+        }),
+        "agentProfiles.removeSkill" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agent_skills::remove(ctx, call)),
         }),
         "agentProfiles.seedDefault" if with_db => Some(Procedure {
             protected: true,

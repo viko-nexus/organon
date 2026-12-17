@@ -23,7 +23,7 @@ const RULE_MAX: usize = 500;
 const BACKUP_MAX: usize = 8;
 const REF_MAX: usize = 200;
 
-fn is_id(id: &str) -> bool {
+pub(super) fn is_id(id: &str) -> bool {
     (1..=64).contains(&id.len())
         && id
             .bytes()
@@ -314,6 +314,11 @@ pub(super) fn list_all(conn: &Connection) -> rusqlite::Result<Value> {
     Ok(json!({ "agents": agents, "broken": broken }))
 }
 
+/// The default agent is there before its row is.
+pub(crate) fn exists(conn: &Connection, id: &str) -> rusqlite::Result<bool> {
+    Ok(id == DEFAULT_ID || read(conn, id)? != Read::Missing)
+}
+
 /// The backup models a chat moves along: its agent's own, and then `true`, else the default
 /// agent's. None when there are none, or its agent is gone.
 pub(crate) fn backup_order(
@@ -399,8 +404,6 @@ fn delete(conn: &Connection, id: &str) -> rusqlite::Result<Outcome> {
             "The default agent cannot be deleted".into(),
         ));
     }
-    // shortcut: only the row goes; once skills live in ~/.organon/agents/<id> (phase 19 step 9),
-    // delete removes that folder too.
     match conn.execute("delete from agent_profiles where agent_id = ?1", [id])? {
         0 => Ok(Outcome::Refused("NOT_FOUND", format!("No agent {id}"))),
         _ => Ok(Outcome::Value(json!({ "id": id }))),
@@ -426,7 +429,7 @@ fn seed_default(conn: &Connection, backups: Value, now: i64) -> rusqlite::Result
     }
 }
 
-fn answer(outcome: Option<Outcome>, path: &str) -> Answer {
+pub(super) fn answer(outcome: Option<Outcome>, path: &str) -> Answer {
     match outcome {
         None => Answer::Original,
         Some(Outcome::Value(v)) => Answer::Value(Output::json(v)),
@@ -441,7 +444,7 @@ fn input(call: &Call) -> Option<Map<String, Value>> {
     super::input::object(call)
 }
 
-fn id_of(input: &Map<String, Value>) -> Option<String> {
+pub(super) fn id_of(input: &Map<String, Value>) -> Option<String> {
     input
         .get("id")?
         .as_str()
@@ -508,7 +511,12 @@ pub async fn delete_agent(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = input(&call).as_ref().and_then(id_of) else {
         return Answer::Original;
     };
-    answer(write_db(&ctx, move |tx| delete(tx, &id)).await, &call.path)
+    let agent = id.clone();
+    let outcome = write_db(&ctx, move |tx| delete(tx, &agent)).await;
+    if matches!(outcome, Some(Outcome::Value(_))) {
+        super::agent_skills::forget(&ctx, id).await;
+    }
+    answer(outcome, &call.path)
 }
 
 pub async fn seed(ctx: Ctx, call: Call) -> Answer {
