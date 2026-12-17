@@ -2058,7 +2058,7 @@ Merged in [#180](https://github.com/viko-nexus/organon/pull/180).
 
 ### 6-1: reads that need no state of the original
 
-Merged in [#385](https://github.com/viko-nexus/organon/pull/385).
+Merged in [#385](https://github.com/viko-nexus/organon/pull/385), installed 2026-12-18 02:10 WITA.
 
 - **Ported:**
   - `git.getPullRequest` and `git.getCheckJobLogs`
@@ -2090,7 +2090,7 @@ Merged in [#385](https://github.com/viko-nexus/organon/pull/385).
 
 ### 6-2: link previews
 
-Built in [#386](https://github.com/viko-nexus/organon/pull/386).
+Merged in [#386](https://github.com/viko-nexus/organon/pull/386).
 
 - **Ported:** `linkPreview.get`
   ([link_preview.rs](../../app-rs/crates/host/src/procedures/link_preview.rs),
@@ -2123,3 +2123,28 @@ Built in [#386](https://github.com/viko-nexus/organon/pull/386).
   14 addresses that must be refused: 14 of 14 against both hosts. Once, not kept as a case because
   pages change: 32 calls for 16 live links, 32 of 32. Tests: 353 in the crate's library, 48 in
   `front_door`.
+
+### 6-4a: git status
+
+Built in [#387](https://github.com/viko-nexus/organon/pull/387).
+
+- **Ported:** `git.getStatus` and `git.getDiffStatsByWorkspaces`
+  ([git_status.rs](../../app-rs/crates/host/src/procedures/git_status.rs)): the branch and its base,
+  the files changed against the base, staged and unstaged, line counts of untracked files, renames
+  among them, and the ignored folders.
+- **No cache yet.** The original keeps the last answer and patches it from its git watcher. Rust
+  walks the worktree each time until the watcher moves (6-4b). Who asks while a walk runs shares the
+  next one, and at most four walks run at once, as in the original. A walk takes 0.1 to 0.5 seconds
+  on eight real worktrees of this Mac, the same as the original's full walk.
+- **The base branch** is fetched in the background at most every five minutes, as before. When it
+  moved, the bridge's new `gitChanged` marks the status of every workspace that compared with it and
+  sends `git:changed`.
+- **Goes to the original:** input its schema refuses, a workspace that has no readable git folder,
+  and a failing `git status`.
+- **From the review** (one round): git that hangs is stopped after 15 seconds, as the worker pool
+  does, so it cannot hold a place for good; a workspace the user opens no longer waits behind the
+  sidebar's background reads.
+- **Results:** [wave6-4a.calls.jsonl](../../app-rs/cases/wave6-4a.calls.jsonl), 26 calls on
+  repositories with every kind of change: 26 of 26 against both hosts, 18 in Rust. Waves 1c, 1c2 and
+  1c3, which share its helpers: 81 of 81. Read once against both hosts on eight real worktrees, with
+  and without a base: all 16 answers the same.

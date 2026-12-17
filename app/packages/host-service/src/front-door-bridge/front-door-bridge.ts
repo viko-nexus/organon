@@ -112,6 +112,8 @@ const messageSchema = z.discriminatedUnion("kind", [
 		change: z.enum(["created", "updated"]),
 	}),
 	z.object({ kind: z.literal("gitStatus"), workspaceId: id }),
+	/** The same, for a change the git watcher does not see: clients are told too. */
+	z.object({ kind: z.literal("gitChanged"), workspaceId: id }),
 	z.object({ kind: z.literal("cancelNaming"), workspaceId: id }),
 	z.object({ kind: z.literal("branchChosen"), workspaceId: id }),
 	/** What `updateLocalWorkspace` runs for a name the user typed: naming stops for good. */
@@ -199,6 +201,11 @@ export async function applyBridgeMessages(
 			}
 			case "gitStatus":
 				gitStatusStore.recordChange(message.workspaceId, undefined);
+				applied++;
+				break;
+			case "gitChanged":
+				gitStatusStore.recordChange(message.workspaceId, undefined);
+				ctx.eventBus.broadcastGitChanged(message.workspaceId);
 				applied++;
 				break;
 			case "cancelNaming":

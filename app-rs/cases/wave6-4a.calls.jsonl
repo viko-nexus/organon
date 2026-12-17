@@ -1,0 +1,26 @@
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-status"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-status", "baseBranch": "main"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-status", "baseBranch": "changes", "priority": "background"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-status", "baseBranch": ""}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-status", "baseBranch": "no-such", "priority": "foreground"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-conflict"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-conflict", "baseBranch": "other"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-unborn"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-detached"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-tracking"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-refs"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-search"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-backslash"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-gone"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "no-such"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-status", "priority": "soon"}}}
+{"path": "git.getStatus", "input": {"json": {"workspaceId": "gitfix-status", "baseBranch": 3}}}
+{"path": "git.getStatus", "input": {"json": {}}}
+{"path": "git.getDiffStatsByWorkspaces", "input": {"json": {"workspaceIds": ["gitfix-status"]}}}
+{"path": "git.getDiffStatsByWorkspaces", "input": {"json": {"workspaceIds": ["gitfix-conflict"]}}}
+{"path": "git.getDiffStatsByWorkspaces", "input": {"json": {"workspaceIds": ["gitfix-gone", "no-such", "gitfix-unborn"]}}}
+{"path": "git.getDiffStatsByWorkspaces", "input": {"json": {"workspaceIds": []}}}
+{"path": "git.getDiffStatsByWorkspaces", "input": {"json": {"workspaceIds": ["gitfix-tracking", "no-such"]}}}
+{"path": "git.getDiffStatsByWorkspaces", "input": {"json": {"workspaceIds": ["x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x", "x"]}}}
+{"path": "git.getDiffStatsByWorkspaces", "input": {"json": {"workspaceIds": [1]}}}
+{"path":"git.getStatus","input":{"json":{"workspaceId":"gitfix-status"}},"auth":false}

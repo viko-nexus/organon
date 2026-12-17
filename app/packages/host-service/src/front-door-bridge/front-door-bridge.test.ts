@@ -328,6 +328,15 @@ describe("applyBridgeMessages", () => {
 			);
 			await read();
 			expect(fullReads).toBe(2);
+			const told = recordingBus();
+			await applyBridgeMessages({ db: createTestDb(), eventBus: told.bus }, [
+				{ kind: "gitChanged", workspaceId },
+			]);
+			await read();
+			expect(fullReads).toBe(3);
+			expect(told.sent).toEqual([
+				{ method: "broadcastGitChanged", payload: workspaceId },
+			]);
 		} finally {
 			gitStatusStore.drop(workspaceId);
 		}

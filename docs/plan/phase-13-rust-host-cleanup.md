@@ -167,10 +167,18 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   - [x] 6-2: `linkPreview.get`, the hover card of a link in a chat, 2026-12-18 ([#386](https://github.com/viko-nexus/organon/pull/386),
     [results](../app-rs/host-port-plan.md#6-2-link-previews)).
   - [ ] 6-3: `usage` (account quota, history and switching), the largest part that stands alone.
-  - [ ] 6-4: the terminal layer, the port scanner, the git watcher, the pull request runtime and
-    the event bus, with `terminalAgents`, `agents`, `panes`, `notifications`, `project.remove` and
-    workspace create and destroy. They depend on each other and move together, with an E2E on
-    long-running terminals.
+  - [ ] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
+    after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
+    terminal daemon's state (97), git status (51), hooks (50) and pull requests (43).
+    - [x] 6-4a: `git.getStatus` and `git.getDiffStatsByWorkspaces`, 2026-12-18 ([#387](https://github.com/viko-nexus/organon/pull/387),
+      [results](../app-rs/host-port-plan.md#6-4a-git-status)).
+    - [ ] 6-4b: the git watcher with the status cache, which frees `git:changed` from Node.
+    - [ ] 6-4c: the pull request runtime (`getByWorkspaces`, `refreshByWorkspaces`), which follows
+      the git watcher.
+    - [ ] 6-4d: the terminal layer: the pty daemon's client and supervisor, the sessions and their
+      WebSocket, the port scanner, the terminal agent store and `notifications.hook`. They share
+      state in memory, so they move in one switch, with an E2E on long-running terminals.
+    - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
 
 ## Risks
 
