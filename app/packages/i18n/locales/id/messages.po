@@ -611,6 +611,9 @@ msgstr "{duration, plural, one {Berpikir # detik} other {Berpikir # detik}}"
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {# editan belum disimpan}}"
 
+msgid "{enabled} of {total} on"
+msgstr "{enabled} dari {total} aktif"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} di workspace ini sudah diterbitkan sebagai halaman di organisasi lain. Pindahkan berkasnya atau terbitkan dengan id halaman tersebut."
@@ -1131,6 +1134,9 @@ msgstr "Profil terpisah yang ditagih per token. Kunci tetap berada di CLI {0}."
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Profil terpisah yang berbagi skill, plugin, server MCP, dan pengaturan Anda."
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "Skill adalah folder yang berisi file SKILL.md. Menambahkan skill dengan nama yang sama akan memperbaruinya."
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "Mac yang sedang tidur tidak bisa dijangkau. Layar tetap boleh mati, dan saat memakai baterai Mac tidur seperti biasa."
 
@@ -1293,6 +1299,9 @@ msgstr "Tambah file, aplikasi, dan lainnya"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Tambah file, aplikasi, dan lainnya (@)"
+
+msgid "Add from folder…"
+msgstr "Tambah dari folder…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Tambahkan Gmail, Yahoo, atau email domain Anda sendiri. Organon memeriksa email baru di latar belakang tanpa membuka halaman web."
@@ -2504,6 +2513,9 @@ msgstr "Ubah lokasi worktree"
 msgid "Change your privacy-related settings"
 msgstr "Mengubah setelan terkait privasi"
 
+msgid "Changed by hand"
+msgstr "Diubah manual"
+
 msgid "Changes"
 msgstr "Perubahan"
 
@@ -2651,6 +2663,9 @@ msgstr "Pilih proyek untuk mencari issue-nya"
 
 msgid "Choose a project to search its pull requests"
 msgstr "Pilih proyek untuk mencari pull request-nya"
+
+msgid "Choose a skill folder"
+msgstr "Pilih folder skill"
 
 msgid "Choose agent"
 msgstr "Pilih agen"
@@ -4959,6 +4974,9 @@ msgstr "Aktifkan akses jarak jauh dan biarkan komputer ini tetap aktif dengan Or
 msgid "Enable skill"
 msgstr "Aktifkan skill"
 
+msgid "Enabled"
+msgstr "Aktif"
+
 msgid "Ensure no regression"
 msgstr "Pastikan tidak ada regresi"
 
@@ -5619,6 +5637,9 @@ msgstr "File & Editor"
 
 msgid "Files changed"
 msgstr "File yang berubah"
+
+msgid "Files missing"
+msgstr "File hilang"
 
 msgid "Filter"
 msgstr "Filter"
@@ -6727,11 +6748,20 @@ msgstr "Mungkin sudah dihapus, atau milik organisasi lain."
 msgid "It must join again and pass its checks to merge."
 msgstr "Agar bisa di-merge, ia harus masuk lagi dan lolos pemeriksaannya."
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "Skill ini diubah manual atau tidak dipasang oleh Organon. File-nya dihapus dan tidak bisa dikembalikan."
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "Skill ini diubah manual. Perubahan itu akan hilang."
+
 msgid "Italic"
 msgstr "Miring"
 
 msgid "Its connected accounts were disconnected."
 msgstr "Akun yang terhubung telah diputuskan."
+
+msgid "Its files are deleted from this agent."
+msgstr "File-nya dihapus dari agen ini."
 
 msgid "Its own branch and copy of the files"
 msgstr "Branch dan salinan file tersendiri"
@@ -6739,8 +6769,8 @@ msgstr "Branch dan salinan file tersendiri"
 msgid "Its plugins appear when the sync finishes."
 msgstr "Plugin-pluginnya muncul setelah sinkronisasi selesai."
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "Pengaturannya dihapus. Chat yang sudah dijalankannya tetap ada."
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "Pengaturan dan skill-nya dihapus, kecuali skill yang diubah manual atau tidak dipasang oleh Organon. Chat yang sudah dijalankannya tetap ada."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Workspace dan terminalnya tidak tersedia sampai layanan ini dimulai ulang. Pakai menu tray Organon > Host Service > Restart."
@@ -8407,6 +8437,9 @@ msgstr "Tidak ada pintasan yang cocok dengan \"{searchQuery}\""
 msgid "No sites are signed in"
 msgstr "Tidak ada situs yang sedang masuk"
 
+msgid "No skill is on."
+msgstr "Tidak ada skill yang aktif."
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Tidak ada key SSH yang diterima server ini. Organon tidak pernah meminta password; tambahkan key Anda ke ssh-agent atau ~/.ssh/config."
 
@@ -8532,6 +8565,9 @@ msgstr "Tidak termasuk"
 
 msgid "Not installed"
 msgstr "Belum terpasang"
+
+msgid "Not installed by Organon"
+msgstr "Tidak dipasang oleh Organon"
 
 msgid "Not loaded"
 msgstr "Belum dimuat"
@@ -10459,6 +10495,14 @@ msgstr "Hapus repositori"
 msgid "Remove script"
 msgstr "Hapus skrip"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "Hapus skill {0}"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "Hapus skill {0}?"
+
 msgid "Remove team member?"
 msgstr "Hapus anggota tim?"
 
@@ -10586,6 +10630,9 @@ msgstr "Ganti Semua"
 
 msgid "Replace custom audio"
 msgstr "Ganti audio kustom"
+
+msgid "Replace the skill this agent has?"
+msgstr "Ganti skill yang dimiliki agen ini?"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Ganti pengaturan peluncuran agen ini dengan konfigurasi bawaan yang berlaku sekarang."
@@ -12042,6 +12089,12 @@ msgstr "Skill"
 msgid "Skills"
 msgstr "Skill"
 
+msgid "Skills could not be loaded."
+msgstr "Skill tidak dapat dimuat."
+
+msgid "Skills of {agentName}"
+msgstr "Skill {agentName}"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Skill hadir bersama plugin Organon dan selalu diperbarui otomatis di setiap agen yang Anda pakai. Klik salah satu untuk melihat pratinjaunya."
 
@@ -13123,6 +13176,12 @@ msgstr "Agen ini tidak dapat mencabangkan percakapan"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "Agen ini tidak bisa berjalan di workspace cloud"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "Agen ini sudah punya {limit} skill, jumlah maksimalnya. Hapus satu untuk menambah yang lain."
+
+msgid "This agent has no skills yet."
+msgstr "Agen ini belum punya skill."
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Agen ini sudah tidak ada di perangkat yang dipilih (agennya mungkin telah direset). Run akan gagal sampai Anda memilih yang baru."
@@ -14418,6 +14477,9 @@ msgstr "Yang menjadi acuannya sudah tidak ada di halaman, jadi tidak punya penan
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Yang disampaikan ke agen ini di awal setiap chat. Perubahan berlaku saat chat berikutnya dimulai. OpenCode dan Pi tidak membacanya."
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "Yang dibaca agen ini saat ada tugas yang cocok. Untuk saat ini hanya chat Claude dan 9Router yang memakai skill. Perubahan berlaku saat chat berikutnya dimulai."
 
 msgid "What would you like to know?"
 msgstr "Apa yang ingin Anda ketahui?"

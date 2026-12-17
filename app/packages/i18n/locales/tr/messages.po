@@ -611,6 +611,9 @@ msgstr "{duration, plural, one {# saniye düşündü} other {# saniye düşünd�
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# kaydedilmemiş düzenleme} other {# kaydedilmemiş düzenleme}}"
 
+msgid "{enabled} of {total} on"
+msgstr "{enabled}/{total} açık"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "Bu çalışma alanındaki {entryPath} başka bir organizasyonda zaten sayfa olarak yayımlanmış. Dosyayı taşı ya da o sayfanın kimliğiyle yayımla."
@@ -1131,6 +1134,9 @@ msgstr "Token başına faturalandırılan ayrı bir profil. Anahtar {0} CLI içi
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Becerilerinizi, eklentilerinizi, MCP sunucularınızı ve ayarlarınızı paylaşan ayrı bir profil."
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "Beceri, içinde SKILL.md dosyası olan bir klasördür. Aynı adla bir beceri eklemek onu günceller."
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "Uykudaki bir Mac'e ulaşılamaz. Ekran yine de kapanabilir ve pil ile çalışırken Mac her zamanki gibi uyur."
 
@@ -1293,6 +1299,9 @@ msgstr "Dosya, uygulama ve daha fazlasını ekleyin"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Dosya, uygulama ve daha fazlasını ekleyin (@)"
+
+msgid "Add from folder…"
+msgstr "Klasörden ekle…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Gmail, Yahoo veya kendi alan adınızdaki e-postayı ekleyin. Organon, bir web sayfasını açık tutmadan yeni postaları arka planda denetler."
@@ -2504,6 +2513,9 @@ msgstr "Worktree konumunu değiştir"
 msgid "Change your privacy-related settings"
 msgstr "Gizlilikle ilgili ayarlarınızı değiştirme"
 
+msgid "Changed by hand"
+msgstr "Elle değiştirildi"
+
 msgid "Changes"
 msgstr "Değişiklikler"
 
@@ -2651,6 +2663,9 @@ msgstr "Issue'larında aramak için bir proje seçin"
 
 msgid "Choose a project to search its pull requests"
 msgstr "Pull request'lerinde aramak için bir proje seçin"
+
+msgid "Choose a skill folder"
+msgstr "Beceri klasörü seçin"
 
 msgid "Choose agent"
 msgstr "Ajan seçin"
@@ -4959,6 +4974,9 @@ msgstr "Uzaktan erişimi etkinleştirin ve Organon çalışırken bu bilgisayar�
 msgid "Enable skill"
 msgstr "Beceriyi etkinleştir"
 
+msgid "Enabled"
+msgstr "Etkin"
+
 msgid "Ensure no regression"
 msgstr "Regresyon olmadığından emin ol"
 
@@ -5619,6 +5637,9 @@ msgstr "Dosyalar ve Düzenleyici"
 
 msgid "Files changed"
 msgstr "Değişen dosyalar"
+
+msgid "Files missing"
+msgstr "Dosyalar eksik"
 
 msgid "Filter"
 msgstr "Filtre"
@@ -6727,11 +6748,20 @@ msgstr "Silinmiş olabilir veya başka bir kuruluşa ait olabilir."
 msgid "It must join again and pass its checks to merge."
 msgstr "Birleştirilmesi için yeniden katılması ve kontrollerini geçmesi gerekir."
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "Elle değiştirilmiş veya Organon tarafından yüklenmemiş. Dosyaları silinir ve geri getirilemez."
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "Elle değiştirilmiş. Bu değişiklikler kaybolur."
+
 msgid "Italic"
 msgstr "İtalik"
 
 msgid "Its connected accounts were disconnected."
 msgstr "Bağlı hesapların bağlantısı kesildi."
+
+msgid "Its files are deleted from this agent."
+msgstr "Dosyaları bu ajandan silinir."
 
 msgid "Its own branch and copy of the files"
 msgstr "Kendi dalı ve dosyaların kendi kopyası"
@@ -6739,8 +6769,8 @@ msgstr "Kendi dalı ve dosyaların kendi kopyası"
 msgid "Its plugins appear when the sync finishes."
 msgstr "Eklentileri eşitleme bitince görünür."
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "Ayarları kaldırılır. Daha önce yürüttüğü sohbetler kalır."
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "Ayarları ve becerileri kaldırılır; elle değiştirilen veya Organon tarafından yüklenmeyen beceriler hariç. Daha önce yürüttüğü sohbetler kalır."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Yeniden başlayana kadar çalışma alanları ve terminalleri kullanılamaz. Organon tepsi menüsünde Host hizmeti > Yeniden başlat yolunu kullanın."
@@ -8407,6 +8437,9 @@ msgstr "\"{searchQuery}\" ile eşleşen kısayol bulunamadı"
 msgid "No sites are signed in"
 msgstr "Oturum açılmış site yok"
 
+msgid "No skill is on."
+msgstr "Açık beceri yok."
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Bu sunucunun kabul ettiği bir SSH anahtarı yok. Organon asla parola sormaz; anahtarınızı ssh-agent'a veya ~/.ssh/config dosyasına ekleyin."
 
@@ -8532,6 +8565,9 @@ msgstr "Dahil değil"
 
 msgid "Not installed"
 msgstr "Yüklü değil"
+
+msgid "Not installed by Organon"
+msgstr "Organon tarafından yüklenmedi"
 
 msgid "Not loaded"
 msgstr "Yüklenmedi"
@@ -10459,6 +10495,14 @@ msgstr "Depoyu kaldır"
 msgid "Remove script"
 msgstr "Betiği kaldır"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "{0} becerisini kaldır"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "{0} becerisi kaldırılsın mı?"
+
 msgid "Remove team member?"
 msgstr "Takım üyesi kaldırılsın mı?"
 
@@ -10586,6 +10630,9 @@ msgstr "Tümünü değiştir"
 
 msgid "Replace custom audio"
 msgstr "Özel sesi değiştir"
+
+msgid "Replace the skill this agent has?"
+msgstr "Bu ajanın becerisi değiştirilsin mi?"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Bu ajanın başlatma ayarlarını, birlikte gelen güncel yapılandırmayla değiştirin."
@@ -12042,6 +12089,12 @@ msgstr "Beceri"
 msgid "Skills"
 msgstr "Beceriler"
 
+msgid "Skills could not be loaded."
+msgstr "Beceriler yüklenemedi."
+
+msgid "Skills of {agentName}"
+msgstr "{agentName} becerileri"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Beceriler Organon eklentisiyle gelir ve kullandığınız her ajanda otomatik olarak güncel tutulur. Önizlemek için birine tıklayın."
 
@@ -13123,6 +13176,12 @@ msgstr "Bu aracı bir konuşmayı çatallayamaz"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "Bu ajan bir bulut çalışma alanında çalışamaz"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "Bu ajan, sahip olabileceği {limit} beceriye ulaştı. Başka bir tane eklemek için birini kaldırın."
+
+msgid "This agent has no skills yet."
+msgstr "Bu ajanın henüz becerisi yok."
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Bu ajan seçili cihazda artık yok (ajanları sıfırlanmış olabilir). Yeni bir tane seçene kadar çalıştırmalar başarısız olacak."
@@ -14418,6 +14477,9 @@ msgstr "Yazıldıkları öğe artık sayfada olmadığı için işaretleri yok."
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Her sohbetin başında bu ajana söylenenler. Değişiklik, bir sohbetin sonraki başlatılışında geçerli olur. OpenCode ve Pi bunu okumaz."
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "Bir görev uyduğunda bu ajanın başvurduğu bilgiler. Şimdilik becerileri yalnızca Claude ve 9Router sohbetleri kullanır. Değişiklik, bir sohbetin sonraki başlatılışında geçerli olur."
 
 msgid "What would you like to know?"
 msgstr "Ne öğrenmek istersiniz?"

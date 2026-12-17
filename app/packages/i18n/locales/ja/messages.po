@@ -611,6 +611,9 @@ msgstr "{duration, plural, one {#秒間思考しました} other {#秒間思考�
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {未保存の編集 # 件}}"
 
+msgid "{enabled} of {total} on"
+msgstr "{total}件中{enabled}件がオン"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "このワークスペースの {entryPath} は、別の組織のページとしてすでに公開されています。ファイルを移動するか、そのページの ID を指定して公開してください。"
@@ -1131,6 +1134,9 @@ msgstr "トークン単位で課金される別プロファイルです。キー
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "スキル、プラグイン、MCPサーバー、設定を共有する別プロファイルです。"
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "スキルは SKILL.md ファイルを含むフォルダです。同じ名前のスキルを追加すると更新されます。"
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "スリープ中の Mac には接続できません。ディスプレイはオフになってもかまいません。バッテリー駆動中は通常どおりスリープします。"
 
@@ -1293,6 +1299,9 @@ msgstr "ファイルやアプリなどを追加"
 
 msgid "Add files, apps, and more (@)"
 msgstr "ファイルやアプリなどを追加(@)"
+
+msgid "Add from folder…"
+msgstr "フォルダから追加…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Gmail、Yahoo、独自ドメインのメールを追加できます。Organon はウェブページを開いたままにせず、バックグラウンドで新着メールを確認します。"
@@ -2504,6 +2513,9 @@ msgstr "ワークツリーの場所を変更"
 msgid "Change your privacy-related settings"
 msgstr "プライバシー関連の設定の変更"
 
+msgid "Changed by hand"
+msgstr "手動で変更済み"
+
 msgid "Changes"
 msgstr "変更"
 
@@ -2651,6 +2663,9 @@ msgstr "プロジェクトを選ぶと、そのIssueを検索できます"
 
 msgid "Choose a project to search its pull requests"
 msgstr "プロジェクトを選ぶと、そのプルリクエストを検索できます"
+
+msgid "Choose a skill folder"
+msgstr "スキルのフォルダを選択"
 
 msgid "Choose agent"
 msgstr "エージェントを選択"
@@ -4959,6 +4974,9 @@ msgstr "リモートアクセスを有効にし、Organonを起動したまま�
 msgid "Enable skill"
 msgstr "スキルを有効にする"
 
+msgid "Enabled"
+msgstr "有効"
+
 msgid "Ensure no regression"
 msgstr "デグレがないことを確認して"
 
@@ -5619,6 +5637,9 @@ msgstr "ファイルとエディター"
 
 msgid "Files changed"
 msgstr "変更されたファイル"
+
+msgid "Files missing"
+msgstr "ファイル不足"
 
 msgid "Filter"
 msgstr "フィルター"
@@ -6727,11 +6748,20 @@ msgstr "削除されたか、別の組織に属している可能性がありま
 msgid "It must join again and pass its checks to merge."
 msgstr "マージするには、もう一度キューに入れてチェックに合格する必要があります。"
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "手動で変更されたか、Organon がインストールしたものではありません。ファイルは削除され、元に戻せません。"
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "手動で変更されています。その変更は失われます。"
+
 msgid "Italic"
 msgstr "斜体"
 
 msgid "Its connected accounts were disconnected."
 msgstr "接続済みのアカウントは切断されました。"
+
+msgid "Its files are deleted from this agent."
+msgstr "ファイルがこのエージェントから削除されます。"
 
 msgid "Its own branch and copy of the files"
 msgstr "独自のブランチとファイルのコピー"
@@ -6739,8 +6769,8 @@ msgstr "独自のブランチとファイルのコピー"
 msgid "Its plugins appear when the sync finishes."
 msgstr "同期が完了するとプラグインが表示されます。"
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "設定が削除されます。これまでのチャットはそのまま残ります。"
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "設定とスキルが削除されます。ただし、手動で変更したスキルと Organon がインストールしていないスキルは残ります。これまでのチャットはそのまま残ります。"
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "再起動するまで、そのワークスペースとターミナルは利用できません。Organonのトレイメニューから「ホストサービス」>「再起動」を実行してください。"
@@ -8407,6 +8437,9 @@ msgstr "「{searchQuery}」に一致するショートカットがありませ�
 msgid "No sites are signed in"
 msgstr "サインイン中のサイトはありません"
 
+msgid "No skill is on."
+msgstr "オンのスキルはありません。"
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "このサーバーが受け付ける SSH 鍵がありません。Organon はパスワードを求めません。鍵を ssh-agent か ~/.ssh/config に追加してください。"
 
@@ -8532,6 +8565,9 @@ msgstr "含まれない"
 
 msgid "Not installed"
 msgstr "未インストール"
+
+msgid "Not installed by Organon"
+msgstr "Organon 以外でインストール"
 
 msgid "Not loaded"
 msgstr "未読み込み"
@@ -10459,6 +10495,14 @@ msgstr "リポジトリを削除"
 msgid "Remove script"
 msgstr "スクリプトを削除"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "スキル{0}を削除"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "スキル{0}を削除しますか?"
+
 msgid "Remove team member?"
 msgstr "チームメンバーを削除しますか?"
 
@@ -10586,6 +10630,9 @@ msgstr "すべて置き換える"
 
 msgid "Replace custom audio"
 msgstr "カスタム音声を置き換え"
+
+msgid "Replace the skill this agent has?"
+msgstr "このエージェントのスキルを置き換えますか?"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "このエージェントの起動設定を現在のバンドル構成に置き換えます。"
@@ -12042,6 +12089,12 @@ msgstr "スキル"
 msgid "Skills"
 msgstr "スキル"
 
+msgid "Skills could not be loaded."
+msgstr "スキルを読み込めませんでした。"
+
+msgid "Skills of {agentName}"
+msgstr "{agentName}のスキル"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "スキルはOrganonプラグインに同梱され、使用するすべてのエージェントで自動的に最新の状態に保たれます。クリックしてプレビューできます。"
 
@@ -13123,6 +13176,12 @@ msgstr "このエージェントは会話を分岐できません"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "このエージェントはクラウドワークスペースで実行できません"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "このエージェントのスキルは上限の{limit}件に達しています。追加するには1件削除してください。"
+
+msgid "This agent has no skills yet."
+msgstr "このエージェントにはまだスキルがありません。"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "選択したデバイスにこのエージェントは存在しません(エージェントがリセットされた可能性があります)。新しいエージェントを選ぶまで実行は失敗します。"
@@ -14418,6 +14477,9 @@ msgstr "これらが書かれた対象はページ上に存在しないため、
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "各チャットの開始時にこのエージェントへ伝える内容です。変更は次にチャットを開始したときから適用されます。OpenCode と Pi は読み込みません。"
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "タスクに合うときにこのエージェントが参照する内容です。現在スキルを使うのは Claude と 9Router のチャットだけです。変更は次にチャットを開始したときから適用されます。"
 
 msgid "What would you like to know?"
 msgstr "何を知りたいですか?"

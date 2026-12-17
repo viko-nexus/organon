@@ -611,6 +611,9 @@ msgstr "{duration, plural, one {#초 동안 생각함} other {#초 동안 생각
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {저장되지 않은 편집 #개}}"
 
+msgid "{enabled} of {total} on"
+msgstr "{total}개 중 {enabled}개 켜짐"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "이 워크스페이스의 {entryPath}는 다른 조직에서 이미 페이지로 게시되었습니다. 파일을 옮기거나 해당 페이지 ID로 게시하세요."
@@ -1131,6 +1134,9 @@ msgstr "토큰 단위로 과금되는 별도 프로필입니다. 키는 {0} CLI 
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "스킬, 플러그인, MCP 서버, 설정을 공유하는 별도 프로필입니다."
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "스킬은 SKILL.md 파일이 있는 폴더입니다. 같은 이름의 스킬을 추가하면 업데이트됩니다."
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "잠자기 상태의 Mac에는 연결할 수 없습니다. 디스플레이는 꺼져도 되며, 배터리 사용 중에는 평소처럼 잠자기 상태가 됩니다."
 
@@ -1293,6 +1299,9 @@ msgstr "파일, 앱 등 추가"
 
 msgid "Add files, apps, and more (@)"
 msgstr "파일, 앱 등 추가 (@)"
+
+msgid "Add from folder…"
+msgstr "폴더에서 추가…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Gmail, Yahoo 또는 자체 도메인 이메일을 추가하세요. Organon은 웹 페이지를 열어 두지 않고 백그라운드에서 새 메일을 확인합니다."
@@ -2504,6 +2513,9 @@ msgstr "worktree 위치 변경"
 msgid "Change your privacy-related settings"
 msgstr "개인정보 보호 관련 설정 변경"
 
+msgid "Changed by hand"
+msgstr "직접 수정됨"
+
 msgid "Changes"
 msgstr "변경"
 
@@ -2651,6 +2663,9 @@ msgstr "프로젝트를 선택하면 해당 이슈를 검색할 수 있습니다
 
 msgid "Choose a project to search its pull requests"
 msgstr "프로젝트를 선택하면 해당 풀 리퀘스트를 검색할 수 있습니다"
+
+msgid "Choose a skill folder"
+msgstr "스킬 폴더 선택"
 
 msgid "Choose agent"
 msgstr "에이전트 선택"
@@ -4959,6 +4974,9 @@ msgstr "원격 액세스를 활성화하고 Organon가 실행된 상태로 이 �
 msgid "Enable skill"
 msgstr "스킬 활성화"
 
+msgid "Enabled"
+msgstr "활성화됨"
+
 msgid "Ensure no regression"
 msgstr "회귀가 없는지 확인해 주세요"
 
@@ -5619,6 +5637,9 @@ msgstr "파일 및 편집기"
 
 msgid "Files changed"
 msgstr "변경된 파일"
+
+msgid "Files missing"
+msgstr "파일 누락"
 
 msgid "Filter"
 msgstr "필터"
@@ -6727,11 +6748,20 @@ msgstr "삭제되었거나 다른 조직에 속한 페이지일 수 있습니다
 msgid "It must join again and pass its checks to merge."
 msgstr "머지하려면 다시 대기열에 넣고 체크를 통과해야 합니다."
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "직접 수정되었거나 Organon이 설치하지 않은 스킬입니다. 파일이 삭제되며 되돌릴 수 없습니다."
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "직접 수정된 스킬입니다. 수정한 내용이 사라집니다."
+
 msgid "Italic"
 msgstr "기울임꼴"
 
 msgid "Its connected accounts were disconnected."
 msgstr "연결된 계정의 연결이 해제되었습니다."
+
+msgid "Its files are deleted from this agent."
+msgstr "이 에이전트에서 파일이 삭제됩니다."
 
 msgid "Its own branch and copy of the files"
 msgstr "독립된 브랜치와 파일 사본"
@@ -6739,8 +6769,8 @@ msgstr "독립된 브랜치와 파일 사본"
 msgid "Its plugins appear when the sync finishes."
 msgstr "동기화가 끝나면 플러그인이 표시됩니다."
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "설정이 삭제됩니다. 이미 진행한 채팅은 그대로 남습니다."
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "설정과 스킬이 삭제됩니다. 단, 직접 수정했거나 Organon이 설치하지 않은 스킬은 남습니다. 이미 진행한 채팅은 그대로 남습니다."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "다시 시작할 때까지 해당 워크스페이스와 터미널을 사용할 수 없습니다. Organon 트레이 메뉴 > 호스트 서비스 > 다시 시작을 사용하세요."
@@ -8407,6 +8437,9 @@ msgstr "\"{searchQuery}\"과(와) 일치하는 단축키가 없습니다"
 msgid "No sites are signed in"
 msgstr "로그인한 사이트가 없습니다"
 
+msgid "No skill is on."
+msgstr "켜진 스킬이 없습니다."
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "이 서버가 받는 SSH 키가 없습니다. Organon은 비밀번호를 묻지 않습니다. 키를 ssh-agent 또는 ~/.ssh/config에 추가하세요."
 
@@ -8532,6 +8565,9 @@ msgstr "미포함"
 
 msgid "Not installed"
 msgstr "설치되지 않음"
+
+msgid "Not installed by Organon"
+msgstr "Organon이 설치하지 않음"
 
 msgid "Not loaded"
 msgstr "로드 안 됨"
@@ -10459,6 +10495,14 @@ msgstr "리포지토리 제거"
 msgid "Remove script"
 msgstr "스크립트 제거"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "{0} 스킬 제거"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "{0} 스킬을 제거할까요?"
+
 msgid "Remove team member?"
 msgstr "팀 멤버를 제거할까요?"
 
@@ -10586,6 +10630,9 @@ msgstr "모두 바꾸기"
 
 msgid "Replace custom audio"
 msgstr "사용자 지정 오디오 교체"
+
+msgid "Replace the skill this agent has?"
+msgstr "이 에이전트의 스킬을 교체할까요?"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "이 에이전트의 실행 설정을 현재 번들된 구성으로 바꿉니다."
@@ -12042,6 +12089,12 @@ msgstr "스킬"
 msgid "Skills"
 msgstr "스킬"
 
+msgid "Skills could not be loaded."
+msgstr "스킬을 불러오지 못했습니다."
+
+msgid "Skills of {agentName}"
+msgstr "{agentName}의 스킬"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "스킬은 Organon 플러그인에 포함되어 있으며 사용하는 모든 에이전트에서 자동으로 최신 상태로 유지됩니다. 미리 보려면 클릭하세요."
 
@@ -13123,6 +13176,12 @@ msgstr "이 에이전트는 대화를 분기할 수 없습니다"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "이 에이전트는 클라우드 워크스페이스에서 실행할 수 없습니다"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "이 에이전트의 스킬이 최대 개수인 {limit}개에 도달했습니다. 추가하려면 하나를 제거하세요."
+
+msgid "This agent has no skills yet."
+msgstr "이 에이전트에는 아직 스킬이 없습니다."
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "이 에이전트는 선택한 기기에 더 이상 존재하지 않습니다 (에이전트가 초기화되었을 수 있습니다). 새 에이전트를 선택할 때까지 실행이 실패합니다."
@@ -14418,6 +14477,9 @@ msgstr "작성 기준이 된 대상이 페이지에 더 이상 없어 핀이 없
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "모든 채팅을 시작할 때 이 에이전트에게 전달되는 내용입니다. 변경 사항은 다음에 채팅을 시작할 때 적용됩니다. OpenCode와 Pi는 이 내용을 읽지 않습니다."
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "작업에 맞을 때 이 에이전트가 찾아보는 내용입니다. 현재는 Claude와 9Router 채팅만 스킬을 사용합니다. 변경 사항은 다음에 채팅을 시작할 때 적용됩니다."
 
 msgid "What would you like to know?"
 msgstr "무엇을 알고 싶으신가요?"

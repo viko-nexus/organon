@@ -611,6 +611,9 @@ msgstr "{duration, plural, one {Myślał # sekundę} few {Myślał # sekundy} ma
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# niezapisana zmiana} few {# niezapisane zmiany} many {# niezapisanych zmian} other {# niezapisanej zmiany}}"
 
+msgid "{enabled} of {total} on"
+msgstr "Włączone: {enabled} z {total}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} w tym workspace jest już opublikowany jako strona w innej organizacji. Przenieś plik albo opublikuj z identyfikatorem tamtej strony."
@@ -1131,6 +1134,9 @@ msgstr "Osobny profil rozliczany za tokeny. Klucz pozostaje w CLI {0}."
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Osobny profil dzielący Twoje umiejętności, wtyczki, serwery MCP i ustawienia."
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "Umiejętność to folder z plikiem SKILL.md. Dodanie umiejętności o tej samej nazwie ją aktualizuje."
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "Uśpiony Mac jest nieosiągalny. Ekran może się wyłączyć, a na baterii Mac usypia się jak zwykle."
 
@@ -1293,6 +1299,9 @@ msgstr "Dodaj pliki, aplikacje i inne"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Dodaj pliki, aplikacje i inne (@)"
+
+msgid "Add from folder…"
+msgstr "Dodaj z folderu…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Dodaj Gmail, Yahoo lub pocztę we własnej domenie. Organon sprawdza nową pocztę w tle, bez otwartej strony internetowej."
@@ -2504,6 +2513,9 @@ msgstr "Zmień lokalizację worktree"
 msgid "Change your privacy-related settings"
 msgstr "Zmieniać ustawienia prywatności"
 
+msgid "Changed by hand"
+msgstr "Zmieniona ręcznie"
+
 msgid "Changes"
 msgstr "Zmiany"
 
@@ -2651,6 +2663,9 @@ msgstr "Wybierz projekt, aby szukać w jego zgłoszeniach"
 
 msgid "Choose a project to search its pull requests"
 msgstr "Wybierz projekt, aby szukać w jego pull requestach"
+
+msgid "Choose a skill folder"
+msgstr "Wybierz folder umiejętności"
 
 msgid "Choose agent"
 msgstr "Wybierz agenta"
@@ -4959,6 +4974,9 @@ msgstr "Włącz dostęp zdalny i pozostaw ten komputer włączony z uruchomionym
 msgid "Enable skill"
 msgstr "Włącz umiejętność"
 
+msgid "Enabled"
+msgstr "Włączone"
+
 msgid "Ensure no regression"
 msgstr "Upewnij się, że nie ma regresji"
 
@@ -5619,6 +5637,9 @@ msgstr "Pliki i edytor"
 
 msgid "Files changed"
 msgstr "Zmienione pliki"
+
+msgid "Files missing"
+msgstr "Brak plików"
 
 msgid "Filter"
 msgstr "Filtr"
@@ -6727,11 +6748,20 @@ msgstr "Mogła zostać usunięta lub należy do innej organizacji."
 msgid "It must join again and pass its checks to merge."
 msgstr "Aby go scalić, musi ponownie dołączyć i przejść kontrole."
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "Została zmieniona ręcznie lub nie zainstalował jej Organon. Jej pliki zostaną usunięte i nie da się ich przywrócić."
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "Została zmieniona ręcznie. Te zmiany przepadną."
+
 msgid "Italic"
 msgstr "Kursywa"
 
 msgid "Its connected accounts were disconnected."
 msgstr "Połączone konta zostały odłączone."
+
+msgid "Its files are deleted from this agent."
+msgstr "Jej pliki zostaną usunięte z tego agenta."
 
 msgid "Its own branch and copy of the files"
 msgstr "Własna gałąź i własna kopia plików"
@@ -6739,8 +6769,8 @@ msgstr "Własna gałąź i własna kopia plików"
 msgid "Its plugins appear when the sync finishes."
 msgstr "Jego wtyczki pojawią się po zakończeniu synchronizacji."
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "Jego ustawienia zostaną usunięte. Dotychczasowe czaty zostaną."
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "Jego ustawienia i umiejętności zostaną usunięte, oprócz umiejętności zmienionych ręcznie lub niezainstalowanych przez Organon. Dotychczasowe czaty zostaną."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Jej obszary robocze i terminale są niedostępne do czasu restartu. Użyj menu zasobnika Organon > Usługa hosta > Uruchom ponownie."
@@ -8407,6 +8437,9 @@ msgstr "Brak skrótów pasujących do „{searchQuery}”"
 msgid "No sites are signed in"
 msgstr "Brak witryn z zalogowaniem"
 
+msgid "No skill is on."
+msgstr "Żadna umiejętność nie jest włączona."
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Ten serwer nie akceptuje żadnego klucza SSH. Organon nigdy nie pyta o hasło; dodaj klucz do ssh-agent lub ~/.ssh/config."
 
@@ -8532,6 +8565,9 @@ msgstr "Poza pakietem"
 
 msgid "Not installed"
 msgstr "Nie zainstalowano"
+
+msgid "Not installed by Organon"
+msgstr "Niezainstalowana przez Organon"
 
 msgid "Not loaded"
 msgstr "Niewczytana"
@@ -10459,6 +10495,14 @@ msgstr "Usuń repozytorium"
 msgid "Remove script"
 msgstr "Usuń skrypt"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "Usuń umiejętność {0}"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "Usunąć umiejętność {0}?"
+
 msgid "Remove team member?"
 msgstr "Usunąć członka zespołu?"
 
@@ -10586,6 +10630,9 @@ msgstr "Zastąp wszystkie"
 
 msgid "Replace custom audio"
 msgstr "Zamień własny dźwięk"
+
+msgid "Replace the skill this agent has?"
+msgstr "Zastąpić umiejętność, którą ma ten agent?"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Zastąp ustawienia uruchamiania tego agenta bieżącą konfiguracją dołączoną do aplikacji."
@@ -12042,6 +12089,12 @@ msgstr "Umiejętność"
 msgid "Skills"
 msgstr "Umiejętności"
 
+msgid "Skills could not be loaded."
+msgstr "Nie udało się wczytać umiejętności."
+
+msgid "Skills of {agentName}"
+msgstr "Umiejętności agenta {agentName}"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Umiejętności są dostarczane z wtyczką Organon i automatycznie aktualizowane w każdym używanym agencie. Kliknij, aby wyświetlić podgląd."
 
@@ -13123,6 +13176,12 @@ msgstr "Ten agent nie może rozgałęzić rozmowy"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "Ten agent nie może działać w obszarze roboczym w chmurze"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "Ten agent ma już maksymalną liczbę umiejętności ({limit}). Usuń jedną, aby dodać kolejną."
+
+msgid "This agent has no skills yet."
+msgstr "Ten agent nie ma jeszcze umiejętności."
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Ten agent już nie istnieje na wybranym urządzeniu (jego agenci mogli zostać zresetowani). Uruchomienia będą kończyć się błędem, dopóki nie wybierzesz nowego."
@@ -14418,6 +14477,9 @@ msgstr "To, czego dotyczyły, nie znajduje się już na stronie, więc nie mają
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "To, co ten agent otrzymuje na początku każdego czatu. Zmiana obowiązuje od następnego uruchomienia czatu. OpenCode i Pi tego nie czytają."
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "To, po co ten agent sięga, gdy pasuje do zadania. Na razie umiejętności używają tylko czaty Claude i 9Router. Zmiana obowiązuje od następnego uruchomienia czatu."
 
 msgid "What would you like to know?"
 msgstr "Czego chcesz się dowiedzieć?"

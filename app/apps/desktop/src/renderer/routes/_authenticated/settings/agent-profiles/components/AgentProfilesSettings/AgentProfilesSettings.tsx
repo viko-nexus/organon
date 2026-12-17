@@ -143,7 +143,7 @@ export function AgentProfilesSettings() {
 						<AlertDialogDescription>
 							{t({
 								message:
-									"Its settings are removed. Chats it already ran stay as they are.",
+									"Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are.",
 							})}
 						</AlertDialogDescription>
 					</AlertDialogHeader>

@@ -611,6 +611,9 @@ msgstr "{duration, plural, one {思考了#秒} other {思考了#秒}}"
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {# 处未保存的编辑}}"
 
+msgid "{enabled} of {total} on"
+msgstr "已开启 {enabled}/{total}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "该工作区中的 {entryPath} 已在另一个组织中发布为页面。请移动该文件，或使用那个页面的 id 发布。"
@@ -1131,6 +1134,9 @@ msgstr "按 token 计费的独立配置文件。密钥保存在 {0} CLI 中。"
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "共享你的技能、插件、MCP服务器和设置的独立配置文件。"
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "技能是包含 SKILL.md 文件的文件夹。添加同名技能会更新它。"
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "处于睡眠状态的 Mac 无法连接。显示器仍可关闭，使用电池时 Mac 会照常睡眠。"
 
@@ -1293,6 +1299,9 @@ msgstr "添加文件、应用等"
 
 msgid "Add files, apps, and more (@)"
 msgstr "添加文件、应用等（@）"
+
+msgid "Add from folder…"
+msgstr "从文件夹添加…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "添加 Gmail、Yahoo 或你自己域名的邮箱。Organon 在后台检查新邮件，无需一直打开网页。"
@@ -2504,6 +2513,9 @@ msgstr "更改worktree位置"
 msgid "Change your privacy-related settings"
 msgstr "更改您的隐私相关设置"
 
+msgid "Changed by hand"
+msgstr "已手动修改"
+
 msgid "Changes"
 msgstr "更改"
 
@@ -2651,6 +2663,9 @@ msgstr "选择一个项目以搜索其议题"
 
 msgid "Choose a project to search its pull requests"
 msgstr "选择一个项目以搜索其拉取请求"
+
+msgid "Choose a skill folder"
+msgstr "选择技能文件夹"
 
 msgid "Choose agent"
 msgstr "选择智能体"
@@ -4959,6 +4974,9 @@ msgstr "启用远程访问，并保持这台电脑唤醒且 Organon 持续运行
 msgid "Enable skill"
 msgstr "启用技能"
 
+msgid "Enabled"
+msgstr "已启用"
+
 msgid "Ensure no regression"
 msgstr "确保没有回归"
 
@@ -5619,6 +5637,9 @@ msgstr "文件与编辑器"
 
 msgid "Files changed"
 msgstr "更改的文件"
+
+msgid "Files missing"
+msgstr "缺少文件"
 
 msgid "Filter"
 msgstr "筛选"
@@ -6727,11 +6748,20 @@ msgstr "它可能已被删除，或属于另一个组织。"
 msgid "It must join again and pass its checks to merge."
 msgstr "要合并，它必须重新加入队列并通过检查。"
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "它已被手动修改，或不是由 Organon 安装的。其文件会被删除且无法恢复。"
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "它已被手动修改。这些修改将会丢失。"
+
 msgid "Italic"
 msgstr "斜体"
 
 msgid "Its connected accounts were disconnected."
 msgstr "其已连接的账户已断开。"
+
+msgid "Its files are deleted from this agent."
+msgstr "其文件会从此智能体中删除。"
 
 msgid "Its own branch and copy of the files"
 msgstr "独立的分支和文件副本"
@@ -6739,8 +6769,8 @@ msgstr "独立的分支和文件副本"
 msgid "Its plugins appear when the sync finishes."
 msgstr "同步完成后，其插件会显示出来。"
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "其设置会被删除。已运行的聊天保持不变。"
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "其设置和技能会被删除，手动修改过或非 Organon 安装的技能除外。已运行的聊天保持不变。"
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "在它重启之前，其工作区和终端都不可用，请使用Organon托盘菜单 > 主机服务 > 重启。"
@@ -8407,6 +8437,9 @@ msgstr "没有找到与“{searchQuery}”匹配的快捷键"
 msgid "No sites are signed in"
 msgstr "没有已登录的站点"
 
+msgid "No skill is on."
+msgstr "没有开启的技能。"
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "此服务器不接受任何 SSH 密钥。Organon 从不询问密码；请将密钥添加到 ssh-agent 或 ~/.ssh/config。"
 
@@ -8532,6 +8565,9 @@ msgstr "不包含"
 
 msgid "Not installed"
 msgstr "未安装"
+
+msgid "Not installed by Organon"
+msgstr "非 Organon 安装"
 
 msgid "Not loaded"
 msgstr "未加载"
@@ -10459,6 +10495,14 @@ msgstr "移除仓库"
 msgid "Remove script"
 msgstr "移除脚本"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "移除技能 {0}"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "移除技能 {0}？"
+
 msgid "Remove team member?"
 msgstr "移除团队成员？"
 
@@ -10586,6 +10630,9 @@ msgstr "全部替换"
 
 msgid "Replace custom audio"
 msgstr "替换自定义音频"
+
+msgid "Replace the skill this agent has?"
+msgstr "替换此智能体现有的技能？"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "用当前内置配置替换此智能体的启动设置。"
@@ -12042,6 +12089,12 @@ msgstr "技能"
 msgid "Skills"
 msgstr "技能"
 
+msgid "Skills could not be loaded."
+msgstr "无法加载技能。"
+
+msgid "Skills of {agentName}"
+msgstr "{agentName} 的技能"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "技能随Organon插件一起提供，并会在你使用的每个智能体中自动保持最新。点击一个即可预览。"
 
@@ -13123,6 +13176,12 @@ msgstr "该智能体无法分叉对话"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "此智能体无法在云端工作区中运行"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "此智能体已达到 {limit} 个技能的上限。移除一个后才能添加。"
+
+msgid "This agent has no skills yet."
+msgstr "此智能体还没有技能。"
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "所选设备上已不存在这个智能体（它的智能体可能被重置过）。在你选择新的智能体之前，运行都会失败。"
@@ -14418,6 +14477,9 @@ msgstr "这些评论所针对的内容已不在页面上，因此没有标记。
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "每次聊天开始时告知此智能体的内容。更改会在下次启动聊天时生效。OpenCode 和 Pi 不会读取它。"
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "任务匹配时此智能体会查阅的内容。目前只有 Claude 和 9Router 聊天使用技能。更改会在下次启动聊天时生效。"
 
 msgid "What would you like to know?"
 msgstr "你想了解什么？"

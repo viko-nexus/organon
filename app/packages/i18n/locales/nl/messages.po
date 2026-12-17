@@ -611,6 +611,9 @@ msgstr "{duration, plural, one {# seconde nagedacht} other {# seconden nagedacht
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# niet-opgeslagen wijziging} other {# niet-opgeslagen wijzigingen}}"
 
+msgid "{enabled} of {total} on"
+msgstr "{enabled} van {total} aan"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} in deze workspace is al gepubliceerd als pagina in een andere organisatie. Verplaats het bestand of publiceer met het id van die pagina."
@@ -1131,6 +1134,9 @@ msgstr "Een apart profiel dat per token wordt afgerekend. De sleutel blijft in d
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Een apart profiel dat je skills, plugins, MCP-servers en instellingen deelt."
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "Een skill is een map met een SKILL.md-bestand. Voeg je er een met dezelfde naam toe, dan wordt die bijgewerkt."
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "Een slapende Mac is niet bereikbaar. Het scherm mag wel uitgaan, en op de batterij slaapt de Mac zoals gewoonlijk."
 
@@ -1293,6 +1299,9 @@ msgstr "Bestanden, apps en meer toevoegen"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Bestanden, apps en meer toevoegen (@)"
+
+msgid "Add from folder…"
+msgstr "Toevoegen uit map…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Voeg Gmail, Yahoo of e-mail op je eigen domein toe. Organon controleert op de achtergrond op nieuwe mail zonder een webpagina open te houden."
@@ -2504,6 +2513,9 @@ msgstr "Worktree-locatie wijzigen"
 msgid "Change your privacy-related settings"
 msgstr "Je privacyinstellingen wijzigen"
 
+msgid "Changed by hand"
+msgstr "Handmatig gewijzigd"
+
 msgid "Changes"
 msgstr "Wijzigingen"
 
@@ -2651,6 +2663,9 @@ msgstr "Kies een project om in de issues ervan te zoeken"
 
 msgid "Choose a project to search its pull requests"
 msgstr "Kies een project om in de pull requests ervan te zoeken"
+
+msgid "Choose a skill folder"
+msgstr "Kies een skillmap"
 
 msgid "Choose agent"
 msgstr "Kies agent"
@@ -4959,6 +4974,9 @@ msgstr "Schakel externe toegang in en houd deze computer wakker met Organon acti
 msgid "Enable skill"
 msgstr "Skill inschakelen"
 
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
 msgid "Ensure no regression"
 msgstr "Zorg dat er geen regressie is"
 
@@ -5619,6 +5637,9 @@ msgstr "Bestanden en editor"
 
 msgid "Files changed"
 msgstr "Gewijzigde bestanden"
+
+msgid "Files missing"
+msgstr "Bestanden ontbreken"
 
 msgid "Filter"
 msgstr "Filter"
@@ -6727,11 +6748,20 @@ msgstr "Mogelijk is die verwijderd, of hoort die bij een andere organisatie."
 msgid "It must join again and pass its checks to merge."
 msgstr "Om te mergen moet hij opnieuw aansluiten en zijn checks doorstaan."
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "Deze skill is handmatig gewijzigd of niet door Organon geïnstalleerd. De bestanden worden verwijderd en kunnen niet worden teruggehaald."
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "Deze skill is handmatig gewijzigd. Die wijzigingen gaan verloren."
+
 msgid "Italic"
 msgstr "Cursief"
 
 msgid "Its connected accounts were disconnected."
 msgstr "De gekoppelde accounts zijn ontkoppeld."
+
+msgid "Its files are deleted from this agent."
+msgstr "De bestanden worden bij deze agent verwijderd."
 
 msgid "Its own branch and copy of the files"
 msgstr "Een eigen branch en een eigen kopie van de bestanden"
@@ -6739,8 +6769,8 @@ msgstr "Een eigen branch en een eigen kopie van de bestanden"
 msgid "Its plugins appear when the sync finishes."
 msgstr "De plugins verschijnen zodra de synchronisatie klaar is."
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "De instellingen worden verwijderd. Eerdere chats blijven bestaan."
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "De instellingen en skills worden verwijderd, behalve skills die handmatig zijn gewijzigd of niet door Organon zijn geïnstalleerd. Eerdere chats blijven bestaan."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "De werkruimtes en terminals zijn niet beschikbaar tot de service opnieuw start. Gebruik het Organon-menu in de menubalk > Hostservice > Opnieuw starten."
@@ -8407,6 +8437,9 @@ msgstr "Geen sneltoetsen gevonden voor \"{searchQuery}\""
 msgid "No sites are signed in"
 msgstr "Je bent op geen enkele site ingelogd"
 
+msgid "No skill is on."
+msgstr "Er staat geen skill aan."
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Deze server accepteert geen SSH-sleutel. Organon vraagt nooit om een wachtwoord; voeg je sleutel toe aan ssh-agent of ~/.ssh/config."
 
@@ -8532,6 +8565,9 @@ msgstr "Niet inbegrepen"
 
 msgid "Not installed"
 msgstr "Niet geïnstalleerd"
+
+msgid "Not installed by Organon"
+msgstr "Niet door Organon geïnstalleerd"
 
 msgid "Not loaded"
 msgstr "Niet geladen"
@@ -10459,6 +10495,14 @@ msgstr "Repository verwijderen"
 msgid "Remove script"
 msgstr "Script verwijderen"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "Skill {0} verwijderen"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "Skill {0} verwijderen?"
+
 msgid "Remove team member?"
 msgstr "Teamlid verwijderen?"
 
@@ -10586,6 +10630,9 @@ msgstr "Alles vervangen"
 
 msgid "Replace custom audio"
 msgstr "Eigen audio vervangen"
+
+msgid "Replace the skill this agent has?"
+msgstr "De skill van deze agent vervangen?"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Vervang de startinstellingen van deze agent door de meegeleverde configuratie."
@@ -12042,6 +12089,12 @@ msgstr "Skill"
 msgid "Skills"
 msgstr "Skills"
 
+msgid "Skills could not be loaded."
+msgstr "Skills konden niet worden geladen."
+
+msgid "Skills of {agentName}"
+msgstr "Skills van {agentName}"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Skills worden met de Organon-plugin meegeleverd en blijven automatisch up-to-date in elke agent die je gebruikt. Klik op een skill voor een voorbeeld."
 
@@ -13123,6 +13176,12 @@ msgstr "Deze agent kan een gesprek niet afsplitsen"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "Deze agent kan niet in een cloudwerkruimte draaien"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "Deze agent heeft het maximum van {limit} skills. Verwijder er een om een andere toe te voegen."
+
+msgid "This agent has no skills yet."
+msgstr "Deze agent heeft nog geen skills."
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Deze agent bestaat niet meer op het gekozen apparaat (de agents zijn mogelijk gereset). Runs mislukken totdat je een nieuwe kiest."
@@ -14418,6 +14477,9 @@ msgstr "Waar deze op sloegen staat niet meer op de pagina, dus ze hebben geen ma
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Wat deze agent aan het begin van elke chat te horen krijgt. Een wijziging geldt vanaf de volgende keer dat een chat start. OpenCode en Pi lezen dit niet."
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "Wat deze agent opzoekt als een taak erbij past. Voorlopig gebruiken alleen chats met Claude en 9Router skills. Een wijziging geldt vanaf de volgende keer dat een chat start."
 
 msgid "What would you like to know?"
 msgstr "Wat wil je weten?"

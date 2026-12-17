@@ -611,6 +611,9 @@ msgstr "{duration, plural, one {Přemýšlel # sekundu} few {Přemýšlel # seku
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# neuložená úprava} few {# neuložené úpravy} many {# neuložené úpravy} other {# neuložených úprav}}"
 
+msgid "{enabled} of {total} on"
+msgstr "Zapnuto {enabled} z {total}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} v tomto workspace je už publikovaný jako stránka v jiné organizaci. Přesuň soubor nebo publikuj s ID té stránky."
@@ -1131,6 +1134,9 @@ msgstr "Samostatný profil účtovaný za tokeny. Klíč zůstává v CLI {0}."
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Samostatný profil, který sdílí vaše skills, pluginy, MCP servery i nastavení."
 
+msgid "A skill is a folder with a SKILL.md file. Adding one with the same name updates it."
+msgstr "Skill je složka se souborem SKILL.md. Přidáním skillu se stejným názvem se aktualizuje."
+
 msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
 msgstr "Spící Mac není dosažitelný. Displej se může vypnout a na baterii Mac usíná jako obvykle."
 
@@ -1293,6 +1299,9 @@ msgstr "Přidat soubory, aplikace a další"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Přidat soubory, aplikace a další (@)"
+
+msgid "Add from folder…"
+msgstr "Přidat ze složky…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Přidejte Gmail, Yahoo nebo e-mail na vlastní doméně. Organon kontroluje novou poštu na pozadí, aniž by držel otevřenou webovou stránku."
@@ -2504,6 +2513,9 @@ msgstr "Změnit umístění worktree"
 msgid "Change your privacy-related settings"
 msgstr "Měnit nastavení ochrany soukromí"
 
+msgid "Changed by hand"
+msgstr "Ručně změněno"
+
 msgid "Changes"
 msgstr "Změny"
 
@@ -2651,6 +2663,9 @@ msgstr "Vyberte projekt pro hledání v jeho issues"
 
 msgid "Choose a project to search its pull requests"
 msgstr "Vyberte projekt pro hledání v jeho pull requestech"
+
+msgid "Choose a skill folder"
+msgstr "Vyberte složku skillu"
 
 msgid "Choose agent"
 msgstr "Vyberte agenta"
@@ -4959,6 +4974,9 @@ msgstr "Zapněte vzdálený přístup a nechte tento počítač aktivní se spu�
 msgid "Enable skill"
 msgstr "Zapnout skill"
 
+msgid "Enabled"
+msgstr "Zapnuté"
+
 msgid "Ensure no regression"
 msgstr "Zajisti žádnou regresi"
 
@@ -5619,6 +5637,9 @@ msgstr "Soubory a editor"
 
 msgid "Files changed"
 msgstr "Změněné soubory"
+
+msgid "Files missing"
+msgstr "Chybí soubory"
 
 msgid "Filter"
 msgstr "Filtr"
@@ -6727,11 +6748,20 @@ msgstr "Mohla být smazána nebo patří jiné organizaci."
 msgid "It must join again and pass its checks to merge."
 msgstr "Aby se sloučil, musí se znovu zařadit a projít kontrolami."
 
+msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
+msgstr "Byl ručně změněn nebo ho nenainstaloval Organon. Jeho soubory se smažou a nelze je obnovit."
+
+msgid "It was changed by hand. Those changes are lost."
+msgstr "Byl ručně změněn. Tyto změny se ztratí."
+
 msgid "Italic"
 msgstr "Kurzíva"
 
 msgid "Its connected accounts were disconnected."
 msgstr "Připojené účty byly odpojeny."
+
+msgid "Its files are deleted from this agent."
+msgstr "Jeho soubory se z tohoto agenta smažou."
 
 msgid "Its own branch and copy of the files"
 msgstr "Vlastní větev a vlastní kopie souborů"
@@ -6739,8 +6769,8 @@ msgstr "Vlastní větev a vlastní kopie souborů"
 msgid "Its plugins appear when the sync finishes."
 msgstr "Jeho pluginy se objeví po dokončení synchronizace."
 
-msgid "Its settings are removed. Chats it already ran stay as they are."
-msgstr "Jeho nastavení se odstraní. Chaty, které už proběhly, zůstanou."
+msgid "Its settings and skills are removed, except skills changed by hand or not installed by Organon. Chats it already ran stay as they are."
+msgstr "Jeho nastavení a skills se odstraní, kromě skills změněných ručně nebo nenainstalovaných Organonem. Chaty, které už proběhly, zůstanou."
 
 msgid "Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart."
 msgstr "Její pracovní prostory a terminály nebudou dostupné, dokud se nerestartuje. Použijte nabídku Organon na liště > Host Service > Restart."
@@ -8407,6 +8437,9 @@ msgstr "Hledání „{searchQuery}“ neodpovídají žádné zkratky"
 msgid "No sites are signed in"
 msgstr "Nikde nejste přihlášeni"
 
+msgid "No skill is on."
+msgstr "Žádný skill není zapnutý."
+
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Server nepřijímá žádný SSH klíč. Organon nikdy nežádá heslo; přidejte svůj klíč do ssh-agent nebo ~/.ssh/config."
 
@@ -8532,6 +8565,9 @@ msgstr "Není zahrnuto"
 
 msgid "Not installed"
 msgstr "Nenainstalováno"
+
+msgid "Not installed by Organon"
+msgstr "Nenainstaloval Organon"
 
 msgid "Not loaded"
 msgstr "Nenačteno"
@@ -10459,6 +10495,14 @@ msgstr "Odebrat repozitář"
 msgid "Remove script"
 msgstr "Odebrat skript"
 
+#. placeholder {0}: skill.slug
+msgid "Remove skill {0}"
+msgstr "Odebrat skill {0}"
+
+#. placeholder {0}: removing.slug
+msgid "Remove skill {0}?"
+msgstr "Odebrat skill {0}?"
+
 msgid "Remove team member?"
 msgstr "Odebrat člena týmu?"
 
@@ -10586,6 +10630,9 @@ msgstr "Nahradit vše"
 
 msgid "Replace custom audio"
 msgstr "Nahradit vlastní zvuk"
+
+msgid "Replace the skill this agent has?"
+msgstr "Nahradit skill, který tento agent má?"
 
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Nahradit nastavení spouštění tohoto agenta aktuální dodávanou konfigurací."
@@ -12042,6 +12089,12 @@ msgstr "Skill"
 msgid "Skills"
 msgstr "Skills"
 
+msgid "Skills could not be loaded."
+msgstr "Skills se nepodařilo načíst."
+
+msgid "Skills of {agentName}"
+msgstr "Skills agenta {agentName}"
+
 msgid "Skills ship with the Organon plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Skills se dodávají s pluginem Organon a v každém agentovi, kterého používáte, se udržují automaticky aktuální. Kliknutím si je zobrazíte."
 
@@ -13123,6 +13176,12 @@ msgstr "Tento agent neumí rozvětvit konverzaci"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "Tento agent nemůže běžet v cloudovém pracovním prostoru"
+
+msgid "This agent has all {limit} skills it can have. Remove one to add another."
+msgstr "Tento agent už má všech {limit} skills, které může mít. Chcete-li přidat další, jeden odeberte."
+
+msgid "This agent has no skills yet."
+msgstr "Tento agent zatím nemá žádné skills."
 
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Tento agent už na vybraném zařízení neexistuje (jeho agenti mohli být resetováni). Běhy budou selhávat, dokud nevyberete jiného."
@@ -14418,6 +14477,9 @@ msgstr "To, k čemu byly napsané, už na stránce není, takže nemají značku
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Co se tomuto agentovi řekne na začátku každého chatu. Změna platí od příštího spuštění chatu. OpenCode a Pi to nečtou."
+
+msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
+msgstr "Co si tento agent vyhledá, když se úkol hodí. Skills zatím používají jen chaty Claude a 9Router. Změna platí od příštího spuštění chatu."
 
 msgid "What would you like to know?"
 msgstr "Co byste chtěli vědět?"

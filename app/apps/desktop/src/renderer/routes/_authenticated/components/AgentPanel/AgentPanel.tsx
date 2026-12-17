@@ -12,6 +12,7 @@ import {
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { AgentAvatar } from "../AgentAvatar";
+import { AgentSkills } from "./components/AgentSkills";
 import { BackupModels } from "./components/BackupModels";
 import { EditableSection } from "./components/EditableSection";
 import { TextRow } from "./components/TextRow";
@@ -197,6 +198,11 @@ export function AgentPanel({
 						rules: { ask: ruleLines(ask), deny: ruleLines(deny) },
 					})
 				}
+			/>
+			<AgentSkills
+				hostUrl={hostUrl}
+				agentId={agent.id}
+				agentName={agent.name}
 			/>
 			<section className="flex flex-col gap-3">
 				<h3 className="text-sm font-semibold">{t({ message: "Brain" })}</h3>
