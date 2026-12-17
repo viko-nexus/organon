@@ -66,6 +66,7 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
 2. **Wave 4: live parts**, the largest wave, split in three:
    - 4a: the event bus `/events`;
    - 4b: terminals and the pty daemon, the `ports` subscription, `/fwd` and the browser bridge;
+   - with the pane bridge: `panes.newTab`, also for chats (moved here from phase 20, [D-108](../product/decisions.md#d-108--2026-12-17--panesnewtab-moves-to-rust-in-phase-13));
    - 4c: what waited for events: `git.getStatus`, `git.getDiffStatsByWorkspaces`, `tagFolders`
      writes, `workspace.update`, `panes`, `notifications`, `system.updateStatus`.
 3. **Wave 5: GitHub and pull requests.**
