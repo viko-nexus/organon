@@ -4,7 +4,9 @@
 //! runtime keeps no copy of the rows they read or write, so its sweep reads what is written here.
 
 use std::collections::HashMap;
+use std::sync::LazyLock;
 
+use regex::Regex;
 use rusqlite::{Connection, OptionalExtension, params, params_from_iter, types::ValueRef};
 use serde_json::{Value, json};
 
@@ -458,10 +460,8 @@ fn job_id(details_url: &str) -> Option<&str> {
     if url.host_str() != Some("github.com") {
         return None;
     }
-    details_url.split("/job/").skip(1).find_map(|rest| {
-        let end = rest.find(|c: char| !c.is_ascii_digit());
-        Some(&rest[..end.unwrap_or(rest.len())]).filter(|digits| !digits.is_empty())
-    })
+    static JOB: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"/job/([0-9]+)").ok());
+    Some(JOB.as_ref()?.captures(details_url)?.get(1)?.as_str())
 }
 
 /// `git.getCheckJobLogs`: one GitHub Actions job's log.
@@ -577,10 +577,7 @@ mod tests {
         let job = |path: &str| job_id(path).map(str::to_owned);
         let url = "https://github.com/a/b/actions/runs/5/job/77?pr=1";
         assert_eq!(job(url).as_deref(), Some("77"));
-        assert_eq!(
-            job("https://github.com/a/job/b/job/8").as_deref(),
-            Some("8")
-        );
+        assert_eq!(job("https://github.com/a/job/job/8").as_deref(), Some("8"));
         assert_eq!(job("https://github.com/a/b/runs/5"), None);
         assert_eq!(job("https://ci.test/job/5"), None);
         assert_eq!(job("not a url/job/5"), None);

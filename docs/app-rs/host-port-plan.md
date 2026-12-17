@@ -2068,7 +2068,8 @@ Merged in [#385](https://github.com/viko-nexus/organon/pull/385).
   - `agentTooling.listMcpServers`
     ([mcp_servers.rs](../../app-rs/crates/host/src/procedures/mcp_servers.rs)): the MCP servers set up
     for Claude and Codex, read from their files. The folders come from the default account, then the
-    login shell. The original keeps an answer for 30 seconds; Rust reads the files each time.
+    login shell. The original keeps an answer for 30 seconds and reads the shell once at start; Rust
+    reads the files each time and the shell again after a minute, as its chats do.
   - `project.listGitHubRepositories`
     ([github_repositories.rs](../../app-rs/crates/host/src/procedures/github_repositories.rs)): the
     pages `gh api user/repos` gives.
@@ -2078,6 +2079,10 @@ Merged in [#385](https://github.com/viko-nexus/organon/pull/385).
 - **`/next/stats`** has `originalPaths`: how often Node answered each procedure since the front door
   started (at most 500 names). On 2026-12-18 the installed app had sent 4,226 of 6,486 calls to Node
   in an hour and a half, with no way to see which.
+- **From the review** (one round): a login shell that takes over 2 seconds now hands the MCP call
+  to the original, where it timed out before; a job address with a folder named `job` is read as
+  JavaScript's pattern reads it. A real job log of this repository is sent as `text/plain`, the type
+  Rust answers (read 2026-12-18).
 - **Results:** [wave6-1.calls.jsonl](../../app-rs/cases/wave6-1.calls.jsonl), 34 calls: 34 of 34
   against both hosts, 22 answered in Rust. Waves 5-1, 5-2 and 5-4, whose fixtures it shares: 76 of 76
   against both. The other waves were not replayed: no code they use changed. Tests: 340 in the

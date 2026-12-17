@@ -19,6 +19,8 @@ use crate::node_path::{dirname, join};
 use crate::trpc::{Call, Output};
 
 const MAX_CONFIG_BYTES: u64 = 50 * 1024 * 1024;
+/// The original read its shell at start; past this wait it answers, inside the call's 5 seconds.
+const SHELL_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// JavaScript's `\s`, which takes U+FEFF and not U+0085.
 const S: &str = r"[\s\x{feff}--\x{85}]";
@@ -358,7 +360,10 @@ pub async fn list(ctx: Ctx, call: Call) -> Answer {
         return Answer::Value(Output::json(json!({ "servers": [], "supported": false })));
     }
     // The folders the agent would launch with, the default account's first.
-    let (Some(accounts), Some(shell)) = (accounts, crate::git_env::shell_env().await) else {
+    // Its own task, so that a shell still starting finishes for the next call.
+    let shell = tokio::spawn(crate::git_env::shell_env());
+    let shell = tokio::time::timeout(SHELL_WAIT, shell).await;
+    let (Some(accounts), Ok(Ok(Some(shell)))) = (accounts, shell) else {
         return Answer::Original;
     };
     let folder = |key: &str| {
