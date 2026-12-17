@@ -25,7 +25,8 @@ const SHELL_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
 /// JavaScript's `\s`, which takes U+FEFF and not U+0085.
 const S: &str = r"[\s\x{feff}--\x{85}]";
 
-fn regex(pattern: &str) -> Option<Regex> {
+/// A pattern whose `\s` is JavaScript's.
+pub(super) fn regex(pattern: &str) -> Option<Regex> {
     Regex::new(&pattern.replace(r"\s", S)).ok()
 }
 

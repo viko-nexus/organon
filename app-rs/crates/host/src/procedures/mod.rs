@@ -23,6 +23,7 @@ mod github_repositories;
 mod input;
 mod issue_search;
 mod issues;
+mod link_preview;
 mod mcp_servers;
 mod pr_search;
 mod project;
@@ -565,6 +566,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(5_000),
             run: |ctx, call, _| Box::pin(mcp_servers::list(ctx, call)),
+        }),
+        "linkPreview.get" => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(20_000),
+            run: |ctx, call, _| Box::pin(link_preview::get(ctx, call)),
         }),
         "project.listGitHubRepositories" => Some(Procedure {
             protected: true,
