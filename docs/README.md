@@ -16,7 +16,7 @@
 | [plan/phase-11-commercial-release.md](plan/phase-11-commercial-release.md) | Proposed 2026-11-24, not started: selling Organon to developers worldwide, payments through a Merchant of Record, and what must be done first (D-63). |
 | [plan/phase-14-owner-review-2026-12-01.md](plan/phase-14-owner-review-2026-12-01.md) | The owner's review of 2026-12-01: original fixes, follow-up findings, and remaining verification. |
 | [plan/phase-15-self-learning-memory.md](plan/phase-15-self-learning-memory.md) | Automatic memory review: stage 1 is installed; recall and approval E2E remain open. |
-| [plan/phase-19-openbot-agents-and-fallback.md](plan/phase-19-openbot-agents-and-fallback.md) | Providers and Agents settings and backup models (done); skills and account pools (open). |
+| [plan/phase-19-openbot-agents-and-fallback.md](plan/phase-19-openbot-agents-and-fallback.md) | Providers and Agents settings, backup models, skills and account pools (done for the chats that the Rust host runs). |
 | [plan/phase-20-rust-agent-runtime.md](plan/phase-20-rust-agent-runtime.md) | The Rust host runs the chats of the agents named on its switch, today Claude, 9Router and OpenCode; next: the live Antigravity check, then Antigravity on the switch. |
 | [plan/phase-21-team-chat.md](plan/phase-21-team-chat.md) | Team chat and orchestration, planned after the Rust agent runtime. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
