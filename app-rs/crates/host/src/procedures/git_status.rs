@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 
 use futures_util::StreamExt;
 use serde_json::{Map, Value, json};
-use tokio::sync::Semaphore;
+use tokio::sync::{Notify, Semaphore};
 
 use super::git::{
     Base, ChangedFile, Numstat, base_comparison, file_status, files_json, optional_string,
@@ -40,6 +40,8 @@ const MAX_DIFF_STATS_BATCH: usize = 500;
 const DIFF_STATS_CONCURRENCY: usize = 4;
 /// `BASE_REF_FETCH_TTL_MS`; a failed fetch uses it up too.
 const FETCH_EVERY: Duration = Duration::from_secs(5 * 60);
+/// The worker pool's limit for one walk: git that hangs is stopped, and its place is free again.
+const WALK_LIMIT: Duration = Duration::from_secs(15);
 const FETCH_LIMIT: Duration = Duration::from_secs(30);
 /// `BINARY_MEDIA_EXTENSIONS` (media-files.ts).
 const MEDIA: [&str; 21] = [
@@ -198,10 +200,12 @@ async fn expand(env: &Env, root: &str, entries: &[&str]) -> HashMap<String, Vec<
     let mut args = vec!["ls-files", "--others", "--exclude-standard", "-z", "--"];
     args.extend(specs.iter().map(String::as_str));
     let raw = run(env, root, &args).await.unwrap_or_default();
+    let dirs: HashSet<&str> = dirs.into_iter().collect();
     for path in raw.split('\0').filter(|path| !path.is_empty()) {
-        if let Some(dir) = dirs.iter().find(|dir| path.starts_with(**dir)) {
+        let mut folders = path.match_indices('/').map(|(at, _)| &path[..=at]);
+        if let Some(dir) = folders.find(|folder| dirs.contains(folder)) {
             expanded
-                .entry((*dir).to_owned())
+                .entry(dir.to_owned())
                 .or_default()
                 .push(path.to_owned());
         }
@@ -372,7 +376,12 @@ async fn snapshot(
 }
 
 /// One walk of a workspace against one base, and what it found.
-type Walk = tokio::sync::Mutex<Option<(Instant, Found)>>;
+#[derive(Default)]
+struct Walk {
+    last: tokio::sync::Mutex<Option<(Instant, Found)>>,
+    /// Someone looks at this workspace: the walk stops waiting among the background ones.
+    wanted: Notify,
+}
 /// `Err` is for the original.
 type Found = Result<Arc<Snapshot>, ()>;
 /// The workspace and the base it is compared with.
@@ -384,19 +393,21 @@ struct Walks {
     running: Mutex<HashMap<Key, Weak<Walk>>>,
     all: Semaphore,
     background: Semaphore,
+    limit: Duration,
 }
 
 static WALKS: LazyLock<Walks> = LazyLock::new(|| {
     let processors = std::thread::available_parallelism().map_or(1, usize::from);
-    Walks::new(processors.saturating_sub(1).clamp(1, 4))
+    Walks::new(processors.saturating_sub(1).clamp(1, 4), WALK_LIMIT)
 });
 
 impl Walks {
-    fn new(limit: usize) -> Self {
+    fn new(places: usize, limit: Duration) -> Self {
         Self {
             running: Mutex::default(),
-            all: Semaphore::new(limit),
-            background: Semaphore::new((limit - 1).max(1)),
+            all: Semaphore::new(places),
+            background: Semaphore::new((places - 1).max(1)),
+            limit,
         }
     }
 
@@ -417,19 +428,27 @@ impl Walks {
                 walk
             })
         };
-        let mut last = shared.lock().await;
+        if !background {
+            shared.wanted.notify_one();
+        }
+        let mut last = shared.last.lock().await;
         if let Some((started, found)) = last.as_ref()
             && *started >= asked
         {
             return found.clone();
         }
         let _background = match background {
-            true => Some(self.background.acquire().await.map_err(|_| ())?),
+            true => tokio::select! {
+                place = self.background.acquire() => Some(place.map_err(|_| ())?),
+                () = shared.wanted.notified() => None,
+            },
             false => None,
         };
         let _place = self.all.acquire().await.map_err(|_| ())?;
         let started = Instant::now();
-        let found = walk().await;
+        let found = tokio::time::timeout(self.limit, walk())
+            .await
+            .unwrap_or(Err(()));
         *last = Some((started, found.clone()));
         found
     }
@@ -668,7 +687,7 @@ mod tests {
 
     #[tokio::test]
     async fn who_asks_during_a_walk_shares_the_next_one() {
-        let (walks, count) = (Walks::new(4), AtomicUsize::new(0));
+        let (walks, count) = (Walks::new(4, WALK_LIMIT), AtomicUsize::new(0));
         let read = |after: u64, base: Option<&str>| {
             let key = ("w".to_owned(), base.map(str::to_owned));
             let (walks, count) = (&walks, &count);
@@ -691,6 +710,53 @@ mod tests {
         assert_eq!(count.load(Ordering::Relaxed), 2);
         tokio::join!(read(0, None), read(10, Some("dev")));
         assert_eq!(count.load(Ordering::Relaxed), 4);
+    }
+
+    #[tokio::test]
+    async fn a_walk_that_hangs_gives_its_place_back() {
+        let walks = Walks::new(1, Duration::from_millis(20));
+        let key = || ("w".to_owned(), None);
+        let hung = walks.read(key(), true, std::future::pending).await;
+        assert!(hung.is_err());
+        let next = walks.read(key(), true, || async { found() }).await;
+        assert!(next.is_ok());
+    }
+
+    #[tokio::test]
+    async fn the_workspace_in_view_does_not_wait_for_the_background_ones() {
+        let walks = Walks::new(2, WALK_LIMIT);
+        let order = Mutex::new(Vec::new());
+        let read = |id: &'static str, after: u64, background: bool| {
+            let (walks, order) = (&walks, &order);
+            async move {
+                tokio::time::sleep(Duration::from_millis(after)).await;
+                let walk = || async {
+                    tokio::time::sleep(Duration::from_millis(50)).await;
+                    found()
+                };
+                assert!(
+                    walks
+                        .read((id.into(), None), background, walk)
+                        .await
+                        .is_ok()
+                );
+                order
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(id);
+            }
+        };
+        tokio::join!(
+            read("a", 0, true),
+            read("b", 5, true),
+            read("c", 10, true),
+            // `viewed` already waits behind them when the user opens it.
+            read("viewed", 15, true),
+            read("viewed", 20, false),
+        );
+        let order = order.into_inner().unwrap_or_default();
+        let at = |id| order.iter().position(|found| *found == id);
+        assert!(at("viewed") < at("c"), "{order:?}");
     }
 
     #[test]

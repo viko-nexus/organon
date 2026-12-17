@@ -2141,6 +2141,9 @@ Built in [#387](https://github.com/viko-nexus/organon/pull/387).
   sends `git:changed`.
 - **Goes to the original:** input its schema refuses, a workspace that has no readable git folder,
   and a failing `git status`.
+- **From the review** (one round): git that hangs is stopped after 15 seconds, as the worker pool
+  does, so it cannot hold a place for good; a workspace the user opens no longer waits behind the
+  sidebar's background reads.
 - **Results:** [wave6-4a.calls.jsonl](../../app-rs/cases/wave6-4a.calls.jsonl), 26 calls on
   repositories with every kind of change: 26 of 26 against both hosts, 18 in Rust. Waves 1c, 1c2 and
   1c3, which share its helpers: 81 of 81. Read once against both hosts on eight real worktrees, with
