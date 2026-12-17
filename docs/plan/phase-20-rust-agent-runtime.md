@@ -689,6 +689,10 @@ mid-turn.
    - [ ] An OpenCode chat in the installed app, once its CLI is installed (1.15.5 or later).
    - [x] Pi and Gemini CLI no longer run as chats, 2026-12-17 ([#372](https://github.com/viko-nexus/organon/pull/372), [D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)). Their chat
      code is gone from both hosts and the UI, with the `pi-acp` package. Both still run in a terminal.
+   - [x] #372 installed 2026-12-17 09:02 WITA (commit `2447670f90`): signature, bundle hashes, local API,
+     chat sessions and profile migration passed, and the front door names Claude, 9Router and OpenCode
+     as its agents; the installed UI was not checked. Rollback bundle:
+     `~/.organon/install-372/Organon-prev.app` (#369); the earlier ones are deleted.
    - [x] The chat API's types left `chat-runtime`, 2026-12-17 ([#368](https://github.com/viko-nexus/organon/pull/368)). They are in
      [`chatApi.ts`](https://github.com/viko-nexus/organon/blob/71292fac32118e63b10240569b4a3d4806525e2f/app/packages/chat/src/client/chatApi/chatApi.ts)
      of the chat package, and the UI reads only those. While Node still serves the API, its router
@@ -709,7 +713,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | Runs new Antigravity chats | Live check after 2026-12-19 12:33 WITA, then its name on the switch |
 | Runs new Codex chats | Live check after 2026-12-22 01:52 WITA, then the owner's yes for the switch |
 | Runs Claude chats on 9Router and other gateways | On the switch since 2026-12-16 ([#353](https://github.com/viko-nexus/organon/pull/353)), live turn seen that day |
-| Runs OpenCode chats | On the switch since 2026-12-17 ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)); counts from the next start of the app. The CLI is not installed on this Mac |
+| Runs OpenCode chats | On the switch since 2026-12-17 ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)); in use since 09:02 WITA. The CLI is not installed on this Mac |
 | Runs Pi and Gemini CLI chats | Nothing: dropped on 2026-12-17 ([#372](https://github.com/viko-nexus/organon/pull/372)) |
 | Lists the conversations an agent had outside Organon, for agents that are not on the switch | Their names on the switch; Rust lists its own since [#359](https://github.com/viko-nexus/organon/pull/359) |
 | Resumes a chat by ID (`sessions.resume`), for its own agents | Their agents' names on the switch; Rust resumes the others since [#367](https://github.com/viko-nexus/organon/pull/367) |

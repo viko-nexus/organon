@@ -61,7 +61,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
         switch; live check of step 4 with Codex (limited until 2026-12-22);
         the live checks of step 5; the rest of step 7
         ([what still needs `chat-v3`](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)).
-      - Pi and Gemini CLI no longer run as chats ([#372](https://github.com/viko-nexus/organon/pull/372), [D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)); to be installed.
+      - Pi and Gemini CLI no longer run as chats ([#372](https://github.com/viko-nexus/organon/pull/372), [D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)); installed 2026-12-17.
       - New Claude and OpenCode chats run in Rust; Antigravity and Codex chats run in Node.
 
 ### Awaiting verification
