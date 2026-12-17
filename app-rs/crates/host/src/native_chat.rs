@@ -1355,12 +1355,9 @@ impl NativeChat {
         self.accounts.shown(runs).await
     }
 
-    pub(crate) async fn set_pool(&self, provider: String, pool: Option<Pool>) -> Result<Value> {
+    pub(crate) async fn set_pool(&self, provider: String, pool: Pool) -> Result<Value> {
         let accounts = self.accounts.clone();
-        if let Some(pool) = &pool {
-            accounts.prepare(&provider, pool).await;
-        }
-        tokio::task::spawn_blocking(move || accounts.save(&provider, pool.as_ref())).await??;
+        tokio::task::spawn_blocking(move || accounts.save(&provider, &pool)).await??;
         Ok(self.pools().await)
     }
 
@@ -2212,7 +2209,11 @@ impl NativeChat {
         }
         // The desktop offers steer, edit and remove on queued prompts only with this.
         session["queueControls"] = json!(true);
-        session["account"] = json!(start.account);
+        // The login the person picked was the default one then, and a pool keeps to it.
+        let picked = (start.pinned && own_login && self.accounts.pools(profile.preset))
+            .then(|| moves::login_of(&key))
+            .flatten();
+        session["account"] = json!(start.account.clone().or(picked));
         session["pinned"] = json!(start.pinned);
         session["home"] = json!(start.home);
         // For a resume that comes without the pane.

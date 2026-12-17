@@ -11,7 +11,7 @@ use crate::trpc::Call;
 /// More folders than anyone has.
 const MAX_LEFT_OUT: usize = 64;
 
-fn chosen(input: &serde_json::Map<String, Value>) -> Option<(String, Option<Pool>)> {
+fn chosen(input: &serde_json::Map<String, Value>) -> Option<(String, Pool)> {
     let provider = input.get("provider")?.as_str()?;
     let spread = match input.get("strategy")?.as_str()? {
         "spread" => true,
@@ -25,9 +25,12 @@ fn chosen(input: &serde_json::Map<String, Value>) -> Option<(String, Option<Pool
         .iter()
         .map(|folder| folder.as_str().map(str::to_owned))
         .collect::<Option<Vec<_>>>()?;
-    let pool = Pool { spread, left_out };
-    let on = input.get("enabled")?.as_bool()?;
-    matches!(provider, "claude" | "codex").then(|| (provider.to_owned(), on.then_some(pool)))
+    let pool = Pool {
+        enabled: input.get("enabled")?.as_bool()?,
+        spread,
+        left_out,
+    };
+    matches!(provider, "claude" | "codex").then(|| (provider.to_owned(), pool))
 }
 
 pub async fn get(call: Call, caller: Caller) -> Answer {

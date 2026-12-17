@@ -14,6 +14,7 @@ export function useAccountPool(hostUrl: string | null) {
 		queryKey,
 		enabled: !!hostUrl,
 		retry: false,
+		refetchInterval: 60_000,
 		queryFn: () => {
 			if (!hostUrl) throw new Error("No host connection.");
 			return getHostServiceClientByUrl(hostUrl).accountPools.get.query();

@@ -26,20 +26,25 @@ const MINUTE: i64 = 60 * 1000;
 const READ_EVERY: i64 = 5 * MINUTE;
 /// host-service asks each provider for its usage when its last reading is 5 minutes old.
 const QUOTA: Duration = Duration::from_secs(30);
+/// A failed reading is tried again sooner.
+const READ_AGAIN: i64 = MINUTE;
 /// What a new chat waits for a reading; without one it starts on what is known.
 const NEW_CHAT: Duration = Duration::from_secs(5);
 /// Resets this close count as one, so that chats do not change logins over minutes.
 const SAME_RESET: i64 = 10 * MINUTE;
 /// How much larger another login's share must be before a chat moves there.
 const MOVE_GAIN: f64 = 1.25;
+/// How many percent less used another login must be when all are nearly full.
+const LEAST_GAIN: f64 = 5.0;
 /// The room of a login without a reading, when no other has one either.
 const UNREAD_ROOM: f64 = 50.0;
 /// The providers with more than one login.
 const POOLED: [&str; 2] = ["claude", "codex"];
 
-/// What the owner chose for one provider. A provider that is off has none.
+/// What the owner chose for one provider. One that is off keeps its choices for the next time.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Pool {
+    pub(crate) enabled: bool,
     pub(crate) spread: bool,
     /// Profile folders the pool does not use; empty for the system login.
     pub(crate) left_out: Vec<String>,
@@ -49,6 +54,7 @@ impl Pool {
     fn parse(stored: &Value) -> Self {
         let left_out = stored["leftOut"].as_array().into_iter().flatten();
         Self {
+            enabled: stored["enabled"] == true,
             spread: stored["strategy"] == "spread",
             left_out: left_out
                 .filter_map(|folder| folder.as_str().map(str::to_owned))
@@ -202,13 +208,17 @@ impl Login {
 }
 
 fn least_used<'a>(logins: &[&'a Login], current: Option<&str>, now: i64) -> Option<&'a Login> {
-    logins.iter().copied().reduce(|best, login| {
-        let (used, least) = (login.most_used(now), best.most_used(now));
-        if used < least || used == least && current == Some(login.key.as_str()) {
+    let best = logins.iter().copied().reduce(|best, login| {
+        if login.most_used(now) < best.most_used(now) {
             login
         } else {
             best
         }
+    })?;
+    let stay = logins.iter().find(|l| current == Some(l.key.as_str()));
+    Some(match stay {
+        Some(stay) if stay.most_used(now) - best.most_used(now) < LEAST_GAIN => stay,
+        _ => best,
     })
 }
 
@@ -284,6 +294,8 @@ pub(crate) struct Accounts {
     holds: Mutex<HashMap<String, i64>>,
     /// The key each running chat is on.
     chats: Mutex<HashMap<String, String>>,
+    /// The keys whose folders have the owner's settings and conversations.
+    prepared: Mutex<HashSet<String>>,
     saving: Mutex<()>,
 }
 
@@ -299,6 +311,7 @@ impl Accounts {
             readings: Mutex::default(),
             holds: Mutex::default(),
             chats: Mutex::default(),
+            prepared: Mutex::default(),
             saving: Mutex::default(),
         })
     }
@@ -359,33 +372,43 @@ impl Accounts {
     }
 
     /// Reads the usage again when the last reading is old, beside what runs.
-    fn refresh(self: &Arc<Self>) -> Option<tokio::task::JoinHandle<()>> {
+    fn refresh(self: &Arc<Self>) {
         let mut readings = locked(&self.readings);
         if readings.reading || now() - readings.read_at < READ_EVERY {
-            return None;
+            return;
         }
         readings.reading = true;
         let accounts = self.clone();
-        Some(tokio::spawn(async move {
+        tokio::spawn(async move {
             accounts.read().await;
             let mut readings = locked(&accounts.readings);
             readings.reading = false;
-            // A failed read waits as long as a good one.
-            readings.read_at = now();
-        }))
+            let again = now() - READ_EVERY + READ_AGAIN;
+            readings.read_at = readings.read_at.max(again);
+        });
     }
 
+    /// As `refresh`, and waits for the reading, also for one that already runs.
     async fn refreshed(self: &Arc<Self>) {
-        if let Some(reading) = self.refresh() {
-            let _ = tokio::time::timeout(NEW_CHAT, reading).await;
-        }
+        self.refresh();
+        let read = async {
+            while locked(&self.readings).reading {
+                tokio::time::sleep(Duration::from_millis(25)).await;
+            }
+        };
+        let _ = tokio::time::timeout(NEW_CHAT, read).await;
+    }
+
+    /// The owner's choices for a provider, also while its pool is off.
+    fn chosen(&self, provider: &str) -> Pool {
+        let home = self.home.as_deref();
+        home.map(|home| Pool::parse(&stored(home)[provider]))
+            .unwrap_or_default()
     }
 
     fn pool(&self, provider: &str) -> Option<Pool> {
-        let home = self.home.as_deref()?;
-        POOLED
-            .contains(&provider)
-            .then(|| stored(home).get(provider).map(Pool::parse))?
+        let pool = POOLED.contains(&provider).then(|| self.chosen(provider))?;
+        pool.enabled.then_some(pool)
     }
 
     pub(super) fn pools(&self, provider: &str) -> bool {
@@ -402,6 +425,7 @@ impl Accounts {
             .iter()
             .filter(|login| login.agent == provider)
             .collect();
+        let holds = locked(&self.holds).clone();
         let closed: Vec<&Login> = logins
             .iter()
             .copied()
@@ -409,7 +433,8 @@ impl Accounts {
                 let folder = login_of(&login.key).unwrap_or_default();
                 pool.left_out.contains(&folder)
                     || asking.not.iter().any(|key| same(key, &login.key))
-                    || self.held(&login.key)
+                    // Not `held`: a chat on an API key holds its provider, which no login is on.
+                    || holds.get(&login.key).is_some_and(|until| *until > at)
             })
             .collect();
         // Of two folders with one account, the chat's own stands for both.
@@ -469,7 +494,12 @@ impl Accounts {
             return None;
         }
         self.refreshed().await;
-        login_of(&self.in_use(provider)?)
+        let key = self.in_use(provider)?;
+        if let Err(error) = self.prepare(&key).await {
+            eprintln!("[native-chat] a new chat does not start on {key}: {error:#}");
+            return None;
+        }
+        login_of(&key)
     }
 
     /// Where a new chat goes now.
@@ -495,57 +525,43 @@ impl Accounts {
             .into_iter()
             .filter(|provider| runs(provider))
             .map(|provider| {
-                let pool = self.pool(provider);
-                let enabled = pool.is_some();
-                let pool = pool.unwrap_or_default();
+                let pool = self.chosen(provider);
                 // Spread has no one login that all new chats go to.
                 let in_use = self.in_use(provider).filter(|_| !pool.spread);
-                json!({"provider":provider,"enabled":enabled,"strategy":pool.strategy(),
+                json!({"provider":provider,"enabled":pool.enabled,"strategy":pool.strategy(),
                     "leftOut":pool.left_out,"inUse":in_use.as_deref().and_then(login_of)})
             })
             .collect();
         json!({"pools":pools})
     }
 
-    /// Turns a provider's pool on as `pool` says, or off.
-    pub(super) fn save(&self, provider: &str, pool: Option<&Pool>) -> Result<()> {
+    pub(super) fn save(&self, provider: &str, pool: &Pool) -> Result<()> {
         let home = self.home.as_deref().context("Organon is not ready yet")?;
         let _one = locked(&self.saving);
         let mut all = stored(home);
         let pools = all.as_object_mut().context("Not a list of pools")?;
-        match pool {
-            Some(pool) => {
-                let value = json!({"strategy":pool.strategy(),"leftOut":pool.left_out});
-                pools.insert(provider.to_owned(), value);
-            }
-            None => {
-                pools.remove(provider);
-            }
-        }
+        let value = json!({"enabled":pool.enabled,"strategy":pool.strategy(),
+            "leftOut":pool.left_out});
+        pools.insert(provider.to_owned(), value);
         Ok(write_private(&file(home), &serde_json::to_vec(&all)?)?)
     }
-}
 
-impl Accounts {
-    /// Has host-service share the owner's settings and conversations with the pool's folders, as
-    /// it does for a login that is made the default.
-    pub(super) async fn prepare(self: &Arc<Self>, provider: &str, pool: &Pool) {
-        self.refreshed().await;
-        let Some(bridge) = &self.bridge else {
-            return;
+    /// Has host-service share the owner's settings and conversations with a login's folder, as it
+    /// does for one that is made the default. Fails for a folder that is gone.
+    pub(super) async fn prepare(&self, key: &str) -> Result<()> {
+        let folder = login_of(key).unwrap_or_default();
+        let Some(bridge) = self.bridge.as_ref().filter(|_| !folder.is_empty()) else {
+            return Ok(());
         };
-        let logins = locked(&self.readings).logins.clone();
-        for login in logins.iter().filter(|l| l.agent == provider && l.usable) {
-            let folder = login_of(&login.key).unwrap_or_default();
-            if folder.is_empty() || pool.left_out.contains(&folder) {
-                continue;
-            }
-            let input = json!({"json":{"agent":provider,"selection":folder}});
-            let ready = bridge.call("/trpc/usage.prepareAccount", &input, QUOTA);
-            if let Err(error) = ready.await {
-                eprintln!("[native-chat] a login was not prepared for its pool: {error:#}");
-            }
+        if locked(&self.prepared).contains(key) {
+            return Ok(());
         }
+        let input = json!({"json":{"agent":provider_of(key),"selection":folder}});
+        bridge
+            .call("/trpc/usage.prepareAccount", &input, QUOTA)
+            .await?;
+        locked(&self.prepared).insert(key.to_owned());
+        Ok(())
     }
 }
 
@@ -585,10 +601,11 @@ mod tests {
         let home = tempfile::tempdir().unwrap();
         let pools = Accounts::new(None, home.path().to_str());
         let on = Pool {
+            enabled: true,
             spread,
             left_out: vec![],
         };
-        pools.save("claude", Some(&on)).unwrap();
+        pools.save("claude", &on).unwrap();
         pools.keep(accounts.iter().filter_map(Login::parse).collect());
         (home, pools)
     }
@@ -683,15 +700,24 @@ mod tests {
             spent,
         ];
         let (_home, pools) = pool(false, &logins);
+        // What an API-key chat failed on says nothing about the logins.
+        pools.hold("claude", now() + HOUR);
+        assert_eq!(pick(&pools, "claude:").as_deref(), Some("claude:"));
         pools.hold("claude:", now() + HOUR);
         assert_eq!(pick(&pools, "claude:").as_deref(), Some("claude:/b"));
         let out = Pool {
+            enabled: true,
             spread: false,
             left_out: vec!["/b".into()],
         };
-        pools.save("claude", Some(&out)).unwrap();
+        pools.save("claude", &out).unwrap();
         assert_eq!(pick(&pools, "claude:"), None);
-        pools.save("claude", None).unwrap();
+        let off = Pool {
+            enabled: false,
+            ..out.clone()
+        };
+        pools.save("claude", &off).unwrap();
+        assert_eq!(pools.chosen("claude"), off);
         assert!(!pools.should_move("me", "claude:"));
     }
 
@@ -702,9 +728,11 @@ mod tests {
             &[
                 account("", &[("five_hour", 97, 1)]),
                 account("/b", &[("five_hour", 90, 2)]),
+                account("/c", &[("five_hour", 89, 2)]),
             ],
         );
-        assert_eq!(pick(&pools, "claude:").as_deref(), Some("claude:/b"));
+        assert_eq!(pick(&pools, "claude:").as_deref(), Some("claude:/c"));
+        assert_eq!(pick(&pools, "claude:/b").as_deref(), Some("claude:/b"));
         let open = Asking {
             open_only: true,
             ..Asking::default()

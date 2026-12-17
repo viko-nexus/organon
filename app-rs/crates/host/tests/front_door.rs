@@ -7591,6 +7591,8 @@ async fn chats_share_the_logins_of_their_providers_pool() {
     let chat = post(first, "chat-v3/trpc/createSession", input).await;
     let pinned = chat["sessionId"].as_str().unwrap();
     assert_eq!(prompt(first, pinned, 8, "stay").await["queued"], false);
+    // It keeps that login when another one becomes the default.
+    until(pinned, &|event| event["session"]["account"] == "").await;
 
     // Near its limit a login takes no new chats, and one that has none left hands its chats over
     // although this agent has no backups.
@@ -7607,7 +7609,23 @@ async fn chats_share_the_logins_of_their_providers_pool() {
     let off =
         json!({"json":{"provider":"claude","enabled":false,"strategy":"spread","leftOut":[]}});
     let pools = post(next, "trpc/accountPools.set", off).await;
-    assert_eq!(pools["json"]["pools"][0]["enabled"], false);
+    // The choices stay for the next time.
+    assert_eq!(
+        pools["json"]["pools"][0],
+        json!({"provider":"claude","enabled":false,"strategy":"spread","leftOut":[],"inUse":null})
+    );
+
+    // A login whose folder is gone is tried once, and the chat goes on where it is.
+    *used.lock().unwrap() = (50, 10);
+    std::fs::remove_dir_all(&second).unwrap();
+    let last = &host().await;
+    let on = json!({"json":{"provider":"claude","enabled":true,"strategy":"spread","leftOut":[]}});
+    post(last, "trpc/accountPools.set", on).await;
+    let stays = create(last, 9).await;
+    assert_eq!(prompt(last, &stays, 10, "go on").await["queued"], true);
+    until(&stays, &said("pong from claude")).await;
+    assert_eq!(prompt(last, &stays, 11, "more").await["queued"], false);
+    assert!(!events(&stays).iter().any(moved));
 }
 
 /// Claude on its own login or on the gateway its environment names: each fails on the words that

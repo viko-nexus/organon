@@ -314,6 +314,7 @@ function AccountCard({
 						</AccountMenuItem>
 						{pool && (
 							<DropdownMenuItem
+								disabled={isSwitching}
 								onClick={() =>
 									onPoolChange({
 										...pool,
@@ -739,7 +740,7 @@ export function UsageView({
 												}
 												onSwitchSignIn={() => openSwitchSignIn(account)}
 												onRemove={() => setRemoveTarget(account)}
-												isSwitching={setDefault.isPending}
+												isSwitching={setDefault.isPending || savePool.isPending}
 												selectable={
 													isManagedAgent(agent) && agentAccounts.length > 1
 												}

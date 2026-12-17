@@ -344,7 +344,8 @@ impl NativeChat {
             }
         } else {
             let home = like.home.clone().unwrap_or_else(|| {
-                json!({"key":leaving.key,"until":until,"harness":like.harness,
+                json!({"key":leaving.key,"ownLogin":leaving.own_login,"until":until,
+                    "harness":like.harness,
                     "agentConfigId":like.agent_config_id,"account":like.account,
                     "model":like.model,"effort":like.effort,"fast":like.fast,"mode":like.mode})
             });
@@ -428,13 +429,15 @@ impl NativeChat {
                     .any(|login| same(&login.key, key) && (login.spent || !login.usable))
         };
         let mut key = home["key"].as_str()?.to_owned();
-        if shut(&key) {
+        if shut(&key) && home["ownLogin"] == true {
             // Any login of its pool with usage left is as good.
             let open = Asking {
                 open_only: true,
                 ..Asking::default()
             };
             key = self.accounts.pick(provider_of(&key), &open)?;
+        } else if shut(&key) {
+            return None;
         }
         let key = key.as_str();
         if !self.serves(&home["harness"], false) {
@@ -603,8 +606,19 @@ impl NativeChat {
                     default_account: false,
                 });
             }
+            let key = target.backup.key.as_str();
+            let pooled = login_of(key).is_some() && self.accounts.pools(provider_of(key));
+            if pooled {
+                self.accounts.prepare(key).await?;
+            }
             let resuming = target.start.resume.is_some();
             let launched = self.launch(&target.start, resuming).await?;
+            // Else its pool would send the chat there again with its next message.
+            ensure!(
+                !pooled || launched.2.key == key,
+                "the chat came up on {} instead",
+                launched.2.key
+            );
             ensure!(!launched.2.silent, "9Router does not answer");
             Some(launched)
         };
