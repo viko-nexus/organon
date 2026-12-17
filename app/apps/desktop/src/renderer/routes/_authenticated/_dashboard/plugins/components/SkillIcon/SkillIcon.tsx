@@ -10,6 +10,7 @@ import {
 	LuNetwork,
 	LuRepeat,
 	LuRocket,
+	LuSparkles,
 	LuStethoscope,
 	LuWrench,
 } from "react-icons/lu";
@@ -30,6 +31,7 @@ const DEFAULT_SKILL_ICONS: Record<string, IconType> = {
 	feedback: LuMessageSquare,
 	orchestrate: LuNetwork,
 	setup: LuWrench,
+	"skill-creator": LuSparkles,
 	standup: LuListChecks,
 };
 

@@ -24,13 +24,28 @@ import { Switch } from "@organon/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@organon/ui/tabs";
 import { TRPCClientError } from "@trpc/client";
 import { useState } from "react";
-import { LuFolderPlus, LuX } from "react-icons/lu";
+import { LuArrowLeft, LuFolderPlus, LuPlus, LuX } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { type AgentSkill, useAgentSkills } from "../../hooks/useAgentSkills";
+import {
+	type SkillRevision,
+	useSkillLibrary,
+} from "../../hooks/useSkillLibrary";
+import { LibrarySkillDetail } from "./components/LibrarySkillDetail";
+import { SkillForm } from "./components/SkillForm";
+import { SkillLibrary } from "./components/SkillLibrary";
 
 type Confirm =
 	| { kind: "remove"; skill: AgentSkill }
-	| { kind: "replace"; path: string };
+	| { kind: "replace"; path: string }
+	| { kind: "delete"; slug: string };
+
+type Page =
+	| { name: "lists" }
+	| { name: "form"; latest: SkillRevision | null }
+	| { name: "skill"; slug: string };
+
+const LISTS: Page = { name: "lists" };
 
 /** The host's rule for a skill's name; a folder named otherwise is only listed. */
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -40,7 +55,7 @@ const needsYes = (error: unknown) =>
 	error instanceof TRPCClientError &&
 	error.data?.code === "PRECONDITION_FAILED";
 
-/** OpenBot's skills dialog: what an agent has, each with a switch, and adding one from a folder. */
+/** OpenBot's skills dialog: what an agent has, each with a switch, and the library it gets them from. */
 export function AgentSkillsDialog({
 	open,
 	onOpenChange,
@@ -60,16 +75,21 @@ export function AgentSkillsDialog({
 		agentId,
 	);
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
-	const [onlyEnabled, setOnlyEnabled] = useState(false);
+	const library = useSkillLibrary(hostUrl);
+	const [tab, setTab] = useState("all");
+	const [page, setPage] = useState(LISTS);
+	const onlyEnabled = tab === "enabled";
 	const [confirm, setConfirm] = useState<Confirm | null>(null);
 	const busy =
 		selectDirectory.isPending ||
 		install.isPending ||
 		setEnabled.isPending ||
-		remove.isPending;
-	const shown = (list.data?.skills ?? []).filter(
-		(skill) => skill.enabled || !onlyEnabled,
-	);
+		remove.isPending ||
+		library.write.isPending ||
+		library.remove.isPending;
+	const skills = list.data?.skills ?? [];
+	const has = (slug: string) => skills.find((skill) => skill.slug === slug);
+	const shown = skills.filter((skill) => skill.enabled || !onlyEnabled);
 	const limit = list.data?.limit ?? 0;
 	const installed = new Set(
 		list.data?.skills
@@ -90,6 +110,13 @@ export function AgentSkillsDialog({
 				},
 			},
 		);
+	const give = ({ slug, path }: { slug: string; path: string }) => {
+		const now = has(slug);
+		// The host asks only about changes by hand; this one the library cannot bring back either.
+		if (now && now.state !== "own" && now.revision === null)
+			setConfirm({ kind: "replace", path });
+		else add(path, false);
+	};
 	const addFromFolder = async () => {
 		try {
 			const { path } = await selectDirectory.mutateAsync({
@@ -102,6 +129,15 @@ export function AgentSkillsDialog({
 	};
 	const confirmed = () => {
 		if (confirm?.kind === "replace") add(confirm.path, true);
+		if (confirm?.kind === "delete")
+			library.remove.mutate(
+				{ slug: confirm.slug },
+				{
+					onSuccess: () => setPage(LISTS),
+					onSettled: () => setConfirm(null),
+					onError: fail,
+				},
+			);
 		if (confirm?.kind !== "remove") return;
 		const { slug, enabled } = confirm.skill;
 		remove.mutate(
@@ -116,7 +152,48 @@ export function AgentSkillsDialog({
 		"needs-repair": t({ message: "Files missing" }),
 		own: t({ message: "Not installed by Organon" }),
 	};
-	const removing = confirm?.kind === "remove" ? confirm.skill : null;
+	const asks = () => {
+		if (confirm?.kind === "remove")
+			return {
+				title: t({ message: `Remove skill ${confirm.skill.slug}?` }),
+				text: isChanged(confirm.skill)
+					? t({
+							message:
+								"It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back.",
+						})
+					: t({ message: "Its files are deleted from this agent." }),
+				action: t({ message: "Remove" }),
+			};
+		if (confirm?.kind === "delete")
+			return {
+				title: t({ message: `Delete ${confirm.slug} from the library?` }),
+				text: t({
+					message:
+						"All its versions are deleted. Agents that have the skill keep their copy.",
+				}),
+				action: t({ message: "Delete" }),
+			};
+		return {
+			title: t({ message: "Replace the skill this agent has?" }),
+			text: t({
+				message:
+					"It was changed by hand or does not come from the library. Its files are lost.",
+			}),
+			action: t({ message: "Replace" }),
+		};
+	};
+	const ask = asks();
+	const title = () => {
+		if (page.name === "skill") return page.slug;
+		if (page.name === "lists") return t({ message: `Skills of ${agentName}` });
+		return page.latest
+			? t({ message: `Edit ${page.latest.slug}` })
+			: t({ message: "Create skill" });
+	};
+	const keepForm = (event: Event) => {
+		// Escape or a click outside would lose what was typed.
+		if (page.name === "form") event.preventDefault();
+	};
 
 	return (
 		<>
@@ -125,125 +202,217 @@ export function AgentSkillsDialog({
 				open={open}
 				onOpenChange={(next) => {
 					// A click or Escape in the confirmation reaches this dialog too.
-					if (next || (!busy && !confirm)) onOpenChange(next);
+					if (!next && (busy || confirm)) return;
+					if (!next) setPage(LISTS);
+					onOpenChange(next);
 				}}
 			>
-				<DialogContent className="sm:max-w-[560px]">
+				<DialogContent
+					className="sm:max-w-[600px]"
+					onEscapeKeyDown={keepForm}
+					onInteractOutside={keepForm}
+				>
 					<DialogHeader>
-						<DialogTitle>
-							{t({ message: `Skills of ${agentName}` })}
-						</DialogTitle>
+						<div className="flex items-center gap-2">
+							{page.name === "skill" && (
+								<Button
+									variant="ghost"
+									size="icon"
+									className="size-7"
+									aria-label={t({ message: "Back to the library" })}
+									onClick={() => setPage(LISTS)}
+								>
+									<LuArrowLeft className="size-4" />
+								</Button>
+							)}
+							<DialogTitle>{title()}</DialogTitle>
+						</div>
 						<DialogDescription>
-							{t({
-								message:
-									"A skill is a folder with a SKILL.md file. Adding one with the same name updates it.",
-							})}
+							{page.name === "lists"
+								? t({
+										message:
+											"A skill is a folder with a SKILL.md file. Adding one with the same name updates it.",
+									})
+								: t({
+										message:
+											"The library keeps every version. An agent has a copy of one of them.",
+									})}
 						</DialogDescription>
 					</DialogHeader>
-					<div className="flex items-center justify-between gap-4">
-						<Tabs
-							value={onlyEnabled ? "enabled" : "all"}
-							onValueChange={(tab) => setOnlyEnabled(tab === "enabled")}
-						>
-							<TabsList>
-								<TabsTrigger value="all">{t({ message: "All" })}</TabsTrigger>
-								<TabsTrigger value="enabled">
-									{t({ message: "Enabled" })}
-								</TabsTrigger>
-							</TabsList>
-						</Tabs>
-						<Button
-							size="sm"
-							variant="outline"
-							className="gap-1.5"
-							disabled={busy || !list.data}
-							onClick={addFromFolder}
-						>
-							<LuFolderPlus className="size-3.5" />
-							{t({ message: "Add from folder…" })}
-						</Button>
-					</div>
-					{full && (
-						<p className="text-sm text-muted-foreground">
-							{t({
-								message: `This agent has all ${limit} skills it can have. Remove one to add another.`,
-							})}
-						</p>
+					{page.name === "form" && (
+						<SkillForm
+							latest={page.latest}
+							saving={busy}
+							onCancel={() =>
+								setPage(
+									page.latest
+										? { name: "skill", slug: page.latest.slug }
+										: LISTS,
+								)
+							}
+							onSave={(skill) =>
+								library.write.mutate(skill, {
+									onSuccess: (saved) => {
+										setTab("library");
+										setPage({ name: "skill", slug: saved.slug });
+										// A new version reaches only an agent that has the skill.
+										if (!page.latest || has(saved.slug)) give(saved);
+									},
+									onError: fail,
+								})
+							}
+						/>
 					)}
-					{list.isError ? (
-						<p role="alert" className="text-sm text-destructive">
-							{errorMessage(
-								list.error,
-								t({ message: "Skills could not be loaded." }),
+					{page.name === "skill" && (
+						<LibrarySkillDetail
+							hostUrl={hostUrl}
+							slug={page.slug}
+							has={has(page.slug)}
+							disabled={busy || !list.data}
+							onGive={give}
+							onEdit={(latest) => setPage({ name: "form", latest })}
+							onDelete={() => setConfirm({ kind: "delete", slug: page.slug })}
+						/>
+					)}
+					{page.name === "lists" && (
+						<>
+							<div className="flex items-center justify-between gap-4">
+								<Tabs value={tab} onValueChange={setTab}>
+									<TabsList>
+										<TabsTrigger value="all">
+											{t({ message: "All" })}
+										</TabsTrigger>
+										<TabsTrigger value="enabled">
+											{t({ message: "Enabled" })}
+										</TabsTrigger>
+										<TabsTrigger value="library">
+											{t({ message: "Library" })}
+										</TabsTrigger>
+									</TabsList>
+								</Tabs>
+								<div className="flex gap-2">
+									<Button
+										size="sm"
+										variant="outline"
+										className="gap-1.5"
+										disabled={busy || !list.data}
+										onClick={addFromFolder}
+									>
+										<LuFolderPlus className="size-3.5" />
+										{t({ message: "Add from folder…" })}
+									</Button>
+									<Button
+										size="sm"
+										className="gap-1.5"
+										disabled={busy || !list.data}
+										onClick={() => setPage({ name: "form", latest: null })}
+									>
+										<LuPlus className="size-3.5" />
+										{t({ message: "Create skill" })}
+									</Button>
+								</div>
+							</div>
+							{full && (
+								<p className="text-sm text-muted-foreground">
+									{t({
+										message: `This agent has all ${limit} skills it can have. Remove one to add another.`,
+									})}
+								</p>
 							)}
-						</p>
-					) : shown.length === 0 ? (
-						<p className="py-6 text-center text-sm text-muted-foreground">
-							{list.isPending
-								? t({ message: "Loading…" })
-								: onlyEnabled && list.data.skills.length > 0
-									? t({ message: "No skill is on." })
-									: t({ message: "This agent has no skills yet." })}
-						</p>
-					) : (
-						<ul className="flex max-h-[50vh] flex-col divide-y divide-border overflow-y-auto rounded-lg border border-border">
-							{shown.map((skill) => (
-								<li
-									key={`${skill.slug}-${skill.enabled}`}
-									className="flex items-center gap-3 px-3 py-2"
-								>
-									<div className="min-w-0 flex-1">
-										<div className="flex items-center gap-2">
-											<span className="truncate text-sm font-medium">
-												{skill.slug}
-											</span>
-											{states[skill.state] && (
-												<Badge variant="outline">{states[skill.state]}</Badge>
-											)}
-										</div>
-										<p
-											className={
-												skill.problem
-													? "text-xs text-destructive"
-													: "line-clamp-2 text-xs text-muted-foreground"
-											}
-										>
-											{skill.problem ?? skill.description}
-										</p>
-									</div>
-									{NAME.test(skill.slug) && (
-										<>
-											<Switch
-												aria-label={skill.slug}
-												checked={skill.enabled}
-												disabled={
-													busy ||
-													(skill.state === "needs-repair" && !skill.description)
-												}
-												onCheckedChange={(enabled) =>
-													setEnabled.mutate(
-														{ slug: skill.slug, enabled },
-														{ onError: fail },
-													)
-												}
-											/>
-											<Button
-												variant="ghost"
-												size="icon"
-												className="size-7"
-												aria-label={t({
-													message: `Remove skill ${skill.slug}`,
-												})}
-												disabled={busy}
-												onClick={() => setConfirm({ kind: "remove", skill })}
-											>
-												<LuX className="size-3.5" />
-											</Button>
-										</>
+							{tab === "library" ? (
+								<SkillLibrary
+									hostUrl={hostUrl}
+									agentSkills={skills}
+									disabled={busy || !list.data}
+									onOpen={(slug) => setPage({ name: "skill", slug })}
+									onGive={give}
+								/>
+							) : list.isError ? (
+								<p role="alert" className="text-sm text-destructive">
+									{errorMessage(
+										list.error,
+										t({ message: "Skills could not be loaded." }),
 									)}
-								</li>
-							))}
-						</ul>
+								</p>
+							) : shown.length === 0 ? (
+								<p className="py-6 text-center text-sm text-muted-foreground">
+									{list.isPending
+										? t({ message: "Loading…" })
+										: onlyEnabled && list.data.skills.length > 0
+											? t({ message: "No skill is on." })
+											: t({ message: "This agent has no skills yet." })}
+								</p>
+							) : (
+								<ul className="flex max-h-[50vh] flex-col divide-y divide-border overflow-y-auto rounded-lg border border-border">
+									{shown.map((skill) => (
+										<li
+											key={`${skill.slug}-${skill.enabled}`}
+											className="flex items-center gap-3 px-3 py-2"
+										>
+											<div className="min-w-0 flex-1">
+												<div className="flex items-center gap-2">
+													<span className="truncate text-sm font-medium">
+														{skill.slug}
+													</span>
+													{skill.revision !== null && (
+														<span className="text-xs tabular-nums text-muted-foreground">
+															{t({ message: `v${skill.revision}` })}
+														</span>
+													)}
+													{states[skill.state] && (
+														<Badge variant="outline">
+															{states[skill.state]}
+														</Badge>
+													)}
+												</div>
+												<p
+													className={
+														skill.problem
+															? "text-xs text-destructive"
+															: "line-clamp-2 text-xs text-muted-foreground"
+													}
+												>
+													{skill.problem ?? skill.description}
+												</p>
+											</div>
+											{NAME.test(skill.slug) && (
+												<>
+													<Switch
+														aria-label={skill.slug}
+														checked={skill.enabled}
+														disabled={
+															busy ||
+															(skill.state === "needs-repair" &&
+																!skill.description)
+														}
+														onCheckedChange={(enabled) =>
+															setEnabled.mutate(
+																{ slug: skill.slug, enabled },
+																{ onError: fail },
+															)
+														}
+													/>
+													<Button
+														variant="ghost"
+														size="icon"
+														className="size-7"
+														aria-label={t({
+															message: `Remove skill ${skill.slug}`,
+														})}
+														disabled={busy}
+														onClick={() =>
+															setConfirm({ kind: "remove", skill })
+														}
+													>
+														<LuX className="size-3.5" />
+													</Button>
+												</>
+											)}
+										</li>
+									))}
+								</ul>
+							)}
+						</>
 					)}
 				</DialogContent>
 			</Dialog>
@@ -253,23 +422,8 @@ export function AgentSkillsDialog({
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>
-							{removing
-								? t({ message: `Remove skill ${removing.slug}?` })
-								: t({ message: "Replace the skill this agent has?" })}
-						</AlertDialogTitle>
-						<AlertDialogDescription>
-							{removing
-								? isChanged(removing)
-									? t({
-											message:
-												"It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back.",
-										})
-									: t({ message: "Its files are deleted from this agent." })
-								: t({
-										message: "It was changed by hand. Those changes are lost.",
-									})}
-						</AlertDialogDescription>
+						<AlertDialogTitle>{ask.title}</AlertDialogTitle>
+						<AlertDialogDescription>{ask.text}</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel disabled={busy}>
@@ -284,7 +438,7 @@ export function AgentSkillsDialog({
 								confirmed();
 							}}
 						>
-							{removing ? t({ message: "Remove" }) : t({ message: "Replace" })}
+							{ask.action}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

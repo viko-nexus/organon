@@ -1369,6 +1369,9 @@ msgstr "Повернути промпт /automation у ваше повідомл
 msgid "Add the repositories in {folderName}?"
 msgstr "Додати репозиторії з {folderName}?"
 
+msgid "Add to agent"
+msgstr "Додати агенту"
+
 msgid "Add to Dictionary"
 msgstr "Додати до словника"
 
@@ -1389,6 +1392,9 @@ msgstr "Додайте свій перший проєкт"
 
 msgid "Add your own terminal agent to this device."
 msgstr "Додайте власного термінального агента на цей пристрій."
+
+msgid "Added"
+msgstr "Додано"
 
 msgid "Added {added}"
 msgstr "Додано {added}"
@@ -1547,6 +1553,9 @@ msgstr "Усе в поточній вкладці (розділені панел
 
 msgid "All inboxes"
 msgstr "Усі вхідні"
+
+msgid "All its versions are deleted. Agents that have the skill keep their copy."
+msgstr "Усі її версії буде видалено. Агенти, які мають цю навичку, збережуть свою копію."
 
 msgid "All mail"
 msgstr "Усі листи"
@@ -2088,6 +2097,9 @@ msgstr "Повернутися до основного чату"
 
 msgid "Back to pages"
 msgstr "Назад до сторінок"
+
+msgid "Back to the library"
+msgstr "Назад до бібліотеки"
 
 msgid "Background · {count}"
 msgstr "У фоні · {count}"
@@ -4019,6 +4031,9 @@ msgstr "Не вдалося створити PR: {0}"
 msgid "Create pull request"
 msgstr "Створити пул-реквест"
 
+msgid "Create skill"
+msgstr "Створити навичку"
+
 msgid "Create stack"
 msgstr "Створити стек"
 
@@ -4277,6 +4292,10 @@ msgstr "Видалити «{projectName}»?"
 
 msgid "Delete “{title}”?"
 msgstr "Видалити «{title}»?"
+
+#. placeholder {0}: confirm.slug
+msgid "Delete {0} from the library?"
+msgstr "Видалити {0} з бібліотеки?"
 
 #. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
@@ -4846,6 +4865,10 @@ msgstr "Отримано: {name} ×{tier}"
 
 msgid "Edit"
 msgstr "Редагувати"
+
+#. placeholder {0}: page.latest.slug
+msgid "Edit {0}"
+msgstr "Редагувати {0}"
 
 msgid "Edit {title}"
 msgstr "Редагувати: {title}"
@@ -6742,11 +6765,11 @@ msgstr "Можливо, його видалено або він належить
 msgid "It must join again and pass its checks to merge."
 msgstr "Щоб його злити, він має знову стати в чергу й пройти перевірки."
 
+msgid "It was changed by hand or does not come from the library. Its files are lost."
+msgstr "Її змінено вручну або вона не з бібліотеки. Її файли буде втрачено."
+
 msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
 msgstr "Її змінено вручну або встановлено не через Organon. Її файли буде видалено без можливості відновлення."
-
-msgid "It was changed by hand. Those changes are lost."
-msgstr "Її змінено вручну. Ці зміни буде втрачено."
 
 msgid "Italic"
 msgstr "Курсив"
@@ -7013,6 +7036,9 @@ msgstr "Дозволити агенту використовувати сеан�
 
 msgid "Letter spacing (px)"
 msgstr "Міжлітерний інтервал (px)"
+
+msgid "Library"
+msgstr "Бібліотека"
 
 msgid "LibreOffice could not convert this file."
 msgstr "LibreOffice не вдалося перетворити цей файл."
@@ -7294,6 +7320,9 @@ msgstr "Низький"
 
 msgid "Low severity"
 msgstr "Низький рівень серйозності"
+
+msgid "Lowercase letters, digits and hyphens."
+msgstr "Малі латинські літери, цифри та дефіси."
 
 msgid "Machine resources"
 msgstr "Ресурси машини"
@@ -8433,6 +8462,9 @@ msgstr "Немає сайтів, на яких виконано вхід"
 
 msgid "No skill is on."
 msgstr "Немає ввімкнених навичок."
+
+msgid "No skills here yet. Create one, or ask an agent in a chat to make a skill out of what it just did."
+msgstr "Тут ще немає навичок. Створіть навичку або попросіть агента в чаті зробити навичку з того, що він щойно виконав."
 
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Сервер не приймає жодного SSH-ключа. Organon ніколи не питає пароль; додайте ключ до ssh-agent або ~/.ssh/config."
@@ -10493,7 +10525,7 @@ msgstr "Видалити скрипт"
 msgid "Remove skill {0}"
 msgstr "Видалити навичку {0}"
 
-#. placeholder {0}: removing.slug
+#. placeholder {0}: confirm.skill.slug
 msgid "Remove skill {0}?"
 msgstr "Видалити навичку {0}?"
 
@@ -11213,6 +11245,9 @@ msgstr "Зберегти правки (⌘S)"
 
 msgid "Save failed: {message}"
 msgstr "Не вдалося зберегти: {message}"
+
+msgid "Save new version"
+msgstr "Зберегти нову версію"
 
 msgid "Save profile"
 msgstr "Зберегти профіль"
@@ -12982,6 +13017,9 @@ msgstr "Хост повернувся до попередньої збірки."
 msgid "The image upload expired — attach it again"
 msgstr "Термін дії завантаженого зображення минув — прикріпіть його знову"
 
+msgid "The library keeps every version. An agent has a copy of one of them."
+msgstr "Бібліотека зберігає всі версії. Агент має копію однієї з них."
+
 msgid "The linked agent is missing or disabled. Showing the snapshot."
 msgstr "Пов'язаний агент відсутній або вимкнений. Показано знімок."
 
@@ -13101,11 +13139,17 @@ msgstr "Термін дії сертифіката сайту минув"
 msgid "The site's certificate is invalid"
 msgstr "Сертифікат сайту недійсний"
 
+msgid "The skill library could not be loaded."
+msgstr "Не вдалося завантажити бібліотеку навичок."
+
 msgid "The stack changed while this was open. Check it and try again."
 msgstr "Стек змінився, поки це було відкрито. Перевірте його і спробуйте ще раз."
 
 msgid "The stacked pull requests above it leave the queue too. Each must join again and pass its checks."
 msgstr "Пул-реквести стека над ним теж залишать чергу. Кожен має знову стати в чергу й пройти перевірки."
+
+msgid "The steps the agent follows, and how it checks them."
+msgstr "Кроки, яких дотримується агент, і як він їх перевіряє."
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "Підсумок для нового чату не завершився. Спробуйте ще раз, коли агент буде вільний."
@@ -14175,6 +14219,9 @@ msgstr "Використати цю папку"
 msgid "Use this repo"
 msgstr "Використати цей репозиторій"
 
+msgid "Use this version"
+msgstr "Використати цю версію"
+
 msgid "Use this when calling the Organon API."
 msgstr "Використовуйте це під час викликів API Organon."
 
@@ -14227,6 +14274,10 @@ msgstr "Користувача не знайдено"
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222 або аліас із конфігурації ssh"
 
+#. placeholder {0}: skill.revision
+msgid "v{0}"
+msgstr "v{0}"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId не відповідає проєкту робочого простору"
 
@@ -14248,6 +14299,9 @@ msgstr "Версія"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "Версія {0}"
+
+msgid "Version {revision} · {date}"
+msgstr "Версія {revision} · {date}"
 
 msgid "Version {version}"
 msgstr "Версія {version}"
@@ -14456,6 +14510,9 @@ msgstr "Що ви хочете зробити?"
 
 msgid "What general access allows"
 msgstr "Що дозволяє загальний доступ"
+
+msgid "What it does and when to use it. The agent picks a skill by this text."
+msgstr "Що вона робить і коли її застосовувати. За цим текстом агент вибирає навичку."
 
 msgid "What should run automatically?"
 msgstr "Що має запускатися автоматично?"

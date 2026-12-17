@@ -797,6 +797,8 @@ struct LaunchPaths<'a> {
     app_home: Option<&'a str>,
     /// The terminal the desktop opened the chat in.
     terminal: Option<&'a str>,
+    /// The agent the chat runs as, for `organon skills library`.
+    agent_profile: Option<&'a str>,
     /// This host's `ORGANIZATION_ID` and `NODE_ENV`, as host-service reads its own.
     organization: Option<&'a str>,
     node_env: Option<&'a str>,
@@ -838,6 +840,10 @@ fn set_launch_env(
         ("LANG", &lang),
         ("PWD", &cwd),
         ("ORGANON_TERMINAL_ID", paths.terminal.unwrap_or_default()),
+        (
+            "ORGANON_AGENT_PROFILE_ID",
+            paths.agent_profile.unwrap_or_default(),
+        ),
         ("ORGANON_WORKSPACE_ID", paths.workspace),
         ("ORGANON_WORKSPACE_PATH", &cwd),
         ("ORGANON_ROOT_PATH", paths.root),
@@ -1822,6 +1828,7 @@ impl NativeChat {
             root: &root,
             app_home: self.app_home.as_deref(),
             terminal: start.terminal_id.as_deref(),
+            agent_profile: start.agent_profile_id.as_deref(),
             organization: organization.as_deref(),
             node_env: node_env.as_deref(),
             accounts,
@@ -5061,6 +5068,7 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
             root: "/fixture/repo",
             app_home: Some("/fixture/app"),
             terminal: Some("fixture-terminal"),
+            agent_profile: Some("fixture-agent"),
             organization: Some("fixture-org"),
             node_env: Some("development"),
             accounts: [
@@ -5112,6 +5120,7 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
                 "TERM_THEME=dark",
                 "PWD=/fixture/worktree",
                 "ORGANON_TERMINAL_ID=fixture-terminal",
+                "ORGANON_AGENT_PROFILE_ID=fixture-agent",
                 "ORGANON_WORKSPACE_ID=workspace",
                 "ORGANON_WORKSPACE_PATH=/fixture/worktree",
                 "ORGANON_ROOT_PATH=/fixture/repo",

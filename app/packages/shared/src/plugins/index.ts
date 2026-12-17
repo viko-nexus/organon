@@ -316,6 +316,10 @@ export const ORGANON_MANAGED_SKILLS = [
 			"Install plugins, connect their accounts, and call their MCP tools",
 	},
 	{ name: "setup", description: "Make a repository Organon-ready" },
+	{
+		name: "skill-creator",
+		description: "Save a workflow as a reusable skill, or revise one",
+	},
 	{ name: "standup", description: "Digest of what your Organon agents did" },
 ] as const;
 

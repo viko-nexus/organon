@@ -1375,6 +1375,9 @@ msgstr "要把 /automation 提示詞加回你的訊息嗎？"
 msgid "Add the repositories in {folderName}?"
 msgstr "新增 {folderName} 中的儲存庫？"
 
+msgid "Add to agent"
+msgstr "新增至代理程式"
+
 msgid "Add to Dictionary"
 msgstr "新增到詞典"
 
@@ -1395,6 +1398,9 @@ msgstr "新增你的第一個專案"
 
 msgid "Add your own terminal agent to this device."
 msgstr "向此裝置新增你自己的終端代理程式。"
+
+msgid "Added"
+msgstr "已新增"
 
 msgid "Added {added}"
 msgstr "已新增 {added}"
@@ -1553,6 +1559,9 @@ msgstr "全部在目前分頁（分屏窗格）"
 
 msgid "All inboxes"
 msgstr "所有收件匣"
+
+msgid "All its versions are deleted. Agents that have the skill keep their copy."
+msgstr "它的所有版本都會被刪除。已有此技能的代理程式會保留自己的副本。"
 
 msgid "All mail"
 msgstr "所有郵件"
@@ -2094,6 +2103,9 @@ msgstr "返回主聊天"
 
 msgid "Back to pages"
 msgstr "返回頁面"
+
+msgid "Back to the library"
+msgstr "返回技能庫"
 
 msgid "Background · {count}"
 msgstr "背景 · {count}"
@@ -4025,6 +4037,9 @@ msgstr "建立PR失敗：{0}"
 msgid "Create pull request"
 msgstr "建立拉取請求"
 
+msgid "Create skill"
+msgstr "建立技能"
+
 msgid "Create stack"
 msgstr "建立堆疊"
 
@@ -4283,6 +4298,10 @@ msgstr "刪除「{projectName}」？"
 
 msgid "Delete “{title}”?"
 msgstr "刪除「{title}」？"
+
+#. placeholder {0}: confirm.slug
+msgid "Delete {0} from the library?"
+msgstr "從技能庫中刪除 {0}？"
 
 #. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
@@ -4852,6 +4871,10 @@ msgstr "已獲得「{name}」×{tier}"
 
 msgid "Edit"
 msgstr "編輯"
+
+#. placeholder {0}: page.latest.slug
+msgid "Edit {0}"
+msgstr "編輯 {0}"
 
 msgid "Edit {title}"
 msgstr "編輯{title}"
@@ -6748,11 +6771,11 @@ msgstr "它可能已被刪除，或屬於另一個組織。"
 msgid "It must join again and pass its checks to merge."
 msgstr "要合併，它必須重新加入佇列並通過檢查。"
 
+msgid "It was changed by hand or does not come from the library. Its files are lost."
+msgstr "它已被手動修改，或不是來自技能庫。其檔案將會遺失。"
+
 msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
 msgstr "它已被手動修改，或不是由 Organon 安裝的。其檔案會被刪除且無法復原。"
-
-msgid "It was changed by hand. Those changes are lost."
-msgstr "它已被手動修改。這些修改將會遺失。"
 
 msgid "Italic"
 msgstr "斜體"
@@ -7019,6 +7042,9 @@ msgstr "允許代理程式使用你的 {browserName} 登入資訊嗎？"
 
 msgid "Letter spacing (px)"
 msgstr "字間距（px）"
+
+msgid "Library"
+msgstr "技能庫"
 
 msgid "LibreOffice could not convert this file."
 msgstr "LibreOffice 無法轉換此檔案。"
@@ -7300,6 +7326,9 @@ msgstr "低"
 
 msgid "Low severity"
 msgstr "低嚴重性"
+
+msgid "Lowercase letters, digits and hyphens."
+msgstr "小寫字母、數字和連字號。"
 
 msgid "Machine resources"
 msgstr "機器資源"
@@ -8439,6 +8468,9 @@ msgstr "沒有已登入的站點"
 
 msgid "No skill is on."
 msgstr "沒有開啟的技能。"
+
+msgid "No skills here yet. Create one, or ask an agent in a chat to make a skill out of what it just did."
+msgstr "這裡還沒有技能。你可以建立一個，或在聊天中請代理程式把剛完成的工作做成技能。"
 
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "此伺服器不接受任何 SSH 金鑰。Organon 從不詢問密碼；請將金鑰加入 ssh-agent 或 ~/.ssh/config。"
@@ -10499,7 +10531,7 @@ msgstr "移除指令碼"
 msgid "Remove skill {0}"
 msgstr "移除技能 {0}"
 
-#. placeholder {0}: removing.slug
+#. placeholder {0}: confirm.skill.slug
 msgid "Remove skill {0}?"
 msgstr "移除技能 {0}？"
 
@@ -11219,6 +11251,9 @@ msgstr "儲存編輯 (⌘S)"
 
 msgid "Save failed: {message}"
 msgstr "儲存失敗：{message}"
+
+msgid "Save new version"
+msgstr "儲存新版本"
 
 msgid "Save profile"
 msgstr "儲存個人資料"
@@ -12988,6 +13023,9 @@ msgstr "主機已回退到先前的版本。"
 msgid "The image upload expired — attach it again"
 msgstr "圖片上傳已過期 — 請重新附加"
 
+msgid "The library keeps every version. An agent has a copy of one of them."
+msgstr "技能庫會保留每個版本。代理程式擁有其中一個版本的副本。"
+
 msgid "The linked agent is missing or disabled. Showing the snapshot."
 msgstr "關聯的代理程式已丟失或被停用。正在顯示快照。"
 
@@ -13107,11 +13145,17 @@ msgstr "該站點的證書已過期"
 msgid "The site's certificate is invalid"
 msgstr "該站點的證書無效"
 
+msgid "The skill library could not be loaded."
+msgstr "無法載入技能庫。"
+
 msgid "The stack changed while this was open. Check it and try again."
 msgstr "開啟期間堆疊已變更。請檢查後重試。"
 
 msgid "The stacked pull requests above it leave the queue too. Each must join again and pass its checks."
 msgstr "它上面的堆疊拉取請求也會離開佇列。每一個都必須重新加入並通過檢查。"
+
+msgid "The steps the agent follows, and how it checks them."
+msgstr "代理程式遵循的步驟，以及如何檢查結果。"
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "新聊天的摘要未完成。請在代理程式閒置時重試。"
@@ -14181,6 +14225,9 @@ msgstr "使用此資料夾"
 msgid "Use this repo"
 msgstr "使用此儲存庫"
 
+msgid "Use this version"
+msgstr "使用此版本"
+
 msgid "Use this when calling the Organon API."
 msgstr "呼叫Organon API時使用。"
 
@@ -14233,6 +14280,10 @@ msgstr "未找到使用者"
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host、ssh://user@host:2222 或 ssh 設定中的別名"
 
+#. placeholder {0}: skill.revision
+msgid "v{0}"
+msgstr "v{0}"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId與該工作區的專案不匹配"
 
@@ -14254,6 +14305,9 @@ msgstr "版本"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "版本{0}"
+
+msgid "Version {revision} · {date}"
+msgstr "版本 {revision} · {date}"
 
 msgid "Version {version}"
 msgstr "版本{version}"
@@ -14462,6 +14516,9 @@ msgstr "你想做什麼？"
 
 msgid "What general access allows"
 msgstr "通用存取權限允許的操作"
+
+msgid "What it does and when to use it. The agent picks a skill by this text."
+msgstr "它的用途和使用時機。代理程式根據這段文字選擇技能。"
 
 msgid "What should run automatically?"
 msgstr "哪些事應該自動執行？"

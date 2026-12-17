@@ -1,0 +1,4 @@
+interface:
+  display_name: "Organon Skill Creator"
+  short_description: "Save a workflow as a reusable skill, or revise one"
+  default_prompt: "Use $organon-skill-creator to turn what we just did into a reusable skill."

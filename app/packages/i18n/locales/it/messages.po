@@ -1375,6 +1375,9 @@ msgstr "Aggiungere di nuovo il prompt /automation al tuo messaggio?"
 msgid "Add the repositories in {folderName}?"
 msgstr "Aggiungere i repository in {folderName}?"
 
+msgid "Add to agent"
+msgstr "Aggiungi all’agente"
+
 msgid "Add to Dictionary"
 msgstr "Aggiungi al dizionario"
 
@@ -1395,6 +1398,9 @@ msgstr "Aggiungi il tuo primo progetto"
 
 msgid "Add your own terminal agent to this device."
 msgstr "Aggiungi un tuo agente da terminale a questo dispositivo."
+
+msgid "Added"
+msgstr "Aggiunta"
 
 msgid "Added {added}"
 msgstr "{added} aggiunto"
@@ -1553,6 +1559,9 @@ msgstr "Tutti nella scheda corrente (pannelli divisi)"
 
 msgid "All inboxes"
 msgstr "Tutte le posta in arrivo"
+
+msgid "All its versions are deleted. Agents that have the skill keep their copy."
+msgstr "Tutte le sue versioni vengono eliminate. Gli agenti che hanno la skill conservano la loro copia."
 
 msgid "All mail"
 msgstr "Tutta la posta"
@@ -2094,6 +2103,9 @@ msgstr "Torna alla chat principale"
 
 msgid "Back to pages"
 msgstr "Torna alle pagine"
+
+msgid "Back to the library"
+msgstr "Torna alla libreria"
 
 msgid "Background · {count}"
 msgstr "In background · {count}"
@@ -4025,6 +4037,9 @@ msgstr "Creazione della PR non riuscita: {0}"
 msgid "Create pull request"
 msgstr "Crea la pull request"
 
+msgid "Create skill"
+msgstr "Crea skill"
+
 msgid "Create stack"
 msgstr "Crea stack"
 
@@ -4283,6 +4298,10 @@ msgstr "Eliminare \"{projectName}\"?"
 
 msgid "Delete “{title}”?"
 msgstr "Eliminare “{title}”?"
+
+#. placeholder {0}: confirm.slug
+msgid "Delete {0} from the library?"
+msgstr "Eliminare {0} dalla libreria?"
 
 #. placeholder {0}: deleting?.name ?? ""
 #. placeholder {0}: organization.name
@@ -4852,6 +4871,10 @@ msgstr "Hai ottenuto {name} ×{tier}"
 
 msgid "Edit"
 msgstr "Modifica"
+
+#. placeholder {0}: page.latest.slug
+msgid "Edit {0}"
+msgstr "Modifica {0}"
 
 msgid "Edit {title}"
 msgstr "Modifica {title}"
@@ -6748,11 +6771,11 @@ msgstr "Potrebbe essere stata eliminata oppure appartiene a un'altra organizzazi
 msgid "It must join again and pass its checks to merge."
 msgstr "Per essere unita deve rientrare in coda e superare i controlli."
 
+msgid "It was changed by hand or does not come from the library. Its files are lost."
+msgstr "È stata modificata a mano o non proviene dalla libreria. I suoi file andranno persi."
+
 msgid "It was changed by hand or not installed by Organon. Its files are deleted and cannot be brought back."
 msgstr "È stata modificata a mano o non è stata installata da Organon. I suoi file vengono eliminati e non si possono recuperare."
-
-msgid "It was changed by hand. Those changes are lost."
-msgstr "È stata modificata a mano. Quelle modifiche andranno perse."
 
 msgid "Italic"
 msgstr "Corsivo"
@@ -7019,6 +7042,9 @@ msgstr "Consentire a un agente di usare i tuoi accessi di {browserName}?"
 
 msgid "Letter spacing (px)"
 msgstr "Spaziatura tra le lettere (px)"
+
+msgid "Library"
+msgstr "Libreria"
 
 msgid "LibreOffice could not convert this file."
 msgstr "LibreOffice non è riuscito a convertire questo file."
@@ -7300,6 +7326,9 @@ msgstr "Bassa"
 
 msgid "Low severity"
 msgstr "Gravità bassa"
+
+msgid "Lowercase letters, digits and hyphens."
+msgstr "Lettere minuscole, cifre e trattini."
 
 msgid "Machine resources"
 msgstr "Risorse della macchina"
@@ -8439,6 +8468,9 @@ msgstr "Nessun sito con accesso effettuato"
 
 msgid "No skill is on."
 msgstr "Nessuna skill è attiva."
+
+msgid "No skills here yet. Create one, or ask an agent in a chat to make a skill out of what it just did."
+msgstr "Qui non ci sono ancora skill. Creane una, oppure chiedi a un agente in una chat di trasformare in skill ciò che ha appena fatto."
 
 msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
 msgstr "Questo server non accetta nessuna chiave SSH. Organon non chiede mai una password; aggiungi la tua chiave a ssh-agent o ~/.ssh/config."
@@ -10499,7 +10531,7 @@ msgstr "Rimuovi lo script"
 msgid "Remove skill {0}"
 msgstr "Rimuovi la skill {0}"
 
-#. placeholder {0}: removing.slug
+#. placeholder {0}: confirm.skill.slug
 msgid "Remove skill {0}?"
 msgstr "Rimuovere la skill {0}?"
 
@@ -11219,6 +11251,9 @@ msgstr "Salva le modifiche (⌘S)"
 
 msgid "Save failed: {message}"
 msgstr "Salvataggio non riuscito: {message}"
+
+msgid "Save new version"
+msgstr "Salva nuova versione"
 
 msgid "Save profile"
 msgstr "Salva profilo"
@@ -12988,6 +13023,9 @@ msgstr "L'host è tornato alla build precedente."
 msgid "The image upload expired — attach it again"
 msgstr "Il caricamento dell'immagine è scaduto — allegala di nuovo"
 
+msgid "The library keeps every version. An agent has a copy of one of them."
+msgstr "La libreria conserva ogni versione. Un agente ha una copia di una di esse."
+
 msgid "The linked agent is missing or disabled. Showing the snapshot."
 msgstr "L'agente collegato manca o è disattivato. Viene mostrata l'istantanea."
 
@@ -13107,11 +13145,17 @@ msgstr "Il certificato del sito è scaduto"
 msgid "The site's certificate is invalid"
 msgstr "Il certificato del sito non è valido"
 
+msgid "The skill library could not be loaded."
+msgstr "Impossibile caricare la libreria delle skill."
+
 msgid "The stack changed while this was open. Check it and try again."
 msgstr "Lo stack è cambiato nel frattempo. Controllalo e riprova."
 
 msgid "The stacked pull requests above it leave the queue too. Each must join again and pass its checks."
 msgstr "Anche le pull request impilate sopra escono dalla coda. Ciascuna deve rientrare e superare i controlli."
+
+msgid "The steps the agent follows, and how it checks them."
+msgstr "I passaggi che l’agente segue e come li verifica."
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "Il riepilogo per una nuova chat non è stato completato. Riprova quando l'agente è inattivo."
@@ -14181,6 +14225,9 @@ msgstr "Usa questa cartella"
 msgid "Use this repo"
 msgstr "Usa questo repo"
 
+msgid "Use this version"
+msgstr "Usa questa versione"
+
 msgid "Use this when calling the Organon API."
 msgstr "Usalo quando chiami l'API di Organon."
 
@@ -14233,6 +14280,10 @@ msgstr "Utente non trovato"
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "utente@host, ssh://utente@host:2222 o un alias della configurazione ssh"
 
+#. placeholder {0}: skill.revision
+msgid "v{0}"
+msgstr "v{0}"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId non corrisponde al progetto del workspace"
 
@@ -14254,6 +14305,9 @@ msgstr "Versione"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "Versione {0}"
+
+msgid "Version {revision} · {date}"
+msgstr "Versione {revision} · {date}"
 
 msgid "Version {version}"
 msgstr "Versione {version}"
@@ -14462,6 +14516,9 @@ msgstr "Cosa vuoi fare?"
 
 msgid "What general access allows"
 msgstr "Cosa consente l’accesso generale"
+
+msgid "What it does and when to use it. The agent picks a skill by this text."
+msgstr "Che cosa fa e quando usarla. L’agente sceglie una skill in base a questo testo."
 
 msgid "What should run automatically?"
 msgstr "Cosa dovrebbe girare automaticamente?"

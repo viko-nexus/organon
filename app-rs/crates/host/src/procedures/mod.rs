@@ -34,6 +34,7 @@ pub mod role_agents;
 mod search;
 pub(crate) mod sessions;
 pub(crate) mod settings;
+mod skill_library;
 mod tag_folders;
 mod workspace;
 mod workspace_creation;
@@ -317,6 +318,9 @@ pub fn is_mutation(path: &str) -> bool {
             | "agentProfiles.installSkill"
             | "agentProfiles.setSkillEnabled"
             | "agentProfiles.removeSkill"
+            | "skillLibrary.write"
+            | "skillLibrary.saveFolder"
+            | "skillLibrary.remove"
             | "attachments.upload"
             | "attachments.delete"
             | "config.updateConfig"
@@ -724,6 +728,31 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(agent_skills::remove(ctx, call)),
+        }),
+        "skillLibrary.list" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(skill_library::list(ctx, call)),
+        }),
+        "skillLibrary.get" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(skill_library::get(ctx, call)),
+        }),
+        "skillLibrary.write" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(skill_library::write(ctx, call)),
+        }),
+        "skillLibrary.saveFolder" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(skill_library::save_folder(ctx, call)),
+        }),
+        "skillLibrary.remove" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(skill_library::remove(ctx, call)),
         }),
         "agentProfiles.seedDefault" if with_db => Some(Procedure {
             protected: true,
