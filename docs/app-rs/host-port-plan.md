@@ -2152,7 +2152,8 @@ Merged in [#387](https://github.com/viko-nexus/organon/pull/387), installed 2026
 
 ### 6-4b: the git watcher
 
-Built in [#388](https://github.com/viko-nexus/organon/pull/388).
+Built in [#388](https://github.com/viko-nexus/organon/pull/388), with a fix found on the built
+candidate before it was installed (the index copy, below).
 
 - **Who watches.** A client asks with `git:watch` on its `/events` connection. The front door takes
   that message out, so host-service's own watcher has nothing to watch, and passes every other one
@@ -2182,6 +2183,12 @@ Built in [#388](https://github.com/viko-nexus/organon/pull/388).
   - A kept answer older than five minutes is read in full, in case macOS lost an event.
   - At most four worktrees start at once, a failed database read does not end a watch, and the kept
     answer belongs to the folder as well as the workspace.
+- **Found on the candidate:** to find renames, and for a checkpoint, Rust copies git's index with
+  `std::fs::copy`. On macOS that clones the file, and macOS reports the clone as a change of the
+  original. In a worktree with a deleted and an untracked file, a status read could so count as a
+  change, and every client would read again, about once a second. Faulty since
+  [#387](https://github.com/viko-nexus/organon/pull/387), where host-service's watcher saw it. The
+  index is now read and written instead, and the test asserts that a read is no change.
 - **Known limits:**
   - A file name outside ASCII counts as "any file may have changed", because macOS may spell it
     another way than git does. It costs a full walk, not a wrong answer.
@@ -2196,9 +2203,11 @@ Built in [#388](https://github.com/viko-nexus/organon/pull/388).
 - **Results:**
   - [git_watcher.rs](../../app-rs/crates/host/tests/git_watcher.rs): nine kinds of change in a linked
     worktree; after each, the patched answer equals a full walk.
-  - Once, not kept as a test: random edits, renames, moved folders, symlinks, staging, commits and
-    changed ignore rules, 180 rounds with three seeds: every answer equals a full walk. Earlier runs
-    found the two ignored-folder faults above.
+  - Once, not kept as a test: random edits, renames, moved folders, symlinks, staging, forced adds,
+    nested repositories, commits and changed ignore rules, 180 rounds with three seeds after the
+    review's fixes: every answer equals a full walk. Earlier runs found the two ignored-folder
+    faults above.
+  - With the candidate's host-service, the changed files reach its clients.
   - Both hosts side by side on two repositories, five changes each way: the same answers, the event
     after 0.32 seconds (Node 0.39) for a file and 1.03 for the git folder (Node the same).
   - 60 worktrees watched at once with the limit at 256: all in 0.7 seconds, 38 MB for the front door,

@@ -229,6 +229,9 @@ async fn a_watched_worktree_answers_as_one_read_in_full() {
         assert_eq!(found, status(&addr, "full").await, "{step}");
         assert_ne!(found, last, "{step}");
         last = found;
+        // Reading is no change: a client that reads again on each one would never stop.
+        let told = tokio::time::timeout(Duration::from_millis(1_200), messages.recv()).await;
+        assert!(told.is_err(), "{step}: {told:?}");
     }
 
     // With its watch gone, a change is told to nobody and still read.

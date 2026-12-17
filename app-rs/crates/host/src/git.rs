@@ -49,6 +49,12 @@ async fn git(cwd: &Path, args: &[&str]) -> Result<String> {
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
+/// Not `std::fs::copy`: it clones the file, which macOS reports as a change of the original. The
+/// git watcher would have every client read again, and each read makes a copy.
+pub(crate) fn copy_index(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::write(to, std::fs::read(from)?)
+}
+
 fn non_empty(value: &str) -> Option<String> {
     let trimmed = value.trim();
     (!trimmed.is_empty()).then(|| trimmed.to_owned())
