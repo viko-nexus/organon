@@ -18,6 +18,7 @@ use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
+use crate::git_watcher::{self, GitWatcher};
 use crate::procedures::{self, Answer, Caller, Ctx};
 use crate::trpc::{self, Call, ChunkIds, Renumber};
 
@@ -28,6 +29,7 @@ pub struct FrontDoor {
     secret: String,
     allowed_origins: Vec<String>,
     native: std::sync::OnceLock<Arc<crate::native_chat::NativeChat>>,
+    git_watcher: Arc<GitWatcher>,
     rust_calls: AtomicU64,
     original_calls: AtomicU64,
     /// The original's calls by procedure, to see what is left to move.
@@ -65,6 +67,7 @@ impl FrontDoor {
             secret.clone(),
             client.clone(),
         ));
+        let git_watcher = GitWatcher::new(ctx.clone());
         Arc::new(Self {
             upstream: upstream.trim_end_matches('/').to_owned(),
             client,
@@ -72,6 +75,7 @@ impl FrontDoor {
             secret,
             allowed_origins,
             native: std::sync::OnceLock::new(),
+            git_watcher,
             rust_calls: AtomicU64::new(0),
             original_calls: AtomicU64::new(0),
             original_paths: Mutex::default(),
@@ -1470,7 +1474,7 @@ async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Respo
                     && let Ok((upstream, protocol)) =
                         connect_ws(&door, &resume_path, &parts.headers).await
                 {
-                    return upgrade_ws(upgrade, upstream, protocol, replay);
+                    return upgrade_ws(upgrade, upstream, protocol, replay, None);
                 }
                 proxy_ws(&door, &path_and_query, &parts.headers, upgrade).await
             }
@@ -1549,7 +1553,11 @@ async fn proxy_ws(
     upgrade: WebSocketUpgrade,
 ) -> Response {
     match connect_ws(door, path_and_query, headers).await {
-        Ok((upstream, protocol)) => upgrade_ws(upgrade, upstream, protocol, Vec::new()),
+        Ok((upstream, protocol)) => {
+            let events = path_and_query.split('?').next() == Some("/events");
+            let git = events.then(|| git_watcher::Client::new(door.git_watcher.clone()));
+            upgrade_ws(upgrade, upstream, protocol, Vec::new(), git)
+        }
         Err(tungstenite::Error::Http(response)) => StatusCode::from_u16(response.status().as_u16())
             .unwrap_or(StatusCode::BAD_GATEWAY)
             .into_response(),
@@ -1591,6 +1599,7 @@ fn upgrade_ws(
     upstream: Upstream,
     protocol: Option<String>,
     replay: Vec<Value>,
+    git: Option<git_watcher::Client>,
 ) -> Response {
     let upgrade = match protocol {
         Some(protocol) => upgrade.protocols([protocol]),
@@ -1607,7 +1616,7 @@ fn upgrade_ws(
                 return;
             }
         }
-        pump(client, upstream).await;
+        pump(client, upstream, git).await;
     })
 }
 
@@ -1615,14 +1624,17 @@ type Upstream =
     tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
 /// Copies messages both ways, close frames with their code and reason included. When one side
-/// closes, the other is closed too.
-async fn pump(client: WebSocket, upstream: Upstream) {
+/// closes, the other is closed too. What `git` takes is not passed on.
+async fn pump(client: WebSocket, upstream: Upstream, mut git: Option<git_watcher::Client>) {
     use tungstenite::protocol::CloseFrame as UpstreamClose;
     let (mut client_tx, mut client_rx) = client.split();
     let (mut upstream_tx, mut upstream_rx) = upstream.split();
     let to_upstream = async {
         while let Some(Ok(message)) = client_rx.next().await {
             let (message, closing) = match message {
+                ws::Message::Text(text) if git.as_mut().is_some_and(|git| git.takes(&text)) => {
+                    continue;
+                }
                 ws::Message::Text(text) => (tungstenite::Message::text(text.as_str()), false),
                 ws::Message::Binary(data) => (tungstenite::Message::binary(data), false),
                 ws::Message::Ping(data) => (tungstenite::Message::Ping(data), false),

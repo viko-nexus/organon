@@ -328,19 +328,27 @@ describe("applyBridgeMessages", () => {
 			);
 			await read();
 			expect(fullReads).toBe(2);
-			const told = recordingBus();
-			await applyBridgeMessages({ db: createTestDb(), eventBus: told.bus }, [
-				{ kind: "gitChanged", workspaceId },
-			]);
-			await read();
-			expect(fullReads).toBe(3);
-			expect(told.sent).toEqual([
-				{ method: "broadcastGitChanged", payload: workspaceId },
-			]);
 		} finally {
 			gitStatusStore.drop(workspaceId);
 		}
 	});
+
+	it("hands a change the Rust host saw to this process's git listeners", async () => {
+		const seen: object[] = [];
+		const gitWatcher = { report: (event: object) => void seen.push(event) };
+		await applyBridgeMessages(
+			{ db: createTestDb(), eventBus: recordingBus().bus, gitWatcher },
+			[
+				{ kind: "gitChanged", workspaceId: "w1", paths: ["a/b.ts"] },
+				{ kind: "gitChanged", workspaceId: "w1" },
+			],
+		);
+		expect(seen).toEqual([
+			{ workspaceId: "w1", paths: ["a/b.ts"] },
+			{ workspaceId: "w1" },
+		]);
+	});
+
 	it("cancels the naming job and waits for the rename it is committing", async () => {
 		const db = createTestDb();
 		const gate = Promise.withResolvers<void>();

@@ -2090,7 +2090,8 @@ Merged in [#385](https://github.com/viko-nexus/organon/pull/385), installed 2026
 
 ### 6-2: link previews
 
-Merged in [#386](https://github.com/viko-nexus/organon/pull/386).
+Merged in [#386](https://github.com/viko-nexus/organon/pull/386), installed with #387 on 2026-12-18
+04:17 WITA.
 
 - **Ported:** `linkPreview.get`
   ([link_preview.rs](../../app-rs/crates/host/src/procedures/link_preview.rs),
@@ -2126,13 +2127,13 @@ Merged in [#386](https://github.com/viko-nexus/organon/pull/386).
 
 ### 6-4a: git status
 
-Built in [#387](https://github.com/viko-nexus/organon/pull/387).
+Merged in [#387](https://github.com/viko-nexus/organon/pull/387), installed 2026-12-18 04:17 WITA.
 
 - **Ported:** `git.getStatus` and `git.getDiffStatsByWorkspaces`
   ([git_status.rs](../../app-rs/crates/host/src/procedures/git_status.rs)): the branch and its base,
   the files changed against the base, staged and unstaged, line counts of untracked files, renames
   among them, and the ignored folders.
-- **No cache yet.** The original keeps the last answer and patches it from its git watcher. Rust
+- **No cache yet** (since [6-4b](#6-4b-the-git-watcher) there is one). The original keeps the last answer and patches it from its git watcher. Rust
   walks the worktree each time until the watcher moves (6-4b). Who asks while a walk runs shares the
   next one, and at most four walks run at once, as in the original. A walk takes 0.1 to 0.5 seconds
   on eight real worktrees of this Mac, the same as the original's full walk.
@@ -2148,3 +2149,58 @@ Built in [#387](https://github.com/viko-nexus/organon/pull/387).
   repositories with every kind of change: 26 of 26 against both hosts, 18 in Rust. Waves 1c, 1c2 and
   1c3, which share its helpers: 81 of 81. Read once against both hosts on eight real worktrees, with
   and without a base: all 16 answers the same.
+
+### 6-4b: the git watcher
+
+Built in [#388](https://github.com/viko-nexus/organon/pull/388).
+
+- **Who watches.** A client asks with `git:watch` on its `/events` connection. The front door takes
+  that message out, so host-service's own watcher has nothing to watch, and passes every other one
+  on ([git_watcher.rs](../../app-rs/crates/host/src/git_watcher.rs)). The limits are the original's:
+  300 ms after the last changed file, 1 second for the git folder, 128 named files, 2,000 workspaces
+  per client.
+- **Who is told.** A change goes to the status answers kept in Rust first, then over the bridge
+  (`gitChanged`, now with the changed files) to the listeners of host-service's watcher: its clients
+  get `git:changed` and the pull request runtime reads the branch again. Both stay in Node until
+  6-4c and 6-4e. Without the front door, host-service watches for itself as before.
+- **The cache** ([cache.rs](../../app-rs/crates/host/src/procedures/git_status/cache.rs)): a watched
+  workspace's last answer per base branch, at most four. When nothing changed it is given again in 1
+  to 2 ms; when the changed files are known only those are read, about 30 ms against 150 ms for the
+  full walk (and 70 ms for the original's own patch) on the fixture repository.
+- **Better than the original:**
+  - A folder that only held ignored files (`logs/` with `*.log`) counted as ignored, so a normal
+    file written there did not show until something else changed. Now git's rules decide.
+  - A change in another worktree of the same repository no longer makes the main one read again.
+  - An ignored folder that is removed leaves the list of ignored paths.
+- **From the review** (one round, eight findings; seven fixed, the last one is the second limit below):
+  - A change marks the kept answer the moment it is seen, not when it is announced 300 ms later, so
+    nobody who asks in between gets the old answer.
+  - A repository of its own inside the worktree that git does not track stays quiet: git shows only
+    its folder.
+  - `git add -f` in an ignored folder, and an edited `.git/info/exclude`, make the list of ignored
+    folders read again.
+  - A kept answer older than five minutes is read in full, in case macOS lost an event.
+  - At most four worktrees start at once, a failed database read does not end a watch, and the kept
+    answer belongs to the folder as well as the workspace.
+- **Known limits:**
+  - A file name outside ASCII counts as "any file may have changed", because macOS may spell it
+    another way than git does. It costs a full walk, not a wrong answer.
+  - A git write that host-service still does itself (the automatic branch rename, a call that fell
+    back to it) marks only its own cache. The watcher sees it within about a second.
+- **Open file limit.** macOS lets one program watch about a tenth as many folders as it may open
+  files. An app starts with 256, so 12 linked worktrees, two folders each. The front door raises its
+  limit to 10,240 at start.
+- **Removed:** the first spike's server (`organon-next-host spike`) with its own watcher, and its
+  measuring script. Its
+  measurements stay in [spike-host-service.md](spike-host-service.md).
+- **Results:**
+  - [git_watcher.rs](../../app-rs/crates/host/tests/git_watcher.rs): nine kinds of change in a linked
+    worktree; after each, the patched answer equals a full walk.
+  - Once, not kept as a test: random edits, renames, moved folders, symlinks, staging, commits and
+    changed ignore rules, 180 rounds with three seeds: every answer equals a full walk. Earlier runs
+    found the two ignored-folder faults above.
+  - Both hosts side by side on two repositories, five changes each way: the same answers, the event
+    after 0.32 seconds (Node 0.39) for a file and 1.03 for the git folder (Node the same).
+  - 60 worktrees watched at once with the limit at 256: all in 0.7 seconds, 38 MB for the front door,
+    no event while idle.
+  - Waves 6-4a and 1c: 56 of 56 against both hosts.

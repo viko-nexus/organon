@@ -2,7 +2,6 @@
 //!
 //! `read_workspace_refs` ports `readWorkspaceRefs` from
 //! `app/packages/host-service/src/runtime/pull-requests/utils/workspace-refs.ts`.
-//! `read_status` is spike-only: a summary of `git status`, not Organon's snapshot.
 
 use std::path::Path;
 
@@ -166,99 +165,4 @@ pub async fn absolute_git_dir(worktree: &Path) -> Result<std::path::PathBuf> {
     let out = git(worktree, &["rev-parse", "--absolute-git-dir"]).await?;
     let dir = std::path::PathBuf::from(out.trim());
     Ok(std::fs::canonicalize(&dir).unwrap_or(dir))
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub struct StatusSummary {
-    pub branch: Option<String>,
-    pub ahead: u32,
-    pub behind: u32,
-    pub staged: u32,
-    pub unstaged: u32,
-    pub untracked: u32,
-    pub conflicted: u32,
-}
-
-/// Parses `git status --porcelain=v2 --branch -z`.
-pub fn parse_porcelain_v2(output: &str) -> StatusSummary {
-    let mut summary = StatusSummary::default();
-    let mut records = output.split('\0');
-    while let Some(record) = records.next() {
-        if let Some(head) = record.strip_prefix("# branch.head ") {
-            summary.branch = (head != "(detached)").then(|| head.to_owned());
-        } else if let Some(ab) = record.strip_prefix("# branch.ab ") {
-            for part in ab.split(' ') {
-                if let Some(n) = part.strip_prefix('+') {
-                    summary.ahead = n.parse().unwrap_or(0);
-                } else if let Some(n) = part.strip_prefix('-') {
-                    summary.behind = n.parse().unwrap_or(0);
-                }
-            }
-        } else if record.starts_with("1 ") || record.starts_with("2 ") {
-            let xy = record.get(2..4).unwrap_or("..");
-            let mut chars = xy.chars();
-            if chars.next().is_some_and(|x| x != '.') {
-                summary.staged += 1;
-            }
-            if chars.next().is_some_and(|y| y != '.') {
-                summary.unstaged += 1;
-            }
-            if record.starts_with("2 ") {
-                // A rename carries its original path as the next record.
-                records.next();
-            }
-        } else if record.starts_with("u ") {
-            summary.conflicted += 1;
-        } else if record.starts_with("? ") {
-            summary.untracked += 1;
-        }
-    }
-    summary
-}
-
-pub async fn read_status(worktree: &Path) -> Result<StatusSummary> {
-    let out = git(worktree, &["status", "--porcelain=v2", "--branch", "-z"]).await?;
-    Ok(parse_porcelain_v2(&out))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_branch_counts_and_entries() {
-        let out = [
-            "# branch.oid 1111111111111111111111111111111111111111",
-            "# branch.head main",
-            "# branch.upstream origin/main",
-            "# branch.ab +2 -3",
-            "1 M. N... 100644 100644 100644 a a src/a.rs",
-            "1 .M N... 100644 100644 100644 b b src/b.rs",
-            "1 MM N... 100644 100644 100644 c c src/c.rs",
-            "2 R. N... 100644 100644 100644 d d R100 src/new.rs",
-            "src/old.rs",
-            "u UU N... 100644 100644 100644 100644 e e e src/conflict.rs",
-            "? notes.txt",
-            "",
-        ]
-        .join("\0");
-        assert_eq!(
-            parse_porcelain_v2(&out),
-            StatusSummary {
-                branch: Some("main".into()),
-                ahead: 2,
-                behind: 3,
-                staged: 3,
-                unstaged: 2,
-                untracked: 1,
-                conflicted: 1,
-            }
-        );
-    }
-
-    #[test]
-    fn detached_head_has_no_branch() {
-        let summary = parse_porcelain_v2("# branch.head (detached)\0");
-        assert_eq!(summary.branch, None);
-    }
 }

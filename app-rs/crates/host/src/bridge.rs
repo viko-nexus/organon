@@ -9,6 +9,8 @@ use anyhow::{Result, anyhow};
 use reqwest::header::CONTENT_TYPE;
 use serde::Serialize;
 
+use crate::procedures::git_status;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Change {
@@ -46,11 +48,14 @@ pub enum Message {
         #[serde(rename = "workspaceId")]
         workspace_id: String,
     },
-    /// The same, and `git:changed` to every client: a change the original's watcher does not see.
+    /// The same, for the original's watch listeners as well: `git:changed` to every client, and
+    /// the workspace's pull request row. Without `paths`, any file may have changed.
     #[serde(rename = "gitChanged")]
     GitChanged {
         #[serde(rename = "workspaceId")]
         workspace_id: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        paths: Option<Vec<String>>,
     },
     /// `cancelAndWaitWorkspaceTitleCommit`: the naming job is cancelled, and a branch rename it
     /// is committing has finished, when the bridge answers. Sent before a branch checkout or
@@ -191,6 +196,13 @@ impl Bridge {
     ) -> Result<()> {
         if messages.is_empty() {
             return Ok(());
+        }
+        // Before anyone is told: who asks next must not get the old status from this host. The git
+        // watcher records what it sees itself.
+        for message in messages {
+            if let Message::GitStatus { workspace_id } = message {
+                git_status::record(workspace_id, None);
+            }
         }
         let body = serde_json::to_vec(&serde_json::json!({ "messages": messages }))?;
         let mut last = anyhow!("the bridge was not reached");

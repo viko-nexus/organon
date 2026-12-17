@@ -23,7 +23,6 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 1c | `git` (reads) | `listBranches`, `getBaseBranch`, `listCommits`, `getCommitFiles` | done 2026-11-23, replay 23/23 |
 | 1c | `git` (reads, part 2) | `getBranchSyncStatus`, `getDiff` | done 2026-11-23, replay 23/23 |
 | 1c | `git` (reads, part 3) | `getDiffBulk`, `readDiffSideFile`, `getDiffPatch` | done 2026-11-23, replay 28/28 |
-| 4 | `git.getStatus`, `git.getDiffStatsByWorkspaces` | | move with the event bus: each status read can start a base-ref fetch that ends in a `git:changed` broadcast from the original |
 | 1a | `tagFolders` (reads) | `list` | done 2026-11-22, replay 4/4 |
 | 4 | `ports.getAll`, `pageWatch.getAll` | | move with the port scanner and page watch: their state lives in the original |
 | 5-2 | `issues.getContent` | `issues::get_content` | done 2026-12-01 ([#178](https://github.com/viko-nexus/organon/pull/178)), replay 27/27 |
@@ -62,7 +61,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | — | `pullRequests` (11) and `github` (13) that nothing calls, and `workspaceCreation.searchRemoteBranches` (cloud workspaces only) | | not ported ([D-82](../docs/product/decisions.md)) |
 | 6-1 | `git.getPullRequest`, `git.getCheckJobLogs`, `agentTooling.listMcpServers`, `project.listGitHubRepositories` | `pull_requests::get_pull_request`, `get_check_job_logs`, `mcp_servers::list`, `github_repositories::list` | done 2026-12-18 ([#385](https://github.com/viko-nexus/organon/pull/385)), replay 34/34 |
 | 6-2 | `linkPreview.get` | `link_preview::get` | done 2026-12-18 ([#386](https://github.com/viko-nexus/organon/pull/386)), replay 14/14, and 32/32 once on live links |
-| 6-4a | `git.getStatus`, `git.getDiffStatsByWorkspaces` | `git_status::get_status`, `get_diff_stats_by_workspaces` | done 2026-12-18 ([#387](https://github.com/viko-nexus/organon/pull/387)), replay 26/26; the git watcher and its cache are still the original's |
+| 6-4a | `git.getStatus`, `git.getDiffStatsByWorkspaces` | `git_status::get_status`, `get_diff_stats_by_workspaces` | done 2026-12-18 ([#387](https://github.com/viko-nexus/organon/pull/387)), replay 26/26; since 6-4b the last answer is kept and patched from the git watcher here, and `/events` gives its `git:watch` to it |
 | 6 | `agents`, `terminalAgents`, `usage`, `promptSuggestions` | | open |
 | — | `agentJobs` (9), `agentTooling.listSlashCommands`, `workspaces.aiRename` and `generateBranchName`: no caller in the desktop, the CLI or the shared packages (searched 2026-12-18) | | not ported, as [D-82](../docs/product/decisions.md) |
 | — | `project.setTagSetting`, `deleteTagSetting`: the desktop's fallback for a host without `tagFolders`, which Rust answers since 4-1 | | not ported |

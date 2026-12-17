@@ -6,7 +6,7 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { type ChatAgentBridge, createResolveCwd } from "../chat-v3";
 import type { HostDb } from "../db";
-import type { EventBus } from "../events";
+import type { EventBus, GitWatcher } from "../events";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager";
 import {
 	emitProjectChanged,
@@ -112,8 +112,13 @@ const messageSchema = z.discriminatedUnion("kind", [
 		change: z.enum(["created", "updated"]),
 	}),
 	z.object({ kind: z.literal("gitStatus"), workspaceId: id }),
-	/** The same, for a change the git watcher does not see: clients are told too. */
-	z.object({ kind: z.literal("gitChanged"), workspaceId: id }),
+	/** A change the Rust host saw, for all that listen to this process's watcher. */
+	z.object({
+		kind: z.literal("gitChanged"),
+		workspaceId: id,
+		/** Left out when any file may have changed. */
+		paths: z.array(z.string().min(1)).max(128).optional(),
+	}),
 	z.object({ kind: z.literal("cancelNaming"), workspaceId: id }),
 	z.object({ kind: z.literal("branchChosen"), workspaceId: id }),
 	/** What `updateLocalWorkspace` runs for a name the user typed: naming stops for good. */
@@ -160,6 +165,7 @@ export async function applyBridgeMessages(
 	ctx: {
 		db: HostDb;
 		eventBus: EventBus;
+		gitWatcher?: Pick<GitWatcher, "report">;
 		chats?: BridgedChats;
 		checkpoints?: TurnCheckpoints;
 	},
@@ -204,8 +210,10 @@ export async function applyBridgeMessages(
 				applied++;
 				break;
 			case "gitChanged":
-				gitStatusStore.recordChange(message.workspaceId, undefined);
-				ctx.eventBus.broadcastGitChanged(message.workspaceId);
+				ctx.gitWatcher?.report({
+					workspaceId: message.workspaceId,
+					...(message.paths ? { paths: message.paths } : {}),
+				});
 				applied++;
 				break;
 			case "cancelNaming":
@@ -391,6 +399,7 @@ export function registerFrontDoorBridge({
 	app,
 	db,
 	eventBus,
+	gitWatcher,
 	hostAuth,
 	chats,
 	checkpoints,
@@ -398,6 +407,7 @@ export function registerFrontDoorBridge({
 	app: Hono;
 	db: HostDb;
 	eventBus: EventBus;
+	gitWatcher?: Pick<GitWatcher, "report">;
 	hostAuth: HostAuthProvider;
 	chats?: BridgedChats;
 	checkpoints?: TurnCheckpoints;
@@ -413,7 +423,7 @@ export function registerFrontDoorBridge({
 			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
 			return c.json(
 				await applyBridgeMessages(
-					{ db, eventBus, chats, checkpoints },
+					{ db, eventBus, gitWatcher, chats, checkpoints },
 					parsed.data.messages,
 				),
 			);
