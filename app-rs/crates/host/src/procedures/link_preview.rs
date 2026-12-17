@@ -6,8 +6,8 @@
 //! name has are checked where the connection is made, so a name cannot change between the check
 //! and the request. A link that has no preview answers an empty one.
 //!
-//! Goes to the original: input its zod refuses, and a page sent compressed although this host does
-//! not ask for that.
+//! Goes to the original: input its zod refuses. Nothing a server answers may send a link there: the
+//! original looks a name up twice, so it could be led to a private address.
 
 mod page;
 
@@ -40,15 +40,21 @@ const MAX_CACHED: usize = 200;
 const MAX_CACHED_WITH_IMAGE: usize = 20;
 const USER_AGENT: &str = "Mozilla/5.0 (compatible; Organon-LinkPreview/1.0)";
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum Failed {
-    /// A link the preview will not load, or could not: an expected state.
-    Unavailable,
-    /// The body came compressed, which Node's `fetch` undoes and this host does not.
-    Compressed,
-}
+/// The ports `fetch` refuses, since what listens there is not a web server
+/// (<https://fetch.spec.whatwg.org/#port-blocking>).
+const BAD_PORTS: [u16; 83] = [
+    0, 1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79, 87, 95, 101,
+    102, 103, 104, 109, 110, 111, 113, 115, 117, 119, 123, 135, 137, 139, 143, 161, 179, 389, 427,
+    465, 512, 513, 514, 515, 526, 530, 531, 532, 540, 548, 554, 556, 563, 587, 601, 636, 989, 990,
+    993, 995, 1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667,
+    6668, 6669, 6679, 6697, 10080,
+];
 
-type Loaded = Result<Value, Failed>;
+/// A link the preview will not load, or could not: an expected state.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Unavailable;
+
+type Loaded = Result<Value, Unavailable>;
 type Allow = fn(IpAddr) -> bool;
 
 fn is_public_v4(ip: Ipv4Addr) -> bool {
@@ -64,15 +70,21 @@ fn is_public_v4(ip: Ipv4Addr) -> bool {
 
 fn is_public_v6(ip: Ipv6Addr) -> bool {
     let s = ip.segments();
-    if s[..5] == [0; 5] && matches!(s[5], 0 | 0xffff) {
-        let [.., a, b, c, d] = ip.octets();
-        return is_public_v4(Ipv4Addr::new(a, b, c, d));
+    let v4 = |high: u16, low: u16| is_public_v4((u32::from(high) << 16 | u32::from(low)).into());
+    // Addresses that stand for an IPv4 one: mapped, NAT64 and 6to4.
+    if s[..5] == [0; 5] && matches!(s[5], 0 | 0xffff) || s[..6] == [0x64, 0xff9b, 0, 0, 0, 0] {
+        return v4(s[6], s[7]);
+    }
+    if s[0] == 0x2002 {
+        return v4(s[1], s[2]);
     }
     !(s[0] & 0xff00 == 0xff00
         || s[0] & 0xfe00 == 0xfc00
         || s[0] & 0xffc0 == 0xfe80
         || s[0] & 0xffc0 == 0xfec0
-        || (s[0] == 0x2001 && s[1] == 0x0db8))
+        // Documentation, Teredo, and NAT64 inside one network.
+        || (s[0] == 0x2001 && matches!(s[1], 0 | 0x0db8))
+        || s[..3] == [0x64, 0xff9b, 1])
 }
 
 /// `isPublicAddress`.
@@ -84,22 +96,23 @@ fn is_public(ip: IpAddr) -> bool {
 }
 
 /// `parseWebUrl`.
-fn parse_url(raw: &str, base: Option<&Url>) -> Result<Url, Failed> {
+fn parse_url(raw: &str, base: Option<&Url>) -> Result<Url, Unavailable> {
     let value = crate::js::trim(raw);
     if value.is_empty() || value.encode_utf16().count() > MAX_URL_UNITS {
-        return Err(Failed::Unavailable);
+        return Err(Unavailable);
     }
     Url::options()
         .base_url(base)
         .parse(value)
-        .map_err(|_| Failed::Unavailable)
+        .map_err(|_| Unavailable)
 }
 
 /// `assertPublicTarget`, but for a name's addresses, which `PublicDns` checks.
-fn assert_public(url: &Url, allow: Allow) -> Result<(), Failed> {
+fn assert_public(url: &Url, allow: Allow) -> Result<(), Unavailable> {
     let plain = matches!(url.scheme(), "http" | "https")
         && url.username().is_empty()
-        && url.password().is_none_or(str::is_empty);
+        && url.password().is_none_or(str::is_empty)
+        && !url.port().is_some_and(|port| BAD_PORTS.contains(&port));
     let host = url.host_str().unwrap_or_default();
     let host = host.trim_start_matches('[').trim_end_matches(']');
     let host = host.strip_suffix('.').unwrap_or(host).to_ascii_lowercase();
@@ -115,7 +128,7 @@ fn assert_public(url: &Url, allow: Allow) -> Result<(), Failed> {
     if plain && allowed {
         Ok(())
     } else {
-        Err(Failed::Unavailable)
+        Err(Unavailable)
     }
 }
 
@@ -248,14 +261,6 @@ fn data_url(media_type: &str, bytes: &[u8]) -> String {
     format!("data:{media_type};base64,{bytes}")
 }
 
-/// Neither an icon nor an image that fails takes the rest of the preview with it.
-fn optional<T>(found: Result<Option<T>, Failed>) -> Result<Option<T>, Failed> {
-    match found {
-        Err(Failed::Unavailable) => Ok(None),
-        other => other,
-    }
-}
-
 fn empty() -> Value {
     json!({ "title": null, "description": null, "iconDataUrl": null, "image": null })
 }
@@ -319,7 +324,7 @@ impl Loader {
     }
 
     /// `fetchResource`, without its time limit.
-    async fn fetch(&self, start: Url, kind: &Kind) -> Result<Resource, Failed> {
+    async fn fetch(&self, start: Url, kind: &Kind) -> Result<Resource, Unavailable> {
         let (accept, limit) = match kind {
             Kind::Page => ("text/html,application/xhtml+xml;q=0.9", MAX_PAGE_BYTES),
             Kind::Picture { accept, limit } => (*accept, *limit),
@@ -329,7 +334,7 @@ impl Loader {
         for _ in 0..=MAX_REDIRECTS {
             assert_public(&url, self.allow)?;
             let request = self.client.get(url.clone()).header(header::ACCEPT, accept);
-            let mut response = request.send().await.map_err(|_| Failed::Unavailable)?;
+            let mut response = request.send().await.map_err(|_| Unavailable)?;
             let text = |name: header::HeaderName| {
                 let value = response.headers().get(name)?;
                 Some(String::from_utf8_lossy(value.as_bytes()).into_owned())
@@ -340,10 +345,12 @@ impl Loader {
             }
             let too_large = !is_page && response.content_length() > Some(limit as u64);
             if !response.status().is_success() || too_large {
-                return Err(Failed::Unavailable);
+                return Err(Unavailable);
             }
+            // The client undid gzip, the only one it asks for, and took the header away. The limits
+            // below count what comes out.
             if text(header::CONTENT_ENCODING).is_some_and(|v| !v.eq_ignore_ascii_case("identity")) {
-                return Err(Failed::Compressed);
+                return Err(Unavailable);
             }
             let media_type = text(header::CONTENT_TYPE).map(|value| {
                 let media_type = value.split(';').next().unwrap_or_default();
@@ -351,10 +358,10 @@ impl Loader {
             });
             let mut bytes = Vec::new();
             let mut head = HeadEnd::default();
-            while let Some(part) = response.chunk().await.map_err(|_| Failed::Unavailable)? {
+            while let Some(part) = response.chunk().await.map_err(|_| Unavailable)? {
                 if bytes.len() + part.len() > limit {
                     if !is_page {
-                        return Err(Failed::Unavailable);
+                        return Err(Unavailable);
                     }
                     bytes.extend_from_slice(&part[..limit - bytes.len()]);
                     break;
@@ -371,15 +378,18 @@ impl Loader {
                 bytes,
             });
         }
-        Err(Failed::Unavailable)
+        Err(Unavailable)
     }
 
-    async fn in_time<T>(&self, work: impl Future<Output = Result<T, Failed>>) -> Result<T, Failed> {
+    async fn in_time<T>(
+        &self,
+        work: impl Future<Output = Result<T, Unavailable>>,
+    ) -> Result<T, Unavailable> {
         let done = tokio::time::timeout(self.timeout, work).await;
-        done.unwrap_or(Err(Failed::Unavailable))
+        done.unwrap_or(Err(Unavailable))
     }
 
-    async fn icon(&self, html: &str, page: &Url) -> Result<Option<String>, Failed> {
+    async fn icon(&self, html: &str, page: &Url) -> Result<Option<String>, Unavailable> {
         let mut hrefs = page::icon_hrefs(html);
         hrefs.truncate(MAX_LINKED_ICONS);
         hrefs.push("/favicon.ico".into());
@@ -396,20 +406,16 @@ impl Loader {
                 continue;
             }
             tried.push(url.clone());
-            match self.fetch(url, &kind).await {
-                Ok(icon) => {
-                    if let Some(media_type) = image_type(&icon.bytes) {
-                        return Ok(Some(data_url(media_type, &icon.bytes)));
-                    }
-                }
-                Err(Failed::Unavailable) => {}
-                Err(Failed::Compressed) => return Err(Failed::Compressed),
+            if let Ok(icon) = self.fetch(url, &kind).await
+                && let Some(media_type) = image_type(&icon.bytes)
+            {
+                return Ok(Some(data_url(media_type, &icon.bytes)));
             }
         }
         Ok(None)
     }
 
-    async fn image(&self, href: Option<String>, page: &Url) -> Result<Option<Value>, Failed> {
+    async fn image(&self, href: Option<String>, page: &Url) -> Result<Option<Value>, Unavailable> {
         let Some(href) = href else {
             return Ok(None);
         };
@@ -448,8 +454,9 @@ impl Loader {
         Ok(json!({
             "title": page::title(&html),
             "description": page::description(&html),
-            "iconDataUrl": optional(icon)?,
-            "image": optional(image)?,
+            // Neither of these takes the rest of the preview with it when it fails.
+            "iconDataUrl": icon.unwrap_or_default(),
+            "image": image.unwrap_or_default(),
         }))
     }
 
@@ -487,11 +494,8 @@ pub async fn get(_: Ctx, call: Call) -> Answer {
         Some(Value::Bool(image)) => *image,
         Some(_) => return Answer::Original,
     };
-    match loader.load(url, with_image).await {
-        Ok(preview) => Answer::Value(Output::json(preview)),
-        Err(Failed::Unavailable) => Answer::Value(Output::json(empty())),
-        Err(Failed::Compressed) => Answer::Original,
-    }
+    let preview = loader.load(url, with_image).await;
+    Answer::Value(Output::json(preview.unwrap_or_else(|_| empty())))
 }
 
 #[cfg(test)]
@@ -502,6 +506,9 @@ mod tests {
     use axum::routing::any;
 
     const PNG: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+    /// `<title>Zip</title>`, gzipped.
+    const ZIPPED: &[u8] = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff\xb3\x29\xc9\x2c\xc9\x49\xb5\x8b\xca\x2c\xb0\xd1\x87\x30\x01\xb3\xae\x70\xeb\x12\x00\x00\x00";
 
     fn this_mac(ip: IpAddr) -> bool {
         ip == IpAddr::V4(Ipv4Addr::LOCALHOST)
@@ -594,12 +601,12 @@ mod tests {
         let loader = loader();
         for path in ["/private", "/name", "/login", "/file", "/nowhere"] {
             let loaded = loader.load(&format!("{base}{path}"), false).await;
-            assert_eq!(loaded, Err(Failed::Unavailable), "{path}");
+            assert_eq!(loaded, Err(Unavailable), "{path}");
         }
         assert_eq!(paths(&asked).len(), 5);
         // Six requests, then no more redirects.
         let endless = loader.load(&format!("{base}/a"), false).await;
-        assert_eq!(endless, Err(Failed::Unavailable));
+        assert_eq!(endless, Err(Unavailable));
         assert_eq!(paths(&asked).len(), 11);
         Ok(())
     }
@@ -610,7 +617,13 @@ mod tests {
             ("/page", 1) => StatusCode::SERVICE_UNAVAILABLE.into_response(),
             ("/page", _) => html("<title>Back</title>"),
             ("/pdf", _) => ([("content-type", "application/pdf")], "%PDF-1.7").into_response(),
-            ("/zip", _) => ([("content-encoding", "gzip")], "x").into_response(),
+            ("/zip", _) => (
+                [("content-encoding", "gzip"), ("content-type", "text/html")],
+                ZIPPED,
+            )
+                .into_response(),
+            ("/broken-zip", _) => ([("content-encoding", "gzip")], "x").into_response(),
+            ("/br", _) => ([("content-encoding", "br")], "x").into_response(),
             ("/long", _) => html(format!("<title>Long</title>{}", " ".repeat(2 << 20))),
             ("/big", _) => html(r#"<title>Big icon</title><link rel="icon" href="/huge.png">"#),
             ("/huge.png", _) => [png(), vec![0; MAX_ICON_BYTES]].concat().into_response(),
@@ -619,7 +632,7 @@ mod tests {
         .await?;
         let loader = loader();
         let page = format!("{base}/page");
-        assert_eq!(loader.load(&page, false).await, Err(Failed::Unavailable));
+        assert_eq!(loader.load(&page, false).await, Err(Unavailable));
         let (first, second) = tokio::join!(loader.load(&page, false), loader.load(&page, false));
         assert_eq!(first, second);
         assert_eq!(first.unwrap_or_default()["title"], "Back");
@@ -630,7 +643,9 @@ mod tests {
             async move { loader.load(&link, false).await }
         };
         assert_eq!(load("/pdf").await, Ok(empty()));
-        assert_eq!(load("/zip").await, Err(Failed::Compressed));
+        assert_eq!(load("/zip").await.unwrap_or_default()["title"], "Zip");
+        assert_eq!(load("/broken-zip").await, Err(Unavailable));
+        assert_eq!(load("/br").await, Err(Unavailable));
         assert_eq!(load("/long").await.unwrap_or_default()["title"], "Long");
         let big = load("/big").await.unwrap_or_default();
         assert_eq!(big["title"], "Big icon");
@@ -645,7 +660,7 @@ mod tests {
         let Some(loader) = Loader::new(this_mac, Duration::from_millis(20)) else {
             panic!("no client");
         };
-        assert_eq!(loader.load(&link, false).await, Err(Failed::Unavailable));
+        assert_eq!(loader.load(&link, false).await, Err(Unavailable));
         Ok(())
     }
 
@@ -676,6 +691,10 @@ mod tests {
             "fec0::1",
             "ff02::1",
             "2001:db8::1",
+            "2001::1",
+            "64:ff9b::192.168.1.1",
+            "64:ff9b:1::8.8.8.8",
+            "2002:c0a8:101::1",
         ];
         let public = |ip: &str| ip.parse().is_ok_and(is_public);
         for ip in refused {
@@ -687,6 +706,8 @@ mod tests {
             "198.51.101.1",
             "2606:4700:4700::1111",
             "::ffff:8.8.8.8",
+            "64:ff9b::8.8.8.8",
+            "2002:808:808::1",
         ] {
             assert!(public(ip), "{ip}");
         }
@@ -708,6 +729,8 @@ mod tests {
             "http://[::1]:3000/",
             "http://[::ffff:127.0.0.1]/",
             "http://[fd00::1]/",
+            "http://example.com:25/",
+            "https://example.com:6667/",
             "",
             "docs/guide",
         ] {

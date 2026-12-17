@@ -13,8 +13,6 @@ const MAX_TITLE: usize = 240;
 const MAX_DESCRIPTION: usize = 300;
 
 struct Patterns {
-    meta: Regex,
-    link: Regex,
     attribute: Regex,
     title: Regex,
     markup: Regex,
@@ -23,14 +21,7 @@ struct Patterns {
 }
 
 static PATTERNS: LazyLock<Option<Patterns>> = LazyLock::new(|| {
-    let tag = |name: &str| {
-        regex(&format!(
-            r#"<(?i-u:{name}\b)((?:"[^"]*"|'[^']*'|[^'">])*)>"#
-        ))
-    };
     Some(Patterns {
-        meta: tag("meta")?,
-        link: tag("link")?,
         attribute: regex(r#"([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?"#)?,
         title: regex(r"(?s)<(?i-u:title\b)[^>]*>(.*?)</(?i-u:title)>")?,
         markup: regex(r"<[^>]*>")?,
@@ -54,12 +45,55 @@ fn address(value: &str) -> Option<String> {
     (!value.is_empty()).then(|| value.to_owned())
 }
 
+/// What is inside every `<name …>`, in order: the original's
+/// `<name\b((?:"[^"]*"|'[^']*'|[^'">])*)>`. As a pattern, a page of tags that never close takes
+/// minutes: each is read to the end of the page. Read backwards, one pass knows where each closes.
+fn insides<'a>(name: &str, html: &'a str) -> Vec<&'a str> {
+    let bytes = html.as_bytes();
+    // Where the tag closes, read from here: outside quotes, inside "…", inside '…'.
+    let (mut outside, mut double, mut single) = (None, None, None);
+    let mut found = Vec::new();
+    for at in (0..bytes.len()).rev() {
+        match bytes[at] {
+            b'>' => outside = Some(at),
+            b'"' => (outside, double) = (double, outside),
+            b'\'' => (outside, single) = (single, outside),
+            _ => {}
+        }
+        let opens = || {
+            let start = at.checked_sub(name.len())?;
+            let named = bytes[start..at].eq_ignore_ascii_case(name.as_bytes());
+            let ends = !(bytes[at].is_ascii_alphanumeric() || bytes[at] == b'_');
+            (named && ends && start > 0 && bytes[start - 1] == b'<').then_some(())
+        };
+        if let Some(end) = outside
+            && opens().is_some()
+        {
+            found.push((at, end));
+        }
+    }
+    let mut read = 0;
+    found.reverse();
+    // One that starts inside the tag before it is that tag's text.
+    found.retain(|(start, end)| {
+        let next = *start > read;
+        if next {
+            read = end + name.len() + 1;
+        }
+        next
+    });
+    found
+        .into_iter()
+        .map(|(start, end)| &html[start..end])
+        .collect()
+}
+
 /// The attributes of every such tag, in order; the first of a repeated name wins.
-fn tags<'a>(re: &Patterns, tag: &Regex, html: &'a str) -> Vec<HashMap<String, &'a str>> {
-    tag.captures_iter(html)
-        .map(|found| {
+fn tags<'a>(re: &Patterns, name: &str, html: &'a str) -> Vec<HashMap<String, &'a str>> {
+    insides(name, html)
+        .into_iter()
+        .map(|inside| {
             let mut attributes = HashMap::new();
-            let inside = found.get(1).map_or("", |inside| inside.as_str());
             for pair in re.attribute.captures_iter(inside) {
                 let value = (2..=4).find_map(|group| pair.get(group));
                 attributes
@@ -78,7 +112,7 @@ fn meta(
     keys: &[&str],
     read: impl Fn(&str) -> Option<String>,
 ) -> Option<String> {
-    let metas = tags(re, &re.meta, html);
+    let metas = tags(re, "meta", html);
     keys.iter().find_map(|key| {
         metas.iter().find_map(|meta| {
             let marker = meta.get("property").or_else(|| meta.get("name"))?;
@@ -118,7 +152,7 @@ pub(super) fn icon_hrefs(html: &str) -> Vec<String> {
     let Some(re) = PATTERNS.as_ref() else {
         return Vec::new();
     };
-    tags(re, &re.link, html)
+    tags(re, "link", html)
         .into_iter()
         .filter_map(|link| {
             let rel = link.get("rel")?.to_lowercase();
@@ -135,6 +169,53 @@ pub(super) fn icon_hrefs(html: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tags_are_found_as_the_originals_pattern_finds_them() {
+        let pattern = regex(r#"<(?i-u:meta\b)((?:"[^"]*"|'[^']*'|[^'">])*)>"#);
+        let Some(pattern) = pattern else {
+            panic!("a pattern");
+        };
+        let parts = [
+            "<meta", "<META ", "<metas", "<", ">", "\"", "'", " a=", "é", "/", "meta",
+        ];
+        let mut seed = 7_u64;
+        let mut next = || {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+            (seed >> 33) as usize
+        };
+        for _ in 0..20_000 {
+            let html: String = (0..next() % 14)
+                .map(|_| parts[next() % parts.len()])
+                .collect();
+            let expected: Vec<&str> = pattern
+                .captures_iter(&html)
+                .filter_map(|found| Some(found.get(1)?.as_str()))
+                .collect();
+            assert_eq!(insides("meta", &html), expected, "{html}");
+        }
+    }
+
+    #[test]
+    fn a_page_of_tags_that_never_close_is_read_at_once() {
+        for part in [
+            "\"<meta \"<meta>",
+            "<meta a='",
+            "<link a=\"",
+            "<title",
+            "<title>",
+            "<meta content=\"a='\" a=>",
+            "&a",
+            "<",
+        ] {
+            let page = part.repeat(512 * 1024 / part.len());
+            let start = std::time::Instant::now();
+            title(&page);
+            icon_hrefs(&page);
+            image_href(&page);
+            assert!(start.elapsed().as_secs() < 5, "{part}");
+        }
+    }
 
     #[test]
     fn titles_are_read_as_document_title_reads_them() {

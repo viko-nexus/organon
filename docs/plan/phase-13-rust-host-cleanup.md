@@ -164,7 +164,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
     `project.listGitHubRepositories`, 2026-12-18 ([#385](https://github.com/viko-nexus/organon/pull/385),
     [results](../app-rs/host-port-plan.md#wave-6-agents-and-the-reads-left)). `/next/stats` now also
     names the calls Node still answers, so the next parts follow real use.
-  - [ ] 6-2: `linkPreview.get`.
+  - [x] 6-2: `linkPreview.get`, the hover card of a link in a chat, 2026-12-18 ([#386](https://github.com/viko-nexus/organon/pull/386),
+    [results](../app-rs/host-port-plan.md#6-2-link-previews)).
   - [ ] 6-3: `usage` (account quota, history and switching), the largest part that stands alone.
   - [ ] 6-4: the terminal layer, the port scanner, the git watcher, the pull request runtime and
     the event bus, with `terminalAgents`, `agents`, `panes`, `notifications`, `project.remove` and
