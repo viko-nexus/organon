@@ -5,7 +5,7 @@ import saveSkill from "./command";
 
 let installed: unknown[] = [];
 let saved: unknown;
-let agentHas: string[] = [];
+let agentHas: { slug: string; revision: number | null }[] = [];
 let refuses = false;
 
 withLocalHostService("org-1", {
@@ -14,7 +14,7 @@ withLocalHostService("org-1", {
 		return { slug: "notes", revision: 3, path: "/library/notes/3" };
 	},
 	"agentProfiles.listSkills": () => ({
-		skills: agentHas.map((slug) => ({ slug })),
+		skills: agentHas,
 		limit: 32,
 	}),
 	"agentProfiles.installSkill": (input) => {
@@ -55,9 +55,17 @@ describe("skills library save", () => {
 			false,
 		);
 		expect(saved).toMatchObject({ expectedRevision: 2 });
-		agentHas = ["notes"];
+		agentHas = [{ slug: "notes", revision: 2 }];
 		expect((await save({ agent: "dev", revise: 2 })).data.installed).toBe(true);
 		expect(installed).toHaveLength(1);
+	});
+
+	test("a skill of that name from elsewhere is not replaced", async () => {
+		agentHas = [{ slug: "notes", revision: null }];
+		await expect(save({ agent: "dev" })).rejects.toThrow(
+			"It has another notes",
+		);
+		expect(installed).toEqual([]);
 	});
 
 	test("a refused install says the skill is saved", async () => {

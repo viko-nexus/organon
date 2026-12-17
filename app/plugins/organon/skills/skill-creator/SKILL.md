@@ -30,4 +30,4 @@ Give another agent a skill, or another revision, only when the user asks:
 organon skills library add --name NAME --revision 2 --agent AGENT_ID
 ```
 
-If a revision conflict occurs, read the latest revision and reconcile the changes before you save again. If the skill was saved but the agent did not get it, run the `add` command that the error names; do not save it twice. A skill that was changed by hand is never replaced by these commands: tell the user to do it in Settings, Agents, Skills.
+If a revision conflict occurs, read the latest revision and reconcile the changes before you save again. If the skill was saved but the agent did not get it, run the `add` command that the error names; do not save it twice. A skill that was changed by hand, or did not come from the library, is never replaced by these commands: tell the user to do it in Settings, Agents, Skills.

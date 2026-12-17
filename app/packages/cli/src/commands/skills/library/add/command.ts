@@ -1,6 +1,10 @@
 import { CLIError, number, string } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
-import { agentOption, thisHost } from "../../../../lib/skill-library";
+import {
+	agentOption,
+	giveSkill,
+	thisHost,
+} from "../../../../lib/skill-library";
 
 export default command({
 	description:
@@ -22,7 +26,7 @@ export default command({
 			slug: options.name,
 			revision: options.revision,
 		});
-		await host.agentProfiles.installSkill.mutate({ id: agent, path });
+		await giveSkill(host, agent, { slug, path }, { onlyUpdate: false });
 		return {
 			data: { slug, revision, agent },
 			message: `Agent ${agent} has ${slug}, revision ${revision}. New chats use it.`,

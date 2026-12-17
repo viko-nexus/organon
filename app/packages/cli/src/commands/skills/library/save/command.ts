@@ -1,7 +1,11 @@
 import { resolve } from "node:path";
 import { CLIError, number, string } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
-import { agentOption, thisHost } from "../../../../lib/skill-library";
+import {
+	agentOption,
+	giveSkill,
+	thisHost,
+} from "../../../../lib/skill-library";
 
 export default command({
 	description:
@@ -29,19 +33,19 @@ export default command({
 		if (!agent)
 			return done(false, ". No agent has it yet: this chat runs without one.");
 		try {
-			if (options.revise) {
+			const given = await giveSkill(
+				host,
+				agent,
+				{ slug, path },
 				// A revision reaches only an agent that has the skill already.
-				const { skills } = await host.agentProfiles.listSkills.query({
-					id: agent,
-				});
-				if (!skills.some((skill) => skill.slug === slug))
-					return done(false, `. Agent ${agent} does not have this skill.`);
-			}
-			await host.agentProfiles.installSkill.mutate({ id: agent, path });
+				{ onlyUpdate: !!options.revise },
+			);
+			if (!given)
+				return done(false, `. Agent ${agent} does not have this skill.`);
 		} catch (error) {
 			throw new CLIError(
 				`${saved}, but agent ${agent} did not get it: ${error instanceof Error ? error.message : String(error)}`,
-				`Do not save it again. Run: organon skills library add --name ${slug} --revision ${revision} --agent ${agent}`,
+				`Do not save it again. Once that is solved, run: organon skills library add --name ${slug} --revision ${revision} --agent ${agent}`,
 			);
 		}
 		return done(true, ` and gave it to agent ${agent}. New chats use it.`);

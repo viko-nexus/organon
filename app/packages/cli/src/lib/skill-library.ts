@@ -23,3 +23,25 @@ export async function thisHost(ctx: CliContext): Promise<HostServiceClient> {
 	});
 	return target.client;
 }
+
+/**
+ * Gives an agent a revision of the library. The host asks for a yes only for changes by hand;
+ * a skill of that name from elsewhere would be lost as well, so that is the user's to decide.
+ */
+export async function giveSkill(
+	host: HostServiceClient,
+	agent: string,
+	{ slug, path }: { slug: string; path: string },
+	{ onlyUpdate }: { onlyUpdate: boolean },
+): Promise<boolean> {
+	const { skills } = await host.agentProfiles.listSkills.query({ id: agent });
+	const has = skills.filter((skill) => skill.slug === slug);
+	if (!has.length && onlyUpdate) return false;
+	if (has.some((skill) => skill.revision === null))
+		throw new CLIError(
+			`It has another ${slug}, changed by hand or not from the library`,
+			"The user can replace it in Settings, Agents, Skills",
+		);
+	await host.agentProfiles.installSkill.mutate({ id: agent, path });
+	return true;
+}
