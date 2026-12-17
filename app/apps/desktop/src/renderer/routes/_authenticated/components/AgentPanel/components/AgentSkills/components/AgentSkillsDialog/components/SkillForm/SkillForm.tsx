@@ -7,6 +7,13 @@ import { Textarea } from "@organon/ui/textarea";
 import { type ReactNode, useId, useState } from "react";
 import type { SkillRevision } from "../../../../hooks/useSkillLibrary";
 
+export interface SkillDraft {
+	slug: string;
+	description: string;
+	instructions: string;
+	expectedRevision: number;
+}
+
 /** Writes a new skill, or the next version of `latest`, whose name stays. */
 export function SkillForm({
 	latest,
@@ -16,12 +23,7 @@ export function SkillForm({
 }: {
 	latest: SkillRevision | null;
 	saving: boolean;
-	onSave: (skill: {
-		slug: string;
-		description: string;
-		instructions: string;
-		expectedRevision: number;
-	}) => void;
+	onSave: (skill: SkillDraft) => void;
 	onCancel: () => void;
 }) {
 	const { t } = useLingui();

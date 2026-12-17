@@ -11255,6 +11255,9 @@ msgstr "儲存失敗：{message}"
 msgid "Save new version"
 msgstr "儲存新版本"
 
+msgid "Save over a newer version?"
+msgstr "在較新的版本之上儲存？"
+
 msgid "Save profile"
 msgstr "儲存個人資料"
 
@@ -14305,6 +14308,10 @@ msgstr "版本"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "版本{0}"
+
+#. placeholder {0}: confirm.skill.expectedRevision
+msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
+msgstr "你編輯時，版本 {0} 已被儲存。它會留在歷史記錄中，你的版本將成為最新版本。"
 
 msgid "Version {revision} · {date}"
 msgstr "版本 {revision} · {date}"

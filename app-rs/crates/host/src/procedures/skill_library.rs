@@ -4,7 +4,6 @@
 //! A revision is a skill folder, `~/.organon/skill-library/<name>/<revision>/`, so an agent gets
 //! one as it gets any other folder (`agentProfiles.installSkill`). Saving changes no agent.
 
-use std::collections::BTreeMap;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::PoisonError;
@@ -13,7 +12,7 @@ use serde_json::{Map, Value, json};
 
 use super::agent_profiles::{self, Outcome};
 use super::agent_skills::{
-    CHANGING, File, Files, R, Refusal, SKILL_FILE, exists, failed, files, front, hashes, is_name,
+    CHANGING, File, Files, R, Refusal, SKILL_FILE, exists, failed, files, front, is_name,
     read_front, skill_in, slug_of, split, write_files,
 };
 use super::{Answer, Ctx};
@@ -55,15 +54,10 @@ impl Library {
     }
 
     /// The newest revision with exactly these files.
-    pub(super) fn revision_of(
-        &self,
-        slug: &str,
-        installed: &BTreeMap<String, String>,
-    ) -> Option<u32> {
+    pub(super) fn revision_of(&self, slug: &str, copy: &Files) -> Option<u32> {
         let revisions = self.revisions(slug).ok()?;
         revisions.into_iter().rev().find(|revision| {
-            files(&self.folder(slug, *revision), false)
-                .is_ok_and(|found| hashes(&found) == *installed)
+            files(&self.folder(slug, *revision), false).is_ok_and(|found| found == *copy)
         })
     }
 
@@ -108,14 +102,20 @@ impl Library {
             return Err(("NOT_FOUND", message));
         }
         let folder = self.folder(slug, revision);
-        let found = files(&folder, false)?;
-        let broken = |problem: &str| ("CONFLICT", format!("{}: {problem}", folder.display()));
+        // One that was damaged on disk still answers, with its history.
+        let found = files(&folder, false);
+        let problem = match &found {
+            Err((_, message)) => Some(message.clone()),
+            Ok(_) => read_front(&folder, slug).err().map(str::to_owned),
+        };
+        let found = found.unwrap_or_default();
         let text = found
             .get(SKILL_FILE)
+            .filter(|_| problem.is_none())
             .and_then(|file| std::str::from_utf8(&file.bytes).ok())
-            .ok_or_else(|| broken("SKILL.md cannot be read."))?;
-        let description = front(text).map_err(broken)?.description;
-        let (_, instructions) = split(text).map_err(broken)?;
+            .unwrap_or_default();
+        let description = front(text).map_or(String::new(), |front| front.description);
+        let instructions = split(text).map_or("", |(_, instructions)| js::trim(instructions));
         let history: Vec<Value> = revisions
             .iter()
             .rev()
@@ -128,7 +128,8 @@ impl Library {
             "revision": revision,
             "path": folder,
             "description": description,
-            "instructions": js::trim(instructions),
+            "instructions": instructions,
+            "problem": problem,
             "files": found.keys().collect::<Vec<_>>(),
             "revisions": history,
         }))
@@ -439,11 +440,24 @@ mod tests {
         library.save(&odd, 0).expect("folder");
         assert_eq!(code(library.write("notes", "x", "x", 1)), "BAD_REQUEST");
         assert_eq!(library.latest("notes").expect("latest"), Some(1));
-        assert_eq!(
-            library.revision_of("notes", &hashes(&odd)),
-            Some(1),
-            "what an agent has is known by its files"
-        );
-        assert_eq!(library.revision_of("notes", &BTreeMap::new()), None);
+    }
+
+    #[test]
+    fn a_copy_is_known_by_its_files_and_a_damaged_revision_keeps_the_history() {
+        let (dir, library) = library();
+        let mut copy = folder(dir.path(), "---\nname: notes\ndescription: x\n---\nOne.");
+        library.save(&copy, 0).expect("first");
+        copy.get_mut("scripts/run.sh").expect("script").executable = true;
+        assert_eq!(library.revision_of("notes", &copy), None);
+        library.save(&copy, 1).expect("second");
+        assert_eq!(library.revision_of("notes", &copy), Some(2));
+
+        let file = library.folder("notes", 2).join(SKILL_FILE);
+        std::fs::write(file, "no block").expect("damage");
+        let damaged = library.get("notes", None).expect("get");
+        assert!(damaged["problem"].is_string());
+        assert_eq!(damaged["revisions"].as_array().map(Vec::len), Some(2));
+        let first = library.get("notes", Some(1)).expect("first");
+        assert!(first["problem"].is_null());
     }
 }

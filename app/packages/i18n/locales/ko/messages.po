@@ -11255,6 +11255,9 @@ msgstr "저장 실패: {message}"
 msgid "Save new version"
 msgstr "새 버전 저장"
 
+msgid "Save over a newer version?"
+msgstr "더 새로운 버전 위에 저장할까요?"
+
 msgid "Save profile"
 msgstr "프로필 저장"
 
@@ -14305,6 +14308,10 @@ msgstr "버전"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "버전 {0}"
+
+#. placeholder {0}: confirm.skill.expectedRevision
+msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
+msgstr "편집하는 동안 버전 {0}이(가) 저장되었습니다. 그 버전은 기록에 남고, 내 버전이 최신이 됩니다."
 
 msgid "Version {revision} · {date}"
 msgstr "버전 {revision} · {date}"

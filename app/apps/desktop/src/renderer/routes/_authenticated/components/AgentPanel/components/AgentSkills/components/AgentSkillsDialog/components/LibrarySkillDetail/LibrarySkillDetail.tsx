@@ -39,24 +39,12 @@ export function LibrarySkillDetail({
 	const [revision, setRevision] = useState<number>();
 	const query = useSkillRevision(hostUrl, slug, revision);
 	const skill = query.data;
-	// A version that cannot be read leaves the others, and Delete.
-	const failed = query.isError && (
-		<p role="alert" className="text-sm text-destructive">
-			{errorMessage(query.error)}
-		</p>
-	);
-	const deleteButton = (
-		<Button size="sm" variant="ghost" disabled={disabled} onClick={onDelete}>
-			{t({ message: "Delete" })}
-		</Button>
-	);
 	if (!skill) {
 		return (
-			failed && (
-				<div className="flex flex-col items-start gap-3">
-					{failed}
-					{deleteButton}
-				</div>
+			query.isError && (
+				<p role="alert" className="text-sm text-destructive">
+					{errorMessage(query.error)}
+				</p>
 			)
 		);
 	}
@@ -88,8 +76,15 @@ export function LibrarySkillDetail({
 					</SelectContent>
 				</Select>
 				<div className="ml-auto flex items-center gap-2">
-					{deleteButton}
-					{skill.revision === latest && !loading && (
+					<Button
+						size="sm"
+						variant="ghost"
+						disabled={disabled}
+						onClick={onDelete}
+					>
+						{t({ message: "Delete" })}
+					</Button>
+					{skill.revision === latest && !skill.problem && !loading && (
 						<Button
 							size="sm"
 							variant="outline"
@@ -103,12 +98,16 @@ export function LibrarySkillDetail({
 						slug={slug}
 						revision={skill.revision}
 						has={has}
-						disabled={disabled || loading}
+						disabled={disabled || loading || !!skill.problem}
 						onGive={() => onGive(skill)}
 					/>
 				</div>
 			</div>
-			{failed || (
+			{skill.problem ? (
+				<p role="alert" className="text-sm text-destructive">
+					{skill.problem}
+				</p>
+			) : (
 				<>
 					<p className="text-sm text-muted-foreground">{skill.description}</p>
 					<pre className="max-h-[40vh] overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-border p-3 font-mono text-xs select-text">

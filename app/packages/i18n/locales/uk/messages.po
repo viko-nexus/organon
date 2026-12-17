@@ -11249,6 +11249,9 @@ msgstr "Не вдалося зберегти: {message}"
 msgid "Save new version"
 msgstr "Зберегти нову версію"
 
+msgid "Save over a newer version?"
+msgstr "Зберегти поверх новішої версії?"
+
 msgid "Save profile"
 msgstr "Зберегти профіль"
 
@@ -14299,6 +14302,10 @@ msgstr "Версія"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "Версія {0}"
+
+#. placeholder {0}: confirm.skill.expectedRevision
+msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
+msgstr "Поки ви редагували, було збережено версію {0}. Вона залишиться в історії, а ваша стане останньою."
 
 msgid "Version {revision} · {date}"
 msgstr "Версія {revision} · {date}"

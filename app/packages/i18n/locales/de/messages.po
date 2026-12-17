@@ -11255,6 +11255,9 @@ msgstr "Speichern fehlgeschlagen: {message}"
 msgid "Save new version"
 msgstr "Neue Version speichern"
 
+msgid "Save over a newer version?"
+msgstr "Über eine neuere Version speichern?"
+
 msgid "Save profile"
 msgstr "Profil speichern"
 
@@ -14305,6 +14308,10 @@ msgstr "Version"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "Version {0}"
+
+#. placeholder {0}: confirm.skill.expectedRevision
+msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
+msgstr "Version {0} wurde gespeichert, während du bearbeitet hast. Sie bleibt im Verlauf, und deine wird die neueste."
 
 msgid "Version {revision} · {date}"
 msgstr "Version {revision} · {date}"

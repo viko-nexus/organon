@@ -122,6 +122,7 @@ pub(super) fn read_front(folder: &Path, slug: &str) -> Result<Front, &'static st
     Ok(front)
 }
 
+#[derive(PartialEq)]
 pub(super) struct File {
     pub(super) bytes: Vec<u8>,
     pub(super) executable: bool,
@@ -378,8 +379,9 @@ impl Store {
                 let state = self.state(&lock, &slug, enabled);
                 let front = read_front(&self.folder(&slug, enabled), &slug);
                 let revision = (state == State::Installed)
-                    .then(|| library.revision_of(&slug, &lock.skills.get(&slug)?.files))
-                    .flatten();
+                    .then(|| files(&self.folder(&slug, enabled), false).ok())
+                    .flatten()
+                    .and_then(|copy| library.revision_of(&slug, &copy));
                 json!({
                     "slug": slug,
                     "enabled": enabled,

@@ -2,6 +2,7 @@ import { CLIError, number, string } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import {
 	agentOption,
+	givenNote,
 	giveSkill,
 	thisHost,
 } from "../../../../lib/skill-library";
@@ -26,10 +27,15 @@ export default command({
 			slug: options.name,
 			revision: options.revision,
 		});
-		await giveSkill(host, agent, { slug, path }, { onlyUpdate: false });
+		const given = await giveSkill(
+			host,
+			agent,
+			{ slug, path },
+			{ onlyUpdate: false },
+		);
 		return {
-			data: { slug, revision, agent },
-			message: `Agent ${agent} has ${slug}, revision ${revision}. New chats use it.`,
+			data: { slug, revision, agent, enabled: given === "on" },
+			message: `Agent ${agent} has ${slug}, revision ${revision}. ${givenNote(given)}`,
 		};
 	},
 });

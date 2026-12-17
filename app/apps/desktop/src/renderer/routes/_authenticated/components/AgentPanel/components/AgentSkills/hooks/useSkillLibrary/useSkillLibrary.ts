@@ -40,7 +40,8 @@ export function useSkillLibrary(hostUrl: string | null) {
 			library(hostUrl).remove.mutate(input),
 		...changed,
 	});
-	return { list, write, remove };
+	const latest = (slug: string) => library(hostUrl).get.query({ slug });
+	return { list, write, remove, latest };
 }
 
 /** One revision of a skill, the latest without a number. */

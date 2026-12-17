@@ -19,6 +19,8 @@ export interface SkillRevision {
 	description: string;
 	instructions: string;
 	files: string[];
+	/** What is wrong with it on disk; then its texts are empty. */
+	problem: string | null;
 	/** Newest first. */
 	revisions: { revision: number; savedAt: number | null }[];
 }

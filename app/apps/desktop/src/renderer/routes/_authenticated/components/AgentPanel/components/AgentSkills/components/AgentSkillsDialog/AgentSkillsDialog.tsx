@@ -32,13 +32,14 @@ import {
 	useSkillLibrary,
 } from "../../hooks/useSkillLibrary";
 import { LibrarySkillDetail } from "./components/LibrarySkillDetail";
-import { SkillForm } from "./components/SkillForm";
+import { type SkillDraft, SkillForm } from "./components/SkillForm";
 import { SkillLibrary } from "./components/SkillLibrary";
 
 type Confirm =
 	| { kind: "remove"; skill: AgentSkill }
 	| { kind: "replace"; path: string }
-	| { kind: "delete"; slug: string };
+	| { kind: "delete"; slug: string }
+	| { kind: "newer"; skill: SkillDraft };
 
 type Page =
 	| { name: "lists" }
@@ -50,10 +51,11 @@ const LISTS: Page = { name: "lists" };
 /** The host's rule for a skill's name; a folder named otherwise is only listed. */
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
+const isCode = (error: unknown, code: string) =>
+	error instanceof TRPCClientError && error.data?.code === code;
+
 /** The host's answer when a skill changed by hand would be lost. */
-const needsYes = (error: unknown) =>
-	error instanceof TRPCClientError &&
-	error.data?.code === "PRECONDITION_FAILED";
+const needsYes = (error: unknown) => isCode(error, "PRECONDITION_FAILED");
 
 /** OpenBot's skills dialog: what an agent has, each with a switch, and the library it gets them from. */
 export function AgentSkillsDialog({
@@ -127,7 +129,31 @@ export function AgentSkillsDialog({
 			fail(error);
 		}
 	};
+	const save = (skill: SkillDraft) =>
+		library.write.mutate(skill, {
+			onSuccess: (saved) => {
+				setConfirm(null);
+				setTab("library");
+				setPage({ name: "skill", slug: saved.slug });
+				// A new version reaches only an agent that has the skill.
+				if (!skill.expectedRevision || has(saved.slug)) give(saved);
+			},
+			onError: async (error) => {
+				if (!skill.expectedRevision || !isCode(error, "CONFLICT"))
+					return fail(error);
+				try {
+					const { revision } = await library.latest(skill.slug);
+					setConfirm({
+						kind: "newer",
+						skill: { ...skill, expectedRevision: revision },
+					});
+				} catch (error) {
+					fail(error);
+				}
+			},
+		});
 	const confirmed = () => {
+		if (confirm?.kind === "newer") save(confirm.skill);
 		if (confirm?.kind === "replace") add(confirm.path, true);
 		if (confirm?.kind === "delete")
 			library.remove.mutate(
@@ -173,6 +199,14 @@ export function AgentSkillsDialog({
 				}),
 				action: t({ message: "Delete" }),
 			};
+		if (confirm?.kind === "newer")
+			return {
+				title: t({ message: "Save over a newer version?" }),
+				text: t({
+					message: `Version ${confirm.skill.expectedRevision} was saved while you were editing. It stays in the history, and yours becomes the latest.`,
+				}),
+				action: t({ message: "Save new version" }),
+			};
 		return {
 			title: t({ message: "Replace the skill this agent has?" }),
 			text: t({
@@ -208,7 +242,7 @@ export function AgentSkillsDialog({
 				}}
 			>
 				<DialogContent
-					className="sm:max-w-[600px]"
+					className="max-h-[85vh] overflow-y-auto sm:max-w-[600px]"
 					onEscapeKeyDown={keepForm}
 					onInteractOutside={keepForm}
 				>
@@ -250,17 +284,7 @@ export function AgentSkillsDialog({
 										: LISTS,
 								)
 							}
-							onSave={(skill) =>
-								library.write.mutate(skill, {
-									onSuccess: (saved) => {
-										setTab("library");
-										setPage({ name: "skill", slug: saved.slug });
-										// A new version reaches only an agent that has the skill.
-										if (!page.latest || has(saved.slug)) give(saved);
-									},
-									onError: fail,
-								})
-							}
+							onSave={save}
 						/>
 					)}
 					{page.name === "skill" && (
@@ -430,7 +454,7 @@ export function AgentSkillsDialog({
 							{t({ message: "Cancel" })}
 						</AlertDialogCancel>
 						<AlertDialogAction
-							variant="destructive"
+							variant={confirm?.kind === "newer" ? "default" : "destructive"}
 							disabled={busy}
 							onClick={(event) => {
 								// Stays open until the host has answered.

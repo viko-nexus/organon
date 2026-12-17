@@ -1,1 +1,1 @@
-export { SkillForm } from "./SkillForm";
+export { type SkillDraft, SkillForm } from "./SkillForm";

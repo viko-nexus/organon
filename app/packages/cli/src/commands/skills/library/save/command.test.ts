@@ -5,7 +5,8 @@ import saveSkill from "./command";
 
 let installed: unknown[] = [];
 let saved: unknown;
-let agentHas: { slug: string; revision: number | null }[] = [];
+let agentHas: { slug: string; revision: number | null; enabled: boolean }[] =
+	[];
 let refuses = false;
 
 withLocalHostService("org-1", {
@@ -30,7 +31,7 @@ const save = (options: Record<string, unknown>) =>
 		args: {} as never,
 		options: { path: "notes", ...options } as never,
 		signal: new AbortController().signal,
-	}) as Promise<{ data: { installed: boolean } }>;
+	}) as Promise<{ data: { installed: boolean; enabled: boolean } }>;
 
 beforeEach(() => {
 	installed = [];
@@ -55,13 +56,15 @@ describe("skills library save", () => {
 			false,
 		);
 		expect(saved).toMatchObject({ expectedRevision: 2 });
-		agentHas = [{ slug: "notes", revision: 2 }];
+		agentHas = [{ slug: "notes", revision: 2, enabled: true }];
 		expect((await save({ agent: "dev", revise: 2 })).data.installed).toBe(true);
 		expect(installed).toHaveLength(1);
+		agentHas = [{ slug: "notes", revision: 2, enabled: false }];
+		expect((await save({ agent: "dev", revise: 2 })).data.enabled).toBe(false);
 	});
 
 	test("a skill of that name from elsewhere is not replaced", async () => {
-		agentHas = [{ slug: "notes", revision: null }];
+		agentHas = [{ slug: "notes", revision: null, enabled: true }];
 		await expect(save({ agent: "dev" })).rejects.toThrow(
 			"It has another notes",
 		);

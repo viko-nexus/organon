@@ -11255,6 +11255,9 @@ msgstr "Kaydedilemedi: {message}"
 msgid "Save new version"
 msgstr "Yeni sürümü kaydet"
 
+msgid "Save over a newer version?"
+msgstr "Daha yeni bir sürümün üzerine kaydedilsin mi?"
+
 msgid "Save profile"
 msgstr "Profili kaydet"
 
@@ -14305,6 +14308,10 @@ msgstr "Sürüm"
 #. placeholder {0}: entry.version
 msgid "Version {0}"
 msgstr "Sürüm {0}"
+
+#. placeholder {0}: confirm.skill.expectedRevision
+msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
+msgstr "Siz düzenlerken {0} sürümü kaydedildi. O sürüm geçmişte kalır ve sizinki en yenisi olur."
 
 msgid "Version {revision} · {date}"
 msgstr "Sürüm {revision} · {date}"
