@@ -262,6 +262,11 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
    - [x] Real Claude finds an agent's skill and not one that is off, 2026-12-17: CLI 2.1.326, through the
      Rust host, on an empty profile and without a prompt (`real_claude_finds_the_skills_of_its_agent`).
      That Claude also uses the skill when a task matches was not checked.
+   - [x] #376 installed 2026-12-17 10:20 WITA (commit `91aed43e4f`): signature, bundle hashes, local API,
+     chat sessions and profile migration passed, and the installed host answers `listSkills`; the
+     installed UI was not checked. Rollback bundle: `~/.organon/install-376/Organon-prev.app` (#372);
+     the earlier one is deleted.
+   - [ ] Claude uses a skill of its agent in the installed app when a task matches.
    - [ ] Codex (after 2026-12-22) and Antigravity (after 2026-12-19) use a skill from the list.
 10. [ ] Skills dialog (All / Local / Enabled, switch, ⋯ menu, Create skill) and the local library
     with revisions; the copied `skill-creator` skill with `organon` CLI commands.
