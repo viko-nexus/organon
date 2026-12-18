@@ -50,6 +50,23 @@ fn warn(message: &str, detail: impl std::fmt::Display) {
     eprintln!("[pull-request-runtime] {message}: {detail}");
 }
 
+/// Runs its closure when dropped, unless disarmed: cleanup that also runs when a task panics.
+struct OnDrop<F: FnOnce()>(Option<F>);
+
+impl<F: FnOnce()> OnDrop<F> {
+    fn disarm(&mut self) {
+        self.0 = None;
+    }
+}
+
+impl<F: FnOnce()> Drop for OnDrop<F> {
+    fn drop(&mut self) {
+        if let Some(run) = self.0.take() {
+            run();
+        }
+    }
+}
+
 /// Epoch milliseconds; tests move it forward.
 #[derive(Clone, Default)]
 pub struct Clock(Arc<AtomicI64>);
@@ -703,27 +720,28 @@ impl Runtime {
         let this = self.clone();
         let key = id.clone();
         let task = tokio::spawn(async move {
-            /// Lets the next change start a sync even if this one panics.
-            struct Done(Arc<Runtime>, String);
-            impl Drop for Done {
-                fn drop(&mut self) {
-                    lock(&self.0.syncs).remove(&self.1);
+            // Lets the next change start a sync even if this one panics.
+            let mut done = OnDrop(Some({
+                let (this, key) = (this.clone(), key.clone());
+                move || {
+                    lock(&this.syncs).remove(&key);
                 }
-            }
-            let done = Done(this.clone(), key.clone());
+            }));
             let mut bypass = bypass;
             loop {
                 this.sync_one(&key, bypass).await;
                 let mut syncs = lock(&this.syncs);
-                match syncs.get_mut(&key) {
-                    Some(state) if state.rerun => {
-                        state.rerun = false;
-                        bypass = std::mem::take(&mut state.bypass);
-                    }
-                    _ => break,
+                if let Some(state) = syncs.get_mut(&key).filter(|s| s.rerun) {
+                    state.rerun = false;
+                    bypass = std::mem::take(&mut state.bypass);
+                    continue;
                 }
+                // Under the same lock as the check: a rerun asked for now finds no entry and
+                // starts its own sync.
+                syncs.remove(&key);
+                done.disarm();
+                break;
             }
-            drop(done);
         });
         let running = async move {
             let _ = task.await;
@@ -770,7 +788,7 @@ impl Runtime {
         }
     }
 
-    /// `syncWorkspaceRow`: true when the row was written.
+    /// `syncWorkspaceRow`: true when the row was written; a failed write counts as no change.
     async fn sync_row(self: &Arc<Self>, workspace: &WorkspaceRow) -> bool {
         let worktree = PathBuf::from(&workspace.worktree_path);
         if !self.git.exists(&worktree) {
@@ -837,8 +855,8 @@ impl Runtime {
                 ],
             )
         })
-        .await;
-        true
+        .await
+        .is_some()
     }
 
     async fn head_matches(
@@ -953,9 +971,15 @@ impl Runtime {
                 let this = self.clone();
                 let done = key.clone();
                 let task = tokio::spawn(async move {
+                    // Also when the refresh panics, or the project would never refresh again.
+                    let _done = OnDrop(Some({
+                        let this = this.clone();
+                        move || {
+                            lock(&this.projects_in_flight).remove(&done);
+                        }
+                    }));
                     this.perform_project_refresh(&project_id, bypass, scope)
                         .await;
-                    lock(&this.projects_in_flight).remove(&done);
                 });
                 let running = async move {
                     let _ = task.await;
