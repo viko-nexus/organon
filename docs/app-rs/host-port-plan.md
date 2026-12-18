@@ -2247,7 +2247,7 @@ Read 2026-12-18 before any code: host-service's
      callers reach Rust. Checked on the built candidate against the owner's real repositories
      (GitHub reads only) before it is installed.
 
-**6-4c-1, done** (this PR, not switched on: nothing starts the runtime yet). The port is
+**6-4c-1, done** ([#391](https://github.com/viko-nexus/organon/pull/391), not switched on: nothing starts the runtime yet). The port is
 `app-rs/crates/host/src/pull_request_runtime/`: `gate.rs` (the hold and how a failure is read),
 `transport.rs` (`gh` and the API), `conditional_gh.rs` (ETags), `query.rs` (the lookups and how
 their answers are read) and `mod.rs` (the runtime).
