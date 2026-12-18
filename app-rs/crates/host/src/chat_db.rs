@@ -556,57 +556,54 @@ pub fn reduce_journal(
 
 /// Adds one envelope to `snapshot`. False when it belongs to another epoch, which ends the read.
 fn reduce_one(snapshot: &mut SessionSnapshot, envelope: &Value) -> bool {
+    let Some(cursor_val) = envelope.get("cursor") else {
+        return true;
+    };
+    let Some(epoch) = cursor_val.get("epoch").and_then(Value::as_str) else {
+        return true;
+    };
+    let Some(seq) = cursor_val.get("seq").and_then(Value::as_u64) else {
+        return true;
+    };
+    if let Some(prev) = &snapshot.cursor
+        && prev.epoch != epoch
     {
-        let Some(cursor_val) = envelope.get("cursor") else {
-            return true;
-        };
-        let Some(epoch) = cursor_val.get("epoch").and_then(Value::as_str) else {
-            return true;
-        };
-        let Some(seq) = cursor_val.get("seq").and_then(Value::as_u64) else {
-            return true;
-        };
-        if let Some(prev) = &snapshot.cursor
-            && prev.epoch != epoch
-        {
-            return false;
-        }
-        if let Some(event) = envelope.get("event") {
-            match event.get("type").and_then(Value::as_str) {
-                Some("item") => {
-                    if let (Some(item), Some(turn_id)) = (
-                        event.get("item"),
-                        event.get("turnId").and_then(Value::as_str),
-                    ) && let Some(id) = item.get("id").and_then(Value::as_str)
-                    {
-                        snapshot
-                            .set_item(id.to_owned(), json!({ "item": item, "turnId": turn_id }));
-                    }
+        return false;
+    }
+    if let Some(event) = envelope.get("event") {
+        match event.get("type").and_then(Value::as_str) {
+            Some("item") => {
+                if let (Some(item), Some(turn_id)) = (
+                    event.get("item"),
+                    event.get("turnId").and_then(Value::as_str),
+                ) && let Some(id) = item.get("id").and_then(Value::as_str)
+                {
+                    snapshot.set_item(id.to_owned(), json!({ "item": item, "turnId": turn_id }));
                 }
-                Some("turn") => {
-                    if let Some(turn) = event.get("turn")
-                        && let Some(id) = turn.get("id").and_then(Value::as_str)
-                    {
-                        snapshot.set_turn(id.to_owned(), turn.clone());
-                    }
-                }
-                Some("session") => {
-                    if let Some(session) = event.get("session") {
-                        snapshot.harness_session_id_seen |= session
-                            .get("harnessSessionId")
-                            .is_some_and(Value::is_string);
-                        snapshot.session = Some(session.clone());
-                    }
-                }
-                _ => {}
             }
+            Some("turn") => {
+                if let Some(turn) = event.get("turn")
+                    && let Some(id) = turn.get("id").and_then(Value::as_str)
+                {
+                    snapshot.set_turn(id.to_owned(), turn.clone());
+                }
+            }
+            Some("session") => {
+                if let Some(session) = event.get("session") {
+                    snapshot.harness_session_id_seen |= session
+                        .get("harnessSessionId")
+                        .is_some_and(Value::is_string);
+                    snapshot.session = Some(session.clone());
+                }
+            }
+            _ => {}
         }
-        if snapshot.cursor.as_ref().is_none_or(|c| seq > c.seq) {
-            snapshot.cursor = Some(Cursor {
-                epoch: epoch.to_owned(),
-                seq,
-            });
-        }
+    }
+    if snapshot.cursor.as_ref().is_none_or(|c| seq > c.seq) {
+        snapshot.cursor = Some(Cursor {
+            epoch: epoch.to_owned(),
+            seq,
+        });
     }
     true
 }
@@ -858,6 +855,14 @@ mod journal_tests {
         assert_eq!(snapshot.session.unwrap()["status"], "idle");
         assert_eq!(snapshot.items.len(), 1);
         assert_eq!(snapshot.cursor.unwrap().seq, 19);
+        conn.execute(
+            "insert into chat_journal values ('s', 'e', 20, 1, '{}')",
+            [],
+        )?;
+        assert!(
+            reduce_journal(&conn, "s", "e")?.is_none(),
+            "a broken row is not skipped"
+        );
         Ok(())
     }
 }
