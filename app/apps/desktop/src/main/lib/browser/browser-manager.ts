@@ -21,6 +21,7 @@ import {
 import { DesignModeController } from "./design-mode-controller";
 import { captureDesignModeScreenshot } from "./design-mode-screenshot";
 import { buildDesignModeScript } from "./design-mode-script";
+import { flattenCaptureOntoWhite } from "./flatten-capture";
 import { buildGuestContextMenu } from "./guest-context-menu";
 import { markBrowserPanePopup, shouldOpenAsPopup } from "./popup-window";
 
@@ -999,7 +1000,7 @@ class BrowserManager extends EventEmitter {
 						CAPTURE_ATTEMPT_TIMEOUT_MS,
 						`Screenshot attempt for pane ${paneId} timed out`,
 					);
-					if (!image.isEmpty()) return image;
+					if (!image.isEmpty()) return flattenCaptureOntoWhite(image);
 					lastError = new Error(
 						`Captured an empty image for pane ${paneId} — its renderer produced no frame`,
 					);

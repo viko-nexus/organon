@@ -30,12 +30,16 @@ interface FakeImage {
 	isEmpty: () => boolean;
 	toPNG: () => Buffer;
 	toJPEG: (quality: number) => Buffer;
+	toBitmap: () => Buffer;
+	getSize: () => { width: number; height: number };
 }
 
 const PNG_IMAGE: FakeImage = {
 	isEmpty: () => false,
 	toPNG: () => Buffer.from("png"),
 	toJPEG: () => Buffer.from("jpeg"),
+	toBitmap: () => Buffer.from([0, 0, 0, 255]),
+	getSize: () => ({ width: 1, height: 1 }),
 };
 
 type WindowOpenHandler = (
