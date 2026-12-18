@@ -2377,3 +2377,40 @@ The Rust host has none of it yet: `procedures::lookup` has no `terminal.`, `term
      port, a Claude terminal agent): attach, replay, hooks, ports, kill, and a restart that keeps
      them all. Then the built candidate is checked before it is installed. The off switch
      (`~/.organon/next-front-door-off`) returns everything to host-service.
+
+### 6-4d-1 results
+
+Done on 2026-12-19, not switched on: nothing in the host starts it yet. The code is in
+`app-rs/crates/host/src/pty_daemon/` (about 2,400 lines, plus 620 in `tests.rs`):
+
+- `framing.rs`, `client.rs`: the protocol v2 frames and `DaemonClient` with host-service's
+  timeouts, the subscriber fan-out (only the first subscriber gets the replay; the last one to go
+  sends `unsubscribe`), replay completion, and `Unavailable` for a lost connection, unlike a
+  daemon's own error reply.
+- `probe.rs`, `manifest.rs`, `process_tree.rs`, `trustd.rs`: the hello and list probes, the
+  manifest and the socket path (checked against the installed host's manifest: the same
+  `organon-ptyd-3384054463ba.sock`), ending a process tree without this host's own group, and the
+  `trustd` check.
+- `supervisor.rs`: adopt (manifest, socket, pid mismatch, the escalated wait for a busy socket),
+  spawn (`ulimit` wrapper, its own process group, `pty-daemon.log` rotated at 5 MB), the health
+  poll, the crash circuit, update (shared by concurrent callers, everything put back when
+  refused), restart, stop, auto-update and the `trustd` respawn. Events keep host-service's names.
+
+Tests: 15 in `pty_daemon`, all pass. Twelve run against a fake daemon on a socket in a temporary
+folder. The real daemon test (`--ignored`, needs Node 22) runs `pty-daemon/src/main.ts` from
+source and checks spawn, a shell's output, adoption by a second supervisor, an update that keeps
+the shell, a restart that ends it, and the crash circuit after four kills; it passed five runs in
+a row with no daemon left behind. Not ported one for one: host-service's 57 `DaemonSupervisor`
+and 14 `DaemonClient` tests are covered by behaviour, not by name. Not tested: the reachability
+poll's timing (`unreachableSince`), the dev-mode kill, and the late `trustd` report; 6-4d-4's E2E
+covers the first in the app.
+
+One review round ([PR #396](https://github.com/viko-nexus/organon/pull/396)) found and fixed: `ps`
+read only after it exited (a table larger than the pipe buffer would block it, and the tree would
+not be found), a predecessor's exit during an update taken as the daemon gone (so `ensure` could
+start one over the successor), an update left half done when its caller stopped waiting, the KILL
+pass missing children whose root had died, a restart not waiting for an update, a handoff
+without a successor pid taken as success, the write half kept after a bad frame, and a 64 KB
+buffer per frame. Kept as in host-service: a socket that stops accepting for over a second is
+taken as stale, the late `trustd` report, and the daemon's own process group without `setsid`
+(the forbidden `unsafe` would be needed; Organon starts the host without a terminal).
