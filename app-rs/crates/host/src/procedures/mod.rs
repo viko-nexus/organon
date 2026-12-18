@@ -33,7 +33,7 @@ mod project_create;
 mod project_settings;
 pub(crate) mod provider_keys;
 pub(crate) mod providers;
-mod pull_request_rows;
+pub(crate) mod pull_request_rows;
 mod pull_requests;
 pub mod role_agents;
 mod search;

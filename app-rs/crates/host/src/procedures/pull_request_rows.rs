@@ -143,7 +143,7 @@ pub(crate) fn iso_millis(text: &str) -> Option<f64> {
 }
 
 /// A check as `parseCheckContexts` keeps it: name, `{ name, status, url }`, recency.
-pub(super) type Check = (String, Value, f64);
+pub(crate) type Check = (String, Value, f64);
 
 /// `nullable().optional().default(null)` on a string: `Some(None)` absent or null.
 fn optional_string(node: &Map<String, Value>, key: &str) -> Option<Option<String>> {
@@ -228,7 +228,7 @@ pub(super) fn check(node: &Map<String, Value>) -> Option<Check> {
 }
 
 /// `checkRunStatus` (shared/pull-request-checks.ts).
-fn run_status(status: &str, conclusion: Option<&str>) -> &'static str {
+pub(crate) fn run_status(status: &str, conclusion: Option<&str>) -> &'static str {
     if status != "COMPLETED" {
         return "pending";
     }
@@ -243,7 +243,7 @@ fn run_status(status: &str, conclusion: Option<&str>) -> &'static str {
 
 /// `normalizePullRequestChecks` past the schema: `parseCheckContexts` keeps the latest check of
 /// each name where the name first appeared, then `computeChecksStatus`.
-pub(super) fn normalized_checks(found: Vec<Check>) -> (Vec<Value>, &'static str) {
+pub(crate) fn normalized_checks(found: Vec<Check>) -> (Vec<Value>, &'static str) {
     let mut checks: Vec<Check> = Vec::new();
     for (name, check, recency) in found {
         match checks.iter_mut().find(|(n, ..)| *n == name) {
