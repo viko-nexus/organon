@@ -28,7 +28,8 @@ export function flattenCaptureOntoWhite(
 	image: Electron.NativeImage,
 ): Electron.NativeImage {
 	const bitmap = image.toBitmap();
-	if (!flattenBitmapOntoWhite(bitmap)) return image;
 	const { width, height } = image.getSize();
+	if (bitmap.length !== width * height * 4) return image;
+	if (!flattenBitmapOntoWhite(bitmap)) return image;
 	return nativeImage.createFromBitmap(bitmap, { width, height });
 }
