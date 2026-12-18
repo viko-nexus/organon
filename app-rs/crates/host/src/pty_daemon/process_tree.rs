@@ -43,6 +43,15 @@ pub fn read_table() -> Vec<Process> {
         Ok(child) => child,
         Err(_) => return Vec::new(),
     };
+    // Read while ps runs: a table larger than the pipe buffer would block it otherwise.
+    let stdout = child.stdout.take();
+    let reader = std::thread::spawn(move || {
+        let mut out = String::new();
+        if let Some(mut stdout) = stdout {
+            let _ = std::io::Read::read_to_string(&mut stdout, &mut out);
+        }
+        out
+    });
     let deadline = Instant::now() + PS_TIMEOUT;
     loop {
         match child.try_wait() {
@@ -51,15 +60,12 @@ pub fn read_table() -> Vec<Process> {
             _ => {
                 let _ = child.kill();
                 let _ = child.wait();
+                let _ = reader.join();
                 return Vec::new();
             }
         }
     }
-    let mut out = String::new();
-    if let Some(mut stdout) = child.stdout.take() {
-        let _ = std::io::Read::read_to_string(&mut stdout, &mut out);
-    }
-    parse_table(&out)
+    parse_table(&reader.join().unwrap_or_default())
 }
 
 pub fn parse_table(stdout: &str) -> Vec<Process> {
@@ -159,17 +165,20 @@ pub async fn terminate_tree(root: i32, first: Signal) {
         return;
     }
     let own = i32::try_from(std::process::id()).unwrap_or(0);
-    let send = move |sig| async move {
+    let read = move || async move {
         let table = tokio::task::spawn_blocking(read_table)
             .await
             .unwrap_or_default();
-        signal(&targets(root, &table, own), sig);
+        targets(root, &table, own)
     };
-    send(first).await;
+    let mut hit = read().await;
+    signal(&hit, first);
     if wait_for_exit(root, TERMINATE).await {
         return;
     }
-    send(Signal::KILL).await;
+    // The first pass's targets too: children of a root that died are no longer under it.
+    hit.extend(read().await);
+    signal(&hit, Signal::KILL);
     wait_for_exit(root, TERMINATE).await;
 }
 

@@ -2404,3 +2404,13 @@ a row with no daemon left behind. Not ported one for one: host-service's 57 `Dae
 and 14 `DaemonClient` tests are covered by behaviour, not by name. Not tested: the reachability
 poll's timing (`unreachableSince`), the dev-mode kill, and the late `trustd` report; 6-4d-4's E2E
 covers the first in the app.
+
+One review round ([PR #396](https://github.com/viko-nexus/organon/pull/396)) found and fixed: `ps`
+read only after it exited (a table larger than the pipe buffer would block it, and the tree would
+not be found), a predecessor's exit during an update taken as the daemon gone (so `ensure` could
+start one over the successor), an update left half done when its caller stopped waiting, the KILL
+pass missing children whose root had died, a restart not waiting for an update, a handoff
+without a successor pid taken as success, the write half kept after a bad frame, and a 64 KB
+buffer per frame. Kept as in host-service: a socket that stops accepting for over a second is
+taken as stale, the late `trustd` report, and the daemon's own process group without `setsid`
+(the forbidden `unsafe` would be needed; Organon starts the host without a terminal).

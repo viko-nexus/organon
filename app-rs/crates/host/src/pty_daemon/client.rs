@@ -294,6 +294,15 @@ impl DaemonClient {
             }
             if let Some(inner) = weak.upgrade() {
                 inner.close(None);
+                // Its write half goes too, so the daemon sees the connection end.
+                let writer = inner
+                    .writer
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .take();
+                if let Some(writer) = writer {
+                    writer.abort();
+                }
             }
         });
         let (waiter, ack) = inner.wait_for(|m| m["type"] == "hello-ack" || m["type"] == "error");

@@ -45,6 +45,7 @@ pub(super) struct FrameReader<R> {
     stream: R,
     decoder: Decoder,
     ready: VecDeque<Frame>,
+    chunk: Vec<u8>,
 }
 
 impl<R: AsyncReadExt + Unpin> FrameReader<R> {
@@ -53,21 +54,21 @@ impl<R: AsyncReadExt + Unpin> FrameReader<R> {
             stream,
             decoder: Decoder::default(),
             ready: VecDeque::new(),
+            chunk: vec![0; 64 * 1024],
         }
     }
 
     /// None at the end of the stream, on a read error or on a frame that does not decode.
     pub(super) async fn next(&mut self) -> Option<Frame> {
-        let mut chunk = vec![0; 64 * 1024];
         loop {
             if let Some(frame) = self.ready.pop_front() {
                 return Some(frame);
             }
-            let read = self.stream.read(&mut chunk).await.ok()?;
+            let read = self.stream.read(&mut self.chunk).await.ok()?;
             if read == 0 {
                 return None;
             }
-            self.decoder.push(&chunk[..read]);
+            self.decoder.push(&self.chunk[..read]);
             self.ready.extend(self.decoder.drain().ok()?);
         }
     }

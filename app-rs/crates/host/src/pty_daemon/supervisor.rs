@@ -583,14 +583,15 @@ impl Supervisor {
     fn on_child_exit(self: &Arc<Self>, pid: i32, code: Option<i32>) {
         println!("[pty-daemon:{}] exited with code {code:?}", self.org());
         let mut state = self.lock();
+        // Stopped or handed off on purpose: `stop` already cleared it, and an update keeps the
+        // predecessor until its successor is known, so `ensure` never starts a daemon over it.
+        if state.stopping {
+            return;
+        }
         let Some(current) = state.instance.take_if(|i| i.pid == pid) else {
             return;
         };
         self.opts.namespace.remove();
-        if state.stopping {
-            state.stopping = false;
-            return;
-        }
         let at = now();
         state.crash_times.retain(|t| at - t < CRASH_WINDOW_MS);
         state.crash_times.push(at);
@@ -757,8 +758,8 @@ impl Supervisor {
                 ),
                 Err(reason) => {
                     let pending = started
-                        && me.instance().as_ref() == Some(&instance)
-                        && instance.update_pending;
+                        && instance.update_pending
+                        && me.instance().is_some_and(|i| i.pid == instance.pid);
                     log_event(
                         "pty_daemon_auto_update_failed",
                         json!({"organizationId":me.org(),"pid":instance.pid,
@@ -805,10 +806,15 @@ impl Supervisor {
             return (running, false);
         }
         let me = self.clone();
-        let run = async move {
+        // Spawned, so a caller that stops waiting does not leave the handoff half done.
+        let task = tokio::spawn(async move {
             let result = me.run_update().await;
             me.lock().update = None;
             result
+        });
+        let run = async move {
+            task.await
+                .unwrap_or_else(|error| Err(format!("update task failed: {error}")))
         }
         .boxed()
         .shared();
@@ -850,10 +856,13 @@ impl Supervisor {
                 restore();
                 return Err(format!("prepareUpgrade transport: {error}"));
             }
-            Ok(result) if result["ok"] == true => result["successorPid"]
-                .as_i64()
-                .and_then(|pid| i32::try_from(pid).ok())
-                .unwrap_or(0),
+            Ok(result) if result["ok"] == true => {
+                let Some(pid) = probe::positive_pid(&result["successorPid"]) else {
+                    restore();
+                    return Err("handoff acknowledged without a successor pid".into());
+                };
+                pid
+            }
             Ok(result) => {
                 restore();
                 return Err(result["reason"].as_str().unwrap_or("unknown").to_owned());
@@ -917,8 +926,12 @@ impl Supervisor {
     pub async fn restart(self: &Arc<Self>) -> Result<()> {
         let previous = self.instance();
         let had_circuit_open = self.is_circuit_open();
-        // A start under way finishes before anything is stopped.
+        // A start or an update under way finishes before anything is stopped.
         drop(self.starting.lock().await);
+        let update = self.lock().update.clone();
+        if let Some(update) = update {
+            let _ = update.await;
+        }
         self.stop().await;
         self.clear_crash_circuit();
         log_event(
