@@ -2302,3 +2302,78 @@ their answers are read) and `mod.rs` (the runtime).
   Rust `link_checkout` yet.
   A plain (not streamed) batch that also holds a call Rust does not answer goes to host-service
   whole; its `getByWorkspaces` then reads the same rows but shows no hold. The desktop streams.
+
+### 6-4d: the terminal layer (plan)
+
+Read 2026-12-18 before any code, at [`8f63dde6c5`](https://github.com/viko-nexus/organon/tree/8f63dde6c569600893a85c31a2a247e5f7d2b329).
+The Rust host has none of it yet: `procedures::lookup` has no `terminal.`, `terminalAgents.`,
+`ports.` or `notifications.` entry, so the front door passes them all to host-service.
+
+- **What moves, in host-service** (non-test lines):
+  - [`daemon/`](https://github.com/viko-nexus/organon/blob/8f63dde6c5/app/packages/host-service/src/daemon) (about 2,100): the pty daemon's supervisor. It finds,
+    adopts or starts the daemon, probes it, watches its health (pid every 2 s, a reachability probe
+    every 5 s), opens a circuit after 3 crashes in 60 s, and updates or restarts it.
+  - [`terminal/`](https://github.com/viko-nexus/organon/blob/8f63dde6c5/app/packages/host-service/src/terminal) (about 6,800, of which
+    [`terminal.ts`](https://github.com/viko-nexus/organon/blob/8f63dde6c5/app/packages/host-service/src/terminal/terminal.ts) is 3,927): the daemon client, the
+    sessions, the `/terminal/*` REST routes and the `/terminal/:terminalId` WebSocket, the launch
+    environment, shell-ready detection (OSC 133), typing the initial command, the screen mirror
+    (`@xterm/headless`), snapshot and transcript, and the reaper.
+  - [`terminal-agents/`](https://github.com/viko-nexus/organon/blob/8f63dde6c5/app/packages/host-service/src/terminal-agents) (about 3,300): which agent runs in
+    which terminal (`terminal_agent_bindings`), its subagents (memory only), the readers of each
+    agent CLI's session files, and the attribution token.
+  - [`ports/`](https://github.com/viko-nexus/organon/blob/8f63dde6c5/app/packages/host-service/src/ports) without `/fwd` (about 270) and the
+    [`port-scanner`](https://github.com/viko-nexus/organon/blob/8f63dde6c5/app/packages/port-scanner/src) package (about 1,800): `pidtree` and `lsof` every
+    2.5 s, every 30 s for a session quiet for 60 s, and 500 ms after a port hint in the output.
+  - The routers: `terminal` (17 procedures with `daemon.*`), `terminalAgents` (16),
+    `notifications` (`hook`, a public procedure the agents' hook scripts post to) and `ports`.
+- **What stays Node:** the pty daemon itself ([`pty-daemon`](https://github.com/viko-nexus/organon/blob/8f63dde6c5/app/packages/pty-daemon/src)): it keeps the
+  shells alive across host restarts. Rust speaks its protocol 2: frames of
+  `[u32 BE total][u32 BE json length][JSON][payload]`, at most 8 MB, `hello` first.
+- **Not ported:** `/fwd` (remote workspaces, the cloud-only check), `ports.subscribe` (nothing
+  calls it), and the store's `activity` event (emitted, never heard).
+- **It moves in one switch.** `terminal.ts` keeps every session in one map (`sessions`, L715)
+  that the WebSocket, the procedures, the reaper, panes, page watch and sending to an agent all read.
+  Reading a session's screen subscribes to the daemon as a side effect. Create and kill are
+  serialized per terminal in the same process. `terminal.ts` and `terminal-agents` call each
+  other both ways, and both change the port scanner's sessions. A part moved alone would need
+  another process's memory.
+- **Its callers in host-service stay** until 6-4e: workspace setup and its command terminals,
+  teardown, workspace cleanup and project deletion (dispose by workspace), `agents.create`, panes,
+  page watch, the chat bridge (it records chats in the agent store and the port scanner), and the
+  launch environment that chats reuse. With the front door they reach Rust over the local API, as
+  the pull request refresh does since 6-4c-2.
+- **Events stay on host-service's bus** until 6-4e: `terminal:lifecycle`, `agent:lifecycle`,
+  `agent:bindings-changed` and `port:changed`. The bridge gains a kind for each, as
+  `gitChanged` did.
+- **Keeping running terminals.** Rust finds the daemon where host-service does: the manifest at
+  `$ORGANON_HOME_DIR/host/{org}/pty-daemon-manifest.json` and the socket
+  `organon-ptyd-<12 hex>.sock` in the temporary folder. So the switch adopts the daemon and its
+  sessions as a host restart does now. To start one, it runs `pty-daemon.js` with the Electron
+  binary as Node, as host-service does with `process.execPath`.
+- **Known differences to plan for:**
+  - The attribution token's key is random per process, so a terminal opened before the switch
+    loses its account attribution after it, as after any host restart today.
+  - `@xterm/headless` has no Rust port. The screen mirror (mode preamble, snapshot, transcript)
+    needs a Rust terminal emulator crate. Which one is decided in 6-4d-2b by recording the same
+    output through both and comparing; until then this is unverified.
+- **Steps**, one PR each, nothing switched on before the last:
+  1. **6-4d-1, the daemon client and supervisor.** Framing, the messages, the handshake and the
+     timeouts; adopt, spawn, manifest, health poll, crash circuit, update and restart. Tests port
+     `DaemonSupervisor` (57) and `DaemonClient` (14), and run against a real pty daemon on a
+     socket in the scratch folder, never the owner's.
+  2. **6-4d-2a, the sessions.** The map, create, adopt and dispose with the per-terminal queue,
+     the REST routes and the WebSocket (seq catch-up ring of 2 MB, ping every 15 s, the 8 MB send
+     limit, the smallest size of the visible clients), and the reaper (33 tests).
+  3. **6-4d-2b, the shell.** The launch environment, shell-ready detection and its evidence file,
+     typing the initial command, the screen mirror, snapshot and transcript. A recording runs
+     host-service's terminal and Rust's through the same scripted sessions on a real daemon and
+     compares the WebSocket frames, rows and screens.
+  4. **6-4d-3, agents and ports.** The agent store and its table, the agent CLIs' session readers,
+     the subagent rules, `notifications.hook`, and the port scanner with its labels and
+     `ports.kill`. Their tests port host-service's and the port scanner's (about 290).
+  5. **6-4d-4, the switch.** With the front door, Rust answers all four routers and the
+     `/terminal` routes; host-service starts no supervisor, reaper, scanner or store, and its
+     callers reach Rust. An E2E on the dev app with long-running terminals (a shell, a server on a
+     port, a Claude terminal agent): attach, replay, hooks, ports, kill, and a restart that keeps
+     them all. Then the built candidate is checked before it is installed. The off switch
+     (`~/.organon/next-front-door-off`) returns everything to host-service.
