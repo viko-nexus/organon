@@ -45,7 +45,10 @@ import { WorkspaceFilesystemManager } from "./runtime/filesystem";
 import type { GitCredentialProvider } from "./runtime/git";
 import { createGitEnvResolver, createGitFactory } from "./runtime/git";
 import { runProjectBackfill } from "./runtime/project-backfill";
-import { PullRequestRuntimeManager } from "./runtime/pull-requests";
+import {
+	createRustPullRequests,
+	PullRequestRuntimeManager,
+} from "./runtime/pull-requests";
 import {
 	isAgentTerminalAlive,
 	registerWorkspaceTerminalRoute,
@@ -173,6 +176,9 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		git,
 		github,
 		gitWatcher,
+		rust: config.frontDoor
+			? createRustPullRequests(config.frontDoor)
+			: undefined,
 		readWorkspaceRefs: async (worktreePath) => {
 			const gitEnv = await resolveGitEnv(worktreePath);
 			return getHostWorkerPool().run(

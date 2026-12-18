@@ -17,6 +17,7 @@ import type { GitWatcher } from "../../events/git-watcher";
 import { getLocalProject } from "../../projects/local-project-store";
 import type { ExecGh } from "../../trpc/router/workspace-creation/utils/exec-gh";
 import { type GitFactory, resolveDefaultBranchName } from "../git";
+import type { RustPullRequests } from "./rust-pull-requests";
 import { ConditionalGh } from "./utils/conditional-gh";
 import {
 	GitHubAvailabilityGate,
@@ -157,6 +158,9 @@ export interface PullRequestRuntimeManagerOptions {
 	readWorkspaceRefs?: (worktreePath: string) => Promise<WorkspaceRefsSnapshot>;
 	/** Test seam for the missing-worktree gate. Defaults to `existsSync`. */
 	worktreeExists?: (worktreePath: string) => boolean;
+	/** Behind the front door the Rust host runs this runtime: this one starts nothing and hands
+	 * refreshes and new workspaces to it. Reads stay here for the calls Rust passes on. */
+	rust?: RustPullRequests;
 }
 
 interface NormalizedRepoIdentity {
@@ -230,6 +234,7 @@ export class PullRequestRuntimeManager {
 	private readonly git: GitFactory;
 	private readonly github: () => Promise<Octokit>;
 	private readonly gitWatcher: GitWatcher;
+	private readonly rust: RustPullRequests | undefined;
 	private safetyNetTimer: ReturnType<typeof setInterval> | null = null;
 	private projectRefreshTimer: ReturnType<typeof setInterval> | null = null;
 	private unsubscribeFromGitWatcher: (() => void) | null = null;
@@ -302,6 +307,7 @@ export class PullRequestRuntimeManager {
 		this.git = options.git;
 		this.github = options.github;
 		this.gitWatcher = options.gitWatcher;
+		this.rust = options.rust;
 		this.readWorkspaceRefs =
 			options.readWorkspaceRefs ??
 			(async (worktreePath) => readWorkspaceRefs(await this.git(worktreePath)));
@@ -309,6 +315,7 @@ export class PullRequestRuntimeManager {
 	}
 
 	start() {
+		if (this.rust) return;
 		if (
 			this.safetyNetTimer ||
 			this.projectRefreshTimer ||
@@ -365,10 +372,20 @@ export class PullRequestRuntimeManager {
 		eventBus: Pick<EventBus, "onWorkspaceChanged">,
 	): void {
 		if (this.unsubscribeFromWorkspaceEvents) return;
+		const rust = this.rust;
 		this.unsubscribeFromWorkspaceEvents = eventBus.onWorkspaceChanged(
 			(event) => {
 				if (event.eventType !== "created") return;
-				void this.enqueueWorkspaceSync(event.workspaceId);
+				if (!rust) {
+					void this.enqueueWorkspaceSync(event.workspaceId);
+					return;
+				}
+				rust.created(event.workspaceId).catch((error) => {
+					console.warn(
+						"[host-service:pull-request-runtime] Rust host did not take a new workspace:",
+						error,
+					);
+				});
 			},
 		);
 	}
@@ -526,6 +543,7 @@ export class PullRequestRuntimeManager {
 
 	async refreshPullRequestsByWorkspaces(workspaceIds: string[]): Promise<void> {
 		if (workspaceIds.length === 0) return;
+		if (this.rust) return this.rust.refresh(workspaceIds);
 
 		const rows = this.db
 			.select()

@@ -30,6 +30,8 @@ pub struct FrontDoor {
     allowed_origins: Vec<String>,
     native: std::sync::OnceLock<Arc<crate::native_chat::NativeChat>>,
     git_watcher: Arc<GitWatcher>,
+    /// The pull request runtime, which host-service does not start behind this host.
+    pull_requests: Option<Arc<crate::pull_request_runtime::Runtime>>,
     rust_calls: AtomicU64,
     original_calls: AtomicU64,
     /// The original's calls by procedure, to see what is left to move.
@@ -67,6 +69,13 @@ impl FrontDoor {
             secret.clone(),
             client.clone(),
         ));
+        let pull_requests = ctx
+            .db_path
+            .is_some()
+            .then(|| crate::pull_request_runtime::Runtime::system(ctx.clone()));
+        if let (Some(runtime), Some(bridge)) = (&pull_requests, &ctx.bridge) {
+            bridge.hand_pull_requests_to(runtime);
+        }
         let git_watcher = GitWatcher::new(ctx.clone());
         Arc::new(Self {
             upstream: upstream.trim_end_matches('/').to_owned(),
@@ -76,6 +85,7 @@ impl FrontDoor {
             allowed_origins,
             native: std::sync::OnceLock::new(),
             git_watcher,
+            pull_requests,
             rust_calls: AtomicU64::new(0),
             original_calls: AtomicU64::new(0),
             original_paths: Mutex::default(),
@@ -111,6 +121,20 @@ impl FrontDoor {
         {
             response.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, value);
         }
+    }
+
+    /// Starts the pull request runtime once the original answers: it has migrated the database.
+    pub fn start_pull_requests(self: &Arc<Self>) {
+        let Some(runtime) = self.pull_requests.clone() else {
+            return;
+        };
+        let ctx = self.ctx.clone();
+        tokio::spawn(async move {
+            while ctx.original_version().is_none() {
+                tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+            }
+            runtime.start();
+        });
     }
 
     /// Keeps `health.check`'s version the original's: the desktop waits for it to equal the
@@ -178,6 +202,7 @@ impl FrontDoor {
 pub fn router(door: Arc<FrontDoor>) -> Router {
     Router::new()
         .route("/next/stats", get(stats))
+        .route("/next/pull-requests/{action}", post(pull_requests_route))
         .route("/chat-v3/trpc/{*paths}", any(chat_trpc))
         .route("/trpc/{*paths}", any(trpc_route))
         .fallback(any(fallback))
@@ -248,6 +273,7 @@ pub fn router_with_chats(
     let _ = door.native.set(native.clone());
     Router::new()
         .route("/next/stats", get(stats))
+        .route("/next/pull-requests/{action}", post(pull_requests_route))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
         .route("/trpc/{*paths}", any(native_host_trpc))
@@ -800,6 +826,37 @@ async fn native_ws(
         }),
         Err(e)=>e.into_response(),
     }
+}
+
+/// host-service's own callers: `refresh` after a pull request write, which waits, and `created`
+/// for a workspace it made. 404 when this host runs no runtime.
+async fn pull_requests_route(
+    State(door): State<Arc<FrontDoor>>,
+    Path(action): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    if !door.authenticated(&headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let Some(runtime) = door.pull_requests.clone() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let input: Value = serde_json::from_slice(&body).unwrap_or_default();
+    let ids: Option<Vec<String>> = input
+        .get("workspaceIds")
+        .and_then(Value::as_array)
+        .and_then(|ids| {
+            ids.iter()
+                .map(|id| id.as_str().map(str::to_owned))
+                .collect()
+        });
+    match (action.as_str(), ids) {
+        ("refresh", Some(ids)) => runtime.refresh_by_workspaces(ids).await,
+        ("created", Some(ids)) => ids.iter().for_each(|id| runtime.created(id)),
+        _ => return StatusCode::BAD_REQUEST.into_response(),
+    }
+    axum::Json(json!({ "ok": true })).into_response()
 }
 
 async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Response {
