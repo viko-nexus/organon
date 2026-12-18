@@ -1,0 +1,1532 @@
+{
+ "defaultBranch": "main",
+ "pullRequests": [
+  {
+   "id": "pr12",
+   "number": 12,
+   "headBranch": "main",
+   "headSha": "s12",
+   "state": "open"
+  },
+  {
+   "id": "pr13",
+   "number": 13,
+   "headBranch": "old",
+   "headSha": "s13",
+   "state": "open"
+  },
+  {
+   "id": "pr15",
+   "number": 15,
+   "headBranch": "moved-a",
+   "headSha": "s15",
+   "state": "open",
+   "reviewDecision": "approved",
+   "checksStatus": "success",
+   "checksJson": "[{\"name\":\"ci\",\"status\":\"success\",\"url\":null}]"
+  },
+  {
+   "id": "pr17",
+   "number": 17,
+   "headBranch": "supp",
+   "headSha": "s17",
+   "state": "open"
+  },
+  {
+   "id": "pr18",
+   "number": 18,
+   "headBranch": "failing",
+   "headSha": "s18",
+   "state": "open",
+   "reviewDecision": "pending",
+   "checksStatus": "pending",
+   "checksJson": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]"
+  }
+ ],
+ "workspaces": [
+  {
+   "id": "feat",
+   "branch": "feat",
+   "headSha": "sha-feat",
+   "upstream": [
+    "acme",
+    "web",
+    "feat"
+   ],
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "feat",
+    "headSha": "sha-feat",
+    "upstream": [
+     "acme",
+     "web",
+     "feat"
+    ]
+   }
+  },
+  {
+   "id": "drift",
+   "branch": "Drift",
+   "headSha": "sha-drift",
+   "upstream": [
+    "acme",
+    "web",
+    "Drift"
+   ],
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "Drift",
+    "headSha": "sha-drift",
+    "upstream": [
+     "acme",
+     "web",
+     "Drift"
+    ]
+   }
+  },
+  {
+   "id": "fork",
+   "branch": "main",
+   "headSha": "sha-fork",
+   "upstream": [
+    "someone",
+    "web",
+    "main"
+   ],
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "main",
+    "headSha": "sha-fork",
+    "upstream": [
+     "someone",
+     "web",
+     "main"
+    ]
+   }
+  },
+  {
+   "id": "offmain",
+   "branch": "topic",
+   "headSha": "sha-offmain",
+   "upstream": [
+    "acme",
+    "web",
+    "main"
+   ],
+   "pullRequestId": "pr12",
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "topic",
+    "headSha": "sha-offmain",
+    "upstream": [
+     "acme",
+     "web",
+     "main"
+    ]
+   }
+  },
+  {
+   "id": "main",
+   "branch": "main",
+   "headSha": "sha-main",
+   "upstream": [
+    "acme",
+    "web",
+    "main"
+   ],
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "main",
+    "headSha": "sha-main",
+    "upstream": [
+     "acme",
+     "web",
+     "main"
+    ]
+   }
+  },
+  {
+   "id": "gone",
+   "branch": "gone",
+   "headSha": "sha-gone",
+   "upstream": [
+    "acme",
+    "web",
+    "gone"
+   ],
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "gone",
+    "headSha": "sha-gone",
+    "upstream": [
+     "acme",
+     "web",
+     "gone"
+    ]
+   }
+  },
+  {
+   "id": "archived",
+   "branch": "old",
+   "headSha": "sha-archived",
+   "upstream": [
+    "acme",
+    "web",
+    "old"
+   ],
+   "pullRequestId": "pr13",
+   "archivedAt": 5,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "old",
+    "headSha": "sha-archived",
+    "upstream": [
+     "acme",
+     "web",
+     "old"
+    ]
+   }
+  },
+  {
+   "id": "queued",
+   "branch": "queued",
+   "headSha": "sha-queued",
+   "upstream": [
+    "acme",
+    "web",
+    "queued"
+   ],
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "queued",
+    "headSha": "sha-queued",
+    "upstream": [
+     "acme",
+     "web",
+     "queued"
+    ]
+   }
+  },
+  {
+   "id": "moved",
+   "branch": "moved-a",
+   "headSha": "sha-moved",
+   "upstream": [
+    "acme",
+    "web",
+    "moved-a"
+   ],
+   "pullRequestId": "pr15",
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "moved-b",
+    "headSha": "s16",
+    "upstream": [
+     "acme",
+     "web",
+     "moved-b"
+    ]
+   }
+  },
+  {
+   "id": "supp",
+   "branch": "supp",
+   "headSha": "sha-supp",
+   "upstream": [
+    "acme",
+    "web",
+    "supp"
+   ],
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": "pr17",
+   "refs": {
+    "branch": "supp",
+    "headSha": "sha-supp",
+    "upstream": [
+     "acme",
+     "web",
+     "supp"
+    ]
+   }
+  },
+  {
+   "id": "failing",
+   "branch": "failing",
+   "headSha": "sha-failing",
+   "upstream": [
+    "acme",
+    "web",
+    "failing"
+   ],
+   "pullRequestId": "pr18",
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "failing",
+    "headSha": "sha-failing",
+    "upstream": [
+     "acme",
+     "web",
+     "failing"
+    ]
+   }
+  },
+  {
+   "id": "draft",
+   "branch": "draft",
+   "headSha": "sha-draft",
+   "upstream": [
+    "acme",
+    "web",
+    "draft"
+   ],
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "draft",
+    "headSha": "sha-draft",
+    "upstream": [
+     "acme",
+     "web",
+     "draft"
+    ]
+   }
+  },
+  {
+   "id": "reused",
+   "branch": "reused",
+   "headSha": "sha-reused",
+   "upstream": [
+    "acme",
+    "web",
+    "reused"
+   ],
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "reused",
+    "headSha": "sha-reused",
+    "upstream": [
+     "acme",
+     "web",
+     "reused"
+    ]
+   }
+  },
+  {
+   "id": "local",
+   "branch": "local",
+   "headSha": "sha-local",
+   "upstream": null,
+   "pullRequestId": null,
+   "archivedAt": null,
+   "suppressedPullRequestId": null,
+   "refs": {
+    "branch": "local",
+    "headSha": "sha-local",
+    "upstream": null
+   }
+  }
+ ],
+ "links": [
+  [
+   "moved",
+   "pr15"
+  ],
+  [
+   "offmain",
+   "pr12"
+  ]
+ ],
+ "gone": [
+  "gone"
+ ],
+ "gh": [
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:feat",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "body": [
+    {
+     "number": 10,
+     "title": "PR 10",
+     "html_url": "https://github.com/acme/web/pull/10",
+     "state": "open",
+     "merged_at": null,
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "feat",
+      "sha": "s10",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/10/reviews",
+    "-f",
+    "per_page=100"
+   ],
+   "body": [
+    {
+     "user": {
+      "login": "ann"
+     },
+     "state": "CHANGES_REQUESTED",
+     "submitted_at": "2026-05-08T09:00:00Z"
+    },
+    {
+     "user": {
+      "login": "ann"
+     },
+     "state": "APPROVED",
+     "submitted_at": "2026-05-08T11:00:00Z"
+    },
+    {
+     "user": {
+      "login": "bob"
+     },
+     "state": "COMMENTED",
+     "submitted_at": "2026-05-08T12:00:00Z"
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s10/check-runs",
+    "-f",
+    "per_page=100"
+   ],
+   "body": {
+    "total_count": 3,
+    "check_runs": [
+     {
+      "name": "ci",
+      "status": "completed",
+      "conclusion": "failure",
+      "details_url": "https://ci/0",
+      "started_at": "2026-05-07T10:00:00Z",
+      "completed_at": "2026-05-07T10:05:00Z"
+     },
+     {
+      "name": "ci",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://ci/1",
+      "started_at": "2026-05-08T10:00:00Z",
+      "completed_at": "2026-05-08T10:05:00Z"
+     },
+     {
+      "name": "lint",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://ci/2",
+      "started_at": "2026-05-08T10:00:00Z",
+      "completed_at": null
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s10/statuses",
+    "-f",
+    "per_page=100"
+   ],
+   "body": [
+    {
+     "context": "deploy",
+     "state": "pending",
+     "target_url": null,
+     "created_at": "2026-05-08T10:00:00Z"
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "graphql",
+    "-f",
+    "query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}}",
+    "-f",
+    "owner=acme",
+    "-f",
+    "name=web",
+    "-F",
+    "number=10"
+   ],
+   "body": {
+    "data": {
+     "repository": {
+      "pullRequest": {
+       "mergeQueueEntry": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:Drift",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=open",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=100",
+    "--jq",
+    "if type == \"array\" then [.[] | select(type == \"object\") | {number, title, html_url, state, merged_at, draft, updated_at, head: {ref: .head.ref, sha: .head.sha, repo: {name: .head.repo.name, owner: {login: .head.repo.owner.login}}, user: {login: .head.user.login}}, base: {repo: {full_name: .base.repo.full_name}}}] else . end"
+   ],
+   "body": [
+    {
+     "number": 20,
+     "title": "PR 20",
+     "html_url": "https://github.com/acme/web/pull/20",
+     "state": "open",
+     "merged_at": null,
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "drift",
+      "sha": "s20",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    },
+    {
+     "number": 21,
+     "title": "PR 21",
+     "html_url": "https://github.com/acme/web/pull/21",
+     "state": "open",
+     "merged_at": null,
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "other",
+      "sha": "s21",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/20/reviews",
+    "-f",
+    "per_page=100"
+   ],
+   "body": [
+    {
+     "user": {
+      "login": "bob"
+     },
+     "state": "CHANGES_REQUESTED",
+     "submitted_at": "2026-05-08T09:00:00Z"
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s20/check-runs",
+    "-f",
+    "per_page=100"
+   ],
+   "body": {
+    "total_count": 0,
+    "check_runs": []
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s20/statuses",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "graphql",
+    "-f",
+    "query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}}",
+    "-f",
+    "owner=acme",
+    "-f",
+    "name=web",
+    "-F",
+    "number=20"
+   ],
+   "body": {
+    "data": {
+     "repository": {
+      "pullRequest": {
+       "mergeQueueEntry": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=someone:main",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "body": [
+    {
+     "number": 11,
+     "title": "PR 11",
+     "html_url": "https://github.com/acme/web/pull/11",
+     "state": "open",
+     "merged_at": null,
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "main",
+      "sha": "s11",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "someone"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/11/reviews",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s11/check-runs",
+    "-f",
+    "per_page=100"
+   ],
+   "body": {
+    "total_count": 0,
+    "check_runs": []
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s11/statuses",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "graphql",
+    "-f",
+    "query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}}",
+    "-f",
+    "owner=acme",
+    "-f",
+    "name=web",
+    "-F",
+    "number=11"
+   ],
+   "body": {
+    "data": {
+     "repository": {
+      "pullRequest": {
+       "mergeQueueEntry": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:main",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "body": [
+    {
+     "number": 12,
+     "title": "PR 12",
+     "html_url": "https://github.com/acme/web/pull/12",
+     "state": "open",
+     "merged_at": null,
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "main",
+      "sha": "s12",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/12/reviews",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s12/check-runs",
+    "-f",
+    "per_page=100"
+   ],
+   "body": {
+    "total_count": 0,
+    "check_runs": []
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s12/statuses",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "graphql",
+    "-f",
+    "query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}}",
+    "-f",
+    "owner=acme",
+    "-f",
+    "name=web",
+    "-F",
+    "number=12"
+   ],
+   "body": {
+    "data": {
+     "repository": {
+      "pullRequest": {
+       "mergeQueueEntry": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:queued",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "body": [
+    {
+     "number": 14,
+     "title": "PR 14",
+     "html_url": "https://github.com/acme/web/pull/14",
+     "state": "open",
+     "merged_at": null,
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "queued",
+      "sha": "s14",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/14/reviews",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s14/check-runs",
+    "-f",
+    "per_page=100"
+   ],
+   "body": {
+    "total_count": 0,
+    "check_runs": []
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s14/statuses",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "graphql",
+    "-f",
+    "query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}}",
+    "-f",
+    "owner=acme",
+    "-f",
+    "name=web",
+    "-F",
+    "number=14"
+   ],
+   "body": {
+    "data": {
+     "repository": {
+      "pullRequest": {
+       "mergeQueueEntry": {
+        "id": "q1"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:moved-b",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "body": [
+    {
+     "number": 16,
+     "title": "PR 16",
+     "html_url": "https://github.com/acme/web/pull/16",
+     "state": "open",
+     "merged_at": null,
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "moved-b",
+      "sha": "s16",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/16/reviews",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s16/check-runs",
+    "-f",
+    "per_page=100"
+   ],
+   "body": {
+    "total_count": 0,
+    "check_runs": []
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s16/statuses",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "graphql",
+    "-f",
+    "query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}}",
+    "-f",
+    "owner=acme",
+    "-f",
+    "name=web",
+    "-F",
+    "number=16"
+   ],
+   "body": {
+    "data": {
+     "repository": {
+      "pullRequest": {
+       "mergeQueueEntry": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/15"
+   ],
+   "body": {
+    "number": 15,
+    "title": "PR 15",
+    "html_url": "https://github.com/acme/web/pull/15",
+    "state": "closed",
+    "merged_at": "2026-05-01T10:00:00Z",
+    "draft": false,
+    "updated_at": "2026-05-08T12:00:00Z",
+    "head": {
+     "ref": "moved-a",
+     "sha": "s15-new",
+     "repo": {
+      "name": "web",
+      "owner": {
+       "login": "acme"
+      }
+     }
+    },
+    "base": {
+     "repo": {
+      "full_name": "acme/web"
+     }
+    }
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:supp",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "body": [
+    {
+     "number": 17,
+     "title": "PR 17",
+     "html_url": "https://github.com/acme/web/pull/17",
+     "state": "open",
+     "merged_at": null,
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "supp",
+      "sha": "s17",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/17/reviews",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s17/check-runs",
+    "-f",
+    "per_page=100"
+   ],
+   "body": {
+    "total_count": 0,
+    "check_runs": []
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s17/statuses",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "graphql",
+    "-f",
+    "query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}}",
+    "-f",
+    "owner=acme",
+    "-f",
+    "name=web",
+    "-F",
+    "number=17"
+   ],
+   "body": {
+    "data": {
+     "repository": {
+      "pullRequest": {
+       "mergeQueueEntry": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:failing",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "error": {
+    "stderr": "gh: Server Error (HTTP 502)",
+    "exitCode": 1
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:draft",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "body": [
+    {
+     "number": 19,
+     "title": "PR 19",
+     "html_url": "https://github.com/acme/web/pull/19",
+     "state": "open",
+     "merged_at": null,
+     "draft": true,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "draft",
+      "sha": "s19",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/19/reviews",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s19/check-runs",
+    "-f",
+    "per_page=100"
+   ],
+   "body": {
+    "total_count": 0,
+    "check_runs": []
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s19/statuses",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:reused",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "body": [
+    {
+     "number": 30,
+     "title": "PR 30",
+     "html_url": "https://github.com/acme/web/pull/30",
+     "state": "closed",
+     "merged_at": "2026-01-01T00:00:00Z",
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "reused",
+      "sha": "s30",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    },
+    {
+     "number": 31,
+     "title": "PR 31",
+     "html_url": "https://github.com/acme/web/pull/31",
+     "state": "open",
+     "merged_at": null,
+     "draft": false,
+     "updated_at": "2026-05-08T12:00:00Z",
+     "head": {
+      "ref": "reused",
+      "sha": "s31",
+      "repo": {
+       "name": "web",
+       "owner": {
+        "login": "acme"
+       }
+      }
+     },
+     "base": {
+      "repo": {
+       "full_name": "acme/web"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls/31/reviews",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s31/check-runs",
+    "-f",
+    "per_page=100"
+   ],
+   "body": {
+    "total_count": 0,
+    "check_runs": []
+   }
+  },
+  {
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/commits/s31/statuses",
+    "-f",
+    "per_page=100"
+   ],
+   "body": []
+  },
+  {
+   "args": [
+    "api",
+    "graphql",
+    "-f",
+    "query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}}",
+    "-f",
+    "owner=acme",
+    "-f",
+    "name=web",
+    "-F",
+    "number=31"
+   ],
+   "body": {
+    "data": {
+     "repository": {
+      "pullRequest": {
+       "mergeQueueEntry": null
+      }
+     }
+    }
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "syncAll"
+  },
+  {
+   "do": "sweep"
+  },
+  {
+   "do": "unlink",
+   "id": "feat"
+  },
+  {
+   "do": "refresh",
+   "ids": [
+    "feat"
+   ]
+  },
+  {
+   "do": "checkout",
+   "workspaceId": "supp",
+   "pullRequest": {
+    "number": 17,
+    "url": "https://github.com/acme/web/pull/17",
+    "title": "PR 17",
+    "state": "open",
+    "isDraft": false,
+    "headRefName": "supp",
+    "headRefOid": "s17",
+    "isCrossRepository": false
+   }
+  },
+  {
+   "do": "checkout",
+   "workspaceId": "local",
+   "pullRequest": {
+    "number": 40,
+    "url": "https://github.com/acme/web/pull/40",
+    "title": "Fork PR",
+    "state": "merged",
+    "mergedAt": "2026-04-01T00:00:00Z",
+    "headRefName": "patch",
+    "headRefOid": "s40",
+    "headRepositoryOwner": " contributor ",
+    "headRepositoryName": "web",
+    "isCrossRepository": true
+   }
+  },
+  {
+   "do": "gh",
+   "args": [
+    "api",
+    "--method",
+    "GET",
+    "repos/acme/web/pulls",
+    "-f",
+    "state=all",
+    "-f",
+    "head=acme:Drift",
+    "-f",
+    "sort=updated",
+    "-f",
+    "direction=desc",
+    "-f",
+    "per_page=10"
+   ],
+   "error": {
+    "stderr": "error connecting to api.github.com\ncheck your internet connection",
+    "exitCode": 1
+   }
+  },
+  {
+   "do": "refresh",
+   "ids": [
+    "drift"
+   ]
+  },
+  {
+   "do": "sweep"
+  }
+ ]
+}

@@ -2246,3 +2246,32 @@ Read 2026-12-18 before any code: host-service's
      `getByWorkspaces` and `refreshByWorkspaces`; host-service does not start its own, and its
      callers reach Rust. Checked on the built candidate against the owner's real repositories
      (GitHub reads only) before it is installed.
+
+**6-4c-1, done** ([#391](https://github.com/viko-nexus/organon/pull/391), not switched on: nothing starts the runtime yet). The port is
+`app-rs/crates/host/src/pull_request_runtime/`: `gate.rs` (the hold and how a failure is read),
+`transport.rs` (`gh` and the API), `conditional_gh.rs` (ETags), `query.rs` (the lookups and how
+their answers are read) and `mod.rs` (the runtime).
+
+- **Tests.** 42 in the module. They port host-service's cases on a migrated host database with a
+  fake `gh`, API and git: links, merge times, checkout links, unlink, failed lookups, case drift,
+  the hold (unreachable, rate limit, credential), backoff, the default-branch guard, missing
+  worktrees, earlier pull requests, the caches per head, and a single workspace's refresh.
+- **Recording.** `tests/pull_request_runtime/scenario.json` holds 14 workspaces, 5 stored pull
+  requests, 47 canned `gh` answers and 9 steps (sync, sweep, unlink, refresh, two checkout links,
+  an outage, a probe and a held sweep). `record.ts` runs host-service's runtime through it and
+  writes `recording.json`: after each step, the rows, the links and their history,
+  `getByWorkspaces`, the hold, and the `gh` calls made. The Rust test replays the scenario and must
+  match every step. To record again: `cd app/packages/host-service && bun
+  ../../../app-rs/crates/host/tests/pull_request_runtime/record.ts`.
+- **Real `gh`, read only.** An ignored test reads one pull request twice with the user's `gh`; the
+  second read sent the first one's ETag and came back as a 304 (`TEST_GH_PULL=viko-nexus/organon#390`).
+- **Where it differs, on purpose:**
+  - A database write that fails counts as a failed lookup: the workspace keeps its link. In
+    host-service the failed write ends the whole refresh, which also keeps the links.
+  - Times are read only in GitHub's own ISO form (`2026-05-01T10:00:00Z`): the order of check runs
+    and reviews. A time in another form counts as none.
+  - An API call has a 60-second limit; Octokit's has none.
+  - The API fallback stops at the first failed request of a group; host-service starts all of
+    them. Only how many requests a failing fallback sends differs.
+  - A transport failure of the API reads as `ECONNREFUSED` or `ETIMEDOUT`, so the hold's hover text
+    is reqwest's wording, not undici's.

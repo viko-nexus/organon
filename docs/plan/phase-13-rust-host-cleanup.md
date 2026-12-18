@@ -180,8 +180,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       both installed 2026-12-18 09:26 WITA.
     - [ ] 6-4c: the pull request runtime (`getByWorkspaces`, `refreshByWorkspaces`), which follows
       the git watcher. It moves as one switch ([plan](../app-rs/host-port-plan.md#6-4c-the-pull-request-runtime-plan)):
-      - [ ] 6-4c-1: the runtime in Rust with its tests and a recording against host-service's, not
-        switched on.
+      - [x] 6-4c-1: the runtime in Rust with its tests and a recording against host-service's, not
+        switched on. Done 2026-12-18 in [#391](https://github.com/viko-nexus/organon/pull/391): 42 tests, and a 9-step recording of host-service's
+        runtime that the Rust one matches step by step.
       - [ ] 6-4c-2: the switch, checked on the built candidate before it is installed.
     - [ ] 6-4d: the terminal layer: the pty daemon's client and supervisor, the sessions and their
       WebSocket, the port scanner, the terminal agent store and `notifications.hook`. They share

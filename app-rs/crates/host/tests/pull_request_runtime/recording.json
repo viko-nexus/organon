@@ -1,0 +1,4899 @@
+[
+ {
+  "step": "syncAll",
+  "workspaces": [
+   {
+    "id": "archived",
+    "branch": "old",
+    "head_sha": "sha-archived",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "old",
+    "pr": 13,
+    "suppressed": null
+   },
+   {
+    "id": "draft",
+    "branch": "draft",
+    "head_sha": "sha-draft",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "draft",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "drift",
+    "branch": "Drift",
+    "head_sha": "sha-drift",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "Drift",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "failing",
+    "branch": "failing",
+    "head_sha": "sha-failing",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "failing",
+    "pr": 18,
+    "suppressed": null
+   },
+   {
+    "id": "feat",
+    "branch": "feat",
+    "head_sha": "sha-feat",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "feat",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "fork",
+    "branch": "main",
+    "head_sha": "sha-fork",
+    "upstream_owner": "someone",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "gone",
+    "branch": "gone",
+    "head_sha": "sha-gone",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "gone",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "local",
+    "branch": "local",
+    "head_sha": "sha-local",
+    "upstream_owner": null,
+    "upstream_repo": null,
+    "upstream_branch": null,
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "main",
+    "branch": "main",
+    "head_sha": "sha-main",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "moved",
+    "branch": "moved-b",
+    "head_sha": "s16",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "moved-b",
+    "pr": 16,
+    "suppressed": null
+   },
+   {
+    "id": "offmain",
+    "branch": "topic",
+    "head_sha": "sha-offmain",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 12,
+    "suppressed": null
+   },
+   {
+    "id": "queued",
+    "branch": "queued",
+    "head_sha": "sha-queued",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "queued",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "reused",
+    "branch": "reused",
+    "head_sha": "sha-reused",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "reused",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "supp",
+    "branch": "supp",
+    "head_sha": "sha-supp",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "supp",
+    "pr": null,
+    "suppressed": 17
+   }
+  ],
+  "pullRequests": [
+   {
+    "pr_number": 12,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/12",
+    "head_branch": "main",
+    "head_sha": "s12",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 13,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/13",
+    "head_branch": "old",
+    "head_sha": "s13",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 15,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "PR 15",
+    "url": "https://github.com/acme/web/pull/15",
+    "head_branch": "moved-a",
+    "head_sha": "s15-new",
+    "review_decision": "approved",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1777629600000,
+    "error": null
+   },
+   {
+    "pr_number": 16,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 16",
+    "url": "https://github.com/acme/web/pull/16",
+    "head_branch": "moved-b",
+    "head_sha": "s16",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 17,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/17",
+    "head_branch": "supp",
+    "head_sha": "s17",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 18,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/18",
+    "head_branch": "failing",
+    "head_sha": "s18",
+    "review_decision": "pending",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   }
+  ],
+  "history": [
+   {
+    "workspace_id": "moved",
+    "pr_number": 15
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 16
+   },
+   {
+    "workspace_id": "offmain",
+    "pr_number": 12
+   }
+  ],
+  "byWorkspaces": [
+   {
+    "workspaceId": "archived",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/13",
+     "number": 13,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "draft",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "drift",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "failing",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/18",
+     "number": 18,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "feat",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "fork",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "gone",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "local",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "main",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "moved",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/16",
+     "number": 16,
+     "title": "PR 16",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "offmain",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/12",
+     "number": 12,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "queued",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "reused",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "supp",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   }
+  ],
+  "github": null,
+  "calls": [
+   "gh api --method GET repos/acme/web/commits/s16/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s16/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:moved-b -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls/15",
+   "gh api --method GET repos/acme/web/pulls/16/reviews -f per_page=100",
+   "gh api graphql -f query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}} -f owner=acme -f name=web -F number=16"
+  ],
+  "usedApi": false
+ },
+ {
+  "step": "sweep",
+  "workspaces": [
+   {
+    "id": "archived",
+    "branch": "old",
+    "head_sha": "sha-archived",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "old",
+    "pr": 13,
+    "suppressed": null
+   },
+   {
+    "id": "draft",
+    "branch": "draft",
+    "head_sha": "sha-draft",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "draft",
+    "pr": 19,
+    "suppressed": null
+   },
+   {
+    "id": "drift",
+    "branch": "Drift",
+    "head_sha": "sha-drift",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "Drift",
+    "pr": 20,
+    "suppressed": null
+   },
+   {
+    "id": "failing",
+    "branch": "failing",
+    "head_sha": "sha-failing",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "failing",
+    "pr": 18,
+    "suppressed": null
+   },
+   {
+    "id": "feat",
+    "branch": "feat",
+    "head_sha": "sha-feat",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "feat",
+    "pr": 10,
+    "suppressed": null
+   },
+   {
+    "id": "fork",
+    "branch": "main",
+    "head_sha": "sha-fork",
+    "upstream_owner": "someone",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 11,
+    "suppressed": null
+   },
+   {
+    "id": "gone",
+    "branch": "gone",
+    "head_sha": "sha-gone",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "gone",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "local",
+    "branch": "local",
+    "head_sha": "sha-local",
+    "upstream_owner": null,
+    "upstream_repo": null,
+    "upstream_branch": null,
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "main",
+    "branch": "main",
+    "head_sha": "sha-main",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 12,
+    "suppressed": null
+   },
+   {
+    "id": "moved",
+    "branch": "moved-b",
+    "head_sha": "s16",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "moved-b",
+    "pr": 16,
+    "suppressed": null
+   },
+   {
+    "id": "offmain",
+    "branch": "topic",
+    "head_sha": "sha-offmain",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "queued",
+    "branch": "queued",
+    "head_sha": "sha-queued",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "queued",
+    "pr": 14,
+    "suppressed": null
+   },
+   {
+    "id": "reused",
+    "branch": "reused",
+    "head_sha": "sha-reused",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "reused",
+    "pr": 31,
+    "suppressed": null
+   },
+   {
+    "id": "supp",
+    "branch": "supp",
+    "head_sha": "sha-supp",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "supp",
+    "pr": null,
+    "suppressed": 17
+   }
+  ],
+  "pullRequests": [
+   {
+    "pr_number": 10,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 10",
+    "url": "https://github.com/acme/web/pull/10",
+    "head_branch": "feat",
+    "head_sha": "s10",
+    "review_decision": "approved",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"success\",\"url\":\"https://ci/1\"},{\"name\":\"lint\",\"status\":\"pending\",\"url\":\"https://ci/2\"},{\"name\":\"deploy\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 11,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 11",
+    "url": "https://github.com/acme/web/pull/11",
+    "head_branch": "main",
+    "head_sha": "s11",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 12,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 12",
+    "url": "https://github.com/acme/web/pull/12",
+    "head_branch": "main",
+    "head_sha": "s12",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 13,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/13",
+    "head_branch": "old",
+    "head_sha": "s13",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 14,
+    "state": "queued",
+    "is_draft": 0,
+    "title": "PR 14",
+    "url": "https://github.com/acme/web/pull/14",
+    "head_branch": "queued",
+    "head_sha": "s14",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 15,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "PR 15",
+    "url": "https://github.com/acme/web/pull/15",
+    "head_branch": "moved-a",
+    "head_sha": "s15-new",
+    "review_decision": "approved",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1777629600000,
+    "error": null
+   },
+   {
+    "pr_number": 16,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 16",
+    "url": "https://github.com/acme/web/pull/16",
+    "head_branch": "moved-b",
+    "head_sha": "s16",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 17,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 17",
+    "url": "https://github.com/acme/web/pull/17",
+    "head_branch": "supp",
+    "head_sha": "s17",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 18,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/18",
+    "head_branch": "failing",
+    "head_sha": "s18",
+    "review_decision": "pending",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 19,
+    "state": "draft",
+    "is_draft": 1,
+    "title": "PR 19",
+    "url": "https://github.com/acme/web/pull/19",
+    "head_branch": "draft",
+    "head_sha": "s19",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 20,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 20",
+    "url": "https://github.com/acme/web/pull/20",
+    "head_branch": "drift",
+    "head_sha": "s20",
+    "review_decision": "changes_requested",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 31,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 31",
+    "url": "https://github.com/acme/web/pull/31",
+    "head_branch": "reused",
+    "head_sha": "s31",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   }
+  ],
+  "history": [
+   {
+    "workspace_id": "draft",
+    "pr_number": 19
+   },
+   {
+    "workspace_id": "drift",
+    "pr_number": 20
+   },
+   {
+    "workspace_id": "feat",
+    "pr_number": 10
+   },
+   {
+    "workspace_id": "fork",
+    "pr_number": 11
+   },
+   {
+    "workspace_id": "main",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 15
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 16
+   },
+   {
+    "workspace_id": "offmain",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "queued",
+    "pr_number": 14
+   },
+   {
+    "workspace_id": "reused",
+    "pr_number": 31
+   }
+  ],
+  "byWorkspaces": [
+   {
+    "workspaceId": "archived",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/13",
+     "number": 13,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "draft",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/19",
+     "number": 19,
+     "title": "PR 19",
+     "state": "draft",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "drift",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/20",
+     "number": 20,
+     "title": "PR 20",
+     "state": "open",
+     "reviewDecision": "changes_requested",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "failing",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/18",
+     "number": 18,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "feat",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/10",
+     "number": 10,
+     "title": "PR 10",
+     "state": "open",
+     "reviewDecision": "approved",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "success",
+       "url": "https://ci/1"
+      },
+      {
+       "name": "lint",
+       "status": "pending",
+       "url": "https://ci/2"
+      },
+      {
+       "name": "deploy",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "fork",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/11",
+     "number": 11,
+     "title": "PR 11",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "gone",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "local",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "main",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/12",
+     "number": 12,
+     "title": "PR 12",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "moved",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/16",
+     "number": 16,
+     "title": "PR 16",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "offmain",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "queued",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/14",
+     "number": 14,
+     "title": "PR 14",
+     "state": "queued",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "reused",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/31",
+     "number": 31,
+     "title": "PR 31",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "supp",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   }
+  ],
+  "github": null,
+  "calls": [
+   "gh api --method GET repos/acme/web/commits/s10/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s10/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s11/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s11/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s12/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s12/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s14/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s14/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s17/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s17/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s19/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s19/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s20/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s20/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s31/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s31/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:Drift -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:draft -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:failing -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:feat -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:gone -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:main -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:queued -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:reused -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:supp -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=someone:main -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls -f state=open -f sort=updated -f direction=desc -f per_page=100 --jq if type == \"array\" then [.[] | select(type == \"object\") | {number, title, html_url, state, merged_at, draft, updated_at, head: {ref: .head.ref, sha: .head.sha, repo: {name: .head.repo.name, owner: {login: .head.repo.owner.login}}, user: {login: .head.user.login}}, base: {repo: {full_name: .base.repo.full_name}}}] else . end",
+   "gh api --method GET repos/acme/web/pulls/10/reviews -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls/11/reviews -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls/12/reviews -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls/14/reviews -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls/17/reviews -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls/19/reviews -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls/20/reviews -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls/31/reviews -f per_page=100",
+   "gh api graphql -f query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}} -f owner=acme -f name=web -F number=10",
+   "gh api graphql -f query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}} -f owner=acme -f name=web -F number=11",
+   "gh api graphql -f query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}} -f owner=acme -f name=web -F number=12",
+   "gh api graphql -f query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}} -f owner=acme -f name=web -F number=14",
+   "gh api graphql -f query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}} -f owner=acme -f name=web -F number=17",
+   "gh api graphql -f query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}} -f owner=acme -f name=web -F number=20",
+   "gh api graphql -f query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}} -f owner=acme -f name=web -F number=31"
+  ],
+  "usedApi": true
+ },
+ {
+  "step": "unlink",
+  "workspaces": [
+   {
+    "id": "archived",
+    "branch": "old",
+    "head_sha": "sha-archived",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "old",
+    "pr": 13,
+    "suppressed": null
+   },
+   {
+    "id": "draft",
+    "branch": "draft",
+    "head_sha": "sha-draft",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "draft",
+    "pr": 19,
+    "suppressed": null
+   },
+   {
+    "id": "drift",
+    "branch": "Drift",
+    "head_sha": "sha-drift",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "Drift",
+    "pr": 20,
+    "suppressed": null
+   },
+   {
+    "id": "failing",
+    "branch": "failing",
+    "head_sha": "sha-failing",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "failing",
+    "pr": 18,
+    "suppressed": null
+   },
+   {
+    "id": "feat",
+    "branch": "feat",
+    "head_sha": "sha-feat",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "feat",
+    "pr": null,
+    "suppressed": 10
+   },
+   {
+    "id": "fork",
+    "branch": "main",
+    "head_sha": "sha-fork",
+    "upstream_owner": "someone",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 11,
+    "suppressed": null
+   },
+   {
+    "id": "gone",
+    "branch": "gone",
+    "head_sha": "sha-gone",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "gone",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "local",
+    "branch": "local",
+    "head_sha": "sha-local",
+    "upstream_owner": null,
+    "upstream_repo": null,
+    "upstream_branch": null,
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "main",
+    "branch": "main",
+    "head_sha": "sha-main",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 12,
+    "suppressed": null
+   },
+   {
+    "id": "moved",
+    "branch": "moved-b",
+    "head_sha": "s16",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "moved-b",
+    "pr": 16,
+    "suppressed": null
+   },
+   {
+    "id": "offmain",
+    "branch": "topic",
+    "head_sha": "sha-offmain",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "queued",
+    "branch": "queued",
+    "head_sha": "sha-queued",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "queued",
+    "pr": 14,
+    "suppressed": null
+   },
+   {
+    "id": "reused",
+    "branch": "reused",
+    "head_sha": "sha-reused",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "reused",
+    "pr": 31,
+    "suppressed": null
+   },
+   {
+    "id": "supp",
+    "branch": "supp",
+    "head_sha": "sha-supp",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "supp",
+    "pr": null,
+    "suppressed": 17
+   }
+  ],
+  "pullRequests": [
+   {
+    "pr_number": 10,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 10",
+    "url": "https://github.com/acme/web/pull/10",
+    "head_branch": "feat",
+    "head_sha": "s10",
+    "review_decision": "approved",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"success\",\"url\":\"https://ci/1\"},{\"name\":\"lint\",\"status\":\"pending\",\"url\":\"https://ci/2\"},{\"name\":\"deploy\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 11,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 11",
+    "url": "https://github.com/acme/web/pull/11",
+    "head_branch": "main",
+    "head_sha": "s11",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 12,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 12",
+    "url": "https://github.com/acme/web/pull/12",
+    "head_branch": "main",
+    "head_sha": "s12",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 13,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/13",
+    "head_branch": "old",
+    "head_sha": "s13",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 14,
+    "state": "queued",
+    "is_draft": 0,
+    "title": "PR 14",
+    "url": "https://github.com/acme/web/pull/14",
+    "head_branch": "queued",
+    "head_sha": "s14",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 15,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "PR 15",
+    "url": "https://github.com/acme/web/pull/15",
+    "head_branch": "moved-a",
+    "head_sha": "s15-new",
+    "review_decision": "approved",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1777629600000,
+    "error": null
+   },
+   {
+    "pr_number": 16,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 16",
+    "url": "https://github.com/acme/web/pull/16",
+    "head_branch": "moved-b",
+    "head_sha": "s16",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 17,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 17",
+    "url": "https://github.com/acme/web/pull/17",
+    "head_branch": "supp",
+    "head_sha": "s17",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 18,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/18",
+    "head_branch": "failing",
+    "head_sha": "s18",
+    "review_decision": "pending",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 19,
+    "state": "draft",
+    "is_draft": 1,
+    "title": "PR 19",
+    "url": "https://github.com/acme/web/pull/19",
+    "head_branch": "draft",
+    "head_sha": "s19",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 20,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 20",
+    "url": "https://github.com/acme/web/pull/20",
+    "head_branch": "drift",
+    "head_sha": "s20",
+    "review_decision": "changes_requested",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 31,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 31",
+    "url": "https://github.com/acme/web/pull/31",
+    "head_branch": "reused",
+    "head_sha": "s31",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   }
+  ],
+  "history": [
+   {
+    "workspace_id": "draft",
+    "pr_number": 19
+   },
+   {
+    "workspace_id": "drift",
+    "pr_number": 20
+   },
+   {
+    "workspace_id": "feat",
+    "pr_number": 10
+   },
+   {
+    "workspace_id": "fork",
+    "pr_number": 11
+   },
+   {
+    "workspace_id": "main",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 15
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 16
+   },
+   {
+    "workspace_id": "offmain",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "queued",
+    "pr_number": 14
+   },
+   {
+    "workspace_id": "reused",
+    "pr_number": 31
+   }
+  ],
+  "byWorkspaces": [
+   {
+    "workspaceId": "archived",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/13",
+     "number": 13,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "draft",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/19",
+     "number": 19,
+     "title": "PR 19",
+     "state": "draft",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "drift",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/20",
+     "number": 20,
+     "title": "PR 20",
+     "state": "open",
+     "reviewDecision": "changes_requested",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "failing",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/18",
+     "number": 18,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "feat",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "fork",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/11",
+     "number": 11,
+     "title": "PR 11",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "gone",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "local",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "main",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/12",
+     "number": 12,
+     "title": "PR 12",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "moved",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/16",
+     "number": 16,
+     "title": "PR 16",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "offmain",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "queued",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/14",
+     "number": 14,
+     "title": "PR 14",
+     "state": "queued",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "reused",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/31",
+     "number": 31,
+     "title": "PR 31",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "supp",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   }
+  ],
+  "github": null,
+  "calls": [],
+  "usedApi": false
+ },
+ {
+  "step": "refresh",
+  "workspaces": [
+   {
+    "id": "archived",
+    "branch": "old",
+    "head_sha": "sha-archived",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "old",
+    "pr": 13,
+    "suppressed": null
+   },
+   {
+    "id": "draft",
+    "branch": "draft",
+    "head_sha": "sha-draft",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "draft",
+    "pr": 19,
+    "suppressed": null
+   },
+   {
+    "id": "drift",
+    "branch": "Drift",
+    "head_sha": "sha-drift",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "Drift",
+    "pr": 20,
+    "suppressed": null
+   },
+   {
+    "id": "failing",
+    "branch": "failing",
+    "head_sha": "sha-failing",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "failing",
+    "pr": 18,
+    "suppressed": null
+   },
+   {
+    "id": "feat",
+    "branch": "feat",
+    "head_sha": "sha-feat",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "feat",
+    "pr": null,
+    "suppressed": 10
+   },
+   {
+    "id": "fork",
+    "branch": "main",
+    "head_sha": "sha-fork",
+    "upstream_owner": "someone",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 11,
+    "suppressed": null
+   },
+   {
+    "id": "gone",
+    "branch": "gone",
+    "head_sha": "sha-gone",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "gone",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "local",
+    "branch": "local",
+    "head_sha": "sha-local",
+    "upstream_owner": null,
+    "upstream_repo": null,
+    "upstream_branch": null,
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "main",
+    "branch": "main",
+    "head_sha": "sha-main",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 12,
+    "suppressed": null
+   },
+   {
+    "id": "moved",
+    "branch": "moved-b",
+    "head_sha": "s16",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "moved-b",
+    "pr": 16,
+    "suppressed": null
+   },
+   {
+    "id": "offmain",
+    "branch": "topic",
+    "head_sha": "sha-offmain",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "queued",
+    "branch": "queued",
+    "head_sha": "sha-queued",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "queued",
+    "pr": 14,
+    "suppressed": null
+   },
+   {
+    "id": "reused",
+    "branch": "reused",
+    "head_sha": "sha-reused",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "reused",
+    "pr": 31,
+    "suppressed": null
+   },
+   {
+    "id": "supp",
+    "branch": "supp",
+    "head_sha": "sha-supp",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "supp",
+    "pr": null,
+    "suppressed": 17
+   }
+  ],
+  "pullRequests": [
+   {
+    "pr_number": 10,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 10",
+    "url": "https://github.com/acme/web/pull/10",
+    "head_branch": "feat",
+    "head_sha": "s10",
+    "review_decision": "approved",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"success\",\"url\":\"https://ci/1\"},{\"name\":\"lint\",\"status\":\"pending\",\"url\":\"https://ci/2\"},{\"name\":\"deploy\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 11,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 11",
+    "url": "https://github.com/acme/web/pull/11",
+    "head_branch": "main",
+    "head_sha": "s11",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 12,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 12",
+    "url": "https://github.com/acme/web/pull/12",
+    "head_branch": "main",
+    "head_sha": "s12",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 13,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/13",
+    "head_branch": "old",
+    "head_sha": "s13",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 14,
+    "state": "queued",
+    "is_draft": 0,
+    "title": "PR 14",
+    "url": "https://github.com/acme/web/pull/14",
+    "head_branch": "queued",
+    "head_sha": "s14",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 15,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "PR 15",
+    "url": "https://github.com/acme/web/pull/15",
+    "head_branch": "moved-a",
+    "head_sha": "s15-new",
+    "review_decision": "approved",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1777629600000,
+    "error": null
+   },
+   {
+    "pr_number": 16,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 16",
+    "url": "https://github.com/acme/web/pull/16",
+    "head_branch": "moved-b",
+    "head_sha": "s16",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 17,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 17",
+    "url": "https://github.com/acme/web/pull/17",
+    "head_branch": "supp",
+    "head_sha": "s17",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 18,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/18",
+    "head_branch": "failing",
+    "head_sha": "s18",
+    "review_decision": "pending",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 19,
+    "state": "draft",
+    "is_draft": 1,
+    "title": "PR 19",
+    "url": "https://github.com/acme/web/pull/19",
+    "head_branch": "draft",
+    "head_sha": "s19",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 20,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 20",
+    "url": "https://github.com/acme/web/pull/20",
+    "head_branch": "drift",
+    "head_sha": "s20",
+    "review_decision": "changes_requested",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 31,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 31",
+    "url": "https://github.com/acme/web/pull/31",
+    "head_branch": "reused",
+    "head_sha": "s31",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   }
+  ],
+  "history": [
+   {
+    "workspace_id": "draft",
+    "pr_number": 19
+   },
+   {
+    "workspace_id": "drift",
+    "pr_number": 20
+   },
+   {
+    "workspace_id": "feat",
+    "pr_number": 10
+   },
+   {
+    "workspace_id": "fork",
+    "pr_number": 11
+   },
+   {
+    "workspace_id": "main",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 15
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 16
+   },
+   {
+    "workspace_id": "offmain",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "queued",
+    "pr_number": 14
+   },
+   {
+    "workspace_id": "reused",
+    "pr_number": 31
+   }
+  ],
+  "byWorkspaces": [
+   {
+    "workspaceId": "archived",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/13",
+     "number": 13,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "draft",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/19",
+     "number": 19,
+     "title": "PR 19",
+     "state": "draft",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "drift",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/20",
+     "number": 20,
+     "title": "PR 20",
+     "state": "open",
+     "reviewDecision": "changes_requested",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "failing",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/18",
+     "number": 18,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "feat",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "fork",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/11",
+     "number": 11,
+     "title": "PR 11",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "gone",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "local",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "main",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/12",
+     "number": 12,
+     "title": "PR 12",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "moved",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/16",
+     "number": 16,
+     "title": "PR 16",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "offmain",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "queued",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/14",
+     "number": 14,
+     "title": "PR 14",
+     "state": "queued",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "reused",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/31",
+     "number": 31,
+     "title": "PR 31",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "supp",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   }
+  ],
+  "github": null,
+  "calls": [
+   "gh api --method GET repos/acme/web/commits/s10/check-runs -f per_page=100",
+   "gh api --method GET repos/acme/web/commits/s10/statuses -f per_page=100",
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:feat -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls/10/reviews -f per_page=100",
+   "gh api graphql -f query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}} -f owner=acme -f name=web -F number=10"
+  ],
+  "usedApi": false
+ },
+ {
+  "step": "checkout",
+  "workspaces": [
+   {
+    "id": "archived",
+    "branch": "old",
+    "head_sha": "sha-archived",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "old",
+    "pr": 13,
+    "suppressed": null
+   },
+   {
+    "id": "draft",
+    "branch": "draft",
+    "head_sha": "sha-draft",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "draft",
+    "pr": 19,
+    "suppressed": null
+   },
+   {
+    "id": "drift",
+    "branch": "Drift",
+    "head_sha": "sha-drift",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "Drift",
+    "pr": 20,
+    "suppressed": null
+   },
+   {
+    "id": "failing",
+    "branch": "failing",
+    "head_sha": "sha-failing",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "failing",
+    "pr": 18,
+    "suppressed": null
+   },
+   {
+    "id": "feat",
+    "branch": "feat",
+    "head_sha": "sha-feat",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "feat",
+    "pr": null,
+    "suppressed": 10
+   },
+   {
+    "id": "fork",
+    "branch": "main",
+    "head_sha": "sha-fork",
+    "upstream_owner": "someone",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 11,
+    "suppressed": null
+   },
+   {
+    "id": "gone",
+    "branch": "gone",
+    "head_sha": "sha-gone",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "gone",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "local",
+    "branch": "local",
+    "head_sha": "sha-local",
+    "upstream_owner": null,
+    "upstream_repo": null,
+    "upstream_branch": null,
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "main",
+    "branch": "main",
+    "head_sha": "sha-main",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 12,
+    "suppressed": null
+   },
+   {
+    "id": "moved",
+    "branch": "moved-b",
+    "head_sha": "s16",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "moved-b",
+    "pr": 16,
+    "suppressed": null
+   },
+   {
+    "id": "offmain",
+    "branch": "topic",
+    "head_sha": "sha-offmain",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "queued",
+    "branch": "queued",
+    "head_sha": "sha-queued",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "queued",
+    "pr": 14,
+    "suppressed": null
+   },
+   {
+    "id": "reused",
+    "branch": "reused",
+    "head_sha": "sha-reused",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "reused",
+    "pr": 31,
+    "suppressed": null
+   },
+   {
+    "id": "supp",
+    "branch": "supp",
+    "head_sha": "s17",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "supp",
+    "pr": 17,
+    "suppressed": null
+   }
+  ],
+  "pullRequests": [
+   {
+    "pr_number": 10,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 10",
+    "url": "https://github.com/acme/web/pull/10",
+    "head_branch": "feat",
+    "head_sha": "s10",
+    "review_decision": "approved",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"success\",\"url\":\"https://ci/1\"},{\"name\":\"lint\",\"status\":\"pending\",\"url\":\"https://ci/2\"},{\"name\":\"deploy\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 11,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 11",
+    "url": "https://github.com/acme/web/pull/11",
+    "head_branch": "main",
+    "head_sha": "s11",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 12,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 12",
+    "url": "https://github.com/acme/web/pull/12",
+    "head_branch": "main",
+    "head_sha": "s12",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 13,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/13",
+    "head_branch": "old",
+    "head_sha": "s13",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 14,
+    "state": "queued",
+    "is_draft": 0,
+    "title": "PR 14",
+    "url": "https://github.com/acme/web/pull/14",
+    "head_branch": "queued",
+    "head_sha": "s14",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 15,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "PR 15",
+    "url": "https://github.com/acme/web/pull/15",
+    "head_branch": "moved-a",
+    "head_sha": "s15-new",
+    "review_decision": "approved",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1777629600000,
+    "error": null
+   },
+   {
+    "pr_number": 16,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 16",
+    "url": "https://github.com/acme/web/pull/16",
+    "head_branch": "moved-b",
+    "head_sha": "s16",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 17,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 17",
+    "url": "https://github.com/acme/web/pull/17",
+    "head_branch": "supp",
+    "head_sha": "s17",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 18,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/18",
+    "head_branch": "failing",
+    "head_sha": "s18",
+    "review_decision": "pending",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 19,
+    "state": "draft",
+    "is_draft": 1,
+    "title": "PR 19",
+    "url": "https://github.com/acme/web/pull/19",
+    "head_branch": "draft",
+    "head_sha": "s19",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 20,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 20",
+    "url": "https://github.com/acme/web/pull/20",
+    "head_branch": "drift",
+    "head_sha": "s20",
+    "review_decision": "changes_requested",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 31,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 31",
+    "url": "https://github.com/acme/web/pull/31",
+    "head_branch": "reused",
+    "head_sha": "s31",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   }
+  ],
+  "history": [
+   {
+    "workspace_id": "draft",
+    "pr_number": 19
+   },
+   {
+    "workspace_id": "drift",
+    "pr_number": 20
+   },
+   {
+    "workspace_id": "feat",
+    "pr_number": 10
+   },
+   {
+    "workspace_id": "fork",
+    "pr_number": 11
+   },
+   {
+    "workspace_id": "main",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 15
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 16
+   },
+   {
+    "workspace_id": "offmain",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "queued",
+    "pr_number": 14
+   },
+   {
+    "workspace_id": "reused",
+    "pr_number": 31
+   },
+   {
+    "workspace_id": "supp",
+    "pr_number": 17
+   }
+  ],
+  "byWorkspaces": [
+   {
+    "workspaceId": "archived",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/13",
+     "number": 13,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "draft",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/19",
+     "number": 19,
+     "title": "PR 19",
+     "state": "draft",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "drift",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/20",
+     "number": 20,
+     "title": "PR 20",
+     "state": "open",
+     "reviewDecision": "changes_requested",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "failing",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/18",
+     "number": 18,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "feat",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "fork",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/11",
+     "number": 11,
+     "title": "PR 11",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "gone",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "local",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "main",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/12",
+     "number": 12,
+     "title": "PR 12",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "moved",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/16",
+     "number": 16,
+     "title": "PR 16",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "offmain",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "queued",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/14",
+     "number": 14,
+     "title": "PR 14",
+     "state": "queued",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "reused",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/31",
+     "number": 31,
+     "title": "PR 31",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "supp",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/17",
+     "number": 17,
+     "title": "PR 17",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   }
+  ],
+  "github": null,
+  "calls": [],
+  "usedApi": false
+ },
+ {
+  "step": "checkout",
+  "workspaces": [
+   {
+    "id": "archived",
+    "branch": "old",
+    "head_sha": "sha-archived",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "old",
+    "pr": 13,
+    "suppressed": null
+   },
+   {
+    "id": "draft",
+    "branch": "draft",
+    "head_sha": "sha-draft",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "draft",
+    "pr": 19,
+    "suppressed": null
+   },
+   {
+    "id": "drift",
+    "branch": "Drift",
+    "head_sha": "sha-drift",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "Drift",
+    "pr": 20,
+    "suppressed": null
+   },
+   {
+    "id": "failing",
+    "branch": "failing",
+    "head_sha": "sha-failing",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "failing",
+    "pr": 18,
+    "suppressed": null
+   },
+   {
+    "id": "feat",
+    "branch": "feat",
+    "head_sha": "sha-feat",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "feat",
+    "pr": null,
+    "suppressed": 10
+   },
+   {
+    "id": "fork",
+    "branch": "main",
+    "head_sha": "sha-fork",
+    "upstream_owner": "someone",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 11,
+    "suppressed": null
+   },
+   {
+    "id": "gone",
+    "branch": "gone",
+    "head_sha": "sha-gone",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "gone",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "local",
+    "branch": "local",
+    "head_sha": "s40",
+    "upstream_owner": "contributor",
+    "upstream_repo": "web",
+    "upstream_branch": "patch",
+    "pr": 40,
+    "suppressed": null
+   },
+   {
+    "id": "main",
+    "branch": "main",
+    "head_sha": "sha-main",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 12,
+    "suppressed": null
+   },
+   {
+    "id": "moved",
+    "branch": "moved-b",
+    "head_sha": "s16",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "moved-b",
+    "pr": 16,
+    "suppressed": null
+   },
+   {
+    "id": "offmain",
+    "branch": "topic",
+    "head_sha": "sha-offmain",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "queued",
+    "branch": "queued",
+    "head_sha": "sha-queued",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "queued",
+    "pr": 14,
+    "suppressed": null
+   },
+   {
+    "id": "reused",
+    "branch": "reused",
+    "head_sha": "sha-reused",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "reused",
+    "pr": 31,
+    "suppressed": null
+   },
+   {
+    "id": "supp",
+    "branch": "supp",
+    "head_sha": "s17",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "supp",
+    "pr": 17,
+    "suppressed": null
+   }
+  ],
+  "pullRequests": [
+   {
+    "pr_number": 10,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 10",
+    "url": "https://github.com/acme/web/pull/10",
+    "head_branch": "feat",
+    "head_sha": "s10",
+    "review_decision": "approved",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"success\",\"url\":\"https://ci/1\"},{\"name\":\"lint\",\"status\":\"pending\",\"url\":\"https://ci/2\"},{\"name\":\"deploy\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 11,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 11",
+    "url": "https://github.com/acme/web/pull/11",
+    "head_branch": "main",
+    "head_sha": "s11",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 12,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 12",
+    "url": "https://github.com/acme/web/pull/12",
+    "head_branch": "main",
+    "head_sha": "s12",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 13,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/13",
+    "head_branch": "old",
+    "head_sha": "s13",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 14,
+    "state": "queued",
+    "is_draft": 0,
+    "title": "PR 14",
+    "url": "https://github.com/acme/web/pull/14",
+    "head_branch": "queued",
+    "head_sha": "s14",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 15,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "PR 15",
+    "url": "https://github.com/acme/web/pull/15",
+    "head_branch": "moved-a",
+    "head_sha": "s15-new",
+    "review_decision": "approved",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1777629600000,
+    "error": null
+   },
+   {
+    "pr_number": 16,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 16",
+    "url": "https://github.com/acme/web/pull/16",
+    "head_branch": "moved-b",
+    "head_sha": "s16",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 17,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 17",
+    "url": "https://github.com/acme/web/pull/17",
+    "head_branch": "supp",
+    "head_sha": "s17",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 18,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/18",
+    "head_branch": "failing",
+    "head_sha": "s18",
+    "review_decision": "pending",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 19,
+    "state": "draft",
+    "is_draft": 1,
+    "title": "PR 19",
+    "url": "https://github.com/acme/web/pull/19",
+    "head_branch": "draft",
+    "head_sha": "s19",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 20,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 20",
+    "url": "https://github.com/acme/web/pull/20",
+    "head_branch": "drift",
+    "head_sha": "s20",
+    "review_decision": "changes_requested",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 31,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 31",
+    "url": "https://github.com/acme/web/pull/31",
+    "head_branch": "reused",
+    "head_sha": "s31",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 40,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "Fork PR",
+    "url": "https://github.com/acme/web/pull/40",
+    "head_branch": "patch",
+    "head_sha": "s40",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1775001600000,
+    "error": null
+   }
+  ],
+  "history": [
+   {
+    "workspace_id": "draft",
+    "pr_number": 19
+   },
+   {
+    "workspace_id": "drift",
+    "pr_number": 20
+   },
+   {
+    "workspace_id": "feat",
+    "pr_number": 10
+   },
+   {
+    "workspace_id": "fork",
+    "pr_number": 11
+   },
+   {
+    "workspace_id": "local",
+    "pr_number": 40
+   },
+   {
+    "workspace_id": "main",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 15
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 16
+   },
+   {
+    "workspace_id": "offmain",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "queued",
+    "pr_number": 14
+   },
+   {
+    "workspace_id": "reused",
+    "pr_number": 31
+   },
+   {
+    "workspace_id": "supp",
+    "pr_number": 17
+   }
+  ],
+  "byWorkspaces": [
+   {
+    "workspaceId": "archived",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/13",
+     "number": 13,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "draft",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/19",
+     "number": 19,
+     "title": "PR 19",
+     "state": "draft",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "drift",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/20",
+     "number": 20,
+     "title": "PR 20",
+     "state": "open",
+     "reviewDecision": "changes_requested",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "failing",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/18",
+     "number": 18,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "feat",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "fork",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/11",
+     "number": 11,
+     "title": "PR 11",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "gone",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "local",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/40",
+     "number": 40,
+     "title": "Fork PR",
+     "state": "merged",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": 1775001600000
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "main",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/12",
+     "number": 12,
+     "title": "PR 12",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "moved",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/16",
+     "number": 16,
+     "title": "PR 16",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "offmain",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "queued",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/14",
+     "number": 14,
+     "title": "PR 14",
+     "state": "queued",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "reused",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/31",
+     "number": 31,
+     "title": "PR 31",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "supp",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/17",
+     "number": 17,
+     "title": "PR 17",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   }
+  ],
+  "github": null,
+  "calls": [],
+  "usedApi": false
+ },
+ {
+  "step": "gh",
+  "workspaces": [
+   {
+    "id": "archived",
+    "branch": "old",
+    "head_sha": "sha-archived",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "old",
+    "pr": 13,
+    "suppressed": null
+   },
+   {
+    "id": "draft",
+    "branch": "draft",
+    "head_sha": "sha-draft",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "draft",
+    "pr": 19,
+    "suppressed": null
+   },
+   {
+    "id": "drift",
+    "branch": "Drift",
+    "head_sha": "sha-drift",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "Drift",
+    "pr": 20,
+    "suppressed": null
+   },
+   {
+    "id": "failing",
+    "branch": "failing",
+    "head_sha": "sha-failing",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "failing",
+    "pr": 18,
+    "suppressed": null
+   },
+   {
+    "id": "feat",
+    "branch": "feat",
+    "head_sha": "sha-feat",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "feat",
+    "pr": null,
+    "suppressed": 10
+   },
+   {
+    "id": "fork",
+    "branch": "main",
+    "head_sha": "sha-fork",
+    "upstream_owner": "someone",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 11,
+    "suppressed": null
+   },
+   {
+    "id": "gone",
+    "branch": "gone",
+    "head_sha": "sha-gone",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "gone",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "local",
+    "branch": "local",
+    "head_sha": "s40",
+    "upstream_owner": "contributor",
+    "upstream_repo": "web",
+    "upstream_branch": "patch",
+    "pr": 40,
+    "suppressed": null
+   },
+   {
+    "id": "main",
+    "branch": "main",
+    "head_sha": "sha-main",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 12,
+    "suppressed": null
+   },
+   {
+    "id": "moved",
+    "branch": "moved-b",
+    "head_sha": "s16",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "moved-b",
+    "pr": 16,
+    "suppressed": null
+   },
+   {
+    "id": "offmain",
+    "branch": "topic",
+    "head_sha": "sha-offmain",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "queued",
+    "branch": "queued",
+    "head_sha": "sha-queued",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "queued",
+    "pr": 14,
+    "suppressed": null
+   },
+   {
+    "id": "reused",
+    "branch": "reused",
+    "head_sha": "sha-reused",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "reused",
+    "pr": 31,
+    "suppressed": null
+   },
+   {
+    "id": "supp",
+    "branch": "supp",
+    "head_sha": "s17",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "supp",
+    "pr": 17,
+    "suppressed": null
+   }
+  ],
+  "pullRequests": [
+   {
+    "pr_number": 10,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 10",
+    "url": "https://github.com/acme/web/pull/10",
+    "head_branch": "feat",
+    "head_sha": "s10",
+    "review_decision": "approved",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"success\",\"url\":\"https://ci/1\"},{\"name\":\"lint\",\"status\":\"pending\",\"url\":\"https://ci/2\"},{\"name\":\"deploy\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 11,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 11",
+    "url": "https://github.com/acme/web/pull/11",
+    "head_branch": "main",
+    "head_sha": "s11",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 12,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 12",
+    "url": "https://github.com/acme/web/pull/12",
+    "head_branch": "main",
+    "head_sha": "s12",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 13,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/13",
+    "head_branch": "old",
+    "head_sha": "s13",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 14,
+    "state": "queued",
+    "is_draft": 0,
+    "title": "PR 14",
+    "url": "https://github.com/acme/web/pull/14",
+    "head_branch": "queued",
+    "head_sha": "s14",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 15,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "PR 15",
+    "url": "https://github.com/acme/web/pull/15",
+    "head_branch": "moved-a",
+    "head_sha": "s15-new",
+    "review_decision": "approved",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1777629600000,
+    "error": null
+   },
+   {
+    "pr_number": 16,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 16",
+    "url": "https://github.com/acme/web/pull/16",
+    "head_branch": "moved-b",
+    "head_sha": "s16",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 17,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 17",
+    "url": "https://github.com/acme/web/pull/17",
+    "head_branch": "supp",
+    "head_sha": "s17",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 18,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/18",
+    "head_branch": "failing",
+    "head_sha": "s18",
+    "review_decision": "pending",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 19,
+    "state": "draft",
+    "is_draft": 1,
+    "title": "PR 19",
+    "url": "https://github.com/acme/web/pull/19",
+    "head_branch": "draft",
+    "head_sha": "s19",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 20,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 20",
+    "url": "https://github.com/acme/web/pull/20",
+    "head_branch": "drift",
+    "head_sha": "s20",
+    "review_decision": "changes_requested",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 31,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 31",
+    "url": "https://github.com/acme/web/pull/31",
+    "head_branch": "reused",
+    "head_sha": "s31",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 40,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "Fork PR",
+    "url": "https://github.com/acme/web/pull/40",
+    "head_branch": "patch",
+    "head_sha": "s40",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1775001600000,
+    "error": null
+   }
+  ],
+  "history": [
+   {
+    "workspace_id": "draft",
+    "pr_number": 19
+   },
+   {
+    "workspace_id": "drift",
+    "pr_number": 20
+   },
+   {
+    "workspace_id": "feat",
+    "pr_number": 10
+   },
+   {
+    "workspace_id": "fork",
+    "pr_number": 11
+   },
+   {
+    "workspace_id": "local",
+    "pr_number": 40
+   },
+   {
+    "workspace_id": "main",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 15
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 16
+   },
+   {
+    "workspace_id": "offmain",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "queued",
+    "pr_number": 14
+   },
+   {
+    "workspace_id": "reused",
+    "pr_number": 31
+   },
+   {
+    "workspace_id": "supp",
+    "pr_number": 17
+   }
+  ],
+  "byWorkspaces": [
+   {
+    "workspaceId": "archived",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/13",
+     "number": 13,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "draft",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/19",
+     "number": 19,
+     "title": "PR 19",
+     "state": "draft",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "drift",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/20",
+     "number": 20,
+     "title": "PR 20",
+     "state": "open",
+     "reviewDecision": "changes_requested",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "failing",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/18",
+     "number": 18,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "feat",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "fork",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/11",
+     "number": 11,
+     "title": "PR 11",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "gone",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "local",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/40",
+     "number": 40,
+     "title": "Fork PR",
+     "state": "merged",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": 1775001600000
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "main",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/12",
+     "number": 12,
+     "title": "PR 12",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "moved",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/16",
+     "number": 16,
+     "title": "PR 16",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "offmain",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "queued",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/14",
+     "number": 14,
+     "title": "PR 14",
+     "state": "queued",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "reused",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/31",
+     "number": 31,
+     "title": "PR 31",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "supp",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/17",
+     "number": 17,
+     "title": "PR 17",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   }
+  ],
+  "github": null,
+  "calls": [],
+  "usedApi": false
+ },
+ {
+  "step": "refresh",
+  "workspaces": [
+   {
+    "id": "archived",
+    "branch": "old",
+    "head_sha": "sha-archived",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "old",
+    "pr": 13,
+    "suppressed": null
+   },
+   {
+    "id": "draft",
+    "branch": "draft",
+    "head_sha": "sha-draft",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "draft",
+    "pr": 19,
+    "suppressed": null
+   },
+   {
+    "id": "drift",
+    "branch": "Drift",
+    "head_sha": "sha-drift",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "Drift",
+    "pr": 20,
+    "suppressed": null
+   },
+   {
+    "id": "failing",
+    "branch": "failing",
+    "head_sha": "sha-failing",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "failing",
+    "pr": 18,
+    "suppressed": null
+   },
+   {
+    "id": "feat",
+    "branch": "feat",
+    "head_sha": "sha-feat",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "feat",
+    "pr": null,
+    "suppressed": 10
+   },
+   {
+    "id": "fork",
+    "branch": "main",
+    "head_sha": "sha-fork",
+    "upstream_owner": "someone",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 11,
+    "suppressed": null
+   },
+   {
+    "id": "gone",
+    "branch": "gone",
+    "head_sha": "sha-gone",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "gone",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "local",
+    "branch": "local",
+    "head_sha": "s40",
+    "upstream_owner": "contributor",
+    "upstream_repo": "web",
+    "upstream_branch": "patch",
+    "pr": 40,
+    "suppressed": null
+   },
+   {
+    "id": "main",
+    "branch": "main",
+    "head_sha": "sha-main",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 12,
+    "suppressed": null
+   },
+   {
+    "id": "moved",
+    "branch": "moved-b",
+    "head_sha": "s16",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "moved-b",
+    "pr": 16,
+    "suppressed": null
+   },
+   {
+    "id": "offmain",
+    "branch": "topic",
+    "head_sha": "sha-offmain",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "queued",
+    "branch": "queued",
+    "head_sha": "sha-queued",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "queued",
+    "pr": 14,
+    "suppressed": null
+   },
+   {
+    "id": "reused",
+    "branch": "reused",
+    "head_sha": "sha-reused",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "reused",
+    "pr": 31,
+    "suppressed": null
+   },
+   {
+    "id": "supp",
+    "branch": "supp",
+    "head_sha": "s17",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "supp",
+    "pr": 17,
+    "suppressed": null
+   }
+  ],
+  "pullRequests": [
+   {
+    "pr_number": 10,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 10",
+    "url": "https://github.com/acme/web/pull/10",
+    "head_branch": "feat",
+    "head_sha": "s10",
+    "review_decision": "approved",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"success\",\"url\":\"https://ci/1\"},{\"name\":\"lint\",\"status\":\"pending\",\"url\":\"https://ci/2\"},{\"name\":\"deploy\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 11,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 11",
+    "url": "https://github.com/acme/web/pull/11",
+    "head_branch": "main",
+    "head_sha": "s11",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 12,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 12",
+    "url": "https://github.com/acme/web/pull/12",
+    "head_branch": "main",
+    "head_sha": "s12",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 13,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/13",
+    "head_branch": "old",
+    "head_sha": "s13",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 14,
+    "state": "queued",
+    "is_draft": 0,
+    "title": "PR 14",
+    "url": "https://github.com/acme/web/pull/14",
+    "head_branch": "queued",
+    "head_sha": "s14",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 15,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "PR 15",
+    "url": "https://github.com/acme/web/pull/15",
+    "head_branch": "moved-a",
+    "head_sha": "s15-new",
+    "review_decision": "approved",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1777629600000,
+    "error": null
+   },
+   {
+    "pr_number": 16,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 16",
+    "url": "https://github.com/acme/web/pull/16",
+    "head_branch": "moved-b",
+    "head_sha": "s16",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 17,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 17",
+    "url": "https://github.com/acme/web/pull/17",
+    "head_branch": "supp",
+    "head_sha": "s17",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 18,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/18",
+    "head_branch": "failing",
+    "head_sha": "s18",
+    "review_decision": "pending",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 19,
+    "state": "draft",
+    "is_draft": 1,
+    "title": "PR 19",
+    "url": "https://github.com/acme/web/pull/19",
+    "head_branch": "draft",
+    "head_sha": "s19",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 20,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 20",
+    "url": "https://github.com/acme/web/pull/20",
+    "head_branch": "drift",
+    "head_sha": "s20",
+    "review_decision": "changes_requested",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 31,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 31",
+    "url": "https://github.com/acme/web/pull/31",
+    "head_branch": "reused",
+    "head_sha": "s31",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 40,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "Fork PR",
+    "url": "https://github.com/acme/web/pull/40",
+    "head_branch": "patch",
+    "head_sha": "s40",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1775001600000,
+    "error": null
+   }
+  ],
+  "history": [
+   {
+    "workspace_id": "draft",
+    "pr_number": 19
+   },
+   {
+    "workspace_id": "drift",
+    "pr_number": 20
+   },
+   {
+    "workspace_id": "feat",
+    "pr_number": 10
+   },
+   {
+    "workspace_id": "fork",
+    "pr_number": 11
+   },
+   {
+    "workspace_id": "local",
+    "pr_number": 40
+   },
+   {
+    "workspace_id": "main",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 15
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 16
+   },
+   {
+    "workspace_id": "offmain",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "queued",
+    "pr_number": 14
+   },
+   {
+    "workspace_id": "reused",
+    "pr_number": 31
+   },
+   {
+    "workspace_id": "supp",
+    "pr_number": 17
+   }
+  ],
+  "byWorkspaces": [
+   {
+    "workspaceId": "archived",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/13",
+     "number": 13,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "draft",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/19",
+     "number": 19,
+     "title": "PR 19",
+     "state": "draft",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "drift",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/20",
+     "number": 20,
+     "title": "PR 20",
+     "state": "open",
+     "reviewDecision": "changes_requested",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "failing",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/18",
+     "number": 18,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "feat",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "fork",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/11",
+     "number": 11,
+     "title": "PR 11",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "gone",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "local",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/40",
+     "number": 40,
+     "title": "Fork PR",
+     "state": "merged",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": 1775001600000
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "main",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/12",
+     "number": 12,
+     "title": "PR 12",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "moved",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/16",
+     "number": 16,
+     "title": "PR 16",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "offmain",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "queued",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/14",
+     "number": 14,
+     "title": "PR 14",
+     "state": "queued",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "reused",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/31",
+     "number": 31,
+     "title": "PR 31",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "supp",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/17",
+     "number": 17,
+     "title": "PR 17",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   }
+  ],
+  "github": "unreachable",
+  "calls": [
+   "gh api --method GET repos/acme/web/pulls -f state=all -f head=acme:Drift -f sort=updated -f direction=desc -f per_page=10",
+   "gh api --method GET repos/acme/web/pulls/20"
+  ],
+  "usedApi": true
+ },
+ {
+  "step": "sweep",
+  "workspaces": [
+   {
+    "id": "archived",
+    "branch": "old",
+    "head_sha": "sha-archived",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "old",
+    "pr": 13,
+    "suppressed": null
+   },
+   {
+    "id": "draft",
+    "branch": "draft",
+    "head_sha": "sha-draft",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "draft",
+    "pr": 19,
+    "suppressed": null
+   },
+   {
+    "id": "drift",
+    "branch": "Drift",
+    "head_sha": "sha-drift",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "Drift",
+    "pr": 20,
+    "suppressed": null
+   },
+   {
+    "id": "failing",
+    "branch": "failing",
+    "head_sha": "sha-failing",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "failing",
+    "pr": 18,
+    "suppressed": null
+   },
+   {
+    "id": "feat",
+    "branch": "feat",
+    "head_sha": "sha-feat",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "feat",
+    "pr": null,
+    "suppressed": 10
+   },
+   {
+    "id": "fork",
+    "branch": "main",
+    "head_sha": "sha-fork",
+    "upstream_owner": "someone",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 11,
+    "suppressed": null
+   },
+   {
+    "id": "gone",
+    "branch": "gone",
+    "head_sha": "sha-gone",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "gone",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "local",
+    "branch": "local",
+    "head_sha": "s40",
+    "upstream_owner": "contributor",
+    "upstream_repo": "web",
+    "upstream_branch": "patch",
+    "pr": 40,
+    "suppressed": null
+   },
+   {
+    "id": "main",
+    "branch": "main",
+    "head_sha": "sha-main",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": 12,
+    "suppressed": null
+   },
+   {
+    "id": "moved",
+    "branch": "moved-b",
+    "head_sha": "s16",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "moved-b",
+    "pr": 16,
+    "suppressed": null
+   },
+   {
+    "id": "offmain",
+    "branch": "topic",
+    "head_sha": "sha-offmain",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "main",
+    "pr": null,
+    "suppressed": null
+   },
+   {
+    "id": "queued",
+    "branch": "queued",
+    "head_sha": "sha-queued",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "queued",
+    "pr": 14,
+    "suppressed": null
+   },
+   {
+    "id": "reused",
+    "branch": "reused",
+    "head_sha": "sha-reused",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "reused",
+    "pr": 31,
+    "suppressed": null
+   },
+   {
+    "id": "supp",
+    "branch": "supp",
+    "head_sha": "s17",
+    "upstream_owner": "acme",
+    "upstream_repo": "web",
+    "upstream_branch": "supp",
+    "pr": 17,
+    "suppressed": null
+   }
+  ],
+  "pullRequests": [
+   {
+    "pr_number": 10,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 10",
+    "url": "https://github.com/acme/web/pull/10",
+    "head_branch": "feat",
+    "head_sha": "s10",
+    "review_decision": "approved",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"success\",\"url\":\"https://ci/1\"},{\"name\":\"lint\",\"status\":\"pending\",\"url\":\"https://ci/2\"},{\"name\":\"deploy\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 11,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 11",
+    "url": "https://github.com/acme/web/pull/11",
+    "head_branch": "main",
+    "head_sha": "s11",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 12,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 12",
+    "url": "https://github.com/acme/web/pull/12",
+    "head_branch": "main",
+    "head_sha": "s12",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 13,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/13",
+    "head_branch": "old",
+    "head_sha": "s13",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 14,
+    "state": "queued",
+    "is_draft": 0,
+    "title": "PR 14",
+    "url": "https://github.com/acme/web/pull/14",
+    "head_branch": "queued",
+    "head_sha": "s14",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 15,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "PR 15",
+    "url": "https://github.com/acme/web/pull/15",
+    "head_branch": "moved-a",
+    "head_sha": "s15-new",
+    "review_decision": "approved",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1777629600000,
+    "error": null
+   },
+   {
+    "pr_number": 16,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 16",
+    "url": "https://github.com/acme/web/pull/16",
+    "head_branch": "moved-b",
+    "head_sha": "s16",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 17,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 17",
+    "url": "https://github.com/acme/web/pull/17",
+    "head_branch": "supp",
+    "head_sha": "s17",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 18,
+    "state": "open",
+    "is_draft": 0,
+    "title": "stored",
+    "url": "https://github.com/acme/web/pull/18",
+    "head_branch": "failing",
+    "head_sha": "s18",
+    "review_decision": "pending",
+    "checks_status": "pending",
+    "checks_json": "[{\"name\":\"ci\",\"status\":\"pending\",\"url\":null}]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 19,
+    "state": "draft",
+    "is_draft": 1,
+    "title": "PR 19",
+    "url": "https://github.com/acme/web/pull/19",
+    "head_branch": "draft",
+    "head_sha": "s19",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 20,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 20",
+    "url": "https://github.com/acme/web/pull/20",
+    "head_branch": "drift",
+    "head_sha": "s20",
+    "review_decision": "changes_requested",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 31,
+    "state": "open",
+    "is_draft": 0,
+    "title": "PR 31",
+    "url": "https://github.com/acme/web/pull/31",
+    "head_branch": "reused",
+    "head_sha": "s31",
+    "review_decision": "pending",
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": null,
+    "error": null
+   },
+   {
+    "pr_number": 40,
+    "state": "merged",
+    "is_draft": 0,
+    "title": "Fork PR",
+    "url": "https://github.com/acme/web/pull/40",
+    "head_branch": "patch",
+    "head_sha": "s40",
+    "review_decision": null,
+    "checks_status": "none",
+    "checks_json": "[]",
+    "merged_at": 1775001600000,
+    "error": null
+   }
+  ],
+  "history": [
+   {
+    "workspace_id": "draft",
+    "pr_number": 19
+   },
+   {
+    "workspace_id": "drift",
+    "pr_number": 20
+   },
+   {
+    "workspace_id": "feat",
+    "pr_number": 10
+   },
+   {
+    "workspace_id": "fork",
+    "pr_number": 11
+   },
+   {
+    "workspace_id": "local",
+    "pr_number": 40
+   },
+   {
+    "workspace_id": "main",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 15
+   },
+   {
+    "workspace_id": "moved",
+    "pr_number": 16
+   },
+   {
+    "workspace_id": "offmain",
+    "pr_number": 12
+   },
+   {
+    "workspace_id": "queued",
+    "pr_number": 14
+   },
+   {
+    "workspace_id": "reused",
+    "pr_number": 31
+   },
+   {
+    "workspace_id": "supp",
+    "pr_number": 17
+   }
+  ],
+  "byWorkspaces": [
+   {
+    "workspaceId": "archived",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/13",
+     "number": 13,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "draft",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/19",
+     "number": 19,
+     "title": "PR 19",
+     "state": "draft",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "drift",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/20",
+     "number": 20,
+     "title": "PR 20",
+     "state": "open",
+     "reviewDecision": "changes_requested",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "failing",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/18",
+     "number": 18,
+     "title": "stored",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "pending",
+     "checks": [
+      {
+       "name": "ci",
+       "status": "pending",
+       "url": null
+      }
+     ],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "feat",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "fork",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/11",
+     "number": 11,
+     "title": "PR 11",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "gone",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "local",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/40",
+     "number": 40,
+     "title": "Fork PR",
+     "state": "merged",
+     "reviewDecision": null,
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": 1775001600000
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "main",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/12",
+     "number": 12,
+     "title": "PR 12",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "moved",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/16",
+     "number": 16,
+     "title": "PR 16",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "offmain",
+    "pullRequest": null,
+    "error": null,
+    "lastFetchedAt": false
+   },
+   {
+    "workspaceId": "queued",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/14",
+     "number": 14,
+     "title": "PR 14",
+     "state": "queued",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "reused",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/31",
+     "number": 31,
+     "title": "PR 31",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   },
+   {
+    "workspaceId": "supp",
+    "pullRequest": {
+     "url": "https://github.com/acme/web/pull/17",
+     "number": 17,
+     "title": "PR 17",
+     "state": "open",
+     "reviewDecision": "pending",
+     "checksStatus": "none",
+     "checks": [],
+     "mergedAt": null
+    },
+    "error": null,
+    "lastFetchedAt": true
+   }
+  ],
+  "github": "unreachable",
+  "calls": [],
+  "usedApi": false
+ }
+]

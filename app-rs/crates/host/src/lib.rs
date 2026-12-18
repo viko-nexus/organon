@@ -30,6 +30,7 @@ pub use native_chat::{NativeAgent, Translator};
 pub mod node_path;
 pub mod procedures;
 pub mod project_config;
+pub mod pull_request_runtime;
 pub mod record;
 pub mod trpc;
 pub mod turn_failure;
