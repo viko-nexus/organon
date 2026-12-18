@@ -178,12 +178,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       still sends `git:changed` until the event bus moves. A fault found on the built candidate (a
       status read counted as a change) fixed in [#389](https://github.com/viko-nexus/organon/pull/389);
       both installed 2026-12-18 09:26 WITA.
-    - [ ] 6-4c: the pull request runtime (`getByWorkspaces`, `refreshByWorkspaces`), which follows
+    - [x] 6-4c: the pull request runtime (`getByWorkspaces`, `refreshByWorkspaces`), which follows
       the git watcher. It moves as one switch ([plan](../app-rs/host-port-plan.md#6-4c-the-pull-request-runtime-plan)):
       - [x] 6-4c-1: the runtime in Rust with its tests and a recording against host-service's, not
         switched on. Done 2026-12-18 in [#391](https://github.com/viko-nexus/organon/pull/391): 42 tests, and a 9-step recording of host-service's
         runtime that the Rust one matches step by step.
-      - [ ] 6-4c-2: the switch, checked on the built candidate before it is installed.
+      - [x] 6-4c-2: the switch, checked on the built candidate before it is installed. Done
+        2026-12-18 in [#393](https://github.com/viko-nexus/organon/pull/393): Rust runs the runtime
+        and answers both procedures; host-service starts none behind the front door. A sweep on a
+        copy of the real database kept all 4 links of 42 workspaces.
     - [ ] 6-4d: the terminal layer: the pty daemon's client and supervisor, the sessions and their
       WebSocket, the port scanner, the terminal agent store and `notifications.hook`. They share
       state in memory, so they move in one switch, with an E2E on long-running terminals.

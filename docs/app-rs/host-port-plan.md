@@ -2275,3 +2275,28 @@ their answers are read) and `mod.rs` (the runtime).
     them. Only how many requests a failing fallback sends differs.
   - A transport failure of the API reads as `ECONNREFUSED` or `ETIMEDOUT`, so the hold's hover text
     is reqwest's wording, not undici's.
+
+**6-4c-2, done** ([#393](https://github.com/viko-nexus/organon/pull/393)): the switch.
+
+- **Rust runs it.** With a host database, the front door builds the runtime and starts it once the
+  original answers, which has then migrated the database. It answers
+  `pullRequests.getByWorkspaces` (the rows and the hold) and `refreshByWorkspaces`.
+- **What it hears.** Every `gitChanged` and `workspace` `created` message the bridge sends reaches
+  the runtime, whether or not the original is reached: the Rust watcher, the base-branch fetch and
+  a restored project's workspaces. This is what host-service's runtime heard from its watcher and
+  event bus.
+- **host-service behind the front door** starts no runtime and does not subscribe to the watcher.
+  Its refresh after a pull request write and after `createForWorkspace`, and the workspaces it
+  creates, go to `POST /next/pull-requests/refresh` (waits) and `/next/pull-requests/created`,
+  which need the host secret. Its reads stay for a call Rust passes on. Without the front door it
+  runs its own runtime as before.
+- **Tests.** The bridge hands a change and a new workspace to the runtime with no original to
+  reach; the front door answers `getByWorkspaces` from a migrated database, and the refresh route
+  refuses a call without the secret and bad input; host-service's runtime starts nothing and hands
+  refreshes and new workspaces on; the client posts with the secret and fails on a refusal.
+- **Real repositories, read only.** An ignored test sweeps a copy of the user's host database with
+  the user's `gh` and git (`TEST_PR_DB`). 2026-12-18: 42 workspaces, 4 linked, no link changed, no
+  hold.
+- **Differs, on purpose:** a workspace host-service creates is synced with the refresh's cache
+  bypass. `linkWorkspaceToCheckoutPullRequest` has no caller in host-service, so nothing calls the
+  Rust `link_checkout` yet.
