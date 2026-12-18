@@ -834,7 +834,7 @@ async fn pull_requests_route(
     State(door): State<Arc<FrontDoor>>,
     Path(action): Path<String>,
     headers: HeaderMap,
-    axum::Json(input): axum::Json<Value>,
+    body: Bytes,
 ) -> Response {
     if !door.authenticated(&headers) {
         return StatusCode::UNAUTHORIZED.into_response();
@@ -842,6 +842,7 @@ async fn pull_requests_route(
     let Some(runtime) = door.pull_requests.clone() else {
         return StatusCode::NOT_FOUND.into_response();
     };
+    let input: Value = serde_json::from_slice(&body).unwrap_or_default();
     let ids: Option<Vec<String>> = input
         .get("workspaceIds")
         .and_then(Value::as_array)

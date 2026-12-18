@@ -8,6 +8,8 @@ export interface RustPullRequests {
 	created(workspaceId: string): Promise<void>;
 }
 
+const REFRESH_LIMIT_MS = 60_000;
+
 export function createRustPullRequests(
 	{ endpoint, secret }: FrontDoorConfig,
 	fetchImpl: typeof fetch = fetch,
@@ -22,6 +24,8 @@ export function createRustPullRequests(
 					"content-type": "application/json",
 				},
 				body: JSON.stringify({ workspaceIds }),
+				// A pull request write waits on the refresh; a stuck Rust host must not hold it.
+				signal: AbortSignal.timeout(REFRESH_LIMIT_MS),
 			},
 		);
 		if (!response.ok) {

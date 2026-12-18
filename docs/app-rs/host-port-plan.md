@@ -2300,3 +2300,5 @@ their answers are read) and `mod.rs` (the runtime).
 - **Differs, on purpose:** a workspace host-service creates is synced with the refresh's cache
   bypass. `linkWorkspaceToCheckoutPullRequest` has no caller in host-service, so nothing calls the
   Rust `link_checkout` yet.
+  A plain (not streamed) batch that also holds a call Rust does not answer goes to host-service
+  whole; its `getByWorkspaces` then reads the same rows but shows no hold. The desktop streams.
