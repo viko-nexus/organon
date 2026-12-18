@@ -2152,8 +2152,9 @@ Merged in [#387](https://github.com/viko-nexus/organon/pull/387), installed 2026
 
 ### 6-4b: the git watcher
 
-Built in [#388](https://github.com/viko-nexus/organon/pull/388), with a fix found on the built
-candidate before it was installed (the index copy, below).
+Merged in [#388](https://github.com/viko-nexus/organon/pull/388), with a fix found on the built
+candidate before it was installed (the index copy, below, [#389](https://github.com/viko-nexus/organon/pull/389)).
+Both installed 2026-12-18 09:26 WITA; 20 seconds of the idle app after that made two calls.
 
 - **Who watches.** A client asks with `git:watch` on its `/events` connection. The front door takes
   that message out, so host-service's own watcher has nothing to watch, and passes every other one
@@ -2213,3 +2214,35 @@ candidate before it was installed (the index copy, below).
   - 60 worktrees watched at once with the limit at 256: all in 0.7 seconds, 38 MB for the front door,
     no event while idle.
   - Waves 6-4a and 1c: 56 of 56 against both hosts.
+
+### 6-4c: the pull request runtime (plan)
+
+Read 2026-12-18 before any code: host-service's
+[pull-requests.ts](https://github.com/viko-nexus/organon/blob/5ef89a198c/app/packages/host-service/src/runtime/pull-requests/pull-requests.ts)
+(1,878 lines, 55 tests) and its helpers (about 1,200 lines, 61 tests).
+
+- **What it does.** It keeps each workspace's branch, head and upstream in its row, finds the pull
+  request of that upstream on GitHub, and links it. It also refreshes the details (review, checks,
+  merge queue) and the pull requests a workspace had before. Triggers: a git change (the watcher), a
+  new workspace, a refresh after a write, and two sweeps every 5 minutes.
+- **GitHub calls** go through `gh` with ETags (a 304 costs no quota), fall back to Octokit, and
+  stop for a while when GitHub is unreachable, the quota is spent or the token is refused. Each
+  kind of lookup has its own cache with a backoff on failure.
+- **It cannot move by halves.**
+  - `pullRequests.getByWorkspaces` reads the rows, but its answer also holds `github`, the hold
+    above, which only the runtime knows.
+  - Two runtimes at once would both write the rows and spend the quota twice.
+  - So the procedures switch together with the runtime.
+- **Its callers in host-service stay** until 6-4e: the refresh after a pull request write, creating
+  a pull request for a workspace, and linking a workspace created from a pull request. With the
+  front door they reach the Rust runtime over the local API instead of their own.
+- **Steps:**
+  1. **6-4c-1, not switched on:** the runtime in Rust: the hold, `gh` with ETags, the GitHub
+     lookups with the Octokit fallback, the caches, the row sync, the project refresh with its
+     linking rules, and the earlier pull requests. Its tests port host-service's, and one recording
+     runs both runtimes on copies of the same database against the fake `gh` and GitHub API and
+     compares the rows they write.
+  2. **6-4c-2, the switch:** with the front door, Rust runs the runtime and answers
+     `getByWorkspaces` and `refreshByWorkspaces`; host-service does not start its own, and its
+     callers reach Rust. Checked on the built candidate against the owner's real repositories
+     (GitHub reads only) before it is installed.

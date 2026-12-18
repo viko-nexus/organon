@@ -175,9 +175,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       [results](../app-rs/host-port-plan.md#6-4a-git-status)).
     - [x] 6-4b: the git watcher with the status cache, 2026-12-18 ([#388](https://github.com/viko-nexus/organon/pull/388),
       [results](../app-rs/host-port-plan.md#6-4b-the-git-watcher)). Rust watches and tells Node, which
-      still sends `git:changed` until the event bus moves.
+      still sends `git:changed` until the event bus moves. A fault found on the built candidate (a
+      status read counted as a change) fixed in [#389](https://github.com/viko-nexus/organon/pull/389);
+      both installed 2026-12-18 09:26 WITA.
     - [ ] 6-4c: the pull request runtime (`getByWorkspaces`, `refreshByWorkspaces`), which follows
-      the git watcher.
+      the git watcher. It moves as one switch ([plan](../app-rs/host-port-plan.md#6-4c-the-pull-request-runtime-plan)):
+      - [ ] 6-4c-1: the runtime in Rust with its tests and a recording against host-service's, not
+        switched on.
+      - [ ] 6-4c-2: the switch, checked on the built candidate before it is installed.
     - [ ] 6-4d: the terminal layer: the pty daemon's client and supervisor, the sessions and their
       WebSocket, the port scanner, the terminal agent store and `notifications.hook`. They share
       state in memory, so they move in one switch, with an E2E on long-running terminals.
