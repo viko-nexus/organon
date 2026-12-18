@@ -1102,6 +1102,47 @@ async fn a_created_workspace_is_synced_at_once() {
     assert_eq!(h.link_of("new"), Some(4));
 }
 
+/// What the original's runtime heard from its git watcher and event bus now comes through the
+/// bridge, even when the original is not reached.
+#[tokio::test]
+async fn the_bridge_hands_git_changes_and_new_workspaces_to_the_runtime() {
+    use crate::bridge::{Bridge, Message, WorkspaceChange};
+    let h = harness();
+    h.workspace("moved", "old", None);
+    h.git
+        .set("/w/moved", "feat", "sm", Some(("acme", "web", "feat")));
+    h.heads("acme", "feat", json!([pr(5, "feat", "sm", "open", None)]));
+    h.details(5, "sm", json!([]), json!([]), false);
+    // A new worktree's row has no upstream yet.
+    h.workspace("new", "next", None);
+    h.git
+        .set("/w/new", "next", "sn", Some(("acme", "web", "next")));
+    h.heads("acme", "next", json!([pr(6, "next", "sn", "open", None)]));
+    h.details(6, "sn", json!([]), json!([]), false);
+    let bridge = Bridge::new("http://127.0.0.1:1", "s".into(), reqwest::Client::new());
+    bridge.hand_pull_requests_to(&h.runtime);
+    let sent = bridge
+        .publish(&[
+            Message::GitChanged {
+                workspace_id: "moved".into(),
+                paths: None,
+            },
+            Message::Workspace {
+                workspace_id: "new".into(),
+                change: WorkspaceChange::Created,
+            },
+        ])
+        .await;
+    assert!(sent.is_err(), "nothing listens on port 1");
+    for _ in 0..200 {
+        if h.link_of("moved").is_some() && h.link_of("new").is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert_eq!((h.link_of("moved"), h.link_of("new")), (Some(5), Some(6)));
+}
+
 #[tokio::test]
 async fn sessions_archived_workspaces_and_plain_folders_are_left_alone() {
     let h = harness();
@@ -1404,4 +1445,53 @@ async fn real_gh_reads_a_pull_request_and_revalidates_it() {
     assert_eq!(*lock(&seen), [false, true]);
     let reviews = query::review_gh(&gh, owner, name, number, NodeState::Merged).await;
     assert!(reviews.is_ok(), "{reviews:?}");
+}
+
+/// The candidate check of 6-4c-2: on a copy of the user's host database, one sweep of this
+/// runtime with the user's `gh` and git (reads only) must keep every link host-service wrote.
+#[tokio::test]
+#[ignore = "reads the user's repositories and GitHub"]
+async fn a_sweep_on_a_copy_of_the_real_database_keeps_host_services_links() {
+    let db = std::env::var("TEST_PR_DB").expect("TEST_PR_DB=copy of host.db");
+    let links = || {
+        let conn = crate::db::open_read_write(Path::new(&db)).expect("open");
+        let mut statement = conn
+            .prepare(
+                "select w.id, pr.repo_owner || '/' || pr.repo_name || '#' || pr.pr_number, pr.state \
+                 from workspaces w left join pull_requests pr on pr.id = w.pull_request_id \
+                 where w.archived_at is null order by w.id",
+            )
+            .expect("prepare");
+        statement
+            .query_map([], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, Option<String>>(1)?,
+                    r.get::<_, Option<String>>(2)?,
+                ))
+            })
+            .expect("query")
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .expect("rows")
+    };
+    let before = links();
+    let path = db.clone();
+    let ctx = Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| path.clone()));
+    let runtime = Runtime::system(ctx);
+    runtime.sync_workspace_branches().await;
+    runtime.refresh_eligible_projects().await;
+    let after = links();
+    let changed: Vec<_> = before
+        .iter()
+        .zip(&after)
+        .filter(|(b, a)| b.1 != a.1)
+        .collect();
+    eprintln!(
+        "{} workspaces, {} linked, link changes: {changed:?}, held: {:?}",
+        after.len(),
+        after.iter().filter(|w| w.1.is_some()).count(),
+        runtime.github_status()
+    );
+    assert_eq!(before.len(), after.len());
+    assert!(changed.is_empty(), "links changed: {changed:?}");
 }

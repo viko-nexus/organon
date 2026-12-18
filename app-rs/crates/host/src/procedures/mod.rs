@@ -317,6 +317,7 @@ pub fn is_mutation(path: &str) -> bool {
     matches!(
         path,
         "accountPools.set"
+            | "pullRequests.refreshByWorkspaces"
             | "agentProfiles.create"
             | "sessions.resume"
             | "providers.saveKey"
@@ -385,6 +386,13 @@ pub fn is_mutation(path: &str) -> bool {
             | "settings.claudeInstructions.reset"
             | "settings.worktreeLocation.set"
     )
+}
+
+/// The pull request runtime, when the front door runs it.
+pub(crate) fn pull_request_runtime(
+    ctx: &Ctx,
+) -> Option<std::sync::Arc<crate::pull_request_runtime::Runtime>> {
+    ctx.bridge.as_ref()?.pull_requests()
 }
 
 /// The Rust procedure for `path`, if this host answers it.
@@ -1047,6 +1055,18 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(issues::get_content(ctx, call)),
         }),
+        "pullRequests.getByWorkspaces" if pull_request_runtime(ctx).is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(pull_requests::get_by_workspaces(ctx, call)),
+        }),
+        "pullRequests.refreshByWorkspaces" if pull_request_runtime(ctx).is_some() => {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, _| Box::pin(pull_requests::refresh_by_workspaces(ctx, call)),
+            })
+        }
         "pullRequests.historyByWorkspaces" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,

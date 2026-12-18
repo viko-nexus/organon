@@ -7909,3 +7909,63 @@ async fn claude_chats_run_on_a_gateway_once_the_owner_turns_it_on() {
     tokio::time::sleep(std::time::Duration::from_millis(800)).await;
     assert!(find(&stays, &moved).is_none());
 }
+
+/// Phase 13 wave 6-4c-2: with a database, this host runs the pull request runtime, answers
+/// its two procedures, and host-service's own callers refresh through it.
+#[tokio::test]
+async fn pull_requests_are_answered_here_and_refreshed_for_host_service() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).expect("migrated");
+    rusqlite::Connection::open(&db)
+        .expect("open")
+        .execute_batch(
+            "insert into projects (id, repo_path, created_at) values ('p1', '/repo', 1);
+             insert into workspaces (id, project_id, worktree_path, branch, created_at)
+             values ('w1', 'p1', '/w/w1', 'feat', 1);",
+        )
+        .expect("rows");
+    let path = db.to_string_lossy().into_owned();
+    let addr = front_door_with(Some("9.9.9"), move |key| {
+        (key == "HOST_DB_PATH").then(|| path.clone())
+    })
+    .await;
+
+    let outcomes = batch(
+        &addr,
+        "pullRequests.getByWorkspaces",
+        json!({ "0": {"json": {"workspaceIds": ["w1"]}} }),
+    )
+    .await;
+    assert_eq!(
+        json_of(&outcomes[0]),
+        json!({
+            "workspaces": [{"workspaceId": "w1", "pullRequest": null, "error": null, "lastFetchedAt": null}],
+            "github": null,
+        })
+    );
+
+    let client = reqwest::Client::new();
+    let refresh = |auth: bool, body: Value| {
+        let request = client
+            .post(format!("http://{addr}/next/pull-requests/refresh"))
+            .header("content-type", "application/json")
+            .body(body.to_string());
+        let request = if auth {
+            request.bearer_auth("s3cret")
+        } else {
+            request
+        };
+        async move { request.send().await.expect("refresh").status() }
+    };
+    // A workspace that is gone has nothing to look up: no git, no GitHub.
+    let gone = json!({ "workspaceIds": ["gone"] });
+    assert_eq!(refresh(false, gone.clone()).await, StatusCode::UNAUTHORIZED);
+    assert_eq!(refresh(true, gone).await, StatusCode::OK);
+    assert_eq!(
+        refresh(true, json!({ "workspaceIds": [1] })).await,
+        StatusCode::BAD_REQUEST
+    );
+}

@@ -9,7 +9,10 @@ use anyhow::{Result, anyhow};
 use reqwest::header::CONTENT_TYPE;
 use serde::Serialize;
 
+use std::sync::{Arc, OnceLock, Weak};
+
 use crate::procedures::git_status;
+use crate::pull_request_runtime::Runtime;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -115,6 +118,8 @@ pub struct Bridge {
     url: String,
     secret: String,
     client: reqwest::Client,
+    /// Hears what the original's pull request runtime heard from its watcher and event bus.
+    pull_requests: Arc<OnceLock<Weak<Runtime>>>,
 }
 
 /// The secret stays out of logs and panics.
@@ -130,6 +135,32 @@ impl Bridge {
             url: format!("{}/front-door/bridge", upstream.trim_end_matches('/')),
             secret,
             client,
+            pull_requests: Arc::default(),
+        }
+    }
+
+    /// From now on a changed or created workspace is synced by `runtime`.
+    pub fn hand_pull_requests_to(&self, runtime: &Arc<Runtime>) {
+        let _ = self.pull_requests.set(Arc::downgrade(runtime));
+    }
+
+    pub fn pull_requests(&self) -> Option<Arc<Runtime>> {
+        self.pull_requests.get().and_then(Weak::upgrade)
+    }
+
+    fn tell_pull_requests(&self, messages: &[Message]) {
+        let Some(runtime) = self.pull_requests() else {
+            return;
+        };
+        for message in messages {
+            match message {
+                Message::GitChanged { workspace_id, .. } => runtime.changed(workspace_id),
+                Message::Workspace {
+                    workspace_id,
+                    change: WorkspaceChange::Created,
+                } => runtime.created(workspace_id),
+                _ => {}
+            }
         }
     }
 
@@ -197,6 +228,7 @@ impl Bridge {
         if messages.is_empty() {
             return Ok(());
         }
+        self.tell_pull_requests(messages);
         // Before anyone is told: who asks next must not get the old status from this host. The git
         // watcher records what it sees itself.
         for message in messages {

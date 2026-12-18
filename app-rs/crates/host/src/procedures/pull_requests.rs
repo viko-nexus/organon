@@ -133,15 +133,42 @@ fn history_rows(
 
 /// `getPullRequestHistoryByWorkspaces`: per workspace asked for, the current link first, then
 /// the newest link first; equal ones keep SQLite's order, as a stable sort does.
-pub async fn history_by_workspaces(ctx: Ctx, call: Call) -> Answer {
-    let Some(ids) = super::input::object(&call).and_then(|input| {
+fn workspace_ids(call: &Call) -> Option<Vec<String>> {
+    super::input::object(call).and_then(|input| {
         input
             .get("workspaceIds")?
             .as_array()?
             .iter()
             .map(|id| id.as_str().map(str::to_owned))
             .collect::<Option<Vec<_>>>()
-    }) else {
+    })
+}
+
+/// `getByWorkspaces`: the stored links, and why they may have stopped updating.
+pub async fn get_by_workspaces(ctx: Ctx, call: Call) -> Answer {
+    let (Some(runtime), Some(ids)) = (super::pull_request_runtime(&ctx), workspace_ids(&call))
+    else {
+        return Answer::Original;
+    };
+    let Some(workspaces) = runtime.pull_requests_by_workspaces(ids).await else {
+        return Answer::Original;
+    };
+    Answer::Value(Output::json(
+        json!({ "workspaces": workspaces, "github": runtime.github_status() }),
+    ))
+}
+
+pub async fn refresh_by_workspaces(ctx: Ctx, call: Call) -> Answer {
+    let (Some(runtime), Some(ids)) = (super::pull_request_runtime(&ctx), workspace_ids(&call))
+    else {
+        return Answer::Original;
+    };
+    runtime.refresh_by_workspaces(ids).await;
+    Answer::Value(Output::json(json!({ "ok": true })))
+}
+
+pub async fn history_by_workspaces(ctx: Ctx, call: Call) -> Answer {
+    let Some(ids) = workspace_ids(&call) else {
         return Answer::Original;
     };
     if ids.is_empty() {

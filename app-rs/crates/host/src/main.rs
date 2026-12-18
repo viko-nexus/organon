@@ -155,6 +155,7 @@ async fn serve() -> Result<()> {
     let (new_chats, resume_only) = native_agents(&ctx);
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
+    door.start_pull_requests();
     watch_parent(env("HOST_PARENT_PID").as_deref(), door.clone());
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);

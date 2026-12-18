@@ -11,6 +11,7 @@ import * as schema from "../../db/schema";
 import { pullRequests, workspaces } from "../../db/schema";
 import type { WorkspaceChangedMessage } from "../../events/types";
 import { PullRequestRuntimeManager } from "./pull-requests";
+import type { RustPullRequests } from "./rust-pull-requests";
 import { GitHubAvailabilityGate } from "./utils/github-availability";
 import type { WorkspaceRefsSnapshot } from "./utils/workspace-refs";
 
@@ -155,6 +156,7 @@ function createManager(
 			worktreePath: string,
 		) => Promise<WorkspaceRefsSnapshot>;
 		worktreeExists?: (worktreePath: string) => boolean;
+		rust?: RustPullRequests;
 	} = {},
 ) {
 	return new PullRequestRuntimeManager({
@@ -179,6 +181,7 @@ function createManager(
 		// Seeded worktree paths are fabricated; default the disk gate open so
 		// sync-path tests exercise the git read, not the missing-dir skip.
 		worktreeExists: overrides.worktreeExists ?? (() => true),
+		rust: overrides.rust,
 	});
 }
 
@@ -1894,6 +1897,45 @@ describe("workspace-created event trigger", () => {
 
 		expect(refsReads()).toBe(0);
 		expect(getWorkspace(db, "ws-new")?.pullRequestId).toBeNull();
+	});
+});
+
+describe("behind the Rust front door", () => {
+	test("starts nothing and hands refreshes and new workspaces to the Rust host", async () => {
+		const db = createRealDb();
+		seedProject(db);
+		seedWorkspace(db, { id: "ws-new", branch: "feat/new-thing" });
+		const handed: string[] = [];
+		let refsReads = 0;
+		const manager = createManager(db, {
+			readWorkspaceRefs: async () => {
+				refsReads += 1;
+				throw new Error("Rust reads the refs");
+			},
+			rust: {
+				refresh: async (ids) => {
+					handed.push(`refresh ${ids.join(",")}`);
+				},
+				created: async (id) => {
+					handed.push(`created ${id}`);
+				},
+			},
+		});
+		const bus = createFakeWorkspaceEventBus();
+		manager.start();
+		manager.subscribeToWorkspaceEvents(bus);
+		bus.emit({
+			workspaceId: "ws-new",
+			eventType: "created",
+			workspace: null,
+			occurredAt: 1,
+		});
+		await manager.refreshPullRequestsByWorkspaces(["ws-new"]);
+		await waitFor(() => refsReads > 0, 50);
+
+		expect(handed).toEqual(["created ws-new", "refresh ws-new"]);
+		expect(refsReads).toBe(0);
+		manager.stop();
 	});
 });
 
