@@ -2377,3 +2377,30 @@ The Rust host has none of it yet: `procedures::lookup` has no `terminal.`, `term
      port, a Claude terminal agent): attach, replay, hooks, ports, kill, and a restart that keeps
      them all. Then the built candidate is checked before it is installed. The off switch
      (`~/.organon/next-front-door-off`) returns everything to host-service.
+
+### 6-4d-1 results
+
+Done on 2026-12-19, not switched on: nothing in the host starts it yet. The code is in
+`app-rs/crates/host/src/pty_daemon/` (about 2,400 lines, plus 620 in `tests.rs`):
+
+- `framing.rs`, `client.rs`: the protocol v2 frames and `DaemonClient` with host-service's
+  timeouts, the subscriber fan-out (only the first subscriber gets the replay; the last one to go
+  sends `unsubscribe`), replay completion, and `Unavailable` for a lost connection, unlike a
+  daemon's own error reply.
+- `probe.rs`, `manifest.rs`, `process_tree.rs`, `trustd.rs`: the hello and list probes, the
+  manifest and the socket path (checked against the installed host's manifest: the same
+  `organon-ptyd-3384054463ba.sock`), ending a process tree without this host's own group, and the
+  `trustd` check.
+- `supervisor.rs`: adopt (manifest, socket, pid mismatch, the escalated wait for a busy socket),
+  spawn (`ulimit` wrapper, its own process group, `pty-daemon.log` rotated at 5 MB), the health
+  poll, the crash circuit, update (shared by concurrent callers, everything put back when
+  refused), restart, stop, auto-update and the `trustd` respawn. Events keep host-service's names.
+
+Tests: 15 in `pty_daemon`, all pass. Twelve run against a fake daemon on a socket in a temporary
+folder. The real daemon test (`--ignored`, needs Node 22) runs `pty-daemon/src/main.ts` from
+source and checks spawn, a shell's output, adoption by a second supervisor, an update that keeps
+the shell, a restart that ends it, and the crash circuit after four kills; it passed five runs in
+a row with no daemon left behind. Not ported one for one: host-service's 57 `DaemonSupervisor`
+and 14 `DaemonClient` tests are covered by behaviour, not by name. Not tested: the reachability
+poll's timing (`unreachableSince`), the dev-mode kill, and the late `trustd` report; 6-4d-4's E2E
+covers the first in the app.
