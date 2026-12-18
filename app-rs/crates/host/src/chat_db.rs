@@ -518,58 +518,94 @@ pub fn read_since(
 pub fn reduce_envelopes(envelopes: &[Value]) -> SessionSnapshot {
     let mut snapshot = SessionSnapshot::empty();
     for envelope in envelopes {
-        let Some(cursor_val) = envelope.get("cursor") else {
-            continue;
-        };
-        let Some(epoch) = cursor_val.get("epoch").and_then(Value::as_str) else {
-            continue;
-        };
-        let Some(seq) = cursor_val.get("seq").and_then(Value::as_u64) else {
-            continue;
-        };
-        if let Some(prev) = &snapshot.cursor
-            && prev.epoch != epoch
-        {
+        if !reduce_one(&mut snapshot, envelope) {
             break;
-        }
-        if let Some(event) = envelope.get("event") {
-            match event.get("type").and_then(Value::as_str) {
-                Some("item") => {
-                    if let (Some(item), Some(turn_id)) = (
-                        event.get("item"),
-                        event.get("turnId").and_then(Value::as_str),
-                    ) && let Some(id) = item.get("id").and_then(Value::as_str)
-                    {
-                        snapshot
-                            .set_item(id.to_owned(), json!({ "item": item, "turnId": turn_id }));
-                    }
-                }
-                Some("turn") => {
-                    if let Some(turn) = event.get("turn")
-                        && let Some(id) = turn.get("id").and_then(Value::as_str)
-                    {
-                        snapshot.set_turn(id.to_owned(), turn.clone());
-                    }
-                }
-                Some("session") => {
-                    if let Some(session) = event.get("session") {
-                        snapshot.harness_session_id_seen |= session
-                            .get("harnessSessionId")
-                            .is_some_and(Value::is_string);
-                        snapshot.session = Some(session.clone());
-                    }
-                }
-                _ => {}
-            }
-        }
-        if snapshot.cursor.as_ref().is_none_or(|c| seq > c.seq) {
-            snapshot.cursor = Some(Cursor {
-                epoch: epoch.to_owned(),
-                seq,
-            });
         }
     }
     snapshot
+}
+
+/// The whole journal of `session_id`'s epoch, reduced row by row. Unlike a replay it has no size
+/// cap: a snapshot holds each item once, however many updates the journal wrote for it.
+pub fn reduce_journal(
+    conn: &Connection,
+    session_id: &str,
+    epoch: &str,
+) -> rusqlite::Result<Option<SessionSnapshot>> {
+    let mut stmt = conn.prepare(
+        "select seq, ts, event_json
+           from chat_journal
+          where session_id = ?1 and epoch = ?2
+          order by seq asc",
+    )?;
+    let mut rows = stmt.query(params![session_id, epoch])?;
+    let mut snapshot = SessionSnapshot::empty();
+    while let Some(row) = rows.next()? {
+        let event_json: String = row.get(2)?;
+        let Some(envelope) =
+            parse_journal_row(session_id, epoch, row.get(0)?, row.get(1)?, &event_json)
+        else {
+            return Ok(None);
+        };
+        if !reduce_one(&mut snapshot, &envelope) {
+            break;
+        }
+    }
+    Ok(Some(snapshot))
+}
+
+/// Adds one envelope to `snapshot`. False when it belongs to another epoch, which ends the read.
+fn reduce_one(snapshot: &mut SessionSnapshot, envelope: &Value) -> bool {
+    let Some(cursor_val) = envelope.get("cursor") else {
+        return true;
+    };
+    let Some(epoch) = cursor_val.get("epoch").and_then(Value::as_str) else {
+        return true;
+    };
+    let Some(seq) = cursor_val.get("seq").and_then(Value::as_u64) else {
+        return true;
+    };
+    if let Some(prev) = &snapshot.cursor
+        && prev.epoch != epoch
+    {
+        return false;
+    }
+    if let Some(event) = envelope.get("event") {
+        match event.get("type").and_then(Value::as_str) {
+            Some("item") => {
+                if let (Some(item), Some(turn_id)) = (
+                    event.get("item"),
+                    event.get("turnId").and_then(Value::as_str),
+                ) && let Some(id) = item.get("id").and_then(Value::as_str)
+                {
+                    snapshot.set_item(id.to_owned(), json!({ "item": item, "turnId": turn_id }));
+                }
+            }
+            Some("turn") => {
+                if let Some(turn) = event.get("turn")
+                    && let Some(id) = turn.get("id").and_then(Value::as_str)
+                {
+                    snapshot.set_turn(id.to_owned(), turn.clone());
+                }
+            }
+            Some("session") => {
+                if let Some(session) = event.get("session") {
+                    snapshot.harness_session_id_seen |= session
+                        .get("harnessSessionId")
+                        .is_some_and(Value::is_string);
+                    snapshot.session = Some(session.clone());
+                }
+            }
+            _ => {}
+        }
+    }
+    if snapshot.cursor.as_ref().is_none_or(|c| seq > c.seq) {
+        snapshot.cursor = Some(Cursor {
+            epoch: epoch.to_owned(),
+            seq,
+        });
+    }
+    true
 }
 
 fn truncate_utf16(title: &str, max_units: usize) -> Option<String> {
@@ -773,6 +809,59 @@ mod profile_tests {
         assert_eq!(
             serde_json::to_value(after).unwrap()["agentProfileId"],
             "profile-a"
+        );
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod journal_tests {
+    use super::*;
+
+    #[test]
+    fn a_journal_past_the_replay_cap_still_reduces_to_its_session() -> rusqlite::Result<()> {
+        let conn = Connection::open_in_memory()?;
+        conn.execute_batch(
+            "create table chat_journal (session_id text, epoch text, seq integer, ts integer, event_json text);
+             create table chat_sessions_local (session_id text, scope_id text, harness text, harness_session_id text, agent_config_id text, epoch text, status text, title text, queued_count integer, updated_at integer, closed_at integer, closed_by_user integer);
+             insert into chat_sessions_local values ('s','w','claude-acp',null,null,'e','idle',null,0,1,null,0)",
+        )?;
+        let text = "x".repeat(1024 * 1024);
+        let mut events =
+            vec![json!({"type":"session","session":{"harness":"claude-acp","status":"running"}})];
+        for _ in 0..17 {
+            events.push(json!({"type":"item","turnId":"t","item":{"id":"i","kind":"message","startedAtMs":1,"text":text}}));
+        }
+        events.push(json!({"type":"session","session":{"harness":"claude-acp","status":"idle"}}));
+        for (seq, event) in events.iter().enumerate() {
+            conn.execute(
+                "insert into chat_journal values ('s', 'e', ?1, 1, ?2)",
+                params![seq as i64 + 1, event.to_string()],
+            )?;
+        }
+        // A replay over the wire stays bounded.
+        assert!(matches!(
+            read_since(
+                &conn,
+                "s",
+                &Cursor {
+                    epoch: "e".into(),
+                    seq: 0
+                }
+            )?,
+            ReplayResult::Reset
+        ));
+        let snapshot = reduce_journal(&conn, "s", "e")?.expect("a snapshot");
+        assert_eq!(snapshot.session.unwrap()["status"], "idle");
+        assert_eq!(snapshot.items.len(), 1);
+        assert_eq!(snapshot.cursor.unwrap().seq, 19);
+        conn.execute(
+            "insert into chat_journal values ('s', 'e', 20, 1, '{}')",
+            [],
+        )?;
+        assert!(
+            reduce_journal(&conn, "s", "e")?.is_none(),
+            "a broken row is not skipped"
         );
         Ok(())
     }
