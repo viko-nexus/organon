@@ -7,7 +7,7 @@ use rusqlite::Connection;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::chat_db::{self, Cursor, PageResult, ReplayResult, SubagentTree};
+use crate::chat_db::{self, Cursor, PageResult, SubagentTree};
 
 pub type LiveSessions = HashMap<String, Option<String>>;
 
@@ -154,16 +154,8 @@ impl Query {
                 let Some(row) = chat_db::read_session_row(conn, id)? else {
                     return Ok(None);
                 };
-                let snapshot = match chat_db::read_since(
-                    conn,
-                    id,
-                    &Cursor {
-                        epoch: row.epoch.clone(),
-                        seq: 0,
-                    },
-                )? {
-                    ReplayResult::Ok(envelopes) => chat_db::reduce_envelopes(&envelopes),
-                    ReplayResult::Reset => return Ok(None),
+                let Some(snapshot) = chat_db::reduce_journal(conn, id, &row.epoch)? else {
+                    return Ok(None);
                 };
                 // Node may backfill this projection while reading its journal cursor.
                 if row.harness_session_id.is_none() && snapshot.harness_session_id_seen {
@@ -213,18 +205,9 @@ impl Query {
                 } else {
                     SubagentTree::load(conn, id, &row.epoch)?
                 };
-                let ReplayResult::Ok(envelopes) = chat_db::read_since(
-                    conn,
-                    id,
-                    &Cursor {
-                        epoch: row.epoch,
-                        seq: 0,
-                    },
-                )?
-                else {
+                let Some(snapshot) = chat_db::reduce_journal(conn, id, &row.epoch)? else {
                     return Ok(None);
                 };
-                let snapshot = chat_db::reduce_envelopes(&envelopes);
                 match self {
                     Self::Bodies(bodies) => {
                         json!({ "ok": true, "items": chat_db::item_bodies(&snapshot, &tree, &bodies.item_ids, input.nested_subagents) })
