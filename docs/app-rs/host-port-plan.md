@@ -2944,3 +2944,31 @@ first try stopped before replacing the app ("App or daemon restarted"): the inst
 idle daemon while the quitting app's Rust host still ran, and its supervisor started a new one.
 The installer now waits for host-service and the Rust host to end before it stops the daemon.
 
+### 6-4e-2a results
+
+The launch command builder in Rust, 2026-12-19. `terminal_agents/launch.rs` is host-service's
+`buildTerminalAgentLaunch` (`trpc/router/agents/agents.ts`) with the shared model, effort and mode
+catalogs (`agent-models.ts`) and prompt builders (`agent-prompt-launch.ts`). Nothing calls it
+yet; `agents.run` joins it in 6-4e-2b behind its own flag.
+
+- The catalogs are `agent_launch_catalog.json`, written by
+  [app-rs/scripts/agent-launch.ts](../../app-rs/scripts/agent-launch.ts) from the TypeScript
+  original. The same script writes `agent_launch_vectors.json`: what the original's builders and
+  validators return for 323 model and effort choices, every launch mode, 45 commands through
+  shell-quote's `parse`, quoting, and 16 full agent commands. The Rust tests replay them.
+- The CLI bundle workflow runs the script with `--check`, so a catalog change in `app/` that
+  skips the script fails CI instead of Rust refusing a newly added model.
+- `hasShellSyntax` is a port of shell-quote 1.11's chunker and word scanner, as far as whether
+  `parse` returns only strings; its `Bad substitution` error stays an error.
+- `resolve_agent_config` now reads every launch column, and the config's env keeps the object's
+  own key order, so the env prefix reads as the original's (`{ ...account, ...config, ...model }`).
+- An attachment's path is handed out with the metadata stamped as used, as `handOutAttachment`
+  does, without the size limit a chat's inline read has. A media type the original would refuse
+  with an error, and an unreadable metadata file, stay the original's answer.
+- Chat launches (`surface: "chat"`) are not here: they stay with host-service until phase 20.
+
+Tests: the vectors (selections, modes, launch presets, shell syntax, quoting, command text, env
+prefix, commands, resume and fork refusals), a spread's key order, and launches on a migrated
+temporary database: config env and model and instruction args, cleared instructions, an unknown
+agent, a bad model, both resume and fork, a missing and a present attachment, and a fork the
+agent no longer has.

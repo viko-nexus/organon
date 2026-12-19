@@ -4,11 +4,15 @@ on:
   pull_request:
     paths:
       - 'app/**'
+      - 'app-rs/scripts/agent-launch.ts'
+      - 'app-rs/crates/host/src/terminal_agents/agent_launch_*.json'
       - '.github/workflows/cli-bundle.yml'
   push:
     branches: [main]
     paths:
       - 'app/**'
+      - 'app-rs/scripts/agent-launch.ts'
+      - 'app-rs/crates/host/src/terminal_agents/agent_launch_*.json'
       - '.github/workflows/cli-bundle.yml'
 
 permissions:
@@ -34,3 +38,6 @@ jobs:
           bun run --filter=@organon/i18n build
           bun run --cwd apps/desktop bundle:cli
           test "$(apps/desktop/dist/resources/bin/organon --version)" = "$(bun -p 'require("./packages/cli/package.json").version')"
+      # Last: it imports host-service source, which may need what the bundle step builds.
+      - name: Check the Rust host's agent launch catalog is current
+        run: bun run app-rs/scripts/agent-launch.ts --check

@@ -7,11 +7,14 @@
 //! 6-4d-3c adds the agent CLIs' own session stores ([`harness_sessions`]), a subagent's
 //! transcript ([`subagent_transcript`]) and the agents' hook endpoint ([`hook`]).
 //!
+//! 6-4e-2a adds the command an agent launches with ([`launch`]).
+//!
 //! shortcut: `resume`, `getOrCreate` and the account restarts launch agents, and come with
 //! `agents` in 6-4e.
 
 pub mod harness_sessions;
 pub mod hook;
+pub mod launch;
 pub mod persistence;
 pub mod queries;
 pub mod subagent_transcript;
@@ -714,7 +717,9 @@ impl Store {
             let preset = config
                 .as_ref()
                 .map_or(b.agent_id.as_str(), |c| &c.preset_id);
-            let mut env = default_account_env(c, app_home, preset);
+            let mut env: HashMap<String, String> = default_account_env(c, app_home, preset)
+                .into_iter()
+                .collect();
             if let Some(config) = &config {
                 env.extend(config.env.clone());
             }
@@ -899,32 +904,32 @@ impl Store {
 }
 
 /// `resolveDefaultAccountEnv`: the default account's folder for a Claude or Codex launch, none
-/// for another preset. A failed read leaves it out, as an agent then runs on the user's login.
-fn default_account_env(
+/// for another preset, in the order the original's object has them. A failed read leaves it
+/// out, as an agent then runs on the user's login.
+pub(crate) fn default_account_env(
     conn: &Connection,
     app_home: Option<&Path>,
     preset: &str,
-) -> HashMap<String, String> {
+) -> Vec<(String, String)> {
     let keys: &[&str] = match preset {
         "claude" => &["CLAUDE_CONFIG_DIR", "ORGANON_DEFAULT_CLAUDE_CONFIG_DIR"],
         "codex" => &[
+            "ORGANON_AMBIENT_CODEX_HOME",
             "CODEX_HOME",
             "ORGANON_DEFAULT_CODEX_HOME",
-            "ORGANON_AMBIENT_CODEX_HOME",
         ],
-        _ => return HashMap::new(),
+        _ => return Vec::new(),
     };
     let Some(app_home) = app_home else {
-        return HashMap::new();
+        return Vec::new();
     };
     let ambient = crate::default_accounts::Ambient::of_this_host();
-    crate::default_accounts::env(app_home, conn, &ambient)
-        .map(|env| {
-            env.into_iter()
-                .filter(|(k, _)| keys.contains(&k.as_str()))
-                .collect()
-        })
-        .unwrap_or_default()
+    let Ok(mut env) = crate::default_accounts::env(app_home, conn, &ambient) else {
+        return Vec::new();
+    };
+    keys.iter()
+        .filter_map(|k| Some((k.to_string(), env.remove(*k)?)))
+        .collect()
 }
 
 /// `pruneSubagents`: quiet children and ended ones past their retention go, on read.

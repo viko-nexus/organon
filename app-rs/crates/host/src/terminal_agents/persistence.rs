@@ -4,7 +4,6 @@
 
 use super::{Binding, ListFilter};
 use rusqlite::{Connection, OptionalExtension, Row, params, params_from_iter};
-use std::collections::BTreeMap;
 
 /// A detach this close to the terminal's death is the agent's goodbye on `SIGHUP`, not a quit.
 const DEATH_GASP_DETACH_WINDOW_MS: i64 = 30_000;
@@ -460,19 +459,46 @@ pub fn delete(conn: &Connection, terminal: &str) -> rusqlite::Result<()> {
     Ok(())
 }
 
-/// What a terminal agent's `host_agent_configs` row tells the resume reads.
+/// A terminal agent's `host_agent_configs` row (`ResolvedHostAgentConfig`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct AgentConfig {
     pub id: String,
     pub preset_id: String,
     pub label: String,
+    pub command: String,
+    pub args: Vec<String>,
+    /// `argv` or anything else, which launches as `stdin`.
+    pub prompt_transport: String,
+    pub prompt_args: Vec<String>,
     pub resume_args: Vec<String>,
-    /// `parseEnv`: empty when any value is not a string.
-    pub env: BTreeMap<String, String>,
+    pub fork_args: Vec<String>,
+    /// `parseEnv`, in the object's own key order: empty when any value is not a string.
+    pub env: Vec<(String, String)>,
 }
 
-/// `resolveHostAgentConfig`, the parts these reads use: the row by its id, or else the first
-/// by display order with that preset id that is not a custom provider (one with its own key).
+impl AgentConfig {
+    pub fn env_value(&self, key: &str) -> Option<&str> {
+        self.env
+            .iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, v)| v.as_str())
+    }
+}
+
+/// `parseEnv`: a JSON object whose values are all strings, else none.
+fn parse_env(json: &str) -> Vec<(String, String)> {
+    let Ok(serde_json::Value::Object(map)) = serde_json::from_str(json) else {
+        return Vec::new();
+    };
+    let map = crate::js::property_order(map);
+    map.iter()
+        .map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned())))
+        .collect::<Option<Vec<_>>>()
+        .unwrap_or_default()
+}
+
+/// `resolveHostAgentConfig`: the row by its id, or else the first by display order with that
+/// preset id that is not a custom provider (one with its own key).
 pub fn resolve_agent_config(
     conn: &Connection,
     agent: &str,
@@ -485,12 +511,17 @@ pub fn resolve_agent_config(
             id: r.get(0)?,
             preset_id: r.get(1)?,
             label: r.get(2)?,
-            resume_args: argv(r.get(3)?),
-            env: serde_json::from_str(&r.get::<_, String>(4)?).unwrap_or_default(),
+            command: r.get(3)?,
+            args: argv(r.get(4)?),
+            prompt_transport: r.get(5)?,
+            prompt_args: argv(r.get(6)?),
+            resume_args: argv(r.get(7)?),
+            fork_args: argv(r.get(8)?),
+            env: parse_env(&r.get::<_, String>(9)?),
         })
     };
-    const SELECT: &str =
-        "select id, preset_id, label, resume_args_json, env_json from host_agent_configs";
+    const SELECT: &str = "select id, preset_id, label, command, args_json, prompt_transport, \
+        prompt_args_json, resume_args_json, fork_args_json, env_json from host_agent_configs";
     if let Some(config) = conn
         .query_row(
             &format!("{SELECT} where id = ?1 and parent_id is null"),
@@ -507,11 +538,11 @@ pub fn resolve_agent_config(
         ))?
         .query_map([agent], row)?
         .collect::<rusqlite::Result<_>>()?;
+    // `!config.env[PROVIDER_KEY_ENV]`: an empty key is no key.
     Ok(rows.into_iter().find(|config| {
         config
-            .env
-            .get(crate::procedures::provider_keys::KEY_ENV)
-            .is_none_or(String::is_empty)
+            .env_value(crate::procedures::provider_keys::KEY_ENV)
+            .is_none_or(str::is_empty)
     }))
 }
 

@@ -618,7 +618,7 @@ fn session_new(
 }
 
 /// `getClaudeInstructions`: the owner's text, or the default when none was saved.
-fn claude_instructions(host: &rusqlite::Connection) -> Result<String> {
+pub(crate) fn claude_instructions(host: &rusqlite::Connection) -> Result<String> {
     let saved: Option<String> = host
         .query_row(
             "select claude_instructions from host_settings where id = 1",

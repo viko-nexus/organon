@@ -324,6 +324,43 @@ pub(crate) async fn for_agent(root: String, id: String) -> Option<ForAgent> {
     .await
 }
 
+/// An attachment as a terminal agent's prompt names it.
+pub(crate) enum PathHandOut {
+    Found {
+        path: String,
+        name: Option<String>,
+    },
+    /// `resolveAttachmentPath` returned `null`.
+    Missing,
+}
+
+/// `handOutAttachment` for a terminal launch: the file's path and its original name, with the
+/// metadata stamped as used. `None` when the answer is the original's to give, as for a media
+/// type it would refuse with an error.
+pub(crate) fn hand_out_path(root: &str, id: &str) -> Option<PathHandOut> {
+    let metadata = match read_metadata(root, id)? {
+        Stored::Missing | Stored::Found(Value::Null) => return Some(PathHandOut::Missing),
+        Stored::Found(Value::Object(metadata)) => metadata,
+        Stored::Found(_) => return None,
+    };
+    if has_proto_key(&Value::Object(metadata.clone())) {
+        return None;
+    }
+    let ext = extension(metadata.get("mediaType")?.as_str()?)??;
+    let name = match metadata.get("originalFilename") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(name)) => Some(name.clone()),
+        Some(_) => return None,
+    };
+    let path = node_path::join(&[root, id, &format!("{id}.{ext}")]);
+    if std::fs::metadata(&path).is_err() {
+        return Some(PathHandOut::Missing);
+    }
+    let file = node_path::join(&[root, id, "metadata.json"]);
+    replace_file(&file, stamp(metadata, now_ms()).as_bytes())?;
+    Some(PathHandOut::Found { path, name })
+}
+
 // ── read ─────────────────────────────────────────────────────────────
 
 /// `handOutAttachment` and the read after it: the metadata stamped with `lastUsedAt`, then the
