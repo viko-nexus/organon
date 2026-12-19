@@ -1,0 +1,477 @@
+{
+	"trackers": [
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						12,
+						2
+					],
+					"snapshot": {
+						"cols": 40,
+						"rows": 10,
+						"text": "$ ls\nfile1  file2\n$ green text"
+					},
+					"last5": "$ ls\nfile1  file2\n$ green text"
+				}
+			]
+		},
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						0,
+						9
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 10,
+						"text": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30"
+					},
+					"last5": "line 26\nline 27\nline 28\nline 29\nline 30"
+				}
+			]
+		},
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004h\u001b[?2004h\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1002h\u001b[?1006h\u001b[=1;1u",
+					"bracketed": true,
+					"focus": true,
+					"cursor": [
+						6,
+						23
+					],
+					"snapshot": {
+						"cols": 40,
+						"rows": 24,
+						"text": "title bar\n\n\n\n         middle\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nstatus"
+					},
+					"last5": "\n\n\n\nstatus"
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004h\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1002h\u001b[?1006h\u001b[=0;1u",
+					"bracketed": false,
+					"focus": true,
+					"cursor": [
+						0,
+						0
+					],
+					"snapshot": {
+						"cols": 40,
+						"rows": 24,
+						"text": ""
+					},
+					"last5": ""
+				}
+			]
+		},
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						10,
+						0
+					],
+					"snapshot": {
+						"cols": 10,
+						"rows": 5,
+						"text": "0123456789"
+					},
+					"last5": "0123456789"
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						1,
+						1
+					],
+					"snapshot": {
+						"cols": 10,
+						"rows": 5,
+						"text": "0123456789\nX"
+					},
+					"last5": "0123456789\nX"
+				}
+			]
+		},
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						6,
+						2
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 6,
+						"text": "宽字符 ok\nemoji 🙂 end\nmix aé"
+					},
+					"last5": "宽字符 ok\nemoji 🙂 end\nmix aé"
+				}
+			]
+		},
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						4,
+						3
+					],
+					"snapshot": {
+						"cols": 10,
+						"rows": 6,
+						"text": "abcdefghij\nklmnopqrst\nuvwxy\nnext"
+					},
+					"last5": "abcdefghij\nklmnopqrst\nuvwxy\nnext"
+				}
+			]
+		},
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						2,
+						2
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 6,
+						"text": "short\nline two\n$ "
+					},
+					"last5": "short\nline two\n$ "
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						2,
+						2
+					],
+					"snapshot": {
+						"cols": 30,
+						"rows": 8,
+						"text": "short\nline two\n$ "
+					},
+					"last5": "short\nline two\n$ "
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						6,
+						2
+					],
+					"snapshot": {
+						"cols": 30,
+						"rows": 8,
+						"text": "short\nline two\n$ more"
+					},
+					"last5": "short\nline two\n$ more"
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						6,
+						2
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 4,
+						"text": "short\nline two\n$ more"
+					},
+					"last5": "short\nline two\n$ more"
+				}
+			]
+		},
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						8,
+						1
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 5,
+						"text": "old text\nmore old"
+					},
+					"last5": "old text\nmore old"
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						4,
+						1
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 5,
+						"text": "new\nkeep"
+					},
+					"last5": "new\nkeep"
+				}
+			]
+		},
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1h\u001b[?6h\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66h\u001b[?1004l\u001b[?2004l\u001b[?2031l\u001b[4h\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						0,
+						0
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 5,
+						"text": ""
+					},
+					"last5": ""
+				},
+				{
+					"preamble": "\u001b[?1h\u001b[?6h\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66h\u001b[?1004l\u001b[?2004h\u001b[?2031l\u001b[4h\u001b[?1003l\u001b[?1006l\u001b[=4;1u",
+					"bracketed": true,
+					"focus": false,
+					"cursor": [
+						0,
+						0
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 5,
+						"text": ""
+					},
+					"last5": ""
+				},
+				{
+					"preamble": "\u001b[?1h\u001b[?6h\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66h\u001b[?1004h\u001b[?2004h\u001b[?2031l\u001b[4h\u001b[?1003l\u001b[?1006l\u001b[=2;1u",
+					"bracketed": true,
+					"focus": true,
+					"cursor": [
+						0,
+						0
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 5,
+						"text": ""
+					},
+					"last5": ""
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						0,
+						0
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 5,
+						"text": ""
+					},
+					"last5": ""
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						0,
+						0
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 5,
+						"text": ""
+					},
+					"last5": ""
+				}
+			]
+		},
+		{
+			"restored": {
+				"version": 1,
+				"decModes": [
+					7,
+					25,
+					2004
+				],
+				"insert": false,
+				"mouseMode": 1003,
+				"mouseEncoding": 0,
+				"alternate": true,
+				"keyboard": {
+					"flags": 0,
+					"mainFlags": 3,
+					"altFlags": 0,
+					"mainStack": [
+						0
+					],
+					"altStack": []
+				},
+				"parser": {
+					"state": "csi",
+					"sequence": "?10",
+					"utf8Remaining": 0,
+					"utf8Lead": 0
+				},
+				"reclaimer": {
+					"sawMarker": false,
+					"modes": [
+						[
+							"kitty",
+							{
+								"armed": true,
+								"shellOwned": true,
+								"pending": false
+							}
+						],
+						[
+							"mouse",
+							{
+								"armed": true,
+								"shellOwned": true,
+								"pending": false
+							}
+						],
+						[
+							"focus",
+							{
+								"armed": false,
+								"shellOwned": false,
+								"pending": false
+							}
+						]
+					]
+				}
+			},
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004h\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003h\u001b[?1006h\u001b[=0;1u",
+					"bracketed": true,
+					"focus": false,
+					"cursor": [
+						9,
+						0
+					],
+					"snapshot": {
+						"cols": 20,
+						"rows": 5,
+						"text": "06h after"
+					},
+					"last5": "06h after"
+				}
+			]
+		},
+		{
+			"restored": null,
+			"steps": [
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						4,
+						3
+					],
+					"snapshot": {
+						"cols": 10,
+						"rows": 6,
+						"text": "abcdefghij\nklmnopqrst\nuvwxy\nnext"
+					},
+					"last5": "abcdefghij\nklmnopqrst\nuvwxy\nnext"
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						4,
+						1
+					],
+					"snapshot": {
+						"cols": 30,
+						"rows": 6,
+						"text": "abcdefghijklmnopqrstuvwxy\nnext"
+					},
+					"last5": "abcdefghijklmnopqrstuvwxy\nnext"
+				},
+				{
+					"preamble": "\u001b[?1l\u001b[?7h\u001b[?25h\u001b[?45l\u001b[?66l\u001b[?1004l\u001b[?2004l\u001b[?2026l\u001b[?2031l\u001b[4l\u001b[?1003l\u001b[?1006l\u001b[=0;1u",
+					"bracketed": false,
+					"focus": false,
+					"cursor": [
+						4,
+						5
+					],
+					"snapshot": {
+						"cols": 5,
+						"rows": 6,
+						"text": "abcde\nfghij\nklmno\npqrst\nuvwxy\nnext"
+					},
+					"last5": "fghij\nklmno\npqrst\nuvwxy\nnext"
+				}
+			]
+		}
+	],
+	"transcripts": [
+		"line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30",
+		"row 1 frame 1\nrow 2 frame 1\nrow 3 frame 1\nrow 4 frame 1\nrow 5 frame 1\nrow 1 frame 2\nrow 2 frame 2\nrow 3 frame 2\nrow 4 frame 2\nrow 5 frame 2\nrow 1 frame 3\nrow 2 frame 3\nrow 3 frame 3\nrow 4 frame 3\nrow 5 frame 3",
+		"page line 1\npage line 2\npage line 3\npage line 4\npage line 5\npage line 6\npage line 7\npage line 8\npage line 9\npage line 10\npage line 11\npage line 12\npage line 13\npage line 14\npage line 15\npage line 16\npage line 17\npage line 18\npage line 19\npage line 20\npage line 21\npage line 22\npage line 23\npage line 24\npage line 25\npage line 26\npage line 27\npage line 28\npage line 29\npage line 30\npage line 31\npage line 32\npage line 33\npage line 34\npage line 35\npage line 36\npage line 37\npage line 38\npage line 39\npage line 40\npage line 41\npage line 42\npage line 43\npage line 44\npage line 45\npage line 46\npage line 47\npage line 48\npage line 49\npage line 50\npage line 51\npage line 52\npage line 53\npage line 54\npage line 55\npage line 56\npage line 57\npage line 58\npage line 59\npage line 60",
+		"キスト\n宽字符第2行 日本語テ\nキスト\n宽字符第3行 日本語テ\nキスト\n宽字符第4行 日本語テ\nキスト\n宽字符第6行 日本語テ\nキスト\n宽字符第7行 日本語テ\nキスト\n宽字符第8行 日本語テ\nキスト\n宽字符第10行 日本語\nテキスト\n宽字符第11行 日本語\nテキスト\n宽字符第12行 日本語\nテキスト\n宽字符第14行 日本語\nテキスト\n宽字符第15行 日本語\nテキスト\n宽字符第16行 日本語\nテキスト\n宽字符第18行 日本語\nテキスト\n宽字符第19行 日本語\nテキスト\n宽字符第20行 日本語\nテキスト",
+		"$ echo hi\nhi\nred\n$"
+	],
+	"bounds": [
+		"short",
+		"[earlier output omitted]\n four",
+		"qrstuvwxyz",
+		""
+	],
+	"sessionTranscripts": [
+		"$ ls\nfile\n\n\nend x",
+		"[earlier output omitted]\nrow 196\nrow 197\nrow 198\nrow 199",
+		null
+	]
+}

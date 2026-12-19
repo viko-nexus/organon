@@ -40,8 +40,8 @@ pub fn dimension(value: Option<&Value>, min: u16, fallback: u16) -> u16 {
     }
 }
 
-/// The screen mirror (`@xterm/headless` in host-service), ported in 6-4d-2b-2. Until then nothing
-/// is mirrored: no mode preamble, no focus or paste modes, the cursor at the top left.
+/// The screen mirror (`@xterm/headless` in host-service; [`super::mirror::VtMirror`] here). The
+/// defaults mirror nothing: no mode preamble, no focus or paste modes, the cursor at the top left.
 pub trait Mirror: Send {
     fn feed(&mut self, _bytes: &[u8]) {}
     fn resize(&mut self, _cols: u16, _rows: u16) {}
@@ -58,6 +58,10 @@ pub trait Mirror: Send {
     /// Column and row, from zero.
     fn cursor(&self) -> (u16, u16) {
         (0, 0)
+    }
+    /// The buffer as text, its last `max_lines` lines when given.
+    fn text(&mut self, _max_lines: Option<usize>) -> String {
+        String::new()
     }
 }
 
@@ -667,6 +671,22 @@ impl Session {
     pub fn size(&self) -> (u16, u16) {
         let state = self.lock();
         (state.cols, state.rows)
+    }
+
+    /// `snapshotSession`: the mirrored screen and recent scrollback as text.
+    pub fn snapshot(&self, max_lines: Option<usize>) -> super::mirror::Snapshot {
+        let mut state = self.lock();
+        let text = state.mirror.text(max_lines);
+        super::mirror::Snapshot {
+            cols: state.cols,
+            rows: state.rows,
+            text,
+        }
+    }
+
+    /// The catch-up ring: the newest output this session kept (`readRetainedFrom` at its start).
+    pub fn retained(&self) -> Vec<u8> {
+        self.lock().retained.iter().flatten().copied().collect()
     }
 
     pub fn bracketed_paste(&self) -> bool {

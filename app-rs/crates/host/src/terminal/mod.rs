@@ -1,12 +1,15 @@
-//! Terminals in the Rust host (phase 13, 6-4d-2a and 2b-1): the sessions this host keeps over
+//! Terminals in the Rust host (phase 13, 6-4d-2a and 2b): the sessions this host keeps over
 //! the pty daemon's, create, adopt and dispose taken one at a time per terminal, the `/terminal`
-//! routes and WebSocket ([`routes`]), the reaper, the launch environment ([`launch`]), and shell
-//! readiness with the initial command ([`shell`]). A port of host-service's `terminal/terminal.ts`
-//! without the screen mirror (6-4d-2b-2) and without agents and ports (6-4d-3), which reach it
-//! through [`Hooks`]. Nothing starts it yet; the switch is 6-4d-4.
+//! routes and WebSocket ([`routes`]), the reaper, the launch environment ([`launch`]), shell
+//! readiness with the initial command ([`shell`]), and the screen mirror with its snapshot and
+//! transcript ([`mirror`], [`modes`]). A port of host-service's `terminal/terminal.ts` without
+//! agents and ports (6-4d-3), which reach it through [`Hooks`]. Nothing starts it yet; the switch
+//! is 6-4d-4.
 
 pub mod launch;
 pub mod lifecycle;
+pub mod mirror;
+pub mod modes;
 pub mod reaper;
 pub mod routes;
 pub mod session;
@@ -137,9 +140,18 @@ pub trait Hooks: Send + Sync + 'static {
     fn launch_dir(&self) -> PathBuf {
         std::env::temp_dir()
     }
-    /// The screen mirror (6-4d-2b-2).
-    fn mirror(&self, _cols: u16, _rows: u16) -> Box<dyn Mirror> {
-        Box::new(NoMirror)
+    /// The screen mirror.
+    fn mirror(&self, cols: u16, rows: u16) -> Box<dyn Mirror> {
+        Box::new(mirror::VtMirror::new(cols, rows))
+    }
+    /// The agent's own conversation for a terminal it still runs in (`terminalHarnessSession`
+    /// and `readHarnessTranscriptOffLoop`, 6-4d-3), at most `budget` characters.
+    fn harness_transcript(
+        &self,
+        _terminal: &str,
+        _budget: usize,
+    ) -> BoxFuture<'static, Option<String>> {
+        Box::pin(async { None })
     }
     /// The port scanner (6-4d-3).
     fn watch_ports(&self, _terminal: &str, _workspace: &str, _pid: i64) {}
@@ -197,6 +209,17 @@ impl CreateOptions {
             restored_notice: false,
         }
     }
+}
+
+/// `TerminalTranscript`.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Transcript {
+    pub text: String,
+    /// `harness`, `stream`, or `screen` when nothing was retained.
+    pub source: &'static str,
+    /// Raw retained bytes considered.
+    pub stream_bytes: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -598,6 +621,64 @@ impl Terminals {
         }
         let _ = session.write(data.as_bytes());
         Ok(())
+    }
+
+    /// `snapshotSession`: the mirrored screen of a terminal, adopting it when needed.
+    pub async fn snapshot(
+        self: &Arc<Self>,
+        terminal: &str,
+        workspace: &str,
+        max_lines: Option<usize>,
+    ) -> Result<mirror::Snapshot, TerminalError> {
+        Ok(self
+            .get_or_adopt(terminal, workspace)
+            .await?
+            .snapshot(max_lines))
+    }
+
+    /// `transcriptSession`: recent output as text for another agent. The agent's own store
+    /// first while it still runs in the terminal, then the retained stream replayed, then the
+    /// screen.
+    pub async fn transcript(
+        self: &Arc<Self>,
+        terminal: &str,
+        workspace: &str,
+        max_chars: Option<usize>,
+    ) -> Result<Transcript, TerminalError> {
+        let session = self.get_or_adopt(terminal, workspace).await?;
+        let budget = max_chars.unwrap_or(mirror::HANDOFF_MAX_CHARS);
+        if let Some(text) = self.hooks.harness_transcript(terminal, budget).await {
+            return Ok(Transcript {
+                text: mirror::bound_transcript(&text, budget),
+                source: "harness",
+                stream_bytes: 0,
+            });
+        }
+        let raw = session.retained();
+        let screen = session.snapshot(None);
+        if !raw.is_empty() {
+            let stream = String::from_utf8_lossy(&raw).into_owned();
+            let (cols, rows) = (screen.cols, screen.rows);
+            // Replaying a long stream is CPU work; it stays off the async threads.
+            let rebuilt = tokio::task::spawn_blocking(move || {
+                mirror::reconstruct_transcript(&stream, cols, rows)
+            })
+            .await
+            .unwrap_or_default();
+            let text = mirror::bound_transcript(&rebuilt, budget);
+            if !text.trim().is_empty() {
+                return Ok(Transcript {
+                    text,
+                    source: "stream",
+                    stream_bytes: raw.len(),
+                });
+            }
+        }
+        Ok(Transcript {
+            text: mirror::bounded_session_transcript(&screen.text, budget).unwrap_or_default(),
+            source: "screen",
+            stream_bytes: raw.len(),
+        })
     }
 
     /// Text and an Enter half a second later, taking turns with other sends to the terminal.

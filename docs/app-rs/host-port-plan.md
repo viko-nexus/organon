@@ -2505,3 +2505,49 @@ come out after newer output (both now go out under the readiness lock), an echo 
 before its listener was set (it is now set before the write), and the sweep of stale launch
 files was never called (it now runs before the first staging). Also fixed: a command starting
 with a non-ASCII character was never read as a heredoc prompt launch.
+
+### 6-4d-2b-2 results
+
+Done on 2026-12-19, not switched on. The emulator is the [`vt100`](https://crates.io/crates/vt100)
+crate (MIT), chosen by the owner to try first (D-111); `alacritty_terminal` (Apache-2.0) is the
+fallback if its differences matter. In `app-rs/crates/host/src/terminal/`:
+
+- `modes.rs`: the pty daemon's `TerminalModes` and its control sequence scanner: DEC private
+  modes, insert, mouse mode and encoding, the alternate screen, the kitty keyboard stacks, a
+  sequence split across chunks, and `restore` from a daemon snapshot. The leaked input mode
+  reclaimer is not ported: host-service only uses it when the daemon has no mode snapshot.
+- `mirror.rs`: `VtMirror` (the `createModeTracker` that every session now gets by default): the
+  preamble, focus and bracketed paste, the cursor, and the buffer as text with its scrollback of
+  1000; `reconstruct_transcript` (`reconstructTerminalTranscript`: replay, viewport samples,
+  overlap stitching, repaint cuts); `bound_transcript` and `bounded_session_transcript` from
+  `session-handoff.ts`.
+- `Terminals::snapshot` and `Terminals::transcript` (`snapshotSession` and `transcriptSession`):
+  the agent's own transcript first through a new `Hooks::harness_transcript` (none until 6-4d-3),
+  then the retained stream replayed, then the screen.
+
+Known differences from xterm, kept on purpose:
+
+- A resize does not reflow: widening keeps wrapped rows apart, and narrowing cuts them. The
+  recording keeps one such case to show what xterm does, and the test skips it. Only the screen
+  snapshot is affected: a transcript replays the retained stream at the current size, as
+  host-service does.
+- Lengths count characters where host-service counts UTF-16 units, so an emoji is one, not two.
+- `vt100` drops a C1 control sent as UTF-8 (`U+009B` for CSI), which xterm obeys. The mirror
+  rewrites them to their `ESC` forms first, including one split across chunks.
+
+Tests: 32 without a daemon, all pass, and the real daemon test. A second recording
+(`tests/terminal/record_mirror.ts`, run with Bun on host-service's tracker, the daemon's
+`TerminalModes`, the transcript and the bounds) covers ten trackers over chunk feeds and resizes
+(a shell with colours, scrollback past the screen, an alternate screen TUI, a pending wrap, wide
+CJK and emoji, line wrap, a resize, erase, every mode family, and a restore from a daemon
+snapshot), five transcripts (scrolling, repainted frames, a pager, CJK, colours), four bounds and
+three screen transcripts; the Rust test matches all of them. The real daemon test now reads a
+snapshot and a stream transcript before and after a host restart; it passed three runs in a row
+with no daemon left behind. Not tested: real TUIs (vim, htop, Claude Code) against the mirror,
+which 6-4d-4's E2E covers.
+
+One review round ([PR #399](https://github.com/viko-nexus/organon/pull/399)) found that a client
+asking for a 65535 x 65535 terminal would make `vt100` allocate every cell and take the host down;
+the mirror now keeps at most 1000 x 1000. The transcript's history is now cut in batches instead
+of after every sample. Kept: snapshots page the scrollback under the session lock, which is a
+few milliseconds at most, where host-service blocks its one thread for the same work.

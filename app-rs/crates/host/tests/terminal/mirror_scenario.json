@@ -1,0 +1,223 @@
+{
+ "trackers": [
+  {
+   "name": "shell",
+   "cols": 40,
+   "rows": 10,
+   "steps": [
+    {
+     "feed": "$ ls\r\nfile1  file2\r\n$ \u001b[32mgreen\u001b[0m text"
+    }
+   ]
+  },
+  {
+   "name": "scrollback",
+   "cols": 20,
+   "rows": 10,
+   "steps": [
+    {
+     "feed": "line 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25\r\nline 26\r\nline 27\r\nline 28\r\nline 29\r\nline 30\r\n"
+    }
+   ]
+  },
+  {
+   "name": "tui",
+   "cols": 40,
+   "rows": 24,
+   "steps": [
+    {
+     "feed": "\u001b[?1049h\u001b[?2004h\u001b[?1004h\u001b[?1002h\u001b[?1006h\u001b[>1u\u001b[2J\u001b[Htitle bar\u001b[5;10Hmiddle\u001b[24;1Hstatus"
+    },
+    {
+     "feed": "\u001b[?1049l\u001b[?2004l\u001b[<u"
+    }
+   ]
+  },
+  {
+   "name": "pending-wrap",
+   "cols": 10,
+   "rows": 5,
+   "steps": [
+    {
+     "feed": "0123456789"
+    },
+    {
+     "feed": "X"
+    }
+   ]
+  },
+  {
+   "name": "wide",
+   "cols": 20,
+   "rows": 6,
+   "steps": [
+    {
+     "feed": "宽字符 ok\r\nemoji 🙂 end\r\nmix aé"
+    }
+   ]
+  },
+  {
+   "name": "wrap",
+   "cols": 10,
+   "rows": 6,
+   "steps": [
+    {
+     "feed": "abcdefghijklmnopqrstuvwxy\r\nnext"
+    }
+   ]
+  },
+  {
+   "name": "resize",
+   "cols": 20,
+   "rows": 6,
+   "steps": [
+    {
+     "feed": "short\r\nline two\r\n$ "
+    },
+    {
+     "resize": [
+      30,
+      8
+     ]
+    },
+    {
+     "feed": "more"
+    },
+    {
+     "resize": [
+      20,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "erase",
+   "cols": 20,
+   "rows": 5,
+   "steps": [
+    {
+     "feed": "old text\r\nmore old"
+    },
+    {
+     "feed": "\u001b[2J\u001b[Hnew\u001b[2;1Hkeep this\u001b[2;5H\u001b[K"
+    }
+   ]
+  },
+  {
+   "name": "modes",
+   "cols": 20,
+   "rows": 5,
+   "steps": [
+    {
+     "feed": "\u001b[4h\u001b[?6h\u001b[?2026h\u001b[?1h\u001b=\u001b[?20"
+    },
+    {
+     "feed": "04h\u001b[=5;2u\u001b[=1;3u"
+    },
+    {
+     "feed": "?1004h\u001b[>2u\u001b[>4u\u001b[<u"
+    },
+    {
+     "feed": "\u001b[!p"
+    },
+    {
+     "feed": "\u001b[?1000h\u001bc"
+    }
+   ]
+  },
+  {
+   "name": "restore",
+   "cols": 20,
+   "rows": 5,
+   "restoreFrom": "\u001b[?2004h\u001b[>3u\u001b[?1049h\u001b[?1003h\u001b[?10",
+   "steps": [
+    {
+     "feed": "06h after"
+    }
+   ]
+  },
+  {
+   "name": "reflow",
+   "divergent": "vt100 does not reflow on resize: widening keeps the wrapped rows, narrowing cuts them",
+   "cols": 10,
+   "rows": 6,
+   "steps": [
+    {
+     "feed": "abcdefghijklmnopqrstuvwxy\r\nnext"
+    },
+    {
+     "resize": [
+      30,
+      6
+     ]
+    },
+    {
+     "resize": [
+      5,
+      6
+     ]
+    }
+   ]
+  }
+ ],
+ "transcripts": [
+  {
+   "cols": 20,
+   "rows": 10,
+   "stream": "line 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25\r\nline 26\r\nline 27\r\nline 28\r\nline 29\r\nline 30\r\n"
+  },
+  {
+   "cols": 30,
+   "rows": 6,
+   "stream": "\u001b[H\u001b[2J\u001b[1;1Hrow 1 frame 1\u001b[2;1Hrow 2 frame 1\u001b[3;1Hrow 3 frame 1\u001b[4;1Hrow 4 frame 1\u001b[5;1Hrow 5 frame 1\u001b[H\u001b[2J\u001b[1;1Hrow 1 frame 2\u001b[2;1Hrow 2 frame 2\u001b[3;1Hrow 3 frame 2\u001b[4;1Hrow 4 frame 2\u001b[5;1Hrow 5 frame 2\u001b[H\u001b[2J\u001b[1;1Hrow 1 frame 3\u001b[2;1Hrow 2 frame 3\u001b[3;1Hrow 3 frame 3\u001b[4;1Hrow 4 frame 3\u001b[5;1Hrow 5 frame 3"
+  },
+  {
+   "cols": 30,
+   "rows": 10,
+   "stream": "page line 1\r\npage line 2\r\npage line 3\r\npage line 4\r\npage line 5\r\npage line 6\r\npage line 7\r\npage line 8\r\npage line 9\r\npage line 10\r\npage line 11\r\npage line 12\r\npage line 13\r\npage line 14\r\npage line 15\r\npage line 16\r\npage line 17\r\npage line 18\r\npage line 19\r\npage line 20\r\npage line 21\r\npage line 22\r\npage line 23\r\npage line 24\r\npage line 25\r\npage line 26\r\npage line 27\r\npage line 28\r\npage line 29\r\npage line 30\r\npage line 31\r\npage line 32\r\npage line 33\r\npage line 34\r\npage line 35\r\npage line 36\r\npage line 37\r\npage line 38\r\npage line 39\r\npage line 40\r\npage line 41\r\npage line 42\r\npage line 43\r\npage line 44\r\npage line 45\r\npage line 46\r\npage line 47\r\npage line 48\r\npage line 49\r\npage line 50\r\npage line 51\r\npage line 52\r\npage line 53\r\npage line 54\r\npage line 55\r\npage line 56\r\npage line 57\r\npage line 58\r\npage line 59\r\npage line 60\r\n"
+  },
+  {
+   "cols": 20,
+   "rows": 8,
+   "stream": "宽字符第1行 日本語テキスト\r\n宽字符第2行 日本語テキスト\r\n宽字符第3行 日本語テキスト\r\n宽字符第4行 日本語テキスト\r\n宽字符第5行 日本語テキスト\r\n宽字符第6行 日本語テキスト\r\n宽字符第7行 日本語テキスト\r\n宽字符第8行 日本語テキスト\r\n宽字符第9行 日本語テキスト\r\n宽字符第10行 日本語テキスト\r\n宽字符第11行 日本語テキスト\r\n宽字符第12行 日本語テキスト\r\n宽字符第13行 日本語テキスト\r\n宽字符第14行 日本語テキスト\r\n宽字符第15行 日本語テキスト\r\n宽字符第16行 日本語テキスト\r\n宽字符第17行 日本語テキスト\r\n宽字符第18行 日本語テキスト\r\n宽字符第19行 日本語テキスト\r\n宽字符第20行 日本語テキスト\r\n"
+  },
+  {
+   "cols": 40,
+   "rows": 10,
+   "stream": "$ echo hi\r\nhi\r\n\u001b[31mred\u001b[0m\r\n$ "
+  }
+ ],
+ "bounds": [
+  {
+   "text": "short",
+   "max": 100
+  },
+  {
+   "text": "line one\nline two\nline three\nline four",
+   "max": 30
+  },
+  {
+   "text": "abcdefghijklmnopqrstuvwxyz",
+   "max": 10
+  },
+  {
+   "text": "one\ntwo",
+   "max": 0
+  }
+ ],
+ "sessionTranscripts": [
+  {
+   "raw": "$ ls\u001b[0m\r\nfile  \r\n\n\n\n\n\nend\u001b]0;t\u0007 \u001bPq\u001b\\x",
+   "max": 1000
+  },
+  {
+   "raw": "row 0\r\nrow 1\r\nrow 2\r\nrow 3\r\nrow 4\r\nrow 5\r\nrow 6\r\nrow 7\r\nrow 8\r\nrow 9\r\nrow 10\r\nrow 11\r\nrow 12\r\nrow 13\r\nrow 14\r\nrow 15\r\nrow 16\r\nrow 17\r\nrow 18\r\nrow 19\r\nrow 20\r\nrow 21\r\nrow 22\r\nrow 23\r\nrow 24\r\nrow 25\r\nrow 26\r\nrow 27\r\nrow 28\r\nrow 29\r\nrow 30\r\nrow 31\r\nrow 32\r\nrow 33\r\nrow 34\r\nrow 35\r\nrow 36\r\nrow 37\r\nrow 38\r\nrow 39\r\nrow 40\r\nrow 41\r\nrow 42\r\nrow 43\r\nrow 44\r\nrow 45\r\nrow 46\r\nrow 47\r\nrow 48\r\nrow 49\r\nrow 50\r\nrow 51\r\nrow 52\r\nrow 53\r\nrow 54\r\nrow 55\r\nrow 56\r\nrow 57\r\nrow 58\r\nrow 59\r\nrow 60\r\nrow 61\r\nrow 62\r\nrow 63\r\nrow 64\r\nrow 65\r\nrow 66\r\nrow 67\r\nrow 68\r\nrow 69\r\nrow 70\r\nrow 71\r\nrow 72\r\nrow 73\r\nrow 74\r\nrow 75\r\nrow 76\r\nrow 77\r\nrow 78\r\nrow 79\r\nrow 80\r\nrow 81\r\nrow 82\r\nrow 83\r\nrow 84\r\nrow 85\r\nrow 86\r\nrow 87\r\nrow 88\r\nrow 89\r\nrow 90\r\nrow 91\r\nrow 92\r\nrow 93\r\nrow 94\r\nrow 95\r\nrow 96\r\nrow 97\r\nrow 98\r\nrow 99\r\nrow 100\r\nrow 101\r\nrow 102\r\nrow 103\r\nrow 104\r\nrow 105\r\nrow 106\r\nrow 107\r\nrow 108\r\nrow 109\r\nrow 110\r\nrow 111\r\nrow 112\r\nrow 113\r\nrow 114\r\nrow 115\r\nrow 116\r\nrow 117\r\nrow 118\r\nrow 119\r\nrow 120\r\nrow 121\r\nrow 122\r\nrow 123\r\nrow 124\r\nrow 125\r\nrow 126\r\nrow 127\r\nrow 128\r\nrow 129\r\nrow 130\r\nrow 131\r\nrow 132\r\nrow 133\r\nrow 134\r\nrow 135\r\nrow 136\r\nrow 137\r\nrow 138\r\nrow 139\r\nrow 140\r\nrow 141\r\nrow 142\r\nrow 143\r\nrow 144\r\nrow 145\r\nrow 146\r\nrow 147\r\nrow 148\r\nrow 149\r\nrow 150\r\nrow 151\r\nrow 152\r\nrow 153\r\nrow 154\r\nrow 155\r\nrow 156\r\nrow 157\r\nrow 158\r\nrow 159\r\nrow 160\r\nrow 161\r\nrow 162\r\nrow 163\r\nrow 164\r\nrow 165\r\nrow 166\r\nrow 167\r\nrow 168\r\nrow 169\r\nrow 170\r\nrow 171\r\nrow 172\r\nrow 173\r\nrow 174\r\nrow 175\r\nrow 176\r\nrow 177\r\nrow 178\r\nrow 179\r\nrow 180\r\nrow 181\r\nrow 182\r\nrow 183\r\nrow 184\r\nrow 185\r\nrow 186\r\nrow 187\r\nrow 188\r\nrow 189\r\nrow 190\r\nrow 191\r\nrow 192\r\nrow 193\r\nrow 194\r\nrow 195\r\nrow 196\r\nrow 197\r\nrow 198\r\nrow 199\r\n",
+   "max": 60
+  },
+  {
+   "raw": "\u001b[2J\u001b[H   ",
+   "max": 100
+  }
+ ]
+}
