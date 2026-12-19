@@ -3027,6 +3027,10 @@ front door as the CLI calls it, with a test agent config (preset `claude`, comma
 - `surface: "chat"` went to the original, which started a chat; it stopped at "Authentication
   required" (the test home had no login).
 
+Installed 2026-12-19 23:01 (PR 416 build, merge `f1eb7e24`) and verified by the installer:
+signature, bundle hashes, local API, chat read, and `ORGANON_NEXT_TERMINALS=1`,
+`ORGANON_NEXT_PANES=1` and `ORGANON_NEXT_AGENTS_RUN=1` on host-service. Not exercised in the
+installed app: a real Claude or Codex launch through Rust.
 ### 6-4e-2c results
 
 `terminalAgents.resume`, `getOrCreate`, `accountRestartCandidates` and `restartAccountSessions`

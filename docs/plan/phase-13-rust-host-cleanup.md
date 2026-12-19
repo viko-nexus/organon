@@ -276,11 +276,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           checked against vectors the TypeScript original writes. Done 2026-12-19
           ([#414](https://github.com/viko-nexus/organon/pull/414)); nothing calls it yet, so
           there is nothing to switch on ([results](../app-rs/host-port-plan.md#6-4e-2a-results)).
-        - [ ] 6-4e-2b: `agents.run` for terminal agents behind `ORGANON_NEXT_AGENTS_RUN=1`; chat
+        - [x] 6-4e-2b: `agents.run` for terminal agents behind `ORGANON_NEXT_AGENTS_RUN=1`; chat
           launches stay the original's until phase 20. Rust part done 2026-12-19
           ([#415](https://github.com/viko-nexus/organon/pull/415)) ([results](../app-rs/host-port-plan.md#6-4e-2b-results)). Switched on with the terminals
           (`ORGANON_NEXT_AGENTS_RUN=1`, same off file) and passed the dev-app E2E on
-          2026-12-19; the build and install are open.
+          2026-12-19 ([#416](https://github.com/viko-nexus/organon/pull/416)). Installed
+          2026-12-19 23:01 and verified (all three flags on host-service).
         - [ ] 6-4e-2c: `resume`, `getOrCreate` and the account restarts behind
           `ORGANON_NEXT_AGENT_RESUME=1`. Rust part done 2026-12-19
           ([results](../app-rs/host-port-plan.md#6-4e-2c-results)); the switch, dev-app E2E,
