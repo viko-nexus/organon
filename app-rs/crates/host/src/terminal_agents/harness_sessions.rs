@@ -459,6 +459,10 @@ pub fn read_turns_from_tail(
     max_chars: usize,
     parse: fn(&str) -> Vec<String>,
 ) -> Option<String> {
+    // Only a regular file: a FIFO at the path would block the open.
+    if !is_file(path) {
+        return None;
+    }
     let file = File::open(path).ok()?;
     let size = file.metadata().ok()?.len();
     let mut batches: Vec<String> = Vec::new();
@@ -473,19 +477,18 @@ pub fn read_turns_from_tail(
             break;
         }
         chunk.extend_from_slice(&partial);
-        let complete = if start > 0 {
-            match chunk.iter().position(|&b| b == b'\n') {
-                Some(at) => {
-                    partial = chunk[..at].to_vec();
-                    &chunk[at + 1..]
-                }
-                None => {
-                    partial = chunk.clone();
-                    &[][..]
-                }
+        let first_break = chunk.iter().position(|&b| b == b'\n');
+        let complete = match (start > 0, first_break) {
+            (false, _) => &chunk[..],
+            (true, Some(at)) => {
+                partial = chunk[..at].to_vec();
+                &chunk[at + 1..]
             }
-        } else {
-            &chunk[..]
+            // A line longer than the read: all of it waits for the next one.
+            (true, None) => {
+                partial = std::mem::take(&mut chunk);
+                &[][..]
+            }
         };
         let older = parse(&String::from_utf8_lossy(complete)).join("\n\n");
         if !older.is_empty() {

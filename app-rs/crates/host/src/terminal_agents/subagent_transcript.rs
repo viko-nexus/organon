@@ -3,6 +3,7 @@
 //! `subagents/agent-<id>.jsonl` records and Codex's child rollout items, folded into one list.
 
 use std::fs::File;
+use std::io::Read;
 use std::os::unix::fs::FileExt;
 
 use serde::Serialize;
@@ -37,6 +38,7 @@ pub struct Transcript {
 /// The pane wants the recent story: a large file is read from this far before its end.
 const MAX_READ_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_ENTRY_CHARS: usize = 4000;
+const MAX_META_BYTES: u64 = 1024 * 1024;
 
 /// `clip`. shortcut: counts code points where host-service counts UTF-16 units, so text with
 /// many emoji keeps a little more.
@@ -114,7 +116,8 @@ pub fn summarize_tool_input(input: Option<&Value>) -> String {
 /// `readTranscriptTail`: at most the last 2 MiB, the partial first line of a cut read dropped.
 /// None when the file does not exist yet.
 pub fn read_tail(path: &str) -> Option<(String, u64, f64)> {
-    let meta = std::fs::metadata(path).ok()?;
+    let meta = std::fs::metadata(path).ok().filter(|m| m.is_file())?;
+    // A FIFO or device under home would block the open; only a regular file is read.
     let file = File::open(path).ok()?;
     let size = meta.len();
     let start = size.saturating_sub(MAX_READ_BYTES);
@@ -356,6 +359,13 @@ pub fn claude_description(path: &str) -> Option<String> {
         Some(stem) => format!("{stem}.meta.json"),
         None => path.to_owned(),
     };
-    let value: Value = serde_json::from_str(&std::fs::read_to_string(meta).ok()?).ok()?;
+    let mut text = String::new();
+    // The sidecar is a few bytes; a huge file at that name is not one.
+    File::open(meta)
+        .ok()?
+        .take(MAX_META_BYTES)
+        .read_to_string(&mut text)
+        .ok()?;
+    let value: Value = serde_json::from_str(&text).ok()?;
     value.get("description")?.as_str().map(str::to_owned)
 }

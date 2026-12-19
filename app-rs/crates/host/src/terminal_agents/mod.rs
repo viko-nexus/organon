@@ -680,7 +680,8 @@ impl Store {
 
     /// `terminalHarnessSession`: where the terminal's bound session lives, and when it ended.
     /// The agent is the binding's, not its config's preset: a custom agent that wraps `claude`
-    /// has preset "custom", but Claude wrote the session. `app_home` holds the default account.
+    /// has preset "custom", but Claude wrote the session. `app_home` holds the default account;
+    /// the host always passes its own, and without one only the agent config's env is used.
     pub fn harness_session(
         &self,
         terminal: &str,

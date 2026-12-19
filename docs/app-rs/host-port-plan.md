@@ -2674,3 +2674,11 @@ and compressed rollouts, OpenCode's and Pi's stores, the widening tail with a li
 first read, a terminal's session under its agent's own account, a subagent's transcript and
 description, and the hook's ignore rules, account capture, transcript path and end.
 
+One review round ([PR #402](https://github.com/viko-nexus/organon/pull/402)) found and fixed: a
+timestamp with non-ASCII digits panicked `parse_iso` (the regex now takes `[0-9]` only); a FIFO at
+a recorded or found path would block the open (only regular files are read); the `.meta.json`
+sidecar is read up to 1 MiB; a line longer than a tail read is moved, not copied; and the
+attribution token's secret, if `/dev/urandom` cannot be read, was all zeros and forgeable, so no
+token is given then. Kept as host-service has it: a subagent's transcript path is any `.jsonl`
+under home that the unauthenticated hook names, shown only in that subagent's pane.
+

@@ -45,7 +45,7 @@ pub fn iso_string(ms: i64) -> String {
 pub fn parse_iso(value: &str) -> Option<i64> {
     static ISO: LazyLock<regex::Regex> = LazyLock::new(|| {
         regex::Regex::new(
-            r"^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-]\d{2}:\d{2})?)?$",
+            r"^([0-9]{4})-([0-9]{2})-([0-9]{2})(?:T([0-9]{2}):([0-9]{2})(?::([0-9]{2})(?:\.([0-9]+))?)?(Z|[+-][0-9]{2}:[0-9]{2})?)?$",
         )
         .expect("valid")
     });
@@ -358,6 +358,8 @@ mod tests {
             ("2001-02-29", None),
             ("2026-09-10T00:26:49", None),
             ("yesterday", None),
+            ("2026-09-10T00:26:49.\u{661}\u{662}\u{663}Z", None),
+            ("2026-09-10T00:26:49+0\u{661}:00", None),
         ] {
             assert_eq!(parse_iso(value), ms, "{value}");
         }
