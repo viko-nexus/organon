@@ -3091,3 +3091,8 @@ through the front door, with the 6-4e-2b test agent config (resume args `--resum
   second resume resolves the preset's first config (the built-in Claude) rather than the test
   agent. That relaunch ran the real `claude` in the test home, which had no login; it was
   killed at once and sent no prompt.
+
+Installed 2026-12-20 00:41 (PR 419 build, merge `f2be78f4`) and verified by the installer:
+signature, bundle hashes, local API, chat read, and `ORGANON_NEXT_TERMINALS=1`,
+`ORGANON_NEXT_PANES=1`, `ORGANON_NEXT_AGENTS_RUN=1` and `ORGANON_NEXT_AGENT_RESUME=1` on
+host-service. Not exercised in the installed app: a real resume or account restart.

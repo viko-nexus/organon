@@ -269,7 +269,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         (`ORGANON_NEXT_PANES=1`, same off file) and passed the dev-app E2E on 2026-12-19
         ([PR #412](https://github.com/viko-nexus/organon/pull/412)). Installed 2026-12-19 20:34
         and verified (both flags on host-service, the pty daemon started by the Rust host).
-      - [ ] 6-4e-2: `agents.create` and the rest of `terminalAgents` (`resume`, `getOrCreate`,
+      - [x] 6-4e-2: `agents.create` and the rest of `terminalAgents` (`resume`, `getOrCreate`,
         the account restarts). Split in three on 2026-12-19:
         - [x] 6-4e-2a: the launch command builder (model, effort and mode catalogs, prompt as
           argv or heredoc, resume and fork args, account env, attachments, Claude instructions),
@@ -282,12 +282,13 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           (`ORGANON_NEXT_AGENTS_RUN=1`, same off file) and passed the dev-app E2E on
           2026-12-19 ([#416](https://github.com/viko-nexus/organon/pull/416)). Installed
           2026-12-19 23:01 and verified (all three flags on host-service).
-        - [ ] 6-4e-2c: `resume`, `getOrCreate` and the account restarts behind
+        - [x] 6-4e-2c: `resume`, `getOrCreate` and the account restarts behind
           `ORGANON_NEXT_AGENT_RESUME=1`. Rust part done 2026-12-19
           ([#418](https://github.com/viko-nexus/organon/pull/418))
           ([results](../app-rs/host-port-plan.md#6-4e-2c-results)). Switched on with the
-          terminals (same off file) and passed the dev-app E2E on 2026-12-19; the build and
-          install are open.
+          terminals (same off file) and passed the dev-app E2E on 2026-12-19
+          ([#419](https://github.com/viko-nexus/organon/pull/419)). Installed 2026-12-20 00:41
+          and verified (all four flags on host-service).
       - [ ] 6-4e-3: workspace destroy and `project.remove`, proved on scratch copies only (D-59).
       - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents); may split again.
       - [ ] 6-4e-5: the event bus, last, since every part above sends events through it.
