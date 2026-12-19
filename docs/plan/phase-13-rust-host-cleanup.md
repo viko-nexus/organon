@@ -255,6 +255,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             ([results](../app-rs/host-port-plan.md#6-4d-4c-results)). It found that every
             terminal attach through the front door failed with 500; fixed in the same PR.
           - [ ] Signed candidate, install with the gates, installed-app check.
+            First install 2026-12-19 failed the terminal check (daemon script inside `app.asar`)
+            and rolled back; fix in [PR #408](https://github.com/viko-nexus/organon/pull/408).
     - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
 
 ## Risks
