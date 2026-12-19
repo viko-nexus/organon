@@ -270,7 +270,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         ([PR #412](https://github.com/viko-nexus/organon/pull/412)). Installed 2026-12-19 20:34
         and verified (both flags on host-service, the pty daemon started by the Rust host).
       - [ ] 6-4e-2: `agents.create` and the rest of `terminalAgents` (`resume`, `getOrCreate`,
-        the account restarts).
+        the account restarts). Split in three on 2026-12-19:
+        - [x] 6-4e-2a: the launch command builder (model, effort and mode catalogs, prompt as
+          argv or heredoc, resume and fork args, account env, attachments, Claude instructions),
+          checked against vectors the TypeScript original writes. Done 2026-12-19
+          ([#414](https://github.com/viko-nexus/organon/pull/414)); nothing calls it yet, so
+          there is nothing to switch on ([results](../app-rs/host-port-plan.md#6-4e-2a-results)).
+        - [ ] 6-4e-2b: `agents.run` for terminal agents behind `ORGANON_NEXT_AGENTS_RUN=1`; chat
+          launches stay the original's until phase 20.
+        - [ ] 6-4e-2c: `resume`, `getOrCreate` and the account restarts behind
+          `ORGANON_NEXT_AGENT_RESUME=1`.
       - [ ] 6-4e-3: workspace destroy and `project.remove`, proved on scratch copies only (D-59).
       - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents); may split again.
       - [ ] 6-4e-5: the event bus, last, since every part above sends events through it.
