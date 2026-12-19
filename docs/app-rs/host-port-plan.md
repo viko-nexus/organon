@@ -2757,3 +2757,25 @@ Rust's `persistence::load` reads), so a restarted host-service needs no copy fro
 sends the copy twice (with the lifecycle, for the order, and from the change stream), one indexed
 read each; the account capture keeps its 10 s bound, so a stuck host-service cannot hold a hook
 (host-service's own path has none; the capture reads local profile files).
+
+### 6-4d-4b-2a results
+
+Done on 2026-12-19, not switched on. 6-4d-4b-2 is split in two: the API host-service's callers
+use (this part), and the callers switched to it under the flag (6-4d-4b-2b).
+
+- `terminal_api.rs` answers `POST /next/terminals/{action}` with the host secret (401 without,
+  503 when the layer does not run, 404 for an unknown action, 400 for input the function would not
+  take). The actions and what they answer: `create` (`{terminalId, status}` or the
+  `TerminalSessionError` host-service's `createTerminalSessionInternal` returns), `dispose`,
+  `disposeAndWait`, `disposeWorkspace`, `list`, `alive` (`isAgentTerminalAlive`), `sendAgent`
+  (`sendAgentMessage`, with the caller's `expectedAgent`), `recordEvent` (with `chatSessionId`,
+  the copy of a chat host-service runs), `updateChat`, `endChat`, `markDisposed`, `markExited`,
+  `findActive`, `portsUpsert`, `portsUnregister`, `portsHint`, `portsChat` and `invalidateLabels`.
+- `Binding` and `Subagent` read JSON as well, for `expectedAgent`.
+- host-service: `terminal/rust-terminals.ts`, one method per action; a failure an action returns
+  as a value stays a value, one from an action that returns nothing throws.
+
+Tests: the API without a daemon (an agent's event and `findActive`, a chat's copy and its end, a
+send to an agent another launch replaced, `markDisposed`, `list`, a failed `create`, refused
+input, an unknown action); the front door's auth and status codes; the client's paths, secret and
+failures.

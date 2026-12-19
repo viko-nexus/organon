@@ -40,8 +40,8 @@ const SUBAGENT_ENDED_RETENTION_MS: i64 = 60 * 60_000;
 const MAX_SUBAGENTS_PER_TERMINAL: usize = 64;
 
 /// `TerminalSubagent`.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub struct Subagent {
     pub id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -55,8 +55,8 @@ pub struct Subagent {
 }
 
 /// `TerminalAgentBinding`.
-#[derive(Clone, Debug, Default, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub struct Binding {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub launch_id: Option<String>,

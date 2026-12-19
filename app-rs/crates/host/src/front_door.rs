@@ -233,6 +233,7 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
     Router::new()
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
+        .route("/next/terminals/{action}", post(terminals_route))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/chat-v3/trpc/{*paths}", any(chat_trpc))
         .route("/trpc/{*paths}", any(trpc_route))
@@ -305,6 +306,7 @@ pub fn router_with_chats(
     Router::new()
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
+        .route("/next/terminals/{action}", post(terminals_route))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
@@ -889,6 +891,37 @@ async fn pull_requests_route(
         _ => return StatusCode::BAD_REQUEST.into_response(),
     }
     axum::Json(json!({ "ok": true })).into_response()
+}
+
+/// `/next/terminals/{action}`: the terminal layer for the original's own callers (6-4d-4b-2).
+async fn terminals_route(
+    State(door): State<Arc<FrontDoor>>,
+    Path(action): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    if !door.authenticated(&headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let Some(layer) = door.terminals.get().cloned() else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let Ok(input) = serde_json::from_slice::<Value>(&body) else {
+        return (
+            StatusCode::BAD_REQUEST,
+            axum::Json(json!({ "error": "Invalid body" })),
+        )
+            .into_response();
+    };
+    match crate::terminal_api::handle(&layer, &action, input).await {
+        None => StatusCode::NOT_FOUND.into_response(),
+        Some(Err(crate::terminal_api::BadInput(error))) => (
+            StatusCode::BAD_REQUEST,
+            axum::Json(json!({ "error": error })),
+        )
+            .into_response(),
+        Some(Ok(answer)) => axum::Json(answer).into_response(),
+    }
 }
 
 /// `/terminal/*` with `wsAuth`: the layer's routes once it runs, else the original's.

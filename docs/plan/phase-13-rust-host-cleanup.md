@@ -233,10 +233,17 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             writes), `terminalLifecycle` and `portChanged`; the hook's account capture calls
             `/front-door/session-account`. Done 2026-12-19, not switched on
             ([results](../app-rs/host-port-plan.md#6-4d-4b-1-results)).
-          - [ ] 6-4d-4b-2: with the flag host-service starts no supervisor, reaper, scanner or
-            store, and its callers (workspace setup, teardown, cleanup, project deletion,
-            `agents.create`, panes, page watch, the chat bridge and `terminal.send` to a chat)
-            reach Rust over a local API.
+          - [ ] 6-4d-4b-2: host-service's callers reach Rust, in two PRs.
+            - [x] 6-4d-4b-2a: `POST /next/terminals/{action}` on the Rust host for those
+              callers, each action answering what host-service's function of that name returns,
+              and its host-service client (`rust-terminals.ts`, not wired yet). Done 2026-12-19,
+              not switched on ([results](../app-rs/host-port-plan.md#6-4d-4b-2a-results)).
+            - [ ] 6-4d-4b-2b: with the flag host-service starts no supervisor, reaper, scanner
+              or store, and its callers (workspace setup, teardown, cleanup, project deletion,
+              `agents.create`, the resume paths, panes, page watch, the chat bridge) use the
+              client. Teardown needs the terminal's output and exit, which the API does not give
+              yet; the synchronous reads (`listTerminalSessions`, `getChatOrTerminalAgent`) turn
+              async.
         - [ ] 6-4d-4c: the desktop sets the flag and `ORGANON_PTY_DAEMON_SCRIPT_PATH`; the E2E
           on the dev app with long-running terminals, then the built candidate before install.
     - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
