@@ -205,7 +205,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [x] 6-4d-2b-2: the screen mirror (modes, preamble, cursor, snapshot, transcript), with a
           recording against host-service's `@xterm/headless`. Done 2026-12-19 with `vt100`
           (D-111), not switched on ([results](../app-rs/host-port-plan.md#6-4d-2b-2-results)).
-      - [ ] 6-4d-3: the agent store, `notifications.hook` and the port scanner.
+      - [ ] 6-4d-3: the agent store, `notifications.hook` and the port scanner. Split in three on
+        2026-12-19, since together they are about 6,400 lines of host-service and 310 tests:
+        - [x] 6-4d-3a: the port scanner, its labels and `ports.kill`. Done 2026-12-19, not
+          switched on ([results](../app-rs/host-port-plan.md#6-4d-3a-results)).
+        - [ ] 6-4d-3b: the agent store and `terminal_agent_bindings`, the `terminalAgents`
+          router, and the daemon-loss sweep.
+        - [ ] 6-4d-3c: the agent CLIs' session readers and the harness transcript, the subagent
+          rules, and `notifications.hook`.
       - [ ] 6-4d-4: the switch, with the E2E on long-running terminals, checked on the built
         candidate before it is installed.
     - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.

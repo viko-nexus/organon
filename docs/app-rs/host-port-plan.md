@@ -2551,3 +2551,50 @@ asking for a 65535 x 65535 terminal would make `vt100` allocate every cell and t
 the mirror now keeps at most 1000 x 1000. The transcript's history is now cut in batches instead
 of after every sample. Kept: snapshots page the scrollback under the session lock, which is a
 few milliseconds at most, where host-service blocks its one thread for the same work.
+
+### 6-4d-3a results
+
+Done on 2026-12-19, not switched on. 6-4d-3 was split in three: 3a the port scanner, 3b the agent
+store and its router, 3c the agent CLIs' session readers and `notifications.hook`. This part is
+in `app-rs/crates/host/src/ports/`:
+
+- `system.rs`: the process table (`ps -A -o ppid=,pid=`, as `pidtree` reads it), the trees of the
+  sessions, `lsof` for the listening sockets, the terminal id in a process's environment
+  (`ps -E` with the observed command cut off first), the tolerant exec (a non-zero exit keeps its
+  output, a signal or the 5 s timeout does not), and the tree kill that escalates to `SIGKILL`
+  after 2 s. A `System` trait stands between them and the scanner, for the tests.
+- `mod.rs`: `Ports`, the `PortManager`: sessions and their generation (results only land on the
+  registration they read), the ticker every 2.5 s, the idle cadence, the hint scan 500 ms after
+  a server's startup line, one scan at a time with one follow-up that keeps a forced scan's
+  bypass, the detached servers found through their environment, dedupe per port with the
+  loopback address first, `port:add` and `port:remove` on a broadcast channel, `killPort` with
+  every check it makes before it signals, `getAll` with labels, and the chats' terminals.
+- `labels.rs`: `ports.json` parsed with host-service's messages, and the label cache that a
+  change of the file's mtime or size refreshes.
+
+Not ported, on purpose: the Linux `/proc` and Windows readers (Organon runs on this Mac only),
+`ports.subscribe` and `/fwd`. The routes and the terminal hooks are joined at 6-4d-4, with the
+inputs of `ports.getAll` and `ports.kill`. Two small differences: ports found in the same
+millisecond list in any order, and names compare by code point, not by locale.
+
+Found on the way: macOS hides the environment of a platform binary (`/bin/sh`, `sleep`) from
+`ps -E`, as it does for host-service, so a detached server is found when it is a program such as
+Node, not a system tool. And `ps -p` prints nothing at all when one pid is over 99999.
+
+Tests: 21 in `ports`, all pass three runs in a row. Against a fake system they cover the `lsof`
+and `ps -E` parsers, the trees, the detached resolver (orphans, nearest ancestor, unregistered
+ids, unreadable ancestors, tree pids never read), `ports.json` and its cache, the ticker, the
+idle cadence and the hints, a coalesced follow-up, a session replaced during a table or an
+environment read, a failed read keeping the last ports, and every refusal of `killPort`. One test
+uses the real system: this process's own listener through `lsof`, a Node child's environment
+(with `TEST_NODE`), and a tree kill of a shell and its child.
+
+One review round ([PR #400](https://github.com/viko-nexus/organon/pull/400)) found and fixed
+four places where this host's threads or maps differ from host-service's one loop: a pid in two
+terminals' trees went to whichever came first in a hash map (now the older terminal, as Node's
+`Map` keeps insertion order); a stale hint task could clear a newer one's handle; a scan that
+started during a stop could miss it; and events go out on a bounded channel, so a receiver more
+than 1024 behind loses some (documented; the 6-4d-4 consumer resends a snapshot). One deliberate
+difference was added: `ports.kill` refuses when the listener's tree holds another terminal's
+shell, which host-service would end with it.
+

@@ -28,6 +28,7 @@ pub mod migrate;
 mod native_chat;
 pub use native_chat::{NativeAgent, Translator};
 pub mod node_path;
+pub mod ports;
 pub mod procedures;
 pub mod project_config;
 pub mod pty_daemon;
