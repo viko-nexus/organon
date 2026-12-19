@@ -2884,7 +2884,8 @@ followed by a new version (the install gate requires no open Organon terminal).
 Installed check, 2026-12-19 (install-407): the installer's terminal check failed. The Rust host
 looked for `pty-daemon.js` with a plain file check, but in the packaged app the script sits inside
 `app.asar`, which only Electron reads; the dev app runs from unpacked `dist/main`, so the E2E did
-not show it. Terminals had no daemon until the installer rolled back. Fixed in
+not show it. Terminals had no daemon; the installer's rollback was deferred because a chat was
+active, so the PR 407 build stayed installed until the fix. Fixed in
 [PR #408](https://github.com/viko-nexus/organon/pull/408): a script inside an existing `.asar`
 archive counts, as Node's check under Electron already did.
 
