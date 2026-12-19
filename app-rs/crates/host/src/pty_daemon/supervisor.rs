@@ -487,7 +487,7 @@ impl Supervisor {
                     "reason":"adoption conceded but the socket is still accepting"}),
             );
         }
-        if !self.opts.script.exists() {
+        if !script_exists(&self.opts.script) {
             bail!(
                 "[pty-daemon:{}] script not found at {} — has the daemon binary been bundled?",
                 self.org(),
@@ -971,4 +971,33 @@ async fn wait_for_socket(socket: &Path, timeout: Duration) -> bool {
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
     false
+}
+
+/// The daemon runs under Electron as Node, which reads files inside `app.asar`; the
+/// archive is one file to the OS, so a script in it counts when the archive exists.
+fn script_exists(script: &std::path::Path) -> bool {
+    script.exists()
+        || script
+            .ancestors()
+            .skip(1)
+            .any(|dir| dir.extension().is_some_and(|e| e == "asar") && dir.is_file())
+}
+
+#[cfg(test)]
+mod script_exists_tests {
+    #[test]
+    fn a_script_inside_an_asar_archive_counts() {
+        let dir = tempfile::tempdir().unwrap();
+        let archive = dir.path().join("app.asar");
+        assert!(!super::script_exists(
+            &archive.join("dist/main/pty-daemon.js")
+        ));
+        std::fs::write(&archive, b"x").unwrap();
+        assert!(super::script_exists(
+            &archive.join("dist/main/pty-daemon.js")
+        ));
+        assert!(!super::script_exists(
+            &dir.path().join("dist/main/pty-daemon.js")
+        ));
+    }
 }
