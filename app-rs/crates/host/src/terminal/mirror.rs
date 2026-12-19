@@ -26,8 +26,13 @@ const HARD_CHUNK_CAP: usize = 64 * 1024;
 pub const HANDOFF_MAX_CHARS: usize = 36_000;
 pub const TRUNCATION_NOTICE: &str = "[earlier output omitted]";
 
+/// The largest grid the mirror keeps: `vt100` allocates every cell up front, so a client asking
+/// for 65535 x 65535 would take the host down.
+// shortcut: wider or taller terminals mirror only this much; raise it if a real one is cut.
+const MAX_MIRROR: u16 = 1000;
+
 fn size(n: u16) -> NonZeroU16 {
-    NonZeroU16::new(n).unwrap_or(NonZeroU16::MIN)
+    NonZeroU16::new(n.min(MAX_MIRROR)).unwrap_or(NonZeroU16::MIN)
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -158,7 +163,7 @@ impl Mirror for VtMirror {
 
     fn resize(&mut self, cols: u16, rows: u16) {
         let (r, c) = self.parser.screen().size();
-        if (c.get(), r.get()) != (cols, rows) {
+        if (c, r) != (size(cols), size(rows)) {
             self.parser.set_size(size(rows), size(cols));
         }
     }
@@ -211,7 +216,8 @@ fn append_without_overlap(history: &mut Vec<String>, rows: Vec<String>, limit: u
 const REPAINT_MARKERS: [&str; 5] = ["\x1b[H", "\x1b[2J", "\x1b[3J", "\x1b[1;1H", "\x1b[?1049h"];
 
 /// `splitForSampling`: chunks that never scroll more than half a screen past a sample, and
-/// that end at a repaint.
+/// that end at a repaint. As in host-service, `MAX_SAMPLES` only widens the size cap: a stream
+/// of bare newlines still cuts every half screen.
 fn split_for_sampling(stream: &[char], cols: u16, rows: u16) -> Vec<String> {
     let lines_per_chunk = usize::from(rows / 2).max(1);
     let width_safe = (usize::from(cols) * usize::from(rows) / 4).max(256);
@@ -264,9 +270,13 @@ pub fn reconstruct_transcript(stream: &str, cols: u16, rows: u16) -> String {
     for chunk in split_for_sampling(&chars, cols, rows) {
         parser.process(&C1::default().rewrite(chunk.as_bytes()));
         append_without_overlap(&mut history, viewport(parser.screen()), usize::from(rows));
-        if history.len() > MAX_HISTORY_ROWS {
+        // Cut in batches: stitching only reads the last screen, so the result is the same.
+        if history.len() > 2 * MAX_HISTORY_ROWS {
             history.drain(..history.len() - MAX_HISTORY_ROWS);
         }
+    }
+    if history.len() > MAX_HISTORY_ROWS {
+        history.drain(..history.len() - MAX_HISTORY_ROWS);
     }
     history.join("\n")
 }
@@ -345,6 +355,18 @@ pub fn bounded_session_transcript(raw: &str, max: usize) -> Option<String> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_huge_terminal_is_mirrored_at_a_bounded_size() {
+        let mut mirror = VtMirror::new(u16::MAX, u16::MAX);
+        assert_eq!(mirror.parser.screen().size().1.get(), MAX_MIRROR);
+        mirror.resize(u16::MAX, 10);
+        assert_eq!(mirror.parser.screen().size().0.get(), 10);
+        let rows: String = (0..30_000).map(|i| format!("{i}\n")).collect();
+        let text = reconstruct_transcript(&rows.replace('\n', "\r\n"), 20, 10);
+        assert_eq!(text.lines().count(), MAX_HISTORY_ROWS);
+        assert!(text.ends_with("29999"));
+    }
 
     #[test]
     fn a_c1_control_split_across_chunks_is_still_read() {

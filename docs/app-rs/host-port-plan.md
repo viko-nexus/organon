@@ -2535,7 +2535,7 @@ Known differences from xterm, kept on purpose:
 - `vt100` drops a C1 control sent as UTF-8 (`U+009B` for CSI), which xterm obeys. The mirror
   rewrites them to their `ESC` forms first, including one split across chunks.
 
-Tests: 31 without a daemon, all pass, and the real daemon test. A second recording
+Tests: 32 without a daemon, all pass, and the real daemon test. A second recording
 (`tests/terminal/record_mirror.ts`, run with Bun on host-service's tracker, the daemon's
 `TerminalModes`, the transcript and the bounds) covers ten trackers over chunk feeds and resizes
 (a shell with colours, scrollback past the screen, an alternate screen TUI, a pending wrap, wide
@@ -2545,3 +2545,9 @@ three screen transcripts; the Rust test matches all of them. The real daemon tes
 snapshot and a stream transcript before and after a host restart; it passed three runs in a row
 with no daemon left behind. Not tested: real TUIs (vim, htop, Claude Code) against the mirror,
 which 6-4d-4's E2E covers.
+
+One review round ([PR #399](https://github.com/viko-nexus/organon/pull/399)) found that a client
+asking for a 65535 x 65535 terminal would make `vt100` allocate every cell and take the host down;
+the mirror now keeps at most 1000 x 1000. The transcript's history is now cut in batches instead
+of after every sample. Kept: snapshots page the scrollback under the session lock, which is a
+few milliseconds at most, where host-service blocks its one thread for the same work.
