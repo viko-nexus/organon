@@ -232,6 +232,24 @@ pub fn subagent_harness(agent: Option<&str>) -> &'static dyn SubagentHarness {
     }
 }
 
+/// `matchesAgentBinding`: `current` is still the agent `expected` names.
+pub fn matches_agent_binding(current: Option<&Binding>, expected: &Binding) -> bool {
+    current.is_some_and(|c| {
+        c.ended_at.is_none()
+            && c.terminal_id == expected.terminal_id
+            && c.workspace_id == expected.workspace_id
+            && c.agent_id == expected.agent_id
+            && match &expected.launch_id {
+                Some(launch) => c.launch_id.as_ref() == Some(launch),
+                None => c.started_at == expected.started_at,
+            }
+            && expected
+                .agent_session_id
+                .as_ref()
+                .is_none_or(|s| c.agent_session_id.as_ref() == Some(s))
+    })
+}
+
 /// `isTrustedTranscriptPath`: absolute, `.jsonl`, under the home folder once normalized.
 pub fn is_trusted_transcript_path(path: &str, home: &str) -> bool {
     let normalized = crate::node_path::normalize(path);

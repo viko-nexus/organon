@@ -42,6 +42,7 @@ pub(crate) mod settings;
 mod skill_learning;
 mod skill_library;
 mod tag_folders;
+pub(crate) mod terminals;
 mod workspace;
 mod workspace_creation;
 mod workspace_update;
@@ -318,6 +319,20 @@ pub fn is_mutation(path: &str) -> bool {
         path,
         "accountPools.set"
             | "pullRequests.refreshByWorkspaces"
+            | "terminal.createSession"
+            | "terminal.launchSession"
+            | "terminal.writeInput"
+            | "terminal.send"
+            | "terminal.rename"
+            | "terminal.killSession"
+            | "terminal.disposeWorkspaceSessions"
+            | "terminal.disposeWorktreeSessions"
+            | "terminal.daemon.restart"
+            | "terminal.daemon.update"
+            | "terminalAgents.seedResumeCandidate"
+            | "terminalAgents.clearWorkspaceStatuses"
+            | "notifications.hook"
+            | "ports.kill"
             | "agentProfiles.create"
             | "sessions.resume"
             | "providers.saveKey"
@@ -1055,6 +1070,68 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(issues::get_content(ctx, call)),
         }),
+        _ if path.starts_with("terminal.")
+            || path.starts_with("terminalAgents.")
+            || path.starts_with("ports.")
+            || path == "notifications.hook" =>
+        {
+            terminals::layer(ctx)?;
+            let run: fn(Ctx, Call, Caller) -> BoxFuture<'static, Answer> = match path {
+                "terminal.createSession" => {
+                    |ctx, call, _| Box::pin(terminals::create_session(ctx, call, false))
+                }
+                "terminal.launchSession" => {
+                    |ctx, call, _| Box::pin(terminals::create_session(ctx, call, true))
+                }
+                "terminal.list" => |ctx, call, _| Box::pin(terminals::list(ctx, call)),
+                "terminal.hasRunningProcess" => {
+                    |ctx, call, _| Box::pin(terminals::has_running_process(ctx, call))
+                }
+                "terminal.writeInput" => |ctx, call, _| Box::pin(terminals::write_input(ctx, call)),
+                "terminal.send" => |ctx, call, _| Box::pin(terminals::send(ctx, call)),
+                "terminal.snapshot" => |ctx, call, _| Box::pin(terminals::snapshot(ctx, call)),
+                "terminal.transcript" => |ctx, call, _| Box::pin(terminals::transcript(ctx, call)),
+                "terminal.rename" => |ctx, call, _| Box::pin(terminals::rename(ctx, call)),
+                "terminal.killSession" => {
+                    |ctx, call, _| Box::pin(terminals::kill_session(ctx, call))
+                }
+                "terminal.disposeWorkspaceSessions" => {
+                    |ctx, call, _| Box::pin(terminals::dispose_workspace_sessions(ctx, call))
+                }
+                "terminal.disposeWorktreeSessions" => {
+                    |ctx, call, _| Box::pin(terminals::dispose_worktree_sessions(ctx, call))
+                }
+                "terminal.daemon.getUpdateStatus"
+                | "terminal.daemon.getHealth"
+                | "terminal.daemon.listSessions"
+                | "terminal.daemon.restart"
+                | "terminal.daemon.update" => |ctx, call, _| Box::pin(terminals::daemon(ctx, call)),
+                "terminalAgents.list"
+                | "terminalAgents.listByWorkspace"
+                | "terminalAgents.subagentTranscript"
+                | "terminalAgents.findActive"
+                | "terminalAgents.resumeCandidate"
+                | "terminalAgents.transcript"
+                | "terminalAgents.get"
+                | "terminalAgents.resumedSuccessor"
+                | "terminalAgents.seedResumeCandidate"
+                | "terminalAgents.clearWorkspaceStatuses" => {
+                    |ctx, call, _| Box::pin(terminals::agents(ctx, call))
+                }
+                "notifications.hook" => {
+                    |ctx, call, _| Box::pin(terminals::notification_hook(ctx, call))
+                }
+                "ports.getAll" => |ctx, call, _| Box::pin(terminals::ports_get_all(ctx, call)),
+                "ports.kill" => |ctx, call, _| Box::pin(terminals::ports_kill(ctx, call)),
+                // `resume`, `getOrCreate` and the account restarts start an agent (6-4e).
+                _ => return None,
+            };
+            Some(Procedure {
+                protected: path != "notifications.hook",
+                timeout_ms: None,
+                run,
+            })
+        }
         "pullRequests.getByWorkspaces" if pull_request_runtime(ctx).is_some() => Some(Procedure {
             protected: true,
             timeout_ms: None,

@@ -219,9 +219,22 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `notifications.hook`. Done 2026-12-19, not switched on
           ([results](../app-rs/host-port-plan.md#6-4d-3c-results)).
       - [ ] 6-4d-4: the switch, with the E2E on long-running terminals, checked on the built
-        candidate before it is installed. It also brings what a recorded hook sets off: the
-        session's account (`captureSessionAccount`, with the Usage profile discovery), the
-        event bus broadcasts, workspace activity and naming, and the linked task's nudge.
+        candidate before it is installed. Split in three on 2026-12-19: host-service calls the
+        terminal layer from about 40 files, so its side needs a step of its own:
+        - [x] 6-4d-4a: the layer joined in Rust behind `ORGANON_NEXT_TERMINALS=1`, which nothing
+          sets yet: the supervisor, sessions, reaper, port scanner and agent store started
+          together, `/terminal/*` behind `wsAuth`, and the `terminal`, `terminalAgents` reads,
+          `notifications.hook` and `ports` procedures. Done 2026-12-19, not switched on
+          ([results](../app-rs/host-port-plan.md#6-4d-4a-results)).
+        - [ ] 6-4d-4b: host-service's side: with the flag it starts no supervisor, reaper,
+          scanner or store, and its callers (workspace setup, teardown, cleanup, project
+          deletion, `agents.create`, panes, page watch, the chat bridge and `terminal.send` to a
+          chat) reach Rust over the local API. The bridge gains `terminal:lifecycle`,
+          `agent:lifecycle`, `agent:bindings-changed` and `port:changed`, and the hook's effects
+          arrive: the session's account (`captureSessionAccount`, with the Usage profile
+          discovery), workspace activity and naming, and the linked task's nudge.
+        - [ ] 6-4d-4c: the desktop sets the flag and `ORGANON_PTY_DAEMON_SCRIPT_PATH`; the E2E
+          on the dev app with long-running terminals, then the built candidate before install.
     - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
 
 ## Risks

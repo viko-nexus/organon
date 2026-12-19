@@ -38,6 +38,24 @@ use std::time::Duration;
 
 const FOLLOW_UP_ENTER_DELAY: Duration = Duration::from_millis(500);
 
+/// `sanitizePromptForPty` (agent-prompt-launch.ts): CSI and terminated OSC sequences and other
+/// controls out, line ends as `\n`, tabs as four spaces.
+pub fn sanitize_prompt_for_pty(prompt: &str) -> String {
+    use regex::Regex;
+    use std::sync::LazyLock;
+    static CSI: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?:\x1b\[|\x{9b})[0-?]*[ -/]*[@-~]").expect("valid"));
+    static OSC: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?:\x1b\]|\x{9d})[^\x07\x1b\x{9c}\n]*(?:\x07|\x1b\\|\x{9c})").expect("valid")
+    });
+    static CONTROLS: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x{9f}]").expect("valid"));
+    let text = prompt.replace("\r\n", "\n").replace('\r', "\n");
+    let text = CSI.replace_all(&text, "");
+    let text = OSC.replace_all(&text, "");
+    CONTROLS.replace_all(&text, "").replace('\t', "    ")
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ErrorKind {
@@ -687,6 +705,62 @@ impl Terminals {
         }
         let _ = session.write(b"\r");
         Ok(())
+    }
+
+    /// `writeSessionMessage` for an agent: the prompt cleaned of controls, always bracketed, and
+    /// written only while `is_current` (the binding it was meant for still runs there).
+    pub async fn write_agent_message(
+        self: &Arc<Self>,
+        terminal: &str,
+        workspace: &str,
+        text: &str,
+        submit: bool,
+        is_current: impl Fn() -> bool,
+    ) -> Result<(), TerminalError> {
+        let session = self.get_or_adopt(terminal, workspace).await?;
+        let exited = || fail(ErrorKind::SessionExited, "Terminal session has exited");
+        let stale = |staged: bool| TerminalError {
+            input_staged: staged,
+            ..fail(
+                ErrorKind::SessionNotActive,
+                "Terminal input target is no longer current",
+            )
+        };
+        if session.exited() {
+            return Err(exited());
+        }
+        let _turn = session.writes.lock().await;
+        if !is_current() {
+            return Err(stale(false));
+        }
+        if session.exited() {
+            return Err(exited());
+        }
+        let failed = |error: anyhow::Error| TerminalError {
+            input_staged: true,
+            ..fail(ErrorKind::SessionNotActive, error.to_string())
+        };
+        let framed = format!("\x1b[200~{}\x1b[201~", sanitize_prompt_for_pty(text));
+        if !submit {
+            return session.write(framed.as_bytes()).map_err(failed);
+        }
+        if !text.is_empty() {
+            session.write(framed.as_bytes()).map_err(failed)?;
+            tokio::time::sleep(FOLLOW_UP_ENTER_DELAY).await;
+            if session.exited() {
+                return Err(TerminalError {
+                    input_staged: true,
+                    ..exited()
+                });
+            }
+        }
+        if !is_current() {
+            return Err(stale(!text.is_empty()));
+        }
+        session.write(b"\r").map_err(|error| TerminalError {
+            input_staged: !text.is_empty(),
+            ..failed(error)
+        })
     }
 
     /// The name is the row's; a session in memory is caught up so its clients see it at once.

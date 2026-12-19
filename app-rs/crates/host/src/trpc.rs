@@ -214,6 +214,7 @@ pub fn procedure_error(code: &str, message: &str, path: &str) -> (Value, BTreeMa
         "NOT_FOUND" => (-32004, 404),
         "CONFLICT" => (-32009, 409),
         "PRECONDITION_FAILED" => (-32012, 412),
+        "SERVICE_UNAVAILABLE" => (-32603, 503),
         _ => (-32603, 500),
     };
     const UNDEFINED: [&str; 5] = [
