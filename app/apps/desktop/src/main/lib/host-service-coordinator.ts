@@ -990,6 +990,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		// manifest of a host-service that runs alone.
 		delete childEnv.HOST_SERVICE_PUBLIC_ENDPOINT;
 		delete childEnv.ORGANON_NEXT_TERMINALS;
+		delete childEnv.ORGANON_NEXT_PANES;
 		if (frontDoor) {
 			childEnv.HOST_SERVICE_PUBLIC_ENDPOINT = `http://127.0.0.1:${port}`;
 		}
