@@ -11,15 +11,135 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use futures_util::future::BoxFuture;
 
-use crate::ports::{Ports, system::Os};
+use crate::bridge::{Bridge, Message};
+use crate::ports::{PortEvent, Ports, system::Os};
 use crate::procedures::Ctx;
 use crate::pty_daemon::manifest::Namespace;
 use crate::pty_daemon::supervisor::{Options, Supervisor};
 use crate::terminal::launch::HostLaunch;
 use crate::terminal::reaper::Reaper;
 use crate::terminal::shell::Evidence;
-use crate::terminal::{DaemonSocket, Hooks, Launch, LaunchRequest, Terminals};
+use crate::terminal::{DaemonSocket, ExitEvent, Hooks, Launch, LaunchRequest, Terminals};
+use crate::terminal_agents::hook::{Effects, Lifecycle};
 use crate::terminal_agents::{Store, sweep};
+
+/// The messages to the original's bridge, sent one batch after another in the order they were
+/// queued: a binding's copy must arrive before the lifecycle event that readers act on.
+const LIFECYCLE_TIMEOUT: Duration = Duration::from_secs(10);
+
+#[derive(Clone)]
+pub struct Notifier {
+    queue: Option<tokio::sync::mpsc::UnboundedSender<Vec<Message>>>,
+    store: Arc<Store>,
+}
+
+impl Notifier {
+    fn new(bridge: Option<Bridge>, store: Arc<Store>) -> Self {
+        let queue = bridge.map(|bridge| {
+            let (queue, mut batches) = tokio::sync::mpsc::unbounded_channel::<Vec<Message>>();
+            tokio::spawn(async move {
+                while let Some(batch) = batches.recv().await {
+                    // A lifecycle event goes once: a second try after a slow answer would
+                    // chime and touch the workspace twice.
+                    let once = batch
+                        .iter()
+                        .any(|m| matches!(m, Message::AgentLifecycle { .. }));
+                    let sent = if once {
+                        bridge.publish_once(&batch, LIFECYCLE_TIMEOUT).await
+                    } else {
+                        bridge.publish(&batch).await
+                    };
+                    if let Err(error) = sent {
+                        eprintln!("[terminal-layer] the bridge did not take an event: {error:#}");
+                    }
+                }
+            });
+            queue
+        });
+        Self { queue, store }
+    }
+
+    fn send(&self, batch: Vec<Message>) {
+        if let Some(queue) = &self.queue {
+            let _ = queue.send(batch);
+        }
+    }
+
+    /// The workspace's bindings as the store holds them now.
+    fn bindings(&self, workspace: &str) -> Option<Message> {
+        let bindings = match self.store.terminal_bindings(workspace) {
+            Ok(bindings) => bindings,
+            Err(error) => {
+                eprintln!("[terminal-layer] bindings of {workspace}: {error:#}");
+                return None;
+            }
+        };
+        Some(Message::AgentBindings {
+            workspace_id: workspace.to_owned(),
+            bindings: bindings
+                .iter()
+                .filter_map(|b| serde_json::to_value(b).ok())
+                .collect(),
+        })
+    }
+
+    /// `broadcastAgentBindingsChanged`, after the copy.
+    pub fn bindings_changed(&self, workspace: &str, at: i64) {
+        let mut batch: Vec<Message> = self.bindings(workspace).into_iter().collect();
+        batch.push(Message::AgentBindingsChanged {
+            workspace_id: workspace.to_owned(),
+            occurred_at: at,
+        });
+        self.send(batch);
+    }
+}
+
+/// What a recorded hook sets off, in the original until its parts move.
+struct LayerEffects {
+    notifier: Notifier,
+    bridge: Option<Bridge>,
+}
+
+impl Effects for LayerEffects {
+    fn capture_account(
+        &self,
+        agent: Option<&str>,
+        profile: &str,
+        api_key: bool,
+    ) -> BoxFuture<'static, Option<serde_json::Value>> {
+        let Some(bridge) = self.bridge.clone() else {
+            return Box::pin(async { None });
+        };
+        let input = serde_json::json!({ "agentId": agent, "profile": profile, "apiKey": api_key });
+        Box::pin(async move {
+            bridge
+                .call(
+                    "/front-door/session-account",
+                    &input,
+                    Duration::from_secs(10),
+                )
+                .await
+                .ok()
+                .filter(|account| !account.is_null())
+        })
+    }
+
+    fn bindings_changed(&self, workspace: &str, at: i64) {
+        self.notifier.bindings_changed(workspace, at);
+    }
+
+    fn lifecycle(&self, event: Lifecycle) {
+        let mut batch: Vec<Message> = self
+            .notifier
+            .bindings(&event.workspace_id)
+            .into_iter()
+            .collect();
+        if let Ok(event) = serde_json::to_value(&event) {
+            batch.push(Message::AgentLifecycle { event });
+        }
+        self.notifier.send(batch);
+    }
+}
 
 /// The supervisor's `listSessions` default.
 const LIST_TIMEOUT: Duration = Duration::from_millis(1500);
@@ -44,6 +164,8 @@ pub struct Config {
     pub plain_shell: bool,
     /// Tests: whether this host reaches `trustd`, instead of asking `security`.
     pub host_trustd: Option<bool>,
+    /// The original's event bus, naming jobs and account capture (6-4d-4b).
+    pub bridge: Option<Bridge>,
 }
 
 impl Config {
@@ -81,6 +203,7 @@ impl Config {
                 && get("ORGANON_PTY_DAEMON_ADOPT_IN_DEV").as_deref() != Some("1"),
             plain_shell: false,
             host_trustd: None,
+            bridge: ctx.bridge.clone(),
         })
     }
 }
@@ -91,6 +214,8 @@ pub struct TerminalLayer {
     pub ports: Arc<Ports>,
     pub store: Arc<Store>,
     pub app_home: Option<PathBuf>,
+    pub notifier: Notifier,
+    effects: LayerEffects,
     /// `/terminal/*`, as `registerWorkspaceTerminalRoute` serves it.
     pub routes: axum::Router,
     reaper: Arc<Reaper>,
@@ -99,6 +224,7 @@ pub struct TerminalLayer {
 
 /// What the sessions need from the rest of the layer.
 struct LayerHooks {
+    notifier: Notifier,
     launch: Arc<HostLaunch>,
     plain_shell: bool,
     evidence: Arc<Evidence>,
@@ -177,6 +303,19 @@ impl Hooks for LayerHooks {
             .check_output_for_hint(terminal, &String::from_utf8_lossy(bytes));
     }
 
+    fn exited(&self, event: &ExitEvent) {
+        self.notifier.send(vec![Message::TerminalLifecycle {
+            event: serde_json::json!({
+                "workspaceId": event.workspace_id,
+                "terminalId": event.terminal_id,
+                "eventType": "exit",
+                "exitCode": event.exit_code,
+                "signal": event.signal,
+                "occurredAt": event.occurred_at,
+            }),
+        }]);
+    }
+
     fn daemon_lost(&self, terminals: Vec<String>) {
         let (store, supervisor) = (self.store.clone(), self.supervisor.clone());
         tokio::spawn(async move {
@@ -212,7 +351,9 @@ impl TerminalLayer {
             host_trustd: config.host_trustd,
         });
         let ports = Ports::new(Arc::new(Os));
+        let notifier = Notifier::new(config.bridge.clone(), store.clone());
         let hooks = Arc::new(LayerHooks {
+            notifier: notifier.clone(),
             launch: Arc::new(HostLaunch {
                 db_path: config.db_path.clone(),
                 home: config.app_home.clone(),
@@ -238,6 +379,11 @@ impl TerminalLayer {
             ports,
             store,
             app_home: config.app_home,
+            effects: LayerEffects {
+                notifier: notifier.clone(),
+                bridge: config.bridge,
+            },
+            notifier,
             started: Mutex::default(),
         }))
     }
@@ -259,6 +405,66 @@ impl TerminalLayer {
             }
         });
         *started = Some(self.reaper.start());
+        self.relay_ports();
+        self.relay_bindings();
+    }
+
+    /// The hook's effects.
+    pub fn effects(&self) -> &dyn Effects {
+        &self.effects
+    }
+
+    /// `port:changed` for the scanner's adds and removes, as the original's bus does.
+    fn relay_ports(&self) {
+        let (mut events, notifier) = (self.ports.subscribe(), self.notifier.clone());
+        tokio::spawn(async move {
+            loop {
+                let (kind, port) = match events.recv().await {
+                    Ok(PortEvent::Add(port)) => ("add", port),
+                    Ok(PortEvent::Remove(port)) => ("remove", port),
+                    // shortcut: missed events stay missed; the renderer refetches its ports
+                    // on reconnect and every few minutes.
+                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
+                    Err(tokio::sync::broadcast::error::RecvError::Closed) => return,
+                };
+                let Ok(port) = serde_json::to_value(port) else {
+                    continue;
+                };
+                notifier.send(vec![Message::PortChanged {
+                    event_type: kind.into(),
+                    port,
+                }]);
+            }
+        });
+    }
+
+    /// The original's copy of the bindings, after every change of the store.
+    fn relay_bindings(&self) {
+        let (mut changes, notifier) = (self.store.subscribe(), self.notifier.clone());
+        tokio::spawn(async move {
+            loop {
+                match changes.recv().await {
+                    Ok(workspace) => {
+                        if let Some(copy) = notifier.bindings(&workspace) {
+                            notifier.send(vec![copy]);
+                        }
+                    }
+                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
+                        let store = notifier.store.clone();
+                        let all = tokio::task::spawn_blocking(move || store.binding_workspaces());
+                        let Ok(Ok(workspaces)) = all.await else {
+                            continue;
+                        };
+                        for workspace in workspaces {
+                            if let Some(copy) = notifier.bindings(&workspace) {
+                                notifier.send(vec![copy]);
+                            }
+                        }
+                    }
+                    Err(tokio::sync::broadcast::error::RecvError::Closed) => return,
+                }
+            }
+        });
     }
 }
 

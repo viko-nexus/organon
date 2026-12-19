@@ -8021,6 +8021,7 @@ async fn the_terminal_layer_answers_terminal_routes_and_procedures() {
         development: false,
         plain_shell: true,
         host_trustd: Some(false),
+        bridge: None,
     });
     let addr = spawn(router(door)).await;
     let client = reqwest::Client::new();

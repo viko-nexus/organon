@@ -14,6 +14,7 @@ import {
 } from "../projects/local-project-store";
 import type { HostAuthProvider } from "../providers/host-auth";
 import { broadcastTagFolderScope } from "../tag-folders";
+import type { TerminalAgentBinding } from "../terminal-agents";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
 import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
@@ -34,6 +35,29 @@ import {
 const id = z.string().min(1).max(200);
 
 const agentIdSchema = z.enum(AGENT_IDENTITY_IDS);
+
+/** A terminal agent's hook the Rust host recorded (`hook.rs` there, 6-4d-4b). */
+const agentLifecycleSchema = z.object({
+	workspaceId: id,
+	eventType: z.enum([
+		"Start",
+		"Stop",
+		"PermissionRequest",
+		"Failed",
+		"Attached",
+		"Detached",
+	]),
+	terminalId: id,
+	agent: z
+		.object({
+			agentId: z.string(),
+			sessionId: z.string().optional(),
+			definitionId: z.string().optional(),
+		})
+		.optional(),
+	preview: z.string().optional(),
+	occurredAt: z.number(),
+});
 
 /** A chat the Rust host runs, as `chat_report.rs` there wants the sidebar to show it. */
 const chatEventSchema = z.object({
@@ -135,6 +159,47 @@ const messageSchema = z.discriminatedUnion("kind", [
 		sessionId: id,
 		workspaceId: id,
 		checkpoint: checkpointSchema,
+	}),
+	z.object({ kind: z.literal("agentLifecycle"), event: agentLifecycleSchema }),
+	z.object({
+		kind: z.literal("agentBindingsChanged"),
+		workspaceId: id,
+		occurredAt: z.number(),
+	}),
+	z.object({
+		kind: z.literal("agentBindings"),
+		workspaceId: id,
+		bindings: z
+			.array(
+				z
+					.object({ terminalId: id, workspaceId: id, agentId: z.string() })
+					.passthrough(),
+			)
+			.max(1000),
+	}),
+	z.object({
+		kind: z.literal("terminalLifecycle"),
+		event: z.object({
+			workspaceId: id,
+			terminalId: id,
+			eventType: z.literal("exit"),
+			exitCode: z.number(),
+			signal: z.number(),
+			occurredAt: z.number(),
+		}),
+	}),
+	z.object({
+		kind: z.literal("portChanged"),
+		eventType: z.enum(["add", "remove"]),
+		port: z.object({
+			port: z.number().int(),
+			pid: z.number().int(),
+			processName: z.string(),
+			terminalId: id,
+			workspaceId: id,
+			detectedAt: z.number(),
+			address: z.string(),
+		}),
 	}),
 ]);
 
@@ -274,6 +339,42 @@ export async function applyBridgeMessages(
 				applied++;
 				break;
 			}
+			// The Rust host's terminals (6-4d-4b): what this process runs after
+			// its own terminal agents' hooks, exits and ports.
+			case "agentLifecycle":
+				if (ctx.chats) {
+					fanOutAgentLifecycle(
+						ctx.chats.ctx,
+						message.event as Parameters<typeof fanOutAgentLifecycle>[1],
+					);
+				}
+				applied++;
+				break;
+			case "agentBindingsChanged":
+				ctx.eventBus.broadcastAgentBindingsChanged({
+					workspaceId: message.workspaceId,
+					occurredAt: message.occurredAt,
+				});
+				applied++;
+				break;
+			case "agentBindings":
+				ctx.chats?.ctx.terminalAgentStore.replaceTerminalBindings(
+					message.workspaceId,
+					message.bindings as unknown as TerminalAgentBinding[],
+				);
+				applied++;
+				break;
+			case "terminalLifecycle":
+				ctx.eventBus.broadcastTerminalLifecycle(message.event);
+				applied++;
+				break;
+			case "portChanged":
+				ctx.eventBus.broadcastPortChanged({
+					eventType: message.eventType,
+					port: message.port,
+				});
+				applied++;
+				break;
 		}
 	}
 	return {
@@ -427,6 +528,34 @@ export function registerFrontDoorBridge({
 					parsed.data.messages,
 				),
 			);
+		},
+	);
+
+	// `captureSessionAccount` for a terminal agent the Rust host records
+	// (6-4d-4b), answered the way a tRPC call is.
+	const sessionAccountSchema = z.object({
+		agentId: z.string().nullable(),
+		profile: z.string(),
+		apiKey: z.boolean(),
+	});
+	app.post(
+		"/front-door/session-account",
+		bodyLimit({ maxSize: 64 * 1024 }),
+		async (c) => {
+			if (!(await hostAuth.validate(c.req.raw))) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+			const parsed = sessionAccountSchema.safeParse(
+				await c.req.json().catch(() => null),
+			);
+			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
+			const { agentId, profile, apiKey } = parsed.data;
+			const account = await captureSessionAccount(
+				agentId ?? undefined,
+				profile,
+				apiKey,
+			).catch(() => undefined);
+			return c.json({ result: { data: account ?? null } });
 		},
 	);
 }

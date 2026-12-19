@@ -226,13 +226,17 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           together, `/terminal/*` behind `wsAuth`, and the `terminal`, `terminalAgents` reads,
           `notifications.hook` and `ports` procedures. Done 2026-12-19, not switched on
           ([results](../app-rs/host-port-plan.md#6-4d-4a-results)).
-        - [ ] 6-4d-4b: host-service's side: with the flag it starts no supervisor, reaper,
-          scanner or store, and its callers (workspace setup, teardown, cleanup, project
-          deletion, `agents.create`, panes, page watch, the chat bridge and `terminal.send` to a
-          chat) reach Rust over the local API. The bridge gains `terminal:lifecycle`,
-          `agent:lifecycle`, `agent:bindings-changed` and `port:changed`, and the hook's effects
-          arrive: the session's account (`captureSessionAccount`, with the Usage profile
-          discovery), workspace activity and naming, and the linked task's nudge.
+        - [ ] 6-4d-4b: host-service's side, in two PRs.
+          - [x] 6-4d-4b-1: the bridge gains `agentLifecycle` (host-service runs
+            `fanOutAgentLifecycle`: the event, workspace activity and naming, the linked task),
+            `agentBindingsChanged`, `agentBindings` (host-service's copy of the bindings Rust
+            writes), `terminalLifecycle` and `portChanged`; the hook's account capture calls
+            `/front-door/session-account`. Done 2026-12-19, not switched on
+            ([results](../app-rs/host-port-plan.md#6-4d-4b-1-results)).
+          - [ ] 6-4d-4b-2: with the flag host-service starts no supervisor, reaper, scanner or
+            store, and its callers (workspace setup, teardown, cleanup, project deletion,
+            `agents.create`, panes, page watch, the chat bridge and `terminal.send` to a chat)
+            reach Rust over a local API.
         - [ ] 6-4d-4c: the desktop sets the flag and `ORGANON_PTY_DAEMON_SCRIPT_PATH`; the E2E
           on the dev app with long-running terminals, then the built candidate before install.
     - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.

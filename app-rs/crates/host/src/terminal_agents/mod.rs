@@ -830,6 +830,27 @@ impl Store {
         Ok(self.with_chats(rows, matches))
     }
 
+    /// The workspace's live terminal agents without the chats, for the original's copy.
+    pub fn terminal_bindings(&self, workspace: &str) -> anyhow::Result<Vec<Binding>> {
+        let rows =
+            self.db(|c| persistence::list_live_by_workspace(c, workspace, &ListFilter::default()))?;
+        let mut inner = self.lock();
+        Ok(rows
+            .into_iter()
+            .map(|b| with_runtime_state(&mut inner, b))
+            .collect())
+    }
+
+    /// Every workspace that has or had a terminal agent: what the original's copy may hold.
+    pub fn binding_workspaces(&self) -> anyhow::Result<Vec<String>> {
+        self.db(|c| {
+            let mut statement =
+                c.prepare("select distinct workspace_id from terminal_agent_bindings")?;
+            let rows = statement.query_map([], |row| row.get(0))?;
+            rows.collect()
+        })
+    }
+
     /// `list`.
     pub fn list(&self) -> anyhow::Result<Vec<Binding>> {
         let rows = self.db(persistence::list_live)?;

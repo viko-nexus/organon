@@ -130,10 +130,6 @@ pub trait Effects: Sync {
     fn lifecycle(&self, _event: Lifecycle) {}
 }
 
-/// No effects, until 6-4d-4b brings the bus and the account capture.
-pub struct NoEffects;
-impl Effects for NoEffects {}
-
 /// `mapEventType`: the many hook names the agent CLIs use, as the five the host knows.
 pub fn map_event_type(event: &str) -> Option<&'static str> {
     Some(match event {
