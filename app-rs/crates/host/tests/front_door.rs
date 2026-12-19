@@ -8065,4 +8065,34 @@ async fn the_terminal_layer_answers_terminal_routes_and_procedures() {
     let outcomes = batch(&addr, "terminal.list,terminalAgents.list", json!({})).await;
     assert_eq!(json_of(&outcomes[0]), json!({ "sessions": [] }));
     assert_eq!(json_of(&outcomes[1]), json!([]));
+
+    // The original's own callers reach the layer with the host secret.
+    let api = |action: &str| format!("http://{addr}/next/terminals/{action}");
+    let refused = client.post(api("list")).body("{}").send().await.unwrap();
+    assert_eq!(refused.status(), 401);
+    let listed = client
+        .post(api("list"))
+        .bearer_auth("s3cret")
+        .body("{}")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(listed.status(), 200);
+    assert_eq!(listed.text().await.unwrap(), "[]");
+    let unknown = client
+        .post(api("nope"))
+        .bearer_auth("s3cret")
+        .body("{}")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(unknown.status(), 404);
+    let bad = client
+        .post(api("dispose"))
+        .bearer_auth("s3cret")
+        .body("{}")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad.status(), 400);
 }
