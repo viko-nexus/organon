@@ -36,6 +36,19 @@ struct Target {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+struct Run {
+    terminal_id: String,
+    workspace_id: String,
+    initial_command: String,
+    cwd: Option<String>,
+    timeout_ms: u64,
+}
+
+/// The output `runTeardown` keeps.
+const OUTPUT_TAIL_BYTES: usize = 4096;
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Workspace {
     workspace_id: String,
 }
@@ -155,6 +168,10 @@ pub async fn handle(
     let ok = json!({ "ok": true });
     Some(match action {
         "create" => create(layer, input).await,
+        "run" => match read::<Run>(input) {
+            Ok(r) => Ok(run(layer, r).await),
+            Err(e) => Err(e),
+        },
         "dispose" => read::<Target>(input).map(|t| {
             layer.terminals.dispose(&t.terminal_id);
             ok
@@ -285,6 +302,39 @@ async fn create(layer: &TerminalLayer, input: Value) -> Result<Value, BadInput> 
     Ok(match layer.terminals.create(opts).await {
         Ok(session) => json!({ "terminalId": session.terminal_id, "status": "active" }),
         Err(failure) => json!(failure),
+    })
+}
+
+/// `runTeardown`'s session: a hidden terminal runs the command to its end, or is killed at
+/// `timeout_ms`; the answer has its exit code and the end of its output.
+async fn run(layer: &TerminalLayer, r: Run) -> Value {
+    let mut opts = CreateOptions::new(&r.terminal_id, &r.workspace_id);
+    opts.initial_command = Some(r.initial_command);
+    opts.cwd = r.cwd;
+    opts.listed = false;
+    let session = match layer.terminals.create(opts).await {
+        Ok(session) => session,
+        Err(failure) => return json!(failure),
+    };
+    let deadline = tokio::time::Instant::now() + std::time::Duration::from_millis(r.timeout_ms);
+    while !session.exited() && tokio::time::Instant::now() < deadline {
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    let timed_out = !session.exited();
+    let output = String::from_utf8_lossy(&session.retained()).into_owned();
+    let mut start = output.len().saturating_sub(OUTPUT_TAIL_BYTES);
+    while !output.is_char_boundary(start) {
+        start += 1;
+    }
+    let exit_code = session.exited().then(|| session.summary().exit_code);
+    layer.terminals.dispose_and_wait(&r.terminal_id).await;
+    // shortcut: the signal is not kept on the session, so a killed command reports none; add it
+    // if a caller ever branches on it.
+    json!({
+        "exitCode": exit_code,
+        "signal": null,
+        "timedOut": timed_out,
+        "output": &output[start..],
     })
 }
 

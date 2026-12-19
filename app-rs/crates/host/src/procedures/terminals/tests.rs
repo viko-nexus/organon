@@ -341,6 +341,30 @@ async fn the_layer_runs_terminals_and_agents_on_a_real_daemon() {
         .unwrap_err();
     assert_eq!(gone["data"]["code"], "NOT_FOUND");
 
+    // `runTeardown`'s session through the local API: run to its end, and killed at its time.
+    let run = |command: &str, timeout: u64| {
+        json!({"terminalId": format!("run-{timeout}"), "workspaceId":"w1",
+            "initialCommand": command, "timeoutMs": timeout})
+    };
+    let done =
+        crate::terminal_api::handle(&h.layer, "run", run("echo teardown-ok; exit 3", 10_000))
+            .await
+            .unwrap()
+            .unwrap();
+    assert_eq!(done["exitCode"], 3, "{done}");
+    assert_eq!(done["timedOut"], false);
+    assert!(
+        done["output"].as_str().unwrap().contains("teardown-ok"),
+        "{done}"
+    );
+    let slow = crate::terminal_api::handle(&h.layer, "run", run("sleep 30", 500))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        (slow["timedOut"].clone(), slow["exitCode"].clone()),
+        (json!(true), Value::Null)
+    );
     h.layer.stop().await;
 }
 

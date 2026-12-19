@@ -76,6 +76,7 @@ import {
 	terminalLifecycleState,
 } from "./lifecycle/lifecycle.ts";
 import { listTerminalResourceSessions } from "./resource-sessions.ts";
+import { rustTerminals } from "./rust-terminals.ts";
 import {
 	getShellReadyMarkerEvidence,
 	recordShellReadyMarkerEvidence,
@@ -911,6 +912,15 @@ export type TerminalSessionError = {
 	transient?: boolean;
 };
 
+/** `listTerminalSessions`, from the Rust host's layer when that runs them. */
+export async function listTerminalSessionsAsync(
+	options: { workspaceId?: string; includeExited?: boolean } = {},
+): Promise<TerminalSessionSummary[]> {
+	const rust = rustTerminals();
+	if (!rust) return listTerminalSessions(options);
+	return (await rust.list(options)) as unknown as TerminalSessionSummary[];
+}
+
 export function listTerminalSessions(
 	options: { workspaceId?: string; includeExited?: boolean } = {},
 ): TerminalSessionSummary[] {
@@ -1183,6 +1193,8 @@ export async function isAgentTerminalAlive(input: {
 	db: HostDb;
 	eventBus?: EventBus;
 }): Promise<boolean> {
+	const rust = rustTerminals();
+	if (rust) return rust.alive(input.terminalId, input.workspaceId);
 	const session = await getOrAdoptSession(input);
 	return !("error" in session) && !session.exited;
 }
@@ -1218,6 +1230,25 @@ export async function sendAgentMessage({
 			kind: "SESSION_WRONG_WORKSPACE",
 			error: "Agent does not belong to this workspace",
 		};
+	}
+	const rust = rustTerminals();
+	if (rust) {
+		const permit = await acquireDelivery?.();
+		if (input.signal?.aborted || (acquireDelivery && !permit?.isValid())) {
+			return {
+				kind: "SESSION_NOT_ACTIVE",
+				error: "Terminal input target is no longer current",
+			};
+		}
+		// shortcut: the permit is checked once, not again before the delayed
+		// Enter; check it there too if a page watch ever loses a race to it.
+		return rust.sendAgent({
+			terminalId: input.terminalId,
+			workspaceId: input.workspaceId,
+			text: input.text,
+			submit: input.submit,
+			expectedAgent: binding,
+		});
 	}
 	return writeSessionMessage(input, {
 		store: terminalAgentStore,
@@ -2712,6 +2743,13 @@ async function closeDaemonSessionById(
  * transient teardown session.
  */
 export function disposeSession(terminalId: string, db: HostDb) {
+	const rust = rustTerminals();
+	if (rust) {
+		void rust.dispose(terminalId).catch((error) => {
+			console.warn("[terminal] disposeSession failed", { terminalId, error });
+		});
+		return;
+	}
 	markTerminalAgentBindingEnded(db, terminalId, "disposed");
 	void disposeSessionAndWait(terminalId, db)
 		.then((result) => {
@@ -2732,6 +2770,8 @@ export async function disposeSessionAndWait(
 	terminalId: string,
 	db: HostDb,
 ): Promise<DisposeSessionResult> {
+	const rust = rustTerminals();
+	if (rust) return rust.disposeAndWait(terminalId);
 	const now = Date.now();
 	db.insert(terminalSessions)
 		.values({
@@ -2850,6 +2890,8 @@ export async function disposeSessionsByWorkspaceId(
 	workspaceId: string,
 	db: HostDb,
 ): Promise<{ terminated: number; failed: number }> {
+	const rust = rustTerminals();
+	if (rust) return rust.disposeWorkspace(workspaceId);
 	const rows = db
 		.select({ id: terminalSessions.id })
 		.from(terminalSessions)
@@ -2974,6 +3016,28 @@ export function getPendingTerminalWorkspaceId(
 	terminalId: string,
 ): string | undefined {
 	return lifecycleOperations.getWorkspaceId(terminalId);
+}
+
+/**
+ * A terminal for a caller that needs only its id: on the Rust host's layer
+ * when that runs this host's terminals, else here.
+ */
+export async function createTerminal(
+	options: CreateTerminalSessionOptions,
+): Promise<{ terminalId: string } | CreateSessionError> {
+	const rust = rustTerminals();
+	if (!rust) return createTerminalSessionInternal(options);
+	return rust.create({
+		terminalId: options.terminalId,
+		workspaceId: options.workspaceId,
+		...(options.initialCommand !== undefined && {
+			initialCommand: options.initialCommand,
+		}),
+		...(options.cwd !== undefined && { cwd: options.cwd }),
+		...(options.colors !== undefined && { colors: options.colors }),
+		...(options.themeType !== undefined && { themeType: options.themeType }),
+		...(options.listed !== undefined && { listed: options.listed }),
+	});
 }
 
 export function createTerminalSessionInternal(

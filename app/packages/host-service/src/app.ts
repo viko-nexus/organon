@@ -31,7 +31,7 @@ import { registerFrontDoorBridge } from "./front-door-bridge";
 import { createMemoryReviewer } from "./memory/runner";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
 import { registerForwardMuxRoute } from "./ports/forward-mux-route";
-import { portManager } from "./ports/port-manager";
+import { chatPortTerminalIds, portManager } from "./ports/port-manager";
 import {
 	PROJECT_PURGE_INTERVAL_MS,
 	purgeExpiredProjects,
@@ -49,6 +49,8 @@ import {
 	createRustPullRequests,
 	PullRequestRuntimeManager,
 } from "./runtime/pull-requests";
+import { handTerminalsToRust } from "./terminal/hand-to-rust";
+import { createRustTerminals } from "./terminal/rust-terminals";
 import {
 	isAgentTerminalAlive,
 	registerWorkspaceTerminalRoute,
@@ -232,6 +234,14 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		);
 	}
 	const terminalAgentStore = new TerminalAgentStore(terminalAgentPersistence);
+	if (config.frontDoor && process.env.ORGANON_NEXT_TERMINALS === "1") {
+		handTerminalsToRust({
+			rust: createRustTerminals(config.frontDoor),
+			store: terminalAgentStore,
+			ports: portManager,
+			chatTerminals: chatPortTerminalIds,
+		});
+	}
 
 	const rustChats = config.frontDoor
 		? createRustHostChats(config.frontDoor)

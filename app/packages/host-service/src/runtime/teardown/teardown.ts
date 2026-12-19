@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { TEARDOWN_TIMEOUT_MS } from "@organon/shared/constants";
 import type { HostDb } from "../../db";
+import { rustTerminals } from "../../terminal/rust-terminals";
 import {
 	createTerminalSessionInternal,
 	disposeSession,
@@ -72,6 +73,39 @@ export async function runTeardown({
 	if (resolved === null) return { status: "skipped" };
 
 	const terminalId = randomUUID();
+
+	const rust = rustTerminals();
+	if (rust) {
+		const ran = await rust.run({
+			terminalId,
+			workspaceId,
+			initialCommand: resolved.initialCommand,
+			...(resolved.cwd && { cwd: resolved.cwd }),
+			timeoutMs,
+		});
+		if ("kind" in ran) {
+			return {
+				status: "failed",
+				exitCode: null,
+				signal: null,
+				timedOut: false,
+				outputTail: `Failed to start teardown session: ${ran.error}`,
+			};
+		}
+		const tail = ran.timedOut
+			? `${ran.output}\n[teardown timed out after ${timeoutMs}ms]\n`
+			: ran.output;
+		if (ran.exitCode === 0 && !ran.timedOut) {
+			return { status: "ok", output: tail || undefined };
+		}
+		return {
+			status: "failed",
+			exitCode: ran.exitCode,
+			signal: ran.signal,
+			timedOut: ran.timedOut,
+			outputTail: tail,
+		};
+	}
 
 	const session = await createTerminalSessionInternal({
 		terminalId,

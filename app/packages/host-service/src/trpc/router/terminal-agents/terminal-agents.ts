@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { HostDb } from "../../../db";
 import type { EventBus } from "../../../events";
 import {
-	createTerminalSessionInternal,
+	createTerminal,
 	disposeSessionAndWait,
 } from "../../../terminal/terminal";
 import type {
@@ -596,7 +596,7 @@ export const terminalAgentsRouter = router({
 
 			const promise = (async (): Promise<GetOrCreateResult> => {
 				const terminalId = crypto.randomUUID();
-				const created = await createTerminalSessionInternal({
+				const created = await createTerminal({
 					terminalId,
 					workspaceId,
 					db: ctx.db,

@@ -31,7 +31,7 @@ import { z } from "zod";
 import { acpHarnessForPreset } from "../../../chat-v3/acpCatalogue";
 import type { HostDb } from "../../../db";
 import { workspaces } from "../../../db/schema";
-import { createTerminalSessionInternal } from "../../../terminal/terminal";
+import { createTerminal } from "../../../terminal/terminal";
 import type {
 	TerminalAgentBinding,
 	TerminalAgentStore,
@@ -521,7 +521,7 @@ async function runTerminalAgent(
 ): Promise<AgentRunResult> {
 	const { fullCommand, label } = buildTerminalAgentLaunch(ctx.db, input);
 
-	const result = await createTerminalSessionInternal({
+	const result = await createTerminal({
 		terminalId,
 		workspaceId: input.workspaceId,
 		db: ctx.db,

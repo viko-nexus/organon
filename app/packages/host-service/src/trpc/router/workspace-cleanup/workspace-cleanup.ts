@@ -12,6 +12,7 @@ import {
 	runTeardown,
 	type TeardownResult,
 } from "../../../runtime/teardown";
+import { rustTerminals } from "../../../terminal/rust-terminals";
 import { disposeSessionsByWorkspaceId } from "../../../terminal/terminal";
 import type { HostServiceContext } from "../../../types";
 import type { GitTaskEnv } from "../../../workers/tasks/git";
@@ -663,6 +664,9 @@ async function runDestroyPhases(
 	if (local) {
 		try {
 			invalidateLabelCache(input.workspaceId);
+			void rustTerminals()
+				?.invalidateLabels(input.workspaceId)
+				.catch(() => undefined);
 		} catch (err) {
 			const message = err instanceof Error ? err.message : String(err);
 			warnings.push(`Failed to invalidate label cache: ${message}`);
