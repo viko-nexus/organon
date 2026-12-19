@@ -2895,3 +2895,35 @@ including the new terminal check: host-service has `ORGANON_NEXT_TERMINALS=1`, a
 installed app was not exercised. Rollback: the PR 394 bundle is kept in `install-407`; the off file
 `next-terminals-off` returns terminals to host-service at the next start.
 
+### 6-4e-1 results
+
+`panes` in Rust, 2026-12-19, not switched on. `procedures/panes.rs` answers `panes.*` only with
+`ORGANON_NEXT_PANES=1` and the terminal layer running; otherwise the original does, as before.
+
+- Every op goes to the desktop's `POST /pane-layout` on the browser bridge
+  (`BROWSER_BRIDGE_URL`, `BROWSER_BRIDGE_SECRET`), with `bridgeFetch`'s error codes and the
+  "too old" answer for a bare 404. Without the bridge: `PRECONDITION_FAILED`; an unknown
+  workspace: `NOT_FOUND`.
+- Each terminal pane gets `terminalTitle` (the session's title without a leading glyph) and
+  `agent` (`agentRunState` of the binding's last event), from the layer's terminals and agent
+  store, in the main area and the sidebar.
+- `split` and a terminal `newTab` check that the terminal is this workspace's
+  (`requireWorkspaceTerminal`). `open` resolves `file` and `changes` paths inside the worktree
+  after symlinks (`resolveOpenPath`).
+- Stay the original's: `newTab` for a chat (`sessionId`), and `close` of a pane whose terminal
+  would end, since that closes its chats in the chat runtime. The close reads the layout first,
+  so nothing is applied twice. Input zod would refuse goes to the original.
+- Shortcut: an unreachable desktop reports reqwest's error text after the same
+  `Desktop app unreachable:` prefix.
+
+Review (one round): the titles and agent states are now read before the op goes to the desktop,
+so a failure there cannot follow an applied op and invite a retry (the original reads them after);
+a 404 with an empty `error` counts as "too old", as `!detail` does. Kept: titles from the layer's
+in-memory sessions, which is what host-service's own Rust client reads too; error text when the
+database is unreadable; a non-object close reply is an error.
+
+Tests: unit tests for titles, details, open paths and run states; a front door test with a fake
+desktop: off by default, list with details, split, a terminal of another workspace, an unknown
+terminal, both ids, a chat tab and a bad ratio to the original, an unknown workspace, a desktop
+404, close with and without the terminal, and `open` inside and outside the worktree.
+

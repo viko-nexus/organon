@@ -8111,3 +8111,263 @@ async fn the_terminal_layer_answers_terminal_routes_and_procedures() {
         .unwrap();
     assert_ne!(attach.status(), 500, "{}", attach.text().await.unwrap());
 }
+
+/// The desktop's pane layout endpoint: echoes the op type, and a fixed layout.
+async fn fake_desktop(headers: HeaderMap, request: Request) -> Response {
+    if headers.get("authorization").and_then(|v| v.to_str().ok()) != Some("Bearer desk") {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let body = axum::body::to_bytes(request.into_body(), 1 << 20)
+        .await
+        .unwrap_or_default();
+    let body: Value = serde_json::from_slice(&body).unwrap_or_default();
+    if body["op"]["paneId"] == "gone" {
+        return (
+            StatusCode::NOT_FOUND,
+            axum::Json(json!({ "error": "No pane gone" })),
+        )
+            .into_response();
+    }
+    axum::Json(json!({
+        "paneId": body["op"]["type"],
+        "tabId": body["op"],
+        "layout": { "tabs": [{ "id": "tab", "panes": [
+            { "id": "p1", "terminalId": "t-own" },
+            { "id": "p2", "terminalId": null },
+        ]}], "sidebar": null },
+    }))
+    .into_response()
+}
+
+#[tokio::test]
+async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let tmp = tempfile::Builder::new()
+        .prefix("p")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let worktree = dir.path().join("work");
+    std::fs::create_dir(&worktree).unwrap();
+    std::fs::write(worktree.join("a.txt"), "x").unwrap();
+    let worktree = std::fs::canonicalize(&worktree).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute_batch("pragma foreign_keys = off").unwrap();
+        conn.execute(
+            "insert into workspaces (id, project_id, worktree_path, branch, created_at, updated_at)
+             values ('w1', 'p', ?1, 'main', 1, 1), ('w2', 'p', '/x', 'main', 1, 1)",
+            [worktree.to_str().unwrap()],
+        )
+        .unwrap();
+        conn.execute_batch(
+            "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
+             values ('t-own', 'w1', 'active', 1), ('t-other', 'w2', 'active', 1)",
+        )
+        .unwrap();
+    }
+    let desktop = spawn(Router::new().route("/pane-layout", any(fake_desktop))).await;
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let start = |switched: bool| {
+        let db_text = db.display().to_string();
+        let desktop = desktop.clone();
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "BROWSER_BRIDGE_URL" => Some(format!("http://{desktop}")),
+            "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
+            "ORGANON_NEXT_PANES" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        let home = dir.path().join(if switched { "on" } else { "off" });
+        std::fs::create_dir_all(&home).unwrap();
+        door.start_terminals(organon_next_host::terminal_layer::Config {
+            db_path: db.clone(),
+            namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+                "org-test",
+                Some(home.to_str().unwrap()),
+                "/nonexistent",
+                None,
+                tmp.path(),
+            ),
+            node: "node".into(),
+            node_args: Vec::new(),
+            script: dir.path().join("missing.js"),
+            app_home: Some(home),
+            home: dir.path().display().to_string(),
+            hook_url: String::new(),
+            development: false,
+            plain_shell: true,
+            host_trustd: Some(false),
+            bridge: None,
+        });
+        door
+    };
+    let off = spawn(router(start(false))).await;
+    let outcomes = batch(
+        &off,
+        "panes.list",
+        json!({ "0": { "json": { "workspaceId": "w1" } } }),
+    )
+    .await;
+    assert_eq!(
+        json_of(&outcomes[0])["path"],
+        "panes.list",
+        "the original answers"
+    );
+
+    let addr = spawn(router(start(true))).await;
+    // The layer starts in the background; until then calls wait for it.
+    let listed = batch(
+        &addr,
+        "panes.list",
+        json!({ "0": { "json": { "workspaceId": "w1" } } }),
+    )
+    .await;
+    let listed = json_of(&listed[0]);
+    assert_eq!(listed["paneId"], "list");
+    let pane = &listed["layout"]["tabs"][0]["panes"][0];
+    assert_eq!(pane["terminalTitle"], Value::Null);
+    assert_eq!(pane["agent"], Value::Null);
+    assert!(
+        listed["layout"]["tabs"][0]["panes"][1]
+            .get("agent")
+            .is_none()
+    );
+
+    let input = |v: Value| json!({ "0": { "json": v } });
+    let refused = |o: &Outcome| match o {
+        Outcome::Error(shape, _) => (
+            shape["data"]["code"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            shape["message"].as_str().unwrap_or_default().to_owned(),
+        ),
+        other => panic!("not an error: {other:?}"),
+    };
+    let split = batch(&addr, "panes.split", input(json!({ "workspaceId": "w1", "paneId": "p2", "direction": "right", "terminalId": "t-own" }))).await;
+    assert_eq!(
+        json_of(&split[0])["tabId"],
+        json!({ "type": "split", "paneId": "p2", "direction": "right", "terminalId": "t-own" })
+    );
+    let other = batch(&addr, "panes.split", input(json!({ "workspaceId": "w1", "paneId": "p2", "direction": "right", "terminalId": "t-other" }))).await;
+    assert_eq!(
+        refused(&other[0]),
+        (
+            "BAD_REQUEST".into(),
+            "Terminal t-other belongs to another workspace".into()
+        )
+    );
+    let unknown = batch(
+        &addr,
+        "panes.newTab",
+        input(json!({ "workspaceId": "w1", "terminalId": "nope" })),
+    )
+    .await;
+    assert_eq!(refused(&unknown[0]).0, "NOT_FOUND");
+    let both = batch(
+        &addr,
+        "panes.newTab",
+        input(json!({ "workspaceId": "w1", "terminalId": "t-own", "sessionId": "s" })),
+    )
+    .await;
+    assert_eq!(refused(&both[0]).0, "BAD_REQUEST");
+    let chat = batch(
+        &addr,
+        "panes.newTab",
+        input(json!({ "workspaceId": "w1", "sessionId": "s" })),
+    )
+    .await;
+    assert_eq!(
+        json_of(&chat[0])["path"],
+        "panes.newTab",
+        "a chat tab is the original's"
+    );
+    let bad = batch(
+        &addr,
+        "panes.resize",
+        input(json!({ "workspaceId": "w1", "paneId": "p1", "ratio": 1 })),
+    )
+    .await;
+    assert_eq!(
+        json_of(&bad[0])["path"],
+        "panes.resize",
+        "zod refuses it there"
+    );
+    let missing = batch(
+        &addr,
+        "panes.focus",
+        input(json!({ "workspaceId": "nope", "paneId": "p1" })),
+    )
+    .await;
+    assert_eq!(
+        refused(&missing[0]),
+        ("NOT_FOUND".into(), "Workspace not found".into())
+    );
+    let gone = batch(
+        &addr,
+        "panes.focus",
+        input(json!({ "workspaceId": "w1", "paneId": "gone" })),
+    )
+    .await;
+    assert_eq!(
+        refused(&gone[0]),
+        ("NOT_FOUND".into(), "No pane gone".into())
+    );
+
+    // Closing a pane keeps its terminal here; ending it is the original's.
+    let kept = batch(
+        &addr,
+        "panes.close",
+        input(json!({ "workspaceId": "w1", "paneId": "p1", "keepTerminal": true })),
+    )
+    .await;
+    let kept = json_of(&kept[0]);
+    assert_eq!(
+        (kept["paneId"].clone(), kept["terminalId"].clone()),
+        (json!("close"), json!("t-own"))
+    );
+    let ends = batch(
+        &addr,
+        "panes.close",
+        input(json!({ "workspaceId": "w1", "paneId": "p1" })),
+    )
+    .await;
+    assert_eq!(json_of(&ends[0])["path"], "panes.close");
+    let empty = batch(
+        &addr,
+        "panes.close",
+        input(json!({ "workspaceId": "w1", "paneId": "p2" })),
+    )
+    .await;
+    assert_eq!(json_of(&empty[0])["terminalId"], Value::Null);
+
+    let opened = batch(
+        &addr,
+        "panes.open",
+        input(json!({ "workspaceId": "w1", "tool": "file", "path": "a.txt", "line": 3 })),
+    )
+    .await;
+    assert_eq!(
+        json_of(&opened[0])["tabId"],
+        json!({ "type": "open", "tool": "file", "path": format!("{}/a.txt", worktree.display()), "line": 3 })
+    );
+    let outside = batch(
+        &addr,
+        "panes.open",
+        input(json!({ "workspaceId": "w1", "tool": "changes", "path": "../x" })),
+    )
+    .await;
+    assert_eq!(
+        refused(&outside[0]),
+        (
+            "BAD_REQUEST".into(),
+            "../x is outside this workspace".into()
+        )
+    );
+}
