@@ -83,6 +83,11 @@ impl Notifier {
         })
     }
 
+    /// `broadcastTerminalLifecycle`.
+    pub fn terminal_lifecycle(&self, event: serde_json::Value) {
+        self.send(vec![Message::TerminalLifecycle { event }]);
+    }
+
     /// `broadcastAgentBindingsChanged`, after the copy.
     pub fn bindings_changed(&self, workspace: &str, at: i64) {
         let mut batch: Vec<Message> = self.bindings(workspace).into_iter().collect();

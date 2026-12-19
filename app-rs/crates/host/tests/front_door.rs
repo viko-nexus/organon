@@ -8522,3 +8522,214 @@ async fn agents_run_launches_terminal_agents_when_switched_on() {
     let (code, _) = refused(&launched[0]);
     assert_ne!(code, "", "the launch reached the terminal layer");
 }
+
+#[tokio::test]
+async fn terminal_agent_resume_and_restarts_when_switched_on() {
+    const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
+    const SESSION: &str = "2b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
+    let dir = tempfile::tempdir().unwrap();
+    let tmp = tempfile::Builder::new()
+        .prefix("a")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute_batch("pragma foreign_keys = off").unwrap();
+        conn.execute(
+            "insert into workspaces (id, project_id, worktree_path, branch, created_at, updated_at)
+             values (?1, 'p', '/tmp', 'main', 1, 1), (?2, null, '/tmp', 'main', 1, 1)",
+            [WS, SESSION],
+        )
+        .unwrap();
+        conn.execute(
+            "insert into host_agent_configs (id, preset_id, label, command, args_json,
+               prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json,
+               display_order, created_at, updated_at)
+             values ('codex-1', 'codex', 'Codex', 'codex', '[]', 'argv', '[]', '[\"resume\"]',
+               '[]', '{}', 0, 1, 1),
+               ('claude-1', 'claude', 'Claude', 'claude', '[]', 'argv', '[]', '[]', '[]', '{}', 1,
+               1, 1)",
+            [],
+        )
+        .unwrap();
+        // Dead terminals: resume candidates. Live ones: what an account switch restarts.
+        conn.execute(
+            "insert into terminal_agent_bindings (terminal_id, workspace_id, agent_id,
+               agent_session_id, started_at, last_event_at, last_event_type, ended_at, end_reason)
+             values ('t-dead', ?1, 'codex', 's1', 1, 2, 'Stop', 3, 'terminal-exited'),
+               ('t-claude', ?1, 'claude', 's2', 1, 2, 'Stop', 3, 'terminal-exited'),
+               ('t-session', ?2, 'codex', 's3', 1, 2, 'Stop', 3, 'terminal-exited'),
+               ('t-live', ?1, 'codex', 's4', 1, 2, 'Stop', null, null),
+               ('t-live-claude', ?1, 'claude', 's5', 1, 2, 'Stop', null, null),
+               ('t-live-new', ?1, 'codex', null, 1, 2, 'Attached', null, null)",
+            [WS, SESSION],
+        )
+        .unwrap();
+        conn.execute(
+            "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
+             values ('t-live', ?1, 'active', 1), ('t-live-claude', ?1, 'active', 1),
+               ('t-live-new', ?1, 'active', 1)",
+            [WS],
+        )
+        .unwrap();
+    }
+    let reason = |terminal: &str| -> Option<String> {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .query_row(
+                "select end_reason from terminal_agent_bindings where terminal_id = ?1",
+                [terminal],
+                |r| r.get(0),
+            )
+            .unwrap()
+    };
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let start = |switched: bool| {
+        let db_text = db.display().to_string();
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "ORGANON_NEXT_AGENT_RESUME" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        let home = dir.path().join(if switched { "on" } else { "off" });
+        std::fs::create_dir_all(&home).unwrap();
+        door.start_terminals(organon_next_host::terminal_layer::Config {
+            db_path: db.clone(),
+            namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+                "org-test",
+                Some(home.to_str().unwrap()),
+                "/nonexistent",
+                None,
+                tmp.path(),
+            ),
+            node: "node".into(),
+            node_args: Vec::new(),
+            script: dir.path().join("missing.js"),
+            app_home: Some(home),
+            home: dir.path().display().to_string(),
+            hook_url: String::new(),
+            development: false,
+            plain_shell: true,
+            host_trustd: Some(false),
+            bridge: None,
+        });
+        door
+    };
+    let input = |v: Value| json!({ "0": { "json": v } });
+    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
+    let resume = |terminal: &str| input(json!({ "workspaceId": WS, "terminalId": terminal }));
+    let off = spawn(router(start(false))).await;
+    assert!(original(
+        &batch(&off, "terminalAgents.resume", resume("t-dead")).await,
+        "terminalAgents.resume"
+    ));
+
+    let addr = spawn(router(start(true))).await;
+    let code = |o: &Outcome| match o {
+        Outcome::Error(shape, _) => shape["data"]["code"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned(),
+        other => panic!("not an error: {other:?}"),
+    };
+    let nothing = batch(&addr, "terminalAgents.resume", resume("t-unknown")).await;
+    assert_eq!(json_of(&nothing[0]), json!({ "resumed": false }));
+    // A config without resume args gives the claim back.
+    let unsupported = batch(&addr, "terminalAgents.resume", resume("t-claude")).await;
+    assert_eq!(json_of(&unsupported[0]), json!({ "resumed": false }));
+    assert_eq!(reason("t-claude").as_deref(), Some("terminal-exited"));
+    // A session workspace is the original's, after the claim is given back.
+    let session = batch(
+        &addr,
+        "terminalAgents.resume",
+        input(json!({ "workspaceId": SESSION, "terminalId": "t-session" })),
+    )
+    .await;
+    assert!(original(&session, "terminalAgents.resume"));
+    assert_eq!(reason("t-session").as_deref(), Some("terminal-exited"));
+    // This test host has no pty daemon: the launch fails and the session stays resumable.
+    let failed = batch(&addr, "terminalAgents.resume", resume("t-dead")).await;
+    assert_ne!(code(&failed[0]), "");
+    assert_eq!(reason("t-dead").as_deref(), Some("terminal-exited"));
+
+    let listed = batch(
+        &addr,
+        "terminalAgents.accountRestartCandidates",
+        input(json!({ "provider": "codex" })),
+    )
+    .await;
+    assert_eq!(
+        json_of(&listed[0]),
+        json!([{ "terminalId": "t-live", "workspaceId": WS, "agentLabel": "Codex" }])
+    );
+    let existing = batch(
+        &addr,
+        "terminalAgents.getOrCreate",
+        input(json!({ "workspaceId": WS, "agentId": "claude" })),
+    )
+    .await;
+    let existing = json_of(&existing[0]);
+    assert_eq!(
+        (
+            existing["binding"]["terminalId"].clone(),
+            existing["created"].clone()
+        ),
+        (json!("t-live-claude"), json!(false))
+    );
+    let create = batch(
+        &addr,
+        "terminalAgents.getOrCreate",
+        input(json!({ "workspaceId": WS, "agentId": "pi", "initialCommand": " pi " })),
+    )
+    .await;
+    assert_ne!(
+        code(&create[0]),
+        "",
+        "the create reached the terminal layer"
+    );
+
+    // The relaunch fails here, so nothing restarts and the session is left resumable.
+    let restarted = batch(
+        &addr,
+        "terminalAgents.restartAccountSessions",
+        input(json!({ "provider": "codex" })),
+    )
+    .await;
+    assert_eq!(
+        json_of(&restarted[0]),
+        json!({ "restartedTerminalIds": [] })
+    );
+    assert_eq!(reason("t-live").as_deref(), Some("terminal-exited"));
+    assert_eq!(reason("t-live-claude"), None);
+
+    for (path, stays) in [
+        (
+            "terminalAgents.resume",
+            json!({ "workspaceId": WS, "terminalId": 1 }),
+        ),
+        (
+            "terminalAgents.accountRestartCandidates",
+            json!({ "provider": "gemini" }),
+        ),
+        ("terminalAgents.restartAccountSessions", json!({})),
+        (
+            "terminalAgents.getOrCreate",
+            json!({ "workspaceId": WS, "agentId": "codex", "initialCommand": "  " }),
+        ),
+        (
+            "terminalAgents.getOrCreate",
+            json!({ "workspaceId": WS, "agentId": "nobody" }),
+        ),
+    ] {
+        assert!(
+            original(&batch(&addr, path, input(stays.clone())).await, path),
+            "{path} {stays}"
+        );
+    }
+}

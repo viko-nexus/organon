@@ -179,14 +179,25 @@ const messageSchema = z.discriminatedUnion("kind", [
 	}),
 	z.object({
 		kind: z.literal("terminalLifecycle"),
-		event: z.object({
-			workspaceId: id,
-			terminalId: id,
-			eventType: z.literal("exit"),
-			exitCode: z.number(),
-			signal: z.number(),
-			occurredAt: z.number(),
-		}),
+		event: z.union([
+			z.object({
+				workspaceId: id,
+				terminalId: id,
+				eventType: z.literal("exit"),
+				exitCode: z.number(),
+				signal: z.number(),
+				occurredAt: z.number(),
+			}),
+			// A session the Rust host resumed into another terminal (phase 13, 6-4e-2c).
+			z.object({
+				workspaceId: id,
+				terminalId: id,
+				eventType: z.literal("resumed"),
+				resumedTerminalId: id,
+				label: z.string().max(1000),
+				occurredAt: z.number(),
+			}),
+		]),
 	}),
 	z.object({
 		kind: z.literal("portChanged"),

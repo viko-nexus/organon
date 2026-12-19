@@ -6,6 +6,10 @@
 //! Stay the original's: a chat (`surface: "chat"`, or a continued terminal that holds a chat),
 //! which the chat runtime runs, and a session workspace (no project), whose folder the agent's
 //! own trust store must first trust. Input zod would refuse goes to the original too.
+//!
+//! [`resume`] holds the `terminalAgents` writes that launch through it (6-4e-2c).
+
+mod resume;
 
 use rusqlite::OptionalExtension;
 use serde_json::{Map, Value, json};
@@ -20,7 +24,15 @@ use crate::terminal_layer::TerminalLayer;
 use crate::trpc::Call;
 
 pub(super) fn answers(path: &str, ctx: &Ctx) -> bool {
-    path == "agents.run" && ctx.next_agents_run && ctx.db_path.is_some() && layer(ctx).is_some()
+    let on = match path {
+        "agents.run" => ctx.next_agents_run,
+        "terminalAgents.resume"
+        | "terminalAgents.getOrCreate"
+        | "terminalAgents.accountRestartCandidates"
+        | "terminalAgents.restartAccountSessions" => ctx.next_agent_resume,
+        _ => false,
+    };
+    on && ctx.db_path.is_some() && layer(ctx).is_some()
 }
 
 /// `agents.run`'s input, as zod reads it.
@@ -98,6 +110,9 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
         return Answer::Original;
     };
+    if let Some(action) = call.path.strip_prefix("terminalAgents.") {
+        return resume::run(ctx, layer, action, input, &call.path).await;
+    }
     let Ok(run) = read(&input) else {
         return Answer::Original;
     };
@@ -105,35 +120,8 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
         return Answer::Original;
     }
     let path = call.path.as_str();
-    let id = run.workspace.clone();
-    // A tombstoned (archived) row is gone for agent launches.
-    let workspace = read_db(&ctx, move |c| {
-        c.query_row(
-            "select project_id is null from workspaces where id = ?1 and archived_at is null",
-            [id],
-            |r| r.get::<_, bool>(0),
-        )
-        .optional()
-    })
-    .await;
-    let session_workspace = match workspace {
-        None => return internal("the host database is not readable", path),
-        Some(None) => {
-            return error(
-                "NOT_FOUND",
-                &format!(
-                    "Workspace {} not found on this host — it may have been deleted.",
-                    run.workspace
-                ),
-                path,
-            );
-        }
-        Some(Some(no_project)) => no_project,
-    };
-
-    // Ahead of the continue, so the original never sends a prompt Rust already typed.
-    if session_workspace {
-        return Answer::Original;
+    if let Err(answer) = check_workspace(&ctx, &run.workspace, path).await {
+        return answer;
     }
     if let Some(terminal) = run.continue_terminal.clone() {
         if layer.store.has_chat(&terminal) {
@@ -146,7 +134,41 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
             return answer;
         }
     }
-    launch_terminal_agent(&ctx, &layer, run, path).await
+    match launch_terminal_agent(&ctx, &layer, run, path).await {
+        Ok(launched) => value(json!({
+            "kind": "terminal",
+            "sessionId": launched.terminal,
+            "label": launched.label,
+        })),
+        Err(answer) => answer,
+    }
+}
+
+/// The workspace `runAgentInWorkspace` starts with, before anything is typed or launched:
+/// `Err(Answer::Original)` for a session workspace.
+async fn check_workspace(ctx: &Ctx, workspace: &str, path: &str) -> Result<(), Answer> {
+    let id = workspace.to_owned();
+    // A tombstoned (archived) row is gone for agent launches.
+    let found = read_db(ctx, move |c| {
+        c.query_row(
+            "select project_id is null from workspaces where id = ?1 and archived_at is null",
+            [id],
+            |r| r.get::<_, bool>(0),
+        )
+        .optional()
+    })
+    .await;
+    match found {
+        None => Err(internal("the host database is not readable", path)),
+        Some(None) => Err(error(
+            "NOT_FOUND",
+            &format!("Workspace {workspace} not found on this host — it may have been deleted."),
+            path,
+        )),
+        // Ahead of the continue, so the original never sends a prompt Rust already typed.
+        Some(Some(true)) => Err(Answer::Original),
+        Some(Some(false)) => Ok(()),
+    }
 }
 
 /// `continueAgent` for a terminal: the prompt delivered into the agent `terminal` still runs,
@@ -229,6 +251,12 @@ fn binding_runs_binary(binding: &Binding, config: &AgentConfig) -> bool {
     binding.agent_id == identity
 }
 
+/// The terminal a launch started and its agent's label.
+struct Launched {
+    terminal: String,
+    label: String,
+}
+
 /// `runTerminalAgent`: the launch command, a new terminal that runs it, and a resumed session's
 /// id bound to it at once (`bindResumedSession`).
 async fn launch_terminal_agent(
@@ -236,10 +264,10 @@ async fn launch_terminal_agent(
     layer: &std::sync::Arc<TerminalLayer>,
     run: Run,
     path: &str,
-) -> Answer {
+) -> Result<Launched, Answer> {
     let (Some(terminal), Some(random)) = (crate::js::random_uuid(), crate::js::random_uuid())
     else {
-        return internal("no random id", path);
+        return Err(internal("no random id", path));
     };
     let app_home = layer.app_home.clone();
     let home = layer.store.home().to_owned();
@@ -290,26 +318,24 @@ async fn launch_terminal_agent(
         Ok((launched, preset))
     })
     .await;
-    let (launched, preset) = match built {
-        None => return internal("the host database is not readable", path),
-        Some(built) => built,
-    };
-    let launched = match launched {
-        Ok(launched) => launched,
-        Err(Refused::Original) => return Answer::Original,
-        Err(Refused::NotFound(message)) => return error("NOT_FOUND", &message, path),
-        Err(Refused::BadRequest(message)) => return error("BAD_REQUEST", &message, path),
-        Err(Refused::Internal(message)) => return internal(message, path),
-    };
+    let (launched, preset) =
+        built.ok_or_else(|| internal("the host database is not readable", path))?;
+    let launched = launched.map_err(|refused| match refused {
+        Refused::Original => Answer::Original,
+        Refused::NotFound(message) => error("NOT_FOUND", &message, path),
+        Refused::BadRequest(message) => error("BAD_REQUEST", &message, path),
+        Refused::Internal(message) => internal(message, path),
+    })?;
 
     let mut opts = CreateOptions::new(&terminal, &run.workspace);
     opts.theme_type = crate::terminal::routes::theme(None);
     opts.colors = run.colors;
     opts.initial_command = Some(launched.full_command);
-    let session = match layer.terminals.create(opts).await {
-        Ok(session) => session,
-        Err(failure) => return terminal_error(&failure, path),
-    };
+    let session = layer
+        .terminals
+        .create(opts)
+        .await
+        .map_err(|failure| terminal_error(&failure, path))?;
     let terminal = session.terminal_id.clone();
 
     // Harnesses differ on when they first report a session id; a resumed one keeps its id.
@@ -330,11 +356,14 @@ async fn launch_terminal_agent(
         };
         match tokio::task::spawn_blocking(move || store.record_event(event)).await {
             Ok(Ok(())) => {}
-            Ok(Err(e)) => return internal(format!("{e:#}"), path),
-            Err(e) => return internal(e, path),
+            Ok(Err(e)) => return Err(internal(format!("{e:#}"), path)),
+            Err(e) => return Err(internal(e, path)),
         }
     }
-    value(json!({ "kind": "terminal", "sessionId": terminal, "label": launched.label }))
+    Ok(Launched {
+        terminal,
+        label: launched.label,
+    })
 }
 
 #[cfg(test)]

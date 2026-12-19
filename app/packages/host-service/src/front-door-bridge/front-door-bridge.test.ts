@@ -673,6 +673,30 @@ describe("POST /front-door/bridge", () => {
 		expect(refused.status).toBe(401);
 	});
 
+	it("passes on a session resumed into another terminal", async () => {
+		sent.length = 0;
+		const event = {
+			workspaceId: "w1",
+			terminalId: "t1",
+			eventType: "resumed",
+			resumedTerminalId: "t2",
+			label: "Claude",
+			occurredAt: 7,
+		};
+		const response = await post(
+			{ messages: [{ kind: "terminalLifecycle", event }] },
+			"Bearer secret",
+		);
+		expect(response.status).toBe(200);
+		expect(sent).toEqual([
+			{
+				method: "broadcastTerminalLifecycle",
+				payload: { ...event, occurredAt: undefined },
+			},
+		]);
+		sent.length = 0;
+	});
+
 	it("applies the messages and says what it applied", async () => {
 		const response = await post(
 			{ messages: [{ kind: "project", projectId: "p9", change: "deleted" }] },
