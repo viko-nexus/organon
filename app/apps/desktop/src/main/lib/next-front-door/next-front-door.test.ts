@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { frontDoorEnv, resolveFrontDoor } from "./next-front-door";
+import {
+	frontDoorEnv,
+	nextTerminalsEnv,
+	resolveFrontDoor,
+} from "./next-front-door";
 
 const binary = "/App/Contents/Resources/resources/bin/organon-next-host";
 
@@ -58,5 +62,31 @@ describe("frontDoorEnv", () => {
 			ORGANON_NEXT_NODE_MODULES:
 				"/App/Contents/Resources/app.asar/node_modules",
 		});
+	});
+});
+
+describe("nextTerminalsEnv", () => {
+	const base = {
+		homeDir: "/home/.organon",
+		hostScript: "/app.asar/dist/main/host-service.js",
+		exists: () => false,
+	};
+
+	it("hands the terminals to the front door, with the daemon next to host-service", () => {
+		expect(nextTerminalsEnv({ ...base, frontDoor: true })).toEqual({
+			ORGANON_NEXT_TERMINALS: "1",
+			ORGANON_PTY_DAEMON_SCRIPT_PATH: "/app.asar/dist/main/pty-daemon.js",
+		});
+	});
+
+	it("keeps them on host-service without the front door or with the off file", () => {
+		expect(nextTerminalsEnv({ ...base, frontDoor: false })).toEqual({});
+		expect(
+			nextTerminalsEnv({
+				...base,
+				frontDoor: true,
+				exists: (file) => file === "/home/.organon/next-terminals-off",
+			}),
+		).toEqual({});
 	});
 });

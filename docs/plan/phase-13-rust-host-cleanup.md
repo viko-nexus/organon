@@ -246,6 +246,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               switched on ([results](../app-rs/host-port-plan.md#6-4d-4b-2b-results)).
         - [ ] 6-4d-4c: the desktop sets the flag and `ORGANON_PTY_DAEMON_SCRIPT_PATH`; the E2E
           on the dev app with long-running terminals, then the built candidate before install.
+          - [x] The switch: with the front door, the desktop gives host-service and the front
+            door `ORGANON_NEXT_TERMINALS=1` and the daemon script next to `host-service.js`;
+            `next-terminals-off` in the app home keeps terminals on host-service. Written
+            2026-12-19 ([PR #407](https://github.com/viko-nexus/organon/pull/407)), held
+            unmerged until the E2E passes.
+          - [x] E2E on the dev app with long-running terminals, 2026-12-19
+            ([results](../app-rs/host-port-plan.md#6-4d-4c-results)). It found that every
+            terminal attach through the front door failed with 500; fixed in the same PR.
+          - [ ] Signed candidate, install with the gates, installed-app check.
     - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
 
 ## Risks
