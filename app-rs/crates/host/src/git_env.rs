@@ -277,7 +277,7 @@ fn shell_path(value: Option<&str>) -> Option<String> {
 }
 
 /// The account's login shell: the last field of `id -P`, the passwd entry `getpwuid` reads.
-async fn account_shell() -> Option<String> {
+pub(crate) async fn account_shell() -> Option<String> {
     let read = tokio::process::Command::new("/usr/bin/id")
         .arg("-P")
         .stdin(Stdio::null())

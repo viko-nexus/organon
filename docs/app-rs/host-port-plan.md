@@ -2461,3 +2461,47 @@ finished adoption, a queue entry (and its workspace) kept when a create's caller
 terminated or closed client whose connection stayed open behind its backlog (now cut at once, or
 30 s after a close as `ws` does), and a session left in the map when `subscribe` failed. A create
 and an adoption now run on their own task, so a caller that leaves cannot cut them in half.
+
+### 6-4d-2b-1 results
+
+Done on 2026-12-19, not switched on. 6-4d-2b was split in two: the screen mirror needs a terminal
+emulator in Rust (host-service uses `@xterm/headless`), which is 6-4d-2b-2. This part is in
+`app-rs/crates/host/src/terminal/`:
+
+- `launch.rs`: the environment a shell starts with (`stripTerminalRuntimeEnv`,
+  `buildV2TerminalEnv`): the login shell's snapshot from `git_env` without host-service's own
+  keys, the terminal and workspace variables, the zsh `ZDOTDIR` bootstrap, the UTF-8 locale and
+  the macOS certificate file; the launch shell (the account's, then `SHELL`, then `/bin/sh`) and
+  its arguments (bash `--rcfile`, fish `--init-command`); whether the launch prints the ready
+  marker; the default account and the attribution token. `HostLaunch` puts these together for
+  the switch. Also the fish rewrite of a heredoc prompt launch.
+- `shell.rs`: the OSC 133;A scanner, readiness per session (pending, ready, timed out after 15 s
+  or 2 s on a `missing` profile, unsupported, cancelled), `shell-ready-evidence.json` in the app
+  home with a late marker healing it, and the initial command: after the prompt with a separate
+  Enter; without a marker after the output is quiet, with its echo checked and a Ctrl-U retype
+  when a startup reader ate its first bytes; over 512 bytes sourced from a staged file that
+  removes itself; the stale staged files swept.
+
+One deliberate difference: host-service snapshots the login shell once at start and retries a
+failed read for an hour; this host takes `git_env`'s snapshot, which it refreshes every minute.
+The evidence file is written at once under its lock, since background writes shared one temporary
+file and raced in a test.
+
+Tests: 29 without a daemon, all pass, and the real daemon test. A recording
+(`tests/terminal/record.ts`, run with Bun on host-service's own functions) covers the stripped
+environment, the launch arguments, the marker check and the bootstrap for six shells and three
+homes, three full environments, the fish rewrite of four prompt launches and three that are not,
+and the scanner over seven chunk sequences; the Rust test matches it. Unit tests cover the
+readiness states and the evidence, the echo rules, a command after the marker, a staged long
+command and a cancelled one, and a retype after a mangled echo. The real daemon test now also
+starts two `/bin/sh` terminals with initial commands, one staged, sees both run and the staged
+file gone; it passed three runs in a row with no daemon left behind. Not tested: a real zsh,
+bash or fish with Organon's wrapper files (the marker path runs against the fake pty only), and
+`HostLaunch` itself, which reads the owner's login shell; 6-4d-4's E2E covers both.
+
+One review round ([PR #398](https://github.com/viko-nexus/organon/pull/398)) found and fixed three
+places where this host's threads differ from host-service's one: a timeout's held bytes could
+come out after newer output (both now go out under the readiness lock), an echo could pass
+before its listener was set (it is now set before the write), and the sweep of stale launch
+files was never called (it now runs before the first staging). Also fixed: a command starting
+with a non-ASCII character was never read as a heredoc prompt launch.

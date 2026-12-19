@@ -1,0 +1,341 @@
+{
+	"strip": {
+		"PATH": "/usr/bin",
+		"HOME": "/Users/u",
+		"DESKTOP_SESSION": "keep",
+		"HOSTNAME": "keep",
+		"NODE_EXTRA": "keep",
+		"ORGANON_HOME_DIR": "keep",
+		"GITHUB_TOKEN": "keep",
+		"ANTHROPIC_API_KEY": "keep"
+	},
+	"launches": [
+		{
+			"home": "wrapped",
+			"shell": "/bin/zsh",
+			"args": [
+				"-l"
+			],
+			"marker": true,
+			"bootstrap": {
+				"ORGANON_ORIG_ZDOTDIR": "/Users/u",
+				"ZDOTDIR": "<home:wrapped>/zsh"
+			}
+		},
+		{
+			"home": "wrapped",
+			"shell": "/bin/bash",
+			"args": [
+				"--rcfile",
+				"<home:wrapped>/bash/rcfile"
+			],
+			"marker": true,
+			"bootstrap": {}
+		},
+		{
+			"home": "wrapped",
+			"shell": "/opt/homebrew/bin/fish",
+			"args": [
+				"-l",
+				"--init-command",
+				"set -l _organon_bin \"<home:wrapped>/bin\"; contains -- \"$_organon_bin\" $PATH; or set -gx PATH \"$_organon_bin\" $PATH; function _organon_prompt_mark --on-event fish_prompt; printf '\\033]133;A\\007'; end"
+			],
+			"marker": true,
+			"bootstrap": {}
+		},
+		{
+			"home": "wrapped",
+			"shell": "/bin/sh",
+			"args": [
+				"-l"
+			],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "wrapped",
+			"shell": "/bin/ksh",
+			"args": [
+				"-l"
+			],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "wrapped",
+			"shell": "/usr/local/bin/nu",
+			"args": [],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "unmarked",
+			"shell": "/bin/zsh",
+			"args": [
+				"-l"
+			],
+			"marker": false,
+			"bootstrap": {
+				"ORGANON_ORIG_ZDOTDIR": "/Users/u",
+				"ZDOTDIR": "<home:unmarked>/zsh"
+			}
+		},
+		{
+			"home": "unmarked",
+			"shell": "/bin/bash",
+			"args": [
+				"--rcfile",
+				"<home:unmarked>/bash/rcfile"
+			],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "unmarked",
+			"shell": "/opt/homebrew/bin/fish",
+			"args": [
+				"-l",
+				"--init-command",
+				"set -l _organon_bin \"<home:unmarked>/bin\"; contains -- \"$_organon_bin\" $PATH; or set -gx PATH \"$_organon_bin\" $PATH; function _organon_prompt_mark --on-event fish_prompt; printf '\\033]133;A\\007'; end"
+			],
+			"marker": true,
+			"bootstrap": {}
+		},
+		{
+			"home": "unmarked",
+			"shell": "/bin/sh",
+			"args": [
+				"-l"
+			],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "unmarked",
+			"shell": "/bin/ksh",
+			"args": [
+				"-l"
+			],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "unmarked",
+			"shell": "/usr/local/bin/nu",
+			"args": [],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "empty",
+			"shell": "/bin/zsh",
+			"args": [
+				"-l"
+			],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "empty",
+			"shell": "/bin/bash",
+			"args": [
+				"-l"
+			],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "empty",
+			"shell": "/opt/homebrew/bin/fish",
+			"args": [
+				"-l",
+				"--init-command",
+				"set -l _organon_bin \"<home:empty>/bin\"; contains -- \"$_organon_bin\" $PATH; or set -gx PATH \"$_organon_bin\" $PATH; function _organon_prompt_mark --on-event fish_prompt; printf '\\033]133;A\\007'; end"
+			],
+			"marker": true,
+			"bootstrap": {}
+		},
+		{
+			"home": "empty",
+			"shell": "/bin/sh",
+			"args": [
+				"-l"
+			],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "empty",
+			"shell": "/bin/ksh",
+			"args": [
+				"-l"
+			],
+			"marker": false,
+			"bootstrap": {}
+		},
+		{
+			"home": "empty",
+			"shell": "/usr/local/bin/nu",
+			"args": [],
+			"marker": false,
+			"bootstrap": {}
+		}
+	],
+	"envs": [
+		{
+			"PATH": "/usr/bin",
+			"HOME": "/Users/u",
+			"LANG": "de_DE.UTF-8",
+			"LC_ALL": "de_DE.UTF-8",
+			"ZDOTDIR": "<home:wrapped>/zsh",
+			"TERM": "xterm-256color",
+			"ORGANON_ORIG_ZDOTDIR": "/Users/u/.config/zsh",
+			"SHELL": "/bin/zsh",
+			"COLORTERM": "truecolor",
+			"COLORFGBG": "0;15",
+			"TERM_THEME": "light",
+			"PWD": "/w/sub",
+			"ORGANON_TERMINAL_ID": "t1",
+			"ORGANON_ORGANIZATION_ID": "org-1",
+			"ORGANON_WORKSPACE_ID": "w1",
+			"ORGANON_WORKSPACE_PATH": "/w",
+			"ORGANON_ROOT_PATH": "/repo",
+			"ORGANON_ENV": "development",
+			"ORGANON_HOST_AGENT_HOOK_URL": "http://127.0.0.1:1/trpc/notifications.hook",
+			"ORGANON_HOME_DIR": "<home:wrapped>",
+			"SSL_CERT_FILE": "/etc/ssl/cert.pem"
+		},
+		{
+			"PATH": "/usr/bin",
+			"HOME": "/Users/u",
+			"LANG": "en_US.utf8",
+			"SSL_CERT_FILE": "/own.pem",
+			"TERM": "xterm-256color",
+			"SHELL": "/bin/bash",
+			"COLORTERM": "truecolor",
+			"COLORFGBG": "15;0",
+			"TERM_THEME": "dark",
+			"PWD": "/w",
+			"ORGANON_TERMINAL_ID": "",
+			"ORGANON_WORKSPACE_ID": "w2",
+			"ORGANON_WORKSPACE_PATH": "/w",
+			"ORGANON_ROOT_PATH": "",
+			"ORGANON_ENV": "production",
+			"ORGANON_HOME_DIR": "<home:empty>"
+		},
+		{
+			"PATH": "/usr/bin",
+			"HOME": "/Users/u",
+			"LANG": "en_US.UTF-8",
+			"TERM": "xterm-256color",
+			"SHELL": "/bin/zsh",
+			"COLORTERM": "truecolor",
+			"COLORFGBG": "15;0",
+			"TERM_THEME": "dark",
+			"PWD": "/w",
+			"ORGANON_TERMINAL_ID": "t3",
+			"ORGANON_WORKSPACE_ID": "w3",
+			"ORGANON_WORKSPACE_PATH": "/w",
+			"ORGANON_ROOT_PATH": "/w",
+			"ORGANON_ENV": "production",
+			"ORGANON_HOME_DIR": "<home:empty>",
+			"SSL_CERT_FILE": "/etc/ssl/cert.pem"
+		}
+	],
+	"prompts": [
+		{
+			"text": "claude --model x \"$(cat <<'ORGANON_PROMPT_1234abcd'\nfix the bug\nand 'quote' it\nORGANON_PROMPT_1234abcd\n)\"",
+			"parsed": {
+				"transport": "argv",
+				"command": "claude --model x",
+				"prompt": "fix the bug\nand 'quote' it"
+			},
+			"fish": "claude --model x (begin; cat '/tmp/organon-launch-prompt-t.txt'; command rm -f -- '/tmp/organon-launch-prompt-t.txt'; end | string collect --allow-empty)"
+		},
+		{
+			"text": "claude \"$(cat <<'ORGANON_PROMPT_beef'\n\nORGANON_PROMPT_beef\n)\" --resume",
+			"parsed": {
+				"transport": "argv",
+				"command": "claude",
+				"prompt": "",
+				"suffix": "--resume"
+			},
+			"fish": "claude (begin; cat '/tmp/organon-launch-prompt-t.txt'; command rm -f -- '/tmp/organon-launch-prompt-t.txt'; end | string collect --allow-empty) --resume"
+		},
+		{
+			"text": "codex exec <<'ORGANON_PROMPT_c0de'\nline one\nline two\n\nORGANON_PROMPT_c0de",
+			"parsed": {
+				"transport": "stdin",
+				"command": "codex exec",
+				"prompt": "line one\nline two\n"
+			},
+			"fish": "begin; command rm -f -- '/tmp/organon-launch-prompt-t.txt'; codex exec; end < '/tmp/organon-launch-prompt-t.txt'"
+		},
+		{
+			"text": "codex -q <<'ORGANON_PROMPT_c0de_X'\nORGANON_PROMPT_c0de inside\nORGANON_PROMPT_c0de_X",
+			"parsed": {
+				"transport": "stdin",
+				"command": "codex -q",
+				"prompt": "ORGANON_PROMPT_c0de inside"
+			},
+			"fish": "begin; command rm -f -- '/tmp/organon-launch-prompt-t.txt'; codex -q; end < '/tmp/organon-launch-prompt-t.txt'"
+		}
+	],
+	"notPrompts": [
+		null,
+		null,
+		null
+	],
+	"scans": [
+		[
+			{
+				"output": "plain text",
+				"matched": false
+			}
+		],
+		[
+			{
+				"output": "beforeafter",
+				"matched": true
+			}
+		],
+		[
+			{
+				"output": "beforeafter",
+				"matched": true
+			}
+		],
+		[
+			{
+				"output": "one",
+				"matched": false
+			},
+			{
+				"output": "two",
+				"matched": true
+			}
+		],
+		[
+			{
+				"output": "\u001b]0;title\u0007x",
+				"matched": false
+			}
+		],
+		[
+			{
+				"output": "\u001by",
+				"matched": true
+			}
+		],
+		[
+			{
+				"output": "held",
+				"matched": false
+			},
+			{
+				"output": "\u001b]133;B\u0007z",
+				"matched": false
+			}
+		]
+	]
+}

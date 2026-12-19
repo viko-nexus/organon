@@ -1,14 +1,16 @@
-//! Terminals in the Rust host (phase 13, 6-4d-2a): the sessions this host keeps over the pty
-//! daemon's, create, adopt and dispose taken one at a time per terminal, the `/terminal` routes
-//! and WebSocket ([`routes`]), and the reaper. A port of host-service's `terminal/terminal.ts`
-//! without the shell (launch environment, shell-ready, initial command and the screen mirror:
-//! 6-4d-2b) and without agents and ports (6-4d-3), which reach it through [`Hooks`]. Nothing
-//! starts it yet; the switch is 6-4d-4.
+//! Terminals in the Rust host (phase 13, 6-4d-2a and 2b-1): the sessions this host keeps over
+//! the pty daemon's, create, adopt and dispose taken one at a time per terminal, the `/terminal`
+//! routes and WebSocket ([`routes`]), the reaper, the launch environment ([`launch`]), and shell
+//! readiness with the initial command ([`shell`]). A port of host-service's `terminal/terminal.ts`
+//! without the screen mirror (6-4d-2b-2) and without agents and ports (6-4d-3), which reach it
+//! through [`Hooks`]. Nothing starts it yet; the switch is 6-4d-4.
 
+pub mod launch;
 pub mod lifecycle;
 pub mod reaper;
 pub mod routes;
 pub mod session;
+pub mod shell;
 pub mod title;
 
 #[cfg(test)]
@@ -110,6 +112,8 @@ pub struct Launch {
     pub shell: String,
     pub argv: Vec<String>,
     pub env: Map<String, Value>,
+    /// The launch prints OSC 133;A at its first prompt (`shellLaunchExpectsReadyMarker`).
+    pub ready_marker: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -123,14 +127,20 @@ pub struct ExitEvent {
 
 /// What the terminals need from the parts ported later.
 pub trait Hooks: Send + Sync + 'static {
-    /// The shell, its arguments and environment (6-4d-2b).
+    /// The shell, its arguments and environment ([`launch::HostLaunch`] in the app).
     fn launch(&self, request: LaunchRequest) -> BoxFuture<'static, anyhow::Result<Launch>>;
-    /// The screen mirror (6-4d-2b).
+    /// What this machine's shells did with the ready marker (the app home's evidence file).
+    fn shell_evidence(&self) -> Option<Arc<shell::Evidence>> {
+        None
+    }
+    /// Where a long initial command or a fish prompt is staged.
+    fn launch_dir(&self) -> PathBuf {
+        std::env::temp_dir()
+    }
+    /// The screen mirror (6-4d-2b-2).
     fn mirror(&self, _cols: u16, _rows: u16) -> Box<dyn Mirror> {
         Box::new(NoMirror)
     }
-    /// Types a command once the shell is ready (6-4d-2b).
-    fn initial_command(&self, _session: &Arc<Session>, _command: &str) {}
     /// The port scanner (6-4d-3).
     fn watch_ports(&self, _terminal: &str, _workspace: &str, _pid: i64) {}
     fn forget_ports(&self, _terminal: &str) {}
@@ -727,7 +737,7 @@ impl Terminals {
                 existing.set_listed();
             }
             if let Some(command) = opts.initial_command.as_deref().filter(|c| !c.is_empty()) {
-                self.hooks.initial_command(&existing, command);
+                shell::queue_initial_command(&existing, command, self.hooks.launch_dir());
             }
             return Ok(existing);
         }
@@ -889,11 +899,28 @@ impl Terminals {
                 // An adopted session kept its shell: nothing was restored.
                 restored_notice: opts.restored_notice && adopted.is_none(),
                 mirror: self.hooks.mirror(cols, rows),
+                shell: shell::Ready::new(
+                    &launch.shell,
+                    launch.ready_marker,
+                    adopted.is_some(),
+                    self.hooks.shell_evidence(),
+                ),
             },
             pty,
         );
         self.map().insert(id.to_owned(), session.clone());
         self.hooks.watch_ports(id, &opts.workspace_id, pid);
+        // Sized to this machine: where the profile never prints the marker, the full wait would
+        // be every launch's delay.
+        if let Some(wait) = session.shell.timeout() {
+            let waiting = Arc::downgrade(&session);
+            tokio::spawn(async move {
+                tokio::time::sleep(wait).await;
+                if let Some(session) = waiting.upgrade() {
+                    session.shell.time_out_with(|held| session.output(held));
+                }
+            });
+        }
 
         // The replay carries the screen; the checkpoint after it restores the modes.
         let mut subscription = match daemon.subscribe(id, true, true) {
@@ -914,12 +941,13 @@ impl Terminals {
         let reader = tokio::spawn(async move {
             while let Some(event) = subscription.events.recv().await {
                 match event {
-                    Event::Output(bytes) => {
+                    // The ready marker is taken out before anyone sees the output.
+                    Event::Output(chunk) => reading.shell.pass(&chunk, |bytes| {
                         if let Some(me) = weak.upgrade() {
-                            me.hooks.output(&reading.terminal_id, &bytes);
+                            me.hooks.output(&reading.terminal_id, bytes);
                         }
-                        reading.output(&bytes);
-                    }
+                        reading.output(bytes);
+                    }),
                     Event::ReplayComplete(modes) => reading.restore_modes(&modes),
                     Event::Exit { code, signal } => {
                         if let Some(me) = weak.upgrade() {
@@ -954,7 +982,7 @@ impl Terminals {
         if adopted.is_none()
             && let Some(command) = opts.initial_command.as_deref().filter(|c| !c.is_empty())
         {
-            self.hooks.initial_command(&session, command);
+            shell::queue_initial_command(&session, command, self.hooks.launch_dir());
         }
         Ok(session)
     }
@@ -964,6 +992,7 @@ impl Terminals {
         if !self.session(id).is_some_and(|s| Arc::ptr_eq(&s, session)) {
             return;
         }
+        session.shell.cancel();
         let at = now();
         if !self.hooks.chat_port_terminal(id) {
             self.hooks.forget_ports(id);
