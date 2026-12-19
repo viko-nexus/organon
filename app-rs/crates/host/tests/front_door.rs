@@ -8371,3 +8371,154 @@ async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
         )
     );
 }
+
+#[tokio::test]
+async fn agents_run_launches_terminal_agents_when_switched_on() {
+    const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
+    const ARCHIVED: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
+    const SESSION: &str = "2b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
+    let dir = tempfile::tempdir().unwrap();
+    let tmp = tempfile::Builder::new()
+        .prefix("a")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute_batch("pragma foreign_keys = off").unwrap();
+        conn.execute(
+            "insert into workspaces (id, project_id, worktree_path, branch, created_at, updated_at,
+               archived_at)
+             values (?1, 'p', '/tmp', 'main', 1, 1, null), (?2, 'p', '/tmp', 'main', 1, 1, 5),
+               (?3, null, '/tmp', 'main', 1, 1, null)",
+            [WS, ARCHIVED, SESSION],
+        )
+        .unwrap();
+        conn.execute(
+            "insert into host_agent_configs (id, preset_id, label, command, args_json,
+               prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json,
+               display_order, created_at, updated_at)
+             values ('codex-1', 'codex', 'Codex', 'codex', '[]', 'argv', '[]', '[]', '[]', '{}', 0,
+               1, 1)",
+            [],
+        )
+        .unwrap();
+    }
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let start = |switched: bool| {
+        let db_text = db.display().to_string();
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "ORGANON_NEXT_AGENTS_RUN" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        let home = dir.path().join(if switched { "on" } else { "off" });
+        std::fs::create_dir_all(&home).unwrap();
+        door.start_terminals(organon_next_host::terminal_layer::Config {
+            db_path: db.clone(),
+            namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+                "org-test",
+                Some(home.to_str().unwrap()),
+                "/nonexistent",
+                None,
+                tmp.path(),
+            ),
+            node: "node".into(),
+            node_args: Vec::new(),
+            script: dir.path().join("missing.js"),
+            app_home: Some(home),
+            home: dir.path().display().to_string(),
+            hook_url: String::new(),
+            development: false,
+            plain_shell: true,
+            host_trustd: Some(false),
+            bridge: None,
+        });
+        door
+    };
+    let input = |v: Value| json!({ "0": { "json": v } });
+    let original = |outcomes: &[Outcome]| json_of(&outcomes[0])["path"] == "agents.run";
+    let off = spawn(router(start(false))).await;
+    let run = input(json!({ "workspaceId": WS, "agent": "codex", "prompt": "hi" }));
+    assert!(
+        original(&batch(&off, "agents.run", run.clone()).await),
+        "the original answers"
+    );
+
+    let addr = spawn(router(start(true))).await;
+    let refused = |o: &Outcome| match o {
+        Outcome::Error(shape, _) => (
+            shape["data"]["code"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            shape["message"].as_str().unwrap_or_default().to_owned(),
+        ),
+        other => panic!("not an error: {other:?}"),
+    };
+    for gone in ["9b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11", ARCHIVED] {
+        let answer = batch(
+            &addr,
+            "agents.run",
+            input(json!({ "workspaceId": gone, "agent": "codex" })),
+        )
+        .await;
+        assert_eq!(
+            refused(&answer[0]),
+            (
+                "NOT_FOUND".into(),
+                format!("Workspace {gone} not found on this host — it may have been deleted.")
+            )
+        );
+    }
+    let bad_model = batch(
+        &addr,
+        "agents.run",
+        input(json!({ "workspaceId": WS, "agent": "codex", "model": "bogus" })),
+    )
+    .await;
+    let (code, message) = refused(&bad_model[0]);
+    assert_eq!(code, "BAD_REQUEST");
+    assert!(
+        message.starts_with("Unsupported model \"bogus\" for Codex."),
+        "{message}"
+    );
+    let nobody = batch(
+        &addr,
+        "agents.run",
+        input(json!({ "workspaceId": WS, "agent": "nobody" })),
+    )
+    .await;
+    let (code, message) = refused(&nobody[0]);
+    assert_eq!(code, "NOT_FOUND");
+    assert!(
+        message.starts_with("No host agent config matching 'nobody'"),
+        "{message}"
+    );
+    for stays in [
+        json!({ "workspaceId": WS, "agent": "codex", "surface": "chat" }),
+        json!({ "workspaceId": SESSION, "agent": "codex" }),
+        json!({ "workspaceId": "w1", "agent": "codex" }),
+        json!({ "workspaceId": WS, "agent": "codex", "model": "" }),
+    ] {
+        assert!(
+            original(&batch(&addr, "agents.run", input(stays.clone())).await),
+            "{stays}"
+        );
+    }
+    // No agent runs in the named terminal, so it launches; this test host has no pty daemon.
+    let launched = batch(
+        &addr,
+        "agents.run",
+        input(json!({ "workspaceId": WS, "agent": "codex", "prompt": "hi",
+            "continueTerminalId": "t-none" })),
+    )
+    .await;
+    let (code, _) = refused(&launched[0]);
+    assert_ne!(code, "", "the launch reached the terminal layer");
+}
