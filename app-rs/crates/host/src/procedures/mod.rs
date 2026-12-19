@@ -8,6 +8,7 @@ mod account_pools;
 pub(crate) mod agent_configs;
 pub(crate) mod agent_profiles;
 pub(crate) mod agent_skills;
+mod agents;
 pub(crate) mod attachments;
 mod config;
 mod contributors;
@@ -94,6 +95,8 @@ pub struct Ctx {
     pub desktop_bridge: Option<panes::DesktopBridge>,
     /// `ORGANON_NEXT_PANES=1`: this host answers `panes` (6-4e-1).
     pub next_panes: bool,
+    /// `ORGANON_NEXT_AGENTS_RUN=1`: this host answers `agents.run` for terminal agents (6-4e-2b).
+    pub next_agents_run: bool,
 }
 
 impl Ctx {
@@ -128,6 +131,7 @@ impl Ctx {
                 .unwrap_or_else(|| "https://api.github.com".into()),
             desktop_bridge: panes::DesktopBridge::from_env(&get),
             next_panes: get("ORGANON_NEXT_PANES").as_deref() == Some("1"),
+            next_agents_run: get("ORGANON_NEXT_AGENTS_RUN").as_deref() == Some("1"),
         }
     }
 
@@ -322,92 +326,94 @@ pub async fn settle(procedure: &Procedure, ctx: Ctx, call: Call, caller: Caller)
 /// apart from queries (both arrive as POST, the client overrides the method), so one of these
 /// in a batch makes it a batch of mutations, which writes in the order it was sent.
 pub fn is_mutation(path: &str) -> bool {
-    matches!(
-        path,
-        "accountPools.set"
-            | "pullRequests.refreshByWorkspaces"
-            | "terminal.createSession"
-            | "terminal.launchSession"
-            | "terminal.writeInput"
-            | "terminal.send"
-            | "terminal.rename"
-            | "terminal.killSession"
-            | "terminal.disposeWorkspaceSessions"
-            | "terminal.disposeWorktreeSessions"
-            | "terminal.daemon.restart"
-            | "terminal.daemon.update"
-            | "terminalAgents.seedResumeCandidate"
-            | "terminalAgents.clearWorkspaceStatuses"
-            | "notifications.hook"
-            | "ports.kill"
-            | "agentProfiles.create"
-            | "sessions.resume"
-            | "providers.saveKey"
-            | "providers.deleteKey"
-            | "agentProfiles.update"
-            | "agentProfiles.delete"
-            | "agentProfiles.seedDefault"
-            | "agentProfiles.installSkill"
-            | "agentProfiles.setSkillEnabled"
-            | "agentProfiles.removeSkill"
-            | "skillLearning.save"
-            | "skillLearning.set"
-            | "skillLibrary.write"
-            | "skillLibrary.saveFolder"
-            | "skillLibrary.remove"
-            | "attachments.upload"
-            | "attachments.delete"
-            | "config.updateConfig"
-            | "config.writeConfigFile"
-            | "filesystem.statPath"
-            | "filesystem.writeFile"
-            | "filesystem.createDirectory"
-            | "filesystem.createUniqueEntry"
-            | "filesystem.removeEmptyDirectory"
-            | "filesystem.removeFileIfUnchanged"
-            | "filesystem.deletePath"
-            | "filesystem.movePath"
-            | "git.stageFile"
-            | "git.unstageFile"
-            | "git.stageAll"
-            | "git.unstageAll"
-            | "git.discardChanges"
-            | "git.discardAllUnstaged"
-            | "git.discardAllStaged"
-            | "git.setBaseBranch"
-            | "git.commit"
-            | "git.fetchBranches"
-            | "git.push"
-            | "git.checkoutBranch"
-            | "git.renameBranch"
-            | "project.update"
-            | "project.setIcon"
-            | "project.setColor"
-            | "project.setWorktreeBaseDir"
-            | "project.setNamingInstructions"
-            | "project.setSparseCheckoutPaths"
-            | "project.setBranchPrefix"
-            | "project.create"
-            | "project.initializeGit"
-            | "project.setup"
-            | "project.restore"
-            | "tagFolders.upsert"
-            | "tagFolders.delete"
-            | "workspace.update"
-            | "pullRequests.unlinkFromWorkspace"
-            | "settings.agentConfigs.add"
-            | "settings.agentConfigs.update"
-            | "settings.agentConfigs.restoreDefault"
-            | "settings.agentConfigs.remove"
-            | "settings.agentConfigs.reorder"
-            | "settings.agentConfigs.resetToDefaults"
-            | "settings.branchPrefix.set"
-            | "settings.chatRetention.set"
-            | "memory.autoUpdate.set"
-            | "settings.claudeInstructions.set"
-            | "settings.claudeInstructions.reset"
-            | "settings.worktreeLocation.set"
-    )
+    (path.starts_with("panes.") && path != "panes.list")
+        || matches!(
+            path,
+            "accountPools.set"
+                | "agents.run"
+                | "pullRequests.refreshByWorkspaces"
+                | "terminal.createSession"
+                | "terminal.launchSession"
+                | "terminal.writeInput"
+                | "terminal.send"
+                | "terminal.rename"
+                | "terminal.killSession"
+                | "terminal.disposeWorkspaceSessions"
+                | "terminal.disposeWorktreeSessions"
+                | "terminal.daemon.restart"
+                | "terminal.daemon.update"
+                | "terminalAgents.seedResumeCandidate"
+                | "terminalAgents.clearWorkspaceStatuses"
+                | "notifications.hook"
+                | "ports.kill"
+                | "agentProfiles.create"
+                | "sessions.resume"
+                | "providers.saveKey"
+                | "providers.deleteKey"
+                | "agentProfiles.update"
+                | "agentProfiles.delete"
+                | "agentProfiles.seedDefault"
+                | "agentProfiles.installSkill"
+                | "agentProfiles.setSkillEnabled"
+                | "agentProfiles.removeSkill"
+                | "skillLearning.save"
+                | "skillLearning.set"
+                | "skillLibrary.write"
+                | "skillLibrary.saveFolder"
+                | "skillLibrary.remove"
+                | "attachments.upload"
+                | "attachments.delete"
+                | "config.updateConfig"
+                | "config.writeConfigFile"
+                | "filesystem.statPath"
+                | "filesystem.writeFile"
+                | "filesystem.createDirectory"
+                | "filesystem.createUniqueEntry"
+                | "filesystem.removeEmptyDirectory"
+                | "filesystem.removeFileIfUnchanged"
+                | "filesystem.deletePath"
+                | "filesystem.movePath"
+                | "git.stageFile"
+                | "git.unstageFile"
+                | "git.stageAll"
+                | "git.unstageAll"
+                | "git.discardChanges"
+                | "git.discardAllUnstaged"
+                | "git.discardAllStaged"
+                | "git.setBaseBranch"
+                | "git.commit"
+                | "git.fetchBranches"
+                | "git.push"
+                | "git.checkoutBranch"
+                | "git.renameBranch"
+                | "project.update"
+                | "project.setIcon"
+                | "project.setColor"
+                | "project.setWorktreeBaseDir"
+                | "project.setNamingInstructions"
+                | "project.setSparseCheckoutPaths"
+                | "project.setBranchPrefix"
+                | "project.create"
+                | "project.initializeGit"
+                | "project.setup"
+                | "project.restore"
+                | "tagFolders.upsert"
+                | "tagFolders.delete"
+                | "workspace.update"
+                | "pullRequests.unlinkFromWorkspace"
+                | "settings.agentConfigs.add"
+                | "settings.agentConfigs.update"
+                | "settings.agentConfigs.restoreDefault"
+                | "settings.agentConfigs.remove"
+                | "settings.agentConfigs.reorder"
+                | "settings.agentConfigs.resetToDefaults"
+                | "settings.branchPrefix.set"
+                | "settings.chatRetention.set"
+                | "memory.autoUpdate.set"
+                | "settings.claudeInstructions.set"
+                | "settings.claudeInstructions.reset"
+                | "settings.worktreeLocation.set"
+        )
 }
 
 /// The pull request runtime, when the front door runs it.
@@ -1076,6 +1082,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(issues::get_content(ctx, call)),
+        }),
+        _ if agents::answers(path, ctx) => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agents::run(ctx, call)),
         }),
         _ if panes::answers(path, ctx) => Some(Procedure {
             protected: true,

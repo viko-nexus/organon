@@ -40,24 +40,24 @@ pub(crate) fn layer(ctx: &Ctx) -> Option<Arc<TerminalLayer>> {
     ctx.bridge.as_ref()?.terminals()
 }
 
-fn value(json: impl Serialize) -> Answer {
+pub(super) fn value(json: impl Serialize) -> Answer {
     match serde_json::to_value(json) {
         Ok(json) => Answer::Value(Output::json(json)),
         Err(_) => Answer::Original,
     }
 }
 
-fn error(code: &str, message: &str, path: &str) -> Answer {
+pub(super) fn error(code: &str, message: &str, path: &str) -> Answer {
     let (shape, meta) = procedure_error(code, message, path);
     Answer::Error(shape, meta)
 }
 
-fn internal(error: impl std::fmt::Display, path: &str) -> Answer {
+pub(super) fn internal(error: impl std::fmt::Display, path: &str) -> Answer {
     self::error("INTERNAL_SERVER_ERROR", &error.to_string(), path)
 }
 
 /// `toTerminalSessionError`.
-fn terminal_error(failure: &TerminalError, path: &str) -> Answer {
+pub(super) fn terminal_error(failure: &TerminalError, path: &str) -> Answer {
     let code = match failure.kind {
         ErrorKind::SessionWrongWorkspace | ErrorKind::WorktreeInaccessible => "FORBIDDEN",
         ErrorKind::SessionNotFound
@@ -98,7 +98,7 @@ fn optional_positive(input: &Map<String, Value>, key: &str) -> Result<Option<u64
 }
 
 /// `terminalColorsSchema`, with the keys it does not know left out as zod strips them.
-fn colors(value: &Value) -> Option<Value> {
+pub(super) fn colors(value: &Value) -> Option<Value> {
     static RGB: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"^#[0-9a-fA-F]{6}$").expect("valid"));
     let rgb = |v: &Value| v.as_str().is_some_and(|s| RGB.is_match(s));
@@ -253,7 +253,7 @@ pub(super) async fn send(ctx: Ctx, call: Call) -> Answer {
 }
 
 /// `sendAgentMessage`.
-async fn send_agent_message(
+pub(super) async fn send_agent_message(
     layer: &TerminalLayer,
     terminal: &str,
     workspace: &str,

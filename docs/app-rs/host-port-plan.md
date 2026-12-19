@@ -2980,3 +2980,28 @@ prefix, commands, resume and fork refusals), a spread's key order, and launches 
 temporary database: config env and model and instruction args, cleared instructions, an unknown
 agent, a bad model, both resume and fork, a missing and a present attachment, and a fork the
 agent no longer has.
+
+### 6-4e-2b results
+
+`agents.run` for terminal agents in Rust, 2026-12-19, not switched on. `procedures/agents.rs`
+answers only with `ORGANON_NEXT_AGENTS_RUN=1` and the terminal layer running; otherwise the
+original does, as before.
+
+- An unknown or archived workspace: `NOT_FOUND` with the original's text.
+- `continueTerminalId`: when the named terminal still runs the same agent (by its definition, or
+  by the binary its hook reports), the prompt is sent into it as `terminal.send` does, and the
+  answer names that terminal. A terminal that holds a chat goes to the original. Any other case,
+  or a send that fails, launches as usual.
+- A launch builds the command with 6-4e-2a's builder, starts a terminal in the layer with it as
+  the initial command, and binds a resumed session's id to the new terminal at once
+  (`bindResumedSession`, built-in agents only).
+- Stay the original's: `surface: "chat"` (the chat runtime runs it), a session workspace (no
+  project), whose folder must first be trusted in the agent's own store (`seedAgentFolderTrust`),
+  and input zod would refuse.
+- `agents.run` and the `panes` writes are now in the front door's list of mutations, so a batch
+  that holds one goes to one host in order, and a GET of one is the original's to refuse.
+
+Tests: unit tests for the binary match and the input; a front door test: off by default, an
+unknown and an archived workspace, a bad model, an unknown agent, a chat, a session workspace and
+bad input to the original, and a continued terminal with no agent that launches (the test host
+has no pty daemon, so the launch ends at the terminal layer).
