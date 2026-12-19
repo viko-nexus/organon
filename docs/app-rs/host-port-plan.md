@@ -3011,3 +3011,18 @@ Tests: unit tests for the binary match and the input; a front door test: off by 
 unknown and an archived workspace, a bad model, an unknown agent, a chat, a session workspace and
 bad input to the original, and a continued terminal with no agent that launches (the test host
 has no pty daemon, so the launch ends at the terminal layer).
+
+The switch, 2026-12-19: the desktop gives `ORGANON_NEXT_AGENTS_RUN=1` with the terminal flags, and
+`next-terminals-off` turns them all off. E2E on the dev app with the debug Rust host, through the
+front door as the CLI calls it, with a test agent config (preset `claude`, command
+`sh -c 'echo AGENT-E2E "$0" "$@"; exec cat'`) in a scratch folder project:
+- A launch with a prompt: Rust answered (`/next/stats` listed no `agents.run` call for the
+  original), the terminal ran the command with the instructions file from `HOST_MANIFEST_DIR`
+  and the prompt quoted last.
+- After a `Start` hook bound `claude` to that terminal, a run with `continueTerminalId` sent
+  `second prompt` into the same terminal (it appeared in `cat`'s echo), and no second terminal
+  started.
+- A bad model: `BAD_REQUEST` with the original's text. A resume: a new terminal with
+  `--resume old-session`, bound at once (`Attached`, `agentSessionId` `old-session`).
+- `surface: "chat"` went to the original, which started a chat; it stopped at "Authentication
+  required" (the test home had no login).

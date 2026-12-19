@@ -278,8 +278,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           there is nothing to switch on ([results](../app-rs/host-port-plan.md#6-4e-2a-results)).
         - [ ] 6-4e-2b: `agents.run` for terminal agents behind `ORGANON_NEXT_AGENTS_RUN=1`; chat
           launches stay the original's until phase 20. Rust part done 2026-12-19
-          ([#415](https://github.com/viko-nexus/organon/pull/415)), not switched on ([results](../app-rs/host-port-plan.md#6-4e-2b-results)); the switch, E2E, build
-          and install are open.
+          ([#415](https://github.com/viko-nexus/organon/pull/415)) ([results](../app-rs/host-port-plan.md#6-4e-2b-results)). Switched on with the terminals
+          (`ORGANON_NEXT_AGENTS_RUN=1`, same off file) and passed the dev-app E2E on
+          2026-12-19; the build and install are open.
         - [ ] 6-4e-2c: `resume`, `getOrCreate` and the account restarts behind
           `ORGANON_NEXT_AGENT_RESUME=1`.
       - [ ] 6-4e-3: workspace destroy and `project.remove`, proved on scratch copies only (D-59).

@@ -33,6 +33,7 @@ export function nextTerminalsEnv({
 	return {
 		ORGANON_NEXT_TERMINALS: "1",
 		ORGANON_NEXT_PANES: "1",
+		ORGANON_NEXT_AGENTS_RUN: "1",
 		ORGANON_PTY_DAEMON_SCRIPT_PATH: path.join(
 			path.dirname(hostScript),
 			"pty-daemon.js",
