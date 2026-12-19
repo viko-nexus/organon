@@ -3001,6 +3001,12 @@ original does, as before.
 - `agents.run` and the `panes` writes are now in the front door's list of mutations, so a batch
   that holds one goes to one host in order, and a GET of one is the original's to refuse.
 
+Review (one round): a session workspace now goes to the original before any continue, so the
+original never types a prompt Rust already typed; a failed read of the bindings is an error, not
+a launch. Kept as a shortcut: a send that fails after typing, followed by a launch only the
+original can build, types the prompt twice. `send_agent_message` still reads the store on the
+async thread, as `terminal.send` does.
+
 Tests: unit tests for the binary match and the input; a front door test: off by default, an
 unknown and an archived workspace, a bad model, an unknown agent, a chat, a session workspace and
 bad input to the original, and a continued terminal with no agent that launches (the test host

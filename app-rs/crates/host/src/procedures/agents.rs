@@ -131,16 +131,20 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
         Some(Some(no_project)) => no_project,
     };
 
+    // Ahead of the continue, so the original never sends a prompt Rust already typed.
+    if session_workspace {
+        return Answer::Original;
+    }
     if let Some(terminal) = run.continue_terminal.clone() {
         if layer.store.has_chat(&terminal) {
             return Answer::Original;
         }
-        if let Some(answer) = continue_agent(&ctx, &layer, &run, &terminal).await {
+        // shortcut: a send that fails after typing, followed by a launch only the original can
+        // build (an unreadable account pointer or instructions), types the prompt twice; both
+        // need a failure first.
+        if let Some(answer) = continue_agent(&ctx, &layer, &run, &terminal, path).await {
             return answer;
         }
-    }
-    if session_workspace {
-        return Answer::Original;
     }
     launch_terminal_agent(&ctx, &layer, run, path).await
 }
@@ -152,6 +156,7 @@ async fn continue_agent(
     layer: &std::sync::Arc<TerminalLayer>,
     run: &Run,
     terminal: &str,
+    path: &str,
 ) -> Option<Answer> {
     // `continuationConfig`: a running agent cannot honour an empty prompt or a launch choice.
     if crate::js::trim(&sanitize_prompt_for_pty(&run.prompt)).is_empty()
@@ -170,16 +175,17 @@ async fn continue_agent(
         .flatten()?;
     let store = layer.store.clone();
     let (workspace, wanted) = (run.workspace.clone(), terminal.to_owned());
-    let binding = tokio::task::spawn_blocking(move || {
+    let listed = tokio::task::spawn_blocking(move || {
         store
             .list_by_workspace(&workspace, &ListFilter::default())
-            .ok()?
-            .into_iter()
-            .find(|b| b.terminal_id == wanted)
+            .map(|bindings| bindings.into_iter().find(|b| b.terminal_id == wanted))
     })
-    .await
-    .ok()
-    .flatten()?;
+    .await;
+    let binding = match listed {
+        Ok(Ok(binding)) => binding?,
+        Ok(Err(e)) => return Some(internal(format!("{e:#}"), path)),
+        Err(e) => return Some(internal(e, path)),
+    };
     let definition = binding.definition_id.clone();
     let runs = match definition {
         // The binding knows which instance it runs.
