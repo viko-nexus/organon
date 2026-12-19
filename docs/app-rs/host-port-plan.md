@@ -3071,3 +3071,23 @@ without resume args (`resumed: false`, claim given back), a session workspace to
 with its claim given back, a failed relaunch that leaves the session resumable, the restart
 candidates, `getOrCreate` with a live binding and with a new terminal, a restart whose relaunch
 fails, and input zod would refuse. A bridge test for the `resumed` event.
+
+The switch, 2026-12-19: the desktop gives `ORGANON_NEXT_AGENT_RESUME=1` with the terminal flags,
+and `next-terminals-off` turns it off with them. E2E on the dev app with the debug Rust host,
+through the front door, with the 6-4e-2b test agent config (resume args `--resume`):
+- `accountRestartCandidates` listed the bound terminal; `getOrCreate` for `claude` gave its
+  live binding (`created: false`).
+- `restartAccountSessions` for `claude` restarted it: a new terminal ran
+  `--resume sess-1`, the old binding ended `resumed` with `resumed_into` set, and
+  `resumedSuccessor` named the new terminal.
+- An agent ended under its terminal (`cat`, then the shell, exited): two concurrent `resume`
+  calls got the same `{resumed: true, terminalId}`, one terminal started, and the event socket
+  carried `terminal:lifecycle` `resumed` with the new terminal and label.
+- `getOrCreate` for `pi` with no hook: `TIMEOUT` after ten seconds with the original's text and
+  the terminal disposed; with a `Start` hook during the wait: the binding, `created: true`, the
+  trimmed command in the terminal.
+- `/next/stats` listed no `terminalAgents` call for the original.
+- Seen, as the original does it: a binding recorded by a resume has no definition id, so a
+  second resume resolves the preset's first config (the built-in Claude) rather than the test
+  agent. That relaunch ran the real `claude` in the test home, which had no login; it was
+  killed at once and sent no prompt.

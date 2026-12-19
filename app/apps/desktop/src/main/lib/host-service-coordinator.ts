@@ -992,6 +992,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		delete childEnv.ORGANON_NEXT_TERMINALS;
 		delete childEnv.ORGANON_NEXT_PANES;
 		delete childEnv.ORGANON_NEXT_AGENTS_RUN;
+		delete childEnv.ORGANON_NEXT_AGENT_RESUME;
 		if (frontDoor) {
 			childEnv.HOST_SERVICE_PUBLIC_ENDPOINT = `http://127.0.0.1:${port}`;
 		}
