@@ -4,7 +4,7 @@
 
 use super::{Binding, ListFilter};
 use rusqlite::{Connection, OptionalExtension, Row, params, params_from_iter};
-use serde_json::Value;
+use std::collections::BTreeMap;
 
 /// A detach this close to the terminal's death is the agent's goodbye on `SIGHUP`, not a quit.
 const DEATH_GASP_DETACH_WINDOW_MS: i64 = 30_000;
@@ -467,6 +467,8 @@ pub struct AgentConfig {
     pub preset_id: String,
     pub label: String,
     pub resume_args: Vec<String>,
+    /// `parseEnv`: empty when any value is not a string.
+    pub env: BTreeMap<String, String>,
 }
 
 /// `resolveHostAgentConfig`, the parts these reads use: the row by its id, or else the first
@@ -478,20 +480,18 @@ pub fn resolve_agent_config(
     let argv = |json: String| -> Vec<String> {
         serde_json::from_str::<Vec<String>>(&json).unwrap_or_default()
     };
-    let row = |r: &Row| -> rusqlite::Result<(AgentConfig, String)> {
-        Ok((
-            AgentConfig {
-                id: r.get(0)?,
-                preset_id: r.get(1)?,
-                label: r.get(2)?,
-                resume_args: argv(r.get(3)?),
-            },
-            r.get(4)?,
-        ))
+    let row = |r: &Row| -> rusqlite::Result<AgentConfig> {
+        Ok(AgentConfig {
+            id: r.get(0)?,
+            preset_id: r.get(1)?,
+            label: r.get(2)?,
+            resume_args: argv(r.get(3)?),
+            env: serde_json::from_str(&r.get::<_, String>(4)?).unwrap_or_default(),
+        })
     };
     const SELECT: &str =
         "select id, preset_id, label, resume_args_json, env_json from host_agent_configs";
-    if let Some((config, _)) = conn
+    if let Some(config) = conn
         .query_row(
             &format!("{SELECT} where id = ?1 and parent_id is null"),
             [agent],
@@ -501,20 +501,49 @@ pub fn resolve_agent_config(
     {
         return Ok(Some(config));
     }
-    let rows: Vec<(AgentConfig, String)> = conn
+    let rows: Vec<AgentConfig> = conn
         .prepare(&format!(
             "{SELECT} where preset_id = ?1 and parent_id is null order by display_order asc"
         ))?
         .query_map([agent], row)?
         .collect::<rusqlite::Result<_>>()?;
-    Ok(rows.into_iter().find_map(|(config, env)| {
-        let env: serde_json::Map<String, Value> = serde_json::from_str(&env).unwrap_or_default();
-        // `parseEnv` drops a whole env with a non-string value.
-        let has_key = env.values().all(Value::is_string)
-            && env
-                .get(crate::procedures::provider_keys::KEY_ENV)
-                .and_then(Value::as_str)
-                .is_some_and(|v| !v.is_empty());
-        (!has_key).then_some(config)
+    Ok(rows.into_iter().find(|config| {
+        config
+            .env
+            .get(crate::procedures::provider_keys::KEY_ENV)
+            .is_none_or(String::is_empty)
     }))
+}
+
+/// The columns `terminalHarnessSession` reads, with the workspace's worktree.
+pub struct HarnessBinding {
+    pub agent_id: String,
+    pub agent_session_id: Option<String>,
+    pub definition_id: Option<String>,
+    pub transcript_path: Option<String>,
+    pub ended_at: Option<i64>,
+    pub worktree_path: Option<String>,
+}
+
+pub fn harness_binding(
+    conn: &Connection,
+    terminal: &str,
+) -> rusqlite::Result<Option<HarnessBinding>> {
+    conn.query_row(
+        "select b.agent_id, b.agent_session_id, b.definition_id, b.transcript_path, b.ended_at,
+           (select w.worktree_path from workspaces w where w.id = b.workspace_id)
+         from terminal_agent_bindings b where b.terminal_id = ?1",
+        [terminal],
+        |r| {
+            Ok(HarnessBinding {
+                agent_id: r.get(0)?,
+                agent_session_id: r.get(1)?,
+                definition_id: r.get(2)?,
+                transcript_path: r.get(3)?,
+                ended_at: r.get(4)?,
+                worktree_path: r.get(5)?,
+            })
+        },
+    )
+    .optional()
 }
