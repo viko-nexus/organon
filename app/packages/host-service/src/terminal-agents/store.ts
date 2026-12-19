@@ -516,6 +516,29 @@ export class TerminalAgentStore extends EventEmitter {
 		if (changed) this.emit("change", workspaceId);
 	}
 
+	/**
+	 * The Rust host's copy of a workspace's live terminal agents (6-4d-4b),
+	 * which it writes to the database itself: memory only, for this process's
+	 * readers that still ask this store.
+	 */
+	replaceTerminalBindings(
+		workspaceId: string,
+		bindings: TerminalAgentBinding[],
+	): void {
+		const live = new Set(bindings.map((binding) => binding.terminalId));
+		for (const [terminalId, binding] of this.byTerminal) {
+			if (binding.workspaceId === workspaceId && !live.has(terminalId)) {
+				this.byTerminal.delete(terminalId);
+			}
+		}
+		for (const binding of bindings) {
+			if (binding.workspaceId === workspaceId) {
+				this.byTerminal.set(binding.terminalId, binding);
+			}
+		}
+		this.emit("change", workspaceId);
+	}
+
 	get(terminalId: string): TerminalAgentBinding | undefined {
 		if (this.persistence?.getEnded?.(terminalId)) return undefined;
 		const binding = this.byTerminal.get(terminalId);

@@ -510,6 +510,99 @@ describe("applyBridgeMessages", () => {
 	});
 });
 
+describe("a terminal the Rust host runs", () => {
+	function setup() {
+		const db = createTestDb();
+		seed(db);
+		const { bus, sent } = recordingBus();
+		const store = new TerminalAgentStore();
+		const ctx = {
+			db,
+			eventBus: bus,
+			terminalAgentStore: store,
+		} as unknown as HostServiceContext;
+		const chats = { ctx, nodeChats: createChatAgentBridge(ctx) };
+		const apply = (messages: BridgeMessage[]) =>
+			applyBridgeMessages({ db, eventBus: bus, chats }, messages);
+		return { apply, sent, store };
+	}
+	const binding = (terminalId: string) => ({
+		terminalId,
+		workspaceId: "w1",
+		agentId: "claude",
+		startedAt: 1,
+		lastEventAt: 2,
+		lastEventType: "Start",
+	});
+
+	it("keeps this store's copy of the workspace's agents", async () => {
+		const { apply, store } = setup();
+		const changes: string[] = [];
+		store.on("change", (workspaceId: string) => changes.push(workspaceId));
+		await apply([
+			{
+				kind: "agentBindings",
+				workspaceId: "w1",
+				bindings: [binding("t1"), binding("t2")],
+			},
+		]);
+		expect(store.get("t2")?.agentId).toBe("claude");
+		await apply([
+			{ kind: "agentBindings", workspaceId: "w1", bindings: [binding("t1")] },
+		]);
+		expect(store.get("t1")?.lastEventType).toBe("Start");
+		expect(store.get("t2")).toBeUndefined();
+		expect(changes).toEqual(["w1", "w1"]);
+	});
+
+	it("sends the events the original sends for its own terminals", async () => {
+		const { apply, sent } = setup();
+		const result = await apply([
+			{
+				kind: "agentLifecycle",
+				event: {
+					workspaceId: "w1",
+					eventType: "Stop",
+					terminalId: "t1",
+					agent: { agentId: "claude", sessionId: "s1" },
+					occurredAt: 5,
+				},
+			},
+			{ kind: "agentBindingsChanged", workspaceId: "w1", occurredAt: 6 },
+			{
+				kind: "terminalLifecycle",
+				event: {
+					workspaceId: "w1",
+					terminalId: "t1",
+					eventType: "exit",
+					exitCode: 0,
+					signal: 0,
+					occurredAt: 7,
+				},
+			},
+			{
+				kind: "portChanged",
+				eventType: "remove",
+				port: {
+					port: 3000,
+					pid: 1,
+					processName: "node",
+					terminalId: "t1",
+					workspaceId: "w1",
+					detectedAt: 1,
+					address: "127.0.0.1",
+				},
+			},
+		]);
+		expect(result).toEqual({ applied: 4, missing: [] });
+		const methods = sent.map(({ method }) => method);
+		expect(methods).toContain("broadcastAgentLifecycle");
+		expect(methods).toContain("broadcastAgentBindingsChanged");
+		expect(methods).toContain("broadcastTerminalLifecycle");
+		expect(methods).toContain("broadcastPortChanged");
+	});
+});
+
 describe("POST /front-door/bridge", () => {
 	const app = new Hono();
 	const { bus, sent } = recordingBus();
@@ -555,6 +648,29 @@ describe("POST /front-door/bridge", () => {
 			"Bearer secret",
 		);
 		expect(response.status).toBe(413);
+	});
+
+	it("answers the account a session runs on, as a tRPC call", async () => {
+		const response = await app.request("/front-door/session-account", {
+			method: "POST",
+			headers: { authorization: "Bearer secret" },
+			body: JSON.stringify({ agentId: "claude", profile: "", apiKey: true }),
+		});
+		expect(await response.json()).toEqual({
+			result: {
+				data: {
+					agent: "claude",
+					selection: null,
+					credentialKind: "api_key",
+					identity: "api-env",
+				},
+			},
+		});
+		const refused = await app.request("/front-door/session-account", {
+			method: "POST",
+			body: "{}",
+		});
+		expect(refused.status).toBe(401);
 	});
 
 	it("applies the messages and says what it applied", async () => {

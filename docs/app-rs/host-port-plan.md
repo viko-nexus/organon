@@ -2721,3 +2721,29 @@ Fixed: the hook's `preview` was cut at 4,000 code points where host-service's `s
 4,000 UTF-16 units, so text with emoji kept up to twice as much (`js::slice_utf16`). Kept as
 planned: the hook still runs with no effects (no chime, status, notification or account
 capture). They are 6-4d-4b, and the flag stays off until 6-4d-4c, so the app sees no change.
+
+### 6-4d-4b-1 results
+
+Done on 2026-12-19, not switched on. 6-4d-4b is split in two: what the Rust layer tells
+host-service (this part), and host-service's callers that reach the Rust layer (6-4d-4b-2).
+
+- `terminal_layer.rs` gains a `Notifier`: one queue to the bridge, sent in order, so the copy of
+  a workspace's bindings arrives before the lifecycle event that host-service's readers act on.
+  The hook's `LayerEffects` send `agentBindings` then `agentLifecycle` (`fanOutAgentLifecycle`
+  there: `agent:lifecycle`, workspace activity, naming and the linked task) and
+  `agentBindingsChanged`. Every change of the store sends the copy again, an exit sends
+  `terminalLifecycle` (`page-watch` listens to it), and the port scanner's adds and removes send
+  `portChanged`, which host-service labels as its own scanner's events.
+- The account capture posts to the new `/front-door/session-account` on host-service, which runs
+  `captureSessionAccount` and answers as a tRPC call does (`{result:{data}}`), so it reuses
+  `Bridge::call`. `NoEffects` is gone.
+- host-service: `TerminalAgentStore.replaceTerminalBindings` keeps the copy in memory only (Rust
+  writes the database), and emits `change` so `waitForBinding` still wakes. `broadcastPortChanged`
+  is public.
+- Not yet: host-service still starts its own supervisor, reaper, scanner and store, and its
+  callers still use them (6-4d-4b-2). The flag stays off.
+
+Tests: a hook on a layer with no daemon reaches a fake bridge, the copy before the lifecycle; the
+real-daemon test still passes with no daemon left behind. host-service: the copy replaces the
+workspace's agents and wakes `change`, the four other kinds broadcast what the original's own
+terminals do, and `/front-door/session-account` needs the secret and answers in tRPC's shape.

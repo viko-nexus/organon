@@ -89,6 +89,36 @@ pub enum Message {
         #[serde(rename = "userId")]
         user_id: Option<String>,
     },
+    /// A terminal agent's hook, for what the original runs after one: `agent:lifecycle`, the
+    /// workspace's activity and naming, and the linked task's start (`fanOutAgentLifecycle`).
+    #[serde(rename = "agentLifecycle")]
+    AgentLifecycle { event: serde_json::Value },
+    /// `agent:bindings-changed`.
+    #[serde(rename = "agentBindingsChanged")]
+    AgentBindingsChanged {
+        #[serde(rename = "workspaceId")]
+        workspace_id: String,
+        #[serde(rename = "occurredAt")]
+        occurred_at: i64,
+    },
+    /// The workspace's live terminal agents as this host's store holds them, for the original's
+    /// readers of its own store (page watch, a send to an agent) until they move (6-4d-4b).
+    #[serde(rename = "agentBindings")]
+    AgentBindings {
+        #[serde(rename = "workspaceId")]
+        workspace_id: String,
+        bindings: Vec<serde_json::Value>,
+    },
+    /// `terminal:lifecycle`.
+    #[serde(rename = "terminalLifecycle")]
+    TerminalLifecycle { event: serde_json::Value },
+    /// `port:changed`, labelled by the original.
+    #[serde(rename = "portChanged")]
+    PortChanged {
+        #[serde(rename = "eventType")]
+        event_type: String,
+        port: serde_json::Value,
+    },
     /// What the sidebar now shows of a chat this host runs (`chat_report.rs`).
     #[serde(rename = "chat")]
     Chat { event: serde_json::Value },

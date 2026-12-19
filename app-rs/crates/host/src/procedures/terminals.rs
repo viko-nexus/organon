@@ -561,6 +561,9 @@ fn agents_blocking(
         },
         "clearWorkspaceStatuses" => {
             store.clear_workspace_statuses(&workspace, maybe("terminalId").as_deref())?;
+            layer
+                .notifier
+                .bindings_changed(&workspace, crate::terminal::now());
             json!({ "success": true })
         }
         other => return Err(AgentsError::Other(anyhow::anyhow!("no action {other}"))),
@@ -626,7 +629,7 @@ pub(super) async fn notification_hook(ctx: Ctx, call: Call) -> Answer {
     if input.check().is_err() {
         return Answer::Original;
     }
-    match hook::hook(&layer.store, input, &hook::NoEffects).await {
+    match hook::hook(&layer.store, input, layer.effects()).await {
         Ok(outcome) => value(outcome),
         Err(e) => internal(format!("{e:#}"), &call.path),
     }

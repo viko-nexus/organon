@@ -120,6 +120,10 @@ struct Host {
 }
 
 async fn host() -> Host {
+    host_with(daemon_script(), None).await
+}
+
+async fn host_with(script: PathBuf, bridge: Option<&str>) -> Host {
     let dir = tempfile::tempdir().unwrap();
     // The daemon's socket path must stay short.
     let tmp = tempfile::Builder::new()
@@ -153,13 +157,15 @@ async fn host() -> Host {
         ),
         node: PathBuf::from(std::env::var("TEST_NODE").unwrap_or_else(|_| "node".into())),
         node_args: vec!["--experimental-strip-types".into()],
-        script: daemon_script(),
+        script,
         app_home: Some(home.clone()),
         home: dir.path().display().to_string(),
         hook_url: String::new(),
         development: false,
         plain_shell: true,
         host_trustd: Some(false),
+        bridge: bridge
+            .map(|url| crate::bridge::Bridge::new(url, "s".into(), reqwest::Client::new())),
     })
     .unwrap();
     layer.start();
@@ -335,5 +341,69 @@ async fn the_layer_runs_terminals_and_agents_on_a_real_daemon() {
         .unwrap_err();
     assert_eq!(gone["data"]["code"], "NOT_FOUND");
 
+    h.layer.stop().await;
+}
+
+/// Without a daemon: a recorded hook reaches the original's bus, the copy of the bindings first.
+#[tokio::test]
+async fn a_hook_sends_the_bindings_then_the_lifecycle_to_the_original() {
+    let (url, seen) = crate::bridge::testing::server(axum::http::StatusCode::OK).await;
+    let h = host_with(PathBuf::from("/nonexistent/main.ts"), Some(&url)).await;
+    crate::db::open_read_write(&h._dir.path().join("host.db"))
+        .unwrap()
+        .execute(
+            "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
+             values ('t1', 'w1', 'active', 1)",
+            [],
+        )
+        .unwrap();
+    let hooked = h
+        .call(
+            "notifications.hook",
+            json!({"terminalId":"t1","eventType":"Start","agent":{"agentId":"claude","sessionId":"s-1"}}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(hooked, json!({"success":true,"ignored":false}));
+    let kinds = |seen: &crate::bridge::testing::Seen| -> Vec<String> {
+        let seen = seen.lock().unwrap();
+        seen.iter()
+            .flat_map(|(_, body)| body["messages"].as_array().cloned().unwrap_or_default())
+            .map(|m| m["kind"].as_str().unwrap_or_default().to_owned())
+            .collect()
+    };
+    for _ in 0..100 {
+        if kinds(&seen).contains(&"agentLifecycle".to_owned()) {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let kinds = kinds(&seen);
+    let lifecycle = kinds
+        .iter()
+        .position(|k| k == "agentLifecycle")
+        .expect("lifecycle sent");
+    let copy = kinds
+        .iter()
+        .position(|k| k == "agentBindings")
+        .expect("bindings sent");
+    assert!(copy < lifecycle, "{kinds:?}");
+    let messages: Vec<Value> = seen
+        .lock()
+        .unwrap()
+        .iter()
+        .flat_map(|(_, body)| body["messages"].as_array().cloned().unwrap_or_default())
+        .collect();
+    let event = &messages
+        .iter()
+        .find(|m| m["kind"] == "agentLifecycle")
+        .unwrap()["event"];
+    assert_eq!(event["eventType"], "Start");
+    assert_eq!(event["workspaceId"], "w1");
+    let copy = messages
+        .iter()
+        .find(|m| m["kind"] == "agentBindings")
+        .unwrap();
+    assert_eq!(copy["bindings"][0]["terminalId"], "t1");
     h.layer.stop().await;
 }

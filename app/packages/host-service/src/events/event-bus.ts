@@ -383,7 +383,8 @@ export class EventBus {
 	 * Renderer clients use this to patch their host snapshot immediately while
 	 * keeping a slow refetch as a reconnect fallback.
 	 */
-	private broadcastPortChanged({
+	/** `port:changed`; public for the Rust host's port scanner (6-4d-4b). */
+	broadcastPortChanged({
 		eventType,
 		port,
 	}: {

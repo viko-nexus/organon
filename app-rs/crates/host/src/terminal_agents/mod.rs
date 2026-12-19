@@ -830,6 +830,17 @@ impl Store {
         Ok(self.with_chats(rows, matches))
     }
 
+    /// The workspace's live terminal agents without the chats, for the original's copy.
+    pub fn terminal_bindings(&self, workspace: &str) -> anyhow::Result<Vec<Binding>> {
+        let rows =
+            self.db(|c| persistence::list_live_by_workspace(c, workspace, &ListFilter::default()))?;
+        let mut inner = self.lock();
+        Ok(rows
+            .into_iter()
+            .map(|b| with_runtime_state(&mut inner, b))
+            .collect())
+    }
+
     /// `list`.
     pub fn list(&self) -> anyhow::Result<Vec<Binding>> {
         let rows = self.db(persistence::list_live)?;
