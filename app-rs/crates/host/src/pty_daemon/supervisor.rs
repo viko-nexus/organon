@@ -152,6 +152,14 @@ impl Supervisor {
         self.lock().instance.as_ref().map(|i| i.socket_path.clone())
     }
 
+    /// The socket of a daemon whose manifest pid is alive, without starting one
+    /// (`reachableDaemonSocketPath`).
+    pub fn reachable_socket(&self) -> Option<PathBuf> {
+        let manifest = self.opts.namespace.read()?;
+        let pid = i32::try_from(manifest.pid).ok()?;
+        tree::is_alive(pid).then(|| PathBuf::from(manifest.socket_path))
+    }
+
     pub fn is_circuit_open(&self) -> bool {
         self.lock().circuit_open
     }

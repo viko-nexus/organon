@@ -83,7 +83,7 @@ pub(super) fn says_permission_denied(text: &str) -> bool {
 }
 
 /// `inaccessiblePathMessage`.
-fn inaccessible(path: Option<&str>) -> String {
+pub(crate) fn inaccessible(path: Option<&str>) -> String {
     let hint = if cfg!(target_os = "macos") {
         " Allow Organon to access this location in System Settings > Privacy & Security > Files & Folders, then restart Organon."
     } else {

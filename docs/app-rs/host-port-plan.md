@@ -2414,3 +2414,50 @@ without a successor pid taken as success, the write half kept after a bad frame,
 buffer per frame. Kept as in host-service: a socket that stops accepting for over a second is
 taken as stale, the late `trustd` report, and the daemon's own process group without `setsid`
 (the forbidden `unsafe` would be needed; Organon starts the host without a terminal).
+
+### 6-4d-2a results
+
+Done on 2026-12-19, not switched on: nothing in the host starts it or routes to it yet. The code
+is in `app-rs/crates/host/src/terminal/` (about 3,300 lines, plus 860 in `tests.rs`):
+
+- `lifecycle.rs`: the row states (a dispose stamp wins over the status), the per-terminal queue
+  that keeps the workspace of a pending create, and the two-pass check for a lost session.
+- `session.rs`: one session and its clients: the seq catch-up ring (2 MiB; exact, tail and
+  reanchor, and no exact catch-up across a size change), the legacy buffer, the smallest size of
+  the visible clients with hidden clients held back, the 8 MiB send limit, the ping every 15 s and
+  the two-miss rule, the first viewer's colors, the focus aggregate, titles and a name that wins,
+  the cursor answer while nobody is attached, exit, and every client message.
+- `mod.rs`: the session map: create (adopt on "session already exists", and `adoptOnly`), the
+  attach order of host-service, a respawn with the restored notice when the daemon lost the
+  session, dispose (stamp first, by id through the reachable socket when no session is in
+  memory), dispose by workspace and worktree, the live list merged with the daemon's, resource
+  sessions, the headless message send, and the daemon loss (clients closed with 1011, the map
+  cleared). Errors keep host-service's codes.
+- `routes.rs`: `/terminal/sessions` (POST, GET, DELETE), `/terminal/resource-sessions` and the
+  `/terminal/{id}` WebSocket, with the close reason cut to 123 bytes.
+- `reaper.rs`: the reap every 5 minutes, the port syncs while warming up, the missing-session
+  plan and the row-less orphans killed on the second pass, as pure functions under one runner.
+- `title.rs`: the OSC 0, 2 and 9;3 title scanner.
+
+What 6-4d-2b and 6-4d-3 port reaches the sessions through the `Hooks` trait: the launch
+environment, the screen mirror (until then no snapshot, no restored modes, and no preamble), the
+initial command, the port scanner, and the agent binding. A daemon without mode snapshots is
+taken as replayed at once (marked `shortcut:` in `mod.rs`).
+
+Tests: 23, all pass. Twenty-two run without a daemon: the session rules above on a fake pty, the
+request parsers, the reaper's plans, the lifecycle, the titles, and a create that fails without a
+workspace or a daemon as host-service's does. The real daemon test (`--ignored`, needs Node 22)
+runs the pty daemon from source in a temporary folder and goes through the routes: a REST create,
+a seq attach with a shell's echo, a create on attach, the headless send, a second host that adopts
+the sessions and reanchors, the resource list, an exit code kept in the row, a row-less orphan
+reaped on the second pass, dispose, and the daemon loss closing clients. It passed five runs in a
+row with no daemon left behind. Not ported one for one: host-service's 33 tests are covered by
+behaviour, not by name. Not tested here: the screen mirror's parts (6-4d-2b) and the renderer
+against these routes (6-4d-4's E2E).
+
+One review round ([PR #397](https://github.com/viko-nexus/organon/pull/397)) found and fixed four
+places where a dropped Rust future does what a Node promise cannot: a waiter that could spin on a
+finished adoption, a queue entry (and its workspace) kept when a create's caller went, a
+terminated or closed client whose connection stayed open behind its backlog (now cut at once, or
+30 s after a close as `ws` does), and a session left in the map when `subscribe` failed. A create
+and an adoption now run on their own task, so a caller that leaves cannot cut them in half.

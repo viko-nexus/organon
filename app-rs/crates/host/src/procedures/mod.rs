@@ -18,7 +18,7 @@ mod git;
 mod git_branch;
 mod git_remote;
 pub(crate) mod git_status;
-mod git_write;
+pub(crate) mod git_write;
 mod github;
 mod github_repositories;
 mod input;
