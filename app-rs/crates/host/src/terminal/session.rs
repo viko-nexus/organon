@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use tokio::sync::mpsc;
+use tokio::sync::{Notify, mpsc};
 
 /// What a client that attaches without `?seq=` gets while nobody is attached.
 pub const MAX_BUFFER_BYTES: usize = 64 * 1024;
@@ -92,6 +92,8 @@ impl Out {
     }
 }
 
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(30);
+
 static NEXT_CLIENT: AtomicU64 = AtomicU64::new(1);
 
 /// One WebSocket, as the session sees it. Its writer task drains the [`Outbox`].
@@ -100,6 +102,8 @@ pub struct Client {
     tx: mpsc::UnboundedSender<Out>,
     queued: Arc<AtomicUsize>,
     open: AtomicBool,
+    /// Fired to drop the connection: at once on terminate, 30 s after a close (as `ws` does).
+    pub cut: Arc<Notify>,
 }
 
 pub struct Outbox {
@@ -123,6 +127,7 @@ impl Client {
             tx,
             queued: queued.clone(),
             open: AtomicBool::new(true),
+            cut: Arc::default(),
         });
         (client, Outbox { rx, queued })
     }
@@ -159,12 +164,21 @@ impl Client {
     pub fn close(&self, code: u16, reason: &str) {
         if self.is_open() {
             let _ = self.tx.send(Out::Close(code, reason.to_owned()));
+            // A peer that never answers the close (or a writer stuck behind its backlog).
+            if let Ok(runtime) = tokio::runtime::Handle::try_current() {
+                let cut = self.cut.clone();
+                runtime.spawn(async move {
+                    tokio::time::sleep(CLOSE_TIMEOUT).await;
+                    cut.notify_one();
+                });
+            }
         }
         self.gone();
     }
 
     fn terminate(&self) {
         let _ = self.tx.send(Out::Terminate);
+        self.cut.notify_one();
         self.gone();
     }
 

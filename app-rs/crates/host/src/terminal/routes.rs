@@ -304,7 +304,17 @@ async fn serve(
             }
         });
     }
-    while let Some(Ok(message)) = stream.next().await {
+    let cut = client.cut.clone();
+    loop {
+        let next = tokio::select! {
+            next = stream.next() => next,
+            // Dropping both halves ends the socket, and the backlog with the writer.
+            () = cut.notified() => {
+                writer.abort();
+                break;
+            }
+        };
+        let Some(Ok(message)) = next else { break };
         let text = match message {
             ws::Message::Text(text) => text.to_string(),
             ws::Message::Binary(bytes) => String::from_utf8_lossy(&bytes).into_owned(),

@@ -691,9 +691,16 @@ impl Terminals {
         }
         let terminal = opts.terminal_id.clone();
         let workspace = record.is_none().then(|| opts.workspace_id.clone());
-        self.queue
-            .run(&terminal, workspace.as_deref(), self.create_unlocked(opts))
-            .await
+        // Run to the end even when the caller goes: a create cut between the daemon's open and
+        // the row would leave a shell no one owns.
+        let me = self.clone();
+        tokio::spawn(async move {
+            me.queue
+                .run(&terminal, workspace.as_deref(), me.create_unlocked(opts))
+                .await
+        })
+        .await
+        .unwrap_or_else(|e| Err(fail(ErrorKind::TerminalStartFailed, e.to_string())))
     }
 
     async fn create_unlocked(
@@ -889,9 +896,19 @@ impl Terminals {
         self.hooks.watch_ports(id, &opts.workspace_id, pid);
 
         // The replay carries the screen; the checkpoint after it restores the modes.
-        let mut subscription = daemon
-            .subscribe(id, true, true)
-            .map_err(|e| daemon_error(&e))?;
+        let mut subscription = match daemon.subscribe(id, true, true) {
+            Ok(subscription) => subscription,
+            Err(error) => {
+                let mut map = self.map();
+                if map.get(id).is_some_and(|s| Arc::ptr_eq(s, &session)) {
+                    map.remove(id);
+                }
+                drop(map);
+                session.left_map();
+                self.hooks.forget_ports(id);
+                return Err(daemon_error(&error));
+            }
+        };
         let weak = Arc::downgrade(self);
         let reading = session.clone();
         let reader = tokio::spawn(async move {
@@ -1043,9 +1060,19 @@ impl Terminals {
             let me = self.clone();
             let mut opts = CreateOptions::new(terminal, workspace);
             opts.adopt_only = true;
+            let id = terminal.to_owned();
+            // The entry goes before the result is out, so a waiter that resolves again never
+            // finds the finished attempt; its own task keeps it going when callers leave.
             let attempt = async move {
-                let session = me.create(opts).await?;
-                me.wait_for_replay(session).await
+                let result = match me.create(opts).await {
+                    Ok(session) => me.wait_for_replay(session).await,
+                    Err(error) => Err(error),
+                };
+                me.adoptions
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .remove(&id);
+                result
             }
             .boxed()
             .shared();
@@ -1053,12 +1080,8 @@ impl Terminals {
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                 .insert(terminal.to_owned(), attempt.clone());
-            let result = attempt.await;
-            self.adoptions
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .remove(terminal);
-            return result;
+            tokio::spawn(attempt.clone());
+            return attempt.await;
         }
     }
 

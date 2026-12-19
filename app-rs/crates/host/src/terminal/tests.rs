@@ -285,6 +285,10 @@ async fn a_silent_client_is_dropped_only_after_it_answered_once() {
     }
     assert!(!talker.is_open(), "answered once, then missed two");
     assert!(drain(&mut talker_out).contains(&Out::Terminate));
+    // The connection is cut at once, not left to a peer that stopped answering.
+    tokio::time::timeout(Duration::from_millis(10), talker.cut.notified())
+        .await
+        .expect("terminate cuts the connection");
     assert!(quiet.is_open(), "never answers, never dropped");
     assert!(hidden.is_open(), "off screen: silence expected");
 }

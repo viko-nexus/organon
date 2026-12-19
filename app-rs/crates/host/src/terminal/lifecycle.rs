@@ -75,18 +75,30 @@ impl Queue {
             }
             entry.lock.clone()
         };
-        let result = {
-            let _turn = lock.lock().await;
-            operation.await
+        // Left even when the caller stops waiting, as a promise's `finally` would be.
+        let _leave = Leave {
+            queue: self,
+            terminal,
         };
-        let mut pending = self.lock();
-        if let Some(entry) = pending.get_mut(terminal) {
+        let _turn = lock.lock().await;
+        operation.await
+    }
+}
+
+struct Leave<'a> {
+    queue: &'a Queue,
+    terminal: &'a str,
+}
+
+impl Drop for Leave<'_> {
+    fn drop(&mut self) {
+        let mut pending = self.queue.lock();
+        if let Some(entry) = pending.get_mut(self.terminal) {
             entry.users -= 1;
             if entry.users == 0 {
-                pending.remove(terminal);
+                pending.remove(self.terminal);
             }
         }
-        result
     }
 }
 
@@ -166,6 +178,23 @@ mod tests {
         slow.await.unwrap();
         assert_eq!(*order.lock().unwrap(), ["other", "first", "second"]);
         assert_eq!(queue.workspace("t1"), None);
+    }
+
+    #[tokio::test]
+    async fn a_caller_that_stops_waiting_leaves_the_queue() {
+        let queue = Queue::default();
+        let gave_up = tokio::time::timeout(
+            Duration::from_millis(10),
+            queue.run("t1", Some("w1"), std::future::pending::<()>()),
+        )
+        .await;
+        assert!(gave_up.is_err());
+        assert_eq!(
+            queue.workspace("t1"),
+            None,
+            "no workspace kept for a create that went"
+        );
+        assert!(queue.lock().is_empty());
     }
 
     #[test]

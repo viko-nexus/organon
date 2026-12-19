@@ -2444,7 +2444,7 @@ environment, the screen mirror (until then no snapshot, no restored modes, and n
 initial command, the port scanner, and the agent binding. A daemon without mode snapshots is
 taken as replayed at once (marked `shortcut:` in `mod.rs`).
 
-Tests: 22, all pass. Twenty-one run without a daemon: the session rules above on a fake pty, the
+Tests: 23, all pass. Twenty-two run without a daemon: the session rules above on a fake pty, the
 request parsers, the reaper's plans, the lifecycle, the titles, and a create that fails without a
 workspace or a daemon as host-service's does. The real daemon test (`--ignored`, needs Node 22)
 runs the pty daemon from source in a temporary folder and goes through the routes: a REST create,
@@ -2454,3 +2454,10 @@ reaped on the second pass, dispose, and the daemon loss closing clients. It pass
 row with no daemon left behind. Not ported one for one: host-service's 33 tests are covered by
 behaviour, not by name. Not tested here: the screen mirror's parts (6-4d-2b) and the renderer
 against these routes (6-4d-4's E2E).
+
+One review round ([PR #397](https://github.com/viko-nexus/organon/pull/397)) found and fixed four
+places where a dropped Rust future does what a Node promise cannot: a waiter that could spin on a
+finished adoption, a queue entry (and its workspace) kept when a create's caller went, a
+terminated or closed client whose connection stayed open behind its backlog (now cut at once, or
+30 s after a close as `ws` does), and a session left in the map when `subscribe` failed. A create
+and an adoption now run on their own task, so a caller that leaves cannot cut them in half.
