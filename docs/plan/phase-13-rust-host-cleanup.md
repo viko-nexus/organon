@@ -254,7 +254,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - [x] E2E on the dev app with long-running terminals, 2026-12-19
             ([results](../app-rs/host-port-plan.md#6-4d-4c-results)). It found that every
             terminal attach through the front door failed with 500; fixed in the same PR.
-          - [ ] Signed candidate, install with the gates, installed-app check.
+          - [x] Signed candidate, install with the gates, installed-app check: PR 408 build installed
+            2026-12-19 20:04 and verified (signature, bundle hashes, local API, chat read, host-service
+            has the flag, the pty daemon's parent is the Rust host). Installed UI not exercised.
             First install 2026-12-19 failed the terminal check (daemon script inside `app.asar`)
             (rollback deferred: a chat was active); fix in [PR #408](https://github.com/viko-nexus/organon/pull/408).
     - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
