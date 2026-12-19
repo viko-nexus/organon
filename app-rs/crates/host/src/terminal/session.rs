@@ -40,7 +40,7 @@ pub fn dimension(value: Option<&Value>, min: u16, fallback: u16) -> u16 {
     }
 }
 
-/// The screen mirror (`@xterm/headless` in host-service), ported in 6-4d-2b. Until then nothing
+/// The screen mirror (`@xterm/headless` in host-service), ported in 6-4d-2b-2. Until then nothing
 /// is mirrored: no mode preamble, no focus or paste modes, the cursor at the top left.
 pub trait Mirror: Send {
     fn feed(&mut self, _bytes: &[u8]) {}
@@ -566,6 +566,8 @@ pub struct Session {
     pub(super) writes: tokio::sync::Mutex<()>,
     pub(super) replay: Mutex<Option<ReplaySettled>>,
     pub(super) reader: Mutex<Option<tokio::task::JoinHandle<()>>>,
+    /// When the shell is ready for the initial command.
+    pub shell: super::shell::Ready,
 }
 
 pub struct NewSession {
@@ -579,6 +581,7 @@ pub struct NewSession {
     pub custom_title: Option<String>,
     pub restored_notice: bool,
     pub mirror: Box<dyn Mirror>,
+    pub shell: super::shell::Ready,
 }
 
 fn random_epoch() -> String {
@@ -635,6 +638,7 @@ impl Session {
             writes: tokio::sync::Mutex::new(()),
             replay: Mutex::new(None),
             reader: Mutex::new(None),
+            shell: new.shell,
         })
     }
 
@@ -694,6 +698,7 @@ impl Session {
 
     pub(super) fn left_map(&self) {
         self.current.store(false, Ordering::SeqCst);
+        self.shell.cancel();
         if let Some(nudge) = self.lock().pending_nudge.take() {
             nudge.abort();
         }
@@ -707,7 +712,7 @@ impl Session {
         }
     }
 
-    fn live(&self) -> bool {
+    pub(super) fn live(&self) -> bool {
         self.current.load(Ordering::SeqCst) && !self.exited()
     }
 

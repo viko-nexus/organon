@@ -197,7 +197,13 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       - [x] 6-4d-2a: the sessions, their REST routes and WebSocket, and the reaper.
         Done 2026-12-19, not switched on ([results](../app-rs/host-port-plan.md#6-4d-2a-results)).
       - [ ] 6-4d-2b: the launch environment, shell-ready detection, the initial command, the screen
-        mirror, snapshot and transcript, with a recording against host-service's terminal.
+        mirror, snapshot and transcript, with a recording against host-service's terminal. Split
+        in two on 2026-12-19, since the mirror needs a terminal emulator of its own:
+        - [x] 6-4d-2b-1: the launch environment, shell-ready detection and its evidence file, and
+          the initial command. Done 2026-12-19, not switched on
+          ([results](../app-rs/host-port-plan.md#6-4d-2b-1-results)).
+        - [ ] 6-4d-2b-2: the screen mirror (modes, preamble, cursor, snapshot, transcript), with a
+          recording against host-service's `@xterm/headless`.
       - [ ] 6-4d-3: the agent store, `notifications.hook` and the port scanner.
       - [ ] 6-4d-4: the switch, with the E2E on long-running terminals, checked on the built
         candidate before it is installed.

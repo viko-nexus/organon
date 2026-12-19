@@ -11,6 +11,7 @@ use super::session::{
 };
 use super::{
     CreateOptions, DaemonSocket, ErrorKind, ExitEvent, Hooks, Launch, LaunchRequest, Terminals,
+    shell,
 };
 use crate::pty_daemon::probe::SessionInfo;
 use futures_util::FutureExt;
@@ -81,6 +82,7 @@ fn session_with(mirror: Box<dyn Mirror>, notice: bool) -> (Arc<Session>, Arc<Fak
             custom_title: None,
             restored_notice: notice,
             mirror,
+            shell: super::shell::Ready::unsupported(),
         },
         pty.clone(),
     );
@@ -89,6 +91,177 @@ fn session_with(mirror: Box<dyn Mirror>, notice: bool) -> (Arc<Session>, Arc<Fak
 
 fn session() -> (Arc<Session>, Arc<FakePty>) {
     session_with(Box::new(NoMirror), false)
+}
+
+fn shell_session(ready: shell::Ready) -> (Arc<Session>, Arc<FakePty>) {
+    let pty = Arc::new(FakePty::default());
+    let session = Session::new(
+        NewSession {
+            terminal_id: "t/1".into(),
+            workspace_id: "w1".into(),
+            created_at: 1,
+            pid: 0,
+            cols: 80,
+            rows: 24,
+            listed: true,
+            custom_title: None,
+            restored_notice: false,
+            mirror: Box::new(NoMirror),
+            shell: ready,
+        },
+        pty.clone(),
+    );
+    (session, pty)
+}
+
+/// Waits until the pty saw `count` writes, or a few seconds.
+async fn writes(pty: &FakePty, count: usize) -> Vec<String> {
+    for _ in 0..100 {
+        if pty.log.lock().unwrap().len() >= count {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    pty.take()
+}
+
+#[tokio::test]
+async fn the_marker_is_taken_out_and_learned_per_shell() {
+    let dir = tempfile::tempdir().unwrap();
+    let evidence = Arc::new(shell::Evidence::new(Some(dir.path().to_owned())));
+    let ready = shell::Ready::new("/bin/zsh", true, false, Some(evidence.clone()));
+    assert_eq!(ready.timeout(), Some(shell::READY_TIMEOUT));
+    assert_eq!(ready.filter(b"motd\x1b]133"), b"motd");
+    assert_eq!(ready.state(), shell::State::Pending);
+    assert_eq!(ready.filter(b";A\x07$ "), b"$ ");
+    assert_eq!(ready.state(), shell::State::Ready);
+    assert_eq!(evidence.get("zsh").as_deref(), Some("delivered"));
+    // A later marker is output again: only the first prompt is waited for.
+    assert_eq!(ready.filter(b"\x1b]133;A\x07"), b"\x1b]133;A\x07");
+
+    // A profile that painted output but no marker is `missing`: the next wait is the grace.
+    let ready = shell::Ready::new("/bin/zsh", true, false, Some(evidence.clone()));
+    ready.filter(b"output\x1b]1");
+    assert_eq!(
+        ready.time_out(),
+        b"\x1b]1",
+        "a held prefix is output after all"
+    );
+    assert_eq!(ready.state(), shell::State::TimedOut);
+    assert_eq!(evidence.get("zsh").as_deref(), Some("missing"));
+    let next = shell::Ready::new("/bin/zsh", true, false, Some(evidence.clone()));
+    assert_eq!(next.timeout(), Some(shell::MISSING_MARKER_GRACE));
+    // A late marker heals the evidence.
+    next.filter(b"x");
+    next.time_out();
+    assert_eq!(next.filter(b"\x1b]133;A\x07"), b"\x1b]133;A\x07");
+    assert_eq!(evidence.get("zsh").as_deref(), Some("delivered"));
+    // A shell that printed nothing says nothing about the profile.
+    let silent = shell::Ready::new("/bin/bash", true, false, Some(evidence.clone()));
+    silent.time_out();
+    assert_eq!(evidence.get("bash"), None);
+    // Written to disk for the next host.
+    let reread = shell::Evidence::new(Some(dir.path().to_owned()));
+    assert_eq!(reread.get("zsh").as_deref(), Some("delivered"));
+
+    let adopted = shell::Ready::new("/bin/zsh", true, true, None);
+    assert_eq!(
+        (adopted.state(), adopted.timeout()),
+        (shell::State::Ready, None)
+    );
+    let plain = shell::Ready::new("/bin/sh", false, false, None);
+    assert_eq!(plain.state(), shell::State::Unsupported);
+}
+
+#[test]
+fn an_echo_is_judged_as_host_service_does() {
+    assert_eq!(
+        shell::echo_probe("claude --resume"),
+        Some("claude --resume".into())
+    );
+    assert_eq!(shell::echo_probe("ls"), None);
+    assert_eq!(shell::echo_probe("\x1b[A claude"), None);
+    assert_eq!(shell::echo_probe(&"x".repeat(40)).unwrap().len(), 32);
+    let cleaned = shell::strip_echo_decorations(
+        b"\x1b]0;t\x07\x1b[1;32m$\x1b[0m da\x1bPq\x1b\\te +%s\r\n\x1b[?2004h",
+    );
+    assert_eq!(cleaned, "$ date +%s");
+    assert_eq!(
+        shell::judge_echo("$ date +%s now", "date +%s"),
+        shell::Echo::Intact
+    );
+    assert_eq!(
+        shell::judge_echo("date +%s\nate +%s", "date +%s"),
+        shell::Echo::Mangled
+    );
+    assert_eq!(
+        shell::judge_echo("$ ate +%s", "date +%s"),
+        shell::Echo::Absent
+    );
+    assert_eq!(shell::unexpected_tail(" --x", "--x y"), "");
+    assert_eq!(shell::unexpected_tail("--xy$banner", "--xy"), "$banner");
+    assert_eq!(shell::unexpected_tail("other", "--xy"), "other");
+}
+
+#[tokio::test]
+async fn a_command_waits_for_the_prompt_and_its_enter_comes_apart() {
+    let (s, pty) = shell_session(shell::Ready::new("/bin/zsh", true, false, None));
+    let dir = tempfile::tempdir().unwrap();
+    shell::queue_initial_command(&s, "claude --resume\n", dir.path().to_owned());
+    shell::queue_initial_command(&s, "twice", dir.path().to_owned());
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(pty.take().is_empty(), "nothing before the prompt");
+    s.shell.filter(b"\x1b]133;A\x07");
+    assert_eq!(writes(&pty, 1).await, ["write claude --resume"]);
+    assert_eq!(
+        writes(&pty, 1).await,
+        ["write \r"],
+        "Enter after its delay, once"
+    );
+
+    // A long command is sourced from a file that removes itself.
+    let (s, pty) = shell_session(shell::Ready::new("/bin/zsh", false, false, None));
+    let long = format!("echo {}", "x".repeat(600));
+    shell::queue_initial_command(&s, &long, dir.path().to_owned());
+    let typed = writes(&pty, 1).await;
+    let staged: Vec<_> = std::fs::read_dir(dir.path()).unwrap().flatten().collect();
+    assert_eq!(staged.len(), 1);
+    let path = staged[0].path();
+    assert!(
+        path.file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with("organon-launch-t_1-")
+    );
+    assert_eq!(typed, [format!("write . '{}'", path.display())]);
+    let script = std::fs::read_to_string(&path).unwrap();
+    assert_eq!(
+        script,
+        format!("command rm -f -- '{}'\n{long}\n", path.display())
+    );
+
+    // An ended session types nothing.
+    let (s, pty) = shell_session(shell::Ready::new("/bin/zsh", true, false, None));
+    shell::queue_initial_command(&s, "never", dir.path().to_owned());
+    s.shell.cancel();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(pty.take().is_empty());
+}
+
+#[tokio::test]
+async fn without_a_marker_a_command_is_retyped_until_it_echoes_whole() {
+    let dir = tempfile::tempdir().unwrap();
+    let (s, pty) = shell_session(shell::Ready::new("/bin/sh", false, false, None));
+    shell::queue_initial_command(&s, "claude --go", dir.path().to_owned());
+    // Typed once the startup output is quiet.
+    s.shell.filter(b"banner");
+    assert_eq!(writes(&pty, 1).await, ["write claude --go"]);
+    // A startup reader ate the first byte: the rest echoes again, so it is cleared and retyped.
+    s.shell.filter(b"claude --go");
+    s.shell.filter(b"laude --go");
+    assert_eq!(writes(&pty, 2).await, ["write \x15", "write claude --go"]);
+    s.shell.filter(b"\r\x1b[K$ claude --go");
+    assert_eq!(writes(&pty, 1).await, ["write \r"]);
 }
 
 fn drain(outbox: &mut Outbox) -> Vec<Out> {
@@ -475,6 +648,8 @@ struct TestHooks {
     exits: Mutex<Vec<ExitEvent>>,
     ports: Mutex<HashSet<String>>,
     lost: Mutex<Vec<String>>,
+    /// Where long initial commands are staged, instead of the system's temporary folder.
+    staging: Mutex<Option<PathBuf>>,
 }
 
 impl Hooks for TestHooks {
@@ -487,9 +662,17 @@ impl Hooks for TestHooks {
                 shell: "/bin/sh".into(),
                 argv: Vec::new(),
                 env,
+                ready_marker: false,
             })
         }
         .boxed()
+    }
+    fn launch_dir(&self) -> PathBuf {
+        self.staging
+            .lock()
+            .unwrap()
+            .clone()
+            .unwrap_or_else(std::env::temp_dir)
     }
     fn watch_ports(&self, terminal: &str, _workspace: &str, _pid: i64) {
         self.ports.lock().unwrap().insert(terminal.to_owned());
@@ -770,6 +953,36 @@ async fn the_real_daemon_serves_attaches_survives_a_host_restart_and_is_reaped()
         .unwrap();
     read_until(&mut ws, |_, t| t.contains("via-2")).await;
     drop(ws);
+
+    // Initial commands: /bin/sh prints no marker, so each is typed once the shell is quiet and
+    // its echo checked; a long one is sourced from a staged file that removes itself.
+    let staging = tempfile::tempdir().unwrap();
+    *hooks.staging.lock().unwrap() = Some(staging.path().to_owned());
+    for (id, command, shows) in [
+        ("t8", "echo started-$((1+1))".to_owned(), "started-2"),
+        (
+            "t9",
+            format!("echo long-$((2+3)) # {}", "x".repeat(600)),
+            "long-5",
+        ),
+    ] {
+        let mut opts = CreateOptions::new(id, "w1");
+        opts.initial_command = Some(command);
+        first.create(opts).await.unwrap();
+        let (mut pane, _) = tokio_tungstenite::connect_async(format!(
+            "ws://{address}/terminal/{id}?workspaceId=w1"
+        ))
+        .await
+        .unwrap();
+        read_until(&mut pane, |_, t| t.contains(shows)).await;
+        drop(pane);
+        first.dispose_and_wait(id).await;
+    }
+    assert_eq!(
+        std::fs::read_dir(staging.path()).unwrap().count(),
+        0,
+        "the staged script removed itself"
+    );
 
     // A second host (after a restart) adopts both from the daemon, and catches the old client up.
     let second = Terminals::new(

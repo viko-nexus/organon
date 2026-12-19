@@ -1,0 +1,61 @@
+{
+  "homes": {
+    "wrapped": {
+      "zsh/.zshrc": "# organon\n",
+      "zsh/.zlogin": "printf '\\033]133;A\\007'\n",
+      "bash/rcfile": "PS1='$ '\nprintf '\\033]133;A\\007'\n"
+    },
+    "unmarked": {
+      "zsh/.zshrc": "# organon\n",
+      "zsh/.zlogin": "# no marker\n",
+      "bash/rcfile": "PS1='$ '\n"
+    },
+    "empty": {}
+  },
+  "shells": ["/bin/zsh", "/bin/bash", "/opt/homebrew/bin/fish", "/bin/sh", "/bin/ksh", "/usr/local/bin/nu"],
+  "strip": {
+    "PATH": "/usr/bin", "HOME": "/Users/u", "AUTH_TOKEN": "secret", "ORGANON_AUTH_CONFIG_PATH": "x",
+    "ORGANON_API_URL": "x", "DESKTOP_VITE_PORT": "1", "DESKTOP_SESSION": "keep", "HOST_CLIENT_ID": "x",
+    "HOST_NAME": "x", "HOSTNAME": "keep", "KEEP_ALIVE_AFTER_PARENT": "1", "ORGANIZATION_ID": "o",
+    "NODE_ENV": "production", "NODE_OPTIONS": "x", "NODE_PATH": "x", "NODE_EXTRA": "keep",
+    "npm_config_cache": "x", "npm_lifecycle_event": "x", "ELECTRON_RUN_AS_NODE": "1", "VITE_X": "x",
+    "NEXT_PUBLIC_X": "x", "TURBO_X": "x", "HOST_SERVICE_PORT": "1", "ORGANON_HOME_DIR": "keep",
+    "ORGANON_WORKSPACE_ID": "x", "ORGANON_REFRESH_TOKEN": "x", "OAUTH_REFRESH_TOKEN": "x",
+    "GITHUB_TOKEN": "keep", "ANTHROPIC_API_KEY": "keep"
+  },
+  "envs": [
+    {
+      "baseEnv": {"PATH": "/usr/bin", "HOME": "/Users/u", "LANG": "C", "LC_ALL": "de_DE.UTF-8", "TERM_PROGRAM": "iTerm.app",
+               "TERM_PROGRAM_VERSION": "3", "ZDOTDIR": "/Users/u/.config/zsh", "AUTH_TOKEN": "secret", "TERM": "dumb"},
+      "shell": "/bin/zsh", "home": "wrapped", "organizationId": "org-1", "themeType": "light",
+      "cwd": "/w/sub", "terminalId": "t1", "workspaceId": "w1", "workspacePath": "/w", "rootPath": "/repo",
+      "organonEnv": "development", "hostAgentHookUrl": "http://127.0.0.1:1/trpc/notifications.hook"
+    },
+    {
+      "baseEnv": {"PATH": "/usr/bin", "HOME": "/Users/u", "LANG": "en_US.utf8", "SSL_CERT_FILE": "/own.pem"},
+      "shell": "/bin/bash", "home": "empty", "organizationId": "", "cwd": "/w", "terminalId": "",
+      "workspaceId": "w2", "workspacePath": "/w", "rootPath": "", "organonEnv": "production"
+    },
+    {
+      "baseEnv": {"PATH": "/usr/bin", "HOME": "/Users/u", "LANG": "C"},
+      "shell": "/bin/zsh", "home": "empty", "organizationId": "", "themeType": "dark", "cwd": "/w",
+      "terminalId": "t3", "workspaceId": "w3", "workspacePath": "/w", "rootPath": "/w", "organonEnv": "production"
+    }
+  ],
+  "prompts": [
+    {"command": "claude --model x", "transport": "argv", "prompt": "fix the bug\nand 'quote' it", "randomId": "1234-abcd"},
+    {"command": "claude", "suffix": "--resume", "transport": "argv", "prompt": "", "randomId": "beef"},
+    {"command": "codex exec", "transport": "stdin", "prompt": "line one\nline two\n", "randomId": "c0de"},
+    {"command": "codex", "suffix": "-q", "transport": "stdin", "prompt": "ORGANON_PROMPT_c0de inside", "randomId": "c0de"}
+  ],
+  "notPrompts": ["claude", "echo \"$(cat <<'EOF'\nx\nEOF\n)\"", "a <<'ORGANON_PROMPT_1'\nx\nORGANON_PROMPT_1\nmore"],
+  "scans": [
+    ["plain text"],
+    ["before\u001b]133;A\u0007after"],
+    ["before\u001b]133;A;k=v\u001b\\after"],
+    ["one\u001b]13", "3;A\u0007two"],
+    ["\u001b]0;title\u0007x"],
+    ["\u001b\u001b]133;A\u0007y"],
+    ["held\u001b]133", ";B\u0007z"]
+  ]
+}
