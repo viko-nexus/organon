@@ -2927,3 +2927,13 @@ desktop: off by default, list with details, split, a terminal of another workspa
 terminal, both ids, a chat tab and a bad ratio to the original, an unknown workspace, a desktop
 404, close with and without the terminal, and `open` inside and outside the worktree.
 
+The switch, 2026-12-19 ([PR #412](https://github.com/viko-nexus/organon/pull/412)): the desktop
+gives `ORGANON_NEXT_PANES=1` with `ORGANON_NEXT_TERMINALS=1` (panes need the terminal layer), and
+`next-terminals-off` turns both off. E2E on the dev app with the debug Rust host, through the
+front door as the CLI calls it: the front door had `BROWSER_BRIDGE_URL` and both flags;
+`panes.list` (an empty layout), a terminal `newTab`, `split` with a second terminal, a shell
+title `◑ Build log` shown as `Build log`, `open` of a worktree file and a refused `/etc/hosts`,
+`sidebar`, and `close` with `keepTerminal` were all answered in Rust (`/next/stats` listed no
+`panes` call for the original). A `close` that ends its terminal went to host-service, which
+killed it. Not exercised: a chat `newTab` (the original's), an agent's state in a pane.
+

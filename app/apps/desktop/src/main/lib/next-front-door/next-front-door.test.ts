@@ -75,6 +75,7 @@ describe("nextTerminalsEnv", () => {
 	it("hands the terminals to the front door, with the daemon next to host-service", () => {
 		expect(nextTerminalsEnv({ ...base, frontDoor: true })).toEqual({
 			ORGANON_NEXT_TERMINALS: "1",
+			ORGANON_NEXT_PANES: "1",
 			ORGANON_PTY_DAEMON_SCRIPT_PATH: "/app.asar/dist/main/pty-daemon.js",
 		});
 	});
