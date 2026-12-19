@@ -2821,5 +2821,6 @@ the chats stay here and are copied there, the chats' ports go there, `isAgentTer
 `disposeSessionsByWorkspaceId` answer from Rust, and `runTeardown` maps a finished, a timed-out
 and a failed run. The affected suites (teardown, page watch, panes, agents, terminal agents,
 workspace creation and cleanup, reaper, bridge, store) pass, except
-`ai-workspace-names-process.test.ts`, which fails the same way without this change (its database
-stub has no `.all()`).
+`ai-workspace-names-process.test.ts`: its database stub has no `.all()` for
+`resolveHostAgentConfig`, and neither that test nor the code it runs is touched here (not rerun on
+`main`).
