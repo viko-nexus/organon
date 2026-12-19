@@ -1,0 +1,1250 @@
+//! Terminals in the Rust host (phase 13, 6-4d-2a): the sessions this host keeps over the pty
+//! daemon's, create, adopt and dispose taken one at a time per terminal, the `/terminal` routes
+//! and WebSocket ([`routes`]), and the reaper. A port of host-service's `terminal/terminal.ts`
+//! without the shell (launch environment, shell-ready, initial command and the screen mirror:
+//! 6-4d-2b) and without agents and ports (6-4d-3), which reach it through [`Hooks`]. Nothing
+//! starts it yet; the switch is 6-4d-4.
+
+pub mod lifecycle;
+pub mod reaper;
+pub mod routes;
+pub mod session;
+pub mod title;
+
+#[cfg(test)]
+mod tests;
+
+use crate::pty_daemon::client::{DaemonClient, Event, Unavailable};
+use crate::pty_daemon::probe::SessionInfo;
+use crate::pty_daemon::supervisor::Supervisor;
+use futures_util::FutureExt;
+use futures_util::future::{BoxFuture, Shared};
+use lifecycle::{Queue, Row, State};
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::Serialize;
+use serde_json::{Map, Value};
+pub use session::{Client, Mirror, NoMirror, Pty, Session, Summary};
+use session::{DEFAULT_COLS, DEFAULT_ROWS, MIN_COLS, MIN_ROWS, NewSession};
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+const FOLLOW_UP_ENTER_DELAY: Duration = Duration::from_millis(500);
+/// A binding detached this soon before its terminal died was the agent's goodbye.
+const DEATH_GASP_DETACH_WINDOW_MS: i64 = 30_000;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ErrorKind {
+    SessionNotFound,
+    SessionWrongWorkspace,
+    SessionExited,
+    SessionNotActive,
+    WorkspaceNotFound,
+    WorktreeGone,
+    WorktreeInaccessible,
+    /// The daemon did not answer; the same id may still come up, so retry.
+    DaemonUnavailable,
+    /// A broken install or a PTY that would not open: a retry fails the same way.
+    TerminalStartFailed,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerminalError {
+    pub kind: ErrorKind,
+    pub error: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub transient: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub input_staged: bool,
+}
+
+fn fail(kind: ErrorKind, error: impl Into<String>) -> TerminalError {
+    TerminalError {
+        kind,
+        error: error.into(),
+        transient: false,
+        input_staged: false,
+    }
+}
+
+/// A daemon error: retryable when the daemon did not answer.
+fn daemon_error(error: &anyhow::Error) -> TerminalError {
+    let transient = error.is::<Unavailable>();
+    TerminalError {
+        transient,
+        ..fail(
+            if transient {
+                ErrorKind::DaemonUnavailable
+            } else {
+                ErrorKind::TerminalStartFailed
+            },
+            error.to_string(),
+        )
+    }
+}
+
+fn wrong_workspace(terminal: &str, owner: Option<&str>, requested: &str) -> Option<TerminalError> {
+    owner.filter(|o| *o != requested).map(|owner| {
+        fail(
+            ErrorKind::SessionWrongWorkspace,
+            format!("Terminal session \"{terminal}\" belongs to workspace \"{owner}\", not \"{requested}\"."),
+        )
+    })
+}
+
+pub struct LaunchRequest {
+    pub terminal_id: String,
+    pub workspace_id: String,
+    pub workspace_path: PathBuf,
+    /// The project's repository, empty for a session workspace.
+    pub root_path: String,
+    pub cwd: PathBuf,
+    pub theme_type: Option<String>,
+}
+
+pub struct Launch {
+    pub shell: String,
+    pub argv: Vec<String>,
+    pub env: Map<String, Value>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ExitEvent {
+    pub workspace_id: String,
+    pub terminal_id: String,
+    pub exit_code: i64,
+    pub signal: i64,
+    pub occurred_at: i64,
+}
+
+/// What the terminals need from the parts ported later.
+pub trait Hooks: Send + Sync + 'static {
+    /// The shell, its arguments and environment (6-4d-2b).
+    fn launch(&self, request: LaunchRequest) -> BoxFuture<'static, anyhow::Result<Launch>>;
+    /// The screen mirror (6-4d-2b).
+    fn mirror(&self, _cols: u16, _rows: u16) -> Box<dyn Mirror> {
+        Box::new(NoMirror)
+    }
+    /// Types a command once the shell is ready (6-4d-2b).
+    fn initial_command(&self, _session: &Arc<Session>, _command: &str) {}
+    /// The port scanner (6-4d-3).
+    fn watch_ports(&self, _terminal: &str, _workspace: &str, _pid: i64) {}
+    fn forget_ports(&self, _terminal: &str) {}
+    fn watched_ports(&self) -> Vec<String> {
+        Vec::new()
+    }
+    fn chat_port_terminal(&self, _terminal: &str) -> bool {
+        false
+    }
+    /// Output, for the port scanner's hints.
+    fn output(&self, _terminal: &str, _bytes: &[u8]) {}
+    /// `terminal:lifecycle` on the event bus.
+    fn exited(&self, _event: &ExitEvent) {}
+    /// The daemon connection was lost with these sessions (the agents' daemon-loss sweep).
+    fn daemon_lost(&self, _terminals: Vec<String>) {}
+}
+
+/// Where the daemon is: the supervisor's, or a socket given (tests).
+pub enum DaemonSocket {
+    Supervisor(Arc<Supervisor>),
+    Fixed(PathBuf),
+}
+
+pub struct CreateOptions {
+    pub terminal_id: String,
+    pub workspace_id: String,
+    pub theme_type: Option<String>,
+    pub colors: Option<Value>,
+    pub initial_command: Option<String>,
+    pub cwd: Option<String>,
+    /// Hidden sessions stay out of the pickers.
+    pub listed: bool,
+    pub cols: Option<Value>,
+    pub rows: Option<Value>,
+    /// Only take over a session the daemon has; never start one.
+    pub adopt_only: bool,
+    /// The separator a respawned shell's first replay gets.
+    pub restored_notice: bool,
+}
+
+impl CreateOptions {
+    pub fn new(terminal_id: &str, workspace_id: &str) -> Self {
+        Self {
+            terminal_id: terminal_id.to_owned(),
+            workspace_id: workspace_id.to_owned(),
+            theme_type: None,
+            colors: None,
+            initial_command: None,
+            cwd: None,
+            listed: true,
+            cols: None,
+            rows: None,
+            adopt_only: false,
+            restored_notice: false,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DisposeResult {
+    pub terminal_id: String,
+    pub daemon_close_attempted: bool,
+    pub daemon_close_succeeded: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResourceSession {
+    pub terminal_id: String,
+    pub workspace_id: String,
+    pub pid: i64,
+    pub title: Option<String>,
+}
+
+struct DaemonPty {
+    client: Arc<DaemonClient>,
+    id: String,
+}
+
+impl Pty for DaemonPty {
+    fn write(&self, bytes: &[u8]) -> anyhow::Result<()> {
+        self.client.input(&self.id, bytes)
+    }
+
+    fn resize(&self, cols: u16, rows: u16) {
+        let _ = self.client.resize(&self.id, cols.into(), rows.into());
+    }
+
+    fn set_colors(&self, colors: &Value, reset_overrides: bool) {
+        let _ = self.client.set_colors(&self.id, colors, reset_overrides);
+    }
+
+    fn close(&self) -> BoxFuture<'static, anyhow::Result<()>> {
+        let (client, id) = (self.client.clone(), self.id.clone());
+        async move { client.close(&id, "SIGHUP").await }.boxed()
+    }
+}
+
+type Adoption = Shared<BoxFuture<'static, Result<Arc<Session>, TerminalError>>>;
+
+pub struct Terminals {
+    db_path: PathBuf,
+    db: Mutex<Option<Connection>>,
+    daemon: DaemonSocket,
+    client: Mutex<Option<Arc<DaemonClient>>>,
+    connecting: tokio::sync::Mutex<()>,
+    pub hooks: Arc<dyn Hooks>,
+    sessions: Mutex<HashMap<String, Arc<Session>>>,
+    queue: Queue,
+    adoptions: Mutex<HashMap<String, Adoption>>,
+    ping_interval: Duration,
+    sweeping: AtomicBool,
+}
+
+pub fn now() -> i64 {
+    crate::pty_daemon::supervisor::now()
+}
+
+fn row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
+    conn.query_row(
+        "select status, origin_workspace_id, dispose_requested_at, created_at, custom_title
+           from terminal_sessions where id = ?1",
+        [id],
+        |r| {
+            Ok(Row {
+                status: r.get(0)?,
+                origin_workspace_id: r.get(1)?,
+                dispose_requested_at: r.get(2)?,
+                created_at: r.get(3)?,
+                custom_title: r.get(4)?,
+            })
+        },
+    )
+    .optional()
+}
+
+pub(crate) fn rows(conn: &Connection) -> rusqlite::Result<HashMap<String, Row>> {
+    let mut statement = conn.prepare(
+        "select id, status, origin_workspace_id, dispose_requested_at, created_at, custom_title
+           from terminal_sessions",
+    )?;
+    statement
+        .query_map([], |r| {
+            Ok((
+                r.get(0)?,
+                Row {
+                    status: r.get(1)?,
+                    origin_workspace_id: r.get(2)?,
+                    dispose_requested_at: r.get(3)?,
+                    created_at: r.get(4)?,
+                    custom_title: r.get(5)?,
+                },
+            ))
+        })?
+        .collect()
+}
+
+/// `markTerminalAgentBindingEnded`. An ended row keeps its time; only a detach just before the
+/// terminal died, or a dispose of a resumable one, rewrites its reason.
+pub(crate) fn mark_agent_ended(
+    conn: &Connection,
+    terminal: &str,
+    reason: &str,
+    ended_at: i64,
+) -> rusqlite::Result<()> {
+    let found: Option<(Option<i64>, Option<String>)> = conn
+        .query_row(
+            "select ended_at, end_reason from terminal_agent_bindings where terminal_id = ?1",
+            [terminal],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    match found {
+        None => Ok(()),
+        Some((None, _)) => conn
+            .execute(
+                "update terminal_agent_bindings set ended_at = ?2, end_reason = ?3 where terminal_id = ?1",
+                params![terminal, ended_at, reason],
+            )
+            .map(|_| ()),
+        Some((Some(ended), previous)) => {
+            let previous = previous.as_deref();
+            let death_gasp = reason == "terminal-exited"
+                && previous == Some("detached")
+                && ended_at - ended <= DEATH_GASP_DETACH_WINDOW_MS;
+            let dispose_of_resumable = reason == "disposed" && previous == Some("terminal-exited");
+            if death_gasp || dispose_of_resumable {
+                conn.execute(
+                    "update terminal_agent_bindings set end_reason = ?2 where terminal_id = ?1",
+                    params![terminal, reason],
+                )?;
+            }
+            Ok(())
+        }
+    }
+}
+
+/// `getPathState`: stat refused or a directory that cannot be opened is inaccessible.
+fn path_state(path: &Path) -> &'static str {
+    use std::io::ErrorKind::PermissionDenied;
+    match std::fs::metadata(path) {
+        Err(e) if e.kind() == PermissionDenied => "inaccessible",
+        Err(_) => "missing",
+        Ok(m) if !m.is_dir() => "file",
+        Ok(_) => match std::fs::File::open(path) {
+            Err(e) if e.kind() == PermissionDenied => "inaccessible",
+            _ => "directory",
+        },
+    }
+}
+
+fn resolve_cwd(requested: Option<&str>, worktree: &Path) -> PathBuf {
+    let Some(requested) = requested.filter(|c| !c.is_empty()) else {
+        return worktree.to_owned();
+    };
+    let path = if Path::new(requested).is_absolute() {
+        PathBuf::from(requested)
+    } else {
+        worktree.join(requested.strip_prefix("./").unwrap_or(requested))
+    };
+    if path.exists() {
+        path
+    } else {
+        worktree.to_owned()
+    }
+}
+
+/// `hasRunningForegroundProcess`: the terminal's foreground group is not the shell's own.
+fn has_foreground_process(pid: i64) -> bool {
+    if pid <= 0 {
+        return false;
+    }
+    let Ok(out) = std::process::Command::new("ps")
+        .args(["-o", "tpgid=", "-o", "pgid=", "-p", &pid.to_string()])
+        .output()
+    else {
+        return false;
+    };
+    let text = String::from_utf8_lossy(&out.stdout);
+    let mut fields = text
+        .split_whitespace()
+        .map(|f| f.parse::<i64>().unwrap_or(0));
+    match (fields.next(), fields.next()) {
+        (Some(tpgid), Some(pgid)) if out.status.success() && tpgid > 0 && pgid > 0 => tpgid != pgid,
+        _ => false,
+    }
+}
+
+impl Terminals {
+    pub fn new(db_path: PathBuf, daemon: DaemonSocket, hooks: Arc<dyn Hooks>) -> Arc<Self> {
+        Self::with_ping_interval(db_path, daemon, hooks, session::CLIENT_PING_INTERVAL)
+    }
+
+    pub fn with_ping_interval(
+        db_path: PathBuf,
+        daemon: DaemonSocket,
+        hooks: Arc<dyn Hooks>,
+        ping_interval: Duration,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            db_path,
+            db: Mutex::new(None),
+            daemon,
+            client: Mutex::new(None),
+            connecting: tokio::sync::Mutex::new(()),
+            hooks,
+            sessions: Mutex::default(),
+            queue: Queue::default(),
+            adoptions: Mutex::default(),
+            ping_interval,
+            sweeping: AtomicBool::new(false),
+        })
+    }
+
+    fn map(&self) -> std::sync::MutexGuard<'_, HashMap<String, Arc<Session>>> {
+        self.sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    pub fn session(&self, terminal: &str) -> Option<Arc<Session>> {
+        self.map().get(terminal).cloned()
+    }
+
+    /// Runs on the host database, opened once.
+    pub(crate) fn db<T>(
+        &self,
+        run: impl FnOnce(&Connection) -> rusqlite::Result<T>,
+    ) -> anyhow::Result<T> {
+        let mut slot = self
+            .db
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if slot.is_none() {
+            *slot = Some(crate::db::open_read_write(&self.db_path)?);
+        }
+        let conn = slot
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("no database"))?;
+        Ok(run(conn)?)
+    }
+
+    fn row(&self, terminal: &str) -> Option<Row> {
+        self.db(|c| row(c, terminal)).ok().flatten()
+    }
+
+    /// The connection to the daemon, made once and made again after it is lost.
+    pub async fn daemon(self: &Arc<Self>) -> anyhow::Result<Arc<DaemonClient>> {
+        let cached = || {
+            self.client
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .clone()
+                .filter(|c| c.is_connected())
+        };
+        if let Some(client) = cached() {
+            return Ok(client);
+        }
+        let _turn = self.connecting.lock().await;
+        if let Some(client) = cached() {
+            return Ok(client);
+        }
+        let socket = match &self.daemon {
+            DaemonSocket::Fixed(path) => path.clone(),
+            DaemonSocket::Supervisor(supervisor) => supervisor.ensure().await?.socket_path,
+        };
+        let client = Arc::new(DaemonClient::connect(&socket).await?);
+        *self
+            .client
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(client.clone());
+        let weak = Arc::downgrade(self);
+        let watched = client.clone();
+        tokio::spawn(async move {
+            watched.disconnected().await;
+            let Some(me) = weak.upgrade() else { return };
+            eprintln!("[host-service] pty-daemon disconnected");
+            let mut slot = me
+                .client
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if slot.as_ref().is_some_and(|c| Arc::ptr_eq(c, &watched)) {
+                *slot = None;
+            }
+            drop(slot);
+            me.daemon_lost();
+        });
+        Ok(client)
+    }
+
+    /// Every client is closed so the renderers reconnect and adopt again from the daemon.
+    fn daemon_lost(&self) {
+        let sessions: Vec<Arc<Session>> = self.map().drain().map(|(_, s)| s).collect();
+        if sessions.is_empty() {
+            return;
+        }
+        eprintln!(
+            "[terminal] pty-daemon disconnected; closing {} terminal WS socket(s) to trigger renderer reconnect",
+            sessions.len()
+        );
+        self.hooks
+            .daemon_lost(sessions.iter().map(|s| s.terminal_id.clone()).collect());
+        for session in sessions {
+            session.close_clients(1011, "pty-daemon disconnected");
+            session.left_map();
+        }
+    }
+
+    pub fn is_live(&self, terminal: &str) -> bool {
+        self.session(terminal).is_some_and(|s| !s.exited())
+    }
+
+    pub fn has_running_process(&self, terminal: &str, workspace: &str) -> bool {
+        self.session(terminal)
+            .filter(|s| !s.exited() && s.workspace_id == workspace)
+            .is_some_and(|s| has_foreground_process(s.pid))
+    }
+
+    pub fn pending_workspace(&self, terminal: &str) -> Option<String> {
+        self.queue.workspace(terminal)
+    }
+
+    pub fn list(&self, workspace: Option<&str>, include_exited: bool) -> Vec<Summary> {
+        let sessions: Vec<Arc<Session>> = self.map().values().cloned().collect();
+        let mut list: Vec<Summary> = sessions
+            .iter()
+            .filter(|s| s.listed() && workspace.is_none_or(|w| s.workspace_id == w))
+            .map(|s| s.summary())
+            .filter(|s| include_exited || !s.exited)
+            .collect();
+        list.sort_by_key(|s| s.created_at);
+        list
+    }
+
+    /// The sessions in memory, then every other live daemon session with an active row: a
+    /// session the daemon kept across a restart is listed before anything attaches to it.
+    pub async fn list_live(self: &Arc<Self>, workspace: Option<&str>) -> Vec<Summary> {
+        let alive = match self.daemon().await {
+            Ok(daemon) => daemon.list().await.ok(),
+            Err(_) => None,
+        };
+        let mut known = self.list(workspace, false);
+        let Some(alive) = alive else {
+            eprintln!(
+                "[terminal] listLiveTerminalSessions: daemon unreachable, serving in-memory view"
+            );
+            return known;
+        };
+        let rows = self.db(rows).unwrap_or_default();
+        let mut extra: Vec<Summary> = alive
+            .iter()
+            .filter(|s| s.alive && self.session(&s.id).is_none())
+            .filter_map(|s| {
+                let row = rows.get(&s.id)?;
+                let owner = row.origin_workspace_id.clone()?;
+                (workspace.is_none_or(|w| w == owner)
+                    && lifecycle::state(Some(row)) == State::Active)
+                    .then(|| Summary {
+                        terminal_id: s.id.clone(),
+                        workspace_id: owner,
+                        created_at: row.created_at.unwrap_or(0),
+                        exited: false,
+                        exit_code: 0,
+                        attached: false,
+                        title: row.custom_title.clone(),
+                        custom_title: row.custom_title.clone(),
+                    })
+            })
+            .collect();
+        known.append(&mut extra);
+        known
+    }
+
+    pub fn write_input(
+        &self,
+        terminal: &str,
+        workspace: &str,
+        data: &str,
+    ) -> Result<(), TerminalError> {
+        let session = self
+            .session(terminal)
+            .ok_or_else(|| fail(ErrorKind::SessionNotFound, "Terminal session not found"))?;
+        if session.workspace_id != workspace {
+            return Err(fail(
+                ErrorKind::SessionWrongWorkspace,
+                "Terminal session does not belong to this workspace",
+            ));
+        }
+        if session.exited() {
+            return Err(fail(
+                ErrorKind::SessionExited,
+                "Terminal session has exited",
+            ));
+        }
+        let _ = session.write(data.as_bytes());
+        Ok(())
+    }
+
+    /// Text and an Enter half a second later, taking turns with other sends to the terminal.
+    pub async fn write_message(
+        self: &Arc<Self>,
+        terminal: &str,
+        workspace: &str,
+        text: &str,
+        submit: bool,
+    ) -> Result<(), TerminalError> {
+        let session = self.get_or_adopt(terminal, workspace).await?;
+        let exited = || fail(ErrorKind::SessionExited, "Terminal session has exited");
+        if session.exited() {
+            return Err(exited());
+        }
+        let _turn = session.writes.lock().await;
+        if session.exited() {
+            return Err(exited());
+        }
+        let framed = if session.bracketed_paste() {
+            format!("\x1b[200~{text}\x1b[201~")
+        } else {
+            text.to_owned()
+        };
+        if !submit {
+            let _ = session.write(framed.as_bytes());
+            return Ok(());
+        }
+        if !text.is_empty() {
+            let _ = session.write(framed.as_bytes());
+            tokio::time::sleep(FOLLOW_UP_ENTER_DELAY).await;
+            if session.exited() {
+                return Err(TerminalError {
+                    input_staged: true,
+                    ..exited()
+                });
+            }
+        }
+        let _ = session.write(b"\r");
+        Ok(())
+    }
+
+    /// The name is the row's; a session in memory is caught up so its clients see it at once.
+    pub fn rename(&self, terminal: &str, custom_title: Option<String>) -> anyhow::Result<()> {
+        self.db(|c| {
+            c.execute(
+                "update terminal_sessions set custom_title = ?2 where id = ?1",
+                params![terminal, custom_title],
+            )
+        })?;
+        if let Some(session) = self.session(terminal) {
+            session.rename(custom_title);
+        }
+        Ok(())
+    }
+
+    pub fn record_attach(&self, terminal: &str) {
+        let _ = self.db(|c| {
+            c.execute(
+                "update terminal_sessions set last_attached_at = ?2 where id = ?1",
+                params![terminal, now()],
+            )
+        });
+    }
+
+    /// Pings every client on an interval, from the first attach on.
+    pub fn start_sweep(self: &Arc<Self>) {
+        if self.sweeping.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let weak = Arc::downgrade(self);
+        let interval = self.ping_interval;
+        tokio::spawn(async move {
+            let mut tick = tokio::time::interval(interval);
+            tick.tick().await;
+            loop {
+                tick.tick().await;
+                let Some(me) = weak.upgrade() else { return };
+                let sessions: Vec<Arc<Session>> = me.map().values().cloned().collect();
+                for session in sessions {
+                    session.sweep();
+                }
+            }
+        });
+    }
+
+    /// Creates the terminal, or adopts the daemon's session of that id.
+    pub async fn create(
+        self: &Arc<Self>,
+        opts: CreateOptions,
+    ) -> Result<Arc<Session>, TerminalError> {
+        let record = self.row(&opts.terminal_id);
+        let owner = record
+            .as_ref()
+            .and_then(|r| r.origin_workspace_id.clone())
+            .or_else(|| self.queue.workspace(&opts.terminal_id));
+        if let Some(error) =
+            wrong_workspace(&opts.terminal_id, owner.as_deref(), &opts.workspace_id)
+        {
+            return Err(error);
+        }
+        let terminal = opts.terminal_id.clone();
+        let workspace = record.is_none().then(|| opts.workspace_id.clone());
+        self.queue
+            .run(&terminal, workspace.as_deref(), self.create_unlocked(opts))
+            .await
+    }
+
+    async fn create_unlocked(
+        self: &Arc<Self>,
+        opts: CreateOptions,
+    ) -> Result<Arc<Session>, TerminalError> {
+        let id = opts.terminal_id.as_str();
+        let ended =
+            |r: Option<&Row>| matches!(lifecycle::state(r), State::Disposed | State::Exited);
+        let record = self.row(id);
+        if ended(record.as_ref()) {
+            return Err(fail(
+                ErrorKind::SessionExited,
+                format!("Terminal session \"{id}\" has ended; create a new terminal id."),
+            ));
+        }
+        if let Some(existing) = self.session(id) {
+            if let Some(error) =
+                wrong_workspace(id, Some(&existing.workspace_id), &opts.workspace_id)
+            {
+                return Err(error);
+            }
+            if opts.listed {
+                existing.set_listed();
+            }
+            if let Some(command) = opts.initial_command.as_deref().filter(|c| !c.is_empty()) {
+                self.hooks.initial_command(&existing, command);
+            }
+            return Ok(existing);
+        }
+        let owner = record
+            .as_ref()
+            .and_then(|r| r.origin_workspace_id.as_deref());
+        if let Some(error) = wrong_workspace(id, owner, &opts.workspace_id) {
+            return Err(error);
+        }
+        let workspace: Option<(String, Option<String>)> = self
+            .db(|c| {
+                c.query_row(
+                    "select worktree_path, project_id from workspaces where id = ?1",
+                    [&opts.workspace_id],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .optional()
+            })
+            .ok()
+            .flatten();
+        let Some((worktree, project)) = workspace else {
+            return Err(fail(ErrorKind::WorkspaceNotFound, "Workspace not found"));
+        };
+        let worktree = PathBuf::from(worktree);
+        match path_state(&worktree) {
+            "inaccessible" => {
+                return Err(fail(
+                    ErrorKind::WorktreeInaccessible,
+                    crate::procedures::git_write::inaccessible(Some(
+                        &worktree.display().to_string(),
+                    )),
+                ));
+            }
+            "missing" => {
+                return Err(fail(
+                    ErrorKind::WorktreeGone,
+                    format!(
+                        "Workspace worktree no longer exists: {}",
+                        worktree.display()
+                    ),
+                ));
+            }
+            _ => {}
+        }
+        let root_path = project
+            .and_then(|p| {
+                self.db(|c| {
+                    c.query_row("select repo_path from projects where id = ?1", [&p], |r| {
+                        r.get::<_, Option<String>>(0)
+                    })
+                    .optional()
+                })
+                .ok()
+                .flatten()
+                .flatten()
+            })
+            .unwrap_or_default();
+        let cwd = resolve_cwd(opts.cwd.as_deref(), &worktree);
+        let mut cols = session::dimension(opts.cols.as_ref(), MIN_COLS, DEFAULT_COLS);
+        let mut rows = session::dimension(opts.rows.as_ref(), MIN_ROWS, DEFAULT_ROWS);
+
+        let launch = self
+            .hooks
+            .launch(LaunchRequest {
+                terminal_id: id.to_owned(),
+                workspace_id: opts.workspace_id.clone(),
+                workspace_path: worktree.clone(),
+                root_path,
+                cwd: cwd.clone(),
+                theme_type: opts.theme_type.clone(),
+            })
+            .await
+            .map_err(|e| fail(ErrorKind::TerminalStartFailed, e.to_string()))?;
+        let daemon = self.daemon().await.map_err(|e| daemon_error(&e))?;
+        let find = |list: Vec<SessionInfo>| list.into_iter().find(|s| s.id == id && s.alive);
+        let mut adopted = None;
+        let pid = if opts.adopt_only {
+            let found = find(daemon.list().await.map_err(|e| daemon_error(&e))?);
+            let Some(found) = found else {
+                return Err(fail(
+                    ErrorKind::SessionNotActive,
+                    format!(
+                        "Terminal session \"{id}\" is not active; create it before connecting."
+                    ),
+                ));
+            };
+            adopted = Some(found);
+            None
+        } else {
+            let mut meta = serde_json::json!({"shell":launch.shell,"argv":launch.argv,
+                "cwd":cwd.display().to_string(),"cols":cols,"rows":rows,"env":launch.env});
+            if let Some(colors) = &opts.colors {
+                meta["colors"] = colors.clone();
+            }
+            match daemon.open(id, meta).await {
+                Ok(pid) => Some(pid),
+                // After a host restart the daemon may own this session already: adopt it.
+                Err(error) if error.to_string().contains("session already exists") => {
+                    let found = find(daemon.list().await.map_err(|e| daemon_error(&e))?);
+                    adopted = Some(found.ok_or_else(|| daemon_error(&error))?);
+                    None
+                }
+                Err(error) => return Err(daemon_error(&error)),
+            }
+        };
+        let pid = match (&adopted, pid) {
+            (Some(found), _) => {
+                // The session's belief must match the kernel's, or a reanchor misjudges whether
+                // a resize repaints.
+                cols = session::dimension(Some(&found.cols.into()), MIN_COLS, cols);
+                rows = session::dimension(Some(&found.rows.into()), MIN_ROWS, rows);
+                println!(
+                    "[terminal] adopted existing daemon session {id} pid={}",
+                    found.pid
+                );
+                found.pid
+            }
+            (None, pid) => pid.unwrap_or_default(),
+        };
+        if ended(self.row(id).as_ref()) {
+            let _ = daemon.close(id, "SIGHUP").await;
+            return Err(fail(
+                ErrorKind::SessionExited,
+                format!("Terminal session \"{id}\" ended during creation."),
+            ));
+        }
+        let created_at = now();
+        // The name stays: the update leaves `custom_title` alone, and it is read back.
+        let custom_title = self
+            .db(|c| {
+                c.execute(
+                    "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
+                     values (?1, ?2, 'active', ?3)
+                     on conflict(id) do update set origin_workspace_id = ?2, status = 'active',
+                       created_at = ?3, ended_at = null",
+                    params![id, opts.workspace_id, created_at],
+                )?;
+                c.query_row(
+                    "select custom_title from terminal_sessions where id = ?1",
+                    [id],
+                    |r| r.get::<_, Option<String>>(0),
+                )
+            })
+            .map_err(|e| fail(ErrorKind::TerminalStartFailed, e.to_string()))?;
+        let pty: Arc<dyn Pty> = Arc::new(DaemonPty {
+            client: daemon.clone(),
+            id: id.to_owned(),
+        });
+        let session = Session::new(
+            NewSession {
+                terminal_id: id.to_owned(),
+                workspace_id: opts.workspace_id.clone(),
+                created_at,
+                pid,
+                cols,
+                rows,
+                listed: opts.listed,
+                custom_title,
+                // An adopted session kept its shell: nothing was restored.
+                restored_notice: opts.restored_notice && adopted.is_none(),
+                mirror: self.hooks.mirror(cols, rows),
+            },
+            pty,
+        );
+        self.map().insert(id.to_owned(), session.clone());
+        self.hooks.watch_ports(id, &opts.workspace_id, pid);
+
+        // The replay carries the screen; the checkpoint after it restores the modes.
+        let mut subscription = daemon
+            .subscribe(id, true, true)
+            .map_err(|e| daemon_error(&e))?;
+        let weak = Arc::downgrade(self);
+        let reading = session.clone();
+        let reader = tokio::spawn(async move {
+            while let Some(event) = subscription.events.recv().await {
+                match event {
+                    Event::Output(bytes) => {
+                        if let Some(me) = weak.upgrade() {
+                            me.hooks.output(&reading.terminal_id, &bytes);
+                        }
+                        reading.output(&bytes);
+                    }
+                    Event::ReplayComplete(modes) => reading.restore_modes(&modes),
+                    Event::Exit { code, signal } => {
+                        if let Some(me) = weak.upgrade() {
+                            me.exited(&reading, code.unwrap_or(0), signal.unwrap_or(0));
+                        }
+                    }
+                }
+            }
+        });
+        *session
+            .reader
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(reader);
+        // shortcut: a daemon without mode snapshots (before protocol 2's checkpoint) is taken
+        // as replayed at once; the bundled daemon has them.
+        if daemon.mode_snapshots {
+            let waiting = daemon.clone();
+            let owned = id.to_owned();
+            let settled = async move {
+                waiting
+                    .wait_for_replay(&owned)
+                    .await
+                    .map_err(|e| (e.to_string(), e.is::<Unavailable>()))
+            }
+            .boxed()
+            .shared();
+            *session
+                .replay
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(settled);
+        }
+        if adopted.is_none()
+            && let Some(command) = opts.initial_command.as_deref().filter(|c| !c.is_empty())
+        {
+            self.hooks.initial_command(&session, command);
+        }
+        Ok(session)
+    }
+
+    fn exited(&self, session: &Arc<Session>, code: i64, signal: i64) {
+        let id = session.terminal_id.as_str();
+        if !self.session(id).is_some_and(|s| Arc::ptr_eq(&s, session)) {
+            return;
+        }
+        let at = now();
+        if !self.hooks.chat_port_terminal(id) {
+            self.hooks.forget_ports(id);
+        }
+        let _ = self.db(|c| {
+            c.execute(
+                "update terminal_sessions set status = 'exited', ended_at = ?2
+                  where id = ?1 and status = 'active' and dispose_requested_at is null",
+                params![id, at],
+            )
+        });
+        // The agent died with the pty: unless its hook said goodbye, it can be resumed.
+        if let Err(error) = self.db(|c| mark_agent_ended(c, id, "terminal-exited", at)) {
+            eprintln!("[terminal] failed to mark agent binding ended for {id}: {error}");
+        }
+        session.exit(code, signal);
+        self.hooks.exited(&ExitEvent {
+            workspace_id: session.workspace_id.clone(),
+            terminal_id: id.to_owned(),
+            exit_code: code,
+            signal,
+            occurred_at: at,
+        });
+    }
+
+    /// Waits for the session's replay; a failed one takes the session out of the map.
+    pub async fn wait_for_replay(
+        &self,
+        session: Arc<Session>,
+    ) -> Result<Arc<Session>, TerminalError> {
+        let settled = session
+            .replay
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+        let Some(settled) = settled else {
+            return Ok(session);
+        };
+        match settled.await {
+            Ok(()) => Ok(session),
+            Err((message, transient)) => {
+                let mut map = self.map();
+                if map
+                    .get(&session.terminal_id)
+                    .is_some_and(|s| Arc::ptr_eq(s, &session))
+                {
+                    map.remove(&session.terminal_id);
+                    drop(map);
+                    session.left_map();
+                }
+                Err(TerminalError {
+                    transient,
+                    ..fail(
+                        if transient {
+                            ErrorKind::DaemonUnavailable
+                        } else {
+                            ErrorKind::TerminalStartFailed
+                        },
+                        message,
+                    )
+                })
+            }
+        }
+    }
+
+    /// The session for headless input or reads: after a host restart the map is empty while the
+    /// daemon keeps the shell, so a miss is adopted, by one caller at a time.
+    pub async fn get_or_adopt(
+        self: &Arc<Self>,
+        terminal: &str,
+        workspace: &str,
+    ) -> Result<Arc<Session>, TerminalError> {
+        loop {
+            if let Some(existing) = self.session(terminal) {
+                if existing.workspace_id != workspace {
+                    return Err(fail(
+                        ErrorKind::SessionWrongWorkspace,
+                        "Terminal session does not belong to this workspace",
+                    ));
+                }
+                return self.wait_for_replay(existing).await;
+            }
+            let pending = self
+                .adoptions
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .get(terminal)
+                .cloned();
+            if let Some(pending) = pending {
+                // Then resolve again, so this caller checks its own workspace.
+                let _ = pending.await;
+                continue;
+            }
+            let me = self.clone();
+            let mut opts = CreateOptions::new(terminal, workspace);
+            opts.adopt_only = true;
+            let attempt = async move {
+                let session = me.create(opts).await?;
+                me.wait_for_replay(session).await
+            }
+            .boxed()
+            .shared();
+            self.adoptions
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .insert(terminal.to_owned(), attempt.clone());
+            let result = attempt.await;
+            self.adoptions
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .remove(terminal);
+            return result;
+        }
+    }
+
+    /// Kills the terminal and marks its row; returns at once (`disposeSession`).
+    pub fn dispose(self: &Arc<Self>, terminal: &str) {
+        let _ = self.db(|c| mark_agent_ended(c, terminal, "disposed", now()));
+        let me = self.clone();
+        let terminal = terminal.to_owned();
+        tokio::spawn(async move {
+            let result = me.dispose_and_wait(&terminal).await;
+            if !result.daemon_close_succeeded {
+                eprintln!("[terminal] disposeSession daemon close failed for {terminal}");
+            }
+        });
+    }
+
+    /// The row gets its intent to kill first, so a failed kill is retried by the reaper.
+    pub async fn dispose_and_wait(self: &Arc<Self>, terminal: &str) -> DisposeResult {
+        let at = now();
+        let _ = self.db(|c| {
+            c.execute(
+                "insert into terminal_sessions (id, status, created_at, dispose_requested_at)
+                 values (?1, 'disposed', ?2, ?2)
+                 on conflict(id) do update set dispose_requested_at = ?2
+                   where dispose_requested_at is null",
+                params![terminal, at],
+            )
+        });
+        self.queue
+            .run(terminal, None, self.dispose_unlocked(terminal))
+            .await
+    }
+
+    async fn dispose_unlocked(self: &Arc<Self>, terminal: &str) -> DisposeResult {
+        let session = self.map().remove(terminal);
+        let is_unknown = |e: &anyhow::Error| e.to_string().contains("unknown session:");
+        let (attempted, succeeded) = match &session {
+            Some(session) => {
+                session.close_clients(1000, "Session disposed");
+                let exited = session.exited();
+                session.left_map();
+                if exited {
+                    (false, true)
+                } else {
+                    match session.close_pty().await {
+                        Ok(()) => (true, true),
+                        Err(error) => (true, is_unknown(&error)),
+                    }
+                }
+            }
+            None => self.close_by_id(terminal).await,
+        };
+        if !self.hooks.chat_port_terminal(terminal) {
+            self.hooks.forget_ports(terminal);
+        }
+        if succeeded {
+            let ended = now();
+            let _ = self.db(|c| {
+                c.execute(
+                    "update terminal_sessions set status = 'disposed', ended_at = ?2 where id = ?1",
+                    params![terminal, ended],
+                )
+            });
+            // The reader is gone, so the exit is announced here.
+            if let Some(session) = session.filter(|s| !s.exited()) {
+                self.hooks.exited(&ExitEvent {
+                    workspace_id: session.workspace_id.clone(),
+                    terminal_id: terminal.to_owned(),
+                    exit_code: 0,
+                    signal: 0,
+                    occurred_at: ended,
+                });
+            }
+        }
+        DisposeResult {
+            terminal_id: terminal.to_owned(),
+            daemon_close_attempted: attempted,
+            daemon_close_succeeded: succeeded,
+        }
+    }
+
+    /// A session this host never had: closed on a connection of its own, without starting a
+    /// daemon. No daemon means nothing to close.
+    async fn close_by_id(&self, terminal: &str) -> (bool, bool) {
+        let socket = match &self.daemon {
+            DaemonSocket::Fixed(path) => Some(path.clone()),
+            DaemonSocket::Supervisor(supervisor) => supervisor.reachable_socket(),
+        };
+        let Some(socket) = socket else {
+            return (false, true);
+        };
+        let connected =
+            tokio::time::timeout(Duration::from_secs(1), DaemonClient::connect(&socket)).await;
+        let Ok(Ok(client)) = connected else {
+            return (true, false);
+        };
+        let result = client.close(terminal, "SIGHUP").await;
+        client.dispose().await;
+        match result {
+            Ok(()) => (true, true),
+            Err(error) => (true, error.to_string().contains("unknown session:")),
+        }
+    }
+
+    /// Every terminal of the workspace, then the rows of the dead ones; a row still active is a
+    /// failed kill the reaper keeps.
+    pub async fn dispose_workspace(self: &Arc<Self>, workspace: &str) -> (usize, usize) {
+        let ids: Vec<String> = self
+            .db(|c| {
+                let mut statement = c.prepare(
+                    "select id from terminal_sessions
+                      where origin_workspace_id = ?1 and status != 'disposed'",
+                )?;
+                statement.query_map([workspace], |r| r.get(0))?.collect()
+            })
+            .unwrap_or_default();
+        let (mut terminated, mut failed) = (0, 0);
+        for id in ids {
+            if self.dispose_and_wait(&id).await.daemon_close_succeeded {
+                terminated += 1;
+            } else {
+                failed += 1;
+            }
+        }
+        let _ = self.db(|c| {
+            c.execute(
+                "delete from terminal_sessions where origin_workspace_id = ?1 and status != 'active'",
+                [workspace],
+            )
+        });
+        (terminated, failed)
+    }
+
+    pub async fn dispose_worktree(self: &Arc<Self>, worktree: &str) -> (usize, usize) {
+        let ids: Vec<String> = self
+            .db(|c| {
+                let mut statement =
+                    c.prepare("select id from workspaces where worktree_path = ?1")?;
+                statement.query_map([worktree], |r| r.get(0))?.collect()
+            })
+            .unwrap_or_default();
+        let (mut terminated, mut failed) = (0, 0);
+        for id in ids {
+            let (t, f) = self.dispose_workspace(&id).await;
+            terminated += t;
+            failed += f;
+        }
+        (terminated, failed)
+    }
+
+    /// Live daemon sessions with an active row, for the resource monitor. Empty when the daemon
+    /// does not answer.
+    pub async fn resource_sessions(self: &Arc<Self>) -> Vec<ResourceSession> {
+        let listed = match self.daemon().await {
+            Ok(daemon) => daemon.list().await,
+            Err(error) => Err(error),
+        };
+        let live: Vec<SessionInfo> = match listed {
+            Ok(list) => list
+                .into_iter()
+                .filter(|s| s.alive && !s.id.is_empty() && s.pid > 0)
+                .collect(),
+            Err(error) => {
+                eprintln!("[terminal] Failed to list resource sessions: {error}");
+                return Vec::new();
+            }
+        };
+        let rows = self.db(rows).unwrap_or_default();
+        live.into_iter()
+            .filter_map(|s| {
+                let row = rows.get(&s.id).filter(|r| r.status == "active")?;
+                let workspace = row.origin_workspace_id.clone().filter(|w| !w.is_empty())?;
+                Some(ResourceSession {
+                    title: self.session(&s.id).and_then(|x| x.title()),
+                    terminal_id: s.id,
+                    workspace_id: workspace,
+                    pid: s.pid,
+                })
+            })
+            .collect()
+    }
+
+    pub(crate) fn alive_ids(list: &[SessionInfo]) -> HashSet<String> {
+        list.iter()
+            .filter(|s| s.alive)
+            .map(|s| s.id.clone())
+            .collect()
+    }
+}

@@ -33,6 +33,7 @@ pub mod project_config;
 pub mod pty_daemon;
 pub mod pull_request_runtime;
 pub mod record;
+pub mod terminal;
 pub mod trpc;
 pub mod turn_failure;
 mod usage_limit;
