@@ -455,7 +455,7 @@ async fn apply(ctx: &Ctx, workspace: &str, op: Value) -> Result<Value, Refused> 
     if exists.is_none() {
         return Err(Refused("NOT_FOUND", "Workspace not found".into()));
     }
-    let result = send(&bridge, &json!({ "workspaceId": workspace, "op": op })).await?;
+    // The details are read first: an error after the desktop applied the op would invite a retry.
     let Some(layer) = layer(ctx) else {
         return Err(Refused(
             "SERVICE_UNAVAILABLE",
@@ -475,6 +475,7 @@ async fn apply(ctx: &Ctx, workspace: &str, op: Value) -> Result<Value, Refused> 
         .into_iter()
         .map(|b| (b.terminal_id, (b.agent_id, b.last_event_type)))
         .collect();
+    let result = send(&bridge, &json!({ "workspaceId": workspace, "op": op })).await?;
     Ok(add_pane_details(result, &titles, &agents))
 }
 
@@ -511,7 +512,7 @@ async fn send(bridge: &DesktopBridge, body: &Value) -> Result<Value, Refused> {
         return Ok(body);
     }
     let detail = body["error"].as_str().map(str::to_owned);
-    if status == 404 && detail.is_none() {
+    if status == 404 && detail.as_deref().is_none_or(str::is_empty) {
         return Err(Refused(
             "PRECONDITION_FAILED",
             "The desktop app on this host is too old to edit pane layouts. Update it and try again."

@@ -2916,6 +2916,12 @@ installed app was not exercised. Rollback: the PR 394 bundle is kept in `install
 - Shortcut: an unreachable desktop reports reqwest's error text after the same
   `Desktop app unreachable:` prefix.
 
+Review (one round): the titles and agent states are now read before the op goes to the desktop,
+so a failure there cannot follow an applied op and invite a retry (the original reads them after);
+a 404 with an empty `error` counts as "too old", as `!detail` does. Kept: titles from the layer's
+in-memory sessions, which is what host-service's own Rust client reads too; error text when the
+database is unreadable; a non-object close reply is an error.
+
 Tests: unit tests for titles, details, open paths and run states; a front door test with a fake
 desktop: off by default, list with details, split, a terminal of another workspace, an unknown
 terminal, both ids, a chat tab and a bad ratio to the original, an unknown workspace, a desktop
