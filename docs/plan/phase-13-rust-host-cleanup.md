@@ -209,10 +209,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         2026-12-19, since together they are about 6,400 lines of host-service and 310 tests:
         - [x] 6-4d-3a: the port scanner, its labels and `ports.kill`. Done 2026-12-19, not
           switched on ([results](../app-rs/host-port-plan.md#6-4d-3a-results)).
-        - [ ] 6-4d-3b: the agent store and `terminal_agent_bindings`, the `terminalAgents`
-          router, and the daemon-loss sweep.
-        - [ ] 6-4d-3c: the agent CLIs' session readers and the harness transcript, the subagent
-          rules, and `notifications.hook`.
+        - [x] 6-4d-3b: the agent store and `terminal_agent_bindings`, the `terminalAgents`
+          router's reads and seed, and the daemon-loss sweep. Done 2026-12-19, not switched on
+          ([results](../app-rs/host-port-plan.md#6-4d-3b-results)). `resume`, `getOrCreate`,
+          `accountRestartCandidates` and `restartAccountSessions` launch agents, so they moved
+          to 6-4e with `agents.create`.
+        - [ ] 6-4d-3c: the agent CLIs' session readers and the harness transcript
+          (`terminalAgents.transcript` and `subagentTranscript`), the Codex subagent rules, and
+          `notifications.hook`.
       - [ ] 6-4d-4: the switch, with the E2E on long-running terminals, checked on the built
         candidate before it is installed.
     - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
