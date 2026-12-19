@@ -229,14 +229,20 @@ pub fn build_env(base: &Env, p: &EnvParams<'_>) -> Env {
 /// lives as long as this process, as host-service's does.
 pub fn attribution_token(terminal: &str) -> String {
     use hmac::{Hmac, KeyInit, Mac};
-    static SECRET: OnceLock<[u8; 32]> = OnceLock::new();
+    static SECRET: OnceLock<Option<[u8; 32]>> = OnceLock::new();
     let secret = SECRET.get_or_init(|| {
         use std::io::Read;
         let mut bytes = [0u8; 32];
-        // Without a random source the token still binds the terminal; nothing outside verifies it.
-        let _ = std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut bytes));
-        bytes
+        std::fs::File::open("/dev/urandom")
+            .and_then(|mut f| f.read_exact(&mut bytes))
+            .ok()
+            .map(|()| bytes)
     });
+    // Without a random secret no token is given: a known key would let any caller forge one,
+    // and `notifications.hook` trusts a valid token to capture a session's account.
+    let Some(secret) = secret else {
+        return String::new();
+    };
     let Ok(mut mac) = Hmac::<sha2::Sha256>::new_from_slice(secret) else {
         return String::new();
     };

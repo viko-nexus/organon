@@ -2638,3 +2638,47 @@ differences from host-service's single loop, all fixed: `record_event`, `end_bin
 event could write out of order or stamp a live row ended (the lock is now held across the write,
 always taken before the database's); and a parent with an empty session id dropped every child
 hook, where host-service skips the session check.
+
+### 6-4d-3c results
+
+Done on 2026-12-19, not switched on. This part is in `app-rs/crates/host/src/terminal_agents/`:
+
+- `harness_sessions.rs`: host-service's `harness-sessions/`. Where Claude (`CLAUDE_CONFIG_DIR`,
+  its project folder name, then a search by id) and Codex (`CODEX_HOME`, the newest rollout of a
+  thread) keep a session, under the launch account first and the default one second; the turns
+  read back for a handoff, from a tail that widens up to 128 MiB until the budget is met; the
+  reported path, read only when it is under home and names the session; and whether Claude,
+  Codex, OpenCode (its SQLite, read-only) or Pi still keep a session.
+- `subagent_transcript.rs`: the subagent pane's entries from Claude's child files and Codex's
+  child rollouts, the generic parser that tells them apart, the tool input summaries, the 2 MiB
+  tail, and Claude's `.meta.json` description. The Codex subagent harness joins the store.
+- `hook.rs`: `notifications.hook` with its input limits, the event names (`mapEventType`), the
+  attribution token check, the subagent path, the account capture rule and the transcript path.
+  What a recorded event sets off goes through an `Effects` trait that does nothing until 6-4d-4.
+- `Store` gains `harness_session` (`terminalHarnessSession`, with the default account's folder
+  for a Claude or Codex preset and the agent config's own env over it),
+  `live_harness_transcript` for the terminal's handoff, `get_subagent_transcript` and
+  `record_transcript_path`; `queries::transcript` answers `terminalAgents.transcript`.
+- `js::parse_iso`: `Date.parse` for the ISO times in the session files.
+
+Two small differences, both commented: characters are counted as code points where host-service
+counts UTF-16 units, and a non-string tool input is printed by `serde_json`, which keeps `1.0`
+where `JSON.stringify` writes `1`.
+
+Tests: 22 in `terminal_agents` (11 new) and one in `js`. A recording of host-service's own
+parsers (`tests/terminal_agents/record.ts` on `scenario.json`) is matched for the handoff turns,
+the subagent entries and descriptions, the tool summaries, Claude's project folder names
+(including NFC, an emoji and the hashed long form) and every hook event name. The rest run on
+temporary homes: Claude's account and default stores, the reported path's checks, Codex's newest
+and compressed rollouts, OpenCode's and Pi's stores, the widening tail with a line cut by the
+first read, a terminal's session under its agent's own account, a subagent's transcript and
+description, and the hook's ignore rules, account capture, transcript path and end.
+
+One review round ([PR #402](https://github.com/viko-nexus/organon/pull/402)) found and fixed: a
+timestamp with non-ASCII digits panicked `parse_iso` (the regex now takes `[0-9]` only); a FIFO at
+a recorded or found path would block the open (only regular files are read); the `.meta.json`
+sidecar is read up to 1 MiB; a line longer than a tail read is moved, not copied; and the
+attribution token's secret, if `/dev/urandom` cannot be read, was all zeros and forgeable, so no
+token is given then. Kept as host-service has it: a subagent's transcript path is any `.jsonl`
+under home that the unauthenticated hook names, shown only in that subagent's pane.
+

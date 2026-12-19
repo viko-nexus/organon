@@ -4,12 +4,17 @@
 //! and the reads of the `terminalAgents` router ([`queries`]). Nothing starts it yet: the hook
 //! endpoint, the router and the terminal hooks are joined at the switch, 6-4d-4.
 //!
-//! shortcut: a subagent's transcript, the agent CLIs' session readers and `notifications.hook`
-//! are 6-4d-3c; `resume`, `getOrCreate` and the account restarts launch agents, and come with
+//! 6-4d-3c adds the agent CLIs' own session stores ([`harness_sessions`]), a subagent's
+//! transcript ([`subagent_transcript`]) and the agents' hook endpoint ([`hook`]).
+//!
+//! shortcut: `resume`, `getOrCreate` and the account restarts launch agents, and come with
 //! `agents` in 6-4e.
 
+pub mod harness_sessions;
+pub mod hook;
 pub mod persistence;
 pub mod queries;
+pub mod subagent_transcript;
 pub mod sweep;
 
 #[cfg(test)]
@@ -82,6 +87,13 @@ pub struct Binding {
     pub queued_prompts: Option<i64>,
 }
 
+/// What `terminalAgents.subagentTranscript` answers.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct SubagentTranscript {
+    pub subagent: Subagent,
+    pub transcript: Option<subagent_transcript::Transcript>,
+}
+
 /// `TerminalAgentBindingListFilter`.
 #[derive(Clone, Debug, Default)]
 pub struct ListFilter {
@@ -137,8 +149,13 @@ pub struct SubagentHook {
 }
 
 /// A harness's half of subagent support (`SubagentHarness`), with the shared defaults.
-/// shortcut: reading and parsing a child's transcript is 6-4d-3c.
 pub trait SubagentHarness: Sync {
+    /// The entries and the harness's own title for them.
+    fn parse_transcript(&self, text: &str) -> (Vec<subagent_transcript::Entry>, Option<String>);
+    /// A title kept beside the transcript rather than inside it.
+    fn read_description(&self, _path: &str) -> Option<String> {
+        None
+    }
     fn is_stop_event(&self, event: &str) -> bool {
         matches!(event, "SubagentStop" | "Stop" | "SessionEnd")
     }
@@ -151,14 +168,32 @@ pub trait SubagentHarness: Sync {
     }
 }
 
-/// The generic harness, and Codex's (its own part is the transcript parser).
+/// The fallback: the hook's paths as given, the format told from the first record.
 struct Generic;
-impl SubagentHarness for Generic {}
+impl SubagentHarness for Generic {
+    fn parse_transcript(&self, text: &str) -> (Vec<subagent_transcript::Entry>, Option<String>) {
+        subagent_transcript::parse_generic(text)
+    }
+}
+
+/// Codex: a child is its own thread, so the hook's path is the child's rollout.
+struct Codex;
+impl SubagentHarness for Codex {
+    fn parse_transcript(&self, text: &str) -> (Vec<subagent_transcript::Entry>, Option<String>) {
+        subagent_transcript::parse_codex(text)
+    }
+}
 
 /// Claude: its child hooks carry the parent's session id, and a child's transcript sits under
 /// the parent's (`<session>/subagents/agent-<id>.jsonl`).
 struct Claude;
 impl SubagentHarness for Claude {
+    fn parse_transcript(&self, text: &str) -> (Vec<subagent_transcript::Entry>, Option<String>) {
+        (subagent_transcript::parse_claude(text), None)
+    }
+    fn read_description(&self, path: &str) -> Option<String> {
+        subagent_transcript::claude_description(path)
+    }
     fn belongs_to_parent_session(&self, hint: &Hint, parent_session: &str) -> bool {
         hint.session_id
             .as_deref()
@@ -192,6 +227,7 @@ impl SubagentHarness for Claude {
 pub fn subagent_harness(agent: Option<&str>) -> &'static dyn SubagentHarness {
     match agent {
         Some("claude") => &Claude,
+        Some("codex") => &Codex,
         _ => &Generic,
     }
 }
@@ -598,6 +634,109 @@ impl Store {
             .and_then(|r| r.iter().find(|s| s.id == subagent).cloned())
     }
 
+    /// `getSubagentTranscript`: the child and its parsed transcript, None while it has not
+    /// written one. Only a path the roster recorded is read, so a caller cannot point the host
+    /// at an arbitrary file. Blocking file work.
+    pub fn get_subagent_transcript(
+        &self,
+        terminal: &str,
+        subagent: &str,
+    ) -> Option<SubagentTranscript> {
+        let child = self.get_subagent(terminal, subagent)?;
+        let agent = self
+            .lock()
+            .by_terminal
+            .get(terminal)
+            .map(|b| b.agent_id.clone());
+        let harness = subagent_harness(agent.as_deref());
+        let transcript = child.transcript_path.as_deref().and_then(|path| {
+            let (text, size, mtime_ms) = subagent_transcript::read_tail(path)?;
+            let (entries, description) = harness.parse_transcript(&text);
+            Some(subagent_transcript::Transcript {
+                entries,
+                description: description.or_else(|| harness.read_description(path)),
+                size,
+                mtime_ms,
+            })
+        });
+        Some(SubagentTranscript {
+            subagent: child,
+            transcript,
+        })
+    }
+
+    /// `recordTerminalAgentTranscriptPath`, for a path under home only.
+    pub fn record_transcript_path(
+        &self,
+        terminal: &str,
+        session: &str,
+        path: &str,
+    ) -> anyhow::Result<()> {
+        if is_trusted_transcript_path(path, &self.home) {
+            self.db(|c| persistence::record_transcript_path(c, terminal, session, path))?;
+        }
+        Ok(())
+    }
+
+    /// `terminalHarnessSession`: where the terminal's bound session lives, and when it ended.
+    /// The agent is the binding's, not its config's preset: a custom agent that wraps `claude`
+    /// has preset "custom", but Claude wrote the session. `app_home` holds the default account;
+    /// the host always passes its own, and without one only the agent config's env is used.
+    pub fn harness_session(
+        &self,
+        terminal: &str,
+        app_home: Option<&Path>,
+    ) -> anyhow::Result<Option<(harness_sessions::SessionRef, Option<i64>)>> {
+        self.db(|c| {
+            let Some(b) = persistence::harness_binding(c, terminal)? else {
+                return Ok(None);
+            };
+            let key = b.definition_id.as_deref().unwrap_or(&b.agent_id);
+            let config = persistence::resolve_agent_config(c, key)?;
+            let preset = config
+                .as_ref()
+                .map_or(b.agent_id.as_str(), |c| &c.preset_id);
+            let mut env = default_account_env(c, app_home, preset);
+            if let Some(config) = &config {
+                env.extend(config.env.clone());
+            }
+            Ok(Some((
+                harness_sessions::SessionRef {
+                    agent_id: Some(b.agent_id),
+                    session_id: b.agent_session_id,
+                    worktree_path: b.worktree_path,
+                    reported_path: b.transcript_path,
+                    env,
+                },
+                b.ended_at,
+            )))
+        })
+    }
+
+    /// The agent's own conversation while it still owns the terminal, at most `budget`
+    /// characters (`transcriptSession`'s first source). Blocking file work.
+    pub fn live_harness_transcript(
+        &self,
+        terminal: &str,
+        app_home: Option<&Path>,
+        budget: usize,
+    ) -> Option<String> {
+        match self.harness_session(terminal, app_home) {
+            Ok(Some((r, None))) => {
+                harness_sessions::read_transcript(&r, budget, &self.home).map(|t| t.text)
+            }
+            Ok(_) => None,
+            Err(error) => {
+                eprintln!("[terminal-agents] harness session of {terminal}: {error}");
+                None
+            }
+        }
+    }
+
+    pub fn home(&self) -> &str {
+        &self.home
+    }
+
     /// `markTerminalExited`.
     pub fn mark_terminal_exited(&self, terminal: &str) -> anyhow::Result<()> {
         self.end_binding(terminal, "terminal-exited", now())
@@ -718,6 +857,35 @@ impl Store {
         }
         Ok(())
     }
+}
+
+/// `resolveDefaultAccountEnv`: the default account's folder for a Claude or Codex launch, none
+/// for another preset. A failed read leaves it out, as an agent then runs on the user's login.
+fn default_account_env(
+    conn: &Connection,
+    app_home: Option<&Path>,
+    preset: &str,
+) -> HashMap<String, String> {
+    let keys: &[&str] = match preset {
+        "claude" => &["CLAUDE_CONFIG_DIR", "ORGANON_DEFAULT_CLAUDE_CONFIG_DIR"],
+        "codex" => &[
+            "CODEX_HOME",
+            "ORGANON_DEFAULT_CODEX_HOME",
+            "ORGANON_AMBIENT_CODEX_HOME",
+        ],
+        _ => return HashMap::new(),
+    };
+    let Some(app_home) = app_home else {
+        return HashMap::new();
+    };
+    let ambient = crate::default_accounts::Ambient::of_this_host();
+    crate::default_accounts::env(app_home, conn, &ambient)
+        .map(|env| {
+            env.into_iter()
+                .filter(|(k, _)| keys.contains(&k.as_str()))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// `pruneSubagents`: quiet children and ended ones past their retention go, on read.

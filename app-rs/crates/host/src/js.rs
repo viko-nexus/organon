@@ -39,6 +39,63 @@ pub fn iso_string(ms: i64) -> String {
     )
 }
 
+/// `Date.parse` for the ISO strings the agent CLIs write: a date, or a date and time with `Z` or
+/// an offset. shortcut: a time without an offset is local in JavaScript and answers None here, as
+/// does every non-ISO form; nothing read so far writes one.
+pub fn parse_iso(value: &str) -> Option<i64> {
+    static ISO: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(
+            r"^([0-9]{4})-([0-9]{2})-([0-9]{2})(?:T([0-9]{2}):([0-9]{2})(?::([0-9]{2})(?:\.([0-9]+))?)?(Z|[+-][0-9]{2}:[0-9]{2})?)?$",
+        )
+        .expect("valid")
+    });
+    let c = ISO.captures(value)?;
+    let n = |i: usize| c.get(i).map_or(Some(0), |m| m.as_str().parse::<i64>().ok());
+    let (year, month, day) = (n(1)?, n(2)?, n(3)?);
+    let (hour, minute, second) = (n(4)?, n(5)?, n(6)?);
+    if c.get(4).is_some() && c.get(8).is_none() {
+        return None;
+    }
+    let ms = c.get(7).map_or(Some(0), |m| {
+        format!("{:0<3}", &m.as_str()[..m.as_str().len().min(3)])
+            .parse::<i64>()
+            .ok()
+    })?;
+    let days_in_month = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) => 29,
+        2 => 28,
+        _ => return None,
+    };
+    if day < 1 || day > days_in_month || hour > 24 || minute > 59 || second > 59 {
+        return None;
+    }
+    if hour == 24 && (minute, second, ms) != (0, 0, 0) {
+        return None;
+    }
+    let offset = match c.get(8).map(|m| m.as_str()) {
+        None | Some("Z") => 0,
+        Some(o) => {
+            let sign = if o.starts_with('-') { -1 } else { 1 };
+            let (h, m) = (o[1..3].parse::<i64>().ok()?, o[4..6].parse::<i64>().ok()?);
+            if h > 23 || m > 59 {
+                return None;
+            }
+            sign * (h * 60 + m)
+        }
+    };
+    // Howard Hinnant's days_from_civil.
+    let y = if month <= 2 { year - 1 } else { year };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (month + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + doe - 719_468;
+    Some(((days * 24 + hour) * 60 + minute - offset) * 60_000 + second * 1000 + ms)
+}
+
 static COLLATOR: LazyLock<Option<CollatorBorrowed<'static>>> =
     LazyLock::new(|| Collator::try_new(Default::default(), CollatorOptions::default()).ok());
 
@@ -285,6 +342,27 @@ mod tests {
             iso_string(253_402_300_800_000),
             "+010000-01-01T00:00:00.000Z"
         );
+    }
+
+    #[test]
+    /// Expected values printed by Node's `Date.parse`.
+    fn parse_iso_matches_javascript() {
+        for (value, ms) in [
+            ("2026-09-10T00:26:49.123Z", Some(1_789_000_009_123)),
+            ("2026-09-10T00:26:49.1234567Z", Some(1_789_000_009_123)),
+            ("2026-09-10T00:26:49.1Z", Some(1_789_000_009_100)),
+            ("2026-09-10T08:26:49+08:00", Some(1_789_000_009_000)),
+            ("2000-02-29", Some(951_782_400_000)),
+            ("1969-12-31T23:59:59.999Z", Some(-1)),
+            ("2026-09-10T00:26Z", Some(1_788_999_960_000)),
+            ("2001-02-29", None),
+            ("2026-09-10T00:26:49", None),
+            ("yesterday", None),
+            ("2026-09-10T00:26:49.\u{661}\u{662}\u{663}Z", None),
+            ("2026-09-10T00:26:49+0\u{661}:00", None),
+        ] {
+            assert_eq!(parse_iso(value), ms, "{value}");
+        }
     }
 
     #[test]

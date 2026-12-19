@@ -699,3 +699,633 @@ fn an_empty_parent_session_does_not_filter_children() {
     assert!(s.record_subagent_hook(hook("a", "PreToolUse", other, now())));
     assert!(s.get_subagent("t1", "a").is_some());
 }
+
+// --- 6-4d-3c: the agent CLIs' session stores, subagent transcripts and the hook ---
+
+use super::harness_sessions::{SessionRef, has_session, read_transcript, read_turns_from_tail};
+use super::hook::{
+    Effects, HookInput, Lifecycle, hook as run_hook, map_event_type, verify_attribution_token,
+};
+use std::sync::Mutex as StdMutex;
+
+fn write(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+fn text(path: &Path) -> String {
+    path.to_string_lossy().into_owned()
+}
+
+#[test]
+fn the_parsers_match_host_service_s_recording() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/terminal_agents");
+    let read = |name: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(dir.join(name)).unwrap()).unwrap()
+    };
+    let (scenario, recording) = (read("scenario.json"), read("recording.json"));
+    for (case, expected) in scenario["turns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(recording["turns"].as_array().unwrap())
+    {
+        let turns = harness_sessions::turns_for_tests(
+            case["agent"].as_str().unwrap(),
+            case["raw"].as_str().unwrap(),
+        );
+        assert_eq!(
+            serde_json::to_value(turns).unwrap(),
+            *expected,
+            "{}",
+            case["agent"]
+        );
+    }
+    for (i, (case, expected)) in scenario["subagents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(recording["subagents"].as_array().unwrap())
+        .enumerate()
+    {
+        let raw = case["raw"].as_str().unwrap();
+        let (entries, description) = match case["parser"].as_str().unwrap() {
+            "claude" => (subagent_transcript::parse_claude(raw), None),
+            "codex" => subagent_transcript::parse_codex(raw),
+            _ => subagent_transcript::parse_generic(raw),
+        };
+        let mut got = serde_json::json!({ "entries": entries });
+        if let Some(d) = description {
+            got["description"] = d.into();
+        }
+        assert_eq!(got, *expected, "subagent case {i}");
+    }
+    for (input, expected) in scenario["summaries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(recording["summaries"].as_array().unwrap())
+    {
+        let input = (!input.is_null()).then_some(input);
+        assert_eq!(
+            subagent_transcript::summarize_tool_input(input),
+            expected.as_str().unwrap(),
+            "{input:?}"
+        );
+    }
+    for (path, expected) in scenario["dirNames"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(recording["dirNames"].as_array().unwrap())
+    {
+        assert_eq!(
+            harness_sessions::claude_project_dir_name(path.as_str().unwrap()),
+            expected.as_str().unwrap()
+        );
+    }
+    for (name, expected) in scenario["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(recording["events"].as_array().unwrap())
+    {
+        assert_eq!(
+            map_event_type(name.as_str().unwrap()),
+            expected.as_str(),
+            "{name}"
+        );
+    }
+}
+
+fn claude_line(kind: &str, text: &str) -> String {
+    serde_json::json!({"type": kind, "sessionId": "s1", "message": {"content": text}}).to_string()
+}
+
+#[test]
+fn a_claude_session_is_found_under_its_account_then_the_default() {
+    let home = tempfile::tempdir().unwrap();
+    let home_s = text(home.path());
+    let worktree = home.path().join("repo");
+    std::fs::create_dir_all(&worktree).unwrap();
+    let real = std::fs::canonicalize(&worktree).unwrap();
+    let project = harness_sessions::claude_project_dir_name(&text(&real));
+    let account = home.path().join("profiles/work");
+    let mut r = SessionRef {
+        agent_id: Some("claude".into()),
+        session_id: Some("s1".into()),
+        worktree_path: Some(text(&worktree)),
+        env: [("CLAUDE_CONFIG_DIR".to_owned(), text(&account))].into(),
+        ..SessionRef::default()
+    };
+    assert_eq!(
+        has_session(&r, &home_s),
+        None,
+        "the account folder is not there"
+    );
+    std::fs::create_dir_all(account.join("projects").join(&project)).unwrap();
+    assert_eq!(
+        has_session(&r, &home_s),
+        Some(false),
+        "searched and the project is there"
+    );
+    // A session started before the account switched keeps writing in the default store.
+    write(
+        &home.path().join(".claude/projects/elsewhere/s1.jsonl"),
+        &claude_line("user", "old store"),
+    );
+    assert_eq!(
+        read_transcript(&r, 1000, &home_s).unwrap().text,
+        "User: old store"
+    );
+    assert_eq!(
+        has_session(&r, &home_s),
+        Some(false),
+        "a relaunch looks in the account only"
+    );
+    write(
+        &account.join("projects").join(&project).join("s1.jsonl"),
+        &claude_line("assistant", "here"),
+    );
+    assert_eq!(has_session(&r, &home_s), Some(true));
+    assert_eq!(
+        read_transcript(&r, 1000, &home_s).unwrap().text,
+        "Assistant: here"
+    );
+    r.worktree_path = None;
+    assert_eq!(
+        read_transcript(&r, 1000, &home_s).unwrap().text,
+        "Assistant: here",
+        "by id alone"
+    );
+    r.session_id = Some("../s1".into());
+    assert_eq!(read_transcript(&r, 1000, &home_s), None, "an unsafe id");
+    assert_eq!(has_session(&r, &home_s), None);
+}
+
+#[test]
+fn a_reported_path_is_read_only_when_it_names_the_session() {
+    let home = tempfile::tempdir().unwrap();
+    let home_s = text(home.path());
+    let odd = home.path().join("odd/name.jsonl");
+    write(&odd, &claude_line("user", "from the hook"));
+    let mut r = SessionRef {
+        agent_id: Some("claude".into()),
+        session_id: Some("s1".into()),
+        reported_path: Some(text(&odd)),
+        ..SessionRef::default()
+    };
+    assert_eq!(
+        read_transcript(&r, 1000, &home_s).unwrap().text,
+        "User: from the hook"
+    );
+    r.session_id = Some("s2".into());
+    assert_eq!(
+        read_transcript(&r, 1000, &home_s),
+        None,
+        "the file names another session"
+    );
+    let outside = tempfile::tempdir().unwrap();
+    let foreign = outside.path().join("s3.jsonl");
+    write(
+        &foreign,
+        &claude_line("user", "outside").replace("s1", "s3"),
+    );
+    r.session_id = Some("s3".into());
+    r.reported_path = Some(text(&foreign));
+    assert_eq!(read_transcript(&r, 1000, &home_s), None, "not under home");
+    r.agent_id = Some("opencode".into());
+    assert_eq!(read_transcript(&r, 1000, &home_s), None, "no file store");
+}
+
+fn codex_line(role: &str, text: &str) -> String {
+    serde_json::json!({"type": "response_item", "payload": {"type": "message", "role": role,
+        "content": [{"type": "input_text", "text": text}]}})
+    .to_string()
+}
+
+#[test]
+fn a_codex_thread_reads_its_newest_rollout() {
+    let home = tempfile::tempdir().unwrap();
+    let home_s = text(home.path());
+    let sessions = home.path().join(".codex/sessions");
+    let r = SessionRef {
+        agent_id: Some("codex".into()),
+        session_id: Some("t-1".into()),
+        ..SessionRef::default()
+    };
+    assert_eq!(has_session(&r, &home_s), None);
+    std::fs::create_dir_all(sessions.join("2026/09/01")).unwrap();
+    assert_eq!(has_session(&r, &home_s), Some(false));
+    write(
+        &sessions.join("2026/09/01/rollout-2026-09-01T10-00-00-t-1.jsonl"),
+        &codex_line("user", "first"),
+    );
+    write(
+        &sessions.join("2026/09/02/rollout-2026-09-02T10-00-00-t-1_r2.jsonl"),
+        &codex_line("user", "reverted"),
+    );
+    write(
+        &sessions.join("2026/09/02/rollout-2026-09-02T09-00-00-t-1.jsonl"),
+        &codex_line("user", "older"),
+    );
+    write(
+        &sessions.join("2026/09/03/rollout-2026-09-03T00-00-00-t-11.jsonl"),
+        &codex_line("user", "other id"),
+    );
+    assert_eq!(
+        read_transcript(&r, 1000, &home_s).unwrap().text,
+        "User: reverted"
+    );
+    assert_eq!(has_session(&r, &home_s), Some(true));
+    let zst = SessionRef {
+        session_id: Some("t-2".into()),
+        ..r.clone()
+    };
+    write(&sessions.join("2026/09/04/rollout-x-t-2.jsonl.zst"), "");
+    assert_eq!(
+        has_session(&zst, &home_s),
+        Some(true),
+        "a compressed rollout is the session"
+    );
+    assert_eq!(
+        read_transcript(&zst, 1000, &home_s),
+        None,
+        "but cannot be read"
+    );
+}
+
+#[test]
+fn opencode_and_pi_sessions_are_looked_up_in_their_stores() {
+    let home = tempfile::tempdir().unwrap();
+    let home_s = text(home.path());
+    let r = |agent: &str, session: &str| SessionRef {
+        agent_id: Some(agent.into()),
+        session_id: Some(session.into()),
+        ..SessionRef::default()
+    };
+    assert_eq!(has_session(&r("opencode", "ses_1"), &home_s), None);
+    let db = home.path().join(".local/share/opencode/opencode.db");
+    std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+    let conn = rusqlite::Connection::open(&db).unwrap();
+    conn.execute_batch("create table session (id text); insert into session values ('ses_1');")
+        .unwrap();
+    assert_eq!(has_session(&r("opencode", "ses_1"), &home_s), Some(true));
+    assert_eq!(has_session(&r("opencode", "ses_2"), &home_s), Some(false));
+    assert_eq!(has_session(&r("pi", "p1"), &home_s), None);
+    write(
+        &home
+            .path()
+            .join(".pi/agent/sessions/--repo--/2026_p1.jsonl"),
+        "",
+    );
+    assert_eq!(has_session(&r("pi", "p1"), &home_s), Some(true));
+    assert_eq!(has_session(&r("pi", "p2"), &home_s), Some(false));
+    assert_eq!(
+        has_session(&r("grok", "g1"), &home_s),
+        None,
+        "kept server-side"
+    );
+}
+
+#[test]
+fn the_tail_read_widens_until_the_budget_is_met() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("s.jsonl");
+    let padding = serde_json::json!({"type": "progress", "data": "p".repeat(1000)}).to_string();
+    let mut tail = String::new();
+    while tail.len() < 4 * 1024 * 1024 - 60_000 {
+        tail.push_str(&padding);
+        tail.push('\n');
+    }
+    tail.push_str(&claude_line("assistant", "newest"));
+    // This line straddles the first read's boundary, so it is completed by the second.
+    let straddling = claude_line("user", &"s".repeat(100_000));
+    let body = format!("{}\n{straddling}\n{tail}\n", claude_line("user", "oldest"));
+    std::fs::write(&path, &body).unwrap();
+    let parse = |raw: &str| harness_sessions::turns_for_tests("claude", raw);
+    let path = text(&path);
+    assert_eq!(
+        read_turns_from_tail(&path, 5, parse).unwrap(),
+        "Assistant: newest"
+    );
+    let all = read_turns_from_tail(&path, 1_000_000, parse).unwrap();
+    assert!(
+        all.starts_with("User: oldest\n\nUser: sss"),
+        "{}",
+        &all[..40]
+    );
+    assert!(all.ends_with("\n\nAssistant: newest"));
+    assert_eq!(all.matches("User: ").count(), 2);
+    assert_eq!(
+        read_turns_from_tail(&text(&dir.path().join("none")), 5, parse),
+        None
+    );
+}
+
+#[test]
+fn a_terminal_s_session_is_read_under_its_agent_s_account() {
+    let home = tempfile::tempdir().unwrap();
+    let home_s = text(home.path());
+    let db = db();
+    let s = Store::open(db.path.clone(), home_s.clone()).unwrap();
+    let worktree = home.path().join("repo");
+    std::fs::create_dir_all(&worktree).unwrap();
+    s.db(|c| {
+        c.execute(
+            "update workspaces set worktree_path = ?1",
+            [text(&worktree)],
+        )
+    })
+    .unwrap();
+    terminal(&s, "t1", Some("w1"), "active");
+    let mut start = event("t1", "Start", Some("claude"), Some("s1"), now());
+    start.definition_id = Some("work".into());
+    s.record_event(start).unwrap();
+    let account = home.path().join("work");
+    agent_config(
+        &s,
+        "work",
+        "custom",
+        "Work",
+        "[]",
+        &serde_json::json!({"CLAUDE_CONFIG_DIR": text(&account)}).to_string(),
+        0,
+    );
+    let (r, ended) = s.harness_session("t1", None).unwrap().unwrap();
+    assert_eq!(
+        (r.agent_id.as_deref(), r.session_id.as_deref(), ended),
+        (Some("claude"), Some("s1"), None)
+    );
+    assert_eq!(r.worktree_path, Some(text(&worktree)));
+    assert_eq!(
+        r.env.get("CLAUDE_CONFIG_DIR"),
+        Some(&text(&account)),
+        "the agent's own env wins"
+    );
+    let project = harness_sessions::claude_project_dir_name(&text(
+        &std::fs::canonicalize(&worktree).unwrap(),
+    ));
+    write(
+        &account.join("projects").join(project).join("s1.jsonl"),
+        &claude_line("user", "work talk"),
+    );
+    assert_eq!(
+        s.live_harness_transcript("t1", None, 1000).as_deref(),
+        Some("User: work talk")
+    );
+    let t = queries::transcript(&s, "w1", "t1", None).unwrap().unwrap();
+    assert_eq!(
+        (t.text.as_str(), t.harness.as_str()),
+        ("User: work talk", "claude")
+    );
+    assert!(
+        queries::transcript(&s, "w2", "t1", None).unwrap().is_none(),
+        "another workspace"
+    );
+    s.mark_terminal_exited("t1").unwrap();
+    assert_eq!(
+        s.live_harness_transcript("t1", None, 1000),
+        None,
+        "a shell again"
+    );
+    assert!(
+        queries::transcript(&s, "w1", "t1", None).unwrap().is_some(),
+        "an ended one still reads"
+    );
+    assert!(s.harness_session("t9", None).unwrap().is_none());
+}
+
+#[test]
+fn a_subagent_transcript_is_read_with_its_harness() {
+    let home = tempfile::tempdir().unwrap();
+    let home_s = text(home.path());
+    let db = db();
+    let s = Store::open(db.path.clone(), home_s.clone()).unwrap();
+    terminal(&s, "t1", Some("w1"), "active");
+    s.record_event(event("t1", "Start", Some("claude"), Some("s1"), now()))
+        .unwrap();
+    let parent = home.path().join(".claude/projects/p/s1.jsonl");
+    let hint = Hint {
+        session_id: Some("s1".into()),
+        transcript_path: Some(text(&parent)),
+        ..Hint::default()
+    };
+    assert!(s.record_subagent_hook(hook_event("a", hint)));
+    let got = s.get_subagent_transcript("t1", "a").unwrap();
+    assert_eq!(
+        (got.subagent.id.as_str(), got.transcript),
+        ("a", None),
+        "not written yet"
+    );
+    let child = home
+        .path()
+        .join(".claude/projects/p/s1/subagents/agent-a.jsonl");
+    write(
+        &child,
+        &format!(
+            "{}\n",
+            serde_json::json!({"type": "user", "uuid": "u", "message": {"content": "go"}})
+        ),
+    );
+    write(
+        &child.with_file_name("agent-a.meta.json"),
+        r#"{"description":"Explore"}"#,
+    );
+    let t = s
+        .get_subagent_transcript("t1", "a")
+        .unwrap()
+        .transcript
+        .unwrap();
+    assert_eq!(
+        (t.entries.len(), t.description.as_deref(), t.size),
+        (1, Some("Explore"), 54)
+    );
+    assert!(t.mtime_ms > 0.0);
+    assert!(s.get_subagent_transcript("t1", "zz").is_none());
+    let value = serde_json::to_value(s.get_subagent_transcript("t1", "a").unwrap()).unwrap();
+    assert_eq!(
+        value["transcript"]["mtimeMs"],
+        serde_json::json!(t.mtime_ms)
+    );
+    assert_eq!(value["subagent"]["id"], "a");
+}
+
+fn hook_event(subagent: &str, hint: Hint) -> SubagentHook {
+    SubagentHook {
+        terminal_id: "t1".into(),
+        workspace_id: "w1".into(),
+        event_type: "PreToolUse".into(),
+        subagent_id: subagent.into(),
+        agent_type: None,
+        hint: Hint {
+            subagent_id: subagent.into(),
+            ..hint
+        },
+        occurred_at: now(),
+    }
+}
+
+#[derive(Default)]
+struct Seen {
+    calls: StdMutex<Vec<String>>,
+}
+
+impl Effects for Seen {
+    fn capture_account(
+        &self,
+        agent: Option<&str>,
+        profile: &str,
+        api_key: bool,
+    ) -> futures_util::future::BoxFuture<'static, Option<Value>> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(format!("account {agent:?} {profile} {api_key}"));
+        Box::pin(async { Some(serde_json::json!({"identity": "i"})) })
+    }
+    fn bindings_changed(&self, workspace: &str, _at: i64) {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(format!("bindings {workspace}"));
+    }
+    fn lifecycle(&self, event: Lifecycle) {
+        self.calls.lock().unwrap().push(
+            serde_json::to_string(&event)
+                .unwrap()
+                .replace(&event.occurred_at.to_string(), "AT"),
+        );
+    }
+}
+
+fn input(value: Value) -> HookInput {
+    serde_json::from_value(value).unwrap()
+}
+
+#[tokio::test]
+async fn the_hook_feeds_the_store_and_its_effects() {
+    let home = tempfile::tempdir().unwrap();
+    let home_s = text(home.path());
+    let db = db();
+    let s = Store::open(db.path.clone(), home_s.clone()).unwrap();
+    terminal(&s, "t1", Some("w1"), "active");
+    terminal(&s, "orphan", None, "active");
+    let seen = Seen::default();
+    let calls = || std::mem::take(&mut *seen.calls.lock().unwrap());
+    let ignored = |v: Value| async { run_hook(&s, input(v), &seen).await.unwrap().ignored };
+    use serde_json::json;
+    assert!(ignored(json!({"terminalId": "t1"})).await, "no event");
+    assert!(ignored(json!({"terminalId": "t1", "eventType": "Bogus"})).await);
+    assert!(ignored(json!({"eventType": "Stop"})).await, "no terminal");
+    assert!(
+        ignored(json!({"terminalId": "orphan", "eventType": "Stop"})).await,
+        "no workspace"
+    );
+    assert!(
+        ignored(json!({"terminalId": "t9", "eventType": "Stop"})).await,
+        "unknown terminal"
+    );
+    s.record_chat_event(event("chat", "Start", Some("claude"), None, 1), "c");
+    assert!(
+        ignored(json!({"terminalId": "chat", "eventType": "Stop"})).await,
+        "a chat's"
+    );
+    assert!(calls().is_empty());
+
+    let token = crate::terminal::launch::attribution_token("t1");
+    let transcript = text(&home.path().join(".claude/p/s1.jsonl"));
+    let attached = json!({"terminalId": "t1", "eventType": "SessionStart", "preview": "  hi  ",
+        "agent": {"agentId": " claude ", "sessionId": "s1", "definitionId": ""},
+        "accountProfile": "", "attributionToken": token, "transcriptPath": transcript});
+    assert!(!ignored(attached.clone()).await);
+    assert_eq!(calls(), [
+        r#"account Some("claude")  false"#.to_owned(),
+        r#"{"workspaceId":"w1","eventType":"Attached","terminalId":"t1","agent":{"agentId":"claude","sessionId":"s1"},"preview":"hi","occurredAt":AT}"#.to_owned(),
+    ]);
+    let b = s.get("t1").unwrap().unwrap();
+    assert_eq!(
+        (
+            b.agent_id.as_str(),
+            b.last_event_type.as_str(),
+            b.account.is_some()
+        ),
+        ("claude", "Attached", true)
+    );
+    let path: Option<String> = s
+        .db(|c| {
+            c.query_row(
+                "select transcript_path from terminal_agent_bindings",
+                [],
+                |r| r.get(0),
+            )
+        })
+        .unwrap();
+    assert_eq!(path, Some(transcript));
+    // The same session attached again keeps its account; a forged token never captures one.
+    assert!(!ignored(attached.clone()).await);
+    assert!(!calls()[0].starts_with("account"));
+    let mut forged = attached.clone();
+    forged["attributionToken"] = json!("0".repeat(64));
+    forged["agent"]["sessionId"] = json!("s2");
+    assert!(!ignored(forged).await);
+    assert!(!calls()[0].starts_with("account"));
+
+    assert!(!ignored(json!({"terminalId": "t1", "eventType": "x", "subagent": {"id": " a ", "type": "Explore"}})).await);
+    assert_eq!(calls(), ["bindings w1"]);
+    assert_eq!(
+        s.get_subagent("t1", "a").unwrap().agent_type.as_deref(),
+        Some("Explore")
+    );
+    let untrusted = json!({"terminalId": "t1", "eventType": "Stop", "agent": {"agentId": "claude", "sessionId": "s3"}, "transcriptPath": "/etc/x.jsonl"});
+    assert!(!ignored(untrusted).await);
+    let path: Option<String> = s
+        .db(|c| {
+            c.query_row(
+                "select transcript_path from terminal_agent_bindings",
+                [],
+                |r| r.get(0),
+            )
+        })
+        .unwrap();
+    assert_eq!(
+        path, None,
+        "a new session, and a path outside home is not kept"
+    );
+    calls();
+    assert!(!ignored(json!({"terminalId": "t1", "eventType": "session_end"})).await);
+    assert!(s.get("t1").unwrap().is_none(), "Detached ends it");
+    assert_eq!(
+        row(&s, "t1").unwrap().end_reason.as_deref(),
+        Some("detached")
+    );
+}
+
+#[test]
+fn the_hook_s_input_limits_and_token_check() {
+    let long = HookInput {
+        launch_id: Some("x".repeat(129)),
+        ..HookInput::default()
+    };
+    assert_eq!(
+        long.check(),
+        Err("launchId is longer than 128 characters".into())
+    );
+    assert!(
+        HookInput {
+            launch_id: Some("x".repeat(128)),
+            ..HookInput::default()
+        }
+        .check()
+        .is_ok()
+    );
+    let token = crate::terminal::launch::attribution_token("t1");
+    assert!(verify_attribution_token("t1", Some(&token)));
+    assert!(!verify_attribution_token("t2", Some(&token)));
+    assert!(!verify_attribution_token("t1", Some(&token.to_uppercase())));
+    assert!(!verify_attribution_token("t1", None));
+    assert!(
+        serde_json::from_value::<HookInput>(serde_json::json!({"subagent": {}})).is_err(),
+        "a subagent needs its id"
+    );
+}

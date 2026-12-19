@@ -1,7 +1,7 @@
 //! The `terminalAgents` router's reads and its two small writes that need no agent launch
 //! (`list`, `listByWorkspace`, `findActive`, `get`, `resumeCandidate`, `resumedSuccessor`,
-//! `seedResumeCandidate`, `clearWorkspaceStatuses`). Their inputs are checked where they are
-//! routed, in 6-4d-4.
+//! `seedResumeCandidate`, `clearWorkspaceStatuses`), and the transcripts (`transcript`,
+//! `subagentTranscript`). Their inputs are checked where they are routed, in 6-4d-4.
 
 use super::persistence::{self, Seed, Seeded};
 use super::{Binding, Store, now};
@@ -117,4 +117,34 @@ pub fn seed_resume_candidate(
         Seeded::Seeded => Some(true),
         Seeded::AlreadyBound => Some(false),
     })
+}
+
+/// `MAX_AGENT_TRANSCRIPT_CHARS`.
+pub const MAX_AGENT_TRANSCRIPT_CHARS: usize = 400_000;
+
+/// `transcript`: the bound agent's own transcript of its session, ended or not, bounded.
+/// Blocking file work: the caller runs it in `spawn_blocking`.
+pub fn transcript(
+    store: &Store,
+    workspace: &str,
+    terminal: &str,
+    app_home: Option<&std::path::Path>,
+) -> anyhow::Result<Option<super::harness_sessions::HarnessTranscript>> {
+    if get(store, workspace, terminal)?.is_none() {
+        return Ok(None);
+    }
+    let Some((session, _)) = store.harness_session(terminal, app_home)? else {
+        return Ok(None);
+    };
+    Ok(
+        super::harness_sessions::read_transcript(
+            &session,
+            MAX_AGENT_TRANSCRIPT_CHARS,
+            store.home(),
+        )
+        .map(|t| super::harness_sessions::HarnessTranscript {
+            text: crate::terminal::mirror::bound_transcript(&t.text, MAX_AGENT_TRANSCRIPT_CHARS),
+            harness: t.harness,
+        }),
+    )
 }

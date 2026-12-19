@@ -214,11 +214,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([results](../app-rs/host-port-plan.md#6-4d-3b-results)). `resume`, `getOrCreate`,
           `accountRestartCandidates` and `restartAccountSessions` launch agents, so they moved
           to 6-4e with `agents.create`.
-        - [ ] 6-4d-3c: the agent CLIs' session readers and the harness transcript
+        - [x] 6-4d-3c: the agent CLIs' session readers and the harness transcript
           (`terminalAgents.transcript` and `subagentTranscript`), the Codex subagent rules, and
-          `notifications.hook`.
+          `notifications.hook`. Done 2026-12-19, not switched on
+          ([results](../app-rs/host-port-plan.md#6-4d-3c-results)).
       - [ ] 6-4d-4: the switch, with the E2E on long-running terminals, checked on the built
-        candidate before it is installed.
+        candidate before it is installed. It also brings what a recorded hook sets off: the
+        session's account (`captureSessionAccount`, with the Usage profile discovery), the
+        event bus broadcasts, workspace activity and naming, and the linked task's nudge.
     - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
 
 ## Risks
