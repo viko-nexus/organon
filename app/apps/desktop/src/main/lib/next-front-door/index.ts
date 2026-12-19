@@ -3,5 +3,7 @@ export {
 	FRONT_DOOR_HEALTH_TIMEOUT_MS,
 	FRONT_DOOR_OFF_FILE,
 	frontDoorEnv,
+	NEXT_TERMINALS_OFF_FILE,
+	nextTerminalsEnv,
 	resolveFrontDoor,
 } from "./next-front-door";

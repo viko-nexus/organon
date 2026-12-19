@@ -6,6 +6,39 @@ export const FRONT_DOOR_BINARY = "organon-next-host";
 /** Creating this file in the app home turns the front door off at the next start. */
 export const FRONT_DOOR_OFF_FILE = "next-front-door-off";
 
+/** Creating this file in the app home keeps terminals on host-service at the next start. */
+export const NEXT_TERMINALS_OFF_FILE = "next-terminals-off";
+
+/**
+ * What host-service and the front door get so the Rust host runs the
+ * terminals (phase 13, 6-4d-4c): the switch, and the pty daemon's script,
+ * which sits next to host-service's. Empty without the front door or with
+ * the off file, so host-service runs them as before.
+ */
+export function nextTerminalsEnv({
+	frontDoor,
+	homeDir,
+	hostScript,
+	exists,
+	hostEnv,
+}: {
+	frontDoor: boolean;
+	homeDir: string;
+	hostScript: string;
+	exists: (file: string) => boolean;
+	hostEnv: Record<string, string>;
+}): Record<string, string> {
+	if (!frontDoor || exists(path.join(homeDir, NEXT_TERMINALS_OFF_FILE))) {
+		return {};
+	}
+	return {
+		ORGANON_NEXT_TERMINALS: "1",
+		ORGANON_PTY_DAEMON_SCRIPT_PATH:
+			hostEnv.ORGANON_PTY_DAEMON_SCRIPT_PATH ||
+			path.join(path.dirname(hostScript), "pty-daemon.js"),
+	};
+}
+
 /**
  * How long the front door may take to answer `health.check` before host-service runs alone,
  * which lasts until the app reopens. A Mac that just woke can need more than 10 seconds.

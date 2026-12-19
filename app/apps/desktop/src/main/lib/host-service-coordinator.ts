@@ -43,6 +43,7 @@ import { localDb } from "./local-db";
 import {
 	FRONT_DOOR_HEALTH_TIMEOUT_MS,
 	frontDoorEnv,
+	nextTerminalsEnv,
 	resolveFrontDoor,
 } from "./next-front-door";
 
@@ -988,9 +989,20 @@ export class HostServiceCoordinator extends EventEmitter {
 		// Set only here: a value inherited from the shell must not reach the
 		// manifest of a host-service that runs alone.
 		delete childEnv.HOST_SERVICE_PUBLIC_ENDPOINT;
+		delete childEnv.ORGANON_NEXT_TERMINALS;
 		if (frontDoor) {
 			childEnv.HOST_SERVICE_PUBLIC_ENDPOINT = `http://127.0.0.1:${port}`;
 		}
+		Object.assign(
+			childEnv,
+			nextTerminalsEnv({
+				frontDoor: Boolean(frontDoor),
+				homeDir: ORGANON_HOME_DIR,
+				hostScript: this.scriptPath,
+				exists: fs.existsSync,
+				hostEnv: childEnv,
+			}),
+		);
 		if (!isStartAllowed()) {
 			if (this.instances.get(organizationId) === instance) {
 				this.instances.delete(organizationId);
