@@ -1194,7 +1194,9 @@ export async function isAgentTerminalAlive(input: {
 	eventBus?: EventBus;
 }): Promise<boolean> {
 	const rust = rustTerminals();
-	if (rust) return rust.alive(input.terminalId, input.workspaceId);
+	if (rust) {
+		return rust.alive(input.terminalId, input.workspaceId).catch(() => false);
+	}
 	const session = await getOrAdoptSession(input);
 	return !("error" in session) && !session.exited;
 }

@@ -76,13 +76,18 @@ export async function runTeardown({
 
 	const rust = rustTerminals();
 	if (rust) {
-		const ran = await rust.run({
-			terminalId,
-			workspaceId,
-			initialCommand: resolved.initialCommand,
-			...(resolved.cwd && { cwd: resolved.cwd }),
-			timeoutMs,
-		});
+		const ran = await rust
+			.run({
+				terminalId,
+				workspaceId,
+				initialCommand: resolved.initialCommand,
+				...(resolved.cwd && { cwd: resolved.cwd }),
+				timeoutMs,
+			})
+			.catch((error: unknown) => ({
+				kind: "TERMINAL_START_FAILED" as const,
+				error: error instanceof Error ? error.message : String(error),
+			}));
 		if ("kind" in ran) {
 			return {
 				status: "failed",

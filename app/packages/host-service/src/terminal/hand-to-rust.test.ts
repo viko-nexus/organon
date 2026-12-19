@@ -12,10 +12,7 @@ import {
 	rustTerminals,
 	useRustTerminals,
 } from "./rust-terminals";
-import {
-	disposeSessionsByWorkspaceId,
-	isAgentTerminalAlive,
-} from "./terminal";
+import { disposeSessionsByWorkspaceId, isAgentTerminalAlive } from "./terminal";
 
 /** A Rust host that records each call and answers from `answers`. */
 function fakeRust(answers: Record<string, unknown> = {}) {
@@ -40,16 +37,13 @@ describe("handTerminalsToRust", () => {
 	function setup(answers: Record<string, unknown> = {}) {
 		const fake = fakeRust(answers);
 		const store = new TerminalAgentStore();
-		const ports = {
-			upsertSession: () => {
-				throw new Error("the scanner here must not run");
-			},
-			unregisterSession: () => {
-				throw new Error("the scanner here must not run");
-			},
-			checkOutputForHint: () => {
-				throw new Error("the scanner here must not run");
-			},
+		const here = (): never => {
+			throw new Error("the scanner here must not run");
+		};
+		const ports: Parameters<typeof handTerminalsToRust>[0]["ports"] = {
+			upsertSession: here,
+			unregisterSession: here,
+			checkOutputForHint: here,
 		};
 		const chatTerminals = new Set(["c1"]);
 		handTerminalsToRust({ rust: fake.rust, store, ports, chatTerminals });
@@ -95,12 +89,7 @@ describe("handTerminalsToRust", () => {
 		store.endChat("c1");
 		await settle();
 		await rustTerminals()?.list({});
-		expect(actions()).toEqual([
-			"recordEvent",
-			"updateChat",
-			"endChat",
-			"list",
-		]);
+		expect(actions()).toEqual(["recordEvent", "updateChat", "endChat", "list"]);
 		expect(calls[0]?.body.chatSessionId).toBe("chat-1");
 		expect(store.getChat("c1")).toBeUndefined();
 	});

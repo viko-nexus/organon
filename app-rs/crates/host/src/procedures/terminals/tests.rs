@@ -108,6 +108,30 @@ async fn without_the_layer_every_terminal_call_is_the_originals() {
     }
 }
 
+/// While the layer starts, its calls wait for it instead of going to the original, which has
+/// handed its terminals over; a layer that never comes answers `SERVICE_UNAVAILABLE`.
+#[tokio::test]
+async fn calls_wait_for_a_starting_layer() {
+    let mut ctx = Ctx::from_env(|_| None);
+    let bridge =
+        crate::bridge::Bridge::new("http://127.0.0.1:9", "s".into(), reqwest::Client::new());
+    ctx.bridge = Some(bridge.clone());
+    assert!(lookup("terminal.list", &ctx).is_none());
+    bridge.expect_terminals(true);
+    let procedure = lookup("terminal.list", &ctx).expect("waits for the layer");
+    assert!(procedure.protected);
+    let call = Call {
+        path: "terminal.list".into(),
+        input: Some(json!({ "json": {"workspaceId":"w1"} })),
+    };
+    match settle(&procedure, ctx.clone(), call, Caller::default()).await {
+        Answer::Error(shape, _) => {
+            assert_eq!(shape["data"]["code"], "SERVICE_UNAVAILABLE", "{shape}")
+        }
+        _ => panic!("the call did not fail"),
+    }
+}
+
 fn daemon_script() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/pty-daemon/src/main.ts")
 }

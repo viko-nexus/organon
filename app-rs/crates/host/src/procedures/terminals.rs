@@ -17,6 +17,25 @@ use crate::terminal_agents::{ListFilter, hook, matches_agent_binding, queries};
 use crate::terminal_layer::TerminalLayer;
 use crate::trpc::{Call, Output, procedure_error};
 
+/// A call that came while the layer was starting: run once it runs.
+pub(super) async fn after_start(ctx: Ctx, call: Call, caller: super::Caller) -> Answer {
+    let ready = match &ctx.bridge {
+        Some(bridge) => bridge.terminals_ready().await,
+        None => None,
+    };
+    if ready.is_none() {
+        return error(
+            "SERVICE_UNAVAILABLE",
+            "The terminal layer is not running",
+            &call.path,
+        );
+    }
+    match super::lookup(&call.path, &ctx) {
+        Some(procedure) => (procedure.run)(ctx, call, caller).await,
+        None => Answer::Original,
+    }
+}
+
 pub(crate) fn layer(ctx: &Ctx) -> Option<Arc<TerminalLayer>> {
     ctx.bridge.as_ref()?.terminals()
 }

@@ -2824,3 +2824,24 @@ workspace creation and cleanup, reaper, bridge, store) pass, except
 `ai-workspace-names-process.test.ts`: its database stub has no `.all()` for
 `resolveHostAgentConfig`, and neither that test nor the code it runs is touched here (not rerun on
 `main`).
+
+One review round ([PR #406](https://github.com/viko-nexus/organon/pull/406)) found two red, five
+yellow and three open points. Fixed:
+- Red, both with one cause: while the Rust layer was starting, its procedures and routes went to
+  host-service, which had already handed its terminals over, so a terminal made then ran on
+  host-service's own daemon and a snapshot or transcript of a Rust terminal failed. Now the front
+  door marks the layer as starting (`Bridge::expect_terminals`), and `terminal.*`,
+  `terminalAgents.*`, `ports.*`, `notifications.hook`, `/terminal/*` and `/next/terminals/*` wait
+  for it (up to 20 s), then answer `SERVICE_UNAVAILABLE`. A layer that fails to open clears the
+  mark, so host-service answers as before.
+- `isAgentTerminalAlive` answers `false` when the Rust host cannot be reached, as before.
+- Teardown turns an unreachable Rust host into a failed run, and its call waits for the command's
+  timeout plus 15 s (both limits were 60 s).
+- A write waits at most 5 s, and a call waits at most 5 s for the writes before it, so a stuck
+  Rust host cannot hold every later call behind its queue.
+
+Checked, no change: Rust's dispose writes the disposed row and ends the binding; no converted
+caller passes a size to `createTerminal`. Kept: the store's terminal copy changes only when the
+bridge's copy arrives, not at the write; subagent events and `clearWorkspaceStatuses` here are
+host-service's own hook and procedure, which only run when the Rust host hands a call back; the
+Rust reaper sweeps every row, including those made before the flag.

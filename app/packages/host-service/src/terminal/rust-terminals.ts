@@ -93,7 +93,16 @@ export interface RustTerminals {
 	invalidateLabels(workspaceId?: string): Promise<void>;
 }
 
+// biome-ignore lint/suspicious/noExplicitAny: each action answers its own shape
+type Answer = any;
+
 const CALL_LIMIT_MS = 60_000;
+/** A write is a quick store or scanner update. */
+const WRITE_LIMIT_MS = 5_000;
+/** How long a call waits for the writes made before it. */
+const WRITES_WAIT_MS = 5_000;
+/** `run` waits for its command, which the Rust host kills at `timeoutMs`. */
+const RUN_HEADROOM_MS = 15_000;
 
 let active: RustTerminals | null = null;
 
@@ -115,13 +124,23 @@ export function createRustTerminals(
 	// they were made, and every other call goes after the writes made before it:
 	// a binding marked disposed must be so before its terminal is killed.
 	let writes: Promise<unknown> = Promise.resolve();
-	// biome-ignore lint/suspicious/noExplicitAny: each action answers its own shape
-	const call = async (action: string, input: object): Promise<any> => {
-		await writes.catch(() => undefined);
-		return send(action, input);
+	const call = async (
+		action: string,
+		input: object,
+		limitMs = CALL_LIMIT_MS,
+	): Promise<Answer> => {
+		// Bounded: a stuck Rust host must not hold every later call behind its writes.
+		await Promise.race([
+			writes.catch(() => undefined),
+			new Promise((resolve) => setTimeout(resolve, WRITES_WAIT_MS).unref?.()),
+		]);
+		return send(action, input, limitMs);
 	};
-	// biome-ignore lint/suspicious/noExplicitAny: each action answers its own shape
-	const send = async (action: string, input: object): Promise<any> => {
+	const send = async (
+		action: string,
+		input: object,
+		limitMs: number,
+	): Promise<Answer> => {
 		const response = await fetchImpl(`${endpoint}/next/terminals/${action}`, {
 			method: "POST",
 			headers: {
@@ -129,7 +148,7 @@ export function createRustTerminals(
 				"content-type": "application/json",
 			},
 			body: JSON.stringify(input),
-			signal: AbortSignal.timeout(CALL_LIMIT_MS),
+			signal: AbortSignal.timeout(limitMs),
 		});
 		if (!response.ok) {
 			throw new Error(
@@ -147,13 +166,12 @@ export function createRustTerminals(
 		}
 		return answer;
 	};
-	// biome-ignore lint/suspicious/noExplicitAny: each action answers its own shape
-	const done = async (action: string, input: object): Promise<any> =>
+	const done = async (action: string, input: object): Promise<Answer> =>
 		failed(action, await call(action, input));
 	const write = (action: string, input: object): Promise<void> => {
 		const sent = writes
 			.catch(() => undefined)
-			.then(() => send(action, input))
+			.then(() => send(action, input, WRITE_LIMIT_MS))
 			.then((answer) => {
 				failed(action, answer);
 			});
@@ -162,7 +180,7 @@ export function createRustTerminals(
 	};
 	return {
 		create: (input) => call("create", input),
-		run: (input) => call("run", input),
+		run: (input) => call("run", input, input.timeoutMs + RUN_HEADROOM_MS),
 		dispose: async (terminalId) => {
 			await done("dispose", { terminalId });
 		},
