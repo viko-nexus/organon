@@ -190,6 +190,9 @@ struct SessionEntry {
     last_scanned: Option<Instant>,
     /// Which registration this is: a scan's results only land on the one it read.
     generation: u64,
+    /// When the terminal was first registered, kept across new pids: a pid in two trees goes
+    /// to the older terminal, as Node's `Map` keeps insertion order.
+    order: u64,
 }
 
 #[derive(Default)]
@@ -199,7 +202,8 @@ struct State {
     ports: HashMap<(String, u16), DetectedPort>,
     next_generation: u64,
     ticker: Option<JoinHandle<()>>,
-    hint: Option<JoinHandle<()>>,
+    /// The pending hint scan, with the generation it was started at.
+    hint: Option<(u64, JoinHandle<()>)>,
     scanning: bool,
     scan_requested: bool,
     force_requested: bool,
@@ -271,6 +275,9 @@ impl Ports {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    /// `port:add` and `port:remove`. shortcut: a receiver more than 1024 events behind gets
+    /// `Lagged` and loses them, where an `EventEmitter` never drops; the 6-4d-4 consumer resends
+    /// a `get_all` snapshot then.
     pub fn subscribe(&self) -> broadcast::Receiver<PortEvent> {
         self.events.subscribe()
     }
@@ -291,6 +298,7 @@ impl Ports {
             self.remove_ports_locked(&mut state, terminal);
             state.next_generation += 1;
             let generation = state.next_generation;
+            let order = state.sessions.get(terminal).map_or(generation, |s| s.order);
             state.sessions.insert(
                 terminal.to_owned(),
                 SessionEntry {
@@ -299,6 +307,7 @@ impl Ports {
                     last_activity: Instant::now(),
                     last_scanned: None,
                     generation,
+                    order,
                 },
             );
         }
@@ -326,14 +335,24 @@ impl Ports {
             return;
         }
         let me = self.me.clone();
-        state.hint = Some(self.runtime.spawn(async move {
+        state.next_generation += 1;
+        let id = state.next_generation;
+        let task = self.runtime.spawn(async move {
             tokio::time::sleep(HINT_SCAN_DELAY).await;
             let Some(ports) = me.upgrade() else { return };
-            ports.lock().hint = None;
+            {
+                let mut state = ports.lock();
+                // A stop took this one away; a newer hint is not ours to clear.
+                if state.hint.as_ref().is_none_or(|(hint, _)| *hint != id) {
+                    return;
+                }
+                state.hint = None;
+            }
             if let Err(error) = ports.scan_all(false).await {
                 eprintln!("[PortManager] Hint-triggered scan error: {error}");
             }
-        }));
+        });
+        state.hint = Some((id, task));
     }
 
     /// A chat's terminal (`chatPortTerminalIds.add`, `.delete`).
@@ -431,7 +450,7 @@ impl Ports {
         if let Some(ticker) = state.ticker.take() {
             ticker.abort();
         }
-        if let Some(hint) = state.hint.take() {
+        if let Some((_, hint)) = state.hint.take() {
             hint.abort();
         }
         state.scan_requested = false;
@@ -446,7 +465,8 @@ impl Ports {
     /// `scanAllSessions`: one scan at a time; one asked for meanwhile runs once after it.
     async fn scan_all(&self, mut force: bool) -> anyhow::Result<()> {
         loop {
-            {
+            // Subscribed under the same lock a stop takes, so a stop after this is seen.
+            let mut stopped = {
                 let mut state = self.lock();
                 if state.scanning {
                     state.scan_requested = true;
@@ -457,9 +477,9 @@ impl Ports {
                     return Ok(());
                 }
                 state.scanning = true;
-            }
+                self.stopped.subscribe()
+            };
             let guard = Scanning(self);
-            let mut stopped = self.stopped.subscribe();
             let result = tokio::select! {
                 result = self.scan_once(force) => result,
                 _ = stopped.changed() => return Ok(()),
@@ -477,7 +497,7 @@ impl Ports {
 
     async fn scan_once(&self, force: bool) -> anyhow::Result<()> {
         let now = Instant::now();
-        let due: Vec<(String, i32, u64)> = self
+        let due: Vec<(u64, String, i32, u64)> = self
             .lock()
             .sessions
             .iter()
@@ -487,8 +507,14 @@ impl Ports {
                     || now.duration_since(s.last_activity) < IDLE_AFTER
                     || s.last_scanned
                         .is_none_or(|at| now.duration_since(at) >= IDLE_SCAN_INTERVAL);
-                is_due.then(|| (id.clone(), pid, s.generation))
+                is_due.then(|| (s.order, id.clone(), pid, s.generation))
             })
+            .collect();
+        let mut due = due;
+        due.sort_unstable_by_key(|d| d.0);
+        let due: Vec<(String, i32, u64)> = due
+            .into_iter()
+            .map(|(_, id, pid, g)| (id, pid, g))
             .collect();
         let mut owned: HashMap<String, Owned> = HashMap::new();
         let mut owner_of: HashMap<i32, String> = HashMap::new();
@@ -727,6 +753,15 @@ impl Ports {
                 if owners.get(&detected.pid).map(String::as_str) != Some(terminal) {
                     return Ok(Some(KillResult::failed(None)));
                 }
+            }
+            // The kill takes the listener's whole tree: never one that holds another
+            // terminal's shell (a deliberate difference; host-service would end it).
+            let under = system::build_process_trees(&table, &[detected.pid]);
+            if under
+                .get(&detected.pid)
+                .is_some_and(|t| t.iter().any(|p| *p != session_pid && roots.contains(p)))
+            {
+                return Ok(Some(KillResult::failed(None)));
             }
             let listeners = self.system.listening(vec![detected.pid]).await;
             let still = listeners.iter().any(|i| {

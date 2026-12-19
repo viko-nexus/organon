@@ -2581,11 +2581,20 @@ Found on the way: macOS hides the environment of a platform binary (`/bin/sh`, `
 `ps -E`, as it does for host-service, so a detached server is found when it is a program such as
 Node, not a system tool. And `ps -p` prints nothing at all when one pid is over 99999.
 
-Tests: 19 in `ports`, all pass three runs in a row. Against a fake system they cover the `lsof`
+Tests: 21 in `ports`, all pass three runs in a row. Against a fake system they cover the `lsof`
 and `ps -E` parsers, the trees, the detached resolver (orphans, nearest ancestor, unregistered
 ids, unreadable ancestors, tree pids never read), `ports.json` and its cache, the ticker, the
 idle cadence and the hints, a coalesced follow-up, a session replaced during a table or an
 environment read, a failed read keeping the last ports, and every refusal of `killPort`. One test
 uses the real system: this process's own listener through `lsof`, a Node child's environment
 (with `TEST_NODE`), and a tree kill of a shell and its child.
+
+One review round ([PR #400](https://github.com/viko-nexus/organon/pull/400)) found and fixed
+four places where this host's threads or maps differ from host-service's one loop: a pid in two
+terminals' trees went to whichever came first in a hash map (now the older terminal, as Node's
+`Map` keeps insertion order); a stale hint task could clear a newer one's handle; a scan that
+started during a stop could miss it; and events go out on a bounded channel, so a receiver more
+than 1024 behind loses some (documented; the 6-4d-4 consumer resends a snapshot). One deliberate
+difference was added: `ports.kill` refuses when the listener's tree holds another terminal's
+shell, which host-service would end with it.
 

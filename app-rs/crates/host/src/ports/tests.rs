@@ -647,6 +647,50 @@ async fn a_failed_read_keeps_the_last_ports() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_pid_in_two_trees_goes_to_the_older_terminal() {
+    for _ in 0..20 {
+        let (ports, fake) = setup();
+        // b's shell (200) runs inside a's (100); the server 300 is in both trees.
+        fake.set_table(&[(100, 1), (200, 100), (300, 200)]);
+        fake.listen(3000, 300, "0.0.0.0", "node");
+        ports.upsert_session("a", "w1", Some(100));
+        ports.upsert_session("b", "w1", Some(200));
+        ports.upsert_session("a", "w1", Some(100));
+        ports.force_scan().await.unwrap();
+        assert_eq!(ports_of(&ports), vec![("a".into(), 3000, 300)]);
+        // Killing it would end b's shell too: refused.
+        fake.set_table(&[(100, 1), (300, 100), (200, 300)]);
+        ports.force_scan().await.unwrap();
+        assert_eq!(
+            ports.kill_port("a", "w1", 3000).await,
+            KillResult::failed(None)
+        );
+        assert!(fake.killed.lock().unwrap().is_empty());
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_stale_hint_task_leaves_a_newer_one_alone() {
+    let (ports, fake) = setup();
+    fake.set_table(&[(100, 1)]);
+    ports.upsert_session("t1", "w1", Some(100));
+    ports.check_output_for_hint("t1", "Listening on port 3000");
+    ports.stop();
+    ports.check_output_for_hint("t1", "Listening on port 3001");
+    let newer = ports.lock().hint.as_ref().map(|(id, _)| *id);
+    assert!(newer.is_some());
+    tokio::time::sleep(HINT_SCAN_DELAY / 2).await;
+    assert_eq!(ports.lock().hint.as_ref().map(|(id, _)| *id), newer);
+    tokio::time::sleep(HINT_SCAN_DELAY).await;
+    assert!(ports.lock().hint.is_none());
+    assert_eq!(
+        fake.tables.load(Ordering::SeqCst),
+        1,
+        "only the newer one scanned"
+    );
+}
+
+#[tokio::test(start_paused = true)]
 async fn an_unregistered_terminal_owns_no_detached_server() {
     let (ports, fake) = setup();
     fake.set_table(&[(100, 1), (300, 1)]);
