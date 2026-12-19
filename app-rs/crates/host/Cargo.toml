@@ -29,6 +29,7 @@ sha2 = "0.11.1"
 tempfile = "3.27.0"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "process", "time", "sync", "signal", "net", "io-util"] }
 tokio-tungstenite = "0.30.0"
+tower-service = "0.3.3"
 vt100 = "0.18.1"
 
 [lints]

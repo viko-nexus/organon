@@ -122,6 +122,10 @@ async fn front_door_with(version: Option<&str>, env: impl Fn(&str) -> Option<Str
         )
         .route("/plain", get(|| async { "from the original" }))
         .route(
+            "/terminal/{*rest}",
+            get(|| async { "terminal from the original" }),
+        )
+        .route(
             "/echo",
             get(|ws: WebSocketUpgrade| async move {
                 ws.on_upgrade(|mut socket| async move {
@@ -3738,6 +3742,14 @@ async fn other_requests_and_websockets_reach_the_original() {
         .await
         .expect("text");
     assert_eq!(text, "from the original");
+    // No terminal layer here: `/terminal/*` stays the original's.
+    let terminal = reqwest::get(format!("http://{addr}/terminal/sessions"))
+        .await
+        .expect("get")
+        .text()
+        .await
+        .expect("text");
+    assert_eq!(terminal, "terminal from the original");
 
     let (mut socket, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/echo"))
         .await
@@ -7968,4 +7980,88 @@ async fn pull_requests_are_answered_here_and_refreshed_for_host_service() {
         refresh(true, json!({ "workspaceIds": [1] })).await,
         StatusCode::BAD_REQUEST
     );
+}
+
+/// With the terminal layer (6-4d-4a), `/terminal/*` and the terminal procedures are this host's,
+/// behind `wsAuth`'s bearer or `token`. No daemon starts here: its script is missing.
+#[tokio::test]
+async fn the_terminal_layer_answers_terminal_routes_and_procedures() {
+    let dir = tempfile::tempdir().unwrap();
+    let tmp = tempfile::Builder::new()
+        .prefix("p")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let home = dir.path().join("app");
+    std::fs::create_dir(&home).unwrap();
+    let db_text = db.display().to_string();
+    let original = Router::new().route("/trpc/{*paths}", any(fake_trpc));
+    let upstream = spawn(original).await;
+    let ctx = Ctx::from_env(move |key| (key == "HOST_DB_PATH").then(|| db_text.clone()));
+    ctx.set_original_version("9.9.9".into());
+    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    door.start_terminals(organon_next_host::terminal_layer::Config {
+        db_path: db,
+        namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+            "org-test",
+            Some(home.to_str().unwrap()),
+            "/nonexistent",
+            None,
+            tmp.path(),
+        ),
+        node: "node".into(),
+        node_args: Vec::new(),
+        script: dir.path().join("missing.js"),
+        app_home: Some(home),
+        home: dir.path().display().to_string(),
+        hook_url: String::new(),
+        development: false,
+        plain_shell: true,
+        host_trustd: Some(false),
+    });
+    let addr = spawn(router(door)).await;
+    let client = reqwest::Client::new();
+    let sessions = format!("http://{addr}/terminal/sessions");
+    let mut status = StatusCode::NOT_FOUND;
+    for _ in 0..100 {
+        status = client
+            .get(&sessions)
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .unwrap()
+            .status();
+        if status == StatusCode::OK {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(status, StatusCode::OK);
+    let refused = client.get(&sessions).send().await.unwrap();
+    assert_eq!(refused.status(), StatusCode::UNAUTHORIZED);
+    let wrong = client
+        .get(format!("{sessions}?token=nope"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(wrong.status(), StatusCode::UNAUTHORIZED);
+    let listed: Value = serde_json::from_str(
+        &client
+            .get(format!("{sessions}?token=s3cret"))
+            .send()
+            .await
+            .unwrap()
+            .text()
+            .await
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(listed, json!({ "sessions": [] }));
+
+    let outcomes = batch(&addr, "terminal.list,terminalAgents.list", json!({})).await;
+    assert_eq!(json_of(&outcomes[0]), json!({ "sessions": [] }));
+    assert_eq!(json_of(&outcomes[1]), json!([]));
 }

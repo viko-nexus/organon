@@ -36,6 +36,7 @@ pub mod pull_request_runtime;
 pub mod record;
 pub mod terminal;
 pub mod terminal_agents;
+pub mod terminal_layer;
 pub mod trpc;
 pub mod turn_failure;
 mod usage_limit;

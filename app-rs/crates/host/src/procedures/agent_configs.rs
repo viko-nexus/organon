@@ -46,6 +46,11 @@ fn preset(id: &str) -> Option<&'static Preset> {
     PRESETS.as_ref()?.presets.iter().find(|p| p.preset_id == id)
 }
 
+/// One of `BUILTIN_AGENT_IDS`: the bundled presets are the builtin agents.
+pub(crate) fn is_builtin_agent(id: &str) -> bool {
+    preset(id).is_some()
+}
+
 /// `getDefaultSeedPresets()`, in order.
 fn default_seeds() -> Option<Vec<&'static Preset>> {
     let presets = PRESETS.as_ref()?;

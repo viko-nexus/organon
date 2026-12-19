@@ -1,0 +1,339 @@
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::Duration;
+
+use serde_json::{Value, json};
+
+use super::{agent_input_ok, colors};
+use crate::procedures::{Answer, Caller, Ctx, lookup, settle};
+use crate::pty_daemon::manifest::Namespace;
+use crate::terminal::sanitize_prompt_for_pty;
+use crate::terminal_agents::{Binding, matches_agent_binding};
+use crate::terminal_layer::{Config, TerminalLayer};
+use crate::trpc::{Call, Output};
+
+#[test]
+fn prompts_lose_controls_as_sanitize_prompt_for_pty_does() {
+    assert_eq!(
+        sanitize_prompt_for_pty("a\r\nb\rc\x1b[31mred\x1b[0m\x1b]0;title\x07\tx\x00\u{9b}2Jy"),
+        "a\nb\ncred    xy"
+    );
+    // An unterminated OSC keeps its text; only its lead byte goes.
+    assert_eq!(sanitize_prompt_for_pty("\x1b]0;open"), "]0;open");
+}
+
+#[test]
+fn colors_are_checked_and_stripped_as_zod_does() {
+    let ok = json!({"foreground":"#ffffff","background":"#000000","cursor":"#AbCdEf","extra":1});
+    assert_eq!(
+        colors(&ok),
+        Some(json!({"foreground":"#ffffff","background":"#000000","cursor":"#AbCdEf"}))
+    );
+    assert_eq!(
+        colors(&json!({"foreground":"#fff","background":"#000000","cursor":"#000000"})),
+        None
+    );
+    let ansi = vec![json!("#000000"); 16];
+    let with =
+        json!({"foreground":"#ffffff","background":"#000000","cursor":"#000000","ansi":ansi});
+    assert!(colors(&with).is_some());
+    let short = json!({"foreground":"#ffffff","background":"#000000","cursor":"#000000","ansi":["#000000"]});
+    assert_eq!(colors(&short), None);
+}
+
+#[test]
+fn agent_inputs_zod_refuses_go_to_the_original() {
+    let map = |v: Value| v.as_object().unwrap().clone();
+    assert!(agent_input_ok(
+        "findActive",
+        &map(json!({"workspaceId":"w","agentId":"claude"}))
+    ));
+    assert!(!agent_input_ok(
+        "findActive",
+        &map(json!({"workspaceId":"w","agentId":"nope"}))
+    ));
+    assert!(agent_input_ok(
+        "listByWorkspace",
+        &map(json!({"workspaceId":"w","definitionId":"custom:mine"}))
+    ));
+    assert!(!agent_input_ok(
+        "listByWorkspace",
+        &map(json!({"workspaceId":"w","definitionId":"custom:"}))
+    ));
+    assert!(!agent_input_ok(
+        "seedResumeCandidate",
+        &map(json!({"workspaceId":"w","terminalId":"t","agentId":"codex","agentSessionId":""}))
+    ));
+    assert!(!agent_input_ok("get", &map(json!({"workspaceId":"w"}))));
+    assert!(!agent_input_ok(
+        "resume",
+        &map(json!({"workspaceId":"w","terminalId":"t"}))
+    ));
+}
+
+#[test]
+fn a_binding_is_current_while_its_launch_runs() {
+    let expected = Binding {
+        terminal_id: "t".into(),
+        workspace_id: "w".into(),
+        agent_id: "claude".into(),
+        launch_id: Some("l1".into()),
+        started_at: 1,
+        ..Binding::default()
+    };
+    let relaunched = Binding {
+        launch_id: Some("l2".into()),
+        ..expected.clone()
+    };
+    let ended = Binding {
+        ended_at: Some(2),
+        ..expected.clone()
+    };
+    assert!(matches_agent_binding(Some(&expected), &expected));
+    assert!(!matches_agent_binding(Some(&relaunched), &expected));
+    assert!(!matches_agent_binding(Some(&ended), &expected));
+    assert!(!matches_agent_binding(None, &expected));
+}
+
+#[tokio::test]
+async fn without_the_layer_every_terminal_call_is_the_originals() {
+    let ctx = Ctx::from_env(|_| None);
+    for path in [
+        "terminal.createSession",
+        "terminalAgents.get",
+        "notifications.hook",
+        "ports.getAll",
+    ] {
+        assert!(lookup(path, &ctx).is_none(), "{path}");
+    }
+}
+
+fn daemon_script() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/pty-daemon/src/main.ts")
+}
+
+struct Host {
+    _dir: tempfile::TempDir,
+    _tmp: tempfile::TempDir,
+    ctx: Ctx,
+    layer: Arc<TerminalLayer>,
+}
+
+async fn host() -> Host {
+    let dir = tempfile::tempdir().unwrap();
+    // The daemon's socket path must stay short.
+    let tmp = tempfile::Builder::new()
+        .prefix("p")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let db = dir.path().join("host.db");
+    let migrations =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let worktree = dir.path().join("work");
+    std::fs::create_dir(&worktree).unwrap();
+    crate::db::open_read_write(&db)
+        .unwrap()
+        .execute(
+            "insert into workspaces (id, worktree_path, branch, name, type, created_at)
+             values ('w1', ?1, 'main', 'w1', 'worktree', 1)",
+            [worktree.display().to_string()],
+        )
+        .unwrap();
+    let home = dir.path().join("app");
+    std::fs::create_dir(&home).unwrap();
+    let layer = TerminalLayer::open(Config {
+        db_path: db.clone(),
+        namespace: Namespace::new(
+            "org-test",
+            Some(home.to_str().unwrap()),
+            "/nonexistent",
+            None,
+            tmp.path(),
+        ),
+        node: PathBuf::from(std::env::var("TEST_NODE").unwrap_or_else(|_| "node".into())),
+        node_args: vec!["--experimental-strip-types".into()],
+        script: daemon_script(),
+        app_home: Some(home.clone()),
+        home: dir.path().display().to_string(),
+        hook_url: String::new(),
+        development: false,
+        plain_shell: true,
+        host_trustd: Some(false),
+    })
+    .unwrap();
+    layer.start();
+    let (db_text, home_text) = (db.display().to_string(), dir.path().display().to_string());
+    let mut ctx = Ctx::from_env(move |key| match key {
+        "HOST_DB_PATH" => Some(db_text.clone()),
+        "HOME" => Some(home_text.clone()),
+        _ => None,
+    });
+    let bridge =
+        crate::bridge::Bridge::new("http://127.0.0.1:9", "s".into(), reqwest::Client::new());
+    bridge.hand_terminals_to(&layer);
+    ctx.bridge = Some(bridge);
+    Host {
+        _dir: dir,
+        _tmp: tmp,
+        ctx,
+        layer,
+    }
+}
+
+impl Host {
+    async fn call(&self, path: &str, input: Value) -> Result<Value, Value> {
+        let procedure = lookup(path, &self.ctx).unwrap_or_else(|| panic!("{path} is not Rust's"));
+        let call = Call {
+            path: path.into(),
+            input: Some(json!({ "json": input })),
+        };
+        match settle(&procedure, self.ctx.clone(), call, Caller::default()).await {
+            Answer::Value(Output::Value { json, .. }) => Ok(json),
+            Answer::Value(Output::Undefined) => Ok(Value::Null),
+            Answer::Error(shape, _) => Err(shape),
+            Answer::Original => panic!("{path} went to the original"),
+        }
+    }
+
+    async fn screen_until(&self, text: &str) -> String {
+        for _ in 0..100 {
+            let snapshot = self
+                .call(
+                    "terminal.snapshot",
+                    json!({"terminalId":"t1","workspaceId":"w1"}),
+                )
+                .await
+                .unwrap();
+            let screen = snapshot["text"].as_str().unwrap_or_default().to_owned();
+            if screen.contains(text) {
+                return screen;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        panic!("the screen never showed {text:?}");
+    }
+}
+
+/// The layer on a real daemon, through the procedures: a terminal, its screen, an agent's hook,
+/// a send to that agent, the kill that ends it, ports and the daemon's health. Needs Node 22:
+/// `cargo test procedures::terminals -- --ignored`.
+#[tokio::test]
+#[ignore]
+async fn the_layer_runs_terminals_and_agents_on_a_real_daemon() {
+    let h = host().await;
+    let created = h
+        .call(
+            "terminal.createSession",
+            json!({"workspaceId":"w1","terminalId":"t1","initialCommand":"  "}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(created, json!({"terminalId":"t1","status":"active"}));
+    let listed = h
+        .call("terminal.list", json!({"workspaceId":"w1"}))
+        .await
+        .unwrap();
+    assert_eq!(listed["sessions"][0]["terminalId"], "t1");
+
+    h.call(
+        "terminal.writeInput",
+        json!({"terminalId":"t1","workspaceId":"w1","data":"echo via-$((1+1))\n"}),
+    )
+    .await
+    .unwrap();
+    h.screen_until("via-2").await;
+    let wrong = h
+        .call(
+            "terminal.writeInput",
+            json!({"terminalId":"t1","workspaceId":"w2","data":"x"}),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(wrong["data"]["code"], "FORBIDDEN");
+
+    // No agent yet: `send` types into the shell.
+    h.call(
+        "terminal.send",
+        json!({"terminalId":"t1","workspaceId":"w1","text":"echo typed-$((2+3))"}),
+    )
+    .await
+    .unwrap();
+    h.screen_until("typed-5").await;
+
+    let hooked = h
+        .call(
+            "notifications.hook",
+            json!({"terminalId":"t1","eventType":"SessionStart","agent":{"agentId":"claude","sessionId":"s-1"}}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(hooked, json!({"success":true,"ignored":false}));
+    let bound = h
+        .call(
+            "terminalAgents.get",
+            json!({"workspaceId":"w1","terminalId":"t1"}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        (bound["agentId"].as_str(), bound["agentSessionId"].as_str()),
+        (Some("claude"), Some("s-1"))
+    );
+    let by_workspace = h
+        .call(
+            "terminalAgents.listByWorkspace",
+            json!({"workspaceId":"w1"}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(by_workspace.as_array().map(Vec::len), Some(1));
+
+    // The agent's message is bracketed and cleaned.
+    let sent = h
+        .call(
+            "terminal.send",
+            json!({"terminalId":"t1","workspaceId":"w1","text":"hi\x1b[31m","submit":false}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(sent, json!({"terminalId":"t1","submitted":false}));
+
+    let ports = h
+        .call("ports.getAll", json!({"workspaceIds":["w1"]}))
+        .await
+        .unwrap();
+    assert_eq!(ports, json!([]));
+    let health = h
+        .call("terminal.daemon.getHealth", json!(null))
+        .await
+        .unwrap();
+    assert_eq!(health["reachable"], true);
+
+    let killed = h
+        .call(
+            "terminal.killSession",
+            json!({"terminalId":"t1","workspaceId":"w1"}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(killed, json!({"terminalId":"t1","status":"disposed"}));
+    let ended = h
+        .call(
+            "terminalAgents.get",
+            json!({"workspaceId":"w1","terminalId":"t1"}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(ended["endReason"], "disposed");
+    let gone = h
+        .call(
+            "terminal.writeInput",
+            json!({"terminalId":"t1","workspaceId":"w1","data":"x"}),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(gone["data"]["code"], "NOT_FOUND");
+
+    h.layer.stop().await;
+}

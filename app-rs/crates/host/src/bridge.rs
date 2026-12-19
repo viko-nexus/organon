@@ -120,6 +120,8 @@ pub struct Bridge {
     client: reqwest::Client,
     /// Hears what the original's pull request runtime heard from its watcher and event bus.
     pull_requests: Arc<OnceLock<Weak<Runtime>>>,
+    /// The terminal layer, when this host runs it (`ORGANON_NEXT_TERMINALS`).
+    terminals: Arc<OnceLock<Weak<crate::terminal_layer::TerminalLayer>>>,
 }
 
 /// The secret stays out of logs and panics.
@@ -136,7 +138,16 @@ impl Bridge {
             secret,
             client,
             pull_requests: Arc::default(),
+            terminals: Arc::default(),
         }
+    }
+
+    pub fn hand_terminals_to(&self, layer: &Arc<crate::terminal_layer::TerminalLayer>) {
+        let _ = self.terminals.set(Arc::downgrade(layer));
+    }
+
+    pub fn terminals(&self) -> Option<Arc<crate::terminal_layer::TerminalLayer>> {
+        self.terminals.get().and_then(Weak::upgrade)
     }
 
     /// From now on a changed or created workspace is synced by `runtime`.

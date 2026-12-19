@@ -32,6 +32,8 @@ pub struct FrontDoor {
     git_watcher: Arc<GitWatcher>,
     /// The pull request runtime, which host-service does not start behind this host.
     pull_requests: Option<Arc<crate::pull_request_runtime::Runtime>>,
+    /// The terminal layer, once started (`ORGANON_NEXT_TERMINALS=1`, 6-4d-4).
+    terminals: std::sync::OnceLock<Arc<crate::terminal_layer::TerminalLayer>>,
     rust_calls: AtomicU64,
     original_calls: AtomicU64,
     /// The original's calls by procedure, to see what is left to move.
@@ -86,6 +88,7 @@ impl FrontDoor {
             native: std::sync::OnceLock::new(),
             git_watcher,
             pull_requests,
+            terminals: std::sync::OnceLock::new(),
             rust_calls: AtomicU64::new(0),
             original_calls: AtomicU64::new(0),
             original_paths: Mutex::default(),
@@ -135,6 +138,33 @@ impl FrontDoor {
             }
             runtime.start();
         });
+    }
+
+    /// Starts the terminal layer from `config` once the original answers: it has migrated the
+    /// database the agent store loads. Until then every terminal call goes to the original.
+    pub fn start_terminals(self: &Arc<Self>, config: crate::terminal_layer::Config) {
+        let door = self.clone();
+        tokio::spawn(async move {
+            while door.ctx.original_version().is_none() {
+                tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+            }
+            match crate::terminal_layer::TerminalLayer::open(config) {
+                Ok(layer) => {
+                    layer.start();
+                    if let Some(bridge) = &door.ctx.bridge {
+                        bridge.hand_terminals_to(&layer);
+                    }
+                    let _ = door.terminals.set(layer);
+                }
+                Err(error) => eprintln!("[front-door] the terminal layer did not start: {error:#}"),
+            }
+        });
+    }
+
+    pub fn terminal_config(&self) -> Option<crate::terminal_layer::Config> {
+        crate::terminal_layer::Config::from_env(&self.ctx, |name| {
+            std::env::var(name).ok().filter(|v| !v.is_empty())
+        })
     }
 
     /// Keeps `health.check`'s version the original's: the desktop waits for it to equal the
@@ -203,6 +233,7 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
     Router::new()
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
+        .route("/terminal/{*rest}", any(terminal_route))
         .route("/chat-v3/trpc/{*paths}", any(chat_trpc))
         .route("/trpc/{*paths}", any(trpc_route))
         .fallback(any(fallback))
@@ -274,6 +305,7 @@ pub fn router_with_chats(
     Router::new()
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
+        .route("/terminal/{*rest}", any(terminal_route))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
         .route("/trpc/{*paths}", any(native_host_trpc))
@@ -857,6 +889,42 @@ async fn pull_requests_route(
         _ => return StatusCode::BAD_REQUEST.into_response(),
     }
     axum::Json(json!({ "ok": true })).into_response()
+}
+
+/// `/terminal/*` with `wsAuth`: the layer's routes once it runs, else the original's.
+async fn terminal_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
+    let Some(layer) = door.terminals.get().cloned() else {
+        return fallback(State(door), request).await;
+    };
+    // The original answers a CORS preflight for every route.
+    if request.method() == Method::OPTIONS {
+        return fallback(State(door), request).await;
+    }
+    let token = reqwest::Url::parse(&format!("http://localhost{}", request.uri()))
+        .ok()
+        .and_then(|url| {
+            url.query_pairs()
+                .find(|(key, _)| key == "token")
+                .map(|(_, value)| value.into_owned())
+        });
+    if !door.authenticated(request.headers())
+        && !token.is_some_and(|t| !t.is_empty() && door.matches_secret(&t))
+    {
+        return (
+            StatusCode::UNAUTHORIZED,
+            axum::Json(json!({ "error": "Unauthorized" })),
+        )
+            .into_response();
+    }
+    door.rust_calls.fetch_add(1, Ordering::Relaxed);
+    let headers = request.headers().clone();
+    let mut routes = layer.routes.clone();
+    let mut response = match tower_service::Service::call(&mut routes, request).await {
+        Ok(response) => response,
+        Err(never) => match never {},
+    };
+    door.cors_headers(&headers, response.headers_mut());
+    response
 }
 
 async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Response {

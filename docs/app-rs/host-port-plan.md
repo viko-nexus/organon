@@ -2682,3 +2682,36 @@ attribution token's secret, if `/dev/urandom` cannot be read, was all zeros and 
 token is given then. Kept as host-service has it: a subagent's transcript path is any `.jsonl`
 under home that the unauthenticated hook names, shown only in that subagent's pane.
 
+### 6-4d-4a results
+
+Done on 2026-12-19, not switched on. 6-4d-4 is split in three: host-service calls the terminal
+layer from about 40 files (workspace setup and teardown, cleanup, project deletion,
+`agents.create`, panes, page watch, the chat bridge), so its side is 6-4d-4b, and the switch with
+its E2E is 6-4d-4c.
+
+- `terminal_layer.rs` joins what 6-4d-1 to 6-4d-3 ported, as host-service joins it: the
+  supervisor (Electron run as Node, `ELECTRON_RUN_AS_NODE=1`), the sessions with the production
+  launch, the shell-ready evidence, the harness transcript from the agent store, the port scanner
+  fed by the sessions' pids and output, the daemon-loss sweep, and the reaper. It starts once the
+  original answers, as the pull request runtime does, since the store loads rows from the
+  migrated database. It runs only with `ORGANON_NEXT_TERMINALS=1` and
+  `ORGANON_PTY_DAEMON_SCRIPT_PATH`; the desktop sets neither yet, so nothing changes in the app.
+- `/terminal/*` is answered by the layer behind `wsAuth` (the bearer or a `token` query), and by
+  the original until the layer runs. A CORS preflight still goes to the original.
+- `procedures/terminals.rs` answers `terminal.*` with `daemon.*`, the `terminalAgents` reads and
+  transcripts with `seedResumeCandidate` and `clearWorkspaceStatuses`, `notifications.hook`
+  (public) and `ports.getAll` and `ports.kill`. Input zod would refuse (an unknown agent id, a
+  null, a colour that is not `#rrggbb`) goes to the original. `send` to an agent's terminal
+  cleans and brackets the prompt and writes only while the same launch runs
+  (`sanitizePromptForPty`, `matchesAgentBinding`); a chat's message still goes to the original.
+  `SERVICE_UNAVAILABLE` joins the error codes.
+- Not yet: `resume`, `getOrCreate` and the account restarts (they start an agent, 6-4e), the
+  event bus messages and the hook's effects (6-4d-4b).
+
+Tests: a real daemon in the scratch folder, through the procedures: create, list, input and the
+screen, a wrong workspace, `send` to the shell, a hook that binds Claude, the binding read back,
+a bracketed `send` to the agent, ports, the daemon's health, and the kill that ends the binding
+as disposed. Three runs, no daemon left behind (the reaper stops before the daemon, or its next
+pass starts another). The front door: `/terminal/*` and `terminal.list` with the layer, the
+bearer and `token` checks, and `/terminal/*` to the original without it. Unit tests for the
+prompt cleaning, the colours, the agent ids and the binding match.
