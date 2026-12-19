@@ -26,6 +26,7 @@ mod issue_search;
 mod issues;
 mod link_preview;
 mod mcp_servers;
+pub(crate) mod panes;
 mod pr_search;
 mod project;
 mod project_clone;
@@ -89,6 +90,10 @@ pub struct Ctx {
     pub bridge: Option<crate::bridge::Bridge>,
     /// Where Octokit reaches GitHub's API: `ORGANON_GITHUB_API_URL` (test-only), else GitHub's.
     pub github_api_url: String,
+    /// The desktop app's bridge, which edits its pane layout.
+    pub desktop_bridge: Option<panes::DesktopBridge>,
+    /// `ORGANON_NEXT_PANES=1`: this host answers `panes` (6-4e-1).
+    pub next_panes: bool,
 }
 
 impl Ctx {
@@ -121,6 +126,8 @@ impl Ctx {
             github_api_url: get("ORGANON_GITHUB_API_URL")
                 .filter(|v| !v.is_empty())
                 .unwrap_or_else(|| "https://api.github.com".into()),
+            desktop_bridge: panes::DesktopBridge::from_env(&get),
+            next_panes: get("ORGANON_NEXT_PANES").as_deref() == Some("1"),
         }
     }
 
@@ -1069,6 +1076,12 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(issues::get_content(ctx, call)),
+        }),
+        _ if panes::answers(path, ctx) => Some(Procedure {
+            protected: true,
+            // `panes.list` is a query: the original's five-second query limit.
+            timeout_ms: (path == "panes.list").then_some(5_000),
+            run: |ctx, call, _| Box::pin(panes::run(ctx, call)),
         }),
         _ if path.starts_with("terminal.")
             || path.starts_with("terminalAgents.")
