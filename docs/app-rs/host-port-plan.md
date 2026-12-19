@@ -2889,3 +2889,9 @@ active, so the PR 407 build stayed installed until the fix. Fixed in
 [PR #408](https://github.com/viko-nexus/organon/pull/408): a script inside an existing `.asar`
 archive counts, as Node's check under Electron already did.
 
+The PR 408 build (merge `0be3e866`) installed 2026-12-19 20:04 and passed the installer's checks,
+including the new terminal check: host-service has `ORGANON_NEXT_TERMINALS=1`, and the pty daemon
+(`bootstrap OK` in front-door.log) is a child of `organon-next-host`. The terminal UI of the
+installed app was not exercised. Rollback: the PR 394 bundle is kept in `install-407`; the off file
+`next-terminals-off` returns terminals to host-service at the next start.
+
