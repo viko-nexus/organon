@@ -285,8 +285,10 @@ impl Store {
         if let Some(reason) = end_reason(&input.event_type) {
             return self.end_binding(&input.terminal_id, reason, input.occurred_at);
         }
-        let ended = self.db(|c| persistence::get_ended(c, &input.terminal_id))?;
+        // Lock order is `inner`, then the database, held across both, so two events for one
+        // terminal land in memory and in the row in the same order.
         let mut inner = self.lock();
+        let ended = self.db(|c| persistence::get_ended(c, &input.terminal_id))?;
         let existing = if ended.is_some() {
             None
         } else {
@@ -358,9 +360,9 @@ impl Store {
             last_event_type: preserved.unwrap_or(input.event_type),
             ..Binding::default()
         };
+        self.db(|c| persistence::upsert(c, &next))?;
         inner.by_terminal.insert(input.terminal_id, next.clone());
         drop(inner);
-        self.db(|c| persistence::upsert(c, &next))?;
         self.changed(&next.workspace_id);
         Ok(())
     }
@@ -563,7 +565,10 @@ impl Store {
     pub fn record_subagent_hook(&self, input: SubagentHook) -> bool {
         let parent = self.lock().by_terminal.get(&input.terminal_id).cloned();
         let harness = subagent_harness(parent.as_ref().map(|p| p.agent_id.as_str()));
-        if let Some(session) = parent.as_ref().and_then(|p| p.agent_session_id.as_deref())
+        if let Some(session) = parent
+            .as_ref()
+            .and_then(|p| p.agent_session_id.as_deref())
+            .filter(|s| !s.is_empty())
             && !harness.belongs_to_parent_session(&input.hint, session)
         {
             return false;
@@ -630,10 +635,10 @@ impl Store {
                 changed = true;
             }
         }
-        drop(inner);
         for binding in &stopped {
             self.db(|c| persistence::upsert(c, binding))?;
         }
+        drop(inner);
         if changed {
             self.changed(workspace);
         }
@@ -703,12 +708,11 @@ impl Store {
 
     /// `endBinding`: out of the live view, its row kept and stamped ended.
     fn end_binding(&self, terminal: &str, reason: &str, ended_at: i64) -> anyhow::Result<()> {
-        let existing = {
-            let mut inner = self.lock();
-            inner.subagents.remove(terminal);
-            inner.by_terminal.remove(terminal)
-        };
+        let mut inner = self.lock();
         let marked = self.db(|c| persistence::mark_ended(c, terminal, reason, ended_at))?;
+        inner.subagents.remove(terminal);
+        let existing = inner.by_terminal.remove(terminal);
+        drop(inner);
         if let Some(workspace) = marked.or(existing.map(|e| e.workspace_id)) {
             self.changed(&workspace);
         }

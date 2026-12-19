@@ -684,3 +684,18 @@ async fn the_daemon_loss_sweep_marks_only_what_no_daemon_owns() {
         Some("terminal-exited")
     );
 }
+
+#[test]
+fn an_empty_parent_session_does_not_filter_children() {
+    let db = db();
+    let s = store(&db);
+    terminal(&s, "t1", Some("w1"), "active");
+    s.record_event(event("t1", "Start", Some("claude"), Some(""), now()))
+        .unwrap();
+    let other = Hint {
+        session_id: Some("s9".into()),
+        ..Hint::default()
+    };
+    assert!(s.record_subagent_hook(hook("a", "PreToolUse", other, now())));
+    assert!(s.get_subagent("t1", "a").is_some());
+}

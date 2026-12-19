@@ -2625,9 +2625,16 @@ subagent rules and `notifications.hook` are 6-4d-3c.
 Found on the way: SQLite's `update ... returning` takes the bare column names, not the table
 alias that the `select` queries use.
 
-Tests: 11 in `terminal_agents`, on a migrated temporary database. They cover the end rules,
+Tests: 12 in `terminal_agents`, on a migrated temporary database. They cover the end rules,
 the claim race and the successor chain, the resume config with a custom provider skipped, the
 seed and its refusals, the live reads and the sweep, the resume state across `Attached`, session
 changes, agent swaps and stragglers, the transcript path, the chats' order behind the terminal
 rows, the subagent roster with the parent session check and the trusted paths, and the
 daemon-loss sweep with a session that changes while it waits.
+
+One review round ([PR #401](https://github.com/viko-nexus/organon/pull/401)) found four
+differences from host-service's single loop, all fixed: `record_event`, `end_binding` and
+`clear_workspace_statuses` released the store's lock before they wrote the row, so a concurrent
+event could write out of order or stamp a live row ended (the lock is now held across the write,
+always taken before the database's); and a parent with an empty session id dropped every child
+hook, where host-service skips the session check.
