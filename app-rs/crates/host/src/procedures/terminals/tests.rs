@@ -108,6 +108,30 @@ async fn without_the_layer_every_terminal_call_is_the_originals() {
     }
 }
 
+/// While the layer starts, its calls wait for it instead of going to the original, which has
+/// handed its terminals over; a layer that never comes answers `SERVICE_UNAVAILABLE`.
+#[tokio::test]
+async fn calls_wait_for_a_starting_layer() {
+    let mut ctx = Ctx::from_env(|_| None);
+    let bridge =
+        crate::bridge::Bridge::new("http://127.0.0.1:9", "s".into(), reqwest::Client::new());
+    ctx.bridge = Some(bridge.clone());
+    assert!(lookup("terminal.list", &ctx).is_none());
+    bridge.expect_terminals(true);
+    let procedure = lookup("terminal.list", &ctx).expect("waits for the layer");
+    assert!(procedure.protected);
+    let call = Call {
+        path: "terminal.list".into(),
+        input: Some(json!({ "json": {"workspaceId":"w1"} })),
+    };
+    match settle(&procedure, ctx.clone(), call, Caller::default()).await {
+        Answer::Error(shape, _) => {
+            assert_eq!(shape["data"]["code"], "SERVICE_UNAVAILABLE", "{shape}")
+        }
+        _ => panic!("the call did not fail"),
+    }
+}
+
 fn daemon_script() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/pty-daemon/src/main.ts")
 }
@@ -341,6 +365,30 @@ async fn the_layer_runs_terminals_and_agents_on_a_real_daemon() {
         .unwrap_err();
     assert_eq!(gone["data"]["code"], "NOT_FOUND");
 
+    // `runTeardown`'s session through the local API: run to its end, and killed at its time.
+    let run = |command: &str, timeout: u64| {
+        json!({"terminalId": format!("run-{timeout}"), "workspaceId":"w1",
+            "initialCommand": command, "timeoutMs": timeout})
+    };
+    let done =
+        crate::terminal_api::handle(&h.layer, "run", run("echo teardown-ok; exit 3", 10_000))
+            .await
+            .unwrap()
+            .unwrap();
+    assert_eq!(done["exitCode"], 3, "{done}");
+    assert_eq!(done["timedOut"], false);
+    assert!(
+        done["output"].as_str().unwrap().contains("teardown-ok"),
+        "{done}"
+    );
+    let slow = crate::terminal_api::handle(&h.layer, "run", run("sleep 30", 500))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        (slow["timedOut"].clone(), slow["exitCode"].clone()),
+        (json!(true), Value::Null)
+    );
     h.layer.stop().await;
 }
 

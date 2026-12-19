@@ -11,7 +11,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { terminalSessions } from "../../../db/schema";
 import { PaneLayoutBridgeClient } from "../../../runtime/pane-layout-bridge/pane-layout-bridge-client";
-import { listTerminalSessions } from "../../../terminal/terminal";
+import { listTerminalSessionsAsync } from "../../../terminal/terminal";
 import type { HostServiceContext } from "../../../types";
 import { getLocalWorkspace } from "../../../workspaces/local-workspace-store";
 import { createCallerFactory, protectedProcedure, router } from "../../index";
@@ -53,7 +53,7 @@ async function applyOp(
 	});
 	return addPaneDetails(result, {
 		titles: new Map(
-			listTerminalSessions({ workspaceId }).map((session) => [
+			(await listTerminalSessionsAsync({ workspaceId })).map((session) => [
 				session.terminalId,
 				session.title,
 			]),

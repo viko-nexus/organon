@@ -144,6 +144,9 @@ impl FrontDoor {
     /// database the agent store loads. Until then every terminal call goes to the original.
     pub fn start_terminals(self: &Arc<Self>, config: crate::terminal_layer::Config) {
         let door = self.clone();
+        if let Some(bridge) = &self.ctx.bridge {
+            bridge.expect_terminals(true);
+        }
         tokio::spawn(async move {
             while door.ctx.original_version().is_none() {
                 tokio::time::sleep(std::time::Duration::from_secs(1)).await;
@@ -156,9 +159,23 @@ impl FrontDoor {
                     }
                     let _ = door.terminals.set(layer);
                 }
-                Err(error) => eprintln!("[front-door] the terminal layer did not start: {error:#}"),
+                Err(error) => {
+                    eprintln!("[front-door] the terminal layer did not start: {error:#}");
+                    if let Some(bridge) = &door.ctx.bridge {
+                        bridge.expect_terminals(false);
+                    }
+                }
             }
         });
+    }
+
+    /// The terminal layer, waiting for it while it starts.
+    async fn terminal_layer(&self) -> Option<Arc<crate::terminal_layer::TerminalLayer>> {
+        if let Some(layer) = self.terminals.get() {
+            return Some(layer.clone());
+        }
+        self.ctx.bridge.as_ref()?.terminals_ready().await?;
+        self.terminals.get().cloned()
     }
 
     pub fn terminal_config(&self) -> Option<crate::terminal_layer::Config> {
@@ -903,7 +920,7 @@ async fn terminals_route(
     if !door.authenticated(&headers) {
         return StatusCode::UNAUTHORIZED.into_response();
     }
-    let Some(layer) = door.terminals.get().cloned() else {
+    let Some(layer) = door.terminal_layer().await else {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
     let Ok(input) = serde_json::from_slice::<Value>(&body) else {
@@ -926,7 +943,7 @@ async fn terminals_route(
 
 /// `/terminal/*` with `wsAuth`: the layer's routes once it runs, else the original's.
 async fn terminal_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
-    let Some(layer) = door.terminals.get().cloned() else {
+    let Some(layer) = door.terminal_layer().await else {
         return fallback(State(door), request).await;
     };
     // The original answers a CORS preflight for every route.

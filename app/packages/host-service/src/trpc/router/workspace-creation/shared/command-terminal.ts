@@ -1,4 +1,4 @@
-import { createTerminalSessionInternal } from "../../../../terminal/terminal";
+import { createTerminal } from "../../../../terminal/terminal";
 import type { HostServiceContext } from "../../../../types";
 import type { TerminalDescriptor } from "./types";
 
@@ -22,7 +22,7 @@ export async function startCommandTerminal(
 	args: StartCommandTerminalArgs,
 ): Promise<StartCommandTerminalResult> {
 	const terminalId = crypto.randomUUID();
-	const result = await createTerminalSessionInternal({
+	const result = await createTerminal({
 		terminalId,
 		workspaceId: args.workspaceId,
 		db: args.ctx.db,

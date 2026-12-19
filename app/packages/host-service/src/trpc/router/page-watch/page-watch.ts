@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import type { PageWatchStatus } from "../../../page-watch/index.ts";
-import { listTerminalSessions } from "../../../terminal/terminal.ts";
+import { listTerminalSessionsAsync } from "../../../terminal/terminal.ts";
 import { protectedProcedure, router } from "../../index";
 
 const assignInputSchema = z.object({
@@ -29,12 +29,12 @@ export interface PageWatchStatusWithSession extends PageWatchStatus {
  * watchers across hosts cannot ask each host for its terminals, so the name
  * travels with the watch row rather than being joined to it.
  */
-function withSessionTitles(
+async function withSessionTitles(
 	statuses: PageWatchStatus[],
-): PageWatchStatusWithSession[] {
+): Promise<PageWatchStatusWithSession[]> {
 	if (statuses.length === 0) return [];
 	const titles = new Map(
-		listTerminalSessions().map((session) => [
+		(await listTerminalSessionsAsync()).map((session) => [
 			session.terminalId,
 			session.title,
 		]),
@@ -69,7 +69,8 @@ export const pageWatchRouter = router({
 
 	getAll: protectedProcedure
 		.input(listInputSchema)
-		.query(({ ctx, input }): PageWatchStatusWithSession[] =>
-			withSessionTitles(ctx.runtime.pageWatch.list(input?.workspaceId)),
+		.query(
+			({ ctx, input }): Promise<PageWatchStatusWithSession[]> =>
+				withSessionTitles(ctx.runtime.pageWatch.list(input?.workspaceId)),
 		),
 });

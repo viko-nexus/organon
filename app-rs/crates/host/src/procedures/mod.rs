@@ -1075,7 +1075,15 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             || path.starts_with("ports.")
             || path == "notifications.hook" =>
         {
-            terminals::layer(ctx)?;
+            if terminals::layer(ctx).is_none() {
+                // The layer is starting, and the original has handed its terminals over.
+                ctx.bridge.as_ref().filter(|b| b.terminals_expected())?;
+                return Some(Procedure {
+                    protected: path != "notifications.hook",
+                    timeout_ms: None,
+                    run: |ctx, call, caller| Box::pin(terminals::after_start(ctx, call, caller)),
+                });
+            }
             let run: fn(Ctx, Call, Caller) -> BoxFuture<'static, Answer> = match path {
                 "terminal.createSession" => {
                     |ctx, call, _| Box::pin(terminals::create_session(ctx, call, false))

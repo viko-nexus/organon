@@ -139,6 +139,13 @@ const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 /// The most messages the bridge takes in one request (`bodySchema`, front-door-bridge.ts).
 const MAX_MESSAGES: usize = 100;
 
+/// How long a terminal call waits for the layer to start.
+const LAYER_WAIT: std::time::Duration = if cfg!(test) {
+    std::time::Duration::from_millis(300)
+} else {
+    std::time::Duration::from_secs(20)
+};
+
 /// A naming job's commit renames the branch in the worker pool with a 10 second limit
 /// (`GIT_TASK_TIMEOUT_MS`, workspace-naming-job.ts); the wait for it gets that and more.
 pub const CANCEL_NAMING_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
@@ -152,6 +159,9 @@ pub struct Bridge {
     pull_requests: Arc<OnceLock<Weak<Runtime>>>,
     /// The terminal layer, when this host runs it (`ORGANON_NEXT_TERMINALS`).
     terminals: Arc<OnceLock<Weak<crate::terminal_layer::TerminalLayer>>>,
+    /// The layer is starting: its calls wait for it instead of going to the original, which
+    /// has handed its terminals to this host (6-4d-4b-2b).
+    terminals_expected: Arc<std::sync::atomic::AtomicBool>,
 }
 
 /// The secret stays out of logs and panics.
@@ -169,6 +179,7 @@ impl Bridge {
             client,
             pull_requests: Arc::default(),
             terminals: Arc::default(),
+            terminals_expected: Arc::default(),
         }
     }
 
@@ -178,6 +189,34 @@ impl Bridge {
 
     pub fn terminals(&self) -> Option<Arc<crate::terminal_layer::TerminalLayer>> {
         self.terminals.get().and_then(Weak::upgrade)
+    }
+
+    pub fn expect_terminals(&self, expected: bool) {
+        self.terminals_expected
+            .store(expected, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// The layer, waiting up to `LAYER_WAIT` while it starts. `None` when this host does not
+    /// run terminals, or the layer did not come up in time.
+    pub async fn terminals_ready(&self) -> Option<Arc<crate::terminal_layer::TerminalLayer>> {
+        let deadline = tokio::time::Instant::now() + LAYER_WAIT;
+        loop {
+            if let Some(layer) = self.terminals() {
+                return Some(layer);
+            }
+            let expected = self
+                .terminals_expected
+                .load(std::sync::atomic::Ordering::Relaxed);
+            if !expected || tokio::time::Instant::now() >= deadline {
+                return None;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        }
+    }
+
+    pub fn terminals_expected(&self) -> bool {
+        self.terminals_expected
+            .load(std::sync::atomic::Ordering::Relaxed)
     }
 
     /// From now on a changed or created workspace is synced by `runtime`.

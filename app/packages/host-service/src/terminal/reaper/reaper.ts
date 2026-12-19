@@ -8,6 +8,7 @@ import {
 	MissingTerminalObservations,
 	terminalLifecycleState,
 } from "../lifecycle/lifecycle.ts";
+import { rustTerminals } from "../rust-terminals";
 import { disposeSessionAndWait, isLiveTerminalSession } from "../terminal.ts";
 
 interface ReapResult {
@@ -384,6 +385,8 @@ async function reapOrphanedSessions(
 }
 
 export function startTerminalReaper(db: HostDb): () => void {
+	// The Rust host's layer reaps the terminals it runs.
+	if (rustTerminals()) return () => {};
 	const rowlessPendingSecondPass = new Set<string>();
 	const missingObservations = new MissingTerminalObservations();
 	let running = false;

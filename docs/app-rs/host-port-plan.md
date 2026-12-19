@@ -2788,3 +2788,60 @@ client read a failed `findActive` as no agent instead of throwing. Checked, no c
 ends the agent's binding itself (`Terminals::dispose` stamps it ended before the kill). Kept: a
 partial `expectedAgent` reads with defaults (an absent `endedAt` counts as live), as
 host-service's own caller always sends a whole binding.
+
+### 6-4d-4b-2b results
+
+Done on 2026-12-19, not switched on: the desktop sets neither `ORGANON_NEXT_TERMINALS` nor the
+daemon script yet (6-4d-4c).
+
+- `createApp` hands the terminals to Rust when the front door is set and
+  `ORGANON_NEXT_TERMINALS=1` (`terminal/hand-to-rust.ts`). Then:
+  - `startTerminalReaper` starts nothing; the Rust layer reaps its own terminals. The daemon
+    starts only when a terminal is first used here, and nothing here uses one.
+  - The store's `recordEvent`, `markTerminalDisposed` and `markTerminalExited` go to Rust only;
+    host-service's copy comes back over the bridge (6-4d-4b-1). Chats stay here and are copied
+    there (`recordEvent` with `chatSessionId`, `updateChat`, `endChat`).
+  - The port scanner's `upsertSession`, `unregisterSession` and `checkOutputForHint` (the chats'
+    terminals) go to Rust's scanner, with `portsChat` for a chat's terminal.
+  - `disposeSession`, `disposeSessionAndWait`, `disposeSessionsByWorkspaceId`,
+    `isAgentTerminalAlive` and `sendAgentMessage` call Rust. `sendAgentMessage` checks the
+    delivery permit once before the send. Workspace setup, command terminals, `agents.create`
+    and the resume paths call the new `createTerminal` (only the id). Panes and page watch read
+    `listTerminalSessionsAsync`. Workspace cleanup also clears Rust's port labels.
+  - Teardown runs in Rust's new `run` action: a hidden terminal runs the command to its end or is
+    killed at the timeout, and the answer has the exit code and the last 4,096 bytes of output.
+    A killed command reports no signal (shortcut in `terminal_api.rs`).
+- The client queues the store's and scanner's writes in the order they are made, and every
+  other call waits for the writes made before it, so a binding marked disposed is so before its
+  terminal is killed.
+
+Tests: the real daemon runs a teardown to exit 3 and kills one at 500 ms, with no daemon left
+behind. host-service: the store's writes reach Rust in order and do not change the local copy,
+the chats stay here and are copied there, the chats' ports go there, `isAgentTerminalAlive` and
+`disposeSessionsByWorkspaceId` answer from Rust, and `runTeardown` maps a finished, a timed-out
+and a failed run. The affected suites (teardown, page watch, panes, agents, terminal agents,
+workspace creation and cleanup, reaper, bridge, store) pass, except
+`ai-workspace-names-process.test.ts`: its database stub has no `.all()` for
+`resolveHostAgentConfig`, and neither that test nor the code it runs is touched here (not rerun on
+`main`).
+
+One review round ([PR #406](https://github.com/viko-nexus/organon/pull/406)) found two red, five
+yellow and three open points. Fixed:
+- Red, both with one cause: while the Rust layer was starting, its procedures and routes went to
+  host-service, which had already handed its terminals over, so a terminal made then ran on
+  host-service's own daemon and a snapshot or transcript of a Rust terminal failed. Now the front
+  door marks the layer as starting (`Bridge::expect_terminals`), and `terminal.*`,
+  `terminalAgents.*`, `ports.*`, `notifications.hook`, `/terminal/*` and `/next/terminals/*` wait
+  for it (up to 20 s), then answer `SERVICE_UNAVAILABLE`. A layer that fails to open clears the
+  mark, so host-service answers as before.
+- `isAgentTerminalAlive` answers `false` when the Rust host cannot be reached, as before.
+- Teardown turns an unreachable Rust host into a failed run, and its call waits for the command's
+  timeout plus 15 s (both limits were 60 s).
+- A write waits at most 5 s, and a call waits at most 5 s for the writes before it, so a stuck
+  Rust host cannot hold every later call behind its queue.
+
+Checked, no change: Rust's dispose writes the disposed row and ends the binding; no converted
+caller passes a size to `createTerminal`. Kept: the store's terminal copy changes only when the
+bridge's copy arrives, not at the write; subagent events and `clearWorkspaceStatuses` here are
+host-service's own hook and procedure, which only run when the Rust host hands a call back; the
+Rust reaper sweeps every row, including those made before the flag.
