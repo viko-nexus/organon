@@ -454,6 +454,9 @@ async fn the_local_api_answers_what_host_service_functions_return() {
         "expectedAgent":{"terminalId":"t1","workspaceId":"w1","agentId":"claude","launchId":"l-0"}});
     let refused = call("sendAgent", stale).await.unwrap();
     assert_eq!(refused["kind"], "SESSION_NOT_ACTIVE");
+    let elsewhere = json!({"terminalId":"t1","workspaceId":"w2","text":"hi","submit":true});
+    let refused = call("sendAgent", elsewhere).await.unwrap();
+    assert_eq!(refused["kind"], "SESSION_WRONG_WORKSPACE");
 
     assert_eq!(
         call("markDisposed", json!({"terminalId":"t1"})).await,

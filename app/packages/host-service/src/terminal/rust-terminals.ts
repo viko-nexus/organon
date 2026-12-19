@@ -101,11 +101,13 @@ export function createRustTerminals(
 		}
 		return response.json();
 	};
+	// A store failure comes back as a value; the store here throws it.
 	const done = async (action: string, input: object) => {
 		const answer = await call(action, input);
 		if (answer && typeof answer === "object" && "kind" in answer) {
 			throw new Error(`Terminal ${action} failed: ${answer.error}`);
 		}
+		return answer;
 	};
 	return {
 		create: (input) => call("create", input),
@@ -124,7 +126,7 @@ export function createRustTerminals(
 		markDisposed: (terminalId) => done("markDisposed", { terminalId }),
 		markExited: (terminalId) => done("markExited", { terminalId }),
 		findActive: async (workspaceId, agentId, definitionId) =>
-			(await call("findActive", { workspaceId, agentId, definitionId }))
+			(await done("findActive", { workspaceId, agentId, definitionId }))
 				.binding ?? undefined,
 		portsUpsert: (terminalId, workspaceId, pid) =>
 			done("portsUpsert", { terminalId, workspaceId, pid }),

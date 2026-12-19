@@ -2779,3 +2779,12 @@ Tests: the API without a daemon (an agent's event and `findActive`, a chat's cop
 send to an agent another launch replaced, `markDisposed`, `list`, a failed `create`, refused
 input, an unknown action); the front door's auth and status codes; the client's paths, secret and
 failures.
+
+One review round ([PR #405](https://github.com/viko-nexus/organon/pull/405)) found one red and
+four yellow points. Fixed: `list` left out exited sessions unless asked, where
+`listTerminalSessions` includes them unless told not to; `sendAgent` had no check that the agent
+belongs to the caller's workspace (`SESSION_WRONG_WORKSPACE`, as `sendAgentMessage` answers); the
+client read a failed `findActive` as no agent instead of throwing. Checked, no change: `dispose`
+ends the agent's binding itself (`Terminals::dispose` stamps it ended before the kill). Kept: a
+partial `expectedAgent` reads with defaults (an absent `endedAt` counts as live), as
+host-service's own caller always sends a whole binding.

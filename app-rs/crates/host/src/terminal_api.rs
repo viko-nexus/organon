@@ -44,8 +44,13 @@ struct Workspace {
 #[serde(rename_all = "camelCase")]
 struct List {
     workspace_id: Option<String>,
-    #[serde(default)]
+    /// `listTerminalSessions` lists exited sessions unless told not to.
+    #[serde(default = "yes")]
     include_exited: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Deserialize)]
@@ -298,6 +303,12 @@ async fn send_agent(layer: &TerminalLayer, send: SendAgent) -> Result<(), Termin
     else {
         return Err(not_active("No agent is running in this terminal"));
     };
+    if binding.workspace_id != send.workspace_id {
+        return Err(TerminalError {
+            kind: ErrorKind::SessionWrongWorkspace,
+            ..not_active("Agent does not belong to this workspace")
+        });
+    }
     if !matches_agent_binding(current().as_ref(), &binding) {
         return Err(not_active("No agent is running in this terminal"));
     }
