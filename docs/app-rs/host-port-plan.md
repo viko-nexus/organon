@@ -2598,3 +2598,43 @@ than 1024 behind loses some (documented; the 6-4d-4 consumer resends a snapshot)
 difference was added: `ports.kill` refuses when the listener's tree holds another terminal's
 shell, which host-service would end with it.
 
+### 6-4d-3b results
+
+Done on 2026-12-19, not switched on. This part is in `app-rs/crates/host/src/terminal_agents/`:
+
+- `persistence.rs`: every query of host-service's `terminal-agents/persistence.ts` on
+  `terminal_agent_bindings`: the end rules (a death gasp within 30 s of a detach, a kill of a
+  resumable row), the resume candidate and its claim and unclaim, the transcript path that stays
+  with its session, the resumed and move-stopped chains, the seed, the live reads joined on
+  `terminal_sessions`, the sweep of defunct rows, and the agent config that can resume a row
+  (by id, else the first by preset that is not a custom provider).
+- `mod.rs`: `Store`, the `TerminalAgentStore`: the live bindings, the chats' bindings in their
+  order, the subagent roster (at most 64 per terminal, stale ones pruned on read, only a
+  `.jsonl` under home kept as a transcript path), the Generic and Claude subagent harnesses, and
+  a broadcast of the workspace on every change.
+- `sweep.rs`: the daemon-loss sweep, which marks a binding ended only when no daemon owns its
+  terminal and its session did not change while it waited.
+- `queries.rs`: `list`, `listByWorkspace`, `findActive`, `get`, `resumeCandidate`,
+  `resumedSuccessor`, `seedResumeCandidate` and `clearWorkspaceStatuses`, with their workspace
+  checks. They are joined to the procedures at 6-4d-4.
+
+Moved: `resume`, `getOrCreate`, `accountRestartCandidates` and `restartAccountSessions` start an
+agent, so they wait for `agents.create` in 6-4e. The transcripts, the session readers, the Codex
+subagent rules and `notifications.hook` are 6-4d-3c.
+
+Found on the way: SQLite's `update ... returning` takes the bare column names, not the table
+alias that the `select` queries use.
+
+Tests: 12 in `terminal_agents`, on a migrated temporary database. They cover the end rules,
+the claim race and the successor chain, the resume config with a custom provider skipped, the
+seed and its refusals, the live reads and the sweep, the resume state across `Attached`, session
+changes, agent swaps and stragglers, the transcript path, the chats' order behind the terminal
+rows, the subagent roster with the parent session check and the trusted paths, and the
+daemon-loss sweep with a session that changes while it waits.
+
+One review round ([PR #401](https://github.com/viko-nexus/organon/pull/401)) found four
+differences from host-service's single loop, all fixed: `record_event`, `end_binding` and
+`clear_workspace_statuses` released the store's lock before they wrote the row, so a concurrent
+event could write out of order or stamp a live row ended (the lock is now held across the write,
+always taken before the database's); and a parent with an empty session id dropped every child
+hook, where host-service skips the session check.

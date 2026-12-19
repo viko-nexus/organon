@@ -37,8 +37,6 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 const FOLLOW_UP_ENTER_DELAY: Duration = Duration::from_millis(500);
-/// A binding detached this soon before its terminal died was the agent's goodbye.
-const DEATH_GASP_DETACH_WINDOW_MS: i64 = 30_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -322,44 +320,14 @@ pub(crate) fn rows(conn: &Connection) -> rusqlite::Result<HashMap<String, Row>> 
         .collect()
 }
 
-/// `markTerminalAgentBindingEnded`. An ended row keeps its time; only a detach just before the
-/// terminal died, or a dispose of a resumable one, rewrites its reason.
+/// `markTerminalAgentBindingEnded`.
 pub(crate) fn mark_agent_ended(
     conn: &Connection,
     terminal: &str,
     reason: &str,
     ended_at: i64,
 ) -> rusqlite::Result<()> {
-    let found: Option<(Option<i64>, Option<String>)> = conn
-        .query_row(
-            "select ended_at, end_reason from terminal_agent_bindings where terminal_id = ?1",
-            [terminal],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )
-        .optional()?;
-    match found {
-        None => Ok(()),
-        Some((None, _)) => conn
-            .execute(
-                "update terminal_agent_bindings set ended_at = ?2, end_reason = ?3 where terminal_id = ?1",
-                params![terminal, ended_at, reason],
-            )
-            .map(|_| ()),
-        Some((Some(ended), previous)) => {
-            let previous = previous.as_deref();
-            let death_gasp = reason == "terminal-exited"
-                && previous == Some("detached")
-                && ended_at - ended <= DEATH_GASP_DETACH_WINDOW_MS;
-            let dispose_of_resumable = reason == "disposed" && previous == Some("terminal-exited");
-            if death_gasp || dispose_of_resumable {
-                conn.execute(
-                    "update terminal_agent_bindings set end_reason = ?2 where terminal_id = ?1",
-                    params![terminal, reason],
-                )?;
-            }
-            Ok(())
-        }
-    }
+    crate::terminal_agents::persistence::mark_ended(conn, terminal, reason, ended_at).map(|_| ())
 }
 
 /// `getPathState`: stat refused or a directory that cannot be opened is inaccessible.
