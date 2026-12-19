@@ -83,8 +83,9 @@ async fn create(State(terminals): State<Arc<Terminals>>, Json(body): Json<Value>
 
 async fn dispose(
     State(terminals): State<Arc<Terminals>>,
-    Path(terminal): Path<String>,
+    Path(params): Path<HashMap<String, String>>,
 ) -> Response {
+    let terminal = terminal_id(params);
     if terminals.session(&terminal).is_none() {
         return (
             StatusCode::NOT_FOUND,
@@ -110,11 +111,17 @@ async fn resources(State(terminals): State<Arc<Terminals>>) -> Json<Value> {
 
 async fn attach(
     State(terminals): State<Arc<Terminals>>,
-    Path(terminal): Path<String>,
+    Path(params): Path<HashMap<String, String>>,
     Query(query): Query<HashMap<String, String>>,
     upgrade: WebSocketUpgrade,
 ) -> Response {
+    let terminal = terminal_id(params);
     upgrade.on_upgrade(move |socket| serve(socket, terminals, terminal, query))
+}
+
+/// Under the front door's `/terminal/{*rest}` the outer capture is also in the path parameters.
+fn terminal_id(mut params: HashMap<String, String>) -> String {
+    params.remove("terminal_id").unwrap_or_default()
 }
 
 /// Why an attach failed. `session-gone`: dropped for good, so the renderer drops its scrollback;

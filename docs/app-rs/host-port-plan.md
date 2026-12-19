@@ -2845,3 +2845,34 @@ caller passes a size to `createTerminal`. Kept: the store's terminal copy change
 bridge's copy arrives, not at the write; subagent events and `clearWorkspaceStatuses` here are
 host-service's own hook and procedure, which only run when the Rust host hands a call back; the
 Rust reaper sweeps every row, including those made before the flag.
+
+### 6-4d-4c results
+
+The desktop switch, 2026-12-19 ([PR #407](https://github.com/viko-nexus/organon/pull/407)).
+With the front door, the coordinator gives host-service `ORGANON_NEXT_TERMINALS=1` and
+`ORGANON_PTY_DAEMON_SCRIPT_PATH` (`pty-daemon.js` next to `host-service.js`). The front door gets
+them through the same environment. `next-terminals-off` in the app home, or a front door that
+failed to start, keeps terminals on host-service.
+
+E2E on the dev app (debug Rust host through `ORGANON_DEV_FRONT_DOOR`, a scratch folder project,
+the tRPC and WebSocket calls the renderer makes, `ORGANON_PTY_DAEMON_ADOPT_IN_DEV=1` so a
+restart adopts the daemon as production does):
+
+- The Rust host spawns the pty daemon; both processes have the flag. `terminal.launchSession`
+  with a heartbeat loop, `terminal.createSession`, `terminal.send` and `terminal.list` work;
+  `ports.getAll` shows a port opened in a terminal.
+- Host-service killed with SIGKILL: the coordinator restarts both, the new Rust host adopts the
+  same daemon, the heartbeat keeps going, and `send` reaches the old shell.
+- Off file, then a restart: host-service owns terminals again and adopts the daemon the Rust host
+  started; a new terminal opens there. Off file removed, then a restart: the Rust host adopts
+  terminals from both modes, and `terminal.killSession` disposes one.
+- **Bug found and fixed:** a WebSocket attach (`/terminal/{id}`), which every terminal pane
+  uses, answered 500 through the front door: axum gave the layer's handlers the front door's
+  `{*rest}` capture as well, so `Path<String>` failed. The same hit `DELETE
+  /terminal/sessions/{id}`. The handlers now read `terminal_id` from all path parameters; a
+  front door test covers both. After the fix, an attach typed into a shell and read its output.
+
+Not checked: the renderer UI itself (xterm in a pane), agent hooks with a real agent (would
+spend quota), teardown `run` (covered by the real-daemon test only), and a full app quit
+followed by a new version (the install gate requires no open Organon terminal).
+

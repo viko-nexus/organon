@@ -8095,4 +8095,19 @@ async fn the_terminal_layer_answers_terminal_routes_and_procedures() {
         .await
         .unwrap();
     assert_eq!(bad.status(), 400);
+
+    // A route with its own path parameter, under the front door's wildcard.
+    let gone = client
+        .delete(format!("{sessions}/missing"))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(gone.status(), 404);
+    let attach = client
+        .get(format!("http://{addr}/terminal/missing?token=s3cret"))
+        .send()
+        .await
+        .unwrap();
+    assert_ne!(attach.status(), 500, "{}", attach.text().await.unwrap());
 }
