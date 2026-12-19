@@ -2872,6 +2872,11 @@ restart adopts the daemon as production does):
   /terminal/sessions/{id}`. The handlers now read `terminal_id` from all path parameters; a
   front door test covers both. After the fix, an attach typed into a shell and read its output.
 
+Review (one round): kept the daemon script always next to `host-service.js`, no longer an
+inherited `ORGANON_PTY_DAEMON_SCRIPT_PATH`, so a stale shell export cannot reach the Rust layer.
+Answered with evidence: after an early front door failure, host-service alone adopts the daemon
+the Rust host started (same namespace; the off-file step above saw the same daemon pid adopted).
+
 Not checked: the renderer UI itself (xterm in a pane), agent hooks with a real agent (would
 spend quota), teardown `run` (covered by the real-daemon test only), and a full app quit
 followed by a new version (the install gate requires no open Organon terminal).

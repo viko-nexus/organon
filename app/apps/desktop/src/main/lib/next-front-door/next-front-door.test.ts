@@ -70,7 +70,6 @@ describe("nextTerminalsEnv", () => {
 		homeDir: "/home/.organon",
 		hostScript: "/app.asar/dist/main/host-service.js",
 		exists: () => false,
-		hostEnv: {},
 	};
 
 	it("hands the terminals to the front door, with the daemon next to host-service", () => {
@@ -78,13 +77,6 @@ describe("nextTerminalsEnv", () => {
 			ORGANON_NEXT_TERMINALS: "1",
 			ORGANON_PTY_DAEMON_SCRIPT_PATH: "/app.asar/dist/main/pty-daemon.js",
 		});
-		expect(
-			nextTerminalsEnv({
-				...base,
-				frontDoor: true,
-				hostEnv: { ORGANON_PTY_DAEMON_SCRIPT_PATH: "/dev/pty-daemon.js" },
-			}).ORGANON_PTY_DAEMON_SCRIPT_PATH,
-		).toBe("/dev/pty-daemon.js");
 	});
 
 	it("keeps them on host-service without the front door or with the off file", () => {

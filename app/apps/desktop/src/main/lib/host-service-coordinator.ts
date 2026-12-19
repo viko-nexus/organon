@@ -1000,7 +1000,6 @@ export class HostServiceCoordinator extends EventEmitter {
 				homeDir: ORGANON_HOME_DIR,
 				hostScript: this.scriptPath,
 				exists: fs.existsSync,
-				hostEnv: childEnv,
 			}),
 		);
 		if (!isStartAllowed()) {

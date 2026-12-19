@@ -20,22 +20,21 @@ export function nextTerminalsEnv({
 	homeDir,
 	hostScript,
 	exists,
-	hostEnv,
 }: {
 	frontDoor: boolean;
 	homeDir: string;
 	hostScript: string;
 	exists: (file: string) => boolean;
-	hostEnv: Record<string, string>;
 }): Record<string, string> {
 	if (!frontDoor || exists(path.join(homeDir, NEXT_TERMINALS_OFF_FILE))) {
 		return {};
 	}
 	return {
 		ORGANON_NEXT_TERMINALS: "1",
-		ORGANON_PTY_DAEMON_SCRIPT_PATH:
-			hostEnv.ORGANON_PTY_DAEMON_SCRIPT_PATH ||
-			path.join(path.dirname(hostScript), "pty-daemon.js"),
+		ORGANON_PTY_DAEMON_SCRIPT_PATH: path.join(
+			path.dirname(hostScript),
+			"pty-daemon.js",
+		),
 	};
 }
 
