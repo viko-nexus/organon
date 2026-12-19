@@ -25,6 +25,8 @@ use crate::terminal_agents::{Store, sweep};
 
 /// The messages to the original's bridge, sent one batch after another in the order they were
 /// queued: a binding's copy must arrive before the lifecycle event that readers act on.
+const LIFECYCLE_TIMEOUT: Duration = Duration::from_secs(10);
+
 #[derive(Clone)]
 pub struct Notifier {
     queue: Option<tokio::sync::mpsc::UnboundedSender<Vec<Message>>>,
@@ -37,7 +39,17 @@ impl Notifier {
             let (queue, mut batches) = tokio::sync::mpsc::unbounded_channel::<Vec<Message>>();
             tokio::spawn(async move {
                 while let Some(batch) = batches.recv().await {
-                    if let Err(error) = bridge.publish(&batch).await {
+                    // A lifecycle event goes once: a second try after a slow answer would
+                    // chime and touch the workspace twice.
+                    let once = batch
+                        .iter()
+                        .any(|m| matches!(m, Message::AgentLifecycle { .. }));
+                    let sent = if once {
+                        bridge.publish_once(&batch, LIFECYCLE_TIMEOUT).await
+                    } else {
+                        bridge.publish(&batch).await
+                    };
+                    if let Err(error) = sent {
                         eprintln!("[terminal-layer] the bridge did not take an event: {error:#}");
                     }
                 }
@@ -437,8 +449,18 @@ impl TerminalLayer {
                             notifier.send(vec![copy]);
                         }
                     }
-                    // shortcut: a workspace whose change was missed is copied at its next one.
-                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
+                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
+                        let store = notifier.store.clone();
+                        let all = tokio::task::spawn_blocking(move || store.binding_workspaces());
+                        let Ok(Ok(workspaces)) = all.await else {
+                            continue;
+                        };
+                        for workspace in workspaces {
+                            if let Some(copy) = notifier.bindings(&workspace) {
+                                notifier.send(vec![copy]);
+                            }
+                        }
+                    }
                     Err(tokio::sync::broadcast::error::RecvError::Closed) => return,
                 }
             }

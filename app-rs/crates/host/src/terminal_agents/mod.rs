@@ -841,6 +841,16 @@ impl Store {
             .collect())
     }
 
+    /// Every workspace that has or had a terminal agent: what the original's copy may hold.
+    pub fn binding_workspaces(&self) -> anyhow::Result<Vec<String>> {
+        self.db(|c| {
+            let mut statement =
+                c.prepare("select distinct workspace_id from terminal_agent_bindings")?;
+            let rows = statement.query_map([], |row| row.get(0))?;
+            rows.collect()
+        })
+    }
+
     /// `list`.
     pub fn list(&self) -> anyhow::Result<Vec<Binding>> {
         let rows = self.db(persistence::list_live)?;

@@ -2747,3 +2747,13 @@ Tests: a hook on a layer with no daemon reaches a fake bridge, the copy before t
 real-daemon test still passes with no daemon left behind. host-service: the copy replaces the
 workspace's agents and wakes `change`, the four other kinds broadcast what the original's own
 terminals do, and `/front-door/session-account` needs the secret and answers in tRPC's shape.
+
+One review round ([PR #404](https://github.com/viko-nexus/organon/pull/404)) found five yellow
+points. Fixed: a batch with `agentLifecycle` was retried after a slow answer or a 5xx, so the
+chime and the workspace activity could run twice; it now goes once (10 s). A lagged change
+stream dropped copies; on a lag every workspace in `terminal_agent_bindings` is copied again.
+Kept: host-service builds its store from the database when it starts (`load`, the same rows
+Rust's `persistence::load` reads), so a restarted host-service needs no copy from Rust; a hook
+sends the copy twice (with the lifecycle, for the order, and from the change stream), one indexed
+read each; the account capture keeps its 10 s bound, so a stuck host-service cannot hold a hook
+(host-service's own path has none; the capture reads local profile files).
