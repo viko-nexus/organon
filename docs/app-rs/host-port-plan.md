@@ -3026,3 +3026,43 @@ front door as the CLI calls it, with a test agent config (preset `claude`, comma
   `--resume old-session`, bound at once (`Attached`, `agentSessionId` `old-session`).
 - `surface: "chat"` went to the original, which started a chat; it stopped at "Authentication
   required" (the test home had no login).
+
+### 6-4e-2c results
+
+`terminalAgents.resume`, `getOrCreate`, `accountRestartCandidates` and `restartAccountSessions`
+in Rust, 2026-12-19, not switched on. `procedures/agents/resume.rs` answers them only with
+`ORGANON_NEXT_AGENT_RESUME=1` and the terminal layer running.
+
+- `resume`: the candidate is claimed once (the same atomic `end_reason` flip), its agent config
+  must have resume args, and a session still at `Attached` whose harness store has no
+  conversation launches fresh. The launch is `agents.run`'s own Rust path with an empty prompt.
+  After it: `resumed_into` is stamped, the dead terminal is disposed, its binding marked
+  disposed, and a `resumed` `terminal:lifecycle` event goes through the bridge so every pane
+  follows. A failed launch gives the claim back. Concurrent callers for one terminal share one
+  run, which goes on when they leave, as the original's promise does.
+- What the launch leaves to the original (a session workspace, a launch only it can build)
+  gives the claim back first and goes to the original, which claims it again.
+- `accountRestartCandidates`: live, non-chat bindings with a session id whose config is the
+  provider's and can resume.
+- `restartAccountSessions`: each candidate is ended crash-style, killed, and resumed as above.
+  When any candidate runs in a session workspace, the whole call is the original's, before
+  anything is killed. Kept as a shortcut: a launch only the original can build (an unreadable
+  account pointer or instructions) is left for the next pane that asks, as the original leaves
+  a failed one.
+- `getOrCreate`: the live binding, or a new terminal running the trimmed `initialCommand` and a
+  wait of ten seconds for the agent's first hook (`TIMEOUT` with the original's text, and the
+  terminal disposed). Concurrent callers for one agent share one launch.
+- The bridge takes the `resumed` lifecycle event (`front-door-bridge.ts`), so it must ship with
+  or before the switch.
+
+Review (one round): the session-workspace check before a restart kills anything (it was after,
+so a session workspace's agent with no pane stayed dead), and a coalesced run now takes its own
+entry out of the map when it ends, not a waiting caller. Noted, not changed: Rust and the
+original coalesce apart, so in the moment Rust holds a claim it gives back, the original's
+caller gets `resumed: false`; the claim is atomic, so no session is lost or launched twice.
+
+Tests: a front door test, off by default; with the flag, an unknown terminal and a config
+without resume args (`resumed: false`, claim given back), a session workspace to the original
+with its claim given back, a failed relaunch that leaves the session resumable, the restart
+candidates, `getOrCreate` with a live binding and with a new terminal, a restart whose relaunch
+fails, and input zod would refuse. A bridge test for the `resumed` event.

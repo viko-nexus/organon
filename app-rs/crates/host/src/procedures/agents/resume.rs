@@ -11,6 +11,7 @@ use std::time::Duration;
 
 use futures_util::FutureExt;
 use futures_util::future::{BoxFuture, Shared};
+use rusqlite::OptionalExtension;
 use serde_json::{Map, Value, json};
 
 use super::super::terminals::{agent_input_ok, internal, string, terminal_error, value};
@@ -56,10 +57,11 @@ impl Outcome {
     }
 }
 
-type Inflight = LazyLock<Mutex<HashMap<String, Shared<BoxFuture<'static, Outcome>>>>>;
+/// A run and its number, so only the run itself takes its entry out.
+type Inflight = LazyLock<Mutex<HashMap<String, (u64, Shared<BoxFuture<'static, Outcome>>)>>>;
 
 /// `resumeInflight` and `inflight`: callers for one key share one run, which goes on when
-/// they all leave, as the original's promise does.
+/// they all leave, as the original's promise does, and leaves the map when it ends.
 static RESUMING: Inflight = LazyLock::new(Mutex::default);
 static CREATING: Inflight = LazyLock::new(Mutex::default);
 
@@ -69,28 +71,34 @@ async fn coalesced(
     path: &str,
     run: impl Future<Output = Outcome> + Send + 'static,
 ) -> Outcome {
+    static RUNS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let shared = {
-        let mut map = map.lock().unwrap_or_else(|e| e.into_inner());
-        match map.get(&key) {
-            Some(shared) => shared.clone(),
+        let mut entries = map.lock().unwrap_or_else(|e| e.into_inner());
+        match entries.get(&key) {
+            Some((_, shared)) => shared.clone(),
             None => {
-                let task = tokio::spawn(run);
+                let number = RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let owned = key.clone();
+                // The entry goes in before this lock is let go, so the run finds it to take out.
+                let task = tokio::spawn(async move {
+                    let outcome = run.await;
+                    let mut entries = map.lock().unwrap_or_else(|e| e.into_inner());
+                    if entries.get(&owned).is_some_and(|(n, _)| *n == number) {
+                        entries.remove(&owned);
+                    }
+                    outcome
+                });
                 let path = path.to_owned();
                 let shared =
                     async move { task.await.unwrap_or_else(|e| Outcome::internal(e, &path)) }
                         .boxed()
                         .shared();
-                map.insert(key.clone(), shared.clone());
+                entries.insert(key, (number, shared.clone()));
                 shared
             }
         }
     };
-    let outcome = shared.clone().await;
-    let mut map = map.lock().unwrap_or_else(|e| e.into_inner());
-    if map.get(&key).is_some_and(|s| s.ptr_eq(&shared)) {
-        map.remove(&key);
-    }
-    outcome
+    shared.await
 }
 
 /// The store's database work, off the async threads.
@@ -301,8 +309,30 @@ fn candidates(store: &Store, provider: &str) -> anyhow::Result<Vec<(Binding, Str
 /// `restartAccountSessions`: every live `provider` agent killed and resumed onto the current
 /// default account, here on the host.
 async fn restart(ctx: Ctx, layer: Arc<TerminalLayer>, provider: String, path: &str) -> Outcome {
-    let found = match blocking(&layer.store, path, move |s| candidates(s, &provider)).await {
-        Ok(found) => found,
+    let found = blocking(&layer.store, path, move |s| {
+        let found = candidates(s, &provider)?;
+        // A session workspace's agent only the original can relaunch: the whole call is its,
+        // before anything is killed, or that agent stays dead with no pane to ask for it.
+        let mut session_workspace = false;
+        for (binding, _) in &found {
+            session_workspace |= s
+                .db(|c| {
+                    c.query_row(
+                        "select project_id is null from workspaces
+                      where id = ?1 and archived_at is null",
+                        [&binding.workspace_id],
+                        |r| r.get::<_, bool>(0),
+                    )
+                    .optional()
+                })?
+                .unwrap_or(false);
+        }
+        Ok((!session_workspace).then_some(found))
+    })
+    .await;
+    let found = match found {
+        Ok(Some(found)) => found,
+        Ok(None) => return Outcome::Original,
         Err(outcome) => return outcome,
     };
     let mut restarted = Vec::new();
@@ -324,9 +354,9 @@ async fn restart(ctx: Ctx, layer: Arc<TerminalLayer>, provider: String, path: &s
         {
             continue;
         }
-        // shortcut: a resume the original must run (a session workspace) is left to the next
-        // pane that asks for it, as the original leaves a failed one; restarting it here needs
-        // a call to the original.
+        // shortcut: a launch only the original can build (an unreadable account pointer or
+        // instructions) is left to the next pane that asks for it, as the original leaves a
+        // failed one; restarting it here needs a call to the original.
         let outcome = resume(
             ctx.clone(),
             layer.clone(),

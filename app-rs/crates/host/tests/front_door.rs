@@ -8694,6 +8694,37 @@ async fn terminal_agent_resume_and_restarts_when_switched_on() {
         "the create reached the terminal layer"
     );
 
+    // An agent in a session workspace: the whole restart is the original's, nothing killed.
+    let sql = |statement: &str| {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute_batch("pragma foreign_keys = off").unwrap();
+        conn.execute(statement, [SESSION]).unwrap();
+    };
+    sql(
+        "insert into terminal_agent_bindings (terminal_id, workspace_id, agent_id,
+           agent_session_id, started_at, last_event_at, last_event_type)
+         values ('t-live-session', ?1, 'codex', 's6', 1, 2, 'Stop')",
+    );
+    sql(
+        "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
+         values ('t-live-session', ?1, 'active', 1)",
+    );
+    let restart = input(json!({ "provider": "codex" }));
+    assert!(original(
+        &batch(
+            &addr,
+            "terminalAgents.restartAccountSessions",
+            restart.clone()
+        )
+        .await,
+        "terminalAgents.restartAccountSessions"
+    ));
+    assert_eq!(reason("t-live"), None);
+    sql(
+        "update terminal_agent_bindings set ended_at = 3, end_reason = 'disposed'
+          where workspace_id = ?1 and terminal_id = 't-live-session'",
+    );
+
     // The relaunch fails here, so nothing restarts and the session is left resumable.
     let restarted = batch(
         &addr,
