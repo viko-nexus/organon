@@ -2194,3 +2194,18 @@ Fill first empties one account before the next, Spread keeps them level.
   move them between two.
 
 Evidence: the owner in chat on 2026-12-17 ("lanjut langkah 12 kumpulan akun + PR") and [#383](https://github.com/viko-nexus/organon/pull/383).
+
+## D-111 · 2026-12-19 · The Rust terminal mirror uses `vt100` first
+
+The Rust host needs its own terminal emulator for the screen mirror that host-service keeps with
+`@xterm/headless` (phase 13, step 6-4d-2b-2). It uses the [`vt100`](https://crates.io/crates/vt100)
+crate (MIT), which is small and has the screen, scrollback, cursor and cell APIs the mirror needs.
+
+- **What it gives up:** it does not reflow wrapped lines on resize, so a screen snapshot after a
+  width change differs from xterm's. Transcripts are not affected.
+- **The fallback** is `alacritty_terminal` (Apache-2.0), which reflows but is larger. It is taken
+  if 6-4d-4's E2E shows a difference that matters.
+- **It is checked against xterm** with a recording of host-service's own tracker; see the
+  [6-4d-2b-2 results](../app-rs/host-port-plan.md#6-4d-2b-2-results).
+
+Evidence: the owner in chat on 2026-12-19 ("ya, pakai vt100 dulu, lanjut 6-4d-2b-2 + PR").

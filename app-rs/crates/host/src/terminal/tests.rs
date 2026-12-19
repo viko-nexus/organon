@@ -954,6 +954,14 @@ async fn the_real_daemon_serves_attaches_survives_a_host_restart_and_is_reaped()
     read_until(&mut ws, |_, t| t.contains("via-2")).await;
     drop(ws);
 
+    // The mirror saw it: the snapshot shows the screen, the transcript replays the stream.
+    let snapshot = first.snapshot("t1", "w1", None).await.unwrap();
+    assert!(snapshot.text.contains("via-2"), "{snapshot:?}");
+    let transcript = first.transcript("t1", "w1", Some(2000)).await.unwrap();
+    assert_eq!(transcript.source, "stream");
+    assert!(transcript.text.contains("via-2"), "{transcript:?}");
+    assert!(transcript.stream_bytes > 0);
+
     // Initial commands: /bin/sh prints no marker, so each is typed once the shell is quiet and
     // its echo checked; a long one is sourced from a staged file that removes itself.
     let staging = tempfile::tempdir().unwrap();
@@ -1012,6 +1020,8 @@ async fn the_real_daemon_serves_attaches_survives_a_host_restart_and_is_reaped()
     )
     .await;
     read_until(&mut back, |_, t| t.contains("again-5")).await;
+    let adopted = second.snapshot("t1", "w1", Some(3)).await.unwrap();
+    assert!(adopted.text.contains("again-5"), "{adopted:?}");
     let resources = second.resource_sessions().await;
     assert_eq!(resources.len(), 2);
 
