@@ -2937,3 +2937,10 @@ title `◑ Build log` shown as `Build log`, `open` of a worktree file and a refu
 `panes` call for the original). A `close` that ends its terminal went to host-service, which
 killed it. Not exercised: a chat `newTab` (the original's), an agent's state in a pane.
 
+Installed 2026-12-19 20:34 (PR 412 build, merge `5d2d70b4`) and verified by the installer:
+signature, bundle hashes, local API, chat read, `ORGANON_NEXT_TERMINALS=1` and
+`ORGANON_NEXT_PANES=1` on host-service, and the pty daemon a child of `organon-next-host`. The
+first try stopped before replacing the app ("App or daemon restarted"): the installer stopped the
+idle daemon while the quitting app's Rust host still ran, and its supervisor started a new one.
+The installer now waits for host-service and the Rust host to end before it stops the daemon.
+
