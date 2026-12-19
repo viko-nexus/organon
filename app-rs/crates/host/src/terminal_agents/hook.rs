@@ -130,7 +130,7 @@ pub trait Effects: Sync {
     fn lifecycle(&self, _event: Lifecycle) {}
 }
 
-/// No effects, until 6-4d-4.
+/// No effects, until 6-4d-4b brings the bus and the account capture.
 pub struct NoEffects;
 impl Effects for NoEffects {}
 
@@ -273,8 +273,8 @@ pub async fn hook(
     let preview = input
         .preview
         .as_deref()
-        .map(|p| p.chars().take(4000).collect::<String>());
-    let preview = trimmed(preview.as_deref());
+        .map(|p| crate::js::slice_utf16(p, 4000));
+    let preview = trimmed(preview);
 
     let prior = store.get(&terminal)?;
     let agent_id = agent.as_ref().map(|a| a.agent_id.as_str());

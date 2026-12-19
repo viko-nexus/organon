@@ -154,6 +154,26 @@ pub fn is_space(c: char) -> bool {
 }
 
 /// `String#trim`.
+/// `value.slice(0, units)`: at most `units` UTF-16 units. shortcut: a pair the cut would split
+/// is dropped whole, where JavaScript keeps its lone high half.
+pub fn slice_utf16(value: &str, units: usize) -> &str {
+    let mut used = 0;
+    for (i, c) in value.char_indices() {
+        used += c.len_utf16();
+        if used > units {
+            return &value[..i];
+        }
+    }
+    value
+}
+
+#[test]
+fn slice_utf16_counts_as_javascript_does() {
+    assert_eq!(slice_utf16("ab😀c", 3), "ab");
+    assert_eq!(slice_utf16("ab😀c", 4), "ab😀");
+    assert_eq!(slice_utf16("abc", 9), "abc");
+}
+
 pub fn trim(value: &str) -> &str {
     value.trim_matches(is_space)
 }

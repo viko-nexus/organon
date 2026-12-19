@@ -2715,3 +2715,9 @@ as disposed. Three runs, no daemon left behind (the reaper stops before the daem
 pass starts another). The front door: `/terminal/*` and `terminal.list` with the layer, the
 bearer and `token` checks, and `/terminal/*` to the original without it. Unit tests for the
 prompt cleaning, the colours, the agent ids and the binding match.
+
+One review round ([PR #403](https://github.com/viko-nexus/organon/pull/403)) found two points.
+Fixed: the hook's `preview` was cut at 4,000 code points where host-service's `slice` cuts at
+4,000 UTF-16 units, so text with emoji kept up to twice as much (`js::slice_utf16`). Kept as
+planned: the hook still runs with no effects (no chime, status, notification or account
+capture). They are 6-4d-4b, and the flag stays off until 6-4d-4c, so the app sees no change.
