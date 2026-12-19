@@ -917,10 +917,7 @@ impl Terminals {
             tokio::spawn(async move {
                 tokio::time::sleep(wait).await;
                 if let Some(session) = waiting.upgrade() {
-                    let held = session.shell.time_out();
-                    if !held.is_empty() {
-                        session.output(&held);
-                    }
+                    session.shell.time_out_with(|held| session.output(held));
                 }
             });
         }
@@ -944,17 +941,13 @@ impl Terminals {
         let reader = tokio::spawn(async move {
             while let Some(event) = subscription.events.recv().await {
                 match event {
-                    Event::Output(chunk) => {
-                        // The ready marker is taken out before anyone sees the output.
-                        let bytes = reading.shell.filter(&chunk);
-                        if bytes.is_empty() {
-                            continue;
-                        }
+                    // The ready marker is taken out before anyone sees the output.
+                    Event::Output(chunk) => reading.shell.pass(&chunk, |bytes| {
                         if let Some(me) = weak.upgrade() {
-                            me.hooks.output(&reading.terminal_id, &bytes);
+                            me.hooks.output(&reading.terminal_id, bytes);
                         }
-                        reading.output(&bytes);
-                    }
+                        reading.output(bytes);
+                    }),
                     Event::ReplayComplete(modes) => reading.restore_modes(&modes),
                     Event::Exit { code, signal } => {
                         if let Some(me) = weak.upgrade() {

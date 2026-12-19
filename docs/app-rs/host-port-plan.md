@@ -2498,3 +2498,10 @@ starts two `/bin/sh` terminals with initial commands, one staged, sees both run 
 file gone; it passed three runs in a row with no daemon left behind. Not tested: a real zsh,
 bash or fish with Organon's wrapper files (the marker path runs against the fake pty only), and
 `HostLaunch` itself, which reads the owner's login shell; 6-4d-4's E2E covers both.
+
+One review round ([PR #398](https://github.com/viko-nexus/organon/pull/398)) found and fixed three
+places where this host's threads differ from host-service's one: a timeout's held bytes could
+come out after newer output (both now go out under the readiness lock), an echo could pass
+before its listener was set (it is now set before the write), and the sweep of stale launch
+files was never called (it now runs before the first staging). Also fixed: a command starting
+with a non-ASCII character was never read as a heredoc prompt launch.

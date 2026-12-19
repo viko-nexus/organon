@@ -342,10 +342,8 @@ pub fn parse_heredoc_prompt(text: &str) -> Option<HeredocPrompt> {
     const ARGV_OPEN: &str = " \"$(cat <<'";
     const STDIN_OPEN: &str = " <<'";
     for (stdin, open) in [(false, ARGV_OPEN), (true, STDIN_OPEN)] {
-        let mut from = 1;
-        while let Some(found) = text.get(from..).and_then(|t| t.find(open)) {
-            let at = from + found;
-            from = at + 1;
+        // The command is never empty; the first opening that parses wins, as the lazy lead does.
+        for (at, _) in text.match_indices(open).filter(|(at, _)| *at > 0) {
             let after = &text[at + open.len()..];
             let Some(delimiter) = delimiter_at(after) else {
                 continue;
@@ -515,6 +513,12 @@ mod tests {
                 recorded["fish"].as_str().unwrap()
             );
         }
+        let multibyte =
+            parse_heredoc_prompt("é <<'ORGANON_PROMPT_1'\nü\nORGANON_PROMPT_1").unwrap();
+        assert_eq!(
+            (multibyte.command.as_str(), multibyte.prompt.as_str()),
+            ("é", "ü")
+        );
         for text in scenario["notPrompts"].as_array().unwrap() {
             assert_eq!(parse_heredoc_prompt(text.as_str().unwrap()), None, "{text}");
         }

@@ -255,6 +255,14 @@ impl Ready {
 
     /// The chunk as the session delivers it: without the marker while pending.
     pub fn filter(&self, chunk: &[u8]) -> Vec<u8> {
+        let mut out = Vec::new();
+        self.pass(chunk, |bytes| out.extend_from_slice(bytes));
+        out
+    }
+
+    /// [`Ready::filter`], delivering under this lock so a timeout's held bytes and the stream
+    /// keep their order (host-service delivers both on its one thread).
+    pub fn pass(&self, chunk: &[u8], deliver: impl FnOnce(&[u8])) {
         let mut inner = self.lock();
         let mut bytes = chunk.to_vec();
         if inner.state == State::Pending {
@@ -262,10 +270,8 @@ impl Ready {
             bytes = out;
             if matched {
                 inner.state = State::Ready;
-                drop(inner);
                 self.record("delivered");
                 self.settled.send_replace(true);
-                inner = self.lock();
             }
         } else if inner.state == State::TimedOut
             && !inner.late_recorded
@@ -274,35 +280,39 @@ impl Ready {
             && inner.scan.scan(chunk).1
         {
             inner.late_recorded = true;
-            drop(inner);
             self.record("delivered");
-            inner = self.lock();
         }
         if !bytes.is_empty() {
             inner.seen_output = true;
             if let Some(probe) = &inner.probe {
                 let _ = probe.send(bytes.clone());
             }
+            deliver(&bytes);
         }
-        bytes
     }
 
     /// The marker did not come: the held prefix is released as output. Output without a marker
     /// marks this profile `missing`; no output says nothing (the shell may not have started).
     pub fn time_out(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        self.time_out_with(|held| out.extend_from_slice(held));
+        out
+    }
+
+    pub fn time_out_with(&self, deliver: impl FnOnce(&[u8])) {
         let mut inner = self.lock();
         if inner.state != State::Pending {
-            return Vec::new();
+            return;
         }
         inner.state = State::TimedOut;
         let held = inner.scan.release();
-        let seen = inner.seen_output || !held.is_empty();
-        drop(inner);
-        if seen {
+        if !held.is_empty() {
+            deliver(&held);
+        }
+        if inner.seen_output || !held.is_empty() {
             self.record("missing");
         }
         self.settled.send_replace(true);
-        held
     }
 
     /// The session ended: waiting commands are dropped.
@@ -530,12 +540,12 @@ pub fn unexpected_tail(tail: &str, expected: &str) -> String {
 /// `waitForCommandEcho`: true once the probe echoed intact and the stream then stayed quiet.
 async fn wait_for_echo(
     ready: &Ready,
+    mut rx: mpsc::UnboundedReceiver<Vec<u8>>,
     probe: &str,
     window: Duration,
     quiet: Duration,
     expected: Option<&str>,
 ) -> bool {
-    let mut rx = ready.probe();
     let deadline = tokio::time::Instant::now() + window;
     let mut raw: Vec<u8> = Vec::new();
     let mut quiet_until: Option<tokio::time::Instant> = None;
@@ -591,6 +601,12 @@ pub fn queue_initial_command(session: &Arc<Session>, command: &str, tmp: PathBuf
         return;
     }
     let command = command.trim_end_matches(['\r', '\n']).to_owned();
+    // host-service sweeps when it loads; this host, before its first staging.
+    static SWEPT: std::sync::Once = std::sync::Once::new();
+    let dir = tmp.clone();
+    SWEPT.call_once(|| {
+        tokio::task::spawn_blocking(move || sweep_stale_launch_scripts(&dir));
+    });
     let session = session.clone();
     tokio::spawn(async move {
         session.shell.settled().await;
@@ -645,11 +661,15 @@ async fn type_initial_command(session: &Arc<Session>, command: &str, tmp: &Path)
     if grace && let Some(probe) = echo_probe(&typed) {
         // A grace timeout typed on evidence alone: startup may still read stdin.
         for attempt in 0..=ECHO_MAX_RETYPES {
+            // Listening before the write: the reader runs on another thread and may echo first.
+            let rx = session.shell.probe();
             if defunct() || (attempt > 0 && !write("\x15")) || !write(&typed) {
+                session.shell.end_probe();
                 return drop_staged(&staged);
             }
             if wait_for_echo(
                 &session.shell,
+                rx,
                 &probe,
                 GRACE_ECHO_WINDOW,
                 GRACE_ECHO_QUIET,
@@ -678,13 +698,18 @@ async fn type_initial_command(session: &Arc<Session>, command: &str, tmp: &Path)
         let retypes = if probe.is_some() { ECHO_MAX_RETYPES } else { 0 };
         for attempt in 0..=retypes {
             wait_for_quiet(&session.shell, UNGATED_QUIESCENT, UNGATED_QUIESCENCE_CAP).await;
+            let rx = probe.as_ref().map(|_| session.shell.probe());
             // Ctrl-U after the quiet, or the reader that ate the command eats it too.
             if defunct() || (attempt > 0 && !write("\x15")) || !write(&typed) {
+                session.shell.end_probe();
                 return drop_staged(&staged);
             }
-            let Some(probe) = &probe else { break };
+            let (Some(probe), Some(rx)) = (&probe, rx) else {
+                break;
+            };
             if wait_for_echo(
                 &session.shell,
+                rx,
                 probe,
                 UNGATED_ECHO_WINDOW,
                 ENTER_DELAY,
