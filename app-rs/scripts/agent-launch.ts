@@ -250,6 +250,12 @@ const commandCases: Array<{
 	},
 	{ config: { ...config, command: "", args: [] }, prompt: "", modelArgs: [] },
 	{ config, prompt: "\u001b[0m", modelArgs: [] },
+	...["x$$y", "a$&b", "p$`q", "z$'w", "$1"].map((forkSessionId) => ({
+		config: { ...config, forkArgs: ["--fork", "--session-id={sessionId}{sessionId}"] },
+		prompt: "",
+		modelArgs: [],
+		forkSessionId,
+	})),
 	{ config, prompt: "", modelArgs: [], resumeSessionId: "" },
 ];
 

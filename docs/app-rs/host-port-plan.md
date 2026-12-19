@@ -2955,7 +2955,7 @@ yet; `agents.run` joins it in 6-4e-2b behind its own flag.
   [app-rs/scripts/agent-launch.ts](../../app-rs/scripts/agent-launch.ts) from the TypeScript
   original. The same script writes `agent_launch_vectors.json`: what the original's builders and
   validators return for 323 model and effort choices, every launch mode, 45 commands through
-  shell-quote's `parse`, quoting, and 16 full agent commands. The Rust tests replay them.
+  shell-quote's `parse`, quoting, and 21 full agent commands. The Rust tests replay them.
 - The CLI bundle workflow runs the script with `--check`, so a catalog change in `app/` that
   skips the script fails CI instead of Rust refusing a newly added model.
 - `hasShellSyntax` is a port of shell-quote 1.11's chunker and word scanner, as far as whether
@@ -2966,6 +2966,14 @@ yet; `agents.run` joins it in 6-4e-2b behind its own flag.
   does, without the size limit a chat's inline read has. A media type the original would refuse
   with an error, and an unreadable metadata file, stay the original's answer.
 - Chat launches (`surface: "chat"`) are not here: they stay with host-service until phase 20.
+
+Review (one round): a fork id with `$$`, `$&`, `` $` `` or `$'` now expands as JavaScript's
+`replaceAll` with a string replacement does (vectors added); a default-account pointer the
+original cannot read, and a failed read or write of the Claude instructions, go to the original
+instead of launching on the user's own login or reporting other error text; the instructions are
+trimmed as JavaScript's `trim` does. Kept: `ambientCodexHome`'s `path.resolve` of `CODEX_HOME`
+(a trailing slash stays), as before in the terminal launch, and the pointer file the original
+writes when only the old column holds a choice.
 
 Tests: the vectors (selections, modes, launch presets, shell syntax, quoting, command text, env
 prefix, commands, resume and fork refusals), a spread's key order, and launches on a migrated

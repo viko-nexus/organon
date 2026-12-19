@@ -717,7 +717,9 @@ impl Store {
             let preset = config
                 .as_ref()
                 .map_or(b.agent_id.as_str(), |c| &c.preset_id);
+            // A failed read leaves it out, as an agent then runs on the user's login.
             let mut env: HashMap<String, String> = default_account_env(c, app_home, preset)
+                .unwrap_or_default()
                 .into_iter()
                 .collect();
             if let Some(config) = &config {
@@ -904,13 +906,13 @@ impl Store {
 }
 
 /// `resolveDefaultAccountEnv`: the default account's folder for a Claude or Codex launch, none
-/// for another preset, in the order the original's object has them. A failed read leaves it
-/// out, as an agent then runs on the user's login.
+/// for another preset, in the order the original's object has them. Without an app home only
+/// the agent config's env is used.
 pub(crate) fn default_account_env(
     conn: &Connection,
     app_home: Option<&Path>,
     preset: &str,
-) -> Vec<(String, String)> {
+) -> anyhow::Result<Vec<(String, String)>> {
     let keys: &[&str] = match preset {
         "claude" => &["CLAUDE_CONFIG_DIR", "ORGANON_DEFAULT_CLAUDE_CONFIG_DIR"],
         "codex" => &[
@@ -918,18 +920,17 @@ pub(crate) fn default_account_env(
             "CODEX_HOME",
             "ORGANON_DEFAULT_CODEX_HOME",
         ],
-        _ => return Vec::new(),
+        _ => return Ok(Vec::new()),
     };
     let Some(app_home) = app_home else {
-        return Vec::new();
+        return Ok(Vec::new());
     };
     let ambient = crate::default_accounts::Ambient::of_this_host();
-    let Ok(mut env) = crate::default_accounts::env(app_home, conn, &ambient) else {
-        return Vec::new();
-    };
-    keys.iter()
+    let mut env = crate::default_accounts::env(app_home, conn, &ambient)?;
+    Ok(keys
+        .iter()
         .filter_map(|k| Some((k.to_string(), env.remove(*k)?)))
-        .collect()
+        .collect())
 }
 
 /// `pruneSubagents`: quiet children and ended ones past their retention go, on read.

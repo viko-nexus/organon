@@ -628,11 +628,12 @@ pub(crate) fn claude_instructions(host: &rusqlite::Connection) -> Result<String>
         .optional()
         .context("Claude instructions could not be read")?
         .flatten();
-    Ok(saved
-        .as_deref()
-        .unwrap_or(crate::procedures::settings::DEFAULT_CLAUDE_INSTRUCTIONS)
-        .trim()
-        .to_owned())
+    Ok(crate::js::trim(
+        saved
+            .as_deref()
+            .unwrap_or(crate::procedures::settings::DEFAULT_CLAUDE_INSTRUCTIONS),
+    )
+    .to_owned())
 }
 
 /// Opens a stored conversation. The agent replays it as notifications first; the journal already

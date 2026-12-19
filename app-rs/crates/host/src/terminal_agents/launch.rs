@@ -563,6 +563,33 @@ fn spread(into: &mut Vec<(String, String)>, from: Vec<(String, String)>) {
     }
 }
 
+/// `text.replaceAll(token, replacement)` with a string replacement, whose `$$`, `$&`, `` $` ``
+/// and `$'` patterns JavaScript expands for each match.
+fn js_replace_all(text: &str, token: &str, replacement: &str) -> String {
+    let mut out = String::new();
+    let mut last = 0;
+    for (at, _) in text.match_indices(token) {
+        out.push_str(&text[last..at]);
+        let mut chars = replacement.chars().peekable();
+        while let Some(c) = chars.next() {
+            match (c, chars.peek()) {
+                ('$', Some('$')) => out.push('$'),
+                ('$', Some('&')) => out.push_str(token),
+                ('$', Some('`')) => out.push_str(&text[..at]),
+                ('$', Some('\'')) => out.push_str(&text[at + token.len()..]),
+                _ => {
+                    out.push(c);
+                    continue;
+                }
+            }
+            chars.next();
+        }
+        last = at + token.len();
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
 /// `buildForkArgv`: the token is replaced inside each arg, or the id goes last.
 fn fork_argv(args: &[String], id: &str) -> Vec<String> {
     let id = sanitize_prompt_for_pty(id);
@@ -572,7 +599,7 @@ fn fork_argv(args: &[String], id: &str) -> Vec<String> {
         .map(|arg| {
             if arg.contains(FORK_SESSION_ID_TOKEN) {
                 replaced = true;
-                arg.replace(FORK_SESSION_ID_TOKEN, &id)
+                js_replace_all(arg, FORK_SESSION_ID_TOKEN, &id)
             } else {
                 arg.clone()
             }
@@ -677,15 +704,16 @@ pub struct Launch {
     pub label: String,
 }
 
-/// `agentLaunchEnv`: the default account's env under the config's own.
+/// `agentLaunchEnv`: the default account's env under the config's own. A pointer the original
+/// would fail to read is the original's to report.
 pub fn agent_launch_env(
     conn: &Connection,
     app_home: Option<&Path>,
     config: &AgentConfig,
-) -> Vec<(String, String)> {
-    let mut env = super::default_account_env(conn, app_home, &config.preset_id);
+) -> anyhow::Result<Vec<(String, String)>> {
+    let mut env = super::default_account_env(conn, app_home, &config.preset_id)?;
     spread(&mut env, config.env.clone());
-    env
+    Ok(env)
 }
 
 /// `claudeInstructionArgs`: the owner's text for Claude, written next to `host.db`.
@@ -697,8 +725,8 @@ fn instruction_args(
     if preset != "claude" {
         return Ok(Vec::new());
     }
-    let text = crate::native_chat::claude_instructions(conn)
-        .map_err(|e| Refused::Internal(format!("{e:#}")))?;
+    // A failed read or write is the original's to report, in its own words.
+    let text = crate::native_chat::claude_instructions(conn).map_err(|_| Refused::Original)?;
     if text.is_empty() {
         return Ok(Vec::new());
     }
@@ -706,7 +734,7 @@ fn instruction_args(
     let file = crate::node_path::join(&[dir, INSTRUCTIONS_FILE]);
     std::fs::create_dir_all(dir)
         .and_then(|()| std::fs::write(&file, text))
-        .map_err(|e| Refused::Internal(e.to_string()))?;
+        .map_err(|_| Refused::Original)?;
     Ok(vec!["--append-system-prompt-file".into(), file])
 }
 
@@ -749,7 +777,7 @@ pub fn terminal_launch(
     )
     .map_err(Refused::BadRequest)?;
 
-    let env = agent_launch_env(conn, places.app_home, &config);
+    let env = agent_launch_env(conn, places.app_home, &config).map_err(|_| Refused::Original)?;
     if let Some(fork) = given(input.fork_session_id) {
         // `validateForkSessionIsResolvable`: only a confident "gone" refuses.
         let worktree: Option<String> = conn

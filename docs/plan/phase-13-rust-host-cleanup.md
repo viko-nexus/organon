@@ -273,9 +273,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         the account restarts). Split in three on 2026-12-19:
         - [x] 6-4e-2a: the launch command builder (model, effort and mode catalogs, prompt as
           argv or heredoc, resume and fork args, account env, attachments, Claude instructions),
-          checked against vectors the TypeScript original writes. Done 2026-12-19; nothing calls
-          it yet, so there is nothing to switch on
-          ([results](../app-rs/host-port-plan.md#6-4e-2a-results)).
+          checked against vectors the TypeScript original writes. Done 2026-12-19
+          ([#414](https://github.com/viko-nexus/organon/pull/414)); nothing calls it yet, so
+          there is nothing to switch on ([results](../app-rs/host-port-plan.md#6-4e-2a-results)).
         - [ ] 6-4e-2b: `agents.run` for terminal agents behind `ORGANON_NEXT_AGENTS_RUN=1`; chat
           launches stay the original's until phase 20.
         - [ ] 6-4e-2c: `resume`, `getOrCreate` and the account restarts behind
