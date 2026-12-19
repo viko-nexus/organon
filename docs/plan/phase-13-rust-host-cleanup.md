@@ -283,7 +283,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           2026-12-19 ([#416](https://github.com/viko-nexus/organon/pull/416)). Installed
           2026-12-19 23:01 and verified (all three flags on host-service).
         - [ ] 6-4e-2c: `resume`, `getOrCreate` and the account restarts behind
-          `ORGANON_NEXT_AGENT_RESUME=1`.
+          `ORGANON_NEXT_AGENT_RESUME=1`. Rust part done 2026-12-19
+          ([results](../app-rs/host-port-plan.md#6-4e-2c-results)); the switch, dev-app E2E,
+          build and install are open.
       - [ ] 6-4e-3: workspace destroy and `project.remove`, proved on scratch copies only (D-59).
       - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents); may split again.
       - [ ] 6-4e-5: the event bus, last, since every part above sends events through it.

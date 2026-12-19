@@ -80,7 +80,7 @@ fn optional_string(input: &Map<String, Value>, key: &str) -> Result<Option<Strin
     }
 }
 
-fn string(input: &Map<String, Value>, key: &str) -> Option<String> {
+pub(super) fn string(input: &Map<String, Value>, key: &str) -> Option<String> {
     optional_string(input, key).ok().flatten()
 }
 
@@ -590,7 +590,7 @@ fn agents_blocking(
 }
 
 /// What zod accepts for each action; anything else is the original's to refuse.
-fn agent_input_ok(action: &str, input: &Map<String, Value>) -> bool {
+pub(super) fn agent_input_ok(action: &str, input: &Map<String, Value>) -> bool {
     static CUSTOM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^custom:.+$").expect("valid"));
     let is_string = |key: &str| matches!(input.get(key), Some(Value::String(_)));
     let agent = |key: &str, required: bool| match input.get(key) {
@@ -622,6 +622,20 @@ fn agent_input_ok(action: &str, input: &Map<String, Value>) -> bool {
         }
         "clearWorkspaceStatuses" => {
             is_string("workspaceId") && optional_string(input, "terminalId").is_ok()
+        }
+        "resume" => is_string("workspaceId") && is_string("terminalId"),
+        "accountRestartCandidates" | "restartAccountSessions" => matches!(
+            input.get("provider").and_then(Value::as_str),
+            Some("claude" | "codex")
+        ),
+        // `initialCommand` is `z.string().trim().min(1)`.
+        "getOrCreate" => {
+            is_string("workspaceId")
+                && agent("agentId", true)
+                && definition()
+                && optional_string(input, "cwd").is_ok()
+                && optional_string(input, "initialCommand")
+                    .is_ok_and(|c| c.is_none_or(|c| !crate::js::trim(&c).is_empty()))
         }
         _ => false,
     }

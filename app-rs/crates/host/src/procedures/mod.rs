@@ -97,6 +97,9 @@ pub struct Ctx {
     pub next_panes: bool,
     /// `ORGANON_NEXT_AGENTS_RUN=1`: this host answers `agents.run` for terminal agents (6-4e-2b).
     pub next_agents_run: bool,
+    /// `ORGANON_NEXT_AGENT_RESUME=1`: this host answers `terminalAgents.resume`, `getOrCreate`
+    /// and the account restarts (6-4e-2c).
+    pub next_agent_resume: bool,
 }
 
 impl Ctx {
@@ -132,6 +135,7 @@ impl Ctx {
             desktop_bridge: panes::DesktopBridge::from_env(&get),
             next_panes: get("ORGANON_NEXT_PANES").as_deref() == Some("1"),
             next_agents_run: get("ORGANON_NEXT_AGENTS_RUN").as_deref() == Some("1"),
+            next_agent_resume: get("ORGANON_NEXT_AGENT_RESUME").as_deref() == Some("1"),
         }
     }
 
@@ -344,6 +348,9 @@ pub fn is_mutation(path: &str) -> bool {
                 | "terminal.daemon.update"
                 | "terminalAgents.seedResumeCandidate"
                 | "terminalAgents.clearWorkspaceStatuses"
+                | "terminalAgents.resume"
+                | "terminalAgents.restartAccountSessions"
+                | "terminalAgents.getOrCreate"
                 | "notifications.hook"
                 | "ports.kill"
                 | "agentProfiles.create"
@@ -1085,7 +1092,8 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
         }),
         _ if agents::answers(path, ctx) => Some(Procedure {
             protected: true,
-            timeout_ms: None,
+            // The one query among them: the original's five-second query limit.
+            timeout_ms: (path == "terminalAgents.accountRestartCandidates").then_some(5_000),
             run: |ctx, call, _| Box::pin(agents::run(ctx, call)),
         }),
         _ if panes::answers(path, ctx) => Some(Procedure {
@@ -1155,7 +1163,8 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
                 }
                 "ports.getAll" => |ctx, call, _| Box::pin(terminals::ports_get_all(ctx, call)),
                 "ports.kill" => |ctx, call, _| Box::pin(terminals::ports_kill(ctx, call)),
-                // `resume`, `getOrCreate` and the account restarts start an agent (6-4e).
+                // `resume`, `getOrCreate` and the account restarts start an agent: `agents.rs`
+                // answers them with `ORGANON_NEXT_AGENT_RESUME=1` (6-4e-2c).
                 _ => return None,
             };
             Some(Procedure {

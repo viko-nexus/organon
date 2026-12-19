@@ -65,10 +65,24 @@ fn agent_inputs_zod_refuses_go_to_the_original() {
         &map(json!({"workspaceId":"w","terminalId":"t","agentId":"codex","agentSessionId":""}))
     ));
     assert!(!agent_input_ok("get", &map(json!({"workspaceId":"w"}))));
-    assert!(!agent_input_ok(
+    // The launching ones are checked here too, and answered by `agents.rs` (6-4e-2c).
+    assert!(agent_input_ok(
         "resume",
         &map(json!({"workspaceId":"w","terminalId":"t"}))
     ));
+    assert!(!agent_input_ok(
+        "accountRestartCandidates",
+        &map(json!({"provider":"gemini"}))
+    ));
+    assert!(!agent_input_ok(
+        "getOrCreate",
+        &map(json!({"workspaceId":"w","agentId":"codex","initialCommand":" "}))
+    ));
+    assert!(agent_input_ok(
+        "getOrCreate",
+        &map(json!({"workspaceId":"w","agentId":"codex","initialCommand":"codex","cwd":"/x"}))
+    ));
+    assert!(!agent_input_ok("unknown", &map(json!({}))));
 }
 
 #[test]
