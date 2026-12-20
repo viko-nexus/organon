@@ -70,14 +70,11 @@ fn workspace_delete_forces_and_runs_teardown_best_effort() {
 
 #[test]
 fn a_failure_carries_its_cause_as_the_error_formatter_does() {
-    let Answer::Error(shape, meta) = Failure {
-        code: "CONFLICT",
-        message: "Deletion already in progress for this workspace".into(),
-        cause: Some((
-            "deleteInProgress",
-            Box::new(json!({ "kind": "DELETE_IN_PROGRESS" })),
-        )),
-    }
+    let Answer::Error(shape, meta) = Failure::new(
+        "CONFLICT",
+        "Deletion already in progress for this workspace",
+    )
+    .with_cause("deleteInProgress", json!({ "kind": "DELETE_IN_PROGRESS" }))
     .answer("workspaceCleanup.destroy") else {
         panic!("not an error");
     };

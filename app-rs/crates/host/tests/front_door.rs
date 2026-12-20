@@ -9021,6 +9021,8 @@ struct DeleteRoute {
     busy: Option<(String, &'static str)>,
     /// A workspace whose claim lapses after its first check.
     lapses: Option<String>,
+    /// A workspace whose second check is not answered.
+    unanswered: Option<String>,
     checks: std::collections::HashMap<String, usize>,
 }
 
@@ -9082,6 +9084,29 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
         worktree("lost"),
         worktree("bad"),
     );
+    let (unknown, keep, nob, stuck) = (
+        worktree("unknown"),
+        worktree("keep"),
+        worktree("nob"),
+        worktree("ro/wt"),
+    );
+    // A folder git cannot remove: its parent is read-only.
+    let stuck_parent = stuck.parent().unwrap().to_owned();
+    let mode = |path: &std::path::Path, mode: u32| {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+    };
+    mode(&stuck_parent, 0o555);
+    // A project whose repository is gone: one worktree inside its root, one outside.
+    let gone_repo = root.join("gone");
+    let (gone_in, gone_out) = (
+        base.join("demo2").join("inside"),
+        root.join("outside").join("out"),
+    );
+    for d in [&gone_in, &gone_out] {
+        std::fs::create_dir_all(d).unwrap();
+        std::fs::write(d.join("f.txt"), "f").unwrap();
+    }
     std::fs::write(dirty.join("new.txt"), "work").unwrap();
     for wt in [&tear, &skip] {
         std::fs::create_dir_all(wt.join(".organon")).unwrap();
@@ -9104,23 +9129,33 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
         let conn = rusqlite::Connection::open(&db).unwrap();
         conn.execute(
             "insert into projects (id, repo_path, name, worktree_base_dir, created_at)
-             values ('p1', ?1, 'demo', ?2, 1)",
-            [repo.to_str().unwrap(), base.to_str().unwrap()],
+             values ('p1', ?1, 'demo', ?3, 1), ('p2', ?2, 'demo2', ?3, 1)",
+            [
+                repo.to_str().unwrap(),
+                gone_repo.to_str().unwrap(),
+                base.to_str().unwrap(),
+            ],
         )
         .unwrap();
-        let rows: [(&str, Option<&str>, &std::path::Path, &str); 9] = [
-            ("w-clean", Some("p1"), &clean, "worktree"),
-            ("w-dirty", Some("p1"), &dirty, "worktree"),
-            ("w-tear", Some("p1"), &tear, "worktree"),
-            ("w-skip", Some("p1"), &skip, "worktree"),
-            ("w-lost", Some("p1"), &lost, "worktree"),
-            ("w-bad", Some("p1"), &bad, "worktree"),
-            ("w-busy", Some("p1"), &clean, "worktree"),
-            ("w-session", None, &session, "session"),
-            ("w-local", Some("p1"), &repo, "local"),
+        let rows: [(&str, Option<&str>, &std::path::Path, &str, &str); 15] = [
+            ("w-clean", Some("p1"), &clean, "worktree", "clean"),
+            ("w-dirty", Some("p1"), &dirty, "worktree", "dirty"),
+            ("w-tear", Some("p1"), &tear, "worktree", "tear"),
+            ("w-skip", Some("p1"), &skip, "worktree", "skip"),
+            ("w-lost", Some("p1"), &lost, "worktree", "lost"),
+            ("w-unknown", Some("p1"), &unknown, "worktree", "unknown"),
+            ("w-bad", Some("p1"), &bad, "worktree", "bad"),
+            ("w-busy", Some("p1"), &clean, "worktree", "clean"),
+            ("w-session", None, &session, "session", ""),
+            ("w-local", Some("p1"), &repo, "local", "main"),
+            // `main` is checked out in the repository, so its delete fails.
+            ("w-keep", Some("p1"), &keep, "worktree", "main"),
+            ("w-nob", Some("p1"), &nob, "worktree", ""),
+            ("w-stuck", Some("p1"), &stuck, "worktree", "ro/wt"),
+            ("w-gone-in", Some("p2"), &gone_in, "worktree", "x"),
+            ("w-gone-out", Some("p2"), &gone_out, "worktree", "y"),
         ];
-        for (id, project, path, kind) in rows {
-            let branch = path.file_name().unwrap().to_str().unwrap().to_owned();
+        for (id, project, path, kind, branch) in rows {
             conn.execute(
                 "insert into workspaces (id, project_id, worktree_path, branch, name, type,
                    created_at, updated_at) values (?1, ?2, ?3, ?4, ?1, ?5, 1, 1)",
@@ -9143,6 +9178,7 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
     let route: Arc<Mutex<DeleteRoute>> = Arc::default();
     route.lock().unwrap().busy = Some(("w-busy".into(), "restore"));
     route.lock().unwrap().lapses = Some("w-lost".into());
+    route.lock().unwrap().unanswered = Some("w-unknown".into());
     let messages: Arc<Mutex<Vec<Value>>> = Arc::default();
     let (seen_route, seen_messages) = (route.clone(), messages.clone());
     let upstream = spawn(
@@ -9177,8 +9213,15 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
                         "check" => {
                             let checks = route.checks.entry(ws.clone()).or_default();
                             *checks += 1;
-                            let lapsed =
-                                *checks > 1 && route.lapses.as_deref() == Some(ws.as_str());
+                            let checks = *checks;
+                            if checks > 1 && route.unanswered.as_deref() == Some(ws.as_str()) {
+                                return (
+                                    StatusCode::INTERNAL_SERVER_ERROR,
+                                    axum::Json(json!({ "error": { "message": "gone" } })),
+                                )
+                                    .into_response();
+                            }
+                            let lapsed = checks > 1 && route.lapses.as_deref() == Some(ws.as_str());
                             if lapsed {
                                 route.claims.remove(&ws);
                             }
@@ -9193,7 +9236,7 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
                         }
                         _ => json!({ "error": null }),
                     };
-                    axum::Json(json!({ "result": { "data": data } }))
+                    axum::Json(json!({ "result": { "data": data } })).into_response()
                 }),
             ),
     )
@@ -9295,7 +9338,18 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
     assert_eq!(archived("w-clean").as_deref(), Some("deleted"));
     assert_eq!(
         actions("w-clean"),
-        ["claim", "check", "closeChats", "check", "release"]
+        // Each held check renews the claim: before the archive, the files and the branch.
+        [
+            "claim",
+            "check",
+            "claim",
+            "closeChats",
+            "check",
+            "claim",
+            "check",
+            "claim",
+            "release"
+        ]
     );
     assert_eq!(changes("w-clean"), ["cancelNaming", "workspace:deleted"]);
 
@@ -9383,23 +9437,107 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
     assert_eq!(archived("w-busy"), None);
     assert!(changes("w-busy").is_empty());
 
-    // The claim lapses before the files go: stopped and back in the list.
-    let answer = destroyed(json!({ "workspaceId": "w-lost", "force": true })).await;
+    // The claim lapses before the files go: stopped, and the tombstone stays for whoever holds
+    // the workspace now.
+    let stopped = |answer: &[Outcome]| {
+        let shape = error(&answer[0]);
+        assert_eq!(shape["data"]["code"], "INTERNAL_SERVER_ERROR");
+        assert!(
+            shape["message"]
+                .as_str()
+                .unwrap()
+                .contains("stopped before removing its files"),
+            "{shape}"
+        );
+    };
+    stopped(&destroyed(json!({ "workspaceId": "w-lost", "force": true })).await);
+    assert!(lost.exists());
+    assert_eq!(archived("w-lost").as_deref(), Some("deleted"));
+    assert_eq!(changes("w-lost"), ["cancelNaming", "workspace:deleted"]);
+    assert_eq!(
+        actions("w-lost"),
+        ["claim", "check", "claim", "closeChats", "check", "release"]
+    );
+    // An unanswered check: nobody knows who holds it, so the workspace comes back.
+    stopped(&destroyed(json!({ "workspaceId": "w-unknown", "force": true })).await);
+    assert!(unknown.exists());
+    assert_eq!(archived("w-unknown"), None);
+    assert_eq!(
+        changes("w-unknown"),
+        ["cancelNaming", "workspace:deleted", "workspace:created"]
+    );
+
+    // A worktree git cannot remove: un-archived, and the claim released.
+    let answer = destroyed(json!({ "workspaceId": "w-stuck", "force": true })).await;
+    mode(&stuck_parent, 0o755);
     let shape = error(&answer[0]);
     assert_eq!(shape["data"]["code"], "INTERNAL_SERVER_ERROR");
     assert!(
         shape["message"]
             .as_str()
             .unwrap()
-            .contains("stopped before removing its files"),
+            .contains(stuck.to_str().unwrap()),
         "{shape}"
     );
-    assert!(lost.exists());
-    assert_eq!(archived("w-lost"), None);
+    assert_eq!(archived("w-stuck"), None);
     assert_eq!(
-        changes("w-lost"),
+        changes("w-stuck"),
         ["cancelNaming", "workspace:deleted", "workspace:created"]
     );
+    assert_eq!(
+        actions("w-stuck").last().map(String::as_str),
+        Some("release")
+    );
+
+    // A branch git refuses to delete is a warning on a done delete.
+    let answer = destroyed(json!({ "workspaceId": "w-keep", "deleteBranch": true })).await;
+    let value = json_of(&answer[0]);
+    assert_eq!(
+        (&value["worktreeRemoved"], &value["branchDeleted"]),
+        (&json!(true), &json!(false))
+    );
+    let warnings = value["warnings"].as_array().unwrap();
+    assert_eq!(warnings.len(), 1, "{value}");
+    assert!(
+        warnings[0]
+            .as_str()
+            .unwrap()
+            .starts_with("Failed to delete branch main: "),
+        "{value}"
+    );
+    assert!(!keep.exists());
+    // An empty branch is none: nothing deleted, nothing warned.
+    let answer = destroyed(json!({ "workspaceId": "w-nob", "deleteBranch": true })).await;
+    let value = json_of(&answer[0]);
+    assert_eq!(
+        (&value["branchDeleted"], &value["warnings"]),
+        (&json!(false), &json!([]))
+    );
+    assert_eq!(git_in(&repo, &["branch", "--list", "nob"]).trim(), "nob");
+
+    // The repository is gone: the folder inside the project's root goes, one outside stays.
+    let gone =
+        |id: &str| destroyed(json!({ "workspaceId": id, "force": true, "skipTeardown": true }));
+    let value = json_of(&gone("w-gone-in").await[0]);
+    assert_eq!(
+        (&value["worktreeRemoved"], &value["warnings"]),
+        (&json!(true), &json!([]))
+    );
+    assert!(!gone_in.exists());
+    let value = json_of(&gone("w-gone-out").await[0]);
+    assert_eq!(
+        (&value["worktreeRemoved"], &value["warnings"]),
+        (
+            &json!(false),
+            &json!([format!(
+                "Skipped worktree removal at {}: project repo at {} is missing and the folder is outside the managed worktrees root",
+                gone_out.display(),
+                gone_repo.display()
+            )])
+        )
+    );
+    assert!(gone_out.join("f.txt").exists());
+    assert_eq!(archived("w-gone-out").as_deref(), Some("deleted"));
 
     // A teardown config the original reads: handed back before anything is archived.
     let answer = destroyed(json!({ "workspaceId": "w-bad", "force": true })).await;
@@ -9448,4 +9586,160 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
             "{path}"
         );
     }
+}
+
+/// A delete closes the chats this host runs in the workspace, and only those.
+#[tokio::test]
+async fn workspace_destroy_closes_the_native_chats_of_the_workspace() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    let dir = chat_fixture();
+    let root = dir.path().canonicalize().unwrap();
+    let db = root.join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let (work_a, work_b, home, app_home) = (
+        root.join("a"),
+        root.join("b"),
+        root.join("home"),
+        root.join("app-home"),
+    );
+    for d in [&work_a, &work_b, &home, &app_home] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute(
+            "insert into projects (id, repo_path, name, created_at) values ('p1', ?1, 'demo', 1)",
+            [work_a.to_str().unwrap()],
+        )
+        .unwrap();
+        // Both on the project's own checkout: no git runs.
+        for (id, path) in [("wa", &work_a), ("wb", &work_b)] {
+            conn.execute(
+                "insert into workspaces (id, project_id, worktree_path, branch, name, type,
+                   created_at, updated_at) values (?1, 'p1', ?2, 'main', ?1, 'local', 1, 1)",
+                [id, path.to_str().unwrap()],
+            )
+            .unwrap();
+        }
+    }
+    let closes: std::sync::Arc<std::sync::Mutex<Vec<String>>> = Default::default();
+    let seen = closes.clone();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/workspace-delete",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let action = body["action"].as_str().unwrap_or_default().to_owned();
+                    seen.lock().unwrap().push(action.clone());
+                    let data = match action.as_str() {
+                        "claim" => json!({ "claimed": true }),
+                        "check" => json!({ "held": true }),
+                        "release" => json!({ "released": true }),
+                        _ => json!({ "error": null }),
+                    };
+                    axum::Json(json!({ "result": { "data": data } }))
+                }),
+            )
+            .fallback(|| async { axum::Json(json!({})) }),
+    )
+    .await;
+    let ctx = Ctx::from_env(|key| match key {
+        "HOST_DB_PATH" => Some(db.display().to_string()),
+        "HOME" => Some(home.display().to_string()),
+        "ORGANON_HOME_DIR" => Some(app_home.display().to_string()),
+        "ORGANON_NEXT_WORKSPACE_CLEANUP" => Some("1".into()),
+        _ => None,
+    });
+    ctx.set_original_version("9.9.9".into());
+    let door = FrontDoor::new(format!("http://{original}"), "s3cret".into(), ctx, vec![]);
+    let tmp = tempfile::Builder::new()
+        .prefix("a")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let layer_home = root.join("layer");
+    std::fs::create_dir_all(&layer_home).unwrap();
+    door.start_terminals(organon_next_host::terminal_layer::Config {
+        db_path: db.clone(),
+        namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+            "org-test",
+            Some(layer_home.to_str().unwrap()),
+            "/nonexistent",
+            None,
+            tmp.path(),
+        ),
+        node: "node".into(),
+        node_args: Vec::new(),
+        script: root.join("missing.js"),
+        app_home: Some(layer_home),
+        home: root.display().to_string(),
+        hook_url: String::new(),
+        development: false,
+        plain_shell: true,
+        host_trustd: Some(false),
+        bridge: None,
+    });
+    // An agent that starts a session, then answers every request with nothing.
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+read -r init; reply "$init" '{"protocolVersion":1}'
+read -r new; reply "$new" '{"sessionId":"oc"}'
+while read -r line; do case "$line" in *'"id":'[0-9]*) reply "$line" '{}' ;; esac; done
+"#;
+    let agents = vec![NativeAgent {
+        harness: "opencode-acp".into(),
+        gateways: false,
+        command: "/bin/sh".into(),
+        args: vec!["-c".into(), script.into(), "opencode".into(), "acp".into()],
+        translator: None,
+    }];
+    let host = spawn(router_with_native_agents(door, agents, None)).await;
+    let client = reqwest::Client::new();
+    let create = |workspace: &str, command: &str| {
+        let request = client
+            .post(format!("http://{host}/chat-v3/trpc/createSession"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(
+                json!({ "harness": "opencode-acp", "workspaceId": workspace, "commandId": command })
+                    .to_string(),
+            );
+        async move {
+            let text = request.send().await.unwrap().text().await.unwrap();
+            let body: Value = serde_json::from_str(&text).unwrap();
+            body["result"]["data"]["sessionId"]
+                .as_str()
+                .unwrap_or_else(|| panic!("{body}"))
+                .to_owned()
+        }
+    };
+    let in_a = create("wa", "52345678-1234-4234-8234-123456789abc").await;
+    let in_b = create("wb", "62345678-1234-4234-8234-123456789abc").await;
+
+    let answer = batch(
+        &host,
+        "workspaceCleanup.destroy",
+        json!({ "0": { "json": { "workspaceId": "wa" } } }),
+    )
+    .await;
+    assert_eq!(json_of(&answer[0])["warnings"], json!([]));
+    assert_eq!(
+        closes.lock().unwrap().last().map(String::as_str),
+        Some("release")
+    );
+    let chat = rusqlite::Connection::open(root.join("chat.db")).unwrap();
+    let closed = |id: &str| -> Option<i64> {
+        chat.query_row(
+            "select closed_at from chat_sessions_local where session_id = ?1",
+            [id],
+            |r| r.get(0),
+        )
+        .unwrap()
+    };
+    assert!(
+        closed(&in_a).is_some(),
+        "the chat in the deleted workspace is closed"
+    );
+    assert_eq!(closed(&in_b), None, "a chat in another workspace runs on");
 }

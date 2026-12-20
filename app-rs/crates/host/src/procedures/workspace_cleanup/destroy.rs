@@ -84,15 +84,27 @@ struct Failure {
     code: &'static str,
     message: String,
     cause: Option<(&'static str, Box<Value>)>,
+    /// The other holder of the claim owns the tombstone now: it is not un-archived.
+    keep_archived: bool,
 }
 
 impl Failure {
-    fn internal(message: String) -> Self {
+    fn new(code: &'static str, message: impl Into<String>) -> Self {
         Self {
-            code: "INTERNAL_SERVER_ERROR",
-            message,
+            code,
+            message: message.into(),
             cause: None,
+            keep_archived: false,
         }
+    }
+
+    fn internal(message: String) -> Self {
+        Self::new("INTERNAL_SERVER_ERROR", message)
+    }
+
+    fn with_cause(mut self, key: &'static str, value: Value) -> Self {
+        self.cause = Some((key, Box::new(value)));
+        self
     }
 
     fn answer(self, path: &str) -> Answer {
@@ -175,15 +187,9 @@ async fn run(ctx: Ctx, path: &str, input: Input) -> Answer {
     match bridge.claim_destroy(&id, &claim).await {
         Ok(Ok(())) => {}
         Ok(Err(busy)) => {
-            return Failure {
-                code: "CONFLICT",
-                message: busy.message().to_owned(),
-                cause: Some((
-                    "deleteInProgress",
-                    Box::new(json!({ "kind": "DELETE_IN_PROGRESS" })),
-                )),
-            }
-            .answer(path);
+            return Failure::new("CONFLICT", busy.message())
+                .with_cause("deleteInProgress", json!({ "kind": "DELETE_IN_PROGRESS" }))
+                .answer(path);
         }
         Err(error) => {
             // The claim may have been taken with its answer lost: free it before handing over.
@@ -217,9 +223,44 @@ async fn release(bridge: &Bridge, id: &str, claim: &str) {
     }
 }
 
-/// Whether the claim still holds the workspace; an unanswered check is a lost claim.
-async fn held(bridge: &Bridge, id: &str, claim: &str) -> bool {
-    bridge.check_destroy(id, claim).await.unwrap_or(false)
+/// What a check of the claim found.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Hold {
+    /// Still ours, and renewed: the steps after it get a fresh ten minutes.
+    Held,
+    /// The original says it is not ours: a lapse, a restart, or another holder.
+    Lost,
+    /// The original did not answer: nobody knows who holds it.
+    Unknown,
+}
+
+/// Checks the claim before a step that cannot be undone, and renews it when it holds.
+async fn hold(bridge: &Bridge, id: &str, claim: &str) -> Hold {
+    match bridge.check_destroy(id, claim).await {
+        Ok(false) => return Hold::Lost,
+        Err(_) => return Hold::Unknown,
+        Ok(true) => {}
+    }
+    // The same claim id is claimed again and its lapse starts over.
+    match bridge.claim_destroy(id, claim).await {
+        Ok(Ok(())) => Hold::Held,
+        Ok(Err(_)) => Hold::Lost,
+        Err(_) => Hold::Unknown,
+    }
+}
+
+/// The claim before a step whose failure un-archives: lost, the tombstone is the other
+/// holder's (or the startup reconciler's) and stays; unanswered, it is un-archived.
+async fn ensure_held(host: &Host, id: &str, claim: &str) -> Result<(), Failure> {
+    match hold(&host.bridge, id, claim).await {
+        Hold::Held => Ok(()),
+        found => Err(Failure {
+            keep_archived: found == Hold::Lost,
+            ..Failure::internal(format!(
+                "The delete of workspace {id} stopped before removing its files: another delete or restore may have taken it over. Try again."
+            ))
+        }),
+    }
 }
 
 /// `runDestroy` with the claim held. `None` hands the call to the original, only before the
@@ -270,7 +311,7 @@ async fn claimed(
         Some((_, None)) if !shares => rows.host_base_dir.clone()?,
         _ => None,
     };
-    if !held(&host.bridge, &id, claim).await {
+    if hold(&host.bridge, &id, claim).await != Hold::Held {
         return None;
     }
 
@@ -280,7 +321,7 @@ async fn claimed(
     }
     let destroyed =
         destroy_after_archive(ctx, host, claim, &input, &rows, teardown, base_dir).await;
-    if destroyed.is_err() && marked {
+    if marked && destroyed.as_ref().is_err_and(|f| !f.keep_archived) {
         unarchive(ctx, &host.bridge, &id).await;
     }
     Some(destroyed)
@@ -364,14 +405,8 @@ async fn missing(path: &str, follow: bool) -> bool {
     .unwrap_or(false)
 }
 
-/// The claim was lost before the files went: the other side may act on the workspace now.
-fn claim_lost(id: &str) -> Failure {
-    Failure::internal(format!(
-        "The delete of workspace {id} stopped before removing its files: another delete or restore may have taken it over. Try again."
-    ))
-}
-
-/// `runDestroy` from step 1 on, and `runDestroyPhases`. An `Err` un-archives the workspace.
+/// `runDestroy` from step 1 on, and `runDestroyPhases`. An `Err` un-archives the workspace,
+/// unless the claim was lost to another holder.
 async fn destroy_after_archive(
     ctx: &Ctx,
     host: &Host,
@@ -400,11 +435,7 @@ async fn destroy_after_archive(
         .await
         {
             Ok(Some((true, _))) => {
-                return Err(Failure {
-                    code: "CONFLICT",
-                    message: "Worktree has uncommitted changes".into(),
-                    cause: None,
-                });
+                return Err(Failure::new("CONFLICT", "Worktree has uncommitted changes"));
             }
             // Status cannot be read (a missing folder): step 3b handles it.
             Ok(_) => {}
@@ -423,20 +454,18 @@ async fn destroy_after_archive(
         let result = run_teardown(&host.layer, id.to_owned(), command).await;
         if result["status"] == "failed" {
             if input.teardown == Mode::Blocking {
-                return Err(Failure {
-                    code: "PRECONDITION_FAILED",
-                    message: "Teardown script failed".into(),
-                    cause: Some((
+                return Err(
+                    Failure::new("PRECONDITION_FAILED", "Teardown script failed").with_cause(
                         "teardownFailure",
-                        Box::new(json!({
+                        json!({
                             "kind": "TEARDOWN_FAILED",
                             "exitCode": result["exitCode"],
                             "signal": result["signal"],
                             "timedOut": result["timedOut"],
                             "outputTail": result["outputTail"],
-                        })),
-                    )),
-                });
+                        }),
+                    ),
+                );
             }
             warnings.push(ops::teardown_warning(&result));
         }
@@ -476,9 +505,7 @@ async fn destroy_after_archive(
         Some(w) if w.kind == "session" => {
             worktree_removed = missing(&w.worktree, false).await;
             if !worktree_removed {
-                if !held(&host.bridge, id, claim).await {
-                    return Err(claim_lost(id));
-                }
+                ensure_held(host, id, claim).await?;
                 match ops::remove_inside_sessions_root(&w.worktree, &host.app_home).await {
                     Deleted::Removed => worktree_removed = true,
                     Deleted::OutsideRoot => warnings.push(format!(
@@ -511,9 +538,7 @@ async fn destroy_after_archive(
         if repo_missing && !worktree_removed {
             // No repository to run `git worktree remove` in: delete the folder under the root
             // guard.
-            if !held(&host.bridge, id, claim).await {
-                return Err(claim_lost(id));
-            }
+            ensure_held(host, id, claim).await?;
             match ops::remove_inside_project_root(&w.worktree, project_root(project_id)).await {
                 Deleted::Removed => worktree_removed = true,
                 Deleted::OutsideRoot => warnings.push(format!(
@@ -532,9 +557,7 @@ async fn destroy_after_archive(
         }
 
         if let Some(env) = &repo_env {
-            if !held(&host.bridge, id, claim).await {
-                return Err(claim_lost(id));
-            }
+            ensure_held(host, id, claim).await?;
             let removed = ops::remove_worktree(env, repo, &w.worktree, true)
                 .await
                 .map_err(|error| {
@@ -556,6 +579,7 @@ async fn destroy_after_archive(
             if !missing(&w.worktree, false).await {
                 // Unregistered is not removed: git can drop the registration and still fail
                 // partway through the delete.
+                ensure_held(host, id, claim).await?;
                 match ops::remove_tree_inside_project_root(&w.worktree, project_root(project_id))
                     .await
                 {
@@ -581,11 +605,17 @@ async fn destroy_after_archive(
     }
 
     // Step 4: the branch, after the commit point: a failure is a warning.
+    // An empty branch is none, as the original's truthy check reads it.
+    let branch = rows.branch.as_deref().filter(|b| !b.is_empty());
     if let (Some(env), Some((_, repo)), Some(branch), true) =
-        (&repo_env, &project, &rows.branch, input.delete_branch)
+        (&repo_env, &project, branch, input.delete_branch)
     {
-        match ops::delete_branch(env, repo, branch).await {
-            Ok(_) => branch_deleted = true,
+        let deleted = match hold(&host.bridge, id, claim).await {
+            Hold::Held => ops::delete_branch(env, repo, branch).await.map(|_| ()),
+            _ => Err("the delete claim on the workspace was lost".to_owned()),
+        };
+        match deleted {
+            Ok(()) => branch_deleted = true,
             Err(error) => warnings.push(format!("Failed to delete branch {branch}: {error}")),
         }
     }
