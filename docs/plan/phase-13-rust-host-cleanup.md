@@ -205,7 +205,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [x] 6-4d-2b-2: the screen mirror (modes, preamble, cursor, snapshot, transcript), with a
           recording against host-service's `@xterm/headless`. Done 2026-12-19 with `vt100`
           (D-111), not switched on ([results](../app-rs/host-port-plan.md#6-4d-2b-2-results)).
-      - [ ] 6-4d-3: the agent store, `notifications.hook` and the port scanner. Split in three on
+      - [x] 6-4d-3: the agent store, `notifications.hook` and the port scanner. Split in three on
         2026-12-19, since together they are about 6,400 lines of host-service and 310 tests:
         - [x] 6-4d-3a: the port scanner, its labels and `ports.kill`. Done 2026-12-19, not
           switched on ([results](../app-rs/host-port-plan.md#6-4d-3a-results)).
@@ -218,7 +218,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           (`terminalAgents.transcript` and `subagentTranscript`), the Codex subagent rules, and
           `notifications.hook`. Done 2026-12-19, not switched on
           ([results](../app-rs/host-port-plan.md#6-4d-3c-results)).
-      - [ ] 6-4d-4: the switch, with the E2E on long-running terminals, checked on the built
+      - [x] 6-4d-4: the switch, with the E2E on long-running terminals, checked on the built
         candidate before it is installed. Split in three on 2026-12-19: host-service calls the
         terminal layer from about 40 files, so its side needs a step of its own:
         - [x] 6-4d-4a: the layer joined in Rust behind `ORGANON_NEXT_TERMINALS=1`, which nothing
@@ -244,7 +244,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               setup, teardown (a new `run` action), cleanup, project deletion, `agents.create`,
               the resume paths, panes and page watch use the client. Done 2026-12-19, not
               switched on ([results](../app-rs/host-port-plan.md#6-4d-4b-2b-results)).
-        - [ ] 6-4d-4c: the desktop sets the flag and `ORGANON_PTY_DAEMON_SCRIPT_PATH`; the E2E
+        - [x] 6-4d-4c: the desktop sets the flag and `ORGANON_PTY_DAEMON_SCRIPT_PATH`; the E2E
           on the dev app with long-running terminals, then the built candidate before install.
           - [x] The switch: with the front door, the desktop gives host-service and the front
             door `ORGANON_NEXT_TERMINALS=1` and the daemon script next to `host-service.js`;
@@ -294,7 +294,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [x] 6-4e-3a: `workspaceCleanup.inspect`, and the teardown runner `destroy` will use,
           2026-12-20 ([#422](https://github.com/viko-nexus/organon/pull/422))
           ([results](../app-rs/host-port-plan.md#6-4e-3a-results)).
-        - [ ] 6-4e-3b: `workspaceCleanup.destroy` and `workspace.delete`: archive first, git
+        - [x] 6-4e-3b: `workspaceCleanup.destroy` and `workspace.delete`: archive first, git
           preflight, teardown, terminals and chats, worktree removal under the root guard,
           branch delete, caches, and the un-archive on every failure. Split 2026-12-20:
           - [x] 6-4e-3b-1: the bridge pieces the destroy needs from the original: the shared
@@ -308,12 +308,13 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             ([results](../app-rs/host-port-plan.md#6-4e-3b-2-results)).
           - [x] 6-4e-3b-3: the destroy saga itself behind the flag, 2026-12-20
             ([results](../app-rs/host-port-plan.md#6-4e-3b-3-results)).
-        - [ ] 6-4e-3c: `project.remove`, `purge`, the six-hourly purge sweep, and the startup
+        - [x] 6-4e-3c: `project.remove`, `purge`, the six-hourly purge sweep, and the startup
           reconcile of archived workspaces whose delete did not finish. Split 2026-12-20:
           - [x] 6-4e-3c-1: `project.remove`, `project.purge` and the purge sweep, 2026-12-20
             ([#425](https://github.com/viko-nexus/organon/pull/425))
             ([results](../app-rs/host-port-plan.md#6-4e-3c-1-results)).
-          - [ ] 6-4e-3c-2: the startup reconcile, on the Rust destroy.
+          - [x] 6-4e-3c-2: the startup reconcile, on the Rust destroy, 2026-12-20
+            ([results](../app-rs/host-port-plan.md#6-4e-3c-2-results)).
         - [ ] 6-4e-3d: switch on, dev-app E2E on scratch repositories, build and install.
       - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents); may split again.
       - [ ] 6-4e-5: the event bus, last, since every part above sends events through it.

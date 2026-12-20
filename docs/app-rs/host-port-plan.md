@@ -3274,3 +3274,35 @@ config only the original reads and a purge with a real repository.
 Tests: purge refused, purge with a clean and a dirty worktree, a shared folder, a restore during
 the purge, the 30-day window; a front door test for the flag, `remove` with an unreadable
 config, `remove` twice, and `purge` twice.
+
+### 6-4e-3c-2 results
+
+The startup reconcile of interrupted workspace deletes in Rust, 2026-12-20, not switched on
+(`procedures/workspace_cleanup/reconcile.rs`, behind `ORGANON_NEXT_WORKSPACE_CLEANUP=1` with a
+host database and the bridge). `FrontDoor::start_workspace_reconcile` runs it once on its own
+task after the original answers, next to the purge sweep.
+
+- As the original's `runArchivedWorkspaceReconcile`: archived rows whose project is not
+  soft-deleted, with a branch; stranded when no live row uses the path and the path exists;
+  skipped with a warning when the folder was made after `archived_at`, HEAD (read from disk
+  through `.git` or a `gitdir:` pointer, no git process) names another branch, or a read fails.
+  The live owner is checked again right before each delete, which runs the Rust destroy with
+  `deleteBranch: false`, `force: false` and a best-effort teardown (`destroy::resume`).
+- Differences: the path is checked again before the delete; a failed live-owner query skips that
+  row instead of ending the reconcile; once the claim is held, a row that is live again (Node
+  restored it) stops the resume before anything is archived (`RESUME_LIVE_AGAIN`).
+- Until the switch both reconciles run at startup; the shared delete claim keeps them from
+  deleting the same workspace at once. The switch (6-4e-3d) makes host-service skip
+  `runArchivedWorkspaceReconcile` with `config.frontDoor` and `ORGANON_NEXT_WORKSPACE_CLEANUP === "1"`,
+  as for the purge sweep.
+- The same-folder check uses the folder's creation time, which macOS gives; without it every row
+  would be skipped.
+
+Review (one round): the row restored by Node between the snapshot and the claim (fixed above);
+no other findings.
+
+Tests: HEAD from a folder, a relative and an absolute pointer, detached, empty and broken
+pointers; stranded selection; newer folder, other branch, unreadable folder; row selection on a
+migrated temp database; a front door test with scratch repositories (clean worktree removed and
+kept archived, dirty worktree kept and un-archived, a row restored during the claim left alone,
+a second run does nothing).
