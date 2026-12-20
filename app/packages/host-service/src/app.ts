@@ -408,11 +408,15 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			console.warn("[host-service] project purge failed:", err);
 			return 0;
 		});
-	const projectPurgeTimer = setInterval(
-		() => void runProjectPurge(),
-		PROJECT_PURGE_INTERVAL_MS,
-	);
-	projectPurgeTimer.unref?.();
+	// With the switch on, the Rust host runs the purge sweep and the startup
+	// reconcile of interrupted deletes (phase 13 step 6-4e-3).
+	const rustWorkspaceCleanup =
+		Boolean(config.frontDoor) &&
+		process.env.ORGANON_NEXT_WORKSPACE_CLEANUP === "1";
+	const projectPurgeTimer = rustWorkspaceCleanup
+		? undefined
+		: setInterval(() => void runProjectPurge(), PROJECT_PURGE_INTERVAL_MS);
+	projectPurgeTimer?.unref?.();
 	const runAttachmentSweep = () =>
 		sweepAttachmentStore().catch((err) => {
 			console.warn("[host-service] attachment sweep failed:", err);
@@ -432,22 +436,26 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		});
 		// Finish any delete the previous process crashed out of (archived row
 		// whose worktree still exists).
-		await runArchivedWorkspaceReconcile({
-			git,
-			credentials: providers.credentials,
-			github,
-			execGh,
-			api,
-			db,
-			runtime,
-			eventBus,
-			terminalAgentStore,
-			organizationId: config.organizationId,
-			isAuthenticated: true,
-		}).catch((err) => {
-			console.warn("[host-service] archived-workspace reconcile failed:", err);
-		});
-		await runProjectPurge();
+		if (!rustWorkspaceCleanup)
+			await runArchivedWorkspaceReconcile({
+				git,
+				credentials: providers.credentials,
+				github,
+				execGh,
+				api,
+				db,
+				runtime,
+				eventBus,
+				terminalAgentStore,
+				organizationId: config.organizationId,
+				isAuthenticated: true,
+			}).catch((err) => {
+				console.warn(
+					"[host-service] archived-workspace reconcile failed:",
+					err,
+				);
+			});
+		if (!rustWorkspaceCleanup) await runProjectPurge();
 		await runAttachmentSweep();
 		await shareClaudeContextForWorktrees(db).catch((err) => {
 			console.warn("[host-service] Claude context backfill failed:", err);

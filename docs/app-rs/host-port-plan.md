@@ -3306,3 +3306,37 @@ pointers; stranded selection; newer folder, other branch, unreadable folder; row
 migrated temp database; a front door test with scratch repositories (clean worktree removed and
 kept archived, dirty worktree kept and un-archived, a row restored during the claim left alone,
 a second run does nothing).
+
+### 6-4e-3d results
+
+The switch, 2026-12-20: the desktop's `nextTerminalsEnv` gives the front door and host-service
+`ORGANON_NEXT_WORKSPACE_CLEANUP=1` with the other next-host flags, so `next-terminals-off` turns
+it off with them; the coordinator drops it when there is no front door. With the flag and a front
+door, host-service skips its six-hourly project purge, the startup purge and the startup reconcile
+of interrupted deletes; the Rust host runs them.
+
+E2E on the dev app with the debug Rust host through `ORGANON_DEV_FRONT_DOOR`, a scratch home and
+two scratch repositories, calls checked against `/next/stats` after each step:
+- Both processes had the flag (`ps eww`).
+- A clean workspace deleted from the sidebar with "Also delete local branch": worktree and branch
+  gone, row archived (`deleted`), sidebar updated; the legacy `workspace.delete` too. No
+  `workspaceCleanup.*` call reached the original.
+- A workspace with uncommitted changes: `CONFLICT "Worktree has uncommitted changes"` without
+  force, row and file kept; with force removed, branch deleted.
+- `project.remove` archived all three workspaces with the project and kept the worktrees;
+  `project.purge` refused a live project with the original's text, then on the deleted project
+  removed the clean worktree and every row, kept the repository and the dirty worktree (git
+  refuses it without force).
+- An interrupted delete (row archived by hand with the app stopped, worktree left): on restart the
+  front door logged `[archived-workspace-reconcile] finished 1 interrupted delete(s)`, the worktree
+  went, the branch stayed; host-service logged no reconcile. Run twice.
+- `next-terminals-off`: no `ORGANON_NEXT_*` flag on either process after a restart; back after
+  removing it.
+- #429's UI: a custom provider (added through `settings.agentConfigs.add`, since the dialog's
+  Keychain save asks the owner) showed on the Providers page, was renamed with the pencil (list and
+  database updated), and showed under its new name in a chat's provider picker. No chat started.
+
+Seen: without its own `app/.env` the dev app's local API takes the installed app's port 4890 and
+fails with `EADDRINUSE`; the E2E used a temporary `.env` with its own ports. Not checked: the
+six-hourly timer and the 30-day window (time), a Keychain save through the dialog, the dirty delete
+through the dialog.

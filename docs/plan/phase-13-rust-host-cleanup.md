@@ -316,6 +316,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - [x] 6-4e-3c-2: the startup reconcile, on the Rust destroy, 2026-12-20
             ([results](../app-rs/host-port-plan.md#6-4e-3c-2-results)).
         - [ ] 6-4e-3d: switch on, dev-app E2E on scratch repositories, build and install.
+          - [x] The switch: the desktop gives `ORGANON_NEXT_WORKSPACE_CLEANUP=1` with the other
+            next-host flags; host-service skips its purge sweep and startup reconcile, 2026-12-20
+            ([#428](https://github.com/viko-nexus/organon/pull/428)).
+          - [x] E2E on the dev app with scratch repositories, 2026-12-20
+            ([results](../app-rs/host-port-plan.md#6-4e-3d-results)).
+          - [ ] Signed candidate, install with the gates, installed-app check.
       - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents); may split again.
       - [ ] 6-4e-5: the event bus, last, since every part above sends events through it.
 
