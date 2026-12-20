@@ -3125,3 +3125,34 @@ Tests: `inspect` on an untracked file with a commit on no remote, a session's fi
 project's checkout by path and by type, a missing worktree and a missing workspace; input zod
 would refuse; the teardown command's sources in order, quoting, and an invalid TOML; every
 `TeardownResult` shape; the flag.
+
+### 6-4e-3b-1 results
+
+The bridge pieces a Rust `destroy` needs from the original, 2026-12-20. Nothing in Rust calls
+them yet (6-4e-3b-3 will).
+
+- **Shared delete/restore lock.** `POST /front-door/workspace-delete` (host secret, 64 KiB body)
+  with `{action: "claim", workspaceId}` puts the workspace in the original's own
+  `destroysInFlight`. The answer is `{claimed: true, claim}`, or `{claimed: false, busy:
+  "delete" | "restore"}`. So a Node destroy (and the startup reconciler) and
+  `workspaces.restore` are refused while Rust holds it, and the other way round, with the
+  original's CONFLICT texts. `{action: "release", workspaceId, claim}` frees it only with its
+  own claim id. A claim Rust never releases lapses after ten minutes, longer than one destroy's
+  time limits added up (naming wait, 15 s preflight, 60 s teardown, 120 s worktree removal);
+  so 6-4e-3b-3 must finish within ten minutes, and a later release cannot free a newer claim.
+- **Archive side effects.** The `workspace` message takes `change: "deleted"`: the original
+  cancels the title job, clears the naming state and broadcasts `workspace:changed` `deleted`
+  with `workspace: null`, through the same `emitLocalWorkspaceDeleted` its own
+  `archiveLocalWorkspace` now calls. Un-archive is the existing `workspace`/`created` message.
+- **Closing chats.** `{action: "closeChats", workspaceId}` runs `runtime.closeChats` and answers
+  its error message, which Rust turns into the original's warning. It covers the original's
+  chats and the native chats Node knows through terminal bindings, not native chats with no
+  pane or older chats in a terminal, so 6-4e-3b-3 also closes the workspace's native chats from
+  `native_chat` itself.
+- No telemetry to port: the delete events were removed with host-service telemetry
+  (`c8ae714703`).
+
+Tests: the bridge tests cover the `deleted` message against `archiveLocalWorkspace`, the route's
+secret and actions, the lock refused both ways and between two claims, release by claim id, a
+lapsed claim, and `closeChats` success and failure. Rust: the client methods' requests and
+answers.
