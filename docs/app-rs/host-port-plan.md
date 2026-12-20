@@ -3205,6 +3205,41 @@ against the root itself, `..`, siblings, links out, other projects, custom and r
 folder names; branch delete; archive reason; profile sharing; the base folder; teardown
 warnings; dev app profiles by id and by name with live, bad and oversized lock pids.
 
+### 6-4e-3b-3 results
+
+`workspaceCleanup.destroy` and `workspace.delete` in Rust, 2026-12-20, not switched on
+(`procedures/workspace_cleanup/destroy.rs`, behind `ORGANON_NEXT_WORKSPACE_CLEANUP=1` with a host
+database, the bridge and the terminal layer).
+
+- Before the archive: claim the original's delete/restore guard (`/front-door/workspace-delete`),
+  wait for naming to stop, read the rows, resolve the teardown command and the worktree folder,
+  and check the claim. Every hand-back to the original (an unreadable config, a config only the
+  original reads, a busy workspace) happens here, before anything is written.
+- From the archive on it follows the original's `runDestroy`: archive with `workspace`/`deleted`,
+  git preflight, teardown, terminals, the workspace's chats (Node chats through the bridge, Rust
+  chats closed by the Rust host itself), worktree removal under the root guard, branch delete,
+  caches and the dev app profile. Every failure the original throws un-archives the row; the
+  claim is released on every way out.
+- The claim is checked, and so renewed for ten minutes, before the worktree removal, before the
+  leftover folder removal and before the branch delete. A check the original answers with
+  `held: false` leaves the row archived: the tombstone then belongs to the other holder or to the
+  startup reconcile. That answer is a new Rust-only error, `The delete of workspace {id} stopped
+  before removing its files: another delete or restore may have taken it over. Try again.`
+  (INTERNAL). A lost claim before the branch delete is a warning, as the files are gone.
+- An empty branch is no branch, as the original's truthy check reads it.
+- Known difference: the original's git environment resolver can fail and stop the delete;
+  `git_env::for_repo` in Rust cannot fail, so that step never stops a Rust delete.
+- `project_deletion` (#425) keeps `run_teardown(layer, Teardown)`; destroy runs its resolved
+  command through `run_teardown_command` with `TEARDOWN_TIMEOUT`.
+
+Review (one round): keep the tombstone on a lost claim; renew the claim before each file step;
+the empty branch; close only live Rust chats, as `closeScope` does.
+
+Tests: native chats closed only in the deleted workspace, the repository-gone branch inside and
+outside the root, unanswered versus lost claim checks, a worktree git cannot remove, a refused
+branch delete, an empty branch; front door tests `workspace_destroy_runs_in_rust_when_switched_on`
+and `workspace_destroy_closes_the_native_chats_of_the_workspace`.
+
 ### 6-4e-3c-1 results
 
 `project.remove`, `project.purge` and the purge sweep in Rust, 2026-12-20, not switched on

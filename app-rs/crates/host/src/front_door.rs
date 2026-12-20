@@ -325,6 +325,9 @@ pub fn router_with_chats(
     tokio::spawn(native.clone().stop_unwatched_agents());
     tokio::spawn(native.clone().move_chats(leaving));
     let _ = door.native.set(native.clone());
+    if let Some(bridge) = &door.ctx.bridge {
+        bridge.hand_native_chat_to(&native);
+    }
     Router::new()
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))

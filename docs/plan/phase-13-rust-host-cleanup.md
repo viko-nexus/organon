@@ -291,8 +291,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           and verified (all four flags on host-service).
       - [ ] 6-4e-3: workspace destroy and `project.remove`, proved on scratch copies only (D-59).
         Split 2026-12-20, each sub-step off at first behind `ORGANON_NEXT_WORKSPACE_CLEANUP=1`:
-        - [ ] 6-4e-3a: `workspaceCleanup.inspect`, and the teardown runner `destroy` will use.
-          Rust part done 2026-12-20 ([#422](https://github.com/viko-nexus/organon/pull/422))
+        - [x] 6-4e-3a: `workspaceCleanup.inspect`, and the teardown runner `destroy` will use,
+          2026-12-20 ([#422](https://github.com/viko-nexus/organon/pull/422))
           ([results](../app-rs/host-port-plan.md#6-4e-3a-results)).
         - [ ] 6-4e-3b: `workspaceCleanup.destroy` and `workspace.delete`: archive first, git
           preflight, teardown, terminals and chats, worktree removal under the root guard,
@@ -306,10 +306,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             guarded folder removal, dev app profile), proved on scratch repositories,
             2026-12-20 ([#424](https://github.com/viko-nexus/organon/pull/424))
             ([results](../app-rs/host-port-plan.md#6-4e-3b-2-results)).
-          - [ ] 6-4e-3b-3: the destroy saga itself behind the flag.
+          - [x] 6-4e-3b-3: the destroy saga itself behind the flag, 2026-12-20
+            ([results](../app-rs/host-port-plan.md#6-4e-3b-3-results)).
         - [ ] 6-4e-3c: `project.remove`, `purge`, the six-hourly purge sweep, and the startup
           reconcile of archived workspaces whose delete did not finish. Split 2026-12-20:
-          - [ ] 6-4e-3c-1: `project.remove`, `project.purge` and the purge sweep
+          - [x] 6-4e-3c-1: `project.remove`, `project.purge` and the purge sweep, 2026-12-20
+            ([#425](https://github.com/viko-nexus/organon/pull/425))
             ([results](../app-rs/host-port-plan.md#6-4e-3c-1-results)).
           - [ ] 6-4e-3c-2: the startup reconcile, on the Rust destroy.
         - [ ] 6-4e-3d: switch on, dev-app E2E on scratch repositories, build and install.

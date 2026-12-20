@@ -23,7 +23,7 @@ const BRANCH_TIMEOUT: Duration = Duration::from_secs(60);
 const EACCES: i32 = 13;
 
 /// The worker pool's timeout error (`WorkerTaskRunner.handleTaskTimeout`).
-fn timed_out(task: &str, limit: Duration, phase: Option<&str>) -> String {
+pub(super) fn timed_out(task: &str, limit: Duration, phase: Option<&str>) -> String {
     let phase = phase
         .map(|p| format!(" in phase \"{p}\""))
         .unwrap_or_default();
@@ -135,7 +135,6 @@ fn folder_candidates(project_id: &str, project_name: &str) -> Vec<String> {
 }
 
 /// Where a project's worktrees may live: `isInsideProjectWorktreesRoot`'s arguments.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) builds it")]
 pub(super) struct ProjectRoot {
     pub project_id: String,
     pub project_name: String,
@@ -167,7 +166,6 @@ fn is_inside_project_worktrees_root(path: &str, project: &ProjectRoot) -> bool {
 
 /// `getHostWorktreeBaseDir`, read only: `None` when there is no settings row yet, which the
 /// original inserts first (from `ORGANON_LEGACY_WORKTREE_BASE_DIR`), so the caller hands over.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) fn host_worktree_base_dir(
     conn: &rusqlite::Connection,
 ) -> rusqlite::Result<Option<Option<String>>> {
@@ -181,7 +179,6 @@ pub(super) fn host_worktree_base_dir(
 
 /// What `git worktree remove` left: `gitWorktreeRemoveTask`'s result.
 #[derive(Debug, PartialEq)]
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) struct Removed {
     /// git still lists the worktree: removal failed.
     pub still_registered: bool,
@@ -194,7 +191,6 @@ pub(super) struct Removed {
 /// `worktree list --porcelain` decides `still_registered`. `Err` is the task failing, so the
 /// state is unknown: a failed list, or the 120 s limit (git is killed). The saga reports it as
 /// `Failed to verify worktree removal at {worktree}: {err}`.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) async fn remove_worktree(
     env: &Env,
     repo: &str,
@@ -255,7 +251,6 @@ async fn remove_worktree_within(
 /// `cleanupGitOps.deleteLocalBranch`: `Ok(false)` when `branch --list` shows no such branch,
 /// which already counts as gone; else `branch -D`. `Err` (git's text, or the 60 s limit) is the
 /// saga's `Failed to delete branch {branch}: {err}`.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) async fn delete_branch(env: &Env, repo: &str, branch: &str) -> Result<bool, String> {
     let delete = async {
         let listed = super::super::git_write::run(env, repo, &["branch", "--list", branch]).await?;
@@ -334,7 +329,6 @@ fn restore_owner_access<Fd: std::os::fd::AsFd>(parent: Fd, name: &Path) {
 
 /// What a guarded delete did.
 #[derive(Debug, PartialEq)]
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) reads it")]
 pub(super) enum Deleted {
     Removed,
     /// The root guard refused the path; nothing was touched.
@@ -366,7 +360,6 @@ async fn guarded(
 /// The session branch: `isInsideSessionsRoot`, then a plain `rm -rf`. `OutsideRoot` is
 /// `Skipped folder removal at {path}: not inside the managed sessions root`; `Failed(err)` is
 /// `Failed to remove session folder at {path}: {err}`.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) async fn remove_inside_sessions_root(path: &str, app_home: &str) -> Deleted {
     let app_home = app_home.to_owned();
     guarded(path, move |p| is_inside_sessions_root(p, &app_home), rm_rf).await
@@ -376,7 +369,6 @@ pub(super) async fn remove_inside_sessions_root(path: &str, app_home: &str) -> D
 /// `OutsideRoot` is `Skipped worktree removal at {path}: project repo at {repo} is missing and
 /// the folder is outside the managed worktrees root`; `Failed(err)` is `Failed to remove worktree
 /// at {path}: {err}`.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) async fn remove_inside_project_root(path: &str, project: ProjectRoot) -> Deleted {
     guarded(
         path,
@@ -391,7 +383,6 @@ pub(super) async fn remove_inside_project_root(path: &str, project: ProjectRoot)
 /// but its folder is outside the managed worktrees root and was left on disk`; `Failed(err)` is
 /// `Worktree at {path} is no longer registered with git, but its folder could not be removed:
 /// {err}` plus ` (git worktree remove: {remove_error})` when there is one.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) async fn remove_tree_inside_project_root(path: &str, project: ProjectRoot) -> Deleted {
     guarded(
         path,
@@ -402,7 +393,6 @@ pub(super) async fn remove_tree_inside_project_root(path: &str, project: Project
 }
 
 /// Electron's `appData` folder (`resolveAppDataDir`, shared/dev-app-profile.ts).
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) fn app_data_dir(home: &str) -> String {
     if cfg!(target_os = "macos") {
         return crate::node_path::join(&[home, "Library", "Application Support"]);
@@ -475,7 +465,6 @@ fn profile_lock_held(dir: &Path) -> bool {
 /// `removeDevAppProfile` (runtime/teardown/dev-app-profile.ts): the workspace's dev app profile
 /// under `app_data_dir`, unless the running dev app holds it. Best effort: every failure is
 /// swallowed.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) async fn remove_dev_app_profile(
     app_data_dir: String,
     workspace_id: Option<String>,
@@ -495,7 +484,6 @@ pub(super) async fn remove_dev_app_profile(
 
 /// `sharesProfileWithLiveWorkspace`: another unarchived workspace has the same trimmed name, so
 /// the legacy name profile stays. A failed read counts as shared.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) fn shares_profile_with_live_workspace(
     conn: &rusqlite::Connection,
     id: &str,
@@ -522,7 +510,6 @@ pub(super) fn shares_profile_with_live_workspace(
 
 /// `archiveReasonFor`: `merged` when the linked pull request was seen merged, else `deleted`,
 /// also when the read fails. (`coercePullRequestState` is `merged` only for `merged`.)
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) fn archive_reason(
     conn: &rusqlite::Connection,
     pull_request_id: Option<&str>,
@@ -554,7 +541,6 @@ fn template(value: &Value) -> String {
 /// `formatTeardownWarning`: a failed `TeardownResult` (from `run_teardown`) as a warning line.
 /// A missing `exitCode` reads as null here, where Node prints `exit code undefined`; only
 /// malformed input has none, and `run_teardown` never builds it.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) fn teardown_warning(teardown: &Value) -> String {
     let field = |key| teardown.get(key).unwrap_or(&Value::Null);
     let detail = if teardown["timedOut"].as_bool().unwrap_or(false) {

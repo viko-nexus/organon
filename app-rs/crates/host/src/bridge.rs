@@ -29,20 +29,17 @@ pub enum WorkspaceChange {
     Updated,
     /// What `archiveLocalWorkspace` runs after its write: the naming job is cancelled and
     /// stopped, and `workspace:changed` goes out as `deleted` (6-4e-3b).
-    #[allow(dead_code, reason = "destroy (6-4e-3b-3) archives the row")]
     Deleted,
 }
 
 /// What holds a workspace that a destroy could not claim.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) claims the workspace")]
 pub(crate) enum WorkspaceBusy {
     Delete,
     Restore,
 }
 
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) claims the workspace")]
 impl WorkspaceBusy {
     /// The CONFLICT message the original's destroy gives.
     pub(crate) fn message(self) -> &'static str {
@@ -191,6 +188,8 @@ pub struct Bridge {
     /// The layer is starting: its calls wait for it instead of going to the original, which
     /// has handed its terminals to this host (6-4d-4b-2b).
     terminals_expected: Arc<std::sync::atomic::AtomicBool>,
+    /// The chats this host runs, when it runs any: a destroy closes the workspace's.
+    native_chat: Arc<OnceLock<Weak<crate::native_chat::NativeChat>>>,
 }
 
 /// The secret stays out of logs and panics.
@@ -209,7 +208,16 @@ impl Bridge {
             pull_requests: Arc::default(),
             terminals: Arc::default(),
             terminals_expected: Arc::default(),
+            native_chat: Arc::default(),
         }
+    }
+
+    pub(crate) fn hand_native_chat_to(&self, native: &Arc<crate::native_chat::NativeChat>) {
+        let _ = self.native_chat.set(Arc::downgrade(native));
+    }
+
+    pub(crate) fn native_chat(&self) -> Option<Arc<crate::native_chat::NativeChat>> {
+        self.native_chat.get().and_then(Weak::upgrade)
     }
 
     pub fn hand_terminals_to(&self, layer: &Arc<crate::terminal_layer::TerminalLayer>) {
@@ -337,7 +345,6 @@ impl Bridge {
     /// and its startup reconciler may finish or undo the delete; `check_destroy` then answers
     /// false. A false from `check_destroy` or `release_destroy` means the other side may have
     /// acted on the workspace.
-    #[allow(dead_code, reason = "destroy (6-4e-3b-3) claims the workspace")]
     pub(crate) async fn claim_destroy(
         &self,
         workspace_id: &str,
@@ -354,7 +361,6 @@ impl Bridge {
     }
 
     /// Whether `claim` still holds the workspace: checked before each step that cannot be undone.
-    #[allow(dead_code, reason = "destroy (6-4e-3b-3) checks its claim")]
     pub(crate) async fn check_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
         let input = serde_json::json!({
             "action": "check", "workspaceId": workspace_id, "claim": claim,
@@ -364,7 +370,6 @@ impl Bridge {
     }
 
     /// Releases a claim from `claim_destroy`. False when it had lapsed or the original restarted.
-    #[allow(dead_code, reason = "destroy (6-4e-3b-3) releases the workspace")]
     pub(crate) async fn release_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
         let input = serde_json::json!({
             "action": "release", "workspaceId": workspace_id, "claim": claim,
@@ -376,7 +381,6 @@ impl Bridge {
     /// The original's `closeChats`: its own chats in the workspace, and the chats of this host
     /// that its sidebar shows in a terminal there. The error is the original's message. A timeout
     /// (`CLOSE_CHATS_TIMEOUT`) is an error too, while the original may still be closing them.
-    #[allow(dead_code, reason = "destroy (6-4e-3b-3) stops the chats")]
     pub(crate) async fn close_chats(&self, workspace_id: &str) -> Result<()> {
         let input = serde_json::json!({ "action": "closeChats", "workspaceId": workspace_id });
         let answer = self

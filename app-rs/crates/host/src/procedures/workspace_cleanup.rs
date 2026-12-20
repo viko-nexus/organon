@@ -1,5 +1,5 @@
 //! `workspaceCleanup` (trpc/router/workspace-cleanup/workspace-cleanup.ts): `inspect`, and the
-//! teardown that `destroy` runs (runtime/teardown/teardown.ts). `destroy` follows in 6-4e-3b.
+//! teardown that `destroy` runs (runtime/teardown/teardown.ts). `destroy` is in `destroy.rs`.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -14,14 +14,12 @@ use crate::trpc::{Call, Output};
 pub(super) mod project_deletion;
 
 /// `TEARDOWN_TIMEOUT_MS` (shared/constants.ts).
-#[allow(dead_code, reason = "destroy (6-4e-3b) runs the teardown")]
-pub(super) const TEARDOWN_TIMEOUT: Duration = Duration::from_secs(60);
+const TEARDOWN_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// `cleanupGitOps.readWorktreeState`'s worker-pool limit.
 const STATE_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// The rows `isLocalCheckoutWorkspace` loads, and its verdict.
-#[allow(dead_code, reason = "destroy (6-4e-3b) reads the project")]
 pub(super) struct Workspace {
     pub worktree: String,
     pub kind: String,
@@ -121,8 +119,22 @@ pub async fn inspect(ctx: Ctx, call: Call) -> Answer {
     })))
 }
 
+/// `resolveTeardownCommand`, off the async threads: the `[archive]` command and its folder,
+/// `None` for no teardown. `Err`: the config is the original's to read.
+pub(super) async fn teardown_command(
+    repo: String,
+    worktree: String,
+    project_id: String,
+    app_home: String,
+) -> Result<Option<(String, Option<String>)>, ()> {
+    tokio::task::spawn_blocking(move || {
+        super::config::teardown_command(&repo, &worktree, &project_id, &app_home)
+    })
+    .await
+    .map_err(|_| ())?
+}
+
 /// Where a teardown runs: `runTeardown`'s options.
-#[allow(dead_code, reason = "destroy (6-4e-3b) runs the teardown")]
 pub(super) struct Teardown {
     pub workspace_id: String,
     pub worktree: String,
@@ -134,35 +146,40 @@ pub(super) struct Teardown {
 
 /// `runTeardown`: the workspace's `[archive]` commands in a hidden terminal, as a
 /// `TeardownResult`. `Err`: the config is the original's to read.
-#[allow(dead_code, reason = "destroy (6-4e-3b) runs the teardown")]
 pub(super) async fn run_teardown(layer: &TerminalLayer, t: Teardown) -> Result<Value, ()> {
-    let (repo, worktree, project_id, app_home) = (
-        t.repo.clone(),
-        t.worktree.clone(),
-        t.project_id.clone(),
-        t.app_home.clone(),
-    );
-    let resolved = tokio::task::spawn_blocking(move || {
-        super::config::teardown_command(&repo, &worktree, &project_id, &app_home)
-    })
-    .await
-    .map_err(|_| ())??;
-    let Some((initial_command, cwd)) = resolved else {
+    let Some(command) = teardown_command(t.repo, t.worktree, t.project_id, t.app_home).await?
+    else {
         return Ok(json!({ "status": "skipped" }));
     };
-    let timeout_ms = u64::try_from(t.timeout.as_millis()).unwrap_or(u64::MAX);
-    let ran = crate::terminal_api::run(
-        layer,
-        crate::terminal_api::Run {
-            terminal_id: crate::js::random_uuid().ok_or(())?,
-            workspace_id: t.workspace_id,
-            initial_command,
-            cwd,
-            timeout_ms,
-        },
-    )
-    .await;
-    Ok(teardown_result(&ran, timeout_ms))
+    Ok(run_teardown_command(layer, t.workspace_id, command, t.timeout).await)
+}
+
+/// `runTeardown` with its command resolved: the command in a hidden terminal, as a
+/// `TeardownResult`.
+pub(super) async fn run_teardown_command(
+    layer: &TerminalLayer,
+    workspace_id: String,
+    (initial_command, cwd): (String, Option<String>),
+    timeout: Duration,
+) -> Value {
+    let timeout_ms = u64::try_from(timeout.as_millis()).unwrap_or(u64::MAX);
+    let ran = match crate::js::random_uuid() {
+        Some(terminal_id) => {
+            crate::terminal_api::run(
+                layer,
+                crate::terminal_api::Run {
+                    terminal_id,
+                    workspace_id,
+                    initial_command,
+                    cwd,
+                    timeout_ms,
+                },
+            )
+            .await
+        }
+        None => json!({ "kind": "TERMINAL_START_FAILED", "error": "no terminal id" }),
+    };
+    teardown_result(&ran, timeout_ms)
 }
 
 /// The `rustTerminals().run` branch of `runTeardown`.
@@ -200,7 +217,10 @@ fn teardown_result(ran: &Value, timeout_ms: u64) -> Value {
     })
 }
 
+mod destroy;
 mod ops;
+
+pub use destroy::{delete, destroy};
 
 #[cfg(test)]
 mod tests;
