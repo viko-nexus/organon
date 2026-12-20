@@ -20,6 +20,7 @@ import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import {
 	claimWorkspaceDestroy,
+	holdsWorkspaceDestroy,
 	releaseWorkspaceDestroy,
 } from "../trpc/router/workspace-cleanup";
 import type { HostServiceContext } from "../types";
@@ -278,12 +279,17 @@ export async function applyBridgeMessages(
 				break;
 			}
 			case "workspace": {
+				const row = getLocalWorkspace(ctx.db, message.workspaceId);
 				if (message.change === "deleted") {
+					// A live row was not archived: dropping it from every list would be wrong.
+					if (row && row.archivedAt == null) {
+						missing.push(message.workspaceId);
+						break;
+					}
 					emitLocalWorkspaceDeleted(ctx, { id: message.workspaceId });
 					applied++;
 					break;
 				}
-				const row = getLocalWorkspace(ctx.db, message.workspaceId);
 				if (!row) {
 					missing.push(message.workspaceId);
 					break;
@@ -584,7 +590,8 @@ export function registerFrontDoorBridge({
 	// What a workspace delete the Rust host runs needs from this process
 	// (6-4e-3b), answered the way a tRPC call is.
 	const workspaceDeleteSchema = z.discriminatedUnion("action", [
-		z.object({ action: z.literal("claim"), workspaceId: id }),
+		z.object({ action: z.literal("claim"), workspaceId: id, claim: id }),
+		z.object({ action: z.literal("check"), workspaceId: id, claim: id }),
 		z.object({ action: z.literal("release"), workspaceId: id, claim: id }),
 		z.object({ action: z.literal("closeChats"), workspaceId: id }),
 	]);
@@ -603,7 +610,17 @@ export function registerFrontDoorBridge({
 			switch (input.action) {
 				case "claim":
 					return c.json({
-						result: { data: claimWorkspaceDestroy(input.workspaceId) },
+						result: {
+							data: claimWorkspaceDestroy(input.workspaceId, input.claim),
+						},
+					});
+				case "check":
+					return c.json({
+						result: {
+							data: {
+								held: holdsWorkspaceDestroy(input.workspaceId, input.claim),
+							},
+						},
 					});
 				case "release":
 					return c.json({

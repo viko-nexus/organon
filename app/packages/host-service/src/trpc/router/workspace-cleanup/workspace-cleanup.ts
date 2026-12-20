@@ -89,25 +89,39 @@ const rustDestroys = new Map<
 /**
  * Claims a workspace for a destroy the Rust host runs (phase 13, 6-4e-3b).
  * It holds the same guard as this process's own destroy, so neither side
- * can delete or restore the workspace at the same time.
+ * can delete or restore the workspace at the same time. The Rust host makes
+ * the claim id, so it can send the claim again when an answer was lost: the
+ * same id for the same workspace is claimed again and its lapse starts over.
+ * The guard lives in this process's memory; a restart of it drops the claim.
  */
 export function claimWorkspaceDestroy(
 	workspaceId: string,
+	claim: string,
 	holdMs = RUST_DESTROY_CLAIM_MS,
-):
-	| { claimed: true; claim: string }
-	| { claimed: false; busy: "delete" | "restore" } {
-	const busy = workspaceBusyWith(workspaceId);
-	if (busy) return { claimed: false, busy };
-	destroysInFlight.add(workspaceId);
-	const claim = crypto.randomUUID();
+): { claimed: true } | { claimed: false; busy: "delete" | "restore" } {
+	const held = rustDestroys.get(workspaceId);
+	if (held?.claim === claim) {
+		clearTimeout(held.lapse);
+	} else {
+		const busy = workspaceBusyWith(workspaceId);
+		if (busy) return { claimed: false, busy };
+		destroysInFlight.add(workspaceId);
+	}
 	const lapse = setTimeout(
 		() => releaseWorkspaceDestroy(workspaceId, claim),
 		holdMs,
 	);
 	lapse.unref?.();
 	rustDestroys.set(workspaceId, { claim, lapse });
-	return { claimed: true, claim };
+	return { claimed: true };
+}
+
+/** Whether this exact claim from `claimWorkspaceDestroy` still holds the workspace. */
+export function holdsWorkspaceDestroy(
+	workspaceId: string,
+	claim: string,
+): boolean {
+	return rustDestroys.get(workspaceId)?.claim === claim;
 }
 
 /** Releases a claim from `claimWorkspaceDestroy`. A lapsed or unknown claim releases nothing. */

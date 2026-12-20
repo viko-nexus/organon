@@ -1,6 +1,7 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
 import { resolve } from "node:path";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { Hono } from "hono";
@@ -17,6 +18,8 @@ import {
 	claimWorkspaceDestroy,
 	claimWorkspaceRestore,
 	destroyWorkspace,
+	holdsWorkspaceDestroy,
+	releaseWorkspaceDestroy,
 } from "../trpc/router/workspace-cleanup";
 import type { HostServiceContext } from "../types";
 import {
@@ -534,6 +537,11 @@ describe("applyBridgeMessages", () => {
 		const bridged = recordingBus();
 
 		archiveLocalWorkspace({ db, eventBus: original.bus }, "w1", "deleted");
+		viaBridge
+			.update(workspaces)
+			.set({ archivedAt: 1, archiveReason: "deleted" })
+			.where(eq(workspaces.id, "w1"))
+			.run();
 		const result = await applyBridgeMessages(
 			{ db: viaBridge, eventBus: bridged.bus },
 			[{ kind: "workspace", workspaceId: "w1", change: "deleted" }],
@@ -554,6 +562,24 @@ describe("applyBridgeMessages", () => {
 		]);
 		expect(getWorkspaceNamingState(viaBridge, "w1")).toBeUndefined();
 		expect(hasWorkspaceTitleJob(viaBridge, "w1")).toBe(false);
+	});
+	it("does not drop a live workspace from the lists", async () => {
+		const db = createTestDb();
+		seed(db);
+		const { bus, sent } = recordingBus();
+		const result = await applyBridgeMessages({ db, eventBus: bus }, [
+			{ kind: "workspace", workspaceId: "w1", change: "deleted" },
+			{ kind: "workspace", workspaceId: "gone", change: "deleted" },
+		]);
+		expect(result).toEqual({ applied: 1, missing: ["w1"] });
+		expect(sent.map(({ payload }) => payload)).toEqual([
+			{
+				workspaceId: "gone",
+				eventType: "deleted",
+				workspace: null,
+				occurredAt: undefined,
+			},
+		]);
 	});
 });
 
@@ -785,20 +811,28 @@ describe("POST /front-door/workspace-delete", () => {
 
 	it("needs the host secret and a known action", async () => {
 		const call = setup();
-		const claim = { action: "claim", workspaceId: "w-auth" };
+		const claim = { action: "claim", workspaceId: "w-auth", claim: "c" };
 		expect((await call(claim, "Bearer wrong")).status).toBe(401);
+		expect(claimWorkspaceRestore("w-auth")).not.toBeNull();
 		expect((await call({ action: "drop", workspaceId: "w" })).status).toBe(400);
 	});
 
 	it("holds the same guard as a delete or restore run here", async () => {
 		const call = setup();
-		const claimed = await call({ action: "claim", workspaceId: "w-lock" });
-		expect(claimed.body.result.data).toMatchObject({ claimed: true });
-		const claim = claimed.body.result.data.claim;
+		const claim = { action: "claim", workspaceId: "w-lock", claim: "c1" };
+		expect((await call(claim)).body).toEqual({
+			result: { data: { claimed: true } },
+		});
+		expect((await call(claim)).body.result.data).toEqual({ claimed: true });
+		const check = { action: "check", workspaceId: "w-lock", claim: "c1" };
+		expect((await call(check)).body.result.data).toEqual({ held: true });
 
-		expect(
-			(await call({ action: "claim", workspaceId: "w-lock" })).body,
-		).toEqual({ result: { data: { claimed: false, busy: "delete" } } });
+		expect((await call({ ...claim, claim: "c2" })).body).toEqual({
+			result: { data: { claimed: false, busy: "delete" } },
+		});
+		expect((await call({ ...check, claim: "c2" })).body.result.data).toEqual({
+			held: false,
+		});
 		expect(claimWorkspaceRestore("w-lock")).toBeNull();
 		await expect(
 			destroyWorkspace({} as HostServiceContext, {
@@ -812,10 +846,12 @@ describe("POST /front-door/workspace-delete", () => {
 			message: "Deletion already in progress for this workspace",
 		});
 
-		const wrong = { action: "release", workspaceId: "w-lock", claim: "other" };
-		expect((await call(wrong)).body.result.data).toEqual({ released: false });
-		const release = { action: "release", workspaceId: "w-lock", claim };
+		const release = { action: "release", workspaceId: "w-lock", claim: "c1" };
+		expect(
+			(await call({ ...release, claim: "other" })).body.result.data,
+		).toEqual({ released: false });
 		expect((await call(release)).body.result.data).toEqual({ released: true });
+		expect((await call(check)).body.result.data).toEqual({ held: false });
 		const restore = claimWorkspaceRestore("w-lock");
 		expect(restore).not.toBeNull();
 		restore?.();
@@ -824,27 +860,31 @@ describe("POST /front-door/workspace-delete", () => {
 	it("is refused while a restore runs here", async () => {
 		const call = setup();
 		const release = claimWorkspaceRestore("w-restore");
-		expect(
-			(await call({ action: "claim", workspaceId: "w-restore" })).body,
-		).toEqual({ result: { data: { claimed: false, busy: "restore" } } });
-		release?.();
-		const claimed = await call({ action: "claim", workspaceId: "w-restore" });
-		expect(claimed.body.result.data.claimed).toBe(true);
-		await call({
-			action: "release",
-			workspaceId: "w-restore",
-			claim: claimed.body.result.data.claim,
+		const claim = { action: "claim", workspaceId: "w-restore", claim: "c" };
+		expect((await call(claim)).body).toEqual({
+			result: { data: { claimed: false, busy: "restore" } },
 		});
+		release?.();
+		expect((await call(claim)).body.result.data).toEqual({ claimed: true });
+		await call({ ...claim, action: "release" });
 	});
 
-	it("lets a claim that is never released lapse", async () => {
-		const claimed = claimWorkspaceDestroy("w-lapse", 1);
-		expect(claimed.claimed).toBe(true);
+	it("lets a claim that is never released lapse, and only that claim", async () => {
+		expect(claimWorkspaceDestroy("w-lapse", "a", 1)).toEqual({ claimed: true });
 		expect(claimWorkspaceRestore("w-lapse")).toBeNull();
 		await new Promise((resolve) => setTimeout(resolve, 10));
+		expect(releaseWorkspaceDestroy("w-lapse", "a")).toBe(false);
 		const restore = claimWorkspaceRestore("w-lapse");
 		expect(restore).not.toBeNull();
 		restore?.();
+
+		expect(claimWorkspaceDestroy("w-old", "a", 5)).toEqual({ claimed: true });
+		expect(releaseWorkspaceDestroy("w-old", "a")).toBe(true);
+		expect(claimWorkspaceDestroy("w-old", "b")).toEqual({ claimed: true });
+		await new Promise((resolve) => setTimeout(resolve, 15));
+		expect(holdsWorkspaceDestroy("w-old", "b")).toBe(true);
+		expect(claimWorkspaceRestore("w-old")).toBeNull();
+		expect(releaseWorkspaceDestroy("w-old", "b")).toBe(true);
 	});
 
 	it("closes the workspace's chats and says why that failed", async () => {
