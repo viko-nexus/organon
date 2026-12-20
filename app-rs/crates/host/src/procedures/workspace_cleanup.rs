@@ -11,6 +11,8 @@ use super::{Answer, Ctx, read_db};
 use crate::terminal_layer::TerminalLayer;
 use crate::trpc::{Call, Output};
 
+pub(super) mod project_deletion;
+
 /// `TEARDOWN_TIMEOUT_MS` (shared/constants.ts).
 #[allow(dead_code, reason = "destroy (6-4e-3b) runs the teardown")]
 pub(super) const TEARDOWN_TIMEOUT: Duration = Duration::from_secs(60);

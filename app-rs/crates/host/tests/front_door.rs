@@ -8775,3 +8775,224 @@ async fn terminal_agent_resume_and_restarts_when_switched_on() {
         );
     }
 }
+
+#[tokio::test]
+async fn project_remove_and_purge_when_switched_on() {
+    const PROJECT: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
+    const LIVE: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c12";
+    const LOCAL: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c13";
+    const ARCHIVED: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c14";
+    const UNKNOWN: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c15";
+    let dir = tempfile::tempdir().unwrap();
+    let tmp = tempfile::Builder::new()
+        .prefix("a")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let repo = dir.path().join("repo");
+    let worktree = dir.path().join("worktree");
+    std::fs::create_dir_all(&repo).unwrap();
+    std::fs::create_dir_all(&worktree).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute(
+            "insert into projects (id, repo_path, created_at) values (?1, ?2, 1)",
+            [PROJECT, repo.to_str().unwrap()],
+        )
+        .unwrap();
+        conn.execute(
+            "insert into workspaces (id, project_id, worktree_path, type, archived_at,
+               archive_reason, created_at)
+             values (?1, ?4, ?5, 'worktree', null, null, 1),
+               (?2, ?4, ?6, 'local', null, null, 1),
+               (?3, ?4, ?5, 'worktree', 7, 'merged', 1)",
+            [
+                LIVE,
+                LOCAL,
+                ARCHIVED,
+                PROJECT,
+                worktree.to_str().unwrap(),
+                repo.to_str().unwrap(),
+            ],
+        )
+        .unwrap();
+        conn.execute(
+            "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
+             values ('t-live', ?1, 'exited', 1)",
+            [LIVE],
+        )
+        .unwrap();
+    }
+    let seen: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
+    let record = seen.clone();
+    let upstream = spawn(
+        Router::new()
+            .route(
+                "/front-door/bridge",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    record.lock().unwrap().push(body["messages"].clone());
+                    axum::Json(json!({ "applied": 1, "missing": [] }))
+                }),
+            )
+            .route("/trpc/{*paths}", any(fake_trpc)),
+    )
+    .await;
+    let start = |switched: bool| {
+        let db_text = db.display().to_string();
+        let home_text = dir.path().display().to_string();
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "HOME" => Some(home_text.clone()),
+            "ORGANON_NEXT_WORKSPACE_CLEANUP" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        let home = dir.path().join(if switched { "on" } else { "off" });
+        std::fs::create_dir_all(&home).unwrap();
+        door.start_terminals(organon_next_host::terminal_layer::Config {
+            db_path: db.clone(),
+            namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+                "org-test",
+                Some(home.to_str().unwrap()),
+                "/nonexistent",
+                None,
+                tmp.path(),
+            ),
+            node: "node".into(),
+            node_args: Vec::new(),
+            script: dir.path().join("missing.js"),
+            app_home: Some(home),
+            home: dir.path().display().to_string(),
+            hook_url: String::new(),
+            development: false,
+            plain_shell: true,
+            host_trustd: Some(false),
+            bridge: None,
+        });
+        door
+    };
+    let input = |id: &str| json!({ "0": { "json": { "projectId": id } } });
+    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
+    let row = |sql: &str, id: &str| -> Value {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .query_row(sql, [id], |r| {
+                let value: rusqlite::types::Value = r.get(0)?;
+                Ok(match value {
+                    rusqlite::types::Value::Integer(n) => json!(n),
+                    rusqlite::types::Value::Text(t) => json!(t),
+                    _ => Value::Null,
+                })
+            })
+            .unwrap_or(Value::Null)
+    };
+
+    let off = spawn(router(start(false))).await;
+    for path in ["project.remove", "project.purge"] {
+        assert!(original(&batch(&off, path, input(PROJECT)).await, path));
+    }
+    assert_eq!(
+        row("select deleted_at from projects where id = ?1", PROJECT),
+        Value::Null
+    );
+
+    let addr = spawn(router(start(true))).await;
+    let code = |o: &Outcome| match o {
+        Outcome::Error(shape, _) => (shape["data"]["code"].clone(), shape["message"].clone()),
+        other => panic!("not an error: {other:?}"),
+    };
+    let refused = batch(&addr, "project.purge", input(PROJECT)).await;
+    assert_eq!(
+        code(&refused[0]),
+        (
+            json!("PRECONDITION_FAILED"),
+            json!("Only a deleted project can be deleted permanently")
+        )
+    );
+    let unknown = batch(&addr, "project.remove", input(UNKNOWN)).await;
+    assert_eq!(
+        json_of(&unknown[0]),
+        json!({ "success": true, "repoPath": null })
+    );
+    assert!(original(
+        &batch(&addr, "project.remove", input("not-a-uuid")).await,
+        "project.remove"
+    ));
+
+    let answer = json!({ "success": true, "repoPath": repo.to_str().unwrap() });
+    let removed = batch(&addr, "project.remove", input(PROJECT)).await;
+    assert_eq!(json_of(&removed[0]), answer);
+    let deleted_at = row("select deleted_at from projects where id = ?1", PROJECT);
+    assert!(deleted_at.is_i64());
+    for workspace in [LIVE, LOCAL] {
+        assert_eq!(
+            row(
+                "select archived_at from workspaces where id = ?1",
+                workspace
+            ),
+            deleted_at
+        );
+        assert_eq!(
+            row(
+                "select archive_reason from workspaces where id = ?1",
+                workspace
+            ),
+            json!("deleted")
+        );
+    }
+    assert_eq!(
+        row("select archived_at from workspaces where id = ?1", ARCHIVED),
+        json!(7)
+    );
+    // Stopped: the workspace's terminals were disposed, which drops the rows of dead ones.
+    // The worktree stays for a restore.
+    assert_eq!(
+        row(
+            "select count(*) from terminal_sessions where origin_workspace_id = ?1",
+            LIVE
+        ),
+        json!(0)
+    );
+    assert!(worktree.exists());
+    assert_eq!(
+        seen.lock().unwrap().clone(),
+        [json!([
+            { "kind": "workspace", "workspaceId": LIVE, "change": "deleted" },
+            { "kind": "workspace", "workspaceId": LOCAL, "change": "deleted" },
+            { "kind": "project", "projectId": PROJECT, "change": "deleted" },
+        ])]
+    );
+    let again = batch(&addr, "project.remove", input(PROJECT)).await;
+    assert_eq!(json_of(&again[0]), answer);
+    assert_eq!(
+        row("select deleted_at from projects where id = ?1", PROJECT),
+        deleted_at
+    );
+    assert_eq!(seen.lock().unwrap().len(), 1);
+
+    // The worktree is no git worktree: git refuses it and it stays; the rows go.
+    let purged = batch(&addr, "project.purge", input(PROJECT)).await;
+    assert_eq!(json_of(&purged[0]), json!({ "success": true }));
+    assert_eq!(
+        row(
+            "select count(*) from workspaces where project_id = ?1",
+            PROJECT
+        ),
+        json!(0)
+    );
+    assert_eq!(
+        row("select count(*) from projects where id = ?1", PROJECT),
+        json!(0)
+    );
+    assert!(worktree.exists() && repo.exists());
+    assert_eq!(
+        seen.lock().unwrap().last().unwrap(),
+        &json!([{ "kind": "tagFolders", "scope": PROJECT, "userId": null }])
+    );
+    let gone = batch(&addr, "project.purge", input(PROJECT)).await;
+    assert_eq!(code(&gone[0]).0, json!("PRECONDITION_FAILED"));
+}
