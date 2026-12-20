@@ -6,7 +6,7 @@ use axum::http::HeaderMap;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use axum::response::Response;
-use axum::routing::{any, get};
+use axum::routing::{any, get, post};
 use futures_util::{SinkExt, StreamExt};
 use organon_next_host::front_door::{FrontDoor, router};
 use organon_next_host::procedures::Ctx;
@@ -502,6 +502,13 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
                 "/front-door/chat-live",
                 get(|| async { axum::Json(json!({})) }),
             )
+            .route(
+                "/chat-v3/trpc/closeSession",
+                post(|body: String| async move {
+                    assert_eq!(body, json!({"sessionId":"node"}).to_string());
+                    axum::Json(json!({"result":{}}))
+                }),
+            )
             .fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") }),
     )
     .await;
@@ -628,11 +635,15 @@ read -r closed || true
         ))
         .bearer_auth("s3cret")
         .header("Content-Type", "application/json")
-        .body(json!({"0":{"sessionId":"node"},"1":{"sessionId":id}}).to_string())
+        .body(json!({"0":{"sessionId":"node"},"1":{"sessionId":"rust:00000000-0000-4000-8000-000000000000"}}).to_string())
         .send()
         .await
         .unwrap();
-    assert_eq!(mixed.status(), StatusCode::CONFLICT);
+    // Closing tabs of both hosts' chats at once: each close runs on its chat's host.
+    assert_eq!(mixed.status(), StatusCode::MULTI_STATUS);
+    let mixed: Value = serde_json::from_slice(&mixed.bytes().await.unwrap()).unwrap();
+    assert!(mixed[0]["result"].is_object(), "{mixed}");
+    assert_eq!(mixed[1]["error"]["message"], "Native session not found");
     let mixed_retry = client
         .post(format!(
             "http://{addr}/chat-v3/trpc/createSession,closeSession?batch=1"

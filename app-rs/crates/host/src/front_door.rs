@@ -443,23 +443,24 @@ async fn native_trpc(
         }
     } else if contains_owned {
         // The desktop's batch link sends calls made together in one request; they run in order.
-        // A batch that also names another chat, or none, runs nothing: no part goes to Node.
+        // Closing tabs of both hosts' chats at once sends each close to its chat's host. Any other
+        // batch that also names another chat, or none, runs nothing: no part goes to Node.
         let procedures: Vec<&str> = name.split(',').collect();
         let usable = payload
             .as_ref()
             .filter(|_| supported && (batch || procedures.len() == 1));
         let calls: Option<Vec<(&Value, &str)>> = usable.and_then(|payload| {
             (0..procedures.len())
-                .map(|index| {
+                .zip(&procedures)
+                .map(|(index, procedure)| {
                     let call = if batch {
                         payload.get(index.to_string())?
                     } else {
                         payload
                     };
-                    let id = call["sessionId"]
-                        .as_str()
-                        .filter(|id| crate::chat_journal::rust_owned(id))?;
-                    Some((call, id))
+                    let id = call["sessionId"].as_str()?;
+                    let node_close = *procedure == "closeSession" && !owned(call);
+                    (crate::chat_journal::rust_owned(id) || node_close).then_some((call, id))
                 })
                 .collect()
         });
@@ -467,7 +468,19 @@ async fn native_trpc(
         match calls {
             Some(calls) => {
                 for ((call, id), procedure) in calls.into_iter().zip(&procedures) {
-                    results.push(native.command(id, procedure, call).await);
+                    results.push(if crate::chat_journal::rust_owned(id) {
+                        native.command(id, procedure, call).await
+                    } else {
+                        match &door.ctx.bridge {
+                            Some(bridge) => {
+                                let path = format!("/chat-v3/trpc/{procedure}");
+                                bridge.call(&path, call, NODE_CHAT_CALL).await
+                            }
+                            None => Err(anyhow::anyhow!(
+                                "Unsupported request for a Rust-owned session"
+                            )),
+                        }
+                    });
                 }
             }
             None => results.extend(procedures.iter().map(|_| {
@@ -587,6 +600,11 @@ async fn forward_node_creates(
     }
     Response::from_parts(parts, Body::from(body))
 }
+
+/// A close of Node's chat in a batch that also names a Rust one, same as `native_chat::moves`.
+/// shortcut: Node closes in one batch wait one after another, so N closes may take up to N
+/// minutes; run them at once if a stuck Node close is ever seen.
+const NODE_CHAT_CALL: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// Host procedures that take a Rust-owned chat: answered here, or in host-service, which reads the
 /// `chat.db` both hosts share and comes back here to start, resume or prompt the chat.

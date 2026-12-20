@@ -272,7 +272,9 @@ mid-turn.
        pauses a waiting queue (`queuePaused`). Waiting prompts are discarded when the chat
        closes or fails; at most 64 wait. A batch of calls that all name Rust chats runs in order
        and answers each; a batch that also names another chat, or several calls without
-       `batch=1`, runs nothing. Not yet: `getQueue` for a Rust chat (only the account switch
+       `batch=1`, runs nothing. Exception since 2026-12-20: a batch of `closeSession` calls over
+       Rust and Node chats (closing several tabs at once) sends each close to its chat's host,
+       in order; before, every close in it failed with "Couldn't stop the chat". Not yet: `getQueue` for a Rust chat (only the account switch
        reads it) and queueing behind a usage limit.
      - [x] Client capabilities, stderr detail and turn error kinds, 2026-12-15
        ([#331](https://github.com/viko-nexus/organon/pull/331)). `initialize` advertises Node's protocol-1 client capabilities minus what the
