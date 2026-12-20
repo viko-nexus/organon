@@ -191,6 +191,11 @@ one-time seeding were built there on 2026-12-16, [#350](https://github.com/viko-
 7. [x] (first part 2026-12-12, [#265](https://github.com/viko-nexus/organon/pull/265): the list with Connected / Other and search, a page per provider with its accounts; second part 2026-12-12, [#266](https://github.com/viko-nexus/organon/pull/266): Runtime (CLI path, version, floor, fix command, answered by the Rust host as `providers.diagnostics`) and Models cards; removing an account already sits on the page, so delete comes with custom providers; third part 2026-12-12, [#268](https://github.com/viko-nexus/organon/pull/268): custom providers (Claude Code with an Anthropic-compatible endpoint, key in the macOS Keychain, D-96) with add and remove, and 9Router in that list; default provider row and fallback switch removal: [#269](https://github.com/viko-nexus/organon/pull/269)) Providers page: list (default provider, Connected / Other, search, status) and detail
    (accounts, diagnostics, models, use, delete), reusing today's usage data; custom providers and
    where 9Router goes.
+   - [x] Follow-up 2026-12-20 (owner report): a custom provider shows as its own entry in the
+     chat's provider picker (`custom:<configId>`, its own model, never picked automatically:
+     not the new-chat default, a backup or an automatic fallback), can be renamed on the
+     Providers page, and is never taken for 9Router (Rust `is_nine_router` too). A local
+     endpoint such as LM Studio has no quota reading, so it gets no usage ring.
 8. **Agents page and shared chat panel (D-93).**
    - [x] Agent list, avatar, Name/Title/Description, Brain picker, create and delete, 2026-12-12
      ([#272](https://github.com/viko-nexus/organon/pull/272)).
