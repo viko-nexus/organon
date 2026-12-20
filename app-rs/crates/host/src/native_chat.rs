@@ -1131,6 +1131,24 @@ impl NativeChat {
             .flatten()
     }
 
+    /// Node's `closeScope` for the chats this host runs: each live chat in `workspace` stops as
+    /// the host closes it, not the user, as the original's workspace delete does. The first
+    /// failure is the answer; the other chats are still closed.
+    pub(crate) async fn close_workspace(self: &Arc<Self>, workspace: &str) -> Result<()> {
+        let live: Vec<String> = self.sessions.lock().await.keys().cloned().collect();
+        let mut failed = None;
+        for id in live {
+            if self.workspace_of(&id).await.as_deref() != Some(workspace) {
+                continue;
+            }
+            let close = json!({ "sessionId": id });
+            if let Err(error) = self.command(&id, "closeSession", &close).await {
+                failed.get_or_insert(error);
+            }
+        }
+        failed.map_or(Ok(()), Err)
+    }
+
     /// Whether new Claude chats on a gateway start here.
     fn takes_gateways(&self) -> bool {
         self.agents.iter().any(|agent| agent.gateways)

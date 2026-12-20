@@ -414,6 +414,8 @@ pub fn is_mutation(path: &str) -> bool {
                 | "tagFolders.upsert"
                 | "tagFolders.delete"
                 | "workspace.update"
+                | "workspace.delete"
+                | "workspaceCleanup.destroy"
                 | "pullRequests.unlinkFromWorkspace"
                 | "settings.agentConfigs.add"
                 | "settings.agentConfigs.update"
@@ -1231,6 +1233,20 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(workspace_cleanup::project_deletion::purge(ctx, call)),
         }),
+        // A delete runs for minutes (teardown, worktree removal): no time limit, as a write.
+        "workspaceCleanup.destroy" | "workspace.delete"
+            if with_db && ctx.next_workspace_cleanup && ctx.bridge.is_some() =>
+        {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: if path == "workspace.delete" {
+                    |ctx, call, _| Box::pin(workspace_cleanup::delete(ctx, call))
+                } else {
+                    |ctx, call, _| Box::pin(workspace_cleanup::destroy(ctx, call))
+                },
+            })
+        }
         "project.deletionImpact" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,

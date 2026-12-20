@@ -9011,3 +9011,441 @@ async fn project_remove_and_purge_when_switched_on() {
     let gone = batch(&addr, "project.purge", input(PROJECT)).await;
     assert_eq!(code(&gone[0]).0, json!("PRECONDITION_FAILED"));
 }
+
+/// What the original's `/front-door/workspace-delete` route was asked, and how it answers.
+#[derive(Default)]
+struct DeleteRoute {
+    actions: Vec<(String, String)>,
+    claims: std::collections::HashMap<String, String>,
+    /// A workspace another delete or restore holds.
+    busy: Option<(String, &'static str)>,
+    /// A workspace whose claim lapses after its first check.
+    lapses: Option<String>,
+    checks: std::collections::HashMap<String, usize>,
+}
+
+fn git_in(dir: &std::path::Path, args: &[&str]) -> String {
+    let out = std::process::Command::new("git")
+        .args([
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "commit.gpgsign=false",
+        ])
+        .args(args)
+        .current_dir(dir)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "git {args:?}: {out:?}");
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+#[tokio::test]
+async fn workspace_destroy_runs_in_rust_when_switched_on() {
+    use std::sync::{Arc, Mutex};
+    let dir = tempfile::tempdir().unwrap();
+    let tmp = tempfile::Builder::new()
+        .prefix("a")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let (repo, base, home, app_home) = (
+        root.join("repo"),
+        root.join("wt-base"),
+        root.join("home"),
+        root.join("app-home"),
+    );
+    for d in [&repo, &base, &home, &app_home] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    git_in(&repo, &["init", "-q", "-b", "main"]);
+    std::fs::write(repo.join("README.md"), "hi").unwrap();
+    git_in(&repo, &["add", "."]);
+    git_in(&repo, &["commit", "-q", "-m", "first"]);
+    let worktree = |name: &str| {
+        let path = base.join("demo").join(name);
+        git_in(
+            &repo,
+            &["worktree", "add", "-q", "-b", name, path.to_str().unwrap()],
+        );
+        path
+    };
+    let (clean, dirty, tear, skip, lost, bad) = (
+        worktree("clean"),
+        worktree("dirty"),
+        worktree("tear"),
+        worktree("skip"),
+        worktree("lost"),
+        worktree("bad"),
+    );
+    std::fs::write(dirty.join("new.txt"), "work").unwrap();
+    for wt in [&tear, &skip] {
+        std::fs::create_dir_all(wt.join(".organon")).unwrap();
+        std::fs::write(wt.join(".organon/config.json"), r#"{"teardown":["true"]}"#).unwrap();
+    }
+    std::fs::create_dir_all(bad.join(".organon")).unwrap();
+    std::fs::write(bad.join(".organon/config.toml"), "[archive\n").unwrap();
+    let session = app_home.join("sessions").join("s1");
+    std::fs::create_dir_all(&session).unwrap();
+    git_in(&session, &["init", "-q"]);
+    std::fs::write(session.join("a.txt"), "a").unwrap();
+    git_in(&session, &["add", "."]);
+    git_in(&session, &["commit", "-q", "-m", "first"]);
+
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute(
+            "insert into projects (id, repo_path, name, worktree_base_dir, created_at)
+             values ('p1', ?1, 'demo', ?2, 1)",
+            [repo.to_str().unwrap(), base.to_str().unwrap()],
+        )
+        .unwrap();
+        let rows: [(&str, Option<&str>, &std::path::Path, &str); 9] = [
+            ("w-clean", Some("p1"), &clean, "worktree"),
+            ("w-dirty", Some("p1"), &dirty, "worktree"),
+            ("w-tear", Some("p1"), &tear, "worktree"),
+            ("w-skip", Some("p1"), &skip, "worktree"),
+            ("w-lost", Some("p1"), &lost, "worktree"),
+            ("w-bad", Some("p1"), &bad, "worktree"),
+            ("w-busy", Some("p1"), &clean, "worktree"),
+            ("w-session", None, &session, "session"),
+            ("w-local", Some("p1"), &repo, "local"),
+        ];
+        for (id, project, path, kind) in rows {
+            let branch = path.file_name().unwrap().to_str().unwrap().to_owned();
+            conn.execute(
+                "insert into workspaces (id, project_id, worktree_path, branch, name, type,
+                   created_at, updated_at) values (?1, ?2, ?3, ?4, ?1, ?5, 1, 1)",
+                rusqlite::params![id, project, path.to_str().unwrap(), branch, kind],
+            )
+            .unwrap();
+        }
+    }
+    let archived = |id: &str| -> Option<String> {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .query_row(
+                "select archive_reason from workspaces where id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .unwrap()
+    };
+
+    let route: Arc<Mutex<DeleteRoute>> = Arc::default();
+    route.lock().unwrap().busy = Some(("w-busy".into(), "restore"));
+    route.lock().unwrap().lapses = Some("w-lost".into());
+    let messages: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let (seen_route, seen_messages) = (route.clone(), messages.clone());
+    let upstream = spawn(
+        Router::new()
+            .route("/trpc/{*paths}", any(fake_trpc))
+            .route(
+                "/front-door/bridge",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let sent = body["messages"].as_array().cloned().unwrap_or_default();
+                    seen_messages.lock().unwrap().extend(sent);
+                    axum::Json(json!({ "applied": 1, "missing": [] }))
+                }),
+            )
+            .route(
+                "/front-door/workspace-delete",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let mut route = seen_route.lock().unwrap();
+                    let action = body["action"].as_str().unwrap().to_owned();
+                    let ws = body["workspaceId"].as_str().unwrap().to_owned();
+                    let claim = body["claim"].as_str().unwrap_or_default().to_owned();
+                    route.actions.push((ws.clone(), action.clone()));
+                    let data = match action.as_str() {
+                        "claim" => match route.busy.clone() {
+                            Some((busy, what)) if busy == ws => {
+                                json!({ "claimed": false, "busy": what })
+                            }
+                            _ => {
+                                route.claims.insert(ws, claim);
+                                json!({ "claimed": true })
+                            }
+                        },
+                        "check" => {
+                            let checks = route.checks.entry(ws.clone()).or_default();
+                            *checks += 1;
+                            let lapsed =
+                                *checks > 1 && route.lapses.as_deref() == Some(ws.as_str());
+                            if lapsed {
+                                route.claims.remove(&ws);
+                            }
+                            json!({ "held": route.claims.get(&ws) == Some(&claim) })
+                        }
+                        "release" => {
+                            let held = route.claims.get(&ws) == Some(&claim);
+                            if held {
+                                route.claims.remove(&ws);
+                            }
+                            json!({ "released": held })
+                        }
+                        _ => json!({ "error": null }),
+                    };
+                    axum::Json(json!({ "result": { "data": data } }))
+                }),
+            ),
+    )
+    .await;
+    let start = |switched: bool| {
+        let (db_text, home_text, app_text) = (
+            db.display().to_string(),
+            home.display().to_string(),
+            app_home.display().to_string(),
+        );
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "HOME" => Some(home_text.clone()),
+            "ORGANON_HOME_DIR" => Some(app_text.clone()),
+            "ORGANON_NEXT_WORKSPACE_CLEANUP" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        let layer_home = dir.path().join(if switched { "on" } else { "off" });
+        std::fs::create_dir_all(&layer_home).unwrap();
+        door.start_terminals(organon_next_host::terminal_layer::Config {
+            db_path: db.clone(),
+            namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+                "org-test",
+                Some(layer_home.to_str().unwrap()),
+                "/nonexistent",
+                None,
+                tmp.path(),
+            ),
+            node: "node".into(),
+            node_args: Vec::new(),
+            script: dir.path().join("missing.js"),
+            app_home: Some(layer_home),
+            home: dir.path().display().to_string(),
+            hook_url: String::new(),
+            development: false,
+            plain_shell: true,
+            host_trustd: Some(false),
+            bridge: None,
+        });
+        door
+    };
+    let input = |v: Value| json!({ "0": { "json": v } });
+    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
+    let error = |o: &Outcome| match o {
+        Outcome::Error(shape, _) => shape.clone(),
+        other => panic!("not an error: {other:?}"),
+    };
+    let actions = |ws: &str| -> Vec<String> {
+        route
+            .lock()
+            .unwrap()
+            .actions
+            .iter()
+            .filter(|(w, _)| w == ws)
+            .map(|(_, a)| a.clone())
+            .collect()
+    };
+    let changes = |ws: &str| -> Vec<String> {
+        messages
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|m| m["workspaceId"] == ws)
+            .map(|m| {
+                format!(
+                    "{}{}",
+                    m["kind"].as_str().unwrap(),
+                    m["change"]
+                        .as_str()
+                        .map(|c| format!(":{c}"))
+                        .unwrap_or_default()
+                )
+            })
+            .collect()
+    };
+
+    // Off by default: both procedures are the original's.
+    let off = spawn(router(start(false))).await;
+    for path in ["workspaceCleanup.destroy", "workspace.delete"] {
+        let call = input(json!({ "workspaceId": "w-clean", "id": "w-clean" }));
+        assert!(original(&batch(&off, path, call).await, path), "{path}");
+    }
+    assert!(actions("w-clean").is_empty());
+
+    let on = spawn(router(start(true))).await;
+    let destroyed = |v: Value| batch(&on, "workspaceCleanup.destroy", input(v));
+
+    // A clean worktree: archived, removed with its branch, reported and released.
+    let answer = destroyed(json!({ "workspaceId": "w-clean", "deleteBranch": true })).await;
+    assert_eq!(
+        json_of(&answer[0]),
+        json!({ "success": true, "cloudDeleted": false, "found": true,
+                "worktreeRemoved": true, "branchDeleted": true, "warnings": [] })
+    );
+    assert!(!clean.exists());
+    assert_eq!(git_in(&repo, &["branch", "--list", "clean"]), "");
+    assert_eq!(archived("w-clean").as_deref(), Some("deleted"));
+    assert_eq!(
+        actions("w-clean"),
+        ["claim", "check", "closeChats", "check", "release"]
+    );
+    assert_eq!(changes("w-clean"), ["cancelNaming", "workspace:deleted"]);
+
+    // Uncommitted work without force: refused and back in the list.
+    let answer = destroyed(json!({ "workspaceId": "w-dirty" })).await;
+    let shape = error(&answer[0]);
+    assert_eq!(shape["data"]["code"], "CONFLICT");
+    assert_eq!(shape["message"], "Worktree has uncommitted changes");
+    assert!(shape["data"]["deleteInProgress"].is_null());
+    assert!(dirty.join("new.txt").exists());
+    assert_eq!(archived("w-dirty"), None);
+    assert_eq!(
+        changes("w-dirty"),
+        ["cancelNaming", "workspace:deleted", "workspace:created"]
+    );
+    assert_eq!(
+        actions("w-dirty").last().map(String::as_str),
+        Some("release")
+    );
+
+    // A teardown that fails (no pty daemon here) refuses the delete when blocking.
+    let answer = destroyed(json!({ "workspaceId": "w-tear", "force": true })).await;
+    let shape = error(&answer[0]);
+    assert_eq!(shape["data"]["code"], "PRECONDITION_FAILED");
+    assert_eq!(shape["message"], "Teardown script failed");
+    let failure = &shape["data"]["teardownFailure"];
+    assert_eq!(failure["kind"], "TEARDOWN_FAILED");
+    assert_eq!(failure["timedOut"], false);
+    assert!(
+        failure["outputTail"]
+            .as_str()
+            .unwrap()
+            .starts_with("Failed to start teardown session: "),
+        "{failure}"
+    );
+    assert!(tear.exists());
+    assert_eq!(archived("w-tear"), None);
+
+    // `workspace.delete`: forced, and the failed teardown is a warning.
+    let answer = batch(&on, "workspace.delete", input(json!({ "id": "w-tear" }))).await;
+    let value = json_of(&answer[0]);
+    assert_eq!(
+        (
+            &value["success"],
+            &value["cloudDeleted"],
+            &value["found"],
+            &value["worktreeRemoved"],
+            &value["branchDeleted"]
+        ),
+        (
+            &json!(true),
+            &json!(false),
+            &json!(true),
+            &json!(true),
+            &json!(false)
+        )
+    );
+    let warnings = value["warnings"].as_array().unwrap();
+    assert_eq!(warnings.len(), 1, "{value}");
+    assert!(
+        warnings[0].as_str().unwrap().starts_with(
+            "Teardown script failed (unknown failure): Failed to start teardown session:"
+        ),
+        "{value}"
+    );
+    assert!(!tear.exists());
+    assert_eq!(git_in(&repo, &["branch", "--list", "tear"]).trim(), "tear");
+
+    // Skipped teardown: the user's force-retry.
+    let answer =
+        destroyed(json!({ "workspaceId": "w-skip", "force": true, "skipTeardown": true })).await;
+    assert_eq!(json_of(&answer[0])["warnings"], json!([]));
+    assert!(!skip.exists());
+
+    // Another delete or restore holds it: nothing done.
+    let answer = destroyed(json!({ "workspaceId": "w-busy" })).await;
+    let shape = error(&answer[0]);
+    assert_eq!(shape["data"]["code"], "CONFLICT");
+    assert_eq!(shape["message"], "This workspace is being restored");
+    assert_eq!(
+        shape["data"]["deleteInProgress"],
+        json!({ "kind": "DELETE_IN_PROGRESS" })
+    );
+    assert_eq!(actions("w-busy"), ["claim"]);
+    assert_eq!(archived("w-busy"), None);
+    assert!(changes("w-busy").is_empty());
+
+    // The claim lapses before the files go: stopped and back in the list.
+    let answer = destroyed(json!({ "workspaceId": "w-lost", "force": true })).await;
+    let shape = error(&answer[0]);
+    assert_eq!(shape["data"]["code"], "INTERNAL_SERVER_ERROR");
+    assert!(
+        shape["message"]
+            .as_str()
+            .unwrap()
+            .contains("stopped before removing its files"),
+        "{shape}"
+    );
+    assert!(lost.exists());
+    assert_eq!(archived("w-lost"), None);
+    assert_eq!(
+        changes("w-lost"),
+        ["cancelNaming", "workspace:deleted", "workspace:created"]
+    );
+
+    // A teardown config the original reads: handed back before anything is archived.
+    let answer = destroyed(json!({ "workspaceId": "w-bad", "force": true })).await;
+    assert!(original(&answer, "workspaceCleanup.destroy"));
+    assert_eq!(actions("w-bad"), ["claim", "release"]);
+    assert_eq!(archived("w-bad"), None);
+    assert!(bad.exists());
+
+    // A session: its folder in the sessions root goes.
+    let answer = destroyed(json!({ "workspaceId": "w-session" })).await;
+    assert_eq!(json_of(&answer[0])["worktreeRemoved"], true);
+    assert!(!session.exists());
+    assert_eq!(archived("w-session").as_deref(), Some("deleted"));
+
+    // The project's own checkout: only the record goes.
+    let answer = destroyed(json!({ "workspaceId": "w-local", "deleteBranch": true })).await;
+    assert_eq!(
+        json_of(&answer[0]),
+        json!({ "success": true, "cloudDeleted": false, "found": true,
+                "worktreeRemoved": false, "branchDeleted": false, "warnings": [] })
+    );
+    assert!(repo.join("README.md").exists());
+    assert_eq!(
+        git_in(&repo, &["branch", "--list", "main"]).trim(),
+        "* main"
+    );
+
+    // An unknown id still succeeds, as released callers expect.
+    let answer = destroyed(json!({ "workspaceId": "w-none" })).await;
+    assert_eq!(
+        json_of(&answer[0]),
+        json!({ "success": true, "cloudDeleted": false, "found": false,
+                "worktreeRemoved": false, "branchDeleted": false, "warnings": [] })
+    );
+
+    // Input zod refuses is the original's.
+    for (path, refused) in [
+        (
+            "workspaceCleanup.destroy",
+            json!({ "workspaceId": "w-dirty", "force": "yes" }),
+        ),
+        ("workspace.delete", json!({ "workspaceId": "w-dirty" })),
+    ] {
+        assert!(
+            original(&batch(&on, path, input(refused)).await, path),
+            "{path}"
+        );
+    }
+}
