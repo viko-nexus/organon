@@ -27,6 +27,7 @@ import { recordFeatureEvent } from "renderer/lib/feature-events";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useAgentProfiles } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
+import { isCustomProvider } from "renderer/routes/_authenticated/settings/providers/components/ProviderList/utils/customProviders";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/settings/usage/hooks/useSetDefaultUsageAccount";
 import { chatBackups } from "renderer/routes/_authenticated/utils/agentBackupOrder";
 import {
@@ -35,6 +36,8 @@ import {
 } from "renderer/routes/_authenticated/utils/fallbackOrder";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import {
+	CUSTOM_PROVIDER_KEY,
+	isCustomProviderKey,
 	isNineRouterConfig,
 	NINE_ROUTER_KEY,
 	type ProviderLaunch,
@@ -608,10 +611,18 @@ export function AcpChatPane({
 			: undefined;
 		const onNineRouter =
 			nineRouter !== undefined && agent.configId === nineRouter.id;
+		const customKey = agent.configId
+			? `${CUSTOM_PROVIDER_KEY}:${agent.configId}`
+			: undefined;
+		const onCustom =
+			customKey !== undefined &&
+			providerList.some((entry) => entry.key === customKey);
 		const labelOf = (presetId: string) =>
 			agentConfigs?.find(
 				(config) =>
-					config.presetId === presetId && config.id !== nineRouter?.id,
+					config.presetId === presetId &&
+					config.id !== nineRouter?.id &&
+					!isCustomProvider(config),
 			)?.label ?? presetId;
 		const modelsOf = (presetId: string) =>
 			(getAgentModelSupport(presetId)?.models ?? []).map(({ id, label }) => ({
@@ -637,14 +648,20 @@ export function AcpChatPane({
 		const entries = providerList.map((entry) =>
 			entry.launch &&
 			presetIds.includes(entry.launch.presetId) &&
-			(!entry.launch.configId || entry.launch.configId === nineRouter?.id)
+			(!entry.launch.configId ||
+				entry.launch.configId === nineRouter?.id ||
+				isCustomProviderKey(entry.key))
 				? entry
 				: { ...entry, launch: null },
 		);
 		const keys = entries.map((entry) => entry.key);
 		const currentKey = currentFallbackKey(
 			keys,
-			onNineRouter ? NINE_ROUTER_KEY : agent.id,
+			onNineRouter
+				? NINE_ROUTER_KEY
+				: onCustom && customKey
+					? customKey
+					: agent.id,
 			onNineRouter
 				? modelId
 					? `${NINE_ROUTER_KEY}:${modelId}`
@@ -658,7 +675,7 @@ export function AcpChatPane({
 			agent.id;
 		const fallback = fallbackEnabled
 			? nextFallbackProvider(
-					entries,
+					entries.filter((entry) => !isCustomProviderKey(entry.key)),
 					currentKey,
 					currentAccountKey,
 					leftFallbackKeys(terminalId),
@@ -673,7 +690,9 @@ export function AcpChatPane({
 					(account) => fallbackAccountKey(account) === launch.account,
 				);
 				const tabLabel = launch.configId
-					? nineRouter?.label
+					? launch.configId === nineRouter?.id
+						? nineRouter?.label
+						: undefined
 					: login
 						? (login.email?.split("@")[0] ?? login.sourceLabel)
 						: undefined;
@@ -747,6 +766,7 @@ export function AcpChatPane({
 		return {
 			currentPresetId: agent.id,
 			...(onNineRouter ? { currentConfigId: nineRouter.id } : {}),
+			...(onCustom ? { currentConfigId: agent.configId } : {}),
 			currentKey,
 			...(fallback?.launch
 				? {

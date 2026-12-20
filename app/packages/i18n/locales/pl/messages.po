@@ -10054,6 +10054,9 @@ msgstr "Dostawca"
 msgid "Provider agent"
 msgstr "Agent dostawcy"
 
+msgid "Provider name"
+msgstr "Nazwa dostawcy"
+
 msgid "Provider switches"
 msgstr "Zmiany dostawcy"
 
@@ -10625,6 +10628,10 @@ msgstr "Usuwanie terminala..."
 msgid "Rename"
 msgstr "Zmień nazwę"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "Zmień nazwę {0}"
+
 msgid "Rename {title}"
 msgstr "Zmień nazwę {title}"
 
@@ -10652,6 +10659,9 @@ msgstr "Zmień nazwę hosta"
 
 msgid "Rename page"
 msgstr "Zmień nazwę strony"
+
+msgid "Rename provider"
+msgstr "Zmień nazwę dostawcy"
 
 msgid "Rename session"
 msgstr "Zmień nazwę sesji"
@@ -13115,6 +13125,9 @@ msgstr "Model odmówił kontynuowania"
 
 msgid "The name of your organization or team"
 msgstr "Nazwa organizacji lub zespołu"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "Nazwa widoczna na liście dostawców i w czatach."
 
 msgid "The name shows in the sidebar."
 msgstr "Nazwa jest widoczna na pasku bocznym."

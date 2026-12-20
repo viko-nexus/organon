@@ -10054,6 +10054,9 @@ msgstr "Poskytovatel"
 msgid "Provider agent"
 msgstr "Agent poskytovatele"
 
+msgid "Provider name"
+msgstr "Název poskytovatele"
+
 msgid "Provider switches"
 msgstr "Přepnutí poskytovatele"
 
@@ -10625,6 +10628,10 @@ msgstr "Odebírám terminál..."
 msgid "Rename"
 msgstr "Přejmenovat"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "Přejmenovat {0}"
+
 msgid "Rename {title}"
 msgstr "Přejmenovat {title}"
 
@@ -10652,6 +10659,9 @@ msgstr "Přejmenovat hosta"
 
 msgid "Rename page"
 msgstr "Přejmenovat stránku"
+
+msgid "Rename provider"
+msgstr "Přejmenovat poskytovatele"
 
 msgid "Rename session"
 msgstr "Přejmenovat relaci"
@@ -13115,6 +13125,9 @@ msgstr "Model odmítl pokračovat"
 
 msgid "The name of your organization or team"
 msgstr "Název vaší organizace nebo týmu"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "Název zobrazený v seznamu poskytovatelů a v chatech."
 
 msgid "The name shows in the sidebar."
 msgstr "Název se zobrazuje v postranním panelu."

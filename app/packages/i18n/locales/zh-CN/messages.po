@@ -10054,6 +10054,9 @@ msgstr "提供商"
 msgid "Provider agent"
 msgstr "提供商代理"
 
+msgid "Provider name"
+msgstr "提供商名称"
+
 msgid "Provider switches"
 msgstr "提供方切换"
 
@@ -10625,6 +10628,10 @@ msgstr "正在移除终端..."
 msgid "Rename"
 msgstr "重命名"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "重命名 {0}"
+
 msgid "Rename {title}"
 msgstr "重命名 {title}"
 
@@ -10652,6 +10659,9 @@ msgstr "重命名主机"
 
 msgid "Rename page"
 msgstr "重命名页面"
+
+msgid "Rename provider"
+msgstr "重命名提供商"
 
 msgid "Rename session"
 msgstr "重命名会话"
@@ -13115,6 +13125,9 @@ msgstr "模型拒绝继续"
 
 msgid "The name of your organization or team"
 msgstr "你的组织或团队的名称"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "在提供商列表和聊天中显示的名称。"
 
 msgid "The name shows in the sidebar."
 msgstr "此名称显示在侧边栏中。"

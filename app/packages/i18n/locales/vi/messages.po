@@ -10054,6 +10054,9 @@ msgstr "Nhà cung cấp"
 msgid "Provider agent"
 msgstr "Tác nhân của nhà cung cấp"
 
+msgid "Provider name"
+msgstr "Tên nhà cung cấp"
+
 msgid "Provider switches"
 msgstr "Chuyển nhà cung cấp"
 
@@ -10625,6 +10628,10 @@ msgstr "Đang gỡ terminal..."
 msgid "Rename"
 msgstr "Đổi tên"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "Đổi tên {0}"
+
 msgid "Rename {title}"
 msgstr "Đổi tên {title}"
 
@@ -10652,6 +10659,9 @@ msgstr "Đổi tên host"
 
 msgid "Rename page"
 msgstr "Đổi tên trang"
+
+msgid "Rename provider"
+msgstr "Đổi tên nhà cung cấp"
 
 msgid "Rename session"
 msgstr "Đổi tên phiên"
@@ -13115,6 +13125,9 @@ msgstr "Mô hình đã từ chối tiếp tục"
 
 msgid "The name of your organization or team"
 msgstr "Tên tổ chức hoặc nhóm của bạn"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "Tên hiển thị trong danh sách nhà cung cấp và trong cuộc trò chuyện."
 
 msgid "The name shows in the sidebar."
 msgstr "Tên này hiển thị trên thanh bên."

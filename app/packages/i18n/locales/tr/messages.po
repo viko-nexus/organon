@@ -10054,6 +10054,9 @@ msgstr "Sağlayıcı"
 msgid "Provider agent"
 msgstr "Sağlayıcı ajanı"
 
+msgid "Provider name"
+msgstr "Sağlayıcı adı"
+
 msgid "Provider switches"
 msgstr "Sağlayıcı geçişleri"
 
@@ -10625,6 +10628,10 @@ msgstr "Terminal kaldırılıyor..."
 msgid "Rename"
 msgstr "Yeniden adlandır"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "{0} öğesini yeniden adlandır"
+
 msgid "Rename {title}"
 msgstr "{title} adını değiştir"
 
@@ -10652,6 +10659,9 @@ msgstr "Host'u yeniden adlandır"
 
 msgid "Rename page"
 msgstr "Sayfayı yeniden adlandır"
+
+msgid "Rename provider"
+msgstr "Sağlayıcıyı yeniden adlandır"
 
 msgid "Rename session"
 msgstr "Oturumu yeniden adlandır"
@@ -13115,6 +13125,9 @@ msgstr "Model devam etmeyi reddetti"
 
 msgid "The name of your organization or team"
 msgstr "Kuruluşunuzun veya takımınızın adı"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "Sağlayıcı listesinde ve sohbetlerde gösterilen ad."
 
 msgid "The name shows in the sidebar."
 msgstr "Ad kenar çubuğunda görünür."

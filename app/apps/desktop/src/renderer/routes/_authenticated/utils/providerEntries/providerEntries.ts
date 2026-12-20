@@ -1,3 +1,4 @@
+import { isCustomProvider } from "renderer/routes/_authenticated/settings/providers/components/ProviderList/utils/customProviders";
 import {
 	expandFallbackOrder,
 	type FallbackAccount,
@@ -7,6 +8,13 @@ import {
 
 /** 9Router's plain key in the fallback order; its upstreams are `9router:<provider>`. */
 export const NINE_ROUTER_KEY = "9router";
+
+/** A custom provider's entry is `custom:<config id>`; it has no quota and is picked only by hand. */
+export const CUSTOM_PROVIDER_KEY = "custom";
+
+export function isCustomProviderKey(key: string): boolean {
+	return key.startsWith(`${CUSTOM_PROVIDER_KEY}:`);
+}
 
 const PROVIDER_LABELS: Record<string, string> = {
 	claude: "Claude",
@@ -30,15 +38,20 @@ export function nineRouterIconId(provider: string): string {
 export function isNineRouterConfig(config: {
 	presetId: string;
 	label: string;
+	env?: Record<string, string>;
 }): boolean {
-	return config.presetId === "claude" && /9\s*router/i.test(config.label);
+	return (
+		config.presetId === "claude" &&
+		/9\s*router/i.test(config.label) &&
+		!isCustomProvider(config)
+	);
 }
 
 /** How a chat starts on an entry. */
 export interface ProviderLaunch {
 	providerEntryKey?: string;
 	presetId: string;
-	/** The agent config, set for 9Router. */
+	/** The agent config, set for 9Router and a custom provider. */
 	configId?: string;
 	/** The model name that picks a 9Router upstream. */
 	model?: string;
@@ -91,7 +104,8 @@ export function exhaustedProviders(
 /**
  * The saved fallback order as the one provider list (D-88): a provider with
  * more than one login shows as its logins, and 9Router as its upstreams with a
- * quota reading, the same way. No saved key is dropped.
+ * quota reading, the same way. No saved key is dropped. Each custom provider
+ * follows as an entry of its own.
  */
 export function providerEntries({
 	order,
@@ -118,7 +132,12 @@ export function providerEntries({
 		providerLabel: string;
 		windows: QuotaWindows;
 	}>;
-	configs: ReadonlyArray<{ id: string; presetId: string; label: string }>;
+	configs: ReadonlyArray<{
+		id: string;
+		presetId: string;
+		label: string;
+		env?: Record<string, string>;
+	}>;
 }): ProviderEntry[] {
 	const logins = switchableAccounts(accounts);
 	const upstreams = nineRouter.filter((account) => account.windows.length > 0);
@@ -133,7 +152,8 @@ export function providerEntries({
 	const exhausted = exhaustedProviders(accounts);
 	const nineRouterConfig = configs.find(isNineRouterConfig);
 	const nineRouterLabel = nineRouterConfig?.label ?? "9Router";
-	return keys.map((key): ProviderEntry => {
+	const custom = configs.filter(isCustomProvider);
+	const listed = keys.map((key): ProviderEntry => {
 		const at = key.indexOf(":");
 		const provider = at < 0 ? key : key.slice(0, at);
 		const detail = at < 0 ? undefined : key.slice(at + 1);
@@ -163,7 +183,10 @@ export function providerEntries({
 			};
 		}
 		const config = configs.find(
-			(entry) => entry.presetId === provider && entry !== nineRouterConfig,
+			(entry) =>
+				entry.presetId === provider &&
+				entry !== nineRouterConfig &&
+				!isCustomProvider(entry),
 		);
 		const label = config?.label ?? PROVIDER_LABELS[provider] ?? provider;
 		const login = logins.find((account) => fallbackAccountKey(account) === key);
@@ -195,4 +218,16 @@ export function providerEntries({
 			exhausted: exhausted.has(key),
 		};
 	});
+	return [
+		...listed,
+		...custom.map(
+			(config): ProviderEntry => ({
+				key: `${CUSTOM_PROVIDER_KEY}:${config.id}`,
+				label: config.label,
+				iconId: "claude",
+				launch: { presetId: config.presetId, configId: config.id },
+				exhausted: false,
+			}),
+		),
+	];
 }

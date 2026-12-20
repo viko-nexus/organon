@@ -10054,6 +10054,9 @@ msgstr "Provider"
 msgid "Provider agent"
 msgstr "Provider agent"
 
+msgid "Provider name"
+msgstr "Provider name"
+
 msgid "Provider switches"
 msgstr "Provider switches"
 
@@ -10625,6 +10628,10 @@ msgstr "Removing terminal..."
 msgid "Rename"
 msgstr "Rename"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "Rename {0}"
+
 msgid "Rename {title}"
 msgstr "Rename {title}"
 
@@ -10652,6 +10659,9 @@ msgstr "Rename host"
 
 msgid "Rename page"
 msgstr "Rename page"
+
+msgid "Rename provider"
+msgstr "Rename provider"
 
 msgid "Rename session"
 msgstr "Rename session"
@@ -13115,6 +13125,9 @@ msgstr "The model declined to continue"
 
 msgid "The name of your organization or team"
 msgstr "The name of your organization or team"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "The name shown in the provider list and in chats."
 
 msgid "The name shows in the sidebar."
 msgstr "The name shows in the sidebar."
