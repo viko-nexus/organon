@@ -5,6 +5,8 @@
  * provider for its quota. Both sit behind the dashboard login.
  */
 
+import { PROVIDER_KEY_ENV } from "@organon/shared/provider-key";
+
 export interface NineRouterConnection {
 	id: string;
 	/** 9Router's provider id, e.g. "claude", "glm", "codex". */
@@ -134,7 +136,8 @@ export function nineRouterAgentServerUrl(
 	configs: ReadonlyArray<{ label: string; env: Record<string, string> }>,
 ): string | null {
 	for (const config of configs) {
-		if (!/9\s*router/i.test(config.label)) continue;
+		if (!/9\s*router/i.test(config.label) || config.env[PROVIDER_KEY_ENV])
+			continue;
 		const url = normalizeNineRouterServerUrl(
 			config.env.ANTHROPIC_BASE_URL ?? "",
 		);

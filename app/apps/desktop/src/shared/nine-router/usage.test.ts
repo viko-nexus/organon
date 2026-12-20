@@ -177,6 +177,13 @@ describe("nineRouterAgentServerUrl", () => {
 					env: { ANTHROPIC_BASE_URL: "https://proxy.example.com" },
 				},
 				{ label: "9Router", env: { ANTHROPIC_BASE_URL: "not a url" } },
+				{
+					label: "9Router on LM Studio",
+					env: {
+						ANTHROPIC_BASE_URL: "http://127.0.0.1:6969",
+						ORGANON_PROVIDER_KEY: "acct-1",
+					},
+				},
 			]),
 		).toBeNull();
 		expect(nineRouterAgentServerUrl([])).toBeNull();

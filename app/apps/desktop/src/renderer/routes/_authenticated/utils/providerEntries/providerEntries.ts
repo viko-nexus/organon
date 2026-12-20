@@ -53,7 +53,7 @@ export interface ProviderLaunch {
 	presetId: string;
 	/** The agent config, set for 9Router and a custom provider. */
 	configId?: string;
-	/** The model name that picks a 9Router upstream. */
+	/** The model name that picks a 9Router upstream, or a custom provider's own model. */
 	model?: string;
 	/** The login (`fallbackAccountKey`) to make the provider's default first. */
 	account?: string;
@@ -225,7 +225,13 @@ export function providerEntries({
 				key: `${CUSTOM_PROVIDER_KEY}:${config.id}`,
 				label: config.label,
 				iconId: "claude",
-				launch: { presetId: config.presetId, configId: config.id },
+				launch: {
+					presetId: config.presetId,
+					configId: config.id,
+					...(config.env?.ANTHROPIC_MODEL
+						? { model: config.env.ANTHROPIC_MODEL }
+						: {}),
+				},
 				exhausted: false,
 			}),
 		),

@@ -61,6 +61,18 @@ describe("providerEntries", () => {
 		expect(isNineRouterConfig({ ...qwen, label: "9Router on LM Studio" })).toBe(
 			false,
 		);
+		const [withModel] = providerEntries({
+			order: [],
+			accounts: [],
+			configs: [
+				{ ...qwen, env: { ...qwen.env, ANTHROPIC_MODEL: "qwen4-35b-a3b" } },
+			],
+		});
+		expect(withModel?.launch).toEqual({
+			presetId: "claude",
+			configId: "c-qwen",
+			model: "qwen4-35b-a3b",
+		});
 	});
 
 	it("keeps unavailable saved logins but never launches them or their plain provider", () => {

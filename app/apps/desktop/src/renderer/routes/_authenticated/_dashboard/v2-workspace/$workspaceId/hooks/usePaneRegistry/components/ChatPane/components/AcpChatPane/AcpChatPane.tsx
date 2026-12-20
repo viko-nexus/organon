@@ -704,9 +704,12 @@ export function AcpChatPane({
 						iconId,
 						label,
 						...(tabLabel ? { tabLabel } : {}),
+						// A custom endpoint serves its own models, never Claude's.
 						models: launch.model
 							? [{ id: launch.model, label: launch.model }]
-							: modelsOf(launch.presetId),
+							: isCustomProviderKey(key)
+								? []
+								: modelsOf(launch.presetId),
 					},
 				];
 			},
