@@ -443,7 +443,6 @@ async fn native_trpc(
         }
     } else if contains_owned {
         // The desktop's batch link sends calls made together in one request; they run in order.
-        // The desktop's batch link sends calls made together in one request; they run in order.
         // Closing tabs of both hosts' chats at once sends each close to its chat's host. Any other
         // batch that also names another chat, or none, runs nothing: no part goes to Node.
         let procedures: Vec<&str> = name.split(',').collect();
@@ -602,11 +601,13 @@ async fn forward_node_creates(
     Response::from_parts(parts, Body::from(body))
 }
 
-/// Host procedures that take a Rust-owned chat: answered here, or in host-service, which reads the
-/// `chat.db` both hosts share and comes back here to start, resume or prompt the chat.
-/// A call on Node's chat in a batch that also names a Rust one: Node's own command limit.
+/// A close of Node's chat in a batch that also names a Rust one, same as `native_chat::moves`.
+/// shortcut: Node closes in one batch wait one after another, so N closes may take up to N
+/// minutes; run them at once if a stuck Node close is ever seen.
 const NODE_CHAT_CALL: std::time::Duration = std::time::Duration::from_secs(60);
 
+/// Host procedures that take a Rust-owned chat: answered here, or in host-service, which reads the
+/// `chat.db` both hosts share and comes back here to start, resume or prompt the chat.
 const NODE_TAKES: [&str; 6] = [
     "sessions.create",
     "sessions.get",
