@@ -289,7 +289,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           terminals (same off file) and passed the dev-app E2E on 2026-12-19
           ([#419](https://github.com/viko-nexus/organon/pull/419)). Installed 2026-12-20 00:41
           and verified (all four flags on host-service).
-      - [ ] 6-4e-3: workspace destroy and `project.remove`, proved on scratch copies only (D-59).
+      - [x] 6-4e-3: workspace destroy and `project.remove`, proved on scratch copies only (D-59).
         Split 2026-12-20, each sub-step off at first behind `ORGANON_NEXT_WORKSPACE_CLEANUP=1`:
         - [x] 6-4e-3a: `workspaceCleanup.inspect`, and the teardown runner `destroy` will use,
           2026-12-20 ([#422](https://github.com/viko-nexus/organon/pull/422))
@@ -315,13 +315,17 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             ([results](../app-rs/host-port-plan.md#6-4e-3c-1-results)).
           - [x] 6-4e-3c-2: the startup reconcile, on the Rust destroy, 2026-12-20
             ([results](../app-rs/host-port-plan.md#6-4e-3c-2-results)).
-        - [ ] 6-4e-3d: switch on, dev-app E2E on scratch repositories, build and install.
+        - [x] 6-4e-3d: switch on, dev-app E2E on scratch repositories, build and install.
           - [x] The switch: the desktop gives `ORGANON_NEXT_WORKSPACE_CLEANUP=1` with the other
             next-host flags; host-service skips its purge sweep and startup reconcile, 2026-12-20
             ([#428](https://github.com/viko-nexus/organon/pull/428)).
           - [x] E2E on the dev app with scratch repositories, 2026-12-20
             ([results](../app-rs/host-port-plan.md#6-4e-3d-results)).
-          - [ ] Signed candidate, install with the gates, installed-app check.
+          - [x] Signed candidate, install with the gates, installed-app check: PR 428 build
+            (merge `8c22359f`, with #429's custom provider picker) installed 2026-12-20 15:37 and
+            verified by the installer (signature, bundle hashes, local API, chat sessions, and
+            `ORGANON_NEXT_WORKSPACE_CLEANUP=1` with the other flags on host-service). Installed UI
+            not exercised.
       - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents); may split again.
       - [ ] 6-4e-5: the event bus, last, since every part above sends events through it.
 
