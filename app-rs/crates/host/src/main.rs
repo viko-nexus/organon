@@ -156,6 +156,7 @@ async fn serve() -> Result<()> {
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
     door.start_pull_requests();
+    door.start_project_purge();
     if let Some(config) = door.terminal_config() {
         door.start_terminals(config);
     }

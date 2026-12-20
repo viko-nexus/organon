@@ -302,12 +302,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             the workspace's chats, 2026-12-20
             ([#423](https://github.com/viko-nexus/organon/pull/423))
             ([results](../app-rs/host-port-plan.md#6-4e-3b-1-results)).
-          - [ ] 6-4e-3b-2: the disk and git operations in Rust (worktree removal, branch delete,
-            guarded folder removal, dev app profile), proved on scratch repositories
+          - [x] 6-4e-3b-2: the disk and git operations in Rust (worktree removal, branch delete,
+            guarded folder removal, dev app profile), proved on scratch repositories,
+            2026-12-20 ([#424](https://github.com/viko-nexus/organon/pull/424))
             ([results](../app-rs/host-port-plan.md#6-4e-3b-2-results)).
           - [ ] 6-4e-3b-3: the destroy saga itself behind the flag.
         - [ ] 6-4e-3c: `project.remove`, `purge`, the six-hourly purge sweep, and the startup
-          reconcile of archived workspaces whose delete did not finish.
+          reconcile of archived workspaces whose delete did not finish. Split 2026-12-20:
+          - [ ] 6-4e-3c-1: `project.remove`, `project.purge` and the purge sweep
+            ([results](../app-rs/host-port-plan.md#6-4e-3c-1-results)).
+          - [ ] 6-4e-3c-2: the startup reconcile, on the Rust destroy.
         - [ ] 6-4e-3d: switch on, dev-app E2E on scratch repositories, build and install.
       - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents); may split again.
       - [ ] 6-4e-5: the event bus, last, since every part above sends events through it.

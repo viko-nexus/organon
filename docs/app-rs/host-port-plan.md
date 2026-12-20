@@ -3204,3 +3204,38 @@ on a top-level link; the recovery pass on a linked root and a read-only subfolde
 against the root itself, `..`, siblings, links out, other projects, custom and relative bases;
 folder names; branch delete; archive reason; profile sharing; the base folder; teardown
 warnings; dev app profiles by id and by name with live, bad and oversized lock pids.
+
+### 6-4e-3c-1 results
+
+`project.remove`, `project.purge` and the purge sweep in Rust, 2026-12-20, not switched on
+(`procedures/workspace_cleanup/project_deletion.rs`, behind `ORGANON_NEXT_WORKSPACE_CLEANUP=1`).
+
+- `project.remove` is the original's soft delete: one transaction stamps the project's
+  `deleted_at` and archives its live workspaces (reason `deleted`, the same time, so
+  `project.restore` brings them back), then `workspace`/`deleted` for each and
+  `project`/`deleted` go through the bridge, then each workspace's teardown (best effort, not
+  on the project's checkout) and terminals stop. Worktrees stay. An unknown project answers
+  `repoPath: null`; a deleted one its path, with nothing written. Every teardown config is read
+  first; one the original may read differently, or a workspace added since, hands the call to
+  the original before anything is written.
+- `project.purge` refuses a live or unknown project with the original's text. Otherwise
+  `git worktree remove` without force for each worktree (git keeps dirty ones; the repository
+  folder, `local` workspaces and the repository path are never touched), then the rows and tag
+  folder settings in one transaction and a `tagFolders` message. Safer than the original: a
+  folder that a live project's workspace also uses is kept, and a project restored during its
+  purge keeps its rows. A row write that fails after git has acted is an error, not a second run
+  by the original.
+- The sweep purges projects deleted more than 30 days ago, every six hours, starting after the
+  original answers. Each round runs on its own task, so a panic does not end the sweep.
+- The switch (6-4e-3d) must also stop the original's sweep: host-service skips its startup
+  purge and its six-hourly timer when `config.frontDoor` and
+  `ORGANON_NEXT_WORKSPACE_CLEANUP === "1"`, as for the terminals, and the coordinator drops the
+  flag from host-service when there is no front door.
+
+Review (one round): the live workspaces are selected again inside the write transaction;
+the shared-folder rule above; the error after a git step; the sweep's panic guard; tests for a
+config only the original reads and a purge with a real repository.
+
+Tests: purge refused, purge with a clean and a dirty worktree, a shared folder, a restore during
+the purge, the 30-day window; a front door test for the flag, `remove` with an unreadable
+config, `remove` twice, and `purge` twice.

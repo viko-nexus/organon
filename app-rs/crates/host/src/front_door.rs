@@ -169,6 +169,11 @@ impl FrontDoor {
         });
     }
 
+    /// The six-hourly purge of deleted projects, when this host answers `project.purge`.
+    pub fn start_project_purge(self: &Arc<Self>) {
+        tokio::spawn(crate::procedures::purge_deleted_projects(self.ctx.clone()));
+    }
+
     /// The terminal layer, waiting for it while it starts.
     async fn terminal_layer(&self) -> Option<Arc<crate::terminal_layer::TerminalLayer>> {
         if let Some(layer) = self.terminals.get() {

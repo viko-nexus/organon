@@ -51,6 +51,7 @@ mod workspace_creation;
 mod workspace_update;
 
 pub(crate) use pull_request_rows::iso_millis;
+pub(crate) use workspace_cleanup::project_deletion::sweep as purge_deleted_projects;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -408,6 +409,8 @@ pub fn is_mutation(path: &str) -> bool {
                 | "project.initializeGit"
                 | "project.setup"
                 | "project.restore"
+                | "project.remove"
+                | "project.purge"
                 | "tagFolders.upsert"
                 | "tagFolders.delete"
                 | "workspace.update"
@@ -1213,6 +1216,20 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(workspace_cleanup::inspect(ctx, call)),
+        }),
+        "project.remove" if with_db && ctx.next_workspace_cleanup => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| {
+                Box::pin(workspace_cleanup::project_deletion::remove(
+                    ctx, call, caller,
+                ))
+            },
+        }),
+        "project.purge" if with_db && ctx.next_workspace_cleanup => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(workspace_cleanup::project_deletion::purge(ctx, call)),
         }),
         "project.deletionImpact" if with_db => Some(Procedure {
             protected: true,
