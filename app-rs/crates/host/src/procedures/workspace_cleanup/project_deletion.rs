@@ -17,8 +17,7 @@ use crate::trpc::{Call, Output, procedure_error};
 const RESTORE_WINDOW_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 /// `PROJECT_PURGE_INTERVAL_MS`: six hours.
 const PURGE_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
-/// The original runs its first sweep after its startup reconcile of half-deleted workspaces,
-/// which still runs there; waiting keeps the two apart.
+/// The original runs its first sweep after its startup work; waiting keeps the two apart.
 const FIRST_SWEEP_DELAY: Duration = Duration::from_secs(60);
 
 /// What `softDeleteProject` reads before it writes.
@@ -35,8 +34,8 @@ struct Live {
 /// a failure there is only logged. Worktrees stay on disk. `{ success: true, repoPath }`, with
 /// `null` for an unknown project; an already deleted one answers its path and does nothing.
 /// The original answers when this host has no bridge or terminal layer, the app home is
-/// unknown, the database fails before the write, or a teardown config is the original's to
-/// read.
+/// unknown, the database fails, a teardown config is the original's to read, or the live
+/// workspaces changed after their configs were checked; nothing is written then.
 pub(crate) async fn remove(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
         return Answer::Original;
@@ -81,38 +80,48 @@ pub(crate) async fn remove(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         return Answer::Original;
     }
     let now = super::super::agent_configs::now_ms();
-    let (id, ids) = (
-        project_id.clone(),
-        live.workspaces
-            .iter()
-            .map(|(w, _)| w.clone())
-            .collect::<Vec<_>>(),
-    );
+    let id = project_id.clone();
+    let mut checked: Vec<String> = live.workspaces.iter().map(|(w, _)| w.clone()).collect();
+    checked.sort();
     let user = caller.user_id;
     let wrote = write_db(&ctx, move |tx| {
-        let changed = tx.execute(
+        let deleted: Option<Option<i64>> = tx
+            .query_row(
+                "select deleted_at from projects where id = ?1",
+                [&id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if deleted.is_none_or(|at| at.is_some()) {
+            return Ok(Some(false));
+        }
+        let mut current: Vec<String> = tx
+            .prepare("select id from workspaces where project_id = ?1 and archived_at is null")?
+            .query_map([&id], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        current.sort();
+        if current != checked {
+            return Ok(None);
+        }
+        tx.execute(
             "update projects set deleted_at = ?1, deleted_by_user_id = ?2, updated_at = ?1
-             where id = ?3 and deleted_at is null",
+             where id = ?3",
             params![now, user, id],
         )?;
-        if changed == 0 {
-            return Ok(false);
-        }
-        for workspace in &ids {
-            tx.execute(
-                "update workspaces set archived_at = ?1, archive_reason = 'deleted', updated_at = ?1
-                 where id = ?2 and archived_at is null",
-                params![now, workspace],
-            )?;
-        }
-        Ok(true)
+        tx.execute(
+            "update workspaces set archived_at = ?1, archive_reason = 'deleted', updated_at = ?1
+             where project_id = ?2 and archived_at is null",
+            params![now, id],
+        )?;
+        Ok(Some(true))
     })
     .await;
     match wrote {
-        None => return Answer::Original,
-        // Deleted by another call since the read.
-        Some(false) => return removed(Some(&live.repo_path)),
-        Some(true) => {}
+        // A workspace came or went since the read: nothing was written.
+        None | Some(None) => return Answer::Original,
+        // Deleted, or gone, since the read.
+        Some(Some(false)) => return removed(Some(&live.repo_path)),
+        Some(Some(true)) => {}
     }
     let mut messages: Vec<Message> = live
         .workspaces
@@ -234,34 +243,52 @@ pub(crate) async fn purge(ctx: Ctx, call: Call) -> Answer {
             return Answer::Error(shape, meta);
         }
     };
-    // Purging is safe to repeat: a worktree removed here is skipped there, as it is gone.
-    if purge_project(&ctx, &bridge, &project_id, &repo_path, deleted_at)
-        .await
-        .is_none()
-    {
-        return Answer::Original;
+    match purge_project(&ctx, &bridge, &project_id, &repo_path, deleted_at).await {
+        Ok(()) => Answer::Value(Output::json(json!({ "success": true }))),
+        Err(Failed::Unread) => Answer::Original,
+        // Git may have removed worktrees already: the original must not run it again.
+        Err(Failed::Unwritten) => {
+            let (shape, meta) = procedure_error(
+                "INTERNAL_SERVER_ERROR",
+                "The project could not be deleted from the host database",
+                &call.path,
+            );
+            Answer::Error(shape, meta)
+        }
     }
-    Answer::Value(Output::json(json!({ "success": true })))
+}
+
+/// Why a purge stopped.
+#[derive(Debug, PartialEq)]
+enum Failed {
+    /// Before anything was done: the workspaces could not be read.
+    Unread,
+    /// After the git step: the rows could not be deleted.
+    Unwritten,
 }
 
 /// `purgeProject`: each worktree of the project that is not its checkout and is on disk goes
 /// through `git worktree remove` without force, so git keeps a dirty one, and the repository
 /// is never touched; then the project's workspaces, the project and its tag folder settings
 /// are deleted, and the scope's tag folders announced. A project restored meanwhile is kept.
-/// `None`: the database failed.
 async fn purge_project(
     ctx: &Ctx,
     bridge: &Bridge,
     project_id: &str,
     repo_path: &str,
     deleted_at: i64,
-) -> Option<()> {
+) -> Result<(), Failed> {
     let (id, repo) = (project_id.to_owned(), repo_path.to_owned());
     let worktrees = read_db(ctx, move |conn| {
+        // Not in the original: a folder a live project's workspace also uses is left alone.
         let rows: Vec<String> = conn
             .prepare(
                 "select worktree_path from workspaces
-                 where project_id = ?1 and type != 'local' and worktree_path != ?2",
+                 where project_id = ?1 and type != 'local' and worktree_path != ?2
+                   and worktree_path not in (
+                     select w.worktree_path from workspaces w
+                       join projects p on p.id = w.project_id
+                      where w.archived_at is null and p.deleted_at is null)",
             )?
             .query_map(params![id, repo], |r| r.get(0))?
             .collect::<rusqlite::Result<_>>()?;
@@ -270,7 +297,8 @@ async fn purge_project(
             .filter(|path| std::path::Path::new(path).exists())
             .collect::<Vec<_>>())
     })
-    .await?;
+    .await
+    .ok_or(Failed::Unread)?;
     if !worktrees.is_empty() {
         let env = crate::git_env::for_repo(repo_path).await;
         for worktree in &worktrees {
@@ -307,10 +335,11 @@ async fn purge_project(
         tx.execute("delete from tag_folder_settings where scope = ?1", [&id])?;
         Ok(true)
     })
-    .await?;
+    .await
+    .ok_or(Failed::Unwritten)?;
     if !deleted {
         eprintln!("[project-deletion] project {project_id} was restored during its purge: kept");
-        return Some(());
+        return Ok(());
     }
     let message = Message::TagFolders {
         scope: project_id.to_owned(),
@@ -319,7 +348,7 @@ async fn purge_project(
     if let Err(error) = bridge.publish(&[message]).await {
         eprintln!("[project-deletion] tag folders of {project_id} were not reported: {error:#}");
     }
-    Some(())
+    Ok(())
 }
 
 /// `purgeExpiredProjects`: every project deleted longer ago than the restore window, purged.
@@ -338,11 +367,8 @@ async fn purge_expired(ctx: &Ctx, bridge: &Bridge, now: i64) -> Option<usize> {
     })
     .await?;
     for (id, repo, deleted_at) in &expired {
-        if purge_project(ctx, bridge, id, repo, *deleted_at)
-            .await
-            .is_none()
-        {
-            eprintln!("[project-deletion] project {id} could not be purged");
+        if let Err(failed) = purge_project(ctx, bridge, id, repo, *deleted_at).await {
+            eprintln!("[project-deletion] project {id} could not be purged: {failed:?}");
         }
     }
     Some(expired.len())
@@ -363,9 +389,18 @@ pub(crate) async fn sweep(ctx: Ctx) {
     }
     tokio::time::sleep(FIRST_SWEEP_DELAY).await;
     loop {
-        let now = super::super::agent_configs::now_ms();
-        if purge_expired(&ctx, &bridge, now).await.is_none() {
-            eprintln!("[project-deletion] project purge failed: the database was not read");
+        let (round_ctx, round_bridge) = (ctx.clone(), bridge.clone());
+        // Its own task, so a panic in one round does not end the sweep.
+        let round = tokio::spawn(async move {
+            let now = super::super::agent_configs::now_ms();
+            purge_expired(&round_ctx, &round_bridge, now).await
+        });
+        match round.await {
+            Ok(Some(_)) => {}
+            Ok(None) => {
+                eprintln!("[project-deletion] project purge failed: the database was not read")
+            }
+            Err(error) => eprintln!("[project-deletion] project purge failed: {error}"),
         }
         tokio::time::sleep(PURGE_INTERVAL).await;
     }

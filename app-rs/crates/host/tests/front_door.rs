@@ -8923,6 +8923,21 @@ async fn project_remove_and_purge_when_switched_on() {
         "project.remove"
     ));
 
+    // A teardown config the original calls invalid: its call, before anything is written.
+    let config = worktree.join(".organon");
+    std::fs::create_dir_all(&config).unwrap();
+    std::fs::write(config.join("config.toml"), "[archive\n").unwrap();
+    assert!(original(
+        &batch(&addr, "project.remove", input(PROJECT)).await,
+        "project.remove"
+    ));
+    assert_eq!(
+        row("select deleted_at from projects where id = ?1", PROJECT),
+        Value::Null
+    );
+    assert!(seen.lock().unwrap().is_empty());
+    std::fs::remove_dir_all(&config).unwrap();
+
     let answer = json!({ "success": true, "repoPath": repo.to_str().unwrap() });
     let removed = batch(&addr, "project.remove", input(PROJECT)).await;
     assert_eq!(json_of(&removed[0]), answer);

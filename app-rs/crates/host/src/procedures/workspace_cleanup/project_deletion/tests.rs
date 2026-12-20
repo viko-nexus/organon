@@ -169,11 +169,40 @@ async fn the_sweep_purges_only_projects_past_the_restore_window() {
 #[tokio::test]
 async fn a_project_restored_during_its_purge_is_kept() {
     let host = host().await;
-    project(&host, P1, Some(5));
+    let repo_dir = project(&host, P1, Some(5));
     let bridge = host.ctx.bridge.clone().unwrap();
     // The read saw deletion time 4; the row says 5, as after a restore and a new delete.
-    let kept = purge_project(&host.ctx, &bridge, P1, "/nonexistent", 4).await;
-    assert_eq!(kept, Some(()));
+    let repo_text = repo_dir.to_string_lossy().into_owned();
+    let kept = purge_project(&host.ctx, &bridge, P1, &repo_text, 4).await;
+    assert_eq!(kept, Ok(()));
+    // The git step ran; the rows stay.
+    assert!(!host.root.join(format!("{P1}-clean")).exists());
     assert_eq!(host.count("select count(*) from projects"), 1);
+    assert_eq!(host.count("select count(*) from workspaces"), 3);
     assert!(host.seen.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn purge_keeps_a_worktree_a_live_project_also_uses() {
+    let host = host().await;
+    project(&host, P1, Some(5));
+    project(&host, P2, None);
+    let shared = host.root.join(format!("{P1}-clean"));
+    host.db()
+        .execute(
+            "insert into workspaces (id, project_id, worktree_path, branch, created_at)
+             values ('shared', ?1, ?2, 'clean', 1)",
+            params![P2, shared.to_string_lossy()],
+        )
+        .unwrap();
+    assert_eq!(purged(&host, P1).await, Ok(json!({ "success": true })));
+    assert!(shared.exists());
+    assert_eq!(
+        host.count(&format!("select count(*) from projects where id = '{P1}'")),
+        0
+    );
+    assert_eq!(
+        host.count("select count(*) from workspaces where id = 'shared'"),
+        1
+    );
 }
