@@ -22,6 +22,7 @@ fn destroy_input_reads_as_zod_reads_it() {
             delete_branch: false,
             force: false,
             teardown: Mode::Skip,
+            resume: false,
         })
     );
     let full = destroy_input(&call(
@@ -57,6 +58,7 @@ fn workspace_delete_forces_and_runs_teardown_best_effort() {
             delete_branch: false,
             force: true,
             teardown: Mode::BestEffort,
+            resume: false,
         })
     );
     assert_eq!(

@@ -158,6 +158,12 @@ async fn resume_interrupted(ctx: &Ctx) -> Option<usize> {
         }
         match super::destroy::resume(ctx.clone(), id.clone()).await {
             Answer::Value(_) => resumed += 1,
+            Answer::Error(shape, _) if shape["message"] == super::destroy::RESUME_LIVE_AGAIN => {
+                eprintln!(
+                    "[archived-workspace-reconcile] {id} at {path}: {}",
+                    super::destroy::RESUME_LIVE_AGAIN
+                )
+            }
             Answer::Error(shape, _) => eprintln!(
                 "[archived-workspace-reconcile] failed to finish interrupted delete of {id} at {path}: {}",
                 shape["message"]

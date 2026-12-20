@@ -9774,7 +9774,7 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
         );
         path
     };
-    let (clean, dirty) = (worktree("clean"), worktree("dirty"));
+    let (clean, dirty, raced) = (worktree("clean"), worktree("dirty"), worktree("raced"));
     std::fs::write(dirty.join("new.txt"), "work").unwrap();
     // Archived after the folders were made, as a delete the host crashed out of.
     let archived_at = std::time::SystemTime::now()
@@ -9795,7 +9795,11 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
             [repo.to_str().unwrap(), base.to_str().unwrap()],
         )
         .unwrap();
-        for (id, path, branch) in [("w-clean", &clean, "clean"), ("w-dirty", &dirty, "dirty")] {
+        for (id, path, branch) in [
+            ("w-clean", &clean, "clean"),
+            ("w-dirty", &dirty, "dirty"),
+            ("w-raced", &raced, "raced"),
+        ] {
             conn.execute(
                 "insert into workspaces (id, project_id, worktree_path, branch, name, type,
                    archived_at, archive_reason, created_at, updated_at)
@@ -9809,6 +9813,7 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
     let actions: Arc<Mutex<Vec<(String, String)>>> = Arc::default();
     let messages: Arc<Mutex<Vec<Value>>> = Arc::default();
     let (seen_actions, seen_messages) = (actions.clone(), messages.clone());
+    let route_db = db.clone();
     let upstream = spawn(
         Router::new()
             .route("/trpc/{*paths}", any(fake_trpc))
@@ -9825,6 +9830,17 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
                 post(move |axum::Json(body): axum::Json<Value>| async move {
                     let action = body["action"].as_str().unwrap().to_owned();
                     let ws = body["workspaceId"].as_str().unwrap().to_owned();
+                    // The original's own reconcile failed on `w-raced` and restored it just
+                    // before this claim.
+                    if action == "claim" && ws == "w-raced" {
+                        rusqlite::Connection::open(&route_db)
+                            .unwrap()
+                            .execute(
+                                "update workspaces set archived_at = null where id = 'w-raced'",
+                                [],
+                            )
+                            .unwrap();
+                    }
                     seen_actions.lock().unwrap().push((ws, action.clone()));
                     let data = match action.as_str() {
                         "claim" => json!({ "claimed": true }),
@@ -9927,6 +9943,21 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
     };
     assert_eq!(released("w-clean").as_deref(), Some("release"));
     assert_eq!(released("w-dirty").as_deref(), Some("release"));
+    // Live again once the claim was held: left alone, not archived anew, the claim freed.
+    assert!(raced.exists());
+    assert_eq!(archived("w-raced"), None);
+    let raced_actions: Vec<String> = actions
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(w, _)| w == "w-raced")
+        .map(|(_, a)| a.clone())
+        .collect();
+    assert_eq!(raced_actions, ["claim", "release"]);
+    assert!(
+        !changes.contains(&"w-raced:\"deleted\"".to_owned()),
+        "{changes:?}"
+    );
 
     // A second start finds nothing left to resume: the dirty row is live, the clean folder gone.
     let before = actions.lock().unwrap().len();

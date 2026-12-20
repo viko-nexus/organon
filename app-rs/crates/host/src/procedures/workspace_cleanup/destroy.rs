@@ -35,6 +35,8 @@ struct Input {
     delete_branch: bool,
     force: bool,
     teardown: Mode,
+    /// The startup reconcile: only a row that is still archived is deleted.
+    resume: bool,
 }
 
 /// `destroy`'s zod input; `None` is what zod refuses, for the original to answer.
@@ -50,6 +52,7 @@ fn destroy_input(call: &Call) -> Option<Input> {
         } else {
             Mode::Blocking
         },
+        resume: false,
     })
 }
 
@@ -61,6 +64,7 @@ fn delete_input(call: &Call) -> Option<Input> {
         delete_branch: false,
         force: true,
         teardown: Mode::BestEffort,
+        resume: false,
     })
 }
 
@@ -87,9 +91,13 @@ pub(super) async fn resume(ctx: Ctx, workspace_id: String) -> Answer {
         delete_branch: false,
         force: false,
         teardown: Mode::BestEffort,
+        resume: true,
     };
     run(ctx, "workspaceCleanup.destroy", input).await
 }
+
+/// Why the startup reconcile left a row alone once it held the claim.
+pub(super) const RESUME_LIVE_AGAIN: &str = "not resumed: row is live again";
 
 /// A thrown `TRPCError`, with the cause the original's `errorFormatter` puts in `data`.
 #[derive(Debug)]
@@ -136,6 +144,8 @@ struct Rows {
     name: String,
     branch: Option<String>,
     reason: &'static str,
+    /// The row exists and is archived.
+    archived: bool,
     /// The project's name and its own worktree folder.
     project: Option<(String, Option<String>)>,
     /// The host's worktree folder; `None` when there is no settings row yet.
@@ -146,7 +156,8 @@ fn rows(conn: &rusqlite::Connection, id: &str) -> rusqlite::Result<Rows> {
     let found = workspace(conn, id)?;
     let extra = conn
         .query_row(
-            "select w.name, w.branch, w.pull_request_id, p.name, p.worktree_base_dir
+            "select w.name, w.branch, w.pull_request_id, p.name, p.worktree_base_dir,
+                    w.archived_at is not null
                from workspaces w left join projects p on p.id = w.project_id where w.id = ?1",
             [id],
             |r| {
@@ -156,11 +167,13 @@ fn rows(conn: &rusqlite::Connection, id: &str) -> rusqlite::Result<Rows> {
                     r.get::<_, Option<String>>(2)?,
                     r.get::<_, Option<String>>(3)?,
                     r.get::<_, Option<String>>(4)?,
+                    r.get::<_, bool>(5)?,
                 ))
             },
         )
         .optional()?;
-    let (name, branch, pull_request, project_name, project_base) = extra.unwrap_or_default();
+    let (name, branch, pull_request, project_name, project_base, archived) =
+        extra.unwrap_or_default();
     let project = found
         .as_ref()
         .and_then(|w| w.project.as_ref())
@@ -171,6 +184,7 @@ fn rows(conn: &rusqlite::Connection, id: &str) -> rusqlite::Result<Rows> {
         found,
         name: name.unwrap_or_default(),
         branch,
+        archived,
         project,
     })
 }
@@ -300,6 +314,11 @@ async fn claimed(
     }
     let read_id = id.clone();
     let rows = read_db(ctx, move |conn| rows(conn, &read_id)).await?;
+    // Read with the claim held: a delete or restore the original ran before it may have made
+    // the row live again, and a resumed delete must not archive it anew.
+    if input.resume && !rows.archived {
+        return Some(Err(Failure::new("CONFLICT", RESUME_LIVE_AGAIN)));
+    }
     let local = rows.found.as_ref();
     let shares = local.is_some_and(|w| w.shares_project_checkout);
     let project = local.and_then(|w| w.project.clone());
