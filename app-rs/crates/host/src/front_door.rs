@@ -174,6 +174,14 @@ impl FrontDoor {
         tokio::spawn(crate::procedures::purge_deleted_projects(self.ctx.clone()));
     }
 
+    /// Finishes the deletes the previous run was interrupted in, once, when this host answers
+    /// `workspaceCleanup.destroy`.
+    pub fn start_workspace_reconcile(self: &Arc<Self>) -> tokio::task::JoinHandle<()> {
+        tokio::spawn(crate::procedures::reconcile_archived_workspaces(
+            self.ctx.clone(),
+        ))
+    }
+
     /// The terminal layer, waiting for it while it starts.
     async fn terminal_layer(&self) -> Option<Arc<crate::terminal_layer::TerminalLayer>> {
         if let Some(layer) = self.terminals.get() {

@@ -219,6 +219,7 @@ fn teardown_result(ran: &Value, timeout_ms: u64) -> Value {
 
 mod destroy;
 mod ops;
+pub(super) mod reconcile;
 
 pub use destroy::{delete, destroy};
 

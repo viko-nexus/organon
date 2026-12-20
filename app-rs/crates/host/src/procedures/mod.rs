@@ -52,6 +52,7 @@ mod workspace_update;
 
 pub(crate) use pull_request_rows::iso_millis;
 pub(crate) use workspace_cleanup::project_deletion::sweep as purge_deleted_projects;
+pub(crate) use workspace_cleanup::reconcile::run as reconcile_archived_workspaces;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;

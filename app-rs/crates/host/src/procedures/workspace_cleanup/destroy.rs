@@ -78,6 +78,19 @@ pub async fn delete(ctx: Ctx, call: Call) -> Answer {
     }
 }
 
+/// The startup reconcile's call (`runArchivedWorkspaceReconcile`): the branch is kept, dirty
+/// files refuse the delete and un-archive the row, and a failed teardown is a warning. The row
+/// is already archived, so the archive step writes nothing.
+pub(super) async fn resume(ctx: Ctx, workspace_id: String) -> Answer {
+    let input = Input {
+        workspace_id,
+        delete_branch: false,
+        force: false,
+        teardown: Mode::BestEffort,
+    };
+    run(ctx, "workspaceCleanup.destroy", input).await
+}
+
 /// A thrown `TRPCError`, with the cause the original's `errorFormatter` puts in `data`.
 #[derive(Debug)]
 struct Failure {
