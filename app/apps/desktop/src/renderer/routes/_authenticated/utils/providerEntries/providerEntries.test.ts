@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { exhaustedProviders, providerEntries } from "./providerEntries";
+import {
+	exhaustedProviders,
+	isNineRouterConfig,
+	providerEntries,
+} from "./providerEntries";
 
 const window = (usedPercent: number) => ({ usedPercent });
 const login = (
@@ -28,6 +32,49 @@ const ROUTER = [
 ];
 
 describe("providerEntries", () => {
+	it("lists each custom provider after the saved order, launching its own config", () => {
+		const qwen = {
+			id: "c-qwen",
+			presetId: "claude",
+			label: "Qwen 4 Local",
+			env: { ORGANON_PROVIDER_KEY: "acct-qwen" },
+		};
+		for (const expand of [true, false]) {
+			const entries = providerEntries({
+				order: ["claude", "codex"],
+				accounts: [],
+				configs: [qwen, ...CONFIGS],
+				expand,
+			});
+			expect(entries.map((entry) => [entry.key, entry.label])).toEqual([
+				["claude", "Claude"],
+				["codex", "Codex"],
+				["custom:c-qwen", "Qwen 4 Local"],
+			]);
+			expect(entries[0]?.launch).toEqual({ presetId: "claude" });
+			expect(entries[2]).toMatchObject({
+				iconId: "claude",
+				exhausted: false,
+				launch: { presetId: "claude", configId: "c-qwen" },
+			});
+		}
+		expect(isNineRouterConfig({ ...qwen, label: "9Router on LM Studio" })).toBe(
+			false,
+		);
+		const [withModel] = providerEntries({
+			order: [],
+			accounts: [],
+			configs: [
+				{ ...qwen, env: { ...qwen.env, ANTHROPIC_MODEL: "qwen4-35b-a3b" } },
+			],
+		});
+		expect(withModel?.launch).toEqual({
+			presetId: "claude",
+			configId: "c-qwen",
+			model: "qwen4-35b-a3b",
+		});
+	});
+
 	it("keeps unavailable saved logins but never launches them or their plain provider", () => {
 		for (const status of ["signed_out", "token_expired"]) {
 			const entries = providerEntries({

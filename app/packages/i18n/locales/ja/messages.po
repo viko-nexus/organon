@@ -10054,6 +10054,9 @@ msgstr "プロバイダー"
 msgid "Provider agent"
 msgstr "プロバイダーのエージェント"
 
+msgid "Provider name"
+msgstr "プロバイダー名"
+
 msgid "Provider switches"
 msgstr "プロバイダーの切り替え"
 
@@ -10625,6 +10628,10 @@ msgstr "ターミナルを削除中..."
 msgid "Rename"
 msgstr "名前を変更"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "{0} の名前を変更"
+
 msgid "Rename {title}"
 msgstr "{title} の名前を変更"
 
@@ -10652,6 +10659,9 @@ msgstr "ホストの名前を変更"
 
 msgid "Rename page"
 msgstr "ページの名前を変更"
+
+msgid "Rename provider"
+msgstr "プロバイダーの名前を変更"
 
 msgid "Rename session"
 msgstr "セッションの名前を変更"
@@ -13115,6 +13125,9 @@ msgstr "モデルが続行を拒否しました"
 
 msgid "The name of your organization or team"
 msgstr "組織またはチームの名前"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "プロバイダー一覧とチャットに表示される名前です。"
 
 msgid "The name shows in the sidebar."
 msgstr "この名前はサイドバーに表示されます。"

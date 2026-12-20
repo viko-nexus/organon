@@ -13,7 +13,10 @@ import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
-import { providerEntries } from "renderer/routes/_authenticated/utils/providerEntries";
+import {
+	isNineRouterConfig,
+	providerEntries,
+} from "renderer/routes/_authenticated/utils/providerEntries";
 import { useSettings } from "renderer/stores/settings";
 import { nineRouterAgentServerUrl } from "shared/nine-router";
 import { QuotaRing } from "./components/QuotaRing";
@@ -46,9 +49,7 @@ export function QuotaRings({
 	const { data: agentConfigs } = useV2AgentConfigs(
 		isShown ? activeHostUrl : null,
 	);
-	const hasNineRouter = (agentConfigs ?? []).some((config) =>
-		/9\s*router/i.test(config.label),
-	);
+	const hasNineRouter = (agentConfigs ?? []).some(isNineRouterConfig);
 	// Same input as Settings › Providers, so both read one cached result.
 	const nineRouter = electronTrpc.nineRouter.usage.useQuery(
 		{ agentUrl: nineRouterAgentServerUrl(agentConfigs ?? []) },

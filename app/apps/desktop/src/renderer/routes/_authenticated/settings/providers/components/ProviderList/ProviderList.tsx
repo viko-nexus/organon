@@ -6,7 +6,13 @@ import { toast } from "@organon/ui/sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
-import { LuChevronRight, LuPlus, LuSearch, LuTrash2 } from "react-icons/lu";
+import {
+	LuChevronRight,
+	LuPencil,
+	LuPlus,
+	LuSearch,
+	LuTrash2,
+} from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
@@ -18,6 +24,7 @@ import {
 	V2_AGENT_CONFIGS_QUERY_KEY,
 } from "renderer/hooks/useV2AgentConfigs";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { RenameDialog } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/RenameDialog";
 import { SettingsLinkGroup } from "renderer/routes/_authenticated/settings/components/SettingsLinkGroup";
 import {
 	SETTINGS_LINK_ROW_CLASS as ROW,
@@ -56,6 +63,7 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 	const [adding, setAdding] = useState(false);
 	const [removing, setRemoving] = useState<HostAgentConfig | null>(null);
 	const [isRemoving, setIsRemoving] = useState(false);
+	const [renaming, setRenaming] = useState<HostAgentConfig | null>(null);
 	const { data: accounts } = useHostUsageQuota(hostUrl);
 	const { data: configs } = useV2AgentConfigs(hostUrl);
 	const { connected, other } = providerRows(
@@ -133,6 +141,16 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 				variant="ghost"
 				size="icon"
 				className="size-7"
+				aria-label={t({ message: `Rename ${config.label}` })}
+				disabled={!hostUrl}
+				onClick={() => setRenaming(config)}
+			>
+				<LuPencil className="size-3.5" />
+			</Button>
+			<Button
+				variant="ghost"
+				size="icon"
+				className="size-7"
 				aria-label={t({ message: `Remove ${config.label}` })}
 				onClick={() => setRemoving(config)}
 			>
@@ -192,6 +210,25 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 		}
 	};
 
+	// Only the label changes: the config's env, and so its Keychain item, stay.
+	const rename = async (config: HostAgentConfig, name: string) => {
+		const label = name.trim();
+		if (!label || !hostUrl) return;
+		try {
+			await getHostServiceClientByUrl(
+				hostUrl,
+			).settings.agentConfigs.update.mutate({
+				id: config.id,
+				patch: { label },
+			});
+			await queryClient.invalidateQueries({
+				queryKey: V2_AGENT_CONFIGS_QUERY_KEY,
+			});
+		} catch (error) {
+			toast.error(errorMessage(error));
+		}
+	};
+
 	return (
 		<div className="space-y-5">
 			<SettingsLinkGroup
@@ -226,6 +263,18 @@ export function ProviderList({ hostUrl }: { hostUrl: string | null }) {
 					hostUrl={hostUrl}
 					open={adding}
 					onOpenChange={setAdding}
+				/>
+			)}
+			{renaming && (
+				<RenameDialog
+					name={renaming.label}
+					title={t({ message: "Rename provider" })}
+					description={t({
+						message: "The name shown in the provider list and in chats.",
+					})}
+					inputLabel={t({ message: "Provider name" })}
+					onClose={() => setRenaming(null)}
+					onSubmit={(name) => void rename(renaming, name)}
 				/>
 			)}
 			<RemoveCustomProviderDialog

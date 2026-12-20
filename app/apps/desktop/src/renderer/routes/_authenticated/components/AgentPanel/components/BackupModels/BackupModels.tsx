@@ -17,6 +17,7 @@ import {
 	backupItemKey,
 	MAX_BACKUPS,
 } from "renderer/routes/_authenticated/utils/agentBackupOrder";
+import { isCustomProviderKey } from "renderer/routes/_authenticated/utils/providerEntries";
 
 type Backups = NonNullable<AgentProfile["backupModels"]>;
 
@@ -48,8 +49,12 @@ export function BackupModels({
 		next.splice(at + by, 0, key);
 		save(next);
 	};
+	// The host's fallback does not know custom providers.
 	const addable = entries.filter(
-		(entry) => entry.launch && !keys.includes(entry.key),
+		(entry) =>
+			entry.launch &&
+			!isCustomProviderKey(entry.key) &&
+			!keys.includes(entry.key),
 	);
 
 	return (

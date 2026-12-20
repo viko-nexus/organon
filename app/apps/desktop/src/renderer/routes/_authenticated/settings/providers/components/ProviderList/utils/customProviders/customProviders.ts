@@ -66,10 +66,10 @@ export function customProviderConfig(
 	};
 }
 
-export function isCustomProvider(
-	config: Pick<HostAgentConfig, "env">,
-): boolean {
-	return Boolean(config.env[PROVIDER_KEY_ENV]);
+export function isCustomProvider(config: {
+	env?: Record<string, string>;
+}): boolean {
+	return Boolean(config.env?.[PROVIDER_KEY_ENV]);
 }
 
 export function providerAccount(config: Pick<HostAgentConfig, "env">): string {

@@ -126,11 +126,18 @@ fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
     .optional()
 }
 
-/// `isNineRouterConfig`: the configuration that runs Claude Code against a 9Router server.
+/// `isNineRouterConfig`: the configuration that runs Claude Code against a 9Router server. A
+/// custom provider (with a Keychain key) is never 9Router, whatever its name.
 fn is_nine_router(row: &Row) -> bool {
     static NINE_ROUTER: LazyLock<Option<regex::Regex>> =
         LazyLock::new(|| regex::Regex::new(r"(?i)9\s*router").ok());
-    row.preset_id == "claude" && NINE_ROUTER.as_ref().is_some_and(|r| r.is_match(&row.label))
+    row.preset_id == "claude"
+        && NINE_ROUTER.as_ref().is_some_and(|r| r.is_match(&row.label))
+        && parse_env(&row.env_json).is_ok_and(|env| {
+            env.get(KEY_ENV)
+                .and_then(Value::as_str)
+                .is_none_or(str::is_empty)
+        })
 }
 
 /// The agents set up here, as a backup order names them, with their config: each preset, and
@@ -841,6 +848,33 @@ pub async fn reset_to_defaults(ctx: Ctx) -> Answer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_custom_provider_named_9router_is_not_9router() {
+        let config = |label: &str, env_json: &str| Row {
+            id: "c".into(),
+            preset_id: "claude".into(),
+            icon_id: None,
+            label: label.into(),
+            command: "claude".into(),
+            args_json: "[]".into(),
+            prompt_transport: "argv".into(),
+            prompt_args_json: "[]".into(),
+            resume_args_json: "[]".into(),
+            fork_args_json: "[]".into(),
+            env_json: env_json.into(),
+            display_order: 0,
+        };
+        assert!(is_nine_router(&config(
+            "9Router",
+            r#"{"ANTHROPIC_BASE_URL":"http://localhost:20128"}"#
+        )));
+        assert!(!is_nine_router(&config(
+            "9Router local",
+            &format!(r#"{{"{KEY_ENV}":"acct-1"}}"#)
+        )));
+        assert!(!is_nine_router(&config("Qwen", "{}")));
+    }
 
     #[derive(Deserialize)]
     struct Vector {

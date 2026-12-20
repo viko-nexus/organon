@@ -49,5 +49,6 @@ describe("customProviderConfig", () => {
 		const env = { ORGANON_PROVIDER_KEY: "acct-1" };
 		expect(isCustomProvider({ env })).toBe(true);
 		expect(isCustomProvider({ env: {} })).toBe(false);
+		expect(isCustomProvider({})).toBe(false);
 	});
 });

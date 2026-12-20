@@ -25,3 +25,11 @@ test("the default provider's entry goes first, unless it has no quota left", () 
 		)?.key,
 	).toBe("claude");
 });
+
+test("a custom provider is never picked on its own", () => {
+	expect(
+		pickNewChatEntry([entry("custom:c-1", "claude"), entry("codex", "codex")])
+			?.key,
+	).toBe("codex");
+	expect(pickNewChatEntry([entry("custom:c-1", "claude")])).toBeUndefined();
+});

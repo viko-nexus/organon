@@ -1,8 +1,11 @@
 import { acpHarnessForPreset } from "@organon/chat/core";
-import type { ProviderEntry } from "renderer/routes/_authenticated/utils/providerEntries";
+import {
+	isCustomProviderKey,
+	type ProviderEntry,
+} from "renderer/routes/_authenticated/utils/providerEntries";
 
 /**
- * The first entry that runs as a chat and has quota. The Providers page's default provider goes
+ * The first entry that runs as a chat and has quota, never a custom provider. The Providers page's default provider goes
  * first; with no quota left there, the list order decides.
  */
 export function pickNewChatEntry(
@@ -13,6 +16,7 @@ export function pickNewChatEntry(
 		(candidate) =>
 			candidate.launch &&
 			!candidate.exhausted &&
+			!isCustomProviderKey(candidate.key) &&
 			acpHarnessForPreset(candidate.launch.presetId),
 	);
 	return (

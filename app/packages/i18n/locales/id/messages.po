@@ -10054,6 +10054,9 @@ msgstr "Penyedia"
 msgid "Provider agent"
 msgstr "Agen provider"
 
+msgid "Provider name"
+msgstr "Nama penyedia"
+
 msgid "Provider switches"
 msgstr "Perpindahan provider"
 
@@ -10625,6 +10628,10 @@ msgstr "Menghapus terminal..."
 msgid "Rename"
 msgstr "Ganti nama"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "Ganti nama {0}"
+
 msgid "Rename {title}"
 msgstr "Ganti nama {title}"
 
@@ -10652,6 +10659,9 @@ msgstr "Ganti nama host"
 
 msgid "Rename page"
 msgstr "Ganti nama halaman"
+
+msgid "Rename provider"
+msgstr "Ganti nama penyedia"
 
 msgid "Rename session"
 msgstr "Ganti nama sesi"
@@ -13115,6 +13125,9 @@ msgstr "Model menolak untuk melanjutkan"
 
 msgid "The name of your organization or team"
 msgstr "Nama organisasi atau tim Anda"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "Nama yang tampil di daftar penyedia dan di chat."
 
 msgid "The name shows in the sidebar."
 msgstr "Nama ini ditampilkan di bilah samping."

@@ -10054,6 +10054,9 @@ msgstr "供應商"
 msgid "Provider agent"
 msgstr "供應商代理"
 
+msgid "Provider name"
+msgstr "供應商名稱"
+
 msgid "Provider switches"
 msgstr "供應商切換"
 
@@ -10625,6 +10628,10 @@ msgstr "正在移除終端..."
 msgid "Rename"
 msgstr "重新命名"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "重新命名 {0}"
+
 msgid "Rename {title}"
 msgstr "重新命名 {title}"
 
@@ -10652,6 +10659,9 @@ msgstr "重新命名主機"
 
 msgid "Rename page"
 msgstr "重新命名頁面"
+
+msgid "Rename provider"
+msgstr "重新命名供應商"
 
 msgid "Rename session"
 msgstr "重新命名會話"
@@ -13115,6 +13125,9 @@ msgstr "模型拒絕繼續"
 
 msgid "The name of your organization or team"
 msgstr "你的組織或團隊的名稱"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "在供應商清單和聊天中顯示的名稱。"
 
 msgid "The name shows in the sidebar."
 msgstr "此名稱會顯示在側邊欄中。"

@@ -10054,6 +10054,9 @@ msgstr "Провайдер"
 msgid "Provider agent"
 msgstr "Агент провайдера"
 
+msgid "Provider name"
+msgstr "Название провайдера"
+
 msgid "Provider switches"
 msgstr "Смены провайдера"
 
@@ -10625,6 +10628,10 @@ msgstr "Удаление терминала..."
 msgid "Rename"
 msgstr "Переименовать"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "Переименовать {0}"
+
 msgid "Rename {title}"
 msgstr "Переименовать {title}"
 
@@ -10652,6 +10659,9 @@ msgstr "Переименовать хост"
 
 msgid "Rename page"
 msgstr "Переименовать страницу"
+
+msgid "Rename provider"
+msgstr "Переименовать провайдера"
 
 msgid "Rename session"
 msgstr "Переименовать сессию"
@@ -13115,6 +13125,9 @@ msgstr "Модель отказалась продолжать"
 
 msgid "The name of your organization or team"
 msgstr "Название организации или команды"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "Название в списке провайдеров и в чатах."
 
 msgid "The name shows in the sidebar."
 msgstr "Это имя отображается на боковой панели."

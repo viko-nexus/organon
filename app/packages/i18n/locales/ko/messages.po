@@ -10054,6 +10054,9 @@ msgstr "제공업체"
 msgid "Provider agent"
 msgstr "제공업체 에이전트"
 
+msgid "Provider name"
+msgstr "공급자 이름"
+
 msgid "Provider switches"
 msgstr "공급자 전환"
 
@@ -10625,6 +10628,10 @@ msgstr "터미널을 제거하는 중..."
 msgid "Rename"
 msgstr "이름 변경"
 
+#. placeholder {0}: config.label
+msgid "Rename {0}"
+msgstr "{0} 이름 변경"
+
 msgid "Rename {title}"
 msgstr "{title} 이름 변경"
 
@@ -10652,6 +10659,9 @@ msgstr "호스트 이름 변경"
 
 msgid "Rename page"
 msgstr "페이지 이름 변경"
+
+msgid "Rename provider"
+msgstr "공급자 이름 변경"
 
 msgid "Rename session"
 msgstr "세션 이름 변경"
@@ -13115,6 +13125,9 @@ msgstr "모델이 계속하기를 거부했습니다"
 
 msgid "The name of your organization or team"
 msgstr "조직 또는 팀의 이름"
+
+msgid "The name shown in the provider list and in chats."
+msgstr "공급자 목록과 채팅에 표시되는 이름입니다."
 
 msgid "The name shows in the sidebar."
 msgstr "이 이름은 사이드바에 표시됩니다."
