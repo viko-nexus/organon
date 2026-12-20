@@ -3,12 +3,12 @@
 
 use std::io;
 use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::Duration;
 
 use rusqlite::OptionalExtension;
+use rustix::fs::{AtFlags, Dir, FileType, Mode, OFlags};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -39,28 +39,37 @@ fn strictly_inside(path: &Path, root: &Path) -> bool {
     path != root && path.starts_with(root) && path.get(root.len()) == Some(&b'/')
 }
 
-fn absolute(path: &str) -> PathBuf {
-    js::resolve(&std::env::current_dir().unwrap_or_default(), path)
+/// The path with `.` and `..` folded, or `None` when it is relative: this host's working folder
+/// is not host-service's, so a relative path is refused rather than resolved (fail closed).
+fn absolute(path: &str) -> Option<PathBuf> {
+    Path::new(path)
+        .is_absolute()
+        .then(|| js::resolve(Path::new("/"), path))
+}
+
+/// `realpath`. Unlike Node's `realpathSync`, macOS `canonicalize` also corrects the letter case,
+/// so a path Node refuses for its case can pass here; it still names a folder inside the root.
+fn realpath(path: &Path) -> Option<PathBuf> {
+    std::fs::canonicalize(path).ok()
 }
 
 /// `isInsideSessionsRoot` (shared/session-paths.ts): strictly inside `<app home>/sessions`, both
-/// sides through `realpath`. Reads the disk.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
-pub(super) fn is_inside_sessions_root(path: &str, app_home: &str) -> bool {
-    let root = super::normalize(&crate::node_path::join(&[app_home, "sessions"]));
-    strictly_inside(&super::normalize(path), &root)
+/// sides through `realpath`, else `resolve`. Reads the disk.
+fn is_inside_sessions_root(path: &str, app_home: &str) -> bool {
+    let normalize = |p: PathBuf| realpath(&p).unwrap_or(p);
+    let root = absolute(&crate::node_path::join(&[app_home, "sessions"])).map(normalize);
+    let resolved = absolute(path).map(normalize);
+    root.zip(resolved)
+        .is_some_and(|(root, resolved)| strictly_inside(&resolved, &root))
 }
 
 /// `normalizePath` (shared/worktree-paths.ts): `realpath`, else the real parent with the leaf.
-fn canonical(path: &str) -> PathBuf {
-    let abs = absolute(path);
-    if let Ok(real) = std::fs::canonicalize(&abs) {
+fn canonical(abs: PathBuf) -> PathBuf {
+    if let Some(real) = realpath(&abs) {
         return real;
     }
     match (abs.parent(), abs.file_name()) {
-        (Some(parent), Some(leaf)) => {
-            std::fs::canonicalize(parent).map_or(abs.clone(), |p| p.join(leaf))
-        }
+        (Some(parent), Some(leaf)) => realpath(parent).map_or(abs.clone(), |p| p.join(leaf)),
         _ => abs,
     }
 }
@@ -88,14 +97,31 @@ fn folder_name(project_name: &str) -> String {
         }
         collapsed.push(c);
     }
-    // shortcut: a surrogate pair at the 80-unit cut is dropped whole where JavaScript keeps half
-    // of it; such a folder fails the guard (left on disk), never passes it wrongly.
-    let name = js::slice_utf16(&collapsed, 80).trim_matches(['.', ' ']);
+    let name = cut_utf16(&collapsed, 80);
+    let name = name.trim_matches(['.', ' ']);
     if DEVICE.as_ref().is_some_and(|d| d.is_match(name)) {
         format!("_{name}")
     } else {
         name.to_owned()
     }
+}
+
+/// `value.slice(0, units)` as it lands on disk: a pair the cut splits leaves its high half,
+/// which becomes U+FFFD when Node writes the name.
+fn cut_utf16(value: &str, units: usize) -> String {
+    let mut out = String::new();
+    let mut used = 0;
+    for c in value.chars() {
+        if used + c.len_utf16() > units {
+            if used < units {
+                out.push('\u{FFFD}');
+            }
+            break;
+        }
+        used += c.len_utf16();
+        out.push(c);
+    }
+    out
 }
 
 /// `projectWorktreesFolderCandidates`: the name's folder, its suffixed form, and the id.
@@ -108,29 +134,33 @@ fn folder_candidates(project_id: &str, project_name: &str) -> Vec<String> {
     vec![folder, suffixed, project_id.to_owned()]
 }
 
+/// Where a project's worktrees may live: `isInsideProjectWorktreesRoot`'s arguments.
+#[allow(dead_code, reason = "destroy (6-4e-3b-3) builds it")]
+pub(super) struct ProjectRoot {
+    pub project_id: String,
+    pub project_name: String,
+    /// The project's `worktreeBaseDir`, else the host's; `None` is `<app home>/worktrees`.
+    pub base_dir: Option<String>,
+    pub app_home: String,
+}
+
 /// `isInsideProjectWorktreesRoot` (shared/worktree-paths.ts): strictly inside one of the
-/// project's folders under `base_dir` (the project's `worktreeBaseDir`, else the host's, else
-/// `<app home>/worktrees`), every prefix canonicalised so a symlinked folder cannot widen it.
-/// Reads the disk.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
-pub(super) fn is_inside_project_worktrees_root(
-    path: &str,
-    project_id: &str,
-    project_name: &str,
-    base_dir: Option<&str>,
-    app_home: &str,
-) -> bool {
-    let base_dir = base_dir.map_or_else(
-        || crate::node_path::join(&[app_home, "worktrees"]),
-        str::to_owned,
-    );
-    let base = canonical(&base_dir);
-    let resolved = canonical(path);
-    folder_candidates(project_id, project_name)
+/// project's folders under the base dir, every prefix canonicalised so a symlinked folder cannot
+/// widen it. A relative or empty base dir or path is outside. Reads the disk.
+fn is_inside_project_worktrees_root(path: &str, project: &ProjectRoot) -> bool {
+    let base_dir = project
+        .base_dir
+        .clone()
+        .unwrap_or_else(|| crate::node_path::join(&[&project.app_home, "worktrees"]));
+    let (Some(base_dir), Some(resolved)) = (absolute(&base_dir), absolute(path)) else {
+        return false;
+    };
+    let base = canonical(base_dir.clone());
+    let resolved = canonical(resolved);
+    folder_candidates(&project.project_id, &project.project_name)
         .iter()
         .any(|folder| {
-            let root = js::resolve(&absolute(&base_dir), folder);
-            let root = canonical(&root.to_string_lossy());
+            let root = canonical(js::resolve(&base_dir, folder));
             strictly_inside(&root, &base) && strictly_inside(&resolved, &root)
         })
 }
@@ -171,8 +201,18 @@ pub(super) async fn remove_worktree(
     worktree: &str,
     force: bool,
 ) -> Result<Removed, String> {
-    let deadline = tokio::time::Instant::now() + REMOVE_TIMEOUT;
-    let late = |phase: &str| timed_out("git/removeWorktree", REMOVE_TIMEOUT, Some(phase));
+    remove_worktree_within(env, repo, worktree, force, REMOVE_TIMEOUT).await
+}
+
+async fn remove_worktree_within(
+    env: &Env,
+    repo: &str,
+    worktree: &str,
+    force: bool,
+    limit: Duration,
+) -> Result<Removed, String> {
+    let deadline = tokio::time::Instant::now() + limit;
+    let late = |phase: &str| timed_out("git/removeWorktree", limit, Some(phase));
     let path = worktree.to_owned();
     // `normalizeWorktreePath`: git registers the canonical path (macOS `/var` is `/private/var`).
     let target = tokio::time::timeout_at(
@@ -245,65 +285,120 @@ fn rm_rf(path: &Path) -> io::Result<()> {
     }
 }
 
-/// The saga's plain `rm -rf` (a session folder, or a worktree whose repository is gone), off
-/// the async threads. `Err` is the message for `Failed to remove session folder at {path}: {err}`
-/// or `Failed to remove worktree at {path}: {err}`. The caller checks the root guard first.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
-pub(super) async fn remove_folder(path: &str) -> Result<(), String> {
-    let path = PathBuf::from(path);
-    tokio::task::spawn_blocking(move || rm_rf(&path).map_err(|e| e.to_string()))
-        .await
-        .map_err(|e| e.to_string())?
-}
-
 /// `removeDirectoryTree` (remove-directory-tree.ts): `rm -rf`, and when a directory with its
 /// owner write bit cleared blocks it (EACCES, or ENOTEMPTY), give every directory in the tree
-/// back its owner access and try once more. `Err` is the message for `Worktree at {path} is no
-/// longer registered with git, but its folder could not be removed: {err}`. The caller checks
-/// the root guard first.
-#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
-pub(super) async fn remove_directory_tree(path: &str) -> Result<(), String> {
-    let path = PathBuf::from(path);
-    tokio::task::spawn_blocking(move || {
-        match rm_rf(&path) {
-            Err(e)
-                if e.raw_os_error() == Some(EACCES)
-                    || e.kind() == io::ErrorKind::DirectoryNotEmpty =>
-            {
-                restore_owner_access(&path);
-                rm_rf(&path)
-            }
-            other => other,
+/// back its owner access and try once more.
+fn remove_directory_tree(path: &Path) -> io::Result<()> {
+    match rm_rf(path) {
+        Err(e)
+            if e.raw_os_error() == Some(EACCES) || e.kind() == io::ErrorKind::DirectoryNotEmpty =>
+        {
+            restore_owner_access(rustix::fs::CWD, path);
+            rm_rf(path)
         }
-        .map_err(|e| e.to_string())
-    })
-    .await
-    .map_err(|e| e.to_string())?
+        other => other,
+    }
 }
 
-/// `restoreOwnerDirectoryAccess`: owner rwx on every directory, root first. Links are never
-/// followed; a node that fails is left for the retry to report.
-fn restore_owner_access(dir: &Path) {
-    let Ok(meta) = std::fs::symlink_metadata(dir) else {
+/// `restoreOwnerDirectoryAccess`: owner rwx on every directory, root first. Each step works
+/// on `name` under the already open `parent` without following a link, so a directory swapped
+/// for a link cannot point the pass outside the tree; a node that fails is left for the retry.
+fn restore_owner_access<Fd: std::os::fd::AsFd>(parent: Fd, name: &Path) {
+    let Ok(stat) = rustix::fs::statat(&parent, name, AtFlags::SYMLINK_NOFOLLOW) else {
         return;
     };
-    if !meta.is_dir() {
+    if FileType::from_raw_mode(stat.st_mode) != FileType::Directory {
         return;
     }
-    let mode = meta.permissions().mode() & 0o7777;
-    if mode & 0o700 != 0o700
-        && std::fs::set_permissions(dir, std::fs::Permissions::from_mode(mode | 0o700)).is_err()
+    let mode = Mode::from_raw_mode(stat.st_mode);
+    if !mode.contains(Mode::RWXU)
+        && rustix::fs::chmodat(&parent, name, mode | Mode::RWXU, AtFlags::SYMLINK_NOFOLLOW).is_err()
     {
         return;
     }
-    let Ok(entries) = std::fs::read_dir(dir) else {
+    let flags = OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+    let Ok(dir) = rustix::fs::openat(&parent, name, flags, Mode::empty()) else {
+        return;
+    };
+    let Ok(entries) = Dir::read_from(&dir) else {
         return;
     };
     for entry in entries.flatten() {
-        if entry.file_type().is_ok_and(|t| t.is_dir()) {
-            restore_owner_access(&entry.path());
+        let child = entry.file_name().to_bytes();
+        let maybe_dir = matches!(entry.file_type(), FileType::Directory | FileType::Unknown);
+        if maybe_dir && child != b"." && child != b".." {
+            restore_owner_access(&dir, Path::new(std::ffi::OsStr::from_bytes(child)));
         }
     }
+}
+
+/// What a guarded delete did.
+#[derive(Debug, PartialEq)]
+#[allow(dead_code, reason = "destroy (6-4e-3b-3) reads it")]
+pub(super) enum Deleted {
+    Removed,
+    /// The root guard refused the path; nothing was touched.
+    OutsideRoot,
+    /// The delete's error text.
+    Failed(String),
+}
+
+/// The guard and the delete in one blocking task, so nothing can delete without the guard.
+async fn guarded(
+    path: &str,
+    inside: impl FnOnce(&str) -> bool + Send + 'static,
+    delete: fn(&Path) -> io::Result<()>,
+) -> Deleted {
+    let path = path.to_owned();
+    tokio::task::spawn_blocking(move || {
+        if !inside(&path) {
+            return Deleted::OutsideRoot;
+        }
+        match delete(Path::new(&path)) {
+            Ok(()) => Deleted::Removed,
+            Err(e) => Deleted::Failed(e.to_string()),
+        }
+    })
+    .await
+    .unwrap_or_else(|e| Deleted::Failed(e.to_string()))
+}
+
+/// The session branch: `isInsideSessionsRoot`, then a plain `rm -rf`. `OutsideRoot` is
+/// `Skipped folder removal at {path}: not inside the managed sessions root`; `Failed(err)` is
+/// `Failed to remove session folder at {path}: {err}`.
+#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
+pub(super) async fn remove_inside_sessions_root(path: &str, app_home: &str) -> Deleted {
+    let app_home = app_home.to_owned();
+    guarded(path, move |p| is_inside_sessions_root(p, &app_home), rm_rf).await
+}
+
+/// The repository-is-gone branch: `isInsideProjectWorktreesRoot`, then a plain `rm -rf`.
+/// `OutsideRoot` is `Skipped worktree removal at {path}: project repo at {repo} is missing and
+/// the folder is outside the managed worktrees root`; `Failed(err)` is `Failed to remove worktree
+/// at {path}: {err}`.
+#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
+pub(super) async fn remove_inside_project_root(path: &str, project: ProjectRoot) -> Deleted {
+    guarded(
+        path,
+        move |p| is_inside_project_worktrees_root(p, &project),
+        rm_rf,
+    )
+    .await
+}
+
+/// The unregistered-but-left-behind fallback: `isInsideProjectWorktreesRoot`, then
+/// `removeDirectoryTree`. `OutsideRoot` is `Worktree at {path} is no longer registered with git,
+/// but its folder is outside the managed worktrees root and was left on disk`; `Failed(err)` is
+/// `Worktree at {path} is no longer registered with git, but its folder could not be removed:
+/// {err}` plus ` (git worktree remove: {remove_error})` when there is one.
+#[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
+pub(super) async fn remove_tree_inside_project_root(path: &str, project: ProjectRoot) -> Deleted {
+    guarded(
+        path,
+        move |p| is_inside_project_worktrees_root(p, &project),
+        remove_directory_tree,
+    )
+    .await
 }
 
 /// Electron's `appData` folder (`resolveAppDataDir`, shared/dev-app-profile.ts).
@@ -357,7 +452,14 @@ fn profile_lock_held(dir: &Path) -> bool {
     if pid.is_empty() || !pid.bytes().all(|b| b.is_ascii_digit()) {
         return true;
     }
-    match pid.parse::<i32>() {
+    // `Number(pidText)`: digits too many for a finite number fail closed.
+    let Ok(number) = pid.parse::<f64>() else {
+        return true;
+    };
+    if !number.is_finite() || number <= 0.0 {
+        return true;
+    }
+    match pid.trim_start_matches('0').parse::<i32>() {
         // `process.kill` throws a type error, not EPERM, for a pid past 32 bits.
         Err(_) => false,
         Ok(pid) => match rustix::process::Pid::from_raw(pid) {
@@ -450,6 +552,8 @@ fn template(value: &Value) -> String {
 }
 
 /// `formatTeardownWarning`: a failed `TeardownResult` (from `run_teardown`) as a warning line.
+/// A missing `exitCode` reads as null here, where Node prints `exit code undefined`; only
+/// malformed input has none, and `run_teardown` never builds it.
 #[allow(dead_code, reason = "destroy (6-4e-3b-3) calls it")]
 pub(super) fn teardown_warning(teardown: &Value) -> String {
     let field = |key| teardown.get(key).unwrap_or(&Value::Null);

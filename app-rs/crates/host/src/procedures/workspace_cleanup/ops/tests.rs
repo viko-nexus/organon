@@ -23,6 +23,15 @@ fn with_worktree(dir: &Path, wt: &Path) -> std::path::PathBuf {
     main
 }
 
+fn project(name: &str, base_dir: Option<&Path>, home: &Path) -> ProjectRoot {
+    ProjectRoot {
+        project_id: "p1".into(),
+        project_name: name.into(),
+        base_dir: base_dir.map(s),
+        app_home: s(home),
+    }
+}
+
 fn set_mode(path: &Path, mode: u32) {
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).expect("chmod");
 }
@@ -99,14 +108,10 @@ async fn an_unregistered_folder_left_behind_is_removed_by_the_fallback() {
     assert!(removed.remove_error.is_some());
     assert_eq!(js::is_missing_entry(&wt), Some(false));
     // The saga's guard, then the tree removal with its chmod pass.
-    assert!(is_inside_project_worktrees_root(
-        &s(&wt),
-        "p1",
-        "proj",
-        None,
-        &s(&home)
-    ));
-    assert_eq!(remove_directory_tree(&s(&wt)).await, Ok(()));
+    assert_eq!(
+        remove_tree_inside_project_root(&s(&wt), project("proj", None, &home)).await,
+        Deleted::Removed
+    );
     assert_eq!(js::is_missing_entry(&wt), Some(true));
 }
 
@@ -125,8 +130,8 @@ async fn a_read_only_directory_needs_the_chmod_pass() {
     symlink(&outside, tree.join("a/link")).expect("link");
     set_mode(&locked, 0o555);
     // The plain `rm -rf` the session branch uses reports it.
-    assert!(remove_folder(&s(&tree)).await.is_err());
-    assert_eq!(remove_directory_tree(&s(&tree)).await, Ok(()));
+    assert!(rm_rf(&tree).is_err());
+    assert!(remove_directory_tree(&tree).is_ok());
     assert_eq!(js::is_missing_entry(&tree), Some(true));
     assert!(outside.join("keep.txt").exists());
     let mode = std::fs::metadata(&outside)
@@ -136,8 +141,8 @@ async fn a_read_only_directory_needs_the_chmod_pass() {
     assert_eq!(mode & 0o777, 0o555);
     set_mode(&outside, 0o755);
     // Missing is no error.
-    assert_eq!(remove_folder(&s(&tree)).await, Ok(()));
-    assert_eq!(remove_directory_tree(&s(&tree)).await, Ok(()));
+    assert!(rm_rf(&tree).is_ok());
+    assert!(remove_directory_tree(&tree).is_ok());
 }
 
 #[tokio::test]
@@ -191,7 +196,13 @@ fn the_worktrees_root_guard_takes_only_the_project_folders() {
     symlink(&outside, base.join("p1234567890")).expect("link");
     let id = "p1234567890";
     let inside = |p: &Path, name: &str, base_dir: Option<&str>| {
-        is_inside_project_worktrees_root(&s(p), id, name, base_dir, &s(&home))
+        let root = ProjectRoot {
+            project_id: id.into(),
+            project_name: name.into(),
+            base_dir: base_dir.map(Into::into),
+            app_home: s(&home),
+        };
+        is_inside_project_worktrees_root(&s(p), &root)
     };
     assert!(inside(&base.join("My Repo/feat"), "My Repo", None));
     assert!(inside(&base.join("My Repo-p1234567/feat"), "My Repo", None));
@@ -219,6 +230,14 @@ fn the_worktrees_root_guard_takes_only_the_project_folders() {
         "My Repo",
         Some(&s(&custom))
     ));
+    // A relative or empty base, or a relative path, is never resolved against this host's folder.
+    assert!(!inside(
+        &base.join("My Repo/feat"),
+        "My Repo",
+        Some("worktrees")
+    ));
+    assert!(!inside(&base.join("My Repo/feat"), "My Repo", Some("")));
+    assert!(!inside(Path::new("My Repo/feat"), "My Repo", None));
 }
 
 #[test]
@@ -233,6 +252,11 @@ fn folder_names_follow_to_folder_name() {
     assert_eq!(folder_name("console"), "console");
     assert_eq!(folder_name("e\u{301}"), "\u{e9}");
     assert_eq!(folder_name(&"x".repeat(90)), "x".repeat(80));
+    // A pair split by the cut leaves a half that Node writes as U+FFFD.
+    let split = format!("{}\u{1F600}", "x".repeat(79));
+    assert_eq!(folder_name(&split), format!("{}\u{FFFD}", "x".repeat(79)));
+    let whole = format!("{}\u{1F600}", "x".repeat(78));
+    assert_eq!(folder_name(&whole), whole);
     assert_eq!(folder_candidates("abcdefghij", ".."), vec!["abcdefghij"]);
     assert_eq!(
         folder_candidates("abcdefghij", "R"),
@@ -370,8 +394,107 @@ async fn dev_app_profiles_go_unless_the_running_app_holds_them() {
     symlink("host-99999999999", big.join("SingletonLock")).expect("lock");
     remove_dev_app_profile(s(data), None, Some("big".into())).await;
     assert!(!big.exists());
+    // Too many digits for a finite number: held, as `Number.isInteger(Infinity)` is false.
+    let huge = data.join("Organon (huge)");
+    std::fs::create_dir_all(&huge).expect("dir");
+    symlink(
+        format!("host-{}", "9".repeat(400)),
+        huge.join("SingletonLock"),
+    )
+    .expect("lock");
+    remove_dev_app_profile(s(data), None, Some("huge".into())).await;
+    assert!(huge.exists());
     // Nothing to name, or a name that is not one segment.
     assert_eq!(profile_dir_name(None, Some("  ")), None);
     assert_eq!(profile_dir_name(Some(" "), None), None);
     assert_eq!(profile_dir_name(None, Some("a/b")), None);
+}
+
+#[tokio::test]
+async fn the_remove_limit_names_its_phase() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let late = remove_worktree_within(&env(), &s(dir.path()), &s(dir.path()), true, Duration::ZERO)
+        .await
+        .expect_err("timed out");
+    let phase = late
+        .strip_prefix("[host-worker] Task \"git/removeWorktree\" timed out after 0ms in phase \"")
+        .and_then(|rest| rest.strip_suffix('"'));
+    assert!(
+        matches!(
+            phase,
+            Some("resolve-path" | "worktree-remove" | "worktree-list")
+        ),
+        "{late}"
+    );
+}
+
+#[test]
+fn a_top_level_link_is_removed_and_its_target_kept() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let target = dir.path().join("target");
+    std::fs::create_dir_all(target.join("inner")).expect("dir");
+    std::fs::write(target.join("inner/keep.txt"), "k").expect("write");
+    let deletes: [fn(&Path) -> io::Result<()>; 2] = [rm_rf, remove_directory_tree];
+    for (i, delete) in deletes.into_iter().enumerate() {
+        let link = dir.path().join(format!("link{i}"));
+        symlink(&target, &link).expect("link");
+        assert!(delete(&link).is_ok());
+        assert_eq!(js::is_missing_entry(&link), Some(true));
+        assert!(target.join("inner/keep.txt").exists());
+    }
+}
+
+#[test]
+fn the_chmod_pass_skips_a_linked_root() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let target = dir.path().join("target");
+    std::fs::create_dir_all(target.join("inner")).expect("dir");
+    set_mode(&target.join("inner"), 0o555);
+    set_mode(&target, 0o555);
+    let link = dir.path().join("link");
+    symlink(&target, &link).expect("link");
+    let mode = |p: &Path| std::fs::metadata(p).expect("meta").permissions().mode() & 0o777;
+    restore_owner_access(rustix::fs::CWD, &link);
+    assert_eq!(mode(&target), 0o555);
+    assert_eq!(mode(&target.join("inner")), 0o555);
+    // The real directory gets its owner access back, all the way down.
+    restore_owner_access(rustix::fs::CWD, &target);
+    assert_eq!(mode(&target), 0o755);
+    assert_eq!(mode(&target.join("inner")), 0o755);
+}
+
+#[tokio::test]
+async fn the_guarded_deletes_leave_outside_paths_alone() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let home = dir.path().join("home");
+    let outside = dir.path().join("outside");
+    std::fs::create_dir_all(&outside).expect("dir");
+    let session = home.join("sessions/s1");
+    std::fs::create_dir_all(&session).expect("dir");
+    let app_home = s(&home);
+    assert_eq!(
+        remove_inside_sessions_root(&s(&outside), &app_home).await,
+        Deleted::OutsideRoot
+    );
+    assert_eq!(
+        remove_inside_project_root(&s(&outside), project("proj", None, &home)).await,
+        Deleted::OutsideRoot
+    );
+    assert_eq!(
+        remove_tree_inside_project_root(&s(&outside), project("proj", None, &home)).await,
+        Deleted::OutsideRoot
+    );
+    assert!(outside.exists());
+    assert_eq!(
+        remove_inside_sessions_root(&s(&session), &app_home).await,
+        Deleted::Removed
+    );
+    assert!(!session.exists());
+    let wt = home.join("worktrees/proj/feat");
+    std::fs::create_dir_all(&wt).expect("dir");
+    assert_eq!(
+        remove_inside_project_root(&s(&wt), project("proj", None, &home)).await,
+        Deleted::Removed
+    );
+    assert!(!wt.exists());
 }
