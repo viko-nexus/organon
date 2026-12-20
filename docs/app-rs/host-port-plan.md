@@ -3096,3 +3096,28 @@ Installed 2026-12-20 00:41 (PR 419 build, merge `f2be78f4`) and verified by the 
 signature, bundle hashes, local API, chat read, and `ORGANON_NEXT_TERMINALS=1`,
 `ORGANON_NEXT_PANES=1`, `ORGANON_NEXT_AGENTS_RUN=1` and `ORGANON_NEXT_AGENT_RESUME=1` on
 host-service. Not exercised in the installed app: a real resume or account restart.
+
+### 6-4e-3a results
+
+`workspaceCleanup.inspect` in Rust, 2026-12-20, not switched on. `procedures/workspace_cleanup.rs`
+answers it only with `ORGANON_NEXT_WORKSPACE_CLEANUP=1` and a host database.
+
+- `inspect`: the workspace and its project (a deleted project still counts) are read as
+  `isLocalCheckoutWorkspace` reads them. A workspace whose path is the project's checkout after
+  `realpath`, or whose type is `local`, shares the checkout: no git, no warnings. Otherwise
+  `git status --porcelain -b -u --null` (simple-git's `status()`) gives `hasChanges`, and
+  `rev-list --count HEAD --not --remotes` gives `hasUnpushedCommits`; a session's one commit is
+  its baseline. Git failures, a missing workspace, or fifteen seconds without an answer give no
+  warnings, as the original's `catch` does. Input zod would refuse goes to the original.
+- The teardown runner for 6-4e-3b: `resolveTeardownCommand` (the `[archive]` phase, workspace
+  files before the main checkout's: `config.toml`, v1 `config.json`, `config.local.json`,
+  `teardown.sh`) and `runTeardown`'s `rustTerminals().run` branch, as a `TeardownResult`. A
+  config the original may read differently or calls invalid is the original's, so `destroy`
+  can hand the call back before it archives anything. Nothing calls the runner yet.
+- The v1 and TOML config loaders take the workspace's checkout now; the existing callers pass
+  none, so `shouldShowSetupCard` and `getWorkspaceRunDefinition` are unchanged.
+
+Tests: `inspect` on an untracked file with a commit on no remote, a session's first commit, the
+project's checkout by path and by type, a missing worktree and a missing workspace; input zod
+would refuse; the teardown command's sources in order, quoting, and an invalid TOML; every
+`TeardownResult` shape; the flag.

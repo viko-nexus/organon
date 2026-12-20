@@ -263,17 +263,25 @@ fn local_config(v: &Value) -> Option<Vec<(&'static str, Local)>> {
     Some(out)
 }
 
-/// `loadSetupConfig` for the main checkout: the repository's `config.json`, then the user
-/// override in the app folder, then the local overlay. `Err` hands the call back.
+/// `loadSetupConfig`: the repository's `config.json`, the workspace's (when `worktree` is in
+/// scope), then the user override in the app folder, then the local overlay. `Err` hands the
+/// call back.
 fn load_setup_config(
     repo: &str,
+    worktree: Option<&str>,
     project_id: &str,
     app_home: &str,
 ) -> Result<Option<SetupConfig>, ()> {
     let at = |path: &str| -> Result<Option<SetupConfig>, ()> {
         Ok(read_json(path)?.as_ref().and_then(setup_config))
     };
-    let project = at(&config_path(repo, "config.json"))?;
+    let project = merge(
+        at(&config_path(repo, "config.json"))?,
+        match worktree {
+            Some(worktree) => at(&config_path(worktree, "config.json"))?,
+            None => None,
+        },
+    );
     let mut overrides = vec![node_path::join(&[
         app_home,
         "projects",
@@ -295,22 +303,21 @@ fn load_setup_config(
             break;
         }
     }
-    // `mergeBaseConfigs`: a key the later one sets wins.
-    let base = match (project, user) {
-        (None, None) => return Ok(None),
-        (Some(b), None) => b,
-        (None, Some(o)) => o,
-        (Some(b), Some(o)) => SetupConfig {
-            setup: o.setup.or(b.setup),
-            teardown: o.teardown.or(b.teardown),
-            run: o.run.or(b.run),
-            start: o.start.or(b.start),
-            cwd: o.cwd.or(b.cwd),
-        },
+    let Some(base) = merge(project, user) else {
+        return Ok(None);
     };
-    let local = match read_json(&config_path(repo, "config.local.json"))? {
-        Some(v) => local_config(&v),
+    let local_at = |root: &str| -> Result<_, ()> {
+        Ok(read_json(&config_path(root, "config.local.json"))?
+            .as_ref()
+            .and_then(local_config))
+    };
+    let local = match worktree {
+        Some(worktree) => local_at(worktree)?,
         None => None,
+    };
+    let local = match local {
+        Some(local) => Some(local),
+        None => local_at(repo)?,
     };
     let Some(local) = local else {
         return Ok(Some(base));
@@ -332,6 +339,22 @@ fn load_setup_config(
     Ok(Some(out))
 }
 
+/// `mergeBaseConfigs`: a key the later one sets wins.
+fn merge(base: Option<SetupConfig>, over: Option<SetupConfig>) -> Option<SetupConfig> {
+    Some(match (base, over) {
+        (None, None) => return None,
+        (Some(b), None) => b,
+        (None, Some(o)) => o,
+        (Some(b), Some(o)) => SetupConfig {
+            setup: o.setup.or(b.setup),
+            teardown: o.teardown.or(b.teardown),
+            run: o.run.or(b.run),
+            start: o.start.or(b.start),
+            cwd: o.cwd.or(b.cwd),
+        },
+    })
+}
+
 fn non_blank(list: Option<&Vec<String>>) -> bool {
     list.is_some_and(|l| l.iter().any(|s| !js::trim(s).is_empty()))
 }
@@ -346,16 +369,22 @@ fn single_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
 
-/// `loadProjectConfig` for the main checkout. `Ok(None)`: nothing configured. `Err`: the
-/// original's call (a config it may read differently, or refuse with its own messages).
+/// `loadProjectConfig`; the workspace's files win over the main checkout's when `worktree` is in
+/// scope. `Ok(None)`: nothing configured. `Err`: the original's call (a config it may read
+/// differently, or refuse with its own messages).
 fn load_project_config(
     repo: &str,
+    worktree: Option<&str>,
     project_id: &str,
     app_home: &str,
     env: Environment,
 ) -> Result<Option<pc::Resolved>, ()> {
-    let toml_path = config_path(repo, "config.toml");
-    if exists(&toml_path) {
+    let roots: Vec<&str> = worktree.into_iter().chain([repo]).collect();
+    let toml_path = roots
+        .iter()
+        .map(|root| config_path(root, "config.toml"))
+        .find(|path| exists(path));
+    if let Some(toml_path) = toml_path {
         let read = |path: &str| -> Result<pc::ProjectConfig, ()> {
             let bytes = std::fs::read(path).map_err(|_| ())?;
             pc::parse_project_config(&String::from_utf8_lossy(&bytes)).ok_or(())
@@ -369,15 +398,18 @@ fn load_project_config(
         };
         return Ok(Some(pc::resolve(&base, local.as_ref(), env)));
     }
-    let mut v1 = load_setup_config(repo, project_id, app_home)?.unwrap_or_default();
-    // `withScriptFallbacks`: a key with no commands runs `<config dir>/<key>.sh` when there.
+    let mut v1 = load_setup_config(repo, worktree, project_id, app_home)?.unwrap_or_default();
+    // `withScriptFallbacks`: a key with no commands runs `<config dir>/<key>.sh`, worktree first.
     let original = v1.clone();
     for key in SCRIPT_KEYS {
         if non_blank(original.get(key)) {
             continue;
         }
-        let script = node_path::join(&[repo, CONFIG_DIR, &format!("{key}.sh")]);
-        if exists(&script) {
+        let script = roots
+            .iter()
+            .map(|root| node_path::join(&[root, CONFIG_DIR, &format!("{key}.sh")]))
+            .find(|script| exists(script));
+        if let Some(script) = script {
             v1.set(key, Some(vec![format!("bash {}", single_quote(&script))]));
         }
     }
@@ -385,6 +417,36 @@ fn load_project_config(
         return Ok(None);
     }
     Ok(Some(pc::resolve(&pc::from_v1_json(&v1.json()), None, env)))
+}
+
+/// `resolveTeardownCommand` (runtime/teardown/teardown.ts): the command and cwd of the
+/// workspace's `[archive]` phase, `Ok(None)` when it has none. `Err`: a config the original may
+/// read differently, or calls invalid (it then skips the teardown).
+pub(super) fn teardown_command(
+    repo: &str,
+    worktree: &str,
+    project_id: &str,
+    app_home: &str,
+) -> Result<Option<(String, Option<String>)>, ()> {
+    let resolved = load_project_config(
+        repo,
+        Some(worktree),
+        project_id,
+        app_home,
+        Environment::Local,
+    )?;
+    // `chainPhases` over the one phase.
+    let Some(phase) = resolved
+        .map(|r| r.archive)
+        .filter(|p| !p.commands.is_empty())
+    else {
+        return Ok(None);
+    };
+    let command = format!(
+        "exec bash -c {}",
+        single_quote(&phase.commands.join(" && "))
+    );
+    Ok(Some((command, phase.cwd.filter(|cwd| !cwd.is_empty()))))
 }
 
 fn answer(v: Value) -> Answer {
@@ -401,7 +463,7 @@ pub async fn should_show_setup_card(ctx: Ctx, call: Call) -> Answer {
             return Ok(false);
         }
         Ok(!has_configured_scripts(
-            load_setup_config(&repo, &id, &app_home)?.as_ref(),
+            load_setup_config(&repo, None, &id, &app_home)?.as_ref(),
         ))
     })
     .await;
@@ -428,7 +490,7 @@ pub async fn get_workspace_run_definition(ctx: Ctx, call: Call) -> Answer {
     let id = project_id(&call);
     let env = Environment::Local;
     let found = tokio::task::spawn_blocking(move || {
-        let resolved = load_project_config(&repo, &id, &app_home, env)?;
+        let resolved = load_project_config(&repo, None, &id, &app_home, env)?;
         let Some(terminal) = resolved.as_ref().and_then(pc::default_terminal) else {
             return Ok(Value::Null);
         };
