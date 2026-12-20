@@ -150,6 +150,11 @@ fn teardown_command_prefers_the_workspace_config() {
     assert_eq!(command(), Ok(Some((script(&repo), None))));
     std::fs::write(wt.join(".organon/teardown.sh"), "").expect("write");
     assert_eq!(command(), Ok(Some((script(&wt), None))));
+    // No worktree path is no worktree, not the host's folder.
+    assert_eq!(
+        super::super::config::teardown_command(&s(&repo), "", "p1", &s(&home)),
+        Ok(Some((script(&repo), None)))
+    );
     // v1 commands, the workspace's over the repository's.
     std::fs::write(repo.join(".organon/config.json"), r#"{"teardown":["a"]}"#).expect("write");
     std::fs::write(

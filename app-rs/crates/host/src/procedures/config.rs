@@ -421,20 +421,16 @@ fn load_project_config(
 
 /// `resolveTeardownCommand` (runtime/teardown/teardown.ts): the command and cwd of the
 /// workspace's `[archive]` phase, `Ok(None)` when it has none. `Err`: a config the original may
-/// read differently, or calls invalid (it then skips the teardown).
+/// read differently, or calls invalid (and skips); the caller hands the whole call back.
 pub(super) fn teardown_command(
     repo: &str,
     worktree: &str,
     project_id: &str,
     app_home: &str,
 ) -> Result<Option<(String, Option<String>)>, ()> {
-    let resolved = load_project_config(
-        repo,
-        Some(worktree),
-        project_id,
-        app_home,
-        Environment::Local,
-    )?;
+    // An empty path is no worktree, as the original's `args.worktreePath ?` reads it.
+    let worktree = Some(worktree).filter(|w| !w.is_empty());
+    let resolved = load_project_config(repo, worktree, project_id, app_home, Environment::Local)?;
     // `chainPhases` over the one phase.
     let Some(phase) = resolved
         .map(|r| r.archive)

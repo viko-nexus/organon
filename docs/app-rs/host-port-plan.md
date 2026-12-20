@@ -3117,6 +3117,10 @@ answers it only with `ORGANON_NEXT_WORKSPACE_CLEANUP=1` and a host database.
 - The v1 and TOML config loaders take the workspace's checkout now; the existing callers pass
   none, so `shouldShowSetupCard` and `getWorkspaceRunDefinition` are unchanged.
 
+Review (one round): an empty worktree path now counts as no worktree, as the original reads it;
+before, its config files resolved against the host's own folder. Noted for 6-4e-3b: a teardown
+config that is the original's call must hand the whole `destroy` back, never become `skipped`.
+
 Tests: `inspect` on an untracked file with a commit on no remote, a session's first commit, the
 project's checkout by path and by type, a missing worktree and a missing workspace; input zod
 would refuse; the teardown command's sources in order, quoting, and an invalid TOML; every
