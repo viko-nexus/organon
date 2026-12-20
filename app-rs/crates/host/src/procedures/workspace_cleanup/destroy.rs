@@ -13,7 +13,7 @@ use rusqlite::OptionalExtension;
 use serde_json::{Value, json};
 
 use super::ops::{self, Deleted, ProjectRoot};
-use super::{Workspace, run_teardown, teardown_command, workspace};
+use super::{TEARDOWN_TIMEOUT, Workspace, run_teardown_command, teardown_command, workspace};
 use crate::bridge::{Bridge, CANCEL_NAMING_TIMEOUT, Message, WorkspaceChange};
 use crate::procedures::{Answer, Ctx, input, read_db, write_db};
 use crate::terminal_layer::TerminalLayer;
@@ -451,7 +451,8 @@ async fn destroy_after_archive(
 
     // Step 2: teardown, resolved before the archive.
     if let Some(command) = teardown {
-        let result = run_teardown(&host.layer, id.to_owned(), command).await;
+        let result =
+            run_teardown_command(&host.layer, id.to_owned(), command, TEARDOWN_TIMEOUT).await;
         if result["status"] == "failed" {
             if input.teardown == Mode::Blocking {
                 return Err(

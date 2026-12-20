@@ -134,14 +134,35 @@ pub(super) async fn teardown_command(
     .map_err(|_| ())?
 }
 
+/// Where a teardown runs: `runTeardown`'s options.
+pub(super) struct Teardown {
+    pub workspace_id: String,
+    pub worktree: String,
+    pub repo: String,
+    pub project_id: String,
+    pub app_home: String,
+    pub timeout: Duration,
+}
+
+/// `runTeardown`: the workspace's `[archive]` commands in a hidden terminal, as a
+/// `TeardownResult`. `Err`: the config is the original's to read.
+pub(super) async fn run_teardown(layer: &TerminalLayer, t: Teardown) -> Result<Value, ()> {
+    let Some(command) = teardown_command(t.repo, t.worktree, t.project_id, t.app_home).await?
+    else {
+        return Ok(json!({ "status": "skipped" }));
+    };
+    Ok(run_teardown_command(layer, t.workspace_id, command, t.timeout).await)
+}
+
 /// `runTeardown` with its command resolved: the command in a hidden terminal, as a
 /// `TeardownResult`.
-pub(super) async fn run_teardown(
+pub(super) async fn run_teardown_command(
     layer: &TerminalLayer,
     workspace_id: String,
     (initial_command, cwd): (String, Option<String>),
+    timeout: Duration,
 ) -> Value {
-    let timeout_ms = u64::try_from(TEARDOWN_TIMEOUT.as_millis()).unwrap_or(u64::MAX);
+    let timeout_ms = u64::try_from(timeout.as_millis()).unwrap_or(u64::MAX);
     let ran = match crate::js::random_uuid() {
         Some(terminal_id) => {
             crate::terminal_api::run(
