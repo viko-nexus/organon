@@ -292,7 +292,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       - [ ] 6-4e-3: workspace destroy and `project.remove`, proved on scratch copies only (D-59).
         Split 2026-12-20, each sub-step off at first behind `ORGANON_NEXT_WORKSPACE_CLEANUP=1`:
         - [ ] 6-4e-3a: `workspaceCleanup.inspect`, and the teardown runner `destroy` will use.
-          Rust part done 2026-12-20 (PR not opened yet)
+          Rust part done 2026-12-20 ([#422](https://github.com/viko-nexus/organon/pull/422))
           ([results](../app-rs/host-port-plan.md#6-4e-3a-results)).
         - [ ] 6-4e-3b: `workspaceCleanup.destroy` and `workspace.delete`: archive first, git
           preflight, teardown, terminals and chats, worktree removal under the root guard,
