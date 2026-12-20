@@ -22,14 +22,43 @@ pub enum Change {
     Deleted,
 }
 
-/// No `Deleted`: deleting a workspace also cancels its naming job and reports telemetry from
-/// the removed row, which stay with workspace deletion (after waves 4 and 6).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum WorkspaceChange {
     Created,
     Updated,
+    /// What `archiveLocalWorkspace` runs after its write: the naming job is cancelled and
+    /// stopped, and `workspace:changed` goes out as `deleted` (6-4e-3b).
+    #[allow(dead_code, reason = "destroy (6-4e-3b-3) archives the row")]
+    Deleted,
 }
+
+/// What holds a workspace that a destroy could not claim.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+#[allow(dead_code, reason = "destroy (6-4e-3b-3) claims the workspace")]
+pub(crate) enum WorkspaceBusy {
+    Delete,
+    Restore,
+}
+
+#[allow(dead_code, reason = "destroy (6-4e-3b-3) claims the workspace")]
+impl WorkspaceBusy {
+    /// The CONFLICT message the original's destroy gives.
+    pub(crate) fn message(self) -> &'static str {
+        match self {
+            Self::Delete => "Deletion already in progress for this workspace",
+            Self::Restore => "This workspace is being restored",
+        }
+    }
+}
+
+/// `/front-door/workspace-delete` on the original (front-door-bridge.ts).
+const WORKSPACE_DELETE: &str = "/front-door/workspace-delete";
+
+/// The original's `closeChats` waits for its chats to stop, which can take a while. When this
+/// runs out, the original may still be closing them: the destroy goes on with a warning.
+const CLOSE_CHATS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind")]
@@ -299,6 +328,67 @@ impl Bridge {
         Ok(answer["result"]["data"].take())
     }
 
+    /// Claims the workspace for a destroy with the original's own delete and restore guard.
+    /// The caller makes `claim`, a new id per destroy, and may send the same claim again when an
+    /// answer was lost: the original claims it again and starts its lapse over. A claim lapses
+    /// after ten minutes (`RUST_DESTROY_CLAIM_MS`), so a destroy must finish within that.
+    ///
+    /// The guard lives in the original's memory. When host-service restarts, the claim is gone
+    /// and its startup reconciler may finish or undo the delete; `check_destroy` then answers
+    /// false. A false from `check_destroy` or `release_destroy` means the other side may have
+    /// acted on the workspace.
+    #[allow(dead_code, reason = "destroy (6-4e-3b-3) claims the workspace")]
+    pub(crate) async fn claim_destroy(
+        &self,
+        workspace_id: &str,
+        claim: &str,
+    ) -> Result<std::result::Result<(), WorkspaceBusy>> {
+        let input = serde_json::json!({
+            "action": "claim", "workspaceId": workspace_id, "claim": claim,
+        });
+        let mut answer = self.call(WORKSPACE_DELETE, &input, TIMEOUT).await?;
+        if answer["claimed"] == true {
+            return Ok(Ok(()));
+        }
+        Ok(Err(serde_json::from_value(answer["busy"].take())?))
+    }
+
+    /// Whether `claim` still holds the workspace: checked before each step that cannot be undone.
+    #[allow(dead_code, reason = "destroy (6-4e-3b-3) checks its claim")]
+    pub(crate) async fn check_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
+        let input = serde_json::json!({
+            "action": "check", "workspaceId": workspace_id, "claim": claim,
+        });
+        let answer = self.call(WORKSPACE_DELETE, &input, TIMEOUT).await?;
+        Ok(answer["held"] == true)
+    }
+
+    /// Releases a claim from `claim_destroy`. False when it had lapsed or the original restarted.
+    #[allow(dead_code, reason = "destroy (6-4e-3b-3) releases the workspace")]
+    pub(crate) async fn release_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
+        let input = serde_json::json!({
+            "action": "release", "workspaceId": workspace_id, "claim": claim,
+        });
+        let answer = self.call(WORKSPACE_DELETE, &input, TIMEOUT).await?;
+        Ok(answer["released"] == true)
+    }
+
+    /// The original's `closeChats`: its own chats in the workspace, and the chats of this host
+    /// that its sidebar shows in a terminal there. The error is the original's message. A timeout
+    /// (`CLOSE_CHATS_TIMEOUT`) is an error too, while the original may still be closing them.
+    #[allow(dead_code, reason = "destroy (6-4e-3b-3) stops the chats")]
+    pub(crate) async fn close_chats(&self, workspace_id: &str) -> Result<()> {
+        let input = serde_json::json!({ "action": "closeChats", "workspaceId": workspace_id });
+        let answer = self
+            .call(WORKSPACE_DELETE, &input, CLOSE_CHATS_TIMEOUT)
+            .await?;
+        match &answer["error"] {
+            serde_json::Value::Null if answer.get("error").is_some() => Ok(()),
+            serde_json::Value::String(message) => Err(anyhow!("{message}")),
+            _ => Err(anyhow!("closeChats gave no answer: {answer}")),
+        }
+    }
+
     async fn send(
         &self,
         messages: &[Message],
@@ -509,6 +599,102 @@ mod tests {
         let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
         bridge.publish(&[]).await.expect("nothing to send");
         assert!(seen.lock().expect("seen").is_empty());
+    }
+
+    #[test]
+    fn a_deleted_workspace_is_sent_as_deleted() {
+        let message = Message::Workspace {
+            workspace_id: "w1".into(),
+            change: WorkspaceChange::Deleted,
+        };
+        assert_eq!(
+            serde_json::to_value(message).expect("json"),
+            serde_json::json!({ "kind": "workspace", "workspaceId": "w1", "change": "deleted" })
+        );
+    }
+
+    /// A stand-in for the original's workspace delete route, which answers `data` to every call.
+    async fn workspace_delete(data: serde_json::Value) -> (Bridge, super::testing::Seen) {
+        use axum::{Router, routing::post};
+        let seen: super::testing::Seen = Arc::default();
+        let app = Router::new()
+            .route(
+                WORKSPACE_DELETE,
+                post(
+                    |axum::extract::State((seen, data)): axum::extract::State<(
+                        super::testing::Seen,
+                        serde_json::Value,
+                    )>,
+                     body: String| async move {
+                        let value = serde_json::from_str(&body).unwrap_or_default();
+                        if let Ok(mut seen) = seen.lock() {
+                            seen.push((None, value));
+                        }
+                        axum::Json(serde_json::json!({ "result": { "data": data } }))
+                    },
+                ),
+            )
+            .with_state((seen.clone(), data));
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .expect("bind");
+        let base = format!("http://{}", listener.local_addr().expect("addr"));
+        tokio::spawn(async move { axum::serve(listener, app).await });
+        (Bridge::new(&base, "s".into(), reqwest::Client::new()), seen)
+    }
+
+    #[tokio::test]
+    async fn claims_checks_and_releases_a_workspace_for_a_destroy() {
+        let (bridge, seen) = workspace_delete(serde_json::json!({ "claimed": true })).await;
+        assert_eq!(
+            bridge.claim_destroy("w1", "c1").await.expect("answered"),
+            Ok(())
+        );
+        let (bridge, _) = workspace_delete(serde_json::json!({ "held": true })).await;
+        assert!(bridge.check_destroy("w1", "c1").await.expect("answered"));
+        let (bridge, released) = workspace_delete(serde_json::json!({ "released": true })).await;
+        assert!(bridge.release_destroy("w1", "c1").await.expect("answered"));
+        assert_eq!(
+            seen.lock().expect("seen")[0].1,
+            serde_json::json!({ "action": "claim", "workspaceId": "w1", "claim": "c1" })
+        );
+        assert_eq!(
+            released.lock().expect("seen")[0].1,
+            serde_json::json!({ "action": "release", "workspaceId": "w1", "claim": "c1" })
+        );
+    }
+
+    #[tokio::test]
+    async fn says_what_holds_a_workspace_it_could_not_claim() {
+        for (busy, held) in [
+            ("delete", WorkspaceBusy::Delete),
+            ("restore", WorkspaceBusy::Restore),
+        ] {
+            let answer = serde_json::json!({ "claimed": false, "busy": busy });
+            let (bridge, _) = workspace_delete(answer).await;
+            assert_eq!(
+                bridge.claim_destroy("w1", "c1").await.expect("answered"),
+                Err(held)
+            );
+        }
+        assert_eq!(
+            WorkspaceBusy::Restore.message(),
+            "This workspace is being restored"
+        );
+    }
+
+    #[tokio::test]
+    async fn gives_the_message_of_chats_that_did_not_stop() {
+        let (bridge, _) = workspace_delete(serde_json::json!({ "error": null })).await;
+        bridge.close_chats("w1").await.expect("closed");
+        let failed = serde_json::json!({ "error": "agent did not stop" });
+        let (bridge, _) = workspace_delete(failed).await;
+        let error = bridge.close_chats("w1").await.expect_err("failed");
+        assert_eq!(error.to_string(), "agent did not stop");
+        for odd in [serde_json::json!({}), serde_json::json!({ "error": 1 })] {
+            let (bridge, _) = workspace_delete(odd).await;
+            assert!(bridge.close_chats("w1").await.is_err());
+        }
     }
 
     #[test]

@@ -3125,3 +3125,44 @@ Tests: `inspect` on an untracked file with a commit on no remote, a session's fi
 project's checkout by path and by type, a missing worktree and a missing workspace; input zod
 would refuse; the teardown command's sources in order, quoting, and an invalid TOML; every
 `TeardownResult` shape; the flag.
+
+### 6-4e-3b-1 results
+
+The bridge pieces a Rust `destroy` needs from the original, 2026-12-20. Nothing in Rust calls
+them yet (6-4e-3b-3 will).
+
+- **Shared delete/restore lock.** `POST /front-door/workspace-delete` (host secret, 64 KiB body)
+  with `{action: "claim", workspaceId, claim}` puts the workspace in the original's own
+  `destroysInFlight` under Rust's claim id. The answer is `{claimed: true}`, or `{claimed:
+  false, busy: "delete" | "restore"}`; the same claim again is a success, so a claim whose
+  answer was lost can be retried. So a Node destroy (and the startup reconciler) and
+  `workspaces.restore` are refused while Rust holds it, and the other way round, with the
+  original's CONFLICT texts. `{action: "check", ...}` answers `{held}`, and `{action:
+  "release", ...}` frees it only with its own claim id. A claim Rust never releases lapses
+  after ten minutes, longer than one destroy's time limits added up (naming wait, 15 s
+  preflight, 60 s teardown, 120 s worktree removal). The lock lives in host-service's memory:
+  after its restart, or a lapse, the other side may act, so 6-4e-3b-3 checks the claim before
+  each irreversible step and must finish within ten minutes.
+- **Archive side effects.** The `workspace` message takes `change: "deleted"`: the original
+  cancels the title job, clears the naming state and broadcasts `workspace:changed` `deleted`
+  with `workspace: null`, through the same `emitLocalWorkspaceDeleted` its own
+  `archiveLocalWorkspace` now calls. A row that is still live is left alone. Un-archive is the
+  existing `workspace`/`created` message.
+- **Closing chats.** `{action: "closeChats", workspaceId}` runs `runtime.closeChats` and answers
+  its error message, which Rust turns into the original's warning. It covers the original's
+  chats and the native chats Node knows through terminal bindings, not native chats with no
+  pane or older chats in a terminal, so 6-4e-3b-3 also closes the workspace's native chats from
+  `native_chat` itself.
+- No telemetry to port: the delete events were removed with host-service telemetry
+  (`c8ae714703`).
+
+Review (one round): the claim id now comes from Rust and a repeated claim succeeds (a lost
+answer locked the workspace for ten minutes); a `check` action for the steps of 3b-3; a
+`deleted` message for a live row does nothing; only an explicit `error: null` from
+`closeChats` is success, and a Rust timeout there is a warning; tests for a lapse that must
+not free a newer claim, an unauthenticated claim that takes no lock, and the request bodies.
+
+Tests: the bridge tests cover the `deleted` message against `archiveLocalWorkspace`, the route's
+secret and actions, the lock refused both ways and between two claims, release by claim id, a
+lapsed claim, and `closeChats` success and failure. Rust: the client methods' requests and
+answers.

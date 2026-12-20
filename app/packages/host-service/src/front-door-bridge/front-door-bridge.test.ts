@@ -1,6 +1,7 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
 import { resolve } from "node:path";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { Hono } from "hono";
@@ -13,8 +14,16 @@ import { emitProjectChanged } from "../projects/local-project-store";
 import { broadcastTagFolderScope } from "../tag-folders";
 import { TerminalAgentStore } from "../terminal-agents";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
+import {
+	claimWorkspaceDestroy,
+	claimWorkspaceRestore,
+	destroyWorkspace,
+	holdsWorkspaceDestroy,
+	releaseWorkspaceDestroy,
+} from "../trpc/router/workspace-cleanup";
 import type { HostServiceContext } from "../types";
 import {
+	archiveLocalWorkspace,
 	emitWorkspaceChanged,
 	getLocalWorkspace,
 	updateLocalWorkspace,
@@ -508,6 +517,70 @@ describe("applyBridgeMessages", () => {
 		expect(getWorkspaceNamingState(db, "w1")).toBeUndefined();
 		expect(hasWorkspaceTitleJob(viaBridge, "w1")).toBe(false);
 	});
+
+	it("runs what archiveLocalWorkspace runs after its write, for a workspace deleted", async () => {
+		const db = createTestDb();
+		seed(db);
+		const viaBridge = createTestDb();
+		seed(viaBridge);
+		const never = () => new Promise<void>(() => {});
+		for (const target of [db, viaBridge]) {
+			setWorkspaceNamingState(target, "w1", {
+				prompt: "fix the login",
+				attempts: 1,
+				branch: "fix-login",
+				agent: null,
+			});
+			queueWorkspaceTitleJob(target, "w1", never);
+		}
+		const original = recordingBus();
+		const bridged = recordingBus();
+
+		archiveLocalWorkspace({ db, eventBus: original.bus }, "w1", "deleted");
+		viaBridge
+			.update(workspaces)
+			.set({ archivedAt: 1, archiveReason: "deleted" })
+			.where(eq(workspaces.id, "w1"))
+			.run();
+		const result = await applyBridgeMessages(
+			{ db: viaBridge, eventBus: bridged.bus },
+			[{ kind: "workspace", workspaceId: "w1", change: "deleted" }],
+		);
+
+		expect(result).toEqual({ applied: 1, missing: [] });
+		expect(bridged.sent).toEqual(original.sent);
+		expect(bridged.sent).toEqual([
+			{
+				method: "broadcastWorkspaceChanged",
+				payload: {
+					workspaceId: "w1",
+					eventType: "deleted",
+					workspace: null,
+					occurredAt: undefined,
+				},
+			},
+		]);
+		expect(getWorkspaceNamingState(viaBridge, "w1")).toBeUndefined();
+		expect(hasWorkspaceTitleJob(viaBridge, "w1")).toBe(false);
+	});
+	it("does not drop a live workspace from the lists", async () => {
+		const db = createTestDb();
+		seed(db);
+		const { bus, sent } = recordingBus();
+		const result = await applyBridgeMessages({ db, eventBus: bus }, [
+			{ kind: "workspace", workspaceId: "w1", change: "deleted" },
+			{ kind: "workspace", workspaceId: "gone", change: "deleted" },
+		]);
+		expect(result).toEqual({ applied: 1, missing: ["w1"] });
+		expect(sent.map(({ payload }) => payload)).toEqual([
+			{
+				workspaceId: "gone",
+				eventType: "deleted",
+				workspace: null,
+				occurredAt: undefined,
+			},
+		]);
+	});
 });
 
 describe("a terminal the Rust host runs", () => {
@@ -705,5 +778,130 @@ describe("POST /front-door/bridge", () => {
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual({ applied: 1, missing: [] });
 		expect(sent.map((s) => s.method)).toEqual(["broadcastProjectChanged"]);
+	});
+});
+
+describe("POST /front-door/workspace-delete", () => {
+	function setup(closeChats?: (scopeId: string) => Promise<void>) {
+		const app = new Hono();
+		const ctx = { runtime: { closeChats } } as unknown as HostServiceContext;
+		registerFrontDoorBridge({
+			app,
+			db: createTestDb(),
+			eventBus: recordingBus().bus,
+			hostAuth: {
+				validate: (request) =>
+					request.headers.get("authorization") === "Bearer secret",
+				validateToken: () => false,
+			},
+			chats: { ctx, nodeChats: createChatAgentBridge(ctx) },
+		});
+		return async (body: unknown, authorization = "Bearer secret") => {
+			const response = await app.request("/front-door/workspace-delete", {
+				method: "POST",
+				headers: { authorization },
+				body: JSON.stringify(body),
+			});
+			const answer = (await response.json()) as {
+				result: { data: Record<string, unknown> };
+			};
+			return { status: response.status, body: answer };
+		};
+	}
+
+	it("needs the host secret and a known action", async () => {
+		const call = setup();
+		const claim = { action: "claim", workspaceId: "w-auth", claim: "c" };
+		expect((await call(claim, "Bearer wrong")).status).toBe(401);
+		expect(claimWorkspaceRestore("w-auth")).not.toBeNull();
+		expect((await call({ action: "drop", workspaceId: "w" })).status).toBe(400);
+	});
+
+	it("holds the same guard as a delete or restore run here", async () => {
+		const call = setup();
+		const claim = { action: "claim", workspaceId: "w-lock", claim: "c1" };
+		expect((await call(claim)).body).toEqual({
+			result: { data: { claimed: true } },
+		});
+		expect((await call(claim)).body.result.data).toEqual({ claimed: true });
+		const check = { action: "check", workspaceId: "w-lock", claim: "c1" };
+		expect((await call(check)).body.result.data).toEqual({ held: true });
+
+		expect((await call({ ...claim, claim: "c2" })).body).toEqual({
+			result: { data: { claimed: false, busy: "delete" } },
+		});
+		expect((await call({ ...check, claim: "c2" })).body.result.data).toEqual({
+			held: false,
+		});
+		expect(claimWorkspaceRestore("w-lock")).toBeNull();
+		await expect(
+			destroyWorkspace({} as HostServiceContext, {
+				workspaceId: "w-lock",
+				deleteBranch: false,
+				force: false,
+				teardownMode: "skip",
+			}),
+		).rejects.toMatchObject({
+			code: "CONFLICT",
+			message: "Deletion already in progress for this workspace",
+		});
+
+		const release = { action: "release", workspaceId: "w-lock", claim: "c1" };
+		expect(
+			(await call({ ...release, claim: "other" })).body.result.data,
+		).toEqual({ released: false });
+		expect((await call(release)).body.result.data).toEqual({ released: true });
+		expect((await call(check)).body.result.data).toEqual({ held: false });
+		const restore = claimWorkspaceRestore("w-lock");
+		expect(restore).not.toBeNull();
+		restore?.();
+	});
+
+	it("is refused while a restore runs here", async () => {
+		const call = setup();
+		const release = claimWorkspaceRestore("w-restore");
+		const claim = { action: "claim", workspaceId: "w-restore", claim: "c" };
+		expect((await call(claim)).body).toEqual({
+			result: { data: { claimed: false, busy: "restore" } },
+		});
+		release?.();
+		expect((await call(claim)).body.result.data).toEqual({ claimed: true });
+		await call({ ...claim, action: "release" });
+	});
+
+	it("lets a claim that is never released lapse, and only that claim", async () => {
+		expect(claimWorkspaceDestroy("w-lapse", "a", 1)).toEqual({ claimed: true });
+		expect(claimWorkspaceRestore("w-lapse")).toBeNull();
+		await new Promise((resolve) => setTimeout(resolve, 10));
+		expect(releaseWorkspaceDestroy("w-lapse", "a")).toBe(false);
+		const restore = claimWorkspaceRestore("w-lapse");
+		expect(restore).not.toBeNull();
+		restore?.();
+
+		expect(claimWorkspaceDestroy("w-old", "a", 5)).toEqual({ claimed: true });
+		expect(releaseWorkspaceDestroy("w-old", "a")).toBe(true);
+		expect(claimWorkspaceDestroy("w-old", "b")).toEqual({ claimed: true });
+		await new Promise((resolve) => setTimeout(resolve, 15));
+		expect(holdsWorkspaceDestroy("w-old", "b")).toBe(true);
+		expect(claimWorkspaceRestore("w-old")).toBeNull();
+		expect(releaseWorkspaceDestroy("w-old", "b")).toBe(true);
+	});
+
+	it("closes the workspace's chats and says why that failed", async () => {
+		const closed: string[] = [];
+		const ok = setup(async (scopeId) => {
+			closed.push(scopeId);
+		});
+		expect(
+			(await ok({ action: "closeChats", workspaceId: "w1" })).body,
+		).toEqual({ result: { data: { error: null } } });
+		expect(closed).toEqual(["w1"]);
+
+		const failing = setup(async () => {
+			throw new Error("agent did not stop");
+		});
+		expect(
+			(await failing({ action: "closeChats", workspaceId: "w1" })).body,
+		).toEqual({ result: { data: { error: "agent did not stop" } } });
 	});
 });

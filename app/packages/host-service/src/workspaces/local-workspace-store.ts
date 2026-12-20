@@ -363,10 +363,10 @@ export function deleteLocalWorkspace(
 	if (existing) emitLocalWorkspaceDeleted(ctx, existing);
 }
 
-/** Broadcast/track a row deleted by a larger transaction (for example project removal). */
+/** Broadcast a row deleted or archived elsewhere: a larger transaction (project removal), or the Rust host. */
 export function emitLocalWorkspaceDeleted(
-	ctx: WorkspaceStoreContext,
-	row: HostWorkspaceRow,
+	ctx: Pick<WorkspaceStoreContext, "db" | "eventBus">,
+	row: Pick<HostWorkspaceRow, "id">,
 ): void {
 	cancelWorkspaceTitleJob(ctx.db, row.id);
 	setWorkspaceNamingState(ctx.db, row.id, null);
@@ -403,14 +403,7 @@ export function archiveLocalWorkspace(
 			.where(eq(workspaces.id, id))
 			.run();
 	}
-	cancelWorkspaceTitleJob(ctx.db, id);
-	setWorkspaceNamingState(ctx.db, id, null);
-	ctx.eventBus.broadcastWorkspaceChanged({
-		workspaceId: id,
-		eventType: "deleted",
-		workspace: null,
-		occurredAt: Date.now(),
-	});
+	emitLocalWorkspaceDeleted(ctx, existing);
 }
 
 /**
