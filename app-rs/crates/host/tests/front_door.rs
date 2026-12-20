@@ -9743,3 +9743,224 @@ while read -r line; do case "$line" in *'"id":'[0-9]*) reply "$line" '{}' ;; esa
     );
     assert_eq!(closed(&in_b), None, "a chat in another workspace runs on");
 }
+
+#[tokio::test]
+async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
+    use std::sync::{Arc, Mutex};
+    let dir = tempfile::tempdir().unwrap();
+    let tmp = tempfile::Builder::new()
+        .prefix("a")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let (repo, base, home, app_home) = (
+        root.join("repo"),
+        root.join("wt-base"),
+        root.join("home"),
+        root.join("app-home"),
+    );
+    for d in [&repo, &base, &home, &app_home] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    git_in(&repo, &["init", "-q", "-b", "main"]);
+    std::fs::write(repo.join("README.md"), "hi").unwrap();
+    git_in(&repo, &["add", "."]);
+    git_in(&repo, &["commit", "-q", "-m", "first"]);
+    let worktree = |name: &str| {
+        let path = base.join("demo").join(name);
+        git_in(
+            &repo,
+            &["worktree", "add", "-q", "-b", name, path.to_str().unwrap()],
+        );
+        path
+    };
+    let (clean, dirty, raced) = (worktree("clean"), worktree("dirty"), worktree("raced"));
+    std::fs::write(dirty.join("new.txt"), "work").unwrap();
+    // Archived after the folders were made, as a delete the host crashed out of.
+    let archived_at = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64
+        + 1;
+
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute(
+            "insert into projects (id, repo_path, name, worktree_base_dir, created_at)
+             values ('p1', ?1, 'demo', ?2, 1)",
+            [repo.to_str().unwrap(), base.to_str().unwrap()],
+        )
+        .unwrap();
+        for (id, path, branch) in [
+            ("w-clean", &clean, "clean"),
+            ("w-dirty", &dirty, "dirty"),
+            ("w-raced", &raced, "raced"),
+        ] {
+            conn.execute(
+                "insert into workspaces (id, project_id, worktree_path, branch, name, type,
+                   archived_at, archive_reason, created_at, updated_at)
+                 values (?1, 'p1', ?2, ?3, ?1, 'worktree', ?4, 'deleted', 1, 1)",
+                rusqlite::params![id, path.to_str().unwrap(), branch, archived_at],
+            )
+            .unwrap();
+        }
+    }
+
+    let actions: Arc<Mutex<Vec<(String, String)>>> = Arc::default();
+    let messages: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let (seen_actions, seen_messages) = (actions.clone(), messages.clone());
+    let route_db = db.clone();
+    let upstream = spawn(
+        Router::new()
+            .route("/trpc/{*paths}", any(fake_trpc))
+            .route(
+                "/front-door/bridge",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let sent = body["messages"].as_array().cloned().unwrap_or_default();
+                    seen_messages.lock().unwrap().extend(sent);
+                    axum::Json(json!({ "applied": 1, "missing": [] }))
+                }),
+            )
+            .route(
+                "/front-door/workspace-delete",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let action = body["action"].as_str().unwrap().to_owned();
+                    let ws = body["workspaceId"].as_str().unwrap().to_owned();
+                    // The original's own reconcile failed on `w-raced` and restored it just
+                    // before this claim.
+                    if action == "claim" && ws == "w-raced" {
+                        rusqlite::Connection::open(&route_db)
+                            .unwrap()
+                            .execute(
+                                "update workspaces set archived_at = null where id = 'w-raced'",
+                                [],
+                            )
+                            .unwrap();
+                    }
+                    seen_actions.lock().unwrap().push((ws, action.clone()));
+                    let data = match action.as_str() {
+                        "claim" => json!({ "claimed": true }),
+                        "check" => json!({ "held": true }),
+                        "release" => json!({ "released": true }),
+                        _ => json!({ "error": null }),
+                    };
+                    axum::Json(json!({ "result": { "data": data } }))
+                }),
+            ),
+    )
+    .await;
+    let start = |switched: bool| {
+        let (db_text, home_text, app_text) = (
+            db.display().to_string(),
+            home.display().to_string(),
+            app_home.display().to_string(),
+        );
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "HOME" => Some(home_text.clone()),
+            "ORGANON_HOME_DIR" => Some(app_text.clone()),
+            "ORGANON_NEXT_WORKSPACE_CLEANUP" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        let layer_home = dir.path().join(if switched { "on" } else { "off" });
+        std::fs::create_dir_all(&layer_home).unwrap();
+        door.start_terminals(organon_next_host::terminal_layer::Config {
+            db_path: db.clone(),
+            namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+                "org-test",
+                Some(layer_home.to_str().unwrap()),
+                "/nonexistent",
+                None,
+                tmp.path(),
+            ),
+            node: "node".into(),
+            node_args: Vec::new(),
+            script: dir.path().join("missing.js"),
+            app_home: Some(layer_home),
+            home: dir.path().display().to_string(),
+            hook_url: String::new(),
+            development: false,
+            plain_shell: true,
+            host_trustd: Some(false),
+            bridge: None,
+        });
+        door
+    };
+    let archived = |id: &str| -> Option<i64> {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .query_row(
+                "select archived_at from workspaces where id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .unwrap()
+    };
+
+    // Off by default: the original's reconcile, nothing asked or touched here.
+    start(false).start_workspace_reconcile().await.unwrap();
+    assert!(actions.lock().unwrap().is_empty());
+    assert!(clean.exists() && dirty.exists());
+
+    let on = start(true);
+    on.start_workspace_reconcile().await.unwrap();
+    // The clean worktree is removed and stays archived; its branch is kept.
+    assert!(!clean.exists());
+    assert_eq!(archived("w-clean"), Some(archived_at));
+    assert!(git_in(&repo, &["branch", "--list", "clean"]).contains("clean"));
+    // The dirty one refuses the delete without force: kept, and the row is live again.
+    assert!(dirty.join("new.txt").exists());
+    assert_eq!(archived("w-dirty"), None);
+    let changes: Vec<String> = messages
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|m| {
+            format!(
+                "{}:{}",
+                m["workspaceId"].as_str().unwrap_or_default(),
+                m["change"]
+            )
+        })
+        .collect();
+    assert!(
+        changes.contains(&"w-dirty:\"created\"".to_owned()),
+        "{changes:?}"
+    );
+    let released = |ws: &str| {
+        actions
+            .lock()
+            .unwrap()
+            .iter()
+            .rfind(|(w, _)| w == ws)
+            .map(|(_, a)| a.clone())
+    };
+    assert_eq!(released("w-clean").as_deref(), Some("release"));
+    assert_eq!(released("w-dirty").as_deref(), Some("release"));
+    // Live again once the claim was held: left alone, not archived anew, the claim freed.
+    assert!(raced.exists());
+    assert_eq!(archived("w-raced"), None);
+    let raced_actions: Vec<String> = actions
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(w, _)| w == "w-raced")
+        .map(|(_, a)| a.clone())
+        .collect();
+    assert_eq!(raced_actions, ["claim", "release"]);
+    assert!(
+        !changes.contains(&"w-raced:\"deleted\"".to_owned()),
+        "{changes:?}"
+    );
+
+    // A second start finds nothing left to resume: the dirty row is live, the clean folder gone.
+    let before = actions.lock().unwrap().len();
+    on.start_workspace_reconcile().await.unwrap();
+    assert_eq!(actions.lock().unwrap().len(), before);
+}
