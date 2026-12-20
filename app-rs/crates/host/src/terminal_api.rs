@@ -36,12 +36,12 @@ struct Target {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Run {
-    terminal_id: String,
-    workspace_id: String,
-    initial_command: String,
-    cwd: Option<String>,
-    timeout_ms: u64,
+pub(crate) struct Run {
+    pub(crate) terminal_id: String,
+    pub(crate) workspace_id: String,
+    pub(crate) initial_command: String,
+    pub(crate) cwd: Option<String>,
+    pub(crate) timeout_ms: u64,
 }
 
 /// The output `runTeardown` keeps.
@@ -307,7 +307,7 @@ async fn create(layer: &TerminalLayer, input: Value) -> Result<Value, BadInput> 
 
 /// `runTeardown`'s session: a hidden terminal runs the command to its end, or is killed at
 /// `timeout_ms`; the answer has its exit code and the end of its output.
-async fn run(layer: &TerminalLayer, r: Run) -> Value {
+pub(crate) async fn run(layer: &TerminalLayer, r: Run) -> Value {
     let mut opts = CreateOptions::new(&r.terminal_id, &r.workspace_id);
     opts.initial_command = Some(r.initial_command);
     opts.cwd = r.cwd;

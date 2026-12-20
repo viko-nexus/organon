@@ -290,6 +290,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([#419](https://github.com/viko-nexus/organon/pull/419)). Installed 2026-12-20 00:41
           and verified (all four flags on host-service).
       - [ ] 6-4e-3: workspace destroy and `project.remove`, proved on scratch copies only (D-59).
+        Split 2026-12-20, each sub-step off at first behind `ORGANON_NEXT_WORKSPACE_CLEANUP=1`:
+        - [ ] 6-4e-3a: `workspaceCleanup.inspect`, and the teardown runner `destroy` will use.
+          Rust part done 2026-12-20 ([#422](https://github.com/viko-nexus/organon/pull/422))
+          ([results](../app-rs/host-port-plan.md#6-4e-3a-results)).
+        - [ ] 6-4e-3b: `workspaceCleanup.destroy` and `workspace.delete`: archive first, git
+          preflight, teardown, terminals and chats, worktree removal under the root guard,
+          branch delete, caches, and the un-archive on every failure.
+        - [ ] 6-4e-3c: `project.remove`, `purge`, the six-hourly purge sweep, and the startup
+          reconcile of archived workspaces whose delete did not finish.
+        - [ ] 6-4e-3d: switch on, dev-app E2E on scratch repositories, build and install.
       - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents); may split again.
       - [ ] 6-4e-5: the event bus, last, since every part above sends events through it.
 

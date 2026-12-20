@@ -46,6 +46,7 @@ mod skill_library;
 mod tag_folders;
 pub(crate) mod terminals;
 mod workspace;
+mod workspace_cleanup;
 mod workspace_creation;
 mod workspace_update;
 
@@ -100,6 +101,8 @@ pub struct Ctx {
     /// `ORGANON_NEXT_AGENT_RESUME=1`: this host answers `terminalAgents.resume`, `getOrCreate`
     /// and the account restarts (6-4e-2c).
     pub next_agent_resume: bool,
+    /// `ORGANON_NEXT_WORKSPACE_CLEANUP=1`: this host answers `workspaceCleanup` (6-4e-3).
+    pub next_workspace_cleanup: bool,
 }
 
 impl Ctx {
@@ -136,6 +139,7 @@ impl Ctx {
             next_panes: get("ORGANON_NEXT_PANES").as_deref() == Some("1"),
             next_agents_run: get("ORGANON_NEXT_AGENTS_RUN").as_deref() == Some("1"),
             next_agent_resume: get("ORGANON_NEXT_AGENT_RESUME").as_deref() == Some("1"),
+            next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
         }
     }
 
@@ -1204,6 +1208,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(5_000),
             run: |ctx, _, _| Box::pin(external_worktrees::detect(ctx)),
+        }),
+        "workspaceCleanup.inspect" if with_db && ctx.next_workspace_cleanup => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(workspace_cleanup::inspect(ctx, call)),
         }),
         "project.deletionImpact" if with_db => Some(Procedure {
             protected: true,
