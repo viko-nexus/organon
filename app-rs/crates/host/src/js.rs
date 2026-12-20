@@ -188,7 +188,16 @@ const EACCES: i32 = 13;
 /// `Some(false)` when it exists or only refuses access, `None` for any other error, which
 /// host-service throws.
 pub fn is_missing_path(path: &Path) -> Option<bool> {
-    match std::fs::metadata(path) {
+    missing(std::fs::metadata(path))
+}
+
+/// `isMissingPath(path, { followSymlinks: false })`: a dangling link is not missing.
+pub fn is_missing_entry(path: &Path) -> Option<bool> {
+    missing(std::fs::symlink_metadata(path))
+}
+
+fn missing(stat: std::io::Result<std::fs::Metadata>) -> Option<bool> {
+    match stat {
         Ok(_) => Some(false),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Some(true),
         Err(error) => match error.raw_os_error() {

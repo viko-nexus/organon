@@ -297,12 +297,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [ ] 6-4e-3b: `workspaceCleanup.destroy` and `workspace.delete`: archive first, git
           preflight, teardown, terminals and chats, worktree removal under the root guard,
           branch delete, caches, and the un-archive on every failure. Split 2026-12-20:
-          - [ ] 6-4e-3b-1: the bridge pieces the destroy needs from the original: the shared
+          - [x] 6-4e-3b-1: the bridge pieces the destroy needs from the original: the shared
             delete/restore lock, the archive side effects (`workspace`/`deleted`), and closing
-            the workspace's chats
+            the workspace's chats, 2026-12-20
+            ([#423](https://github.com/viko-nexus/organon/pull/423))
             ([results](../app-rs/host-port-plan.md#6-4e-3b-1-results)).
           - [ ] 6-4e-3b-2: the disk and git operations in Rust (worktree removal, branch delete,
-            guarded folder removal, dev app profile), proved on scratch repositories.
+            guarded folder removal, dev app profile), proved on scratch repositories
+            ([results](../app-rs/host-port-plan.md#6-4e-3b-2-results)).
           - [ ] 6-4e-3b-3: the destroy saga itself behind the flag.
         - [ ] 6-4e-3c: `project.remove`, `purge`, the six-hourly purge sweep, and the startup
           reconcile of archived workspaces whose delete did not finish.

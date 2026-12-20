@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 
 use super::*;
 
-fn git(dir: &Path, args: &[&str]) {
+pub(super) fn git(dir: &Path, args: &[&str]) {
     let status = std::process::Command::new("git")
         .args([
             "-c",
@@ -23,7 +23,7 @@ fn git(dir: &Path, args: &[&str]) {
 }
 
 /// A repository with one commit and no remote.
-fn repo(dir: &Path) {
+pub(super) fn repo(dir: &Path) {
     std::fs::create_dir_all(dir).expect("dir");
     git(dir, &["init", "-q", "-b", "main"]);
     std::fs::write(dir.join("a.txt"), "a").expect("write");

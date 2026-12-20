@@ -198,5 +198,7 @@ fn teardown_result(ran: &Value, timeout_ms: u64) -> Value {
     })
 }
 
+mod ops;
+
 #[cfg(test)]
 mod tests;

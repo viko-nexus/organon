@@ -3166,3 +3166,41 @@ Tests: the bridge tests cover the `deleted` message against `archiveLocalWorkspa
 secret and actions, the lock refused both ways and between two claims, release by claim id, a
 lapsed claim, and `closeChats` success and failure. Rust: the client methods' requests and
 answers.
+
+### 6-4e-3b-2 results
+
+The disk and git operations of `destroy` in Rust, 2026-12-20, not called yet
+(`procedures/workspace_cleanup/ops.rs`). Proved on scratch repositories only (D-59).
+
+- **Guarded deletes.** The saga gets three helpers that run the root guard and the delete
+  together off the async threads: the managed sessions root (plain `rm -rf`), the project's
+  worktrees root with the repository gone (plain `rm -rf`), and the same root for a worktree
+  git no longer tracks (`removeDirectoryTree`). The guards and the bare deletes are private, so
+  no delete runs without its guard. The guards resolve both prefixes through symlinks as the
+  original does, need the path strictly inside a root that is strictly inside the base, and
+  refuse a relative or empty path or base rather than resolving it against the Rust host's
+  folder. A top-level link is removed, never followed.
+- **`removeDirectoryTree`'s recovery pass** opens each folder without following links and
+  restores the owner's access through that open folder, so a folder swapped for a link in the
+  meantime cannot widen a target outside the tree.
+- **Git:** `worktree remove [--force --force] <realpath>` keeps git's error, then
+  `worktree list --porcelain` decides whether the worktree is still registered (a list failure
+  is an unknown state), within the original's 120 s and its timeout text; `branch --list` then
+  `branch -D`, absent meaning already gone.
+- **The rest:** the dev app profile removal with its lock check (failing closed like the
+  original), the shared-profile name check, the archive reason from the linked pull request,
+  the host's worktree base folder (read only; no row hands the call back), and the teardown
+  warning text.
+- Known differences, all failing closed or in error text only: OS error texts read in Rust's
+  form; macOS `canonicalize` corrects letter case where Node's `realpathSync` does not.
+
+Review (one round): the guard and the delete now go together and the bare deletes are private;
+the recovery pass works through open folders; a pid too long to be a number counts as held;
+a cut through a surrogate pair writes U+FFFD as the original does; relative paths are refused.
+
+Tests (25): worktree removal clean, dirty with and without force, already missing, list
+failure, timeout text per phase, unregistered with a read-only folder left behind; both deletes
+on a top-level link; the recovery pass on a linked root and a read-only subfolder; both guards
+against the root itself, `..`, siblings, links out, other projects, custom and relative bases;
+folder names; branch delete; archive reason; profile sharing; the base folder; teardown
+warnings; dev app profiles by id and by name with live, bad and oversized lock pids.
