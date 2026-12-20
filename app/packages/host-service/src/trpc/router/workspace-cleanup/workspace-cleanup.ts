@@ -61,11 +61,66 @@ const restoresInFlight = new Set<string>();
 export function claimWorkspaceRestore(
 	workspaceId: string,
 ): (() => void) | null {
-	if (destroysInFlight.has(workspaceId) || restoresInFlight.has(workspaceId)) {
-		return null;
-	}
+	if (workspaceBusyWith(workspaceId)) return null;
 	restoresInFlight.add(workspaceId);
 	return () => restoresInFlight.delete(workspaceId);
+}
+
+function workspaceBusyWith(workspaceId: string): "delete" | "restore" | null {
+	if (destroysInFlight.has(workspaceId)) return "delete";
+	if (restoresInFlight.has(workspaceId)) return "restore";
+	return null;
+}
+
+/**
+ * The longest a destroy the Rust host runs holds its claim. A claim it never
+ * releases (the host stopped mid-delete) lapses then, so the workspace can be
+ * deleted or restored again. It is longer than all the time limits of one
+ * destroy added up (naming wait, preflight, 60 s teardown, 120 s worktree
+ * removal), so the Rust host must finish its destroy within it.
+ */
+export const RUST_DESTROY_CLAIM_MS = 10 * 60_000;
+
+const rustDestroys = new Map<
+	string,
+	{ claim: string; lapse: ReturnType<typeof setTimeout> }
+>();
+
+/**
+ * Claims a workspace for a destroy the Rust host runs (phase 13, 6-4e-3b).
+ * It holds the same guard as this process's own destroy, so neither side
+ * can delete or restore the workspace at the same time.
+ */
+export function claimWorkspaceDestroy(
+	workspaceId: string,
+	holdMs = RUST_DESTROY_CLAIM_MS,
+):
+	| { claimed: true; claim: string }
+	| { claimed: false; busy: "delete" | "restore" } {
+	const busy = workspaceBusyWith(workspaceId);
+	if (busy) return { claimed: false, busy };
+	destroysInFlight.add(workspaceId);
+	const claim = crypto.randomUUID();
+	const lapse = setTimeout(
+		() => releaseWorkspaceDestroy(workspaceId, claim),
+		holdMs,
+	);
+	lapse.unref?.();
+	rustDestroys.set(workspaceId, { claim, lapse });
+	return { claimed: true, claim };
+}
+
+/** Releases a claim from `claimWorkspaceDestroy`. A lapsed or unknown claim releases nothing. */
+export function releaseWorkspaceDestroy(
+	workspaceId: string,
+	claim: string,
+): boolean {
+	const held = rustDestroys.get(workspaceId);
+	if (held?.claim !== claim) return false;
+	clearTimeout(held.lapse);
+	rustDestroys.delete(workspaceId);
+	destroysInFlight.delete(workspaceId);
+	return true;
 }
 
 export interface DestroyWorkspaceInput {
@@ -247,17 +302,14 @@ export async function destroyWorkspace(
 	ctx: HostServiceContext,
 	input: DestroyWorkspaceInput,
 ) {
-	if (destroysInFlight.has(input.workspaceId)) {
+	const busy = workspaceBusyWith(input.workspaceId);
+	if (busy) {
 		throw new TRPCError({
 			code: "CONFLICT",
-			message: "Deletion already in progress for this workspace",
-			cause: { kind: "DELETE_IN_PROGRESS" } satisfies DeleteInProgressCause,
-		});
-	}
-	if (restoresInFlight.has(input.workspaceId)) {
-		throw new TRPCError({
-			code: "CONFLICT",
-			message: "This workspace is being restored",
+			message:
+				busy === "delete"
+					? "Deletion already in progress for this workspace"
+					: "This workspace is being restored",
 			cause: { kind: "DELETE_IN_PROGRESS" } satisfies DeleteInProgressCause,
 		});
 	}

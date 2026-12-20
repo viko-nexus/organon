@@ -18,8 +18,13 @@ import type { TerminalAgentBinding } from "../terminal-agents";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
 import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
+import {
+	claimWorkspaceDestroy,
+	releaseWorkspaceDestroy,
+} from "../trpc/router/workspace-cleanup";
 import type { HostServiceContext } from "../types";
 import {
+	emitLocalWorkspaceDeleted,
 	emitWorkspaceChanged,
 	getLocalWorkspace,
 } from "../workspaces/local-workspace-store";
@@ -133,7 +138,8 @@ const messageSchema = z.discriminatedUnion("kind", [
 	z.object({
 		kind: z.literal("workspace"),
 		workspaceId: id,
-		change: z.enum(["created", "updated"]),
+		/** `deleted`: what `archiveLocalWorkspace` runs after its write (6-4e-3b). */
+		change: z.enum(["created", "updated", "deleted"]),
 	}),
 	z.object({ kind: z.literal("gitStatus"), workspaceId: id }),
 	/** A change the Rust host saw, for all that listen to this process's watcher. */
@@ -272,6 +278,11 @@ export async function applyBridgeMessages(
 				break;
 			}
 			case "workspace": {
+				if (message.change === "deleted") {
+					emitLocalWorkspaceDeleted(ctx, { id: message.workspaceId });
+					applied++;
+					break;
+				}
 				const row = getLocalWorkspace(ctx.db, message.workspaceId);
 				if (!row) {
 					missing.push(message.workspaceId);
@@ -567,6 +578,54 @@ export function registerFrontDoorBridge({
 				apiKey,
 			).catch(() => undefined);
 			return c.json({ result: { data: account ?? null } });
+		},
+	);
+
+	// What a workspace delete the Rust host runs needs from this process
+	// (6-4e-3b), answered the way a tRPC call is.
+	const workspaceDeleteSchema = z.discriminatedUnion("action", [
+		z.object({ action: z.literal("claim"), workspaceId: id }),
+		z.object({ action: z.literal("release"), workspaceId: id, claim: id }),
+		z.object({ action: z.literal("closeChats"), workspaceId: id }),
+	]);
+	app.post(
+		"/front-door/workspace-delete",
+		bodyLimit({ maxSize: 64 * 1024 }),
+		async (c) => {
+			if (!(await hostAuth.validate(c.req.raw))) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+			const parsed = workspaceDeleteSchema.safeParse(
+				await c.req.json().catch(() => null),
+			);
+			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
+			const input = parsed.data;
+			switch (input.action) {
+				case "claim":
+					return c.json({
+						result: { data: claimWorkspaceDestroy(input.workspaceId) },
+					});
+				case "release":
+					return c.json({
+						result: {
+							data: {
+								released: releaseWorkspaceDestroy(
+									input.workspaceId,
+									input.claim,
+								),
+							},
+						},
+					});
+				case "closeChats":
+					try {
+						await chats?.ctx.runtime.closeChats?.(input.workspaceId);
+						return c.json({ result: { data: { error: null } } });
+					} catch (error) {
+						const message =
+							error instanceof Error ? error.message : String(error);
+						return c.json({ result: { data: { error: message } } });
+					}
+			}
 		},
 	);
 }
