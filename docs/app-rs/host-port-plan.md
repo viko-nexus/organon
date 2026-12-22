@@ -3369,3 +3369,27 @@ Tests: Node 11 (no socket broadcast under the flag, order, one in flight, retry 
 byte split); Rust `event_bus` 7 (off, auth, fan-out to two clients in order, a client's fs frame,
 upstream close, slow client, duplicate batches, bad bodies, a 3 MB burst, an event posted during
 the upgrade) and the WebSocket proxy tests in `front_door`.
+
+### 6-3a results
+
+`usage.logins` and `usage.sessionAccount` answered in Rust, 2026-12-22, not switched on (behind
+`ORGANON_NEXT_USAGE=1`). Module `procedures/usage.rs` ports `profiles.ts` (Claude profile and
+Codex home discovery), the Claude fingerprint and email reads from `claude.ts`,
+`session-account.ts` and `resolveAmbientCodexHome`. Each lookup arm runs under a 5 s timeout.
+
+- The Keychain is read the way Node reads it: `/usr/bin/security` with the same arguments, stdout
+  and stderr each capped at 1 MiB while reading (past that the call fails and the child is
+  killed), 5 s timeout. `ORGANON_SECURITY_BIN` (a fake for tests) is honoured only in debug builds.
+- Inputs Rust does not handle the way Node does go to the original: a relative `CODEX_HOME` or
+  injected Codex home, and a HOME that is relative, not normalized or ends in a slash.
+- Folder names come from path prefixes, not byte offsets, so non-ASCII homes and profile names
+  work.
+
+Review (one round): the uncapped `security` pipe, relative paths reaching `canonicalize`, HOME
+with a trailing slash, the test-only binary override in release builds; all fixed.
+
+Tests: `--lib usage` 10 (including the cap test: 1 MiB exact, endless stdout and stderr, non-zero
+exit, arguments; and relative Codex homes), `--test front_door usage` 3 (one sends a relative
+`CODEX_HOME` to the original), `event_bus` 7 after the rebase onto #432. All run on scratch
+homes with a fake `security`; none touch the real `~/.claude`, `~/.codex`, `~/.organon` or the
+Keychain.

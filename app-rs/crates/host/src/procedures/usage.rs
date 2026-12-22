@@ -1,0 +1,1004 @@
+//! `usage.logins` and `usage.sessionAccount` (trpc/router/usage/usage.ts), phase 13 step 6-3a:
+//! the Usage page's local-only reads, which call no provider. Answered only with
+//! `ORGANON_NEXT_USAGE=1`. The logins come from `profiles.ts` and `claude.ts`, a session's
+//! account check from `session-account.ts`. A case the port does not model goes to the original.
+//!
+//! Hard rule there, kept here: an API-billed profile's credential file is never opened, and
+//! tokens are only hashed, never refreshed or sent anywhere.
+
+use std::process::Stdio;
+use std::time::Duration;
+
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+
+use super::{Answer, Ctx, input};
+use crate::terminal_agents::ListFilter;
+use crate::trpc::{Call, Output};
+use crate::{js, node_path};
+
+/// Left in a profile folder by the API-billing login command; it holds the agent id.
+const API_BILLING_MARKER: &str = ".organon-api-billing";
+const MAX_MARKER_BYTES: u64 = 64;
+const MAX_STATE_FILE_BYTES: u64 = 50 * 1024 * 1024;
+const CLAUDE_KEYCHAIN_SERVICE: &str = "Claude Code-credentials";
+const KEYCHAIN_ACCOUNT_FALLBACK: &str = "claude-code-user";
+const SECURITY_TIMEOUT: Duration = Duration::from_secs(5);
+/// `execFile`'s default `maxBuffer`: more output than this is an error there.
+const MAX_BUFFER: usize = 1024 * 1024;
+
+/// What these reads take from the host's environment.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Env {
+    /// `USER`, which names the Keychain account Claude Code files its items under.
+    user: Option<String>,
+    codex_home: Option<String>,
+    organon_codex_home: Option<String>,
+    ambient_codex_home: Option<String>,
+    /// `/usr/bin/security`, which the original runs as `security`. `ORGANON_SECURITY_BIN` is for
+    /// tests only, and read only in debug builds: it points at a fake, so no test reaches the
+    /// real Keychain, and a release build never runs anything else.
+    security: String,
+}
+
+impl Env {
+    pub(crate) fn from_env(get: &impl Fn(&str) -> Option<String>) -> Self {
+        let trimmed = |key: &str| {
+            get(key)
+                .map(|v| js::trim(&v).to_owned())
+                .filter(|v| !v.is_empty())
+        };
+        Self {
+            user: get("USER").filter(|v| !v.is_empty()),
+            codex_home: trimmed("CODEX_HOME"),
+            organon_codex_home: trimmed("ORGANON_DEFAULT_CODEX_HOME"),
+            ambient_codex_home: trimmed("ORGANON_AMBIENT_CODEX_HOME"),
+            security: get("ORGANON_SECURITY_BIN")
+                .filter(|v| cfg!(debug_assertions) && !v.is_empty())
+                .unwrap_or_else(|| "/usr/bin/security".into()),
+        }
+    }
+}
+
+/// `os.homedir()` as these reads use it: `HOME`, when it is an absolute path in the form
+/// `path.join` keeps and has no trailing slash, so `join(home, name)` is `home + "/" + name` as
+/// the original slices it. With a trailing slash the original's slice drops a character.
+fn home(ctx: &Ctx) -> Option<String> {
+    ctx.home
+        .clone()
+        .filter(|h| !h.ends_with('/') && node_path::is_absolute(h) && node_path::normalize(h) == *h)
+}
+
+/// A folder's name under `home`: `path.slice(home.length + 1)`.
+fn name_under<'a>(path: &'a str, home: &str) -> &'a str {
+    path.strip_prefix(home)
+        .and_then(|rest| rest.strip_prefix('/'))
+        .unwrap_or_default()
+}
+
+fn join(parts: &[&str]) -> String {
+    node_path::join(parts)
+}
+
+fn sha256_hex(bytes: impl AsRef<[u8]>) -> String {
+    Sha256::digest(bytes.as_ref())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+/// JavaScript truthiness of a parsed JSON value; `None` is `undefined`.
+fn truthy(value: Option<&Value>) -> bool {
+    match value {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0),
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(_) => true,
+    }
+}
+
+/// `JSON.parse(await readFile(path, "utf-8"))`: bad UTF-8 reads as U+FFFD, as Node decodes it.
+fn read_json(path: &str) -> Option<Value> {
+    let bytes = std::fs::read(path).ok()?;
+    serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()
+}
+
+fn now_ms() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |d| d.as_millis() as f64)
+}
+
+/// `realpath(path).catch(() => resolve(path))`; `None` for a relative path, which Node resolves
+/// against its own working directory.
+fn canonical(path: &str) -> Option<String> {
+    if !node_path::is_absolute(path) {
+        return None;
+    }
+    std::fs::canonicalize(path)
+        .ok()
+        .and_then(|p| p.to_str().map(str::to_owned))
+        .or_else(|| node_path::resolve(&[path]))
+}
+
+/// `readApiBillingFingerprint`: the marker's `mtimeMs`, when the folder is API-billed for `agent`.
+fn api_billing_fingerprint(dir: &str, agent: &str) -> Option<String> {
+    let path = join(&[dir, API_BILLING_MARKER]);
+    let meta = std::fs::metadata(&path).ok()?;
+    if !meta.is_file() || meta.len() > MAX_MARKER_BYTES {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&std::fs::read(&path).ok()?).into_owned();
+    (js::trim(&text) == agent).then(|| js::number_to_string(node_path::mtime_ms(&meta)))
+}
+
+/// `hasApiMarker` (session-account.ts).
+fn has_api_marker(agent: &str, dir: &str) -> bool {
+    let path = join(&[dir, API_BILLING_MARKER]);
+    std::fs::metadata(&path).is_ok_and(|m| m.len() <= MAX_MARKER_BYTES)
+        && std::fs::read(&path)
+            .is_ok_and(|bytes| js::trim(&String::from_utf8_lossy(&bytes)) == agent)
+}
+
+/// `listSubdirectories`, in the order libuv's `scandir` lists them (byte order).
+fn subdirectories(dir: &str) -> Vec<String> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut names: Vec<String> = entries
+        .flatten()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names.iter().map(|name| join(&[dir, name])).collect()
+}
+
+// ---------------------------------------------------------------------------------------------
+// Claude
+// ---------------------------------------------------------------------------------------------
+
+/// `ClaudeOauthCredential`, the parts the fingerprint needs.
+#[derive(Debug, Clone)]
+struct Credential {
+    /// Truthy, but not always a string: hashing one that is not throws in the original.
+    token: Value,
+    expires_at: Option<f64>,
+    refresh_expires_at: Option<f64>,
+}
+
+/// `parseCredential`.
+fn parse_credential(raw: &str) -> Option<Credential> {
+    let parsed: Value = serde_json::from_str(raw).ok()?;
+    let oauth = parsed.get("claudeAiOauth")?;
+    let token = oauth.get("accessToken");
+    if !truthy(token) {
+        return None;
+    }
+    let number = |key: &str| oauth.get(key).and_then(Value::as_f64);
+    let has_refresh = matches!(oauth.get("refreshToken"), Some(Value::String(s)) if !s.is_empty());
+    Some(Credential {
+        token: token.cloned().unwrap_or_default(),
+        expires_at: number("expiresAt"),
+        refresh_expires_at: number("refreshTokenExpiresAt").filter(|_| has_refresh),
+    })
+}
+
+fn credential_file(path: &str) -> Option<Credential> {
+    let bytes = std::fs::read(path).ok()?;
+    parse_credential(&String::from_utf8_lossy(&bytes))
+}
+
+/// `classifyLapsedToken` as `LAPSED_RANK`: live 2, stale 1, expired 0.
+fn rank(credential: &Credential, now: f64) -> u8 {
+    match (credential.expires_at, credential.refresh_expires_at) {
+        (None, _) => 2,
+        (Some(at), _) if at > now => 2,
+        (_, Some(refresh)) if refresh > now => 1,
+        _ => 0,
+    }
+}
+
+/// `pickFreshest`: live beats stale beats expired; among equals the latest expiry, first kept.
+fn pick_freshest(
+    candidates: impl IntoIterator<Item = Option<Credential>>,
+    now: f64,
+) -> Option<Credential> {
+    let mut best: Option<Credential> = None;
+    for candidate in candidates.into_iter().flatten() {
+        let better = best.as_ref().is_none_or(|b| {
+            let (r, br) = (rank(&candidate, now), rank(b, now));
+            r > br
+                || (r == br
+                    && candidate.expires_at.unwrap_or(f64::INFINITY)
+                        > b.expires_at.unwrap_or(f64::INFINITY))
+        });
+        if better {
+            best = Some(candidate);
+        }
+    }
+    best
+}
+
+/// The end of `readClaudeLoginFingerprint`: the live token's SHA-256. `Err` where the original
+/// throws (a live token that is not a string).
+fn fingerprint(credential: Option<Credential>, now: f64) -> Result<Option<String>, ()> {
+    match credential {
+        Some(c) if rank(&c, now) == 2 => c.token.as_str().map(|t| Some(sha256_hex(t))).ok_or(()),
+        _ => Ok(None),
+    }
+}
+
+/// `keychainServicesForConfigDir`: every spelling Claude Code may have hashed for this folder.
+fn keychain_services(config_dir: &str, home: &str) -> Vec<String> {
+    let mut spellings = vec![config_dir.to_owned()];
+    let mut add = |spelling: String| {
+        if !spellings.contains(&spelling) {
+            spellings.push(spelling);
+        }
+    };
+    if let Some(rest) = config_dir.strip_prefix(home) {
+        add(format!("~{rest}"));
+        add(format!("$HOME{rest}"));
+    }
+    match config_dir.strip_suffix('/') {
+        Some(trimmed) => add(trimmed.to_owned()),
+        None => add(format!("{config_dir}/")),
+    }
+    let nfc = icu_normalizer::ComposingNormalizerBorrowed::new_nfc();
+    spellings
+        .iter()
+        .map(|s| {
+            let hash = sha256_hex(nfc.normalize(s).as_bytes());
+            format!("Claude Code-credentials-{}", &hash[..8])
+        })
+        .collect()
+}
+
+/// A pipe read up to `execFile`'s `maxBuffer`; `Err` once it holds more.
+async fn capped(mut pipe: impl tokio::io::AsyncRead + Unpin) -> Result<Vec<u8>, ()> {
+    use tokio::io::AsyncReadExt;
+    let mut buf = Vec::new();
+    (&mut pipe)
+        .take(MAX_BUFFER as u64 + 1)
+        .read_to_end(&mut buf)
+        .await
+        .map_err(|_| ())?;
+    if buf.len() > MAX_BUFFER {
+        Err(())
+    } else {
+        Ok(buf)
+    }
+}
+
+/// One `security` run, as `execFile` with a five-second limit: its stdout, or `None` for a
+/// failure, a time-out or too much output. Either way out, the child is killed when dropped.
+async fn security(bin: &str, args: &[&str]) -> Option<String> {
+    let mut child = tokio::process::Command::new(bin)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .ok()?;
+    let (stdout, stderr) = (child.stdout.take()?, child.stderr.take()?);
+    let run = async {
+        let (out, _) = tokio::try_join!(capped(stdout), capped(stderr)).ok()?;
+        let status = child.wait().await.ok()?;
+        status
+            .success()
+            .then(|| String::from_utf8_lossy(&out).into_owned())
+    };
+    tokio::time::timeout(SECURITY_TIMEOUT, run).await.ok()?
+}
+
+/// `readKeychainSecrets`: every distinct secret under `service`, the CLI's own account first,
+/// then unscoped. `None` without `USER`.
+async fn keychain_secrets(env: &Env, service: &str) -> Option<Vec<String>> {
+    if !cfg!(target_os = "macos") {
+        return Some(Vec::new());
+    }
+    // shortcut: without USER the original also probes the passwd name and Bun's "unknown";
+    // that case goes to the original until a launch without USER needs it here.
+    let user = env.user.as_deref()?;
+    let valid = user
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
+    let account = if valid {
+        user
+    } else {
+        KEYCHAIN_ACCOUNT_FALLBACK
+    };
+    let mut secrets: Vec<String> = Vec::new();
+    for scoped in [true, false] {
+        let mut args = vec!["find-generic-password"];
+        if scoped {
+            args.extend(["-a", account]);
+        }
+        args.extend(["-s", service, "-w"]);
+        if let Some(out) = security(&env.security, &args).await {
+            let secret = js::trim(&out).to_owned();
+            if !secret.is_empty() && !secrets.contains(&secret) {
+                secrets.push(secret);
+            }
+        }
+    }
+    Some(secrets)
+}
+
+/// The keychain's credentials under `services`, in the order the original reads them.
+async fn keychain_credentials(env: &Env, services: &[String]) -> Option<Vec<Option<Credential>>> {
+    let mut out = Vec::new();
+    for service in services {
+        out.extend(
+            keychain_secrets(env, service)
+                .await?
+                .iter()
+                .map(|s| parse_credential(s)),
+        );
+    }
+    Some(out)
+}
+
+/// `readClaudeIdentity`: the email of a folder whose `.claude.json` names an OAuth account.
+fn claude_identity(config_dir: &str) -> Option<Value> {
+    let path = join(&[config_dir, ".claude.json"]);
+    let meta = std::fs::metadata(&path).ok()?;
+    if !meta.is_file() || meta.len() > MAX_STATE_FILE_BYTES {
+        return None;
+    }
+    let account = read_json(&path)?.get("oauthAccount")?.clone();
+    if !truthy(account.get("accountUuid")) && !truthy(account.get("emailAddress")) {
+        return None;
+    }
+    Some(account.get("emailAddress").cloned().unwrap_or(Value::Null))
+}
+
+/// A Claude profile `discoverClaudeProfiles` finds, with its credential file read.
+struct ClaudeProfile {
+    config_dir: String,
+    email: Value,
+    api_fingerprint: Option<String>,
+    file: Option<Credential>,
+}
+
+/// `discoverClaudeProfiles`: dot-dirs at home and dirs under `~/.config`, without the defaults.
+/// shortcut: the original stops after a 1.5 s scan budget; this reads every candidate.
+fn claude_profiles(home: &str) -> Vec<ClaudeProfile> {
+    let excluded = [join(&[home, ".claude"]), join(&[home, ".config", "claude"])];
+    let mut candidates: Vec<String> = subdirectories(home)
+        .into_iter()
+        .filter(|path| name_under(path, home).starts_with('.'))
+        .chain(subdirectories(&join(&[home, ".config"])))
+        .collect();
+    // `Array.prototype.sort`: UTF-16 code unit order.
+    candidates.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+    candidates
+        .into_iter()
+        .filter(|c| !excluded.contains(c))
+        .filter_map(|config_dir| {
+            let identity = claude_identity(&config_dir);
+            let api_fingerprint = api_billing_fingerprint(&config_dir, "claude");
+            if identity.is_none() && api_fingerprint.is_none() {
+                return None;
+            }
+            // An API profile's credentials are never opened.
+            let file = api_fingerprint
+                .is_none()
+                .then(|| credential_file(&join(&[&config_dir, ".credentials.json"])))
+                .flatten();
+            Some(ClaudeProfile {
+                email: identity.unwrap_or(Value::Null),
+                config_dir,
+                api_fingerprint,
+                file,
+            })
+        })
+        .collect()
+}
+
+/// `readDefaultLoginEmail`.
+fn default_login_email(home: &str) -> Value {
+    read_json(&join(&[home, ".claude.json"]))
+        .filter(|v| !v.is_null())
+        .and_then(|v| v.get("oauthAccount")?.get("emailAddress").cloned())
+        .unwrap_or(Value::Null)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Codex
+// ---------------------------------------------------------------------------------------------
+
+/// `resolveAmbientCodexHome`: a `CODEX_HOME` the user set, not one Organon injected.
+fn ambient_codex_home(home: &str, env: &Env) -> Option<String> {
+    if let Some(own) = &env.codex_home {
+        let injected = match &env.organon_codex_home {
+            Some(organon) => canonical(own)? == canonical(organon)?,
+            None => false,
+        };
+        if !injected {
+            return node_path::resolve(&[own]);
+        }
+    }
+    if let Some(preserved) = &env.ambient_codex_home {
+        return node_path::resolve(&[preserved]);
+    }
+    Some(join(&[home, ".codex"]))
+}
+
+/// `readCodexProfileKind`: `(credentialKind, loginFingerprint)`, or `None` without a login. The
+/// marker comes first, so an API-billed home's `auth.json` (the raw key) is never opened.
+fn codex_profile_kind(home: &str) -> Option<(&'static str, Option<String>)> {
+    if let Some(fingerprint) = api_billing_fingerprint(home, "codex") {
+        return Some(("api_key", Some(fingerprint)));
+    }
+    let parsed = read_json(&join(&[home, "auth.json"]))?;
+    truthy(parsed.get("tokens").and_then(|t| t.get("access_token")))
+        .then_some(("subscription", None))
+}
+
+/// `discoverCodexHomes` and the fingerprints `logins` adds: the default home first, listed
+/// even without a login, then every `~/.codex*` dot-dir with one.
+fn codex_logins(home: &str, env: &Env) -> Option<Vec<Value>> {
+    let default_home = ambient_codex_home(home, env)?;
+    let mut homes = vec![(
+        default_home.clone(),
+        codex_profile_kind(&default_home).unwrap_or(("subscription", None)),
+    )];
+    for candidate in subdirectories(home) {
+        if !name_under(&candidate, home).starts_with(".codex") || candidate == default_home {
+            continue;
+        }
+        if let Some(kind) = codex_profile_kind(&candidate) {
+            homes.push((candidate, kind));
+        }
+    }
+    Some(
+        homes
+            .into_iter()
+            .map(|(home, (kind, login_fingerprint))| {
+                let mut fingerprint = login_fingerprint;
+                if kind == "subscription"
+                    && codex_profile_kind(&home).is_some_and(|(k, _)| k == "subscription")
+                    && let Ok(bytes) = std::fs::read(join(&[&home, "auth.json"]))
+                {
+                    fingerprint = Some(sha256_hex(bytes));
+                }
+                json!({ "home": home, "fingerprint": fingerprint, "credentialKind": kind })
+            })
+            .collect(),
+    )
+}
+
+// ---------------------------------------------------------------------------------------------
+// The procedures
+// ---------------------------------------------------------------------------------------------
+
+/// `usage.logins`: local login discovery, safe to poll while a sign-in runs in a terminal.
+pub(super) async fn logins(ctx: Ctx, _call: Call) -> Answer {
+    let Some(home) = home(&ctx) else {
+        return Answer::Original;
+    };
+    let env = ctx.usage.clone();
+    let scan = {
+        let (home, env) = (home.clone(), env.clone());
+        tokio::task::spawn_blocking(move || {
+            let files = [
+                join(&[&home, ".claude", ".credentials.json"]),
+                join(&[&home, ".config", "claude", "credentials.json"]),
+            ]
+            .map(|path| credential_file(&path));
+            let codex = codex_logins(&home, &env)?;
+            Some((
+                claude_profiles(&home),
+                codex,
+                default_login_email(&home),
+                files,
+            ))
+        })
+        .await
+    };
+    let Ok(Some((profiles, codex, default_email, default_files))) = scan else {
+        return Answer::Original;
+    };
+    let now = now_ms();
+
+    let default = async {
+        let mut candidates =
+            keychain_credentials(&env, &[CLAUDE_KEYCHAIN_SERVICE.to_owned()]).await?;
+        candidates.extend(default_files);
+        fingerprint(pick_freshest(candidates, now), now).ok()
+    };
+    let claude = futures_util::future::join_all(profiles.into_iter().map(|profile| {
+        let (env, home) = (&env, &home);
+        async move {
+            let kind = if profile.api_fingerprint.is_some() {
+                "api_key"
+            } else {
+                "subscription"
+            };
+            let fingerprint = match profile.api_fingerprint {
+                Some(api) => Some(api),
+                None => {
+                    let services = keychain_services(&profile.config_dir, home);
+                    let mut candidates = vec![profile.file];
+                    candidates.extend(keychain_credentials(env, &services).await?);
+                    fingerprint(pick_freshest(candidates, now), now).ok()?
+                }
+            };
+            Some(json!({
+                "configDir": profile.config_dir,
+                "email": profile.email,
+                "credentialKind": kind,
+                "fingerprint": fingerprint,
+            }))
+        }
+    }));
+    let (default, claude) = futures_util::join!(default, claude);
+    let (Some(default), Some(claude)) = (default, claude.into_iter().collect::<Option<Vec<_>>>())
+    else {
+        return Answer::Original;
+    };
+    Answer::Value(Output::json(json!({
+        "homeDir": home,
+        "claudeDefaultFingerprint": default,
+        "claude": claude,
+        "codex": codex,
+        "claudeDefaultEmail": default_email,
+    })))
+}
+
+/// `usage.sessionAccount`: the account a terminal agent's session started on, while that login
+/// is still the folder's.
+pub(super) async fn session_account(ctx: Ctx, call: Call) -> Answer {
+    let (Some(layer), Some(home)) = (super::terminals::layer(&ctx), home(&ctx)) else {
+        return Answer::Original;
+    };
+    let Some(input) = input::object(&call) else {
+        return Answer::Original;
+    };
+    let (Some(Value::String(workspace)), Some(Value::String(terminal)), Some(Value::Number(at))) = (
+        input.get("workspaceId").cloned(),
+        input.get("terminalId").cloned(),
+        input.get("startedAt").cloned(),
+    ) else {
+        return Answer::Original;
+    };
+    let answer = tokio::task::spawn_blocking(move || {
+        let bindings = layer
+            .store
+            .list_by_workspace(&workspace, &ListFilter::default())
+            .ok()?;
+        let snapshot = bindings
+            .into_iter()
+            .find(|b| b.terminal_id == terminal && Some(b.started_at as f64) == at.as_f64())
+            .and_then(|b| b.account)
+            .filter(|account| !account.is_null());
+        let Some(snapshot) = snapshot else {
+            return Some(Output::json(Value::Null));
+        };
+        if !validate_session_account(&snapshot, &home)? {
+            return Some(Output::json(Value::Null));
+        }
+        let source = if snapshot.get("identity") == Some(&json!("api-env")) {
+            "environment"
+        } else {
+            "profile"
+        };
+        let keys = ["agent", "selection", "credentialKind", "email"];
+        let mut out = serde_json::Map::new();
+        for key in keys {
+            out.insert(
+                key.into(),
+                snapshot.get(key).cloned().unwrap_or(Value::Null),
+            );
+        }
+        out.insert("source".into(), source.into());
+        let mut output = Output::json(Value::Object(out));
+        for key in keys {
+            if snapshot.get(key).is_none() {
+                output = output.with_undefined(key);
+            }
+        }
+        Some(output)
+    })
+    .await;
+    match answer {
+        Ok(Some(output)) => Answer::Value(output),
+        _ => Answer::Original,
+    }
+}
+
+/// `validateSessionAccount`; `None` for a snapshot the original may read differently.
+fn validate_session_account(snapshot: &Value, home: &str) -> Option<bool> {
+    let snapshot = snapshot.as_object()?;
+    if snapshot.get("credentialKind") == Some(&json!("api_key")) {
+        return Some(true);
+    }
+    let agent = snapshot.get("agent")?.as_str()?;
+    let directory = match snapshot.get("directory") {
+        Some(Value::String(dir)) if !dir.is_empty() => dir,
+        value if !truthy(value) => return Some(false),
+        _ => return None,
+    };
+    if has_api_marker(agent, directory) {
+        return Some(false);
+    }
+    let current = account_identity(agent, directory, home)?;
+    Some(current.is_some_and(|identity| snapshot.get("identity") == Some(&Value::String(identity))))
+}
+
+/// `readAccountIdentity`: a hash of the login's account id, subject and email, or `Some(None)`
+/// when there is no readable login. `None` for a relative folder.
+fn account_identity(agent: &str, directory: &str, home: &str) -> Option<Option<String>> {
+    if !node_path::is_absolute(directory) {
+        return None;
+    }
+    let (claude, codex) = (agent == "claude", agent == "codex");
+    let file = if codex {
+        join(&[directory, "auth.json"])
+    } else if canonical(directory)? == canonical(&join(&[home, ".claude"]))? {
+        // Only the default `~/.claude` keeps its state next door.
+        join(&[home, ".claude.json"])
+    } else {
+        join(&[directory, ".claude.json"])
+    };
+    let read = || -> Option<String> {
+        if std::fs::metadata(&file).ok()?.len() > MAX_STATE_FILE_BYTES {
+            return None;
+        }
+        let data = read_json(&file).filter(|d| !d.is_null())?;
+        let claims = match data.get("tokens").and_then(|t| t.get("id_token")) {
+            Some(Value::String(token)) if codex => {
+                let payload = token.split('.').nth(1)?;
+                let decoded = base64url_lenient(payload);
+                Some(serde_json::from_str::<Value>(&String::from_utf8_lossy(&decoded)).ok()?)
+            }
+            _ => None,
+        };
+        let claims = claims.unwrap_or(Value::Null);
+        let account = data.get("oauthAccount").unwrap_or(&Value::Null);
+        let id = if claude {
+            account.get("accountUuid")
+        } else {
+            data.get("tokens").and_then(|t| t.get("account_id"))
+        };
+        let email = if claude {
+            account.get("emailAddress")
+        } else {
+            claims.get("email")
+        };
+        let (Some(Value::String(id)), Some(Value::String(email))) = (id, email) else {
+            return None;
+        };
+        if id.is_empty() || email.is_empty() {
+            return None;
+        }
+        let sub = claims.get("sub").cloned();
+        if codex && !matches!(sub, Some(Value::String(_))) {
+            return None;
+        }
+        // `JSON.stringify([id, claims?.sub, email])`: an undefined entry is `null`.
+        let text = serde_json::to_string(&json!([id, sub.unwrap_or(Value::Null), email])).ok()?;
+        Some(sha256_hex(text))
+    };
+    Some(read())
+}
+
+/// `Buffer.from(text, "base64url")`: both alphabets, characters outside them skipped, up to the
+/// first `=`; leftover bits dropped.
+fn base64url_lenient(text: &str) -> Vec<u8> {
+    let mut out = Vec::new();
+    let (mut bits, mut count) = (0u32, 0u32);
+    for c in text.bytes() {
+        let value = match c {
+            b'A'..=b'Z' => c - b'A',
+            b'a'..=b'z' => c - b'a' + 26,
+            b'0'..=b'9' => c - b'0' + 52,
+            b'+' | b'-' => 62,
+            b'/' | b'_' => 63,
+            b'=' => break,
+            _ => continue,
+        };
+        bits = (bits << 6) | u32::from(value);
+        count += 6;
+        if count >= 8 {
+            count -= 8;
+            out.push((bits >> count) as u8);
+            bits &= (1 << count) - 1;
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    fn write(path: &Path, text: &str) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+
+    fn credential(expires: Option<f64>, refresh: Option<f64>, token: &str) -> Option<Credential> {
+        Some(Credential {
+            token: json!(token),
+            expires_at: expires,
+            refresh_expires_at: refresh,
+        })
+    }
+
+    #[test]
+    fn base64url_reads_as_buffer_from_does() {
+        // Node 22's `Buffer.from(s, "base64url").toString("hex")` for each.
+        for (text, hex) in [
+            ("eyJhIjoxfQ", "7b2261223a317d"),
+            ("eyJh$IjoxfQ", "7b2261223a317d"),
+            ("eyJh IjoxfQ==", "7b2261223a317d"),
+            ("eyJhIjoxfQ=x", "7b2261223a317d"),
+            ("e+/-_", "7beffe"),
+            ("a", ""),
+            ("ab=cd", "69"),
+        ] {
+            let got: String = base64url_lenient(text)
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            assert_eq!(got, hex, "{text}");
+        }
+    }
+
+    #[test]
+    fn the_freshest_live_token_is_the_fingerprint() {
+        let now = 1_000.0;
+        let expired = credential(Some(1.0), None, "expired");
+        let stale = credential(Some(1.0), Some(2_000.0), "stale");
+        let live = credential(Some(5_000.0), None, "live");
+        let later = credential(Some(9_000.0), None, "later");
+        let forever = credential(None, None, "forever");
+        let token = |c: Option<Credential>| c.map(|c| c.token);
+        assert_eq!(
+            token(pick_freshest([expired.clone(), stale.clone()], now)),
+            Some(json!("stale"))
+        );
+        assert_eq!(
+            token(pick_freshest(
+                [None, live.clone(), later.clone(), stale.clone()],
+                now
+            )),
+            Some(json!("later"))
+        );
+        // No expiry counts as the latest; among equals the first stays.
+        assert_eq!(
+            token(pick_freshest([later, forever.clone(), forever], now)),
+            Some(json!("forever"))
+        );
+        assert_eq!(
+            fingerprint(live, now),
+            Ok(Some(sha256_hex("live"))),
+            "a live token is hashed"
+        );
+        assert_eq!(fingerprint(stale, now), Ok(None));
+        assert_eq!(fingerprint(None, now), Ok(None));
+        let number = Some(Credential {
+            token: json!(7),
+            expires_at: None,
+            refresh_expires_at: None,
+        });
+        assert_eq!(fingerprint(number, now), Err(()), "the original throws");
+        let parsed = parse_credential(
+            r#"{"claudeAiOauth":{"accessToken":"t","expiresAt":1,"refreshToken":"","refreshTokenExpiresAt":9}}"#,
+        )
+        .unwrap();
+        assert_eq!(parsed.refresh_expires_at, None, "an empty refresh token");
+        assert!(parse_credential(r#"{"claudeAiOauth":{"accessToken":""}}"#).is_none());
+        assert!(parse_credential("null").is_none());
+    }
+
+    #[test]
+    fn keychain_services_are_the_spellings_claude_code_may_hash() {
+        // `keychainServicesForConfigDir` with HOME=/h, run by the original.
+        assert_eq!(
+            keychain_services("/h/.claude-work", "/h"),
+            [
+                "Claude Code-credentials-55414178",
+                "Claude Code-credentials-250d1b22",
+                "Claude Code-credentials-0c895194",
+                "Claude Code-credentials-1b708bf3"
+            ]
+        );
+        assert_eq!(
+            keychain_services("/h/cafe\u{301}/", "/h"),
+            [
+                "Claude Code-credentials-5df20234",
+                "Claude Code-credentials-bbffc05b",
+                "Claude Code-credentials-0483f65a",
+                "Claude Code-credentials-10b957e4"
+            ]
+        );
+        assert_eq!(
+            keychain_services("/other", "/h"),
+            [
+                "Claude Code-credentials-bf2faee2",
+                "Claude Code-credentials-39a8b628"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_session_account_holds_while_its_login_is_the_folders() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().to_str().unwrap();
+        write(
+            &dir.path().join(".claude.json"),
+            r#"{"oauthAccount":{"emailAddress":"default@example.com","accountUuid":"u-default"}}"#,
+        );
+        std::fs::create_dir(dir.path().join(".claude")).unwrap();
+        let work = dir.path().join(".claude-work");
+        write(
+            &work.join(".claude.json"),
+            r#"{"oauthAccount":{"emailAddress":"work@example.com","accountUuid":"u-work"}}"#,
+        );
+        // A JWT payload with padding and an escape, as `Buffer.from` reads it.
+        let jwt = dir.path().join(".codex-jwt");
+        write(
+            &jwt.join("auth.json"),
+            r#"{"tokens":{"access_token":"c","account_id":"acct-1","id_token":"h.eyJzdWIiOiJzdWItMSIsImVtYWlsIjoiand0QGV4YW1wbGUuY29tIiwibiI6Ilx1MDBlOSJ9==.s"}}"#,
+        );
+        let id = |agent: &str, folder: &Path| {
+            account_identity(agent, folder.to_str().unwrap(), home).unwrap()
+        };
+        // `readAccountIdentity` on the same files, run by the original.
+        let work_identity = "df39f0dda8819c269cab2c77684e7b1ea6c47eb822bae8cd103f7598b9978593";
+        assert_eq!(id("claude", &work).as_deref(), Some(work_identity));
+        assert_eq!(
+            id("claude", &dir.path().join(".claude")).as_deref(),
+            Some("34bd59ab56a2e59aac385eda84d368bea882fa37b361eaa3f46f1ca3a5feb78a"),
+            "the default folder keeps its state next door"
+        );
+        assert_eq!(
+            id("codex", &jwt).as_deref(),
+            Some("d8c4e7767c79f65b08009e88a7adfa5b111c58268c06b865b6039586b9bba243")
+        );
+        assert_eq!(id("codex", &work), None);
+        assert_eq!(id("gemini", &work), None);
+        assert_eq!(account_identity("claude", "relative", home), None);
+
+        let snapshot = |extra: Value| {
+            let mut s = json!({
+                "agent": "claude", "selection": work, "credentialKind": "subscription",
+                "identity": work_identity, "email": "work@example.com", "directory": work,
+            });
+            s.as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            s
+        };
+        assert_eq!(
+            validate_session_account(&snapshot(json!({})), home),
+            Some(true)
+        );
+        assert_eq!(
+            validate_session_account(&snapshot(json!({ "identity": "other" })), home),
+            Some(false)
+        );
+        assert_eq!(
+            validate_session_account(&snapshot(json!({ "directory": "" })), home),
+            Some(false)
+        );
+        assert_eq!(
+            validate_session_account(&snapshot(json!({ "directory": 5 })), home),
+            None
+        );
+        assert_eq!(
+            validate_session_account(
+                &json!({ "agent": "codex", "credentialKind": "api_key", "identity": "api-env" }),
+                home
+            ),
+            Some(true)
+        );
+        write(&work.join(API_BILLING_MARKER), " claude\n");
+        assert_eq!(
+            validate_session_account(&snapshot(json!({})), home),
+            Some(false),
+            "the folder is API-billed now"
+        );
+        assert_eq!(validate_session_account(&json!("x"), home), None);
+    }
+
+    #[test]
+    fn the_ambient_codex_home_is_the_users_own() {
+        let env = |own: Option<&str>, organon: Option<&str>, preserved: Option<&str>| Env {
+            codex_home: own.map(str::to_owned),
+            organon_codex_home: organon.map(str::to_owned),
+            ambient_codex_home: preserved.map(str::to_owned),
+            ..Env::default()
+        };
+        let home = |e: Env| ambient_codex_home("/h", &e);
+        assert_eq!(home(env(None, None, None)).as_deref(), Some("/h/.codex"));
+        assert_eq!(
+            home(env(Some("/x/../own"), None, None)).as_deref(),
+            Some("/own")
+        );
+        assert_eq!(
+            home(env(Some("/own"), Some("/own/"), Some("/real"))).as_deref(),
+            Some("/real"),
+            "Organon's own injection is not the user's"
+        );
+        assert_eq!(home(env(Some("own"), None, None)), None);
+        // A relative path is never resolved against this host's own folder.
+        assert_eq!(home(env(Some("src"), Some("/own"), None)), None);
+        assert_eq!(home(env(Some("/own"), Some("src"), None)), None);
+    }
+
+    #[test]
+    fn a_home_with_a_trailing_slash_is_the_originals_and_names_can_be_any_text() {
+        let ctx = |home: &str| {
+            let home = home.to_owned();
+            Ctx::from_env(move |key| (key == "HOME").then(|| home.clone()))
+        };
+        assert_eq!(super::home(&ctx("/x/")), None);
+        assert_eq!(super::home(&ctx("/")), None);
+        assert_eq!(super::home(&ctx("x")), None);
+        assert_eq!(super::home(&ctx("/x/./y")), None);
+        assert_eq!(super::home(&ctx("/x")).as_deref(), Some("/x"));
+
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("hömé");
+        let profile = home.join(".claude-ö");
+        write(
+            &profile.join(".claude.json"),
+            r#"{"oauthAccount":{"emailAddress":"ö@example.com"}}"#,
+        );
+        write(
+            &home.join("é/.claude.json"),
+            r#"{"oauthAccount":{"emailAddress":"x"}}"#,
+        );
+        let home = home.to_str().unwrap();
+        let found: Vec<String> = claude_profiles(home)
+            .into_iter()
+            .map(|p| p.config_dir)
+            .collect();
+        assert_eq!(found, [profile.to_str().unwrap()], "not a dot-dir: é");
+        assert_eq!(name_under(&format!("{home}/.ö"), home), ".ö");
+        assert_eq!(name_under("/elsewhere/.x", home), "");
+    }
+
+    #[tokio::test]
+    async fn security_output_past_max_buffer_is_a_failure() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let fake = |name: &str, script: &str| {
+            let path = dir.path().join(name);
+            std::fs::write(&path, format!("#!/bin/sh\n{script}\n")).unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+            path.to_str().unwrap().to_owned()
+        };
+        // Exactly 1 MiB is still an answer; one byte more, on either pipe, is not.
+        let fits = fake("fits", "head -c 1048576 /dev/zero | tr '\\0' a");
+        assert_eq!(
+            security(&fits, &[]).await.map(|s| s.len()),
+            Some(MAX_BUFFER)
+        );
+        let endless = fake("endless", "yes");
+        let started = std::time::Instant::now();
+        assert_eq!(security(&endless, &[]).await, None);
+        assert!(
+            started.elapsed() < SECURITY_TIMEOUT,
+            "cut off, not timed out"
+        );
+        let noisy = fake("noisy", "echo ok; yes >&2");
+        assert_eq!(security(&noisy, &[]).await, None);
+        let failed = fake("failed", "echo secret; exit 44");
+        assert_eq!(security(&failed, &[]).await, None);
+        assert_eq!(
+            security(&fake("ok", "echo \"$@\""), &["a", "b c"])
+                .await
+                .as_deref(),
+            Some("a b c\n")
+        );
+    }
+}

@@ -9964,3 +9964,294 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
     on.start_workspace_reconcile().await.unwrap();
     assert_eq!(actions.lock().unwrap().len(), before);
 }
+
+/// The usage fixture (6-3a): Claude and Codex logins under a scratch home, and a fake `security`
+/// that logs its arguments and answers two Keychain items. Returns the home and the fake.
+fn usage_fixture(root: &std::path::Path) -> (String, String) {
+    use std::os::unix::fs::PermissionsExt;
+    let home = root.join("home");
+    let write = |path: &str, text: &str| {
+        let path = home.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    const FAR: &str = "4102444800000";
+    write(
+        ".claude.json",
+        r#"{"oauthAccount":{"emailAddress":"default@example.com","accountUuid":"u-default"}}"#,
+    );
+    write(
+        ".claude/.credentials.json",
+        r#"{"claudeAiOauth":{"accessToken":"file-default","expiresAt":1}}"#,
+    );
+    write(
+        ".config/claude/.claude.json",
+        r#"{"oauthAccount":{"emailAddress":"excluded@example.com"}}"#,
+    );
+    write(
+        ".config/team/.claude.json",
+        r#"{"oauthAccount":{"accountUuid":"u-team"}}"#,
+    );
+    write(
+        ".claude-work/.claude.json",
+        r#"{"oauthAccount":{"emailAddress":"work@example.com","accountUuid":"u-work"}}"#,
+    );
+    write(
+        ".claude-work/.credentials.json",
+        &format!(
+            r#"{{"claudeAiOauth":{{"accessToken":"work-file","expiresAt":1,"refreshToken":"r","refreshTokenExpiresAt":{FAR}}}}}"#
+        ),
+    );
+    write(".claude-api/.organon-api-billing", "claude\n");
+    write(".claude-fork/.claude.json", "{}");
+    write(".codex/auth.json", r#"{"tokens":{"access_token":"a"}}"#);
+    write(".codex-api/.organon-api-billing", "codex");
+    std::fs::create_dir_all(home.join(".codex-empty")).unwrap();
+    write(
+        ".codex-two/auth.json",
+        r#"{"tokens":{"access_token":"b","account_id":"x"}}"#,
+    );
+    for marker in [
+        ".claude-api/.organon-api-billing",
+        ".codex-api/.organon-api-billing",
+    ] {
+        std::fs::File::options()
+            .write(true)
+            .open(home.join(marker))
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_699_971_200))
+            .unwrap();
+    }
+    let calls = root.join("security-calls");
+    let fake = root.join("security");
+    // 250d1b22: the service Claude Code files `~/.claude-work`'s login under.
+    std::fs::write(
+        &fake,
+        format!(
+            r#"#!/bin/sh
+echo "$*" >> '{calls}'
+case "$*" in
+  "find-generic-password -a tester -s Claude Code-credentials -w"|"find-generic-password -s Claude Code-credentials -w")
+    printf '%s\n' '{{"claudeAiOauth":{{"accessToken":"kc-default","expiresAt":{FAR}}}}}' ;;
+  "find-generic-password -s Claude Code-credentials-250d1b22 -w")
+    printf '  %s  \n' '{{"claudeAiOauth":{{"accessToken":"work-kc"}}}}' ;;
+  *) exit 44 ;;
+esac
+"#,
+            calls = calls.display()
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+    (
+        home.to_str().unwrap().to_owned(),
+        fake.to_str().unwrap().to_owned(),
+    )
+}
+
+#[tokio::test]
+// The expected answer has Keychain fingerprints; off macOS both hosts skip the Keychain.
+#[cfg_attr(not(target_os = "macos"), ignore = "Keychain reads are macOS-only")]
+async fn usage_logins_reads_the_logins_as_the_original_when_switched_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let (home, security) = usage_fixture(dir.path());
+    let start = |switched: bool| {
+        let (home, security) = (home.clone(), security.clone());
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOME" => Some(home.clone()),
+            "USER" => Some("tester".into()),
+            "ORGANON_SECURITY_BIN" => Some(security.clone()),
+            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        ctx
+    };
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let door = |ctx| FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+
+    let off = spawn(router(door(start(false)))).await;
+    let outcomes = batch(&off, "usage.logins", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "usage.logins");
+    assert!(!dir.path().join("security-calls").exists());
+
+    let on = spawn(router(door(start(true)))).await;
+    let outcomes = batch(&on, "usage.logins", json!({})).await;
+    // The original's answer on the same files (its code run on them with Bun), in its key
+    // order. The Codex homes are in Node's readdir order (sorted), which Bun does not keep.
+    let expected = r#"{"homeDir":"H","claudeDefaultFingerprint":"6c3864bd9053e23a0b58204114720df383471a7b80d06d39c9be80fb9374f327","claude":[{"configDir":"H/.claude-api","email":null,"credentialKind":"api_key","fingerprint":"1699971200000"},{"configDir":"H/.claude-work","email":"work@example.com","credentialKind":"subscription","fingerprint":"5a8815a8d7c244bbad22d4e5de62529743aa654fad8227507ae302ffc77eebd2"},{"configDir":"H/.config/team","email":null,"credentialKind":"subscription","fingerprint":null}],"codex":[{"home":"H/.codex","fingerprint":"5d3eefbc452930e0b3de1543728df6d023b4ee28b689c76800b99966ea700cad","credentialKind":"subscription"},{"home":"H/.codex-api","fingerprint":"1699971200000","credentialKind":"api_key"},{"home":"H/.codex-two","fingerprint":"94e00e04f88d0077bfe3d9728676ce1205baf39bf3c9578ae06641b7f539fe15","credentialKind":"subscription"}],"claudeDefaultEmail":"default@example.com"}"#
+        .replace("\"H", &format!("\"{home}"));
+    assert_eq!(json_of(&outcomes[0]).to_string(), expected);
+
+    // `security` as the original runs it: the CLI's account first, then unscoped, for the
+    // default item and four spellings of each subscription profile.
+    let calls = std::fs::read_to_string(dir.path().join("security-calls")).unwrap();
+    let calls: Vec<&str> = calls.lines().collect();
+    assert_eq!(calls.len(), 18, "{calls:?}");
+    assert!(calls.contains(&"find-generic-password -a tester -s Claude Code-credentials -w"));
+    assert!(calls.contains(&"find-generic-password -s Claude Code-credentials -w"));
+    assert!(calls.contains(&"find-generic-password -s Claude Code-credentials-250d1b22 -w"));
+    assert!(
+        calls
+            .iter()
+            .all(|c| c.starts_with("find-generic-password ") && c.ends_with(" -w"))
+    );
+
+    // Without USER the original probes more Keychain accounts: its call.
+    let (home2, security2) = (home.clone(), security.clone());
+    let ctx = Ctx::from_env(move |key| match key {
+        "HOME" => Some(home2.clone()),
+        "ORGANON_SECURITY_BIN" => Some(security2.clone()),
+        "ORGANON_NEXT_USAGE" => Some("1".into()),
+        _ => None,
+    });
+    ctx.set_original_version("9.9.9".into());
+    let no_user = spawn(router(door(ctx))).await;
+    let outcomes = batch(&no_user, "usage.logins", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "usage.logins");
+
+    // A relative CODEX_HOME resolves against the original's own folder: its call too.
+    let (home3, security3) = (home.clone(), security.clone());
+    let ctx = Ctx::from_env(move |key| match key {
+        "HOME" => Some(home3.clone()),
+        "USER" => Some("tester".into()),
+        "CODEX_HOME" => Some("relative/codex".into()),
+        "ORGANON_SECURITY_BIN" => Some(security3.clone()),
+        "ORGANON_NEXT_USAGE" => Some("1".into()),
+        _ => None,
+    });
+    ctx.set_original_version("9.9.9".into());
+    let relative = spawn(router(door(ctx))).await;
+    let outcomes = batch(&relative, "usage.logins", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "usage.logins");
+}
+
+#[tokio::test]
+async fn usage_session_account_checks_the_login_when_switched_on() {
+    const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
+    let dir = tempfile::tempdir().unwrap();
+    let tmp = tempfile::Builder::new()
+        .prefix("a")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let (home, security) = usage_fixture(dir.path());
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let start = |switched: bool| {
+        let (db_text, home, security) = (db.display().to_string(), home.clone(), security.clone());
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "HOME" => Some(home.clone()),
+            "USER" => Some("tester".into()),
+            "ORGANON_SECURITY_BIN" => Some(security.clone()),
+            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        let app_home = dir.path().join(if switched { "on" } else { "off" });
+        std::fs::create_dir_all(&app_home).unwrap();
+        door.start_terminals(organon_next_host::terminal_layer::Config {
+            db_path: db.clone(),
+            namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+                "org-test",
+                Some(app_home.to_str().unwrap()),
+                "/nonexistent",
+                None,
+                tmp.path(),
+            ),
+            node: "node".into(),
+            node_args: Vec::new(),
+            script: dir.path().join("missing.js"),
+            app_home: Some(app_home),
+            home: dir.path().display().to_string(),
+            hook_url: String::new(),
+            development: false,
+            plain_shell: true,
+            host_trustd: Some(false),
+            bridge: None,
+        });
+        door
+    };
+    let input = |terminal: &str, at: Value| json!({ "0": { "json": { "workspaceId": WS, "terminalId": terminal, "startedAt": at } } });
+    let original = |outcomes: &[Outcome]| json_of(&outcomes[0])["path"] == "usage.sessionAccount";
+
+    let off = spawn(router(start(false))).await;
+    assert!(original(
+        &batch(&off, "usage.sessionAccount", input("c-work", json!(5))).await
+    ));
+
+    let on = spawn(router(start(true))).await;
+    let client = reqwest::Client::new();
+    let work = format!("{home}/.claude-work");
+    // Snapshots as `captureSessionAccount` makes them; the identity is the original's hash.
+    let work_account = json!({
+        "agent": "claude", "selection": work, "credentialKind": "subscription",
+        "identity": "df39f0dda8819c269cab2c77684e7b1ea6c47eb822bae8cd103f7598b9978593",
+        "email": "work@example.com", "directory": work,
+    });
+    let mut stale = work_account.clone();
+    stale["identity"] = json!("an-earlier-login");
+    let api = json!({ "agent": "codex", "selection": null, "credentialKind": "api_key", "identity": "api-env" });
+    for (terminal, account) in [("c-work", work_account), ("c-stale", stale), ("c-api", api)] {
+        let mut recorded = StatusCode::SERVICE_UNAVAILABLE;
+        for _ in 0..100 {
+            recorded = client
+                .post(format!("http://{on}/next/terminals/recordEvent"))
+                .bearer_auth("s3cret")
+                .body(
+                    json!({
+                    "terminalId": terminal, "workspaceId": WS, "eventType": "Attached",
+                    "agentId": "claude", "occurredAt": 5, "chatSessionId": format!("s-{terminal}"),
+                    "account": account,
+                    })
+                    .to_string(),
+                )
+                .send()
+                .await
+                .unwrap()
+                .status();
+            if recorded == StatusCode::OK {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        assert_eq!(recorded, StatusCode::OK);
+    }
+
+    let outcomes = batch(&on, "usage.sessionAccount", input("c-work", json!(5))).await;
+    assert_eq!(
+        json_of(&outcomes[0]).to_string(),
+        json!({
+            "agent": "claude", "selection": work, "credentialKind": "subscription",
+            "email": "work@example.com", "source": "profile",
+        })
+        .to_string()
+    );
+    // An API session has no email: `undefined`, as superjson writes it.
+    let outcomes = batch(&on, "usage.sessionAccount", input("c-api", json!(5))).await;
+    let Outcome::Result(Output::Value { json, meta }) = &outcomes[0] else {
+        panic!("not a value: {:?}", outcomes[0]);
+    };
+    assert_eq!(
+        json.to_string(),
+        r#"{"agent":"codex","selection":null,"credentialKind":"api_key","email":null,"source":"environment"}"#
+    );
+    assert_eq!(meta.get("email"), Some(&json!(["undefined"])));
+    for (terminal, at) in [
+        ("c-stale", json!(5)),
+        ("c-work", json!(6)),
+        ("c-work", json!(5.5)),
+        ("c-none", json!(5)),
+    ] {
+        let outcomes = batch(&on, "usage.sessionAccount", input(terminal, at)).await;
+        assert_eq!(json_of(&outcomes[0]), Value::Null, "{terminal}");
+    }
+    // Input zod refuses is the original's to refuse.
+    assert!(original(
+        &batch(&on, "usage.sessionAccount", input("c-work", json!("5"))).await
+    ));
+}

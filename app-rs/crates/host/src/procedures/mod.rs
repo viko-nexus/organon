@@ -45,6 +45,7 @@ mod skill_learning;
 mod skill_library;
 mod tag_folders;
 pub(crate) mod terminals;
+mod usage;
 mod workspace;
 mod workspace_cleanup;
 mod workspace_creation;
@@ -107,6 +108,10 @@ pub struct Ctx {
     pub next_workspace_cleanup: bool,
     /// `ORGANON_NEXT_EVENTS=1`: `/events` broadcasts come from this host's queue (6-4e-5a).
     pub next_events: bool,
+    /// `ORGANON_NEXT_USAGE=1`: this host answers `usage.logins` and `usage.sessionAccount` (6-3a).
+    pub next_usage: bool,
+    /// What the `usage` reads take from the environment.
+    pub(crate) usage: usage::Env,
 }
 
 impl Ctx {
@@ -145,6 +150,8 @@ impl Ctx {
             next_agent_resume: get("ORGANON_NEXT_AGENT_RESUME").as_deref() == Some("1"),
             next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
+            next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
+            usage: usage::Env::from_env(&get),
         }
     }
 
@@ -1217,6 +1224,17 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(5_000),
             run: |ctx, _, _| Box::pin(external_worktrees::detect(ctx)),
+        }),
+        // Queries: the original's five-second query limit.
+        "usage.logins" if ctx.next_usage => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, call, _| Box::pin(usage::logins(ctx, call)),
+        }),
+        "usage.sessionAccount" if ctx.next_usage => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, call, _| Box::pin(usage::session_account(ctx, call)),
         }),
         "workspaceCleanup.inspect" if with_db && ctx.next_workspace_cleanup => Some(Procedure {
             protected: true,
