@@ -3704,3 +3704,24 @@ instead of no terminal; a lost `launchAgents` answer is asked again for 10 secon
 the agent's result says its start could not be confirmed; the saga's tests run git without the
 owner's git config. Tests run on scratch repositories only (D-59).
 
+### 6-4e-4e results
+
+`workspaces.createEnqueued`, `workspaces.createLocalEnqueued` and the PR path of `create` in Rust
+behind the same flag, 2026-12-23, not switched on. The enqueued calls check cheaply, answer
+`{ workspaceId }` at once, run the create in the background, and settle it with
+`workspace:create-settled` over the bridge. A create Rust hands back after that answer goes to the
+original's own enqueued call. The PR path checks out a same-repository PR's head branch (or
+`refs/pull/<n>/head`) as `materializePrBranch` does, and rolls back the branch and worktree on a
+failed insert. Fork PRs, a branch already in a worktree, and `gh` failures go back to Node before
+any fetch. Tests use a fake `gh` and a local bare origin.
+
+From the review, fixed before merge: a handed-back enqueued create sends its failed settle only
+when the original was not reached or answered an error (after a timeout it may still run the
+create); the hand-back forwards `x-organon-user-id` and `x-organon-client-machine-id`, so the
+original records the creator; a PR create whose worktree path is taken answers `CONFLICT` here,
+since the original's PR rollback would remove that path. QA at the reviewed head:
+`--lib workspace_create` 42 passed, 1 ignored (the terminals test, ignored before), and
+`--lib bridge` 20 passed. Open, not blocking: a total timeout during connect that reqwest does not
+mark as a connect error counts as reached, so its pending row is not settled; `git_env` keeps a
+`cfg!(test)` branch in production code. A real PR create against GitHub is not exercised.
+
