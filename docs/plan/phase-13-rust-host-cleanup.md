@@ -188,7 +188,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       cache: `setDefaultAccount` and `prepareAccount` of a profile (session share and
       provisioning: ledger, managed hooks, bundled plugin), `removeAccount` (Keychain deletes,
       folder removal), on scratch homes only.
-    - [ ] 6-3d: `history` and `leaderboardPayload` (transcript readers, bounded memory).
+    - [ ] 6-3d: `history` and `leaderboardPayload` (transcript readers, bounded memory). Split
+      2026-12-22; no procedure answers until 6-3d-5, since both calls read every agent's store:
+      - [x] 6-3d-1: the Claude and Codex transcript readers, 2026-12-23
+        ([results](../app-rs/host-port-plan.md#6-3d-1-results)).
+      - [ ] 6-3d-2: pricing and aggregation (`computeUsageHistory`), local-day buckets.
+      - [ ] 6-3d-3: the other collectors (Antigravity, Grok, OpenCode, Pi/OMP, fx, Muse, Copilot,
+        Devin, Hermes) and `costUsd`.
+      - [ ] 6-3d-4: Cursor over its API (test-only base URL, D-112).
+      - [ ] 6-3d-5: leaderboard days, factory days, agent PRs, and the `usage.history` and
+        `usage.leaderboardPayload` lookup arms (host.db read-only).
     - [ ] 6-3e: the switch (all at once: one host polls Anthropic, which answers fast pollers with
       429), `provisionSelectedAccounts` at boot, `defaultAccountAtLimit`, E2E and install. From
       the 6-3b review: a call handed to Node must not leave two caches and two read gates polling
