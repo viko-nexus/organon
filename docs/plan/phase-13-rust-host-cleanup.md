@@ -192,7 +192,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       2026-12-22; no procedure answers until 6-3d-5, since both calls read every agent's store:
       - [x] 6-3d-1: the Claude and Codex transcript readers, 2026-12-23
         ([results](../app-rs/host-port-plan.md#6-3d-1-results)).
-      - [ ] 6-3d-2: pricing and aggregation (`computeUsageHistory`), local-day buckets.
+      - [x] 6-3d-2: pricing and aggregation (`computeUsageHistory`), local-day buckets,
+        2026-12-23 ([results](../app-rs/host-port-plan.md#6-3d-2-results)).
       - [ ] 6-3d-3: the other collectors (Antigravity, Grok, OpenCode, Pi/OMP, fx, Muse, Copilot,
         Devin, Hermes) and `costUsd`.
       - [ ] 6-3d-4: Cursor over its API (test-only base URL, D-112).

@@ -3668,3 +3668,23 @@ and a relative `CLAUDE_CONFIG_DIR`.
 collector under Node 22 with `Date.now` pinned. Tests read only those scratch homes, never the
 real `~/.claude` or `~/.codex`.
 
+### 6-3d-2 results
+
+The original's `computeUsageHistory` over the Claude and Codex entries in Rust, 2026-12-23, still
+not answering: the rate tables and cost arithmetic of `pricing.ts` in the original's operation
+order, `model-provider.ts`, `step-stats.ts`, `buildCwdLabels` over host.db's workspaces and
+projects rows (read-only, the original's own SELECTs), and the daily buckets, drilldowns and
+totals of `aggregate.ts` with its key order, stable sorts and top-24 and top-20 cuts.
+
+Local days follow the process's time zone through SQLite's `localtime` modifier, so no new
+dependency. A local time the clock skips or repeats takes the offset from before the transition,
+as ECMAScript does. Times outside 1971 to 2037, a `__proto__` project label and a non-finite total
+go to the original.
+
+`tests/usage_history_aggregate.json` comes from the original under Node 22 with the clock pinned,
+one process per zone: UTC, America/New_York across both DST switches, Asia/Makassar, and
+America/Santiago with a skipped and a repeated midnight hour. Each zone runs in a child test
+process with the same `TZ`. Open from the review: the zone data is the OS's (Node uses ICU's
+copy), two transitions within 36 hours are not covered, and the per-zone child needs tzdata on
+Linux, where CI does not run it.
+
