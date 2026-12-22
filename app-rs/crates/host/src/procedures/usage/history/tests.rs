@@ -23,7 +23,7 @@ fn output(collected: &Collected) -> Value {
         .entries
         .iter()
         .map(|e| {
-            json!({
+            let mut entry = json!({
                 "agent": e.agent,
                 "model": e.model,
                 "timestampMs": js_number(e.timestamp_ms),
@@ -35,7 +35,11 @@ fn output(collected: &Collected) -> Value {
                 "cacheWrite1h": js_number(e.cache_write_1h),
                 "output": js_number(e.output),
                 "reasoningOutput": js_number(e.reasoning_output),
-            })
+            });
+            if let Some(cost) = e.cost_usd {
+                entry["costUsd"] = js_number(cost);
+            }
+            entry
         })
         .collect();
     let pairs = |map: &Map<String, Value>| -> Vec<Value> {
@@ -258,4 +262,217 @@ fn only_lone_surrogate_escapes_are_rewritten() {
     let want = r#"{"a":"\ud83d\ude00","b":"\uFFFD","c":"\\ud800","d":"x\uFFFDy\u0041"}"#;
     assert_eq!(without_lone_surrogates(line).as_deref(), Some(want));
     assert_eq!(without_lone_surrogates(r#"{"a":"\ud83d\ude00"}"#), None);
+}
+
+/// The session labels as a set: the original's collectors run at once and set labels as their
+/// reads finish, so its `Map` order is not the collectors' order; nothing reads that order.
+fn sorted_labels(output: &mut Value) {
+    let labels = output["sessionLabels"].as_array_mut().unwrap();
+    labels.sort_by_key(|pair| pair[0].as_str().unwrap().to_owned());
+}
+
+/// `tests/usage_history_collectors.json`: scratch homes with every local agent's files and SQLite
+/// stores (agy, Grok, OpenCode database and legacy tree, Pi, omp, fx, Muse, Copilot, Devin,
+/// Hermes and its profiles), whose expected output came from the original
+/// `collectUsageEntries` with its real collectors (Cursor stubbed out) under Node 22, with
+/// `node:sqlite` standing in for `better-sqlite3` and the clock pinned.
+#[test]
+fn the_local_collectors_match_the_originals_on_the_shared_fixture() {
+    let fixture: Value = serde_json::from_str(include_str!(
+        "../../../../tests/usage_history_collectors.json"
+    ))
+    .unwrap();
+    for case in fixture["cases"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        std::fs::create_dir_all(&home).unwrap();
+        for (rel, file) in case["files"].as_object().unwrap() {
+            let text: String = file["lines"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|l| format!("{}\n", l.as_str().unwrap()))
+                .collect();
+            write(&home.join(rel), &text, file["mtimeMs"].as_f64());
+        }
+        for (rel, sql) in case["dbs"].as_object().unwrap() {
+            let path = home.join(rel);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            rusqlite::Connection::open(&path)
+                .unwrap()
+                .execute_batch(sql.as_str().unwrap())
+                .unwrap();
+        }
+        for (rel, target) in case["symlinks"].as_object().unwrap() {
+            std::os::unix::fs::symlink(target.as_str().unwrap(), home.join(rel)).unwrap();
+        }
+        for (rel, mtime) in case["dirs"].as_object().unwrap() {
+            let ms = mtime.as_f64().unwrap() as u64;
+            std::fs::File::open(home.join(rel))
+                .unwrap()
+                .set_modified(UNIX_EPOCH + Duration::from_millis(ms))
+                .unwrap();
+        }
+        let home = home.to_str().unwrap();
+        let vars: Map<String, Value> = case["env"].as_object().unwrap().clone();
+        let env = Env::from_env(&|key: &str| {
+            vars.get(key)
+                .and_then(Value::as_str)
+                .map(|v| v.replace("$HOME", home))
+        });
+        let got = collect(
+            &Sources {
+                home,
+                claude_config_dir: None,
+                env: &env,
+            },
+            case["days"].as_f64().unwrap(),
+            case["cutoffMs"].as_f64().unwrap(),
+            case["now"].as_f64().unwrap(),
+        )
+        .unwrap();
+        let mut got =
+            serde_json::from_str::<Value>(&output(&got).to_string().replace(home, "$HOME"))
+                .unwrap();
+        let mut want = case["expected"].clone();
+        sorted_labels(&mut got);
+        sorted_labels(&mut want);
+        for (i, (g, w)) in got["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(want["entries"].as_array().unwrap())
+            .enumerate()
+        {
+            assert_eq!(g, w, "{name}: entry {i}");
+        }
+        assert_eq!(got, want, "{name}");
+    }
+}
+
+/// Collects the local agents' usage from a scratch home with the given environment.
+fn collect_local(home: &Path, vars: &[(&str, &str)]) -> Result<Collected, Unreproduced> {
+    let env = Env::from_env(&|key: &str| {
+        vars.iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, v)| (*v).to_owned())
+    });
+    collect(
+        &Sources {
+            home: home.to_str().unwrap(),
+            claude_config_dir: None,
+            env: &env,
+        },
+        7.0,
+        NOW - 7.0 * 86_400_000.0,
+        NOW,
+    )
+}
+
+fn store(path: &Path, sql: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    rusqlite::Connection::open(path)
+        .unwrap()
+        .execute_batch(sql)
+        .unwrap();
+}
+
+#[test]
+fn a_relative_agent_data_folder_goes_to_the_original() {
+    let dir = tempfile::tempdir().unwrap();
+    for var in ["XDG_DATA_HOME", "GROK_HOME", "HERMES_HOME"] {
+        let got = collect_local(dir.path(), &[(var, "relative/dir")]);
+        assert!(
+            matches!(got, Err(Unreproduced("a relative agent data folder"))),
+            "{var}"
+        );
+    }
+    // `~` is the home folder, as the original expands it for Hermes.
+    assert!(collect_local(dir.path(), &[("HERMES_HOME", "~/hermes")]).is_ok());
+}
+
+#[test]
+fn a_local_time_javascript_would_read_goes_to_the_original() {
+    let dir = tempfile::tempdir().unwrap();
+    let transcript = dir
+        .path()
+        .join(".gemini/antigravity-cli/brain/s/.system_generated/logs/transcript_full.jsonl");
+    let line = json!({"timestamp": "Jan 14 2027 10:00", "usage": {"input_tokens": 3}});
+    write(&transcript, &format!("{line}\n"), Some(NOW - 3_600_000.0));
+    assert!(matches!(
+        collect_local(dir.path(), &[]),
+        Err(Unreproduced("a timestamp that is not ISO"))
+    ));
+
+    let dir = tempfile::tempdir().unwrap();
+    store(
+        &dir.path().join(".copilot/session-store.db"),
+        "create table sessions (id text primary key, cwd text, summary text);
+         create table assistant_usage_events (id integer primary key, session_id text,
+           model text, input_tokens integer, output_tokens integer, cache_read_tokens integer,
+           cache_write_tokens integer, reasoning_tokens integer, created_at text);
+         insert into assistant_usage_events (session_id, input_tokens, created_at)
+           values ('c', 5, '2027/01/14 10:00:00');",
+    );
+    assert!(matches!(
+        collect_local(dir.path(), &[]),
+        Err(Unreproduced("a Copilot time that is not ISO"))
+    ));
+}
+
+#[test]
+fn a_blob_in_a_store_goes_to_the_original() {
+    let dir = tempfile::tempdir().unwrap();
+    store(
+        &dir.path().join(".local/share/opencode/opencode.db"),
+        &format!(
+            "create table session (id text primary key, directory text, title text);
+             create table message (id text primary key, session_id text,
+               time_created integer, data text);
+             insert into message values ('m', x'73', {at},
+               '{{\"role\":\"assistant\",\"time\":{{\"created\":{at}}},\"tokens\":{{\"input\":1}}}}');",
+            at = NOW - 3_600_000.0
+        ),
+    );
+    assert!(matches!(
+        collect_local(dir.path(), &[]),
+        Err(Unreproduced("a column that is a blob"))
+    ));
+}
+
+/// The stores open read-only: a collect leaves a store's bytes and its folder as they were
+/// (no journal, no WAL files).
+#[test]
+fn the_stores_are_only_read() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join(".hermes/state.db");
+    store(
+        &db,
+        &format!(
+            "create table sessions (id text primary key, model text, cwd text, title text,
+               started_at integer, ended_at integer, last_activity_at integer,
+               input_tokens integer, output_tokens integer, cache_read_tokens integer,
+               cache_write_tokens integer, reasoning_tokens integer,
+               estimated_cost_usd real, actual_cost_usd real);
+             insert into sessions values ('h', 'gpt-5', '/w', 't', {}, null, null,
+               5, 5, 0, 0, 0, 0.1, null);",
+            (NOW / 1000.0) as i64 - 60
+        ),
+    );
+    let before = std::fs::read(&db).unwrap();
+    let names = |dir: &Path| -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    };
+    let listed = names(db.parent().unwrap());
+    let got = collect_local(dir.path(), &[]).unwrap();
+    assert_eq!(got.entries.len(), 1);
+    assert_eq!(got.entries[0].cost_usd, Some(0.1));
+    assert_eq!(std::fs::read(&db).unwrap(), before);
+    assert_eq!(names(db.parent().unwrap()), listed);
 }

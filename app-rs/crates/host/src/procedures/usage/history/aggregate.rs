@@ -422,10 +422,11 @@ fn aggregate(
             cache_write_1h: e.cache_write_1h,
             output: e.output,
         };
-        // shortcut: Claude and Codex entries never carry a harness-reported cost, so every one
-        // is a rate estimate; add `costUsd` with the collectors that report one (6-3d-3).
-        let estimated = true;
-        let usd = pricing::cost_usd(rate.rate, &t);
+        // A harness-reported cost beats the list-rate estimate and is never approximate.
+        let estimated = e.cost_usd.is_none();
+        let usd = e
+            .cost_usd
+            .unwrap_or_else(|| pricing::cost_usd(rate.rate, &t));
         let tokens =
             e.uncached_input + e.cached_input + e.cache_write_5m + e.cache_write_1h + e.output;
 
