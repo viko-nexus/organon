@@ -2209,3 +2209,18 @@ crate (MIT), which is small and has the screen, scrollback, cursor and cell APIs
   [6-4d-2b-2 results](../app-rs/host-port-plan.md#6-4d-2b-2-results).
 
 Evidence: the owner in chat on 2026-12-19 ("ya, pakai vt100 dulu, lanjut 6-4d-2b-2 + PR").
+
+## D-112 · 2026-12-22 · Test base URLs for the usage readers, and the last cloud leftovers go
+
+Two owner calls for the rest of phase 13.
+
+- **Test-only base URLs for the usage quota readers (step 6-3b).** Each provider the quota
+  readers call (Claude, Codex, Grok, Antigravity, OpenCode) gets an environment variable that
+  points the Rust reader at a local fake server in tests, as `ORGANON_GITHUB_API_URL` does for
+  GitHub. Tests never call a real provider and never spend quota. The variables are read only in
+  debug builds, so a release build always calls the real hosts.
+- **`/fwd`, `attachments.importFromCloud` and `searchRemoteBranches` are dropped** once each is
+  proven to have no local caller (step 5, D-58). `pageWatch` is checked first, because the UI and
+  the CLI reach it; it stays unless it is proven to call a cloud service.
+
+Evidence: the owner in chat on 2026-12-22 ("boleh dua-duanya, lanjut").

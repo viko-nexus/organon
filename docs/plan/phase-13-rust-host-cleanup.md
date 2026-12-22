@@ -88,7 +88,7 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
    (D-58). Checked 2026-12-22: all four were already removed under D-80 step 3 (#200, #203,
    #208, #209). Left from waves 4 and 5: `pageWatch` (reached by the UI and CLI; which server it
    calls is to be checked), `/fwd`, `attachments.importFromCloud` and `searchRemoteBranches`
-   (no local caller found; dropped only with the owner's yes).
+   (no local caller found; dropped once proven unused, D-112).
 6. **Milestone B: a second trial.** Start after the Rust agent runtime no longer needs the
    TypeScript chat runtime ([what still needs it](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)). Three working days, with Milestone A's criteria:
    - no 5xx or panic;
@@ -175,7 +175,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       ([results](../app-rs/host-port-plan.md#6-3a-results)).
     - [ ] 6-3b: the quota readers (Claude, Codex, Grok, Antigravity, OpenCode), the shared
       five-minute cache and the Antigravity last-good file; tests against a local fake server
-      through test-only base URLs (needs the owner's yes, as for `ORGANON_GITHUB_API_URL`).
+      through test-only base URLs (D-112).
     - [x] 6-3c: the usage writes Rust can do alone, 2026-12-22
       ([results](../app-rs/host-port-plan.md#6-3c-results)): `setDefaultAccount` back to the
       system login, and the `prepareAccount` refusal.
