@@ -1,0 +1,1005 @@
+{
+ "now": 1800000000000,
+ "cases": [
+  {
+   "name": "every source and edge",
+   "days": 7,
+   "cutoffMs": 1799395200000,
+   "env": {
+    "CLAUDE_CONFIG_DIR": " $HOME/.claude , $HOME/custom-claude ,"
+   },
+   "files": {
+    ".claude/projects/-w-proj/sess-a.jsonl": {
+     "mtimeMs": 1799913600500,
+     "lines": [
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"<command-name>/clear</command-name>\"},\"uuid\":\"u1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"  Fix the login bug\\nmore detail\"}]},\"uuid\":\"u2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m1\"},\"requestId\":\"r1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":50,\"cache_read_input_tokens\":0,\"cache_creation_input_tokens\":120,\"cache_creation\":{\"ephemeral_5m_input_tokens\":100,\"ephemeral_1h_input_tokens\":20},\"output_tokens_details\":{\"thinking_tokens\":7}},\"id\":\"m1\"},\"requestId\":\"r1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":3,\"output_tokens\":4,\"cache_read_input_tokens\":0}},\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"<synthetic>\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m3\"},\"requestId\":\"r3\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m4\"},\"requestId\":\"r4\",\"timestamp\":\"2027-01-05T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":7,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m5\"},\"requestId\":\"r5\",\"timestamp\":\"2027-01-17T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":8,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m6\"},\"requestId\":\"r6\"}",
+      "{\"type\":\"user\",\"message\":{\"content\":[{\"type\":\"tool_result\",\"content\":\"big\"}]}}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"side prompt\"},\"uuid\":\"u3\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"isSidechain\":true}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"meta prompt\"},\"uuid\":\"u4\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"isMeta\":true}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":11,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m2\"},\"requestId\":\"r2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}\r",
+      "{\"type\":\"assistant\", broken",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"Fix the login bug again\"},\"uuid\":\"u2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"prompt without uuid\"},\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"Caveat: the messages below\"},\"uuid\":\"u5\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"requestId\":\"r7\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"id\":5,\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":1,\"output_tokens\":5,\"cache_read_input_tokens\":0}}}",
+      "{\"type\":\"assistant\",\"requestId\":\"r8\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"id\":{\"x\":1},\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":2,\"output_tokens\":5,\"cache_read_input_tokens\":0}}}",
+      "{\"type\":\"assistant\",\"requestId\":\"r8\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"id\":{\"y\":2},\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":3,\"output_tokens\":5,\"cache_read_input_tokens\":0}}}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0,\"cache_creation_input_tokens\":300},\"id\":\"m10\"},\"requestId\":\"r10\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":null,\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":-5,\"output_tokens\":2.5,\"cache_read_input_tokens\":\"9\"},\"id\":\"m11\"},\"requestId\":\"r11\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"\"},\"uuid\":\"u6\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ],
+     "noFinalNewline": true,
+     "tail": "{\"type\":\"assistant\",\"message\":{\"id\":\"m9\""
+    },
+    ".claude/projects/-w-proj/sess-b.jsonl": {
+     "mtimeMs": 1799827200000,
+     "lines": [
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"image\"},{\"type\":\"text\",\"text\":\"Fix the login bug\"}]},\"uuid\":\"u2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":60,\"cache_read_input_tokens\":0,\"cache_creation_input_tokens\":120,\"cache_creation\":{\"ephemeral_5m_input_tokens\":100,\"ephemeral_1h_input_tokens\":20},\"output_tokens_details\":{\"thinking_tokens\":9}},\"id\":\"m1\"},\"requestId\":\"r1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"new prompt in b\"},\"uuid\":\"u7\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/-w-proj/sess-c.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"user\",\"uuid\":\"c1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"content\":{\"type\":\"text\",\"text\":\"object content\"}}}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":99,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"c2\"},\"requestId\":\"c2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/-w-proj/sess-c2.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":12,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"d1\"},\"requestId\":\"d1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"uuid\":\"d2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"content\":[null,{\"type\":\"text\",\"text\":\"x\"}]}}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":13,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"d3\"},\"requestId\":\"d3\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/-w-proj/sess-long.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"},\"uuid\":\"l1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"  \\n  # heading\"},\"uuid\":\"l2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/-w-proj/sess-a/subagents/agent-1.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-haiku-4-5\",\"usage\":{\"input_tokens\":21,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"s1\"},\"requestId\":\"rs1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"isSidechain\":true}"
+     ]
+    },
+    ".claude/projects/-w-proj/notes.txt": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"n1\"},\"requestId\":\"n1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/old/sess-old.jsonl": {
+     "mtimeMs": 1799222400000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"o1\"},\"requestId\":\"o1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    "outside-data/sess-out.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"x1\"},\"requestId\":\"x1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".config/claude/projects/p2/sess-d.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/two\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":31,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"e1\"},\"requestId\":\"e1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude-work/.claude.json": {
+     "text": "{\"oauthAccount\":{\"emailAddress\":\"w@example.com\"}}"
+    },
+    ".claude-work/projects/p3/sess-e.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":32,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"e2\"},\"requestId\":\"e2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude-shared/.claude.json": {
+     "text": "{\"oauthAccount\":{\"accountUuid\":\"a-1\"}}"
+    },
+    "custom-claude/projects/p4/sess-f.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":33,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"e3\"},\"requestId\":\"e3\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".codex/sessions/2027/01/14/rollout-1.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"session_meta\",\"payload\":{\"id\":\"x\",\"cwd\":\"/w/codex-proj\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"turn_context\",\"payload\":{\"model\":\"gpt-5.3-codex\",\"cwd\":\"/w/codex-proj\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"user_message\",\"message\":\"# not a label\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"user_message\",\"message\":\"Refactor the parser\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1000,\"cached_input_tokens\":400,\"output_tokens\":50,\"reasoning_output_tokens\":10},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1000,\"cached_input_tokens\":400,\"output_tokens\":50,\"reasoning_output_tokens\":10},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"cached_input_tokens\":400,\"input_tokens\":1000,\"output_tokens\":50,\"reasoning_output_tokens\":10},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1.0,\"cached_input_tokens\":400,\"output_tokens\":50,\"reasoning_output_tokens\":10}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":400,\"output_tokens\":50,\"reasoning_output_tokens\":10}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"2\":1,\"input_tokens\":5}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":5,\"2\":1}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":null}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":100,\"cached_input_tokens\":300,\"output_tokens\":1,\"cache_write_input_tokens\":25},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2026-12-26T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":77},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":77},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"turn_context\",\"payload\":{\"model\":\"gpt-5.4\"}}",
+      "{\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":3}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":7,\"total_token_usage\":{\"input_tokens\":999999}}}}"
+     ]
+    },
+    ".codex/sessions/2027/01/13/rollout-2.jsonl": {
+     "mtimeMs": 1799827200000,
+     "lines": [
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":40,\"output_tokens\":4},\"total_token_usage\":{\"input_tokens\":999999}}}}"
+     ]
+    },
+    ".codex-alt/auth.json": {
+     "text": "{\"tokens\":{\"access_token\":\"fake\"}}"
+    },
+    ".codex-alt/sessions/rollout-3.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"user_message\",\"message\":\"alt home prompt\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":41},\"total_token_usage\":{\"input_tokens\":999999}}}}"
+     ]
+    }
+   },
+   "symlinks": {
+    ".claude/projects/linked": "../../outside-data",
+    ".claude-shared/projects": "../.claude/projects"
+   },
+   "expected": {
+    "entries": [
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 4,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-haiku-4-5",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "agent-1",
+      "uncachedInput": 21,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-b",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 100,
+      "cacheWrite1h": 20,
+      "output": 60,
+      "reasoningOutput": 9
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600500,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 7,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600500,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 8,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 11,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-sonnet-4-6",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "sess-a",
+      "uncachedInput": 1,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-sonnet-4-6",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "sess-a",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 300,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "sess-a",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 2.5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-c2",
+      "uncachedInput": 12,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/two",
+      "sessionId": "sess-d",
+      "uncachedInput": 31,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-f",
+      "uncachedInput": 33,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-e",
+      "uncachedInput": 32,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "unknown",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "rollout-2",
+      "uncachedInput": 40,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 4,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 600,
+      "cachedInput": 400,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 10
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 600,
+      "cachedInput": 400,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 10
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 0,
+      "cachedInput": 400,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 10
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 0,
+      "cachedInput": 300,
+      "cacheWrite5m": 25,
+      "cacheWrite1h": 0,
+      "output": 1,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.4",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.4",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "unknown",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "rollout-3",
+      "uncachedInput": 41,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     }
+    ],
+    "sessionLabels": [
+     [
+      "sess-a",
+      "Fix the login bug"
+     ],
+     [
+      "sess-b",
+      "Fix the login bug"
+     ],
+     [
+      "sess-long",
+      "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL…"
+     ],
+     [
+      "rollout-1",
+      "Refactor the parser"
+     ],
+     [
+      "rollout-3",
+      "alt home prompt"
+     ]
+    ],
+    "promptCounts": [
+     [
+      "sess-a",
+      2
+     ],
+     [
+      "sess-b",
+      1
+     ],
+     [
+      "sess-long",
+      2
+     ]
+    ],
+    "scannedFiles": 12
+   }
+  },
+  {
+   "name": "a short window drops older lines",
+   "days": 1,
+   "cutoffMs": 1799913599000,
+   "env": {},
+   "files": {
+    ".claude/projects/-w-proj/sess-a.jsonl": {
+     "mtimeMs": 1799913600500,
+     "lines": [
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"<command-name>/clear</command-name>\"},\"uuid\":\"u1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"  Fix the login bug\\nmore detail\"}]},\"uuid\":\"u2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m1\"},\"requestId\":\"r1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":50,\"cache_read_input_tokens\":0,\"cache_creation_input_tokens\":120,\"cache_creation\":{\"ephemeral_5m_input_tokens\":100,\"ephemeral_1h_input_tokens\":20},\"output_tokens_details\":{\"thinking_tokens\":7}},\"id\":\"m1\"},\"requestId\":\"r1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":3,\"output_tokens\":4,\"cache_read_input_tokens\":0}},\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"<synthetic>\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m3\"},\"requestId\":\"r3\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m4\"},\"requestId\":\"r4\",\"timestamp\":\"2027-01-05T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":7,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m5\"},\"requestId\":\"r5\",\"timestamp\":\"2027-01-17T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":8,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m6\"},\"requestId\":\"r6\"}",
+      "{\"type\":\"user\",\"message\":{\"content\":[{\"type\":\"tool_result\",\"content\":\"big\"}]}}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"side prompt\"},\"uuid\":\"u3\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"isSidechain\":true}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"meta prompt\"},\"uuid\":\"u4\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"isMeta\":true}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":11,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"m2\"},\"requestId\":\"r2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}\r",
+      "{\"type\":\"assistant\", broken",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"Fix the login bug again\"},\"uuid\":\"u2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"prompt without uuid\"},\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"Caveat: the messages below\"},\"uuid\":\"u5\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"requestId\":\"r7\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"id\":5,\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":1,\"output_tokens\":5,\"cache_read_input_tokens\":0}}}",
+      "{\"type\":\"assistant\",\"requestId\":\"r8\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"id\":{\"x\":1},\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":2,\"output_tokens\":5,\"cache_read_input_tokens\":0}}}",
+      "{\"type\":\"assistant\",\"requestId\":\"r8\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"id\":{\"y\":2},\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":3,\"output_tokens\":5,\"cache_read_input_tokens\":0}}}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0,\"cache_creation_input_tokens\":300},\"id\":\"m10\"},\"requestId\":\"r10\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":null,\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":-5,\"output_tokens\":2.5,\"cache_read_input_tokens\":\"9\"},\"id\":\"m11\"},\"requestId\":\"r11\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"\"},\"uuid\":\"u6\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ],
+     "noFinalNewline": true,
+     "tail": "{\"type\":\"assistant\",\"message\":{\"id\":\"m9\""
+    },
+    ".claude/projects/-w-proj/sess-b.jsonl": {
+     "mtimeMs": 1799827200000,
+     "lines": [
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"image\"},{\"type\":\"text\",\"text\":\"Fix the login bug\"}]},\"uuid\":\"u2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":60,\"cache_read_input_tokens\":0,\"cache_creation_input_tokens\":120,\"cache_creation\":{\"ephemeral_5m_input_tokens\":100,\"ephemeral_1h_input_tokens\":20},\"output_tokens_details\":{\"thinking_tokens\":9}},\"id\":\"m1\"},\"requestId\":\"r1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"new prompt in b\"},\"uuid\":\"u7\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/-w-proj/sess-c.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"user\",\"uuid\":\"c1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"content\":{\"type\":\"text\",\"text\":\"object content\"}}}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":99,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"c2\"},\"requestId\":\"c2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/-w-proj/sess-c2.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":12,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"d1\"},\"requestId\":\"d1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"uuid\":\"d2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"message\":{\"content\":[null,{\"type\":\"text\",\"text\":\"x\"}]}}",
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":13,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"d3\"},\"requestId\":\"d3\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/-w-proj/sess-long.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"},\"uuid\":\"l1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}",
+      "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"  \\n  # heading\"},\"uuid\":\"l2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/-w-proj/sess-a/subagents/agent-1.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-haiku-4-5\",\"usage\":{\"input_tokens\":21,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"s1\"},\"requestId\":\"rs1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"isSidechain\":true}"
+     ]
+    },
+    ".claude/projects/-w-proj/notes.txt": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"n1\"},\"requestId\":\"n1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude/projects/old/sess-old.jsonl": {
+     "mtimeMs": 1799222400000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"o1\"},\"requestId\":\"o1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    "outside-data/sess-out.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"x1\"},\"requestId\":\"x1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".config/claude/projects/p2/sess-d.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/two\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":31,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"e1\"},\"requestId\":\"e1\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude-work/.claude.json": {
+     "text": "{\"oauthAccount\":{\"emailAddress\":\"w@example.com\"}}"
+    },
+    ".claude-work/projects/p3/sess-e.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":32,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"e2\"},\"requestId\":\"e2\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".claude-shared/.claude.json": {
+     "text": "{\"oauthAccount\":{\"accountUuid\":\"a-1\"}}"
+    },
+    "custom-claude/projects/p4/sess-f.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"type\":\"assistant\",\"cwd\":\"/w/proj\",\"message\":{\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":33,\"output_tokens\":5,\"cache_read_input_tokens\":0},\"id\":\"e3\"},\"requestId\":\"e3\",\"timestamp\":\"2027-01-14T08:00:00.000Z\"}"
+     ]
+    },
+    ".codex/sessions/2027/01/14/rollout-1.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"session_meta\",\"payload\":{\"id\":\"x\",\"cwd\":\"/w/codex-proj\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"turn_context\",\"payload\":{\"model\":\"gpt-5.3-codex\",\"cwd\":\"/w/codex-proj\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"user_message\",\"message\":\"# not a label\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"user_message\",\"message\":\"Refactor the parser\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1000,\"cached_input_tokens\":400,\"output_tokens\":50,\"reasoning_output_tokens\":10},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1000,\"cached_input_tokens\":400,\"output_tokens\":50,\"reasoning_output_tokens\":10},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"cached_input_tokens\":400,\"input_tokens\":1000,\"output_tokens\":50,\"reasoning_output_tokens\":10},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1.0,\"cached_input_tokens\":400,\"output_tokens\":50,\"reasoning_output_tokens\":10}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":400,\"output_tokens\":50,\"reasoning_output_tokens\":10}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"2\":1,\"input_tokens\":5}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":5,\"2\":1}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":null}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":100,\"cached_input_tokens\":300,\"output_tokens\":1,\"cache_write_input_tokens\":25},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2026-12-26T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":77},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":77},\"total_token_usage\":{\"input_tokens\":999999}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"turn_context\",\"payload\":{\"model\":\"gpt-5.4\"}}",
+      "{\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":3}}}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":7,\"total_token_usage\":{\"input_tokens\":999999}}}}"
+     ]
+    },
+    ".codex/sessions/2027/01/13/rollout-2.jsonl": {
+     "mtimeMs": 1799827200000,
+     "lines": [
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":40,\"output_tokens\":4},\"total_token_usage\":{\"input_tokens\":999999}}}}"
+     ]
+    },
+    ".codex-alt/auth.json": {
+     "text": "{\"tokens\":{\"access_token\":\"fake\"}}"
+    },
+    ".codex-alt/sessions/rollout-3.jsonl": {
+     "mtimeMs": 1799913600000,
+     "lines": [
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"user_message\",\"message\":\"alt home prompt\"}}",
+      "{\"timestamp\":\"2027-01-14T08:00:00.000Z\",\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":41},\"total_token_usage\":{\"input_tokens\":999999}}}}"
+     ]
+    }
+   },
+   "symlinks": {},
+   "expected": {
+    "entries": [
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 4,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-haiku-4-5",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "agent-1",
+      "uncachedInput": 21,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-b",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 100,
+      "cacheWrite1h": 20,
+      "output": 60,
+      "reasoningOutput": 9
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600500,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 7,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600500,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 8,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 11,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-sonnet-4-6",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "sess-a",
+      "uncachedInput": 1,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-sonnet-4-6",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "sess-a",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-a",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 300,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "sess-a",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 2.5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-c2",
+      "uncachedInput": 12,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/two",
+      "sessionId": "sess-d",
+      "uncachedInput": 31,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "claude",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/proj",
+      "sessionId": "sess-e",
+      "uncachedInput": 32,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "unknown",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "rollout-2",
+      "uncachedInput": 40,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 4,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 600,
+      "cachedInput": 400,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 10
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 600,
+      "cachedInput": 400,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 10
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 0,
+      "cachedInput": 400,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 10
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 0,
+      "cachedInput": 300,
+      "cacheWrite5m": 25,
+      "cacheWrite1h": 0,
+      "output": 1,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.4",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "gpt-5.4",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/codex-proj",
+      "sessionId": "rollout-1",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "codex",
+      "model": "unknown",
+      "timestampMs": 1799913600000,
+      "cwd": null,
+      "sessionId": "rollout-3",
+      "uncachedInput": 41,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     }
+    ],
+    "sessionLabels": [
+     [
+      "sess-a",
+      "Fix the login bug"
+     ],
+     [
+      "sess-b",
+      "Fix the login bug"
+     ],
+     [
+      "sess-long",
+      "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL…"
+     ],
+     [
+      "rollout-1",
+      "Refactor the parser"
+     ],
+     [
+      "rollout-3",
+      "alt home prompt"
+     ]
+    ],
+    "promptCounts": [
+     [
+      "sess-a",
+      2
+     ],
+     [
+      "sess-b",
+      1
+     ],
+     [
+      "sess-long",
+      2
+     ]
+    ],
+    "scannedFiles": 11
+   }
+  },
+  {
+   "name": "no transcripts",
+   "days": 30,
+   "cutoffMs": 1797408000000,
+   "env": {},
+   "files": {},
+   "symlinks": {},
+   "expected": {
+    "entries": [],
+    "sessionLabels": [],
+    "promptCounts": [],
+    "scannedFiles": 0
+   }
+  }
+ ]
+}
