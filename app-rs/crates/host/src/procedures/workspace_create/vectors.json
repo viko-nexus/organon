@@ -1,0 +1,1668 @@
+{
+ "sanitizeBranchCandidate": [
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": " ",
+   "output": ""
+  },
+  {
+   "input": "Fix Login Bug",
+   "output": "fix-login-bug"
+  },
+  {
+   "input": "  leading and trailing  ",
+   "output": "leading-and-trailing"
+  },
+  {
+   "input": "feat/add-thing",
+   "output": "featadd-thing"
+  },
+  {
+   "input": "a..b",
+   "output": "ab"
+  },
+  {
+   "input": "--dash-start",
+   "output": "dash-start"
+  },
+  {
+   "input": "-",
+   "output": ""
+  },
+  {
+   "input": "UPPER_case_123",
+   "output": "uppercase123"
+  },
+  {
+   "input": "émoji 🎉 café",
+   "output": "moji-caf"
+  },
+  {
+   "input": "日本語",
+   "output": ""
+  },
+  {
+   "input": "über straße",
+   "output": "ber-strae"
+  },
+  {
+   "input": "tab\there\nnewline",
+   "output": "tab-here-newline"
+  },
+  {
+   "input": "a.lock",
+   "output": "alock"
+  },
+  {
+   "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "output": "xxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "input": "hello-world-this-is-a-very-long-name-indeed",
+   "output": "hello-world-this-is-a-ver"
+  },
+  {
+   "input": "a---b",
+   "output": "a-b"
+  },
+  {
+   "input": "a  b   c",
+   "output": "a-b-c"
+  },
+  {
+   "input": "dots.and.more",
+   "output": "dotsandmore"
+  },
+  {
+   "input": "@{weird}",
+   "output": "weird"
+  },
+  {
+   "input": "~^:?*[]\\",
+   "output": ""
+  },
+  {
+   "input": " nbsp　ideographic﻿",
+   "output": "nbsp-ideographic"
+  },
+  {
+   "input": "a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-",
+   "output": "a-a-a-a-a-a-a-a-a-a-a-a-a"
+  },
+  {
+   "input": "123",
+   "output": "123"
+  },
+  {
+   "input": "İstanbul",
+   "output": "istanbul"
+  },
+  {
+   "input": "KKelvin",
+   "output": "kkelvin"
+  },
+  {
+   "input": "ſecret",
+   "output": "ecret"
+  }
+ ],
+ "deduplicateBranchName": [
+  {
+   "candidate": "",
+   "existing": [
+    "",
+    "-2"
+   ],
+   "output": ""
+  },
+  {
+   "candidate": "feature",
+   "existing": [],
+   "output": "feature"
+  },
+  {
+   "candidate": "feature",
+   "existing": [
+    "Feature"
+   ],
+   "output": "feature-2"
+  },
+  {
+   "candidate": "feature",
+   "existing": [
+    "feature",
+    "feature-2",
+    "FEATURE-3"
+   ],
+   "output": "feature-4"
+  },
+  {
+   "candidate": "feat/x",
+   "existing": [
+    "feat/x"
+   ],
+   "output": "feat/x-2"
+  },
+  {
+   "candidate": "fix-2",
+   "existing": [
+    "fix-2"
+   ],
+   "output": "fix-2-2"
+  },
+  {
+   "candidate": "a",
+   "existing": [
+    "a",
+    "a-2",
+    "a-3",
+    "a-4",
+    "a-5",
+    "a-6",
+    "a-7",
+    "a-8",
+    "a-9",
+    "a-10",
+    "a-11",
+    "a-12",
+    "a-13",
+    "a-14",
+    "a-15",
+    "a-16",
+    "a-17",
+    "a-18",
+    "a-19",
+    "a-20",
+    "a-21",
+    "a-22",
+    "a-23",
+    "a-24",
+    "a-25",
+    "a-26",
+    "a-27",
+    "a-28",
+    "a-29",
+    "a-30",
+    "a-31",
+    "a-32",
+    "a-33",
+    "a-34",
+    "a-35",
+    "a-36",
+    "a-37",
+    "a-38",
+    "a-39",
+    "a-40",
+    "a-41",
+    "a-42",
+    "a-43",
+    "a-44",
+    "a-45",
+    "a-46",
+    "a-47",
+    "a-48",
+    "a-49",
+    "a-50",
+    "a-51"
+   ],
+   "output": "a-52"
+  },
+  {
+   "candidate": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "existing": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "output": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-2"
+  },
+  {
+   "candidate": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc-.-x",
+   "existing": [
+    "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc-.-x"
+   ],
+   "output": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc-2"
+  },
+  {
+   "candidate": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd--x",
+   "existing": [
+    "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd--x"
+   ],
+   "output": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd-2"
+  },
+  {
+   "candidate": "Été",
+   "existing": [
+    "été"
+   ],
+   "output": "Été-2"
+  },
+  {
+   "candidate": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü",
+   "existing": [
+    "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü"
+   ],
+   "output": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü-2"
+  },
+  {
+   "candidate": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "existing": [
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   ],
+   "output": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-2"
+  },
+  {
+   "candidate": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "existing": [
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   ],
+   "output": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff-2"
+  },
+  {
+   "candidate": "..",
+   "existing": [
+    ".."
+   ],
+   "output": "..-2"
+  },
+  {
+   "candidate": "x-",
+   "existing": [
+    "x-"
+   ],
+   "output": "x--2"
+  }
+ ],
+ "promptBranchSlug": [
+  {
+   "input": "",
+   "output": null
+  },
+  {
+   "input": "   ",
+   "output": null
+  },
+  {
+   "input": "hello",
+   "output": null
+  },
+  {
+   "input": "Hi there, can you help me?",
+   "output": null
+  },
+  {
+   "input": "Fix the login bug on the settings page",
+   "output": "fix-login-bug-settings"
+  },
+  {
+   "input": "Please add dark mode to the dashboard and also the sidebar",
+   "output": "add-dark-mode-dashboard"
+  },
+  {
+   "input": "```\ncode first\n```\nThen refactor the parser",
+   "output": "then-refactor-parser"
+  },
+  {
+   "input": "~~~~ts\nconst x = 1\n~~~\nstill code\n~~~~\nRename user model",
+   "output": "rename-user-model"
+  },
+  {
+   "input": "   ```js\nx\n```   \nafter fence",
+   "output": "after-fence"
+  },
+  {
+   "input": "    ```\nindented four is not a fence",
+   "output": null
+  },
+  {
+   "input": "```\nunclosed fence forever",
+   "output": null
+  },
+  {
+   "input": "Check https://example.com/foo and www.test.org then update docs",
+   "output": "check-then-update-docs"
+  },
+  {
+   "input": "email me@example.com about the README.md file",
+   "output": "email-file"
+  },
+  {
+   "input": "Fix issue #123 and PR !45 in the repo",
+   "output": "fix-repo"
+  },
+  {
+   "input": "issue #12 crash on start",
+   "output": "crash-start"
+  },
+  {
+   "input": "Update ./src/main.ts and src/lib/util.rs",
+   "output": "update"
+  },
+  {
+   "input": "login/logout flow broken",
+   "output": "login-logout-flow-broken"
+  },
+  {
+   "input": "set API_KEY=abc123 then deploy",
+   "output": "set-then-deploy"
+  },
+  {
+   "input": "my password is Hunter2 reset it",
+   "output": "password-reset"
+  },
+  {
+   "input": "token: abcdef rotate",
+   "output": "token-rotate"
+  },
+  {
+   "input": "token refresh fails sometimes",
+   "output": "token-refresh-fails-sometimes"
+  },
+  {
+   "input": "the secret = xyz leak",
+   "output": "secret-leak"
+  },
+  {
+   "input": "pass: foo bar baz",
+   "output": "pass-bar-baz"
+  },
+  {
+   "input": "commit deadbeef1234 broke build",
+   "output": "commit-broke-build"
+  },
+  {
+   "input": "version 1.2.3 bump",
+   "output": "version-bump"
+  },
+  {
+   "input": "1. first item to do",
+   "output": "first-item"
+  },
+  {
+   "input": "2) second thing",
+   "output": "second"
+  },
+  {
+   "input": "abcdefghijklmnopqrstuvwxyz0123456789 long id",
+   "output": "long-id"
+  },
+  {
+   "input": "Don't break the user’s settings",
+   "output": "dont-break-users-settings"
+  },
+  {
+   "input": "Café résumé naïve façade",
+   "output": "cafe-resume-naive-facade"
+  },
+  {
+   "input": "Straße Æsir Øre Œuvre Đorđe Łódź Þor",
+   "output": "strasse-aesir-ore-oeuvre"
+  },
+  {
+   "input": "日本語のテキスト",
+   "output": null
+  },
+  {
+   "input": "Implement [the link](https://x.y/z) handler now",
+   "output": "implement-link-handler-now"
+  },
+  {
+   "input": "supercalifragilisticexpialidocious is a word",
+   "output": "word"
+  },
+  {
+   "input": "a b c d e f g",
+   "output": "b-c-d-e"
+  },
+  {
+   "input": "one two three four five six",
+   "output": "one-two-three-four"
+  },
+  {
+   "input": "refactoring internationalization localization",
+   "output": "refactoring"
+  },
+  {
+   "input": "\r\n\r\nWindows lines\r\nnext",
+   "output": "windows-lines"
+  },
+  {
+   "input": "C:\\Users\\path thing",
+   "output": null
+  },
+  {
+   "input": "~/notes/today fix",
+   "output": "fix"
+  },
+  {
+   "input": "KEY=value",
+   "output": null
+  },
+  {
+   "input": "123456 numbers 42",
+   "output": "numbers-42"
+  },
+  {
+   "input": "fix   separator",
+   "output": "fix-separator"
+  },
+  {
+   "input": "ŞTEFAN İstanbul",
+   "output": "stefan-istanbul"
+  },
+  {
+   "input": "ﬁx ligature",
+   "output": "fix-ligature"
+  },
+  {
+   "input": "Kelvin K sign",
+   "output": "kelvin-k-sign"
+  },
+  {
+   "input": "x\tpaste\ttabs",
+   "output": "x-paste-tabs"
+  },
+  {
+   "input": "!1 #2 #a",
+   "output": null
+  },
+  {
+   "input": "is token secret",
+   "output": "token-secret"
+  },
+  {
+   "input": "passwords: hunter2 now",
+   "output": "passwords-now"
+  },
+  {
+   "input": "api-key abc",
+   "output": "api-key-abc"
+  },
+  {
+   "input": "apikeys XYZ",
+   "output": "apikeys"
+  },
+  {
+   "input": "Credential value",
+   "output": "credential-value"
+  }
+ ],
+ "derivePrLocalBranchName": [
+  {
+   "pr": {
+    "number": 1,
+    "headRefName": "feature/x",
+    "headRepositoryOwner": "me",
+    "isCrossRepository": false
+   },
+   "output": "feature/x"
+  },
+  {
+   "pr": {
+    "number": 2,
+    "headRefName": "  fix  ",
+    "headRepositoryOwner": "Other",
+    "isCrossRepository": true
+   },
+   "output": "other/fix"
+  },
+  {
+   "pr": {
+    "number": 3,
+    "headRefName": "main",
+    "headRepositoryOwner": "  ",
+    "isCrossRepository": true
+   },
+   "output": "pr/3"
+  },
+  {
+   "pr": {
+    "number": 0,
+    "headRefName": "main",
+    "headRepositoryOwner": "",
+    "isCrossRepository": true
+   },
+   "error": "derivePrLocalBranchName: headRepositoryOwner is required for cross-repo PRs"
+  },
+  {
+   "pr": {
+    "headRefName": "main",
+    "headRepositoryOwner": "",
+    "isCrossRepository": true
+   },
+   "error": "derivePrLocalBranchName: headRepositoryOwner is required for cross-repo PRs"
+  },
+  {
+   "pr": {
+    "number": 4,
+    "headRefName": "  ",
+    "headRepositoryOwner": "x",
+    "isCrossRepository": false
+   },
+   "error": "derivePrLocalBranchName: headRefName is required"
+  },
+  {
+   "pr": {
+    "number": 5,
+    "headRefName": "Feat/Up",
+    "headRepositoryOwner": "ÜBER",
+    "isCrossRepository": true
+   },
+   "output": "über/Feat/Up"
+  }
+ ],
+ "resolveProjectBranchPrefix": [
+  {
+   "project": {
+    "branchPrefixMode": null,
+    "branchPrefixCustom": "Team X"
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": null,
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": null,
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Host-Pre"
+  },
+  {
+   "project": {
+    "branchPrefixMode": null,
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Host-Pre"
+  },
+  {
+   "project": {
+    "branchPrefixMode": null,
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Jane-Doe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": null,
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Jane-Doe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "none",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "none",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "none",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "none",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "none",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "none",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Jane-Doe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Jane-Doe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Jane-Doe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Jane-Doe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Jane-Doe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Jane-Doe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "jdoe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "jdoe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "jdoe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "jdoe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "jdoe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "jdoe"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Team-X"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Team-X"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": "Team-X"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "bogus",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "bogus",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "bogus",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "bogus",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "bogus",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "bogus",
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": "Host Pre"
+   },
+   "author": "Jane Doe",
+   "github": "jdoe",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": ""
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Team X"
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [],
+   "output": "Team-X"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "../evil"
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [],
+   "output": "evil"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "a..b"
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [],
+   "output": "a.b"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "x.lock"
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [],
+   "output": "x"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "UPPER"
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [],
+   "output": "UPPER"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "Ann",
+   "github": null,
+   "existing": [],
+   "output": "Ann"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "Ann",
+   "github": null,
+   "existing": [],
+   "output": "Ann"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": null,
+   "github": "gh",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": null,
+   "github": "gh",
+   "existing": [],
+   "output": "gh"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "",
+   "github": "",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "",
+   "github": "",
+   "existing": [],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "  Bob Smith ",
+   "github": "  ",
+   "existing": [],
+   "output": "Bob-Smith"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "  Bob Smith ",
+   "github": "  ",
+   "existing": [],
+   "output": "Bob-Smith"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "author",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "José Ñ",
+   "github": "x",
+   "existing": [],
+   "output": "Jos"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "github",
+    "branchPrefixCustom": null
+   },
+   "host": null,
+   "author": "José Ñ",
+   "github": "x",
+   "existing": [],
+   "output": "x"
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Team"
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [
+    "main",
+    "team"
+   ],
+   "output": null
+  },
+  {
+   "project": {
+    "branchPrefixMode": "custom",
+    "branchPrefixCustom": "Team"
+   },
+   "host": null,
+   "author": null,
+   "github": null,
+   "existing": [
+    "team/x"
+   ],
+   "output": "Team"
+  },
+  {
+   "project": {
+    "branchPrefixMode": null,
+    "branchPrefixCustom": null
+   },
+   "host": {
+    "branchPrefixMode": null,
+    "branchPrefixCustom": "z"
+   },
+   "author": "a",
+   "github": "b",
+   "existing": [],
+   "output": null
+  }
+ ],
+ "resolveProjectWorktreesFolder": [
+  {
+   "project": {
+    "id": "abcdef1234567890",
+    "name": "organon"
+   },
+   "others": [],
+   "output": "organon"
+  },
+  {
+   "project": {
+    "id": "abcdef1234567890",
+    "name": "organon"
+   },
+   "others": [
+    "Organon"
+   ],
+   "output": "organon-abcdef12"
+  },
+  {
+   "project": {
+    "id": "abcdef1234567890",
+    "name": ""
+   },
+   "others": [],
+   "output": "abcdef1234567890"
+  },
+  {
+   "project": {
+    "id": "abcdef1234567890",
+    "name": "..."
+   },
+   "others": [],
+   "output": "abcdef1234567890"
+  },
+  {
+   "project": {
+    "id": "id1",
+    "name": "a/b:c*d"
+   },
+   "others": [
+    "a-b-c-d"
+   ],
+   "output": "a-b-c-d-id1"
+  },
+  {
+   "project": {
+    "id": "id12345678",
+    "name": "con"
+   },
+   "others": [],
+   "output": "_con"
+  },
+  {
+   "project": {
+    "id": "id12345678",
+    "name": "  spaced   name  "
+   },
+   "others": [],
+   "output": "spaced name"
+  },
+  {
+   "project": {
+    "id": "id",
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "others": [],
+   "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "project": {
+    "id": "abc",
+    "name": "Café"
+   },
+   "others": [
+    "café"
+   ],
+   "output": "Café-abc"
+  },
+  {
+   "project": {
+    "id": "idX",
+    "name": "proj"
+   },
+   "others": [
+    "other",
+    "PROJ"
+   ],
+   "output": "proj-idX"
+  }
+ ],
+ "safeResolveWorktreePath": [
+  {
+   "folder": "organon",
+   "branch": "feature/x",
+   "base": null,
+   "output": "/Users/me/.organon/worktrees/organon/feature/x"
+  },
+  {
+   "folder": "organon",
+   "branch": "feature/x",
+   "base": "/Users/me/wt",
+   "output": "/Users/me/wt/organon/feature/x"
+  },
+  {
+   "folder": "organon",
+   "branch": "../escape",
+   "base": null,
+   "error": "Invalid branch name: path traversal detected (../escape)"
+  },
+  {
+   "folder": "organon",
+   "branch": "a/../../b",
+   "base": null,
+   "error": "Invalid branch name: path traversal detected (a/../../b)"
+  },
+  {
+   "folder": "organon",
+   "branch": "",
+   "base": null,
+   "output": "/Users/me/.organon/worktrees/organon"
+  },
+  {
+   "folder": "organon",
+   "branch": ".",
+   "base": null,
+   "output": "/Users/me/.organon/worktrees/organon"
+  },
+  {
+   "folder": "organon",
+   "branch": "/etc/passwd",
+   "base": null,
+   "error": "Invalid branch name: path traversal detected (/etc/passwd)"
+  },
+  {
+   "folder": "organon",
+   "branch": "a//b/./c/",
+   "base": "/base/",
+   "output": "/base/organon/a/b/c"
+  },
+  {
+   "folder": "organon",
+   "branch": "..",
+   "base": null,
+   "error": "Invalid branch name: path traversal detected (..)"
+  },
+  {
+   "folder": "..",
+   "branch": "x",
+   "base": "/base",
+   "error": "Invalid branch name: path traversal detected (x)"
+  },
+  {
+   "folder": "../..",
+   "branch": "x",
+   "base": "/base",
+   "error": "Invalid branch name: path traversal detected (x)"
+  },
+  {
+   "folder": "organon",
+   "branch": "a/..",
+   "base": null,
+   "output": "/Users/me/.organon/worktrees/organon"
+  },
+  {
+   "folder": "organon",
+   "branch": "...",
+   "base": null,
+   "output": "/Users/me/.organon/worktrees/organon/..."
+  }
+ ],
+ "resolveInitialCommand": [
+  {
+   "name": "nothing",
+   "files": {},
+   "worktree": true,
+   "output": null
+  },
+  {
+   "name": "toml install and setup",
+   "files": {
+    "repo/.organon/config.toml": "[install]\nrun = \"bun install\"\n[setup]\nrun = [\"cp .env.example .env\", \"bun run db:migrate\"]\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "bun install && cp .env.example .env && bun run db:migrate"
+   }
+  },
+  {
+   "name": "toml only setup",
+   "files": {
+    "repo/.organon/config.toml": "[setup]\nrun = \"make setup\"\n"
+   },
+   "worktree": false,
+   "output": {
+    "initialCommand": "make setup"
+   }
+  },
+  {
+   "name": "toml same cwd",
+   "files": {
+    "repo/.organon/config.toml": "[install]\nrun = \"a\"\ncwd = \"sub\"\n[setup]\nrun = \"b\"\ncwd = \"sub\"\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "a && b",
+    "cwd": "sub"
+   }
+  },
+  {
+   "name": "toml different cwds",
+   "files": {
+    "repo/.organon/config.toml": "[install]\nrun = \"a\"\ncwd = \"packages/x\"\n[setup]\nrun = [\"b\", \"c\"]\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "(cd '<root>/worktree/packages/x' && a) && (cd '<root>/worktree' && b) && (cd '<root>/worktree' && c)"
+   }
+  },
+  {
+   "name": "toml different cwds no worktree",
+   "files": {
+    "repo/.organon/config.toml": "[install]\nrun = \"a\"\ncwd = \"../up\"\n[setup]\nrun = \"b\"\ncwd = \"/abs/dir\"\n"
+   },
+   "worktree": false,
+   "output": {
+    "initialCommand": "(cd '<root>/up' && a) && (cd '/abs/dir' && b)"
+   }
+  },
+  {
+   "name": "toml worktree wins",
+   "files": {
+    "repo/.organon/config.toml": "[setup]\nrun = \"repo\"\n",
+    "worktree/.organon/config.toml": "[setup]\nrun = \"worktree\"\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "worktree"
+   }
+  },
+  {
+   "name": "toml local overlay",
+   "files": {
+    "repo/.organon/config.toml": "[setup]\nrun = \"base\"\n",
+    "repo/.organon/config.local.toml": "[setup]\nrun = \"local\"\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "local"
+   }
+  },
+  {
+   "name": "toml local section",
+   "files": {
+    "repo/.organon/config.toml": "[setup]\nrun = \"base\"\n[setup.local]\nrun = \"for local\"\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "for local"
+   }
+  },
+  {
+   "name": "toml archive only",
+   "files": {
+    "repo/.organon/config.toml": "[archive]\nrun = \"cleanup\"\n"
+   },
+   "worktree": true,
+   "output": null
+  },
+  {
+   "name": "toml blank commands",
+   "files": {
+    "repo/.organon/config.toml": "[setup]\nrun = [\"  \", \"\"]\n"
+   },
+   "worktree": true,
+   "output": null
+  },
+  {
+   "name": "toml quote in cwd",
+   "files": {
+    "repo/.organon/config.toml": "[install]\nrun = \"a\"\ncwd = \"it's\"\n[setup]\nrun = \"b\"\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "(cd '<root>/worktree/it'\\''s' && a) && (cd '<root>/worktree' && b)"
+   }
+  },
+  {
+   "name": "invalid toml syntax",
+   "files": {
+    "repo/.organon/config.toml": "[setup\nrun = 1\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "printf '%s\\n' 'Organon: <root>/repo/.organon/config.toml is invalid, so nothing was run:' '  line 1: Invalid TOML document: illegal character in key' >&2 && false"
+   }
+  },
+  {
+   "name": "invalid toml schema",
+   "files": {
+    "repo/.organon/config.toml": "[setup]\nrun = 5\nextra = true\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "printf '%s\\n' 'Organon: <root>/repo/.organon/config.toml is invalid, so nothing was run:' '  line 2: setup.run: Invalid input' '  line 3: setup.extra: unknown key extra' >&2 && false"
+   }
+  },
+  {
+   "name": "v1 json setup",
+   "files": {
+    "repo/.organon/config.json": "{\"setup\":[\"npm ci\",\"npm run build\"]}"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "npm ci && npm run build"
+   }
+  },
+  {
+   "name": "v1 json cwd",
+   "files": {
+    "repo/.organon/config.json": "{\"setup\":[\"npm ci\"],\"cwd\":\"web\"}"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "npm ci",
+    "cwd": "web"
+   }
+  },
+  {
+   "name": "v1 setup script in worktree",
+   "files": {
+    "worktree/.organon/setup.sh": "echo hi\n",
+    "repo/.organon/setup.sh": "echo repo\n"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "bash '<root>/worktree/.organon/setup.sh'"
+   }
+  },
+  {
+   "name": "v1 setup script in repo",
+   "files": {
+    "repo/.organon/setup.sh": "echo repo\n"
+   },
+   "worktree": false,
+   "output": {
+    "initialCommand": "bash '<root>/repo/.organon/setup.sh'"
+   }
+  },
+  {
+   "name": "v1 teardown only",
+   "files": {
+    "repo/.organon/config.json": "{\"teardown\":[\"rm -rf x\"]}"
+   },
+   "worktree": true,
+   "output": null
+  },
+  {
+   "name": "v1 worktree json overrides",
+   "files": {
+    "repo/.organon/config.json": "{\"setup\":[\"repo\"]}",
+    "worktree/.organon/config.json": "{\"setup\":[\"wt\"]}"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "wt"
+   }
+  },
+  {
+   "name": "v1 local overlay",
+   "files": {
+    "repo/.organon/config.json": "{\"setup\":[\"base\"]}",
+    "repo/.organon/config.local.json": "{\"setup\":{\"before\":[\"pre\"],\"after\":[\"post\"]}}"
+   },
+   "worktree": true,
+   "output": {
+    "initialCommand": "pre && base && post"
+   }
+  }
+ ],
+ "friendlyWords": {
+  "predicates": 1450,
+  "objects": 3064,
+  "predicatesSha256": "0d2374fd5fe25fd0e311770e9dc800adf014c5069f312f783ecdebbd0113fe18",
+  "objectsSha256": "acc43c64061d75fd14a93b456e4e2757d664066ed629c13c5eb24fa7a52f0efe",
+  "samples": [
+   "woolen-jasper",
+   "glamorous-distance",
+   "aspiring-penguin",
+   "animated-guardian",
+   "tidy-bottom"
+  ]
+ }
+}

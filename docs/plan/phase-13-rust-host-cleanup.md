@@ -342,7 +342,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             not exercised.
       - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents). Split 2026-12-22,
         each off behind `ORGANON_NEXT_WORKSPACE_CREATE=1`:
-        - [ ] 6-4e-4a: branch names, worktree paths and the setup command (no writes).
+        - [x] 6-4e-4a: branch names, worktree paths and the setup command (no writes), 2026-12-22
+          ([results](../app-rs/host-port-plan.md#6-4e-4a-results)).
         - [ ] 6-4e-4b: git and disk work on scratch repositories (D-59): prune, ref planning,
           base-ref fetch, worktree add with sparse checkout, rollback bound to our own path,
           `shareClaudeContext`.
