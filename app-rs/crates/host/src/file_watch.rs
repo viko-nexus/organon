@@ -793,6 +793,15 @@ struct Run {
     probe: Option<(String, Instant)>,
 }
 
+impl Drop for Run {
+    /// The last subscriber can leave while a probe waits: it must not stay in the folder.
+    fn drop(&mut self) {
+        if let Some((probe, _)) = self.probe.take() {
+            let _ = std::fs::remove_file(probe);
+        }
+    }
+}
+
 async fn next_raw(live: &mut Option<Live>) -> Option<Raw> {
     match live {
         Some(live) => live.raw.recv().await,

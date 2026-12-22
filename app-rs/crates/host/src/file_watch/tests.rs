@@ -376,3 +376,38 @@ async fn a_deleted_folder_is_watched_again_when_it_comes_back() {
             .all(|e| !e.file_name().to_string_lossy().starts_with(PROBE_PREFIX))
     );
 }
+
+#[tokio::test]
+async fn a_probe_is_removed_when_the_last_subscriber_leaves_while_it_waits() {
+    let (dir, root) = scratch();
+    let watches = Watches::new();
+    let mut subscription = watches.subscribe(&root).await.unwrap();
+    warm_up(&mut subscription, &root).await;
+    std::fs::remove_dir_all(dir.path()).unwrap();
+    until(&mut subscription, |e| {
+        e.kind == Kind::Delete && e.absolute_path == root
+    })
+    .await;
+    std::fs::create_dir(&root).unwrap();
+    let probe = || {
+        std::fs::read_dir(&root)
+            .unwrap()
+            .flatten()
+            .find(|e| e.file_name().to_string_lossy().starts_with(PROBE_PREFIX))
+            .map(|e| e.path())
+    };
+    let written = loop {
+        if let Some(path) = probe() {
+            break path;
+        }
+        tokio::time::sleep(Duration::from_millis(1)).await;
+    };
+    drop(subscription);
+    for _ in 0..200 {
+        if !written.exists() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    panic!("the probe stayed: {}", written.display());
+}
