@@ -370,6 +370,8 @@ pub fn is_mutation(path: &str) -> bool {
                 | "terminalAgents.restartAccountSessions"
                 | "terminalAgents.getOrCreate"
                 | "notifications.hook"
+                | "usage.setDefaultAccount"
+                | "usage.prepareAccount"
                 | "ports.kill"
                 | "agentProfiles.create"
                 | "sessions.resume"
@@ -1237,6 +1239,17 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(5_000),
             run: |ctx, call, _| Box::pin(usage::session_account(ctx, call)),
+        }),
+        // `usage.removeAccount` stays in the original: it checks and clears its quota cache.
+        "usage.setDefaultAccount" if with_db && ctx.next_usage => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(usage::set_default_account(ctx, call)),
+        }),
+        "usage.prepareAccount" if ctx.next_usage => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(usage::prepare_account(ctx, call)),
         }),
         "workspaceCleanup.inspect" if with_db && ctx.next_workspace_cleanup => Some(Procedure {
             protected: true,

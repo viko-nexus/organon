@@ -10255,3 +10255,185 @@ async fn usage_session_account_checks_the_login_when_switched_on() {
         &batch(&on, "usage.sessionAccount", input("c-work", json!("5"))).await
     ));
 }
+
+/// Every path under `root` with its content or link target, except the host database.
+fn usage_tree(root: &std::path::Path) -> std::collections::BTreeMap<String, String> {
+    let mut out = std::collections::BTreeMap::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            let name = path.strip_prefix(root).unwrap().display().to_string();
+            if name.starts_with("host.db") {
+                continue;
+            }
+            let meta = std::fs::symlink_metadata(&path).unwrap();
+            let value = if meta.file_type().is_symlink() {
+                format!("link {}", std::fs::read_link(&path).unwrap().display())
+            } else if meta.is_dir() {
+                stack.push(path.clone());
+                "dir".into()
+            } else {
+                format!(
+                    "file {}",
+                    std::fs::read_to_string(&path).unwrap_or_default()
+                )
+            };
+            out.insert(name, value);
+        }
+    }
+    out
+}
+
+#[tokio::test]
+async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_original() {
+    let dir = tempfile::tempdir().unwrap();
+    let (home, security) = usage_fixture(dir.path());
+    let work = format!("{home}/.claude-work");
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute(
+            "insert into host_settings (id, default_claude_config_dir, branch_prefix_mode)
+             values (1, ?1, 'custom')",
+            [&work],
+        )
+        .unwrap();
+    let state = format!("{home}/.organon/state");
+    std::fs::create_dir_all(&state).unwrap();
+    std::fs::write(format!("{state}/default-claude-config-dir"), &work).unwrap();
+
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let start = |switched: bool| {
+        let (db, home, security) = (db.display().to_string(), home.clone(), security.clone());
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db.clone()),
+            "HOME" => Some(home.clone()),
+            "USER" => Some("tester".into()),
+            "ORGANON_SECURITY_BIN" => Some(security.clone()),
+            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+    };
+    let call = |agent: &str, selection: Value| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
+    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
+    let refusal = |outcomes: &[Outcome]| match &outcomes[0] {
+        Outcome::Error(shape, _) => (
+            shape["data"]["code"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            shape["message"].as_str().unwrap_or_default().to_owned(),
+        ),
+        other => panic!("not an error: {other:?}"),
+    };
+    let row = || -> (Option<String>, Option<String>) {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .query_row(
+                "select default_claude_config_dir, branch_prefix_mode from host_settings",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap()
+    };
+    let before = usage_tree(dir.path());
+
+    let off = spawn(router(start(false))).await;
+    for path in [
+        "usage.setDefaultAccount",
+        "usage.prepareAccount",
+        "usage.removeAccount",
+    ] {
+        assert!(original(
+            &batch(&off, path, call("claude", Value::Null)).await,
+            path
+        ));
+    }
+
+    let on = spawn(router(start(true))).await;
+    // What only the original can do goes to it untouched: a profile as the default (its quota
+    // cache and provisioning), a removal (its quota cache), and preparing a discovered profile.
+    let to_original = [
+        ("usage.setDefaultAccount", "claude", json!(work)),
+        ("usage.removeAccount", "claude", json!(work)),
+        (
+            "usage.removeAccount",
+            "claude",
+            json!(format!("{home}/.claude")),
+        ),
+        (
+            "usage.removeAccount",
+            "codex",
+            json!(format!("{home}/.codex-two")),
+        ),
+        ("usage.prepareAccount", "claude", json!(work)),
+        (
+            "usage.prepareAccount",
+            "codex",
+            json!(format!("{home}/.codex-two")),
+        ),
+        (
+            "usage.prepareAccount",
+            "codex",
+            json!(format!("{home}/.codex")),
+        ),
+        // Input zod refuses.
+        ("usage.setDefaultAccount", "gemini", Value::Null),
+        ("usage.prepareAccount", "claude", json!(5)),
+    ];
+    for (path, agent, selection) in to_original {
+        let outcomes = batch(&on, path, call(agent, selection.clone())).await;
+        assert!(original(&outcomes, path), "{path} {agent} {selection}");
+    }
+    let missing = json!({ "0": { "json": { "agent": "claude" } } });
+    assert!(original(
+        &batch(&on, "usage.setDefaultAccount", missing).await,
+        "usage.setDefaultAccount"
+    ));
+    assert_eq!(usage_tree(dir.path()), before, "nothing was written");
+    assert_eq!(row(), (Some(work.clone()), Some("custom".into())));
+    assert!(!dir.path().join("security-calls").exists());
+
+    // Not a discovered profile: the original's refusal, with nothing written. The default
+    // `~/.claude` is never one.
+    for (agent, selection) in [
+        ("claude", format!("{home}/.claude")),
+        ("claude", format!("{home}/.claude-fork")),
+        ("codex", format!("{home}/.codex-empty")),
+        ("codex", "/elsewhere".to_owned()),
+    ] {
+        let outcomes = batch(&on, "usage.prepareAccount", call(agent, json!(selection))).await;
+        assert_eq!(
+            refusal(&outcomes),
+            (
+                "BAD_REQUEST".into(),
+                format!("No {agent} profile found at {selection}.")
+            )
+        );
+    }
+    assert_eq!(usage_tree(dir.path()), before);
+
+    // Back to the system login: the row and the pointer, nothing else.
+    for agent in ["claude", "codex"] {
+        let outcomes = batch(&on, "usage.setDefaultAccount", call(agent, Value::Null)).await;
+        assert_eq!(json_of(&outcomes[0]), json!({ "success": true }));
+    }
+    assert_eq!(row(), (None, Some("custom".into())));
+    let mut expected = before.clone();
+    expected.insert(
+        "home/.organon/state/default-claude-config-dir".into(),
+        "file ".into(),
+    );
+    expected.insert(
+        "home/.organon/state/default-codex-home".into(),
+        "file ".into(),
+    );
+    assert_eq!(usage_tree(dir.path()), expected);
+    assert!(!dir.path().join("security-calls").exists());
+}

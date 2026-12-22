@@ -439,9 +439,12 @@ fn codex_profile_kind(home: &str) -> Option<(&'static str, Option<String>)> {
         .then_some(("subscription", None))
 }
 
-/// `discoverCodexHomes` and the fingerprints `logins` adds: the default home first, listed
-/// even without a login, then every `~/.codex*` dot-dir with one.
-fn codex_logins(home: &str, env: &Env) -> Option<Vec<Value>> {
+/// A Codex home and its `(credentialKind, loginFingerprint)`.
+type CodexHome = (String, (&'static str, Option<String>));
+
+/// `discoverCodexHomes`: the default home first, listed even without a login, then every
+/// `~/.codex*` dot-dir with one.
+fn codex_homes(home: &str, env: &Env) -> Option<Vec<CodexHome>> {
     let default_home = ambient_codex_home(home, env)?;
     let mut homes = vec![(
         default_home.clone(),
@@ -455,8 +458,13 @@ fn codex_logins(home: &str, env: &Env) -> Option<Vec<Value>> {
             homes.push((candidate, kind));
         }
     }
+    Some(homes)
+}
+
+/// The Codex homes with the fingerprints `logins` adds: `auth.json`'s hash for a subscription.
+fn codex_logins(home: &str, env: &Env) -> Option<Vec<Value>> {
     Some(
-        homes
+        codex_homes(home, env)?
             .into_iter()
             .map(|(home, (kind, login_fingerprint))| {
                 let mut fingerprint = login_fingerprint;
@@ -711,6 +719,124 @@ fn base64url_lenient(text: &str) -> Vec<u8> {
         }
     }
     out
+}
+
+// ---------------------------------------------------------------------------------------------
+// The writes (6-3c)
+// ---------------------------------------------------------------------------------------------
+
+/// The pointer file the agent wrappers read at every launch, and its legacy `host_settings` column.
+fn pointer_and_column(agent: Option<&Value>) -> Option<(&'static str, &'static str)> {
+    match agent?.as_str()? {
+        "claude" => Some(("default-claude-config-dir", "default_claude_config_dir")),
+        "codex" => Some(("default-codex-home", "default_codex_home")),
+        _ => None,
+    }
+}
+
+/// `usage.setDefaultAccount` back to the system login (`selection: null`): the settings row,
+/// then the pointer. The write is idempotent, so a pointer that cannot be written goes to the
+/// original, which writes both again and answers its own error.
+///
+/// shortcut: a profile folder goes to the original, before anything is written: it checks the
+/// folder against its in-memory quota cache and provisions it (agent-setup); both stay there
+/// until the quota (6-3b) and the provisioning move here.
+pub(super) async fn set_default_account(ctx: Ctx, call: Call) -> Answer {
+    let Some(input) = input::object(&call) else {
+        return Answer::Original;
+    };
+    let Some((pointer, column)) = pointer_and_column(input.get("agent")) else {
+        return Answer::Original;
+    };
+    let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
+    let (Some(Value::Null), Some(app_home)) = (input.get("selection"), app_home) else {
+        return Answer::Original;
+    };
+    let sql = format!(
+        "insert into \"host_settings\" (\"id\", \"{column}\") values (1, null) \
+         on conflict (\"id\") do update set \"{column}\" = null"
+    );
+    if super::write_db(&ctx, move |tx| tx.execute(&sql, []))
+        .await
+        .is_none()
+    {
+        return Answer::Original;
+    }
+    let written = tokio::task::spawn_blocking(move || write_pointer(&app_home, pointer, "")).await;
+    match written {
+        Ok(Ok(())) => Answer::Value(Output::json(json!({ "success": true }))),
+        _ => Answer::Original,
+    }
+}
+
+const ELOOP: i32 = 62;
+
+/// `syncDefaultAccountPointer`: a temporary file renamed over the pointer, or over what a
+/// symlinked pointer points at, so the link survives.
+fn write_pointer(app_home: &str, name: &str, selection: &str) -> std::io::Result<()> {
+    let dir = join(&[app_home, "state"]);
+    std::fs::create_dir_all(&dir)?;
+    let path = join(&[&dir, name]);
+    let target = match std::fs::canonicalize(&path) {
+        Ok(real) => real.to_string_lossy().into_owned(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound || e.raw_os_error() == Some(ELOOP) => {
+            path
+        }
+        Err(e) => return Err(e),
+    };
+    let uuid = js::random_uuid().ok_or_else(|| std::io::Error::other("no random source"))?;
+    let temporary = format!("{target}.{}.{uuid}.tmp", std::process::id());
+    let written =
+        std::fs::write(&temporary, selection).and_then(|()| std::fs::rename(&temporary, &target));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&temporary);
+    }
+    written
+}
+
+/// `usage.prepareAccount`'s refusal of a folder that is not a discovered profile. A discovered
+/// one goes to the original, before anything is written, which shares the default account's
+/// session state into it and provisions it.
+///
+/// shortcut: `shareClaudeSessionState` and agent-setup's provisioning (ledger, managed hooks,
+/// the bundled plugin) stay in the original until they move here.
+pub(super) async fn prepare_account(ctx: Ctx, call: Call) -> Answer {
+    let Some(input) = input::object(&call) else {
+        return Answer::Original;
+    };
+    let (Some(agent), Some(Value::String(selection)), Some(home)) = (
+        input
+            .get("agent")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
+        input.get("selection").cloned(),
+        home(&ctx),
+    ) else {
+        return Answer::Original;
+    };
+    if agent != "claude" && agent != "codex" {
+        return Answer::Original;
+    }
+    let env = ctx.usage.clone();
+    let (claude, wanted) = (agent == "claude", selection.clone());
+    let discovered = tokio::task::spawn_blocking(move || {
+        Some(if claude {
+            claude_profiles(&home)
+                .iter()
+                .any(|p| p.config_dir == wanted)
+        } else {
+            codex_homes(&home, &env)?.iter().any(|(h, _)| *h == wanted)
+        })
+    })
+    .await;
+    match discovered {
+        Ok(Some(false)) => {
+            let message = format!("No {agent} profile found at {selection}.");
+            let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, &call.path);
+            Answer::Error(shape, meta)
+        }
+        _ => Answer::Original,
+    }
 }
 
 #[cfg(test)]
@@ -999,6 +1125,62 @@ mod tests {
                 .await
                 .as_deref(),
             Some("a b c\n")
+        );
+    }
+
+    #[test]
+    fn the_pointer_is_written_as_the_original_writes_it() {
+        // `syncDefaultAccountPointer(agent, null)` on the same cases, run by the original:
+        // fresh {"default-claude-config-dir":"file:\"\""}; a symlinked pointer stays a link and
+        // its target is emptied; a looping or dangling link is replaced by an empty file.
+        let dir = tempfile::tempdir().unwrap();
+        let app = dir.path().join("app");
+        let app_text = app.to_str().unwrap();
+        let state = app.join("state");
+        let show = || {
+            let mut names: Vec<_> = std::fs::read_dir(&state)
+                .unwrap()
+                .map(|e| e.unwrap().file_name().into_string().unwrap())
+                .collect();
+            names.sort();
+            names
+                .into_iter()
+                .map(|n| {
+                    let path = state.join(&n);
+                    let kind = match std::fs::read_link(&path) {
+                        Ok(link) => format!("link->{}", link.display()),
+                        Err(_) => format!("file:{:?}", std::fs::read_to_string(&path).unwrap()),
+                    };
+                    format!("{n}={kind}")
+                })
+                .collect::<Vec<_>>()
+        };
+        write_pointer(app_text, "default-claude-config-dir", "").unwrap();
+        assert_eq!(show(), ["default-claude-config-dir=file:\"\""]);
+
+        let dotfile = app.join("dotfile");
+        std::fs::write(&dotfile, "/x").unwrap();
+        std::fs::remove_file(state.join("default-claude-config-dir")).unwrap();
+        std::os::unix::fs::symlink(&dotfile, state.join("default-claude-config-dir")).unwrap();
+        write_pointer(app_text, "default-claude-config-dir", "").unwrap();
+        let linked = format!("default-claude-config-dir=link->{}", dotfile.display());
+        assert_eq!(show(), std::slice::from_ref(&linked));
+        assert_eq!(std::fs::read_to_string(&dotfile).unwrap(), "");
+
+        let codex = state.join("default-codex-home");
+        std::os::unix::fs::symlink(&codex, &codex).unwrap();
+        write_pointer(app_text, "default-codex-home", "").unwrap();
+        assert_eq!(
+            show(),
+            [linked.clone(), "default-codex-home=file:\"\"".into()]
+        );
+        std::fs::remove_file(&codex).unwrap();
+        std::os::unix::fs::symlink(app.join("gone"), &codex).unwrap();
+        write_pointer(app_text, "default-codex-home", "").unwrap();
+        assert_eq!(show(), [linked, "default-codex-home=file:\"\"".into()]);
+        assert!(
+            !app.join("gone").exists(),
+            "a dangling link is not followed"
         );
     }
 }
