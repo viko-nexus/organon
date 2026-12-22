@@ -10050,6 +10050,8 @@ esac
 }
 
 #[tokio::test]
+// The expected answer has Keychain fingerprints; off macOS both hosts skip the Keychain.
+#[cfg_attr(not(target_os = "macos"), ignore = "Keychain reads are macOS-only")]
 async fn usage_logins_reads_the_logins_as_the_original_when_switched_on() {
     let dir = tempfile::tempdir().unwrap();
     let (home, security) = usage_fixture(dir.path());
