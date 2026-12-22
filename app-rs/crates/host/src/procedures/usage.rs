@@ -36,7 +36,8 @@ pub(crate) struct Env {
     organon_codex_home: Option<String>,
     ambient_codex_home: Option<String>,
     /// `/usr/bin/security`, which the original runs as `security`. `ORGANON_SECURITY_BIN` is for
-    /// tests only: it points at a fake, so no test reaches the real Keychain.
+    /// tests only, and read only in debug builds: it points at a fake, so no test reaches the
+    /// real Keychain, and a release build never runs anything else.
     security: String,
 }
 
@@ -53,18 +54,26 @@ impl Env {
             organon_codex_home: trimmed("ORGANON_DEFAULT_CODEX_HOME"),
             ambient_codex_home: trimmed("ORGANON_AMBIENT_CODEX_HOME"),
             security: get("ORGANON_SECURITY_BIN")
-                .filter(|v| !v.is_empty())
+                .filter(|v| cfg!(debug_assertions) && !v.is_empty())
                 .unwrap_or_else(|| "/usr/bin/security".into()),
         }
     }
 }
 
 /// `os.homedir()` as these reads use it: `HOME`, when it is an absolute path in the form
-/// `path.join` keeps, so `join(home, name)` is `home + "/" + name` as the original slices it.
+/// `path.join` keeps and has no trailing slash, so `join(home, name)` is `home + "/" + name` as
+/// the original slices it. With a trailing slash the original's slice drops a character.
 fn home(ctx: &Ctx) -> Option<String> {
     ctx.home
         .clone()
-        .filter(|h| h != "/" && node_path::is_absolute(h) && node_path::normalize(h) == *h)
+        .filter(|h| !h.ends_with('/') && node_path::is_absolute(h) && node_path::normalize(h) == *h)
+}
+
+/// A folder's name under `home`: `path.slice(home.length + 1)`.
+fn name_under<'a>(path: &'a str, home: &str) -> &'a str {
+    path.strip_prefix(home)
+        .and_then(|rest| rest.strip_prefix('/'))
+        .unwrap_or_default()
 }
 
 fn join(parts: &[&str]) -> String {
@@ -104,6 +113,9 @@ fn now_ms() -> f64 {
 /// `realpath(path).catch(() => resolve(path))`; `None` for a relative path, which Node resolves
 /// against its own working directory.
 fn canonical(path: &str) -> Option<String> {
+    if !node_path::is_absolute(path) {
+        return None;
+    }
     std::fs::canonicalize(path)
         .ok()
         .and_then(|p| p.to_str().map(str::to_owned))
@@ -244,10 +256,26 @@ fn keychain_services(config_dir: &str, home: &str) -> Vec<String> {
         .collect()
 }
 
+/// A pipe read up to `execFile`'s `maxBuffer`; `Err` once it holds more.
+async fn capped(mut pipe: impl tokio::io::AsyncRead + Unpin) -> Result<Vec<u8>, ()> {
+    use tokio::io::AsyncReadExt;
+    let mut buf = Vec::new();
+    (&mut pipe)
+        .take(MAX_BUFFER as u64 + 1)
+        .read_to_end(&mut buf)
+        .await
+        .map_err(|_| ())?;
+    if buf.len() > MAX_BUFFER {
+        Err(())
+    } else {
+        Ok(buf)
+    }
+}
+
 /// One `security` run, as `execFile` with a five-second limit: its stdout, or `None` for a
-/// failure, a time-out or too much output.
+/// failure, a time-out or too much output. Either way out, the child is killed when dropped.
 async fn security(bin: &str, args: &[&str]) -> Option<String> {
-    let child = tokio::process::Command::new(bin)
+    let mut child = tokio::process::Command::new(bin)
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -255,12 +283,15 @@ async fn security(bin: &str, args: &[&str]) -> Option<String> {
         .kill_on_drop(true)
         .spawn()
         .ok()?;
-    let out = tokio::time::timeout(SECURITY_TIMEOUT, child.wait_with_output())
-        .await
-        .ok()?
-        .ok()?;
-    (out.status.success() && out.stdout.len() <= MAX_BUFFER && out.stderr.len() <= MAX_BUFFER)
-        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+    let (stdout, stderr) = (child.stdout.take()?, child.stderr.take()?);
+    let run = async {
+        let (out, _) = tokio::try_join!(capped(stdout), capped(stderr)).ok()?;
+        let status = child.wait().await.ok()?;
+        status
+            .success()
+            .then(|| String::from_utf8_lossy(&out).into_owned())
+    };
+    tokio::time::timeout(SECURITY_TIMEOUT, run).await.ok()?
 }
 
 /// `readKeychainSecrets`: every distinct secret under `service`, the CLI's own account first,
@@ -339,7 +370,7 @@ fn claude_profiles(home: &str) -> Vec<ClaudeProfile> {
     let excluded = [join(&[home, ".claude"]), join(&[home, ".config", "claude"])];
     let mut candidates: Vec<String> = subdirectories(home)
         .into_iter()
-        .filter(|path| path[home.len() + 1..].starts_with('.'))
+        .filter(|path| name_under(path, home).starts_with('.'))
         .chain(subdirectories(&join(&[home, ".config"])))
         .collect();
     // `Array.prototype.sort`: UTF-16 code unit order.
@@ -417,7 +448,7 @@ fn codex_logins(home: &str, env: &Env) -> Option<Vec<Value>> {
         codex_profile_kind(&default_home).unwrap_or(("subscription", None)),
     )];
     for candidate in subdirectories(home) {
-        if !candidate[home.len() + 1..].starts_with(".codex") || candidate == default_home {
+        if !name_under(&candidate, home).starts_with(".codex") || candidate == default_home {
             continue;
         }
         if let Some(kind) = codex_profile_kind(&candidate) {
@@ -898,5 +929,76 @@ mod tests {
             "Organon's own injection is not the user's"
         );
         assert_eq!(home(env(Some("own"), None, None)), None);
+        // A relative path is never resolved against this host's own folder.
+        assert_eq!(home(env(Some("src"), Some("/own"), None)), None);
+        assert_eq!(home(env(Some("/own"), Some("src"), None)), None);
+    }
+
+    #[test]
+    fn a_home_with_a_trailing_slash_is_the_originals_and_names_can_be_any_text() {
+        let ctx = |home: &str| {
+            let home = home.to_owned();
+            Ctx::from_env(move |key| (key == "HOME").then(|| home.clone()))
+        };
+        assert_eq!(super::home(&ctx("/x/")), None);
+        assert_eq!(super::home(&ctx("/")), None);
+        assert_eq!(super::home(&ctx("x")), None);
+        assert_eq!(super::home(&ctx("/x/./y")), None);
+        assert_eq!(super::home(&ctx("/x")).as_deref(), Some("/x"));
+
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("hömé");
+        let profile = home.join(".claude-ö");
+        write(
+            &profile.join(".claude.json"),
+            r#"{"oauthAccount":{"emailAddress":"ö@example.com"}}"#,
+        );
+        write(
+            &home.join("é/.claude.json"),
+            r#"{"oauthAccount":{"emailAddress":"x"}}"#,
+        );
+        let home = home.to_str().unwrap();
+        let found: Vec<String> = claude_profiles(home)
+            .into_iter()
+            .map(|p| p.config_dir)
+            .collect();
+        assert_eq!(found, [profile.to_str().unwrap()], "not a dot-dir: é");
+        assert_eq!(name_under(&format!("{home}/.ö"), home), ".ö");
+        assert_eq!(name_under("/elsewhere/.x", home), "");
+    }
+
+    #[tokio::test]
+    async fn security_output_past_max_buffer_is_a_failure() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let fake = |name: &str, script: &str| {
+            let path = dir.path().join(name);
+            std::fs::write(&path, format!("#!/bin/sh\n{script}\n")).unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+            path.to_str().unwrap().to_owned()
+        };
+        // Exactly 1 MiB is still an answer; one byte more, on either pipe, is not.
+        let fits = fake("fits", "head -c 1048576 /dev/zero | tr '\\0' a");
+        assert_eq!(
+            security(&fits, &[]).await.map(|s| s.len()),
+            Some(MAX_BUFFER)
+        );
+        let endless = fake("endless", "yes");
+        let started = std::time::Instant::now();
+        assert_eq!(security(&endless, &[]).await, None);
+        assert!(
+            started.elapsed() < SECURITY_TIMEOUT,
+            "cut off, not timed out"
+        );
+        let noisy = fake("noisy", "echo ok; yes >&2");
+        assert_eq!(security(&noisy, &[]).await, None);
+        let failed = fake("failed", "echo secret; exit 44");
+        assert_eq!(security(&failed, &[]).await, None);
+        assert_eq!(
+            security(&fake("ok", "echo \"$@\""), &["a", "b c"])
+                .await
+                .as_deref(),
+            Some("a b c\n")
+        );
     }
 }

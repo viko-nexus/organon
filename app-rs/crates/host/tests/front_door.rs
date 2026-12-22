@@ -10107,6 +10107,21 @@ async fn usage_logins_reads_the_logins_as_the_original_when_switched_on() {
     let no_user = spawn(router(door(ctx))).await;
     let outcomes = batch(&no_user, "usage.logins", json!({})).await;
     assert_eq!(json_of(&outcomes[0])["path"], "usage.logins");
+
+    // A relative CODEX_HOME resolves against the original's own folder: its call too.
+    let (home3, security3) = (home.clone(), security.clone());
+    let ctx = Ctx::from_env(move |key| match key {
+        "HOME" => Some(home3.clone()),
+        "USER" => Some("tester".into()),
+        "CODEX_HOME" => Some("relative/codex".into()),
+        "ORGANON_SECURITY_BIN" => Some(security3.clone()),
+        "ORGANON_NEXT_USAGE" => Some("1".into()),
+        _ => None,
+    });
+    ctx.set_original_version("9.9.9".into());
+    let relative = spawn(router(door(ctx))).await;
+    let outcomes = batch(&relative, "usage.logins", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "usage.logins");
 }
 
 #[tokio::test]
