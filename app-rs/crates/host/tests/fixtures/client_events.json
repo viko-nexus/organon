@@ -1,0 +1,68 @@
+{
+  "comment": "One bridge message of every kind whose event the original sends every client, and the events in order. Read by tests/event_bus.rs and by host-service's front-door-bridge.test.ts. An occurredAt of null is stamped on receipt. The added port's label comes from a ports.json with 3000 = web.",
+  "messages": [
+    { "kind": "gitChanged", "workspaceId": "w1", "paths": ["a.ts"] },
+    { "kind": "gitChanged", "workspaceId": "w2" },
+    {
+      "kind": "agentLifecycle",
+      "event": {
+        "occurredAt": 9, "terminalId": "t1", "eventType": "Stop", "workspaceId": "w1",
+        "agent": { "sessionId": "s1", "agentId": "claude", "extra": 1 }, "extra": 1
+      }
+    },
+    { "kind": "agentBindingsChanged", "workspaceId": "w1", "occurredAt": 9 },
+    {
+      "kind": "terminalLifecycle",
+      "event": {
+        "occurredAt": 9, "signal": 0, "exitCode": 0, "eventType": "exit",
+        "terminalId": "t1", "workspaceId": "w1"
+      }
+    },
+    {
+      "kind": "portChanged", "eventType": "add",
+      "port": {
+        "address": "127.0.0.1", "port": 3000, "pid": 7, "processName": "node",
+        "terminalId": "t1", "workspaceId": "w-ports", "detectedAt": 5, "extra": 1
+      }
+    },
+    {
+      "kind": "portChanged", "eventType": "remove",
+      "port": {
+        "address": "127.0.0.1", "port": 3000, "pid": 7, "processName": "node",
+        "terminalId": "t1", "workspaceId": "w-ports", "detectedAt": 5, "extra": 1
+      }
+    },
+    { "kind": "chat", "event": { "workspaceId": "w1", "listingChanged": true, "terminal": null } },
+    { "kind": "chat", "event": { "workspaceId": "w1", "listingChanged": false, "terminal": null } }
+  ],
+  "events": [
+    { "type": "git:changed", "workspaceId": "w1", "paths": ["a.ts"] },
+    { "type": "git:changed", "workspaceId": "w2" },
+    {
+      "type": "agent:lifecycle", "workspaceId": "w1", "eventType": "Stop", "terminalId": "t1",
+      "agent": { "agentId": "claude", "sessionId": "s1" }, "occurredAt": 9
+    },
+    { "type": "agent:bindings-changed", "workspaceId": "w1", "occurredAt": 9 },
+    {
+      "type": "terminal:lifecycle", "workspaceId": "w1", "terminalId": "t1",
+      "eventType": "exit", "exitCode": 0, "signal": 0, "occurredAt": 9
+    },
+    {
+      "type": "port:changed", "workspaceId": "w-ports", "eventType": "add",
+      "port": {
+        "port": 3000, "pid": 7, "processName": "node", "terminalId": "t1",
+        "workspaceId": "w-ports", "detectedAt": 5, "address": "127.0.0.1"
+      },
+      "label": "web", "occurredAt": null
+    },
+    {
+      "type": "port:changed", "workspaceId": "w-ports", "eventType": "remove",
+      "port": {
+        "port": 3000, "pid": 7, "processName": "node", "terminalId": "t1",
+        "workspaceId": "w-ports", "detectedAt": 5, "address": "127.0.0.1"
+      },
+      "label": null, "occurredAt": null
+    },
+    { "type": "chat:sessions-changed", "workspaceId": "w1", "occurredAt": null }
+  ]
+}

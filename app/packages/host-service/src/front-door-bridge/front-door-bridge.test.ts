@@ -1,6 +1,14 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
-import { resolve } from "node:path";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
@@ -41,6 +49,7 @@ import {
 import {
 	applyBridgeMessages,
 	type BridgeMessage,
+	bodySchema,
 	registerFrontDoorBridge,
 } from "./front-door-bridge";
 
@@ -424,7 +433,7 @@ describe("applyBridgeMessages", () => {
 							terminalId: "t1",
 							eventType: "exit",
 							exitCode: 0,
-							signal: null,
+							signal: 0,
 							occurredAt: 5,
 						},
 					},
@@ -459,6 +468,83 @@ describe("applyBridgeMessages", () => {
 			"chat:sessions-changed",
 		]);
 		expect(notSent.heard).toEqual(sent.heard);
+	});
+
+	it("takes every message the Rust host tells clients of and broadcasts what it does", async () => {
+		const fixture = JSON.parse(
+			readFileSync(
+				resolve(
+					import.meta.dir,
+					"../../../../../app-rs/crates/host/tests/fixtures/client_events.json",
+				),
+				"utf8",
+			),
+		) as { messages: unknown[]; events: Record<string, unknown>[] };
+		// What the Rust host already sent clients must be a batch this process takes.
+		const parsed = bodySchema.safeParse({ messages: fixture.messages });
+		expect(parsed.error).toBeUndefined();
+		const db = createTestDb();
+		seed(db);
+		const worktree = mkdtempSync(join(tmpdir(), "bridge-ports-"));
+		mkdirSync(join(worktree, ".organon"));
+		writeFileSync(
+			join(worktree, ".organon", "ports.json"),
+			JSON.stringify({ ports: [{ port: 3000, label: "web" }] }),
+		);
+		const relayed: string[] = [];
+		const gitListeners: ((event: { workspaceId: string }) => void)[] = [];
+		const gitWatcher = {
+			onChanged: (listener: (event: { workspaceId: string }) => void) => {
+				gitListeners.push(listener);
+				return () => {};
+			},
+			report: (event: { workspaceId: string }) => {
+				for (const listener of gitListeners) listener(event);
+			},
+		};
+		const stamped = new Set(
+			fixture.events
+				.map((event, index) => (event.occurredAt === null ? index : -1))
+				.filter((index) => index >= 0),
+		);
+		const eventBus = new EventBus({
+			db,
+			filesystem: {
+				resolveWorkspaceRoot: () => worktree,
+			} as unknown as WorkspaceFilesystemManager,
+			gitWatcher: gitWatcher as unknown as GitWatcher,
+			relay: (message) => {
+				// The activity touch is this process's own event, not one the Rust host sends.
+				if (message.type === "workspace:changed") return;
+				const at = relayed.length;
+				relayed.push(
+					JSON.stringify(
+						stamped.has(at) ? { ...message, occurredAt: null } : message,
+					),
+				);
+			},
+		});
+		eventBus.start();
+		try {
+			await applyBridgeMessages(
+				{
+					db,
+					eventBus,
+					gitWatcher,
+					chats: {
+						ctx: { db, eventBus } as unknown as HostServiceContext,
+						nodeChats: {} as never,
+					},
+				},
+				parsed.data?.messages ?? [],
+			);
+		} finally {
+			eventBus.close();
+			rmSync(worktree, { recursive: true, force: true });
+		}
+		expect(relayed).toEqual(
+			fixture.events.map((event) => JSON.stringify(event)),
+		);
 	});
 
 	it("cancels the naming job and waits for the rename it is committing", async () => {

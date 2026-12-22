@@ -272,7 +272,7 @@ fn every_kind() -> Vec<organon_next_host::bridge::Message> {
     use organon_next_host::bridge::Message as M;
     let port = json!({
         "address": "127.0.0.1", "port": 3000, "pid": 7, "processName": "node",
-        "terminalId": "t1", "workspaceId": "w1", "detectedAt": 5, "extra": 1,
+        "terminalId": "t1", "workspaceId": "w-ports", "detectedAt": 5, "extra": 1,
     });
     vec![
         M::GitChanged {
@@ -295,7 +295,7 @@ fn every_kind() -> Vec<organon_next_host::bridge::Message> {
         },
         M::TerminalLifecycle {
             event: json!({
-                "occurredAt": 9, "signal": null, "exitCode": 0, "eventType": "exit",
+                "occurredAt": 9, "signal": 0, "exitCode": 0, "eventType": "exit",
                 "terminalId": "t1", "workspaceId": "w1",
             }),
         },
@@ -310,10 +310,10 @@ fn every_kind() -> Vec<organon_next_host::bridge::Message> {
             label: Some("web".into()),
         },
         M::Chat {
-            event: json!({ "workspaceId": "w1", "listingChanged": true }),
+            event: json!({ "workspaceId": "w1", "listingChanged": true, "terminal": null }),
         },
         M::Chat {
-            event: json!({ "workspaceId": "w1", "listingChanged": false }),
+            event: json!({ "workspaceId": "w1", "listingChanged": false, "terminal": null }),
         },
     ]
 }
@@ -342,32 +342,7 @@ async fn rust_origin_events_reach_clients_once_with_the_flag() {
         .as_millis() as i64;
     bridge.publish(&every_kind()).await.expect("sent");
 
-    let port = json!({
-        "port": 3000, "pid": 7, "processName": "node", "terminalId": "t1", "workspaceId": "w1",
-        "detectedAt": 5, "address": "127.0.0.1",
-    });
-    let expected = [
-        json!({ "type": "git:changed", "workspaceId": "w1", "paths": ["a.ts"] }),
-        json!({ "type": "git:changed", "workspaceId": "w2" }),
-        json!({
-            "type": "agent:lifecycle", "workspaceId": "w1", "eventType": "Stop", "terminalId": "t1",
-            "agent": { "agentId": "claude", "sessionId": "s1" }, "occurredAt": 9,
-        }),
-        json!({ "type": "agent:bindings-changed", "workspaceId": "w1", "occurredAt": 9 }),
-        json!({
-            "type": "terminal:lifecycle", "workspaceId": "w1", "terminalId": "t1",
-            "eventType": "exit", "exitCode": 0, "signal": null, "occurredAt": 9,
-        }),
-        json!({
-            "type": "port:changed", "workspaceId": "w1", "eventType": "add", "port": port,
-            "label": "web", "occurredAt": null,
-        }),
-        json!({
-            "type": "port:changed", "workspaceId": "w1", "eventType": "remove", "port": port,
-            "label": null, "occurredAt": null,
-        }),
-        json!({ "type": "chat:sessions-changed", "workspaceId": "w1", "occurredAt": null }),
-    ];
+    let expected = fixture()["events"].as_array().unwrap().clone();
     for want in expected {
         let mut got = next(&mut client).await;
         if want.get("occurredAt") == Some(&Value::Null) {
@@ -381,7 +356,12 @@ async fn rust_origin_events_reach_clients_once_with_the_flag() {
     let bodies = bodies.lock().unwrap();
     assert_eq!(bodies.len(), 1);
     assert_eq!(bodies[0]["published"], true);
-    assert_eq!(bodies[0]["messages"].as_array().unwrap().len(), 9);
+    assert_eq!(bodies[0]["messages"], fixture()["messages"]);
+}
+
+/// The messages and the events host-service's bridge test checks too.
+fn fixture() -> Value {
+    serde_json::from_str(include_str!("fixtures/client_events.json")).expect("fixture")
 }
 
 #[tokio::test]

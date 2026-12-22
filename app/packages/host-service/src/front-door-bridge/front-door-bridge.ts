@@ -221,7 +221,7 @@ const messageSchema = z.discriminatedUnion("kind", [
 	}),
 ]);
 
-const bodySchema = z.object({
+export const bodySchema = z.object({
 	messages: z.array(messageSchema).max(100),
 	// The Rust host already sent the clients these messages' events (6-4e-5b).
 	published: z.boolean().optional(),
