@@ -104,6 +104,23 @@ fn read_json(path: &str) -> Option<Value> {
     serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()
 }
 
+/// A file that is there but that serde_json refuses, where `JSON.parse` may not (a lone
+/// surrogate escape, nesting past 128): what the original makes of it is unknown here, so the
+/// original answers the call.
+#[derive(Debug)]
+struct Unparsed;
+
+/// `read_json` for a Claude profile's file: `Ok(None)` when it cannot be read, as the original
+/// skips it, and [`Unparsed`] when it reads but does not parse.
+fn read_profile_json(path: &str) -> Result<Option<Value>, Unparsed> {
+    let Ok(bytes) = std::fs::read(path) else {
+        return Ok(None);
+    };
+    serde_json::from_str(&String::from_utf8_lossy(&bytes))
+        .map(Some)
+        .map_err(|_| Unparsed)
+}
+
 fn now_ms() -> f64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -170,7 +187,10 @@ struct Credential {
 
 /// `parseCredential`.
 fn parse_credential(raw: &str) -> Option<Credential> {
-    let parsed: Value = serde_json::from_str(raw).ok()?;
+    credential_in(&serde_json::from_str(raw).ok()?)
+}
+
+fn credential_in(parsed: &Value) -> Option<Credential> {
     let oauth = parsed.get("claudeAiOauth")?;
     let token = oauth.get("accessToken");
     if !truthy(token) {
@@ -185,9 +205,8 @@ fn parse_credential(raw: &str) -> Option<Credential> {
     })
 }
 
-fn credential_file(path: &str) -> Option<Credential> {
-    let bytes = std::fs::read(path).ok()?;
-    parse_credential(&String::from_utf8_lossy(&bytes))
+fn credential_file(path: &str) -> Result<Option<Credential>, Unparsed> {
+    Ok(read_profile_json(path)?.as_ref().and_then(credential_in))
 }
 
 /// `classifyLapsedToken` as `LAPSED_RANK`: live 2, stale 1, expired 0.
@@ -343,17 +362,24 @@ async fn keychain_credentials(env: &Env, services: &[String]) -> Option<Vec<Opti
 }
 
 /// `readClaudeIdentity`: the email of a folder whose `.claude.json` names an OAuth account.
-fn claude_identity(config_dir: &str) -> Option<Value> {
+fn claude_identity(config_dir: &str) -> Result<Option<Value>, Unparsed> {
     let path = join(&[config_dir, ".claude.json"]);
-    let meta = std::fs::metadata(&path).ok()?;
+    let Ok(meta) = std::fs::metadata(&path) else {
+        return Ok(None);
+    };
     if !meta.is_file() || meta.len() > MAX_STATE_FILE_BYTES {
-        return None;
+        return Ok(None);
     }
-    let account = read_json(&path)?.get("oauthAccount")?.clone();
+    let Some(account) = read_profile_json(&path)?.and_then(|v| v.get("oauthAccount").cloned())
+    else {
+        return Ok(None);
+    };
     if !truthy(account.get("accountUuid")) && !truthy(account.get("emailAddress")) {
-        return None;
+        return Ok(None);
     }
-    Some(account.get("emailAddress").cloned().unwrap_or(Value::Null))
+    Ok(Some(
+        account.get("emailAddress").cloned().unwrap_or(Value::Null),
+    ))
 }
 
 /// A Claude profile `discoverClaudeProfiles` finds, with its credential file read.
@@ -365,8 +391,9 @@ struct ClaudeProfile {
 }
 
 /// `discoverClaudeProfiles`: dot-dirs at home and dirs under `~/.config`, without the defaults.
+/// `credentials` reads each subscription profile's credential file too.
 /// shortcut: the original stops after a 1.5 s scan budget; this reads every candidate.
-fn claude_profiles(home: &str) -> Vec<ClaudeProfile> {
+fn claude_profiles(home: &str, credentials: bool) -> Result<Vec<ClaudeProfile>, Unparsed> {
     let excluded = [join(&[home, ".claude"]), join(&[home, ".config", "claude"])];
     let mut candidates: Vec<String> = subdirectories(home)
         .into_iter()
@@ -378,33 +405,35 @@ fn claude_profiles(home: &str) -> Vec<ClaudeProfile> {
     candidates
         .into_iter()
         .filter(|c| !excluded.contains(c))
-        .filter_map(|config_dir| {
-            let identity = claude_identity(&config_dir);
+        .map(|config_dir| {
+            let identity = claude_identity(&config_dir)?;
             let api_fingerprint = api_billing_fingerprint(&config_dir, "claude");
             if identity.is_none() && api_fingerprint.is_none() {
-                return None;
+                return Ok(None);
             }
             // An API profile's credentials are never opened.
-            let file = api_fingerprint
-                .is_none()
-                .then(|| credential_file(&join(&[&config_dir, ".credentials.json"])))
-                .flatten();
-            Some(ClaudeProfile {
+            let file = if credentials && api_fingerprint.is_none() {
+                credential_file(&join(&[&config_dir, ".credentials.json"]))?
+            } else {
+                None
+            };
+            Ok(Some(ClaudeProfile {
                 email: identity.unwrap_or(Value::Null),
                 config_dir,
                 api_fingerprint,
                 file,
-            })
+            }))
         })
+        .filter_map(Result::transpose)
         .collect()
 }
 
 /// `readDefaultLoginEmail`.
-fn default_login_email(home: &str) -> Value {
-    read_json(&join(&[home, ".claude.json"]))
+fn default_login_email(home: &str) -> Result<Value, Unparsed> {
+    Ok(read_profile_json(&join(&[home, ".claude.json"]))?
         .filter(|v| !v.is_null())
         .and_then(|v| v.get("oauthAccount")?.get("emailAddress").cloned())
-        .unwrap_or(Value::Null)
+        .unwrap_or(Value::Null))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -439,9 +468,12 @@ fn codex_profile_kind(home: &str) -> Option<(&'static str, Option<String>)> {
         .then_some(("subscription", None))
 }
 
-/// `discoverCodexHomes` and the fingerprints `logins` adds: the default home first, listed
-/// even without a login, then every `~/.codex*` dot-dir with one.
-fn codex_logins(home: &str, env: &Env) -> Option<Vec<Value>> {
+/// A Codex home and its `(credentialKind, loginFingerprint)`.
+type CodexHome = (String, (&'static str, Option<String>));
+
+/// `discoverCodexHomes`: the default home first, listed even without a login, then every
+/// `~/.codex*` dot-dir with one.
+fn codex_homes(home: &str, env: &Env) -> Option<Vec<CodexHome>> {
     let default_home = ambient_codex_home(home, env)?;
     let mut homes = vec![(
         default_home.clone(),
@@ -455,8 +487,13 @@ fn codex_logins(home: &str, env: &Env) -> Option<Vec<Value>> {
             homes.push((candidate, kind));
         }
     }
+    Some(homes)
+}
+
+/// The Codex homes with the fingerprints `logins` adds: `auth.json`'s hash for a subscription.
+fn codex_logins(home: &str, env: &Env) -> Option<Vec<Value>> {
     Some(
-        homes
+        codex_homes(home, env)?
             .into_iter()
             .map(|(home, (kind, login_fingerprint))| {
                 let mut fingerprint = login_fingerprint;
@@ -489,13 +526,13 @@ pub(super) async fn logins(ctx: Ctx, _call: Call) -> Answer {
                 join(&[&home, ".claude", ".credentials.json"]),
                 join(&[&home, ".config", "claude", "credentials.json"]),
             ]
-            .map(|path| credential_file(&path));
+            .map(|path| credential_file(&path).ok());
             let codex = codex_logins(&home, &env)?;
             Some((
-                claude_profiles(&home),
+                claude_profiles(&home, true).ok()?,
                 codex,
-                default_login_email(&home),
-                files,
+                default_login_email(&home).ok()?,
+                files.into_iter().collect::<Option<Vec<_>>>()?,
             ))
         })
         .await
@@ -645,6 +682,13 @@ fn account_identity(agent: &str, directory: &str, home: &str) -> Option<Option<S
     } else {
         join(&[directory, ".claude.json"])
     };
+    // A Claude state file serde_json refuses but `JSON.parse` may take: the original answers.
+    if claude
+        && std::fs::metadata(&file).is_ok_and(|m| m.len() <= MAX_STATE_FILE_BYTES)
+        && read_profile_json(&file).is_err()
+    {
+        return None;
+    }
     let read = || -> Option<String> {
         if std::fs::metadata(&file).ok()?.len() > MAX_STATE_FILE_BYTES {
             return None;
@@ -711,6 +755,125 @@ fn base64url_lenient(text: &str) -> Vec<u8> {
         }
     }
     out
+}
+
+// ---------------------------------------------------------------------------------------------
+// The writes (6-3c)
+// ---------------------------------------------------------------------------------------------
+
+/// The pointer file the agent wrappers read at every launch, and its legacy `host_settings` column.
+fn pointer_and_column(agent: Option<&Value>) -> Option<(&'static str, &'static str)> {
+    match agent?.as_str()? {
+        "claude" => Some(("default-claude-config-dir", "default_claude_config_dir")),
+        "codex" => Some(("default-codex-home", "default_codex_home")),
+        _ => None,
+    }
+}
+
+/// `usage.setDefaultAccount` back to the system login (`selection: null`): the settings row,
+/// then the pointer. The write is idempotent, so a pointer that cannot be written goes to the
+/// original, which writes both again and answers its own error.
+///
+/// shortcut: a profile folder goes to the original, before anything is written: it checks the
+/// folder against its in-memory quota cache and provisions it (agent-setup); both stay there
+/// until the quota (6-3b) and the provisioning move here.
+pub(super) async fn set_default_account(ctx: Ctx, call: Call) -> Answer {
+    let Some(input) = input::object(&call) else {
+        return Answer::Original;
+    };
+    let Some((pointer, column)) = pointer_and_column(input.get("agent")) else {
+        return Answer::Original;
+    };
+    let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
+    let (Some(Value::Null), Some(app_home)) = (input.get("selection"), app_home) else {
+        return Answer::Original;
+    };
+    let sql = format!(
+        "insert into \"host_settings\" (\"id\", \"{column}\") values (1, null) \
+         on conflict (\"id\") do update set \"{column}\" = null"
+    );
+    if super::write_db(&ctx, move |tx| tx.execute(&sql, []))
+        .await
+        .is_none()
+    {
+        return Answer::Original;
+    }
+    let written = tokio::task::spawn_blocking(move || write_pointer(&app_home, pointer, "")).await;
+    match written {
+        Ok(Ok(())) => Answer::Value(Output::json(json!({ "success": true }))),
+        _ => Answer::Original,
+    }
+}
+
+const ELOOP: i32 = 62;
+
+/// `syncDefaultAccountPointer`: a temporary file renamed over the pointer, or over what a
+/// symlinked pointer points at, so the link survives.
+fn write_pointer(app_home: &str, name: &str, selection: &str) -> std::io::Result<()> {
+    let dir = join(&[app_home, "state"]);
+    std::fs::create_dir_all(&dir)?;
+    let path = join(&[&dir, name]);
+    let target = match std::fs::canonicalize(&path) {
+        Ok(real) => real.to_string_lossy().into_owned(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound || e.raw_os_error() == Some(ELOOP) => {
+            path
+        }
+        Err(e) => return Err(e),
+    };
+    let uuid = js::random_uuid().ok_or_else(|| std::io::Error::other("no random source"))?;
+    let temporary = format!("{target}.{}.{uuid}.tmp", std::process::id());
+    let written =
+        std::fs::write(&temporary, selection).and_then(|()| std::fs::rename(&temporary, &target));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&temporary);
+    }
+    written
+}
+
+/// `usage.prepareAccount`'s refusal of a folder that is not a discovered profile. A discovered
+/// one goes to the original, before anything is written, which shares the default account's
+/// session state into it and provisions it.
+///
+/// shortcut: `shareClaudeSessionState` and agent-setup's provisioning (ledger, managed hooks,
+/// the bundled plugin) stay in the original until they move here.
+pub(super) async fn prepare_account(ctx: Ctx, call: Call) -> Answer {
+    let Some(input) = input::object(&call) else {
+        return Answer::Original;
+    };
+    let (Some(agent), Some(Value::String(selection)), Some(home)) = (
+        input
+            .get("agent")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
+        input.get("selection").cloned(),
+        home(&ctx),
+    ) else {
+        return Answer::Original;
+    };
+    if agent != "claude" && agent != "codex" {
+        return Answer::Original;
+    }
+    let env = ctx.usage.clone();
+    let (claude, wanted) = (agent == "claude", selection.clone());
+    let discovered = tokio::task::spawn_blocking(move || {
+        Some(if claude {
+            claude_profiles(&home, false)
+                .ok()?
+                .iter()
+                .any(|p| p.config_dir == wanted)
+        } else {
+            codex_homes(&home, &env)?.iter().any(|(h, _)| *h == wanted)
+        })
+    })
+    .await;
+    match discovered {
+        Ok(Some(false)) => {
+            let message = format!("No {agent} profile found at {selection}.");
+            let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, &call.path);
+            Answer::Error(shape, meta)
+        }
+        _ => Answer::Original,
+    }
 }
 
 #[cfg(test)]
@@ -958,13 +1121,37 @@ mod tests {
             r#"{"oauthAccount":{"emailAddress":"x"}}"#,
         );
         let home = home.to_str().unwrap();
-        let found: Vec<String> = claude_profiles(home)
+        let found: Vec<String> = claude_profiles(home, true)
+            .unwrap()
             .into_iter()
             .map(|p| p.config_dir)
             .collect();
         assert_eq!(found, [profile.to_str().unwrap()], "not a dot-dir: é");
         assert_eq!(name_under(&format!("{home}/.ö"), home), ".ö");
         assert_eq!(name_under("/elsewhere/.x", home), "");
+    }
+
+    #[test]
+    fn a_claude_file_serde_json_refuses_is_unknown() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        let odd = home.join(".claude-odd");
+        let state = odd.join(".claude.json");
+        // A lone surrogate escape, which `JSON.parse` takes.
+        write(
+            &state,
+            r#"{"oauthAccount":{"accountUuid":"u","emailAddress":"\ud83d"}}"#,
+        );
+        let (home, odd) = (home.to_str().unwrap(), odd.to_str().unwrap());
+        assert!(claude_profiles(home, false).is_err());
+        assert_eq!(account_identity("claude", odd, home), None);
+        // Nesting past serde_json's 128 levels.
+        write(&state, &format!("{}{}", "[".repeat(200), "]".repeat(200)));
+        assert!(claude_identity(odd).is_err());
+        // A missing file is no profile, as before.
+        std::fs::remove_file(&state).unwrap();
+        assert!(claude_profiles(home, true).unwrap().is_empty());
+        assert_eq!(account_identity("claude", odd, home), Some(None));
     }
 
     #[tokio::test]
@@ -999,6 +1186,62 @@ mod tests {
                 .await
                 .as_deref(),
             Some("a b c\n")
+        );
+    }
+
+    #[test]
+    fn the_pointer_is_written_as_the_original_writes_it() {
+        // `syncDefaultAccountPointer(agent, null)` on the same cases, run by the original:
+        // fresh {"default-claude-config-dir":"file:\"\""}; a symlinked pointer stays a link and
+        // its target is emptied; a looping or dangling link is replaced by an empty file.
+        let dir = tempfile::tempdir().unwrap();
+        let app = dir.path().join("app");
+        let app_text = app.to_str().unwrap();
+        let state = app.join("state");
+        let show = || {
+            let mut names: Vec<_> = std::fs::read_dir(&state)
+                .unwrap()
+                .map(|e| e.unwrap().file_name().into_string().unwrap())
+                .collect();
+            names.sort();
+            names
+                .into_iter()
+                .map(|n| {
+                    let path = state.join(&n);
+                    let kind = match std::fs::read_link(&path) {
+                        Ok(link) => format!("link->{}", link.display()),
+                        Err(_) => format!("file:{:?}", std::fs::read_to_string(&path).unwrap()),
+                    };
+                    format!("{n}={kind}")
+                })
+                .collect::<Vec<_>>()
+        };
+        write_pointer(app_text, "default-claude-config-dir", "").unwrap();
+        assert_eq!(show(), ["default-claude-config-dir=file:\"\""]);
+
+        let dotfile = app.join("dotfile");
+        std::fs::write(&dotfile, "/x").unwrap();
+        std::fs::remove_file(state.join("default-claude-config-dir")).unwrap();
+        std::os::unix::fs::symlink(&dotfile, state.join("default-claude-config-dir")).unwrap();
+        write_pointer(app_text, "default-claude-config-dir", "").unwrap();
+        let linked = format!("default-claude-config-dir=link->{}", dotfile.display());
+        assert_eq!(show(), std::slice::from_ref(&linked));
+        assert_eq!(std::fs::read_to_string(&dotfile).unwrap(), "");
+
+        let codex = state.join("default-codex-home");
+        std::os::unix::fs::symlink(&codex, &codex).unwrap();
+        write_pointer(app_text, "default-codex-home", "").unwrap();
+        assert_eq!(
+            show(),
+            [linked.clone(), "default-codex-home=file:\"\"".into()]
+        );
+        std::fs::remove_file(&codex).unwrap();
+        std::os::unix::fs::symlink(app.join("gone"), &codex).unwrap();
+        write_pointer(app_text, "default-codex-home", "").unwrap();
+        assert_eq!(show(), [linked, "default-codex-home=file:\"\"".into()]);
+        assert!(
+            !app.join("gone").exists(),
+            "a dangling link is not followed"
         );
     }
 }

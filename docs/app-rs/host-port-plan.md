@@ -3418,3 +3418,33 @@ Review (one round): the missing MIT notice (fixed); the cut emoji, the lexical p
 Tests: `--lib workspace_create` 11, with 205 input and output pairs recorded from the TypeScript
 originals; the reviewer re-ran them against the TypeScript and added 73 more cases, all equal.
 `--lib workspace_cleanup` 38 and `--lib procedures::config` 2 (teardown unchanged).
+
+### 6-3c results
+
+The usage writes Rust can do without Node's quota cache, 2026-12-22, not switched on (behind
+`ORGANON_NEXT_USAGE=1`).
+
+- `usage.setDefaultAccount` with `selection: null`: the same `host_settings` upsert as Node, then
+  the default-account pointer written as `syncDefaultAccountPointer` writes it (`state/` created,
+  real path followed, a dangling or looping link replaced by a file, temp file and rename). If the
+  pointer cannot be written after the DB write, the call goes to Node, which repeats both
+  (the upsert is idempotent) and answers with its own error.
+- `usage.prepareAccount` of a folder that is not a discovered profile: `BAD_REQUEST` "No {agent}
+  profile found at {selection}." with nothing written. Node's discovery stops after 1.5 s, so its
+  list is never larger than Rust's, and a Rust refusal is always a Node refusal.
+- To Node before any write: `setDefaultAccount` and `prepareAccount` of a profile (Node checks it
+  against its quota cache, then shares session state and provisions), every `removeAccount`
+  (Node drops its quota cache after it), and input zod would refuse. Moved to 6-3c-2.
+- A Claude state file (`.claude.json`, `.credentials.json`, the default `~/.claude.json`) that
+  exists but serde_json does not parse (a lone surrogate escape, nesting past 128, a number past
+  f64) sends the whole call to Node, for `logins`, `sessionAccount` and `prepareAccount`. Before
+  this, 6-3a would have left such a profile out of `logins`.
+
+Review (one round): the serde_json gap (fixed as above), an untested hand-back after the DB write,
+`ORGANON_HOME_DIR` untested, the `write_db` doc, credentials read for a membership check,
+`removeAccount` missing from `is_mutation`; all fixed.
+
+Tests: `--lib usage` 12 (the pointer cases Node's `syncDefaultAccountPointer` was run on, the
+parse gap); `--test front_door usage` 5: flag off; every hand-back with the scratch tree
+byte-identical, the DB row unchanged and `security` never run; the four refusals; the null
+switch for Claude and Codex; a `state` path that is a file; a lone surrogate in a profile.

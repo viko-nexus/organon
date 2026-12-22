@@ -176,8 +176,13 @@ calendar time. The estimate is redone after wave 3 with its real duration.
     - [ ] 6-3b: the quota readers (Claude, Codex, Grok, Antigravity, OpenCode), the shared
       five-minute cache and the Antigravity last-good file; tests against a local fake server
       through test-only base URLs (needs the owner's yes, as for `ORGANON_GITHUB_API_URL`).
-    - [ ] 6-3c: `setDefaultAccount`, `prepareAccount`, `removeAccount` (profiles, session share,
-      Keychain deletes), on scratch homes only.
+    - [x] 6-3c: the usage writes Rust can do alone, 2026-12-22
+      ([results](../app-rs/host-port-plan.md#6-3c-results)): `setDefaultAccount` back to the
+      system login, and the `prepareAccount` refusal.
+    - [ ] 6-3c-2: the rest of the writes, after 6-3b, since Node decides them from its quota
+      cache: `setDefaultAccount` and `prepareAccount` of a profile (session share and
+      provisioning: ledger, managed hooks, bundled plugin), `removeAccount` (Keychain deletes,
+      folder removal), on scratch homes only.
     - [ ] 6-3d: `history` and `leaderboardPayload` (transcript readers, bounded memory).
     - [ ] 6-3e: the switch (all at once: one host polls Anthropic, which answers fast pollers with
       429), `provisionSelectedAccounts` at boot, `defaultAccountAtLimit`, E2E and install.
