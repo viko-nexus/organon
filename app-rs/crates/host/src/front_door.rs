@@ -73,7 +73,7 @@ impl FrontDoor {
         let events = tokio::sync::broadcast::channel(EVENTS_QUEUE).0;
         let bridge = crate::bridge::Bridge::new(&upstream, secret.clone(), client.clone());
         ctx.bridge = Some(if ctx.next_events {
-            bridge.with_events(events.clone())
+            bridge.with_events(events.clone(), ctx.db_path.clone())
         } else {
             bridge
         });

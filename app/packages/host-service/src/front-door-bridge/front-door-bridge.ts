@@ -273,7 +273,9 @@ export async function applyBridgeMessages(
 		switch (message.kind) {
 			case "project": {
 				if (message.change === "deleted") {
-					emitProjectChanged(ctx.eventBus, "deleted", message.projectId);
+					quiet("project:changed", () =>
+						emitProjectChanged(ctx.eventBus, "deleted", message.projectId),
+					);
 					applied++;
 					break;
 				}
@@ -282,19 +284,24 @@ export async function applyBridgeMessages(
 					missing.push(message.projectId);
 					break;
 				}
-				emitProjectChanged(ctx.eventBus, message.change, row);
+				quiet("project:changed", () =>
+					emitProjectChanged(ctx.eventBus, message.change, row),
+				);
 				applied++;
 				break;
 			}
 			case "workspace": {
 				const row = getLocalWorkspace(ctx.db, message.workspaceId);
-				if (message.change === "deleted") {
+				const { change } = message;
+				if (change === "deleted") {
 					// A live row was not archived: dropping it from every list would be wrong.
 					if (row && row.archivedAt == null) {
 						missing.push(message.workspaceId);
 						break;
 					}
-					emitLocalWorkspaceDeleted(ctx, { id: message.workspaceId });
+					quiet("workspace:changed", () =>
+						emitLocalWorkspaceDeleted(ctx, { id: message.workspaceId }),
+					);
 					applied++;
 					break;
 				}
@@ -302,7 +309,9 @@ export async function applyBridgeMessages(
 					missing.push(message.workspaceId);
 					break;
 				}
-				emitWorkspaceChanged(ctx, message.change, row);
+				quiet("workspace:changed", () =>
+					emitWorkspaceChanged(ctx, change, row),
+				);
 				applied++;
 				break;
 			}
@@ -334,13 +343,15 @@ export async function applyBridgeMessages(
 				applied++;
 				break;
 			case "tagFolders":
-				broadcastTagFolderScope(
-					{
-						db: ctx.db,
-						eventBus: ctx.eventBus,
-						userId: message.userId ?? undefined,
-					},
-					message.scope,
+				quiet("tag-folders:changed", () =>
+					broadcastTagFolderScope(
+						{
+							db: ctx.db,
+							eventBus: ctx.eventBus,
+							userId: message.userId ?? undefined,
+						},
+						message.scope,
+					),
 				);
 				applied++;
 				break;

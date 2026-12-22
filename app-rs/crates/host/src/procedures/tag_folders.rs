@@ -156,7 +156,7 @@ fn tab_order_field(input: &Map<String, Value>) -> Option<Option<Value>> {
 }
 
 /// `getTagFolderSettings`: one scope as `viewer` sees it, by tag.
-fn scope_settings(
+pub(super) fn scope_settings(
     conn: &rusqlite::Connection,
     scope: &str,
     viewer: Option<&str>,

@@ -1,0 +1,52 @@
+{
+  "comment": "Rows, bridge messages and the client events the original sends for them: project:changed, workspace:changed and tag-folders:changed. Read by tests/event_bus.rs and by host-service's front-door-bridge.test.ts. Every occurredAt is stamped on receipt.",
+  "sql": "insert into projects (id, repo_path, name, created_at, updated_at, color) values ('p1', '/repos/one', '', 5, 0, '#123456'); insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, updated_at, last_activity_at) values ('w1', 'p1', '/repos/one', 'main', '', 'local', 7, 9, null), ('w3', 'p1', '/trees/three', 'b3', 'Three', 'worktree', 7, 0, 8); insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at, archive_reason) values ('w2', 'p1', '/trees/two', 'b2', 'Two', 'worktree', 7, 10, 'deleted'); insert into workspace_tags (workspace_id, tag, created_by_user_id, created_at) values ('w1', 'zeta', 'u1', 1), ('w1', 'alpha', '', 1); insert into tag_folder_settings (scope, tag, created_by_user_id, display_name, color, tab_order, updated_at) values ('p1', 'zeta', '', 'Old', null, 2, 1), ('p1', 'zeta', 'u1', 'Mine', '#111', 1, 1), ('p1', 'beta', 'u2', 'Theirs', null, null, 1);",
+  "messages": [
+    { "kind": "project", "projectId": "p1", "change": "updated" },
+    { "kind": "project", "projectId": "gone", "change": "created" },
+    { "kind": "project", "projectId": "p2", "change": "deleted" },
+    { "kind": "workspace", "workspaceId": "w1", "change": "created" },
+    { "kind": "workspace", "workspaceId": "w2", "change": "deleted" },
+    { "kind": "workspace", "workspaceId": "w3", "change": "deleted" },
+    { "kind": "tagFolders", "scope": "p1", "userId": "u1" }
+  ],
+  "events": [
+    {
+      "type": "project:changed", "projectId": "p1", "eventType": "updated",
+      "project": {
+        "id": "p1", "name": "one", "repoPath": "/repos/one", "repoOwner": null,
+        "repoName": null, "repoUrl": null, "worktreeBaseDir": null, "icon": null,
+        "color": "#123456", "createdAt": 5, "updatedAt": 5
+      },
+      "occurredAt": null
+    },
+    {
+      "type": "project:changed", "projectId": "p2", "eventType": "deleted", "project": null,
+      "occurredAt": null
+    },
+    {
+      "type": "workspace:changed", "workspaceId": "w1", "eventType": "created",
+      "workspace": {
+        "id": "w1", "projectId": "p1", "name": "main", "branch": "main", "type": "local",
+        "worktreePath": "/repos/one", "taskId": null, "createdByUserId": null,
+        "createdAt": 7, "updatedAt": 9, "lastActivityAt": null, "tags": ["alpha", "zeta"],
+        "tagAssignments": [
+          { "tag": "alpha", "createdByUserId": null },
+          { "tag": "zeta", "createdByUserId": "u1" }
+        ]
+      },
+      "occurredAt": null
+    },
+    {
+      "type": "workspace:changed", "workspaceId": "w2", "eventType": "deleted",
+      "workspace": null, "occurredAt": null
+    },
+    {
+      "type": "tag-folders:changed", "scope": "p1",
+      "settings": [
+        { "tag": "zeta", "displayName": "Mine", "color": "#111", "tabOrder": 1, "scope": "p1" }
+      ],
+      "occurredAt": null
+    }
+  ]
+}

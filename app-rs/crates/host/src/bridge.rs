@@ -197,6 +197,8 @@ pub struct Bridge {
     /// With `ORGANON_NEXT_EVENTS=1`, the `/events` clients' queue: what the original would
     /// broadcast for a message goes there from here, and the original only runs its listeners.
     events: Option<tokio::sync::broadcast::Sender<axum::extract::ws::Utf8Bytes>>,
+    /// The database the snapshots for those clients are read from (6-4e-5c).
+    db_path: Option<std::path::PathBuf>,
 }
 
 /// The secret stays out of logs and panics.
@@ -217,6 +219,7 @@ impl Bridge {
             terminals_expected: Arc::default(),
             native_chat: Arc::default(),
             events: None,
+            db_path: None,
         }
     }
 
@@ -224,8 +227,10 @@ impl Bridge {
     pub fn with_events(
         mut self,
         events: tokio::sync::broadcast::Sender<axum::extract::ws::Utf8Bytes>,
+        db_path: Option<std::path::PathBuf>,
     ) -> Self {
         self.events = Some(events);
+        self.db_path = db_path;
         self
     }
 
@@ -434,8 +439,11 @@ impl Bridge {
         }
         let mut body = serde_json::json!({ "messages": messages });
         // In the order sent, before the original hears: it may be slow, and is told not to.
-        if let Some(events) = &self.events {
-            for event in messages.iter().filter_map(client_event) {
+        // A batch this host cannot tell in full is left to the original, whole.
+        if let Some(events) = &self.events
+            && let Some(told) = client_events(messages, self.db_path.clone()).await
+        {
+            for event in told {
                 // No client connected is not a failure: the original drops the event too.
                 let _ = events.send(event.to_string().into());
             }
@@ -486,10 +494,100 @@ fn typed(kind: &str, fields: serde_json::Map<String, serde_json::Value>) -> serd
     serde_json::Value::Object(event)
 }
 
+/// [`client_event`] for each message, in order; `None` when one cannot be told here: the
+/// database is not there, a read failed, or a row holds what is not reproduced.
+async fn client_events(
+    messages: &[Message],
+    db_path: Option<std::path::PathBuf>,
+) -> Option<Vec<serde_json::Value>> {
+    let reads = messages.iter().any(reads_rows);
+    let messages = messages.to_vec();
+    let tell = move |conn: Option<&rusqlite::Connection>| {
+        messages
+            .iter()
+            .filter_map(|m| client_event(m, conn).transpose())
+            .collect::<rusqlite::Result<Vec<_>>>()
+    };
+    if !reads {
+        return tell(None).ok();
+    }
+    crate::procedures::read_db_at(db_path, move |conn| tell(Some(conn))).await
+}
+
+/// `project:changed`, `workspace:changed` and `tag-folders:changed` as the original's bridge
+/// sends them, from the rows it reads; `None` where it sends nothing (a row it does not find).
+fn snapshot_event(
+    message: &Message,
+    conn: &rusqlite::Connection,
+) -> rusqlite::Result<Option<serde_json::Value>> {
+    use crate::procedures::snapshots;
+    use serde_json::json;
+    let now = crate::terminal::now();
+    Ok(match message {
+        Message::Project {
+            project_id,
+            change: Change::Deleted,
+        } => Some(json!({
+            "type": "project:changed", "projectId": project_id, "eventType": "deleted",
+            "project": null, "occurredAt": now,
+        })),
+        Message::Project { project_id, change } => {
+            snapshots::project(conn, project_id)?.map(|project| {
+                json!({
+                    "type": "project:changed", "projectId": project_id, "eventType": change,
+                    "project": project, "occurredAt": now,
+                })
+            })
+        }
+        Message::Workspace {
+            workspace_id,
+            change,
+        } => match (change, snapshots::workspace(conn, workspace_id)?) {
+            // A live row was not archived: the original drops it from no list.
+            (WorkspaceChange::Deleted, Some((_, false))) => None,
+            (WorkspaceChange::Deleted, _) => Some(json!({
+                "type": "workspace:changed", "workspaceId": workspace_id, "eventType": "deleted",
+                "workspace": null, "occurredAt": now,
+            })),
+            (_, None) => None,
+            (change, Some((workspace, _))) => Some(json!({
+                "type": "workspace:changed", "workspaceId": workspace_id, "eventType": change,
+                "workspace": workspace, "occurredAt": now,
+            })),
+        },
+        Message::TagFolders { scope, user_id } => Some(json!({
+            "type": "tag-folders:changed",
+            "scope": scope,
+            "settings": snapshots::tag_folders(conn, scope, user_id.as_deref())?,
+            "occurredAt": now,
+        })),
+        _ => None,
+    })
+}
+
 /// What the original's event bus sends every client after the bridge applies `message`, with
 /// the fields its bridge schema keeps, in the schema's order (6-4e-5b). `occurredAt` is now when
-/// the original stamps it on receipt. `None` for a message it sends no client.
-fn client_event(message: &Message) -> Option<serde_json::Value> {
+/// the original stamps it on receipt. `Ok(None)` for a message it sends no client; the rows a
+/// snapshot needs come from `conn`.
+fn client_event(
+    message: &Message,
+    conn: Option<&rusqlite::Connection>,
+) -> rusqlite::Result<Option<serde_json::Value>> {
+    match conn {
+        Some(conn) if reads_rows(message) => snapshot_event(message, conn),
+        _ => Ok(plain_event(message)),
+    }
+}
+
+/// A message whose event carries rows the original reads after the write.
+fn reads_rows(message: &Message) -> bool {
+    matches!(
+        message,
+        Message::Project { .. } | Message::Workspace { .. } | Message::TagFolders { .. }
+    )
+}
+
+fn plain_event(message: &Message) -> Option<serde_json::Value> {
     use serde_json::json;
     const PORT: [&str; 7] = [
         "port",
