@@ -108,8 +108,8 @@ pub struct Ctx {
     pub next_agent_resume: bool,
     /// `ORGANON_NEXT_WORKSPACE_CLEANUP=1`: this host answers `workspaceCleanup` (6-4e-3).
     pub next_workspace_cleanup: bool,
-    /// `ORGANON_NEXT_WORKSPACE_CREATE=1`: this host answers `workspaces.create` and
-    /// `workspaces.createLocal` (6-4e-4).
+    /// `ORGANON_NEXT_WORKSPACE_CREATE=1`: this host answers `workspaces.create`,
+    /// `workspaces.createLocal` and their `Enqueued` variants (6-4e-4).
     pub next_workspace_create: bool,
     /// `ORGANON_NEXT_EVENTS=1`: `/events` broadcasts come from this host's queue (6-4e-5a).
     pub next_events: bool,
@@ -436,6 +436,8 @@ pub fn is_mutation(path: &str) -> bool {
                 | "workspace.update"
                 | "workspaces.create"
                 | "workspaces.createLocal"
+                | "workspaces.createEnqueued"
+                | "workspaces.createLocalEnqueued"
                 | "workspace.delete"
                 | "workspaceCleanup.destroy"
                 | "pullRequests.unlinkFromWorkspace"
@@ -1300,6 +1302,17 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
                 timeout_ms: None,
                 run: |ctx, call, caller| {
                     Box::pin(workspace_create::saga::create(ctx, call, caller))
+                },
+            })
+        }
+        "workspaces.createEnqueued" | "workspaces.createLocalEnqueued"
+            if with_db && ctx.next_workspace_create && ctx.bridge.is_some() =>
+        {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, caller| {
+                    Box::pin(workspace_create::saga::create_enqueued(ctx, call, caller))
                 },
             })
         }

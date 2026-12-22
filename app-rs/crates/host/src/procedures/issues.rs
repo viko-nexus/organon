@@ -39,6 +39,11 @@ pub(super) async fn gh(args: &[&str], env: &Env) -> Gh {
 
 /// As `gh`, run in `cwd` when given (`execGh`'s `cwd` option).
 pub(super) async fn gh_in(args: &[&str], env: &Env, cwd: Option<&str>) -> Gh {
+    gh_timed(args, env, cwd, GH_TIMEOUT).await
+}
+
+/// As `gh_in`, with `execGh`'s `timeout` option.
+pub(super) async fn gh_timed(args: &[&str], env: &Env, cwd: Option<&str>, timeout: Duration) -> Gh {
     let mut command = tokio::process::Command::new("gh");
     if let Some(cwd) = cwd {
         command.current_dir(cwd);
@@ -52,7 +57,7 @@ pub(super) async fn gh_in(args: &[&str], env: &Env, cwd: Option<&str>) -> Gh {
     for key in crate::git_binary::PRIVATE_ENV {
         command.env_remove(key);
     }
-    match tokio::time::timeout(GH_TIMEOUT, command.output()).await {
+    match tokio::time::timeout(timeout, command.output()).await {
         Ok(Ok(output)) => Gh::Exited(output),
         Ok(Err(e)) if e.kind() == std::io::ErrorKind::NotFound => Gh::Missing,
         _ => Gh::Failed,

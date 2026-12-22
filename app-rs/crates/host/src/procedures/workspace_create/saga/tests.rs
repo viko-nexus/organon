@@ -1,8 +1,10 @@
 //! The create on scratch repositories and a migrated scratch database, with a stand-in for the
-//! original's bridge routes. No terminal layer: these creates start no terminal.
+//! original's bridge routes and `gh`. PRs come from a local bare `origin`. Only the ignored test
+//! runs a terminal layer, on a real daemon.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
+use std::time::Duration;
 
 use serde_json::{Value, json};
 
@@ -32,6 +34,8 @@ async fn original() -> (String, Seen) {
                     })
                     .unwrap_or_default();
                 json!({ "result": { "data": { "agents": agents } } })
+            } else if route == "trpc" {
+                json!({ "result": { "data": { "json": { "workspaceId": value["json"]["id"] } } } })
             } else {
                 json!({ "applied": 1, "missing": [] })
             };
@@ -42,6 +46,7 @@ async fn original() -> (String, Seen) {
     let app = Router::new()
         .route("/front-door/bridge", post(record("bridge")))
         .route("/front-door/workspace-create", post(record("create")))
+        .route("/trpc/{*path}", post(record("trpc")))
         .with_state(seen.clone());
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
         .await
@@ -49,6 +54,33 @@ async fn original() -> (String, Seen) {
     let base = format!("http://{}", listener.local_addr().unwrap());
     tokio::spawn(async move { axum::serve(listener, app).await });
     (base, seen)
+}
+
+/// A `gh` that answers `gh pr view <n>` with `.git/pr-view-<n>.json` of the folder it runs in,
+/// and fails for anything else.
+pub(super) static FAKE_GH: LazyLock<crate::git_env::Env> = LazyLock::new(|| {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = std::env::temp_dir().join(format!("organon-saga-gh-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let gh = dir.join("gh");
+    let script =
+        "#!/bin/sh\n[ \"$1 $2\" = \"pr view\" ] || exit 1\nexec cat \".git/pr-view-$3.json\"\n";
+    std::fs::write(&gh, script).unwrap();
+    std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o755)).unwrap();
+    [(
+        "PATH".to_owned(),
+        format!("{}:/usr/bin:/bin", dir.display()),
+    )]
+    .into()
+});
+
+fn git_out(dir: &Path, args: &[&str]) -> String {
+    let out = std::process::Command::new("git")
+        .args(args)
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
 fn git(dir: &Path, args: &[&str]) {
@@ -180,6 +212,75 @@ impl Host {
     fn seen(&self) -> Vec<(String, Value)> {
         self.seen.lock().unwrap().clone()
     }
+
+    /// What the stand-in has got once `done` holds it: the background of an enqueued create.
+    async fn seen_until(&self, done: impl Fn(&[(String, Value)]) -> bool) -> Vec<(String, Value)> {
+        for _ in 0..250 {
+            let seen = self.seen();
+            if done(&seen) {
+                return seen;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        panic!("the original never got it: {:?}", self.seen());
+    }
+
+    /// PR `number` on a bare `origin`: one commit past `main`, at `refs/pull/<n>/head` and,
+    /// with `head_branch`, on that branch. Returns the commit.
+    fn pr(&self, number: u64, head_branch: Option<&str>, cross: bool) -> String {
+        let remote = self.root.join("origin.git");
+        if !remote.exists() {
+            git(
+                &self.root,
+                &["init", "-q", "--bare", "-b", "main", "origin.git"],
+            );
+            git(
+                &self.repo,
+                &["remote", "add", "origin", remote.to_str().unwrap()],
+            );
+            git(&self.repo, &["push", "-q", "origin", "main"]);
+        }
+        git(&self.repo, &["switch", "-q", "-c", "scratch"]);
+        std::fs::write(self.repo.join(format!("pr-{number}.txt")), "pr").unwrap();
+        git(&self.repo, &["add", "."]);
+        git(&self.repo, &["commit", "-q", "-m", "pr"]);
+        let head = git_out(&self.repo, &["rev-parse", "HEAD"]);
+        let mut refs = vec![format!("scratch:refs/pull/{number}/head")];
+        refs.extend(head_branch.map(|b| format!("scratch:refs/heads/{b}")));
+        let mut push = vec!["push", "-q", "origin"];
+        push.extend(refs.iter().map(String::as_str));
+        git(&self.repo, &push);
+        git(&self.repo, &["switch", "-q", "main"]);
+        git(&self.repo, &["branch", "-q", "-D", "scratch"]);
+        let view = json!({
+            "number": number, "url": "https://example.invalid/pr", "title": "Add the thing",
+            "headRefName": head_branch.unwrap_or("gone/branch"), "headRefOid": head,
+            "baseRefName": "main", "headRepositoryOwner": { "login": "someone" },
+            "headRepository": { "name": "repo" }, "isCrossRepository": cross, "state": "OPEN",
+        });
+        std::fs::write(
+            self.repo.join(format!(".git/pr-view-{number}.json")),
+            view.to_string(),
+        )
+        .unwrap();
+        head
+    }
+
+    fn config(&self, key: &str) -> String {
+        git_out(&self.repo, &["config", "--get", key])
+    }
+
+    fn fetched_refs(&self) -> String {
+        git_out(
+            &self.repo,
+            &[
+                "for-each-ref",
+                "--format=%(refname)",
+                "refs/remotes",
+                "refs/organon",
+            ],
+        )
+    }
 }
 
 fn value(answer: Answer) -> (Value, Vec<String>) {
@@ -204,8 +305,16 @@ async fn without_the_flag_the_original_answers() {
     off.next_workspace_create = false;
     assert!(lookup("workspaces.create", &off).is_none());
     assert!(lookup("workspaces.createLocal", &off).is_none());
-    assert!(lookup("workspaces.createEnqueued", &host.ctx).is_none());
-    assert!(lookup("workspaces.create", &host.ctx).is_some());
+    assert!(lookup("workspaces.createEnqueued", &off).is_none());
+    assert!(lookup("workspaces.createLocalEnqueued", &off).is_none());
+    for path in [
+        "workspaces.create",
+        "workspaces.createLocal",
+        "workspaces.createEnqueued",
+        "workspaces.createLocalEnqueued",
+    ] {
+        assert!(lookup(path, &host.ctx).is_some(), "{path}");
+    }
 }
 
 #[tokio::test]
@@ -458,4 +567,347 @@ fn an_unread_setup_config_fails_its_setup_terminal_and_says_why() {
         String::from_utf8_lossy(&run.stderr),
         "Organon: the setup config of /w/it's here could not be read here, so nothing was run.\n"
     );
+}
+
+#[tokio::test]
+async fn a_pr_from_the_project_checks_out_its_head_branch() {
+    let host = host().await;
+    let head = host.pr(7, Some("feature/x"), false);
+    let input = json!({ "projectId": PROJECT, "id": ID, "pr": 7,
+        "agents": [{ "agent": "claude", "prompt": "Review it" }] });
+    let (answer, _) = value(host.call("workspaces.create", input).await);
+    let path = host.root.join("trees/Repo/feature/x");
+    assert!(path.join("pr-7.txt").exists());
+    assert_eq!(git_out(&path, &["rev-parse", "HEAD"]), head);
+    assert_eq!(
+        host.rows(),
+        [(
+            ID.into(),
+            "worktree".into(),
+            Some("feature/x".into()),
+            "Add the thing".into(),
+            path.display().to_string()
+        )]
+    );
+    assert_eq!(answer["workspace"]["name"], "Add the thing");
+    assert_eq!(answer["alreadyExists"], false);
+    assert_eq!(host.config("branch.feature/x.remote"), "origin");
+    assert_eq!(
+        host.config("branch.feature/x.merge"),
+        "refs/heads/feature/x"
+    );
+    assert_eq!(host.config("branch.feature/x.base"), "main");
+    // No naming for a PR: the row is announced, then the agent launched.
+    let seen = host.seen();
+    let kinds: Vec<&str> = seen.iter().map(|(route, _)| route.as_str()).collect();
+    assert_eq!(kinds, ["bridge", "create"], "{seen:?}");
+    assert_eq!(seen[0].1["messages"][0]["change"], "created");
+
+    // The same PR again finds its workspace.
+    let again = json!({ "projectId": PROJECT, "pr": 7 });
+    let (again, _) = value(host.call("workspaces.create", again).await);
+    assert_eq!(again["alreadyExists"], true);
+    assert_eq!(again["workspace"]["id"], ID);
+}
+
+#[tokio::test]
+async fn a_pr_whose_branch_is_gone_comes_from_its_pull_ref() {
+    let host = host().await;
+    let head = host.pr(8, None, false);
+    let (answer, _) = value(
+        host.call(
+            "workspaces.create",
+            json!({ "projectId": PROJECT, "pr": 8 }),
+        )
+        .await,
+    );
+    assert_eq!(answer["workspace"]["branch"], "gone/branch");
+    let path = host.root.join("trees/Repo/gone/branch");
+    assert_eq!(git_out(&path, &["rev-parse", "HEAD"]), head);
+    assert_eq!(host.config("branch.gone/branch.merge"), "refs/pull/8/head");
+    assert_eq!(
+        git_out(&host.repo, &["rev-parse", "refs/organon/pr-fetch/8/head"]),
+        head
+    );
+}
+
+#[tokio::test]
+async fn a_local_branch_at_the_pr_head_is_checked_out_as_it_is() {
+    let host = host().await;
+    let head = host.pr(9, Some("ready"), false);
+    git(&host.repo, &["branch", "ready", &head]);
+    let (answer, _) = value(
+        host.call(
+            "workspaces.create",
+            json!({ "projectId": PROJECT, "pr": 9, "name": "Mine" }),
+        )
+        .await,
+    );
+    assert_eq!(answer["workspace"]["name"], "Mine");
+    assert_eq!(
+        git_out(&host.root.join("trees/Repo/ready"), &["rev-parse", "HEAD"]),
+        head
+    );
+    assert_eq!(host.config("branch.ready.merge"), "refs/heads/ready");
+}
+
+#[tokio::test]
+async fn a_local_branch_at_another_commit_refuses_the_pr() {
+    let host = host().await;
+    let head = host.pr(10, Some("taken"), false);
+    git(&host.repo, &["branch", "taken"]);
+    let local = git_out(&host.repo, &["rev-parse", "taken"]);
+    let before = (host.rows(), host.worktrees(), host.fetched_refs());
+    let refused = error_of(
+        host.call(
+            "workspaces.create",
+            json!({ "projectId": PROJECT, "pr": 10 }),
+        )
+        .await,
+    );
+    assert_eq!(refused["data"]["code"], "CONFLICT");
+    assert_eq!(
+        refused["message"],
+        format!(
+            "Local branch \"taken\" exists outside Organon and points at a different commit than PR #10 (local {}, PR {}). Inspect with `git log taken`, then `git branch -D taken` if safe.",
+            &local[..7],
+            &head[..7]
+        )
+    );
+    assert_eq!((host.rows(), host.worktrees(), host.fetched_refs()), before);
+}
+
+#[tokio::test]
+async fn a_pr_this_host_does_not_run_goes_to_the_original_before_any_fetch() {
+    let host = host().await;
+    host.pr(11, Some("fork-branch"), true);
+    let head = host.pr(12, Some("busy"), false);
+    git(&host.repo, &["worktree", "add", "-q", "../busy", &head]);
+    git(&host.repo, &["-C", "../busy", "switch", "-q", "-c", "busy"]);
+    let before = (
+        host.rows(),
+        host.worktrees(),
+        host.branches(),
+        host.fetched_refs(),
+    );
+    let cases = [
+        // A fork's PR.
+        json!({ "projectId": PROJECT, "pr": 11 }),
+        // gh fails: no answer for this PR.
+        json!({ "projectId": PROJECT, "pr": 13 }),
+        // Its branch is out in another worktree.
+        json!({ "projectId": PROJECT, "pr": 12 }),
+        // zod refuses these.
+        json!({ "projectId": PROJECT, "pr": 12, "branch": "busy" }),
+        json!({ "projectId": PROJECT, "pr": 0 }),
+        json!({ "projectId": PROJECT, "pr": 1.5 }),
+    ];
+    for input in cases {
+        let answer = host.call("workspaces.create", input.clone()).await;
+        assert!(matches!(answer, Answer::Original), "{input}");
+        assert_eq!(
+            (
+                host.rows(),
+                host.worktrees(),
+                host.branches(),
+                host.fetched_refs()
+            ),
+            before,
+            "{input}"
+        );
+    }
+    assert!(host.seen().is_empty());
+}
+
+#[tokio::test]
+async fn a_failed_insert_takes_back_the_pr_worktree_and_the_branch_it_made() {
+    let host = host().await;
+    host.pr(14, Some("doomed-pr"), false);
+    let conn = rusqlite::Connection::open(&host.db).unwrap();
+    conn.execute_batch(
+        "create trigger refuse before insert on workspaces begin select raise(abort, 'boom'); end;",
+    )
+    .unwrap();
+    let refused = error_of(
+        host.call(
+            "workspaces.create",
+            json!({ "projectId": PROJECT, "pr": 14 }),
+        )
+        .await,
+    );
+    assert_eq!(
+        refused["message"],
+        "Failed to persist workspace locally: boom"
+    );
+    assert!(!host.root.join("trees/Repo/doomed-pr").exists());
+    assert!(!host.worktrees().contains("doomed-pr"));
+    assert!(!host.branches().contains("doomed-pr"));
+}
+
+#[tokio::test]
+async fn an_enqueued_create_answers_at_once_and_settles_over_the_bridge() {
+    let host = host().await;
+    let no_id = error_of(
+        host.call("workspaces.createEnqueued", json!({ "projectId": PROJECT }))
+            .await,
+    );
+    assert_eq!(no_id["data"]["code"], "BAD_REQUEST");
+    assert_eq!(
+        no_id["message"],
+        "createEnqueued requires a client-minted `id`"
+    );
+
+    let input = json!({ "projectId": PROJECT, "id": ID, "name": "Queued" });
+    let (answer, meta) = value(host.call("workspaces.createEnqueued", input).await);
+    assert_eq!(answer, json!({ "workspaceId": ID }));
+    assert!(meta.is_empty());
+    let settled = |seen: &[(String, Value)]| {
+        seen.iter()
+            .find(|(_, body)| body["messages"][0]["kind"] == "createSettled")
+            .map(|(_, body)| body["messages"][0]["event"].clone())
+    };
+    let seen = host.seen_until(|seen| settled(seen).is_some()).await;
+    let event = settled(&seen).unwrap();
+    assert!(event["occurredAt"].as_u64().is_some());
+    assert_eq!(
+        event,
+        json!({
+            "workspaceId": ID, "ok": true, "canonicalWorkspaceId": ID, "projectId": PROJECT,
+            "terminals": [], "agents": [], "alreadyExists": false,
+            "occurredAt": event["occurredAt"],
+        })
+    );
+    assert_eq!(host.rows()[0].3, "Queued");
+
+    // A create that fails settles with its message.
+    git(&host.repo, &["tag", "v1"]);
+    let other = "33333333-3333-4333-8333-333333333333";
+    let tagged = json!({ "projectId": PROJECT, "id": other, "branch": "v1" });
+    let (answer, _) = value(host.call("workspaces.createEnqueued", tagged).await);
+    assert_eq!(answer, json!({ "workspaceId": other }));
+    let failed = |seen: &[(String, Value)]| {
+        seen.iter()
+            .map(|(_, body)| &body["messages"][0])
+            .find(|m| m["kind"] == "createSettled" && m["event"]["workspaceId"] == other)
+            .map(|m| m["event"].clone())
+    };
+    let seen = host.seen_until(|seen| failed(seen).is_some()).await;
+    let event = failed(&seen).unwrap();
+    assert_eq!(
+        event,
+        json!({
+            "workspaceId": other, "ok": false, "canonicalWorkspaceId": null, "projectId": null,
+            "terminals": [], "agents": [], "alreadyExists": false,
+            "error": "\"v1\" is a tag, not a branch — cannot check out into a workspace",
+            "occurredAt": event["occurredAt"],
+        })
+    );
+
+    // A local one.
+    let local = "44444444-4444-4444-8444-444444444444";
+    let input = json!({ "projectId": PROJECT, "id": local });
+    value(host.call("workspaces.createLocalEnqueued", input).await);
+    host.seen_until(|seen| {
+        seen.iter()
+            .any(|(_, b)| b["messages"][0]["event"]["canonicalWorkspaceId"] == local)
+    })
+    .await;
+    assert!(host.rows().iter().any(|r| r.0 == local && r.1 == "local"));
+}
+
+#[tokio::test]
+async fn an_enqueued_create_handed_back_later_goes_to_the_originals_own_enqueue() {
+    let host = host().await;
+    // Handed back at once: the original answers the call itself.
+    let task = json!({ "projectId": PROJECT, "id": ID,
+        "taskId": "33333333-3333-4333-8333-333333333333" });
+    assert!(matches!(
+        host.call("workspaces.createEnqueued", task).await,
+        Answer::Original
+    ));
+    // Handed back after the answer: the original's own enqueue runs and settles it.
+    git(
+        &host.repo,
+        &["worktree", "add", "-q", "-b", "elsewhere", "../elsewhere"],
+    );
+    let input = json!({ "projectId": PROJECT, "id": ID, "branch": "elsewhere" });
+    let (answer, _) = value(host.call("workspaces.createEnqueued", input.clone()).await);
+    assert_eq!(answer, json!({ "workspaceId": ID }));
+    let seen = host
+        .seen_until(|seen| seen.iter().any(|(route, _)| route == "trpc"))
+        .await;
+    assert_eq!(seen, [("trpc".into(), json!({ "json": input }))]);
+    assert!(host.rows().is_empty());
+}
+
+/// The setup and command terminals in a terminal layer on a real daemon. Needs Node 22 and
+/// `app/` installed: `cargo test workspace_create::saga -- --ignored`.
+#[tokio::test]
+#[ignore]
+async fn the_setup_and_command_terminals_run_in_the_new_worktree() {
+    use crate::pty_daemon::manifest::Namespace;
+    use crate::terminal_layer::{Config, TerminalLayer};
+    let host = host().await;
+    std::fs::create_dir_all(host.repo.join(".organon")).unwrap();
+    std::fs::write(
+        host.repo.join(".organon/config.json"),
+        r#"{"setup":["echo ok > setup-ran.txt"]}"#,
+    )
+    .unwrap();
+    git(&host.repo, &["add", "."]);
+    git(&host.repo, &["commit", "-q", "-m", "setup"]);
+    // The daemon's socket path must stay short.
+    let tmp = tempfile::Builder::new()
+        .prefix("p")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let home = host.root.join("app");
+    std::fs::create_dir_all(&home).unwrap();
+    let script =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/pty-daemon/src/main.ts");
+    let layer = TerminalLayer::open(Config {
+        db_path: host.db.clone(),
+        namespace: Namespace::new(
+            "org-test",
+            Some(home.to_str().unwrap()),
+            "/nonexistent",
+            None,
+            tmp.path(),
+        ),
+        node: PathBuf::from(std::env::var("TEST_NODE").unwrap_or_else(|_| "node".into())),
+        node_args: vec!["--experimental-strip-types".into()],
+        script,
+        app_home: Some(home.clone()),
+        home: host.root.display().to_string(),
+        hook_url: String::new(),
+        development: false,
+        plain_shell: true,
+        host_trustd: Some(false),
+        bridge: None,
+    })
+    .unwrap();
+    layer.start();
+    host.ctx.bridge.as_ref().unwrap().hand_terminals_to(&layer);
+    let input = json!({ "projectId": PROJECT, "id": ID, "name": "Setup",
+        "command": "echo ok > command-ran.txt" });
+    let (answer, _) = value(host.call("workspaces.create", input).await);
+    let labels: Vec<&str> = answer["terminals"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| t["label"].as_str().unwrap())
+        .collect();
+    assert_eq!(labels, ["Workspace Setup", "Command"]);
+    let path = host.root.join("trees/Repo/setup");
+    for file in ["setup-ran.txt", "command-ran.txt"] {
+        let mut ran = false;
+        for _ in 0..250 {
+            if path.join(file).exists() {
+                ran = true;
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert!(ran, "{file} never appeared in {}", path.display());
+    }
 }
