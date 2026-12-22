@@ -369,6 +369,12 @@ const IGNORED_DIRS: [&str; 21] = [
     ".worktrees",
     ".conductor",
 ];
+
+/// workspace-fs `DEFAULT_IGNORE_DIR_NAMES`.
+pub(crate) fn is_search_ignored_dir(name: &str) -> bool {
+    IGNORED_DIRS.contains(&name)
+}
+
 const MAX_SEARCH_INDEX_ENTRIES: usize = 200_000;
 
 /// One search-index file: (relative path with `/`, name).
