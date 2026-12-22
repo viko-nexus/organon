@@ -369,7 +369,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [ ] 6-4e-4e: `createEnqueued`/`createLocalEnqueued` and the PR path.
         - [ ] 6-4e-4f: switch, dev-app E2E, build and install.
         - Later, before host-service retires: `createSession`, `restore`, `adopt`, `aiRename`.
-      - [ ] 6-4e-5: the event bus. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one
+      - [x] 6-4e-5: the event bus, done 2026-12-23. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one
         more publisher, so workspace create needs no extra bridge kinds. Behind
         `ORGANON_NEXT_EVENTS=1`:
         - [x] 6-4e-5a: Node's broadcasts relayed through a Rust queue, 2026-12-22
@@ -378,8 +378,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           straight to the Rust bus, 2026-12-22 ([results](../app-rs/host-port-plan.md#6-4e-5b-results)).
         - [x] 6-4e-5c: snapshot events read by Rust (workspace, project, tag folders), 2026-12-22
           ([results](../app-rs/host-port-plan.md#6-4e-5c-results)).
-        - [ ] 6-4e-5d: switch, dev-app E2E, build and install. Switch and dev-app E2E done
-          2026-12-23 ([results](../app-rs/host-port-plan.md#6-4e-5d-results)); build and install open.
+        - [x] 6-4e-5d: switch, dev-app E2E, build and install, 2026-12-23
+          ([results](../app-rs/host-port-plan.md#6-4e-5d-results)); installed 2026-12-23 01:15
+          (install-443).
       - [ ] 6-4f: file watching (`fs:watch`, `fs:watch-file`, `fs:events`) in Rust. Added
         2026-12-22: until then Node's `/events` stays the upstream for file events, and
         host-service cannot retire.
