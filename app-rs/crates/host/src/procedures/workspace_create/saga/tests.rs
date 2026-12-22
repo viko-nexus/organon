@@ -19,8 +19,8 @@ async fn original() -> (String, Seen) {
     use axum::{Router, extract::State, routing::post};
     let seen: Seen = Arc::default();
     let record = |route: &'static str| {
-        move |State(seen): State<Seen>, body: String| async move {
-            let value: Value = serde_json::from_str(&body).unwrap_or_default();
+        move |State(seen): State<Seen>, headers: axum::http::HeaderMap, body: String| async move {
+            let mut value: Value = serde_json::from_str(&body).unwrap_or_default();
             let answer = if route == "create" {
                 let agents: Vec<Value> = value["launches"]
                     .as_array()
@@ -39,6 +39,11 @@ async fn original() -> (String, Seen) {
             } else {
                 json!({ "applied": 1, "missing": [] })
             };
+            if route == "trpc" {
+                let header = |name| headers.get(name).and_then(|v| v.to_str().ok());
+                value = json!({ "body": value, "user": header("x-organon-user-id"),
+                                "machine": header("x-organon-client-machine-id") });
+            }
             seen.lock().unwrap().push((route.to_owned(), value));
             axum::Json(answer)
         }
@@ -172,6 +177,7 @@ impl Host {
         };
         let caller = Caller {
             user_id: Some("u1".into()),
+            client_machine_id: Some("m1".into()),
             ..Caller::default()
         };
         settle(&procedure, self.ctx.clone(), call, caller).await
@@ -836,8 +842,81 @@ async fn an_enqueued_create_handed_back_later_goes_to_the_originals_own_enqueue(
     let seen = host
         .seen_until(|seen| seen.iter().any(|(route, _)| route == "trpc"))
         .await;
-    assert_eq!(seen, [("trpc".into(), json!({ "json": input }))]);
+    assert_eq!(
+        seen,
+        [(
+            "trpc".into(),
+            json!({ "body": { "json": input }, "user": "u1", "machine": "m1" })
+        )]
+    );
     assert!(host.rows().is_empty());
+}
+
+#[tokio::test]
+async fn only_a_sure_refusal_of_a_handed_back_create_settles_it() {
+    use axum::{Router, http::StatusCode, routing::post};
+    async fn serve(app: Router) -> String {
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await });
+        base
+    }
+    let error = |base: String| async move {
+        let bridge = crate::bridge::Bridge::new(&base, "s".into(), reqwest::Client::new());
+        let short = Duration::from_millis(200);
+        bridge.call("/trpc/x", &json!({}), short).await.unwrap_err()
+    };
+    let refusing = Router::new().route(
+        "/trpc/x",
+        post(|| async {
+            let body = json!({ "error": { "json": { "message": "no" } } });
+            (StatusCode::BAD_REQUEST, axum::Json(body))
+        }),
+    );
+    let silent = Router::new().route(
+        "/trpc/x",
+        post(|| async {
+            tokio::time::sleep(Duration::from_secs(5)).await;
+            "late"
+        }),
+    );
+    let closed = {
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        format!("http://{}", listener.local_addr().unwrap())
+    };
+    assert!(super::refused(&error(serve(refusing).await).await));
+    assert!(super::refused(&error(closed).await));
+    assert!(!super::refused(&error(serve(silent).await).await));
+}
+
+#[tokio::test]
+async fn a_taken_pr_path_is_refused_here_and_left_alone() {
+    let host = host().await;
+    host.pr(15, Some("taken-pr"), false);
+    let target = host.root.join("trees/Repo/taken-pr");
+    std::fs::create_dir_all(&target).unwrap();
+    std::fs::write(target.join("keep.txt"), "mine").unwrap();
+    let (rows, branches) = (host.rows(), host.branches());
+    let refused = error_of(
+        host.call(
+            "workspaces.create",
+            json!({ "projectId": PROJECT, "pr": 15 }),
+        )
+        .await,
+    );
+    assert_eq!(refused["data"]["code"], "CONFLICT");
+    assert_eq!(
+        refused["message"],
+        format!("fatal: '{}' already exists", target.display())
+    );
+    assert_eq!(
+        std::fs::read_to_string(target.join("keep.txt")).unwrap(),
+        "mine"
+    );
+    assert_eq!((host.rows(), host.branches()), (rows, branches));
+    assert!(host.seen().is_empty());
 }
 
 /// The setup and command terminals in a terminal layer on a real daemon. Needs Node 22 and

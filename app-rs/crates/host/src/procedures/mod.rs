@@ -269,6 +269,8 @@ pub fn host_id_from_machine_id(machine_id: &str) -> String {
 #[derive(Clone, Default)]
 pub struct Caller {
     pub user_id: Option<String>,
+    /// `x-organon-client-machine-id`, as sent.
+    pub client_machine_id: Option<String>,
     /// The chats that run now, on either host, for a `sessions.*` call; `None` when unknown.
     pub chats: Option<crate::chat_reads::LiveSessions>,
     /// Runs this host's chats, for a `sessions.*` call.

@@ -660,6 +660,27 @@ pub(in crate::procedures) async fn create(ctx: Ctx, call: Call, caller: Caller) 
     run(ctx, input, caller, path).await
 }
 
+/// The original surely did not take the call: it was not reached, or it answered with an error.
+/// A timeout or a lost answer after the send may mean it runs the create.
+fn refused(error: &anyhow::Error) -> bool {
+    error
+        .downcast_ref::<reqwest::Error>()
+        .is_none_or(reqwest::Error::is_connect)
+}
+
+fn taken(target: &str) -> bool {
+    std::fs::symlink_metadata(target).is_ok()
+}
+
+/// git's own refusal, as the original answers it for an occupied path.
+fn path_taken(target: &str, path: &str) -> Answer {
+    error(
+        "CONFLICT",
+        &format!("fatal: '{target}' already exists"),
+        path,
+    )
+}
+
 /// How long the original may take to take an enqueued create back: it checks and answers at once.
 const ENQUEUE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
@@ -697,14 +718,35 @@ pub(in crate::procedures) async fn create_enqueued(ctx: Ctx, call: Call, caller:
         "workspaces.create"
     };
     let original = (format!("/trpc/{path}"), call.input.clone());
+    let headers: Vec<(&str, String)> = [
+        ("x-organon-user-id", caller.user_id.clone()),
+        (
+            "x-organon-client-machine-id",
+            caller.client_machine_id.clone(),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(name, value)| Some((name, value?)))
+    .collect();
     let id = workspace_id.clone();
     tokio::spawn(async move {
         let event = match run(ctx, input, caller, create).await {
             Answer::Original => {
                 let (route, body) = original;
                 let body = body.unwrap_or_else(|| json!({}));
-                match bridge.call(&route, &body, ENQUEUE_TIMEOUT).await {
+                let headers: Vec<(&str, &str)> =
+                    headers.iter().map(|(n, v)| (*n, v.as_str())).collect();
+                match bridge
+                    .call_as(&route, &body, ENQUEUE_TIMEOUT, &headers)
+                    .await
+                {
                     Ok(_) => return,
+                    Err(e) if !refused(&e) => {
+                        eprintln!(
+                            "[workspaces.create] the original may run the enqueued create {id}, so it settles it: {e:#}"
+                        );
+                        return;
+                    }
                     Err(e) => failed_settle(&id, &format!("{e:#}")),
                 }
             }
@@ -1489,10 +1531,12 @@ impl NewWorktree<'_> {
             base_dir: self.base_dir.map(str::to_owned),
             app_home: self.app_home.to_owned(),
         };
-        if !is_inside_project_worktrees_root(&target, &root)
-            || std::fs::symlink_metadata(&target).is_ok()
-        {
+        if !is_inside_project_worktrees_root(&target, &root) {
             return Err(Answer::Original);
+        }
+        // Not handed back: the original's PR rollback would remove what is there.
+        if taken(&target) {
+            return Err(path_taken(&target, path));
         }
 
         let remote = self.project.remote_name.as_deref().unwrap_or("origin");
@@ -1520,7 +1564,7 @@ impl NewWorktree<'_> {
                 Err(failure) => {
                     take_back_branch(env, repo, &branch, head, created_branch).await;
                     return Err(match failure {
-                        // The path was taken meanwhile.
+                        AddFailure::HandBack if taken(&target) => path_taken(&target, path),
                         AddFailure::HandBack => Answer::Original,
                         AddFailure::Git(e) => error("CONFLICT", &e, path),
                     });

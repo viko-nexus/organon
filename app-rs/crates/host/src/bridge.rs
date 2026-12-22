@@ -360,12 +360,27 @@ impl Bridge {
         input: &serde_json::Value,
         timeout: std::time::Duration,
     ) -> Result<serde_json::Value> {
+        self.call_as(path, input, timeout, &[]).await
+    }
+
+    /// [`Self::call`] with the client's own headers, such as `x-organon-user-id`.
+    pub(crate) async fn call_as(
+        &self,
+        path: &str,
+        input: &serde_json::Value,
+        timeout: std::time::Duration,
+        headers: &[(&str, &str)],
+    ) -> Result<serde_json::Value> {
         let upstream = self.url.trim_end_matches("/front-door/bridge");
-        let response = self
+        let mut request = self
             .client
             .post(format!("{upstream}{path}"))
             .bearer_auth(&self.secret)
-            .header(CONTENT_TYPE, "application/json")
+            .header(CONTENT_TYPE, "application/json");
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        let response = request
             .timeout(timeout)
             .body(input.to_string())
             .send()

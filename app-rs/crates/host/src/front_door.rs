@@ -1501,6 +1501,11 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
             .and_then(|v| v.to_str().ok())
             .map(|v| crate::js::trim(v).to_owned())
             .filter(|v| !v.is_empty()),
+        client_machine_id: parts
+            .headers
+            .get("x-organon-client-machine-id")
+            .and_then(|v| v.to_str().ok())
+            .map(str::to_owned),
         chats: None,
         native: None,
         gone: procedures::Gone::default(),
