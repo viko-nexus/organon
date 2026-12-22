@@ -4,14 +4,7 @@ use serde::Deserialize;
 
 #[derive(Deserialize)]
 struct Vectors {
-    coalesce: Vec<CoalesceVector>,
     reconcile: Vec<ReconcileVector>,
-}
-
-#[derive(Deserialize)]
-struct CoalesceVector {
-    events: Vec<Native>,
-    coalesced: Vec<Native>,
 }
 
 #[derive(Deserialize)]
@@ -23,13 +16,6 @@ struct ReconcileVector {
 /// `scripts/watch-event-vectors.ts` writes these from workspace-fs's own functions.
 fn vectors() -> Vectors {
     serde_json::from_str(include_str!("../../tests/watch_event_vectors.json")).unwrap()
-}
-
-#[test]
-fn coalesce_matches_workspace_fs() {
-    for (n, vector) in vectors().coalesce.iter().enumerate() {
-        assert_eq!(coalesce(&vector.events), vector.coalesced, "vector {n}");
-    }
 }
 
 #[test]
@@ -205,6 +191,27 @@ async fn changes_come_in_the_asked_form() {
     until(&mut subscription, is(Kind::Create, file.clone(), false)).await;
     std::fs::write(&file, "two").unwrap();
     until(&mut subscription, is(Kind::Update, file.clone(), false)).await;
+    // @parcel/watcher: a delete of the temporary file and a create, which pair up.
+    let saved = format!("{root}/.a.txt.tmp");
+    std::fs::write(&saved, "three").unwrap();
+    std::fs::rename(&saved, &file).unwrap();
+    let seen = until(&mut subscription, |e| e.kind == Kind::Rename).await;
+    let rename = seen.iter().find(|e| e.kind == Kind::Rename).unwrap();
+    assert_eq!(
+        (
+            rename.old_absolute_path.as_deref(),
+            rename.absolute_path.as_str()
+        ),
+        (Some(saved.as_str()), file.as_str())
+    );
+    // @parcel/watcher: a change. Not for `a.txt`: FSEvents keeps its renamed flag a while, and
+    // both then say create.
+    let other = format!("{root}/b.txt");
+    std::fs::write(&other, "one").unwrap();
+    until(&mut subscription, is(Kind::Create, other.clone(), false)).await;
+    std::fs::remove_file(&other).unwrap();
+    std::fs::write(&other, "two").unwrap();
+    until(&mut subscription, is(Kind::Update, other.clone(), false)).await;
     std::fs::remove_file(&file).unwrap();
     until(&mut subscription, is(Kind::Delete, file.clone(), false)).await;
 
@@ -239,6 +246,8 @@ async fn pruned_folders_send_nothing() {
     for file in [".git/x", "ignored/y", "nested/z", ".worktrees/w/a"] {
         std::fs::write(format!("{root}/{file}"), "").unwrap();
     }
+    std::fs::create_dir(format!("{root}/.conductor")).unwrap();
+    std::fs::write(format!("{root}/kept/.git"), "gitdir: elsewhere").unwrap();
     let kept = format!("{root}/kept/a");
     std::fs::write(&kept, "").unwrap();
     let seen = until(&mut subscription, |e| e.absolute_path == kept).await;
@@ -248,6 +257,8 @@ async fn pruned_folders_send_nothing() {
             ["/.git/", "/ignored/", "/nested/", "/.worktrees/"]
                 .iter()
                 .any(|folder| e.absolute_path.contains(folder))
+                || e.absolute_path.ends_with("/.conductor")
+                || e.absolute_path.ends_with("/.git")
         })
         .collect();
     assert!(leaked.is_empty(), "{leaked:#?}");
@@ -296,4 +307,72 @@ async fn a_folder_that_cannot_be_watched_says_why() {
         format!("Cannot watch path: path is not a directory: {file}")
     );
     assert!(watches.roots.lock().unwrap().is_empty());
+}
+
+#[test]
+fn overflows_are_answered_once_per_window() {
+    let t0 = Instant::now();
+    let at = |secs: u64| t0 + Duration::from_secs(secs);
+    let mut rescan = Rescan::default();
+    rescan.overflowed(t0);
+    assert!(!rescan.fire(at(4)));
+    assert!(rescan.fire(at(5)), "a window after the last one");
+    assert_eq!(rescan.at, None);
+    rescan.overflowed(at(6));
+    rescan.overflowed(at(10));
+    assert!(!rescan.fire(at(16)), "it trails the last overflow");
+    assert_eq!(rescan.at, Some(at(20)));
+    assert!(rescan.fire(at(20)));
+    assert_eq!(rescan.window, Duration::from_secs(20));
+
+    let mut steady = Rescan::default();
+    for second in 0..=60 {
+        steady.overflowed(at(second));
+        assert!(!steady.fire(at(second)) || second == 60, "{second}");
+    }
+    assert_eq!(steady.at, Some(at(70)), "one more after they stop");
+    steady.overflowed(at(200));
+    assert_eq!(steady.window, RESCAN_FIRST, "reset after a quiet while");
+}
+
+#[tokio::test]
+async fn a_deleted_folder_is_watched_again_when_it_comes_back() {
+    let (dir, root) = scratch();
+    let watches = Watches::new();
+    let mut subscription = watches.subscribe(&root).await.unwrap();
+    warm_up(&mut subscription, &root).await;
+    let inside = format!("{root}/a.ts");
+    assert!(!watches.is_path_pruned(&root, &inside));
+    assert!(watches.is_path_pruned(&root, &format!("{root}/.git/HEAD")));
+    assert!(watches.is_path_pruned(&root, &root) && watches.is_path_pruned(&root, "/elsewhere/a"));
+    assert!(watches.is_path_pruned("/not/watched", "/not/watched/a"));
+
+    std::fs::remove_dir_all(dir.path()).unwrap();
+    until(&mut subscription, |e| {
+        e.kind == Kind::Delete && e.absolute_path == root
+    })
+    .await;
+    assert!(
+        watches.is_path_pruned(&root, &inside),
+        "nothing comes while it is gone"
+    );
+    std::fs::create_dir(&root).unwrap();
+    let seen = until(&mut subscription, is(Kind::Create, root.clone(), true)).await;
+    assert!(!watches.is_path_pruned(&root, &inside));
+    std::fs::write(&inside, "").unwrap();
+    let seen = [
+        seen,
+        until(&mut subscription, |e| e.absolute_path == inside).await,
+    ]
+    .concat();
+    assert!(
+        seen.iter().all(|e| !e.absolute_path.contains(PROBE_PREFIX)),
+        "{seen:#?}"
+    );
+    let probes = std::fs::read_dir(&root).unwrap().flatten();
+    assert!(
+        probes
+            .into_iter()
+            .all(|e| !e.file_name().to_string_lossy().starts_with(PROBE_PREFIX))
+    );
 }
