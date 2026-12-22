@@ -237,6 +237,7 @@ async fn what_is_posted_while_the_original_answers_the_upgrade_is_kept() {
 /// it is sent; the door's bridge is what this host's own parts send through (6-4e-5b).
 async fn door_with_bridge(
     next_events: bool,
+    db: Option<String>,
 ) -> (
     String,
     organon_next_host::bridge::Bridge,
@@ -259,8 +260,10 @@ async fn door_with_bridge(
             }),
         );
     let upstream = spawn(original).await;
-    let ctx = Ctx::from_env(|name| {
-        (next_events && name == "ORGANON_NEXT_EVENTS").then(|| "1".to_owned())
+    let ctx = Ctx::from_env(move |name| match name {
+        "ORGANON_NEXT_EVENTS" => next_events.then(|| "1".to_owned()),
+        "HOST_DB_PATH" => db.clone(),
+        _ => None,
     });
     let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
     let bridge = door.bridge().expect("a bridge");
@@ -332,7 +335,7 @@ async fn quiet(client: &mut Client) {
 
 #[tokio::test]
 async fn rust_origin_events_reach_clients_once_with_the_flag() {
-    let (addr, bridge, bodies) = door_with_bridge(true).await;
+    let (addr, bridge, bodies) = door_with_bridge(true, None).await;
     let mut client = connect(&addr).await;
     // The upgrade subscribes the client after it answers; give it a moment.
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -366,7 +369,7 @@ fn fixture() -> Value {
 
 #[tokio::test]
 async fn rust_origin_events_go_through_the_original_without_the_flag() {
-    let (addr, bridge, bodies) = door_with_bridge(false).await;
+    let (addr, bridge, bodies) = door_with_bridge(false, None).await;
     let mut client = connect(&addr).await;
     tokio::time::sleep(Duration::from_millis(100)).await;
     bridge.publish(&every_kind()).await.expect("sent");
@@ -389,4 +392,132 @@ fn every_kind_port() -> Value {
         organon_next_host::bridge::Message::PortChanged { port, .. } => port.clone(),
         _ => unreachable!(),
     }
+}
+
+/// A host database with a live project and its tag folders, a live workspace with tags, an
+/// archived one, and a live one a `deleted` must not drop.
+fn snapshot_db(dir: &std::path::Path) -> String {
+    let db = dir.join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(snapshot_fixture()["sql"].as_str().unwrap())
+        .unwrap();
+    db.display().to_string()
+}
+
+fn snapshot_kinds() -> Vec<organon_next_host::bridge::Message> {
+    use organon_next_host::bridge::{Change, Message as M, WorkspaceChange};
+    vec![
+        M::Project {
+            project_id: "p1".into(),
+            change: Change::Updated,
+        },
+        // Not there: the original sends nothing and reports it missing.
+        M::Project {
+            project_id: "gone".into(),
+            change: Change::Created,
+        },
+        M::Project {
+            project_id: "p2".into(),
+            change: Change::Deleted,
+        },
+        M::Workspace {
+            workspace_id: "w1".into(),
+            change: WorkspaceChange::Created,
+        },
+        M::Workspace {
+            workspace_id: "w2".into(),
+            change: WorkspaceChange::Deleted,
+        },
+        // Live, not archived: no list may drop it.
+        M::Workspace {
+            workspace_id: "w3".into(),
+            change: WorkspaceChange::Deleted,
+        },
+        M::TagFolders {
+            scope: "p1".into(),
+            user_id: Some("u1".into()),
+        },
+    ]
+}
+
+#[tokio::test]
+async fn snapshot_events_reach_clients_once_with_the_flag() {
+    let dir = tempfile::tempdir().unwrap();
+    let (addr, bridge, bodies) = door_with_bridge(true, Some(snapshot_db(dir.path()))).await;
+    let mut client = connect(&addr).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    bridge.publish(&snapshot_kinds()).await.expect("sent");
+
+    for want in snapshot_fixture()["events"].as_array().unwrap() {
+        let mut got = next(&mut client).await;
+        assert!(stamped(&mut got) > 0);
+        assert_eq!(got.to_string(), want.to_string());
+    }
+    quiet(&mut client).await;
+    let bodies = bodies.lock().unwrap();
+    assert_eq!(bodies.len(), 1);
+    assert_eq!(bodies[0]["published"], true);
+    assert_eq!(bodies[0]["messages"], snapshot_fixture()["messages"]);
+}
+
+/// The rows, messages and events host-service's bridge test checks too.
+fn snapshot_fixture() -> Value {
+    serde_json::from_str(include_str!("fixtures/snapshot_events.json")).expect("fixture")
+}
+
+#[tokio::test]
+async fn a_batch_not_told_in_full_here_is_left_to_the_original() {
+    use organon_next_host::bridge::{Message as M, WorkspaceChange};
+    let dir = tempfile::tempdir().unwrap();
+    let db = snapshot_db(dir.path());
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute(
+            "insert into workspace_tags (workspace_id, tag, created_by_user_id, created_at)
+             values ('w1', 'été', '', 1)",
+            [],
+        )
+        .unwrap();
+    let (addr, bridge, bodies) = door_with_bridge(true, Some(db.clone())).await;
+    let mut client = connect(&addr).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    let batch = [
+        M::GitChanged {
+            workspace_id: "w1".into(),
+            paths: None,
+        },
+        M::Workspace {
+            workspace_id: "w1".into(),
+            change: WorkspaceChange::Updated,
+        },
+    ];
+    bridge.publish(&batch).await.expect("sent");
+    quiet(&mut client).await;
+    assert!(bodies.lock().unwrap()[0].get("published").is_none());
+
+    // No database either: the original tells them.
+    let (addr, bridge, bodies) = door_with_bridge(true, None).await;
+    let mut client = connect(&addr).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    bridge.publish(&snapshot_kinds()).await.expect("sent");
+    quiet(&mut client).await;
+    assert!(bodies.lock().unwrap()[0].get("published").is_none());
+
+    // Flag off: the bridge body as before.
+    let (addr, bridge, bodies) = door_with_bridge(false, Some(db)).await;
+    let mut client = connect(&addr).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    bridge.publish(&snapshot_kinds()).await.expect("sent");
+    quiet(&mut client).await;
+    let keys: Vec<String> = bodies.lock().unwrap()[0]
+        .as_object()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect();
+    assert_eq!(keys, ["messages"]);
 }

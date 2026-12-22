@@ -43,6 +43,7 @@ pub(crate) mod sessions;
 pub(crate) mod settings;
 mod skill_learning;
 mod skill_library;
+pub(crate) mod snapshots;
 mod tag_folders;
 pub(crate) mod terminals;
 mod usage;
@@ -1300,7 +1301,15 @@ pub(crate) async fn read_db<T: Send + 'static>(
     ctx: &Ctx,
     read: impl FnOnce(&rusqlite::Connection) -> rusqlite::Result<T> + Send + 'static,
 ) -> Option<T> {
-    let path = ctx.db_path.clone()?;
+    read_db_at(ctx.db_path.clone(), read).await
+}
+
+/// [`read_db`] for a part of this host that holds the database's path, not a `Ctx`.
+pub(crate) async fn read_db_at<T: Send + 'static>(
+    path: Option<PathBuf>,
+    read: impl FnOnce(&rusqlite::Connection) -> rusqlite::Result<T> + Send + 'static,
+) -> Option<T> {
+    let path = path?;
     tokio::task::spawn_blocking(move || {
         // One read-only connection per blocking thread, reused across calls. In WAL mode
         // each read still sees the latest commit the original made.

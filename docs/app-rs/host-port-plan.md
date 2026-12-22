@@ -3480,3 +3480,37 @@ Tests: one shared fixture (`tests/fixtures/client_events.json`) of bridge messag
 events, checked by both sides: Rust `event_bus` (each kind once with the exact bytes, flag off)
 and Node (`bodySchema` parse, a real `EventBus`, relayed bytes equal the fixture); the label
 cases in `terminal_layer`; Node `front-door-bridge.test.ts` and `event-bus.test.ts` 41 pass.
+
+### 6-4e-5c results
+
+Project, workspace and tag folder events built by Rust, 2026-12-22, not switched on (behind
+`ORGANON_NEXT_EVENTS=1`).
+
+- With the flag on the bridge also knows the DB path. For a batch with project, workspace or
+  tag folder messages, Rust builds every event in one read-only DB read (new
+  `procedures/snapshots.rs`, reusing the project, workspace and tag folder readers) and publishes
+  them as in 6-4e-5b. All or nothing per batch: with no DB, a failed read or a workspace tag
+  outside ASCII (Rust does not copy JS lower-casing for it), Rust publishes nothing and Node
+  broadcasts the whole batch as before.
+- Events: `project:changed` (no `tagSettings`, as Node's bridge path; `project: null` on
+  delete), `workspace:changed` (Node's snapshot keys, normalized and sorted tags; `workspace:
+  null` on delete, nothing while the row is still live), `tag-folders:changed` (the scope as the
+  user sees it).
+- Node wraps `emitProjectChanged`, `emitWorkspaceChanged`, `emitLocalWorkspaceDeleted` and
+  `broadcastTagFolderScope` in `withoutBroadcast`; its listeners (the pull-request runtime,
+  naming cancellation, `missing`) still run. The audit of every mutation Rust answers found no
+  event missing or doubled. Still from Node: what only Node produces (the activity touch,
+  naming jobs, `workspaces.create` and `workspace:create-settled` until 6-4e-4, tag setting
+  procedures, the base-ref fetch `git:changed`, page watch).
+- Differences: Rust reads the rows just before Node does, so a write between the two reads can
+  make them differ for a moment (clients replace the whole snapshot); if every bridge post fails,
+  clients have the event but Node's listeners did not run; tag folders sort with ICU root
+  collation where Node uses the process locale (same for ASCII; already so in `tagFolders.get`).
+
+Review (one round): nothing to fix; the differences above are recorded.
+
+Tests: shared fixture `tests/fixtures/snapshot_events.json` (rows, messages, events) checked by
+Rust `event_bus` 11 and by Node through `bodySchema` and a real `EventBus`; `--lib` tag folders,
+project settings, workspace and bridge 79; `--test front_door` project, tag and workspace 6;
+bun `front-door-bridge.test.ts` + `event-bus.test.ts` 42 (run by the developer before the
+rebase).

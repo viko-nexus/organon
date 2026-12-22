@@ -547,6 +547,55 @@ describe("applyBridgeMessages", () => {
 		);
 	});
 
+	it("skips the socket copy of the snapshots the Rust host already sent, keeping listeners", async () => {
+		const fixture = JSON.parse(
+			readFileSync(
+				resolve(
+					import.meta.dir,
+					"../../../../../app-rs/crates/host/tests/fixtures/snapshot_events.json",
+				),
+				"utf8",
+			),
+		) as { sql: string; messages: unknown[]; events: unknown[] };
+		const parsed = bodySchema.safeParse({ messages: fixture.messages });
+		expect(parsed.error).toBeUndefined();
+		const run = async (published: boolean) => {
+			const db = createTestDb();
+			(db as unknown as { $client: Database }).$client.exec(fixture.sql);
+			const relayed: string[] = [];
+			const heard: string[] = [];
+			const eventBus = new EventBus({
+				db,
+				filesystem: {} as unknown as WorkspaceFilesystemManager,
+				gitWatcher: { onChanged: () => () => {} } as unknown as GitWatcher,
+				relay: (message) =>
+					relayed.push(JSON.stringify({ ...message, occurredAt: null })),
+			});
+			eventBus.onWorkspaceChanged((event) =>
+				heard.push(`${event.eventType} ${event.workspaceId}`),
+			);
+			const result = await applyBridgeMessages(
+				{ db, eventBus },
+				parsed.data?.messages ?? [],
+				published,
+			);
+			return { relayed, heard, missing: result.missing };
+		};
+
+		const sent = await run(true);
+		expect(sent.relayed).toEqual([]);
+		expect(sent.heard).toEqual(["created w1", "deleted w2"]);
+		expect(sent.missing).toEqual(["gone", "w3"]);
+
+		// What this process sends without the Rust host is what the Rust host sends.
+		const notSent = await run(false);
+		expect(notSent.relayed).toEqual(
+			fixture.events.map((event) => JSON.stringify(event)),
+		);
+		expect(notSent.heard).toEqual(sent.heard);
+		expect(notSent.missing).toEqual(sent.missing);
+	});
+
 	it("cancels the naming job and waits for the rename it is committing", async () => {
 		const db = createTestDb();
 		const gate = Promise.withResolvers<void>();

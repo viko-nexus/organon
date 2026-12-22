@@ -4,7 +4,7 @@
 //! `updatedAt` and broadcasts `project:changed`: here that message goes through the bridge once
 //! the write has committed. The other four write their column only, as the original does.
 
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{OptionalExtension, params};
 use serde_json::{Map, Value, json};
 
 use super::config::is_uuid;
@@ -53,7 +53,7 @@ fn answer(call: &Call, written: Option<Done>) -> Answer {
 }
 
 /// `getLocalProject`: a live project row.
-fn live_row(tx: &Transaction<'_>, id: &str) -> rusqlite::Result<Option<Row>> {
+pub(super) fn live_row(tx: &rusqlite::Connection, id: &str) -> rusqlite::Result<Option<Row>> {
     Ok(read_projects(
         tx,
         "(\"projects\".\"id\" = ?1 and \"projects\".\"deleted_at\" is null) limit 1",
@@ -64,7 +64,7 @@ fn live_row(tx: &Transaction<'_>, id: &str) -> rusqlite::Result<Option<Row>> {
 }
 
 /// `toProjectSnapshot` without tag settings.
-fn snapshot(row: &Row) -> Value {
+pub(super) fn snapshot(row: &Row) -> Value {
     let name = [
         text(row, "name").to_owned(),
         js::basename(text(row, "repoPath")),
