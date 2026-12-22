@@ -388,6 +388,67 @@ async fn a_rollback_only_ever_removes_the_worktree_it_added() {
 }
 
 #[tokio::test]
+async fn a_rollback_refuses_a_folder_that_is_no_longer_the_one_it_added() {
+    let (_dir, root) = fresh(&[]);
+    let repo = format!("{root}/repo");
+    let env = env();
+    let add = |branch: &'static str| {
+        let (env, repo, path) = (env.clone(), repo.clone(), format!("{root}/wt/{branch}"));
+        async move {
+            let plan = Plan {
+                branch: branch.into(),
+                start_point: Ref::Head,
+                used_existing_branch: false,
+            };
+            let created = add_branch_worktree(&env, &repo, &plan, &path, &[])
+                .await
+                .unwrap();
+            (created, path)
+        }
+    };
+    // Moved away, a link to it left at the path.
+    let (created, path) = add("linked").await;
+    let moved = format!("{root}/moved");
+    std::fs::rename(&path, &moved).unwrap();
+    std::os::unix::fs::symlink(&moved, &path).unwrap();
+    assert!(created.roll_back(&env, &repo).await.is_err());
+    assert!(Path::new(&format!("{moved}/a.txt")).exists());
+    assert!(std::fs::symlink_metadata(&path).unwrap().is_symlink());
+
+    // git no longer lists it.
+    let (created, path) = add("unlisted").await;
+    std::fs::remove_dir_all(format!("{repo}/.git/worktrees/unlisted")).unwrap();
+    assert!(created.roll_back(&env, &repo).await.is_err());
+    assert!(Path::new(&format!("{path}/a.txt")).exists());
+
+    // Removed and made again at the same path.
+    let (created, path) = add("again").await;
+    std::fs::rename(&path, format!("{root}/again-old")).unwrap();
+    std::fs::create_dir(&path).unwrap();
+    std::fs::write(format!("{path}/mine.txt"), "keep").unwrap();
+    assert!(created.roll_back(&env, &repo).await.is_err());
+    assert!(Path::new(&format!("{path}/mine.txt")).exists());
+    assert!(Path::new(&format!("{root}/again-old/a.txt")).exists());
+}
+
+#[tokio::test]
+async fn a_start_point_that_reads_as_an_option_is_handed_back() {
+    let (_dir, root) = fresh(&[]);
+    let repo = format!("{root}/repo");
+    let plan = Plan {
+        branch: "b".into(),
+        start_point: Ref::Local {
+            short_name: "--orphan".into(),
+        },
+        used_existing_branch: false,
+    };
+    let path = format!("{root}/wt/b");
+    let added = add_branch_worktree(&env(), &repo, &plan, &path, &[]).await;
+    assert!(matches!(added, Err(AddFailure::HandBack)));
+    assert!(!Path::new(&path).exists());
+}
+
+#[tokio::test]
 async fn a_failed_sparse_checkout_takes_its_worktree_back_down() {
     // A failing hook is tolerated once the branch is checked out at the path, so this one
     // moves HEAD to another branch first: the checkout then counts as failed. It writes to

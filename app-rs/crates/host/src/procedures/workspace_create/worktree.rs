@@ -223,7 +223,8 @@ pub(in crate::procedures) async fn resolve_start_point(
 
 /// `gitFetchBaseRefTask`: `fetch <remote> <branch> --quiet --no-tags` within the pool's 30 s.
 async fn fetch_base_ref(env: &Env, repo: &str, remote: &str, branch: &str) -> Result<(), String> {
-    let args = ["fetch", remote, branch, "--quiet", "--no-tags"];
+    // `--`: a remote or branch name from the config cannot be read as an option.
+    let args = ["fetch", "--quiet", "--no-tags", "--", remote, branch];
     let fetch = run(env, repo, &args);
     match tokio::time::timeout(FETCH_TIMEOUT, fetch).await {
         Ok(done) => done.map(drop),
@@ -451,6 +452,16 @@ pub(in crate::procedures) struct CreatedWorktree {
     path: String,
     /// Its real path right after the add.
     real: Option<std::path::PathBuf>,
+    /// Its folder's device and inode right after the add: a folder made again at the path is
+    /// another one.
+    folder: Option<(u64, u64)>,
+}
+
+/// The device and inode of the folder at `path` itself, not of a link there.
+fn folder_id(path: &str) -> Option<(u64, u64)> {
+    use std::os::unix::fs::MetadataExt;
+    let meta = std::fs::symlink_metadata(path).ok()?;
+    meta.is_dir().then(|| (meta.dev(), meta.ino()))
 }
 
 impl CreatedWorktree {
@@ -458,6 +469,7 @@ impl CreatedWorktree {
         CreatedWorktree {
             path: path.to_owned(),
             real: std::fs::canonicalize(path).ok(),
+            folder: folder_id(path),
         }
     }
 
@@ -479,7 +491,10 @@ impl CreatedWorktree {
             .as_deref()
             .and_then(Path::to_str)
             .ok_or("the added worktree had no real path")?;
-        if std::fs::canonicalize(&self.path).ok().as_deref() != Some(Path::new(real)) {
+        if self.folder.is_none()
+            || folder_id(&self.path) != self.folder
+            || std::fs::canonicalize(&self.path).ok().as_deref() != Some(Path::new(real))
+        {
             return Err(format!(
                 "{} is no longer the worktree this create added",
                 self.path
@@ -558,6 +573,10 @@ pub(in crate::procedures) async fn add_branch_worktree(
             args.extend(["--no-track", "-b", branch, path, &remote_start]);
         }
         (start, false) => args.extend(["--no-track", "-b", branch, path, start_arg(start)]),
+    }
+    // A start point git would read as an option is the original's to refuse.
+    if args.last().is_some_and(|start| start.starts_with('-')) {
+        return Err(AddFailure::HandBack);
     }
     let created = || CreatedWorktree::new(path);
     if sparse_paths.is_empty() {
@@ -682,10 +701,19 @@ async fn ignore_in_repo(env: &Env, worktree: &str, pattern: &str) -> Result<(), 
 /// `fs.copyFile` without a clone: on macOS a clone of a file the git watcher follows reads as
 /// a change to it. The content and the permission bits are copied.
 fn copy_file(source: &str, target: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
     let bytes = std::fs::read(source)?;
     let permissions = std::fs::metadata(source)?.permissions();
-    std::fs::write(target, bytes)?;
-    std::fs::set_permissions(target, permissions)
+    // Made with the source's mode, so it is never more open than the source while written.
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(permissions.mode())
+        .open(target)?;
+    file.write_all(&bytes)?;
+    // The umask may have taken bits the source has.
+    file.set_permissions(permissions)
 }
 
 /// `shareClaudeContext`: copies the gitignored Claude files the worktree lacks and links the
