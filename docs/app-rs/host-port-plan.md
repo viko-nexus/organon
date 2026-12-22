@@ -3340,3 +3340,32 @@ Seen: without its own `app/.env` the dev app's local API takes the installed app
 fails with `EADDRINUSE`; the E2E used a temporary `.env` with its own ports. Not checked: the
 six-hourly timer and the 30-day window (time), a Keychain save through the dialog, the dirty delete
 through the dialog.
+
+### 6-4e-5a results
+
+Node's event broadcasts relayed through a Rust queue, 2026-12-22, not switched on (behind
+`ORGANON_NEXT_EVENTS=1` on both sides; Node only with `config.frontDoor`).
+
+- Node: under the flag `EventBus.broadcast` hands each message to `createRustEvents`
+  (`events/rust-events.ts`), which posts ordered batches (≤ 256 events and ≤ 1 MB; a larger event
+  alone) to `POST /next/events` with the host secret, one request in flight, 5 s timeout, one
+  retry, then a log line. Each process has a random epoch and each batch a sequence number; a
+  retry repeats it. In-process listeners and the per-client `fs:events`/`error` sends are
+  unchanged.
+- Rust: `/next/events` in both routers (401 before 404 when off; 400 for a body that is not
+  `{epoch, seq, events: [...]}`; 8 MiB limit) drops a batch whose seq is not newer for its epoch,
+  so a timed-out retry is not sent twice, and sends the rest in order on a broadcast channel of
+  4096. Each `/events` client subscribes before its upstream Node socket opens and gets both
+  streams; a client 4096 behind gets Close 1013, and an upstream close closes the client.
+- Differences: broadcasts and a client's own `fs:events` no longer share one ordered socket (no
+  consumer depends on it); a slow client is closed instead of buffered without limit; events Node
+  posts while Rust's flag is off are dropped, so both flags go on together (the desktop sets them
+  together).
+
+Review (one round): duplicate on a timed-out retry (sequence numbers), the body limit (byte cap
+and 8 MiB), a panic on a body that is not an object, a broadcast missed while connecting.
+
+Tests: Node 11 (no socket broadcast under the flag, order, one in flight, retry with the same seq,
+byte split); Rust `event_bus` 7 (off, auth, fan-out to two clients in order, a client's fs frame,
+upstream close, slow client, duplicate batches, bad bodies, a 3 MB burst, an event posted during
+the upgrade) and the WebSocket proxy tests in `front_door`.

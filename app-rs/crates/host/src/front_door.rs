@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::Router;
 use axum::body::{Body, Bytes};
@@ -34,6 +34,10 @@ pub struct FrontDoor {
     pull_requests: Option<Arc<crate::pull_request_runtime::Runtime>>,
     /// The terminal layer, once started (`ORGANON_NEXT_TERMINALS=1`, 6-4d-4).
     terminals: std::sync::OnceLock<Arc<crate::terminal_layer::TerminalLayer>>,
+    /// What the original broadcasts to every `/events` client, in order (`ORGANON_NEXT_EVENTS=1`).
+    events: tokio::sync::broadcast::Sender<ws::Utf8Bytes>,
+    /// The last batch sent per original process (`epoch`), so a retried batch is sent once.
+    events_seen: Mutex<std::collections::HashMap<String, u64>>,
     rust_calls: AtomicU64,
     original_calls: AtomicU64,
     /// The original's calls by procedure, to see what is left to move.
@@ -89,6 +93,8 @@ impl FrontDoor {
             git_watcher,
             pull_requests,
             terminals: std::sync::OnceLock::new(),
+            events: tokio::sync::broadcast::channel(EVENTS_QUEUE).0,
+            events_seen: Mutex::default(),
             rust_calls: AtomicU64::new(0),
             original_calls: AtomicU64::new(0),
             original_paths: Mutex::default(),
@@ -264,6 +270,7 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
         .route("/next/terminals/{action}", post(terminals_route))
+        .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/chat-v3/trpc/{*paths}", any(chat_trpc))
         .route("/trpc/{*paths}", any(trpc_route))
@@ -340,6 +347,7 @@ pub fn router_with_chats(
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
         .route("/next/terminals/{action}", post(terminals_route))
+        .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
@@ -973,6 +981,62 @@ async fn terminals_route(
             .into_response(),
         Some(Ok(answer)) => axum::Json(answer).into_response(),
     }
+}
+
+/// Node keeps a batch under 1 MB; a single larger event is sent alone.
+const EVENTS_BODY_LIMIT: axum::extract::DefaultBodyLimit =
+    axum::extract::DefaultBodyLimit::max(8 << 20);
+
+/// How many broadcasts a client may be behind before it is closed; it reconnects and refetches.
+const EVENTS_QUEUE: usize = 4096;
+
+/// `/next/events`: the original's broadcasts, in order, for every `/events` client (6-4e-5a).
+async fn events_route(
+    State(door): State<Arc<FrontDoor>>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    if !door.authenticated(&headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    if !door.ctx.next_events {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    let Ok(mut body) = serde_json::from_slice::<Value>(&body) else {
+        return bad_events();
+    };
+    let (Some(epoch), Some(seq)) = (
+        body.get("epoch").and_then(Value::as_str).map(str::to_owned),
+        body.get("seq").and_then(Value::as_u64),
+    ) else {
+        return bad_events();
+    };
+    let Some(Value::Array(events)) = body.get_mut("events").map(Value::take) else {
+        return bad_events();
+    };
+    // Held while sending: a retry that overlaps its timed-out first try is sent once, in order.
+    let mut seen = door
+        .events_seen
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if seen.get(&epoch).is_some_and(|&last| seq <= last) {
+        return axum::Json(json!({ "ok": true, "duplicate": true })).into_response();
+    }
+    seen.insert(epoch, seq);
+    for event in &events {
+        // No client connected is not a failure: the original drops the event too.
+        let _ = door.events.send(event.to_string().into());
+    }
+    drop(seen);
+    axum::Json(json!({ "ok": true })).into_response()
+}
+
+fn bad_events() -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        axum::Json(json!({ "error": "Invalid body" })),
+    )
+        .into_response()
 }
 
 /// `/terminal/*` with `wsAuth`: the layer's routes once it runs, else the original's.
@@ -1683,7 +1747,7 @@ async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Respo
                     && let Ok((upstream, protocol)) =
                         connect_ws(&door, &resume_path, &parts.headers).await
                 {
-                    return upgrade_ws(upgrade, upstream, protocol, replay, None);
+                    return upgrade_ws(upgrade, upstream, protocol, replay, None, None);
                 }
                 proxy_ws(&door, &path_and_query, &parts.headers, upgrade).await
             }
@@ -1761,11 +1825,13 @@ async fn proxy_ws(
     headers: &HeaderMap,
     upgrade: WebSocketUpgrade,
 ) -> Response {
+    let events = path_and_query.split('?').next() == Some("/events");
+    // Before the original answers: what it broadcasts meanwhile is kept for this client.
+    let broadcasts = (events && door.ctx.next_events).then(|| door.events.subscribe());
     match connect_ws(door, path_and_query, headers).await {
         Ok((upstream, protocol)) => {
-            let events = path_and_query.split('?').next() == Some("/events");
             let git = events.then(|| git_watcher::Client::new(door.git_watcher.clone()));
-            upgrade_ws(upgrade, upstream, protocol, Vec::new(), git)
+            upgrade_ws(upgrade, upstream, protocol, Vec::new(), git, broadcasts)
         }
         Err(tungstenite::Error::Http(response)) => StatusCode::from_u16(response.status().as_u16())
             .unwrap_or(StatusCode::BAD_GATEWAY)
@@ -1809,6 +1875,7 @@ fn upgrade_ws(
     protocol: Option<String>,
     replay: Vec<Value>,
     git: Option<git_watcher::Client>,
+    broadcasts: Option<Broadcasts>,
 ) -> Response {
     let upgrade = match protocol {
         Some(protocol) => upgrade.protocols([protocol]),
@@ -1825,16 +1892,25 @@ fn upgrade_ws(
                 return;
             }
         }
-        pump(client, upstream, git).await;
+        pump(client, upstream, git, broadcasts).await;
     })
 }
+
+type Broadcasts = tokio::sync::broadcast::Receiver<ws::Utf8Bytes>;
 
 type Upstream =
     tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
 /// Copies messages both ways, close frames with their code and reason included. When one side
-/// closes, the other is closed too. What `git` takes is not passed on.
-async fn pump(client: WebSocket, upstream: Upstream, mut git: Option<git_watcher::Client>) {
+/// closes, the other is closed too. What `git` takes is not passed on. `broadcasts` are sent to
+/// the client between the upstream's own messages; a client that falls behind them is closed.
+async fn pump(
+    client: WebSocket,
+    upstream: Upstream,
+    mut git: Option<git_watcher::Client>,
+    mut broadcasts: Option<Broadcasts>,
+) {
+    use tokio::sync::broadcast::error::RecvError;
     use tungstenite::protocol::CloseFrame as UpstreamClose;
     let (mut client_tx, mut client_rx) = client.split();
     let (mut upstream_tx, mut upstream_rx) = upstream.split();
@@ -1863,22 +1939,42 @@ async fn pump(client: WebSocket, upstream: Upstream, mut git: Option<git_watcher
         let _ = upstream_tx.close().await;
     };
     let to_client = async {
-        while let Some(Ok(message)) = upstream_rx.next().await {
-            let (message, closing) = match message {
-                tungstenite::Message::Text(text) => {
-                    (ws::Message::Text(text.as_str().into()), false)
+        loop {
+            let broadcast = async {
+                match broadcasts.as_mut() {
+                    Some(broadcasts) => broadcasts.recv().await,
+                    None => std::future::pending().await,
                 }
-                tungstenite::Message::Binary(data) => (ws::Message::Binary(data), false),
-                tungstenite::Message::Ping(data) => (ws::Message::Ping(data), false),
-                tungstenite::Message::Pong(data) => (ws::Message::Pong(data), false),
-                tungstenite::Message::Close(frame) => (
-                    ws::Message::Close(frame.map(|f| ws::CloseFrame {
-                        code: f.code.into(),
-                        reason: f.reason.as_str().into(),
-                    })),
-                    true,
-                ),
-                tungstenite::Message::Frame(_) => continue,
+            };
+            let (message, closing) = tokio::select! {
+                message = upstream_rx.next() => match message {
+                    Some(Ok(tungstenite::Message::Text(text))) => {
+                        (ws::Message::Text(text.as_str().into()), false)
+                    }
+                    Some(Ok(tungstenite::Message::Binary(data))) => (ws::Message::Binary(data), false),
+                    Some(Ok(tungstenite::Message::Ping(data))) => (ws::Message::Ping(data), false),
+                    Some(Ok(tungstenite::Message::Pong(data))) => (ws::Message::Pong(data), false),
+                    Some(Ok(tungstenite::Message::Close(frame))) => (
+                        ws::Message::Close(frame.map(|f| ws::CloseFrame {
+                            code: f.code.into(),
+                            reason: f.reason.as_str().into(),
+                        })),
+                        true,
+                    ),
+                    Some(Ok(tungstenite::Message::Frame(_))) => continue,
+                    _ => break,
+                },
+                broadcast = broadcast => match broadcast {
+                    Ok(text) => (ws::Message::Text(text), false),
+                    Err(RecvError::Lagged(_)) => (
+                        ws::Message::Close(Some(ws::CloseFrame {
+                            code: 1013,
+                            reason: "Events fell behind".into(),
+                        })),
+                        true,
+                    ),
+                    Err(RecvError::Closed) => break,
+                },
             };
             if client_tx.send(message).await.is_err() || closing {
                 break;

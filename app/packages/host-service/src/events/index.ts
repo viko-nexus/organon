@@ -8,6 +8,7 @@ export {
 	type AgentLifecycleEventType,
 	mapEventType,
 } from "./map-event-type.ts";
+export { createRustEvents } from "./rust-events.ts";
 export type {
 	AgentBindingsChangedMessage,
 	AgentLifecycleMessage,

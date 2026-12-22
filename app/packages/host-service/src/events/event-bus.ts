@@ -97,6 +97,8 @@ export interface EventBusOptions {
 	db: HostDb;
 	filesystem: WorkspaceFilesystemManager;
 	gitWatcher: GitWatcher;
+	/** With `ORGANON_NEXT_EVENTS=1`, the Rust host fans broadcasts out to the clients. */
+	relay?: (message: ServerMessage) => void;
 }
 
 /**
@@ -116,12 +118,14 @@ export class EventBus {
 		new Set<TerminalLifecycleListener>();
 	private readonly gitWatcher: GitWatcher;
 	private readonly filesystem: WorkspaceFilesystemManager;
+	private readonly relay: ((message: ServerMessage) => void) | undefined;
 	private removeGitListener: (() => void) | null = null;
 	private removePortListeners: (() => void) | null = null;
 
 	constructor(options: EventBusOptions) {
 		this.filesystem = options.filesystem;
 		this.gitWatcher = options.gitWatcher;
+		this.relay = options.relay;
 	}
 
 	start(): void {
@@ -204,6 +208,10 @@ export class EventBus {
 	}
 
 	private broadcast(message: ServerMessage): void {
+		if (this.relay) {
+			this.relay(message);
+			return;
+		}
 		// One bad socket must not block fan-out to the rest. Drop dead sockets
 		// rather than logging on every broadcast forever.
 		const dead: WsSocket[] = [];

@@ -105,6 +105,8 @@ pub struct Ctx {
     pub next_agent_resume: bool,
     /// `ORGANON_NEXT_WORKSPACE_CLEANUP=1`: this host answers `workspaceCleanup` (6-4e-3).
     pub next_workspace_cleanup: bool,
+    /// `ORGANON_NEXT_EVENTS=1`: `/events` broadcasts come from this host's queue (6-4e-5a).
+    pub next_events: bool,
 }
 
 impl Ctx {
@@ -142,6 +144,7 @@ impl Ctx {
             next_agents_run: get("ORGANON_NEXT_AGENTS_RUN").as_deref() == Some("1"),
             next_agent_resume: get("ORGANON_NEXT_AGENT_RESUME").as_deref() == Some("1"),
             next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
+            next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
         }
     }
 
