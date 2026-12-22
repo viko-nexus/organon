@@ -49,7 +49,6 @@ pub(crate) mod terminals;
 mod usage;
 mod workspace;
 mod workspace_cleanup;
-#[allow(dead_code)] // The create saga (6-4e-4d) is the first caller.
 mod workspace_create;
 mod workspace_creation;
 mod workspace_update;
@@ -109,6 +108,9 @@ pub struct Ctx {
     pub next_agent_resume: bool,
     /// `ORGANON_NEXT_WORKSPACE_CLEANUP=1`: this host answers `workspaceCleanup` (6-4e-3).
     pub next_workspace_cleanup: bool,
+    /// `ORGANON_NEXT_WORKSPACE_CREATE=1`: this host answers `workspaces.create` and
+    /// `workspaces.createLocal` (6-4e-4).
+    pub next_workspace_create: bool,
     /// `ORGANON_NEXT_EVENTS=1`: `/events` broadcasts come from this host's queue (6-4e-5a).
     pub next_events: bool,
     /// `ORGANON_NEXT_USAGE=1`: this host answers `usage.logins` and `usage.sessionAccount` (6-3a).
@@ -152,6 +154,7 @@ impl Ctx {
             next_agents_run: get("ORGANON_NEXT_AGENTS_RUN").as_deref() == Some("1"),
             next_agent_resume: get("ORGANON_NEXT_AGENT_RESUME").as_deref() == Some("1"),
             next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
+            next_workspace_create: get("ORGANON_NEXT_WORKSPACE_CREATE").as_deref() == Some("1"),
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             usage: usage::Env::from_env(&get),
@@ -431,6 +434,8 @@ pub fn is_mutation(path: &str) -> bool {
                 | "tagFolders.upsert"
                 | "tagFolders.delete"
                 | "workspace.update"
+                | "workspaces.create"
+                | "workspaces.createLocal"
                 | "workspace.delete"
                 | "workspaceCleanup.destroy"
                 | "pullRequests.unlinkFromWorkspace"
@@ -1283,6 +1288,18 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
                     |ctx, call, _| Box::pin(workspace_cleanup::delete(ctx, call))
                 } else {
                     |ctx, call, _| Box::pin(workspace_cleanup::destroy(ctx, call))
+                },
+            })
+        }
+        // A create runs for minutes (fetch, worktree add, agents): no time limit, as a write.
+        "workspaces.create" | "workspaces.createLocal"
+            if with_db && ctx.next_workspace_create && ctx.bridge.is_some() =>
+        {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, caller| {
+                    Box::pin(workspace_create::saga::create(ctx, call, caller))
                 },
             })
         }

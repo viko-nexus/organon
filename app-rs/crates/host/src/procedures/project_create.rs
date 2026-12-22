@@ -514,7 +514,7 @@ pub async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
 
 /// `getCurrentBranchName` with git's resolved environment: `symbolic-ref`, else `rev-parse`
 /// when that throws; `None` for a detached `HEAD`.
-async fn current_branch(repo: &str) -> Option<String> {
+pub(super) async fn current_branch(repo: &str) -> Option<String> {
     let env = crate::git_env::for_repo(repo).await;
     match super::git_write::run(&env, repo, &["symbolic-ref", "--short", "HEAD"]).await {
         Ok(out) => Some(crate::js::trim(&out).to_owned()).filter(|b| !b.is_empty()),

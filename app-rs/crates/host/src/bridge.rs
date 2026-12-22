@@ -448,7 +448,6 @@ impl Bridge {
     /// each `{ ok: true, kind, sessionId, label, ... }` or `{ ok: false, error }`. The caller
     /// makes `launch_id`, one per create, and may send the same call again when an answer was
     /// lost: the original answers what it launched the first time.
-    #[allow(dead_code)] // The create saga (6-4e-4d) is its first caller.
     pub(crate) async fn launch_agents(
         &self,
         workspace_id: &str,

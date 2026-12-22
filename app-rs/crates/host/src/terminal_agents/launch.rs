@@ -738,6 +738,34 @@ fn instruction_args(
     Ok(vec!["--append-system-prompt-file".into(), file])
 }
 
+/// `validateAgentLaunchOptions`: a launch's model, effort and mode, checked before a create
+/// writes anything. A chat's mode is checked against its ACP modes, which only the original reads.
+pub fn validate_launch_options(
+    conn: &Connection,
+    agent: &str,
+    (model, effort, mode): (Option<&str>, Option<&str>, Option<&str>),
+    chat: bool,
+) -> Result<(), Refused> {
+    if given(model).is_none() && given(effort).is_none() && given(mode).is_none() {
+        return Ok(());
+    }
+    if chat && given(mode).is_some() {
+        return Err(Refused::Original);
+    }
+    let config = persistence::resolve_agent_config(conn, agent)
+        .map_err(|e| Refused::Internal(e.to_string()))?
+        .ok_or_else(|| {
+            Refused::NotFound(format!(
+                "No host agent config matching '{agent}' (tried instance id then preset id)."
+            ))
+        })?;
+    let preset = launch_preset_id(&config.preset_id, &config.command);
+    let label = config.label.as_str();
+    validate_model(&preset, label, model).map_err(Refused::BadRequest)?;
+    validate_effort(&preset, label, effort, model).map_err(Refused::BadRequest)?;
+    validate_mode(&preset, label, mode).map_err(Refused::BadRequest)
+}
+
 /// `buildTerminalAgentLaunch`: the shell command that runs the agent, checked the way the
 /// original checks it, without creating a terminal.
 pub fn terminal_launch(

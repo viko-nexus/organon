@@ -40,17 +40,7 @@ fn patch_input(input: &Map<String, Value>) -> Option<(String, Patch)> {
     };
     let tags = match input.get("tags") {
         None => None,
-        Some(Value::Array(tags)) => {
-            let mut tags = tags
-                .iter()
-                .map(super::tag_folders::tag_input)
-                .collect::<Option<Vec<_>>>()?;
-            // `[...new Set(tags)].sort()`: ASCII tags sort by byte as by UTF-16 unit.
-            tags.sort();
-            tags.dedup();
-            (tags.len() <= MAX_TAGS).then_some(tags)?.into()
-        }
-        Some(_) => return None,
+        Some(tags) => Some(tags_input(tags)?),
     };
     Some((
         id.to_owned(),
@@ -60,6 +50,19 @@ fn patch_input(input: &Map<String, Value>) -> Option<(String, Patch)> {
             tags,
         },
     ))
+}
+
+/// `workspaceTagsInputSchema`: normalized, deduplicated, sorted, at most 32.
+pub(super) fn tags_input(value: &Value) -> Option<Vec<String>> {
+    let mut tags = value
+        .as_array()?
+        .iter()
+        .map(super::tag_folders::tag_input)
+        .collect::<Option<Vec<_>>>()?;
+    // `[...new Set(tags)].sort()`: ASCII tags sort by byte as by UTF-16 unit.
+    tags.sort();
+    tags.dedup();
+    (tags.len() <= MAX_TAGS).then_some(tags)
 }
 
 /// `getWorkspaceTags`: what `viewer` sees, normalized and sorted.
@@ -95,6 +98,16 @@ fn visible_tags(
 
 /// `toCloudShape(row)` with the viewer's tags, as the procedure answers.
 fn cloud_shape(ctx: &Ctx, row: &Map<String, Value>, tags: Vec<String>) -> Answer {
+    let mut json = to_cloud_shape(ctx, row);
+    json["tags"] = json!(tags);
+    let mut meta = BTreeMap::new();
+    meta.insert("createdAt".to_owned(), json!(["Date"]));
+    meta.insert("updatedAt".to_owned(), json!(["Date"]));
+    Answer::Value(Output::Value { json, meta })
+}
+
+/// `toCloudShape(row)`: its two dates are ISO strings, which superjson marks as `Date`.
+pub(super) fn to_cloud_shape(ctx: &Ctx, row: &Map<String, Value>) -> Value {
     let int = |key: &str| row.get(key).and_then(Value::as_i64);
     let created_at = int("createdAt").unwrap_or(0);
     let updated_at = int("updatedAt").filter(|v| *v != 0).unwrap_or(created_at);
@@ -102,11 +115,7 @@ fn cloud_shape(ctx: &Ctx, row: &Map<String, Value>, tags: Vec<String>) -> Answer
         .filter(|n| !n.is_empty())
         .or(text(row, "branch"))
         .unwrap_or_default();
-    let mut meta = BTreeMap::new();
-    meta.insert("createdAt".to_owned(), json!(["Date"]));
-    meta.insert("updatedAt".to_owned(), json!(["Date"]));
-    Answer::Value(Output::Value {
-        json: json!({
+    json!({
             "id": row.get("id"),
             "organizationId": ctx.organization_id.clone().unwrap_or_default(),
             "projectId": row.get("projectId"),
@@ -117,10 +126,7 @@ fn cloud_shape(ctx: &Ctx, row: &Map<String, Value>, tags: Vec<String>) -> Answer
             "createdByUserId": row.get("createdByUserId"),
             "taskId": row.get("taskId"),
             "createdAt": js::iso_string(created_at),
-            "updatedAt": js::iso_string(updated_at),
-            "tags": tags,
-        }),
-        meta,
+        "updatedAt": js::iso_string(updated_at),
     })
 }
 
