@@ -362,8 +362,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [x] 6-4e-4b: git and disk work on scratch repositories (D-59): prune, ref planning,
           base-ref fetch, worktree add with sparse checkout, rollback bound to our own path,
           `shareClaudeContext`, 2026-12-22 ([results](../app-rs/host-port-plan.md#6-4e-4b-results)).
-        - [ ] 6-4e-4c: bridge actions: settled event, naming start, and chat launches run by
-          Node's chat runtime.
+        - [x] 6-4e-4c: bridge actions: settled event, naming start, and chat launches run by
+          Node's chat runtime, 2026-12-22 ([results](../app-rs/host-port-plan.md#6-4e-4c-results)).
         - [ ] 6-4e-4d: the `create`/`createLocal` saga. Creates with a `taskId` go to the
           original (its cloud calls are not checked against hard rule 1).
         - [ ] 6-4e-4e: `createEnqueued`/`createLocalEnqueued` and the PR path.

@@ -3581,3 +3581,35 @@ scratch repos with a bare remote: ref resolution, start points, fetch, 12 worktr
 the worktree map, `shareClaudeContext`; rollback refusals for a swapped link, an unlisted
 worktree and a re-made folder), `--lib workspace_cleanup` 38, `--lib procedures::project` 30.
 No network, no real repository.
+
+### 6-4e-4c results
+
+The bridge actions workspace create needs after the git step, 2026-12-22, with no caller yet
+(6-4e-4d is the first).
+
+- Rust does itself: the DB row and tags, `push.autoSetupRemote`, `branch.X.base`,
+  `shareClaudeContext` (6-4e-4b), the setup and command terminals, the rollback. No git watcher
+  registration is needed: Rust watches what clients ask for.
+- Rust asks Node, because Node owns the state:
+  - the `workspace:changed` "created" event: the existing workspace bridge message;
+  - `startNaming` on `/front-door/bridge` (`{workspaceId, prompt, branch, agent}`): Node's naming
+    state and first job; recorded as done only after the job was scheduled, so a retry still
+    schedules;
+  - `createSettled` on `/front-door/bridge`: `workspace:create-settled`, sent once per
+    `workspaceId:occurredAt`;
+  - `launchAgents` on the new `POST /front-door/workspace-create` (host secret, 1 MiB, at most 20
+    launches): Node's `dispatchSugarAgents`, so chats start in Node's chat runtime; one launch per
+    `workspaceId:launchId` (the last 100 kept), a retry waits for the first. Rust's
+    `Bridge::launch_agents` has a 60 s timeout.
+- Not in these actions: `validateAgentLaunchOptions` (6-4e-4d runs it before the git step);
+  `task.start` (creates with a `taskId` stay with Node).
+- Differences: the "already done" sets are in memory, so a retry after a host-service restart
+  can name again (Node's own naming state is in memory too).
+
+Review (one round): naming recorded before it was scheduled (fixed); the launch validation, the
+retry after a launch timeout, and never sending an empty prompt or a long branch are rules for
+6-4e-4d.
+
+Tests: bun `front-door-bridge.test.ts` 32 (naming once and after a cleared state, archived and
+missing rows, settled once and again for a new time, the new route's 401, 400 and 503, one launch
+per launch id); Rust `--lib bridge` 19 (the new messages and `launch_agents` against a fake Node).
