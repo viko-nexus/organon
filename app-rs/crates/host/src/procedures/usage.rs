@@ -17,6 +17,8 @@ use crate::terminal_agents::ListFilter;
 use crate::trpc::{Call, Output};
 use crate::{js, node_path};
 
+mod quota;
+
 /// Left in a profile folder by the API-billing login command; it holds the agent id.
 const API_BILLING_MARKER: &str = ".organon-api-billing";
 const MAX_MARKER_BYTES: u64 = 64;
@@ -39,6 +41,15 @@ pub(crate) struct Env {
     /// tests only, and read only in debug builds: it points at a fake, so no test reaches the
     /// real Keychain, and a release build never runs anything else.
     security: String,
+    /// `XDG_DATA_HOME`, trimmed, where OpenCode keeps its logins.
+    xdg_data_home: Option<String>,
+    /// The quota endpoints' hosts. `ORGANON_CLAUDE_API_URL`, `ORGANON_CODEX_API_URL`,
+    /// `ORGANON_GROK_API_URL` and `ORGANON_AGY_API_URLS` (a comma list) point them at a local fake
+    /// server in tests, read only in debug builds (D-112): a release build calls the real hosts.
+    claude_api_url: String,
+    codex_api_url: String,
+    grok_api_url: String,
+    agy_api_urls: Vec<String>,
 }
 
 impl Env {
@@ -56,8 +67,33 @@ impl Env {
             security: get("ORGANON_SECURITY_BIN")
                 .filter(|v| cfg!(debug_assertions) && !v.is_empty())
                 .unwrap_or_else(|| "/usr/bin/security".into()),
+            xdg_data_home: trimmed("XDG_DATA_HOME"),
+            claude_api_url: test_url(get, "ORGANON_CLAUDE_API_URL")
+                .unwrap_or_else(|| "https://api.anthropic.com".into()),
+            codex_api_url: test_url(get, "ORGANON_CODEX_API_URL")
+                .unwrap_or_else(|| "https://chatgpt.com".into()),
+            grok_api_url: test_url(get, "ORGANON_GROK_API_URL")
+                .unwrap_or_else(|| "https://grok.com".into()),
+            agy_api_urls: test_url(get, "ORGANON_AGY_API_URLS").map_or_else(
+                || {
+                    vec![
+                        "https://daily-cloudcode-pa.googleapis.com".into(),
+                        "https://cloudcode-pa.googleapis.com".into(),
+                    ]
+                },
+                |list| {
+                    list.split(',')
+                        .map(|url| js::trim(url).to_owned())
+                        .collect()
+                },
+            ),
         }
     }
+}
+
+/// A test-only base URL: read only in debug builds.
+fn test_url(get: &impl Fn(&str) -> Option<String>, key: &str) -> Option<String> {
+    get(key).filter(|v| cfg!(debug_assertions) && !v.is_empty())
 }
 
 /// `os.homedir()` as these reads use it: `HOME`, when it is an absolute path in the form
@@ -224,13 +260,23 @@ fn pick_freshest(
     candidates: impl IntoIterator<Item = Option<Credential>>,
     now: f64,
 ) -> Option<Credential> {
-    let mut best: Option<Credential> = None;
+    pick_freshest_by(candidates, now, |c| c)
+}
+
+/// [`pick_freshest`] over anything that holds a credential.
+fn pick_freshest_by<T>(
+    candidates: impl IntoIterator<Item = Option<T>>,
+    now: f64,
+    credential: impl Fn(&T) -> &Credential,
+) -> Option<T> {
+    let mut best: Option<T> = None;
     for candidate in candidates.into_iter().flatten() {
         let better = best.as_ref().is_none_or(|b| {
-            let (r, br) = (rank(&candidate, now), rank(b, now));
+            let (c, b) = (credential(&candidate), credential(b));
+            let (r, br) = (rank(c, now), rank(b, now));
             r > br
                 || (r == br
-                    && candidate.expires_at.unwrap_or(f64::INFINITY)
+                    && c.expires_at.unwrap_or(f64::INFINITY)
                         > b.expires_at.unwrap_or(f64::INFINITY))
         });
         if better {
