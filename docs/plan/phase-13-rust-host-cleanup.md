@@ -177,9 +177,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
     Split 2026-12-22 (survey), each off behind `ORGANON_NEXT_USAGE=1`:
     - [x] 6-3a: `usage.logins` and `usage.sessionAccount`, local reads, 2026-12-22
       ([results](../app-rs/host-port-plan.md#6-3a-results)).
-    - [ ] 6-3b: the quota readers (Claude, Codex, Grok, Antigravity, OpenCode), the shared
+    - [x] 6-3b: the quota readers (Claude, Codex, Grok, Antigravity, OpenCode), the shared
       five-minute cache and the Antigravity last-good file; tests against a local fake server
-      through test-only base URLs (D-112).
+      through test-only base URLs (D-112). Ported, not wired yet, 2026-12-22
+      ([results](../app-rs/host-port-plan.md#6-3b-results)).
     - [x] 6-3c: the usage writes Rust can do alone, 2026-12-22
       ([results](../app-rs/host-port-plan.md#6-3c-results)): `setDefaultAccount` back to the
       system login, and the `prepareAccount` refusal.
@@ -189,7 +190,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       folder removal), on scratch homes only.
     - [ ] 6-3d: `history` and `leaderboardPayload` (transcript readers, bounded memory).
     - [ ] 6-3e: the switch (all at once: one host polls Anthropic, which answers fast pollers with
-      429), `provisionSelectedAccounts` at boot, `defaultAccountAtLimit`, E2E and install.
+      429), `provisionSelectedAccounts` at boot, `defaultAccountAtLimit`, E2E and install. From
+      the 6-3b review: a call handed to Node must not leave two caches and two read gates polling
+      (make the choice sticky per host run, or skip reading until Node's cache has expired); the
+      Rust chat pools' bridge calls to Node's `usage.quota` move to the Rust cache; a failed HTTP
+      client build answers `Unsupported` instead of a default client that would use a system
+      proxy.
   - [ ] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
     after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
     terminal daemon's state (97), git status (51), hooks (50) and pull requests (43). With #387
