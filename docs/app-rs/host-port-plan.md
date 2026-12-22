@@ -3448,3 +3448,35 @@ Tests: `--lib usage` 12 (the pointer cases Node's `syncDefaultAccountPointer` wa
 parse gap); `--test front_door usage` 5: flag off; every hand-back with the scratch tree
 byte-identical, the DB row unchanged and `security` never run; the four refusals; the null
 switch for Claude and Codex; a `state` path that is a file; a lone surrogate in a profile.
+
+### 6-4e-5b results
+
+Rust-origin events published straight to the Rust queue, 2026-12-22, not switched on (behind
+`ORGANON_NEXT_EVENTS=1`).
+
+- Rust: with the flag on, the bridge is attached to `FrontDoor.events`. `Bridge::send` builds the
+  client event for each message and publishes it in send order before it posts the batch to
+  Node, so a retry never publishes twice; the batch then carries `"published": true`. Kinds:
+  `git:changed` (`paths` only when present), `agent:lifecycle`, `agent:bindings-changed`,
+  `terminal:lifecycle` (exit, resumed), `port:changed` (with the label read as Node reads it:
+  the workspace's `worktree_path`, then `ports.json`; an empty path gives no label) and
+  `chat:sessions-changed` (only when the listing changed). Key order follows Node's zod schemas.
+- Node keeps every bridge message, because it needs them itself (git status store, pull-request
+  runtime, page watch, activity, naming, task start), and with `published` skips only the socket
+  copy: new `EventBus.withoutBroadcast(type, apply)`, synchronous, so nothing else of that type is
+  dropped. Events Node derives from these (fanOut's `workspace:changed`, chat bindings) still
+  come from Node.
+- Flag off: the bridge body is byte-identical and Node broadcasts as before.
+- Differences: Rust publishes before Node accepts the batch, so with Node down or refusing it,
+  clients still get the event; an `agent:lifecycle` chime can then fire while Node never runs its
+  activity touch, naming or task start. `occurredAt` for port and chat events is Rust's clock.
+  Rust's port label cache re-reads on the `ports.json` signature but does not get Node's
+  `invalidateLabelCache`.
+
+Review (one round): test messages in a shape Node's schema refuses (`signal: null`), no
+cross-language byte check, the label path untested, an empty worktree path; all fixed.
+
+Tests: one shared fixture (`tests/fixtures/client_events.json`) of bridge messages and expected
+events, checked by both sides: Rust `event_bus` (each kind once with the exact bytes, flag off)
+and Node (`bodySchema` parse, a real `EventBus`, relayed bytes equal the fixture); the label
+cases in `terminal_layer`; Node `front-door-bridge.test.ts` and `event-bus.test.ts` 41 pass.

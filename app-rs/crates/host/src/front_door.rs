@@ -70,11 +70,13 @@ impl FrontDoor {
             .connect_timeout(std::time::Duration::from_secs(5))
             .build()
             .unwrap_or_default();
-        ctx.bridge = Some(crate::bridge::Bridge::new(
-            &upstream,
-            secret.clone(),
-            client.clone(),
-        ));
+        let events = tokio::sync::broadcast::channel(EVENTS_QUEUE).0;
+        let bridge = crate::bridge::Bridge::new(&upstream, secret.clone(), client.clone());
+        ctx.bridge = Some(if ctx.next_events {
+            bridge.with_events(events.clone())
+        } else {
+            bridge
+        });
         let pull_requests = ctx
             .db_path
             .is_some()
@@ -93,7 +95,7 @@ impl FrontDoor {
             git_watcher,
             pull_requests,
             terminals: std::sync::OnceLock::new(),
-            events: tokio::sync::broadcast::channel(EVENTS_QUEUE).0,
+            events,
             events_seen: Mutex::default(),
             rust_calls: AtomicU64::new(0),
             original_calls: AtomicU64::new(0),
@@ -195,6 +197,11 @@ impl FrontDoor {
         }
         self.ctx.bridge.as_ref()?.terminals_ready().await?;
         self.terminals.get().cloned()
+    }
+
+    /// The way to the original that this host's parts use (git watcher, terminals, chats).
+    pub fn bridge(&self) -> Option<crate::bridge::Bridge> {
+        self.ctx.bridge.clone()
     }
 
     pub fn terminal_config(&self) -> Option<crate::terminal_layer::Config> {

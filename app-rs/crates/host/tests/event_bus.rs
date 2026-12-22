@@ -232,3 +232,161 @@ async fn what_is_posted_while_the_original_answers_the_upgrade_is_kept() {
     let (mut client, _) = connecting.await.unwrap().expect("connected");
     assert_eq!(next(&mut client).await, git("early"));
 }
+
+/// A front door before an original whose `/events` stays quiet and whose bridge keeps every body
+/// it is sent; the door's bridge is what this host's own parts send through (6-4e-5b).
+async fn door_with_bridge(
+    next_events: bool,
+) -> (
+    String,
+    organon_next_host::bridge::Bridge,
+    std::sync::Arc<std::sync::Mutex<Vec<Value>>>,
+) {
+    let bodies = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let kept = bodies.clone();
+    let original = Router::new()
+        .route(
+            "/events",
+            get(|ws: WebSocketUpgrade| async move {
+                ws.on_upgrade(|mut socket| async move { while socket.recv().await.is_some() {} })
+            }),
+        )
+        .route(
+            "/front-door/bridge",
+            axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
+                kept.lock().unwrap().push(body);
+                axum::Json(json!({ "applied": 0, "missing": [] }))
+            }),
+        );
+    let upstream = spawn(original).await;
+    let ctx = Ctx::from_env(|name| {
+        (next_events && name == "ORGANON_NEXT_EVENTS").then(|| "1".to_owned())
+    });
+    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    let bridge = door.bridge().expect("a bridge");
+    (spawn(router(door)).await, bridge, bodies)
+}
+
+/// One of every message whose event the original sends every client, and two it sends none.
+fn every_kind() -> Vec<organon_next_host::bridge::Message> {
+    use organon_next_host::bridge::Message as M;
+    let port = json!({
+        "address": "127.0.0.1", "port": 3000, "pid": 7, "processName": "node",
+        "terminalId": "t1", "workspaceId": "w-ports", "detectedAt": 5, "extra": 1,
+    });
+    vec![
+        M::GitChanged {
+            workspace_id: "w1".into(),
+            paths: Some(vec!["a.ts".into()]),
+        },
+        M::GitChanged {
+            workspace_id: "w2".into(),
+            paths: None,
+        },
+        M::AgentLifecycle {
+            event: json!({
+                "occurredAt": 9, "terminalId": "t1", "eventType": "Stop", "workspaceId": "w1",
+                "agent": { "sessionId": "s1", "agentId": "claude", "extra": 1 }, "extra": 1,
+            }),
+        },
+        M::AgentBindingsChanged {
+            workspace_id: "w1".into(),
+            occurred_at: 9,
+        },
+        M::TerminalLifecycle {
+            event: json!({
+                "occurredAt": 9, "signal": 0, "exitCode": 0, "eventType": "exit",
+                "terminalId": "t1", "workspaceId": "w1",
+            }),
+        },
+        M::PortChanged {
+            event_type: "add".into(),
+            port: port.clone(),
+            label: Some("web".into()),
+        },
+        M::PortChanged {
+            event_type: "remove".into(),
+            port,
+            label: Some("web".into()),
+        },
+        M::Chat {
+            event: json!({ "workspaceId": "w1", "listingChanged": true, "terminal": null }),
+        },
+        M::Chat {
+            event: json!({ "workspaceId": "w1", "listingChanged": false, "terminal": null }),
+        },
+    ]
+}
+
+/// `occurredAt` the client got, which this host stamps for ports and chats; then `null`.
+fn stamped(event: &mut Value) -> i64 {
+    let at = event["occurredAt"].as_i64().expect("a time");
+    event["occurredAt"] = Value::Null;
+    at
+}
+
+async fn quiet(client: &mut Client) {
+    let more = tokio::time::timeout(Duration::from_millis(300), client.next()).await;
+    assert!(more.is_err(), "nothing more, got {more:?}");
+}
+
+#[tokio::test]
+async fn rust_origin_events_reach_clients_once_with_the_flag() {
+    let (addr, bridge, bodies) = door_with_bridge(true).await;
+    let mut client = connect(&addr).await;
+    // The upgrade subscribes the client after it answers; give it a moment.
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    let before = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64;
+    bridge.publish(&every_kind()).await.expect("sent");
+
+    let expected = fixture()["events"].as_array().unwrap().clone();
+    for want in expected {
+        let mut got = next(&mut client).await;
+        if want.get("occurredAt") == Some(&Value::Null) {
+            assert!(stamped(&mut got) >= before);
+        }
+        // The same keys in the same order as the original's bus writes them.
+        assert_eq!(got.to_string(), want.to_string());
+    }
+    quiet(&mut client).await;
+
+    let bodies = bodies.lock().unwrap();
+    assert_eq!(bodies.len(), 1);
+    assert_eq!(bodies[0]["published"], true);
+    assert_eq!(bodies[0]["messages"], fixture()["messages"]);
+}
+
+/// The messages and the events host-service's bridge test checks too.
+fn fixture() -> Value {
+    serde_json::from_str(include_str!("fixtures/client_events.json")).expect("fixture")
+}
+
+#[tokio::test]
+async fn rust_origin_events_go_through_the_original_without_the_flag() {
+    let (addr, bridge, bodies) = door_with_bridge(false).await;
+    let mut client = connect(&addr).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    bridge.publish(&every_kind()).await.expect("sent");
+    quiet(&mut client).await;
+
+    let bodies = bodies.lock().unwrap();
+    assert_eq!(bodies.len(), 1);
+    let keys: Vec<&String> = bodies[0].as_object().unwrap().keys().collect();
+    assert_eq!(keys, ["messages"]);
+    assert_eq!(bodies[0]["messages"].as_array().unwrap().len(), 9);
+    // The label stays this host's: the original labels the port it is told of.
+    assert_eq!(
+        bodies[0]["messages"][5],
+        json!({ "kind": "portChanged", "eventType": "add", "port": every_kind_port() })
+    );
+}
+
+fn every_kind_port() -> Value {
+    match &every_kind()[5] {
+        organon_next_host::bridge::Message::PortChanged { port, .. } => port.clone(),
+        _ => unreachable!(),
+    }
+}

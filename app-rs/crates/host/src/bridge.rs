@@ -144,6 +144,10 @@ pub enum Message {
         #[serde(rename = "eventType")]
         event_type: String,
         port: serde_json::Value,
+        /// The label this host gives an added port, for the clients it tells itself (6-4e-5b).
+        /// Not sent: the original labels the port it is told of.
+        #[serde(skip)]
+        label: Option<String>,
     },
     /// What the sidebar now shows of a chat this host runs (`chat_report.rs`).
     #[serde(rename = "chat")]
@@ -190,6 +194,9 @@ pub struct Bridge {
     terminals_expected: Arc<std::sync::atomic::AtomicBool>,
     /// The chats this host runs, when it runs any: a destroy closes the workspace's.
     native_chat: Arc<OnceLock<Weak<crate::native_chat::NativeChat>>>,
+    /// With `ORGANON_NEXT_EVENTS=1`, the `/events` clients' queue: what the original would
+    /// broadcast for a message goes there from here, and the original only runs its listeners.
+    events: Option<tokio::sync::broadcast::Sender<axum::extract::ws::Utf8Bytes>>,
 }
 
 /// The secret stays out of logs and panics.
@@ -209,7 +216,22 @@ impl Bridge {
             terminals: Arc::default(),
             terminals_expected: Arc::default(),
             native_chat: Arc::default(),
+            events: None,
         }
+    }
+
+    /// From now on this host tells the `/events` clients itself of what it sends (6-4e-5b).
+    pub fn with_events(
+        mut self,
+        events: tokio::sync::broadcast::Sender<axum::extract::ws::Utf8Bytes>,
+    ) -> Self {
+        self.events = Some(events);
+        self
+    }
+
+    /// Whether this host tells the clients itself, so a port's label is wanted here.
+    pub(crate) fn tells_clients(&self) -> bool {
+        self.events.is_some()
     }
 
     pub(crate) fn hand_native_chat_to(&self, native: &Arc<crate::native_chat::NativeChat>) {
@@ -410,7 +432,16 @@ impl Bridge {
                 git_status::record(workspace_id, None);
             }
         }
-        let body = serde_json::to_vec(&serde_json::json!({ "messages": messages }))?;
+        let mut body = serde_json::json!({ "messages": messages });
+        // In the order sent, before the original hears: it may be slow, and is told not to.
+        if let Some(events) = &self.events {
+            for event in messages.iter().filter_map(client_event) {
+                // No client connected is not a failure: the original drops the event too.
+                let _ = events.send(event.to_string().into());
+            }
+            body["published"] = serde_json::Value::Bool(true);
+        }
+        let body = serde_json::to_vec(&body)?;
         let mut last = anyhow!("the bridge was not reached");
         for _ in 0..tries {
             let sent = self
@@ -438,6 +469,112 @@ impl Bridge {
         }
         Err(last)
     }
+}
+
+/// Copies `keys` of `value` that are there, in that order: what zod's object parse keeps.
+fn pick(value: &serde_json::Value, keys: &[&str]) -> serde_json::Map<String, serde_json::Value> {
+    keys.iter()
+        .filter_map(|&key| Some((key.to_owned(), value.get(key)?.clone())))
+        .collect()
+}
+
+/// `{type, ...fields}`, as the original's `broadcast` builds it.
+fn typed(kind: &str, fields: serde_json::Map<String, serde_json::Value>) -> serde_json::Value {
+    let mut event = serde_json::Map::new();
+    event.insert("type".into(), kind.into());
+    event.extend(fields);
+    serde_json::Value::Object(event)
+}
+
+/// What the original's event bus sends every client after the bridge applies `message`, with
+/// the fields its bridge schema keeps, in the schema's order (6-4e-5b). `occurredAt` is now when
+/// the original stamps it on receipt. `None` for a message it sends no client.
+fn client_event(message: &Message) -> Option<serde_json::Value> {
+    use serde_json::json;
+    const PORT: [&str; 7] = [
+        "port",
+        "pid",
+        "processName",
+        "terminalId",
+        "workspaceId",
+        "detectedAt",
+        "address",
+    ];
+    Some(match message {
+        Message::GitChanged {
+            workspace_id,
+            paths,
+        } => {
+            let mut event = json!({ "type": "git:changed", "workspaceId": workspace_id });
+            if let Some(paths) = paths {
+                event["paths"] = json!(paths);
+            }
+            event
+        }
+        Message::AgentLifecycle { event } => {
+            let mut fields = pick(
+                event,
+                &[
+                    "workspaceId",
+                    "eventType",
+                    "terminalId",
+                    "agent",
+                    "preview",
+                    "occurredAt",
+                ],
+            );
+            if let Some(agent) = fields.get_mut("agent") {
+                *agent = pick(agent, &["agentId", "sessionId", "definitionId"]).into();
+            }
+            typed("agent:lifecycle", fields)
+        }
+        Message::AgentBindingsChanged {
+            workspace_id,
+            occurred_at,
+        } => json!({
+            "type": "agent:bindings-changed", "workspaceId": workspace_id, "occurredAt": occurred_at,
+        }),
+        Message::TerminalLifecycle { event } => {
+            let keys: &[&str] = match event.get("eventType")?.as_str()? {
+                "exit" => &[
+                    "workspaceId",
+                    "terminalId",
+                    "eventType",
+                    "exitCode",
+                    "signal",
+                    "occurredAt",
+                ],
+                "resumed" => &[
+                    "workspaceId",
+                    "terminalId",
+                    "eventType",
+                    "resumedTerminalId",
+                    "label",
+                    "occurredAt",
+                ],
+                _ => return None,
+            };
+            typed("terminal:lifecycle", pick(event, keys))
+        }
+        Message::PortChanged {
+            event_type,
+            port,
+            label,
+        } => json!({
+            "type": "port:changed",
+            "workspaceId": port.get("workspaceId")?,
+            "eventType": event_type,
+            "port": pick(port, &PORT),
+            "label": if event_type == "add" { label.as_deref() } else { None },
+            "occurredAt": crate::terminal::now(),
+        }),
+        Message::Chat { event } if event.get("listingChanged") == Some(&json!(true)) => json!({
+            "type": "chat:sessions-changed",
+            "workspaceId": event.get("workspaceId")?,
+            "occurredAt": crate::terminal::now(),
+        }),
+        _ => return None,
+    })
 }
 
 pub(crate) async fn live_chats(

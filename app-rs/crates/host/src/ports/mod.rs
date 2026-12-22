@@ -417,6 +417,17 @@ impl Ports {
             .collect()
     }
 
+    /// The label of one port from its checkout's `ports.json`, as `getPortLabel` gives it.
+    pub fn label(
+        &self,
+        port: &DetectedPort,
+        resolve_worktree: impl FnOnce(&str) -> Option<PathBuf>,
+    ) -> Option<String> {
+        self.labels
+            .for_workspace(&port.workspace_id, resolve_worktree)?
+            .remove(&port.port)
+    }
+
     /// `invalidateLabelCache`.
     pub fn invalidate_labels(&self, workspace: Option<&str>) {
         self.labels.invalidate(workspace);

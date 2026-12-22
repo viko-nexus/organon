@@ -119,6 +119,8 @@ export class EventBus {
 	private readonly gitWatcher: GitWatcher;
 	private readonly filesystem: WorkspaceFilesystemManager;
 	private readonly relay: ((message: ServerMessage) => void) | undefined;
+	/** A type the Rust host already sent every client (6-4e-5b), while its listeners run here. */
+	private sentByRust: ServerMessage["type"] | null = null;
 	private removeGitListener: (() => void) | null = null;
 	private removePortListeners: (() => void) | null = null;
 
@@ -207,7 +209,22 @@ export class EventBus {
 		}
 	}
 
+	/**
+	 * Runs `apply`, which broadcasts `type` synchronously, with every listener
+	 * but without the socket broadcast: the Rust host sent clients that event.
+	 */
+	withoutBroadcast(type: ServerMessage["type"], apply: () => void): void {
+		const before = this.sentByRust;
+		this.sentByRust = type;
+		try {
+			apply();
+		} finally {
+			this.sentByRust = before;
+		}
+	}
+
 	private broadcast(message: ServerMessage): void {
+		if (message.type === this.sentByRust) return;
 		if (this.relay) {
 			this.relay(message);
 			return;

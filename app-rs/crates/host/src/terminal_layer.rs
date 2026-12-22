@@ -31,10 +31,13 @@ const LIFECYCLE_TIMEOUT: Duration = Duration::from_secs(10);
 pub struct Notifier {
     queue: Option<tokio::sync::mpsc::UnboundedSender<Vec<Message>>>,
     store: Arc<Store>,
+    /// The bridge tells the `/events` clients itself, so an added port wants its label here.
+    tells_clients: bool,
 }
 
 impl Notifier {
     fn new(bridge: Option<Bridge>, store: Arc<Store>) -> Self {
+        let tells_clients = bridge.as_ref().is_some_and(Bridge::tells_clients);
         let queue = bridge.map(|bridge| {
             let (queue, mut batches) = tokio::sync::mpsc::unbounded_channel::<Vec<Message>>();
             tokio::spawn(async move {
@@ -56,7 +59,11 @@ impl Notifier {
             });
             queue
         });
-        Self { queue, store }
+        Self {
+            queue,
+            store,
+            tells_clients,
+        }
     }
 
     fn send(&self, batch: Vec<Message>) {
@@ -97,6 +104,49 @@ impl Notifier {
         });
         self.send(batch);
     }
+}
+
+/// `port:changed` for one scanner event, with an added port's label when this host tells the
+/// clients itself.
+async fn port_changed(
+    ports: &Arc<Ports>,
+    notifier: &Notifier,
+    kind: &str,
+    port: crate::ports::DetectedPort,
+) -> Option<Message> {
+    let label = if kind == "add" && notifier.tells_clients {
+        let (ports, store, port) = (ports.clone(), notifier.store.clone(), port.clone());
+        tokio::task::spawn_blocking(move || ports.label(&port, |id| root(&store, id)))
+            .await
+            .ok()
+            .flatten()
+    } else {
+        None
+    };
+    Some(Message::PortChanged {
+        event_type: kind.into(),
+        port: serde_json::to_value(port).ok()?,
+        label,
+    })
+}
+
+/// The workspace's checkout, as `resolveWorkspaceRoot` reads it; `None` when it has none.
+fn root(store: &Store, workspace: &str) -> Option<PathBuf> {
+    use rusqlite::OptionalExtension;
+    store
+        .db(|c| {
+            c.query_row(
+                "select worktree_path from workspaces where id = ?1",
+                [workspace],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()
+        })
+        .ok()
+        .flatten()
+        // `getLabelsForWorkspace` reads no labels for an empty root.
+        .filter(|path| !path.is_empty())
+        .map(PathBuf::from)
 }
 
 /// What a recorded hook sets off, in the original until its parts move.
@@ -422,6 +472,7 @@ impl TerminalLayer {
     /// `port:changed` for the scanner's adds and removes, as the original's bus does.
     fn relay_ports(&self) {
         let (mut events, notifier) = (self.ports.subscribe(), self.notifier.clone());
+        let ports = self.ports.clone();
         tokio::spawn(async move {
             loop {
                 let (kind, port) = match events.recv().await {
@@ -432,13 +483,9 @@ impl TerminalLayer {
                     Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
                     Err(tokio::sync::broadcast::error::RecvError::Closed) => return,
                 };
-                let Ok(port) = serde_json::to_value(port) else {
-                    continue;
-                };
-                notifier.send(vec![Message::PortChanged {
-                    event_type: kind.into(),
-                    port,
-                }]);
+                if let Some(message) = port_changed(&ports, &notifier, kind, port).await {
+                    notifier.send(vec![message]);
+                }
             }
         });
     }
@@ -501,5 +548,71 @@ impl Drop for TerminalLayer {
             reaper.abort();
         }
         self.ports.stop();
+    }
+}
+
+#[cfg(test)]
+mod port_label_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn an_added_port_carries_its_label_when_this_host_tells_clients() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("host.db");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../app/packages/host-service/drizzle");
+        crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
+        let worktree = dir.path().join("tree");
+        std::fs::create_dir_all(worktree.join(".organon")).unwrap();
+        std::fs::write(
+            worktree.join(".organon/ports.json"),
+            r#"{"ports":[{"port":3000,"label":"web"}]}"#,
+        )
+        .unwrap();
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute(
+                "insert into workspaces (id, worktree_path, type, name, created_at)
+                 values ('w1', ?1, 'local', 'one', 1), ('w2', '', 'local', 'two', 1)",
+                [worktree.to_str().unwrap()],
+            )
+            .unwrap();
+        let store = Arc::new(Store::open(db, dir.path().display().to_string()).unwrap());
+        let ports = Ports::new(Arc::new(Os));
+        let port = |workspace: &str| crate::ports::DetectedPort {
+            port: 3000,
+            pid: 1,
+            process_name: "node".into(),
+            terminal_id: "t1".into(),
+            workspace_id: workspace.into(),
+            detected_at: 1,
+            address: "127.0.0.1".into(),
+        };
+        let label = |message: Option<Message>| match message {
+            Some(Message::PortChanged { label, .. }) => label,
+            other => panic!("not a port: {other:?}"),
+        };
+        let telling = Notifier {
+            queue: None,
+            store: store.clone(),
+            tells_clients: true,
+        };
+        let add = port_changed(&ports, &telling, "add", port("w1")).await;
+        assert_eq!(label(add), Some("web".into()));
+        let remove = port_changed(&ports, &telling, "remove", port("w1")).await;
+        assert_eq!(label(remove), None);
+        // An empty checkout path has no labels, as in the original.
+        let empty = port_changed(&ports, &telling, "add", port("w2")).await;
+        assert_eq!(label(empty), None);
+        let quiet = Notifier {
+            queue: None,
+            store,
+            tells_clients: false,
+        };
+        assert_eq!(
+            label(port_changed(&ports, &quiet, "add", port("w1")).await),
+            None
+        );
+        ports.stop();
     }
 }
