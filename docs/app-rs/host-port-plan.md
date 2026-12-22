@@ -3551,3 +3551,33 @@ Tests: `--lib procedures::usage` 20 (9 new: every provider against the shared fi
 unmodelled cases call no provider; Antigravity lapsed and stale readings; Grok protobuf; Codex
 windows; JS number and date reading). The developer ran Node's own readers on the same fixture
 under Node 22: same output. Fake servers on 127.0.0.1, scratch homes and a fake `security` only.
+
+### 6-4e-4b results
+
+Workspace create's git and disk steps in Rust, 2026-12-22, with no caller yet (6-4e-4d is the
+first). Module `procedures/workspace_create/worktree.rs`; git runs through the existing
+`git_write::run` with the project's git environment (`GIT_TERMINAL_PROMPT=0`, askpass set).
+
+- Prune, ref resolution (local, remote-tracking, tag, HEAD), start points, the new-branch base
+  upgraded to its upstream and fetched (`fetch --quiet --no-tags -- <remote> <branch>`, 30 s,
+  a failure only logged), branch planning (a tag refused with Node's message), branch and
+  worktree lists, `worktree add` plain or sparse (removed again if the sparse checkout fails,
+  post-checkout hook failures tolerated as in Node), `push.autoSetupRemote`, `branch.X.base`,
+  and `shareClaudeContext` (ignored Claude files copied with their mode and never over an
+  existing file, the agent memory folder linked inside the repo).
+- Rollback removes only what this create added: the path must still resolve to the folder
+  recorded right after the add, with the same device and inode, and git must still list it.
+- Hand-backs before any write: a path that already exists (also an empty folder, which Node
+  would use), a start point starting with `-`.
+- Differences: concurrent fetches of the same base are not merged; extended attributes are not
+  copied; the fetch timeout kills git but not an ssh child.
+- A cut inside an emoji in branch dedupe now gives U+FFFD, which is what git gets from Node.
+
+Review (one round): rollback refusal untested, path-only identity, option injection through refs
+starting with `-` (shared with Node), the copy's brief default mode; all fixed.
+
+Tests: `--lib workspace_create` 23 (git steps replayed from the TypeScript originals on rebuilt
+scratch repos with a bare remote: ref resolution, start points, fetch, 12 worktree add cases,
+the worktree map, `shareClaudeContext`; rollback refusals for a swapped link, an unlisted
+worktree and a re-made folder), `--lib workspace_cleanup` 38, `--lib procedures::project` 30.
+No network, no real repository.
