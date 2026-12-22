@@ -104,6 +104,23 @@ fn read_json(path: &str) -> Option<Value> {
     serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()
 }
 
+/// A file that is there but that serde_json refuses, where `JSON.parse` may not (a lone
+/// surrogate escape, nesting past 128): what the original makes of it is unknown here, so the
+/// original answers the call.
+#[derive(Debug)]
+struct Unparsed;
+
+/// `read_json` for a Claude profile's file: `Ok(None)` when it cannot be read, as the original
+/// skips it, and [`Unparsed`] when it reads but does not parse.
+fn read_profile_json(path: &str) -> Result<Option<Value>, Unparsed> {
+    let Ok(bytes) = std::fs::read(path) else {
+        return Ok(None);
+    };
+    serde_json::from_str(&String::from_utf8_lossy(&bytes))
+        .map(Some)
+        .map_err(|_| Unparsed)
+}
+
 fn now_ms() -> f64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -170,7 +187,10 @@ struct Credential {
 
 /// `parseCredential`.
 fn parse_credential(raw: &str) -> Option<Credential> {
-    let parsed: Value = serde_json::from_str(raw).ok()?;
+    credential_in(&serde_json::from_str(raw).ok()?)
+}
+
+fn credential_in(parsed: &Value) -> Option<Credential> {
     let oauth = parsed.get("claudeAiOauth")?;
     let token = oauth.get("accessToken");
     if !truthy(token) {
@@ -185,9 +205,8 @@ fn parse_credential(raw: &str) -> Option<Credential> {
     })
 }
 
-fn credential_file(path: &str) -> Option<Credential> {
-    let bytes = std::fs::read(path).ok()?;
-    parse_credential(&String::from_utf8_lossy(&bytes))
+fn credential_file(path: &str) -> Result<Option<Credential>, Unparsed> {
+    Ok(read_profile_json(path)?.as_ref().and_then(credential_in))
 }
 
 /// `classifyLapsedToken` as `LAPSED_RANK`: live 2, stale 1, expired 0.
@@ -343,17 +362,24 @@ async fn keychain_credentials(env: &Env, services: &[String]) -> Option<Vec<Opti
 }
 
 /// `readClaudeIdentity`: the email of a folder whose `.claude.json` names an OAuth account.
-fn claude_identity(config_dir: &str) -> Option<Value> {
+fn claude_identity(config_dir: &str) -> Result<Option<Value>, Unparsed> {
     let path = join(&[config_dir, ".claude.json"]);
-    let meta = std::fs::metadata(&path).ok()?;
+    let Ok(meta) = std::fs::metadata(&path) else {
+        return Ok(None);
+    };
     if !meta.is_file() || meta.len() > MAX_STATE_FILE_BYTES {
-        return None;
+        return Ok(None);
     }
-    let account = read_json(&path)?.get("oauthAccount")?.clone();
+    let Some(account) = read_profile_json(&path)?.and_then(|v| v.get("oauthAccount").cloned())
+    else {
+        return Ok(None);
+    };
     if !truthy(account.get("accountUuid")) && !truthy(account.get("emailAddress")) {
-        return None;
+        return Ok(None);
     }
-    Some(account.get("emailAddress").cloned().unwrap_or(Value::Null))
+    Ok(Some(
+        account.get("emailAddress").cloned().unwrap_or(Value::Null),
+    ))
 }
 
 /// A Claude profile `discoverClaudeProfiles` finds, with its credential file read.
@@ -365,8 +391,9 @@ struct ClaudeProfile {
 }
 
 /// `discoverClaudeProfiles`: dot-dirs at home and dirs under `~/.config`, without the defaults.
+/// `credentials` reads each subscription profile's credential file too.
 /// shortcut: the original stops after a 1.5 s scan budget; this reads every candidate.
-fn claude_profiles(home: &str) -> Vec<ClaudeProfile> {
+fn claude_profiles(home: &str, credentials: bool) -> Result<Vec<ClaudeProfile>, Unparsed> {
     let excluded = [join(&[home, ".claude"]), join(&[home, ".config", "claude"])];
     let mut candidates: Vec<String> = subdirectories(home)
         .into_iter()
@@ -378,33 +405,35 @@ fn claude_profiles(home: &str) -> Vec<ClaudeProfile> {
     candidates
         .into_iter()
         .filter(|c| !excluded.contains(c))
-        .filter_map(|config_dir| {
-            let identity = claude_identity(&config_dir);
+        .map(|config_dir| {
+            let identity = claude_identity(&config_dir)?;
             let api_fingerprint = api_billing_fingerprint(&config_dir, "claude");
             if identity.is_none() && api_fingerprint.is_none() {
-                return None;
+                return Ok(None);
             }
             // An API profile's credentials are never opened.
-            let file = api_fingerprint
-                .is_none()
-                .then(|| credential_file(&join(&[&config_dir, ".credentials.json"])))
-                .flatten();
-            Some(ClaudeProfile {
+            let file = if credentials && api_fingerprint.is_none() {
+                credential_file(&join(&[&config_dir, ".credentials.json"]))?
+            } else {
+                None
+            };
+            Ok(Some(ClaudeProfile {
                 email: identity.unwrap_or(Value::Null),
                 config_dir,
                 api_fingerprint,
                 file,
-            })
+            }))
         })
+        .filter_map(Result::transpose)
         .collect()
 }
 
 /// `readDefaultLoginEmail`.
-fn default_login_email(home: &str) -> Value {
-    read_json(&join(&[home, ".claude.json"]))
+fn default_login_email(home: &str) -> Result<Value, Unparsed> {
+    Ok(read_profile_json(&join(&[home, ".claude.json"]))?
         .filter(|v| !v.is_null())
         .and_then(|v| v.get("oauthAccount")?.get("emailAddress").cloned())
-        .unwrap_or(Value::Null)
+        .unwrap_or(Value::Null))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -497,13 +526,13 @@ pub(super) async fn logins(ctx: Ctx, _call: Call) -> Answer {
                 join(&[&home, ".claude", ".credentials.json"]),
                 join(&[&home, ".config", "claude", "credentials.json"]),
             ]
-            .map(|path| credential_file(&path));
+            .map(|path| credential_file(&path).ok());
             let codex = codex_logins(&home, &env)?;
             Some((
-                claude_profiles(&home),
+                claude_profiles(&home, true).ok()?,
                 codex,
-                default_login_email(&home),
-                files,
+                default_login_email(&home).ok()?,
+                files.into_iter().collect::<Option<Vec<_>>>()?,
             ))
         })
         .await
@@ -653,6 +682,13 @@ fn account_identity(agent: &str, directory: &str, home: &str) -> Option<Option<S
     } else {
         join(&[directory, ".claude.json"])
     };
+    // A Claude state file serde_json refuses but `JSON.parse` may take: the original answers.
+    if claude
+        && std::fs::metadata(&file).is_ok_and(|m| m.len() <= MAX_STATE_FILE_BYTES)
+        && read_profile_json(&file).is_err()
+    {
+        return None;
+    }
     let read = || -> Option<String> {
         if std::fs::metadata(&file).ok()?.len() > MAX_STATE_FILE_BYTES {
             return None;
@@ -821,7 +857,8 @@ pub(super) async fn prepare_account(ctx: Ctx, call: Call) -> Answer {
     let (claude, wanted) = (agent == "claude", selection.clone());
     let discovered = tokio::task::spawn_blocking(move || {
         Some(if claude {
-            claude_profiles(&home)
+            claude_profiles(&home, false)
+                .ok()?
                 .iter()
                 .any(|p| p.config_dir == wanted)
         } else {
@@ -1084,13 +1121,37 @@ mod tests {
             r#"{"oauthAccount":{"emailAddress":"x"}}"#,
         );
         let home = home.to_str().unwrap();
-        let found: Vec<String> = claude_profiles(home)
+        let found: Vec<String> = claude_profiles(home, true)
+            .unwrap()
             .into_iter()
             .map(|p| p.config_dir)
             .collect();
         assert_eq!(found, [profile.to_str().unwrap()], "not a dot-dir: é");
         assert_eq!(name_under(&format!("{home}/.ö"), home), ".ö");
         assert_eq!(name_under("/elsewhere/.x", home), "");
+    }
+
+    #[test]
+    fn a_claude_file_serde_json_refuses_is_unknown() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        let odd = home.join(".claude-odd");
+        let state = odd.join(".claude.json");
+        // A lone surrogate escape, which `JSON.parse` takes.
+        write(
+            &state,
+            r#"{"oauthAccount":{"accountUuid":"u","emailAddress":"\ud83d"}}"#,
+        );
+        let (home, odd) = (home.to_str().unwrap(), odd.to_str().unwrap());
+        assert!(claude_profiles(home, false).is_err());
+        assert_eq!(account_identity("claude", odd, home), None);
+        // Nesting past serde_json's 128 levels.
+        write(&state, &format!("{}{}", "[".repeat(200), "]".repeat(200)));
+        assert!(claude_identity(odd).is_err());
+        // A missing file is no profile, as before.
+        std::fs::remove_file(&state).unwrap();
+        assert!(claude_profiles(home, true).unwrap().is_empty());
+        assert_eq!(account_identity("claude", odd, home), Some(None));
     }
 
     #[tokio::test]

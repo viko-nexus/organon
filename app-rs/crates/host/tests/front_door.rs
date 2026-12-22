@@ -10437,3 +10437,86 @@ async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_origi
     assert_eq!(usage_tree(dir.path()), expected);
     assert!(!dir.path().join("security-calls").exists());
 }
+
+#[tokio::test]
+async fn usage_hands_back_what_it_cannot_finish_or_read() {
+    let dir = tempfile::tempdir().unwrap();
+    let (home, security) = usage_fixture(dir.path());
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute(
+            "insert into host_settings (id, default_claude_config_dir) values (1, '/x')",
+            [],
+        )
+        .unwrap();
+    // `ORGANON_HOME_DIR` names the app home; its `state` is a file, so no pointer can be written.
+    let app_home = dir.path().join("app");
+    std::fs::create_dir_all(&app_home).unwrap();
+    std::fs::write(app_home.join("state"), "").unwrap();
+
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let ctx = {
+        let (db, home, app_home) = (
+            db.display().to_string(),
+            home.clone(),
+            app_home.display().to_string(),
+        );
+        Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db.clone()),
+            "HOME" => Some(home.clone()),
+            "ORGANON_HOME_DIR" => Some(app_home.clone()),
+            "USER" => Some("tester".into()),
+            "ORGANON_SECURITY_BIN" => Some(security.clone()),
+            "ORGANON_NEXT_USAGE" => Some("1".into()),
+            _ => None,
+        })
+    };
+    ctx.set_original_version("9.9.9".into());
+    let on = spawn(router(FrontDoor::new(
+        format!("http://{upstream}"),
+        "s3cret".into(),
+        ctx,
+        vec![],
+    )))
+    .await;
+    let call = |agent: &str, selection: Value| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
+    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
+
+    // The row is written, the pointer is not: the original runs the whole call again.
+    let outcomes = batch(&on, "usage.setDefaultAccount", call("claude", Value::Null)).await;
+    assert!(original(&outcomes, "usage.setDefaultAccount"));
+    let column: Option<String> = rusqlite::Connection::open(&db)
+        .unwrap()
+        .query_row(
+            "select default_claude_config_dir from host_settings",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(column, None);
+    assert!(!std::path::Path::new(&format!("{home}/.organon/state")).exists());
+
+    // A profile's `.claude.json` with a lone surrogate: `JSON.parse` takes it, serde_json does
+    // not, so what the original discovers is unknown here.
+    let odd = format!("{home}/.claude-odd");
+    std::fs::create_dir_all(&odd).unwrap();
+    std::fs::write(
+        format!("{odd}/.claude.json"),
+        r#"{"oauthAccount":{"emailAddress":"\ud83d@example.com"}}"#,
+    )
+    .unwrap();
+    let fork = json!(format!("{home}/.claude-fork"));
+    assert!(original(
+        &batch(&on, "usage.prepareAccount", call("claude", fork)).await,
+        "usage.prepareAccount"
+    ));
+    assert!(original(
+        &batch(&on, "usage.logins", json!({})).await,
+        "usage.logins"
+    ));
+    assert!(!dir.path().join("security-calls").exists());
+}

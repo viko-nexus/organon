@@ -372,6 +372,7 @@ pub fn is_mutation(path: &str) -> bool {
                 | "notifications.hook"
                 | "usage.setDefaultAccount"
                 | "usage.prepareAccount"
+                | "usage.removeAccount"
                 | "ports.kill"
                 | "agentProfiles.create"
                 | "sessions.resume"
@@ -1337,6 +1338,8 @@ pub(crate) async fn read_db<T: Send + 'static>(
 /// the original writes in several steps either commits all of its steps here or none. Once
 /// this returns `Some`, the write is done: the procedure must not hand the call back. A write
 /// procedure keeps `timeout_ms: None`: a timeout answers while the write may still commit.
+/// One exception: `usage.setDefaultAccount` hands back after its write when the pointer file
+/// fails, as the original's own upsert of the same `null` repeats it harmlessly.
 pub(crate) async fn write_db<T: Send + 'static>(
     ctx: &Ctx,
     write: impl FnOnce(&rusqlite::Transaction<'_>) -> rusqlite::Result<T> + Send + 'static,
