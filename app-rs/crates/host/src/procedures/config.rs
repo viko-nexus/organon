@@ -431,18 +431,62 @@ pub(super) fn teardown_command(
     // An empty path is no worktree, as the original's `args.worktreePath ?` reads it.
     let worktree = Some(worktree).filter(|w| !w.is_empty());
     let resolved = load_project_config(repo, worktree, project_id, app_home, Environment::Local)?;
-    // `chainPhases` over the one phase.
-    let Some(phase) = resolved
-        .map(|r| r.archive)
-        .filter(|p| !p.commands.is_empty())
-    else {
+    let Some(resolved) = resolved else {
         return Ok(None);
     };
-    let command = format!(
-        "exec bash -c {}",
-        single_quote(&phase.commands.join(" && "))
-    );
-    Ok(Some((command, phase.cwd.filter(|cwd| !cwd.is_empty()))))
+    Ok(chain_phases(&[resolved.archive], worktree.unwrap_or(repo))?
+        .map(|(command, cwd)| (format!("exec bash -c {}", single_quote(&command)), cwd)))
+}
+
+/// `resolveInitialCommand` (workspace-creation/shared/setup-terminal.ts): `[install]` then
+/// `[setup]` for the setup terminal of a new workspace, and its cwd; `Ok(None)` when neither has
+/// a command. `Err`: a config the original may read differently, or calls invalid (it then runs a
+/// command printing zod's messages); the caller hands the whole call back.
+#[allow(dead_code)] // workspace create (6-4e-4b) is its first caller.
+pub(super) fn initial_command(
+    repo: &str,
+    worktree: Option<&str>,
+    project_id: &str,
+    app_home: &str,
+) -> Result<Chained, ()> {
+    // An empty path is no worktree, as the original's `args.worktreePath ?` reads it.
+    let worktree = worktree.filter(|w| !w.is_empty());
+    let resolved = load_project_config(repo, worktree, project_id, app_home, Environment::Local)?;
+    let Some(resolved) = resolved else {
+        return Ok(None);
+    };
+    chain_phases(
+        &[resolved.install, resolved.setup],
+        worktree.unwrap_or(repo),
+    )
+}
+
+/// A command and its cwd, or nothing to run.
+type Chained = Option<(String, Option<String>)>;
+
+/// `chainPhases` (runtime/setup/config.ts): the phases' commands joined with ` && `, and their
+/// cwd when they share one; else each command runs in its own `cd <root>/<cwd>`. `Err` for a
+/// relative root, which the original resolves against its own working folder.
+fn chain_phases(phases: &[pc::Phase], root: &str) -> Result<Chained, ()> {
+    let active: Vec<&pc::Phase> = phases.iter().filter(|p| !p.commands.is_empty()).collect();
+    let Some(first) = active.first() else {
+        return Ok(None);
+    };
+    if active.iter().all(|p| p.cwd == first.cwd) {
+        let command = active.iter().flat_map(|p| &p.commands).cloned();
+        let command = command.collect::<Vec<_>>().join(" && ");
+        return Ok(Some((
+            command,
+            first.cwd.clone().filter(|cwd| !cwd.is_empty()),
+        )));
+    }
+    let mut commands = Vec::new();
+    for phase in active {
+        let dir = node_path::resolve(&[root, phase.cwd.as_deref().unwrap_or(".")]).ok_or(())?;
+        let dir = single_quote(&dir);
+        commands.extend(phase.commands.iter().map(|c| format!("(cd {dir} && {c})")));
+    }
+    Ok(Some((commands.join(" && "), None)))
 }
 
 fn answer(v: Value) -> Answer {

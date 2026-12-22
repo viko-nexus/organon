@@ -75,7 +75,7 @@ fn canonical(abs: PathBuf) -> PathBuf {
 }
 
 /// `toFolderName` (shared/worktree-paths.ts).
-fn folder_name(project_name: &str) -> String {
+pub(in crate::procedures) fn folder_name(project_name: &str) -> String {
     static DEVICE: LazyLock<Option<regex::Regex>> = LazyLock::new(|| {
         // JavaScript's `.` stops at U+2028 and U+2029; `\n` and `\r` are gone by here.
         regex::Regex::new(r"(?i)^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\.[^\x{2028}\x{2029}]*)?$")
