@@ -17,6 +17,7 @@ use crate::terminal_agents::ListFilter;
 use crate::trpc::{Call, Output};
 use crate::{js, node_path};
 
+mod history;
 mod quota;
 
 /// Left in a profile folder by the API-billing login command; it holds the agent id.

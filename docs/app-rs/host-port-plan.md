@@ -3650,3 +3650,21 @@ signature, bundle hashes, local API, chat sessions, profile migration, and
 `ORGANON_NEXT_EVENTS=1` on host-service beside the earlier next flags. Not exercised in the
 installed app: the UI after install (the event bus was checked in the dev app only). Rollback:
 the PR 428 bundle is kept in `install-443`.
+
+### 6-3d-1 results
+
+The Claude and Codex half of the original's `collectUsageEntries` in Rust, 2026-12-23, not
+answering yet: `procedures/usage/history.rs` walks the transcript folders the way `logs.ts` does
+and parses lines the way `parse.ts` does, reading 64 KiB chunks and holding one line of at most
+32 MiB at a time. `usage.history` and `usage.leaderboardPayload` also read eleven more agents'
+stores (Cursor's over its API), so both stay with Node until 6-3d-5.
+
+Inputs JavaScript reads its own way return `Unreproduced`, so the original answers: non-ISO or
+local timestamps, lone surrogate escapes in a value that is read, numbers past f64, non-string
+ids, models or uuids, a label cut inside a surrogate pair, a line past 32 MiB that is not ASCII,
+and a relative `CLAUDE_CONFIG_DIR`.
+
+`tests/usage_history.json` holds scratch homes whose expected output came from the original
+collector under Node 22 with `Date.now` pinned. Tests read only those scratch homes, never the
+real `~/.claude` or `~/.codex`.
+
