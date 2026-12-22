@@ -3520,3 +3520,34 @@ Rust `event_bus` 11 and by Node through `bodySchema` and a real `EventBus`; `--l
 project settings, workspace and bridge 79; `--test front_door` project, tag and workspace 6;
 bun `front-door-bridge.test.ts` + `event-bus.test.ts` 42 (run by the developer before the
 rebase).
+
+### 6-3b results
+
+The usage quota readers ported to Rust, 2026-12-22, with no lookup arm yet (6-3e wires them).
+Module `procedures/usage/quota.rs`.
+
+- Readers for Claude, Codex, Grok, Antigravity (macOS only, its Keychain item read with
+  `/usr/bin/security`) and OpenCode, with Node's read gates (a refused read, 429 or 5xx, waits 5
+  minutes doubling to 1 hour), the five-minute cache with force refresh, the 30 s re-read of a
+  lapsed Antigravity login, and the Antigravity last-good file (`agy-quota.json`, atomic write,
+  validated on load; it holds windows, time and an account id, no token).
+- Every case Rust does not model returns `Unsupported` before any token is sent, so the call goes
+  to Node and only one host polls.
+- Test base URLs (D-112): `ORGANON_CLAUDE_API_URL`, `ORGANON_CODEX_API_URL`,
+  `ORGANON_GROK_API_URL`, `ORGANON_AGY_API_URLS` (comma list, daily host first); OpenCode uses the
+  Claude and Codex ones. Read only in debug builds; a release build always calls the real hosts.
+- Requests copy undici's default headers and ignore proxy variables, as Node's `fetch` does.
+  No new dependency (`reqwest` was already used).
+- Differences: network error texts are Node's two fixed strings; a few JSON error texts only
+  resemble V8's; the last-good file is written before answering (Node writes it in the
+  background).
+
+Review (one round): nothing blocking; tokens are not logged or returned, and Unsupported is always
+decided before a request. Moved to 6-3e: separate Rust and Node caches and read gates once some
+calls fall back to Node; a failed client build.
+
+Tests: `--lib procedures::usage` 20 (9 new: every provider against the shared fixture
+`tests/usage_quota.json` with key order, headers, cache hit, force refresh and refusal backoff;
+unmodelled cases call no provider; Antigravity lapsed and stale readings; Grok protobuf; Codex
+windows; JS number and date reading). The developer ran Node's own readers on the same fixture
+under Node 22: same output. Fake servers on 127.0.0.1, scratch homes and a fake `security` only.

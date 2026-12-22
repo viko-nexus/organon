@@ -1,0 +1,656 @@
+{
+ "_comment": "usage.quota readers (phase 13 step 6-3b): a scratch HOME, the Keychain items a fake security prints, what the fake providers answer, and the accounts the original returns. $HOME is the scratch home; $ANY is any date. An account marked macos reads the Keychain, which is empty elsewhere.",
+ "user": "tester",
+ "files": {
+  ".claude.json": {
+   "oauthAccount": {
+    "emailAddress": "default@example.com",
+    "accountUuid": "u-1",
+    "organizationUuid": "o-1"
+   }
+  },
+  ".claude/.credentials.json": {
+   "claudeAiOauth": {
+    "accessToken": "claude-live",
+    "expiresAt": 4102444800000,
+    "refreshToken": "r",
+    "subscriptionType": "max"
+   }
+  },
+  ".claude-api/.organon-api-billing": "claude",
+  ".claude-denied/.claude.json": {
+   "oauthAccount": {
+    "emailAddress": "denied@example.com",
+    "accountUuid": "u-2"
+   }
+  },
+  ".claude-denied/.credentials.json": {
+   "claudeAiOauth": {
+    "accessToken": "claude-401",
+    "expiresAt": 4102444800000
+   }
+  },
+  ".claude-dup/.claude.json": {
+   "oauthAccount": {
+    "emailAddress": "dup@example.com",
+    "accountUuid": "u-3"
+   }
+  },
+  ".claude-dup/.credentials.json": {
+   "claudeAiOauth": {
+    "accessToken": "claude-live",
+    "expiresAt": 4102444800000
+   }
+  },
+  ".claude-gone/.claude.json": {
+   "oauthAccount": {
+    "emailAddress": "gone@example.com",
+    "accountUuid": "u-4"
+   }
+  },
+  ".claude-limit/.claude.json": {
+   "oauthAccount": {
+    "emailAddress": "limit@example.com",
+    "accountUuid": "u-5",
+    "organizationUuid": "o-5"
+   }
+  },
+  ".claude-limit/.credentials.json": {
+   "claudeAiOauth": {
+    "accessToken": "claude-429",
+    "expiresAt": 4102444800000,
+    "subscriptionType": "pro"
+   }
+  },
+  ".claude-work/.claude.json": {
+   "oauthAccount": {
+    "emailAddress": "work@example.com",
+    "accountUuid": "u-6"
+   }
+  },
+  ".claude-work/.credentials.json": {
+   "claudeAiOauth": {
+    "accessToken": "claude-stale",
+    "expiresAt": 1000,
+    "refreshToken": "r",
+    "refreshTokenExpiresAt": 4102444800000,
+    "subscriptionType": "pro"
+   }
+  },
+  ".codex/auth.json": {
+   "tokens": {
+    "access_token": "codex-a",
+    "account_id": "acct-1"
+   }
+  },
+  ".codex-api/.organon-api-billing": "codex",
+  ".codex-work/auth.json": {
+   "tokens": {
+    "access_token": "codex-b",
+    "account_id": "acct-1"
+   }
+  },
+  ".codex-zero/auth.json": {
+   "tokens": {
+    "access_token": "codex-c"
+   }
+  },
+  ".codex-zz/auth.json": {
+   "tokens": {
+    "access_token": "codex-429"
+   }
+  },
+  ".grok/auth.json": {
+   "https://accounts.x.ai": {
+    "key": "grok-key",
+    "email": "g@example.com",
+    "subscription_tier": "SuperGrok",
+    "expires_at": "4102444800"
+   }
+  },
+  ".local/share/opencode/auth.json": {
+   "openai": {
+    "type": "api",
+    "key": "sk-test"
+   },
+   "anthropic": {
+    "type": "oauth",
+    "access": "claude-live",
+    "refresh": "r",
+    "expires": 4102444800000
+   }
+  }
+ },
+ "keychain": {
+  "Claude Code-credentials": "{\"claudeAiOauth\": {\"accessToken\": \"claude-keychain-old\", \"expiresAt\": 1000}}",
+  "gemini": "go-keyring-base64:eyJ0b2tlbiI6IHsiYWNjZXNzX3Rva2VuIjogImFneS10b2tlbiIsICJyZWZyZXNoX3Rva2VuIjogImFneS1yZWZyZXNoIiwgImV4cGlyeSI6ICIyMTAwLTAxLTAxVDAwOjAwOjAwWiJ9LCAiZW1haWwiOiAiYUBleGFtcGxlLmNvbSJ9"
+ },
+ "routes": [
+  {
+   "method": "GET",
+   "path": "/api/oauth/usage",
+   "token": "claude-live",
+   "status": 200,
+   "json": {
+    "five_hour": {
+     "utilization": 12.4,
+     "resets_at": "2099-01-01T05:00:00.123456+00:00"
+    },
+    "seven_day": {
+     "utilization": 50.5,
+     "resets_at": "2099-01-07T00:00:00Z"
+    },
+    "seven_day_sonnet": null,
+    "limits": [
+     {
+      "kind": "weekly_scoped",
+      "percent": 3.5,
+      "resets_at": "2099-01-07T00:00:00Z",
+      "scope": {
+       "model": {
+        "display_name": "Opus"
+       }
+      }
+     },
+     {
+      "kind": "weekly_scoped",
+      "percent": 9,
+      "scope": {
+       "model": {
+        "display_name": "Opus"
+       }
+      }
+     },
+     {
+      "kind": "session",
+      "percent": 1
+     }
+    ],
+    "extra_usage": {
+     "used_credits": 125,
+     "monthly_limit": 5000
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/oauth/profile",
+   "token": "claude-live",
+   "status": 200,
+   "json": {
+    "account": {
+     "email_address": "api@example.com"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/oauth/usage",
+   "token": "claude-401",
+   "status": 401,
+   "json": {}
+  },
+  {
+   "method": "GET",
+   "path": "/api/oauth/profile",
+   "token": "claude-401",
+   "status": 401,
+   "json": {}
+  },
+  {
+   "method": "GET",
+   "path": "/api/oauth/usage",
+   "token": "claude-429",
+   "status": 429,
+   "json": {}
+  },
+  {
+   "method": "GET",
+   "path": "/api/oauth/profile",
+   "token": "claude-429",
+   "status": 200,
+   "json": {
+    "email": "limit-api@example.com"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/backend-api/wham/usage",
+   "token": "codex-a",
+   "status": 200,
+   "json": {
+    "email": "me@example.com",
+    "plan_type": "plus",
+    "rate_limit": {
+     "primary_window": {
+      "used_percent": 20,
+      "limit_window_seconds": 18000,
+      "reset_at": 4070908800
+     },
+     "secondary_window": {
+      "used_percent": 2.5,
+      "limit_window_seconds": 604800,
+      "reset_at": 4071513600
+     }
+    },
+    "additional_rate_limits": [
+     {
+      "limit_name": "GPT-5 Codex",
+      "rate_limit": {
+       "primary_window": {
+        "used_percent": 7,
+        "limit_window_seconds": 86400,
+        "reset_at": 4070908800
+       }
+      }
+     },
+     {
+      "rate_limit": {
+       "primary_window": {
+        "used_percent": 1
+       }
+      }
+     }
+    ],
+    "credits": {
+     "balance": "12.50"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/backend-api/wham/usage",
+   "token": "codex-b",
+   "status": 200,
+   "json": {
+    "email": "me@example.com",
+    "rate_limit": {
+     "primary_window": {
+      "used_percent": 1
+     }
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/backend-api/wham/usage",
+   "token": "codex-c",
+   "status": 200,
+   "json": {
+    "email": "z@example.com",
+    "plan_type": "free",
+    "credits": {
+     "balance": "abc"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/backend-api/wham/usage",
+   "token": "codex-429",
+   "status": 429,
+   "json": {}
+  },
+  {
+   "method": "POST",
+   "path": "/grok_api_v2.GrokBuildBilling/GetGrokCreditsConfig",
+   "token": "grok-key",
+   "status": 200,
+   "hex": "000000000f0a0d0d00002a422a060880a8d6b907"
+  },
+  {
+   "method": "POST",
+   "path": "/daily/v1internal:retrieveUserQuotaSummary",
+   "token": "agy-token",
+   "status": 500,
+   "json": {}
+  },
+  {
+   "method": "POST",
+   "path": "/prod/v1internal:retrieveUserQuotaSummary",
+   "token": "agy-token",
+   "status": 200,
+   "json": {
+    "groups": [
+     {
+      "buckets": [
+       {
+        "bucketId": "gemini-weekly",
+        "remainingFraction": 0.25,
+        "resetTime": "2099-01-07T00:00:00Z"
+       },
+       {
+        "bucketId": "gemini-5h",
+        "remainingFraction": 0.9
+       },
+       {
+        "bucketId": "other",
+        "remainingFraction": 0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "accounts": [
+  {
+   "agent": "claude",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.claude/.credentials.json",
+   "quotaIdentity": "ca696e191839749b81d2a40d12e9badb0566c2fd9fc72c2b3bac0870518bd97c",
+   "sourceLabel": "~/.claude",
+   "plan": "max",
+   "creditsBalance": null,
+   "selection": null,
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "email": "api@example.com",
+   "status": "ok",
+   "statusDetail": null,
+   "windows": [
+    {
+     "id": "five_hour",
+     "label": "Session (5h)",
+     "usedPercent": 12,
+     "resetsAt": "2099-01-01T05:00:00.123Z"
+    },
+    {
+     "id": "seven_day",
+     "label": "Weekly",
+     "usedPercent": 51,
+     "resetsAt": "2099-01-07T00:00:00.000Z"
+    },
+    {
+     "id": "weekly_scoped:Opus",
+     "label": "Weekly · Opus",
+     "usedPercent": 4,
+     "resetsAt": "2099-01-07T00:00:00.000Z"
+    }
+   ],
+   "extraUsage": {
+    "usedCents": 125,
+    "limitCents": 5000
+   }
+  },
+  {
+   "agent": "claude",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.claude-denied/.credentials.json",
+   "quotaIdentity": null,
+   "sourceLabel": "~/.claude-denied",
+   "plan": null,
+   "creditsBalance": null,
+   "selection": "$HOME/.claude-denied",
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "email": "denied@example.com",
+   "status": "token_expired",
+   "statusDetail": "Sign-in expired — run /login in Claude Code.",
+   "windows": [],
+   "extraUsage": null
+  },
+  {
+   "agent": "claude",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.claude-limit/.credentials.json",
+   "quotaIdentity": "2716343723a651b9b06fb1cbcc7a18c1e6c87d843904519ec47ed7358aa093b6",
+   "sourceLabel": "~/.claude-limit",
+   "plan": "pro",
+   "creditsBalance": null,
+   "selection": "$HOME/.claude-limit",
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "email": "limit-api@example.com",
+   "status": "unavailable",
+   "statusDetail": "Usage endpoint returned 429.",
+   "windows": [],
+   "extraUsage": null
+  },
+  {
+   "agent": "claude",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.claude-work/.credentials.json",
+   "quotaIdentity": null,
+   "sourceLabel": "~/.claude-work",
+   "plan": "pro",
+   "creditsBalance": null,
+   "selection": "$HOME/.claude-work",
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "email": "work@example.com",
+   "status": "token_stale",
+   "statusDetail": "Refreshes when Claude Code next runs.",
+   "windows": [],
+   "extraUsage": null
+  },
+  {
+   "agent": "claude",
+   "credentialKind": "api_key",
+   "accountKey": "$HOME/.claude-api",
+   "sourceLabel": "~/.claude-api",
+   "email": null,
+   "plan": null,
+   "status": "ok",
+   "statusDetail": "Billed per token through the Anthropic Console — no quota windows.",
+   "windows": [],
+   "creditsBalance": null,
+   "extraUsage": null,
+   "selection": "$HOME/.claude-api",
+   "isDefault": false,
+   "fetchedAt": "$ANY"
+  },
+  {
+   "agent": "claude",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.claude-gone",
+   "sourceLabel": "~/.claude-gone",
+   "email": "gone@example.com",
+   "plan": null,
+   "status": "signed_out",
+   "statusDetail": "Signed out — use Switch sign-in to reconnect, or Remove to delete this profile.",
+   "windows": [],
+   "creditsBalance": null,
+   "extraUsage": null,
+   "selection": "$HOME/.claude-gone",
+   "isDefault": false,
+   "fetchedAt": "$ANY"
+  },
+  {
+   "agent": "codex",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.codex/auth.json",
+   "sourceLabel": "~/.codex",
+   "extraUsage": null,
+   "selection": null,
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "email": "me@example.com",
+   "plan": "plus",
+   "status": "ok",
+   "statusDetail": null,
+   "windows": [
+    {
+     "id": "primary",
+     "label": "Session (5h)",
+     "usedPercent": 20,
+     "resetsAt": "2099-01-01T00:00:00.000Z"
+    },
+    {
+     "id": "secondary",
+     "label": "Weekly",
+     "usedPercent": 3,
+     "resetsAt": "2099-01-08T00:00:00.000Z"
+    },
+    {
+     "id": "additional:GPT-5 Codex",
+     "label": "1d · GPT-5 Codex",
+     "usedPercent": 7,
+     "resetsAt": "2099-01-01T00:00:00.000Z"
+    },
+    {
+     "id": "additional:limit_1",
+     "label": "Limit · limit_1",
+     "usedPercent": 1,
+     "resetsAt": null
+    }
+   ],
+   "creditsBalance": 12.5
+  },
+  {
+   "agent": "codex",
+   "credentialKind": "api_key",
+   "accountKey": "$HOME/.codex-api/auth.json",
+   "sourceLabel": "~/.codex-api",
+   "extraUsage": null,
+   "selection": "$HOME/.codex-api",
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "email": null,
+   "plan": null,
+   "status": "ok",
+   "statusDetail": "Billed per token through the OpenAI Platform — no quota windows.",
+   "windows": [],
+   "creditsBalance": null
+  },
+  {
+   "agent": "codex",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.codex-zero/auth.json",
+   "sourceLabel": "~/.codex-zero",
+   "extraUsage": null,
+   "selection": "$HOME/.codex-zero",
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "email": "z@example.com",
+   "plan": "free",
+   "status": "unavailable",
+   "statusDetail": "No quota data returned for this plan.",
+   "windows": [],
+   "creditsBalance": null
+  },
+  {
+   "agent": "codex",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.codex-zz/auth.json",
+   "sourceLabel": "~/.codex-zz",
+   "extraUsage": null,
+   "selection": "$HOME/.codex-zz",
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "email": null,
+   "plan": null,
+   "windows": [],
+   "creditsBalance": null,
+   "status": "unavailable",
+   "statusDetail": "Usage endpoint returned 429."
+  },
+  {
+   "agent": "grok",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.grok/auth.json",
+   "sourceLabel": "~/.grok",
+   "email": "g@example.com",
+   "plan": "SuperGrok",
+   "creditsBalance": null,
+   "extraUsage": null,
+   "selection": null,
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "status": "ok",
+   "statusDetail": null,
+   "windows": [
+    {
+     "id": "weekly",
+     "label": "Weekly",
+     "usedPercent": 42.5,
+     "resetsAt": "2033-05-18T03:33:20.000Z"
+    }
+   ]
+  },
+  {
+   "macos": true,
+   "agent": "agy",
+   "credentialKind": "subscription",
+   "accountKey": "keychain:gemini:antigravity",
+   "sourceLabel": "Keychain",
+   "email": "a@example.com",
+   "plan": null,
+   "creditsBalance": null,
+   "extraUsage": null,
+   "selection": null,
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "status": "ok",
+   "statusDetail": null,
+   "windows": [
+    {
+     "id": "gemini-5h",
+     "label": "Session — Gemini Models",
+     "usedPercent": 10,
+     "resetsAt": null
+    },
+    {
+     "id": "gemini-weekly",
+     "label": "Weekly — Gemini Models",
+     "usedPercent": 75,
+     "resetsAt": "2099-01-07T00:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "agent": "opencode",
+   "credentialKind": "subscription",
+   "accountKey": "$HOME/.local/share/opencode/auth.json#anthropic",
+   "sourceLabel": "~/.local/share/opencode · Anthropic",
+   "email": "api@example.com",
+   "plan": null,
+   "windows": [
+    {
+     "id": "five_hour",
+     "label": "Session (5h)",
+     "usedPercent": 12,
+     "resetsAt": "2099-01-01T05:00:00.123Z"
+    },
+    {
+     "id": "seven_day",
+     "label": "Weekly",
+     "usedPercent": 51,
+     "resetsAt": "2099-01-07T00:00:00.000Z"
+    },
+    {
+     "id": "weekly_scoped:Opus",
+     "label": "Weekly · Opus",
+     "usedPercent": 4,
+     "resetsAt": "2099-01-07T00:00:00.000Z"
+    }
+   ],
+   "creditsBalance": null,
+   "extraUsage": {
+    "usedCents": 125,
+    "limitCents": 5000
+   },
+   "selection": null,
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "status": "ok",
+   "statusDetail": null
+  },
+  {
+   "agent": "opencode",
+   "credentialKind": "api_key",
+   "accountKey": "$HOME/.local/share/opencode/auth.json#openai",
+   "sourceLabel": "~/.local/share/opencode · OpenAI",
+   "email": null,
+   "plan": null,
+   "windows": [],
+   "creditsBalance": null,
+   "extraUsage": null,
+   "selection": null,
+   "isDefault": false,
+   "fetchedAt": "$ANY",
+   "status": "ok",
+   "statusDetail": "Billed per token through the OpenAI Platform — no quota windows."
+  }
+ ]
+}
