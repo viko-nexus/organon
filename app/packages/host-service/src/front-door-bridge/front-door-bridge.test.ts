@@ -914,6 +914,197 @@ describe("a terminal the Rust host runs", () => {
 	});
 });
 
+describe("what a create the Rust host runs asks for", () => {
+	it("starts naming once, for a live workspace only", async () => {
+		const db = createTestDb();
+		seed(db);
+		const { bus } = recordingBus();
+		db.insert(workspaces)
+			.values([
+				{
+					id: "w-name",
+					projectId: "p1",
+					worktreePath: "/repo/w",
+					branch: "calm-otter",
+					name: "Fix login",
+					type: "worktree",
+					createdAt: 1,
+				},
+				{
+					id: "w-archived",
+					projectId: "p1",
+					worktreePath: "/repo/a",
+					branch: "a",
+					name: "a",
+					type: "worktree",
+					createdAt: 1,
+					archivedAt: 2,
+				},
+			])
+			.run();
+		// The job runs against a database without the row, so it names nothing here.
+		const jobCtx = { db: createTestDb() } as unknown as HostServiceContext;
+		const chats = { ctx: jobCtx, nodeChats: createChatAgentBridge(jobCtx) };
+		const start = (workspaceId: string, prompt: string, scheduled = true) =>
+			applyBridgeMessages(
+				{ db, eventBus: bus, ...(scheduled ? { chats } : {}) },
+				[
+					{
+						kind: "startNaming",
+						workspaceId,
+						prompt,
+						branch: "calm-otter",
+						agent: null,
+					},
+				],
+			);
+		const state = (prompt: string) => ({
+			prompt,
+			attempts: 0,
+			branch: "calm-otter",
+			agent: null,
+		});
+
+		// Nothing scheduled without the chat runtime: a retry sets it again.
+		await start("w-name", "first", false);
+		expect(getWorkspaceNamingState(db, "w-name")).toEqual(state("first"));
+		expect(await start("w-name", "fix the login")).toEqual({
+			applied: 1,
+			missing: [],
+		});
+		expect(getWorkspaceNamingState(db, "w-name")).toEqual(
+			state("fix the login"),
+		);
+		setWorkspaceNamingState(db, "w-name", null);
+		expect(await start("w-name", "again")).toEqual({ applied: 1, missing: [] });
+		expect(getWorkspaceNamingState(db, "w-name")).toBeUndefined();
+		expect(await start("w-archived", "x")).toEqual({
+			applied: 0,
+			missing: ["w-archived"],
+		});
+		expect(await start("w-gone", "x")).toEqual({
+			applied: 0,
+			missing: ["w-gone"],
+		});
+	});
+
+	it("tells a create settled once, though the message comes again", async () => {
+		const { bus, sent } = recordingBus();
+		const event = {
+			workspaceId: "w-settle",
+			ok: true,
+			canonicalWorkspaceId: "w-settle",
+			projectId: "p1",
+			terminals: [{ terminalId: "t1", label: "Setup" }],
+			agents: [
+				{
+					ok: true as const,
+					kind: "terminal" as const,
+					sessionId: "t2",
+					label: "Claude",
+					chatSessionId: "c1",
+					chatAgentId: "claude",
+				},
+				{ ok: false as const, error: "no agent" },
+			],
+			alreadyExists: false,
+			occurredAt: 7,
+		};
+		const settle = (occurredAt: number) =>
+			applyBridgeMessages({ db: createTestDb(), eventBus: bus }, [
+				{ kind: "createSettled", event: { ...event, occurredAt } },
+			]);
+		expect(await settle(7)).toEqual({ applied: 1, missing: [] });
+		expect(await settle(7)).toEqual({ applied: 1, missing: [] });
+		expect(sent).toEqual([
+			{
+				method: "broadcastWorkspaceCreateSettled",
+				payload: { ...event, occurredAt: undefined },
+			},
+		]);
+		await settle(8);
+		expect(sent).toHaveLength(2);
+	});
+});
+
+describe("POST /front-door/workspace-create", () => {
+	function setup(withChats = true) {
+		let lookups = 0;
+		const db = {
+			query: {
+				workspaces: {
+					findFirst: () => ({
+						sync: () => {
+							lookups++;
+							return undefined;
+						},
+					}),
+				},
+			},
+		};
+		const ctx = { db } as unknown as HostServiceContext;
+		const app = new Hono();
+		registerFrontDoorBridge({
+			app,
+			db: createTestDb(),
+			eventBus: recordingBus().bus,
+			hostAuth: {
+				validate: (request) =>
+					request.headers.get("authorization") === "Bearer secret",
+				validateToken: () => false,
+			},
+			...(withChats
+				? { chats: { ctx, nodeChats: createChatAgentBridge(ctx) } }
+				: {}),
+		});
+		const call = async (body: unknown, authorization = "Bearer secret") => {
+			const response = await app.request("/front-door/workspace-create", {
+				method: "POST",
+				headers: { authorization },
+				body: JSON.stringify(body),
+			});
+			return { status: response.status, body: await response.json() };
+		};
+		return { call, lookups: () => lookups };
+	}
+
+	const launch = {
+		action: "launchAgents",
+		workspaceId: "w-gone",
+		launchId: "l1",
+		launches: [{ agent: "claude", prompt: "hi", surface: "chat" }],
+	};
+
+	it("needs the host secret, a valid body and the agent runtime", async () => {
+		const { call, lookups } = setup();
+		expect((await call(launch, "Bearer wrong")).status).toBe(401);
+		expect(
+			(await call({ ...launch, launches: [{ agent: "claude", prompt: "" }] }))
+				.status,
+		).toBe(400);
+		expect((await setup(false).call(launch)).status).toBe(503);
+		expect(lookups()).toBe(0);
+	});
+
+	it("launches once per launch id and answers each launch's result", async () => {
+		const { call, lookups } = setup();
+		const first = await call(launch);
+		expect(first.status).toBe(200);
+		const agents = [
+			{
+				ok: false,
+				error:
+					"Workspace w-gone not found on this host — it may have been deleted.",
+			},
+		];
+		expect(first.body).toEqual({ result: { data: { agents } } });
+		expect((await call(launch)).body).toEqual(first.body);
+		expect(lookups()).toBe(1);
+		await call({ ...launch, launchId: "l2" });
+		expect(lookups()).toBe(2);
+	});
+});
+
 describe("POST /front-door/bridge", () => {
 	const app = new Hono();
 	const { bus, sent } = recordingBus();

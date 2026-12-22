@@ -23,6 +23,12 @@ import {
 	holdsWorkspaceDestroy,
 	releaseWorkspaceDestroy,
 } from "../trpc/router/workspace-cleanup";
+import {
+	type AgentLaunchResult,
+	agentLaunchSchema,
+	dispatchSugarAgents,
+} from "../trpc/router/workspace-creation/shared/dispatch-agents";
+import { scheduleWorkspaceNaming } from "../trpc/router/workspace-creation/utils/workspace-naming-job";
 import type { HostServiceContext } from "../types";
 import {
 	emitLocalWorkspaceDeleted,
@@ -206,6 +212,46 @@ const messageSchema = z.discriminatedUnion("kind", [
 			}),
 		]),
 	}),
+	/** What a create runs for a workspace it names by AI: the first naming attempt (6-4e-4c). */
+	z.object({
+		kind: z.literal("startNaming"),
+		workspaceId: id,
+		prompt: z.string().min(1),
+		branch: id.nullable(),
+		agent: id.nullable(),
+	}),
+	/** `workspace:create-settled` for an enqueued create the Rust host ran (6-4e-4c). */
+	z.object({
+		kind: z.literal("createSettled"),
+		event: z.object({
+			workspaceId: id,
+			ok: z.boolean(),
+			canonicalWorkspaceId: id.nullable(),
+			projectId: id.nullable(),
+			terminals: z
+				.array(z.object({ terminalId: id, label: z.string().optional() }))
+				.max(100),
+			agents: z
+				.array(
+					z.union([
+						z
+							.object({
+								ok: z.literal(true),
+								kind: z.literal("terminal"),
+								sessionId: id,
+								label: z.string(),
+								chatSessionId: id.optional(),
+							})
+							.passthrough(),
+						z.object({ ok: z.literal(false), error: z.string() }),
+					]),
+				)
+				.max(100),
+			alreadyExists: z.boolean(),
+			error: z.string().optional(),
+			occurredAt: z.number(),
+		}),
+	}),
 	z.object({
 		kind: z.literal("portChanged"),
 		eventType: z.enum(["add", "remove"]),
@@ -226,6 +272,28 @@ export const bodySchema = z.object({
 	// The Rust host already sent the clients these messages' events (6-4e-5b).
 	published: z.boolean().optional(),
 });
+
+/**
+ * Keys already handled, so a bridge message or call the Rust host sends again
+ * after a lost answer runs once. The oldest key goes first.
+ */
+function doneKeys(max: number) {
+	const seen = new Set<string>();
+	return {
+		has: (key: string) => seen.has(key),
+		add: (key: string) => {
+			seen.add(key);
+			if (seen.size > max) {
+				const oldest = seen.values().next().value;
+				if (oldest !== undefined) seen.delete(oldest);
+			}
+		},
+	};
+}
+
+// A retry after the naming job finished must not name the workspace again.
+const namingStarted = doneKeys(1000);
+const settled = doneKeys(1000);
 
 export type BridgeMessage = z.infer<typeof messageSchema>;
 
@@ -424,6 +492,38 @@ export async function applyBridgeMessages(
 				);
 				applied++;
 				break;
+			case "startNaming": {
+				const { workspaceId, prompt, branch, agent } = message;
+				const row = getLocalWorkspace(ctx.db, workspaceId);
+				if (!row || row.archivedAt != null) {
+					missing.push(workspaceId);
+					break;
+				}
+				if (!namingStarted.has(workspaceId)) {
+					setWorkspaceNamingState(ctx.db, workspaceId, {
+						prompt,
+						attempts: 0,
+						branch,
+						agent,
+					});
+					if (ctx.chats) {
+						scheduleWorkspaceNaming(ctx.chats.ctx, workspaceId);
+						namingStarted.add(workspaceId);
+					}
+				}
+				applied++;
+				break;
+			}
+			case "createSettled": {
+				const { event } = message;
+				const key = `${event.workspaceId}:${event.occurredAt}`;
+				if (!settled.has(key)) {
+					ctx.eventBus.broadcastWorkspaceCreateSettled(event);
+					settled.add(key);
+				}
+				applied++;
+				break;
+			}
 			case "portChanged":
 				if (!published) {
 					ctx.eventBus.broadcastPortChanged({
@@ -674,6 +774,45 @@ export function registerFrontDoorBridge({
 						return c.json({ result: { data: { error: message } } });
 					}
 			}
+		},
+	);
+
+	// The first agents a create the Rust host runs asks for (6-4e-4c): chats
+	// run in this process's chat runtime. A call sent again with the same
+	// `launchId` answers what the first one launched, and launches nothing.
+	const workspaceCreateSchema = z.object({
+		action: z.literal("launchAgents"),
+		workspaceId: id,
+		launchId: id,
+		launches: z.array(agentLaunchSchema).max(20),
+	});
+	// shortcut: only the last 100 launches are kept; a retry comes within seconds.
+	const launched = new Map<string, Promise<AgentLaunchResult[]>>();
+	app.post(
+		"/front-door/workspace-create",
+		bodyLimit({ maxSize: 1024 * 1024 }),
+		async (c) => {
+			if (!(await hostAuth.validate(c.req.raw))) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+			const parsed = workspaceCreateSchema.safeParse(
+				await c.req.json().catch(() => null),
+			);
+			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
+			if (!chats) {
+				return c.json({ error: { message: "No agent runtime here" } }, 503);
+			}
+			const { workspaceId, launchId, launches } = parsed.data;
+			const key = `${workspaceId}:${launchId}`;
+			let agents = launched.get(key);
+			if (!agents) {
+				agents = dispatchSugarAgents(chats.ctx, workspaceId, launches);
+				launched.set(key, agents);
+				const oldest = launched.keys().next().value;
+				if (launched.size > 100 && oldest !== undefined)
+					launched.delete(oldest);
+			}
+			return c.json({ result: { data: { agents: await agents } } });
 		},
 	);
 }
