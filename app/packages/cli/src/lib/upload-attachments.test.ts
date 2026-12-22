@@ -43,14 +43,6 @@ function recorder() {
 					return { attachmentId: `inline-${input.originalFilename}` };
 				},
 			},
-			importFromCloud: {
-				mutate: async ({ fileIds }: { fileIds: string[] }) => {
-					calls.push(`import:${fileIds.join(",")}`);
-					return fileIds.map((fileId) => ({
-						attachmentId: `imported-${fileId}`,
-					}));
-				},
-			},
 		},
 	} as unknown as HostServiceClient;
 	const api = {
@@ -75,71 +67,21 @@ function recorder() {
 
 describe("uploadAttachments", () => {
 	it("refuses a file over the inline limit for a host before sending anything", async () => {
-		const { calls, client, api, fetchImpl } = recorder();
+		const { calls, client } = recorder();
 		await expect(
-			uploadAttachments({
-				target: { kind: "remote", client },
-				api,
-				paths: [small, large],
-				fetchImpl,
-			}),
+			uploadAttachments({ target: { client }, paths: [small, large] }),
 		).rejects.toThrow("a workspace on a host takes at most 25 MB a file");
 		expect(calls).toEqual([]);
 	});
 
-	it("sends small files inline and larger ones through storage to a cloud workspace, in order", async () => {
-		const { calls, client, api, fetchImpl } = recorder();
+	it("sends small files inline, in order", async () => {
+		const { calls, client } = recorder();
 		const ids = await uploadAttachments({
-			target: { kind: "cloud", client },
-			api,
-			paths: [large, small],
-			fetchImpl,
+			target: { client },
+			paths: [small, small],
 		});
-		expect(ids).toEqual(["imported-file-dump.zip", "inline-notes.md"]);
-		expect(calls).toEqual([
-			`createUpload:dump.zip:${MAX_INLINE_ATTACHMENT_BYTES + 1}`,
-			"put:PUT",
-			"import:file-dump.zip",
-			"inline:notes.md",
-		]);
-	});
-
-	it("says when a cloud workspace's host is too old for large files", async () => {
-		const { client, api, fetchImpl } = recorder();
-		const oldHost = {
-			attachments: {
-				...client.attachments,
-				importFromCloud: {
-					mutate: async () => {
-						throw new Error(
-							'No procedure found on path "attachments.importFromCloud"',
-						);
-					},
-				},
-			},
-		} as unknown as HostServiceClient;
-		await expect(
-			uploadAttachments({
-				target: { kind: "cloud", client: oldHost },
-				api,
-				paths: [large],
-				fetchImpl,
-			}),
-		).rejects.toThrow("This workspace's host is too old for files over 25 MB");
-	});
-
-	it("refuses a file over the storage limit for a cloud workspace", async () => {
-		const { calls, client, api, fetchImpl } = recorder();
-		const huge = fileOfSize("huge.zip", MAX_ATTACHMENT_BYTES + 1);
-		await expect(
-			uploadAttachments({
-				target: { kind: "cloud", client },
-				api,
-				paths: [huge],
-				fetchImpl,
-			}),
-		).rejects.toThrow("the limit is 200 MB a file");
-		expect(calls).toEqual([]);
+		expect(ids).toEqual(["inline-notes.md", "inline-notes.md"]);
+		expect(calls).toEqual(["inline:notes.md", "inline:notes.md"]);
 	});
 });
 
@@ -161,5 +103,14 @@ describe("uploadToCloudStorage", () => {
 				fetchImpl,
 			}),
 		).rejects.toThrow(`At most ${MAX_ATTACHMENTS} attachments`);
+	});
+
+	it("refuses a file over the storage limit before sending anything", async () => {
+		const { calls, api, fetchImpl } = recorder();
+		const huge = fileOfSize("huge.zip", MAX_ATTACHMENT_BYTES + 1);
+		await expect(
+			uploadToCloudStorage({ api, paths: [huge], fetchImpl }),
+		).rejects.toThrow("the limit is 200 MB a file");
+		expect(calls).toEqual([]);
 	});
 });

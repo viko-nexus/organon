@@ -406,8 +406,7 @@ export const cloudWorkspaceRouter = {
 				agentTerminalId: z.string().uuid().optional(),
 				/**
 				 * Cloud uploads to hand the agent with `prompt`. The box pulls the
-				 * bytes once it is up; the same cap `attachments.importFromCloud`
-				 * takes, since that is what runs in there.
+				 * bytes once it is up, capped like any one send.
 				 */
 				attachmentFileIds: z
 					.array(z.string().uuid())

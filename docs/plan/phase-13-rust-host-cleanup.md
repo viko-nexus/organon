@@ -77,7 +77,8 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
    - `host.info` and `issues.getContent`;
    - `attachments.importFromCloud`, `materializeIntoWorkspace` and
      `settings.branchPrefix.gitInfo`. For these three, first check which server each reaches
-     (hard rule 1).
+     (hard rule 1). The first two are removed, not ported: `materializeIntoWorkspace` under D-80
+     step 3, `importFromCloud` on 2026-12-22 (D-112).
 4. **Wave 6: agents.**
    - [Phase 20](phase-20-rust-agent-runtime.md) moves `chat-runtime` into Rust. Packaged ACP
      translators stay as Node child processes.
@@ -88,7 +89,10 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
    (D-58). Checked 2026-12-22: all four were already removed under D-80 step 3 (#200, #203,
    #208, #209). Left from waves 4 and 5: `pageWatch` (reached by the UI and CLI; which server it
    calls is to be checked), `/fwd`, `attachments.importFromCloud` and `searchRemoteBranches`
-   (no local caller found; dropped once proven unused, D-112).
+   (no local caller found; dropped once proven unused, [D-112](../product/decisions.md#d-112--2026-12-22--test-base-urls-for-the-usage-readers-and-the-last-cloud-leftovers-go)). Removed 2026-12-22 (D-112):
+   `attachments.importFromCloud` with the CLI's unreachable cloud upload branch, and
+   `workspaceCreation.searchRemoteBranches` (no caller since [bffc6658e0](https://github.com/viko-nexus/organon/commit/bffc6658e0)). `/fwd` and `pageWatch`
+   remain, pending an owner decision.
 6. **Milestone B: a second trial.** Start after the Rust agent runtime no longer needs the
    TypeScript chat runtime ([what still needs it](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)). Three working days, with Milestone A's criteria:
    - no 5xx or panic;
@@ -129,7 +133,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
     2026-11-26);
   - `project.remove` and `project.purge` go to wave 4: they stop terminals, and broadcast tag
     folders;
-  - `searchRemoteBranches` goes to wave 5, with the `gh` calls;
+  - `searchRemoteBranches` goes to wave 5, with the `gh` calls (removed 2026-12-22, D-112);
   - `workspaceCreation.adopt` goes with the v1 migration, its only caller.
 - **Estimate for the rest** (not verified; it assumes wave 3's pace holds and counts the moved
   work in the wave it went to):
@@ -153,7 +157,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   2026-12-01 in [#178](https://github.com/viko-nexus/organon/pull/178). The survey of the rest
   (2026-12-01, [host-port-plan.md](../app-rs/host-port-plan.md#wave-5-survey-2026-12-01)): 24
   procedures nothing calls are not ported (D-82), nor `searchRemoteBranches`, which only cloud
-  workspaces call. 5-4a, the fake GitHub API both hosts reach through a test-only
+  workspaces call (removed from host-service 2026-12-22, D-112). 5-4a, the fake GitHub API both hosts reach through a test-only
   `ORGANON_GITHUB_API_URL` (the owner agreed on 2026-12-01) and `github.getWorkItem`, done
   2026-12-01 in [#180](https://github.com/viko-nexus/organon/pull/180). 5-4b first part,
   `getRepoContributors`, done 2026-12-02 in [#188](https://github.com/viko-nexus/organon/pull/188).

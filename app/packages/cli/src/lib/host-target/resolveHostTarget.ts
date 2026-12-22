@@ -27,8 +27,7 @@ export interface HostWsEndpoint {
 }
 
 export type ResolvedHostTarget = {
-	/** `cloud`: host-service inside a cloud workspace's sandbox, through the gate. */
-	kind: "local" | "remote" | "cloud";
+	kind: "local" | "remote";
 	hostId: string;
 	client: HostServiceClient;
 	ws: HostWsEndpoint;

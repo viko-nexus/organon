@@ -416,7 +416,7 @@ writes, the events it sends, the network it calls and the state it keeps in memo
 |---|---|---|
 | A: database and local files only | about 41: `settings` (26), `config` (4), `filesystem` writes (8), `attachments` upload, read and delete (3) | 2a to 2d below |
 | B: send an event | `tagFolders.upsert` and `delete` (`tag-folders:changed`), `workspace.update` (`workspace:changed`) | wave 4, with `/events` |
-| C: terminals, agents, the desktop bridge, the cloud or `gh` | about 37: `panes` (12), `workspaces` (7), `sessions` (12), `notifications` (2), `workspace.delete`, `attachments.importFromCloud` and `materializeIntoWorkspace`, `settings.branchPrefix.gitInfo` | waves 3 to 6 ([MAP.md](../../app-rs/MAP.md)) |
+| C: terminals, agents, the desktop bridge, the cloud or `gh` | about 37: `panes` (12), `workspaces` (7), `sessions` (12), `notifications` (2), `workspace.delete`, `attachments.importFromCloud` and `materializeIntoWorkspace` (both since removed, D-80 step 3 and D-112), `settings.branchPrefix.gitInfo` | waves 3 to 6 ([MAP.md](../../app-rs/MAP.md)) |
 
 What shapes the port:
 
@@ -458,7 +458,8 @@ What shapes the port:
    it always does, partial writes included. Files written before such an error are handled in 2a.
 3. Classes B and C wait for their waves. `attachments.importFromCloud` and
    `materializeIntoWorkspace` call a cloud API: which server they reach is checked before wave 5
-   (hard rule 1).
+   (hard rule 1). Both are now removed: `materializeIntoWorkspace` under D-80 step 3,
+   `importFromCloud` on 2026-12-22 ([D-112](../product/decisions.md#d-112--2026-12-22--test-base-urls-for-the-usage-readers-and-the-last-cloud-leftovers-go)).
 
 ### 2-0: writing, and proving a write
 
@@ -829,7 +830,8 @@ last commit that had them.
   - metadata `JSON.parse` might read differently from serde: bytes that are not UTF-8, a lone
     surrogate escape, a number out of range, a `__proto__` key;
   - a `fileId` that is truthy but not a string, which makes the original throw;
-  - `importFromCloud`, `materializeIntoWorkspace` (both call the cloud) and the daily sweep.
+  - `importFromCloud`, `materializeIntoWorkspace` (both call the cloud; both since removed, D-80
+    step 3 and D-112) and the daily sweep.
 - **When a write fails halfway:**
   - an upload that fails after its folder exists removes the folder again, then hands back.
     A folder without metadata is invisible to `read`, and the sweep skips it forever;
@@ -916,7 +918,7 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
 | Part | Procedures | Needs |
 |---|---|---|
 | 3-0 | The bridge, and the harness recording its messages next to the original's events | none |
-| 3a | `project` reads: `list`, `get`, `findByPath`, `findBackfillConflict`, `listDeleted`, `deletionImpact`, `detectExternalWorktrees`; `workspaceCreation` reads: `listProjectWorktrees`, `searchBranches`, `searchRemoteBranches` | none |
+| 3a | `project` reads: `list`, `get`, `findByPath`, `findBackfillConflict`, `listDeleted`, `deletionImpact`, `detectExternalWorktrees`; `workspaceCreation` reads: `listProjectWorktrees`, `searchBranches`, `searchRemoteBranches` (removed 2026-12-22, D-112) | none |
 | 3b | `project` settings: `update`, `setIcon`, `setColor`, `setWorktreeBaseDir`, `setNamingInstructions`, `setSparseCheckoutPaths`, `setBranchPrefix` | the bridge (`project:changed`) |
 | 3c | `git` index and ref writes: `stageFile`, `unstageFile`, `stageAll`, `unstageAll`, `discardChanges`, `discardAllUnstaged`, `discardAllStaged`, `commit`, `checkoutBranch`, `renameBranch`, `setBaseBranch` | the bridge (status mark), scratch repositories |
 | 3d | `git` network writes: `push`, `fetchBranches` | the bridge; credentials resolved as the original does; a local bare remote in replays |
@@ -1027,8 +1029,9 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
   - The reaper's timing can still flake a write wave. Wave 4, which ports terminals, will need
     the harness to account for it.
 - **Moved to 3a, second part:** `project.findByPath`, `project.detectExternalWorktrees`,
-  `workspaceCreation.listProjectWorktrees`, `searchBranches` and `searchRemoteBranches`. They
-  run git, scan the home folder or reach the cloud, and need their own fixtures.
+  `workspaceCreation.listProjectWorktrees`, `searchBranches` and `searchRemoteBranches` (removed
+  2026-12-22, D-112). They run git, scan the home folder or reach the cloud, and need their own
+  fixtures.
 
 ### 3a, second part: worktree and branch reads
 
@@ -1075,7 +1078,7 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
   - `project.findByPath` and `project.detectExternalWorktrees` move to a third part: the first
     walks cloud remotes, the second scans the home folder for other tools' worktrees.
   - `workspaceCreation.searchRemoteBranches` calls `gh api` and moves to wave 5, with the other
-    GitHub calls.
+    GitHub calls. Removed from host-service on 2026-12-22 (D-112).
 
 ### 3a, third part: finding a project by path, and other tools' worktrees
 
@@ -1886,7 +1889,8 @@ Every caller of what wave 5 had left was looked up in the desktop, the CLI and t
   released clients`): not ported, they go with host-service (D-82). The desktop's pull request
   actions go through its main process or the API
   ([pullRequestClient.ts L166](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestClient/pullRequestClient.ts#L166)).
-- **Through `gh` only:** `workspaceCreation.searchRemoteBranches`, only for cloud workspaces (below).
+- **Through `gh` only:** `workspaceCreation.searchRemoteBranches`, only for cloud workspaces (below);
+  removed from host-service on 2026-12-22 (D-112).
 - **Through Octokit:** `github.getWorkItem`, `workspaceCreation.searchGitHubIssues` (398 lines),
   `searchPullRequests` (1168), `getRepoContributors` and `getPullRequestRowDetails`. host-service
   builds Octokit with GitHub's own address and a token from `credentials.getToken("github.com")`
@@ -1900,7 +1904,8 @@ Every caller of what wave 5 had left was looked up in the desktop, the CLI and t
   to the original whole ([tray/index.ts L105](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/main/lib/tray/index.ts#L105));
   it is ported when host-service retires. `attachments.importFromCloud` and
   `materializeIntoWorkspace` serve the CLI's upload to cloud storage, which the local API does not
-  have: part of the cloud-only check.
+  have: part of the cloud-only check. Both are now removed: `materializeIntoWorkspace` under D-80
+  step 3, `importFromCloud` and the CLI's cloud upload branch on 2026-12-22 ([D-112](../product/decisions.md#d-112--2026-12-22--test-base-urls-for-the-usage-readers-and-the-last-cloud-leftovers-go)).
 
 ### 5-3: remote branches, written and not merged
 
@@ -1909,7 +1914,8 @@ query trimmed and lower-cased, ICU's root collation) and matched the original: w
 both hosts, every wave 1038/1038 (31 waves), no finding in review. The review then showed its one
 caller runs only for a cloud workspace, behind a flag that is always off in Organon
 ([useBranchContext.ts L58](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/hooks/useBranchContext/useBranchContext.ts#L58)).
-The owner agreed not to merge it; it joins D-82. Lesson for the next surveys: a caller behind a
+The owner agreed not to merge it; it joins D-82. host-service's copy was removed on 2026-12-22
+(D-112). Lesson for the next surveys: a caller behind a
 feature flag is no caller.
 
 ### 5-4a: the fake GitHub API and the work item

@@ -1,9 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import {
-	MAX_ATTACHMENTS,
-	MAX_INLINE_ATTACHMENT_BYTES,
-} from "@organon/shared/attachment-limits";
+import { MAX_INLINE_ATTACHMENT_BYTES } from "@organon/shared/attachment-limits";
 import { TRPCError } from "@trpc/server";
 import mimeTypes from "mime-types";
 import { z } from "zod";
@@ -101,21 +98,6 @@ export const attachmentsRouter = router({
 			sizeBytes: metadata.sizeBytes,
 		};
 	}),
-
-	/**
-	 * Pulls uploads the client sent to cloud storage into this host's
-	 * attachment store, returning the ids the agent launch flow already
-	 * speaks. The client PUT them straight to R2, so bytes reach the host
-	 * without crossing the relay — which caps a request body far below what
-	 * an attachment can legitimately be.
-	 */
-	importFromCloud: protectedProcedure
-		.input(
-			z.object({
-				fileIds: z.array(z.string().uuid()).min(1).max(MAX_ATTACHMENTS),
-			}),
-		)
-		.mutation(({ ctx, input }) => importCloudAttachments(ctx, input.fileIds)),
 
 	/**
 	 * An attachment's bytes, so a client can show what was sent. Capped like
