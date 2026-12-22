@@ -49,7 +49,7 @@ pub(crate) mod terminals;
 mod usage;
 mod workspace;
 mod workspace_cleanup;
-#[allow(dead_code)] // 6-4e-4b's workspace create is the first caller.
+#[allow(dead_code)] // The create saga (6-4e-4d) is the first caller.
 mod workspace_create;
 mod workspace_creation;
 mod workspace_update;

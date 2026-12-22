@@ -1,6 +1,7 @@
 //! The write-free parts of `workspaces.create` (trpc/router/workspaces/workspaces.ts) and of
 //! workspace-creation's helpers: branch names, the project's branch prefix, where the worktree
-//! goes. The setup command is `config::initial_command`. Nothing calls these yet; 6-4e-4b does.
+//! goes. The setup command is `config::initial_command`; the git and disk steps are in
+//! `worktree`. Nothing calls these yet; 6-4e-4d does.
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -148,10 +149,17 @@ pub(super) fn deduplicate_branch_name(candidate: &str, existing: &[String]) -> S
         return candidate.to_owned();
     }
     let units: usize = candidate.chars().map(char::len_utf16).sum();
-    let base = if units > DEDUPE_BASE_MAX {
-        js::slice_utf16(candidate, DEDUPE_BASE_MAX).trim_end_matches(['-', '.'])
+    let base = if units <= DEDUPE_BASE_MAX {
+        candidate.to_owned()
     } else {
-        candidate
+        let cut = js::slice_utf16(candidate, DEDUPE_BASE_MAX);
+        if cut.chars().map(char::len_utf16).sum::<usize>() < DEDUPE_BASE_MAX {
+            // The cut split a pair: Node keeps its lone high half, which git and SQLite get as
+            // U+FFFD, and `[-.]+$` cannot strip it.
+            format!("{cut}\u{FFFD}")
+        } else {
+            cut.trim_end_matches(['-', '.']).to_owned()
+        }
     };
     for suffix in 2..10_000 {
         let name = format!("{base}-{suffix}");
@@ -519,6 +527,8 @@ pub(super) fn safe_resolve_worktree_path(
     }
     Some(Ok(path))
 }
+
+pub(super) mod worktree;
 
 #[cfg(test)]
 mod tests;

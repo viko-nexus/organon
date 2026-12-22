@@ -48,6 +48,23 @@ fn deduplicate_branch_name_matches_the_original() {
 }
 
 #[test]
+fn deduplicate_branch_name_writes_a_split_pair_as_node_hands_it_on() {
+    let split = format!("{}😀b", "a".repeat(93));
+    let want = format!("{}\u{FFFD}-2", "a".repeat(93));
+    assert_eq!(
+        deduplicate_branch_name(&split, std::slice::from_ref(&split)),
+        want
+    );
+    // The lone half is last, so the dash before it stays.
+    let dashed = format!("{}-😀", "a".repeat(92));
+    let want = format!("{}-\u{FFFD}-2", "a".repeat(92));
+    assert_eq!(
+        deduplicate_branch_name(&dashed, std::slice::from_ref(&dashed)),
+        want
+    );
+}
+
+#[test]
 fn deduplicate_branch_name_falls_back_to_the_time_after_every_suffix() {
     let mut existing = vec!["x".to_owned()];
     existing.extend((2..10_000).map(|n| format!("x-{n}")));

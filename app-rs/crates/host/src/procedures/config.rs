@@ -442,7 +442,7 @@ pub(super) fn teardown_command(
 /// `[setup]` for the setup terminal of a new workspace, and its cwd; `Ok(None)` when neither has
 /// a command. `Err`: a config the original may read differently, or calls invalid (it then runs a
 /// command printing zod's messages); the caller hands the whole call back.
-#[allow(dead_code)] // workspace create (6-4e-4b) is its first caller.
+#[allow(dead_code)] // The create saga (6-4e-4d) is its first caller.
 pub(super) fn initial_command(
     repo: &str,
     worktree: Option<&str>,
