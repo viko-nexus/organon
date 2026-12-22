@@ -3613,3 +3613,34 @@ retry after a launch timeout, and never sending an empty prompt or a long branch
 Tests: bun `front-door-bridge.test.ts` 32 (naming once and after a cleared state, archived and
 missing rows, settled once and again for a new time, the new route's 401, 400 and 503, one launch
 per launch id); Rust `--lib bridge` 19 (the new messages and `launch_agents` against a fake Node).
+
+### 6-4e-5d results
+
+The event bus switched on with the other next flags, 2026-12-23: the desktop's
+`nextTerminalsEnv` adds `ORGANON_NEXT_EVENTS=1`, and the coordinator deletes it when there is no
+front door. Both sides read the same environment object, so Node relays and Rust publishes
+together; `next-terminals-off` or `next-front-door-off` turns the flag off with the rest at the
+next host start. A client closed with 1013 ("Events fell behind") reconnects like any other close,
+sends its `fs:watch`, `fs:watch-file` and `git:watch` again, and refetches.
+
+Dev-app E2E (2026-12-22/23; own `.env`, throwaway home, scratch repository, CDP frame capture
+and a capture of Node's `/next/events` posts):
+
+| # | Check | Result |
+|---|---|---|
+| 1 | `ORGANON_NEXT_EVENTS=1` in host-service and the Rust host; Node posts one batch per relayed frame; Rust-origin events need no post | pass |
+| 2 | `git:changed` once on edit and on commit; Changes pane and git queries refresh | pass |
+| 3 | `terminal:lifecycle` exit once | pass |
+| 4 | `port:changed` add with its `ports.json` label, remove after kill, once each | pass |
+| 5 | `agent:lifecycle` (stand-in CLI, no quota) and bindings once each | pass |
+| 6 | `chat:sessions-changed` on create and close, same counts as Node alone; rename is pane-local in Node too | pass |
+| 7 | project, workspace and tag folder snapshots once per mutation; sidebar correct | pass |
+| 8 | `fs:events` still from Node's socket; single-file watch | pass |
+| 9 | front door killed: client reconnects in about 4.5 s, resends watches, refetches git status and diff | pass |
+| 10 | `next-terminals-off` (in the dev home): no next flags, no posts, events once via Node; removed: flag back | pass |
+| 11 | host-service alone (dev app without a front door; the off file itself works only in a packaged app) | pass |
+
+No frame was delivered twice in any run. Side findings, not from this step: an agent resume
+started the real `claude` in the dev app after a front-door restart and after `exit` in the
+agent's shell (stopped at its onboarding screen, no prompt, no quota); the Changes pane showed
+"Commits 0" for a branch one commit ahead.

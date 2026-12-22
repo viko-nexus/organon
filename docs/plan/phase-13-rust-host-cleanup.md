@@ -378,7 +378,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           straight to the Rust bus, 2026-12-22 ([results](../app-rs/host-port-plan.md#6-4e-5b-results)).
         - [x] 6-4e-5c: snapshot events read by Rust (workspace, project, tag folders), 2026-12-22
           ([results](../app-rs/host-port-plan.md#6-4e-5c-results)).
-        - [ ] 6-4e-5d: switch, dev-app E2E, build and install.
+        - [ ] 6-4e-5d: switch, dev-app E2E, build and install. Switch and dev-app E2E done
+          2026-12-23 ([results](../app-rs/host-port-plan.md#6-4e-5d-results)); build and install open.
       - [ ] 6-4f: file watching (`fs:watch`, `fs:watch-file`, `fs:events`) in Rust. Added
         2026-12-22: until then Node's `/events` stays the upstream for file events, and
         host-service cannot retire.
