@@ -85,7 +85,10 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
      `usage`, `linkPreview`, `sessions`) independently in the [coverage map](../../app-rs/MAP.md).
 5. **Cloud-only code.** `sandbox`, `teleport`, `mobile` and `/desktop` are checked for whether
    Organon's UI reaches them. Each is listed with evidence and left out only with the owner's yes
-   (D-58).
+   (D-58). Checked 2026-12-22: all four were already removed under D-80 step 3 (#200, #203,
+   #208, #209). Left from waves 4 and 5: `pageWatch` (reached by the UI and CLI; which server it
+   calls is to be checked), `/fwd`, `attachments.importFromCloud` and `searchRemoteBranches`
+   (no local caller found; dropped only with the owner's yes).
 6. **Milestone B: a second trial.** Start after the Rust agent runtime no longer needs the
    TypeScript chat runtime ([what still needs it](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)). Three working days, with Milestone A's criteria:
    - no 5xx or panic;
@@ -167,6 +170,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   - [x] 6-2: `linkPreview.get`, the hover card of a link in a chat, 2026-12-18 ([#386](https://github.com/viko-nexus/organon/pull/386),
     [results](../app-rs/host-port-plan.md#6-2-link-previews)).
   - [ ] 6-3: `usage` (account quota, history and switching), the largest part that stands alone.
+    Split 2026-12-22 (survey), each off behind `ORGANON_NEXT_USAGE=1`:
+    - [ ] 6-3a: `usage.logins` and `usage.sessionAccount`, local reads.
+    - [ ] 6-3b: the quota readers (Claude, Codex, Grok, Antigravity, OpenCode), the shared
+      five-minute cache and the Antigravity last-good file; tests against a local fake server
+      through test-only base URLs (needs the owner's yes, as for `ORGANON_GITHUB_API_URL`).
+    - [ ] 6-3c: `setDefaultAccount`, `prepareAccount`, `removeAccount` (profiles, session share,
+      Keychain deletes), on scratch homes only.
+    - [ ] 6-3d: `history` and `leaderboardPayload` (transcript readers, bounded memory).
+    - [ ] 6-3e: the switch (all at once: one host polls Anthropic, which answers fast pollers with
+      429), `provisionSelectedAccounts` at boot, `defaultAccountAtLimit`, E2E and install.
   - [ ] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
     after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
     terminal daemon's state (97), git status (51), hooks (50) and pull requests (43). With #387
@@ -326,8 +339,31 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             verified by the installer (signature, bundle hashes, local API, chat sessions, and
             `ORGANON_NEXT_WORKSPACE_CLEANUP=1` with the other flags on host-service). Installed UI
             not exercised.
-      - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents); may split again.
-      - [ ] 6-4e-5: the event bus, last, since every part above sends events through it.
+      - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents). Split 2026-12-22,
+        each off behind `ORGANON_NEXT_WORKSPACE_CREATE=1`:
+        - [ ] 6-4e-4a: branch names, worktree paths and the setup command (no writes).
+        - [ ] 6-4e-4b: git and disk work on scratch repositories (D-59): prune, ref planning,
+          base-ref fetch, worktree add with sparse checkout, rollback bound to our own path,
+          `shareClaudeContext`.
+        - [ ] 6-4e-4c: bridge actions: settled event, naming start, and chat launches run by
+          Node's chat runtime.
+        - [ ] 6-4e-4d: the `create`/`createLocal` saga. Creates with a `taskId` go to the
+          original (its cloud calls are not checked against hard rule 1).
+        - [ ] 6-4e-4e: `createEnqueued`/`createLocalEnqueued` and the PR path.
+        - [ ] 6-4e-4f: switch, dev-app E2E, build and install.
+        - Later, before host-service retires: `createSession`, `restore`, `adopt`, `aiRename`.
+      - [ ] 6-4e-5: the event bus. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one
+        more publisher, so workspace create needs no extra bridge kinds. Behind
+        `ORGANON_NEXT_EVENTS=1`:
+        - [x] 6-4e-5a: Node's broadcasts relayed through a Rust queue, 2026-12-22
+          ([results](../app-rs/host-port-plan.md#6-4e-5a-results)).
+        - [ ] 6-4e-5b: Rust-origin events (git watcher, terminals, ports, bindings, chat listing)
+          straight to the Rust bus.
+        - [ ] 6-4e-5c: snapshot events read by Rust (workspace, project, tag folders).
+        - [ ] 6-4e-5d: switch, dev-app E2E, build and install.
+      - [ ] 6-4f: file watching (`fs:watch`, `fs:watch-file`, `fs:events`) in Rust. Added
+        2026-12-22: until then Node's `/events` stays the upstream for file events, and
+        host-service cannot retire.
 
 ## Risks
 
