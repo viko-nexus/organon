@@ -3644,3 +3644,9 @@ No frame was delivered twice in any run. Side findings, not from this step: an a
 started the real `claude` in the dev app after a front-door restart and after `exit` in the
 agent's shell (stopped at its onboarding screen, no prompt, no quota); the Changes pane showed
 "Commits 0" for a branch one commit ahead.
+
+Installed 2026-12-23 01:15 (PR 443 build, merge `02d5f588`) and verified by the installer:
+signature, bundle hashes, local API, chat sessions, profile migration, and
+`ORGANON_NEXT_EVENTS=1` on host-service beside the earlier next flags. Not exercised in the
+installed app: the UI after install (the event bus was checked in the dev app only). Rollback:
+the PR 428 bundle is kept in `install-443`.
