@@ -14,6 +14,7 @@ mod checkpoints;
 pub mod db;
 mod default_accounts;
 pub mod effects;
+mod file_events;
 mod file_watch;
 mod forms;
 pub mod front_door;

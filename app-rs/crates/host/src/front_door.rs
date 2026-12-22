@@ -30,6 +30,8 @@ pub struct FrontDoor {
     allowed_origins: Vec<String>,
     native: std::sync::OnceLock<Arc<crate::native_chat::NativeChat>>,
     git_watcher: Arc<GitWatcher>,
+    /// The folders watched for the `fs:` watches of `/events` (`ORGANON_NEXT_FILE_EVENTS=1`).
+    file_watches: Arc<crate::file_watch::Watches>,
     /// The pull request runtime, which host-service does not start behind this host.
     pull_requests: Option<Arc<crate::pull_request_runtime::Runtime>>,
     /// The terminal layer, once started (`ORGANON_NEXT_TERMINALS=1`, 6-4d-4).
@@ -93,6 +95,7 @@ impl FrontDoor {
             allowed_origins,
             native: std::sync::OnceLock::new(),
             git_watcher,
+            file_watches: crate::file_watch::Watches::new(),
             pull_requests,
             terminals: std::sync::OnceLock::new(),
             events,
@@ -1759,7 +1762,14 @@ async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Respo
                     && let Ok((upstream, protocol)) =
                         connect_ws(&door, &resume_path, &parts.headers).await
                 {
-                    return upgrade_ws(upgrade, upstream, protocol, replay, None, None);
+                    return upgrade_ws(
+                        upgrade,
+                        upstream,
+                        protocol,
+                        replay,
+                        Takers::default(),
+                        None,
+                    );
                 }
                 proxy_ws(&door, &path_and_query, &parts.headers, upgrade).await
             }
@@ -1843,7 +1853,11 @@ async fn proxy_ws(
     match connect_ws(door, path_and_query, headers).await {
         Ok((upstream, protocol)) => {
             let git = events.then(|| git_watcher::Client::new(door.git_watcher.clone()));
-            upgrade_ws(upgrade, upstream, protocol, Vec::new(), git, broadcasts)
+            let files = (events && door.ctx.next_file_events).then(|| {
+                crate::file_events::Client::new(door.ctx.clone(), door.file_watches.clone())
+            });
+            let takers = Takers { git, files };
+            upgrade_ws(upgrade, upstream, protocol, Vec::new(), takers, broadcasts)
         }
         Err(tungstenite::Error::Http(response)) => StatusCode::from_u16(response.status().as_u16())
             .unwrap_or(StatusCode::BAD_GATEWAY)
@@ -1886,7 +1900,7 @@ fn upgrade_ws(
     upstream: Upstream,
     protocol: Option<String>,
     replay: Vec<Value>,
-    git: Option<git_watcher::Client>,
+    takers: Takers,
     broadcasts: Option<Broadcasts>,
 ) -> Response {
     let upgrade = match protocol {
@@ -1904,24 +1918,38 @@ fn upgrade_ws(
                 return;
             }
         }
-        pump(client, upstream, git, broadcasts).await;
+        pump(client, upstream, takers, broadcasts).await;
     })
 }
 
 type Broadcasts = tokio::sync::broadcast::Receiver<ws::Utf8Bytes>;
 
+/// What this host answers of an `/events` client's own messages, instead of the original.
+#[derive(Default)]
+struct Takers {
+    git: Option<git_watcher::Client>,
+    /// With the frames it has for the client.
+    files: Option<(
+        crate::file_events::Client,
+        tokio::sync::mpsc::UnboundedReceiver<ws::Utf8Bytes>,
+    )>,
+}
+
 type Upstream =
     tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
 /// Copies messages both ways, close frames with their code and reason included. When one side
-/// closes, the other is closed too. What `git` takes is not passed on. `broadcasts` are sent to
-/// the client between the upstream's own messages; a client that falls behind them is closed.
+/// closes, the other is closed too. What `takers` take is not passed on, and their frames go to
+/// the client. `broadcasts` are sent to the client between the upstream's own messages; a client
+/// that falls behind them is closed.
 async fn pump(
     client: WebSocket,
     upstream: Upstream,
-    mut git: Option<git_watcher::Client>,
+    takers: Takers,
     mut broadcasts: Option<Broadcasts>,
 ) {
+    let Takers { mut git, files } = takers;
+    let (mut files, mut file_frames) = files.unzip();
     use tokio::sync::broadcast::error::RecvError;
     use tungstenite::protocol::CloseFrame as UpstreamClose;
     let (mut client_tx, mut client_rx) = client.split();
@@ -1929,7 +1957,10 @@ async fn pump(
     let to_upstream = async {
         while let Some(Ok(message)) = client_rx.next().await {
             let (message, closing) = match message {
-                ws::Message::Text(text) if git.as_mut().is_some_and(|git| git.takes(&text)) => {
+                ws::Message::Text(text)
+                    if git.as_mut().is_some_and(|git| git.takes(&text))
+                        || files.as_mut().is_some_and(|files| files.takes(&text)) =>
+                {
                     continue;
                 }
                 ws::Message::Text(text) => (tungstenite::Message::text(text.as_str()), false),
@@ -1958,7 +1989,14 @@ async fn pump(
                     None => std::future::pending().await,
                 }
             };
+            let file_frame = async {
+                match file_frames.as_mut() {
+                    Some(frames) => frames.recv().await,
+                    None => std::future::pending().await,
+                }
+            };
             let (message, closing) = tokio::select! {
+                Some(text) = file_frame => (ws::Message::Text(text), false),
                 message = upstream_rx.next() => match message {
                     Some(Ok(tungstenite::Message::Text(text))) => {
                         (ws::Message::Text(text.as_str().into()), false)

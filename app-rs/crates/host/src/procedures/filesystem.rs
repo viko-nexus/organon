@@ -20,7 +20,7 @@ use crate::trpc::{Call, Output};
 const MAX_READ_BYTES: u64 = 536_870_888;
 
 /// The workspace's root, or `None` when it does not exist (the original's NOT_FOUND).
-pub(super) async fn workspace_root(ctx: &Ctx, id: String) -> Option<String> {
+pub(crate) async fn workspace_root(ctx: &Ctx, id: String) -> Option<String> {
     let row = read_db(ctx, move |conn| find_workspace(conn, &id)).await??;
     text(&row, "worktreePath").map(str::to_owned)
 }

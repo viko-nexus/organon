@@ -6,10 +6,8 @@
 //! its subscribers.
 //!
 //! A deleted folder is watched again when it comes back, and an overflow is answered by one
-//! paced overflow event. Not yet on `/events` (6-4f-b), and still the original's alone: the
-//! targeted watch of a single file (`fs:watch-file`) and `refreshIgnores`, which only Node's
-//! git watcher calls.
-#![allow(dead_code)] // 6-4f-b sends these to the `/events` clients.
+//! paced overflow event. Still the original's alone: `refreshIgnores`,
+//! which only Node's git watcher calls. `file_events` serves it on `/events`.
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::Path;
@@ -447,7 +445,6 @@ struct Listeners {
 }
 
 struct Root {
-    path: String,
     listeners: Mutex<Listeners>,
     /// The pruned folders while the watch is attached; `None` while not.
     pruned: Mutex<Option<Vec<String>>>,
@@ -586,9 +583,8 @@ impl Watches {
 fn start(path: String, scans: Arc<tokio::sync::Semaphore>) -> Arc<Root> {
     let (started_tx, started) = watch::channel(None);
     Arc::new_cyclic(|weak: &Weak<Root>| {
-        let task = tokio::spawn(run(weak.clone(), path.clone(), scans, started_tx));
+        let task = tokio::spawn(run(weak.clone(), path, scans, started_tx));
         Root {
-            path,
             listeners: Mutex::new(Listeners {
                 next: 0,
                 senders: HashMap::new(),
@@ -601,7 +597,7 @@ fn start(path: String, scans: Arc<tokio::sync::Semaphore>) -> Arc<Root> {
 }
 
 /// Stopping a watcher waits for its thread, so not on one that serves calls.
-struct Stopping(Option<notify::RecommendedWatcher>);
+pub(crate) struct Stopping(pub(crate) Option<notify::RecommendedWatcher>);
 
 impl Drop for Stopping {
     fn drop(&mut self) {
@@ -624,7 +620,7 @@ fn check_folder(path: &str) -> Result<(), String> {
     }
 }
 
-type Raw = notify::Result<notify::Event>;
+pub(crate) type Raw = notify::Result<notify::Event>;
 
 /// The watch's hold on the folder; dropped while the folder is gone.
 struct Live {
