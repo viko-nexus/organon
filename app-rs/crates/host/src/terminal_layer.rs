@@ -31,10 +31,13 @@ const LIFECYCLE_TIMEOUT: Duration = Duration::from_secs(10);
 pub struct Notifier {
     queue: Option<tokio::sync::mpsc::UnboundedSender<Vec<Message>>>,
     store: Arc<Store>,
+    /// The bridge tells the `/events` clients itself, so an added port wants its label here.
+    tells_clients: bool,
 }
 
 impl Notifier {
     fn new(bridge: Option<Bridge>, store: Arc<Store>) -> Self {
+        let tells_clients = bridge.as_ref().is_some_and(Bridge::tells_clients);
         let queue = bridge.map(|bridge| {
             let (queue, mut batches) = tokio::sync::mpsc::unbounded_channel::<Vec<Message>>();
             tokio::spawn(async move {
@@ -56,7 +59,11 @@ impl Notifier {
             });
             queue
         });
-        Self { queue, store }
+        Self {
+            queue,
+            store,
+            tells_clients,
+        }
     }
 
     fn send(&self, batch: Vec<Message>) {
@@ -97,6 +104,23 @@ impl Notifier {
         });
         self.send(batch);
     }
+}
+
+/// The workspace's checkout, as `resolveWorkspaceRoot` reads it; `None` when it has none.
+fn root(store: &Store, workspace: &str) -> Option<PathBuf> {
+    use rusqlite::OptionalExtension;
+    store
+        .db(|c| {
+            c.query_row(
+                "select worktree_path from workspaces where id = ?1",
+                [workspace],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()
+        })
+        .ok()
+        .flatten()
+        .map(PathBuf::from)
 }
 
 /// What a recorded hook sets off, in the original until its parts move.
@@ -422,6 +446,7 @@ impl TerminalLayer {
     /// `port:changed` for the scanner's adds and removes, as the original's bus does.
     fn relay_ports(&self) {
         let (mut events, notifier) = (self.ports.subscribe(), self.notifier.clone());
+        let ports = self.ports.clone();
         tokio::spawn(async move {
             loop {
                 let (kind, port) = match events.recv().await {
@@ -432,12 +457,23 @@ impl TerminalLayer {
                     Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
                     Err(tokio::sync::broadcast::error::RecvError::Closed) => return,
                 };
+                let label = if kind == "add" && notifier.tells_clients {
+                    let (ports, store, port) =
+                        (ports.clone(), notifier.store.clone(), port.clone());
+                    tokio::task::spawn_blocking(move || ports.label(&port, |id| root(&store, id)))
+                        .await
+                        .ok()
+                        .flatten()
+                } else {
+                    None
+                };
                 let Ok(port) = serde_json::to_value(port) else {
                     continue;
                 };
                 notifier.send(vec![Message::PortChanged {
                     event_type: kind.into(),
                     port,
+                    label,
                 }]);
             }
         });

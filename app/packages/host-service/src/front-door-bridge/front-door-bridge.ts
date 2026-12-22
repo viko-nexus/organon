@@ -6,7 +6,7 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { type ChatAgentBridge, createResolveCwd } from "../chat-v3";
 import type { HostDb } from "../db";
-import type { EventBus, GitWatcher } from "../events";
+import type { EventBus, GitWatcher, ServerMessage } from "../events";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager";
 import {
 	emitProjectChanged,
@@ -221,7 +221,11 @@ const messageSchema = z.discriminatedUnion("kind", [
 	}),
 ]);
 
-const bodySchema = z.object({ messages: z.array(messageSchema).max(100) });
+const bodySchema = z.object({
+	messages: z.array(messageSchema).max(100),
+	// The Rust host already sent the clients these messages' events (6-4e-5b).
+	published: z.boolean().optional(),
+});
 
 export type BridgeMessage = z.infer<typeof messageSchema>;
 
@@ -253,6 +257,7 @@ export async function applyBridgeMessages(
 		checkpoints?: TurnCheckpoints;
 	},
 	messages: BridgeMessage[],
+	published = false,
 ): Promise<{
 	applied: number;
 	missing: string[];
@@ -261,6 +266,9 @@ export async function applyBridgeMessages(
 	let applied = 0;
 	let snapshot: string | null = null;
 	const missing: string[] = [];
+	// What runs here still runs; only the copy for the clients is the Rust host's.
+	const quiet = (type: ServerMessage["type"], apply: () => void) =>
+		published ? ctx.eventBus.withoutBroadcast(type, apply) : apply();
 	for (const message of messages) {
 		switch (message.kind) {
 			case "project": {
@@ -303,10 +311,12 @@ export async function applyBridgeMessages(
 				applied++;
 				break;
 			case "gitChanged":
-				ctx.gitWatcher?.report({
-					workspaceId: message.workspaceId,
-					...(message.paths ? { paths: message.paths } : {}),
-				});
+				quiet("git:changed", () =>
+					ctx.gitWatcher?.report({
+						workspaceId: message.workspaceId,
+						...(message.paths ? { paths: message.paths } : {}),
+					}),
+				);
 				applied++;
 				break;
 			case "cancelNaming":
@@ -342,7 +352,7 @@ export async function applyBridgeMessages(
 						message.event.terminal,
 					);
 				}
-				if (message.event.listingChanged) {
+				if (message.event.listingChanged && !published) {
 					ctx.eventBus.broadcastChatSessionsChanged({
 						workspaceId: message.event.workspaceId,
 						occurredAt: Date.now(),
@@ -371,18 +381,23 @@ export async function applyBridgeMessages(
 			// its own terminal agents' hooks, exits and ports.
 			case "agentLifecycle":
 				if (ctx.chats) {
-					fanOutAgentLifecycle(
-						ctx.chats.ctx,
-						message.event as Parameters<typeof fanOutAgentLifecycle>[1],
+					const chats = ctx.chats;
+					quiet("agent:lifecycle", () =>
+						fanOutAgentLifecycle(
+							chats.ctx,
+							message.event as Parameters<typeof fanOutAgentLifecycle>[1],
+						),
 					);
 				}
 				applied++;
 				break;
 			case "agentBindingsChanged":
-				ctx.eventBus.broadcastAgentBindingsChanged({
-					workspaceId: message.workspaceId,
-					occurredAt: message.occurredAt,
-				});
+				if (!published) {
+					ctx.eventBus.broadcastAgentBindingsChanged({
+						workspaceId: message.workspaceId,
+						occurredAt: message.occurredAt,
+					});
+				}
 				applied++;
 				break;
 			case "agentBindings":
@@ -393,14 +408,18 @@ export async function applyBridgeMessages(
 				applied++;
 				break;
 			case "terminalLifecycle":
-				ctx.eventBus.broadcastTerminalLifecycle(message.event);
+				quiet("terminal:lifecycle", () =>
+					ctx.eventBus.broadcastTerminalLifecycle(message.event),
+				);
 				applied++;
 				break;
 			case "portChanged":
-				ctx.eventBus.broadcastPortChanged({
-					eventType: message.eventType,
-					port: message.port,
-				});
+				if (!published) {
+					ctx.eventBus.broadcastPortChanged({
+						eventType: message.eventType,
+						port: message.port,
+					});
+				}
 				applied++;
 				break;
 		}
@@ -554,6 +573,7 @@ export function registerFrontDoorBridge({
 				await applyBridgeMessages(
 					{ db, eventBus, gitWatcher, chats, checkpoints },
 					parsed.data.messages,
+					parsed.data.published,
 				),
 			);
 		},
