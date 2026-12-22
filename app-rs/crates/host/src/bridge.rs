@@ -53,6 +53,13 @@ impl WorkspaceBusy {
 /// `/front-door/workspace-delete` on the original (front-door-bridge.ts).
 const WORKSPACE_DELETE: &str = "/front-door/workspace-delete";
 
+/// `/front-door/workspace-create` on the original (front-door-bridge.ts).
+const WORKSPACE_CREATE: &str = "/front-door/workspace-create";
+
+/// Starting a chat can take a while. When this runs out, the original may still be starting the
+/// agents; the same call sent again waits for that launch and starts nothing new.
+const LAUNCH_AGENTS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
+
 /// The original's `closeChats` waits for its chats to stop, which can take a while. When this
 /// runs out, the original may still be closing them: the destroy goes on with a warning.
 const CLOSE_CHATS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
@@ -135,6 +142,22 @@ pub enum Message {
         workspace_id: String,
         bindings: Vec<serde_json::Value>,
     },
+    /// What a create runs for a workspace it names by AI (`setWorkspaceNamingState`, then
+    /// `scheduleWorkspaceNaming`). Sent again, it starts nothing: the job may have named the
+    /// workspace already.
+    #[serde(rename = "startNaming")]
+    StartNaming {
+        #[serde(rename = "workspaceId")]
+        workspace_id: String,
+        prompt: String,
+        /// The generated branch naming may still rename; `None` keeps the branch.
+        branch: Option<String>,
+        agent: Option<String>,
+    },
+    /// `workspace:create-settled` for an enqueued create: what the original's `createEnqueued`
+    /// sends after its `create`. The same event sent again goes out once.
+    #[serde(rename = "createSettled")]
+    CreateSettled { event: serde_json::Value },
     /// `terminal:lifecycle`.
     #[serde(rename = "terminalLifecycle")]
     TerminalLifecycle { event: serde_json::Value },
@@ -417,6 +440,33 @@ impl Bridge {
             serde_json::Value::Null if answer.get("error").is_some() => Ok(()),
             serde_json::Value::String(message) => Err(anyhow!("{message}")),
             _ => Err(anyhow!("closeChats gave no answer: {answer}")),
+        }
+    }
+
+    /// The first agents a create asks for, run by the original as its `create` runs them
+    /// (`dispatchSugarAgents`): a chat starts in its chat runtime. One result per launch, in order,
+    /// each `{ ok: true, kind, sessionId, label, ... }` or `{ ok: false, error }`. The caller
+    /// makes `launch_id`, one per create, and may send the same call again when an answer was
+    /// lost: the original answers what it launched the first time.
+    #[allow(dead_code)] // The create saga (6-4e-4d) is its first caller.
+    pub(crate) async fn launch_agents(
+        &self,
+        workspace_id: &str,
+        launch_id: &str,
+        launches: &[serde_json::Value],
+    ) -> Result<Vec<serde_json::Value>> {
+        let input = serde_json::json!({
+            "action": "launchAgents",
+            "workspaceId": workspace_id,
+            "launchId": launch_id,
+            "launches": launches,
+        });
+        let mut answer = self
+            .call(WORKSPACE_CREATE, &input, LAUNCH_AGENTS_TIMEOUT)
+            .await?;
+        match answer["agents"].take() {
+            serde_json::Value::Array(agents) if agents.len() == launches.len() => Ok(agents),
+            other => Err(anyhow!("launchAgents gave no answer: {other}")),
         }
     }
 
@@ -852,13 +902,17 @@ mod tests {
         );
     }
 
-    /// A stand-in for the original's workspace delete route, which answers `data` to every call.
     async fn workspace_delete(data: serde_json::Value) -> (Bridge, super::testing::Seen) {
+        answering(WORKSPACE_DELETE, data).await
+    }
+
+    /// A stand-in for one of the original's routes, which answers `data` to every call.
+    async fn answering(path: &str, data: serde_json::Value) -> (Bridge, super::testing::Seen) {
         use axum::{Router, routing::post};
         let seen: super::testing::Seen = Arc::default();
         let app = Router::new()
             .route(
-                WORKSPACE_DELETE,
+                path,
                 post(
                     |axum::extract::State((seen, data)): axum::extract::State<(
                         super::testing::Seen,
@@ -934,6 +988,65 @@ mod tests {
             let (bridge, _) = workspace_delete(odd).await;
             assert!(bridge.close_chats("w1").await.is_err());
         }
+    }
+
+    #[tokio::test]
+    async fn asks_the_original_to_launch_a_creates_agents() {
+        let launched = serde_json::json!([
+            { "ok": true, "kind": "terminal", "sessionId": "t1", "label": "Claude", "chatSessionId": "c1" },
+            { "ok": false, "error": "no agent" },
+        ]);
+        let (bridge, seen) =
+            answering(WORKSPACE_CREATE, serde_json::json!({ "agents": launched })).await;
+        let launches = [
+            serde_json::json!({ "agent": "claude", "prompt": "hi", "surface": "chat" }),
+            serde_json::json!({ "agent": "codex", "prompt": "hi" }),
+        ];
+        let agents = bridge
+            .launch_agents("w1", "l1", &launches)
+            .await
+            .expect("launched");
+        assert_eq!(serde_json::Value::Array(agents), launched);
+        assert_eq!(
+            seen.lock().expect("seen")[0].1,
+            serde_json::json!({
+                "action": "launchAgents", "workspaceId": "w1", "launchId": "l1",
+                "launches": launches,
+            })
+        );
+        for odd in [
+            serde_json::json!({}),
+            serde_json::json!({ "agents": [] }),
+            serde_json::json!({ "agents": "x" }),
+        ] {
+            let (bridge, _) = answering(WORKSPACE_CREATE, odd).await;
+            assert!(bridge.launch_agents("w1", "l1", &launches).await.is_err());
+        }
+    }
+
+    #[test]
+    fn sends_what_a_create_asks_of_the_original() {
+        let naming = Message::StartNaming {
+            workspace_id: "w1".into(),
+            prompt: "fix the login".into(),
+            branch: Some("calm-otter".into()),
+            agent: None,
+        };
+        assert_eq!(
+            serde_json::to_value(naming).expect("json"),
+            serde_json::json!({
+                "kind": "startNaming", "workspaceId": "w1", "prompt": "fix the login",
+                "branch": "calm-otter", "agent": null,
+            })
+        );
+        let event = serde_json::json!({ "workspaceId": "w1", "ok": true });
+        let settled = Message::CreateSettled {
+            event: event.clone(),
+        };
+        assert_eq!(
+            serde_json::to_value(settled).expect("json"),
+            serde_json::json!({ "kind": "createSettled", "event": event })
+        );
     }
 
     #[test]
