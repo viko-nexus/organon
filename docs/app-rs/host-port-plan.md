@@ -3393,3 +3393,28 @@ exit, arguments; and relative Codex homes), `--test front_door usage` 3 (one sen
 `CODEX_HOME` to the original), `event_bus` 7 after the rebase onto #432. All run on scratch
 homes with a fake `security`; none touch the real `~/.claude`, `~/.codex`, `~/.organon` or the
 Keychain.
+
+### 6-4e-4a results
+
+Workspace create's pure parts ported to Rust, 2026-12-22, with no caller yet (6-4e-4b is the
+first). Module `procedures/workspace_create.rs`: branch name sanitizing and dedupe (host-service's
+`sanitize-branch.ts`), prompt slugs, PR local branch names, friendly names (the friendly-words
+1.3.1 lists, copied unchanged with their MIT notice in `app/THIRD_PARTY_NOTICES.md`), the branch
+prefix (`resolveBranchPrefix`), the worktrees folder and `safeResolveWorktreePath`. In
+`config.rs`: `initial_command` (`resolveInitialCommand`) and `chain_phases` (`chainPhases`);
+teardown now uses the same `chain_phases`, with the same output.
+
+- Inputs Rust does not handle like Node return `Err`/`None` so the caller can hand the call back:
+  an invalid project config (Node runs a `printf … && false` command), relative paths.
+- Differences: a dedupe cut inside an emoji drops the pair (Node keeps half, which git sees as
+  U+FFFD); words picked with std's random keys instead of `Math.random`. The 4b caller reads git's
+  `user.name`, the `gh` login and the `host_settings` prefix columns.
+- `safe_resolve_worktree_path` is lexical only, as in Node; it is not a containment check
+  against symlinks.
+
+Review (one round): the missing MIT notice (fixed); the cut emoji, the lexical path check and the
+`dead_code` allows are left to 6-4e-4b.
+
+Tests: `--lib workspace_create` 11, with 205 input and output pairs recorded from the TypeScript
+originals; the reviewer re-ran them against the TypeScript and added 73 more cases, all equal.
+`--lib workspace_cleanup` 38 and `--lib procedures::config` 2 (teardown unchanged).
