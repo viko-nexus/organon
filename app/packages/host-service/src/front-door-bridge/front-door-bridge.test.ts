@@ -942,28 +942,39 @@ describe("what a create the Rust host runs asks for", () => {
 				},
 			])
 			.run();
-		const start = (workspaceId: string, prompt: string) =>
-			applyBridgeMessages({ db, eventBus: bus }, [
-				{
-					kind: "startNaming",
-					workspaceId,
-					prompt,
-					branch: "calm-otter",
-					agent: null,
-				},
-			]);
+		// The job runs against a database without the row, so it names nothing here.
+		const jobCtx = { db: createTestDb() } as unknown as HostServiceContext;
+		const chats = { ctx: jobCtx, nodeChats: createChatAgentBridge(jobCtx) };
+		const start = (workspaceId: string, prompt: string, scheduled = true) =>
+			applyBridgeMessages(
+				{ db, eventBus: bus, ...(scheduled ? { chats } : {}) },
+				[
+					{
+						kind: "startNaming",
+						workspaceId,
+						prompt,
+						branch: "calm-otter",
+						agent: null,
+					},
+				],
+			);
+		const state = (prompt: string) => ({
+			prompt,
+			attempts: 0,
+			branch: "calm-otter",
+			agent: null,
+		});
 
+		// Nothing scheduled without the chat runtime: a retry sets it again.
+		await start("w-name", "first", false);
+		expect(getWorkspaceNamingState(db, "w-name")).toEqual(state("first"));
 		expect(await start("w-name", "fix the login")).toEqual({
 			applied: 1,
 			missing: [],
 		});
-		const state = {
-			prompt: "fix the login",
-			attempts: 0,
-			branch: "calm-otter",
-			agent: null,
-		};
-		expect(getWorkspaceNamingState(db, "w-name")).toEqual(state);
+		expect(getWorkspaceNamingState(db, "w-name")).toEqual(
+			state("fix the login"),
+		);
 		setWorkspaceNamingState(db, "w-name", null);
 		expect(await start("w-name", "again")).toEqual({ applied: 1, missing: [] });
 		expect(getWorkspaceNamingState(db, "w-name")).toBeUndefined();

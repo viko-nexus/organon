@@ -277,22 +277,23 @@ export const bodySchema = z.object({
  * Keys already handled, so a bridge message or call the Rust host sends again
  * after a lost answer runs once. The oldest key goes first.
  */
-function onceKeys(max: number) {
+function doneKeys(max: number) {
 	const seen = new Set<string>();
-	return (key: string): boolean => {
-		if (seen.has(key)) return false;
-		seen.add(key);
-		if (seen.size > max) {
-			const oldest = seen.values().next().value;
-			if (oldest !== undefined) seen.delete(oldest);
-		}
-		return true;
+	return {
+		has: (key: string) => seen.has(key),
+		add: (key: string) => {
+			seen.add(key);
+			if (seen.size > max) {
+				const oldest = seen.values().next().value;
+				if (oldest !== undefined) seen.delete(oldest);
+			}
+		},
 	};
 }
 
 // A retry after the naming job finished must not name the workspace again.
-const firstNaming = onceKeys(1000);
-const firstSettle = onceKeys(1000);
+const namingStarted = doneKeys(1000);
+const settled = doneKeys(1000);
 
 export type BridgeMessage = z.infer<typeof messageSchema>;
 
@@ -498,22 +499,27 @@ export async function applyBridgeMessages(
 					missing.push(workspaceId);
 					break;
 				}
-				if (firstNaming(workspaceId)) {
+				if (!namingStarted.has(workspaceId)) {
 					setWorkspaceNamingState(ctx.db, workspaceId, {
 						prompt,
 						attempts: 0,
 						branch,
 						agent,
 					});
-					if (ctx.chats) scheduleWorkspaceNaming(ctx.chats.ctx, workspaceId);
+					if (ctx.chats) {
+						scheduleWorkspaceNaming(ctx.chats.ctx, workspaceId);
+						namingStarted.add(workspaceId);
+					}
 				}
 				applied++;
 				break;
 			}
 			case "createSettled": {
 				const { event } = message;
-				if (firstSettle(`${event.workspaceId}:${event.occurredAt}`)) {
+				const key = `${event.workspaceId}:${event.occurredAt}`;
+				if (!settled.has(key)) {
 					ctx.eventBus.broadcastWorkspaceCreateSettled(event);
+					settled.add(key);
 				}
 				applied++;
 				break;
