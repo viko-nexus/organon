@@ -187,7 +187,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         2026-12-18 in [#393](https://github.com/viko-nexus/organon/pull/393): Rust runs the runtime
         and answers both procedures; host-service starts none behind the front door. A sweep on a
         copy of the real database kept all 4 links of 42 workspaces.
-    - [ ] 6-4d: the terminal layer: the pty daemon's client and supervisor, the sessions and their
+    - [x] 6-4d: the terminal layer: the pty daemon's client and supervisor, the sessions and their
       WebSocket, the port scanner, the terminal agent store and `notifications.hook`. They share
       state in memory, so they move in one switch, with an E2E on long-running terminals
       ([plan](../app-rs/host-port-plan.md#6-4d-the-terminal-layer-plan), read 2026-12-18: about
