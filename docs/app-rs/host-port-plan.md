@@ -3688,3 +3688,19 @@ process with the same `TZ`. Open from the review: the zone data is the OS's (Nod
 copy), two transitions within 36 hours are not covered, and the per-zone child needs tzdata on
 Linux, where CI does not run it.
 
+### 6-4e-4d results
+
+`workspaces.create` and `workspaces.createLocal` in Rust behind `ORGANON_NEXT_WORKSPACE_CREATE=1`,
+2026-12-23, not switched on. `procedures/workspace_create/saga.rs` composes the 6-4e-4a to 4c
+pieces in Node's order: launch validation, project checks, id retry, plan and prefix, the worktree
+add inside the project's worktrees root, branch config, the DB insert with rollback of our own
+worktree, naming, Claude context, agent launches, and the setup and command terminals. Anything
+Rust does not run the same way (a `taskId`, `pr`, `worktreePath`, an enqueued call or invalid
+input) goes back to Node before any write. With the flag off the original answers everything.
+
+From the review, fixed before merge: a setup config this host cannot read after the add now gets
+a setup terminal that prints why and fails, as the original's `invalidConfigCommand` does,
+instead of no terminal; a lost `launchAgents` answer is asked again for 10 seconds, not 60, and
+the agent's result says its start could not be confirmed; the saga's tests run git without the
+owner's git config. Tests run on scratch repositories only (D-59).
+
