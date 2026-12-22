@@ -43,17 +43,21 @@ pub(crate) struct Env {
     /// real Keychain, and a release build never runs anything else.
     security: String,
     /// `XDG_DATA_HOME`, trimmed, where OpenCode keeps its logins and the usage history finds
-    /// OpenCode, Muse and Devin; `GROK_HOME` and `HERMES_HOME`, trimmed, for Grok and Hermes.
+    /// OpenCode, Muse and Devin; `GROK_HOME` and `HERMES_HOME`, trimmed, for Grok and Hermes;
+    /// `XDG_CONFIG_HOME` for Cursor's login file.
     xdg_data_home: Option<String>,
+    xdg_config_home: Option<String>,
     grok_home: Option<String>,
     hermes_home: Option<String>,
-    /// The quota endpoints' hosts. `ORGANON_CLAUDE_API_URL`, `ORGANON_CODEX_API_URL`,
-    /// `ORGANON_GROK_API_URL` and `ORGANON_AGY_API_URLS` (a comma list) point them at a local fake
+    /// The quota endpoints' hosts and Cursor's dashboard API for the usage history.
+    /// `ORGANON_CLAUDE_API_URL`, `ORGANON_CODEX_API_URL`, `ORGANON_GROK_API_URL`,
+    /// `ORGANON_AGY_API_URLS` (a comma list) and `ORGANON_CURSOR_API_URL` point them at a local fake
     /// server in tests, read only in debug builds (D-112): a release build calls the real hosts.
     claude_api_url: String,
     codex_api_url: String,
     grok_api_url: String,
     agy_api_urls: Vec<String>,
+    cursor_api_url: String,
 }
 
 impl Env {
@@ -72,6 +76,7 @@ impl Env {
                 .filter(|v| cfg!(debug_assertions) && !v.is_empty())
                 .unwrap_or_else(|| "/usr/bin/security".into()),
             xdg_data_home: trimmed("XDG_DATA_HOME"),
+            xdg_config_home: trimmed("XDG_CONFIG_HOME"),
             grok_home: trimmed("GROK_HOME"),
             hermes_home: trimmed("HERMES_HOME"),
             claude_api_url: test_url(get, "ORGANON_CLAUDE_API_URL")
@@ -93,6 +98,8 @@ impl Env {
                         .collect()
                 },
             ),
+            cursor_api_url: test_url(get, "ORGANON_CURSOR_API_URL")
+                .unwrap_or_else(|| "https://api2.cursor.sh".into()),
         }
     }
 }

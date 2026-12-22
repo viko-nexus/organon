@@ -18,7 +18,7 @@ fn write(path: &Path, text: &str, mtime_ms: Option<f64>) {
     }
 }
 
-fn output(collected: &Collected) -> Value {
+pub(super) fn output(collected: &Collected) -> Value {
     let entries: Vec<Value> = collected
         .entries
         .iter()
@@ -67,10 +67,12 @@ fn collect_in(
             home,
             claude_config_dir: config_dir,
             env: &env,
+            cursor_events: None,
         },
         days,
         cutoff,
         NOW,
+        &[],
     )
 }
 
@@ -326,10 +328,12 @@ fn the_local_collectors_match_the_originals_on_the_shared_fixture() {
                 home,
                 claude_config_dir: None,
                 env: &env,
+                cursor_events: None,
             },
             case["days"].as_f64().unwrap(),
             case["cutoffMs"].as_f64().unwrap(),
             case["now"].as_f64().unwrap(),
+            &[],
         )
         .unwrap();
         let mut got =
@@ -363,10 +367,12 @@ fn collect_local(home: &Path, vars: &[(&str, &str)]) -> Result<Collected, Unrepr
             home: home.to_str().unwrap(),
             claude_config_dir: None,
             env: &env,
+            cursor_events: None,
         },
         7.0,
         NOW - 7.0 * 86_400_000.0,
         NOW,
+        &[],
     )
 }
 

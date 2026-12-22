@@ -21,7 +21,7 @@ use super::collectors::{
 use super::{Entry, Unreproduced, num};
 use crate::procedures::usage::truthy;
 
-fn open(path: &str) -> Option<Connection> {
+pub(super) fn open(path: &str) -> Option<Connection> {
     let conn = Connection::open_with_flags(
         path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,

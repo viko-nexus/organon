@@ -1,0 +1,704 @@
+{
+ "cases": [
+  {
+   "keychain": "kc-token\n",
+   "files": {},
+   "env": {},
+   "chats": {
+    "178f5e1006bc4d6b317e84049591a88a/conv-a": "create table meta (key text, value); insert into meta values ('m', '7b226e616d65223a22486578207469746c65227d');",
+    "c5f4b2ab4b6a59e5adca5eb14d48f5b8/conv-b": "create table meta (key text, value); insert into meta values ('m', '{\"name\":\"Plain title\",\"x\":1}');",
+    "0123/conv-c": "create table meta (key text, value); insert into meta values ('m', x'7b226e616d65223a22426c6f62207469746c65227d');",
+    "178f5e1006bc4d6b317e84049591a88a/conv-d": "create table other (a);",
+    "178f5e1006bc4d6b317e84049591a88a/conv-e": null,
+    "348bafe3da8a12982e9b003a35f2e07a/conv-f": "create table meta (key text, value); insert into meta values ('m', '{\"name\":\"\"}');",
+    "348bafe3da8a12982e9b003a35f2e07a/conv-g": "create table meta (key text, value); insert into meta values ('m', '{\"name\":\"Not this one\"}');",
+    "348bafe3da8a12982e9b003a35f2e07a/conv-h": "create table meta (key text, value); insert into meta values ('m', 42);"
+   },
+   "seedLabels": {
+    "conv-g": "seeded"
+   },
+   "cwdCandidates": [
+    "/w/proj",
+    "/w/x",
+    "/w/proj"
+   ],
+   "name": "a Keychain login, two pages, cwds and titles",
+   "now": 1800000000000,
+   "cutoffMs": 1799740800000,
+   "pages": [
+    {
+     "status": 200,
+     "body": "{\"usageEventsDisplay\":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{\"timestamp\":\"1799978400000\",\"conversationId\":\"conv-z\",\"tokenUsage\":{\"outputTokens\":9}},{\"timestamp\":\"1799974800000\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"outputTokens\":8}}]}"
+    },
+    {
+     "status": 200,
+     "body": "{\"totalUsageEventsCount\":9999,\"usageEventsDisplay\":[{\"timestamp\":\"1799996400000\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":100,\"outputTokens\":20,\"cacheReadTokens\":300,\"cacheWriteTokens\":40,\"totalCents\":12.5},\"model\":\"claude-4.5-sonnet\"},{\"timestamp\":\" 1799992800000 \",\"conversationId\":\"conv-b\",\"tokenUsage\":{\"inputTokens\":5,\"totalCents\":0},\"chargedCents\":7},{\"timestamp\":1799989200000,\"conversationId\":\"conv-c\",\"tokenUsage\":{\"totalCents\":null,\"inputTokens\":-5,\"outputTokens\":1.5},\"chargedCents\":3,\"model\":\"\"},{\"timestamp\":\"1.7999e12\",\"conversationId\":\"conv-d\",\"tokenUsage\":{\"inputTokens\":1},\"model\":\"gpt-5\"},{\"timestamp\":\"\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":1}},{\"timestamp\":\"abc\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":1}},{\"timestamp\":\"1799996400000\",\"conversationId\":\"conv-a\"},{\"timestamp\":\"1799740799999\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":1}},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-e\",\"tokenUsage\":{\"inputTokens\":2}},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-f\",\"tokenUsage\":{\"inputTokens\":2},\"chargedCents\":\"5\"},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-g\",\"tokenUsage\":{\"inputTokens\":2}},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-h\",\"tokenUsage\":{\"inputTokens\":2}},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":3}},{\"timestamp\":\"1799982000000\",\"tokenUsage\":5},\"x\",7,[],true,{\"timestamp\":null,\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":1}}]}"
+    }
+   ],
+   "expected": {
+    "entries": [
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799978400000,
+      "cwd": null,
+      "sessionId": "conv-z",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 9,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799974800000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-a",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 8,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "claude-4.5-sonnet",
+      "timestampMs": 1799996400000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-a",
+      "uncachedInput": 100,
+      "cachedInput": 300,
+      "cacheWrite5m": 40,
+      "cacheWrite1h": 0,
+      "output": 20,
+      "reasoningOutput": 0,
+      "costUsd": 0.125
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799992800000,
+      "cwd": null,
+      "sessionId": "conv-b",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799989200000,
+      "cwd": null,
+      "sessionId": "conv-c",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 1.5,
+      "reasoningOutput": 0,
+      "costUsd": 0.03
+     },
+     {
+      "agent": "cursor",
+      "model": "gpt-5",
+      "timestampMs": 1799900000000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-d",
+      "uncachedInput": 1,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-e",
+      "uncachedInput": 2,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": "/w/x",
+      "sessionId": "conv-f",
+      "uncachedInput": 2,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": "/w/x",
+      "sessionId": "conv-g",
+      "uncachedInput": 2,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": "/w/x",
+      "sessionId": "conv-h",
+      "uncachedInput": 2,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-a",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799982000000,
+      "cwd": null,
+      "sessionId": "unknown",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     }
+    ],
+    "sessionLabels": [
+     [
+      "conv-g",
+      "seeded"
+     ],
+     [
+      "conv-a",
+      "Hex title"
+     ],
+     [
+      "conv-b",
+      "Plain title"
+     ],
+     [
+      "conv-c",
+      "Blob title"
+     ]
+    ],
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/aiserver.v1.DashboardService/GetFilteredUsageEvents",
+      "authorization": "Bearer kc-token",
+      "contentType": "application/json",
+      "body": "{\"teamId\":0,\"startDate\":\"1799740800000\",\"endDate\":\"1800000000000\",\"page\":1,\"pageSize\":300}"
+     },
+     {
+      "method": "POST",
+      "path": "/aiserver.v1.DashboardService/GetFilteredUsageEvents",
+      "authorization": "Bearer kc-token",
+      "contentType": "application/json",
+      "body": "{\"teamId\":0,\"startDate\":\"1799740800000\",\"endDate\":\"1800000000000\",\"page\":2,\"pageSize\":300}"
+     }
+    ],
+    "securityArgs": "find-generic-password -s cursor-access-token -a cursor-user -w\n",
+    "pagesLeft": 0
+   }
+  },
+  {
+   "keychain": "kc-token",
+   "files": {},
+   "env": {},
+   "chats": {
+    "178f5e1006bc4d6b317e84049591a88a/conv-a": "create table meta (key text, value); insert into meta values ('m', '7b226e616d65223a22486578207469746c65227d');",
+    "c5f4b2ab4b6a59e5adca5eb14d48f5b8/conv-b": "create table meta (key text, value); insert into meta values ('m', '{\"name\":\"Plain title\",\"x\":1}');",
+    "0123/conv-c": "create table meta (key text, value); insert into meta values ('m', x'7b226e616d65223a22426c6f62207469746c65227d');",
+    "178f5e1006bc4d6b317e84049591a88a/conv-d": "create table other (a);",
+    "178f5e1006bc4d6b317e84049591a88a/conv-e": null,
+    "348bafe3da8a12982e9b003a35f2e07a/conv-f": "create table meta (key text, value); insert into meta values ('m', '{\"name\":\"\"}');",
+    "348bafe3da8a12982e9b003a35f2e07a/conv-g": "create table meta (key text, value); insert into meta values ('m', '{\"name\":\"Not this one\"}');",
+    "348bafe3da8a12982e9b003a35f2e07a/conv-h": "create table meta (key text, value); insert into meta values ('m', 42);"
+   },
+   "seedLabels": {},
+   "cwdCandidates": [
+    "/w/proj"
+   ],
+   "name": "the cached events within five minutes",
+   "now": 1800000060000,
+   "cutoffMs": 1799740800000,
+   "pages": [],
+   "expected": {
+    "entries": [
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799978400000,
+      "cwd": null,
+      "sessionId": "conv-z",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 9,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799974800000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-a",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 8,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "claude-4.5-sonnet",
+      "timestampMs": 1799996400000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-a",
+      "uncachedInput": 100,
+      "cachedInput": 300,
+      "cacheWrite5m": 40,
+      "cacheWrite1h": 0,
+      "output": 20,
+      "reasoningOutput": 0,
+      "costUsd": 0.125
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799992800000,
+      "cwd": null,
+      "sessionId": "conv-b",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799989200000,
+      "cwd": null,
+      "sessionId": "conv-c",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 1.5,
+      "reasoningOutput": 0,
+      "costUsd": 0.03
+     },
+     {
+      "agent": "cursor",
+      "model": "gpt-5",
+      "timestampMs": 1799900000000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-d",
+      "uncachedInput": 1,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-e",
+      "uncachedInput": 2,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": null,
+      "sessionId": "conv-f",
+      "uncachedInput": 2,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": null,
+      "sessionId": "conv-g",
+      "uncachedInput": 2,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": null,
+      "sessionId": "conv-h",
+      "uncachedInput": 2,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799985600000,
+      "cwd": "/w/proj",
+      "sessionId": "conv-a",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799982000000,
+      "cwd": null,
+      "sessionId": "unknown",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     }
+    ],
+    "sessionLabels": [
+     [
+      "conv-a",
+      "Hex title"
+     ],
+     [
+      "conv-b",
+      "Plain title"
+     ],
+     [
+      "conv-c",
+      "Blob title"
+     ],
+     [
+      "conv-g",
+      "Not this one"
+     ]
+    ],
+    "requests": [],
+    "securityArgs": "find-generic-password -s cursor-access-token -a cursor-user -w\n",
+    "pagesLeft": 0
+   }
+  },
+  {
+   "keychain": null,
+   "files": {
+    ".cursor/auth.json": "{\"accessToken\":\"\"}",
+    "cfg/cursor/auth.json": "{\"access_token\":\"file-token\"}"
+   },
+   "env": {
+    "XDG_CONFIG_HOME": " $HOME/cfg "
+   },
+   "chats": {},
+   "seedLabels": {},
+   "cwdCandidates": [],
+   "name": "a login file from XDG_CONFIG_HOME, the count ends the scan",
+   "now": 1800000000000,
+   "cutoffMs": 1799740800001,
+   "pages": [
+    {
+     "status": 200,
+     "body": "{\"totalUsageEventsCount\":300,\"usageEventsDisplay\":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{\"timestamp\":\"1799978400000\",\"conversationId\":\"conv-z\",\"tokenUsage\":{\"outputTokens\":9}},{\"timestamp\":\"1799974800000\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"outputTokens\":8}}]}"
+    },
+    {
+     "status": 200,
+     "body": "{\"usageEventsDisplay\":[{\"timestamp\":\"1799996400000\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":100,\"outputTokens\":20,\"cacheReadTokens\":300,\"cacheWriteTokens\":40,\"totalCents\":12.5},\"model\":\"claude-4.5-sonnet\"},{\"timestamp\":\" 1799992800000 \",\"conversationId\":\"conv-b\",\"tokenUsage\":{\"inputTokens\":5,\"totalCents\":0},\"chargedCents\":7},{\"timestamp\":1799989200000,\"conversationId\":\"conv-c\",\"tokenUsage\":{\"totalCents\":null,\"inputTokens\":-5,\"outputTokens\":1.5},\"chargedCents\":3,\"model\":\"\"},{\"timestamp\":\"1.7999e12\",\"conversationId\":\"conv-d\",\"tokenUsage\":{\"inputTokens\":1},\"model\":\"gpt-5\"},{\"timestamp\":\"\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":1}},{\"timestamp\":\"abc\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":1}},{\"timestamp\":\"1799996400000\",\"conversationId\":\"conv-a\"},{\"timestamp\":\"1799740799999\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":1}},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-e\",\"tokenUsage\":{\"inputTokens\":2}},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-f\",\"tokenUsage\":{\"inputTokens\":2},\"chargedCents\":\"5\"},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-g\",\"tokenUsage\":{\"inputTokens\":2}},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-h\",\"tokenUsage\":{\"inputTokens\":2}},{\"timestamp\":\"1799985600000\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":3}},{\"timestamp\":\"1799982000000\",\"tokenUsage\":5},\"x\",7,[],true,{\"timestamp\":null,\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":1}}]}"
+    }
+   ],
+   "expected": {
+    "entries": [
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799978400000,
+      "cwd": null,
+      "sessionId": "conv-z",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 9,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "cursor",
+      "model": "unknown",
+      "timestampMs": 1799974800000,
+      "cwd": null,
+      "sessionId": "conv-a",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 8,
+      "reasoningOutput": 0
+     }
+    ],
+    "sessionLabels": [],
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/aiserver.v1.DashboardService/GetFilteredUsageEvents",
+      "authorization": "Bearer file-token",
+      "contentType": "application/json",
+      "body": "{\"teamId\":0,\"startDate\":\"1799740800001\",\"endDate\":\"1800000000000\",\"page\":1,\"pageSize\":300}"
+     }
+    ],
+    "securityArgs": "find-generic-password -s cursor-access-token -a cursor-user -w\n",
+    "pagesLeft": 1
+   }
+  },
+  {
+   "keychain": null,
+   "files": {
+    ".cursor/auth.json": "{\"accessToken\":\"home-token\",\"access_token\":\"other\"}"
+   },
+   "env": {},
+   "chats": {},
+   "seedLabels": {},
+   "cwdCandidates": [],
+   "name": "the home login file",
+   "now": 1800000000000,
+   "cutoffMs": 1799740800002,
+   "pages": [
+    {
+     "status": 200,
+     "body": "﻿{\"usageEventsDisplay\":null}"
+    }
+   ],
+   "expected": {
+    "entries": [],
+    "sessionLabels": [],
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/aiserver.v1.DashboardService/GetFilteredUsageEvents",
+      "authorization": "Bearer home-token",
+      "contentType": "application/json",
+      "body": "{\"teamId\":0,\"startDate\":\"1799740800002\",\"endDate\":\"1800000000000\",\"page\":1,\"pageSize\":300}"
+     }
+    ],
+    "securityArgs": "find-generic-password -s cursor-access-token -a cursor-user -w\n",
+    "pagesLeft": 0
+   }
+  },
+  {
+   "keychain": "kc-token",
+   "files": {},
+   "env": {},
+   "chats": {},
+   "seedLabels": {},
+   "cwdCandidates": [],
+   "name": "a failed page adds nothing",
+   "now": 1800000000000,
+   "cutoffMs": 1799740800003,
+   "pages": [
+    {
+     "status": 200,
+     "body": "{\"usageEventsDisplay\":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{\"timestamp\":\"1799978400000\",\"conversationId\":\"conv-z\",\"tokenUsage\":{\"outputTokens\":9}},{\"timestamp\":\"1799974800000\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"outputTokens\":8}}]}"
+    },
+    {
+     "status": 500,
+     "body": "no"
+    }
+   ],
+   "expected": {
+    "entries": [],
+    "sessionLabels": [],
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/aiserver.v1.DashboardService/GetFilteredUsageEvents",
+      "authorization": "Bearer kc-token",
+      "contentType": "application/json",
+      "body": "{\"teamId\":0,\"startDate\":\"1799740800003\",\"endDate\":\"1800000000000\",\"page\":1,\"pageSize\":300}"
+     },
+     {
+      "method": "POST",
+      "path": "/aiserver.v1.DashboardService/GetFilteredUsageEvents",
+      "authorization": "Bearer kc-token",
+      "contentType": "application/json",
+      "body": "{\"teamId\":0,\"startDate\":\"1799740800003\",\"endDate\":\"1800000000000\",\"page\":2,\"pageSize\":300}"
+     }
+    ],
+    "securityArgs": "find-generic-password -s cursor-access-token -a cursor-user -w\n",
+    "pagesLeft": 0
+   }
+  },
+  {
+   "keychain": "kc-token",
+   "files": {},
+   "env": {},
+   "chats": {},
+   "seedLabels": {},
+   "cwdCandidates": [],
+   "name": "a page that is not JSON adds nothing",
+   "now": 1800000000000,
+   "cutoffMs": 1799740800004,
+   "pages": [
+    {
+     "status": 200,
+     "body": "<html>"
+    }
+   ],
+   "expected": {
+    "entries": [],
+    "sessionLabels": [],
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/aiserver.v1.DashboardService/GetFilteredUsageEvents",
+      "authorization": "Bearer kc-token",
+      "contentType": "application/json",
+      "body": "{\"teamId\":0,\"startDate\":\"1799740800004\",\"endDate\":\"1800000000000\",\"page\":1,\"pageSize\":300}"
+     }
+    ],
+    "securityArgs": "find-generic-password -s cursor-access-token -a cursor-user -w\n",
+    "pagesLeft": 0
+   }
+  },
+  {
+   "keychain": "kc-token",
+   "files": {},
+   "env": {},
+   "chats": {},
+   "seedLabels": {},
+   "cwdCandidates": [],
+   "name": "a null event adds nothing",
+   "now": 1800000000000,
+   "cutoffMs": 1799740800005,
+   "pages": [
+    {
+     "status": 200,
+     "body": "{\"usageEventsDisplay\":[{\"timestamp\":\"1799996400000\",\"conversationId\":\"conv-a\",\"tokenUsage\":{\"inputTokens\":1}},null]}"
+    }
+   ],
+   "expected": {
+    "entries": [],
+    "sessionLabels": [],
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/aiserver.v1.DashboardService/GetFilteredUsageEvents",
+      "authorization": "Bearer kc-token",
+      "contentType": "application/json",
+      "body": "{\"teamId\":0,\"startDate\":\"1799740800005\",\"endDate\":\"1800000000000\",\"page\":1,\"pageSize\":300}"
+     }
+    ],
+    "securityArgs": "find-generic-password -s cursor-access-token -a cursor-user -w\n",
+    "pagesLeft": 0
+   }
+  },
+  {
+   "keychain": "kc-token",
+   "files": {},
+   "env": {},
+   "chats": {},
+   "seedLabels": {},
+   "cwdCandidates": [],
+   "name": "events that are an object add nothing",
+   "now": 1800000000000,
+   "cutoffMs": 1799740800006,
+   "pages": [
+    {
+     "status": 200,
+     "body": "{\"usageEventsDisplay\":{\"a\":1}}"
+    }
+   ],
+   "expected": {
+    "entries": [],
+    "sessionLabels": [],
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/aiserver.v1.DashboardService/GetFilteredUsageEvents",
+      "authorization": "Bearer kc-token",
+      "contentType": "application/json",
+      "body": "{\"teamId\":0,\"startDate\":\"1799740800006\",\"endDate\":\"1800000000000\",\"page\":1,\"pageSize\":300}"
+     }
+    ],
+    "securityArgs": "find-generic-password -s cursor-access-token -a cursor-user -w\n",
+    "pagesLeft": 0
+   }
+  },
+  {
+   "keychain": null,
+   "files": {},
+   "env": {},
+   "chats": {},
+   "seedLabels": {},
+   "cwdCandidates": [],
+   "name": "signed out",
+   "now": 1800000000000,
+   "cutoffMs": 1799740800007,
+   "pages": [],
+   "expected": {
+    "entries": [],
+    "sessionLabels": [],
+    "requests": [],
+    "securityArgs": "find-generic-password -s cursor-access-token -a cursor-user -w\n",
+    "pagesLeft": 0
+   }
+  }
+ ]
+}

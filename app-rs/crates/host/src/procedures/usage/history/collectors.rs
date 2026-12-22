@@ -1,8 +1,7 @@
 //! The other agents' half of `collectUsageEntries` (history/entries.ts), phase 13 step 6-3d-3:
 //! the file-based collectors of agy.ts, grok.ts, opencode.ts (its JSON tree), pi.ts (pi and
 //! omp), fx.ts and muse.ts, in the original's collector order with the SQLite ones in
-//! [`super::stores`]. Cursor (networked) is not here: the original's answer always includes it,
-//! which is why no procedure answers from this yet.
+//! [`super::stores`], and Cursor's last ([`super::cursor`], its events fetched beforehand).
 //!
 //! The original runs these collectors concurrently and keeps each one's entries in its own
 //! array, joined in collector order; here they run one after another, which gives the same
@@ -29,12 +28,13 @@ pub(super) struct Contribution {
     pub scanned: usize,
 }
 
-/// The collectors after Claude and Codex, in the original's order, Cursor left out.
+/// The collectors after Claude and Codex, in the original's order.
 pub(super) fn collect(
     sources: &Sources<'_>,
     days: f64,
     cutoff: f64,
     now: f64,
+    cwd_candidates: &[String],
     labels: &mut Map<String, Value>,
 ) -> Result<Contribution, Unreproduced> {
     let home = sources.home;
@@ -78,6 +78,15 @@ pub(super) fn collect(
         all.entries.extend(part.entries);
         all.scanned += part.scanned;
     }
+    if let Some(events) = sources.cursor_events {
+        all.entries.extend(super::cursor::entries(
+            events,
+            cutoff,
+            home,
+            cwd_candidates,
+            labels,
+        )?);
+    }
     Ok(all)
 }
 
@@ -96,7 +105,7 @@ fn absolute(path: String) -> Result<String, Unreproduced> {
 
 /// `readdir(dir)` (with `withFileTypes` and `isDirectory()` when `dirs_only`), in libuv's
 /// sorted order; `None` where it throws.
-fn names(dir: &str, dirs_only: bool) -> Result<Option<Vec<String>>, Unreproduced> {
+pub(super) fn names(dir: &str, dirs_only: bool) -> Result<Option<Vec<String>>, Unreproduced> {
     let Ok(read) = std::fs::read_dir(dir) else {
         return Ok(None);
     };
@@ -132,7 +141,7 @@ pub(super) fn parse_json(text: &str) -> Result<Option<Value>, Unreproduced> {
 }
 
 /// `JSON.parse(await readFile(path, "utf-8"))`, `None` where either throws.
-fn read_json_file(path: &str) -> Result<Option<Value>, Unreproduced> {
+pub(super) fn read_json_file(path: &str) -> Result<Option<Value>, Unreproduced> {
     let Ok(meta) = std::fs::metadata(path) else {
         return Ok(None);
     };
