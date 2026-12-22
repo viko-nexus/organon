@@ -444,3 +444,18 @@ async fn a_failed_insert_takes_back_only_its_own_worktree() {
     assert!(host.worktrees().contains("refs/heads/keep"));
     assert!(host.seen().is_empty());
 }
+
+#[test]
+fn an_unread_setup_config_fails_its_setup_terminal_and_says_why() {
+    let command = super::unread_setup_command("/w/it's here");
+    let run = std::process::Command::new("/bin/sh")
+        .args(["-c", &format!("{command} && echo chained")])
+        .output()
+        .unwrap();
+    assert!(!run.status.success());
+    assert!(run.stdout.is_empty(), "nothing after it runs");
+    assert_eq!(
+        String::from_utf8_lossy(&run.stderr),
+        "Organon: the setup config of /w/it's here could not be read here, so nothing was run.\n"
+    );
+}

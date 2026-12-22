@@ -365,7 +365,7 @@ fn has_configured_scripts(config: Option<&SetupConfig>) -> bool {
 }
 
 /// `shellSingleQuote`.
-fn single_quote(s: &str) -> String {
+pub(super) fn single_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
 

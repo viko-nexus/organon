@@ -415,6 +415,16 @@ async fn insert(ctx: &Ctx, row: NewRow) -> Result<Map<String, Value>, String> {
     }
 }
 
+/// The environment git runs with in `repo`; in tests, without the owner's git config.
+async fn git_env(repo: &str) -> Env {
+    let mut env = crate::git_env::for_repo(repo).await;
+    if cfg!(test) {
+        env.insert("GIT_CONFIG_GLOBAL".into(), "/dev/null".into());
+        env.insert("GIT_CONFIG_NOSYSTEM".into(), "1".into());
+    }
+    env
+}
+
 /// `dispatchSugarAgents` in the original, sent once more with the same launch id when the
 /// answer is lost: the original then answers what it launched and starts nothing new.
 async fn launch_agents(bridge: &Bridge, workspace_id: &str, launches: &[Value]) -> Vec<Value> {
@@ -425,9 +435,10 @@ async fn launch_agents(bridge: &Bridge, workspace_id: &str, launches: &[Value]) 
         return unknown(launches, "no launch id");
     };
     let mut last = String::new();
-    for _ in 0..2 {
+    // The second try only asks what the first one launched.
+    for timeout in [LAUNCH_TIMEOUT, LAUNCH_ASKED_AGAIN] {
         match bridge
-            .launch_agents(workspace_id, &launch_id, launches)
+            .launch_agents(workspace_id, &launch_id, launches, timeout)
             .await
         {
             Ok(agents) => return agents,
@@ -437,12 +448,30 @@ async fn launch_agents(bridge: &Bridge, workspace_id: &str, launches: &[Value]) 
     unknown(launches, &last)
 }
 
+/// Starting a chat can take a while. When the first runs out, the original may still be starting
+/// the agents; the same call sent again waits for that launch and starts nothing new.
+const LAUNCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
+const LAUNCH_ASKED_AGAIN: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The agent may be running: the answer was lost, not refused.
 fn unknown(launches: &[Value], why: &str) -> Vec<Value> {
-    let error = format!("The agent may not have started; its state is unknown: {why}");
+    let error = format!("Could not confirm that the agent started: {why}");
     launches
         .iter()
         .map(|_| json!({ "ok": false, "error": error }))
         .collect()
+}
+
+/// A setup terminal that fails and says why, as the original's `invalidConfigCommand` does for a
+/// config it refuses: the worktree's config is read here only after the add, and this host does
+/// not read every config the original does.
+fn unread_setup_command(worktree: &str) -> String {
+    let line = format!(
+        "Organon: the setup config of {worktree} could not be read here, so nothing was run."
+    );
+    eprintln!("[workspaces.create] {line}");
+    let quoted = super::super::config::single_quote(&line);
+    format!("printf '%s\\n' {quoted} >&2 && false")
 }
 
 /// `createTerminal` for the setup and command terminals: its id, or the failure's text.
@@ -833,7 +862,7 @@ pub(in crate::procedures) async fn create(ctx: Ctx, call: Call, caller: Caller) 
 
     // Before any agent starts: a worktree lacks the gitignored Claude settings and local notes.
     if !exists && let Some(worktree) = &worktree {
-        let env = crate::git_env::for_repo(&repo).await;
+        let env = git_env(&repo).await;
         if let Err(e) = worktree::share_claude_context(&env, &project.repo, worktree).await {
             eprintln!("[workspaces.create] Claude context not shared into the worktree: {e}");
         }
@@ -858,12 +887,11 @@ pub(in crate::procedures) async fn create(ctx: Ctx, call: Call, caller: Caller) 
         && run_setup
         && let (Some(layer), Some(worktree)) = (&layer, &worktree)
     {
-        match initial_command(&repo, Some(worktree), &project.id, &app_home) {
-            Err(()) => eprintln!(
-                "[workspaces.create] setup warning: the worktree's setup config is the original's to read; no setup terminal"
-            ),
-            Ok(None) => {}
-            Ok(Some((command, cwd))) => {
+        let setup = initial_command(&repo, Some(worktree), &project.id, &app_home)
+            .unwrap_or_else(|()| Some((unread_setup_command(worktree), None)));
+        match setup {
+            None => {}
+            Some((command, cwd)) => {
                 let command = match &chain {
                     Some(chain) => format!("{command} && {}", chain.full_command),
                     None => command,
@@ -1088,7 +1116,7 @@ impl NewWorktree<'_> {
 
     async fn run(self) -> Result<Landed, Answer> {
         let (input, repo, path) = (self.input, self.project.repo.as_str(), self.path);
-        let env = crate::git_env::for_repo(repo).await;
+        let env = git_env(repo).await;
         worktree::prune_worktrees(&env, repo).await;
 
         let base = input.base_branch.as_deref();
