@@ -10520,3 +10520,68 @@ async fn usage_hands_back_what_it_cannot_finish_or_read() {
     ));
     assert!(!dir.path().join("security-calls").exists());
 }
+
+#[tokio::test]
+async fn usage_history_and_leaderboard_answer_here_only_when_switched_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = dir.path().join("home");
+    std::fs::create_dir_all(&home).unwrap();
+    let db = dir.path().join("host.db");
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(
+            "create table projects (id text, repo_path text, name text);
+             create table workspaces (id text primary key, worktree_path text, name text,
+               type text, project_id text, archived_at integer);
+             create table pull_requests (id text primary key, merged_at integer);
+             create table workspace_pull_requests (workspace_id text, pull_request_id text);
+             create table terminal_agent_bindings (workspace_id text, terminal_id text);",
+        )
+        .unwrap();
+    let start = |switched: bool| {
+        let (home, db) = (
+            home.to_str().unwrap().to_owned(),
+            db.to_str().unwrap().to_owned(),
+        );
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOME" => Some(home.clone()),
+            "HOST_DB_PATH" => Some(db.clone()),
+            // Cursor signed out: no test reads the real Keychain.
+            "ORGANON_SECURITY_BIN" => Some("/usr/bin/false".into()),
+            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        ctx
+    };
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let door = |ctx| FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+
+    let off = spawn(router(door(start(false)))).await;
+    let on = spawn(router(door(start(true)))).await;
+    for path in ["usage.history", "usage.leaderboardPayload"] {
+        let outcomes = batch(&off, path, json!({"0": {"json": {"days": 7}}})).await;
+        assert_eq!(json_of(&outcomes[0])["path"], path, "off: the original's");
+        let outcomes = batch(&on, path, json!({"0": {"json": {"days": 7}}})).await;
+        assert!(
+            json_of(&outcomes[0]).get("path").is_none(),
+            "on: {path} here"
+        );
+        // Input the original's schema refuses is its error to give.
+        let outcomes = batch(&on, path, json!({"0": {"json": {"days": 91}}})).await;
+        assert_eq!(
+            json_of(&outcomes[0])["path"],
+            path,
+            "on, bad input: the original's"
+        );
+    }
+    let outcomes = batch(
+        &on,
+        "usage.leaderboardPayload",
+        json!({"0": {"json": {"days": 7}}}),
+    )
+    .await;
+    assert_eq!(json_of(&outcomes[0])["payloadVersion"], json!(2));
+    let outcomes = batch(&on, "usage.history", json!({"0": {"json": {"days": 7}}})).await;
+    assert_eq!(json_of(&outcomes[0])["days"], json!(7));
+}

@@ -116,7 +116,8 @@ pub struct Ctx {
     pub next_events: bool,
     /// `ORGANON_NEXT_FILE_EVENTS=1`: this host answers the `fs:` watches on `/events` (6-4f).
     pub next_file_events: bool,
-    /// `ORGANON_NEXT_USAGE=1`: this host answers `usage.logins` and `usage.sessionAccount` (6-3a).
+    /// `ORGANON_NEXT_USAGE=1`: this host answers `usage.logins` and `usage.sessionAccount` (6-3a),
+    /// and `usage.history` and `usage.leaderboardPayload` (6-3d).
     pub next_usage: bool,
     /// What the `usage` reads take from the environment.
     pub(crate) usage: usage::Env,
@@ -1254,6 +1255,17 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(5_000),
             run: |ctx, call, _| Box::pin(usage::session_account(ctx, call)),
+        }),
+        // The original's `meta.timeoutMs` for the two history scans.
+        "usage.history" if with_db && ctx.next_usage => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(120_000),
+            run: |ctx, call, _| Box::pin(usage::usage_history(ctx, call)),
+        }),
+        "usage.leaderboardPayload" if with_db && ctx.next_usage => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(120_000),
+            run: |ctx, call, _| Box::pin(usage::leaderboard_payload(ctx, call)),
         }),
         // `usage.removeAccount` stays in the original: it checks and clears its quota cache.
         "usage.setDefaultAccount" if with_db && ctx.next_usage => Some(Procedure {

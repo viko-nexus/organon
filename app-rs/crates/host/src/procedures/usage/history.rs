@@ -9,7 +9,6 @@
 //! `MAX_LINE_LENGTH` bytes. The original skips a line past 32 Mi UTF-16 units; here a line past
 //! 32 MiB is skipped only when it is ASCII (bytes are units then), and any other case where the
 //! two counts could disagree goes to the original.
-#![cfg_attr(not(test), allow(dead_code))]
 
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
@@ -735,9 +734,82 @@ fn parse_codex_log_file(
     })
 }
 
+// ---------------------------------------------------------------------------------------------
+// The procedures' work (usage.ts `history` and `leaderboardPayload`)
+// ---------------------------------------------------------------------------------------------
+
+/// What both procedures read from the host: the home, `CLAUDE_CONFIG_DIR` and the environment.
+pub(super) struct Host {
+    pub home: String,
+    pub claude_config_dir: Option<String>,
+    pub env: Env,
+}
+
+/// Cursor's events, then the blocking scan with them; `None` hands the call to the original.
+async fn scan<T: Send + 'static>(
+    host: Host,
+    cutoff: f64,
+    now: f64,
+    work: impl FnOnce(&Sources<'_>) -> Result<T, Unreproduced> + Send + 'static,
+) -> Option<T> {
+    let events = cursor::fetch_events(&host.env, &host.home, cutoff, now)
+        .await
+        .ok()?;
+    tokio::task::spawn_blocking(move || {
+        let sources = Sources {
+            home: &host.home,
+            claude_config_dir: host.claude_config_dir.as_deref(),
+            env: &host.env,
+            cursor_events: events.as_deref(),
+        };
+        work(&sources).ok()
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
+/// `usage.history`'s answer: `prepare`'s cwd labels from host.db, then `computeUsageHistory`.
+/// shortcut: concurrent calls for the same window each scan, where the original's worker
+/// coalesces them; the Usage page asks once per window at a time.
+pub(super) async fn history(ctx: &super::super::Ctx, host: Host, days: u32) -> Option<Value> {
+    let labels = super::super::read_db(ctx, |db| Ok(aggregate::read_cwd_labels(db)))
+        .await?
+        .ok()?;
+    let now = super::now_ms();
+    let cutoff = aggregate::LocalTime::new().ok()?.cutoff(now, days).ok()?;
+    scan(host, cutoff, now, move |sources| {
+        let clock = aggregate::LocalTime::new()?;
+        aggregate::usage_history(sources, days, &labels, now, &clock)
+    })
+    .await
+}
+
+/// `usage.leaderboardPayload`'s answer: `countAgentPrsByDay` from host.db, then
+/// `computeLeaderboardPayload`, both at one `Date.now()`.
+pub(super) async fn leaderboard_payload(
+    ctx: &super::super::Ctx,
+    host: Host,
+    days: u32,
+) -> Option<Value> {
+    let now = super::now_ms();
+    let prs = super::super::read_db(ctx, move |db| {
+        Ok(leaderboard::count_agent_prs_by_day(db, days, now))
+    })
+    .await?
+    .ok()?;
+    let cutoff = leaderboard::utc_midnight_cutoff(days, now);
+    scan(host, cutoff, now, move |sources| {
+        let collected = collect(sources, f64::from(days), cutoff, now, &[])?;
+        leaderboard::leaderboard_payload(&collected, &prs)
+    })
+    .await
+}
+
 mod aggregate;
 mod collectors;
 mod cursor;
+mod leaderboard;
 mod pricing;
 mod stores;
 
