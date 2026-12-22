@@ -5,6 +5,8 @@ import { portManager } from "../ports/port-manager";
 import type { WorkspaceFilesystemManager } from "../runtime/filesystem";
 import { EventBus } from "./event-bus";
 import type { GitWatcher } from "./git-watcher";
+import { createRustEvents } from "./rust-events";
+import type { ServerMessage } from "./types";
 
 function createEventBus(): EventBus {
 	return new EventBus({
@@ -296,5 +298,120 @@ describe("EventBus fs:watch", () => {
 			console.error = consoleError;
 			eventBus.handleClose(socket);
 		}
+	});
+});
+
+describe("EventBus relay to the Rust host", () => {
+	it("hands broadcasts to the relay, still runs listeners and sends per-client errors", () => {
+		const relayed: ServerMessage[] = [];
+		const eventBus = new EventBus({
+			db: {} as unknown as HostDb,
+			filesystem: {
+				resolveWorkspaceRoot: () => {
+					throw new Error("missing");
+				},
+			} as unknown as WorkspaceFilesystemManager,
+			gitWatcher: { onChanged: () => () => {} } as unknown as GitWatcher,
+			relay: (message) => relayed.push(message),
+		});
+		const sent: string[] = [];
+		const socket = {
+			readyState: 1,
+			send: (data: string) => sent.push(data),
+			close() {},
+		};
+		eventBus.handleOpen(socket);
+		const heard: string[] = [];
+		eventBus.onWorkspaceChanged((m) => heard.push(m.workspaceId));
+		eventBus.onTerminalLifecycle((m) => heard.push(m.terminalId));
+
+		eventBus.broadcastWorkspaceChanged({
+			workspaceId: "w1",
+			eventType: "deleted",
+		} as never);
+		eventBus.broadcastTerminalLifecycle({
+			terminalId: "t1",
+		} as never);
+		eventBus.broadcastGitChanged("w2");
+		eventBus.handleMessage(
+			socket,
+			JSON.stringify({ type: "fs:watch", workspaceId: "w3" }),
+		);
+
+		expect(heard).toEqual(["w1", "t1"]);
+		expect(relayed.map((m) => m.type)).toEqual([
+			"workspace:changed",
+			"terminal:lifecycle",
+			"git:changed",
+		]);
+		expect(sent.map((data) => JSON.parse(data))).toEqual([
+			{ type: "error", message: "Workspace not found: w3" },
+		]);
+	});
+});
+
+describe("createRustEvents", () => {
+	const event = (workspaceId: string): ServerMessage => ({
+		type: "git:changed",
+		workspaceId,
+	});
+
+	it("posts in order, one request in flight, with the queued events batched", async () => {
+		const bodies: unknown[] = [];
+		const answers: Array<(response: Response) => void> = [];
+		const fetchImpl = ((url: string, init: RequestInit) => {
+			expect(url).toBe("http://rust/next/events");
+			expect((init.headers as Record<string, string>).authorization).toBe(
+				"Bearer s",
+			);
+			bodies.push(JSON.parse(String(init.body)));
+			return new Promise<Response>((resolve) => answers.push(resolve));
+		}) as unknown as typeof fetch;
+		const relay = createRustEvents(
+			{ endpoint: "http://rust", secret: "s" },
+			fetchImpl,
+		);
+
+		relay(event("a"));
+		relay(event("b"));
+		relay(event("c"));
+		await Bun.sleep(0);
+		expect(bodies).toHaveLength(1);
+		answers.shift()?.(new Response("{}"));
+		await Bun.sleep(0);
+		expect(bodies).toEqual([
+			{ events: [event("a")] },
+			{ events: [event("b"), event("c")] },
+		]);
+		answers.shift()?.(new Response("{}"));
+		await Bun.sleep(0);
+		expect(bodies).toHaveLength(2);
+	});
+
+	it("retries a failed batch once, then logs it and goes on", async () => {
+		const sent: string[] = [];
+		const fetchImpl = (async (_url: string, init: RequestInit) => {
+			const body = JSON.parse(String(init.body));
+			const id = body.events[0].workspaceId;
+			sent.push(id);
+			return new Response("{}", { status: id === "a" ? 500 : 200 });
+		}) as unknown as typeof fetch;
+		const errors: unknown[] = [];
+		const original = console.error;
+		console.error = (...args: unknown[]) => errors.push(args);
+		try {
+			const relay = createRustEvents(
+				{ endpoint: "http://rust", secret: "s" },
+				fetchImpl,
+			);
+			relay(event("a"));
+			await Bun.sleep(0);
+			relay(event("b"));
+			await Bun.sleep(5);
+		} finally {
+			console.error = original;
+		}
+		expect(sent).toEqual(["a", "a", "b"]);
+		expect(errors).toHaveLength(1);
 	});
 });

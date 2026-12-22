@@ -26,7 +26,12 @@ import {
 	stoppedChatSchema,
 } from "./chat-v3";
 import { createDb, type HostDb } from "./db";
-import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
+import {
+	createRustEvents,
+	EventBus,
+	GitWatcher,
+	registerEventBusRoute,
+} from "./events";
 import { registerFrontDoorBridge } from "./front-door-bridge";
 import { createMemoryReviewer } from "./memory/runner";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
@@ -213,7 +218,15 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		}),
 	);
 
-	const eventBus = new EventBus({ db, filesystem, gitWatcher });
+	const eventBus = new EventBus({
+		db,
+		filesystem,
+		gitWatcher,
+		relay:
+			config.frontDoor && process.env.ORGANON_NEXT_EVENTS === "1"
+				? createRustEvents(config.frontDoor)
+				: undefined,
+	});
 	eventBus.start();
 	// Post-construction wiring (pullRequestRuntime is built before the
 	// EventBus): newly created workspaces get their first branch/upstream sync
