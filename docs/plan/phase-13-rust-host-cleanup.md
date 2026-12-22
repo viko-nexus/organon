@@ -171,7 +171,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
     [results](../app-rs/host-port-plan.md#6-2-link-previews)).
   - [ ] 6-3: `usage` (account quota, history and switching), the largest part that stands alone.
     Split 2026-12-22 (survey), each off behind `ORGANON_NEXT_USAGE=1`:
-    - [ ] 6-3a: `usage.logins` and `usage.sessionAccount`, local reads.
+    - [x] 6-3a: `usage.logins` and `usage.sessionAccount`, local reads, 2026-12-22
+      ([results](../app-rs/host-port-plan.md#6-3a-results)).
     - [ ] 6-3b: the quota readers (Claude, Codex, Grok, Antigravity, OpenCode), the shared
       five-minute cache and the Antigravity last-good file; tests against a local fake server
       through test-only base URLs (needs the owner's yes, as for `ORGANON_GITHUB_API_URL`).
