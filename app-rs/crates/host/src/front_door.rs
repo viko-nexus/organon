@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::Router;
 use axum::body::{Body, Bytes};
@@ -36,6 +36,8 @@ pub struct FrontDoor {
     terminals: std::sync::OnceLock<Arc<crate::terminal_layer::TerminalLayer>>,
     /// What the original broadcasts to every `/events` client, in order (`ORGANON_NEXT_EVENTS=1`).
     events: tokio::sync::broadcast::Sender<ws::Utf8Bytes>,
+    /// The last batch sent per original process (`epoch`), so a retried batch is sent once.
+    events_seen: Mutex<std::collections::HashMap<String, u64>>,
     rust_calls: AtomicU64,
     original_calls: AtomicU64,
     /// The original's calls by procedure, to see what is left to move.
@@ -92,6 +94,7 @@ impl FrontDoor {
             pull_requests,
             terminals: std::sync::OnceLock::new(),
             events: tokio::sync::broadcast::channel(EVENTS_QUEUE).0,
+            events_seen: Mutex::default(),
             rust_calls: AtomicU64::new(0),
             original_calls: AtomicU64::new(0),
             original_paths: Mutex::default(),
@@ -267,7 +270,7 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
         .route("/next/terminals/{action}", post(terminals_route))
-        .route("/next/events", post(events_route))
+        .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/chat-v3/trpc/{*paths}", any(chat_trpc))
         .route("/trpc/{*paths}", any(trpc_route))
@@ -344,7 +347,7 @@ pub fn router_with_chats(
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
         .route("/next/terminals/{action}", post(terminals_route))
-        .route("/next/events", post(events_route))
+        .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
@@ -980,6 +983,10 @@ async fn terminals_route(
     }
 }
 
+/// Node keeps a batch under 1 MB; a single larger event is sent alone.
+const EVENTS_BODY_LIMIT: axum::extract::DefaultBodyLimit =
+    axum::extract::DefaultBodyLimit::max(8 << 20);
+
 /// How many broadcasts a client may be behind before it is closed; it reconnects and refetches.
 const EVENTS_QUEUE: usize = 4096;
 
@@ -995,20 +1002,41 @@ async fn events_route(
     if !door.ctx.next_events {
         return StatusCode::NOT_FOUND.into_response();
     }
-    let Ok(Value::Array(events)) =
-        serde_json::from_slice::<Value>(&body).map(|mut body| body["events"].take())
-    else {
-        return (
-            StatusCode::BAD_REQUEST,
-            axum::Json(json!({ "error": "Invalid body" })),
-        )
-            .into_response();
+    let Ok(mut body) = serde_json::from_slice::<Value>(&body) else {
+        return bad_events();
     };
+    let (Some(epoch), Some(seq)) = (
+        body.get("epoch").and_then(Value::as_str).map(str::to_owned),
+        body.get("seq").and_then(Value::as_u64),
+    ) else {
+        return bad_events();
+    };
+    let Some(Value::Array(events)) = body.get_mut("events").map(Value::take) else {
+        return bad_events();
+    };
+    // Held while sending: a retry that overlaps its timed-out first try is sent once, in order.
+    let mut seen = door
+        .events_seen
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if seen.get(&epoch).is_some_and(|&last| seq <= last) {
+        return axum::Json(json!({ "ok": true, "duplicate": true })).into_response();
+    }
+    seen.insert(epoch, seq);
     for event in &events {
         // No client connected is not a failure: the original drops the event too.
         let _ = door.events.send(event.to_string().into());
     }
+    drop(seen);
     axum::Json(json!({ "ok": true })).into_response()
+}
+
+fn bad_events() -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        axum::Json(json!({ "error": "Invalid body" })),
+    )
+        .into_response()
 }
 
 /// `/terminal/*` with `wsAuth`: the layer's routes once it runs, else the original's.
@@ -1797,11 +1825,12 @@ async fn proxy_ws(
     headers: &HeaderMap,
     upgrade: WebSocketUpgrade,
 ) -> Response {
+    let events = path_and_query.split('?').next() == Some("/events");
+    // Before the original answers: what it broadcasts meanwhile is kept for this client.
+    let broadcasts = (events && door.ctx.next_events).then(|| door.events.subscribe());
     match connect_ws(door, path_and_query, headers).await {
         Ok((upstream, protocol)) => {
-            let events = path_and_query.split('?').next() == Some("/events");
             let git = events.then(|| git_watcher::Client::new(door.git_watcher.clone()));
-            let broadcasts = (events && door.ctx.next_events).then(|| door.events.subscribe());
             upgrade_ws(upgrade, upstream, protocol, Vec::new(), git, broadcasts)
         }
         Err(tungstenite::Error::Http(response)) => StatusCode::from_u16(response.status().as_u16())

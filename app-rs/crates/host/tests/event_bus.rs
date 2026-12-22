@@ -4,6 +4,9 @@
 use std::time::Duration;
 
 use axum::Router;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use axum::extract::RawQuery;
 use axum::extract::ws::{Message, WebSocketUpgrade};
 use axum::routing::get;
 use futures_util::{SinkExt, StreamExt};
@@ -24,11 +27,14 @@ async fn spawn(app: Router) -> String {
 }
 
 /// A front door before an original whose `/events` answers each message as if it were a
-/// client's own `fs:events`, and closes on `bye`.
+/// client's own `fs:events`, and closes on `bye`. `?slow` answers the upgrade after a while.
 async fn front_door(next_events: bool) -> String {
     let original = Router::new().route(
         "/events",
-        get(|ws: WebSocketUpgrade| async move {
+        get(|query: RawQuery, ws: WebSocketUpgrade| async move {
+            if query.0.as_deref() == Some("slow") {
+                tokio::time::sleep(Duration::from_millis(500)).await;
+            }
             ws.on_upgrade(|mut socket| async move {
                 while let Some(Ok(Message::Text(text))) = socket.recv().await {
                     if text.as_str() == "bye" {
@@ -56,11 +62,20 @@ async fn connect(addr: &str) -> Client {
     socket
 }
 
+static SEQ: AtomicU64 = AtomicU64::new(1);
+
+/// Posts the events as the next batch of one original process.
 async fn post(addr: &str, secret: Option<&str>, events: &[Value]) -> reqwest::StatusCode {
+    let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+    let body = json!({ "epoch": "e1", "seq": seq, "events": events });
+    post_body(addr, secret, body.to_string()).await
+}
+
+async fn post_body(addr: &str, secret: Option<&str>, body: String) -> reqwest::StatusCode {
     let request = reqwest::Client::new()
         .post(format!("http://{addr}/next/events"))
         .header("content-type", "application/json")
-        .body(json!({ "events": events }).to_string());
+        .body(body);
     let request = match secret {
         Some(secret) => request.bearer_auth(secret),
         None => request,
@@ -149,4 +164,71 @@ async fn a_client_that_falls_behind_is_closed() {
     .expect("closed in time");
     assert_eq!(close.map(|f| u16::from(f.code)), Some(1013));
     assert!(received < 10_500, "{received}");
+}
+
+#[tokio::test]
+async fn a_batch_posted_twice_is_sent_once() {
+    let addr = front_door(true).await;
+    let mut client = connect(&addr).await;
+    let batch = |seq: u64, id: &str| json!({ "epoch": "e9", "seq": seq, "events": [git(id)] });
+    for body in [batch(5, "a"), batch(5, "a"), batch(4, "old"), batch(6, "b")] {
+        assert_eq!(
+            post_body(&addr, Some("s3cret"), body.to_string()).await,
+            200
+        );
+    }
+    // Another process starts its own count.
+    let other = json!({ "epoch": "e10", "seq": 1, "events": [git("c")] });
+    assert_eq!(
+        post_body(&addr, Some("s3cret"), other.to_string()).await,
+        200
+    );
+    for id in ["a", "b", "c"] {
+        assert_eq!(next(&mut client).await, git(id));
+    }
+}
+
+#[tokio::test]
+async fn a_body_that_is_not_a_batch_is_refused() {
+    let addr = front_door(true).await;
+    for body in [
+        "[]",
+        "1",
+        "\"x\"",
+        "{}",
+        r#"{"epoch":"e","seq":1}"#,
+        r#"{"epoch":"e","seq":1,"events":{}}"#,
+    ] {
+        assert_eq!(
+            post_body(&addr, Some("s3cret"), body.into()).await,
+            400,
+            "{body}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_large_burst_arrives_complete() {
+    let addr = front_door(true).await;
+    let mut client = connect(&addr).await;
+    let pad = "x".repeat(1 << 20);
+    let events: Vec<Value> = (0..3)
+        .map(|n| json!({ "type": "git:changed", "workspaceId": n, "pad": pad }))
+        .collect();
+    assert_eq!(post(&addr, Some("s3cret"), &events).await, 200);
+    for n in 0..3 {
+        assert_eq!(next(&mut client).await["workspaceId"], n);
+    }
+}
+
+#[tokio::test]
+async fn what_is_posted_while_the_original_answers_the_upgrade_is_kept() {
+    let addr = front_door(true).await;
+    let url = format!("ws://{addr}/events?slow");
+    let connecting = tokio::spawn(tokio_tungstenite::connect_async(url));
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert!(!connecting.is_finished());
+    assert_eq!(post(&addr, Some("s3cret"), &[git("early")]).await, 200);
+    let (mut client, _) = connecting.await.unwrap().expect("connected");
+    assert_eq!(next(&mut client).await, git("early"));
 }

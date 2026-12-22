@@ -357,7 +357,7 @@ describe("createRustEvents", () => {
 	});
 
 	it("posts in order, one request in flight, with the queued events batched", async () => {
-		const bodies: unknown[] = [];
+		const bodies: Array<{ epoch: string; seq: number; events: unknown[] }> = [];
 		const answers: Array<(response: Response) => void> = [];
 		const fetchImpl = ((url: string, init: RequestInit) => {
 			expect(url).toBe("http://rust/next/events");
@@ -379,10 +379,11 @@ describe("createRustEvents", () => {
 		expect(bodies).toHaveLength(1);
 		answers.shift()?.(new Response("{}"));
 		await Bun.sleep(0);
-		expect(bodies).toEqual([
-			{ events: [event("a")] },
-			{ events: [event("b"), event("c")] },
+		expect(bodies.map((body) => [body.seq, body.events])).toEqual([
+			[1, [event("a")]],
+			[2, [event("b"), event("c")]],
 		]);
+		expect(bodies[1]?.epoch).toBe(bodies[0]?.epoch ?? "");
 		answers.shift()?.(new Response("{}"));
 		await Bun.sleep(0);
 		expect(bodies).toHaveLength(2);
@@ -393,7 +394,7 @@ describe("createRustEvents", () => {
 		const fetchImpl = (async (_url: string, init: RequestInit) => {
 			const body = JSON.parse(String(init.body));
 			const id = body.events[0].workspaceId;
-			sent.push(id);
+			sent.push(`${id}${body.seq}`);
 			return new Response("{}", { status: id === "a" ? 500 : 200 });
 		}) as unknown as typeof fetch;
 		const errors: unknown[] = [];
@@ -411,7 +412,39 @@ describe("createRustEvents", () => {
 		} finally {
 			console.error = original;
 		}
-		expect(sent).toEqual(["a", "a", "b"]);
+		// The retry repeats the batch's seq, so the Rust host can drop a duplicate.
+		expect(sent).toEqual(["a1", "a1", "b2"]);
 		expect(errors).toHaveLength(1);
+	});
+
+	it("keeps a batch under 1 MB and sends a larger event alone", async () => {
+		const sizes: number[][] = [];
+		const fetchImpl = (async (_url: string, init: RequestInit) => {
+			const body = JSON.parse(String(init.body));
+			sizes.push(
+				body.events.map((e: { pad?: string }) => (e.pad ?? "").length),
+			);
+			return new Response("{}");
+		}) as unknown as typeof fetch;
+		const relay = createRustEvents(
+			{ endpoint: "http://rust", secret: "s" },
+			fetchImpl,
+		);
+		const big = (kb: number) =>
+			({
+				...event("w"),
+				pad: "x".repeat(kb * 1024),
+			}) as unknown as ServerMessage;
+		relay(big(1));
+		for (const kb of [400, 400, 400, 2048, 1]) relay(big(kb));
+		await Bun.sleep(5);
+		const k = 1024;
+		expect(sizes).toEqual([
+			[k],
+			[400 * k, 400 * k],
+			[400 * k],
+			[2048 * k],
+			[k],
+		]);
 	});
 });
