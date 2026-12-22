@@ -135,7 +135,7 @@ fn folder_candidates(project_id: &str, project_name: &str) -> Vec<String> {
 }
 
 /// Where a project's worktrees may live: `isInsideProjectWorktreesRoot`'s arguments.
-pub(super) struct ProjectRoot {
+pub(in crate::procedures) struct ProjectRoot {
     pub project_id: String,
     pub project_name: String,
     /// The project's `worktreeBaseDir`, else the host's; `None` is `<app home>/worktrees`.
@@ -146,7 +146,10 @@ pub(super) struct ProjectRoot {
 /// `isInsideProjectWorktreesRoot` (shared/worktree-paths.ts): strictly inside one of the
 /// project's folders under the base dir, every prefix canonicalised so a symlinked folder cannot
 /// widen it. A relative or empty base dir or path is outside. Reads the disk.
-fn is_inside_project_worktrees_root(path: &str, project: &ProjectRoot) -> bool {
+pub(in crate::procedures) fn is_inside_project_worktrees_root(
+    path: &str,
+    project: &ProjectRoot,
+) -> bool {
     let base_dir = project
         .base_dir
         .clone()
@@ -166,7 +169,7 @@ fn is_inside_project_worktrees_root(path: &str, project: &ProjectRoot) -> bool {
 
 /// `getHostWorktreeBaseDir`, read only: `None` when there is no settings row yet, which the
 /// original inserts first (from `ORGANON_LEGACY_WORKTREE_BASE_DIR`), so the caller hands over.
-pub(super) fn host_worktree_base_dir(
+pub(in crate::procedures) fn host_worktree_base_dir(
     conn: &rusqlite::Connection,
 ) -> rusqlite::Result<Option<Option<String>>> {
     conn.query_row(

@@ -11,6 +11,7 @@
 use std::path::Path;
 use std::time::Duration;
 
+#[cfg(test)]
 use serde_json::{Value, json};
 
 use super::super::git_write::run;
@@ -56,6 +57,7 @@ impl Ref {
     }
 
     /// The original's object, as its callers and the renderer read it.
+    #[cfg(test)]
     pub(in crate::procedures) fn json(&self) -> Value {
         match self {
             Ref::Local { short_name } => json!({
@@ -473,6 +475,7 @@ impl CreatedWorktree {
         }
     }
 
+    #[cfg(test)]
     pub(in crate::procedures) fn path(&self) -> &str {
         &self.path
     }

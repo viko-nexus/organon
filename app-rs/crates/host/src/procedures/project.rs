@@ -191,7 +191,7 @@ pub async fn get(ctx: Ctx, call: Call) -> Answer {
 
 /// `parseSparseCheckoutPaths` (workspace-creation/shared/sparse-checkout.ts). `None` when the
 /// stored text is not JSON serde reads the way `JSON.parse` does, for the original to answer.
-fn sparse_checkout_paths(raw: Option<&Value>) -> Option<Vec<String>> {
+pub(super) fn sparse_checkout_paths(raw: Option<&Value>) -> Option<Vec<String>> {
     let Some(text) = raw.and_then(Value::as_str).filter(|t| !t.is_empty()) else {
         return Some(Vec::new());
     };

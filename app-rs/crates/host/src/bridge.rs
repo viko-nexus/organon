@@ -56,10 +56,6 @@ const WORKSPACE_DELETE: &str = "/front-door/workspace-delete";
 /// `/front-door/workspace-create` on the original (front-door-bridge.ts).
 const WORKSPACE_CREATE: &str = "/front-door/workspace-create";
 
-/// Starting a chat can take a while. When this runs out, the original may still be starting the
-/// agents; the same call sent again waits for that launch and starts nothing new.
-const LAUNCH_AGENTS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
-
 /// The original's `closeChats` waits for its chats to stop, which can take a while. When this
 /// runs out, the original may still be closing them: the destroy goes on with a warning.
 const CLOSE_CHATS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
@@ -448,12 +444,12 @@ impl Bridge {
     /// each `{ ok: true, kind, sessionId, label, ... }` or `{ ok: false, error }`. The caller
     /// makes `launch_id`, one per create, and may send the same call again when an answer was
     /// lost: the original answers what it launched the first time.
-    #[allow(dead_code)] // The create saga (6-4e-4d) is its first caller.
     pub(crate) async fn launch_agents(
         &self,
         workspace_id: &str,
         launch_id: &str,
         launches: &[serde_json::Value],
+        timeout: std::time::Duration,
     ) -> Result<Vec<serde_json::Value>> {
         let input = serde_json::json!({
             "action": "launchAgents",
@@ -461,9 +457,7 @@ impl Bridge {
             "launchId": launch_id,
             "launches": launches,
         });
-        let mut answer = self
-            .call(WORKSPACE_CREATE, &input, LAUNCH_AGENTS_TIMEOUT)
-            .await?;
+        let mut answer = self.call(WORKSPACE_CREATE, &input, timeout).await?;
         match answer["agents"].take() {
             serde_json::Value::Array(agents) if agents.len() == launches.len() => Ok(agents),
             other => Err(anyhow!("launchAgents gave no answer: {other}")),
@@ -1003,7 +997,7 @@ mod tests {
             serde_json::json!({ "agent": "codex", "prompt": "hi" }),
         ];
         let agents = bridge
-            .launch_agents("w1", "l1", &launches)
+            .launch_agents("w1", "l1", &launches, std::time::Duration::from_secs(5))
             .await
             .expect("launched");
         assert_eq!(serde_json::Value::Array(agents), launched);
@@ -1020,7 +1014,12 @@ mod tests {
             serde_json::json!({ "agents": "x" }),
         ] {
             let (bridge, _) = answering(WORKSPACE_CREATE, odd).await;
-            assert!(bridge.launch_agents("w1", "l1", &launches).await.is_err());
+            assert!(
+                bridge
+                    .launch_agents("w1", "l1", &launches, std::time::Duration::from_secs(5))
+                    .await
+                    .is_err()
+            );
         }
     }
 

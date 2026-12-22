@@ -60,7 +60,7 @@ fn stored(value: rusqlite::types::ValueRef<'_>) -> Option<Value> {
 /// is one `stored` leaves to the original, `Some(None)` when there is no row. `scan_first`
 /// reads the first row as drizzle's `select().from(hostSettings).get()` does; otherwise the
 /// row with `id = 1`.
-async fn columns(
+pub(super) async fn columns(
     ctx: &Ctx,
     names: &'static [&'static str],
     scan_first: bool,
@@ -170,7 +170,7 @@ const EXEC_FILE_MAX_OUTPUT: usize = 1024 * 1024;
 /// simple-git's `getConfig(key)` reading of `config --null --show-origin --get-all <key>`:
 /// origin and value pairs, the last value of `key`. A value holding a line break reads as
 /// `name\nvalue` (simple-git's `splitOn`), so it counts only when that name is `key`.
-fn last_config_value<'a>(output: &'a str, key: &str) -> Option<&'a str> {
+pub(super) fn last_config_value<'a>(output: &'a str, key: &str) -> Option<&'a str> {
     let parts: Vec<&str> = output.split('\0').collect();
     let mut last = None;
     for at in (0..parts.len().saturating_sub(1)).step_by(2) {
