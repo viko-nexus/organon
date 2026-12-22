@@ -242,3 +242,24 @@ describe("searchFiles", () => {
 		expect(paths).toHaveLength(2);
 	});
 });
+
+describe("getSearchIndex while the Rust host answers the fs: watches", () => {
+	it("walks the tree again instead of serving an index no watcher patches", async () => {
+		const rootPath = await createTempRoot();
+		await fs.writeFile(path.join(rootPath, "first.ts"), "");
+		const search = (query: string) =>
+			searchFiles({ rootPath, query, limit: 5 });
+		const previous = process.env.ORGANON_NEXT_FILE_EVENTS;
+		try {
+			delete process.env.ORGANON_NEXT_FILE_EVENTS;
+			expect(await search("first.ts")).toHaveLength(1);
+			await fs.writeFile(path.join(rootPath, "second.ts"), "");
+			expect(await search("second.ts")).toHaveLength(0);
+			process.env.ORGANON_NEXT_FILE_EVENTS = "1";
+			expect(await search("second.ts")).toHaveLength(1);
+		} finally {
+			if (previous === undefined) delete process.env.ORGANON_NEXT_FILE_EVENTS;
+			else process.env.ORGANON_NEXT_FILE_EVENTS = previous;
+		}
+	});
+});
