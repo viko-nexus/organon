@@ -1,0 +1,967 @@
+{
+ "base": [
+  {
+   "git": [
+    "init",
+    "-q",
+    "--bare",
+    "-b",
+    "main",
+    "remote"
+   ]
+  },
+  {
+   "git": [
+    "init",
+    "-q",
+    "-b",
+    "main",
+    "seed"
+   ]
+  },
+  {
+   "write": "seed/a.txt",
+   "content": "a"
+  },
+  {
+   "write": "seed/packages/x/f.txt",
+   "content": "f"
+  },
+  {
+   "write": "seed/docs/d.txt",
+   "content": "d"
+  },
+  {
+   "write": "seed/.gitignore",
+   "content": ".claude/settings.local.json\nCLAUDE.local.md\n"
+  },
+  {
+   "git": [
+    "add",
+    "-A"
+   ],
+   "cwd": "seed"
+  },
+  {
+   "git": [
+    "commit",
+    "-qm",
+    "one"
+   ],
+   "cwd": "seed",
+   "date": 1
+  },
+  {
+   "git": [
+    "tag",
+    "v1.0"
+   ],
+   "cwd": "seed"
+  },
+  {
+   "git": [
+    "remote",
+    "add",
+    "origin",
+    "<root>/remote"
+   ],
+   "cwd": "seed"
+  },
+  {
+   "git": [
+    "push",
+    "-q",
+    "origin",
+    "main",
+    "v1.0"
+   ],
+   "cwd": "seed"
+  },
+  {
+   "git": [
+    "checkout",
+    "-q",
+    "-b",
+    "feature/a"
+   ],
+   "cwd": "seed"
+  },
+  {
+   "write": "seed/b.txt",
+   "content": "b"
+  },
+  {
+   "git": [
+    "add",
+    "-A"
+   ],
+   "cwd": "seed"
+  },
+  {
+   "git": [
+    "commit",
+    "-qm",
+    "two"
+   ],
+   "cwd": "seed",
+   "date": 2
+  },
+  {
+   "git": [
+    "push",
+    "-q",
+    "origin",
+    "feature/a"
+   ],
+   "cwd": "seed"
+  },
+  {
+   "git": [
+    "clone",
+    "-q",
+    "<root>/remote",
+    "repo"
+   ]
+  },
+  {
+   "git": [
+    "branch",
+    "Local-Only",
+    "main"
+   ],
+   "cwd": "repo"
+  },
+  {
+   "git": [
+    "checkout",
+    "-q",
+    "main"
+   ],
+   "cwd": "seed"
+  },
+  {
+   "write": "seed/c.txt",
+   "content": "c"
+  },
+  {
+   "git": [
+    "add",
+    "-A"
+   ],
+   "cwd": "seed"
+  },
+  {
+   "git": [
+    "commit",
+    "-qm",
+    "three"
+   ],
+   "cwd": "seed",
+   "date": 3
+  },
+  {
+   "git": [
+    "push",
+    "-q",
+    "origin",
+    "main"
+   ],
+   "cwd": "seed"
+  }
+ ],
+ "refs": [
+  {
+   "fn": "resolveRef",
+   "input": "main",
+   "output": {
+    "kind": "local",
+    "fullRef": "refs/heads/main",
+    "shortName": "main"
+   }
+  },
+  {
+   "fn": "resolveRef",
+   "input": "origin/main",
+   "output": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/main",
+    "shortName": "main",
+    "remote": "origin",
+    "remoteShortName": "origin/main"
+   }
+  },
+  {
+   "fn": "resolveRef",
+   "input": "feature/a",
+   "output": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/feature/a",
+    "shortName": "feature/a",
+    "remote": "origin",
+    "remoteShortName": "origin/feature/a"
+   }
+  },
+  {
+   "fn": "resolveRef",
+   "input": "origin/feature/a",
+   "output": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/feature/a",
+    "shortName": "feature/a",
+    "remote": "origin",
+    "remoteShortName": "origin/feature/a"
+   }
+  },
+  {
+   "fn": "resolveRef",
+   "input": "v1.0",
+   "output": {
+    "kind": "tag",
+    "fullRef": "refs/tags/v1.0",
+    "shortName": "v1.0"
+   }
+  },
+  {
+   "fn": "resolveRef",
+   "input": "local-only",
+   "output": {
+    "kind": "local",
+    "fullRef": "refs/heads/Local-Only",
+    "shortName": "Local-Only"
+   }
+  },
+  {
+   "fn": "resolveRef",
+   "input": "FEATURE/A",
+   "output": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/feature/a",
+    "shortName": "feature/a",
+    "remote": "origin",
+    "remoteShortName": "origin/feature/a"
+   }
+  },
+  {
+   "fn": "resolveRef",
+   "input": "nope",
+   "output": null
+  },
+  {
+   "fn": "resolveRef",
+   "input": "  ",
+   "output": null
+  },
+  {
+   "fn": "resolveRef",
+   "input": "origin/nope",
+   "output": null
+  },
+  {
+   "fn": "resolveRef",
+   "input": " main ",
+   "output": {
+    "kind": "local",
+    "fullRef": "refs/heads/main",
+    "shortName": "main"
+   }
+  },
+  {
+   "fn": "resolveDefaultBranchName",
+   "output": "main"
+  },
+  {
+   "fn": "resolveUpstream",
+   "input": "main",
+   "output": {
+    "remote": "origin",
+    "remoteBranch": "main"
+   }
+  },
+  {
+   "fn": "resolveUpstream",
+   "input": "Local-Only",
+   "output": null
+  },
+  {
+   "fn": "resolveUpstream",
+   "input": "nope",
+   "output": null
+  },
+  {
+   "fn": "resolveStartPoint",
+   "input": null,
+   "output": {
+    "kind": "local",
+    "fullRef": "refs/heads/main",
+    "shortName": "main"
+   }
+  },
+  {
+   "fn": "resolveStartPoint",
+   "input": "",
+   "output": {
+    "kind": "local",
+    "fullRef": "refs/heads/main",
+    "shortName": "main"
+   }
+  },
+  {
+   "fn": "resolveStartPoint",
+   "input": "feature/a",
+   "output": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/feature/a",
+    "shortName": "feature/a",
+    "remote": "origin",
+    "remoteShortName": "origin/feature/a"
+   }
+  },
+  {
+   "fn": "resolveStartPoint",
+   "input": "Local-Only",
+   "output": {
+    "kind": "local",
+    "fullRef": "refs/heads/Local-Only",
+    "shortName": "Local-Only"
+   }
+  },
+  {
+   "fn": "resolveStartPoint",
+   "input": "nope",
+   "output": {
+    "kind": "head"
+   }
+  },
+  {
+   "fn": "resolveStartPoint",
+   "input": " main ",
+   "output": {
+    "kind": "local",
+    "fullRef": "refs/heads/main",
+    "shortName": "main"
+   }
+  },
+  {
+   "fn": "listBranchNames",
+   "output": [
+    "feature/a",
+    "Local-Only",
+    "main"
+   ]
+  }
+ ],
+ "newStart": [
+  {
+   "input": null,
+   "output": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/main",
+    "shortName": "main",
+    "remote": "origin",
+    "remoteShortName": "origin/main"
+   },
+   "originMainBefore": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "originMainAfter": "41e941f2054bd0d311fd4aad1db21161019006bc",
+   "remoteMain": "41e941f2054bd0d311fd4aad1db21161019006bc"
+  },
+  {
+   "input": "main",
+   "output": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/main",
+    "shortName": "main",
+    "remote": "origin",
+    "remoteShortName": "origin/main"
+   },
+   "originMainBefore": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "originMainAfter": "41e941f2054bd0d311fd4aad1db21161019006bc",
+   "remoteMain": "41e941f2054bd0d311fd4aad1db21161019006bc"
+  },
+  {
+   "input": "Local-Only",
+   "output": {
+    "kind": "local",
+    "fullRef": "refs/heads/Local-Only",
+    "shortName": "Local-Only"
+   },
+   "originMainBefore": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "originMainAfter": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "remoteMain": "41e941f2054bd0d311fd4aad1db21161019006bc"
+  },
+  {
+   "input": "feature/a",
+   "output": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/feature/a",
+    "shortName": "feature/a",
+    "remote": "origin",
+    "remoteShortName": "origin/feature/a"
+   },
+   "originMainBefore": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "originMainAfter": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "remoteMain": "41e941f2054bd0d311fd4aad1db21161019006bc"
+  },
+  {
+   "input": "nope",
+   "output": {
+    "kind": "head"
+   },
+   "originMainBefore": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "originMainAfter": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "remoteMain": "41e941f2054bd0d311fd4aad1db21161019006bc"
+  }
+ ],
+ "plans": {
+  "newFromRemote": {
+   "branch": "new-one",
+   "startPoint": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/main",
+    "shortName": "main",
+    "remote": "origin",
+    "remoteShortName": "origin/main"
+   },
+   "usedExistingBranch": false
+  },
+  "newFromLocal": {
+   "branch": "new-two",
+   "startPoint": {
+    "kind": "local",
+    "fullRef": "refs/heads/Local-Only",
+    "shortName": "Local-Only"
+   },
+   "usedExistingBranch": false
+  },
+  "newFromHead": {
+   "branch": "new-three",
+   "startPoint": {
+    "kind": "head"
+   },
+   "usedExistingBranch": false
+  },
+  "existingLocal": {
+   "branch": "Local-Only",
+   "startPoint": {
+    "kind": "local",
+    "fullRef": "refs/heads/Local-Only",
+    "shortName": "Local-Only"
+   },
+   "usedExistingBranch": true
+  },
+  "existingRemote": {
+   "branch": "feature/a",
+   "startPoint": {
+    "kind": "remote-tracking",
+    "fullRef": "refs/remotes/origin/feature/a",
+    "shortName": "feature/a",
+    "remote": "origin",
+    "remoteShortName": "origin/feature/a"
+   },
+   "usedExistingBranch": true
+  },
+  "checkedOut": {
+   "branch": "main",
+   "startPoint": {
+    "kind": "local",
+    "fullRef": "refs/heads/main",
+    "shortName": "main"
+   },
+   "usedExistingBranch": true
+  }
+ },
+ "adds": [
+  {
+   "name": "new branch from a remote-tracking base",
+   "plan": "newFromRemote",
+   "sparse": [],
+   "extra": [],
+   "error": null,
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ],
+    [
+     "new-one",
+     "<root>/wt"
+    ]
+   ],
+   "files": [
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "head": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "upstream": null
+  },
+  {
+   "name": "new branch from a local base",
+   "plan": "newFromLocal",
+   "sparse": [],
+   "extra": [],
+   "error": null,
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ],
+    [
+     "new-two",
+     "<root>/wt"
+    ]
+   ],
+   "files": [
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "head": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "upstream": null
+  },
+  {
+   "name": "new branch from HEAD",
+   "plan": "newFromHead",
+   "sparse": [],
+   "extra": [],
+   "error": null,
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ],
+    [
+     "new-three",
+     "<root>/wt"
+    ]
+   ],
+   "files": [
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "head": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "upstream": null
+  },
+  {
+   "name": "existing local branch",
+   "plan": "existingLocal",
+   "sparse": [],
+   "extra": [],
+   "error": null,
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ],
+    [
+     "Local-Only",
+     "<root>/wt"
+    ]
+   ],
+   "files": [
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "head": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "upstream": null
+  },
+  {
+   "name": "existing remote-tracking branch",
+   "plan": "existingRemote",
+   "sparse": [],
+   "extra": [],
+   "error": null,
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ],
+    [
+     "feature/a",
+     "<root>/wt"
+    ]
+   ],
+   "files": [
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "b.txt: b",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "head": "5359e71579a1db9826511aebc0af03c730964b9a",
+   "upstream": "refs/heads/feature/a"
+  },
+  {
+   "name": "branch checked out in the main checkout",
+   "plan": "checkedOut",
+   "sparse": [],
+   "extra": [],
+   "error": "Preparing worktree (checking out 'main')\nfatal: 'main' is already used by worktree at '<root>/repo'\n",
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ]
+   ],
+   "files": [],
+   "head": null,
+   "upstream": "refs/heads/main"
+  },
+  {
+   "name": "sparse checkout",
+   "plan": "newFromRemote",
+   "sparse": [
+    "packages/x"
+   ],
+   "extra": [],
+   "error": null,
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ],
+    [
+     "new-one",
+     "<root>/wt"
+    ]
+   ],
+   "files": [
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "packages/x/f.txt: f"
+   ],
+   "head": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "upstream": null
+  },
+  {
+   "name": "sparse checkout of a missing folder",
+   "plan": "newFromRemote",
+   "sparse": [
+    "nope/deeper"
+   ],
+   "extra": [],
+   "error": null,
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ],
+    [
+     "new-one",
+     "<root>/wt"
+    ]
+   ],
+   "files": [
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a"
+   ],
+   "head": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "upstream": null
+  },
+  {
+   "name": "failing post-checkout hook",
+   "plan": "newFromRemote",
+   "sparse": [],
+   "extra": [
+    {
+     "hook": "repo/.git/hooks/post-checkout",
+     "body": "echo hook failed >&2; exit 1"
+    }
+   ],
+   "error": null,
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ],
+    [
+     "new-one",
+     "<root>/wt"
+    ]
+   ],
+   "files": [
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "head": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "upstream": null
+  },
+  {
+   "name": "failing post-checkout hook with sparse checkout",
+   "plan": "existingLocal",
+   "sparse": [
+    "docs"
+   ],
+   "extra": [
+    {
+     "hook": "repo/.git/hooks/post-checkout",
+     "body": "echo hook failed >&2; exit 1"
+    }
+   ],
+   "error": null,
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ],
+    [
+     "Local-Only",
+     "<root>/wt"
+    ]
+   ],
+   "files": [
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d"
+   ],
+   "head": "ddac6a718d908cef89c29e4e863dce6e8ed33316",
+   "upstream": null
+  },
+  {
+   "name": "path holds a file already",
+   "plan": "newFromRemote",
+   "sparse": [],
+   "extra": [
+    {
+     "write": "wt/mine.txt",
+     "content": "keep"
+    }
+   ],
+   "error": "Preparing worktree (new branch 'new-one')\nfatal: '<root>/wt' already exists\n",
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ]
+   ],
+   "files": [
+    "mine.txt: keep"
+   ],
+   "head": null,
+   "upstream": null
+  },
+  {
+   "name": "existing start point missing",
+   "plan": "newFromLocal",
+   "sparse": [],
+   "extra": [
+    {
+     "git": [
+      "branch",
+      "-D",
+      "Local-Only"
+     ],
+     "cwd": "repo"
+    }
+   ],
+   "error": "fatal: invalid reference: Local-Only\n",
+   "worktrees": [
+    [
+     "main",
+     "<root>/repo"
+    ]
+   ],
+   "files": [],
+   "head": null,
+   "upstream": null
+  }
+ ],
+ "worktreeList": [
+  [
+   "main",
+   "<root>/repo"
+  ],
+  [
+   "kept",
+   "<root>/w1"
+  ]
+ ],
+ "shares": [
+  {
+   "name": "nothing to share",
+   "extra": [],
+   "first": {
+    "copied": [],
+    "linkedAgentMemory": true
+   },
+   "second": {
+    "copied": [],
+    "linkedAgentMemory": false
+   },
+   "worktree": [
+    ".claude/agent-memory-local -> <root>/repo/.claude/agent-memory-local",
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "memory": [],
+   "exclude": "# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n/.claude/agent-memory-local\n"
+  },
+  {
+   "name": "ignored files copied, tracked and unignored left",
+   "extra": [
+    {
+     "write": "repo/.claude/settings.local.json",
+     "content": "{\"local\":1}"
+    },
+    {
+     "write": "repo/CLAUDE.local.md",
+     "content": "notes"
+    },
+    {
+     "write": "repo/.claude/settings.json",
+     "content": "{\"shared\":1}"
+    }
+   ],
+   "first": {
+    "copied": [
+     ".claude/settings.local.json",
+     "CLAUDE.local.md"
+    ],
+    "linkedAgentMemory": true
+   },
+   "second": {
+    "copied": [],
+    "linkedAgentMemory": false
+   },
+   "worktree": [
+    ".claude/agent-memory-local -> <root>/repo/.claude/agent-memory-local",
+    ".claude/settings.local.json: {\"local\":1}",
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "CLAUDE.local.md: notes",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "memory": [],
+   "exclude": "# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n/.claude/agent-memory-local\n"
+  },
+  {
+   "name": "target already there",
+   "extra": [
+    {
+     "write": "repo/CLAUDE.local.md",
+     "content": "notes"
+    },
+    {
+     "write": "wt/CLAUDE.local.md",
+     "content": "theirs"
+    }
+   ],
+   "first": {
+    "copied": [],
+    "linkedAgentMemory": true
+   },
+   "second": {
+    "copied": [],
+    "linkedAgentMemory": false
+   },
+   "worktree": [
+    ".claude/agent-memory-local -> <root>/repo/.claude/agent-memory-local",
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "CLAUDE.local.md: theirs",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "memory": [],
+   "exclude": "# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n/.claude/agent-memory-local\n"
+  },
+  {
+   "name": "memory folder ignored by a folder pattern",
+   "extra": [
+    {
+     "write": "repo/.git/info/exclude",
+     "content": "# git ls-files\n.claude/agent-memory-local/"
+    },
+    {
+     "write": "repo/.claude/agent-memory-local/n.md",
+     "content": "m"
+    }
+   ],
+   "first": {
+    "copied": [],
+    "linkedAgentMemory": true
+   },
+   "second": {
+    "copied": [],
+    "linkedAgentMemory": false
+   },
+   "worktree": [
+    ".claude/agent-memory-local -> <root>/repo/.claude/agent-memory-local",
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "memory": [
+    "n.md: m"
+   ],
+   "exclude": "# git ls-files\n.claude/agent-memory-local/\n/.claude/agent-memory-local\n"
+  },
+  {
+   "name": "memory folder ignored by a plain pattern",
+   "extra": [
+    {
+     "write": "repo/.git/info/exclude",
+     "content": ".claude/agent-memory-local\n"
+    }
+   ],
+   "first": {
+    "copied": [],
+    "linkedAgentMemory": true
+   },
+   "second": {
+    "copied": [],
+    "linkedAgentMemory": false
+   },
+   "worktree": [
+    ".claude/agent-memory-local -> <root>/repo/.claude/agent-memory-local",
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "memory": [],
+   "exclude": ".claude/agent-memory-local\n"
+  },
+  {
+   "name": "memory link already there",
+   "extra": [
+    {
+     "write": "wt/.claude/agent-memory-local/x",
+     "content": "own"
+    }
+   ],
+   "first": {
+    "copied": [],
+    "linkedAgentMemory": false
+   },
+   "second": {
+    "copied": [],
+    "linkedAgentMemory": false
+   },
+   "worktree": [
+    ".claude/agent-memory-local/x: own",
+    ".gitignore: .claude/settings.local.json\nCLAUDE.local.md\n",
+    "a.txt: a",
+    "docs/d.txt: d",
+    "packages/x/f.txt: f"
+   ],
+   "memory": [],
+   "exclude": "# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n"
+  }
+ ],
+ "same": {
+  "copied": [],
+  "linkedAgentMemory": false
+ }
+}
