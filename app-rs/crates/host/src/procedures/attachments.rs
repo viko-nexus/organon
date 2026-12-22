@@ -3,8 +3,8 @@
 //! attachment with its bytes and a `metadata.json`.
 //!
 //! Every error goes to the original, so its messages reach the client; each check it makes
-//! before writing is made here first. `importFromCloud` calls the cloud and stays
-//! with the original, as does the daily sweep.
+//! before writing is made here first. The daily sweep stays with the original
+//! (`importFromCloud` was removed on 2026-12-22, D-112).
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
