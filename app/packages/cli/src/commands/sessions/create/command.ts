@@ -39,11 +39,7 @@ export default command({
 		);
 
 		const uploadedIds = options.attachment
-			? await uploadAttachments({
-					target,
-					api: ctx.api,
-					paths: options.attachment,
-				})
+			? await uploadAttachments({ target, paths: options.attachment })
 			: [];
 		const attachmentIds = [...(options.attachmentId ?? []), ...uploadedIds];
 

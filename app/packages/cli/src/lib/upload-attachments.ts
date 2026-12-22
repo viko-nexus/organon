@@ -40,67 +40,35 @@ function megabytes(bytes: number): string {
 }
 
 /**
- * Sends files to a workspace's host. Up to 25 MB a file goes inline, which
- * every host takes. A cloud workspace takes larger files through Organon's
- * storage; a host on someone's machine does not, by design.
+ * Sends files to a workspace's host inline, up to 25 MB a file. A host on
+ * someone's machine does not take files through Organon's storage, by design.
  */
 export async function uploadAttachments({
 	target,
-	api,
 	paths,
-	fetchImpl = fetch,
 }: {
-	target: Pick<ResolvedHostTarget, "kind" | "client">;
-	api: ApiClient;
+	target: Pick<ResolvedHostTarget, "client">;
 	paths: string[];
-	fetchImpl?: typeof fetch;
 }): Promise<string[]> {
 	const files = paths.map(readLocalFile);
 	for (const file of files) {
 		if (file.sizeBytes <= MAX_INLINE_ATTACHMENT_BYTES) continue;
-		if (target.kind !== "cloud") {
-			throw new CLIError(
-				`Attachment ${file.filename} is ${megabytes(file.sizeBytes)}; a workspace on a host takes at most ${megabytes(MAX_INLINE_ATTACHMENT_BYTES)} a file`,
-				"Files for a host go straight to it, not through Organon's storage. Send a smaller file, or copy it into the workspace",
-			);
-		}
-		assertCloudSize(file);
+		throw new CLIError(
+			`Attachment ${file.filename} is ${megabytes(file.sizeBytes)}; a workspace on a host takes at most ${megabytes(MAX_INLINE_ATTACHMENT_BYTES)} a file`,
+			"Files for a host go straight to it, not through Organon's storage. Send a smaller file, or copy it into the workspace",
+		);
 	}
 	const ids: string[] = [];
 	for (const file of files) {
-		if (file.sizeBytes <= MAX_INLINE_ATTACHMENT_BYTES) {
-			const result = await target.client.attachments.upload.mutate({
-				data: {
-					kind: "base64",
-					data: readFileSync(file.path).toString("base64"),
-				},
-				mediaType: file.mediaType,
-				originalFilename: file.filename,
-			});
-			ids.push(result.attachmentId);
-			continue;
-		}
-		const fileId = await uploadToStorage(api, file, fetchImpl);
-		const [imported] = await target.client.attachments.importFromCloud
-			.mutate({ fileIds: [fileId] })
-			.catch((error: unknown) => {
-				if (
-					error instanceof Error &&
-					/No procedure found on path "?attachments\.importFromCloud/.test(
-						error.message,
-					)
-				) {
-					throw new CLIError(
-						`This workspace's host is too old for files over ${megabytes(MAX_INLINE_ATTACHMENT_BYTES)}`,
-						"Restart the workspace to update its host, or send a smaller file",
-					);
-				}
-				throw error;
-			});
-		if (!imported) {
-			throw new CLIError(`The workspace could not import ${file.filename}`);
-		}
-		ids.push(imported.attachmentId);
+		const result = await target.client.attachments.upload.mutate({
+			data: {
+				kind: "base64",
+				data: readFileSync(file.path).toString("base64"),
+			},
+			mediaType: file.mediaType,
+			originalFilename: file.filename,
+		});
+		ids.push(result.attachmentId);
 	}
 	return ids;
 }

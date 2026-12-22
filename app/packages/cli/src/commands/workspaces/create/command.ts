@@ -214,11 +214,7 @@ export default command({
 		}
 
 		const attachmentIds = options.attachment
-			? await uploadAttachments({
-					target,
-					api: ctx.api,
-					paths: options.attachment,
-				})
+			? await uploadAttachments({ target, paths: options.attachment })
 			: [];
 
 		const agents =
