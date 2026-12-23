@@ -3,7 +3,8 @@
 Organon is our own multi-agent coding workspace: a desktop app that runs several coding agents
 (Claude Code first) side by side, each in its own git worktree, on this laptop. It began as a hard
 fork of an MIT-licensed open-source project, whose copyright notice stays in `app/LICENSE.md`. It is
-for our own use only and is never sold or distributed.
+for our own use only and is never sold or distributed. The source repository is public since
+2026-12-24 (D-113).
 
 This file is the working procedure for every coding agent and for people. `CLAUDE.md` imports it.
 
@@ -41,8 +42,9 @@ Instructions and Rules that hold in chats, in phase 20 step 6a. For open work, u
    names (`@organon/*`), identifiers, environment variables and comments as well.
 3. **Keep the MIT notice.** `app/LICENSE.md` keeps its copyright line. Add ours next to it, never
    replace it.
-4. **Private stays private.** Never push to the `upstream` remote, never open issues or PRs on
-   paradevai/paradev from this work, never make the repo public.
+4. **No secrets in git, nothing to upstream.** The repository is public (D-113): never commit a
+   key, token, password, `.env` file, or personal data, and scan new history before pushing. Never
+   push to the `upstream` remote and never open issues or PRs on paradevai/paradev from this work.
 5. **Only Organon's own CI.** Upstream's workflows were removed in the hard fork. The owner
    authorized GitHub Actions on 2026-12-13 for the root [CLI bundle workflow](.github/workflows/cli-bundle.yml).
    If hosted runner quota blocks it, run the same check manually. Signing and installation stay local.

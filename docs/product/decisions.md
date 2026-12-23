@@ -2224,3 +2224,16 @@ Two owner calls for the rest of phase 13.
   the CLI reach it; it stays unless it is proven to call a cloud service.
 
 Evidence: the owner in chat on 2026-12-22 ("boleh dua-duanya, lanjut").
+
+## D-113 · 2026-12-24 · The repository becomes public
+
+The owner makes `viko-nexus/organon` public to submit it to a giveaway that asks for a public
+repo. This replaces the "never make the repo public" part of hard rule 4 in `AGENTS.md`; the rule
+now forbids secrets and personal data in git instead. Organon stays a personal project: not sold,
+no builds published. The MIT notice in `app/LICENSE.md` stays, as hard rule 3 requires.
+
+Before the switch, gitleaks scanned the 1,217 commits not on `upstream`: its six findings are
+fake test fixtures (Stripe's documented example key, placeholder tokens) and Vercel project IDs,
+none of them credentials. No `.env`, key or certificate file was ever committed.
+
+Evidence: owner decision in chat on 2026-12-24.
