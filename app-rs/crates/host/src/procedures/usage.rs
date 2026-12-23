@@ -650,6 +650,44 @@ pub(super) async fn logins(ctx: Ctx, _call: Call) -> Answer {
     })))
 }
 
+/// `days` as the procedures' input schemas take it: an integer from 1 to 90
+/// (`MAX_BACKFILL_DAYS` for the leaderboard, also 90). Anything else is the original's error.
+fn days_input(call: &Call) -> Option<u32> {
+    let days = input::object(call)?.get("days")?.as_f64()?;
+    (days.fract() == 0.0 && (1.0..=90.0).contains(&days)).then_some(days as u32)
+}
+
+fn history_host(ctx: &Ctx) -> Option<history::Host> {
+    Some(history::Host {
+        home: home(ctx)?,
+        claude_config_dir: ctx.claude_config_dir.clone(),
+        env: ctx.usage.clone(),
+    })
+}
+
+/// `usage.history`: token and cost history from the agents' own logs and stores, read by
+/// [`history`]; any input it does not reproduce goes to the original.
+pub(super) async fn usage_history(ctx: Ctx, call: Call) -> Answer {
+    let (Some(days), Some(host)) = (days_input(&call), history_host(&ctx)) else {
+        return Answer::Original;
+    };
+    match history::history(&ctx, host, days).await {
+        Some(value) => Answer::Value(Output::json(value)),
+        None => Answer::Original,
+    }
+}
+
+/// `usage.leaderboardPayload`: the same entries bucketed by UTC day, with merged agent PRs.
+pub(super) async fn leaderboard_payload(ctx: Ctx, call: Call) -> Answer {
+    let (Some(days), Some(host)) = (days_input(&call), history_host(&ctx)) else {
+        return Answer::Original;
+    };
+    match history::leaderboard_payload(&ctx, host, days).await {
+        Some(value) => Answer::Value(Output::json(value)),
+        None => Answer::Original,
+    }
+}
+
 /// `usage.sessionAccount`: the account a terminal agent's session started on, while that login
 /// is still the folder's.
 pub(super) async fn session_account(ctx: Ctx, call: Call) -> Answer {
@@ -1317,5 +1355,90 @@ mod tests {
             !app.join("gone").exists(),
             "a dangling link is not followed"
         );
+    }
+
+    /// `usage.history` and `usage.leaderboardPayload` answer from a scratch home and host.db
+    /// (Cursor signed out through a `security` that finds nothing), and hand back what their
+    /// input schemas or host.db would refuse.
+    #[tokio::test]
+    async fn the_history_procedures_answer_and_hand_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        let now = now_ms();
+        let line = json!({
+            "timestamp": crate::js::iso_string(now as i64 - 60_000),
+            "workspace": {"current_dir": "/w/agy"},
+            "usage": {"input_tokens": 10, "output_tokens": 5}
+        });
+        write(
+            &home.join(
+                ".gemini/antigravity-cli/brain/s/.system_generated/logs/transcript_full.jsonl",
+            ),
+            &format!("{line}\n"),
+        );
+        let db = dir.path().join("host.db");
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute_batch(
+                "create table projects (id text, repo_path text, name text);
+                 create table workspaces (id text primary key, worktree_path text, name text,
+                   type text, project_id text, archived_at integer);
+                 create table pull_requests (id text primary key, merged_at integer);
+                 create table workspace_pull_requests (workspace_id text, pull_request_id text);
+                 create table terminal_agent_bindings (workspace_id text, terminal_id text);",
+            )
+            .unwrap();
+        let vars = [
+            ("HOME", home.to_str().unwrap().to_owned()),
+            ("HOST_DB_PATH", db.to_str().unwrap().to_owned()),
+            ("ORGANON_SECURITY_BIN", "/usr/bin/false".to_owned()),
+        ];
+        let ctx =
+            Ctx::from_env(move |key| vars.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
+        let call = |path: &str, input: Value| Call {
+            path: path.into(),
+            input: Some(json!({ "json": input })),
+        };
+        let Answer::Value(out) =
+            usage_history(ctx.clone(), call("usage.history", json!({"days": 7}))).await
+        else {
+            panic!("usage.history not answered");
+        };
+        let history = out.json_value();
+        assert_eq!(history["totals"]["tokens"], json!(15), "{history}");
+        let Answer::Value(out) = leaderboard_payload(
+            ctx.clone(),
+            call("usage.leaderboardPayload", json!({"days": 7})),
+        )
+        .await
+        else {
+            panic!("usage.leaderboardPayload not answered");
+        };
+        let payload = out.json_value();
+        assert_eq!(payload["payloadVersion"], json!(2));
+        assert_eq!(payload["days"][0]["provider"], json!("agy"), "{payload}");
+        for days in [json!(0), json!(91), json!(1.5), json!("7"), Value::Null] {
+            for path in ["usage.history", "usage.leaderboardPayload"] {
+                let answer = if path == "usage.history" {
+                    usage_history(ctx.clone(), call(path, json!({ "days": days }))).await
+                } else {
+                    leaderboard_payload(ctx.clone(), call(path, json!({ "days": days }))).await
+                };
+                assert!(matches!(answer, Answer::Original), "{path} {days}");
+            }
+        }
+        // A host.db without the tables the original reads is the original's error to give.
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute_batch("drop table pull_requests; drop table projects;")
+            .unwrap();
+        for path in ["usage.history", "usage.leaderboardPayload"] {
+            let answer = if path == "usage.history" {
+                usage_history(ctx.clone(), call(path, json!({"days": 7}))).await
+            } else {
+                leaderboard_payload(ctx.clone(), call(path, json!({"days": 7}))).await
+            };
+            assert!(matches!(answer, Answer::Original), "{path} without tables");
+        }
     }
 }

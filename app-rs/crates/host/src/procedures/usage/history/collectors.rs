@@ -5,7 +5,10 @@
 //!
 //! The original runs these collectors concurrently and keeps each one's entries in its own
 //! array, joined in collector order; here they run one after another, which gives the same
-//! entries. Where a collector's code throws outside its own `try` (a rejected promise), it adds
+//! entries. Its synchronous ones (Copilot, Devin, Hermes) finish inside `collectors.map` before
+//! any other collector passes its first `await`, so they run first here too; the rest set
+//! their session labels in whatever order their reads finish there, and in collector order
+//! here, which differs only for a session id two agents share. Where a collector's code throws outside its own `try` (a rejected promise), it adds
 //! nothing, as `Promise.allSettled` drops it.
 
 use serde_json::{Map, Value};
@@ -43,6 +46,23 @@ pub(super) fn collect(
         Some(dir) => absolute(dir.to_owned())?,
         None => join(&[home, ".local", "share"]),
     };
+    // The synchronous collectors first, as the original's labels see them; their entries still
+    // join in collector order.
+    let mut stores = vec![
+        super::stores::copilot(
+            &join(&[home, ".copilot", "session-store.db"]),
+            cutoff,
+            labels,
+        )?,
+        super::stores::devin(
+            &join(&[&data_home, "devin", "cli", "sessions.db"]),
+            cutoff,
+            labels,
+        )?,
+    ];
+    for hermes_home in hermes_homes(home, env.hermes_home.as_deref())? {
+        stores.push(super::stores::hermes(&hermes_home, cutoff, labels)?);
+    }
     let mut parts = vec![agy(home, cutoff, labels)?];
     for grok_home in grok_homes(home, env.grok_home.as_deref())? {
         parts.push(grok(&grok_home, cutoff, now, labels)?);
@@ -60,19 +80,7 @@ pub(super) fn collect(
         now,
         labels,
     )?);
-    parts.push(super::stores::copilot(
-        &join(&[home, ".copilot", "session-store.db"]),
-        cutoff,
-        labels,
-    )?);
-    parts.push(super::stores::devin(
-        &join(&[&data_home, "devin", "cli", "sessions.db"]),
-        cutoff,
-        labels,
-    )?);
-    for hermes_home in hermes_homes(home, env.hermes_home.as_deref())? {
-        parts.push(super::stores::hermes(&hermes_home, cutoff, labels)?);
-    }
+    parts.extend(stores);
     let mut all = Contribution::default();
     for part in parts {
         all.entries.extend(part.entries);

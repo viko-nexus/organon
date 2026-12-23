@@ -76,7 +76,7 @@ impl LocalTime {
 
     /// The cutoff: local midnight `days - 1` days before `now`, as `setHours(0, 0, 0, 0)` and then
     /// `setDate(getDate() - (days - 1))` make it.
-    fn cutoff(&self, now_ms: f64, days: u32) -> Result<f64, Unreproduced> {
+    pub(super) fn cutoff(&self, now_ms: f64, days: u32) -> Result<f64, Unreproduced> {
         let start = self.utc((self.local(now_ms)? / DAY_MS).floor() * DAY_MS)?;
         self.add_days(start, -(f64::from(days) - 1.0))
     }

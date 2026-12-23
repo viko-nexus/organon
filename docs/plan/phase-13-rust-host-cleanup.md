@@ -199,8 +199,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         ([results](../app-rs/host-port-plan.md#6-3d-3-results)).
       - [x] 6-3d-4: Cursor over its API (test-only base URL, D-112), 2026-12-23
         ([results](../app-rs/host-port-plan.md#6-3d-4-results)).
-      - [ ] 6-3d-5: leaderboard days, factory days, agent PRs, and the `usage.history` and
-        `usage.leaderboardPayload` lookup arms (host.db read-only).
+      - [x] 6-3d-5: leaderboard days, factory days, agent PRs, and the `usage.history` and
+        `usage.leaderboardPayload` lookup arms (host.db read-only), 2026-12-23, off until 6-3e
+        ([results](../app-rs/host-port-plan.md#6-3d-5-results)).
     - [ ] 6-3e: the switch (all at once: one host polls Anthropic, which answers fast pollers with
       429), `provisionSelectedAccounts` at boot, `defaultAccountAtLimit`, E2E and install. From
       the 6-3b review: a call handed to Node must not leave two caches and two read gates polling
