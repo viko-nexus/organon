@@ -158,6 +158,7 @@ async fn serve() -> Result<()> {
     door.start_pull_requests();
     door.start_project_purge();
     door.start_workspace_reconcile();
+    door.start_account_provisioning();
     if let Some(config) = door.terminal_config() {
         door.start_terminals(config);
     }

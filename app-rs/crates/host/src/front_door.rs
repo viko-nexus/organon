@@ -193,6 +193,13 @@ impl FrontDoor {
         ))
     }
 
+    /// Provisions the selected agent accounts once, when this host answers the usage writes.
+    pub fn start_account_provisioning(self: &Arc<Self>) {
+        tokio::spawn(crate::procedures::provision_selected_accounts(
+            self.ctx.clone(),
+        ));
+    }
+
     /// The terminal layer, waiting for it while it starts.
     async fn terminal_layer(&self) -> Option<Arc<crate::terminal_layer::TerminalLayer>> {
         if let Some(layer) = self.terminals.get() {

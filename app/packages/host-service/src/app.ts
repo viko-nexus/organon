@@ -426,6 +426,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	const rustWorkspaceCleanup =
 		Boolean(config.frontDoor) &&
 		process.env.ORGANON_NEXT_WORKSPACE_CLEANUP === "1";
+	// With the switch on, the Rust host provisions the selected accounts at
+	// start (phase 13 step 6-3e-b).
+	const rustUsage =
+		Boolean(config.frontDoor) && process.env.ORGANON_NEXT_USAGE === "1";
 	const projectPurgeTimer = rustWorkspaceCleanup
 		? undefined
 		: setInterval(() => void runProjectPurge(), PROJECT_PURGE_INTERVAL_MS);
@@ -476,9 +480,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		// Re-share the default account's Claude/Codex config into the selected
 		// provider profiles. Last: it touches no host state the sweeps above
 		// repair, and a slow filesystem must not delay them.
-		await provisionSelectedAccounts(db).catch((err) => {
-			console.warn("[host-service] account provisioning failed:", err);
-		});
+		if (!rustUsage)
+			await provisionSelectedAccounts(db).catch((err) => {
+				console.warn("[host-service] account provisioning failed:", err);
+			});
 	})();
 
 	const wsAuth: MiddlewareHandler = async (c, next) => {

@@ -56,6 +56,7 @@ mod workspace_restore;
 mod workspace_update;
 
 pub(crate) use pull_request_rows::iso_millis;
+pub(crate) use usage::provision_selected_accounts;
 pub(crate) use usage::quota_accounts;
 pub(crate) use workspace_cleanup::project_deletion::sweep as purge_deleted_projects;
 pub(crate) use workspace_cleanup::reconcile::run as reconcile_archived_workspaces;
