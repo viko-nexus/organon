@@ -20,6 +20,7 @@ use crate::{js, node_path};
 
 mod history;
 mod quota;
+mod session_share;
 
 /// What the usage procedures keep for one host run, shared by every clone of its [`Ctx`].
 #[derive(Default)]
