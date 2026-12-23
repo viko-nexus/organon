@@ -229,7 +229,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         ([results](../app-rs/host-port-plan.md#6-3e-a-results)).
       - [x] 6-3e-b: `provisionSelectedAccounts` at boot in Rust; Node skips its own under the flag,
         2026-12-24 ([results](../app-rs/host-port-plan.md#6-3e-b-results)).
-      - [ ] 6-3e-c: the switch (desktop flag), dev-app E2E, build and install.
+      - [ ] 6-3e-c: the switch (desktop flag), dev-app E2E, build and install. Switch and
+        dev-app E2E done 2026-12-24 ([results](../app-rs/host-port-plan.md#6-3e-c-results));
+        build and install open.
   - [x] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
     after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
     terminal daemon's state (97), git status (51), hooks (50) and pull requests (43). With #387
