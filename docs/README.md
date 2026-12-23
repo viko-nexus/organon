@@ -21,6 +21,7 @@
 | [plan/phase-21-team-chat.md](plan/phase-21-team-chat.md) | Team chat and orchestration, planned after the Rust agent runtime. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
+| [media/demo-video/README.md](media/demo-video/README.md) | The 48-second demo video, its GIF preview and the HyperFrames source to render it again. |
 | [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |
 | [app-rs/README.md](app-rs/README.md) | The in-place Rust host: port plan, Milestone A, and historical architecture research. |
 | [research/right-panel-spike.md](research/right-panel-spike.md) | Whether Servers, Mail and Messages can get a right-side Session panel; deferred, with what it would take. |

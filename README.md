@@ -9,6 +9,13 @@ The name comes from Aristotle's *Organon*, "the instrument": the collected works
 ([SEP: Aristotle's Logic](https://plato.stanford.edu/entries/aristotle-logic/)). See
 [docs/product/naming.md](docs/product/naming.md).
 
+## Demo
+
+![Organon demo: five agents, each in its own git worktree](docs/media/organon-demo.gif)
+
+48-second video: [docs/media/organon-demo.mp4](docs/media/organon-demo.mp4). Its source, made
+with [HyperFrames](https://hyperframes.heygen.com), is in [docs/media/demo-video/](docs/media/demo-video/).
+
 ## What it does
 
 - **Workspaces and agents:** projects, git worktrees, terminals and chat sessions with Claude Code,

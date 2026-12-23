@@ -1,0 +1,201 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #16181d;
+      font-family: "Inter";
+    }
+    #ord-paper {
+      position: absolute;
+      inset: 0;
+      background: #f3efe6;
+      transform-origin: 50% 100%;
+    }
+    .ord-win {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 330px;
+      height: 500px;
+      background: #1f2229;
+      border: 2px solid #3a3f4b;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+    }
+    .ord-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 22px;
+      border-bottom: 2px solid #3a3f4b;
+      font-family: "JetBrains Mono";
+      font-size: 28px;
+      font-weight: 700;
+      color: #f3efe6;
+    }
+    .ord-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #b42318;
+    }
+    .ord-branch {
+      position: relative;
+      height: 44px;
+      margin: 22px 22px 8px;
+      font-family: "JetBrains Mono";
+      font-size: 28px;
+    }
+    .ord-branch span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      white-space: nowrap;
+    }
+    .ord-main {
+      color: #ff6b5e;
+    }
+    .ord-own {
+      color: #8fd19e;
+    }
+    .ord-tree {
+      margin: 0 22px 18px;
+      font-family: "JetBrains Mono";
+      font-size: 28px;
+      color: #9aa0ab;
+    }
+    .ord-line {
+      height: 12px;
+      margin: 18px 22px 0;
+      border-radius: 6px;
+      background: #3a3f4b;
+    }
+    .ord-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: "EB Garamond";
+      color: #f3efe6;
+    }
+    #ord-cap1 {
+      bottom: 120px;
+      font-size: 76px;
+      font-weight: 600;
+    }
+    #ord-head {
+      top: 92px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      color: #16181d;
+      font-size: 74px;
+      font-weight: 600;
+    }
+    #ord-head b {
+      color: #b42318;
+      font-weight: 700;
+    }
+    #ord-mark {
+      width: 104px;
+      height: 104px;
+    }
+    #ord-sub {
+      bottom: 96px;
+      color: #16181d;
+      font-family: "Inter";
+      font-size: 40px;
+      font-weight: 400;
+    }
+  </style>
+  <div id="root" data-composition-id="order" data-width="1920" data-height="1080">
+    <div id="ord-paper"></div>
+
+    <div id="ord-w0" class="ord-win clip" data-start="0" data-duration="13" data-layout-allow-overlap>
+      <div class="ord-head"><i class="ord-dot"></i>Claude Code</div>
+      <div class="ord-branch"><span class="ord-main">⎇ main</span><span class="ord-own">⎇ feat/login</span></div>
+      <div class="ord-tree">worktree/login</div>
+      <div class="ord-line" style="width: 80%"></div><div class="ord-line" style="width: 62%"></div><div class="ord-line" style="width: 72%"></div><div class="ord-line" style="width: 48%"></div>
+    </div>
+    <div id="ord-w1" class="ord-win clip" data-start="0" data-duration="13" data-layout-allow-overlap>
+      <div class="ord-head"><i class="ord-dot"></i>Codex</div>
+      <div class="ord-branch"><span class="ord-main">⎇ main</span><span class="ord-own">⎇ fix/upload</span></div>
+      <div class="ord-tree">worktree/upload</div>
+      <div class="ord-line" style="width: 66%"></div><div class="ord-line" style="width: 84%"></div><div class="ord-line" style="width: 52%"></div><div class="ord-line" style="width: 70%"></div>
+    </div>
+    <div id="ord-w2" class="ord-win clip" data-start="0" data-duration="13" data-layout-allow-overlap>
+      <div class="ord-head"><i class="ord-dot"></i>Antigravity</div>
+      <div class="ord-branch"><span class="ord-main">⎇ main</span><span class="ord-own">⎇ feat/report</span></div>
+      <div class="ord-tree">worktree/report</div>
+      <div class="ord-line" style="width: 74%"></div><div class="ord-line" style="width: 58%"></div><div class="ord-line" style="width: 82%"></div><div class="ord-line" style="width: 44%"></div>
+    </div>
+    <div id="ord-w3" class="ord-win clip" data-start="0" data-duration="13" data-layout-allow-overlap>
+      <div class="ord-head"><i class="ord-dot"></i>OpenCode</div>
+      <div class="ord-branch"><span class="ord-main">⎇ main</span><span class="ord-own">⎇ docs/api</span></div>
+      <div class="ord-tree">worktree/api</div>
+      <div class="ord-line" style="width: 60%"></div><div class="ord-line" style="width: 78%"></div><div class="ord-line" style="width: 66%"></div><div class="ord-line" style="width: 54%"></div>
+    </div>
+    <div id="ord-w4" class="ord-win clip" data-start="0" data-duration="13" data-layout-allow-overlap>
+      <div class="ord-head"><i class="ord-dot"></i>9Router</div>
+      <div class="ord-branch"><span class="ord-main">⎇ main</span><span class="ord-own">⎇ test/e2e</span></div>
+      <div class="ord-tree">worktree/e2e</div>
+      <div class="ord-line" style="width: 82%"></div><div class="ord-line" style="width: 50%"></div><div class="ord-line" style="width: 68%"></div><div class="ord-line" style="width: 76%"></div>
+    </div>
+
+    <div id="ord-cap1" class="ord-cap clip" data-start="0" data-duration="5.5">5 coding agent. 1 laptop. 1 folder yang sama.</div>
+    <div id="ord-head" class="ord-cap clip" data-start="6.4" data-duration="6.6">
+      <svg id="ord-mark" viewBox="0 0 200 200">
+        <g transform="translate(0 6)" fill="none" stroke="#16181D" stroke-linecap="round" stroke-linejoin="round">
+          <path class="ord-draw" pathLength="1" d="M36 36 C58 50 56 64 50 84 C44 106 52 128 72 144 C88 159 112 159 128 144 C148 128 156 106 150 84 C144 64 142 50 164 36" stroke-width="14" />
+          <path class="ord-draw" pathLength="1" d="M44 62 L156 62" stroke-width="12" />
+          <path class="ord-draw" pathLength="1" d="M84 62 L84 150 M100 62 L100 152 M116 62 L116 150" stroke-width="6" />
+        </g>
+        <g transform="translate(0 6)" fill="#16181D"><circle class="ord-knob" cx="34" cy="34" r="9" /><circle class="ord-knob" cx="166" cy="34" r="9" /></g>
+      </svg>
+      <span><b>Organon:</b> tiap agent di git worktree sendiri.</span>
+    </div>
+    <div id="ord-sub" class="ord-cap clip" data-start="7.6" data-duration="5.4">Berdampingan di satu jendela. Tidak saling tabrak.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const chaos = [
+      { x: 520, y: 200, r: -9 },
+      { x: 700, y: 260, r: 6 },
+      { x: 860, y: 170, r: -4 },
+      { x: 620, y: 330, r: 11 },
+      { x: 980, y: 300, r: -12 },
+    ];
+    const cols = [0, 1, 2, 3, 4].map((i) => ({ x: 75 + i * 360, y: 300 }));
+    tl.fromTo("#ord-paper", { scaleY: 0 }, { scaleY: 0, duration: 0.01 }, 0);
+    tl.fromTo(".ord-own", { opacity: 0, y: 20 }, { opacity: 0, y: 20, duration: 0.01 }, 0);
+    chaos.forEach((c, i) => {
+      tl.fromTo(
+        `#ord-w${i}`,
+        i === 0 ? { x: c.x, y: c.y, rotation: c.r, opacity: 1 } : { x: c.x + (i % 2 ? 900 : -900), y: c.y + 500, rotation: c.r * 3, opacity: 0 },
+        { x: c.x, y: c.y, rotation: c.r, opacity: 1, duration: i === 0 ? 0.01 : 0.55, ease: "power3.out" },
+        i === 0 ? 0 : 0.15 + i * 0.32,
+      );
+      // collisions: each card shoves on a fixed beat, finite repeat
+      tl.to(`#ord-w${i}`, { x: `+=${i % 2 ? 18 : -18}`, rotation: c.r * -0.6, duration: 0.09, yoyo: true, repeat: 5, ease: "sine.inOut" }, 2.6 + i * 0.12);
+    });
+    tl.fromTo("#ord-cap1", { scale: 0.96 }, { scale: 1, duration: 1.2, ease: "power2.out" }, 0);
+    tl.to("#ord-cap1", { opacity: 0, y: -20, duration: 0.35, ease: "power2.in" }, 5.05);
+    tl.to("#ord-paper", { scaleY: 1, duration: 0.7, ease: "power4.inOut" }, 5.5);
+    cols.forEach((c, i) => {
+      tl.to(`#ord-w${i}`, { x: c.x, y: c.y, rotation: 0, duration: 0.8, ease: "expo.inOut" }, 5.8 + i * 0.06);
+    });
+    tl.to(".ord-main", { opacity: 0, y: -20, duration: 0.3, stagger: 0.08 }, 6.7);
+    tl.to(".ord-own", { opacity: 1, y: 0, duration: 0.35, stagger: 0.08, ease: "back.out(2)" }, 6.85);
+    tl.fromTo("#ord-head span", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 6.5);
+    tl.fromTo(".ord-draw", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, stagger: 0.18, ease: "power2.inOut" }, 6.5);
+    tl.fromTo(".ord-knob", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.3, stagger: 0.1, ease: "back.out(3)" }, 7.3);
+    tl.fromTo("#ord-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 7.7);
+    tl.to(".ord-win", { y: "-=10", duration: 0.4, stagger: 0.1, yoyo: true, repeat: 1, ease: "sine.inOut" }, 9.6);
+    tl.to(["#ord-head", "#ord-sub", ".ord-win"], { opacity: 0, duration: 0.4, ease: "power2.in" }, 12.5);
+    window.__timelines["order"] = tl;
+  </script>
+</template>
