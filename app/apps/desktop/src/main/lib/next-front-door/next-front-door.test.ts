@@ -81,6 +81,7 @@ describe("nextTerminalsEnv", () => {
 			ORGANON_NEXT_WORKSPACE_CLEANUP: "1",
 			ORGANON_NEXT_EVENTS: "1",
 			ORGANON_NEXT_WORKSPACE_CREATE: "1",
+			ORGANON_NEXT_FILE_EVENTS: "1",
 			ORGANON_PTY_DAEMON_SCRIPT_PATH: "/app.asar/dist/main/pty-daemon.js",
 		});
 	});
