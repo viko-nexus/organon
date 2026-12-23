@@ -184,7 +184,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
     - [x] 6-3c: the usage writes Rust can do alone, 2026-12-22
       ([results](../app-rs/host-port-plan.md#6-3c-results)): `setDefaultAccount` back to the
       system login, and the `prepareAccount` refusal.
-    - [ ] 6-3c-2: the rest of the writes, after 6-3b, since Node decides them from its quota
+    - [x] 6-3c-2: the rest of the writes, after 6-3b, since Node decides them from its quota
       cache: `setDefaultAccount` and `prepareAccount` of a profile (session share and
       provisioning: ledger, managed hooks, bundled plugin), `removeAccount` (Keychain deletes,
       folder removal), on scratch homes only.
@@ -196,7 +196,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       - [x] 6-3c-2c-1: agent-setup's profile provisioning (ledger, shared files, JSON key merge,
         managed hooks), not wired yet, 2026-12-24
         ([results](../app-rs/host-port-plan.md#6-3c-2c-1-results)).
-      - [ ] 6-3c-2c-2: `setDefaultAccount` and `prepareAccount` of a profile.
+      - [x] 6-3c-2c-2: `setDefaultAccount` and `prepareAccount` of a profile, 2026-12-24
+        ([results](../app-rs/host-port-plan.md#6-3c-2c-2-results)).
     - [x] 6-3d: `history` and `leaderboardPayload` (transcript readers, bounded memory). Split
       2026-12-22; no procedure answers until 6-3d-5, since both calls read every agent's store:
       - [x] 6-3d-1: the Claude and Codex transcript readers, 2026-12-23
