@@ -377,7 +377,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [x] 6-4e-4d: the `create`/`createLocal` saga. Creates with a `taskId` go to the
           original (its cloud calls are not checked against hard rule 1). Ported, off,
           2026-12-23 ([results](../app-rs/host-port-plan.md#6-4e-4d-results)).
-        - [ ] 6-4e-4e: `createEnqueued`/`createLocalEnqueued` and the PR path.
+        - [x] 6-4e-4e: `createEnqueued`/`createLocalEnqueued` and the PR path. Ported, off,
+          2026-12-23 ([results](../app-rs/host-port-plan.md#6-4e-4e-results)).
         - [ ] 6-4e-4f: switch, dev-app E2E, build and install.
         - Later, before host-service retires: `createSession`, `restore`, `adopt`, `aiRename`.
       - [x] 6-4e-5: the event bus, done 2026-12-23. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one

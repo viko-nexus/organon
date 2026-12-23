@@ -525,10 +525,14 @@ async fn run_checkoutish(
     args: &[&str],
     path: &str,
     branch: &str,
+    tolerate_hook: bool,
 ) -> Result<(), String> {
     let Err(error) = run(env, repo, args).await else {
         return Ok(());
     };
+    if !tolerate_hook {
+        return Err(error);
+    }
     let landed = branch_at_path(env, repo, path).await.as_deref() == Some(branch)
         && run(env, repo, &["-C", path, "rev-parse", "--verify", "HEAD"])
             .await
@@ -553,6 +557,36 @@ pub(in crate::procedures) async fn add_branch_worktree(
     plan: &Plan,
     path: &str,
     sparse_paths: &[String],
+) -> Result<CreatedWorktree, AddFailure> {
+    add_worktree(env, repo, plan, path, sparse_paths, true).await
+}
+
+/// The PR path's `addWorktreeWithSparseCheckout` with `[path, branch]`: an existing local
+/// branch, and no tolerance for a failed post-checkout hook.
+pub(in crate::procedures) async fn add_existing_branch_worktree(
+    env: &Env,
+    repo: &str,
+    branch: &str,
+    path: &str,
+    sparse_paths: &[String],
+) -> Result<CreatedWorktree, AddFailure> {
+    let plan = Plan {
+        branch: branch.to_owned(),
+        start_point: Ref::Local {
+            short_name: branch.to_owned(),
+        },
+        used_existing_branch: true,
+    };
+    add_worktree(env, repo, &plan, path, sparse_paths, false).await
+}
+
+async fn add_worktree(
+    env: &Env,
+    repo: &str,
+    plan: &Plan,
+    path: &str,
+    sparse_paths: &[String],
+    tolerate_hook: bool,
 ) -> Result<CreatedWorktree, AddFailure> {
     // Ours only: whatever is at the path already stays the original's call.
     if !node_path::is_absolute(path) || std::fs::symlink_metadata(path).is_ok() {
@@ -584,7 +618,7 @@ pub(in crate::procedures) async fn add_branch_worktree(
     let created = || CreatedWorktree::new(path);
     if sparse_paths.is_empty() {
         let add: Vec<&str> = ["worktree", "add"].into_iter().chain(args).collect();
-        return match run_checkoutish(env, repo, &add, path, branch).await {
+        return match run_checkoutish(env, repo, &add, path, branch, tolerate_hook).await {
             Ok(()) => Ok(created()),
             Err(e) => Err(AddFailure::Git(e)),
         };
@@ -605,7 +639,7 @@ pub(in crate::procedures) async fn add_branch_worktree(
         let _ = run(env, repo, &["-C", path, "sparse-checkout", "disable"]).await;
     }
     let checkout = ["-C", path, "checkout"];
-    if let Err(e) = run_checkoutish(env, repo, &checkout, path, branch).await {
+    if let Err(e) = run_checkoutish(env, repo, &checkout, path, branch, tolerate_hook).await {
         if let Err(remove) = created().roll_back(env, repo).await {
             warn(
                 "failed to remove the worktree after a failed checkout",

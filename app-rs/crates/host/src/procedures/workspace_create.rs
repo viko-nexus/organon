@@ -1,7 +1,7 @@
 //! The write-free parts of `workspaces.create` (trpc/router/workspaces/workspaces.ts) and of
 //! workspace-creation's helpers: branch names, the project's branch prefix, where the worktree
 //! goes. The setup command is `config::initial_command`; the git and disk steps are in
-//! `worktree`; `saga` runs the create itself (6-4e-4d).
+//! `worktree`; `saga` runs the create itself (6-4e-4d), `pr` its PR steps (6-4e-4e).
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -414,7 +414,6 @@ pub(super) fn prompt_branch_slug(prompt: &str) -> Option<String> {
 
 /// `derivePrLocalBranchName` (pr-branch-name.ts): the head ref for a same-repo PR, else
 /// `<fork owner>/<head ref>`, else `pr/<number>`. `Err` is the original's thrown message.
-#[allow(dead_code)] // The PR path (6-4e-4e) is its first caller.
 pub(super) fn derive_pr_local_branch_name(
     number: Option<u64>,
     head_ref_name: &str,
@@ -529,6 +528,7 @@ pub(super) fn safe_resolve_worktree_path(
     Some(Ok(path))
 }
 
+mod pr;
 pub(super) mod saga;
 pub(super) mod worktree;
 
