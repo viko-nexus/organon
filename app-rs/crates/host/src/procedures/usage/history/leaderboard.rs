@@ -355,7 +355,7 @@ mod tests {
                 home: home.to_str().unwrap(),
                 claude_config_dir: None,
                 env: &env,
-                cursor_events: None,
+                cursor_events: &|| Ok(None),
             };
             let cutoff = utc_midnight_cutoff(days, now);
             let collected =

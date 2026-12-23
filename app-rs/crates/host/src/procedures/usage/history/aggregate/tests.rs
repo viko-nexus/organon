@@ -62,7 +62,7 @@ fn run_case(case: &Value) {
         home,
         claude_config_dir: None,
         env: &env,
-        cursor_events: None,
+        cursor_events: &|| Ok(None),
     };
     let got = usage_history(
         &sources,

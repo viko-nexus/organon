@@ -754,8 +754,9 @@ pub(super) async fn usage_history(ctx: Ctx, call: Call) -> Answer {
         return Answer::Original;
     };
     match history::history(&ctx, host, days).await {
-        Some(value) => Answer::Value(Output::json(value)),
-        None => Answer::Original,
+        Ok(Some(value)) => Answer::Value(Output::json(value)),
+        Ok(None) => Answer::Original,
+        Err(timed_out) => super::terminals::internal(timed_out.0, &call.path),
     }
 }
 
@@ -765,8 +766,9 @@ pub(super) async fn leaderboard_payload(ctx: Ctx, call: Call) -> Answer {
         return Answer::Original;
     };
     match history::leaderboard_payload(&ctx, host, days).await {
-        Some(value) => Answer::Value(Output::json(value)),
-        None => Answer::Original,
+        Ok(Some(value)) => Answer::Value(Output::json(value)),
+        Ok(None) => Answer::Original,
+        Err(timed_out) => super::terminals::internal(timed_out.0, &call.path),
     }
 }
 
