@@ -83,7 +83,11 @@ export const RUST_DESTROY_CLAIM_MS = 10 * 60_000;
 
 const rustDestroys = new Map<
 	string,
-	{ claim: string; lapse: ReturnType<typeof setTimeout> }
+	{
+		claim: string;
+		kind: "delete" | "restore";
+		lapse: ReturnType<typeof setTimeout>;
+	}
 >();
 
 /**
@@ -93,26 +97,29 @@ const rustDestroys = new Map<
  * the claim id, so it can send the claim again when an answer was lost: the
  * same id for the same workspace is claimed again and its lapse starts over.
  * The guard lives in this process's memory; a restart of it drops the claim.
+ * With `kind: "restore"` it claims a restore the Rust host runs (6-4e-6a)
+ * instead, held like this process's own restore.
  */
 export function claimWorkspaceDestroy(
 	workspaceId: string,
 	claim: string,
 	holdMs = RUST_DESTROY_CLAIM_MS,
+	kind: "delete" | "restore" = "delete",
 ): { claimed: true } | { claimed: false; busy: "delete" | "restore" } {
 	const held = rustDestroys.get(workspaceId);
-	if (held?.claim === claim) {
+	if (held?.claim === claim && held.kind === kind) {
 		clearTimeout(held.lapse);
 	} else {
 		const busy = workspaceBusyWith(workspaceId);
 		if (busy) return { claimed: false, busy };
-		destroysInFlight.add(workspaceId);
+		(kind === "delete" ? destroysInFlight : restoresInFlight).add(workspaceId);
 	}
 	const lapse = setTimeout(
 		() => releaseWorkspaceDestroy(workspaceId, claim),
 		holdMs,
 	);
 	lapse.unref?.();
-	rustDestroys.set(workspaceId, { claim, lapse });
+	rustDestroys.set(workspaceId, { claim, kind, lapse });
 	return { claimed: true };
 }
 
@@ -133,7 +140,9 @@ export function releaseWorkspaceDestroy(
 	if (held?.claim !== claim) return false;
 	clearTimeout(held.lapse);
 	rustDestroys.delete(workspaceId);
-	destroysInFlight.delete(workspaceId);
+	(held.kind === "delete" ? destroysInFlight : restoresInFlight).delete(
+		workspaceId,
+	);
 	return true;
 }
 

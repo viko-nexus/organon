@@ -721,7 +721,12 @@ export function registerFrontDoorBridge({
 	// What a workspace delete the Rust host runs needs from this process
 	// (6-4e-3b), answered the way a tRPC call is.
 	const workspaceDeleteSchema = z.discriminatedUnion("action", [
-		z.object({ action: z.literal("claim"), workspaceId: id, claim: id }),
+		z.object({
+			action: z.literal("claim"),
+			workspaceId: id,
+			claim: id,
+			kind: z.enum(["delete", "restore"]).default("delete"),
+		}),
 		z.object({ action: z.literal("check"), workspaceId: id, claim: id }),
 		z.object({ action: z.literal("release"), workspaceId: id, claim: id }),
 		z.object({ action: z.literal("closeChats"), workspaceId: id }),
@@ -742,7 +747,12 @@ export function registerFrontDoorBridge({
 				case "claim":
 					return c.json({
 						result: {
-							data: claimWorkspaceDestroy(input.workspaceId, input.claim),
+							data: claimWorkspaceDestroy(
+								input.workspaceId,
+								input.claim,
+								undefined,
+								input.kind,
+							),
 						},
 					});
 				case "check":
