@@ -81,6 +81,8 @@ pub(super) static FAKE_GH: LazyLock<crate::git_env::Env> = LazyLock::new(|| {
 
 fn git_out(dir: &Path, args: &[&str]) -> String {
     let out = std::process::Command::new("git")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
         .args(args)
         .current_dir(dir)
         .output()
@@ -90,6 +92,8 @@ fn git_out(dir: &Path, args: &[&str]) -> String {
 
 fn git(dir: &Path, args: &[&str]) {
     let out = std::process::Command::new("git")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
         .args([
             "-c",
             "user.name=t",
@@ -199,6 +203,8 @@ impl Host {
 
     fn worktrees(&self) -> String {
         let out = std::process::Command::new("git")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
             .args(["worktree", "list", "--porcelain"])
             .current_dir(&self.repo)
             .output()
@@ -208,6 +214,8 @@ impl Host {
 
     fn branches(&self) -> String {
         let out = std::process::Command::new("git")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
             .args(["branch", "--format=%(refname:short)"])
             .current_dir(&self.repo)
             .output()
