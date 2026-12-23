@@ -718,14 +718,15 @@ async fn usage_quota_is_answered_from_the_one_cache_when_switched_on() {
     .into();
     let mut ctx = Ctx::from_env(|key| vars.get(key).cloned());
     ctx.usage = scene.sources.env.clone();
-    let ask = |input: Option<Value>| {
+    let ask_raw = |input: Option<Value>| {
         let (ctx, procedure) = (ctx.clone(), lookup("usage.quota", &ctx).expect("Rust's"));
         let call = Call {
             path: "usage.quota".into(),
-            input: input.map(|json| json!({ "json": json })),
+            input,
         };
         async move { settle(&procedure, ctx, call, Caller::default()).await }
     };
+    let ask = |input: Option<Value>| ask_raw(input.map(|json| json!({ "json": json })));
 
     // No default chosen: the system logins of Claude and Codex are the defaults.
     let mut expected = scene.expected();
@@ -764,6 +765,16 @@ async fn usage_quota_is_answered_from_the_one_cache_when_switched_on() {
     ));
     assert_eq!(scene.fake.count("GET /api/oauth/usage claude-live"), 4);
 
+    // `client.usage.quota.query()` as superjson 2.2.6 writes it, and an undefined key.
+    for input in [
+        json!({ "json": null, "meta": { "values": ["undefined"], "v": 1 } }),
+        json!({ "json": { "forceRefresh": null }, "meta": { "values": { "forceRefresh": ["undefined"] }, "v": 1 } }),
+    ] {
+        assert!(
+            matches!(ask_raw(Some(input.clone())).await, Answer::Value(_)),
+            "{input}"
+        );
+    }
     // Input zod refuses goes to the original, as does the switch left off.
     for input in [json!({ "forceRefresh": "yes" }), Value::Null, json!([])] {
         assert!(

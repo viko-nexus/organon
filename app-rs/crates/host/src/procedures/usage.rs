@@ -118,14 +118,14 @@ pub(crate) async fn quota_accounts(ctx: &Ctx) -> Result<Vec<Value>, quota::Unsup
 /// old, or read again with `forceRefresh`. Input zod refuses, and any case the port does not
 /// model, goes to the original, which then keeps the reads until its readings lapse.
 pub(super) async fn usage_quota(ctx: Ctx, call: Call) -> Answer {
-    let force_refresh = if call.input.is_none() {
-        false
-    } else {
-        match input::object(&call).map(|input| input.get("forceRefresh").cloned()) {
-            Some(None) => false,
-            Some(Some(Value::Bool(force))) => force,
-            _ => return Answer::Original,
-        }
+    let force_refresh = match input::plain(&call) {
+        Ok(None) => false,
+        Ok(Some(Value::Object(input))) => match input.get("forceRefresh") {
+            None => false,
+            Some(Value::Bool(force)) => *force,
+            Some(_) => return Answer::Original,
+        },
+        _ => return Answer::Original,
     };
     match quota_output(&ctx, force_refresh).await {
         Ok(output) => Answer::Value(output),
