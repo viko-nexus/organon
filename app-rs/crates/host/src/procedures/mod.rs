@@ -14,7 +14,7 @@ mod config;
 mod contributors;
 mod external_worktrees;
 mod filesystem;
-pub(crate) use filesystem::is_search_ignored_dir;
+pub(crate) use filesystem::{is_search_ignored_dir, workspace_root};
 mod fs_write;
 mod git;
 mod git_branch;
@@ -114,6 +114,8 @@ pub struct Ctx {
     pub next_workspace_create: bool,
     /// `ORGANON_NEXT_EVENTS=1`: `/events` broadcasts come from this host's queue (6-4e-5a).
     pub next_events: bool,
+    /// `ORGANON_NEXT_FILE_EVENTS=1`: this host answers the `fs:` watches on `/events` (6-4f).
+    pub next_file_events: bool,
     /// `ORGANON_NEXT_USAGE=1`: this host answers `usage.logins` and `usage.sessionAccount` (6-3a).
     pub next_usage: bool,
     /// What the `usage` reads take from the environment.
@@ -157,6 +159,7 @@ impl Ctx {
             next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
             next_workspace_create: get("ORGANON_NEXT_WORKSPACE_CREATE").as_deref() == Some("1"),
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
+            next_file_events: get("ORGANON_NEXT_FILE_EVENTS").as_deref() == Some("1"),
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             usage: usage::Env::from_env(&get),
         }

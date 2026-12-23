@@ -3810,3 +3810,24 @@ worktree. The watcher now removes it on drop, as Node does in `verifyStreamLiven
 that name is truncated and removed, as Node does too. Tests: `--lib file_` 26 passed at the 6-4f
 stack head, clippy clean.
 
+### 6-4f-b results
+
+The `fs:` frames of `/events` in Rust behind `ORGANON_NEXT_FILE_EVENTS=1`, 2026-12-23, not switched
+on. The front door takes `fs:watch`, `fs:unwatch`, `fs:watch-file` and `fs:unwatch-file` from each
+client, so the original no longer gets them; every other message still goes there. Per client, as
+`event-bus.ts` does: one folder watch per workspace, `fs:events` frames, the original's error frames
+and texts, at most 256 file watches, the inside-the-workspace check, and a file watch only where the
+folder watch is blind (`Watches::is_path_pruned`). `watchSingleFile` is ported: a watch of the
+file's folder settled 75 ms after each event, and a 2-second poll while the path is missing or is a
+folder. With the flag off the frames are the same bytes as before (test
+`flag_off_leaves_fs_watches_to_the_original`).
+
+From the review, fixed before merge: with the flag on nothing in host-service watches the root, so
+`patchSearchIndexesForRoot` never ran and Node's idle-based cache could keep a searched index stale
+for good, while Rust's `filesystem.searchFiles` still hands some queries back to Node. Node's
+search now walks the tree each time while the flag is on (`search.test.ts`). Rename events keep
+Node's public key order (`internalToFsWatchEvent`). Open: one FSEvents watcher and thread per file
+watch (up to 256 per client; real counts are small because a file watch is made only where the
+folder watch is blind). Tests: `--lib file_` 26 and `--test file_events` 3 passed, clippy clean;
+CI does not run these tests.
+

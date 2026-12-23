@@ -425,7 +425,11 @@ export async function getSearchIndex(
 	const cacheKey = getSearchCacheKey(options);
 
 	for (let attempt = 0; ; attempt++) {
-		const cached = searchIndexCache.get(cacheKey);
+		// The Rust host then owns the fs: watches, so no watcher patches this index.
+		const cached =
+			process.env.ORGANON_NEXT_FILE_EVENTS === "1"
+				? undefined
+				: searchIndexCache.get(cacheKey);
 		if (cached) {
 			// TTL is the freshness contract — bypassing it on hits would let a hot
 			// key serve indefinitely-stale data. Memory is already bounded by LRU.
