@@ -57,6 +57,7 @@ import {
 	type BranchSourcePlan,
 } from "../workspace-creation/shared/add-branch-worktree";
 import { adoptExistingWorktree } from "../workspace-creation/shared/adopt-existing-worktree";
+import { assertBranchNotOption } from "../workspace-creation/shared/branch-name";
 import {
 	getWorktreeBranchAtPath,
 	listWorktreeBranches,
@@ -385,6 +386,7 @@ async function planBranchSource(
 	baseBranch: string | undefined,
 	fetchRemoteRef?: BaseRefFetcher,
 ): Promise<BranchSourcePlan> {
+	assertBranchNotOption(branch);
 	const resolved = await resolveRef(git, branch);
 
 	if (

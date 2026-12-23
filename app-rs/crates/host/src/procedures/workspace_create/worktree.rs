@@ -268,8 +268,8 @@ pub(in crate::procedures) struct Plan {
 
 #[derive(Debug, PartialEq)]
 pub(in crate::procedures) enum PlanError {
-    /// The original's BAD_REQUEST message.
-    Tag(String),
+    /// The original's BAD_REQUEST message: a tag, or a name git would read as an option.
+    BadRequest(String),
     /// `for-each-ref` failed; the original throws it as it is.
     Git(String),
 }
@@ -282,6 +282,12 @@ pub(in crate::procedures) async fn plan_branch_source(
     branch: &str,
     base_branch: Option<&str>,
 ) -> Result<Plan, PlanError> {
+    // git reads a name starting with "-" as an option (`-b -D` deletes a branch).
+    if branch.starts_with('-') {
+        return Err(PlanError::BadRequest(format!(
+            "\"{branch}\" is not a valid branch name"
+        )));
+    }
     let found = resolve_ref(env, repo, branch)
         .await
         .map_err(PlanError::Git)?;
@@ -295,7 +301,7 @@ pub(in crate::procedures) async fn plan_branch_source(
             start_point: start.clone(),
             used_existing_branch: true,
         }),
-        Some(Ref::Tag { .. }) => Err(PlanError::Tag(format!(
+        Some(Ref::Tag { .. }) => Err(PlanError::BadRequest(format!(
             "\"{branch}\" is a tag, not a branch — cannot check out into a workspace"
         ))),
         _ => Ok(Plan {

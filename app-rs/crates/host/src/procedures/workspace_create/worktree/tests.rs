@@ -320,8 +320,14 @@ async fn planning_checks_out_existing_branches_and_refuses_tags() {
     assert!(plan.used_existing_branch);
     assert_eq!(
         plan_branch_source(&env, &repo, "v1.0", None).await,
-        Err(PlanError::Tag(
+        Err(PlanError::BadRequest(
             "\"v1.0\" is a tag, not a branch — cannot check out into a workspace".into()
+        ))
+    );
+    assert_eq!(
+        plan_branch_source(&env, &repo, "-D", Some("main")).await,
+        Err(PlanError::BadRequest(
+            "\"-D\" is not a valid branch name".into()
         ))
     );
     let plan = plan_branch_source(&env, &repo, "fresh", Some("main"))
