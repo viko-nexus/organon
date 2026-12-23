@@ -10923,18 +10923,80 @@ async fn workspace_restore_runs_in_rust_when_switched_on() {
     assert_eq!(archived("w-cold"), Some(5));
     assert!(!base.join("cold").exists());
 
-    let route = route.lock().unwrap();
-    assert!(
-        route.claims.is_empty(),
-        "every guard was released: {:?}",
-        route.claims
+    {
+        let route = route.lock().unwrap();
+        assert!(
+            route.claims.is_empty(),
+            "every guard was released: {:?}",
+            route.claims
+        );
+        let feat: Vec<&str> = route
+            .actions
+            .iter()
+            .filter(|(w, _)| w == "w-feat")
+            .map(|(_, a)| a.as_str())
+            .collect();
+        assert_eq!(feat, ["claim", "check", "release"]);
+        assert!(kinds.lock().unwrap().iter().all(|k| k == "restore"));
+    }
+
+    // With the terminal layer present, this host checks the worktree out and starts the setup
+    // terminal in it; this test host has no pty daemon, so the terminal itself fails to open.
+    let tmp = tempfile::Builder::new()
+        .prefix("r")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let layer_home = root.join("layer");
+    std::fs::create_dir_all(&layer_home).unwrap();
+    let door = start(true);
+    door.start_terminals(organon_next_host::terminal_layer::Config {
+        db_path: db.clone(),
+        namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+            "org-test",
+            Some(layer_home.to_str().unwrap()),
+            "/nonexistent",
+            None,
+            tmp.path(),
+        ),
+        node: "node".into(),
+        node_args: Vec::new(),
+        script: root.join("missing.js"),
+        app_home: Some(layer_home.clone()),
+        home: root.display().to_string(),
+        hook_url: String::new(),
+        development: false,
+        plain_shell: true,
+        host_trustd: Some(false),
+        bridge: None,
+    });
+    let with_layer = spawn(router(door)).await;
+    let client = reqwest::Client::new();
+    let mut status = StatusCode::NOT_FOUND;
+    for _ in 0..150 {
+        status = client
+            .get(format!("http://{with_layer}/terminal/sessions"))
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .unwrap()
+            .status();
+        if status == StatusCode::OK {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(status, StatusCode::OK, "the terminal layer started");
+    let outcomes = batch(&with_layer, path, call("w-cold")).await;
+    assert_eq!(
+        json_of(&outcomes[0])["workspace"]["id"],
+        "w-cold",
+        "{outcomes:?}"
     );
-    let feat: Vec<&str> = route
-        .actions
-        .iter()
-        .filter(|(w, _)| w == "w-feat")
-        .map(|(_, a)| a.as_str())
-        .collect();
-    assert_eq!(feat, ["claim", "check", "release"]);
-    assert!(kinds.lock().unwrap().iter().all(|k| k == "restore"));
+    assert_eq!(archived("w-cold"), None);
+    assert!(base.join("cold/.organon/config.json").exists());
+    assert!(
+        messages.lock().unwrap().contains(
+            &json!({ "kind": "workspace", "workspaceId": "w-cold", "change": "created" })
+        )
+    );
 }
