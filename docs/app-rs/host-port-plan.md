@@ -3777,6 +3777,11 @@ during the run and fixed before the switch, in both hosts: a typed branch starti
 passed to git as an option (`-b -D` deleted a branch); `planBranchSource` now refuses it with
 BAD_REQUEST ([#450](https://github.com/viko-nexus/organon/pull/450)).
 
+Installed 2026-12-23 22:55 (PR 451 build, merge `f7538395`) and verified by the installer:
+signature, bundle hashes, local API, chat sessions, profile migration, and
+`ORGANON_NEXT_WORKSPACE_CREATE=1` on host-service beside the earlier next flags. Not exercised in
+the installed app: a create from the UI. Rollback: the PR 443 bundle is kept in `install-451`.
+
 ### 6-4f-a results
 
 The core of workspace-fs's `FsWatcherManager` in Rust, 2026-12-23, not on `/events` yet:

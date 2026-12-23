@@ -380,8 +380,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           2026-12-23 ([results](../app-rs/host-port-plan.md#6-4e-4d-results)).
         - [x] 6-4e-4e: `createEnqueued`/`createLocalEnqueued` and the PR path. Ported, off,
           2026-12-23 ([results](../app-rs/host-port-plan.md#6-4e-4e-results)).
-        - [ ] 6-4e-4f: switch, dev-app E2E, build and install. Switch and dev-app E2E done
-          2026-12-23 ([results](../app-rs/host-port-plan.md#6-4e-4f-results)); build and install open.
+        - [x] 6-4e-4f: switch, dev-app E2E, build and install, 2026-12-23
+          ([results](../app-rs/host-port-plan.md#6-4e-4f-results)); installed 2026-12-23 22:55
+          (install-451).
         - Later, before host-service retires: `createSession`, `restore`, `adopt`, `aiRename`.
       - [x] 6-4e-5: the event bus, done 2026-12-23. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one
         more publisher, so workspace create needs no extra bridge kinds. Behind
