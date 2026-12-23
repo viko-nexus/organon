@@ -231,7 +231,7 @@ pub fn is_worktree_repository_missing(worktree: &Path) -> Option<bool> {
 
 /// Whether `key` is an array index, which a JavaScript object lists first: `0` to
 /// `4294967294`, written without a sign or leading zeros.
-fn is_array_index(key: &str) -> bool {
+pub fn is_array_index(key: &str) -> bool {
     (key == "0" || (!key.starts_with('0') && !key.is_empty()))
         && key.bytes().all(|b| b.is_ascii_digit())
         && key.parse::<u64>().is_ok_and(|n| n < 4_294_967_295)

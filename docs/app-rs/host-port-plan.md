@@ -3725,3 +3725,27 @@ since the original's PR rollback would remove that path. QA at the reviewed head
 mark as a connect error counts as reached, so its pending row is not settled; `git_env` keeps a
 `cfg!(test)` branch in production code. A real PR create against GitHub is not exercised.
 
+### 6-3d-3 results
+
+The other local agents' usage collectors in Rust, 2026-12-23, still not answering: Antigravity,
+Grok, OpenCode (its database, else the legacy JSON tree), Pi and OMP, fx, Muse, Copilot, Devin
+and Hermes, with `costUsd` on the entries that report one and their scanned-file counts. Stores
+open read-only (the same as `fileMustExist`, 5-second busy timeout), SQLite rows stream one at a
+time with the original's own SQL, JSONL files stream line by line, and whole-file JSON reads stop
+at 32 MiB. Cursor stays out until 6-3d-4.
+
+Where the original's collector throws, Rust adds what the original adds: nothing for a rejected
+collector, 0 where its catch returns 0, and the rest of a file skipped where its line loop stops.
+Inputs read in a way not reproduced exactly hand back to Node: a recursion limit, a number out of
+range or a lone surrogate in a line, truthy non-string models, labels, cwds or keys, non-ISO or
+zone-less times, blob or non-UTF-8 cells, relative data folders, and JSON files over 32 MiB.
+
+`tests/usage_history_collectors.json` holds scratch homes for every agent with the original's
+output under Node 22; tests feed the environment through a closure, so no real home is read. QA
+review: no blocking findings, `--lib procedures::usage` 23 passed. Open: label order can differ
+from the original for a session id two agents share (the original's synchronous collectors set
+their labels first; 6-3d-5 runs them first), the bound cutoff is an integer where the original
+binds a real (same result for the columns read), and a non-ISO or zone-less Devin
+`metadata.created_at` hands the whole answer back to Node, where the original falls back to the
+row's `created_at`.
+

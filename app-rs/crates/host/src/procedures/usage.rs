@@ -42,8 +42,11 @@ pub(crate) struct Env {
     /// tests only, and read only in debug builds: it points at a fake, so no test reaches the
     /// real Keychain, and a release build never runs anything else.
     security: String,
-    /// `XDG_DATA_HOME`, trimmed, where OpenCode keeps its logins.
+    /// `XDG_DATA_HOME`, trimmed, where OpenCode keeps its logins and the usage history finds
+    /// OpenCode, Muse and Devin; `GROK_HOME` and `HERMES_HOME`, trimmed, for Grok and Hermes.
     xdg_data_home: Option<String>,
+    grok_home: Option<String>,
+    hermes_home: Option<String>,
     /// The quota endpoints' hosts. `ORGANON_CLAUDE_API_URL`, `ORGANON_CODEX_API_URL`,
     /// `ORGANON_GROK_API_URL` and `ORGANON_AGY_API_URLS` (a comma list) point them at a local fake
     /// server in tests, read only in debug builds (D-112): a release build calls the real hosts.
@@ -69,6 +72,8 @@ impl Env {
                 .filter(|v| cfg!(debug_assertions) && !v.is_empty())
                 .unwrap_or_else(|| "/usr/bin/security".into()),
             xdg_data_home: trimmed("XDG_DATA_HOME"),
+            grok_home: trimmed("GROK_HOME"),
+            hermes_home: trimmed("HERMES_HOME"),
             claude_api_url: test_url(get, "ORGANON_CLAUDE_API_URL")
                 .unwrap_or_else(|| "https://api.anthropic.com".into()),
             codex_api_url: test_url(get, "ORGANON_CODEX_API_URL")

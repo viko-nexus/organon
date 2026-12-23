@@ -59,6 +59,8 @@ pub(super) struct Entry {
     pub cache_write_1h: f64,
     pub output: f64,
     pub reasoning_output: f64,
+    /// A cost the agent itself reported, in USD; it replaces the list-rate estimate.
+    pub cost_usd: Option<f64>,
 }
 
 /// `CollectedUsage` (entries.ts). The maps keep the original's `Map` insertion order.
@@ -138,7 +140,9 @@ pub(super) fn collect(
     for file in &codex_files {
         parse_codex_log_file(file, cutoff_ms, now_ms, &mut out)?;
     }
-    out.scanned_files = claude_files.len() + codex_files.len();
+    let extra = collectors::collect(sources, days, cutoff_ms, now_ms, &mut out.session_labels)?;
+    out.scanned_files = claude_files.len() + codex_files.len() + extra.scanned;
+    out.entries.extend(extra.entries);
     Ok(out)
 }
 
@@ -614,6 +618,7 @@ fn parse_claude_log_file(
             cache_write_1h: write_1h,
             output: num(get(usage, "output_tokens")),
             reasoning_output: num(get(get(usage, "output_tokens_details"), "thinking_tokens")),
+            cost_usd: None,
         };
         let part = |v: Option<&Value>| match v {
             None | Some(Value::Null) => Ok(String::new()),
@@ -713,13 +718,16 @@ fn parse_codex_log_file(
             cache_write_1h: 0.0,
             output: num(get(usage, "output_tokens")),
             reasoning_output: num(get(usage, "reasoning_output_tokens")),
+            cost_usd: None,
         });
         Ok(Flow::Next)
     })
 }
 
 mod aggregate;
+mod collectors;
 mod pricing;
+mod stores;
 
 #[cfg(test)]
 mod tests;

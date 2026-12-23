@@ -1,0 +1,1119 @@
+{
+ "cases": [
+  {
+   "name": "every collector",
+   "tz": "UTC",
+   "now": 1800000000000,
+   "days": 7,
+   "env": {},
+   "files": {
+    ".gemini/antigravity-cli/brain/sess-agy1/.system_generated/logs/transcript_full.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"type\":\"USER_INPUT\",\"content\":\"Build the thing\",\"cwd\":\"/w/agy\"}",
+      "{\"workspace\":{\"current_dir\":\"/w/ignored\"},\"model\":\"gemini-3-flash\",\"created_at\":\"2027-01-14T10:00:00Z\",\"response\":{\"usage_metadata\":{\"prompt_token_count\":1000,\"cached_content_token_count\":200,\"candidates_token_count\":50,\"thoughts_token_count\":70}}}",
+      "{\"timestamp\":1799913600,\"usage\":{\"input_tokens\":10,\"output_tokens\":5},\"model\":{\"id\":\"claude-opus-4-7\"}}",
+      "{\"createdAt\":1799913600123,\"data\":{\"a\":{\"usage\":{\"inputTokens\":9}},\"2\":{\"usage\":{\"inputTokens\":7}}}}",
+      "{\"timestamp\":\"2027-01-01T00:00:00Z\",\"usage\":{\"input_tokens\":10}}",
+      "{\"timestamp\":1799913600000,\"usage\":{\"input_tokens\":0,\"output_tokens\":0}}",
+      "{\"model_id\":5,\"timestamp\":1799913600000,\"usage\":{\"input_tokens\":3}}",
+      "{\"timestamp\":\"\",\"usage\":{\"input_tokens\":3}}",
+      "not json"
+     ]
+    },
+    ".gemini/antigravity-cli/brain/sess-agy2/.system_generated/logs/transcript_full.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"workspace\":{\"project_dir\":\"/w/agy2\"},\"timestamp\":\"2027-01-14T10:00:00Z\",\"usageMetadata\":{\"promptTokenCount\":40,\"cachedContentTokenCount\":90}}"
+     ]
+    },
+    ".gemini/antigravity-cli/brain/sess-old/.system_generated/logs/transcript_full.jsonl": {
+     "mtimeMs": 1798761600000,
+     "lines": [
+      "{\"timestamp\":\"2027-01-14T10:00:00Z\",\"usage\":{\"input_tokens\":3}}"
+     ]
+    },
+    ".gemini/antigravity-cli/brain/notes.txt": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "x"
+     ]
+    },
+    ".grok/logs/unified.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"ts\":\"2027-01-14T11:00:00Z\",\"sid\":\"g1\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{\"prompt_tokens\":2000,\"cached_prompt_tokens\":500,\"completion_tokens\":80,\"reasoning_tokens\":20}}",
+      "{\"ts\":\"2027-01-14T11:05:00Z\",\"sid\":\"g2\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{\"prompt_tokens\":100}}",
+      "{\"sid\":\"g1\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{\"prompt_tokens\":5}}",
+      "{\"ts\":\"2027-01-14T10:00:00Z\",\"sid\":\"\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{}}",
+      "{\"msg\":\"other\",\"note\":\"shell.turn.inference_done\"}",
+      "{\"ts\":\"2026-12-01T00:00:00Z\",\"sid\":\"g1\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{\"prompt_tokens\":5}}"
+     ]
+    },
+    ".grok/sessions/-w-grok/g1/summary.json": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"info\":{\"cwd\":\"/w/grok\"},\"current_model_id\":\"grok-4.6\",\"session_summary\":\"\",\"generated_title\":\"Grok title\"}"
+     ]
+    },
+    ".grok/sessions/-w-grok/g3/summary.json": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"current_model_id\":\"grok-3\"}"
+     ]
+    },
+    ".pi/agent/sessions/--w-pi--/2027-01-14_pi1.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"type\":\"session\",\"cwd\":\"/w/pi\"}",
+      "{\"type\":\"message\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Pi prompt\"}]}}",
+      "{\"type\":\"message\",\"timestamp\":\"2027-01-14T12:00:00Z\",\"message\":{\"role\":\"assistant\",\"model\":\"claude-opus-4-7\",\"usage\":{\"input\":10,\"output\":20,\"cacheRead\":30,\"cacheWrite\":40,\"cost\":{\"total\":0.5}}}}",
+      "{\"type\":\"message\",\"message\":{\"role\":\"assistant\",\"model\":\"gpt-5\",\"timestamp\":1799920000000,\"usage\":{\"input\":1}}}",
+      "{\"type\":\"message\",\"message\":{\"role\":\"assistant\",\"usage\":{\"input\":1}}}"
+     ]
+    },
+    ".omp/agent/sessions/x/omp1.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"type\":\"message\",\"timestamp\":\"2027-01-14T13:00:00Z\",\"message\":{\"role\":\"assistant\",\"model\":\"grok-4\",\"usage\":{\"input\":3,\"output\":4}}}"
+     ]
+    },
+    ".fx/sessions/fx1/events.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"kind\":\"session_started\",\"payload\":{\"workspace_root\":\"/w/fx\"}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799920000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-5\",\"total_cost\":0.1,\"input_tokens\":1000,\"output_tokens\":100,\"cache_read_tokens\":200}]}}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799921000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-5\",\"total_cost\":0.25,\"input_tokens\":1500,\"output_tokens\":150,\"cache_read_tokens\":300},{\"model\":\"grok-4\",\"input_tokens\":10},{\"model\":\"\"},7]}}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799922000000,\"payload\":{\"usage\":{\"models\":{\"bad\":1}}}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799923000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-5\",\"input_tokens\":9999}]}}}"
+     ]
+    },
+    ".fx/sessions/fx2/events.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799920000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-4o\",\"input_tokens\":70},null,{\"model\":\"gpt-5\",\"input_tokens\":1}]}}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799921000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-4o\",\"input_tokens\":90}]}}}"
+     ]
+    },
+    ".local/share/muse/sessions/2027/01/14/mu1/session.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"id\":\"e1\",\"payload_type\":\"runtime.session.metadata\",\"payload\":{\"record\":{\"workspace_root\":\"/w/muse\",\"model_id\":\"muse-spark-1.3\"}}}",
+      "{\"id\":\"e2\",\"stream\":{\"kind\":\"session\",\"id\":\"mu-sess\"},\"recorded_at\":1799920000000000,\"payload\":{\"kind\":\"run\",\"event\":{\"kind\":\"started\",\"prompt\":\"Muse prompt\"}}}",
+      "{\"id\":\"e3\",\"recorded_at\":1799920001000000,\"payload\":{\"kind\":\"run\",\"source_run_record_id\":\"r1\",\"event\":{\"kind\":\"model_completed\",\"model\":\"muse-spark-1.2-contributor\",\"usage\":{\"input_tokens\":500,\"cached_tokens\":100,\"output_tokens\":60,\"reasoning_tokens\":5,\"cost_micros\":1234}}}}",
+      "{\"id\":\"e4\",\"recorded_at\":1799920002000,\"payload\":{\"kind\":\"run\",\"event\":{\"kind\":\"model_completed\",\"usage\":{\"prompt_tokens\":50,\"cache_read_tokens\":10,\"output_tokens\":6}}}}"
+     ]
+    },
+    ".local/share/muse/sessions/2027/01/14/mu1/child/session.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"id\":\"c1\",\"recorded_at\":1799920003000000,\"payload\":{\"kind\":\"run\",\"source_run_record_id\":\"r1\",\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":500}}}}",
+      "{\"id\":\"c2\",\"recorded_at\":1799920004000000,\"payload\":{\"kind\":\"run\",\"source_run_record_id\":\"r2\",\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":8}}}}"
+     ]
+    },
+    ".local/share/muse/sessions/.msp-view-v1/x/session.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"id\":\"v1\",\"recorded_at\":1799920003000000,\"payload\":{\"kind\":\"run\",\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":5}}}}"
+     ]
+    }
+   },
+   "dbs": {
+    ".local/share/opencode/opencode.db": "\ncreate table session (id text primary key, directory text, title text);\ncreate table message (id text primary key, session_id text, time_created integer, data text);\ninsert into session values ('ses1', '/w/oc-dir', 'OpenCode title');\ninsert into message values ('m1', 'ses1', 1799913600000, '{\"role\":\"assistant\",\"modelID\":\"claude-sonnet-4-5\",\"time\":{\"created\":1799913600000,\"completed\":1799913600005},\"path\":{\"cwd\":\"/w/oc\"},\"cost\":0.0123,\"tokens\":{\"input\":100,\"output\":20,\"reasoning\":3,\"cache\":{\"read\":50,\"write\":10}}}');\ninsert into message values ('m2', 'ses1', 1799913600000, '{\"role\":\"assistant\",\"modelID\":\"gpt-5\",\"time\":{\"created\":1799913600009},\"cost\":0,\"tokens\":{\"input\":7}}');\ninsert into message values ('m3', 'ses2', 1799913600000, '{\"role\":\"user\",\"tokens\":{\"input\":7}}');\ninsert into message values ('m4', 'ses1', 1799913600000, 'not json');\ninsert into message values ('m5', 'ses1', 1797408000000, '{\"role\":\"assistant\",\"time\":{\"created\":1797408000000},\"tokens\":{\"input\":7}}');\ninsert into message values ('m6', 'ses3', 1799913600000, '{\"role\":\"assistant\",\"time\":{\"created\":1799913600000},\"tokens\":{\"input\":0}}');\ninsert into message values ('m7', 'ses1', 1799913600000, '{\"role\":\"assistant\",\"time\":{\"completed\":1799913600011},\"tokens\":{\"output\":2}}');\n",
+    ".copilot/session-store.db": "\ncreate table sessions (id text primary key, cwd text, summary text);\ncreate table assistant_usage_events (id integer primary key, session_id text, model text, input_tokens integer, output_tokens integer, cache_read_tokens integer, cache_write_tokens integer, reasoning_tokens integer, created_at text);\ninsert into sessions values ('cp1', '/w/copilot', 'Copilot summary');\ninsert into assistant_usage_events (session_id, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, reasoning_tokens, created_at) values\n ('cp1', 'claude-sonnet-4-5', 300, 40, 100, 20, 5, '2027-01-14 10:00:00'),\n ('cp1', null, 10, 1, null, null, null, '2027-01-14 10:01:00'),\n ('cp2', 'gpt-5', 10, 1, 0, 0, 0, '2027-01-14 10:02:00'),\n ('cp1', 'gpt-5', 10, 1, 0, 0, 0, '2027-01-01 00:00:00');\n",
+    ".local/share/devin/cli/sessions.db": "\ncreate table sessions (id text primary key, working_directory text, model text, title text);\ncreate table message_nodes (id integer primary key, session_id text, created_at integer, chat_message text);\ninsert into sessions values ('dv1', '/w/devin', 'swe-1.5', 'Devin title');\ninsert into message_nodes (session_id, created_at, chat_message) values\n ('dv1', 1799996400, '{\"role\":\"assistant\",\"message_id\":\"a\",\"metadata\":{\"request_id\":\"q1\",\"metrics\":{\"input_tokens\":100,\"output_tokens\":10,\"cache_read_tokens\":30}},\"chat\":\"x\"}'),\n ('dv1', 1799996500, '{\"role\":\"assistant\",\"message_id\":\"b\",\"metadata\":{\"request_id\":\"q1\",\"metrics\":{\"input_tokens\":100,\"output_tokens\":10}}}'),\n ('dv1', 1799996600, '{\"role\":\"assistant\",\"message_id\":\"c\",\"metadata\":{\"created_at\":\"2027-01-14T09:00:00Z\",\"generation_model\":\"claude-opus-4-7\",\"metrics\":{\"input_tokens\":5,\"cache_creation_tokens\":2}}}'),\n ('dv1', 1799996700, '{\"role\":\"user\",\"metadata\":{\"metrics\":{\"input_tokens\":5}}}'),\n ('dv1', 1799996800, '{\"role\":\"assistant\",\"metadata\":{\"metrics\":5}}'),\n ('dv2', 1797408000, '{\"role\":\"assistant\",\"metadata\":{\"metrics\":{\"input_tokens\":5}}}');\n",
+    ".hermes/state.db": "\ncreate table sessions (id text primary key, model text, cwd text, title text, started_at integer, ended_at integer, last_activity_at integer, input_tokens integer, output_tokens integer, cache_read_tokens integer, cache_write_tokens integer, reasoning_tokens integer, estimated_cost_usd real, actual_cost_usd real);\ncreate table session_model_usage (session_id text, model text, task text, last_seen integer, input_tokens integer, output_tokens integer, cache_read_tokens integer, cache_write_tokens integer, reasoning_tokens integer, estimated_cost_usd real, actual_cost_usd real);\ninsert into sessions values ('h1', 'claude-opus-4-7', '/w/hermes', 'Hermes title', 1799992800, null, 1799996400, 1000, 200, 300, 40, 500, 0.5, null);\ninsert into sessions values ('h2', null, null, null, 1799992800, 1799993000, null, 10, 2, 0, 0, 1, 0.01, 0.02);\ninsert into sessions values ('h3', 'gpt-5', '/w/old', 'Old', 1796544000, null, null, 10, 2, 0, 0, 0, 0, 0);\ninsert into session_model_usage values ('h1', 'gpt-5', '', 1799995000, 600, 100, 300, 0, 50, 0.2, null);\ninsert into session_model_usage values ('h1', null, 'title', null, 100, 10, 0, 0, 0, 0.01, 0.03);\ninsert into session_model_usage values ('h9', 'gpt-5', '', 1800000000, 1, 1, 0, 0, 0, 0, 0);\n",
+    ".hermes/profiles/p1/state.db": "\ncreate table sessions (id text primary key, model text, cwd text, title text, started_at integer, ended_at integer, last_activity_at integer, input_tokens integer, output_tokens integer, cache_read_tokens integer, cache_write_tokens integer, reasoning_tokens integer, estimated_cost_usd real, actual_cost_usd real);\ninsert into sessions values ('hp1', 'grok-4', '/w/hp', null, 1799999900, null, null, 5, 5, 0, 0, 9, 0, 0);\n"
+   },
+   "symlinks": {},
+   "dirs": {},
+   "cutoffMs": 1799395200000,
+   "expected": {
+    "entries": [
+     {
+      "agent": "agy",
+      "model": "gemini-3-flash",
+      "timestampMs": 1799920800000,
+      "cwd": "/w/agy",
+      "sessionId": "sess-agy1",
+      "uncachedInput": 800,
+      "cachedInput": 200,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 50
+     },
+     {
+      "agent": "agy",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/agy",
+      "sessionId": "sess-agy1",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "agy",
+      "model": "antigravity",
+      "timestampMs": 1799913600123,
+      "cwd": "/w/agy",
+      "sessionId": "sess-agy1",
+      "uncachedInput": 7,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "agy",
+      "model": "antigravity",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/agy",
+      "sessionId": "sess-agy1",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "agy",
+      "model": "antigravity",
+      "timestampMs": 1799920800000,
+      "cwd": "/w/agy2",
+      "sessionId": "sess-agy2",
+      "uncachedInput": 0,
+      "cachedInput": 40,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "grok",
+      "model": "grok-4.6",
+      "timestampMs": 1799924400000,
+      "cwd": "/w/grok",
+      "sessionId": "g1",
+      "uncachedInput": 1500,
+      "cachedInput": 500,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 80,
+      "reasoningOutput": 20
+     },
+     {
+      "agent": "grok",
+      "model": "unknown",
+      "timestampMs": 1799924700000,
+      "cwd": null,
+      "sessionId": "g2",
+      "uncachedInput": 100,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "grok",
+      "model": "grok-4.6",
+      "timestampMs": 1799996400000,
+      "cwd": "/w/grok",
+      "sessionId": "g1",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "opencode",
+      "model": "claude-sonnet-4-5",
+      "timestampMs": 1799913600005,
+      "cwd": "/w/oc",
+      "sessionId": "ses1",
+      "uncachedInput": 100,
+      "cachedInput": 50,
+      "cacheWrite5m": 10,
+      "cacheWrite1h": 0,
+      "output": 20,
+      "reasoningOutput": 3,
+      "costUsd": 0.0123
+     },
+     {
+      "agent": "opencode",
+      "model": "gpt-5",
+      "timestampMs": 1799913600009,
+      "cwd": "/w/oc-dir",
+      "sessionId": "ses1",
+      "uncachedInput": 7,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "opencode",
+      "model": "unknown",
+      "timestampMs": 1799913600011,
+      "cwd": "/w/oc-dir",
+      "sessionId": "ses1",
+      "uncachedInput": 0,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 2,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "pi",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799928000000,
+      "cwd": "/w/pi",
+      "sessionId": "2027-01-14_pi1",
+      "uncachedInput": 10,
+      "cachedInput": 30,
+      "cacheWrite5m": 40,
+      "cacheWrite1h": 0,
+      "output": 20,
+      "reasoningOutput": 0,
+      "costUsd": 0.5
+     },
+     {
+      "agent": "pi",
+      "model": "gpt-5",
+      "timestampMs": 1799920000000,
+      "cwd": "/w/pi",
+      "sessionId": "2027-01-14_pi1",
+      "uncachedInput": 1,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "omp",
+      "model": "grok-4",
+      "timestampMs": 1799931600000,
+      "cwd": null,
+      "sessionId": "omp1",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 4,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "fx",
+      "model": "gpt-5",
+      "timestampMs": 1799920000000,
+      "cwd": "/w/fx",
+      "sessionId": "fx1",
+      "uncachedInput": 800,
+      "cachedInput": 200,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 100,
+      "reasoningOutput": 0,
+      "costUsd": 0.1
+     },
+     {
+      "agent": "fx",
+      "model": "gpt-5",
+      "timestampMs": 1799921000000,
+      "cwd": "/w/fx",
+      "sessionId": "fx1",
+      "uncachedInput": 400,
+      "cachedInput": 100,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 0,
+      "costUsd": 0.15
+     },
+     {
+      "agent": "fx",
+      "model": "grok-4",
+      "timestampMs": 1799921000000,
+      "cwd": "/w/fx",
+      "sessionId": "fx1",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "fx",
+      "model": "gpt-4o",
+      "timestampMs": 1799920000000,
+      "cwd": null,
+      "sessionId": "fx2",
+      "uncachedInput": 70,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "muse",
+      "model": "unknown",
+      "timestampMs": 1799920003000,
+      "cwd": null,
+      "sessionId": "child",
+      "uncachedInput": 500,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "muse",
+      "model": "unknown",
+      "timestampMs": 1799920004000,
+      "cwd": null,
+      "sessionId": "child",
+      "uncachedInput": 8,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "muse",
+      "model": "muse-spark-1.3",
+      "timestampMs": 1799920002000,
+      "cwd": "/w/muse",
+      "sessionId": "mu-sess",
+      "uncachedInput": 40,
+      "cachedInput": 10,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 6,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "copilot",
+      "model": "claude-sonnet-4-5",
+      "timestampMs": 1799920800000,
+      "cwd": "/w/copilot",
+      "sessionId": "cp1",
+      "uncachedInput": 300,
+      "cachedInput": 100,
+      "cacheWrite5m": 20,
+      "cacheWrite1h": 0,
+      "output": 40,
+      "reasoningOutput": 5
+     },
+     {
+      "agent": "copilot",
+      "model": "unknown",
+      "timestampMs": 1799920860000,
+      "cwd": "/w/copilot",
+      "sessionId": "cp1",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 1,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "copilot",
+      "model": "gpt-5",
+      "timestampMs": 1799920920000,
+      "cwd": null,
+      "sessionId": "cp2",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 1,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "devin",
+      "model": "swe-1.5",
+      "timestampMs": 1799996400000,
+      "cwd": "/w/devin",
+      "sessionId": "dv1",
+      "uncachedInput": 100,
+      "cachedInput": 30,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 10,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "devin",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799917200000,
+      "cwd": "/w/devin",
+      "sessionId": "dv1",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 2,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "hermes",
+      "model": "gpt-5",
+      "timestampMs": 1799995000000,
+      "cwd": "/w/hermes",
+      "sessionId": "h1",
+      "uncachedInput": 600,
+      "cachedInput": 300,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 100,
+      "reasoningOutput": 50,
+      "costUsd": 0.2
+     },
+     {
+      "agent": "hermes",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799996400000,
+      "cwd": "/w/hermes",
+      "sessionId": "h1",
+      "uncachedInput": 100,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 10,
+      "reasoningOutput": 0,
+      "costUsd": 0.03
+     },
+     {
+      "agent": "hermes",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799996400000,
+      "cwd": "/w/hermes",
+      "sessionId": "h1",
+      "uncachedInput": 300,
+      "cachedInput": 0,
+      "cacheWrite5m": 40,
+      "cacheWrite1h": 0,
+      "output": 90,
+      "reasoningOutput": 90,
+      "costUsd": 0.27
+     },
+     {
+      "agent": "hermes",
+      "model": "unknown",
+      "timestampMs": 1799993000000,
+      "cwd": null,
+      "sessionId": "h2",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 2,
+      "reasoningOutput": 1,
+      "costUsd": 0.02
+     },
+     {
+      "agent": "hermes",
+      "model": "grok-4",
+      "timestampMs": 1799999900000,
+      "cwd": "/w/hp",
+      "sessionId": "hp1",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 5
+     }
+    ],
+    "sessionLabels": [
+     [
+      "cp1",
+      "Copilot summary"
+     ],
+     [
+      "dv1",
+      "Devin title"
+     ],
+     [
+      "h1",
+      "Hermes title"
+     ],
+     [
+      "ses1",
+      "OpenCode title"
+     ],
+     [
+      "sess-agy1",
+      "Build the thing"
+     ],
+     [
+      "2027-01-14_pi1",
+      "Pi prompt"
+     ],
+     [
+      "g1",
+      "Grok title"
+     ],
+     [
+      "mu-sess",
+      "Muse prompt"
+     ]
+    ],
+    "promptCounts": [],
+    "scannedFiles": 17
+   }
+  },
+  {
+   "name": "the data folders from the environment",
+   "tz": "UTC",
+   "now": 1800000000000,
+   "days": 7,
+   "env": {
+    "XDG_DATA_HOME": " $HOME/xdg ",
+    "GROK_HOME": "$HOME/custom-grok",
+    "HERMES_HOME": "~/hermes-custom"
+   },
+   "files": {
+    ".gemini/antigravity-cli/brain/sess-agy1/.system_generated/logs/transcript_full.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"type\":\"USER_INPUT\",\"content\":\"Build the thing\",\"cwd\":\"/w/agy\"}",
+      "{\"workspace\":{\"current_dir\":\"/w/ignored\"},\"model\":\"gemini-3-flash\",\"created_at\":\"2027-01-14T10:00:00Z\",\"response\":{\"usage_metadata\":{\"prompt_token_count\":1000,\"cached_content_token_count\":200,\"candidates_token_count\":50,\"thoughts_token_count\":70}}}",
+      "{\"timestamp\":1799913600,\"usage\":{\"input_tokens\":10,\"output_tokens\":5},\"model\":{\"id\":\"claude-opus-4-7\"}}",
+      "{\"createdAt\":1799913600123,\"data\":{\"a\":{\"usage\":{\"inputTokens\":9}},\"2\":{\"usage\":{\"inputTokens\":7}}}}",
+      "{\"timestamp\":\"2027-01-01T00:00:00Z\",\"usage\":{\"input_tokens\":10}}",
+      "{\"timestamp\":1799913600000,\"usage\":{\"input_tokens\":0,\"output_tokens\":0}}",
+      "{\"model_id\":5,\"timestamp\":1799913600000,\"usage\":{\"input_tokens\":3}}",
+      "{\"timestamp\":\"\",\"usage\":{\"input_tokens\":3}}",
+      "not json"
+     ]
+    },
+    ".gemini/antigravity-cli/brain/sess-agy2/.system_generated/logs/transcript_full.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"workspace\":{\"project_dir\":\"/w/agy2\"},\"timestamp\":\"2027-01-14T10:00:00Z\",\"usageMetadata\":{\"promptTokenCount\":40,\"cachedContentTokenCount\":90}}"
+     ]
+    },
+    ".gemini/antigravity-cli/brain/sess-old/.system_generated/logs/transcript_full.jsonl": {
+     "mtimeMs": 1798761600000,
+     "lines": [
+      "{\"timestamp\":\"2027-01-14T10:00:00Z\",\"usage\":{\"input_tokens\":3}}"
+     ]
+    },
+    ".gemini/antigravity-cli/brain/notes.txt": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "x"
+     ]
+    },
+    ".grok/logs/unified.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"ts\":\"2027-01-14T11:00:00Z\",\"sid\":\"g1\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{\"prompt_tokens\":2000,\"cached_prompt_tokens\":500,\"completion_tokens\":80,\"reasoning_tokens\":20}}",
+      "{\"ts\":\"2027-01-14T11:05:00Z\",\"sid\":\"g2\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{\"prompt_tokens\":100}}",
+      "{\"sid\":\"g1\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{\"prompt_tokens\":5}}",
+      "{\"ts\":\"2027-01-14T10:00:00Z\",\"sid\":\"\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{}}",
+      "{\"msg\":\"other\",\"note\":\"shell.turn.inference_done\"}",
+      "{\"ts\":\"2026-12-01T00:00:00Z\",\"sid\":\"g1\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{\"prompt_tokens\":5}}"
+     ]
+    },
+    ".grok/sessions/-w-grok/g1/summary.json": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"info\":{\"cwd\":\"/w/grok\"},\"current_model_id\":\"grok-4.6\",\"session_summary\":\"\",\"generated_title\":\"Grok title\"}"
+     ]
+    },
+    ".grok/sessions/-w-grok/g3/summary.json": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"current_model_id\":\"grok-3\"}"
+     ]
+    },
+    ".pi/agent/sessions/--w-pi--/2027-01-14_pi1.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"type\":\"session\",\"cwd\":\"/w/pi\"}",
+      "{\"type\":\"message\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Pi prompt\"}]}}",
+      "{\"type\":\"message\",\"timestamp\":\"2027-01-14T12:00:00Z\",\"message\":{\"role\":\"assistant\",\"model\":\"claude-opus-4-7\",\"usage\":{\"input\":10,\"output\":20,\"cacheRead\":30,\"cacheWrite\":40,\"cost\":{\"total\":0.5}}}}",
+      "{\"type\":\"message\",\"message\":{\"role\":\"assistant\",\"model\":\"gpt-5\",\"timestamp\":1799920000000,\"usage\":{\"input\":1}}}",
+      "{\"type\":\"message\",\"message\":{\"role\":\"assistant\",\"usage\":{\"input\":1}}}"
+     ]
+    },
+    ".omp/agent/sessions/x/omp1.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"type\":\"message\",\"timestamp\":\"2027-01-14T13:00:00Z\",\"message\":{\"role\":\"assistant\",\"model\":\"grok-4\",\"usage\":{\"input\":3,\"output\":4}}}"
+     ]
+    },
+    ".fx/sessions/fx1/events.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"kind\":\"session_started\",\"payload\":{\"workspace_root\":\"/w/fx\"}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799920000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-5\",\"total_cost\":0.1,\"input_tokens\":1000,\"output_tokens\":100,\"cache_read_tokens\":200}]}}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799921000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-5\",\"total_cost\":0.25,\"input_tokens\":1500,\"output_tokens\":150,\"cache_read_tokens\":300},{\"model\":\"grok-4\",\"input_tokens\":10},{\"model\":\"\"},7]}}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799922000000,\"payload\":{\"usage\":{\"models\":{\"bad\":1}}}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799923000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-5\",\"input_tokens\":9999}]}}}"
+     ]
+    },
+    ".fx/sessions/fx2/events.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799920000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-4o\",\"input_tokens\":70},null,{\"model\":\"gpt-5\",\"input_tokens\":1}]}}}",
+      "{\"kind\":\"usage_checkpointed\",\"timestamp_ms\":1799921000000,\"payload\":{\"usage\":{\"models\":[{\"model\":\"gpt-4o\",\"input_tokens\":90}]}}}"
+     ]
+    },
+    "xdg/opencode/storage/message/ses_l/msg_1.json": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"role\":\"assistant\",\"sessionID\":\"ses_legacy\",\"modelID\":\"gpt-5\",\"time\":{\"created\":1799996400000},\"cost\":0.02,\"tokens\":{\"input\":9,\"output\":1}}"
+     ]
+    },
+    "xdg/opencode/storage/message/ses_l/msg_2.json": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"role\":\"user\"}"
+     ]
+    },
+    "xdg/opencode/storage/message/ses_l/notes.txt": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "x"
+     ]
+    },
+    "xdg/opencode/storage/message/ses_m/msg_1.json": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"role\":\"assistant\",\"time\":{\"created\":1799996400000},\"tokens\":{\"input\":4}}"
+     ]
+    },
+    "xdg/opencode/storage/session/proj/ses_legacy.json": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"title\":\"Legacy title\"}"
+     ]
+    },
+    "xdg/opencode/storage/session/proj/ses_m.json": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"title\":\"\"}"
+     ]
+    },
+    "custom-grok/logs/unified.jsonl": {
+     "mtimeMs": 1799996400000,
+     "lines": [
+      "{\"ts\":\"2027-01-14T11:00:00Z\",\"sid\":\"cg\",\"msg\":\"shell.turn.inference_done\",\"ctx\":{\"prompt_tokens\":3}}"
+     ]
+    }
+   },
+   "dbs": {
+    ".copilot/session-store.db": "\ncreate table sessions (id text primary key, cwd text, summary text);\ncreate table assistant_usage_events (id integer primary key, session_id text, model text, input_tokens integer, output_tokens integer, cache_read_tokens integer, cache_write_tokens integer, reasoning_tokens integer, created_at text);\ninsert into sessions values ('cp1', '/w/copilot', 'Copilot summary');\ninsert into assistant_usage_events (session_id, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, reasoning_tokens, created_at) values\n ('cp1', 'claude-sonnet-4-5', 300, 40, 100, 20, 5, '2027-01-14 10:00:00'),\n ('cp1', null, 10, 1, null, null, null, '2027-01-14 10:01:00'),\n ('cp2', 'gpt-5', 10, 1, 0, 0, 0, '2027-01-14 10:02:00'),\n ('cp1', 'gpt-5', 10, 1, 0, 0, 0, '2027-01-01 00:00:00');\n",
+    ".hermes/state.db": "\ncreate table sessions (id text primary key, model text, cwd text, title text, started_at integer, ended_at integer, last_activity_at integer, input_tokens integer, output_tokens integer, cache_read_tokens integer, cache_write_tokens integer, reasoning_tokens integer, estimated_cost_usd real, actual_cost_usd real);\ncreate table session_model_usage (session_id text, model text, task text, last_seen integer, input_tokens integer, output_tokens integer, cache_read_tokens integer, cache_write_tokens integer, reasoning_tokens integer, estimated_cost_usd real, actual_cost_usd real);\ninsert into sessions values ('h1', 'claude-opus-4-7', '/w/hermes', 'Hermes title', 1799992800, null, 1799996400, 1000, 200, 300, 40, 500, 0.5, null);\ninsert into sessions values ('h2', null, null, null, 1799992800, 1799993000, null, 10, 2, 0, 0, 1, 0.01, 0.02);\ninsert into sessions values ('h3', 'gpt-5', '/w/old', 'Old', 1796544000, null, null, 10, 2, 0, 0, 0, 0, 0);\ninsert into session_model_usage values ('h1', 'gpt-5', '', 1799995000, 600, 100, 300, 0, 50, 0.2, null);\ninsert into session_model_usage values ('h1', null, 'title', null, 100, 10, 0, 0, 0, 0.01, 0.03);\ninsert into session_model_usage values ('h9', 'gpt-5', '', 1800000000, 1, 1, 0, 0, 0, 0, 0);\n",
+    ".hermes/profiles/p1/state.db": "\ncreate table sessions (id text primary key, model text, cwd text, title text, started_at integer, ended_at integer, last_activity_at integer, input_tokens integer, output_tokens integer, cache_read_tokens integer, cache_write_tokens integer, reasoning_tokens integer, estimated_cost_usd real, actual_cost_usd real);\ninsert into sessions values ('hp1', 'grok-4', '/w/hp', null, 1799999900, null, null, 5, 5, 0, 0, 9, 0, 0);\n",
+    "hermes-custom/state.db": "\ncreate table sessions (id text primary key, model text, cwd text, title text, started_at integer, ended_at integer, last_activity_at integer, input_tokens integer, output_tokens integer, cache_read_tokens integer, cache_write_tokens integer, reasoning_tokens integer, estimated_cost_usd real, actual_cost_usd real);\ninsert into sessions values ('hc1', 'grok-4', '/w/hp', null, 1799999900, null, null, 5, 5, 0, 0, 9, 0, 0);\n"
+   },
+   "symlinks": {
+    ".hermes/profiles/linked": "../../hermes-custom"
+   },
+   "dirs": {
+    "xdg/opencode/storage/message/ses_l": 1799996400000,
+    "xdg/opencode/storage/message/ses_m": 1799136000000
+   },
+   "cutoffMs": 1799395200000,
+   "expected": {
+    "entries": [
+     {
+      "agent": "agy",
+      "model": "gemini-3-flash",
+      "timestampMs": 1799920800000,
+      "cwd": "/w/agy",
+      "sessionId": "sess-agy1",
+      "uncachedInput": 800,
+      "cachedInput": 200,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 50
+     },
+     {
+      "agent": "agy",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/agy",
+      "sessionId": "sess-agy1",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "agy",
+      "model": "antigravity",
+      "timestampMs": 1799913600123,
+      "cwd": "/w/agy",
+      "sessionId": "sess-agy1",
+      "uncachedInput": 7,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "agy",
+      "model": "antigravity",
+      "timestampMs": 1799913600000,
+      "cwd": "/w/agy",
+      "sessionId": "sess-agy1",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "agy",
+      "model": "antigravity",
+      "timestampMs": 1799920800000,
+      "cwd": "/w/agy2",
+      "sessionId": "sess-agy2",
+      "uncachedInput": 0,
+      "cachedInput": 40,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "grok",
+      "model": "grok-4.6",
+      "timestampMs": 1799924400000,
+      "cwd": "/w/grok",
+      "sessionId": "g1",
+      "uncachedInput": 1500,
+      "cachedInput": 500,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 80,
+      "reasoningOutput": 20
+     },
+     {
+      "agent": "grok",
+      "model": "unknown",
+      "timestampMs": 1799924700000,
+      "cwd": null,
+      "sessionId": "g2",
+      "uncachedInput": 100,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "grok",
+      "model": "grok-4.6",
+      "timestampMs": 1799996400000,
+      "cwd": "/w/grok",
+      "sessionId": "g1",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "grok",
+      "model": "unknown",
+      "timestampMs": 1799924400000,
+      "cwd": null,
+      "sessionId": "cg",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "opencode",
+      "model": "gpt-5",
+      "timestampMs": 1799996400000,
+      "cwd": null,
+      "sessionId": "ses_legacy",
+      "uncachedInput": 9,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 1,
+      "reasoningOutput": 0,
+      "costUsd": 0.02
+     },
+     {
+      "agent": "pi",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799928000000,
+      "cwd": "/w/pi",
+      "sessionId": "2027-01-14_pi1",
+      "uncachedInput": 10,
+      "cachedInput": 30,
+      "cacheWrite5m": 40,
+      "cacheWrite1h": 0,
+      "output": 20,
+      "reasoningOutput": 0,
+      "costUsd": 0.5
+     },
+     {
+      "agent": "pi",
+      "model": "gpt-5",
+      "timestampMs": 1799920000000,
+      "cwd": "/w/pi",
+      "sessionId": "2027-01-14_pi1",
+      "uncachedInput": 1,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "omp",
+      "model": "grok-4",
+      "timestampMs": 1799931600000,
+      "cwd": null,
+      "sessionId": "omp1",
+      "uncachedInput": 3,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 4,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "fx",
+      "model": "gpt-5",
+      "timestampMs": 1799920000000,
+      "cwd": "/w/fx",
+      "sessionId": "fx1",
+      "uncachedInput": 800,
+      "cachedInput": 200,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 100,
+      "reasoningOutput": 0,
+      "costUsd": 0.1
+     },
+     {
+      "agent": "fx",
+      "model": "gpt-5",
+      "timestampMs": 1799921000000,
+      "cwd": "/w/fx",
+      "sessionId": "fx1",
+      "uncachedInput": 400,
+      "cachedInput": 100,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 50,
+      "reasoningOutput": 0,
+      "costUsd": 0.15
+     },
+     {
+      "agent": "fx",
+      "model": "grok-4",
+      "timestampMs": 1799921000000,
+      "cwd": "/w/fx",
+      "sessionId": "fx1",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "fx",
+      "model": "gpt-4o",
+      "timestampMs": 1799920000000,
+      "cwd": null,
+      "sessionId": "fx2",
+      "uncachedInput": 70,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 0,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "copilot",
+      "model": "claude-sonnet-4-5",
+      "timestampMs": 1799920800000,
+      "cwd": "/w/copilot",
+      "sessionId": "cp1",
+      "uncachedInput": 300,
+      "cachedInput": 100,
+      "cacheWrite5m": 20,
+      "cacheWrite1h": 0,
+      "output": 40,
+      "reasoningOutput": 5
+     },
+     {
+      "agent": "copilot",
+      "model": "unknown",
+      "timestampMs": 1799920860000,
+      "cwd": "/w/copilot",
+      "sessionId": "cp1",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 1,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "copilot",
+      "model": "gpt-5",
+      "timestampMs": 1799920920000,
+      "cwd": null,
+      "sessionId": "cp2",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 1,
+      "reasoningOutput": 0
+     },
+     {
+      "agent": "hermes",
+      "model": "gpt-5",
+      "timestampMs": 1799995000000,
+      "cwd": "/w/hermes",
+      "sessionId": "h1",
+      "uncachedInput": 600,
+      "cachedInput": 300,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 100,
+      "reasoningOutput": 50,
+      "costUsd": 0.2
+     },
+     {
+      "agent": "hermes",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799996400000,
+      "cwd": "/w/hermes",
+      "sessionId": "h1",
+      "uncachedInput": 100,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 10,
+      "reasoningOutput": 0,
+      "costUsd": 0.03
+     },
+     {
+      "agent": "hermes",
+      "model": "claude-opus-4-7",
+      "timestampMs": 1799996400000,
+      "cwd": "/w/hermes",
+      "sessionId": "h1",
+      "uncachedInput": 300,
+      "cachedInput": 0,
+      "cacheWrite5m": 40,
+      "cacheWrite1h": 0,
+      "output": 90,
+      "reasoningOutput": 90,
+      "costUsd": 0.27
+     },
+     {
+      "agent": "hermes",
+      "model": "unknown",
+      "timestampMs": 1799993000000,
+      "cwd": null,
+      "sessionId": "h2",
+      "uncachedInput": 10,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 2,
+      "reasoningOutput": 1,
+      "costUsd": 0.02
+     },
+     {
+      "agent": "hermes",
+      "model": "grok-4",
+      "timestampMs": 1799999900000,
+      "cwd": "/w/hp",
+      "sessionId": "hp1",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 5
+     },
+     {
+      "agent": "hermes",
+      "model": "grok-4",
+      "timestampMs": 1799999900000,
+      "cwd": "/w/hp",
+      "sessionId": "hc1",
+      "uncachedInput": 5,
+      "cachedInput": 0,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "output": 5,
+      "reasoningOutput": 5
+     }
+    ],
+    "sessionLabels": [
+     [
+      "cp1",
+      "Copilot summary"
+     ],
+     [
+      "h1",
+      "Hermes title"
+     ],
+     [
+      "sess-agy1",
+      "Build the thing"
+     ],
+     [
+      "2027-01-14_pi1",
+      "Pi prompt"
+     ],
+     [
+      "g1",
+      "Grok title"
+     ],
+     [
+      "ses_legacy",
+      "Legacy title"
+     ]
+    ],
+    "promptCounts": [],
+    "scannedFiles": 14
+   }
+  }
+ ]
+}
