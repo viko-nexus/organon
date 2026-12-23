@@ -332,7 +332,7 @@ fn restore_owner_access<Fd: std::os::fd::AsFd>(parent: Fd, name: &Path) {
 
 /// What a guarded delete did.
 #[derive(Debug, PartialEq)]
-pub(super) enum Deleted {
+pub(in crate::procedures) enum Deleted {
     Removed,
     /// The root guard refused the path; nothing was touched.
     OutsideRoot,
@@ -363,7 +363,10 @@ async fn guarded(
 /// The session branch: `isInsideSessionsRoot`, then a plain `rm -rf`. `OutsideRoot` is
 /// `Skipped folder removal at {path}: not inside the managed sessions root`; `Failed(err)` is
 /// `Failed to remove session folder at {path}: {err}`.
-pub(super) async fn remove_inside_sessions_root(path: &str, app_home: &str) -> Deleted {
+pub(in crate::procedures) async fn remove_inside_sessions_root(
+    path: &str,
+    app_home: &str,
+) -> Deleted {
     let app_home = app_home.to_owned();
     guarded(path, move |p| is_inside_sessions_root(p, &app_home), rm_rf).await
 }

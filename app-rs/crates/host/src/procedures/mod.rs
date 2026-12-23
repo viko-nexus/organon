@@ -113,6 +113,8 @@ pub struct Ctx {
     /// `ORGANON_NEXT_WORKSPACE_CREATE=1`: this host answers `workspaces.create`,
     /// `workspaces.createLocal` and their `Enqueued` variants (6-4e-4).
     pub next_workspace_create: bool,
+    /// `ORGANON_NEXT_WORKSPACE_SESSION=1`: this host answers `workspaces.createSession`.
+    pub next_workspace_session: bool,
     /// `ORGANON_NEXT_EVENTS=1`: `/events` broadcasts come from this host's queue (6-4e-5a).
     pub next_events: bool,
     /// `ORGANON_NEXT_FILE_EVENTS=1`: this host answers the `fs:` watches on `/events` (6-4f).
@@ -162,6 +164,7 @@ impl Ctx {
             next_agent_resume: get("ORGANON_NEXT_AGENT_RESUME").as_deref() == Some("1"),
             next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
             next_workspace_create: get("ORGANON_NEXT_WORKSPACE_CREATE").as_deref() == Some("1"),
+            next_workspace_session: get("ORGANON_NEXT_WORKSPACE_SESSION").as_deref() == Some("1"),
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
             next_file_events: get("ORGANON_NEXT_FILE_EVENTS").as_deref() == Some("1"),
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
@@ -449,6 +452,7 @@ pub fn is_mutation(path: &str) -> bool {
                 | "workspaces.createLocal"
                 | "workspaces.createEnqueued"
                 | "workspaces.createLocalEnqueued"
+                | "workspaces.createSession"
                 | "workspace.delete"
                 | "workspaceCleanup.destroy"
                 | "pullRequests.unlinkFromWorkspace"
@@ -1335,6 +1339,17 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
                 timeout_ms: None,
                 run: |ctx, call, caller| {
                     Box::pin(workspace_create::saga::create_enqueued(ctx, call, caller))
+                },
+            })
+        }
+        "workspaces.createSession"
+            if with_db && ctx.next_workspace_session && ctx.bridge.is_some() =>
+        {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, caller| {
+                    Box::pin(workspace_create::saga::create_session(ctx, call, caller))
                 },
             })
         }

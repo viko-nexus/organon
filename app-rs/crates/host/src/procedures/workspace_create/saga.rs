@@ -376,7 +376,8 @@ fn answer(workspace: Value, terminals: Vec<Value>, agents: Vec<Value>, exists: b
 /// A row to insert, as `insertLocalWorkspace` writes it.
 struct NewRow {
     id: String,
-    project_id: String,
+    /// `None` for a session workspace.
+    project_id: Option<String>,
     worktree: String,
     branch: Option<String>,
     name: String,
@@ -706,7 +707,7 @@ pub(in crate::procedures) async fn create_enqueued(ctx: Ctx, call: Call, caller:
             path,
         );
     };
-    if let Err(answer) = check_launches(&ctx, &input, path).await {
+    if let Err(answer) = check_launches(&ctx, &input.agents, path).await {
         return answer;
     }
     if local_project(&ctx, &input).await.is_none() {
@@ -806,9 +807,8 @@ fn failed_settle(id: &str, error: &str) -> Value {
 }
 
 /// `validateAgentLaunchOptions` for each launch.
-async fn check_launches(ctx: &Ctx, input: &Input, path: &str) -> Result<(), Answer> {
-    let options: Vec<_> = input
-        .agents
+async fn check_launches(ctx: &Ctx, launches: &[Launch], path: &str) -> Result<(), Answer> {
+    let options: Vec<_> = launches
         .iter()
         .map(|l| {
             (
@@ -861,7 +861,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
     };
 
     // `validateAgentLaunchOptions`, before anything else.
-    if let Err(answer) = check_launches(&ctx, &input, path).await {
+    if let Err(answer) = check_launches(&ctx, &input.agents, path).await {
         return answer;
     }
     let Some(project) = local_project(&ctx, &input).await else {
@@ -1259,7 +1259,7 @@ async fn create_local(
         ctx,
         NewRow {
             id: new_id.to_owned(),
-            project_id: project.id.clone(),
+            project_id: Some(project.id.clone()),
             worktree: project.repo.clone(),
             branch,
             name,
@@ -1428,7 +1428,7 @@ impl NewWorktree<'_> {
 
         let row = NewRow {
             id: self.new_id.to_owned(),
-            project_id: self.project.id.clone(),
+            project_id: Some(self.project.id.clone()),
             worktree: target.clone(),
             branch: Some(branch),
             name: input
@@ -1573,7 +1573,7 @@ impl NewWorktree<'_> {
 
         let row = NewRow {
             id: self.new_id.to_owned(),
-            project_id: self.project.id.clone(),
+            project_id: Some(self.project.id.clone()),
             worktree: target.clone(),
             branch: Some(branch.clone()),
             name: input
@@ -1631,6 +1631,10 @@ async fn take_back_branch(env: &Env, repo: &str, branch: &str, head: &str, made:
         eprintln!("[workspaces.create] failed to rollback PR branch {branch}: {e}");
     }
 }
+
+mod session;
+
+pub(in crate::procedures) use session::create_session;
 
 #[cfg(test)]
 mod tests;

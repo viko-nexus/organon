@@ -255,7 +255,11 @@ pub(super) fn roll_back(target: &str) {
 }
 
 /// `initEmptyRepo` or, without git, `createEmptyFolder`.
-async fn create_empty(parent: &str, name: &str, init_git: bool) -> Option<Resolved> {
+pub(in crate::procedures) async fn create_empty(
+    parent: &str,
+    name: &str,
+    init_git: bool,
+) -> Option<Resolved> {
     let target = claim_new_dir(parent, name)?;
     let repo_path = if init_git {
         let made = async {

@@ -990,3 +990,215 @@ async fn the_setup_and_command_terminals_run_in_the_new_worktree() {
         assert!(ran, "{file} never appeared in {}", path.display());
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// workspaces.createSession
+// ---------------------------------------------------------------------------------------------
+
+const ID2: &str = "33333333-3333-4333-8333-333333333333";
+
+async fn session_host() -> Host {
+    let mut host = host().await;
+    host.ctx.next_workspace_session = true;
+    host
+}
+
+impl Host {
+    fn sessions(&self) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(self.root.join("app/sessions"))
+            .map(|read| {
+                read.flatten()
+                    .map(|e| e.file_name().to_string_lossy().into_owned())
+                    .collect()
+            })
+            .unwrap_or_default();
+        names.sort();
+        names
+    }
+
+    fn session_rows(&self) -> Vec<(String, Option<String>, String, String)> {
+        let conn = rusqlite::Connection::open(&self.db).unwrap();
+        let mut select = conn
+            .prepare("select id, project_id, name, worktree_path from workspaces where type = 'session' order by created_at, id")
+            .unwrap();
+        select
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap()
+    }
+}
+
+#[tokio::test]
+async fn a_session_is_a_new_repository_on_main_with_its_row() {
+    let host = session_host().await;
+    let input = json!({ "id": ID, "name": "  My Notes ", "tags": ["B", "a"], "extra": 1 });
+    let (answer, meta) = value(host.call("workspaces.createSession", input).await);
+    assert_eq!(host.sessions(), ["my-notes"]);
+    let folder = host.root.join("app/sessions/my-notes");
+    assert_eq!(git_out(&folder, &["branch", "--show-current"]), "main");
+    assert_eq!(git_out(&folder, &["log", "--format=%s"]), "Initial commit");
+    let path = folder.display().to_string();
+    assert_eq!(
+        host.session_rows(),
+        [(ID.into(), None, "My Notes".into(), path.clone())]
+    );
+    assert_eq!(host.rows()[0].2.as_deref(), Some("main"));
+
+    let workspace = &answer["workspace"];
+    assert_eq!(
+        answer,
+        json!({
+            "workspace": {
+                "id": ID, "organizationId": "org", "projectId": null, "hostId": "host",
+                "name": "My Notes", "branch": "main", "type": "session",
+                "createdByUserId": "u1", "taskId": null,
+                "createdAt": workspace["createdAt"], "updatedAt": workspace["updatedAt"],
+            },
+            "terminals": [],
+            "agents": [],
+        })
+    );
+    let keys: Vec<&str> = answer
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(keys, ["workspace", "terminals", "agents"]);
+    assert_eq!(meta, ["workspace.createdAt", "workspace.updatedAt"]);
+
+    // A typed name asks for no naming, and there is no agent to launch.
+    assert_eq!(
+        host.seen(),
+        [(
+            "bridge".into(),
+            json!({ "messages": [{ "kind": "workspace", "workspaceId": ID, "change": "created" }] })
+        )]
+    );
+
+    // The same id again is the row it made, with nothing new.
+    let again = json!({ "id": ID, "name": "Other" });
+    let (answer, _) = value(host.call("workspaces.createSession", again).await);
+    assert_eq!(answer["workspace"]["name"], "My Notes");
+    assert_eq!(
+        (answer["terminals"].clone(), answer["agents"].clone()),
+        (json!([]), json!([]))
+    );
+    assert_eq!(host.sessions(), ["my-notes"]);
+    assert_eq!(host.session_rows().len(), 1);
+    assert_eq!(host.seen().len(), 1);
+}
+
+#[tokio::test]
+async fn a_prompt_names_the_session_and_launches_its_agents() {
+    let host = session_host().await;
+    let input = json!({
+        "id": ID,
+        "agents": [{ "agent": "claude", "prompt": " Fix the login page ", "surface": "chat" }],
+        "namingPrompt": "ignored, the agent's prompt comes first",
+    });
+    let (answer, _) = value(host.call("workspaces.createSession", input).await);
+    let sessions = host.sessions();
+    assert_eq!(sessions.len(), 1);
+    assert!(
+        sessions[0].ends_with(&format!("-{}", &ID[..8])),
+        "{sessions:?}"
+    );
+    assert_eq!(host.session_rows()[0].2, "New session");
+    assert_eq!(
+        answer["agents"],
+        json!([{ "ok": true, "kind": "terminal", "sessionId": "t-chat",
+                 "label": "Claude", "chatSessionId": "c1" }])
+    );
+
+    let seen = host.seen();
+    assert_eq!(seen.len(), 3, "{seen:?}");
+    assert_eq!(seen[0].1["messages"][0]["kind"], "workspace");
+    assert_eq!(
+        seen[1].1,
+        json!({ "messages": [{ "kind": "startNaming", "workspaceId": ID,
+            "prompt": "Fix the login page", "branch": null, "agent": "claude" }] })
+    );
+    assert_eq!(seen[2].0, "create");
+    assert_eq!(seen[2].1["workspaceId"], ID);
+    assert_eq!(
+        seen[2].1["launches"],
+        json!([{ "agent": "claude", "prompt": " Fix the login page ", "surface": "chat" }])
+    );
+
+    // Without agents, the naming prompt and agent name it; a fresh id is made.
+    let host = session_host().await;
+    let input = json!({ "namingPrompt": " Plan the trip ", "namingAgent": "codex" });
+    value(host.call("workspaces.createSession", input).await);
+    let rows = host.session_rows();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].2, "New session");
+    let seen = host.seen();
+    assert_eq!(
+        seen[1].1,
+        json!({ "messages": [{ "kind": "startNaming", "workspaceId": rows[0].0,
+            "prompt": "Plan the trip", "branch": null, "agent": "codex" }] })
+    );
+    assert_eq!(seen.len(), 2, "no agents, no launch");
+}
+
+#[tokio::test]
+async fn a_session_folder_skips_names_already_claimed() {
+    let host = session_host().await;
+    value(
+        host.call(
+            "workspaces.createSession",
+            json!({ "id": ID, "name": "Notes" }),
+        )
+        .await,
+    );
+    // The row keeps its folder name claimed after the folder is gone, as an archived one does.
+    std::fs::remove_dir_all(host.root.join("app/sessions/notes")).unwrap();
+    std::fs::create_dir_all(host.root.join("app/sessions/other")).unwrap();
+    value(
+        host.call(
+            "workspaces.createSession",
+            json!({ "id": ID2, "name": "Notes" }),
+        )
+        .await,
+    );
+    let expected =
+        super::super::deduplicate_branch_name("notes", &["other".into(), "notes".into()]);
+    assert_ne!(expected, "notes");
+    assert_eq!(host.sessions(), {
+        let mut names = vec![expected.clone(), "other".to_owned()];
+        names.sort();
+        names
+    });
+    value(
+        host.call("workspaces.createSession", json!({ "name": "Other" }))
+            .await,
+    );
+    assert_eq!(host.sessions().len(), 3);
+    assert!(!host.session_rows()[2].3.ends_with("/other"));
+}
+
+#[tokio::test]
+async fn a_session_it_does_not_reproduce_stays_the_original() {
+    let host = session_host().await;
+    let mut off = host.ctx.clone();
+    off.next_workspace_session = false;
+    assert!(lookup("workspaces.createSession", &off).is_none());
+    let cases = [
+        json!({ "id": "not-a-uuid" }),
+        json!({ "name": "" }),
+        json!({ "tags": "a" }),
+        // No terminal layer on this host for the command.
+        json!({ "name": "x", "command": "ls" }),
+        // A launch option only the original validates.
+        json!({ "agents": [{ "agent": "claude", "prompt": "x", "surface": "chat", "mode": "plan" }] }),
+    ];
+    for input in cases {
+        let answer = host.call("workspaces.createSession", input.clone()).await;
+        assert!(matches!(answer, Answer::Original), "{input}");
+    }
+    assert!(host.sessions().is_empty());
+    assert!(host.session_rows().is_empty());
+    assert!(host.seen().is_empty());
+}
