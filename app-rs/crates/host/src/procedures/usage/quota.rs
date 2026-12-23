@@ -23,9 +23,10 @@ use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HeaderMap, HeaderValue};
 use serde_json::{Map, Value, json};
 
 use super::{
-    CLAUDE_KEYCHAIN_SERVICE, Credential, Env, base64url_lenient, claude_profiles, codex_homes,
-    credential_in, default_login_email, home, join, keychain_secrets, keychain_services, now_ms,
-    pick_freshest_by, rank, read_json, read_profile_json, security, sha256_hex, truthy,
+    CLAUDE_KEYCHAIN_SERVICE, Credential, Env, SECURITY_TIMEOUT, base64url_lenient, claude_profiles,
+    codex_homes, credential_in, default_login_email, home, join, keychain_secrets,
+    keychain_services, now_ms, pick_freshest_by, rank, read_json, read_profile_json, security,
+    sha256_hex, truthy,
 };
 use crate::procedures::Ctx;
 use crate::project_config::js_number;
@@ -1631,7 +1632,7 @@ async fn agy_plans(sources: &Sources, now: f64) -> Result<Vec<Plan>, Unsupported
         "antigravity",
         "-w",
     ];
-    let Some(out) = security(&sources.env.security, &args).await else {
+    let Some(out) = security(&sources.env.security, &args, Some(SECURITY_TIMEOUT)).await else {
         return Ok(Vec::new());
     };
     let trimmed = js::trim(&out);

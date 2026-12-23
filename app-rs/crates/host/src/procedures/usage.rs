@@ -352,7 +352,8 @@ async fn capped(mut pipe: impl tokio::io::AsyncRead + Unpin) -> Result<Vec<u8>, 
 
 /// One `security` run, as `execFile` with a five-second limit: its stdout, or `None` for a
 /// failure, a time-out or too much output. Either way out, the child is killed when dropped.
-async fn security(bin: &str, args: &[&str]) -> Option<String> {
+/// Runs `security`; `limit` is `None` where the original's `execFile` sets no timeout.
+async fn security(bin: &str, args: &[&str], limit: Option<Duration>) -> Option<String> {
     let mut child = tokio::process::Command::new(bin)
         .args(args)
         .stdin(Stdio::null())
@@ -369,7 +370,10 @@ async fn security(bin: &str, args: &[&str]) -> Option<String> {
             .success()
             .then(|| String::from_utf8_lossy(&out).into_owned())
     };
-    tokio::time::timeout(SECURITY_TIMEOUT, run).await.ok()?
+    match limit {
+        Some(limit) => tokio::time::timeout(limit, run).await.ok()?,
+        None => run.await,
+    }
 }
 
 /// `readKeychainSecrets`: every distinct secret under `service`, the CLI's own account first,
@@ -396,7 +400,7 @@ async fn keychain_secrets(env: &Env, service: &str) -> Option<Vec<String>> {
             args.extend(["-a", account]);
         }
         args.extend(["-s", service, "-w"]);
-        if let Some(out) = security(&env.security, &args).await {
+        if let Some(out) = security(&env.security, &args, Some(SECURITY_TIMEOUT)).await {
             let secret = js::trim(&out).to_owned();
             if !secret.is_empty() && !secrets.contains(&secret) {
                 secrets.push(secret);
@@ -1226,26 +1230,37 @@ mod tests {
         // Exactly 1 MiB is still an answer; one byte more, on either pipe, is not.
         let fits = fake("fits", "head -c 1048576 /dev/zero | tr '\\0' a");
         assert_eq!(
-            security(&fits, &[]).await.map(|s| s.len()),
+            security(&fits, &[], Some(SECURITY_TIMEOUT))
+                .await
+                .map(|s| s.len()),
             Some(MAX_BUFFER)
         );
         let endless = fake("endless", "yes");
         let started = std::time::Instant::now();
-        assert_eq!(security(&endless, &[]).await, None);
+        assert_eq!(security(&endless, &[], Some(SECURITY_TIMEOUT)).await, None);
         assert!(
             started.elapsed() < SECURITY_TIMEOUT,
             "cut off, not timed out"
         );
         let noisy = fake("noisy", "echo ok; yes >&2");
-        assert_eq!(security(&noisy, &[]).await, None);
+        assert_eq!(security(&noisy, &[], Some(SECURITY_TIMEOUT)).await, None);
         let failed = fake("failed", "echo secret; exit 44");
-        assert_eq!(security(&failed, &[]).await, None);
+        assert_eq!(security(&failed, &[], Some(SECURITY_TIMEOUT)).await, None);
         assert_eq!(
-            security(&fake("ok", "echo \"$@\""), &["a", "b c"])
-                .await
-                .as_deref(),
+            security(
+                &fake("ok", "echo \"$@\""),
+                &["a", "b c"],
+                Some(SECURITY_TIMEOUT)
+            )
+            .await
+            .as_deref(),
             Some("a b c\n")
         );
+        // Without a limit (Cursor's read) a slow answer still counts.
+        let slow = fake("slow", "sleep 0.3; echo late");
+        let short = Some(Duration::from_millis(50));
+        assert_eq!(security(&slow, &[], short).await, None);
+        assert_eq!(security(&slow, &[], None).await.as_deref(), Some("late\n"));
     }
 
     #[test]

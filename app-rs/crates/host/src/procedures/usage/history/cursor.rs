@@ -46,7 +46,9 @@ async fn access_token(env: &Env, home: &str) -> Result<Option<String>, Unreprodu
             "cursor-user",
             "-w",
         ];
-        if let Some(out) = security(&env.security, &args).await {
+        // `execFile` without a timeout: a Keychain prompt the owner answers later still
+        // counts. The history read's own 110 s limit bounds the wait.
+        if let Some(out) = security(&env.security, &args, None).await {
             let token = js::trim(&out);
             if !token.is_empty() {
                 return Ok(Some(token.to_owned()));
@@ -84,14 +86,29 @@ async fn fetch_page(
     token: &str,
     body: String,
 ) -> Result<Option<(Vec<Value>, Option<f64>)>, Unreproduced> {
-    static CLIENT: std::sync::LazyLock<reqwest::Client> = std::sync::LazyLock::new(|| {
-        // Node's fetch reads no proxy settings.
+    static CLIENT: std::sync::LazyLock<Option<reqwest::Client>> = std::sync::LazyLock::new(|| {
+        // undici's own request headers, which `fetch` sends with every call.
+        let mut headers = reqwest::header::HeaderMap::new();
+        for (name, value) in [
+            ("accept", "*/*"),
+            ("accept-language", "*"),
+            ("sec-fetch-mode", "cors"),
+            ("user-agent", "node"),
+        ] {
+            headers.insert(name, reqwest::header::HeaderValue::from_static(value));
+        }
+        // Node's fetch reads no proxy settings. A failed build must not fall back to a
+        // default client, which would read the system proxy and send the token through it.
         reqwest::Client::builder()
+            .default_headers(headers)
             .no_proxy()
             .build()
-            .unwrap_or_default()
+            .ok()
     });
-    let send = CLIENT
+    let Some(client) = CLIENT.as_ref() else {
+        return Err(Unreproduced("an HTTP client that could not be built"));
+    };
+    let send = client
         .post(url)
         .bearer_auth(token)
         .header("content-type", "application/json")
@@ -212,7 +229,8 @@ pub(in crate::procedures::usage) async fn fetch_events(
 fn timestamp(value: Option<&Value>) -> Result<f64, Unreproduced> {
     Ok(match value {
         None => f64::NAN,
-        Some(Value::Null | Value::Bool(_)) => 0.0,
+        Some(Value::Null) => 0.0,
+        Some(Value::Bool(b)) => f64::from(u8::from(*b)),
         Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
         Some(Value::String(s)) => {
             let s = js::trim(s);
@@ -544,7 +562,8 @@ mod tests {
         assert_eq!(t(json!(" 1799913600000 ")).unwrap(), 1_799_913_600_000.0);
         assert_eq!(t(json!("1.5e3")).unwrap(), 1500.0);
         assert_eq!(t(json!("")).unwrap(), 0.0);
-        assert_eq!(t(json!(true)).unwrap(), 0.0);
+        assert_eq!(t(json!(true)).unwrap(), 1.0);
+        assert_eq!(t(json!(false)).unwrap(), 0.0);
         assert!(!t(json!("Infinity")).unwrap().is_finite());
         assert!(t(json!("12abc")).unwrap().is_nan());
         assert!(timestamp(None).unwrap().is_nan());
