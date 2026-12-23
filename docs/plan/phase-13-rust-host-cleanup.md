@@ -208,7 +208,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       (make the choice sticky per host run, or skip reading until Node's cache has expired); the
       Rust chat pools' bridge calls to Node's `usage.quota` move to the Rust cache; a failed HTTP
       client build answers `Unsupported` instead of a default client that would use a system
-      proxy.
+      proxy. Split 2026-12-23, all behind the one `ORGANON_NEXT_USAGE` flag, which switches on
+      only in 6-3e-c, once the rest of the writes (6-3c-2) have landed, so Node's quota cache is
+      never the reader beside a Rust one:
+      - [x] 6-3e-prep: one quota cache per host run, a hand-back window that keeps the reads
+        after a hand-back in Node until its readings lapse, `usage.quota`'s accounts for the chat
+        pools and `defaultAccountAtLimit`, coalesced history reads with Node's 110-second worker
+        timeout, 2026-12-23 ([results](../app-rs/host-port-plan.md#6-3e-prep-results)).
+      - [ ] 6-3e-a: the `usage.quota` arm, the pools reading the Rust cache.
+      - [ ] 6-3e-b: `provisionSelectedAccounts` at boot in Rust; Node skips its own under the flag.
+      - [ ] 6-3e-c: the switch (desktop flag), dev-app E2E, build and install.
   - [ ] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
     after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
     terminal daemon's state (97), git status (51), hooks (50) and pull requests (43). With #387

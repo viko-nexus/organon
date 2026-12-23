@@ -3780,6 +3780,22 @@ Node, which closes the label-order note from 6-3d-3.
 (Node's `[usage-worker] Task "usage/history" timed out after 110000ms`, with the scan stopped)
 lands with the 6-3e prep.
 
+### 6-3e-prep results
+
+Groundwork for the usage switch, 2026-12-23, still off. One quota cache per host run lives on
+`Ctx`. A quota read handed to Node keeps the reads after it in Node until Node's five-minute
+readings lapse (a forced refresh extends the window), so the two caches never poll Anthropic in
+the same window. `usage::quota_accounts` gives `usage.quota`'s accounts from the Rust cache, with
+`getDefaultAccountSelections` read only (a legacy column with no pointer file, which Node would
+migrate, is handed back); the chat pools and `defaultAccountAtLimit` try it before the bridge, and
+the front door passes none until the switch. `usage.history` and `usage.leaderboardPayload`
+coalesce concurrent calls per day count, like Node's worker. A read past 110 seconds answers
+Node's own error, `[usage-worker] Task "usage/history" timed out after 110000ms` (and
+`usage/leaderboard-payload`), instead of handing back, which would start a second full scan in
+Node; the blocking walk checks a stop flag before each file and folder, so it ends too. Cursor's
+fetch runs alongside the walk, as Node's collectors run together. QA re-check: no blocking
+findings.
+
 ### 6-4e-4f results
 
 Workspace create switched on with the other next flags, 2026-12-23: the desktop's
