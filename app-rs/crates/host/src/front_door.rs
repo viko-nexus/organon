@@ -344,9 +344,9 @@ pub fn router_with_chats(
         door.ctx.app_home(),
         crate::procedures::attachments::root(&door.ctx),
         door.ctx.bridge.clone(),
-        // shortcut: the pools keep asking the original until 6-3e, which moves them and
-        // `usage.quota` to this host's one cache in the same change (`Some(door.ctx.clone())`).
-        None,
+        // With `ORGANON_NEXT_USAGE=1` the pools and the memory review read this host's one
+        // quota cache, which also answers `usage.quota`; otherwise they ask the original.
+        door.ctx.next_usage.then(|| door.ctx.clone()),
     );
     let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());

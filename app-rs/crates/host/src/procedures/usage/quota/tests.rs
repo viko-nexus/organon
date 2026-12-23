@@ -697,3 +697,81 @@ async fn the_sources_come_from_the_host_and_a_removal_forgets_the_cache() {
         "read again"
     );
 }
+
+#[tokio::test]
+async fn usage_quota_is_answered_from_the_one_cache_when_switched_on() {
+    use crate::procedures::{Answer, Caller, lookup, settle};
+    use crate::trpc::Call;
+    let scene = Scene::new(&[]).await;
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("host.db");
+    let migrations =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let app = dir.path().join("app");
+    let vars: HashMap<&str, String> = [
+        ("HOME", scene.home.clone()),
+        ("ORGANON_HOME_DIR", app.to_str().unwrap().to_owned()),
+        ("HOST_DB_PATH", db.to_str().unwrap().to_owned()),
+        ("ORGANON_NEXT_USAGE", "1".to_owned()),
+    ]
+    .into();
+    let mut ctx = Ctx::from_env(|key| vars.get(key).cloned());
+    ctx.usage = scene.sources.env.clone();
+    let ask = |input: Option<Value>| {
+        let (ctx, procedure) = (ctx.clone(), lookup("usage.quota", &ctx).expect("Rust's"));
+        let call = Call {
+            path: "usage.quota".into(),
+            input: input.map(|json| json!({ "json": json })),
+        };
+        async move { settle(&procedure, ctx, call, Caller::default()).await }
+    };
+
+    // No default chosen: the system logins of Claude and Codex are the defaults.
+    let mut expected = scene.expected();
+    for want in &mut expected {
+        let system = want["selection"].is_null()
+            && ["claude", "codex"].contains(&want["agent"].as_str().unwrap());
+        want["isDefault"] = json!(system);
+    }
+    let Answer::Value(Output::Value { json, meta }) = ask(None).await else {
+        panic!("not answered here");
+    };
+    let mut got = json.as_array().unwrap().clone();
+    for (got, want) in got.iter_mut().zip(&expected) {
+        if want["fetchedAt"] == json!("$ANY") {
+            got["fetchedAt"] = json!("$ANY");
+        }
+    }
+    assert_eq!(got, expected);
+    assert_eq!(meta.get("0.fetchedAt"), Some(&json!(["Date"])));
+
+    // The cache answers again, and the pools read the same cache; a refresh reads again.
+    let before = scene.fake.hits.lock().unwrap().len();
+    assert!(matches!(ask(Some(json!({}))).await, Answer::Value(_)));
+    assert_eq!(
+        super::super::quota_accounts(&ctx).await.unwrap(),
+        json.as_array().unwrap().clone()
+    );
+    assert_eq!(
+        scene.fake.hits.lock().unwrap().len(),
+        before,
+        "served from the cache"
+    );
+    assert!(matches!(
+        ask(Some(json!({ "forceRefresh": true }))).await,
+        Answer::Value(_)
+    ));
+    assert_eq!(scene.fake.count("GET /api/oauth/usage claude-live"), 4);
+
+    // Input zod refuses goes to the original, as does the switch left off.
+    for input in [json!({ "forceRefresh": "yes" }), Value::Null, json!([])] {
+        assert!(
+            matches!(ask(Some(input.clone())).await, Answer::Original),
+            "{input}"
+        );
+    }
+    let mut off = ctx.clone();
+    off.next_usage = false;
+    assert!(lookup("usage.quota", &off).is_none());
+}

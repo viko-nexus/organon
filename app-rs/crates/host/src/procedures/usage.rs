@@ -72,33 +72,64 @@ fn default_selections(
     ))
 }
 
-/// `usage.quota`'s accounts as it sends them, from the host's one cache: what the native chat's
-/// account pools read instead of asking the original. The local reads come first, so a case the
-/// port does not model calls no provider, and the reads after it go to the original too.
-pub(crate) async fn quota_accounts(ctx: &Ctx) -> Result<Vec<Value>, quota::Unsupported> {
+type Selections = (Option<String>, Option<String>);
+
+/// [`default_selections`] from this host's app home and database.
+async fn defaults(ctx: &Ctx) -> Result<Selections, quota::Unsupported> {
+    let app_home = ctx
+        .app_home()
+        .filter(|home| node_path::is_absolute(home))
+        .ok_or(quota::Unsupported)?;
+    super::read_db(ctx, move |db| Ok(default_selections(&app_home, db)))
+        .await
+        .ok_or(quota::Unsupported)?
+}
+
+/// `usage.quota`'s answer from the host's one cache. The local reads come first, so a case the
+/// port does not model calls no provider, and the reads after it go to the original too. The
+/// defaults are read again after the quota, as the original reads them per call.
+async fn quota_output(ctx: &Ctx, force_refresh: bool) -> Result<Output, quota::Unsupported> {
     let cache = quota_cache(ctx)?;
-    let local = async {
-        let sources = quota::Sources::from_ctx(ctx)?;
-        let app_home = ctx
-            .app_home()
-            .filter(|home| node_path::is_absolute(home))
-            .ok_or(quota::Unsupported)?;
-        let defaults = super::read_db(ctx, move |db| Ok(default_selections(&app_home, db)))
-            .await
-            .ok_or(quota::Unsupported)??;
-        Ok::<_, quota::Unsupported>((sources, defaults))
+    let handed_back = |e| {
+        cache.hand_back();
+        e
     };
-    let (sources, (claude, codex)) = local.await.inspect_err(|_| cache.hand_back())?;
-    let accounts = cache.quota(&sources, false).await?;
-    match quota::output(&accounts, claude.as_deref(), codex.as_deref()) {
-        Some(Output::Value {
+    let sources = quota::Sources::from_ctx(ctx).map_err(handed_back)?;
+    defaults(ctx).await.map_err(handed_back)?;
+    let accounts = cache.quota(&sources, force_refresh).await?;
+    let (claude, codex) = defaults(ctx).await.map_err(handed_back)?;
+    quota::output(&accounts, claude.as_deref(), codex.as_deref())
+        .ok_or_else(|| handed_back(quota::Unsupported))
+}
+
+/// `usage.quota`'s accounts as it sends them: what the native chat's account pools and the
+/// memory review's `defaultAccountAtLimit` read instead of asking the original.
+pub(crate) async fn quota_accounts(ctx: &Ctx) -> Result<Vec<Value>, quota::Unsupported> {
+    match quota_output(ctx, false).await? {
+        Output::Value {
             json: Value::Array(list),
             ..
-        }) => Ok(list),
-        _ => {
-            cache.hand_back();
-            Err(quota::Unsupported)
+        } => Ok(list),
+        _ => Err(quota::Unsupported),
+    }
+}
+
+/// `usage.quota`: each account's usage windows, from the cache while it is under five minutes
+/// old, or read again with `forceRefresh`. Input zod refuses, and any case the port does not
+/// model, goes to the original, which then keeps the reads until its readings lapse.
+pub(super) async fn usage_quota(ctx: Ctx, call: Call) -> Answer {
+    let force_refresh = if call.input.is_none() {
+        false
+    } else {
+        match input::object(&call).map(|input| input.get("forceRefresh").cloned()) {
+            Some(None) => false,
+            Some(Some(Value::Bool(force))) => force,
+            _ => return Answer::Original,
         }
+    };
+    match quota_output(&ctx, force_refresh).await {
+        Ok(output) => Answer::Value(output),
+        Err(quota::Unsupported) => Answer::Original,
     }
 }
 
