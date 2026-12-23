@@ -3777,3 +3777,15 @@ during the run and fixed before the switch, in both hosts: a typed branch starti
 passed to git as an option (`-b -D` deleted a branch); `planBranchSource` now refuses it with
 BAD_REQUEST ([#450](https://github.com/viko-nexus/organon/pull/450)).
 
+### 6-4f-a results
+
+The core of workspace-fs's `FsWatcherManager` in Rust, 2026-12-23, not on `/events` yet:
+`file_watch.rs` keeps one notify (FSEvents) watch per folder, shared by its subscribers, with the
+initial overflow, the 75 ms debounce, per-path coalescing, type reads with the known-type memory,
+rename pairing (parent key, then basename, then the single remaining pair) and the throttle of 500
+events per 200 ms. It prunes `.git`, worktree folders, nested repositories and the folders git
+ignores whole, as host-service sets the manager up. Coalescing and rename pairing are checked
+against `tests/watch_event_vectors.json`, made from workspace-fs's own functions by
+`scripts/watch-event-vectors.ts`. Tests use temporary folders only. The file is never copied: a
+copy is a clone on APFS, which watchers see as a change.
+

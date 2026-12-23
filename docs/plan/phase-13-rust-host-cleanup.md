@@ -397,7 +397,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           (install-443).
       - [ ] 6-4f: file watching (`fs:watch`, `fs:watch-file`, `fs:events`) in Rust. Added
         2026-12-22: until then Node's `/events` stays the upstream for file events, and
-        host-service cannot retire.
+        host-service cannot retire. Split 2026-12-23, behind `ORGANON_NEXT_FILE_EVENTS=1`:
+        - [x] 6-4f-a: the watcher core (workspace-fs's `FsWatcherManager`), not on `/events`
+          yet, 2026-12-23 ([results](../app-rs/host-port-plan.md#6-4f-a-results)).
+        - [ ] 6-4f-a-2: recovery of a deleted watch folder and overflow rescan pacing.
+        - [ ] 6-4f-b: the `fs:` frames of `/events` answered by Rust, per client.
+        - [ ] 6-4f-c: switch, dev-app E2E, build and install.
 
 ## Risks
 

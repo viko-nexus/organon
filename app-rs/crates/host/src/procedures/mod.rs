@@ -14,6 +14,7 @@ mod config;
 mod contributors;
 mod external_worktrees;
 mod filesystem;
+pub(crate) use filesystem::is_search_ignored_dir;
 mod fs_write;
 mod git;
 mod git_branch;
