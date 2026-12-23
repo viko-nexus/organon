@@ -3691,6 +3691,20 @@ signature, bundle hashes, local API, chat sessions, profile migration, and
 installed app: the UI after install (the event bus was checked in the dev app only). Rollback:
 the PR 428 bundle is kept in `install-443`.
 
+### 6-3c-2a results
+
+`usage.removeAccount` in Rust behind `ORGANON_NEXT_USAGE=1`, 2026-12-24, off. The host's quota
+cache is now one per `Ctx`, made at its first use. As Node does, the profile is checked against
+it (an unknown one gets Node's BAD_REQUEST), then the folder is deleted and, for Claude on macOS,
+every spelling's Keychain item (through `security`, no timeout, as Node's `execFile` sets none),
+the default pointer is cleared when it named the profile, and the cache is dropped. Everything
+that could make Node answer differently is checked before the first delete and handed back: a
+protected or outside-home folder, a quota read the port does not model, a pointer file that
+cannot be read, and a legacy settings row Node would migrate first. A failed delete or pointer
+write after that also goes to Node, which repeats the idempotent steps. Tests use scratch homes
+and a fake `security`; `front_door.rs` covers a default Codex home listed as a profile, which is
+handed back. QA review: no blocking findings.
+
 ### 6-3d-1 results
 
 The Claude and Codex half of the original's `collectUsageEntries` in Rust, 2026-12-23, not

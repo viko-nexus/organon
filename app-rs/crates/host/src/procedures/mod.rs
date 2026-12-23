@@ -1290,7 +1290,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: Some(120_000),
             run: |ctx, call, _| Box::pin(usage::leaderboard_payload(ctx, call)),
         }),
-        // `usage.removeAccount` stays in the original: it checks and clears its quota cache.
+        "usage.removeAccount" if with_db && ctx.next_usage => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(usage::remove_account(ctx, call)),
+        }),
         "usage.setDefaultAccount" if with_db && ctx.next_usage => Some(Procedure {
             protected: true,
             timeout_ms: None,

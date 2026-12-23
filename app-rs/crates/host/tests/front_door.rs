@@ -10358,20 +10358,9 @@ async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_origi
 
     let on = spawn(router(start(true))).await;
     // What only the original can do goes to it untouched: a profile as the default (its quota
-    // cache and provisioning), a removal (its quota cache), and preparing a discovered profile.
+    // cache and provisioning), and preparing a discovered profile.
     let to_original = [
         ("usage.setDefaultAccount", "claude", json!(work)),
-        ("usage.removeAccount", "claude", json!(work)),
-        (
-            "usage.removeAccount",
-            "claude",
-            json!(format!("{home}/.claude")),
-        ),
-        (
-            "usage.removeAccount",
-            "codex",
-            json!(format!("{home}/.codex-two")),
-        ),
         ("usage.prepareAccount", "claude", json!(work)),
         (
             "usage.prepareAccount",
@@ -10436,6 +10425,197 @@ async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_origi
     );
     assert_eq!(usage_tree(dir.path()), expected);
     assert!(!dir.path().join("security-calls").exists());
+}
+
+#[tokio::test]
+// Claude profiles' Keychain items are deleted only on macOS.
+#[cfg_attr(not(target_os = "macos"), ignore = "Keychain deletes are macOS-only")]
+async fn usage_remove_account_deletes_a_discovered_profile_and_clears_its_pointer() {
+    let dir = tempfile::tempdir().unwrap();
+    let (home, security) = usage_fixture(dir.path());
+    let (work, api, two) = (
+        format!("{home}/.claude-work"),
+        format!("{home}/.claude-api"),
+        format!("{home}/.codex-two"),
+    );
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let settings = |sql: &str| {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute(sql, [])
+            .unwrap()
+    };
+    settings(
+        "insert into host_settings (id, default_claude_config_dir, default_codex_home) values (1, 'legacy', 'legacy')",
+    );
+    let state = format!("{home}/.organon/state");
+    std::fs::create_dir_all(&state).unwrap();
+    std::fs::write(format!("{state}/default-claude-config-dir"), &work).unwrap();
+    // The quota readers reach only a closed local port: no provider is called.
+    let closed = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let nowhere = format!("http://{}", closed.local_addr().unwrap());
+    drop(closed);
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    // One host run each: a hand-back after the quota read keeps the next reads in the original.
+    let start = || {
+        let (db, home, security, nowhere) = (
+            db.display().to_string(),
+            home.clone(),
+            security.clone(),
+            nowhere.clone(),
+        );
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db.clone()),
+            "HOME" => Some(home.clone()),
+            "USER" => Some("tester".into()),
+            "ORGANON_SECURITY_BIN" => Some(security.clone()),
+            "ORGANON_NEXT_USAGE" => Some("1".into()),
+            "ORGANON_CLAUDE_API_URL"
+            | "ORGANON_CODEX_API_URL"
+            | "ORGANON_GROK_API_URL"
+            | "ORGANON_AGY_API_URLS" => Some(nowhere.clone()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+    };
+    let on = spawn(router(start())).await;
+    let remove = |agent: &str, selection: &str| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
+    let row = || -> (Option<String>, Option<String>) {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .query_row(
+                "select default_claude_config_dir, default_codex_home from host_settings",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap()
+    };
+    let calls = dir.path().join("security-calls");
+
+    // A legacy row with no pointer: the original would migrate it first, so it removes.
+    let tree = || usage_tree(std::path::Path::new(&home));
+    let before = tree();
+    let outcomes = batch(&on, "usage.removeAccount", remove("claude", &api)).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "usage.removeAccount");
+    assert_eq!(tree(), before);
+    assert_eq!(row(), (Some("legacy".into()), Some("legacy".into())));
+    std::fs::write(format!("{state}/default-codex-home"), "").unwrap();
+    std::fs::write(&calls, "").unwrap();
+    let before = tree();
+    let outcomes = batch(&on, "usage.removeAccount", remove("claude", &work)).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "usage.removeAccount");
+    assert_eq!(tree(), before);
+
+    let on = spawn(router(start())).await;
+    let outcomes = batch(&on, "usage.removeAccount", remove("claude", &work)).await;
+    assert_eq!(json_of(&outcomes[0]), json!({ "success": true }));
+    assert!(!std::path::Path::new(&work).exists());
+    assert_eq!(
+        std::fs::read_to_string(format!("{state}/default-claude-config-dir")).unwrap(),
+        ""
+    );
+    assert_eq!(row(), (None, Some("legacy".into())));
+    let deletes: Vec<String> = std::fs::read_to_string(&calls)
+        .unwrap()
+        .lines()
+        .filter(|l| l.starts_with("delete-generic-password"))
+        .map(str::to_owned)
+        .collect();
+    assert_eq!(deletes.len(), 4, "{deletes:?}");
+    assert!(
+        deletes.contains(&"delete-generic-password -s Claude Code-credentials-250d1b22".to_owned())
+    );
+
+    // Gone from the next discovery, and the default login is never removable.
+    for (agent, selection) in [
+        ("claude", work.clone()),
+        ("claude", format!("{home}/.claude")),
+    ] {
+        let outcomes = batch(&on, "usage.removeAccount", remove(agent, &selection)).await;
+        match &outcomes[0] {
+            Outcome::Error(shape, _) => {
+                assert_eq!(shape["data"]["code"], "BAD_REQUEST");
+                assert_eq!(
+                    shape["message"],
+                    format!("No removable {agent} profile at {selection}.")
+                );
+            }
+            other => panic!("not an error: {other:?}"),
+        }
+    }
+
+    // A Codex home: no Keychain, and a pointer elsewhere stays.
+    std::fs::write(&calls, "").unwrap();
+    let outcomes = batch(&on, "usage.removeAccount", remove("codex", &two)).await;
+    assert_eq!(json_of(&outcomes[0]), json!({ "success": true }));
+    assert!(!std::path::Path::new(&two).exists());
+    assert_eq!(row(), (None, Some("legacy".into())));
+    assert!(!std::fs::read_to_string(&calls).unwrap().contains("delete-"));
+}
+
+#[tokio::test]
+// The quota cache reads Claude's default login from the Keychain on macOS.
+#[cfg_attr(not(target_os = "macos"), ignore = "the Keychain is macOS-only")]
+async fn usage_remove_account_hands_back_a_default_codex_home_listed_as_a_profile() {
+    let dir = tempfile::tempdir().unwrap();
+    let (home, security) = usage_fixture(dir.path());
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let state = format!("{home}/.organon/state");
+    std::fs::create_dir_all(&state).unwrap();
+    std::fs::write(format!("{state}/default-claude-config-dir"), "").unwrap();
+    std::fs::write(format!("{state}/default-codex-home"), "").unwrap();
+    let closed = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let nowhere = format!("http://{}", closed.local_addr().unwrap());
+    drop(closed);
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    // The user's own `CODEX_HOME` makes `~/.codex` one more discovered home.
+    let ctx = {
+        let (db, home, security) = (db.display().to_string(), home.clone(), security.clone());
+        Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db.clone()),
+            "HOME" => Some(home.clone()),
+            "USER" => Some("tester".into()),
+            "CODEX_HOME" => Some(format!("{home}/.codex-two")),
+            "ORGANON_SECURITY_BIN" => Some(security.clone()),
+            "ORGANON_NEXT_USAGE" => Some("1".into()),
+            "ORGANON_CLAUDE_API_URL"
+            | "ORGANON_CODEX_API_URL"
+            | "ORGANON_GROK_API_URL"
+            | "ORGANON_AGY_API_URLS" => Some(nowhere.clone()),
+            _ => None,
+        })
+    };
+    ctx.set_original_version("9.9.9".into());
+    let on = spawn(router(FrontDoor::new(
+        format!("http://{upstream}"),
+        "s3cret".into(),
+        ctx,
+        vec![],
+    )))
+    .await;
+    let remove = |agent: &str, selection: &str| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
+    let tree = || usage_tree(std::path::Path::new(&home));
+    let before = tree();
+    let codex = format!("{home}/.codex");
+    let outcomes = batch(&on, "usage.removeAccount", remove("codex", &codex)).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "usage.removeAccount");
+    // The original now holds the quota readings: a profile Rust would remove goes there too.
+    let work = format!("{home}/.claude-work");
+    let outcomes = batch(&on, "usage.removeAccount", remove("claude", &work)).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "usage.removeAccount");
+    assert_eq!(tree(), before);
+    assert!(
+        !std::fs::read_to_string(dir.path().join("security-calls"))
+            .unwrap_or_default()
+            .contains("delete-")
+    );
 }
 
 #[tokio::test]

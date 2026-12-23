@@ -290,15 +290,16 @@ fn now_ms() -> f64 {
 }
 
 /// `realpath(path).catch(() => resolve(path))`; `None` for a relative path, which Node resolves
-/// against its own working directory.
+/// against its own working directory, or for a real path that is not UTF-8, which the original
+/// uses where the lexical one would name another folder.
 fn canonical(path: &str) -> Option<String> {
     if !node_path::is_absolute(path) {
         return None;
     }
-    std::fs::canonicalize(path)
-        .ok()
-        .and_then(|p| p.to_str().map(str::to_owned))
-        .or_else(|| node_path::resolve(&[path]))
+    match std::fs::canonicalize(path) {
+        Ok(real) => real.into_os_string().into_string().ok(),
+        Err(_) => node_path::resolve(&[path]),
+    }
 }
 
 /// `readApiBillingFingerprint`: the marker's `mtimeMs`, when the folder is API-billed for `agent`.
@@ -1004,21 +1005,32 @@ pub(super) async fn set_default_account(ctx: Ctx, call: Call) -> Answer {
     let (Some(Value::Null), Some(app_home)) = (input.get("selection"), app_home) else {
         return Answer::Original;
     };
+    if clear_default(&ctx, app_home, pointer, column).await {
+        success()
+    } else {
+        Answer::Original
+    }
+}
+
+fn success() -> Answer {
+    Answer::Value(Output::json(json!({ "success": true })))
+}
+
+/// `setDefaultAccountSelection(db, agent, null)`: the settings row, then the pointer. `false`
+/// when either fails; both writes are idempotent.
+async fn clear_default(ctx: &Ctx, app_home: String, pointer: &'static str, column: &str) -> bool {
     let sql = format!(
         "insert into \"host_settings\" (\"id\", \"{column}\") values (1, null) \
          on conflict (\"id\") do update set \"{column}\" = null"
     );
-    if super::write_db(&ctx, move |tx| tx.execute(&sql, []))
+    if super::write_db(ctx, move |tx| tx.execute(&sql, []))
         .await
         .is_none()
     {
-        return Answer::Original;
+        return false;
     }
     let written = tokio::task::spawn_blocking(move || write_pointer(&app_home, pointer, "")).await;
-    match written {
-        Ok(Ok(())) => Answer::Value(Output::json(json!({ "success": true }))),
-        _ => Answer::Original,
-    }
+    matches!(written, Ok(Ok(())))
 }
 
 const ELOOP: i32 = 62;
@@ -1090,6 +1102,158 @@ pub(super) async fn prepare_account(ctx: Ctx, call: Call) -> Answer {
         }
         _ => Answer::Original,
     }
+}
+
+/// `usage.removeAccount`: a discovered profile's folder and, for Claude on macOS, its scoped
+/// Keychain items; then the default pointer, when it named that profile. Everything that could
+/// make the original answer differently is checked before the first delete, and goes to it.
+///
+/// ORGANON_NEXT_USAGE turns this on only in 6-3e, with the `usage.quota` arm, so the original's
+/// quota cache is no longer the reader by then. A call handed back after the quota read keeps
+/// the reads after it in the original ([`quota::Cache::hand_back`]).
+pub(super) async fn remove_account(ctx: Ctx, call: Call) -> Answer {
+    let Some(input) = input::object(&call) else {
+        return Answer::Original;
+    };
+    let Some((pointer, column)) = pointer_and_column(input.get("agent")) else {
+        return Answer::Original;
+    };
+    let agent = if column == "default_claude_config_dir" {
+        "claude"
+    } else {
+        "codex"
+    };
+    let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
+    let (Some(Value::String(selection)), Some(home), Some(app_home)) =
+        (input.get("selection").cloned(), home(&ctx), app_home)
+    else {
+        return Answer::Original;
+    };
+    let Ok(cache) = quota_cache(&ctx) else {
+        return Answer::Original;
+    };
+    let back = || {
+        cache.hand_back();
+        Answer::Original
+    };
+    let Ok(sources) = quota::Sources::from_ctx(&ctx) else {
+        return back();
+    };
+    let Ok(accounts) = cache.quota(&sources, false).await else {
+        return Answer::Original;
+    };
+    let known = accounts.iter().any(|account| {
+        account.get("agent").and_then(Value::as_str) == Some(agent)
+            && account.get("selection").and_then(Value::as_str) == Some(selection.as_str())
+    });
+    if !known {
+        let message = format!("No removable {agent} profile at {selection}.");
+        let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, &call.path);
+        return Answer::Error(shape, meta);
+    }
+    // The original refuses these with its own error.
+    let Some(dir) = removable_dir(&selection, &home, &ctx.usage) else {
+        return back();
+    };
+    let (db_app_home, wanted) = (app_home.clone(), selection.clone());
+    let Some(Some(clear)) = super::read_db(&ctx, move |c| {
+        Ok(pointer_names(c, &db_app_home, agent, &wanted))
+    })
+    .await
+    else {
+        return back();
+    };
+    if agent == "claude" && cfg!(target_os = "macos") {
+        for service in keychain_services(&dir, &home) {
+            // An item absent under this spelling is nothing to delete.
+            let _ = security(
+                &ctx.usage.security,
+                &["delete-generic-password", "-s", &service],
+                None,
+            )
+            .await;
+        }
+    }
+    // A failed delete is the original's to answer; it deletes again from where this stopped.
+    let removed = tokio::task::spawn_blocking(move || remove_tree(&dir)).await;
+    if !matches!(removed, Ok(Ok(()))) {
+        return back();
+    }
+    if clear && !clear_default(&ctx, app_home, pointer, column).await {
+        return back();
+    }
+    cache.forget();
+    success()
+}
+
+/// `assertRemovableProfileDir`: under the home, and not a default home.
+fn removable_dir(selection: &str, home: &str, env: &Env) -> Option<String> {
+    let dir = node_path::resolve(&[selection]).filter(|_| node_path::is_absolute(selection))?;
+    if !dir.starts_with(&format!("{home}/")) {
+        return None;
+    }
+    let protected = [
+        home.to_owned(),
+        join(&[home, ".claude"]),
+        join(&[home, ".config", "claude"]),
+        join(&[home, ".config"]),
+        join(&[home, ".codex"]),
+        ambient_codex_home(home, env)?,
+    ];
+    (!protected.contains(&dir)).then_some(dir)
+}
+
+/// `rm(dir, { recursive: true, force: true })`: a link is removed, never followed.
+fn remove_tree(dir: &str) -> std::io::Result<()> {
+    match std::fs::symlink_metadata(dir) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e),
+        Ok(meta) if meta.is_dir() => std::fs::remove_dir_all(dir),
+        Ok(_) => std::fs::remove_file(dir),
+    }
+}
+
+/// Whether `getDefaultAccountSelections` names `selection` for `agent`. `None` where the
+/// original would do more than read: migrate a legacy row into a missing pointer, or fail.
+fn pointer_names(
+    c: &rusqlite::Connection,
+    app_home: &str,
+    agent: &str,
+    selection: &str,
+) -> Option<bool> {
+    let row: Option<(Option<String>, Option<String>)> = c
+        .query_row(
+            "select default_claude_config_dir, default_codex_home from host_settings",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .map(Some)
+        .or_else(|e| match e {
+            rusqlite::Error::QueryReturnedNoRows => Ok(None),
+            e => Err(e),
+        })
+        .ok()?;
+    let (claude, codex) = row.unwrap_or_default();
+    let mut named = false;
+    for (this, name, legacy) in [
+        ("claude", "default-claude-config-dir", claude),
+        ("codex", "default-codex-home", codex),
+    ] {
+        let value = match std::fs::read(join(&[app_home, "state", name])) {
+            Ok(bytes) => Some(String::from_utf8(bytes).ok()?),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                if legacy.as_deref().is_some_and(|v| !v.is_empty()) {
+                    return None;
+                }
+                legacy
+            }
+            Err(_) => return None,
+        };
+        if this == agent {
+            named = value.as_deref() == Some(selection);
+        }
+    }
+    Some(named)
 }
 
 #[cfg(test)]
