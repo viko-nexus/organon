@@ -1298,6 +1298,38 @@ describe("POST /front-door/workspace-delete", () => {
 		await call({ ...claim, action: "release" });
 	});
 
+	it("claims a restore the Rust host runs as a restore run here", async () => {
+		const call = setup();
+		const claim = {
+			action: "claim",
+			workspaceId: "w-rust-restore",
+			claim: "r",
+			kind: "restore",
+		};
+		expect((await call(claim)).body.result.data).toEqual({ claimed: true });
+		expect((await call(claim)).body.result.data).toEqual({ claimed: true });
+		expect(
+			(await call({ ...claim, claim: "d", kind: "delete" })).body.result.data,
+		).toEqual({ claimed: false, busy: "restore" });
+		expect(claimWorkspaceRestore("w-rust-restore")).toBeNull();
+		await expect(
+			destroyWorkspace({} as HostServiceContext, {
+				workspaceId: "w-rust-restore",
+				deleteBranch: false,
+				force: false,
+				teardownMode: "skip",
+			}),
+		).rejects.toMatchObject({
+			code: "CONFLICT",
+			message: "This workspace is being restored",
+		});
+		const release = { ...claim, action: "release" };
+		expect((await call(release)).body.result.data).toEqual({ released: true });
+		const restore = claimWorkspaceRestore("w-rust-restore");
+		expect(restore).not.toBeNull();
+		restore?.();
+	});
+
 	it("lets a claim that is never released lapse, and only that claim", async () => {
 		expect(claimWorkspaceDestroy("w-lapse", "a", 1)).toEqual({ claimed: true });
 		expect(claimWorkspaceRestore("w-lapse")).toBeNull();

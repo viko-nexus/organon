@@ -414,6 +414,28 @@ impl Bridge {
         let input = serde_json::json!({
             "action": "claim", "workspaceId": workspace_id, "claim": claim,
         });
+        self.claim_workspace(input).await
+    }
+
+    /// [`Bridge::claim_destroy`] for a restore (6-4e-6a): the original holds it as its own
+    /// restore, so its deletes and restores refuse while it holds. `check_destroy` and
+    /// `release_destroy` work on it the same way.
+    #[allow(dead_code)] // 6-4e-6c calls it
+    pub(crate) async fn claim_restore(
+        &self,
+        workspace_id: &str,
+        claim: &str,
+    ) -> Result<std::result::Result<(), WorkspaceBusy>> {
+        let input = serde_json::json!({
+            "action": "claim", "workspaceId": workspace_id, "claim": claim, "kind": "restore",
+        });
+        self.claim_workspace(input).await
+    }
+
+    async fn claim_workspace(
+        &self,
+        input: serde_json::Value,
+    ) -> Result<std::result::Result<(), WorkspaceBusy>> {
         let mut answer = self.call(WORKSPACE_DELETE, &input, TIMEOUT).await?;
         if answer["claimed"] == true {
             return Ok(Ok(()));
@@ -963,6 +985,27 @@ mod tests {
         assert_eq!(
             released.lock().expect("seen")[0].1,
             serde_json::json!({ "action": "release", "workspaceId": "w1", "claim": "c1" })
+        );
+    }
+
+    #[tokio::test]
+    async fn claims_a_restore_with_its_kind() {
+        let (bridge, seen) = workspace_delete(serde_json::json!({ "claimed": true })).await;
+        assert_eq!(
+            bridge.claim_restore("w1", "r1").await.expect("answered"),
+            Ok(())
+        );
+        assert_eq!(
+            seen.lock().expect("seen")[0].1,
+            serde_json::json!({
+                "action": "claim", "workspaceId": "w1", "claim": "r1", "kind": "restore",
+            })
+        );
+        let busy = serde_json::json!({ "claimed": false, "busy": "delete" });
+        let (bridge, _) = workspace_delete(busy).await;
+        assert_eq!(
+            bridge.claim_restore("w1", "r1").await.expect("answered"),
+            Err(WorkspaceBusy::Delete)
         );
     }
 
