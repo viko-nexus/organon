@@ -3735,6 +3735,18 @@ write after that also goes to Node, which repeats the idempotent steps. Tests us
 and a fake `security`; `front_door.rs` covers a default Codex home listed as a profile, which is
 handed back. QA review: no blocking findings.
 
+### 6-3c-2b results
+
+host-service's `session-share.ts` in Rust (`procedures/usage/session_share.rs`), 2026-12-24, no
+caller yet: a secondary profile's session folders and prompt history are linked to its provider's
+default home, merged first, with conflicts left in the pending folder and the history drained from
+its offsets in generation order. A relative path is refused before anything is touched, so the
+caller can hand the call back; the caller (6-3c-2c-2) also hands back a session name that is not
+UTF-8. `tests/fixtures/session_share.ts`
+runs Node's own `session-share.ts` on twelve scratch trees and records each tree before and after;
+the Rust test builds each "before" tree and must reach the same "after", links, file modes and
+contents included. QA review: no blocking findings.
+
 ### 6-3d-1 results
 
 The Claude and Codex half of the original's `collectUsageEntries` in Rust, 2026-12-23, not
