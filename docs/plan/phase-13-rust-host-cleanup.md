@@ -412,7 +412,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([results](../app-rs/host-port-plan.md#6-4e-6b-results)).
         - [x] 6-4e-6c: the procedure, off, 2026-12-24
           ([results](../app-rs/host-port-plan.md#6-4e-6c-results)).
-        - [ ] 6-4e-6d: switch, dev-app E2E, build and install.
+        - [ ] 6-4e-6d: switch, dev-app E2E, build and install. Switch and dev-app E2E done
+          2026-12-24 ([results](../app-rs/host-port-plan.md#6-4e-6d-results)); build and install
+          open.
       - [x] 6-4e-5: the event bus, done 2026-12-23. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one
         more publisher, so workspace create needs no extra bridge kinds. Behind
         `ORGANON_NEXT_EVENTS=1`:

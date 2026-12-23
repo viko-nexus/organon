@@ -3387,6 +3387,36 @@ read in debug builds only). Checks after the rebase onto main: fmt, clippy, `--l
 105 passed / 1 ignored, `--test front_door workspace_` 5 passed. Open: an internal error's message
 names the bridge route, which Node never shows.
 
+### 6-4e-6d results
+
+Workspace restore switched on with the other next flags, 2026-12-24: the desktop's
+`nextTerminalsEnv` adds `ORGANON_NEXT_WORKSPACE_RESTORE=1`, and the coordinator deletes an
+inherited value, so `next-terminals-off` turns it off with the rest.
+
+Dev-app E2E (2026-12-23, independent tester; throwaway home, a scratch repository whose origin is
+a local bare repository, so no network, no agent and no quota; workspaces archived with
+`workspaceCleanup.destroy` and restored from the Workspaces page's Restore item, most cases also
+by the raw tRPC call; routing read from host-service's own request log, where Node saw only the
+preflight `OPTIONS` for `workspaces.restore`, and from the error shape, Node's dev errors carrying
+a `stack`):
+
+| # | Case | Result |
+|---|---|---|
+| 1 | local workspace: back in the sidebar, the repository's HEAD, status and branches unchanged | pass |
+| 2 | worktree whose branch is still local: checked out again at its own commit, opens | pass |
+| 3 | branch only on origin: fetched, checked out, tracking the remote branch | pass |
+| 4 | branch on neither: NOT_FOUND with `restoreBranchMissing` and its params, stays archived | pass |
+| 5 | folder already at the worktree path: CONFLICT, folder untouched, stays archived | pass |
+| 6 | branch open in another live workspace: CONFLICT naming it, stays archived | pass |
+| 7 | restore during a delete (12-second teardown): CONFLICT "already being restored or deleted" from the UI and the raw call; the delete then finished | pass |
+| 8 | setup config: the setup command ran in the new worktree, a terminal session made at restore | pass |
+| 9 | unreachable origin (a missing local path): BAD_GATEWAY with `restoreFetchFailed`, stays archived | pass |
+| 10 | `next-terminals-off`: no next flags; Node answered cases 1-7 and 9 with the same codes, messages, i18n keys and git results; flags back after the file was removed | pass |
+
+Notes: the restored setup terminal has no "Workspace Setup" title and no pane is opened for it,
+the same as Node. The QA fixes of 6-4e-6c landed after this run; their cases are covered by the
+`front_door` test.
+
 ### 6-4e-5a results
 
 Node's event broadcasts relayed through a Rust queue, 2026-12-22, not switched on (behind
