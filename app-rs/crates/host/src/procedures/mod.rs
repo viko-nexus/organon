@@ -1442,7 +1442,7 @@ pub(crate) async fn read_db_at<T: Send + 'static>(
 /// this returns `Some`, the write is done: the procedure must not hand the call back. A write
 /// procedure keeps `timeout_ms: None`: a timeout answers while the write may still commit.
 /// One exception: `usage.setDefaultAccount` hands back after its write when the pointer file
-/// fails, as the original's own upsert of the same `null` repeats it harmlessly.
+/// fails, as the original's own upsert of the same value repeats it harmlessly.
 pub(crate) async fn write_db<T: Send + 'static>(
     ctx: &Ctx,
     write: impl FnOnce(&rusqlite::Transaction<'_>) -> rusqlite::Result<T> + Send + 'static,

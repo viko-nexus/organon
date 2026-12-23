@@ -13,7 +13,6 @@
 //!   `Object.prototype` member);
 //! - a Claude profile with its own `skills/`: the original then writes the bundled plugin into
 //!   it, from the app's templates folder, which only host-service knows.
-#![allow(dead_code)]
 
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 

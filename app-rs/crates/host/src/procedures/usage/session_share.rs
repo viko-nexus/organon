@@ -1,10 +1,10 @@
 //! `session-share.ts` (trpc/router/usage), phase 13 step 6-3c-2b: a secondary profile's session
 //! state shared with its provider's default home through symlinks, so every login sees one
-//! `--resume` history. Ported with no caller yet: 6-3c-2c provisions profiles with it.
+//! `--resume` history. `usage.setDefaultAccount` and `usage.prepareAccount` of a profile run it
+//! (6-3c-2c).
 //!
 //! Each step runs as the original's does, best effort: an error stops that entry only, and the
 //! next provision retries it.
-#![allow(dead_code)]
 
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
@@ -75,6 +75,34 @@ pub(super) fn share_session_state(
         let _ = merge_and_link_history(&profile, &main, name);
     }
     Ok(())
+}
+
+/// Whether every name the share would move is UTF-8, read before it writes: the session
+/// folders' trees. A name the port cannot spell there fails its whole step, where the original
+/// fails only that entry.
+pub(super) fn names_readable(config_dir: &str, main_home: &str, home: &str, spec: &Spec) -> bool {
+    fn utf8_tree(dir: &str) -> bool {
+        let Ok(list) = std::fs::read_dir(dir) else {
+            return true;
+        };
+        list.flatten()
+            .all(|entry| match entry.file_name().into_string() {
+                Err(_) => false,
+                Ok(name) => {
+                    !entry.file_type().is_ok_and(|t| t.is_dir()) || utf8_tree(&join(&[dir, &name]))
+                }
+            })
+    }
+    let Some(profile) = shareable_profile_dir(config_dir, main_home, home, spec.provider_homes)
+    else {
+        return true;
+    };
+    spec.dirs.iter().all(|name| {
+        let src = join(&[&profile, name]);
+        [format!("{src}{MERGE_SUFFIX}"), src]
+            .iter()
+            .all(|dir| lstat(dir).is_none_or(|i| !i.is_dir()) || utf8_tree(dir))
+    })
 }
 
 /// `shareableProfileDir`: the profile's real path, or `None` when it is a default home.
