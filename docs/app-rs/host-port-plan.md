@@ -3355,6 +3355,16 @@ restore claim is held like host-service's own restore, so its deletes and restor
 the Rust host restores; check and release work as for a destroy. `Bridge::claim_restore` sends
 it. Nothing calls it until 6-4e-6c.
 
+### 6-4e-6b results
+
+host-service's `gitRestoreWorktreeTask` in Rust, 2026-12-24, with no caller yet: prune, then the
+branch registered at the path or elsewhere, a taken folder, the branch resolved locally or
+fetched from its remote (15 seconds, git's "couldn't find remote ref" read as a missing branch,
+any other failure as fetch-failed), then the worktree added on the existing branch with
+`push.autoSetupRemote`, a failing post-checkout hook tolerated as Node's `hookTolerance` does. A
+remote other than `origin`, which the port's ref resolution does not name, goes to Node before
+any git write. Tests run on scratch repositories with a local bare origin.
+
 ### 6-4e-5a results
 
 Node's event broadcasts relayed through a Rust queue, 2026-12-22, not switched on (behind

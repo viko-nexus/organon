@@ -406,7 +406,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         `ORGANON_NEXT_WORKSPACE_RESTORE=1`:
         - [x] 6-4e-6a: the restore claim through the front-door bridge, 2026-12-23
           ([results](../app-rs/host-port-plan.md#6-4e-6a-results)).
-        - [ ] 6-4e-6b: the worker task that restores the worktree (no caller yet).
+        - [x] 6-4e-6b: the worker task that restores the worktree (no caller yet), 2026-12-24
+          ([results](../app-rs/host-port-plan.md#6-4e-6b-results)).
         - [ ] 6-4e-6c: the procedure, off.
         - [ ] 6-4e-6d: switch, dev-app E2E, build and install.
       - [x] 6-4e-5: the event bus, done 2026-12-23. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one
