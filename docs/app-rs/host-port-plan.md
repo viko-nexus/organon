@@ -3789,3 +3789,24 @@ against `tests/watch_event_vectors.json`, made from workspace-fs's own functions
 `scripts/watch-event-vectors.ts`. Tests use temporary folders only. The file is never copied: a
 copy is a clone on APFS, which watchers see as a change.
 
+### 6-4f-a-2 results
+
+Recovery and overflow pacing in the Rust watcher, 2026-12-23, still not on `/events`. A deleted or
+renamed-away watch folder is let go and looked for every 2 seconds; once back it is attached again,
+a probe file proves the new stream hears, and the subscribers get one create of the folder. An
+FSEvents overflow is answered by one overflow event a window after the last one (5 seconds,
+doubling to 60, reset after 120 quiet seconds), and the folder is checked for five seconds.
+`Watches::is_path_pruned` tells whether a path needs its own watch.
+
+Checked side by side with `@parcel/watcher` 2.5.6 on scratch folders: its ignores also drop the
+`.git` and worktree folders themselves, an atomic save is a delete of the temporary file and a
+create, and a path's kind comes from all it saw in the batch, as parcel reads FSEvents flags. So
+the per-path coalescing of 6-4f-a is removed with its vectors; rename pairing keeps its vectors.
+
+From the review, fixed before merge: the probe was removed only on resume, on its 4-second limit
+or on suspend, so a watch dropped inside that window left `.organon-watcher-probe-<n>` in the
+worktree. The watcher now removes it on drop, as Node does in `verifyStreamLiveness`'s `finally`
+(test `a_probe_is_removed_when_the_last_subscriber_leaves_while_it_waits`). A user's own file of
+that name is truncated and removed, as Node does too. Tests: `--lib file_` 26 passed at the 6-4f
+stack head, clippy clean.
+

@@ -5,9 +5,10 @@
 //! folders git ignores whole, as found when the watch starts. One watch per folder, shared by
 //! its subscribers.
 //!
-//! Step 6-4f-a: not yet on `/events` (6-4f-b). Still the original's alone: the recovery of a
-//! deleted folder, the paced rescan after an overflow (one overflow event is sent at once here),
-//! and the targeted watch of a single file (`fs:watch-file`).
+//! A deleted folder is watched again when it comes back, and an overflow is answered by one
+//! paced overflow event. Not yet on `/events` (6-4f-b), and still the original's alone: the
+//! targeted watch of a single file (`fs:watch-file`) and `refreshIgnores`, which only Node's
+//! git watcher calls.
 #![allow(dead_code)] // 6-4f-b sends these to the `/events` clients.
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
@@ -42,8 +43,24 @@ const IGNORED_MOST: usize = 200;
 const SCANS_AT_ONCE: usize = 4;
 /// `WORKTREE_CONTAINER_NAMES`.
 const CONTAINERS: [&str; 2] = [".worktrees", ".conductor"];
+/// `recoveryPollMs`, `PROBE_PREFIX` and `PROBE_TIMEOUT_MS`.
+const RECOVERY_POLL: Duration = if cfg!(test) {
+    Duration::from_millis(100)
+} else {
+    Duration::from_secs(2)
+};
+const PROBE_PREFIX: &str = ".organon-watcher-probe-";
+const PROBE_LIMIT: Duration = Duration::from_secs(4);
+/// `OVERFLOW_RESCAN_INITIAL_MS`, `OVERFLOW_RESCAN_MAX_MS` and `OVERFLOW_BACKOFF_RESET_MS`.
+const RESCAN_FIRST: Duration = Duration::from_secs(5);
+const RESCAN_MOST: Duration = Duration::from_secs(60);
+const RESCAN_RESET: Duration = Duration::from_secs(120);
+/// `scheduleOverflowRootCheck`: after an overflow, whether the folder is still there, once a
+/// second five times.
+const ROOT_CHECKS: u8 = 5;
+const ROOT_CHECK_EVERY: Duration = Duration::from_secs(1);
 
-/// `FsWatchEvent["kind"]`, and `NativeWatchEvent["type"]` (create, update and delete only).
+/// `FsWatchEvent["kind"]`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Kind {
@@ -65,61 +82,6 @@ pub struct FsEvent {
     /// `None`: the type could not be read, and nothing was known of the path.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub is_directory: Option<bool>,
-}
-
-/// `NativeWatchEvent`: what the backend saw, before the type is read.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub struct Native {
-    #[serde(rename = "type")]
-    pub kind: Kind,
-    pub path: String,
-}
-
-// ── Event algebra (watch-event-coalescing.ts) ────────────────────────
-
-/// `coalesceWatchEvent`.
-fn merge(current: Option<&Native>, next: &Native) -> Option<Native> {
-    let Some(current) = current else {
-        return Some(next.clone());
-    };
-    let update = || Native {
-        kind: Kind::Update,
-        path: next.path.clone(),
-    };
-    match (current.kind, next.kind) {
-        (Kind::Create, Kind::Delete) => None,
-        (Kind::Create, _) => Some(current.clone()),
-        (Kind::Update, Kind::Delete) => Some(next.clone()),
-        (Kind::Update, Kind::Create) => Some(update()),
-        (Kind::Update, _) => Some(current.clone()),
-        (_, Kind::Create) => Some(update()),
-        _ => Some(next.clone()),
-    }
-}
-
-/// `coalesceWatchEvents`: one event per path, in the order of a JavaScript `Map` (a path that
-/// dropped out and came back goes last).
-pub fn coalesce(events: &[Native]) -> Vec<Native> {
-    let mut order: Vec<Option<Native>> = Vec::new();
-    let mut at: HashMap<&str, usize> = HashMap::new();
-    for event in events {
-        let current = at.get(event.path.as_str()).copied();
-        match merge(current.and_then(|i| order[i].as_ref()), event) {
-            Some(next) => match current {
-                Some(i) => order[i] = Some(next),
-                None => {
-                    at.insert(&event.path, order.len());
-                    order.push(Some(next));
-                }
-            },
-            None => {
-                if let Some(i) = at.remove(event.path.as_str()) {
-                    order[i] = None;
-                }
-            }
-        }
-    }
-    order.into_iter().flatten().collect()
 }
 
 struct Candidate {
@@ -443,24 +405,9 @@ fn found(path: &str) -> Found {
     }
 }
 
-/// A notify event as `NativeWatchEvent`s. FSEvents keeps a path's flags together, so the kind
-/// is checked against the path as it is now, as @parcel/watcher checks it: a removed path that
-/// is there again was made again; a renamed or changed one that is gone was deleted; a made one
-/// this watch already knows was changed, as FSEvents keeps the made flag for a while.
-fn natives(kind: &EventKind, path: String, now: Found, known: bool) -> Option<Native> {
-    let there = !matches!(now, Found::Missing);
-    let kind = match kind {
-        EventKind::Access(_) => return None,
-        EventKind::Create(_) if there && known => Kind::Update,
-        EventKind::Create(_) => Kind::Create,
-        EventKind::Remove(_) if there => Kind::Create,
-        EventKind::Remove(_) => Kind::Delete,
-        EventKind::Modify(ModifyKind::Name(_)) if there => Kind::Create,
-        EventKind::Modify(ModifyKind::Name(_)) => Kind::Delete,
-        _ if !there => Kind::Delete,
-        _ => Kind::Update,
-    };
-    Some(Native { kind, path })
+/// `normalizeAbsolutePath`; the callers send absolute paths.
+fn absolute(path: &str) -> String {
+    node_path::resolve(&[path]).unwrap_or_else(|| node_path::normalize(path))
 }
 
 /// The folder as asked for, and as FSEvents reports it.
@@ -481,7 +428,8 @@ impl Paths {
             return None;
         }
         let relative = inside.trim_start_matches('/');
-        if is_rel_path_under_pruned_dirs(relative, &self.pruned) {
+        // @parcel/watcher's `<dir>/**` ignores match the folder itself too.
+        if is_rel_path_under_pruned_dirs(&format!("{relative}/_"), &self.pruned) {
             return None;
         }
         Some(if relative.is_empty() {
@@ -501,6 +449,8 @@ struct Listeners {
 struct Root {
     path: String,
     listeners: Mutex<Listeners>,
+    /// The pruned folders while the watch is attached; `None` while not.
+    pruned: Mutex<Option<Vec<String>>>,
     /// `None` while starting; then whether it could.
     started: watch::Receiver<Option<Result<(), String>>>,
     task: tokio::task::AbortHandle,
@@ -511,6 +461,10 @@ impl Root {
         self.listeners
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn set_pruned(&self, pruned: Option<Vec<String>>) {
+        *self.pruned.lock().unwrap_or_else(PoisonError::into_inner) = pruned;
     }
 
     fn send(&self, events: &[FsEvent]) {
@@ -560,8 +514,7 @@ impl Watches {
     /// starts the watch; who subscribed while it started gets one overflow event. `Err` is the
     /// original's message.
     pub async fn subscribe(&self, path: &str) -> Result<Subscription, String> {
-        // `normalizeAbsolutePath`; the callers send absolute paths.
-        let path = node_path::resolve(&[path]).unwrap_or_else(|| node_path::normalize(path));
+        let path = absolute(path);
         let root = {
             let mut roots = self.roots.lock().unwrap_or_else(PoisonError::into_inner);
             roots.retain(|_, root| root.strong_count() > 0);
@@ -603,6 +556,31 @@ impl Watches {
             _ => Ok(subscription),
         }
     }
+
+    /// `isPathPruned`: whether the watch of `root` sends nothing for `path`, so that a file there
+    /// needs a watch of its own. True also when no watch of `root` is attached, and for paths
+    /// that are not inside it.
+    pub fn is_path_pruned(&self, root: &str, path: &str) -> bool {
+        let root = absolute(root);
+        let watch = {
+            let roots = self.roots.lock().unwrap_or_else(PoisonError::into_inner);
+            roots.get(&root).and_then(Weak::upgrade)
+        };
+        let Some(watch) = watch else {
+            return true;
+        };
+        let pruned = watch.pruned.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(pruned) = pruned.as_ref() else {
+            return true;
+        };
+        let path = absolute(path);
+        match path.strip_prefix(&root).and_then(|p| p.strip_prefix('/')) {
+            Some(relative) if !relative.is_empty() && !relative.starts_with("..") => {
+                is_rel_path_under_pruned_dirs(relative, pruned)
+            }
+            _ => true,
+        }
+    }
 }
 
 fn start(path: String, scans: Arc<tokio::sync::Semaphore>) -> Arc<Root> {
@@ -615,6 +593,7 @@ fn start(path: String, scans: Arc<tokio::sync::Semaphore>) -> Arc<Root> {
                 next: 0,
                 senders: HashMap::new(),
             }),
+            pruned: Mutex::new(None),
             started,
             task: task.abort_handle(),
         }
@@ -647,10 +626,14 @@ fn check_folder(path: &str) -> Result<(), String> {
 
 type Raw = notify::Result<notify::Event>;
 
-async fn attach(
-    path: &str,
-    scans: &tokio::sync::Semaphore,
-) -> Result<(Paths, Stopping, mpsc::UnboundedReceiver<Raw>), String> {
+/// The watch's hold on the folder; dropped while the folder is gone.
+struct Live {
+    paths: Paths,
+    raw: mpsc::UnboundedReceiver<Raw>,
+    _watcher: Stopping,
+}
+
+async fn attach(path: &str, scans: &tokio::sync::Semaphore) -> Result<Live, String> {
     check_folder(path)?;
     let real = std::fs::canonicalize(path)
         .map_err(|e| format!("Cannot watch path: failed to resolve real path: {path} ({e})"))?;
@@ -685,7 +668,20 @@ async fn attach(
         real: nfc.normalize(&real_text).into_owned(),
         pruned,
     };
-    Ok((paths, Stopping(Some(watcher)), rx))
+    Ok(Live {
+        paths,
+        raw: rx,
+        _watcher: Stopping(Some(watcher)),
+    })
+}
+
+fn overflow(path: &str) -> FsEvent {
+    FsEvent {
+        kind: Kind::Overflow,
+        absolute_path: path.to_owned(),
+        old_absolute_path: None,
+        is_directory: Some(true),
+    }
 }
 
 async fn run(
@@ -694,118 +690,389 @@ async fn run(
     scans: Arc<tokio::sync::Semaphore>,
     started: watch::Sender<Option<Result<(), String>>>,
 ) {
-    let (paths, _watcher, mut raw) = match attach(&path, &scans).await {
-        Ok(attached) => attached,
+    let live = match attach(&path, &scans).await {
+        Ok(live) => live,
         Err(message) => {
             let _ = started.send(Some(Err(message)));
             return;
         }
     };
-    let overflow = FsEvent {
-        kind: Kind::Overflow,
-        absolute_path: path.clone(),
-        old_absolute_path: None,
-        is_directory: Some(true),
-    };
     let Some(shared) = root.upgrade() else {
         return;
     };
+    shared.set_pruned(Some(live.paths.pruned.clone()));
     let _ = started.send(Some(Ok(())));
-    shared.send(std::slice::from_ref(&overflow));
+    shared.send(&[overflow(&path)]);
     drop(shared);
+    let mut run = Run {
+        root,
+        path,
+        scans,
+        live: Some(live),
+        generation: 1,
+        pending: Vec::new(),
+        flush_at: None,
+        throttle: Throttle::default(),
+        known: Known::default(),
+        rescan: Rescan::default(),
+        root_checks: None,
+        recover_at: None,
+        probe: None,
+    };
+    while run.step().await {}
+}
 
-    let mut pending: Vec<(EventKind, String)> = Vec::new();
-    let mut flush_at: Option<Instant> = None;
-    let mut throttle = Throttle::default();
-    let mut known = Known::default();
-    loop {
+/// `scheduleOverflowRescan` and `performOverflowRescan`: one overflow event a window after the
+/// last overflow, and at least one per `RESCAN_MOST` while they keep coming. The window doubles
+/// per event up to `RESCAN_MOST`, and is reset after `RESCAN_RESET` without one.
+#[derive(Default)]
+struct Rescan {
+    at: Option<Instant>,
+    deadline: Option<Instant>,
+    window: Duration,
+    last: Option<Instant>,
+}
+
+impl Rescan {
+    fn overflowed(&mut self, now: Instant) {
+        if self.last.is_none_or(|last| now - last >= RESCAN_RESET) {
+            self.window = RESCAN_FIRST;
+        }
+        self.last = Some(now);
+        if self.at.is_none() {
+            self.arm(now);
+        }
+    }
+
+    fn arm(&mut self, now: Instant) {
+        let deadline = now + RESCAN_MOST;
+        self.deadline = Some(deadline);
+        self.at = Some((now + self.window).min(deadline));
+    }
+
+    /// Whether the overflow event is due at `now`.
+    fn fire(&mut self, now: Instant) -> bool {
+        let (Some(at), Some(last), Some(deadline)) = (self.at, self.last, self.deadline) else {
+            return false;
+        };
+        if at > now {
+            return false;
+        }
+        let window = self.window;
+        if now < last + window && now < deadline {
+            self.at = Some((last + window).min(deadline));
+            return false;
+        }
+        self.window = (window * 2).min(RESCAN_MOST);
+        self.at = None;
+        // Sent at the deadline while overflows still come: one more after they stop.
+        if now - last < window {
+            self.arm(now);
+        }
+        true
+    }
+}
+
+/// What the watch of one folder holds between events.
+struct Run {
+    root: Weak<Root>,
+    path: String,
+    scans: Arc<tokio::sync::Semaphore>,
+    live: Option<Live>,
+    /// Names the probe file of each attach.
+    generation: u64,
+    pending: Vec<(EventKind, String)>,
+    flush_at: Option<Instant>,
+    throttle: Throttle,
+    known: Known,
+    rescan: Rescan,
+    /// Checks left, and when the next one is.
+    root_checks: Option<(u8, Instant)>,
+    recover_at: Option<Instant>,
+    /// While a new attach waits to see its probe: the probe file, and when to give up.
+    probe: Option<(String, Instant)>,
+}
+
+impl Drop for Run {
+    /// The last subscriber can leave while a probe waits: it must not stay in the folder.
+    fn drop(&mut self) {
+        if let Some((probe, _)) = self.probe.take() {
+            let _ = std::fs::remove_file(probe);
+        }
+    }
+}
+
+async fn next_raw(live: &mut Option<Live>) -> Option<Raw> {
+    match live {
+        Some(live) => live.raw.recv().await,
+        None => std::future::pending().await,
+    }
+}
+
+impl Run {
+    /// One event or timer; false once no one subscribes.
+    async fn step(&mut self) -> bool {
         let wake = [
-            flush_at,
-            throttle.next_at.filter(|_| !throttle.pending.is_empty()),
+            self.flush_at,
+            self.throttle
+                .next_at
+                .filter(|_| !self.throttle.pending.is_empty()),
+            self.rescan.at,
+            self.root_checks.map(|(_, at)| at),
+            self.recover_at,
+            self.probe.as_ref().map(|(_, at)| *at),
         ]
         .into_iter()
         .flatten()
         .min();
-        tokio::select! {
-            event = raw.recv() => {
-                let Some(event) = event else { return };
-                match event {
-                    Ok(event) if event.need_rescan() => {
-                        if let Some(shared) = root.upgrade() {
-                            shared.send(std::slice::from_ref(&overflow));
-                        }
-                    }
-                    Ok(event) => {
-                        for reported in &event.paths {
-                            if let Some(asked) = paths.asked_form(reported) {
-                                pending.push((event.kind, asked));
-                            }
-                        }
-                        if !pending.is_empty() && flush_at.is_none() {
-                            flush_at = Some(Instant::now() + DEBOUNCE);
-                        }
-                    }
-                    Err(error) => eprintln!("[workspace-fs/watch] Watcher error: {path}: {error}"),
-                }
-            }
+        let raw = tokio::select! {
+            raw = next_raw(&mut self.live) => raw,
             () = async {
                 match wake {
                     Some(at) => sleep_until(at).await,
                     None => std::future::pending().await,
                 }
-            } => {}
+            } => None,
+        };
+        if let Some(raw) = raw {
+            self.see(raw);
         }
         let now = Instant::now();
-        if flush_at.is_some_and(|at| at <= now) {
-            flush_at = None;
-            let batch = std::mem::take(&mut pending);
-            let (events, known_after) = tokio::task::spawn_blocking(move || {
-                let events = flush(&batch, &mut known);
-                (events, known)
-            })
-            .await
-            .unwrap_or_default();
-            known = known_after;
-            if !events.is_empty() && !throttle.work(events) {
-                eprintln!("[workspace-fs/watch] throttler buffer full — dropping events: {path}");
+        if self.flush_at.is_some_and(|at| at <= now) {
+            self.flush().await;
+        }
+        if self.rescan.fire(now) {
+            eprintln!(
+                "[workspace-fs/watch] FSEvents overflow rescan: {}",
+                self.path
+            );
+            self.send(&[overflow(&self.path)]);
+        }
+        if let Some((left, at)) = self.root_checks
+            && at <= now
+        {
+            self.root_checks = (left > 1).then(|| (left - 1, now + ROOT_CHECK_EVERY));
+            if std::fs::metadata(&self.path).is_err() {
+                self.root_checks = None;
+                self.suspend(now);
             }
         }
-        if let Some(chunk) = throttle.take(now) {
-            let Some(shared) = root.upgrade() else { return };
-            shared.send(&chunk);
+        if let Some((probe, at)) = &self.probe
+            && *at <= now
+        {
+            let _ = std::fs::remove_file(probe);
+            self.probe = None;
+            self.live = None;
+            self.recover_at = Some(now + RECOVERY_POLL);
         }
+        if self.recover_at.is_some_and(|at| at <= now) {
+            self.recover_at = None;
+            self.recover().await;
+        }
+        if let Some(chunk) = self.throttle.take(Instant::now()) {
+            self.send(&chunk);
+        }
+        self.root.strong_count() > 0
+    }
+
+    fn send(&self, events: &[FsEvent]) {
+        if let Some(root) = self.root.upgrade() {
+            root.send(events);
+        }
+    }
+
+    fn see(&mut self, raw: Raw) {
+        let now = Instant::now();
+        let event = match raw {
+            Ok(event) => event,
+            Err(error) => {
+                eprintln!("[workspace-fs/watch] Watcher error: {}: {error}", self.path);
+                return;
+            }
+        };
+        if event.need_rescan() {
+            if self.rescan.at.is_none() {
+                eprintln!(
+                    "[workspace-fs/watch] FSEvents overflow — rescan scheduled: {}",
+                    self.path
+                );
+            }
+            self.rescan.overflowed(now);
+            // The events lost may have held the folder's own deletion.
+            let at = self
+                .root_checks
+                .map_or(now + ROOT_CHECK_EVERY, |(_, at)| at);
+            self.root_checks = Some((ROOT_CHECKS, at));
+            return;
+        }
+        let Some(live) = &self.live else {
+            return;
+        };
+        let mut probe_seen = false;
+        for reported in &event.paths {
+            if basename(&reported.to_string_lossy()).starts_with(PROBE_PREFIX) {
+                probe_seen = true;
+            } else if let Some(asked) = live.paths.asked_form(reported) {
+                self.pending.push((event.kind, asked));
+            }
+        }
+        if !self.pending.is_empty() && self.flush_at.is_none() {
+            self.flush_at = Some(now + DEBOUNCE);
+        }
+        if probe_seen {
+            self.resume();
+        }
+    }
+
+    async fn flush(&mut self) {
+        self.flush_at = None;
+        let batch = std::mem::take(&mut self.pending);
+        let mut known = std::mem::take(&mut self.known);
+        let (events, known) = tokio::task::spawn_blocking(move || {
+            let events = flush(&batch, &mut known);
+            (events, known)
+        })
+        .await
+        .unwrap_or_default();
+        self.known = known;
+        // Before the events go out: a subscriber may make the folder again at once.
+        let gone = events.iter().any(|e| {
+            (e.kind == Kind::Delete && e.absolute_path == self.path)
+                || (e.kind == Kind::Rename && e.old_absolute_path.as_ref() == Some(&self.path))
+        });
+        if gone {
+            self.suspend(Instant::now());
+        }
+        if !events.is_empty() && !self.throttle.work(events) {
+            eprintln!(
+                "[workspace-fs/watch] throttler buffer full — dropping events: {}",
+                self.path
+            );
+        }
+    }
+
+    /// `suspendForRecovery`: the folder is gone, and FSEvents follows the old one; let go and
+    /// look for it again every `RECOVERY_POLL`.
+    fn suspend(&mut self, now: Instant) {
+        if self.live.is_none() {
+            return;
+        }
+        eprintln!(
+            "[workspace-fs/watch] watch root deleted — polling for recreation: {}",
+            self.path
+        );
+        self.live = None;
+        if let Some((probe, _)) = self.probe.take() {
+            let _ = std::fs::remove_file(probe);
+        }
+        self.pending.clear();
+        self.flush_at = None;
+        self.root_checks = None;
+        self.rescan.at = None;
+        if let Some(root) = self.root.upgrade() {
+            root.set_pruned(None);
+        }
+        self.recover_at = Some(now + RECOVERY_POLL);
+    }
+
+    /// `tryRecover`: attach again once the folder is back, and write a probe file, as a new
+    /// stream can miss what happens just after it starts.
+    async fn recover(&mut self) {
+        let is_folder = std::fs::metadata(&self.path).is_ok_and(|meta| meta.is_dir());
+        let live = match is_folder {
+            true => attach(&self.path, &self.scans).await.ok(),
+            false => None,
+        };
+        let Some(live) = live else {
+            self.recover_at = Some(Instant::now() + RECOVERY_POLL);
+            return;
+        };
+        self.generation += 1;
+        let probe = node_path::join(&[&self.path, &format!("{PROBE_PREFIX}{}", self.generation)]);
+        if std::fs::write(&probe, "").is_err() {
+            self.recover_at = Some(Instant::now() + RECOVERY_POLL);
+            return;
+        }
+        self.live = Some(live);
+        self.probe = Some((probe, Instant::now() + PROBE_LIMIT));
+    }
+
+    /// The new attach saw its probe: what was known of the old folder goes, and the subscribers
+    /// get one create event of the folder.
+    fn resume(&mut self) {
+        let (Some((probe, _)), Some(live)) = (self.probe.take(), &self.live) else {
+            return;
+        };
+        let _ = std::fs::remove_file(probe);
+        self.known = Known::default();
+        let Some(root) = self.root.upgrade() else {
+            return;
+        };
+        root.set_pruned(Some(live.paths.pruned.clone()));
+        eprintln!(
+            "[workspace-fs/watch] watch root recreated — resumed: {}",
+            self.path
+        );
+        root.send(&[FsEvent {
+            kind: Kind::Create,
+            absolute_path: self.path.clone(),
+            old_absolute_path: None,
+            is_directory: Some(true),
+        }]);
     }
 }
 
-/// `flushPendingEvents`: the batch coalesced per path, its types read, and renames paired.
+/// What a path saw in a batch.
+#[derive(Default, Clone, Copy)]
+struct Saw {
+    renamed: bool,
+    made_or_removed: bool,
+    changed: bool,
+}
+
+/// `flushPendingEvents`: one event per path, its type read, and renames paired. The kind comes
+/// from all the path saw in the batch and whether it is there now, as @parcel/watcher reads an
+/// FSEvents event's flags: gone is a delete, renamed in is a create, made or removed and there
+/// is a create unless this watch knew the path (then a change), and else a change.
 fn flush(batch: &[(EventKind, String)], known: &mut Known) -> Vec<FsEvent> {
-    let mut seen: HashMap<&str, Found> = HashMap::new();
-    let natives: Vec<Native> = batch
-        .iter()
-        .filter_map(|(kind, path)| {
-            let now = *seen.entry(path.as_str()).or_insert_with(|| found(path));
-            let was_known = known.directories.contains(path) || known.files.contains_key(path);
-            natives(kind, path.clone(), now, was_known)
-        })
-        .collect();
-    let events = coalesce(&natives)
+    let mut order: Vec<&str> = Vec::new();
+    let mut saw: HashMap<&str, Saw> = HashMap::new();
+    for (kind, path) in batch {
+        if matches!(kind, EventKind::Access(_)) {
+            continue;
+        }
+        let entry = saw.entry(path).or_insert_with(|| {
+            order.push(path);
+            Saw::default()
+        });
+        match kind {
+            EventKind::Modify(ModifyKind::Name(_)) => entry.renamed = true,
+            EventKind::Create(_) | EventKind::Remove(_) => entry.made_or_removed = true,
+            _ => entry.changed = true,
+        }
+    }
+    let events = order
         .into_iter()
-        .map(|native| {
-            let now = seen
-                .get(native.path.as_str())
-                .copied()
-                .unwrap_or(Found::Missing);
-            normalize_event(native, now, known)
+        .map(|path| {
+            let seen = saw[path];
+            let now = found(path);
+            let was_known = known.directories.contains(path) || known.files.contains_key(path);
+            let kind = match now {
+                Found::Missing => Kind::Delete,
+                _ if seen.renamed => Kind::Create,
+                _ if seen.made_or_removed && !was_known => Kind::Create,
+                _ => Kind::Update,
+            };
+            normalize_event(kind, path.to_owned(), now, known)
         })
         .collect();
     reconcile_renames(events)
 }
 
 /// `normalizeEvent`: the type from the stat, else from what was known of the path.
-fn normalize_event(native: Native, now: Found, known: &mut Known) -> FsEvent {
-    let path = native.path;
+fn normalize_event(kind: Kind, path: String, now: Found, known: &mut Known) -> FsEvent {
     let was_directory = known.directories.contains(&path);
-    let is_directory = if native.kind == Kind::Delete {
+    let is_directory = if kind == Kind::Delete {
         known.forget(&path);
         Some(was_directory)
     } else {
@@ -824,7 +1091,7 @@ fn normalize_event(native: Native, now: Found, known: &mut Known) -> FsEvent {
         }
     };
     FsEvent {
-        kind: native.kind,
+        kind,
         absolute_path: path,
         old_absolute_path: None,
         is_directory,

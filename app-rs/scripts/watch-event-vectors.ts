@@ -10,7 +10,6 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-	coalesceWatchEvents,
 	type InternalWatchEvent,
 	reconcileRenameEvents,
 } from "../../app/packages/workspace-fs/src/watch-event-coalescing.ts";
@@ -44,18 +43,7 @@ const paths = [
 	"/r/src/dir",
 	"/r/other/a.txt",
 ];
-const nativeKinds = ["create", "update", "delete"] as const;
 const directories = [true, false, undefined] as const;
-
-const coalesce = [];
-for (let i = 0; i < 200; i += 1) {
-	const length = 1 + Math.floor(next() * 8);
-	const events = Array.from({ length }, () => ({
-		type: pick(nativeKinds),
-		path: pick(paths),
-	}));
-	coalesce.push({ events, coalesced: coalesceWatchEvents(events) });
-}
 
 const reconcile = [];
 for (let i = 0; i < 300; i += 1) {
@@ -71,5 +59,5 @@ for (let i = 0; i < 300; i += 1) {
 	reconcile.push({ events, reconciled: reconcileRenameEvents(events) });
 }
 
-writeFileSync(outPath, `${JSON.stringify({ coalesce, reconcile }, null, "\t")}\n`);
-console.log(`wrote ${coalesce.length + reconcile.length} vectors to ${outPath}`);
+writeFileSync(outPath, `${JSON.stringify({ reconcile }, null, "\t")}\n`);
+console.log(`wrote ${reconcile.length} vectors to ${outPath}`);
