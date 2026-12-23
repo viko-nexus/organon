@@ -3417,6 +3417,11 @@ Notes: the restored setup terminal has no "Workspace Setup" title and no pane is
 the same as Node. The QA fixes of 6-4e-6c landed after this run; their cases are covered by the
 `front_door` test.
 
+Installed 2026-12-24 01:17 (PR 466 build, merge `6e83444c`) and verified by the installer:
+signature, bundle hashes, local API, chat sessions, profile migration, and
+`ORGANON_NEXT_WORKSPACE_RESTORE=1` on host-service beside the earlier next flags. Not exercised in
+the installed app: a restore from the UI. Rollback: the PR 461 bundle is kept in `install-466`.
+
 ### 6-4e-5a results
 
 Node's event broadcasts relayed through a Rust queue, 2026-12-22, not switched on (behind

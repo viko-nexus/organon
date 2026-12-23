@@ -230,7 +230,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       - [x] 6-3e-b: `provisionSelectedAccounts` at boot in Rust; Node skips its own under the flag,
         2026-12-24 ([results](../app-rs/host-port-plan.md#6-3e-b-results)).
       - [ ] 6-3e-c: the switch (desktop flag), dev-app E2E, build and install.
-  - [ ] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
+  - [x] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
     after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
     terminal daemon's state (97), git status (51), hooks (50) and pull requests (43). With #387
     installed: 276 of 750 (37%), led by terminal agents (137) and hooks (72).
@@ -322,7 +322,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             has the flag, the pty daemon's parent is the Rust host). Installed UI not exercised.
             First install 2026-12-19 failed the terminal check (daemon script inside `app.asar`)
             (rollback deferred: a chat was active); fix in [PR #408](https://github.com/viko-nexus/organon/pull/408).
-    - [ ] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
+    - [x] 6-4e: `agents`, `panes`, `project.remove`, workspace create and destroy, and the event bus.
       Split on 2026-12-19, smallest first; each part lands switched off, then a switch PR turns
       it on with a dev-app E2E, a build and an install:
       - [x] 6-4e-1: `panes` (the desktop's pane layout over its browser bridge, with each
@@ -389,7 +389,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             verified by the installer (signature, bundle hashes, local API, chat sessions, and
             `ORGANON_NEXT_WORKSPACE_CLEANUP=1` with the other flags on host-service). Installed UI
             not exercised.
-      - [ ] 6-4e-4: workspace create (worktree, branch, setup, first agents). Split 2026-12-22,
+      - [x] 6-4e-4: workspace create (worktree, branch, setup, first agents). Split 2026-12-22,
         each off behind `ORGANON_NEXT_WORKSPACE_CREATE=1`:
         - [x] 6-4e-4a: branch names, worktree paths and the setup command (no writes), 2026-12-22
           ([results](../app-rs/host-port-plan.md#6-4e-4a-results)).
@@ -414,7 +414,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           (install-461).
         - `restore` follows as 6-4e-6. `adopt` stays in Node with the v1 migration, its only
           caller. `aiRename` and `generateBranchName` have no caller and are not ported (D-82).
-      - [ ] 6-4e-6: `workspaces.restore` (an archived workspace made live again, its worktree
+      - [x] 6-4e-6: `workspaces.restore` (an archived workspace made live again, its worktree
         checked out again on its branch). Split 2026-12-23, behind
         `ORGANON_NEXT_WORKSPACE_RESTORE=1`:
         - [x] 6-4e-6a: the restore claim through the front-door bridge, 2026-12-23
@@ -423,9 +423,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([results](../app-rs/host-port-plan.md#6-4e-6b-results)).
         - [x] 6-4e-6c: the procedure, off, 2026-12-24
           ([results](../app-rs/host-port-plan.md#6-4e-6c-results)).
-        - [ ] 6-4e-6d: switch, dev-app E2E, build and install. Switch and dev-app E2E done
-          2026-12-24 ([results](../app-rs/host-port-plan.md#6-4e-6d-results)); build and install
-          open.
+        - [x] 6-4e-6d: switch, dev-app E2E, build and install, 2026-12-24
+          ([#466](https://github.com/viko-nexus/organon/pull/466),
+          [results](../app-rs/host-port-plan.md#6-4e-6d-results)); installed 2026-12-24 01:17
+          (install-466).
       - [x] 6-4e-5: the event bus, done 2026-12-23. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one
         more publisher, so workspace create needs no extra bridge kinds. Behind
         `ORGANON_NEXT_EVENTS=1`:
