@@ -3749,3 +3749,31 @@ binds a real (same result for the columns read), and a non-ISO or zone-less Devi
 `metadata.created_at` hands the whole answer back to Node, where the original falls back to the
 row's `created_at`.
 
+### 6-4e-4f results
+
+Workspace create switched on with the other next flags, 2026-12-23: the desktop's
+`nextTerminalsEnv` adds `ORGANON_NEXT_WORKSPACE_CREATE=1`, and the coordinator deletes it when
+there is no front door, so `next-terminals-off` turns it off with the rest at the next host start.
+
+Dev-app E2E (2026-12-23; throwaway home, scratch repository with a bare origin, a stand-in
+`claude` first on `PATH`, no prompt sent and no quota spent; routing read from host-service's
+own request log and the renderer's `/events` frames):
+
+| # | Check | Result |
+|---|---|---|
+| 1 | create with AI naming: answered by Rust, naming ran the stand-in, row, worktree and branch renamed (the first create on a fresh host goes to Node by design: no `host_settings` row yet) | pass |
+| 2 | create with a typed name | pass |
+| 3 | typed branch: new, existing local, remote-only (tracks the remote), a tag (Node's error text, byte for byte) | pass |
+| 4 | `createLocal`: "local", "local 2", "local 3", as Node's `nextLocalWorkspaceName` | pass |
+| 5 | `createEnqueued` and `createLocalEnqueued`: `{ workspaceId }` in 35 to 40 ms, then `workspace:create-settled`; a failure settles with Node's error | pass |
+| 6 | setup and command terminals run in the new worktree; an unreadable committed config gets the failing setup terminal | pass |
+| 7 | agent launch with the stand-in CLI in the new worktree | pass |
+| 8 | hand-backs reach Node: a branch in another worktree (adopted), a taken path (CONFLICT, file kept), a `taskId`, an unknown project, an enqueued create handed back after its answer (Node settles it, creator recorded) | pass |
+| 9 | `next-terminals-off`: the flag is absent and every create goes to Node | pass |
+
+Not exercised: a create from the UI composer (it starts a real Claude chat; the same saga was
+driven through tRPC with the renderer's own headers) and a PR create against GitHub. Found
+during the run and fixed before the switch, in both hosts: a typed branch starting with `-` was
+passed to git as an option (`-b -D` deleted a branch); `planBranchSource` now refuses it with
+BAD_REQUEST ([#450](https://github.com/viko-nexus/organon/pull/450)).
+
