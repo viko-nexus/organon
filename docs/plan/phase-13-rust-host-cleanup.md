@@ -215,7 +215,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         after a hand-back in Node until its readings lapse, `usage.quota`'s accounts for the chat
         pools and `defaultAccountAtLimit`, coalesced history reads with Node's 110-second worker
         timeout, 2026-12-23 ([results](../app-rs/host-port-plan.md#6-3e-prep-results)).
-      - [ ] 6-3e-a: the `usage.quota` arm, the pools reading the Rust cache.
+      - [x] 6-3e-a: the `usage.quota` arm, the pools reading the Rust cache, 2026-12-23
+        ([results](../app-rs/host-port-plan.md#6-3e-a-results)).
       - [ ] 6-3e-b: `provisionSelectedAccounts` at boot in Rust; Node skips its own under the flag.
       - [ ] 6-3e-c: the switch (desktop flag), dev-app E2E, build and install.
   - [ ] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
