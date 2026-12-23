@@ -193,8 +193,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         ([results](../app-rs/host-port-plan.md#6-3c-2a-results)).
       - [x] 6-3c-2b: the session share (`session-share.ts`), no caller yet, 2026-12-24
         ([results](../app-rs/host-port-plan.md#6-3c-2b-results)).
-      - [ ] 6-3c-2c-1: agent-setup's profile provisioning (ledger, shared files, JSON key merge,
-        managed hooks), not wired yet.
+      - [x] 6-3c-2c-1: agent-setup's profile provisioning (ledger, shared files, JSON key merge,
+        managed hooks), not wired yet, 2026-12-24
+        ([results](../app-rs/host-port-plan.md#6-3c-2c-1-results)).
       - [ ] 6-3c-2c-2: `setDefaultAccount` and `prepareAccount` of a profile.
     - [x] 6-3d: `history` and `leaderboardPayload` (transcript readers, bounded memory). Split
       2026-12-22; no procedure answers until 6-3d-5, since both calls read every agent's store:

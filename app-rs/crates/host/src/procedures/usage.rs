@@ -19,6 +19,7 @@ use crate::trpc::{Call, Output};
 use crate::{js, node_path};
 
 mod history;
+mod provision;
 mod quota;
 mod session_share;
 

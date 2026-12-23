@@ -306,6 +306,46 @@ pub fn number_to_string(x: f64) -> String {
     }
 }
 
+/// `JSON.stringify(value)` for a value `JSON.parse` made: numbers as JavaScript writes them,
+/// object keys in JavaScript's order.
+pub fn stringify(value: &serde_json::Value) -> String {
+    fn write(v: &serde_json::Value, out: &mut String) {
+        use serde_json::Value;
+        match v {
+            Value::Number(n) => match n.as_f64().filter(|f| f.is_finite()) {
+                Some(f) => out.push_str(&number_to_string(f)),
+                None => out.push_str("null"),
+            },
+            Value::Array(items) => {
+                out.push('[');
+                for (i, item) in items.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    write(item, out);
+                }
+                out.push(']');
+            }
+            Value::Object(map) => {
+                out.push('{');
+                for (i, (key, item)) in property_order(map.clone()).iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    out.push_str(&Value::String(key.clone()).to_string());
+                    out.push(':');
+                    write(item, out);
+                }
+                out.push('}');
+            }
+            other => out.push_str(&other.to_string()),
+        }
+    }
+    let mut out = String::new();
+    write(value, &mut out);
+    out
+}
+
 /// `JSON.stringify(value, null, 2)` for a value `JSON.parse` made: numbers as JavaScript
 /// writes them, object keys in JavaScript's order.
 pub fn stringify_pretty(value: &serde_json::Value) -> String {
