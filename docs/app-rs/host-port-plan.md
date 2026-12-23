@@ -3846,6 +3846,23 @@ signature, bundle hashes, local API, chat sessions, profile migration, and
 `ORGANON_NEXT_WORKSPACE_CREATE=1` on host-service beside the earlier next flags. Not exercised in
 the installed app: a create from the UI. Rollback: the PR 443 bundle is kept in `install-451`.
 
+### 6-4e-4g results
+
+`workspaces.createSession` in Rust behind `ORGANON_NEXT_WORKSPACE_SESSION=1`, 2026-12-23, off. A
+project-less session workspace is a new git repository on `main` in its own folder under
+`<app home>/sessions`, named from the typed name, or a friendly name with the id's first eight
+characters, deduped against the folders and every session row. As `create-session.ts` does, the
+row is inserted and announced, the naming job is asked for when a prompt comes without a name, and
+the agents and the command terminal start together. Inputs it does not reproduce, a command with
+no terminal layer, and a failed claim that is not a lost race go to Node before any folder is
+made. In tests only, the scaffold's `git init` and first commit run with
+`GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1` and a fixed identity; production keeps
+Node's git config.
+
+Cross-review (Dev B): parity OK; one low note, a dangling symlink at the folder path is treated
+as a lost race and handed back. Tests: `--lib workspace_create`, `--lib project_` on scratch
+folders only.
+
 ### 6-4f-a results
 
 The core of workspace-fs's `FsWatcherManager` in Rust, 2026-12-23, not on `/events` yet:

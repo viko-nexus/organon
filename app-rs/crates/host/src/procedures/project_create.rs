@@ -26,8 +26,29 @@ use crate::trpc::{Call, Output};
 /// with what simple-git adds. `Err` when simple-git would reject: a failed start, or a non-zero
 /// exit with something on stderr; the text is stdout, then stderr.
 pub(super) async fn run(cwd: &str, args: &[&str]) -> Result<String, String> {
+    run_with(cwd, args, &[]).await
+}
+
+/// Without the owner's git config in tests, with a fixed identity there for the first commit.
+const TEST_SCAFFOLD_ENV: [(&str, &str); 6] = [
+    ("GIT_CONFIG_GLOBAL", "/dev/null"),
+    ("GIT_CONFIG_NOSYSTEM", "1"),
+    ("GIT_AUTHOR_NAME", "T"),
+    ("GIT_AUTHOR_EMAIL", "t@t"),
+    ("GIT_COMMITTER_NAME", "T"),
+    ("GIT_COMMITTER_EMAIL", "t@t"),
+];
+
+/// [`run`] for a new repository's scaffold (`git init` and the first commit).
+async fn scaffold(cwd: &str, args: &[&str]) -> Result<String, String> {
+    let env: &[(&str, &str)] = if cfg!(test) { &TEST_SCAFFOLD_ENV } else { &[] };
+    run_with(cwd, args, env).await
+}
+
+async fn run_with(cwd: &str, args: &[&str], env: &[(&str, &str)]) -> Result<String, String> {
     let output = crate::git_binary::command()
         .env("GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS", "false")
+        .envs(env.iter().copied())
         .args(args)
         .current_dir(cwd)
         .stdin(std::process::Stdio::null())
@@ -79,7 +100,7 @@ pub(super) async fn toplevel(path: &str) -> Result<Option<String>, ()> {
 
 /// `scaffoldCommitArgs` and the `--allow-empty` first commit (`commitInitialEmpty`).
 pub(super) async fn commit_initial_empty(repo: &str) -> Result<(), ()> {
-    run(
+    scaffold(
         repo,
         &[
             "-c",
@@ -111,11 +132,11 @@ pub(super) async fn ensure_not_unborn(repo: &str) -> Result<(), ()> {
 
 /// `gitInitMainBranch`: `git init --initial-branch=main`, else plain `git init`.
 pub(super) async fn init_main_branch(path: &str) -> Result<(), ()> {
-    if let Err(text) = run(path, &["init", "--initial-branch=main"]).await {
+    if let Err(text) = scaffold(path, &["init", "--initial-branch=main"]).await {
         if text.contains("xcode-select:") {
             return Err(());
         }
-        run(path, &["init"]).await.map_err(|_| ())?;
+        scaffold(path, &["init"]).await.map_err(|_| ())?;
     }
     Ok(())
 }
@@ -255,7 +276,11 @@ pub(super) fn roll_back(target: &str) {
 }
 
 /// `initEmptyRepo` or, without git, `createEmptyFolder`.
-async fn create_empty(parent: &str, name: &str, init_git: bool) -> Option<Resolved> {
+pub(in crate::procedures) async fn create_empty(
+    parent: &str,
+    name: &str,
+    init_git: bool,
+) -> Option<Resolved> {
     let target = claim_new_dir(parent, name)?;
     let repo_path = if init_git {
         let made = async {

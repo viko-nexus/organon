@@ -188,7 +188,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       cache: `setDefaultAccount` and `prepareAccount` of a profile (session share and
       provisioning: ledger, managed hooks, bundled plugin), `removeAccount` (Keychain deletes,
       folder removal), on scratch homes only.
-    - [ ] 6-3d: `history` and `leaderboardPayload` (transcript readers, bounded memory). Split
+    - [x] 6-3d: `history` and `leaderboardPayload` (transcript readers, bounded memory). Split
       2026-12-22; no procedure answers until 6-3d-5, since both calls read every agent's store:
       - [x] 6-3d-1: the Claude and Codex transcript readers, 2026-12-23
         ([results](../app-rs/host-port-plan.md#6-3d-1-results)).
@@ -395,7 +395,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [x] 6-4e-4f: switch, dev-app E2E, build and install, 2026-12-23
           ([results](../app-rs/host-port-plan.md#6-4e-4f-results)); installed 2026-12-23 22:55
           (install-451).
-        - Later, before host-service retires: `createSession`, `restore`, `adopt`, `aiRename`.
+        - [ ] 6-4e-4g: `createSession` (project-less session workspaces), behind its own
+          `ORGANON_NEXT_WORKSPACE_SESSION=1`. Ported, off, 2026-12-23
+          ([results](../app-rs/host-port-plan.md#6-4e-4g-results)); switch, dev-app E2E, build
+          and install open.
+        - `restore` follows as 6-4e-6. `adopt` stays in Node with the v1 migration, its only
+          caller. `aiRename` and `generateBranchName` have no caller and are not ported (D-82).
       - [x] 6-4e-5: the event bus, done 2026-12-23. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one
         more publisher, so workspace create needs no extra bridge kinds. Behind
         `ORGANON_NEXT_EVENTS=1`:
