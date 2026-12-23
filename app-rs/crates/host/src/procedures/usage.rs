@@ -142,6 +142,8 @@ const MAX_STATE_FILE_BYTES: u64 = 50 * 1024 * 1024;
 const CLAUDE_KEYCHAIN_SERVICE: &str = "Claude Code-credentials";
 const KEYCHAIN_ACCOUNT_FALLBACK: &str = "claude-code-user";
 const SECURITY_TIMEOUT: Duration = Duration::from_secs(5);
+/// A boot hand-off of one account's provisioning to the original.
+const PREPARE_TIMEOUT: Duration = Duration::from_secs(60);
 /// `execFile`'s default `maxBuffer`: more output than this is an error there.
 const MAX_BUFFER: usize = 1024 * 1024;
 
@@ -1217,12 +1219,22 @@ pub(crate) async fn provision_selected_accounts(ctx: Ctx) {
             continue;
         };
         let checked = Provisioning::checked(&ctx, agent, &dir, home.clone(), &app_home).await;
-        // shortcut: a profile the port does not provision alike is left until its next
-        // switch, which the original runs; ask the original over the bridge if that matters.
+        // A profile this port does not provision alike, such as one with its own `skills/`,
+        // is handed to the original, which shares and provisions it.
         let Some(provisioning) = checked else {
-            eprintln!(
-                "[host-service] provisioning the selected account {dir} left to the original's next switch"
-            );
+            let input = json!({"json": {"agent": agent, "selection": dir}});
+            let handed = match ctx.bridge.as_ref() {
+                Some(bridge) => bridge
+                    .call("/trpc/usage.prepareAccount", &input, PREPARE_TIMEOUT)
+                    .await
+                    .map(drop),
+                None => Err(anyhow::anyhow!("no bridge to the original")),
+            };
+            if let Err(e) = handed {
+                eprintln!(
+                    "[host-service] provisioning the selected account {dir} failed (continuing): {e}"
+                );
+            }
             continue;
         };
         if let Ok(Err(e)) = tokio::task::spawn_blocking(move || provisioning.run()).await {
@@ -2095,5 +2107,75 @@ mod tests {
         // A pointer at a folder that is gone is linked, and its account is skipped.
         let codex = std::fs::read_to_string(app.join("state/default-codex-home"));
         assert_eq!(codex.unwrap(), "/gone-codex");
+    }
+
+    #[tokio::test]
+    async fn a_selected_account_this_port_refuses_is_handed_to_the_original_at_start() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let (home, app) = (root.join("home"), root.join("app"));
+        std::fs::create_dir_all(home.join(".claude/skills")).unwrap();
+        // Its own `skills/` folder with a skill in it, which the port does not provision alike.
+        let profile = home.join(".claude-own");
+        std::fs::create_dir_all(profile.join("skills/mine")).unwrap();
+        std::fs::create_dir_all(app.join("state")).unwrap();
+        std::fs::write(
+            app.join("state/default-claude-config-dir"),
+            profile.to_str().unwrap(),
+        )
+        .unwrap();
+        let db = root.join("host.db");
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute_batch(
+                "create table host_settings (id integer primary key, default_claude_config_dir text, default_codex_home text);
+                 insert into host_settings values (1, null, null);",
+            )
+            .unwrap();
+
+        let seen = Arc::new(std::sync::Mutex::new(Vec::<(String, Value)>::new()));
+        let record = seen.clone();
+        let app_router = axum::Router::new().route(
+            "/trpc/{*path}",
+            axum::routing::post(
+                move |axum::extract::Path(path): axum::extract::Path<String>,
+                      axum::Json(body): axum::Json<Value>| async move {
+                    record.lock().unwrap().push((path, body));
+                    axum::Json(json!({"result": {"data": {"json": null}}}))
+                },
+            ),
+        );
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let upstream = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app_router).await });
+
+        let vars = [
+            ("HOME", home.to_str().unwrap().to_owned()),
+            ("ORGANON_HOME_DIR", app.to_str().unwrap().to_owned()),
+            ("HOST_DB_PATH", db.to_str().unwrap().to_owned()),
+            ("ORGANON_SECURITY_BIN", "/usr/bin/false".to_owned()),
+            ("ORGANON_NEXT_USAGE", "1".to_owned()),
+        ];
+        let mut ctx =
+            Ctx::from_env(move |key| vars.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
+        ctx.bridge = Some(crate::bridge::Bridge::new(
+            &upstream,
+            "s".into(),
+            reqwest::Client::new(),
+        ));
+        ctx.set_original_version("9.9.9".into());
+        provision_selected_accounts(ctx).await;
+
+        let seen = seen.lock().unwrap().clone();
+        let expected = json!({"json": {"agent": "claude", "selection": profile.to_str().unwrap()}});
+        assert_eq!(seen, [("usage.prepareAccount".to_owned(), expected)]);
+        assert!(
+            std::fs::symlink_metadata(profile.join("skills"))
+                .unwrap()
+                .is_dir(),
+            "the port leaves the profile to the original"
+        );
     }
 }
