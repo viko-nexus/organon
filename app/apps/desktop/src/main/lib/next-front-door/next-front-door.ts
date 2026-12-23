@@ -12,8 +12,9 @@ export const NEXT_TERMINALS_OFF_FILE = "next-terminals-off";
 /**
  * What host-service and the front door get so the Rust host runs the
  * terminals (phase 13, 6-4d-4c), the pane layout ops (6-4e-1), which need
- * its terminals, and the `/events` broadcasts (6-4e-5d), which its terminals
- * send: the switches, and the pty daemon's script,
+ * its terminals, the `/events` broadcasts (6-4e-5d), which its terminals
+ * send, and the workspace creates (6-4e-4), which need its terminals: the
+ * switches, and the pty daemon's script,
  * which sits next to host-service's. Empty without the front door or with
  * the off file, so host-service runs them as before.
  */
@@ -38,6 +39,7 @@ export function nextTerminalsEnv({
 		ORGANON_NEXT_AGENT_RESUME: "1",
 		ORGANON_NEXT_WORKSPACE_CLEANUP: "1",
 		ORGANON_NEXT_EVENTS: "1",
+		ORGANON_NEXT_WORKSPACE_CREATE: "1",
 		ORGANON_PTY_DAEMON_SCRIPT_PATH: path.join(
 			path.dirname(hostScript),
 			"pty-daemon.js",
