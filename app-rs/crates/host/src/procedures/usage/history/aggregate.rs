@@ -386,7 +386,8 @@ pub(super) fn usage_history(
     let mut by_length = cwd_labels.to_vec();
     by_length.sort_by_key(|l| std::cmp::Reverse(l.prefix.encode_utf16().count()));
     let cutoff = clock.cutoff(now_ms, days)?;
-    let collected = collect(sources, f64::from(days), cutoff, now_ms)?;
+    let candidates: Vec<String> = cwd_labels.iter().map(|l| l.prefix.clone()).collect();
+    let collected = collect(sources, f64::from(days), cutoff, now_ms, &candidates)?;
     aggregate(days, &by_length, &collected, cutoff, clock)
 }
 

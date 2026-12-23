@@ -3749,6 +3749,22 @@ binds a real (same result for the columns read), and a non-ISO or zone-less Devi
 `metadata.created_at` hands the whole answer back to Node, where the original falls back to the
 row's `created_at`.
 
+### 6-3d-4 results
+
+Cursor's usage history collector in Rust, 2026-12-23, still not answering. Events come from
+Cursor's dashboard RPC with the CLI's stored login (the Keychain item through `/usr/bin/security`,
+else `auth.json`), cached five minutes per cutoff as in Node, then are attributed to workspaces
+through the `md5(cwd)` chat folders, with titles from each chat's `store.db`, opened read-only.
+The base URL is `ORGANON_CURSOR_API_URL` in debug builds only (D-112); the token is sent only as
+the bearer and never logged. Adds the `md-5` crate (MIT OR Apache-2.0).
+
+`tests/usage_history_cursor.json` holds a scratch home and a fake API's answers with the
+original's output; tests use a fake `security` and a local fake server, so no Keychain or quota
+is touched. From the QA review, fixed before shipping: a failed HTTP client build hands the read
+back to Node instead of falling back to a default client that reads the system proxy; the Cursor
+Keychain read waits without a short timeout, as Node's `execFile` sets none; the client sends
+undici's default headers; and `Number(true)` reads as 1.
+
 ### 6-4e-4f results
 
 Workspace create switched on with the other next flags, 2026-12-23: the desktop's

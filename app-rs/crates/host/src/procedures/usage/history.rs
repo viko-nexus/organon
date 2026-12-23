@@ -78,6 +78,9 @@ pub(super) struct Sources<'a> {
     pub home: &'a str,
     pub claude_config_dir: Option<&'a str>,
     pub env: &'a Env,
+    /// Cursor's usage events, fetched first by [`cursor::fetch_events`]; `None` adds no Cursor
+    /// entries, as the original's signed-out or failed read does.
+    pub cursor_events: Option<&'a [Value]>,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -90,6 +93,7 @@ pub(super) fn collect(
     days: f64,
     cutoff_ms: f64,
     now_ms: f64,
+    cwd_candidates: &[String],
 ) -> Result<Collected, Unreproduced> {
     let home = sources.home;
     let mut claude_homes = vec![join(&[home, ".claude"]), join(&[home, ".config", "claude"])];
@@ -140,7 +144,14 @@ pub(super) fn collect(
     for file in &codex_files {
         parse_codex_log_file(file, cutoff_ms, now_ms, &mut out)?;
     }
-    let extra = collectors::collect(sources, days, cutoff_ms, now_ms, &mut out.session_labels)?;
+    let extra = collectors::collect(
+        sources,
+        days,
+        cutoff_ms,
+        now_ms,
+        cwd_candidates,
+        &mut out.session_labels,
+    )?;
     out.scanned_files = claude_files.len() + codex_files.len() + extra.scanned;
     out.entries.extend(extra.entries);
     Ok(out)
@@ -726,6 +737,7 @@ fn parse_codex_log_file(
 
 mod aggregate;
 mod collectors;
+mod cursor;
 mod pricing;
 mod stores;
 
