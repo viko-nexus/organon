@@ -97,6 +97,43 @@ fn relative_paths_touch_nothing() {
 }
 
 #[test]
+fn a_name_that_is_not_utf8_is_found_before_anything_is_written() {
+    use std::os::unix::ffi::OsStrExt;
+    let dir = tempfile::tempdir().unwrap();
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    let (home, main) = (root.join("home"), root.join("home/.codex"));
+    let profile = home.join(".codex-two");
+    std::fs::create_dir_all(profile.join("sessions/2026/12")).unwrap();
+    std::fs::create_dir_all(&main).unwrap();
+    let (home, main, p) = (
+        home.to_str().unwrap(),
+        main.to_str().unwrap(),
+        profile.to_str().unwrap(),
+    );
+    assert!(names_readable(p, main, home, &CODEX_SHARE));
+    let odd = std::ffi::OsStr::from_bytes(b"x\xff");
+    if std::fs::write(profile.join(odd), "").is_err() {
+        // APFS refuses such a name (EILSEQ); ext4 keeps it.
+        return;
+    }
+    std::fs::remove_file(profile.join(odd)).unwrap();
+    for parent in ["sessions/2026/12", "sessions.organon-merge"] {
+        let at = profile.join(parent);
+        std::fs::create_dir_all(&at).unwrap();
+        std::fs::write(at.join(odd), "").unwrap();
+        assert!(!names_readable(p, main, home, &CODEX_SHARE), "{parent}");
+        std::fs::remove_file(at.join(odd)).unwrap();
+    }
+    // What the share leaves alone is not read; its own scan skips such a name.
+    std::fs::write(profile.join(odd), "").unwrap();
+    std::fs::create_dir_all(profile.join("mine")).unwrap();
+    std::fs::write(profile.join("mine").join(odd), "").unwrap();
+    assert!(names_readable(p, main, home, &CODEX_SHARE));
+    // Nor is a default home.
+    assert!(names_readable(main, main, home, &CODEX_SHARE));
+}
+
+#[test]
 fn a_cross_device_merge_leaves_the_tree_or_puts_it_back() {
     let dir = tempfile::tempdir().unwrap();
     let root = std::fs::canonicalize(dir.path()).unwrap();

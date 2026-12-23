@@ -3763,6 +3763,20 @@ QA review: no blocking findings; nits left open: a symlink to a non-UTF-8 target
 dangling (APFS names are UTF-8), letter-case aliases resolve through `canonicalize`, and Node's
 "[agent-setup] Updated/Verified" log line is not printed.
 
+### 6-3c-2c-2 results
+
+`usage.setDefaultAccount` and `usage.prepareAccount` of a profile in Rust behind
+`ORGANON_NEXT_USAGE=1`, 2026-12-24, off. `setDefaultAccount` checks the profile against the Rust
+quota cache (the read-only check first), then writes the row and the pointer and provisions the
+profile: session share (6-3c-2b), then agent-setup's provisioning (6-3c-2c-1). A provisioning
+error is logged and the switch kept, as Node's catch does. `prepareAccount` provisions a
+discovered profile and hands a failed step back to Node. Error texts are Node's own ("No {agent}
+login found at {selection} — refresh usage and pick again.", "No {agent} profile found at
+{selection}."), and the Codex default home mirrors `resolveAmbientCodexHome` for both share and
+provisioning. What the port does not provision alike, including a session-share name that is not
+UTF-8, goes to Node before anything is written. Writes stay inside the profile and, for the
+session share, the provider's default home, as Node's do. QA review: no blocking findings.
+
 ### 6-3d-1 results
 
 The Claude and Codex half of the original's `collectUsageEntries` in Rust, 2026-12-23, not

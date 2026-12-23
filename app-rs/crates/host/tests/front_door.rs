@@ -10357,22 +10357,8 @@ async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_origi
     }
 
     let on = spawn(router(start(true))).await;
-    // What only the original can do goes to it untouched: a profile as the default (its quota
-    // cache and provisioning), and preparing a discovered profile.
+    // Input zod refuses goes to the original untouched.
     let to_original = [
-        ("usage.setDefaultAccount", "claude", json!(work)),
-        ("usage.prepareAccount", "claude", json!(work)),
-        (
-            "usage.prepareAccount",
-            "codex",
-            json!(format!("{home}/.codex-two")),
-        ),
-        (
-            "usage.prepareAccount",
-            "codex",
-            json!(format!("{home}/.codex")),
-        ),
-        // Input zod refuses.
         ("usage.setDefaultAccount", "gemini", Value::Null),
         ("usage.prepareAccount", "claude", json!(5)),
     ];
@@ -10425,6 +10411,195 @@ async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_origi
     );
     assert_eq!(usage_tree(dir.path()), expected);
     assert!(!dir.path().join("security-calls").exists());
+}
+
+#[tokio::test]
+// The quota cache reads Claude's default login from the Keychain on macOS.
+#[cfg_attr(not(target_os = "macos"), ignore = "the Keychain is macOS-only")]
+async fn usage_switches_to_a_profile_and_prepares_one_as_the_original_does() {
+    let dir = tempfile::tempdir().unwrap();
+    let (home, security) = usage_fixture(dir.path());
+    let (work, two) = (format!("{home}/.claude-work"), format!("{home}/.codex-two"));
+    let write = |path: &str, text: &str| {
+        let path = format!("{home}/{path}");
+        std::fs::create_dir_all(std::path::Path::new(&path).parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    write(".claude/skills/s/SKILL.md", "s");
+    write(".claude/CLAUDE.md", "# Mine\n");
+    write(
+        ".claude/settings.json",
+        r#"{"model":"opus","env":{"A":"1"}}"#,
+    );
+    write(".claude/projects/p/a.jsonl", "{}\n");
+    write(".codex/AGENTS.md", "# Codex\n");
+    write(".codex/sessions/2026/a.jsonl", "{}\n");
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let row = || -> (Option<String>, Option<String>) {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .query_row(
+                "select default_claude_config_dir, default_codex_home from host_settings",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap_or_default()
+    };
+    // The quota readers reach only a closed local port: no provider is called.
+    let closed = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let nowhere = format!("http://{}", closed.local_addr().unwrap());
+    drop(closed);
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let start = |switched: bool| {
+        let (db, home, security, nowhere) = (
+            db.display().to_string(),
+            home.clone(),
+            security.clone(),
+            nowhere.clone(),
+        );
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db.clone()),
+            "HOME" => Some(home.clone()),
+            "USER" => Some("tester".into()),
+            "ORGANON_SECURITY_BIN" => Some(security.clone()),
+            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
+            "ORGANON_CLAUDE_API_URL"
+            | "ORGANON_CODEX_API_URL"
+            | "ORGANON_GROK_API_URL"
+            | "ORGANON_AGY_API_URLS" => Some(nowhere.clone()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+    };
+    let call = |agent: &str, selection: &str| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
+    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
+    let tree = || usage_tree(std::path::Path::new(&home));
+    let (set, prepare) = ("usage.setDefaultAccount", "usage.prepareAccount");
+
+    let off = spawn(router(start(false))).await;
+    for path in [set, prepare] {
+        assert!(original(
+            &batch(&off, path, call("claude", &work)).await,
+            path
+        ));
+    }
+
+    let on = spawn(router(start(true))).await;
+    let before = tree();
+    let nope = format!("{home}/.claude-nope");
+    match &batch(&on, set, call("claude", &nope)).await[0] {
+        Outcome::Error(shape, _) => {
+            assert_eq!(shape["data"]["code"], "BAD_REQUEST");
+            assert_eq!(
+                shape["message"],
+                format!("No claude login found at {nope} \u{2014} refresh usage and pick again.")
+            );
+        }
+        other => panic!("not an error: {other:?}"),
+    }
+    // Handed back before any write: a profile with its own skills (the original writes the
+    // bundled plugin into it), and hooks the original reads through `Object`'s prototype.
+    write(".claude-work/skills/mine/SKILL.md", "m");
+    let odd = format!("{two}/hooks.json");
+    write(
+        ".codex-two/hooks.json",
+        r#"{"hooks":{"Stop":[{"hooks":[null]}]}}"#,
+    );
+    let with_causes = tree();
+    // Each on a new host run: a switch handed back after its quota read keeps the next reads in
+    // the original.
+    for path in [set, prepare] {
+        for (agent, selection) in [("claude", &work), ("codex", &two)] {
+            let door = spawn(router(start(true))).await;
+            let outcomes = batch(&door, path, call(agent, selection)).await;
+            assert!(original(&outcomes, path), "{path} {agent}");
+        }
+    }
+    assert_eq!(tree(), with_causes, "nothing was written");
+    assert_eq!(row(), (None, None));
+    std::fs::remove_dir_all(format!("{work}/skills")).unwrap();
+    std::fs::remove_file(&odd).unwrap();
+    assert_eq!(tree(), before);
+    let on = spawn(router(start(true))).await;
+
+    // A switch: the row, the pointer, then the profile provisioned.
+    let outcomes = batch(&on, set, call("claude", &work)).await;
+    assert_eq!(json_of(&outcomes[0]), json!({ "success": true }));
+    assert_eq!(row().0.as_deref(), Some(work.as_str()));
+    assert_eq!(
+        std::fs::read_to_string(format!("{home}/.organon/state/default-claude-config-dir"))
+            .unwrap(),
+        work
+    );
+    let link = |path: &str| std::fs::read_link(path).unwrap().display().to_string();
+    // agent-setup links a shared folder's real path; the session share keeps the home's path.
+    let real = |path: String| std::fs::canonicalize(path).unwrap().display().to_string();
+    assert_eq!(
+        link(&format!("{work}/skills")),
+        real(format!("{home}/.claude/skills"))
+    );
+    assert_eq!(
+        link(&format!("{work}/projects")),
+        format!("{home}/.claude/projects")
+    );
+    assert_eq!(
+        std::fs::read_to_string(format!("{work}/CLAUDE.md")).unwrap(),
+        "# Mine\n"
+    );
+    let read = |path: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    };
+    let settings = read(&format!("{work}/settings.json"));
+    assert_eq!(settings["model"], "opus");
+    assert!(
+        settings["hooks"]["Stop"][0]["hooks"][0]["command"]
+            .as_str()
+            .unwrap()
+            .contains("ORGANON_HOOK_HARNESS=claude")
+    );
+    let state = read(&format!("{work}/.claude.json"));
+    assert_eq!(state["hasCompletedOnboarding"], true);
+    assert_eq!(state["oauthAccount"]["emailAddress"], "work@example.com");
+    assert!(std::path::Path::new(&format!("{work}/.organon-profile.json")).exists());
+
+    // Preparing a Codex home.
+    let outcomes = batch(&on, prepare, call("codex", &two)).await;
+    assert_eq!(json_of(&outcomes[0]), json!({ "success": true }));
+    assert_eq!(
+        link(&format!("{two}/sessions")),
+        format!("{home}/.codex/sessions")
+    );
+    assert_eq!(
+        std::fs::read_to_string(format!("{two}/AGENTS.md")).unwrap(),
+        "# Codex\n"
+    );
+    assert!(std::path::Path::new(&format!("{two}/hooks.json")).exists());
+    assert_eq!(row().1, None);
+
+    // Again, and the default home the original leaves alone: nothing changes.
+    let after = tree();
+    for (path, agent, selection) in [
+        (set, "claude", work.clone()),
+        (prepare, "codex", two.clone()),
+        (prepare, "codex", format!("{home}/.codex")),
+    ] {
+        let outcomes = batch(&on, path, call(agent, &selection)).await;
+        assert_eq!(
+            json_of(&outcomes[0]),
+            json!({ "success": true }),
+            "{path} {selection}"
+        );
+    }
+    assert_eq!(tree(), after);
+    let calls = std::fs::read_to_string(dir.path().join("security-calls")).unwrap_or_default();
+    assert!(
+        !calls.contains("add-") && !calls.contains("delete-"),
+        "{calls}"
+    );
 }
 
 #[tokio::test]

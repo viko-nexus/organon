@@ -989,13 +989,14 @@ fn pointer_and_column(agent: Option<&Value>) -> Option<(&'static str, &'static s
     }
 }
 
-/// `usage.setDefaultAccount` back to the system login (`selection: null`): the settings row,
-/// then the pointer. The write is idempotent, so a pointer that cannot be written goes to the
-/// original, which writes both again and answers its own error.
+/// `usage.setDefaultAccount`: the settings row, then the pointer, then, for a profile folder,
+/// its provisioning. A profile must be an account the quota cache lists, and is checked for
+/// what the port does not provision alike before anything is written; such a case goes to the
+/// original. Both writes are idempotent, so a pointer that cannot be written goes to the
+/// original as well, which writes both again and answers its own error.
 ///
-/// shortcut: a profile folder goes to the original, before anything is written: it checks the
-/// folder against its in-memory quota cache and provisions it (agent-setup); both stay there
-/// until the quota (6-3b) and the provisioning move here.
+/// A call handed back after the quota read keeps the reads after it in the original
+/// ([`quota::Cache::hand_back`]); the flag goes on only in 6-3e, with `usage.quota`.
 pub(super) async fn set_default_account(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = input::object(&call) else {
         return Answer::Original;
@@ -1003,36 +1004,187 @@ pub(super) async fn set_default_account(ctx: Ctx, call: Call) -> Answer {
     let Some((pointer, column)) = pointer_and_column(input.get("agent")) else {
         return Answer::Original;
     };
-    let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
-    let (Some(Value::Null), Some(app_home)) = (input.get("selection"), app_home) else {
+    let Some(app_home) = ctx.app_home().filter(|h| node_path::is_absolute(h)) else {
         return Answer::Original;
     };
-    if clear_default(&ctx, app_home, pointer, column).await {
-        success()
-    } else {
+    let selection = match input.get("selection") {
+        Some(Value::Null) => {
+            return if set_default(&ctx, app_home, pointer, column, None).await {
+                success()
+            } else {
+                Answer::Original
+            };
+        }
+        Some(Value::String(selection)) => selection.clone(),
+        _ => return Answer::Original,
+    };
+    let agent = agent_of(column);
+    let Some(home) = home(&ctx) else {
+        return Answer::Original;
+    };
+    let cache = match listed(&ctx, agent, &selection).await {
+        Some((cache, true)) => cache,
+        Some((_, false)) => {
+            let message = format!(
+                "No {agent} login found at {selection} \u{2014} refresh usage and pick again."
+            );
+            let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, &call.path);
+            return Answer::Error(shape, meta);
+        }
+        None => return Answer::Original,
+    };
+    let back = || {
+        cache.hand_back();
         Answer::Original
+    };
+    let Some(provisioning) = Provisioning::checked(&ctx, agent, &selection, home, &app_home).await
+    else {
+        return back();
+    };
+    if !set_default(&ctx, app_home, pointer, column, Some(selection.clone())).await {
+        return back();
     }
+    // Best effort, as the original's: a failed provisioning keeps the switch.
+    if let Ok(Err(e)) = tokio::task::spawn_blocking(move || provisioning.run()).await {
+        eprintln!(
+            "[host-service] provisioning {agent} account {selection} failed (continuing): {e}"
+        );
+    }
+    success()
+}
+
+fn agent_of(column: &str) -> &'static str {
+    if column == "default_claude_config_dir" {
+        "claude"
+    } else {
+        "codex"
+    }
+}
+
+/// Whether the quota cache lists the account, with the cache; `None` when it cannot be read.
+async fn listed(ctx: &Ctx, agent: &str, selection: &str) -> Option<(Arc<quota::Cache>, bool)> {
+    let cache = quota_cache(ctx).ok()?;
+    let Ok(sources) = quota::Sources::from_ctx(ctx) else {
+        cache.hand_back();
+        return None;
+    };
+    let accounts = cache.quota(&sources, false).await.ok()?;
+    let known = accounts.iter().any(|account| {
+        account.get("agent").and_then(Value::as_str) == Some(agent)
+            && account.get("selection").and_then(Value::as_str) == Some(selection)
+    });
+    Some((cache, known))
 }
 
 fn success() -> Answer {
     Answer::Value(Output::json(json!({ "success": true })))
 }
 
-/// `setDefaultAccountSelection(db, agent, null)`: the settings row, then the pointer. `false`
-/// when either fails; both writes are idempotent.
-async fn clear_default(ctx: &Ctx, app_home: String, pointer: &'static str, column: &str) -> bool {
+/// `setDefaultAccountSelection(db, agent, selection)`: the settings row, then the pointer.
+/// `false` when either fails; both writes are idempotent.
+async fn set_default(
+    ctx: &Ctx,
+    app_home: String,
+    pointer: &'static str,
+    column: &str,
+    selection: Option<String>,
+) -> bool {
     let sql = format!(
-        "insert into \"host_settings\" (\"id\", \"{column}\") values (1, null) \
-         on conflict (\"id\") do update set \"{column}\" = null"
+        "insert into \"host_settings\" (\"id\", \"{column}\") values (1, ?1) \
+         on conflict (\"id\") do update set \"{column}\" = excluded.\"{column}\""
     );
-    if super::write_db(ctx, move |tx| tx.execute(&sql, []))
+    let value = selection.clone();
+    if super::write_db(ctx, move |tx| tx.execute(&sql, [value]))
         .await
         .is_none()
     {
         return false;
     }
-    let written = tokio::task::spawn_blocking(move || write_pointer(&app_home, pointer, "")).await;
+    let written = tokio::task::spawn_blocking(move || {
+        write_pointer(&app_home, pointer, selection.as_deref().unwrap_or_default())
+    })
+    .await;
     matches!(written, Ok(Ok(())))
+}
+
+/// `provisionClaudeAccount` / `provisionCodexAccount`: the default account's session state
+/// shared into a profile, then agent-setup's provisioning of it.
+struct Provisioning {
+    agent: provision::Agent,
+    profile: String,
+    home: String,
+    app_home: String,
+    default_dir: String,
+}
+
+impl Provisioning {
+    /// `None` when the port would not provision this profile as the original does; nothing is
+    /// written either way.
+    async fn checked(
+        ctx: &Ctx,
+        agent: &str,
+        profile: &str,
+        home: String,
+        app_home: &str,
+    ) -> Option<Self> {
+        let (agent, env) = (agent.to_owned(), ctx.usage.clone());
+        let (profile, app_home) = (profile.to_owned(), app_home.to_owned());
+        tokio::task::spawn_blocking(move || {
+            let (agent, default_dir) = match agent.as_str() {
+                "claude" => (provision::Agent::Claude, join(&[&home, ".claude"])),
+                _ => (provision::Agent::Codex, ambient_codex_home(&home, &env)?),
+            };
+            let this = Self {
+                agent,
+                profile,
+                home,
+                app_home,
+                default_dir,
+            };
+            // A relative path is resolved against the original's own working directory.
+            let absolute =
+                node_path::is_absolute(&this.profile) && node_path::is_absolute(&this.default_dir);
+            (absolute
+                && session_share::names_readable(
+                    &this.profile,
+                    &this.default_dir,
+                    &this.home,
+                    this.spec(),
+                )
+                && provision::check(agent, &this.profile, &this.places()).is_ok())
+            .then_some(this)
+        })
+        .await
+        .ok()
+        .flatten()
+    }
+
+    fn spec(&self) -> &'static session_share::Spec {
+        match self.agent {
+            provision::Agent::Claude => &session_share::CLAUDE_SHARE,
+            provision::Agent::Codex => &session_share::CODEX_SHARE,
+        }
+    }
+
+    fn places(&self) -> provision::Places<'_> {
+        provision::Places {
+            home: &self.home,
+            app_home: &self.app_home,
+            default_dir: &self.default_dir,
+        }
+    }
+
+    /// `Err` where the original throws.
+    fn run(&self) -> std::io::Result<()> {
+        session_share::share_session_state(
+            &self.profile,
+            &self.default_dir,
+            &self.home,
+            self.spec(),
+        )
+        .map_err(|_| std::io::Error::other("a relative path"))?;
+        provision::provision(self.agent, &self.profile, &self.places()).map(drop)
+    }
 }
 
 const ELOOP: i32 = 62;
@@ -1060,23 +1212,23 @@ fn write_pointer(app_home: &str, name: &str, selection: &str) -> std::io::Result
     written
 }
 
-/// `usage.prepareAccount`'s refusal of a folder that is not a discovered profile. A discovered
-/// one goes to the original, before anything is written, which shares the default account's
-/// session state into it and provisions it.
-///
-/// shortcut: `shareClaudeSessionState` and agent-setup's provisioning (ledger, managed hooks,
-/// the bundled plugin) stay in the original until they move here.
+/// `usage.prepareAccount`: a discovered profile gets the default account's session state and
+/// agent-setup's provisioning, as at a switch. What the port does not provision alike goes to
+/// the original before anything is written; a failed step goes to it after, which repeats the
+/// idempotent steps and answers its own error.
 pub(super) async fn prepare_account(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = input::object(&call) else {
         return Answer::Original;
     };
-    let (Some(agent), Some(Value::String(selection)), Some(home)) = (
+    let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
+    let (Some(agent), Some(Value::String(selection)), Some(home), Some(app_home)) = (
         input
             .get("agent")
             .and_then(Value::as_str)
             .map(str::to_owned),
         input.get("selection").cloned(),
         home(&ctx),
+        app_home,
     ) else {
         return Answer::Original;
     };
@@ -1084,24 +1236,33 @@ pub(super) async fn prepare_account(ctx: Ctx, call: Call) -> Answer {
         return Answer::Original;
     }
     let env = ctx.usage.clone();
-    let (claude, wanted) = (agent == "claude", selection.clone());
+    let (claude, wanted, root) = (agent == "claude", selection.clone(), home.clone());
     let discovered = tokio::task::spawn_blocking(move || {
         Some(if claude {
-            claude_profiles(&home, false)
+            claude_profiles(&root, false)
                 .ok()?
                 .iter()
                 .any(|p| p.config_dir == wanted)
         } else {
-            codex_homes(&home, &env)?.iter().any(|(h, _)| *h == wanted)
+            codex_homes(&root, &env)?.iter().any(|(h, _)| *h == wanted)
         })
     })
     .await;
     match discovered {
+        Ok(Some(true)) => {}
         Ok(Some(false)) => {
             let message = format!("No {agent} profile found at {selection}.");
             let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, &call.path);
-            Answer::Error(shape, meta)
+            return Answer::Error(shape, meta);
         }
+        _ => return Answer::Original,
+    }
+    let Some(provisioning) = Provisioning::checked(&ctx, &agent, &selection, home, &app_home).await
+    else {
+        return Answer::Original;
+    };
+    match tokio::task::spawn_blocking(move || provisioning.run()).await {
+        Ok(Ok(())) => success(),
         _ => Answer::Original,
     }
 }
@@ -1131,23 +1292,13 @@ pub(super) async fn remove_account(ctx: Ctx, call: Call) -> Answer {
     else {
         return Answer::Original;
     };
-    let Ok(cache) = quota_cache(&ctx) else {
+    let Some((cache, known)) = listed(&ctx, agent, &selection).await else {
         return Answer::Original;
     };
     let back = || {
         cache.hand_back();
         Answer::Original
     };
-    let Ok(sources) = quota::Sources::from_ctx(&ctx) else {
-        return back();
-    };
-    let Ok(accounts) = cache.quota(&sources, false).await else {
-        return Answer::Original;
-    };
-    let known = accounts.iter().any(|account| {
-        account.get("agent").and_then(Value::as_str) == Some(agent)
-            && account.get("selection").and_then(Value::as_str) == Some(selection.as_str())
-    });
     if !known {
         let message = format!("No removable {agent} profile at {selection}.");
         let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, &call.path);
@@ -1181,7 +1332,7 @@ pub(super) async fn remove_account(ctx: Ctx, call: Call) -> Answer {
     if !matches!(removed, Ok(Ok(()))) {
         return back();
     }
-    if clear && !clear_default(&ctx, app_home, pointer, column).await {
+    if clear && !set_default(&ctx, app_home, pointer, column, None).await {
         return back();
     }
     cache.forget();
