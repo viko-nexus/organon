@@ -420,7 +420,6 @@ impl Bridge {
     /// [`Bridge::claim_destroy`] for a restore (6-4e-6a): the original holds it as its own
     /// restore, so its deletes and restores refuse while it holds. `check_destroy` and
     /// `release_destroy` work on it the same way.
-    #[allow(dead_code)] // 6-4e-6c calls it
     pub(crate) async fn claim_restore(
         &self,
         workspace_id: &str,

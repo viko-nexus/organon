@@ -213,6 +213,7 @@ pub fn procedure_error(code: &str, message: &str, path: &str) -> (Value, BTreeMa
         "TIMEOUT" => (-32008, 408),
         "NOT_FOUND" => (-32004, 404),
         "CONFLICT" => (-32009, 409),
+        "BAD_GATEWAY" => (-32603, 502),
         "PRECONDITION_FAILED" => (-32012, 412),
         "SERVICE_UNAVAILABLE" => (-32603, 503),
         _ => (-32603, 500),
@@ -241,6 +242,21 @@ pub fn procedure_error(code: &str, message: &str, path: &str) -> (Value, BTreeMa
         json!({ "message": message, "code": rpc, "data": data }),
         meta,
     )
+}
+
+/// [`procedure_error`] for `userError` (trpc/src/i18n-error.ts): its key and params in
+/// `data.i18nKey` and `data.i18nParams`, as the `errorFormatter` copies them from the cause.
+pub fn user_error(
+    code: &str,
+    message: &str,
+    path: &str,
+    key: &str,
+    params: Value,
+) -> (Value, BTreeMap<String, Value>) {
+    let (mut shape, meta) = procedure_error(code, message, path);
+    shape["data"]["i18nKey"] = json!(key);
+    shape["data"]["i18nParams"] = params;
+    (shape, meta)
 }
 
 /// The error shape tRPC writes when a call cannot be answered at all.

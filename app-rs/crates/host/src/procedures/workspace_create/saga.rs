@@ -439,11 +439,17 @@ async fn insert(ctx: &Ctx, row: NewRow) -> Result<Map<String, Value>, String> {
 }
 
 /// The environment git runs with in `repo`; in tests, without the owner's git config.
-async fn git_env(repo: &str) -> Env {
+pub(in crate::procedures) async fn git_env(ctx: &Ctx, repo: &str) -> Env {
     let mut env = crate::git_env::for_repo(repo).await;
-    if cfg!(test) {
+    if cfg!(test) || ctx.test_git_isolated {
         env.insert("GIT_CONFIG_GLOBAL".into(), "/dev/null".into());
         env.insert("GIT_CONFIG_NOSYSTEM".into(), "1".into());
+    }
+    if ctx.test_git_isolated {
+        for key in ["GIT_AUTHOR", "GIT_COMMITTER"] {
+            env.insert(format!("{key}_NAME"), "T".into());
+            env.insert(format!("{key}_EMAIL"), "t@t".into());
+        }
     }
     env
 }
@@ -488,7 +494,7 @@ fn unknown(launches: &[Value], why: &str) -> Vec<Value> {
 /// A setup terminal that fails and says why, as the original's `invalidConfigCommand` does for a
 /// config it refuses: the worktree's config is read here only after the add, and this host does
 /// not read every config the original does.
-fn unread_setup_command(worktree: &str) -> String {
+pub(in crate::procedures) fn unread_setup_command(worktree: &str) -> String {
     let line = format!(
         "Organon: the setup config of {worktree} could not be read here, so nothing was run."
     );
@@ -498,7 +504,7 @@ fn unread_setup_command(worktree: &str) -> String {
 }
 
 /// `createTerminal` for the setup and command terminals: its id, or the failure's text.
-async fn start_terminal(
+pub(in crate::procedures) async fn start_terminal(
     layer: &Arc<TerminalLayer>,
     workspace_id: &str,
     command: String,
@@ -601,7 +607,7 @@ fn next_local_name(conn: &rusqlite::Connection, project_id: &str) -> rusqlite::R
 
 /// `findExistingWorkspaceByBranch`: the live worktree row on `branch`, unless it is the
 /// project's own checkout.
-fn workspace_on_branch(
+pub(in crate::procedures) fn workspace_on_branch(
     conn: &rusqlite::Connection,
     project_id: &str,
     branch: &str,
@@ -634,7 +640,7 @@ async fn gh_env() -> Option<Env> {
     Some(tests::FAKE_GH.clone())
 }
 
-async fn publish(bridge: &Bridge, message: Message, what: &str) {
+pub(in crate::procedures) async fn publish(bridge: &Bridge, message: Message, what: &str) {
     if let Err(e) = bridge.publish(&[message]).await {
         eprintln!("[workspaces.create] {what} was not sent to the original: {e:#}");
     }
@@ -1054,7 +1060,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
 
     // Before any agent starts: a worktree lacks the gitignored Claude settings and local notes.
     if !exists && let Some(worktree) = &worktree {
-        let env = git_env(&repo).await;
+        let env = git_env(&ctx, &repo).await;
         if let Err(e) = worktree::share_claude_context(&env, &project.repo, worktree).await {
             eprintln!("[workspaces.create] Claude context not shared into the worktree: {e}");
         }
@@ -1308,7 +1314,7 @@ impl NewWorktree<'_> {
 
     async fn run(self) -> Result<Landed, Answer> {
         let (input, repo, path) = (self.input, self.project.repo.as_str(), self.path);
-        let env = git_env(repo).await;
+        let env = git_env(self.ctx, repo).await;
         worktree::prune_worktrees(&env, repo).await;
         if let Some(number) = input.pr {
             return self.run_pr(&env, number).await;

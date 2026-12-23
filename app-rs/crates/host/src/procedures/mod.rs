@@ -116,6 +116,8 @@ pub struct Ctx {
     pub next_workspace_create: bool,
     /// `ORGANON_NEXT_WORKSPACE_SESSION=1`: this host answers `workspaces.createSession`.
     pub next_workspace_session: bool,
+    /// `ORGANON_NEXT_WORKSPACE_RESTORE=1`: this host answers `workspaces.restore` (6-4e-6).
+    pub next_workspace_restore: bool,
     /// `ORGANON_NEXT_EVENTS=1`: `/events` broadcasts come from this host's queue (6-4e-5a).
     pub next_events: bool,
     /// `ORGANON_NEXT_FILE_EVENTS=1`: this host answers the `fs:` watches on `/events` (6-4f).
@@ -127,6 +129,9 @@ pub struct Ctx {
     pub(crate) usage: usage::Env,
     /// The quota cache and the history reads in flight, one per host run.
     pub(crate) usage_state: Arc<usage::State>,
+    /// `ORGANON_TEST_GIT_ISOLATED=1`, read only in debug builds: git skips the owner's git
+    /// config and commits as a fixed identity, for integration tests.
+    pub(crate) test_git_isolated: bool,
 }
 
 impl Ctx {
@@ -166,11 +171,14 @@ impl Ctx {
             next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
             next_workspace_create: get("ORGANON_NEXT_WORKSPACE_CREATE").as_deref() == Some("1"),
             next_workspace_session: get("ORGANON_NEXT_WORKSPACE_SESSION").as_deref() == Some("1"),
+            next_workspace_restore: get("ORGANON_NEXT_WORKSPACE_RESTORE").as_deref() == Some("1"),
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
             next_file_events: get("ORGANON_NEXT_FILE_EVENTS").as_deref() == Some("1"),
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             usage: usage::Env::from_env(&get),
             usage_state: Arc::default(),
+            test_git_isolated: cfg!(debug_assertions)
+                && get("ORGANON_TEST_GIT_ISOLATED").as_deref() == Some("1"),
         }
     }
 
@@ -454,6 +462,7 @@ pub fn is_mutation(path: &str) -> bool {
                 | "workspaces.createEnqueued"
                 | "workspaces.createLocalEnqueued"
                 | "workspaces.createSession"
+                | "workspaces.restore"
                 | "workspace.delete"
                 | "workspaceCleanup.destroy"
                 | "pullRequests.unlinkFromWorkspace"
@@ -1323,6 +1332,14 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
                 } else {
                     |ctx, call, _| Box::pin(workspace_cleanup::destroy(ctx, call))
                 },
+            })
+        }
+        // Its worktree task runs up to two minutes: no time limit, as a write.
+        "workspaces.restore" if with_db && ctx.next_workspace_restore && ctx.bridge.is_some() => {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, _| Box::pin(workspace_restore::restore(ctx, call)),
             })
         }
         // A create runs for minutes (fetch, worktree add, agents): no time limit, as a write.

@@ -395,10 +395,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [x] 6-4e-4f: switch, dev-app E2E, build and install, 2026-12-23
           ([results](../app-rs/host-port-plan.md#6-4e-4f-results)); installed 2026-12-23 22:55
           (install-451).
-        - [ ] 6-4e-4g: `createSession` (project-less session workspaces), behind its own
+        - [x] 6-4e-4g: `createSession` (project-less session workspaces), behind its own
           `ORGANON_NEXT_WORKSPACE_SESSION=1`. Ported, off, 2026-12-23
           ([results](../app-rs/host-port-plan.md#6-4e-4g-results)). Switch and dev-app E2E done
-          2026-12-23; build and install open.
+          2026-12-23 ([#460](https://github.com/viko-nexus/organon/pull/460),
+          [#461](https://github.com/viko-nexus/organon/pull/461)); installed 2026-12-24 00:34
+          (install-461).
         - `restore` follows as 6-4e-6. `adopt` stays in Node with the v1 migration, its only
           caller. `aiRename` and `generateBranchName` have no caller and are not ported (D-82).
       - [ ] 6-4e-6: `workspaces.restore` (an archived workspace made live again, its worktree
@@ -408,7 +410,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([results](../app-rs/host-port-plan.md#6-4e-6a-results)).
         - [x] 6-4e-6b: the worker task that restores the worktree (no caller yet), 2026-12-24
           ([results](../app-rs/host-port-plan.md#6-4e-6b-results)).
-        - [ ] 6-4e-6c: the procedure, off.
+        - [x] 6-4e-6c: the procedure, off, 2026-12-24
+          ([results](../app-rs/host-port-plan.md#6-4e-6c-results)).
         - [ ] 6-4e-6d: switch, dev-app E2E, build and install.
       - [x] 6-4e-5: the event bus, done 2026-12-23. Moved before 6-4e-4 on 2026-12-22: with a Rust bus Node is one
         more publisher, so workspace create needs no extra bridge kinds. Behind

@@ -10643,3 +10643,507 @@ async fn usage_history_and_leaderboard_answer_here_only_when_switched_on() {
     let outcomes = batch(&on, "usage.history", json!({"0": {"json": {"days": 7}}})).await;
     assert_eq!(json_of(&outcomes[0])["days"], json!(7));
 }
+
+#[tokio::test]
+async fn workspace_restore_runs_in_rust_when_switched_on() {
+    use std::sync::{Arc, Mutex};
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let (repo, cold, far, base) = (
+        root.join("repo"),
+        root.join("cold"),
+        root.join("far"),
+        root.join("wt"),
+    );
+    for (r, files) in [
+        (&repo, vec![]),
+        // A setup config, and no terminal layer to run it: the original's.
+        (
+            &cold,
+            vec![(".organon/config.json", r#"{"setup":["true"]}"#)],
+        ),
+        (&far, vec![]),
+    ] {
+        std::fs::create_dir_all(r).unwrap();
+        git_in(r, &["init", "-q", "-b", "main"]);
+        std::fs::write(r.join("README.md"), "hi").unwrap();
+        for (path, text) in files {
+            std::fs::create_dir_all(r.join(path).parent().unwrap()).unwrap();
+            std::fs::write(r.join(path), text).unwrap();
+        }
+        git_in(r, &["add", "."]);
+        git_in(r, &["commit", "-q", "-m", "first"]);
+        git_in(r, &["branch", "feat"]);
+    }
+    let origin = root.join("origin.git");
+    git_in(&root, &["init", "-q", "--bare", origin.to_str().unwrap()]);
+    git_in(
+        &repo,
+        &["remote", "add", "origin", origin.to_str().unwrap()],
+    );
+    git_in(&repo, &["push", "-q", "origin", "main"]);
+    git_in(&origin, &["branch", "remote-only", "main"]);
+    // No network: a remote that is a missing folder cannot be reached.
+    let nowhere = root.join("nowhere.git");
+    git_in(
+        &far,
+        &["remote", "add", "origin", nowhere.to_str().unwrap()],
+    );
+    let at = |name: &str| base.join(name).display().to_string();
+    std::fs::create_dir_all(at("taken")).unwrap();
+    // `side` is checked out at another folder; `ready` is already at its row's folder.
+    let side = root.join("side-wt");
+    git_in(
+        &repo,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            "side",
+            side.to_str().unwrap(),
+        ],
+    );
+    git_in(&repo, &["branch", "locked"]);
+    git_in(
+        &cold,
+        &["worktree", "add", "-q", "-b", "ready", &at("ready")],
+    );
+
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        for (id, r) in [("p1", &repo), ("p2", &cold), ("p3", &far)] {
+            conn.execute(
+                "insert into projects (id, repo_path, name, created_at) values (?1, ?2, ?1, 1)",
+                [id, r.to_str().unwrap()],
+            )
+            .unwrap();
+        }
+        let repo_text = repo.display().to_string();
+        let rows = [
+            (
+                "w-live",
+                Some("p1"),
+                repo_text.clone(),
+                "local",
+                "main",
+                false,
+            ),
+            ("w-local", Some("p1"), repo_text, "local", "main", true),
+            ("w-feat", Some("p1"), at("feat"), "worktree", "feat", true),
+            ("w-again", Some("p1"), at("again"), "worktree", "feat", true),
+            (
+                "w-remote",
+                Some("p1"),
+                at("remote"),
+                "worktree",
+                "remote-only",
+                true,
+            ),
+            ("w-gone", Some("p1"), at("gone"), "worktree", "gone", true),
+            (
+                "w-taken",
+                Some("p1"),
+                at("taken"),
+                "worktree",
+                "taken",
+                true,
+            ),
+            ("w-session", None, at("session"), "session", "s", true),
+            ("w-busy", Some("p1"), at("busy"), "worktree", "busy", true),
+            ("w-cold", Some("p2"), at("cold"), "worktree", "feat", true),
+            ("w-far", Some("p3"), at("far"), "worktree", "away", true),
+            ("w-side", Some("p1"), at("side"), "worktree", "side", true),
+            (
+                "w-locked",
+                Some("p1"),
+                at("locked"),
+                "worktree",
+                "locked",
+                true,
+            ),
+            (
+                "w-check",
+                Some("p1"),
+                repo.display().to_string(),
+                "local",
+                "main",
+                true,
+            ),
+            (
+                "w-ready",
+                Some("p2"),
+                at("ready"),
+                "worktree",
+                "ready",
+                true,
+            ),
+        ];
+        for (id, project, path, kind, branch, archived) in rows {
+            conn.execute(
+                "insert into workspaces (id, project_id, worktree_path, branch, name, type,
+                   created_at, updated_at, archived_at, archive_reason)
+                 values (?1, ?2, ?3, ?4, ?1, ?5, 1, 1, ?6, ?7)",
+                rusqlite::params![
+                    id,
+                    project,
+                    path,
+                    branch,
+                    kind,
+                    archived.then_some(5),
+                    archived.then_some("deleted"),
+                ],
+            )
+            .unwrap();
+        }
+        // The write that makes `w-locked` live again fails, after its checkout.
+        conn.execute_batch(
+            "create trigger locked before update of archived_at on workspaces
+             when old.id = 'w-locked' begin select raise(abort, 'locked'); end;",
+        )
+        .unwrap();
+    }
+    let archived = |id: &str| -> Option<i64> {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .query_row(
+                "select archived_at from workspaces where id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .unwrap()
+    };
+
+    let route: Arc<Mutex<DeleteRoute>> = Arc::default();
+    route.lock().unwrap().busy = Some(("w-busy".into(), "delete"));
+    let messages: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let kinds: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let (seen_route, seen_messages, seen_kinds) = (route.clone(), messages.clone(), kinds.clone());
+    let upstream = spawn(
+        Router::new()
+            .route("/trpc/{*paths}", any(fake_trpc))
+            .route(
+                "/front-door/bridge",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let sent = body["messages"].as_array().cloned().unwrap_or_default();
+                    seen_messages.lock().unwrap().extend(sent);
+                    axum::Json(json!({ "applied": 1, "missing": [] }))
+                }),
+            )
+            .route(
+                "/front-door/workspace-delete",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let mut route = seen_route.lock().unwrap();
+                    let action = body["action"].as_str().unwrap().to_owned();
+                    let ws = body["workspaceId"].as_str().unwrap().to_owned();
+                    let claim = body["claim"].as_str().unwrap_or_default().to_owned();
+                    route.actions.push((ws.clone(), action.clone()));
+                    if action == "claim" {
+                        seen_kinds.lock().unwrap().push(body["kind"].clone());
+                    }
+                    // The original cannot be asked about `w-check`'s guard.
+                    if action == "check" && ws == "w-check" {
+                        let down = json!({ "error": { "message": "the original is restarting" } });
+                        return (StatusCode::SERVICE_UNAVAILABLE, axum::Json(down));
+                    }
+                    let data = match action.as_str() {
+                        "claim" => match route.busy.clone() {
+                            Some((busy, what)) if busy == ws => {
+                                json!({ "claimed": false, "busy": what })
+                            }
+                            _ => {
+                                route.claims.insert(ws, claim);
+                                json!({ "claimed": true })
+                            }
+                        },
+                        "check" => json!({ "held": route.claims.get(&ws) == Some(&claim) }),
+                        _ => {
+                            let held = route.claims.get(&ws) == Some(&claim);
+                            if held {
+                                route.claims.remove(&ws);
+                            }
+                            json!({ "released": held })
+                        }
+                    };
+                    (
+                        StatusCode::OK,
+                        axum::Json(json!({ "result": { "data": data } })),
+                    )
+                }),
+            ),
+    )
+    .await;
+    let start = |switched: bool| {
+        let (db_text, home_text) = (db.display().to_string(), root.join("home"));
+        let home_text = home_text.display().to_string();
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "HOME" => Some(home_text.clone()),
+            "ORGANON_HOME_DIR" => Some(format!("{home_text}/.organon")),
+            "ORGANIZATION_ID" => Some("org1".into()),
+            "ORGANON_NEXT_WORKSPACE_RESTORE" => switched.then(|| "1".into()),
+            "ORGANON_TEST_GIT_ISOLATED" => Some("1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+    };
+    let call = |id: &str| json!({ "0": { "json": { "workspaceId": id } } });
+    let path = "workspaces.restore";
+    let original = |outcomes: &[Outcome]| json_of(&outcomes[0])["path"] == path;
+    let error = |o: &Outcome| match o {
+        Outcome::Error(shape, _) => shape.clone(),
+        other => panic!("not an error: {other:?}"),
+    };
+
+    let off = spawn(router(start(false))).await;
+    assert!(original(&batch(&off, path, call("w-local")).await));
+    assert_eq!(archived("w-local"), Some(5));
+
+    let on = spawn(router(start(true))).await;
+    let outcomes = batch(&on, path, call("w-live")).await;
+    assert_eq!(json_of(&outcomes[0])["workspace"]["id"], "w-live");
+    assert_eq!(json_of(&outcomes[0])["workspace"]["organizationId"], "org1");
+    let missing = error(&batch(&on, path, call("w-nope")).await[0]);
+    assert_eq!(missing["message"], "Workspace not found: w-nope");
+
+    // A local workspace is only live again; a worktree is checked out again on its branch.
+    for (id, folder) in [
+        ("w-local", None),
+        ("w-feat", Some("feat")),
+        ("w-remote", Some("remote")),
+    ] {
+        let outcomes = batch(&on, path, call(id)).await;
+        assert_eq!(json_of(&outcomes[0])["workspace"]["id"], id, "{outcomes:?}");
+        assert_eq!(archived(id), None, "{id}");
+        if let Some(folder) = folder {
+            assert!(base.join(folder).join("README.md").exists(), "{id}");
+        }
+    }
+    let created: Vec<Value> = messages.lock().unwrap().clone();
+    for id in ["w-local", "w-feat", "w-remote"] {
+        assert!(
+            created
+                .contains(&json!({ "kind": "workspace", "workspaceId": id, "change": "created" })),
+            "{id}: {created:?}"
+        );
+    }
+
+    let refused = [
+        ("w-again", "CONFLICT", "Branch \"feat\" is already open in workspace \"w-feat\"".to_owned()),
+        ("w-taken", "CONFLICT", format!("A folder already exists at {}", at("taken"))),
+        ("w-session", "BAD_REQUEST", "Session workspaces cannot be restored".to_owned()),
+        ("w-busy", "CONFLICT", "This workspace is already being restored or deleted".to_owned()),
+        (
+            "w-gone",
+            "NOT_FOUND",
+            "Branch \"gone\" is not on this device or on origin. Only pushed commits can be restored."
+                .to_owned(),
+        ),
+        (
+            "w-far",
+            "BAD_GATEWAY",
+            "Could not reach origin to look for branch \"away\". Check your connection and access to origin, then try again."
+                .to_owned(),
+        ),
+        (
+            "w-side",
+            "CONFLICT",
+            format!("Branch \"side\" is checked out at {}", side.display()),
+        ),
+        (
+            "w-check",
+            "INTERNAL_SERVER_ERROR",
+            "Could not check the restore guard of workspace w-check: /front-door/workspace-delete: the original is restarting"
+                .to_owned(),
+        ),
+        // Checked out here, so the original cannot take it over.
+        (
+            "w-locked",
+            "INTERNAL_SERVER_ERROR",
+            "Failed to restore workspace w-locked: the database write failed".to_owned(),
+        ),
+    ];
+    for (id, code, message) in refused {
+        let shape = error(&batch(&on, path, call(id)).await[0]);
+        assert_eq!(shape["data"]["code"], code, "{id}");
+        assert_eq!(shape["message"], message.as_str(), "{id}");
+        assert_eq!(archived(id), Some(5), "{id}");
+    }
+    assert!(base.join("locked/README.md").exists());
+    let gone = error(&batch(&on, path, call("w-gone")).await[0]);
+    assert_eq!(gone["data"]["httpStatus"], 404);
+    assert_eq!(
+        gone["data"]["i18nKey"],
+        "serverError.workspaces.restoreBranchMissing"
+    );
+    assert_eq!(
+        gone["data"]["i18nParams"],
+        json!({ "branch": "gone", "remote": "origin" })
+    );
+    let far_shape = error(&batch(&on, path, call("w-far")).await[0]);
+    assert_eq!(far_shape["data"]["httpStatus"], 502);
+    assert_eq!(
+        far_shape["data"]["i18nKey"],
+        "serverError.workspaces.restoreFetchFailed"
+    );
+
+    // Only the original runs this project's setup: handed back, its guard released, nothing
+    // checked out.
+    assert!(original(&batch(&on, path, call("w-cold")).await));
+    assert_eq!(archived("w-cold"), Some(5));
+    assert!(!base.join("cold").exists());
+
+    {
+        let route = route.lock().unwrap();
+        assert!(
+            route.claims.is_empty(),
+            "every guard was released: {:?}",
+            route.claims
+        );
+        let feat: Vec<&str> = route
+            .actions
+            .iter()
+            .filter(|(w, _)| w == "w-feat")
+            .map(|(_, a)| a.as_str())
+            .collect();
+        assert_eq!(feat, ["claim", "check", "release"]);
+        assert!(kinds.lock().unwrap().iter().all(|k| k == "restore"));
+    }
+
+    // With the terminal layer present, this host checks the worktree out and starts the setup
+    // terminal in it. A fake pty daemon records each terminal it is asked to open, and refuses it.
+    let tmp = tempfile::Builder::new()
+        .prefix("r")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let daemon = tmp.path().join("daemon.py");
+    std::fs::write(&daemon, FAKE_PTY_DAEMON).unwrap();
+    let opened = || -> Vec<String> {
+        std::fs::read_to_string(tmp.path().join("opens.jsonl"))
+            .unwrap_or_default()
+            .lines()
+            .map(|line| {
+                serde_json::from_str::<Value>(line).unwrap()["cwd"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect()
+    };
+    let layer_home = root.join("layer");
+    std::fs::create_dir_all(&layer_home).unwrap();
+    let door = start(true);
+    door.start_terminals(organon_next_host::terminal_layer::Config {
+        db_path: db.clone(),
+        namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+            "org-test",
+            Some(layer_home.to_str().unwrap()),
+            "/nonexistent",
+            None,
+            tmp.path(),
+        ),
+        node: "python3".into(),
+        node_args: Vec::new(),
+        script: daemon.clone(),
+        app_home: Some(layer_home.clone()),
+        home: root.display().to_string(),
+        hook_url: String::new(),
+        development: false,
+        plain_shell: true,
+        host_trustd: Some(false),
+        bridge: None,
+    });
+    let with_layer = spawn(router(door)).await;
+    let client = reqwest::Client::new();
+    let mut status = StatusCode::NOT_FOUND;
+    for _ in 0..150 {
+        status = client
+            .get(format!("http://{with_layer}/terminal/sessions"))
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .unwrap()
+            .status();
+        if status == StatusCode::OK {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(status, StatusCode::OK, "the terminal layer started");
+    let outcomes = batch(&with_layer, path, call("w-cold")).await;
+    assert_eq!(
+        json_of(&outcomes[0])["workspace"]["id"],
+        "w-cold",
+        "{outcomes:?}"
+    );
+    assert_eq!(archived("w-cold"), None);
+    assert!(base.join("cold/.organon/config.json").exists());
+    assert!(
+        messages.lock().unwrap().contains(
+            &json!({ "kind": "workspace", "workspaceId": "w-cold", "change": "created" })
+        )
+    );
+    assert_eq!(
+        opened(),
+        [at("cold")],
+        "the setup terminal was opened in the new worktree"
+    );
+
+    // A worktree already registered at its folder is not checked out again: no setup terminal.
+    let outcomes = batch(&with_layer, path, call("w-ready")).await;
+    assert_eq!(
+        json_of(&outcomes[0])["workspace"]["id"],
+        "w-ready",
+        "{outcomes:?}"
+    );
+    assert_eq!(archived("w-ready"), None);
+    assert_eq!(opened(), [at("cold")]);
+}
+
+/// A pty daemon that answers the handshake and lists nothing, records the folder of each
+/// terminal it is asked to open next to itself, and refuses it. It ends with the test.
+const FAKE_PTY_DAEMON: &str = r#"
+import json, os, socket, struct, sys, threading, time
+path = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--socket=")][0]
+record = os.path.join(os.path.dirname(os.path.abspath(__file__)), "opens.jsonl")
+parent = os.getppid()
+def watch():
+    while os.getppid() == parent:
+        time.sleep(0.2)
+    os._exit(0)
+threading.Thread(target=watch, daemon=True).start()
+def send(conn, message):
+    data = json.dumps(message).encode()
+    conn.sendall(struct.pack(">II", 4 + len(data), len(data)) + data)
+def serve(conn):
+    buf = b""
+    while True:
+        chunk = conn.recv(65536)
+        if not chunk:
+            return
+        buf += chunk
+        while len(buf) >= 4 and len(buf) >= 4 + struct.unpack(">I", buf[:4])[0]:
+            total, size = struct.unpack(">II", buf[:8])
+            message, buf = json.loads(buf[8:8 + size]), buf[4 + total:]
+            kind = message.get("type")
+            if kind == "hello":
+                send(conn, {"type": "hello-ack", "protocol": 2, "daemonVersion": "fake"})
+            elif kind == "list":
+                send(conn, {"type": "list-reply", "sessions": []})
+            else:
+                if kind == "open":
+                    with open(record, "a") as out:
+                        out.write(json.dumps({"cwd": message["meta"]["cwd"]}) + "\n")
+                send(conn, {"type": "error", "id": message.get("id"), "message": "fake daemon"})
+server = socket.socket(socket.AF_UNIX)
+server.bind(path)
+server.listen(8)
+while True:
+    conn, _ = server.accept()
+    threading.Thread(target=serve, args=(conn,), daemon=True).start()
+"#;
