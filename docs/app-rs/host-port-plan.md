@@ -3915,3 +3915,9 @@ arrived twice, because the renderer sends `fs:watch` and `fs:watch-file` togethe
 watch is made before the folder watch is ready (Node's rule in `watch.ts` is the same; not checked
 on Node exactly).
 
+Installed 2026-12-23 23:20 (PR 455 build, merge `cb356652`) and verified by the installer:
+signature, bundle hashes, local API, chat sessions, profile migration, and
+`ORGANON_NEXT_FILE_EVENTS=1` on host-service beside the earlier next flags. Not exercised in the
+installed app: the Files pane and editor reloads. Rollback: the PR 451 bundle is kept in
+`install-455`.
+

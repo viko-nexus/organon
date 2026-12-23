@@ -407,7 +407,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [x] 6-4e-5d: switch, dev-app E2E, build and install, 2026-12-23
           ([results](../app-rs/host-port-plan.md#6-4e-5d-results)); installed 2026-12-23 01:15
           (install-443).
-      - [ ] 6-4f: file watching (`fs:watch`, `fs:watch-file`, `fs:events`) in Rust. Added
+      - [x] 6-4f: file watching (`fs:watch`, `fs:watch-file`, `fs:events`) in Rust. Added
         2026-12-22: until then Node's `/events` stays the upstream for file events, and
         host-service cannot retire. Split 2026-12-23, behind `ORGANON_NEXT_FILE_EVENTS=1`:
         - [x] 6-4f-a: the watcher core (workspace-fs's `FsWatcherManager`), not on `/events`
@@ -416,8 +416,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           2026-12-23 ([results](../app-rs/host-port-plan.md#6-4f-a-2-results)).
         - [x] 6-4f-b: the `fs:` frames of `/events` answered by Rust, per client, 2026-12-23
           ([results](../app-rs/host-port-plan.md#6-4f-b-results)).
-        - [ ] 6-4f-c: switch, dev-app E2E, build and install. Switch and dev-app E2E done
-          2026-12-23 ([results](../app-rs/host-port-plan.md#6-4f-c-results)); build and install open.
+        - [x] 6-4f-c: switch, dev-app E2E, build and install, 2026-12-23
+          ([#455](https://github.com/viko-nexus/organon/pull/455),
+          [results](../app-rs/host-port-plan.md#6-4f-c-results)); installed 2026-12-23 23:20
+          (install-455).
 
 ## Risks
 
