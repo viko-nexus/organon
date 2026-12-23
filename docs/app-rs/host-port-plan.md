@@ -3831,3 +3831,35 @@ watch (up to 256 per client; real counts are small because a file watch is made 
 folder watch is blind). Tests: `--lib file_` 26 and `--test file_events` 3 passed, clippy clean;
 CI does not run these tests.
 
+### 6-4f-c results
+
+File watching switched on with the other next flags, 2026-12-23: the desktop's `nextTerminalsEnv`
+adds `ORGANON_NEXT_FILE_EVENTS=1`, and the coordinator deletes it when there is no front door, so
+`next-terminals-off` turns it off with the rest at the next host start.
+
+Dev-app E2E (2026-12-23, run by a developer who did not write the code; throwaway home, scratch
+repository and workspace, no agents, no quota). To prove routing, host-service was paused with
+`kill -STOP` and `fs:events` still had to reach the renderer (CDP frame log); host-service's own
+request log showed what reached Node.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Files tab live with Node paused: new file and folder within about 100 ms; nothing for `.git` or ignored folders | pass |
+| 2 | rename of a file and a folder | pass |
+| 3 | delete of a file and a whole folder | pass |
+| 4 | atomic save (vim): one event, see the note | pass |
+| 5 | open file reloads on an outside change; a watched file under `.git` within about 90 ms; delete and recreate within 1.8 s | pass |
+| 6 | workspace root deleted and recreated: recovered in about 1.5 s, no probe file left | pass |
+| 7 | the 257th file watch: "Too many file watches for this client" | pass |
+| 8 | front door killed: the renderer reconnects in about 4.5 s, resends its watches, gets an overflow, reloads | pass |
+| 9 | error frames: "Workspace not found", and "watch-file path must be inside the workspace" for an outside, a `..` and a sibling-prefix path | pass |
+| 10 | `next-terminals-off`: no next flags, file events come from Node again; removed: flags back | pass |
+| 11 | a search handed back to Node finds a file created just before | pass |
+
+Notes, none blocking: an atomic save by temporary write and rename gives one `rename` from the
+temporary name in Rust, where Node gives `update`, the same `rename`, then `update`; measured
+latency was about 90 ms against the 75 ms debounce; after a reconnect, changes to an open file
+arrived twice, because the renderer sends `fs:watch` and `fs:watch-file` together and the file
+watch is made before the folder watch is ready (Node's rule in `watch.ts` is the same; not checked
+on Node exactly).
+

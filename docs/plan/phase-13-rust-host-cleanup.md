@@ -404,7 +404,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           2026-12-23 ([results](../app-rs/host-port-plan.md#6-4f-a-2-results)).
         - [x] 6-4f-b: the `fs:` frames of `/events` answered by Rust, per client, 2026-12-23
           ([results](../app-rs/host-port-plan.md#6-4f-b-results)).
-        - [ ] 6-4f-c: switch, dev-app E2E, build and install.
+        - [ ] 6-4f-c: switch, dev-app E2E, build and install. Switch and dev-app E2E done
+          2026-12-23 ([results](../app-rs/host-port-plan.md#6-4f-c-results)); build and install open.
 
 ## Risks
 
