@@ -1260,7 +1260,12 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: Some(5_000),
             run: |ctx, call, _| Box::pin(usage::session_account(ctx, call)),
         }),
-        // The original's `meta.timeoutMs` for the two history scans.
+        // The original's `meta.timeoutMs` for the provider reads and the two history scans.
+        "usage.quota" if with_db && ctx.next_usage => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(15_000),
+            run: |ctx, call, _| Box::pin(usage::usage_quota(ctx, call)),
+        }),
         "usage.history" if with_db && ctx.next_usage => Some(Procedure {
             protected: true,
             timeout_ms: Some(120_000),

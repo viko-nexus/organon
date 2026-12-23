@@ -10522,6 +10522,64 @@ async fn usage_hands_back_what_it_cannot_finish_or_read() {
 }
 
 #[tokio::test]
+async fn usage_quota_answers_here_only_when_switched_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = dir.path().join("home");
+    std::fs::create_dir_all(&home).unwrap();
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let start = |switched: bool| {
+        let (home, db) = (
+            home.to_str().unwrap().to_owned(),
+            db.to_str().unwrap().to_owned(),
+        );
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOME" => Some(home.clone()),
+            "ORGANON_HOME_DIR" => Some(format!("{home}/.organon")),
+            "HOST_DB_PATH" => Some(db.clone()),
+            "USER" => Some("tester".into()),
+            // No real Keychain and no provider: every read fails fast on a closed port.
+            "ORGANON_SECURITY_BIN" => Some("/usr/bin/false".into()),
+            "ORGANON_CLAUDE_API_URL"
+            | "ORGANON_CODEX_API_URL"
+            | "ORGANON_GROK_API_URL"
+            | "ORGANON_AGY_API_URLS"
+            | "ORGANON_CURSOR_API_URL" => Some("http://127.0.0.1:9".into()),
+            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        ctx
+    };
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let door = |ctx| FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    let path = "usage.quota";
+    // `client.usage.quota.query()` as superjson 2.2.6 writes it.
+    let no_argument = json!({"0": {"json": null, "meta": {"values": ["undefined"], "v": 1}}});
+
+    let off = spawn(router(door(start(false)))).await;
+    let outcomes = batch(&off, path, no_argument.clone()).await;
+    assert_eq!(json_of(&outcomes[0])["path"], path, "off: the original's");
+
+    let on = spawn(router(door(start(true)))).await;
+    for input in [no_argument, json!({"0": {"json": {"forceRefresh": true}}})] {
+        let outcomes = batch(&on, path, input.clone()).await;
+        assert!(
+            json_of(&outcomes[0]).is_array(),
+            "on, here: {input} {outcomes:?}"
+        );
+    }
+    let outcomes = batch(&on, path, json!({"0": {"json": {"forceRefresh": "yes"}}})).await;
+    assert_eq!(
+        json_of(&outcomes[0])["path"],
+        path,
+        "on, bad input: the original's"
+    );
+}
+
+#[tokio::test]
 async fn usage_history_and_leaderboard_answer_here_only_when_switched_on() {
     let dir = tempfile::tempdir().unwrap();
     let home = dir.path().join("home");

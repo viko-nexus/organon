@@ -3796,6 +3796,23 @@ Node; the blocking walk checks a stop flag before each file and folder, so it en
 fetch runs alongside the walk, as Node's collectors run together. QA re-check: no blocking
 findings.
 
+### 6-3e-a results
+
+`usage.quota` answers from the host's one quota cache behind `ORGANON_NEXT_USAGE=1`, 2026-12-23,
+still off. `forceRefresh` is honoured, and `isDefault` is read per call after the quota, as Node
+reads it. Input zod would refuse, and any case the port does not model, goes to Node. With the
+flag on, the native chat's account pools and the memory review's `defaultAccountAtLimit` read the
+same cache instead of asking Node over the bridge.
+
+From the cross-review, fixed before shipping: the desktop's `usage.quota.query()` with no argument
+arrives as superjson's root undefined (`{"json":null,"meta":{"values":["undefined"],"v":1}}`),
+which the object reader refused, so every desktop read would have gone to Node and its cache;
+`input::plain` now reads it as no input. `front_door.rs`
+`usage_quota_answers_here_only_when_switched_on` checks the route: Rust with the flag on, Node
+with it off or for input zod refuses. Its host has a scratch home, a fake `security` and every
+provider URL on a closed local port, so no login or quota is touched. Open: answers with real
+accounts are covered by the lib fixture only, until the 6-3e-c E2E.
+
 ### 6-4e-4f results
 
 Workspace create switched on with the other next flags, 2026-12-23: the desktop's
