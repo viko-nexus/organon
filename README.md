@@ -1,8 +1,9 @@
 # Organon
 
 Organon is our own multi-agent coding workspace: a desktop app that runs several coding agents
-(Claude Code first) side by side, each in its own git worktree, entirely on this laptop. It is for
-our own use and is not sold or distributed.
+(Claude Code first) side by side, each in its own git worktree, entirely on this laptop. It is a
+personal project: the source is public to read and learn from, but it is not sold, and no builds
+are published.
 
 The name comes from Aristotle's *Organon*, "the instrument": the collected works on logic
 ([SEP: Aristotle's Logic](https://plato.stanford.edu/entries/aristotle-logic/)). See
@@ -25,15 +26,39 @@ The name comes from Aristotle's *Organon*, "the instrument": the collected works
 | Path | What |
 |---|---|
 | `app/` | Application source: a Bun + Turborepo monorepo (Electron desktop, host service, CLI, packages). |
+| `app-rs/` | The Rust host behind the front door, replacing the Node host service step by step. |
 | `docs/` | Plans, decisions and technical notes. Start at [docs/README.md](docs/README.md). |
 | `AGENTS.md` | Working procedure for every coding agent and for people. |
 | `CLAUDE.md` | Claude Code entry point; imports `AGENTS.md`. |
 
 ## Status
 
-Phases 1 to 3 are done and phase 4 (role agents) is in trial; see
-[docs/plan/phase-00-roadmap.md](docs/plan/phase-00-roadmap.md). Decisions, with their reasons and evidence, are logged
-in [docs/product/decisions.md](docs/product/decisions.md).
+The installed app runs the Rust host in place behind the front door, and the agent runtime is
+moving from Node to Rust ([phase 20](docs/plan/phase-20-rust-agent-runtime.md)). Every phase and
+its status is in [docs/plan/phase-00-roadmap.md](docs/plan/phase-00-roadmap.md). Decisions, with
+their reasons and evidence, are logged in [docs/product/decisions.md](docs/product/decisions.md).
+
+## Run it
+
+Requirements: macOS, [Bun](https://bun.sh) (version in `app/.bun-version`), and a Rust
+toolchain for `app-rs/`. No database, Docker or account is needed.
+
+```sh
+cd app
+bun install
+./.organon/setup.local.sh   # once per checkout: writes .env, picks ports
+bun run dev:desktop
+```
+
+Details, ports and the dev data folder: [docs/tech/dev-run.md](docs/tech/dev-run.md). Signed
+builds: [docs/tech/build.md](docs/tech/build.md).
+
+## Secrets
+
+The repository holds no keys, tokens or passwords. Provider keys, mail passwords and sign-ins are
+stored at run time in the macOS Keychain or in the local data folder, never in git. `.env` files
+are ignored; only `app/.env.example` is tracked. Values that look like keys in tests are fake
+fixtures.
 
 ## License
 
