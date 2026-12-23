@@ -1,0 +1,123 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #16181d;
+      color: #f3efe6;
+      font-family: "Inter";
+    }
+    #eng-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 120px;
+      text-align: center;
+      font-family: "EB Garamond";
+      font-size: 80px;
+      font-weight: 600;
+    }
+    #eng-title b {
+      color: #ff6b5e;
+    }
+    #eng-flow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 290px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      font-family: "JetBrains Mono";
+      font-size: 40px;
+    }
+    .eng-box {
+      padding: 22px 40px;
+      border: 3px solid #3a3f4b;
+      border-radius: 14px;
+    }
+    #eng-node {
+      color: #9aa0ab;
+    }
+    #eng-rust {
+      color: #16181d;
+      background: #f3efe6;
+      border-color: #f3efe6;
+    }
+    #eng-arrow {
+      width: 260px;
+      height: 6px;
+      background: #b42318;
+      transform-origin: 0 50%;
+    }
+    #eng-grid {
+      position: absolute;
+      left: 160px;
+      right: 160px;
+      top: 520px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+    }
+    .eng-stat {
+      border-top: 4px solid #b42318;
+      padding-top: 26px;
+    }
+    .eng-num {
+      font-family: "EB Garamond";
+      font-size: 100px;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .eng-lbl {
+      margin-top: 16px;
+      font-size: 34px;
+      color: #c9ccd3;
+    }
+    #eng-foot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 110px;
+      text-align: center;
+      font-family: "JetBrains Mono";
+      font-size: 30px;
+      color: #9aa0ab;
+    }
+  </style>
+  <div id="root" data-composition-id="engine" data-width="1920" data-height="1080">
+    <div id="eng-title" class="clip" data-start="0" data-duration="8">Mesinnya dipindah ke <b>Rust</b>, sambil dipakai tiap hari.</div>
+    <div id="eng-flow" class="clip" data-start="0" data-duration="8">
+      <div id="eng-node" class="eng-box">Node host-service</div>
+      <div id="eng-arrow"></div>
+      <div id="eng-rust" class="eng-box">Rust host</div>
+    </div>
+    <div id="eng-grid" class="clip" data-start="0" data-duration="8">
+      <div class="eng-stat"><div id="eng-n0" class="eng-num">0</div><div class="eng-lbl">baris kode Rust</div></div>
+      <div class="eng-stat"><div id="eng-n1" class="eng-num">0</div><div class="eng-lbl">pull request merged</div></div>
+      <div class="eng-stat"><div id="eng-n2" class="eng-num">0</div><div class="eng-lbl">commit</div></div>
+      <div class="eng-stat"><div id="eng-n3" class="eng-num">0</div><div class="eng-lbl">keputusan tercatat</div></div>
+    </div>
+    <div id="eng-foot" class="clip" data-start="0" data-duration="8">17 Nov – 24 Des 2026 · github.com/viko-nexus/organon</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    tl.fromTo("#eng-title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.2);
+    tl.fromTo("#eng-node", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.8);
+    tl.fromTo("#eng-arrow", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power2.inOut" }, 1.2);
+    tl.fromTo("#eng-rust", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 1.7);
+    tl.to("#eng-node", { opacity: 0.35, duration: 0.4 }, 2.0);
+    tl.fromTo(".eng-stat", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.15, ease: "power3.out" }, 2.4);
+    [119790, 471, 1117, 113].forEach((v, i) => {
+      const o = { n: 0 };
+      const el = `#eng-n${i}`;
+      tl.fromTo(o, { n: 0 }, { n: v, duration: 1.8, ease: "power2.out", onUpdate: () => { document.querySelector(el).textContent = fmt(o.n); } }, 2.5 + i * 0.15);
+    });
+    tl.fromTo("#eng-foot", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 4.6);
+    tl.to(["#eng-title", "#eng-flow", "#eng-grid", "#eng-foot"], { opacity: 0, duration: 0.4, ease: "power2.in" }, 7.5);
+    window.__timelines["engine"] = tl;
+  </script>
+</template>

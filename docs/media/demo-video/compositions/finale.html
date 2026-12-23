@@ -1,0 +1,78 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f3efe6;
+      color: #16181d;
+      font-family: "Inter";
+    }
+    #fin-lock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 250px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 36px;
+    }
+    #fin-mark {
+      width: 260px;
+      height: 260px;
+    }
+    #fin-word {
+      font-family: "EB Garamond";
+      font-size: 190px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    #fin-tag {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 590px;
+      text-align: center;
+      font-family: "EB Garamond";
+      font-size: 54px;
+      font-style: italic;
+    }
+    #fin-cta {
+      position: absolute;
+      left: 50%;
+      top: 760px;
+      padding: 24px 46px;
+      background: #16181d;
+      color: #f3efe6;
+      border-radius: 12px;
+      font-family: "JetBrains Mono";
+      font-size: 40px;
+      white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="finale" data-width="1920" data-height="1080">
+    <div id="fin-lock" class="clip" data-start="0" data-duration="8">
+      <svg id="fin-mark" viewBox="0 0 200 200">
+        <g transform="translate(0 6)" fill="none" stroke="#16181D" stroke-linecap="round" stroke-linejoin="round">
+          <path class="fin-draw" pathLength="1" d="M36 36 C58 50 56 64 50 84 C44 106 52 128 72 144 C88 159 112 159 128 144 C148 128 156 106 150 84 C144 64 142 50 164 36" stroke-width="14" />
+          <path class="fin-draw" pathLength="1" d="M44 62 L156 62" stroke-width="12" />
+          <path class="fin-draw" pathLength="1" d="M84 62 L84 150 M100 62 L100 152 M116 62 L116 150" stroke-width="6" />
+        </g>
+        <g transform="translate(0 6)" fill="#B42318"><circle class="fin-knob" cx="34" cy="34" r="9" /><circle class="fin-knob" cx="166" cy="34" r="9" /></g>
+      </svg>
+      <div id="fin-word">Organon</div>
+    </div>
+    <div id="fin-tag" class="clip" data-start="0" data-duration="8">Organon (Yunani): instrumen. Ia tidak berpikir untuk kita; ia menata kerjanya.</div>
+    <div id="fin-cta" class="clip" data-start="0" data-duration="8">github.com/viko-nexus/organon</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".fin-draw", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.0, stagger: 0.2, ease: "power2.inOut" }, 0.2);
+    tl.fromTo(".fin-knob", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.35, stagger: 0.12, ease: "back.out(3)" }, 1.1);
+    tl.fromTo("#fin-word", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "power3.inOut" }, 1.0);
+    tl.fromTo("#fin-tag", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 2.0);
+    tl.fromTo("#fin-cta", { opacity: 0, xPercent: -50, y: 30 }, { opacity: 1, xPercent: -50, y: 0, duration: 0.5, ease: "back.out(1.8)" }, 2.8);
+    window.__timelines["finale"] = tl;
+  </script>
+</template>

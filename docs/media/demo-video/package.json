@@ -1,0 +1,11 @@
+{
+  "name": "organon-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.65 preview",
+    "check": "npx --yes hyperframes@0.10.65 check",
+    "render": "npx --yes hyperframes@0.10.65 render",
+    "share": "npx --yes hyperframes@0.10.65 share"
+  }
+}
