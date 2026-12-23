@@ -307,7 +307,7 @@ async fn restore_claimed(
             .remote
             .clone()
             .unwrap_or_else(|| "origin".to_owned());
-        let env = git_env(&project.repo).await;
+        let env = git_env(ctx, &project.repo).await;
         let task = Task {
             repo: &project.repo,
             worktree: &worktree,

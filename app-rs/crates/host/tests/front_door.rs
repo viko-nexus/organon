@@ -10829,6 +10829,7 @@ async fn workspace_restore_runs_in_rust_when_switched_on() {
             "ORGANON_HOME_DIR" => Some(format!("{home_text}/.organon")),
             "ORGANIZATION_ID" => Some("org1".into()),
             "ORGANON_NEXT_WORKSPACE_RESTORE" => switched.then(|| "1".into()),
+            "ORGANON_TEST_GIT_ISOLATED" => Some("1".into()),
             _ => None,
         });
         ctx.set_original_version("9.9.9".into());

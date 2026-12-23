@@ -129,6 +129,9 @@ pub struct Ctx {
     pub(crate) usage: usage::Env,
     /// The quota cache and the history reads in flight, one per host run.
     pub(crate) usage_state: Arc<usage::State>,
+    /// `ORGANON_TEST_GIT_ISOLATED=1`, read only in debug builds: git skips the owner's git
+    /// config and commits as a fixed identity, for integration tests.
+    pub(crate) test_git_isolated: bool,
 }
 
 impl Ctx {
@@ -174,6 +177,8 @@ impl Ctx {
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             usage: usage::Env::from_env(&get),
             usage_state: Arc::default(),
+            test_git_isolated: cfg!(debug_assertions)
+                && get("ORGANON_TEST_GIT_ISOLATED").as_deref() == Some("1"),
         }
     }
 
