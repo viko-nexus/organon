@@ -3863,6 +3863,26 @@ Cross-review (Dev B): parity OK; one low note, a dangling symlink at the folder 
 as a lost race and handed back. Tests: `--lib workspace_create`, `--lib project_` on scratch
 folders only.
 
+Switched on 2026-12-23: the desktop's `nextTerminalsEnv` adds `ORGANON_NEXT_WORKSPACE_SESSION=1`,
+and the coordinator deletes an inherited value, so `next-terminals-off` turns it off with the
+rest. Dev-app E2E (throwaway home, a stand-in `claude` first on `PATH`, no prompt sent and no
+quota spent; routing read from host-service's own request log):
+
+| # | Check | Result |
+|---|---|---|
+| 1 | "New session" from the UI (friendly folder name) and a typed name: repository on `main` with "Initial commit", type session, no project, in the sidebar; Node saw only the preflight `OPTIONS` | pass |
+| 2 | id-based folder; naming renamed the row, the branch stayed `main`; the stand-in agent started in the folder | pass |
+| 3 | the same id again returns the same row, no new folder, no second launch | pass |
+| 4 | dedupe: a second typed name gets `-2`; after a destroy (row archived, folder removed) a reused name gets `-2` too | pass |
+| 5 | CLI `--session --command`: the "Command" terminal ran in the session folder | pass |
+| 6 | CLI without a project or agent answered by Rust; with `--agent claude --prompt` the CLI sends `model`/`effort` as undefined, which hands back to Node by design | pass |
+| 7 | an automation's call shape (non-batch POST on the public port, `tags: ["automation"]`, bearer) answered by Rust, tag stored | pass |
+| 8 | `next-terminals-off`: the flag is absent and Node creates the session | pass |
+| 9 | every sessions folder has a row; no orphans or `.tmp` left | pass |
+
+Not exercised: a real scheduled automation run (it would start a real chat). CLI agent sessions
+stay on Node until `undefined` model and effort are read the way zod reads them.
+
 ### 6-4f-a results
 
 The core of workspace-fs's `FsWatcherManager` in Rust, 2026-12-23, not on `/events` yet:
