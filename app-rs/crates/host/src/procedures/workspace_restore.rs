@@ -365,10 +365,21 @@ async fn restore_claimed(
         }
     }
     // A guard that lapsed meanwhile may have let a delete start.
-    if !matches!(bridge.check_destroy(id, claim).await, Ok(true)) {
-        return Some(error("CONFLICT", BUSY, path));
+    match bridge.check_destroy(id, claim).await {
+        Ok(true) => {}
+        Ok(false) => return Some(error("CONFLICT", BUSY, path)),
+        Err(e) => {
+            let message = format!("Could not check the restore guard of workspace {id}: {e:#}");
+            return Some(error("INTERNAL_SERVER_ERROR", &message, path));
+        }
     }
     if !unarchive(ctx, bridge, id).await {
+        // After a checkout here the original would find the worktree registered and skip the
+        // setup terminal, so it cannot take over.
+        if recreated {
+            let message = format!("Failed to restore workspace {id}: the database write failed");
+            return Some(error("INTERNAL_SERVER_ERROR", &message, path));
+        }
         return Some(Answer::Original);
     }
     if recreated {
