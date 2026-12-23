@@ -52,6 +52,7 @@ mod workspace;
 mod workspace_cleanup;
 mod workspace_create;
 mod workspace_creation;
+mod workspace_restore;
 mod workspace_update;
 
 pub(crate) use pull_request_rows::iso_millis;
