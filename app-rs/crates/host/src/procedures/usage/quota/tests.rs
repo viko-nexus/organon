@@ -207,7 +207,7 @@ fn sent(accounts: &[Account], expected: &[Value]) -> Vec<Value> {
 #[tokio::test]
 async fn the_readers_answer_as_the_original_does() {
     let scene = Scene::new(&[]).await;
-    let cache = Cache::new();
+    let cache = Cache::new().unwrap();
     let accounts = cache.quota(&scene.sources, false).await.unwrap();
     let expected = scene.expected();
     let got = sent(&accounts, &expected);
@@ -282,13 +282,59 @@ async fn the_readers_answer_as_the_original_does() {
 #[tokio::test]
 async fn a_case_the_port_does_not_model_calls_no_provider() {
     let scene = Scene::new(&[("CLAUDE_CONFIG_DIR", "relative/claude")]).await;
-    let cache = Cache::new();
+    let cache = Cache::new().unwrap();
     assert_eq!(
         cache.quota(&scene.sources, false).await.err(),
         Some(Unsupported)
     );
     assert!(scene.fake.hits.lock().unwrap().is_empty());
     assert!(cache.state.lock().unwrap().cached.is_none(), "not kept");
+}
+
+#[tokio::test]
+async fn a_read_handed_back_keeps_the_reads_with_the_original_until_its_readings_lapse() {
+    let mut scene = Scene::new(&[("CLAUDE_CONFIG_DIR", "relative/claude")]).await;
+    let cache = Cache::new().unwrap();
+    assert_eq!(
+        cache.quota(&scene.sources, false).await.err(),
+        Some(Unsupported)
+    );
+    scene.sources.claude_config_dir = String::new();
+    let handed_back_at = || cache.state.lock().unwrap().handed_back_at.unwrap();
+    let first = handed_back_at();
+    assert_eq!(
+        cache.quota(&scene.sources, false).await.err(),
+        Some(Unsupported)
+    );
+    assert_eq!(
+        handed_back_at(),
+        first,
+        "the original answers from its cache"
+    );
+    std::thread::sleep(Duration::from_millis(2));
+    assert_eq!(
+        cache.quota(&scene.sources, true).await.err(),
+        Some(Unsupported)
+    );
+    assert!(
+        handed_back_at() > first,
+        "the original loads again on a refresh"
+    );
+    assert!(scene.fake.hits.lock().unwrap().is_empty());
+
+    cache.state.lock().unwrap().handed_back_at = Some(now_ms() - QUOTA_CACHE_TTL_MS);
+    cache.quota(&scene.sources, false).await.unwrap();
+    assert!(cache.state.lock().unwrap().handed_back_at.is_none());
+    assert!(
+        !scene.fake.hits.lock().unwrap().is_empty(),
+        "read here again"
+    );
+
+    cache.hand_back();
+    assert_eq!(
+        cache.quota(&scene.sources, false).await.err(),
+        Some(Unsupported)
+    );
 }
 
 #[tokio::test]
@@ -305,7 +351,7 @@ async fn a_lapsed_antigravity_login_is_read_again_within_the_cache() {
     let gemini = secrets.join(hex("gemini"));
     let stale = json!({"token": {"access_token": "agy-token", "refresh_token": "agy-refresh", "expiry": 1000}});
     std::fs::write(&gemini, stale.to_string()).unwrap();
-    let cache = Cache::new();
+    let cache = Cache::new().unwrap();
     let first = cache.quota(&scene.sources, false).await.unwrap();
     let agy = first.iter().find(|a| a["agent"] == json!("agy")).unwrap();
     assert_eq!(agy["status"], json!("token_stale"));
@@ -366,7 +412,7 @@ fn a_stale_antigravity_login_shows_its_own_last_reading() {
         agy_file: file.into(),
     };
     let base = object(json!({"agent": "agy", "fetchedAt": 5, "status": null}));
-    let cache = Cache::new();
+    let cache = Cache::new().unwrap();
     let account = cache.agy_lapsed(&sources, base.clone(), true, Some("email:a@example.com"));
     assert_eq!(account["fetchedAt"], json!(1_766_000_000_000_i64));
     assert_eq!(
@@ -640,7 +686,7 @@ async fn the_sources_come_from_the_host_and_a_removal_forgets_the_cache() {
     );
 
     let scene = Scene::new(&[]).await;
-    let cache = Cache::new();
+    let cache = Cache::new().unwrap();
     cache.quota(&scene.sources, false).await.unwrap();
     cache.forget();
     let before = scene.fake.count("GET /api/oauth/usage claude-live");

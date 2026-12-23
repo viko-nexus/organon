@@ -19,6 +19,7 @@ use crate::{
     bridge::Bridge,
     chat_journal::CreateReceipt,
     procedures::{
+        Ctx,
         agent_configs::{self, NINE_ROUTER},
         agent_profiles,
     },
@@ -157,8 +158,8 @@ impl Backup {
 }
 
 /// `defaultAccountAtLimit`: whether the login a new chat of this agent starts on has no usage left.
-pub(crate) async fn at_limit(bridge: &Bridge, agent: &str) -> bool {
-    match logins(bridge).await {
+pub(crate) async fn at_limit(bridge: &Bridge, quota: Option<&Ctx>, agent: &str) -> bool {
+    match logins(Some(bridge), quota).await {
         Ok(logins) => default_is_spent(&logins, agent),
         Err(error) => {
             eprintln!("[native-chat] usage could not be read: {error:#}");
@@ -952,7 +953,8 @@ mod tests {
             args: vec![],
             translator: None,
         }];
-        let (native, _leaving) = NativeChat::new("".into(), agents, vec![], None, None, None, None);
+        let (native, _leaving) =
+            NativeChat::new("".into(), agents, vec![], None, None, None, None, None);
         let like = |harness: &str, mode: &str| Start {
             harness: harness.into(),
             mode: Some(mode.into()),
@@ -1005,7 +1007,7 @@ mod tests {
                 ..NativeAgent::for_preset("claude", Some(("".as_ref(), "".as_ref()))).unwrap()
             };
             let (native, _leaving) =
-                NativeChat::new("".into(), vec![agent], vec![], None, None, None, None);
+                NativeChat::new("".into(), vec![agent], vec![], None, None, None, None, None);
             let like = Start {
                 harness: "claude-acp".into(),
                 home: Some(json!({"key":"9router:codex","harness":"claude-acp",

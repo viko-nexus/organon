@@ -482,3 +482,45 @@ fn the_stores_are_only_read() {
     assert_eq!(std::fs::read(&db).unwrap(), before);
     assert_eq!(names(db.parent().unwrap()), listed);
 }
+
+#[tokio::test]
+async fn concurrent_reads_of_one_window_share_one_run() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let ctx = crate::procedures::Ctx::from_env(|_| None);
+    let runs = Arc::new(AtomicUsize::new(0));
+    let read = |answer: u32| {
+        let runs = runs.clone();
+        async move {
+            runs.fetch_add(1, Ordering::SeqCst);
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            Some(json!(answer))
+        }
+    };
+    let (a, b, other) = tokio::join!(
+        coalesced(&ctx, ("history", 7), read(1)),
+        coalesced(&ctx, ("history", 7), read(2)),
+        coalesced(&ctx, ("history", 30), read(3)),
+    );
+    assert_eq!(
+        (a, b, other),
+        (Some(json!(1)), Some(json!(1)), Some(json!(3)))
+    );
+    assert_eq!(runs.load(Ordering::SeqCst), 2);
+    assert!(
+        ctx.usage_state.history.calls().is_empty(),
+        "finished reads leave"
+    );
+
+    let again = coalesced(&ctx, ("history", 7), read(4)).await;
+    assert_eq!(again, Some(json!(4)), "a later call reads again");
+    let separate = crate::procedures::Ctx::from_env(|_| None);
+    let (here, there) = tokio::join!(
+        coalesced(&ctx, ("history", 7), read(5)),
+        coalesced(&separate, ("history", 7), read(6)),
+    );
+    assert_eq!(
+        (here, there),
+        (Some(json!(5)), Some(json!(6))),
+        "one host run each"
+    );
+}

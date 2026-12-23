@@ -7,6 +7,7 @@
 //! tokens are only hashed, never refreshed or sent anywhere.
 
 use std::process::Stdio;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -19,6 +20,87 @@ use crate::{js, node_path};
 
 mod history;
 mod quota;
+
+/// What the usage procedures keep for one host run, shared by every clone of its [`Ctx`].
+#[derive(Default)]
+pub(crate) struct State {
+    quota: OnceLock<Result<Arc<quota::Cache>, quota::Unsupported>>,
+    history: history::InFlight,
+}
+
+impl std::fmt::Debug for State {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("State").finish_non_exhaustive()
+    }
+}
+
+/// The host's one quota cache.
+fn quota_cache(ctx: &Ctx) -> Result<Arc<quota::Cache>, quota::Unsupported> {
+    ctx.usage_state.quota.get_or_init(quota::Cache::new).clone()
+}
+
+/// `getDefaultAccountSelections` (default-account.ts), read only: a pointer file, which wins
+/// even when empty, else the `host_settings` column older builds wrote. A column with no pointer
+/// is one the original would first copy into a pointer file, so that case is `Unsupported`.
+fn default_selections(
+    app_home: &str,
+    db: &rusqlite::Connection,
+) -> Result<(Option<String>, Option<String>), quota::Unsupported> {
+    use rusqlite::OptionalExtension;
+    let row: Option<(Option<String>, Option<String>)> = db
+        .query_row(
+            "select \"default_claude_config_dir\", \"default_codex_home\" from \"host_settings\" limit 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()
+        .map_err(|_| quota::Unsupported)?;
+    let (claude, codex) = row.unwrap_or_default();
+    let selection = |name: &str, legacy: Option<String>| match std::fs::read_to_string(join(&[
+        app_home, "state", name,
+    ])) {
+        Ok(value) => Ok((!value.is_empty()).then_some(value)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => match legacy {
+            Some(legacy) if !legacy.is_empty() => Err(quota::Unsupported),
+            legacy => Ok(legacy),
+        },
+        Err(_) => Err(quota::Unsupported),
+    };
+    Ok((
+        selection("default-claude-config-dir", claude)?,
+        selection("default-codex-home", codex)?,
+    ))
+}
+
+/// `usage.quota`'s accounts as it sends them, from the host's one cache: what the native chat's
+/// account pools read instead of asking the original. The local reads come first, so a case the
+/// port does not model calls no provider, and the reads after it go to the original too.
+pub(crate) async fn quota_accounts(ctx: &Ctx) -> Result<Vec<Value>, quota::Unsupported> {
+    let cache = quota_cache(ctx)?;
+    let local = async {
+        let sources = quota::Sources::from_ctx(ctx)?;
+        let app_home = ctx
+            .app_home()
+            .filter(|home| node_path::is_absolute(home))
+            .ok_or(quota::Unsupported)?;
+        let defaults = super::read_db(ctx, move |db| Ok(default_selections(&app_home, db)))
+            .await
+            .ok_or(quota::Unsupported)??;
+        Ok::<_, quota::Unsupported>((sources, defaults))
+    };
+    let (sources, (claude, codex)) = local.await.inspect_err(|_| cache.hand_back())?;
+    let accounts = cache.quota(&sources, false).await?;
+    match quota::output(&accounts, claude.as_deref(), codex.as_deref()) {
+        Some(Output::Value {
+            json: Value::Array(list),
+            ..
+        }) => Ok(list),
+        _ => {
+            cache.hand_back();
+            Err(quota::Unsupported)
+        }
+    }
+}
 
 /// Left in a profile folder by the API-billing login command; it holds the agent id.
 const API_BILLING_MARKER: &str = ".organon-api-billing";
@@ -985,6 +1067,46 @@ mod tests {
     fn write(path: &Path, text: &str) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
+    }
+
+    #[test]
+    fn the_default_accounts_are_read_as_the_original_reads_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = dir.path().to_str().unwrap();
+        let db = rusqlite::Connection::open_in_memory().unwrap();
+        db.execute_batch(
+            "create table host_settings (id integer primary key, default_claude_config_dir text, default_codex_home text);",
+        )
+        .unwrap();
+        assert_eq!(default_selections(app, &db), Ok((None, None)));
+
+        db.execute("insert into host_settings values (1, '', null)", [])
+            .unwrap();
+        assert_eq!(
+            default_selections(app, &db),
+            Ok((Some(String::new()), None))
+        );
+        db.execute(
+            "update host_settings set default_codex_home = '/legacy'",
+            [],
+        )
+        .unwrap();
+        assert_eq!(
+            default_selections(app, &db),
+            Err(quota::Unsupported),
+            "the original copies it into a pointer file first"
+        );
+
+        let state = dir.path().join("state");
+        write(&state.join("default-codex-home"), "");
+        write(&state.join("default-claude-config-dir"), "/profile");
+        assert_eq!(
+            default_selections(app, &db),
+            Ok((Some("/profile".into()), None)),
+            "a pointer wins, also when empty"
+        );
+        std::fs::write(state.join("default-codex-home"), [0xff]).unwrap();
+        assert_eq!(default_selections(app, &db), Err(quota::Unsupported));
     }
 
     fn credential(expires: Option<f64>, refresh: Option<f64>, token: &str) -> Option<Credential> {

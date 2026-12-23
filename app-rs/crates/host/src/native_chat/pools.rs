@@ -20,6 +20,7 @@ use super::moves::{login_of, provider_of, same};
 use super::now;
 use crate::bridge::Bridge;
 use crate::memory::store::write_private;
+use crate::procedures::Ctx;
 
 const MINUTE: i64 = 60 * 1000;
 /// host-service asks the providers again when its last reading is this old.
@@ -288,6 +289,8 @@ struct Readings {
 /// The logins chats run on: their usage, which of them failed, and who is on them.
 pub(crate) struct Accounts {
     bridge: Option<Bridge>,
+    /// This host's own quota reads, tried before the original's.
+    quota: Option<Ctx>,
     home: Option<PathBuf>,
     readings: Mutex<Readings>,
     /// Provider keys no chat moves to, and until when.
@@ -304,9 +307,10 @@ fn locked<T>(value: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl Accounts {
-    pub(super) fn new(bridge: Option<Bridge>, home: Option<&str>) -> Arc<Self> {
+    pub(super) fn new(bridge: Option<Bridge>, quota: Option<Ctx>, home: Option<&str>) -> Arc<Self> {
         Arc::new(Self {
             bridge,
+            quota,
             home: home.map(PathBuf::from),
             readings: Mutex::default(),
             holds: Mutex::default(),
@@ -338,12 +342,16 @@ impl Accounts {
         locked(&self.chats).remove(session);
     }
 
-    /// The logins host-service knows, with their usage. None when it cannot say.
+    pub(super) fn quota(&self) -> Option<&Ctx> {
+        self.quota.as_ref()
+    }
+
+    /// The logins `usage.quota` lists, with their usage. None when it cannot say.
     pub(super) async fn read(&self) -> Vec<Login> {
-        let Some(bridge) = &self.bridge else {
+        if self.bridge.is_none() && self.quota.is_none() {
             return Vec::new();
-        };
-        match logins(bridge).await {
+        }
+        match logins(self.bridge.as_ref(), self.quota.as_ref()).await {
             Ok(logins) => {
                 self.keep(logins.clone());
                 logins
@@ -565,8 +573,15 @@ impl Accounts {
     }
 }
 
-pub(super) async fn logins(bridge: &Bridge) -> Result<Vec<Login>> {
+/// `usage.quota` from this host's cache, else from the original.
+pub(super) async fn logins(bridge: Option<&Bridge>, quota: Option<&Ctx>) -> Result<Vec<Login>> {
+    if let Some(ctx) = quota
+        && let Ok(accounts) = crate::procedures::quota_accounts(ctx).await
+    {
+        return Ok(accounts.iter().filter_map(Login::parse).collect());
+    }
     let answer = bridge
+        .context("Organon is not ready yet")?
         .call("/trpc/usage.quota", &json!({"json":{}}), QUOTA)
         .await?;
     let accounts = answer["json"].as_array().into_iter().flatten();
@@ -599,7 +614,7 @@ mod tests {
 
     fn pool(spread: bool, accounts: &[Value]) -> (tempfile::TempDir, Arc<Accounts>) {
         let home = tempfile::tempdir().unwrap();
-        let pools = Accounts::new(None, home.path().to_str());
+        let pools = Accounts::new(None, None, home.path().to_str());
         let on = Pool {
             enabled: true,
             spread,

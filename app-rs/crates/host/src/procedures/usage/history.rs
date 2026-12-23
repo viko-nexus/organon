@@ -1,9 +1,8 @@
 //! The Claude and Codex half of `collectUsageEntries` (trpc/router/usage/history/entries.ts),
 //! phase 13 step 6-3d-1: the transcript walk of `logs.ts` and the line parsers of `parse.ts`.
 //!
-//! No procedure answers from this yet. `usage.history` and `usage.leaderboardPayload` read the
-//! same entries plus eleven more agents' stores (Cursor's over its API), then price and bucket
-//! them; until those parts are ported, both calls stay with the original.
+//! `usage.history` and `usage.leaderboardPayload` read these entries plus eleven more agents'
+//! stores (Cursor's over its API), then price and bucket them (6-3d-2 to 6-3d-5).
 //!
 //! Memory: a transcript is read in 64 KiB chunks and one line is held at a time, at most
 //! `MAX_LINE_LENGTH` bytes. The original skips a line past 32 Mi UTF-16 units; here a line past
@@ -13,6 +12,11 @@
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::os::unix::ffi::OsStrExt;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use futures_util::FutureExt;
+use futures_util::future::{BoxFuture, Shared};
 
 use serde_json::{Map, Value};
 
@@ -769,18 +773,73 @@ async fn scan<T: Send + 'static>(
     .flatten()
 }
 
+/// The original's worker gives up on a read after this (`timeoutMs: 110_000`).
+const READ_TIMEOUT: Duration = Duration::from_secs(110);
+
+type Key = (&'static str, u32);
+type Pending = Shared<BoxFuture<'static, Option<Value>>>;
+
+/// The `usage.history` and `usage.leaderboardPayload` reads in flight, by procedure and window.
+#[derive(Default)]
+pub(super) struct InFlight(Mutex<HashMap<Key, Pending>>);
+
+impl InFlight {
+    fn calls(&self) -> std::sync::MutexGuard<'_, HashMap<Key, Pending>> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+/// Takes a finished read out of [`InFlight`], also when it panicked.
+struct Done(Arc<super::State>, Key);
+
+impl Drop for Done {
+    fn drop(&mut self) {
+        self.0.history.calls().remove(&self.1);
+    }
+}
+
+/// The original's worker strategy `coalesce` with `dedupeKey` `usage-history:<days>` and the
+/// like: a call joins the read already running for its procedure and window, which runs to
+/// the end even when no caller waits any more.
+async fn coalesced(
+    ctx: &super::super::Ctx,
+    key: Key,
+    read: impl Future<Output = Option<Value>> + Send + 'static,
+) -> Option<Value> {
+    let state = ctx.usage_state.clone();
+    let pending = state
+        .history
+        .calls()
+        .entry(key)
+        .or_insert_with(|| {
+            let done = Done(state.clone(), key);
+            let task = tokio::spawn(async move {
+                let _done = done;
+                tokio::time::timeout(READ_TIMEOUT, read)
+                    .await
+                    .ok()
+                    .flatten()
+            });
+            async move { task.await.ok().flatten() }.boxed().shared()
+        })
+        .clone();
+    pending.await
+}
+
 /// `usage.history`'s answer: `prepare`'s cwd labels from host.db, then `computeUsageHistory`.
-/// shortcut: concurrent calls for the same window each scan, where the original's worker
-/// coalesces them; the Usage page asks once per window at a time.
 pub(super) async fn history(ctx: &super::super::Ctx, host: Host, days: u32) -> Option<Value> {
-    let labels = super::super::read_db(ctx, |db| Ok(aggregate::read_cwd_labels(db)))
-        .await?
-        .ok()?;
-    let now = super::now_ms();
-    let cutoff = aggregate::LocalTime::new().ok()?.cutoff(now, days).ok()?;
-    scan(host, cutoff, now, move |sources| {
-        let clock = aggregate::LocalTime::new()?;
-        aggregate::usage_history(sources, days, &labels, now, &clock)
+    let owned = ctx.clone();
+    coalesced(ctx, ("history", days), async move {
+        let labels = super::super::read_db(&owned, |db| Ok(aggregate::read_cwd_labels(db)))
+            .await?
+            .ok()?;
+        let now = super::now_ms();
+        let cutoff = aggregate::LocalTime::new().ok()?.cutoff(now, days).ok()?;
+        scan(host, cutoff, now, move |sources| {
+            let clock = aggregate::LocalTime::new()?;
+            aggregate::usage_history(sources, days, &labels, now, &clock)
+        })
+        .await
     })
     .await
 }
@@ -792,16 +851,20 @@ pub(super) async fn leaderboard_payload(
     host: Host,
     days: u32,
 ) -> Option<Value> {
-    let now = super::now_ms();
-    let prs = super::super::read_db(ctx, move |db| {
-        Ok(leaderboard::count_agent_prs_by_day(db, days, now))
-    })
-    .await?
-    .ok()?;
-    let cutoff = leaderboard::utc_midnight_cutoff(days, now);
-    scan(host, cutoff, now, move |sources| {
-        let collected = collect(sources, f64::from(days), cutoff, now, &[])?;
-        leaderboard::leaderboard_payload(&collected, &prs)
+    let owned = ctx.clone();
+    coalesced(ctx, ("leaderboardPayload", days), async move {
+        let now = super::now_ms();
+        let prs = super::super::read_db(&owned, move |db| {
+            Ok(leaderboard::count_agent_prs_by_day(db, days, now))
+        })
+        .await?
+        .ok()?;
+        let cutoff = leaderboard::utc_midnight_cutoff(days, now);
+        scan(host, cutoff, now, move |sources| {
+            let collected = collect(sources, f64::from(days), cutoff, now, &[])?;
+            leaderboard::leaderboard_payload(&collected, &prs)
+        })
+        .await
     })
     .await
 }
