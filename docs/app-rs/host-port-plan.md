@@ -3777,6 +3777,29 @@ provisioning. What the port does not provision alike, including a session-share 
 UTF-8, goes to Node before anything is written. Writes stay inside the profile and, for the
 session share, the provider's default home, as Node's do. QA review: no blocking findings.
 
+### 6-3e-b results
+
+Boot provisioning in Rust behind `ORGANON_NEXT_USAGE=1`, 2026-12-24, off. Once Node answers
+health (so its migrations have run), the Rust host runs `provisionSelectedAccounts` once: a legacy
+`host_settings` column with no pointer file is linked into one (a hard link, EEXIST ignored, an
+empty pointer meaning the system login), then each selected Claude and Codex profile that still
+exists gets the session share and agent-setup's provisioning; a per-account error is logged and
+the run goes on. host-service skips its own boot run under the same condition
+(`config.frontDoor && ORGANON_NEXT_USAGE === "1"`), as it does for the workspace cleanup. A
+profile the port refuses (for example one with its own `skills/`) is handed to a new bridge route,
+`POST /front-door/provision-account` (`{agent, dir}`, behind the host secret), which runs
+`provisionClaudeAccount` or `provisionCodexAccount` exactly as Node's boot does, without the
+discovery check `usage.prepareAccount` makes; a failed hand-off is logged and the next account
+still runs.
+
+Reviews: QA found the refused-profile gap (neither host provisioned it), fixed by the hand-off;
+Dev A's review of the hand-off found that `prepareAccount` refuses undiscovered profiles, fixed
+by the bridge route. Tests: Rust covers a refused Claude profile and a refused Codex home with the
+first hand-off failing; the bun test covers the route's secret, input checks, pass-through and
+error shape. Open: boot provisioning may now overlap Node's `shareClaudeContextForWorktrees` at
+host start; that writes worktree context while provisioning writes profile links, believed to be
+separate paths (unverified).
+
 ### 6-3d-1 results
 
 The Claude and Codex half of the original's `collectUsageEntries` in Rust, 2026-12-23, not

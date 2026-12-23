@@ -142,6 +142,8 @@ const MAX_STATE_FILE_BYTES: u64 = 50 * 1024 * 1024;
 const CLAUDE_KEYCHAIN_SERVICE: &str = "Claude Code-credentials";
 const KEYCHAIN_ACCOUNT_FALLBACK: &str = "claude-code-user";
 const SECURITY_TIMEOUT: Duration = Duration::from_secs(5);
+/// A boot hand-off of one account's provisioning to the original.
+const PREPARE_TIMEOUT: Duration = Duration::from_secs(60);
 /// `execFile`'s default `maxBuffer`: more output than this is an error there.
 const MAX_BUFFER: usize = 1024 * 1024;
 
@@ -1187,6 +1189,114 @@ impl Provisioning {
     }
 }
 
+/// `provisionSelectedAccounts` (account-provisioning.ts), once at host start while this host
+/// answers the usage writes; the original skips its own boot run then (6-3e-b).
+pub(crate) async fn provision_selected_accounts(ctx: Ctx) {
+    if !ctx.next_usage || ctx.db_path.is_none() {
+        return;
+    }
+    // The original has migrated the database once it answers.
+    while ctx.original_version().is_none() {
+        tokio::time::sleep(Duration::from_secs(1)).await;
+    }
+    let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
+    let (Some(app_home), Some(home)) = (app_home, home(&ctx)) else {
+        eprintln!("[host-service] account provisioning failed: no absolute home folder");
+        return;
+    };
+    let db_home = app_home.clone();
+    let Some(Ok((claude, codex))) =
+        super::read_db(&ctx, move |db| Ok(boot_selections(&db_home, db))).await
+    else {
+        eprintln!(
+            "[host-service] account provisioning failed: the selected accounts were not read"
+        );
+        return;
+    };
+    for (agent, dir) in [("claude", claude), ("codex", codex)] {
+        // A pointer at a vanished folder is skipped, not made again.
+        let Some(dir) = dir.filter(|d| !d.is_empty() && std::path::Path::new(d).exists()) else {
+            continue;
+        };
+        let checked = Provisioning::checked(&ctx, agent, &dir, home.clone(), &app_home).await;
+        // A profile this port does not provision alike, such as one with its own `skills/`,
+        // is handed to the original, which shares and provisions it as its own boot run does.
+        let Some(provisioning) = checked else {
+            let input = json!({"agent": agent, "dir": dir});
+            let handed = match ctx.bridge.as_ref() {
+                Some(bridge) => bridge
+                    .call("/front-door/provision-account", &input, PREPARE_TIMEOUT)
+                    .await
+                    .map(drop),
+                None => Err(anyhow::anyhow!("no bridge to the original")),
+            };
+            if let Err(e) = handed {
+                eprintln!(
+                    "[host-service] provisioning the selected account {dir} failed (continuing): {e}"
+                );
+            }
+            continue;
+        };
+        if let Ok(Err(e)) = tokio::task::spawn_blocking(move || provisioning.run()).await {
+            eprintln!(
+                "[host-service] provisioning the selected account {dir} failed (continuing): {e}"
+            );
+        }
+    }
+}
+
+/// `getDefaultAccountSelections` with its migration: a legacy column with no pointer file is
+/// first linked into one, unless another host made it already. `Err` where the original throws.
+fn boot_selections(app_home: &str, db: &rusqlite::Connection) -> Result<Selections, ()> {
+    use rusqlite::OptionalExtension;
+    let row: Option<(Option<String>, Option<String>)> = db
+        .query_row(
+            "select \"default_claude_config_dir\", \"default_codex_home\" from \"host_settings\" limit 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()
+        .map_err(drop)?;
+    let (claude, codex) = row.unwrap_or_default();
+    let pointer = |name: &str| match std::fs::read(join(&[app_home, "state", name])) {
+        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(_) => Err(()),
+    };
+    let pick = |name: &str, legacy: Option<String>| -> Result<Option<String>, ()> {
+        let mut found = pointer(name)?;
+        if found.is_none()
+            && let Some(legacy) = legacy.as_deref().filter(|v| !v.is_empty())
+        {
+            migrate_pointer(app_home, name, legacy);
+            found = pointer(name)?;
+        }
+        Ok(match found {
+            Some(value) => (!value.is_empty()).then_some(value),
+            None => legacy,
+        })
+    };
+    Ok((
+        pick("default-claude-config-dir", claude)?,
+        pick("default-codex-home", codex)?,
+    ))
+}
+
+/// `migrateDefaultAccountPointer`, best effort: the written file is linked into place, so it
+/// claims the pointer only while none exists.
+fn migrate_pointer(app_home: &str, name: &str, selection: &str) {
+    let dir = join(&[app_home, "state"]);
+    let pointer = join(&[&dir, name]);
+    let Some(uuid) = js::random_uuid() else {
+        return;
+    };
+    let temporary = format!("{pointer}.{}.{uuid}.tmp", std::process::id());
+    if std::fs::create_dir_all(&dir).is_ok() && std::fs::write(&temporary, selection).is_ok() {
+        let _ = std::fs::hard_link(&temporary, &pointer);
+    }
+    let _ = std::fs::remove_file(&temporary);
+}
+
 const ELOOP: i32 = 62;
 
 /// `syncDefaultAccountPointer`: a temporary file renamed over the pointer, or over what a
@@ -1912,5 +2022,180 @@ mod tests {
             };
             assert!(matches!(answer, Answer::Original), "{path} without tables");
         }
+    }
+
+    #[test]
+    fn boot_selections_link_a_legacy_column_into_a_missing_pointer() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = dir.path().to_str().unwrap();
+        let db = rusqlite::Connection::open_in_memory().unwrap();
+        db.execute_batch(
+            "create table host_settings (id integer primary key, default_claude_config_dir text, default_codex_home text);
+             insert into host_settings values (1, '/legacy', '/old-codex');",
+        )
+        .unwrap();
+        let state = dir.path().join("state");
+        write(&state.join("default-codex-home"), "");
+        assert_eq!(
+            boot_selections(app, &db),
+            Ok((Some("/legacy".into()), None))
+        );
+        let read = |name: &str| std::fs::read_to_string(state.join(name)).unwrap();
+        assert_eq!(read("default-claude-config-dir"), "/legacy");
+        assert_eq!(read("default-codex-home"), "");
+        assert_eq!(
+            std::fs::read_dir(&state).unwrap().count(),
+            2,
+            "no temporary file left"
+        );
+        // An existing pointer wins and is never written at boot.
+        write(&state.join("default-claude-config-dir"), "/picked");
+        assert_eq!(
+            boot_selections(app, &db),
+            Ok((Some("/picked".into()), None))
+        );
+    }
+
+    #[tokio::test]
+    async fn the_selected_accounts_are_provisioned_at_start_when_switched_on() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let (home, app) = (root.join("home"), root.join("app"));
+        std::fs::create_dir_all(home.join(".claude/skills")).unwrap();
+        let profile = home.join(".claude-work");
+        std::fs::create_dir_all(&profile).unwrap();
+        let db = root.join("host.db");
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute(
+                "create table host_settings (id integer primary key, default_claude_config_dir text, default_codex_home text);",
+                [],
+            )
+            .unwrap();
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute(
+                "insert into host_settings values (1, ?1, '/gone-codex')",
+                [profile.to_str().unwrap()],
+            )
+            .unwrap();
+        let start = |switched: bool| {
+            let vars = [
+                ("HOME", home.to_str().unwrap().to_owned()),
+                ("ORGANON_HOME_DIR", app.to_str().unwrap().to_owned()),
+                ("HOST_DB_PATH", db.to_str().unwrap().to_owned()),
+                ("ORGANON_SECURITY_BIN", "/usr/bin/false".to_owned()),
+                (
+                    "ORGANON_NEXT_USAGE",
+                    if switched { "1" } else { "0" }.to_owned(),
+                ),
+            ];
+            let ctx = Ctx::from_env(move |key| {
+                vars.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())
+            });
+            ctx.set_original_version("9.9.9".into());
+            ctx
+        };
+        provision_selected_accounts(start(false)).await;
+        assert!(!app.join("state").exists(), "the original runs it");
+
+        provision_selected_accounts(start(true)).await;
+        let pointer = std::fs::read_to_string(app.join("state/default-claude-config-dir"));
+        assert_eq!(pointer.unwrap(), profile.to_str().unwrap());
+        let skills = std::fs::read_link(profile.join("skills")).unwrap();
+        assert_eq!(skills, home.join(".claude/skills"));
+        // A pointer at a folder that is gone is linked, and its account is skipped.
+        let codex = std::fs::read_to_string(app.join("state/default-codex-home"));
+        assert_eq!(codex.unwrap(), "/gone-codex");
+    }
+
+    #[tokio::test]
+    async fn a_selected_account_this_port_refuses_is_handed_to_the_original_at_start() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let (home, app) = (root.join("home"), root.join("app"));
+        std::fs::create_dir_all(home.join(".claude/skills")).unwrap();
+        std::fs::create_dir_all(home.join(".codex")).unwrap();
+        // Its own `skills/` folder with a skill in it, which the port does not provision alike.
+        let claude = home.join(".claude-own");
+        std::fs::create_dir_all(claude.join("skills/mine")).unwrap();
+        // A ledger `JSON.parse` would throw on: the original's to run.
+        let codex = home.join(".codex-odd");
+        std::fs::create_dir_all(&codex).unwrap();
+        std::fs::write(codex.join(".organon-profile.json"), "{").unwrap();
+        std::fs::create_dir_all(app.join("state")).unwrap();
+        for (name, profile) in [
+            ("default-claude-config-dir", &claude),
+            ("default-codex-home", &codex),
+        ] {
+            std::fs::write(app.join("state").join(name), profile.to_str().unwrap()).unwrap();
+        }
+        let db = root.join("host.db");
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute_batch(
+                "create table host_settings (id integer primary key, default_claude_config_dir text, default_codex_home text);
+                 insert into host_settings values (1, null, null);",
+            )
+            .unwrap();
+
+        // The original fails the first hand-off; the loop goes on to the next account.
+        let seen = Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
+        let record = seen.clone();
+        let app_router = axum::Router::new().route(
+            "/front-door/provision-account",
+            axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
+                let mut seen = record.lock().unwrap();
+                seen.push(body);
+                let status = if seen.len() == 1 {
+                    axum::http::StatusCode::INTERNAL_SERVER_ERROR
+                } else {
+                    axum::http::StatusCode::OK
+                };
+                let answer = if seen.len() == 1 {
+                    json!({"error": {"message": "no room"}})
+                } else {
+                    json!({"result": {"data": {"error": null}}})
+                };
+                (status, axum::Json(answer))
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let upstream = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app_router).await });
+
+        let vars = [
+            ("HOME", home.to_str().unwrap().to_owned()),
+            ("ORGANON_HOME_DIR", app.to_str().unwrap().to_owned()),
+            ("HOST_DB_PATH", db.to_str().unwrap().to_owned()),
+            ("ORGANON_SECURITY_BIN", "/usr/bin/false".to_owned()),
+            ("ORGANON_NEXT_USAGE", "1".to_owned()),
+        ];
+        let mut ctx =
+            Ctx::from_env(move |key| vars.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
+        ctx.bridge = Some(crate::bridge::Bridge::new(
+            &upstream,
+            "s".into(),
+            reqwest::Client::new(),
+        ));
+        ctx.set_original_version("9.9.9".into());
+        provision_selected_accounts(ctx).await;
+
+        let seen = seen.lock().unwrap().clone();
+        assert_eq!(
+            seen,
+            [
+                json!({"agent": "claude", "dir": claude.to_str().unwrap()}),
+                json!({"agent": "codex", "dir": codex.to_str().unwrap()}),
+            ]
+        );
+        assert!(
+            std::fs::symlink_metadata(claude.join("skills"))
+                .unwrap()
+                .is_dir(),
+            "the port leaves the profile to the original"
+        );
     }
 }

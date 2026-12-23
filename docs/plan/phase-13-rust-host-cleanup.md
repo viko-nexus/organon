@@ -227,7 +227,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         timeout, 2026-12-23 ([results](../app-rs/host-port-plan.md#6-3e-prep-results)).
       - [x] 6-3e-a: the `usage.quota` arm, the pools reading the Rust cache, 2026-12-23
         ([results](../app-rs/host-port-plan.md#6-3e-a-results)).
-      - [ ] 6-3e-b: `provisionSelectedAccounts` at boot in Rust; Node skips its own under the flag.
+      - [x] 6-3e-b: `provisionSelectedAccounts` at boot in Rust; Node skips its own under the flag,
+        2026-12-24 ([results](../app-rs/host-port-plan.md#6-3e-b-results)).
       - [ ] 6-3e-c: the switch (desktop flag), dev-app E2E, build and install.
   - [ ] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
     after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
