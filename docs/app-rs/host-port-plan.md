@@ -3747,6 +3747,22 @@ runs Node's own `session-share.ts` on twelve scratch trees and records each tree
 the Rust test builds each "before" tree and must reach the same "after", links, file modes and
 contents included. QA review: no blocking findings.
 
+### 6-3c-2c-1 results
+
+agent-setup's profile provisioning in Rust (`procedures/usage/provision.rs`), 2026-12-24, not
+wired yet: `provider-profiles.ts` and `profile-sharing.ts` (shared folders and files, the ledger
+written as `{version, sharedFrom, files, keys}` with no trailing newline, the JSON key merge with
+JavaScript's number formatting and key order), `writeFileIfChanged` (through a symlink to its
+target, a `.<pid>.tmp` and a rename, mode 0644), and the managed hooks merge, byte for byte with
+the original. `check()` refuses, before any write, what the port does not do alike: the bundled
+plugin for a profile with its own `skills/`, unparsable or non-UTF-8 files, hook shapes and
+prototype names JavaScript treats differently. Fixtures are recorded from agent-setup's own code
+(`tests/fixtures/provision.ts`, run with bun on scratch homes): integer-like keys, `-0`, `1e21`,
+large numbers, control characters and U+2028, stale hooks, ledger drift and user-owned surfaces.
+QA review: no blocking findings; nits left open: a symlink to a non-UTF-8 target is treated as
+dangling (APFS names are UTF-8), letter-case aliases resolve through `canonicalize`, and Node's
+"[agent-setup] Updated/Verified" log line is not printed.
+
 ### 6-3d-1 results
 
 The Claude and Codex half of the original's `collectUsageEntries` in Rust, 2026-12-23, not
