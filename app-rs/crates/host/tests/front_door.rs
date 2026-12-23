@@ -10643,3 +10643,297 @@ async fn usage_history_and_leaderboard_answer_here_only_when_switched_on() {
     let outcomes = batch(&on, "usage.history", json!({"0": {"json": {"days": 7}}})).await;
     assert_eq!(json_of(&outcomes[0])["days"], json!(7));
 }
+
+#[tokio::test]
+async fn workspace_restore_runs_in_rust_when_switched_on() {
+    use std::sync::{Arc, Mutex};
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let (repo, cold, far, base) = (
+        root.join("repo"),
+        root.join("cold"),
+        root.join("far"),
+        root.join("wt"),
+    );
+    for (r, files) in [
+        (&repo, vec![]),
+        // A setup config, and no terminal layer to run it: the original's.
+        (
+            &cold,
+            vec![(".organon/config.json", r#"{"setup":["true"]}"#)],
+        ),
+        (&far, vec![]),
+    ] {
+        std::fs::create_dir_all(r).unwrap();
+        git_in(r, &["init", "-q", "-b", "main"]);
+        std::fs::write(r.join("README.md"), "hi").unwrap();
+        for (path, text) in files {
+            std::fs::create_dir_all(r.join(path).parent().unwrap()).unwrap();
+            std::fs::write(r.join(path), text).unwrap();
+        }
+        git_in(r, &["add", "."]);
+        git_in(r, &["commit", "-q", "-m", "first"]);
+        git_in(r, &["branch", "feat"]);
+    }
+    let origin = root.join("origin.git");
+    git_in(&root, &["init", "-q", "--bare", origin.to_str().unwrap()]);
+    git_in(
+        &repo,
+        &["remote", "add", "origin", origin.to_str().unwrap()],
+    );
+    git_in(&repo, &["push", "-q", "origin", "main"]);
+    git_in(&origin, &["branch", "remote-only", "main"]);
+    // No network: a remote that is a missing folder cannot be reached.
+    let nowhere = root.join("nowhere.git");
+    git_in(
+        &far,
+        &["remote", "add", "origin", nowhere.to_str().unwrap()],
+    );
+    let at = |name: &str| base.join(name).display().to_string();
+    std::fs::create_dir_all(at("taken")).unwrap();
+
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        for (id, r) in [("p1", &repo), ("p2", &cold), ("p3", &far)] {
+            conn.execute(
+                "insert into projects (id, repo_path, name, created_at) values (?1, ?2, ?1, 1)",
+                [id, r.to_str().unwrap()],
+            )
+            .unwrap();
+        }
+        let repo_text = repo.display().to_string();
+        let rows = [
+            (
+                "w-live",
+                Some("p1"),
+                repo_text.clone(),
+                "local",
+                "main",
+                false,
+            ),
+            ("w-local", Some("p1"), repo_text, "local", "main", true),
+            ("w-feat", Some("p1"), at("feat"), "worktree", "feat", true),
+            ("w-again", Some("p1"), at("again"), "worktree", "feat", true),
+            (
+                "w-remote",
+                Some("p1"),
+                at("remote"),
+                "worktree",
+                "remote-only",
+                true,
+            ),
+            ("w-gone", Some("p1"), at("gone"), "worktree", "gone", true),
+            (
+                "w-taken",
+                Some("p1"),
+                at("taken"),
+                "worktree",
+                "taken",
+                true,
+            ),
+            ("w-session", None, at("session"), "session", "s", true),
+            ("w-busy", Some("p1"), at("busy"), "worktree", "busy", true),
+            ("w-cold", Some("p2"), at("cold"), "worktree", "feat", true),
+            ("w-far", Some("p3"), at("far"), "worktree", "away", true),
+        ];
+        for (id, project, path, kind, branch, archived) in rows {
+            conn.execute(
+                "insert into workspaces (id, project_id, worktree_path, branch, name, type,
+                   created_at, updated_at, archived_at, archive_reason)
+                 values (?1, ?2, ?3, ?4, ?1, ?5, 1, 1, ?6, ?7)",
+                rusqlite::params![
+                    id,
+                    project,
+                    path,
+                    branch,
+                    kind,
+                    archived.then_some(5),
+                    archived.then_some("deleted"),
+                ],
+            )
+            .unwrap();
+        }
+    }
+    let archived = |id: &str| -> Option<i64> {
+        rusqlite::Connection::open(&db)
+            .unwrap()
+            .query_row(
+                "select archived_at from workspaces where id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .unwrap()
+    };
+
+    let route: Arc<Mutex<DeleteRoute>> = Arc::default();
+    route.lock().unwrap().busy = Some(("w-busy".into(), "delete"));
+    let messages: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let kinds: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let (seen_route, seen_messages, seen_kinds) = (route.clone(), messages.clone(), kinds.clone());
+    let upstream = spawn(
+        Router::new()
+            .route("/trpc/{*paths}", any(fake_trpc))
+            .route(
+                "/front-door/bridge",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let sent = body["messages"].as_array().cloned().unwrap_or_default();
+                    seen_messages.lock().unwrap().extend(sent);
+                    axum::Json(json!({ "applied": 1, "missing": [] }))
+                }),
+            )
+            .route(
+                "/front-door/workspace-delete",
+                post(move |axum::Json(body): axum::Json<Value>| async move {
+                    let mut route = seen_route.lock().unwrap();
+                    let action = body["action"].as_str().unwrap().to_owned();
+                    let ws = body["workspaceId"].as_str().unwrap().to_owned();
+                    let claim = body["claim"].as_str().unwrap_or_default().to_owned();
+                    route.actions.push((ws.clone(), action.clone()));
+                    if action == "claim" {
+                        seen_kinds.lock().unwrap().push(body["kind"].clone());
+                    }
+                    let data = match action.as_str() {
+                        "claim" => match route.busy.clone() {
+                            Some((busy, what)) if busy == ws => {
+                                json!({ "claimed": false, "busy": what })
+                            }
+                            _ => {
+                                route.claims.insert(ws, claim);
+                                json!({ "claimed": true })
+                            }
+                        },
+                        "check" => json!({ "held": route.claims.get(&ws) == Some(&claim) }),
+                        _ => {
+                            let held = route.claims.get(&ws) == Some(&claim);
+                            if held {
+                                route.claims.remove(&ws);
+                            }
+                            json!({ "released": held })
+                        }
+                    };
+                    axum::Json(json!({ "result": { "data": data } }))
+                }),
+            ),
+    )
+    .await;
+    let start = |switched: bool| {
+        let (db_text, home_text) = (db.display().to_string(), root.join("home"));
+        let home_text = home_text.display().to_string();
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "HOME" => Some(home_text.clone()),
+            "ORGANON_HOME_DIR" => Some(format!("{home_text}/.organon")),
+            "ORGANIZATION_ID" => Some("org1".into()),
+            "ORGANON_NEXT_WORKSPACE_RESTORE" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+    };
+    let call = |id: &str| json!({ "0": { "json": { "workspaceId": id } } });
+    let path = "workspaces.restore";
+    let original = |outcomes: &[Outcome]| json_of(&outcomes[0])["path"] == path;
+    let error = |o: &Outcome| match o {
+        Outcome::Error(shape, _) => shape.clone(),
+        other => panic!("not an error: {other:?}"),
+    };
+
+    let off = spawn(router(start(false))).await;
+    assert!(original(&batch(&off, path, call("w-local")).await));
+    assert_eq!(archived("w-local"), Some(5));
+
+    let on = spawn(router(start(true))).await;
+    let outcomes = batch(&on, path, call("w-live")).await;
+    assert_eq!(json_of(&outcomes[0])["workspace"]["id"], "w-live");
+    assert_eq!(json_of(&outcomes[0])["workspace"]["organizationId"], "org1");
+    let missing = error(&batch(&on, path, call("w-nope")).await[0]);
+    assert_eq!(missing["message"], "Workspace not found: w-nope");
+
+    // A local workspace is only live again; a worktree is checked out again on its branch.
+    for (id, folder) in [
+        ("w-local", None),
+        ("w-feat", Some("feat")),
+        ("w-remote", Some("remote")),
+    ] {
+        let outcomes = batch(&on, path, call(id)).await;
+        assert_eq!(json_of(&outcomes[0])["workspace"]["id"], id, "{outcomes:?}");
+        assert_eq!(archived(id), None, "{id}");
+        if let Some(folder) = folder {
+            assert!(base.join(folder).join("README.md").exists(), "{id}");
+        }
+    }
+    let created: Vec<Value> = messages.lock().unwrap().clone();
+    for id in ["w-local", "w-feat", "w-remote"] {
+        assert!(
+            created
+                .contains(&json!({ "kind": "workspace", "workspaceId": id, "change": "created" })),
+            "{id}: {created:?}"
+        );
+    }
+
+    let refused = [
+        ("w-again", "CONFLICT", "Branch \"feat\" is already open in workspace \"w-feat\"".to_owned()),
+        ("w-taken", "CONFLICT", format!("A folder already exists at {}", at("taken"))),
+        ("w-session", "BAD_REQUEST", "Session workspaces cannot be restored".to_owned()),
+        ("w-busy", "CONFLICT", "This workspace is already being restored or deleted".to_owned()),
+        (
+            "w-gone",
+            "NOT_FOUND",
+            "Branch \"gone\" is not on this device or on origin. Only pushed commits can be restored."
+                .to_owned(),
+        ),
+        (
+            "w-far",
+            "BAD_GATEWAY",
+            "Could not reach origin to look for branch \"away\". Check your connection and access to origin, then try again."
+                .to_owned(),
+        ),
+    ];
+    for (id, code, message) in refused {
+        let shape = error(&batch(&on, path, call(id)).await[0]);
+        assert_eq!(shape["data"]["code"], code, "{id}");
+        assert_eq!(shape["message"], message.as_str(), "{id}");
+        assert_eq!(archived(id), Some(5), "{id}");
+    }
+    let gone = error(&batch(&on, path, call("w-gone")).await[0]);
+    assert_eq!(gone["data"]["httpStatus"], 404);
+    assert_eq!(
+        gone["data"]["i18nKey"],
+        "serverError.workspaces.restoreBranchMissing"
+    );
+    assert_eq!(
+        gone["data"]["i18nParams"],
+        json!({ "branch": "gone", "remote": "origin" })
+    );
+    let far_shape = error(&batch(&on, path, call("w-far")).await[0]);
+    assert_eq!(far_shape["data"]["httpStatus"], 502);
+    assert_eq!(
+        far_shape["data"]["i18nKey"],
+        "serverError.workspaces.restoreFetchFailed"
+    );
+
+    // Only the original runs this project's setup: handed back, its guard released, nothing
+    // checked out.
+    assert!(original(&batch(&on, path, call("w-cold")).await));
+    assert_eq!(archived("w-cold"), Some(5));
+    assert!(!base.join("cold").exists());
+
+    let route = route.lock().unwrap();
+    assert!(
+        route.claims.is_empty(),
+        "every guard was released: {:?}",
+        route.claims
+    );
+    let feat: Vec<&str> = route
+        .actions
+        .iter()
+        .filter(|(w, _)| w == "w-feat")
+        .map(|(_, a)| a.as_str())
+        .collect();
+    assert_eq!(feat, ["claim", "check", "release"]);
+    assert!(kinds.lock().unwrap().iter().all(|k| k == "restore"));
+}
