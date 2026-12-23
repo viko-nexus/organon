@@ -3365,6 +3365,28 @@ any other failure as fetch-failed), then the worktree added on the existing bran
 remote other than `origin`, which the port's ref resolution does not name, goes to Node before
 any git write. Tests run on scratch repositories with a local bare origin.
 
+### 6-4e-6c results
+
+`workspaces.restore` in Rust behind `ORGANON_NEXT_WORKSPACE_RESTORE=1`, 2026-12-24, off. Under
+Node's restore guard (6-4e-6a), a local workspace is made live again, and a worktree is checked
+out again on its branch (6-4e-6b); then the row is unarchived and announced as created, and a new
+checkout gets its setup terminal. Refusals answer as Node's do, word for word, with `userError`'s
+`i18nKey` and `i18nParams` for a missing branch and an unreachable remote (`trpc::user_error`;
+`BAD_GATEWAY` added to the code table). A project not set up here, a setup config only Node runs,
+or another remote goes back to Node before anything is written, with the guard released.
+
+From the QA review, fixed before shipping: once Rust has checked a worktree out, a failed
+unarchive write answers an internal error instead of handing back (Node would find the worktree
+registered and skip the setup terminal), and a restore guard Node cannot be asked about answers an
+internal error, not "already being restored or deleted". `front_door.rs`
+`workspace_restore_runs_in_rust_when_switched_on` covers a branch checked out elsewhere, an
+already registered worktree (no setup terminal), both failures, and the setup terminal's launch
+in the new worktree through a fake pty daemon (python3, under a temporary folder; it exits with
+the test binary). The test host's git skips the owner's config (`ORGANON_TEST_GIT_ISOLATED=1`,
+read in debug builds only). Checks after the rebase onto main: fmt, clippy, `--lib workspace_`
+105 passed / 1 ignored, `--test front_door workspace_` 5 passed. Open: an internal error's message
+names the bridge route, which Node never shows.
+
 ### 6-4e-5a results
 
 Node's event broadcasts relayed through a Rust queue, 2026-12-22, not switched on (behind
@@ -3900,6 +3922,12 @@ quota spent; routing read from host-service's own request log):
 
 Not exercised: a real scheduled automation run (it would start a real chat). CLI agent sessions
 stay on Node until `undefined` model and effort are read the way zod reads them.
+
+Installed 2026-12-24 00:34 (PR 461 build, merge `11f036ed`) and verified by the installer:
+signature, bundle hashes, local API, chat sessions, profile migration, and
+`ORGANON_NEXT_WORKSPACE_SESSION=1` on host-service beside the earlier next flags. Not exercised in
+the installed app: "New session" from the UI. Rollback: the PR 455 bundle is kept in
+`install-461`.
 
 ### 6-4f-a results
 
