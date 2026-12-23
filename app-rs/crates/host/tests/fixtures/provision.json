@@ -1,0 +1,227 @@
+[
+	{
+		"name": "a fresh Claude profile, then again",
+		"agent": "claude",
+		"profile": "home/.claude-work",
+		"runs": 2,
+		"before": {
+			"home": "dir",
+			"home/.claude": "dir",
+			"home/.claude/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude/agents": "dir",
+			"home/.claude/plugins": "dir",
+			"home/.claude/plugins/p.json": "file 644 {}",
+			"home/.claude/settings.json": "file 644 {\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"hooks\":{\"Stop\":[]},\"apiKeyHelper\":\"/bin/key\",\"env\":{\"3\":\"x\",\"A\":\"1\",\"ANTHROPIC_API_KEY\":\"secret\"},\"permissions\":{\"allow\":[\"Bash(ls)\"],\"deny\":[]},\"numbers\":[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000],\"text\":\"ü \\u0001   \\\"q\\\" \\\\\",\"empty\":{}}",
+			"home/.claude/skills": "dir",
+			"home/.claude/skills/s": "dir",
+			"home/.claude/skills/s/SKILL.md": "file 644 s",
+			"home/.claude-work": "dir",
+			"home/.claude-work/.claude.json": "file 644 {\"oauthAccount\":{\"emailAddress\":\"work@example.com\"}}",
+			"home/.claude.json": "file 644 {\"oauthAccount\":{\"emailAddress\":\"me@example.com\"},\"mcpServers\":{\"a\":{\"command\":\"x\"}},\"theme\":\"dark\",\"projects\":{}}"
+		},
+		"after": {
+			"home": "dir",
+			"home/.claude": "dir",
+			"home/.claude/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude/agents": "dir",
+			"home/.claude/plugins": "dir",
+			"home/.claude/plugins/p.json": "file 644 {}",
+			"home/.claude/settings.json": "file 644 {\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"hooks\":{\"Stop\":[]},\"apiKeyHelper\":\"/bin/key\",\"env\":{\"3\":\"x\",\"A\":\"1\",\"ANTHROPIC_API_KEY\":\"secret\"},\"permissions\":{\"allow\":[\"Bash(ls)\"],\"deny\":[]},\"numbers\":[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000],\"text\":\"ü \\u0001   \\\"q\\\" \\\\\",\"empty\":{}}",
+			"home/.claude/skills": "dir",
+			"home/.claude/skills/s": "dir",
+			"home/.claude/skills/s/SKILL.md": "file 644 s",
+			"home/.claude-work": "dir",
+			"home/.claude-work/.claude.json": "file 644 {\n  \"oauthAccount\": {\n    \"emailAddress\": \"work@example.com\"\n  },\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"x\"\n    }\n  },\n  \"theme\": \"dark\",\n  \"hasCompletedOnboarding\": true\n}",
+			"home/.claude-work/.organon-profile.json": "file 644 {\n  \"version\": 1,\n  \"sharedFrom\": \"$ROOT/home/.claude\",\n  \"files\": {\n    \"CLAUDE.md\": \"deb772266c5d7ef5a5070c03872408fdbf4ff9b149db655c51945f1e7c5d30b3\"\n  },\n  \"keys\": {\n    \"settings.json\": {\n      \"2\": \"\\\"two\\\"\",\n      \"10\": \"\\\"ten\\\"\",\n      \"model\": \"\\\"opus\\\"\",\n      \"env\": \"{\\\"3\\\":\\\"x\\\",\\\"A\\\":\\\"1\\\"}\",\n      \"permissions\": \"{\\\"allow\\\":[\\\"Bash(ls)\\\"],\\\"deny\\\":[]}\",\n      \"numbers\": \"[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000]\",\n      \"text\": \"\\\"ü \\\\u0001   \\\\\\\"q\\\\\\\" \\\\\\\\\\\"\",\n      \"empty\": \"{}\"\n    },\n    \".claude.json\": {\n      \"mcpServers\": \"{\\\"a\\\":{\\\"command\\\":\\\"x\\\"}}\",\n      \"theme\": \"\\\"dark\\\"\"\n    }\n  }\n}",
+			"home/.claude-work/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude-work/agents": "link $ROOT/home/.claude/agents",
+			"home/.claude-work/plugins": "link $ROOT/home/.claude/plugins",
+			"home/.claude-work/settings.json": "file 644 {\n  \"2\": \"two\",\n  \"10\": \"ten\",\n  \"model\": \"opus\",\n  \"env\": {\n    \"3\": \"x\",\n    \"A\": \"1\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(ls)\"\n    ],\n    \"deny\": []\n  },\n  \"numbers\": [\n    1e+21,\n    0.1,\n    0,\n    1.5,\n    100,\n    1e-7,\n    123456789012345680000\n  ],\n  \"text\": \"ü \\u0001   \\\"q\\\" \\\\\",\n  \"empty\": {},\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SessionEnd\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"UserPromptSubmit\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"StopFailure\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUseFailure\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PermissionRequest\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Artifact\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\\\" ] && \\\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\\\" || true\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+			"home/.claude-work/skills": "link $ROOT/home/.claude/skills",
+			"home/.claude.json": "file 644 {\"oauthAccount\":{\"emailAddress\":\"me@example.com\"},\"mcpServers\":{\"a\":{\"command\":\"x\"}},\"theme\":\"dark\",\"projects\":{}}"
+		}
+	},
+	{
+		"name": "a Claude profile the user changed",
+		"agent": "claude",
+		"profile": "home/.claude-work",
+		"before": {
+			"elsewhere-real": "dir",
+			"home": "dir",
+			"home/.claude": "dir",
+			"home/.claude/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude/agents": "dir",
+			"home/.claude/plugins": "dir",
+			"home/.claude/plugins/p.json": "file 644 {}",
+			"home/.claude/settings.json": "file 644 {\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"hooks\":{\"Stop\":[]},\"apiKeyHelper\":\"/bin/key\",\"env\":{\"3\":\"x\",\"A\":\"1\",\"ANTHROPIC_API_KEY\":\"secret\"},\"permissions\":{\"allow\":[\"Bash(ls)\"],\"deny\":[]},\"numbers\":[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000],\"text\":\"ü \\u0001   \\\"q\\\" \\\\\",\"empty\":{}}",
+			"home/.claude/skills": "dir",
+			"home/.claude/skills/s": "dir",
+			"home/.claude/skills/s/SKILL.md": "file 644 s",
+			"home/.claude-work": "dir",
+			"home/.claude-work/.organon-profile.json": "file 644 {\"version\":1,\"sharedFrom\":\"/old\",\"files\":{\"CLAUDE.md\":\"nope\",\"other\":3},\"keys\":{\"settings.json\":{\"model\":\"\\\"opus\\\"\",\"permissions\":\"\\\"old\\\"\"},\"x\":1}}",
+			"home/.claude-work/CLAUDE.md": "file 644 # Edited\n",
+			"home/.claude-work/agents": "link $ROOT/elsewhere-real",
+			"home/.claude-work/commands": "link $ROOT/gone",
+			"home/.claude-work/output-styles": "file 644 mine",
+			"home/.claude-work/plugins": "dir",
+			"home/.claude-work/settings.json": "file 644 {\"model\":\"sonnet\",\"text\":\"kept\",\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"/Users/x/.organon/hooks/notify.sh\"},{\"type\":\"command\",\"command\":\"echo mine\"}]},null,\"junk\"],\"Custom\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"/Users/x/.organon-dev/hooks/notify.sh\"}]}],\"Mine\":[{\"matcher\":\"x\",\"hooks\":[{\"type\":\"command\",\"command\":\"echo keep\"}]}],\"Odd\":{\"not\":\"an array\"},\"PreToolUse\":[{\"matcher\":\"Artifact\",\"hooks\":[{\"type\":\"command\",\"command\":\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\"}]}],\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":null},\"plain\"]}]}}",
+			"home/.claude.json": "file 644 {\"oauthAccount\":{\"emailAddress\":\"me@example.com\"},\"mcpServers\":{\"a\":{\"command\":\"x\"}},\"theme\":\"dark\",\"projects\":{}}"
+		},
+		"after": {
+			"elsewhere-real": "dir",
+			"home": "dir",
+			"home/.claude": "dir",
+			"home/.claude/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude/agents": "dir",
+			"home/.claude/plugins": "dir",
+			"home/.claude/plugins/p.json": "file 644 {}",
+			"home/.claude/settings.json": "file 644 {\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"hooks\":{\"Stop\":[]},\"apiKeyHelper\":\"/bin/key\",\"env\":{\"3\":\"x\",\"A\":\"1\",\"ANTHROPIC_API_KEY\":\"secret\"},\"permissions\":{\"allow\":[\"Bash(ls)\"],\"deny\":[]},\"numbers\":[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000],\"text\":\"ü \\u0001   \\\"q\\\" \\\\\",\"empty\":{}}",
+			"home/.claude/skills": "dir",
+			"home/.claude/skills/s": "dir",
+			"home/.claude/skills/s/SKILL.md": "file 644 s",
+			"home/.claude-work": "dir",
+			"home/.claude-work/.organon-profile.json": "file 644 {\n  \"version\": 1,\n  \"sharedFrom\": \"$ROOT/home/.claude\",\n  \"files\": {\n    \"CLAUDE.md\": \"nope\",\n    \"other\": 3\n  },\n  \"keys\": {\n    \"settings.json\": {\n      \"2\": \"\\\"two\\\"\",\n      \"10\": \"\\\"ten\\\"\",\n      \"model\": \"\\\"opus\\\"\",\n      \"permissions\": \"{\\\"allow\\\":[\\\"Bash(ls)\\\"],\\\"deny\\\":[]}\",\n      \"env\": \"{\\\"3\\\":\\\"x\\\",\\\"A\\\":\\\"1\\\"}\",\n      \"numbers\": \"[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000]\",\n      \"empty\": \"{}\"\n    },\n    \"x\": 1\n  }\n}",
+			"home/.claude-work/CLAUDE.md": "file 644 # Edited\n",
+			"home/.claude-work/agents": "link $ROOT/elsewhere-real",
+			"home/.claude-work/commands": "link $ROOT/gone",
+			"home/.claude-work/output-styles": "file 644 mine",
+			"home/.claude-work/plugins": "link $ROOT/home/.claude/plugins",
+			"home/.claude-work/settings.json": "file 644 {\n  \"2\": \"two\",\n  \"10\": \"ten\",\n  \"model\": \"sonnet\",\n  \"text\": \"kept\",\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"echo mine\"\n          }\n        ]\n      },\n      null,\n      \"junk\",\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"Mine\": [\n      {\n        \"matcher\": \"x\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"echo keep\"\n          }\n        ]\n      }\n    ],\n    \"Odd\": {\n      \"not\": \"an array\"\n    },\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Artifact\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\\\" ] && \\\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": null\n          },\n          \"plain\"\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SessionEnd\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"UserPromptSubmit\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"StopFailure\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUseFailure\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PermissionRequest\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ]\n  },\n  \"env\": {\n    \"3\": \"x\",\n    \"A\": \"1\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(ls)\"\n    ],\n    \"deny\": []\n  },\n  \"numbers\": [\n    1e+21,\n    0.1,\n    0,\n    1.5,\n    100,\n    1e-7,\n    123456789012345680000\n  ],\n  \"empty\": {}\n}",
+			"home/.claude-work/skills": "link $ROOT/home/.claude/skills",
+			"home/.claude.json": "file 644 {\"oauthAccount\":{\"emailAddress\":\"me@example.com\"},\"mcpServers\":{\"a\":{\"command\":\"x\"}},\"theme\":\"dark\",\"projects\":{}}"
+		}
+	},
+	{
+		"name": "a Claude profile with no login yet",
+		"agent": "claude",
+		"profile": "home/.claude-new",
+		"before": {
+			"home": "dir",
+			"home/.claude": "dir",
+			"home/.claude/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude/agents": "dir",
+			"home/.claude/plugins": "dir",
+			"home/.claude/plugins/p.json": "file 644 {}",
+			"home/.claude/settings.json": "file 644 {\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"hooks\":{\"Stop\":[]},\"apiKeyHelper\":\"/bin/key\",\"env\":{\"3\":\"x\",\"A\":\"1\",\"ANTHROPIC_API_KEY\":\"secret\"},\"permissions\":{\"allow\":[\"Bash(ls)\"],\"deny\":[]},\"numbers\":[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000],\"text\":\"ü \\u0001   \\\"q\\\" \\\\\",\"empty\":{}}",
+			"home/.claude/skills": "dir",
+			"home/.claude/skills/s": "dir",
+			"home/.claude/skills/s/SKILL.md": "file 644 s",
+			"home/.claude.json": "file 644 {\"oauthAccount\":{\"emailAddress\":\"me@example.com\"},\"mcpServers\":{\"a\":{\"command\":\"x\"}},\"theme\":\"dark\",\"projects\":{}}"
+		},
+		"after": {
+			"home": "dir",
+			"home/.claude": "dir",
+			"home/.claude/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude/agents": "dir",
+			"home/.claude/plugins": "dir",
+			"home/.claude/plugins/p.json": "file 644 {}",
+			"home/.claude/settings.json": "file 644 {\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"hooks\":{\"Stop\":[]},\"apiKeyHelper\":\"/bin/key\",\"env\":{\"3\":\"x\",\"A\":\"1\",\"ANTHROPIC_API_KEY\":\"secret\"},\"permissions\":{\"allow\":[\"Bash(ls)\"],\"deny\":[]},\"numbers\":[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000],\"text\":\"ü \\u0001   \\\"q\\\" \\\\\",\"empty\":{}}",
+			"home/.claude/skills": "dir",
+			"home/.claude/skills/s": "dir",
+			"home/.claude/skills/s/SKILL.md": "file 644 s",
+			"home/.claude-new": "dir",
+			"home/.claude-new/.organon-profile.json": "file 644 {\n  \"version\": 1,\n  \"sharedFrom\": \"$ROOT/home/.claude\",\n  \"files\": {\n    \"CLAUDE.md\": \"deb772266c5d7ef5a5070c03872408fdbf4ff9b149db655c51945f1e7c5d30b3\"\n  },\n  \"keys\": {\n    \"settings.json\": {\n      \"2\": \"\\\"two\\\"\",\n      \"10\": \"\\\"ten\\\"\",\n      \"model\": \"\\\"opus\\\"\",\n      \"env\": \"{\\\"3\\\":\\\"x\\\",\\\"A\\\":\\\"1\\\"}\",\n      \"permissions\": \"{\\\"allow\\\":[\\\"Bash(ls)\\\"],\\\"deny\\\":[]}\",\n      \"numbers\": \"[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000]\",\n      \"text\": \"\\\"ü \\\\u0001   \\\\\\\"q\\\\\\\" \\\\\\\\\\\"\",\n      \"empty\": \"{}\"\n    }\n  }\n}",
+			"home/.claude-new/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude-new/agents": "link $ROOT/home/.claude/agents",
+			"home/.claude-new/plugins": "link $ROOT/home/.claude/plugins",
+			"home/.claude-new/settings.json": "file 644 {\n  \"2\": \"two\",\n  \"10\": \"ten\",\n  \"model\": \"opus\",\n  \"env\": {\n    \"3\": \"x\",\n    \"A\": \"1\"\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(ls)\"\n    ],\n    \"deny\": []\n  },\n  \"numbers\": [\n    1e+21,\n    0.1,\n    0,\n    1.5,\n    100,\n    1e-7,\n    123456789012345680000\n  ],\n  \"text\": \"ü \\u0001   \\\"q\\\" \\\\\",\n  \"empty\": {},\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SessionEnd\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"UserPromptSubmit\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"StopFailure\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUseFailure\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PermissionRequest\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Artifact\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\\\" ] && \\\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\\\" || true\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+			"home/.claude-new/skills": "link $ROOT/home/.claude/skills",
+			"home/.claude.json": "file 644 {\"oauthAccount\":{\"emailAddress\":\"me@example.com\"},\"mcpServers\":{\"a\":{\"command\":\"x\"}},\"theme\":\"dark\",\"projects\":{}}"
+		}
+	},
+	{
+		"name": "a Claude default with nothing to share",
+		"agent": "claude",
+		"profile": "home/.claude-work",
+		"before": {
+			"home": "dir",
+			"home/.claude-work": "dir",
+			"home/.claude-work/.claude.json": "file 644 {}"
+		},
+		"after": {
+			"home": "dir",
+			"home/.claude-work": "dir",
+			"home/.claude-work/.claude.json": "file 644 {\n  \"hasCompletedOnboarding\": true\n}",
+			"home/.claude-work/.organon-profile.json": "file 644 {\n  \"version\": 1,\n  \"sharedFrom\": \"$ROOT/home/.claude\",\n  \"files\": {},\n  \"keys\": {\n    \".claude.json\": {}\n  }\n}",
+			"home/.claude-work/settings.json": "file 644 {\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SessionEnd\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"UserPromptSubmit\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"StopFailure\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUseFailure\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PermissionRequest\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=claude \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Artifact\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\\\" ] && \\\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\\\" || true\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+		}
+	},
+	{
+		"name": "the default Claude home is never provisioned",
+		"agent": "claude",
+		"profile": "home/.claude",
+		"before": {
+			"home": "dir",
+			"home/.claude": "dir",
+			"home/.claude/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude/agents": "dir",
+			"home/.claude/plugins": "dir",
+			"home/.claude/plugins/p.json": "file 644 {}",
+			"home/.claude/settings.json": "file 644 {\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"hooks\":{\"Stop\":[]},\"apiKeyHelper\":\"/bin/key\",\"env\":{\"3\":\"x\",\"A\":\"1\",\"ANTHROPIC_API_KEY\":\"secret\"},\"permissions\":{\"allow\":[\"Bash(ls)\"],\"deny\":[]},\"numbers\":[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000],\"text\":\"ü \\u0001   \\\"q\\\" \\\\\",\"empty\":{}}",
+			"home/.claude/skills": "dir",
+			"home/.claude/skills/s": "dir",
+			"home/.claude/skills/s/SKILL.md": "file 644 s",
+			"home/.claude.json": "file 644 {\"oauthAccount\":{\"emailAddress\":\"me@example.com\"},\"mcpServers\":{\"a\":{\"command\":\"x\"}},\"theme\":\"dark\",\"projects\":{}}"
+		},
+		"after": {
+			"home": "dir",
+			"home/.claude": "dir",
+			"home/.claude/CLAUDE.md": "file 644 # Mine\n",
+			"home/.claude/agents": "dir",
+			"home/.claude/plugins": "dir",
+			"home/.claude/plugins/p.json": "file 644 {}",
+			"home/.claude/settings.json": "file 644 {\"2\":\"two\",\"10\":\"ten\",\"model\":\"opus\",\"hooks\":{\"Stop\":[]},\"apiKeyHelper\":\"/bin/key\",\"env\":{\"3\":\"x\",\"A\":\"1\",\"ANTHROPIC_API_KEY\":\"secret\"},\"permissions\":{\"allow\":[\"Bash(ls)\"],\"deny\":[]},\"numbers\":[1e+21,0.1,0,1.5,100,1e-7,123456789012345680000],\"text\":\"ü \\u0001   \\\"q\\\" \\\\\",\"empty\":{}}",
+			"home/.claude/skills": "dir",
+			"home/.claude/skills/s": "dir",
+			"home/.claude/skills/s/SKILL.md": "file 644 s",
+			"home/.claude.json": "file 644 {\"oauthAccount\":{\"emailAddress\":\"me@example.com\"},\"mcpServers\":{\"a\":{\"command\":\"x\"}},\"theme\":\"dark\",\"projects\":{}}"
+		}
+	},
+	{
+		"name": "a Codex home, then again",
+		"agent": "codex",
+		"profile": "home/.codex-work",
+		"runs": 2,
+		"before": {
+			"home": "dir",
+			"home/.codex": "dir",
+			"home/.codex/AGENTS.md": "file 644 agents\n",
+			"home/.codex/config.toml": "file 644 model = \"o3\"\n",
+			"home/.codex/prompts": "dir",
+			"home/.codex/prompts/p.md": "file 644 p",
+			"home/.codex-work": "dir",
+			"home/.codex-work/AGENTS.md": "file 644 their own\n",
+			"home/.codex-work/hooks.json": "file 644 {\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"/Users/x/.organon/hooks/notify.sh\"},{\"type\":\"command\",\"command\":\"echo mine\"}]},null,\"junk\"],\"Custom\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"/Users/x/.organon-dev/hooks/notify.sh\"}]}],\"Mine\":[{\"matcher\":\"x\",\"hooks\":[{\"type\":\"command\",\"command\":\"echo keep\"}]}],\"Odd\":{\"not\":\"an array\"},\"PreToolUse\":[{\"matcher\":\"Artifact\",\"hooks\":[{\"type\":\"command\",\"command\":\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\"}]}],\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":null},\"plain\"]}]},\"model\":\"user's own\"}"
+		},
+		"after": {
+			"home": "dir",
+			"home/.codex": "dir",
+			"home/.codex/AGENTS.md": "file 644 agents\n",
+			"home/.codex/config.toml": "file 644 model = \"o3\"\n",
+			"home/.codex/prompts": "dir",
+			"home/.codex/prompts/p.md": "file 644 p",
+			"home/.codex-work": "dir",
+			"home/.codex-work/.organon-profile.json": "file 644 {\n  \"version\": 1,\n  \"sharedFrom\": \"$ROOT/home/.codex\",\n  \"files\": {\n    \"config.toml\": \"e0e4d37c81f763b18f09b0440c01714f80ed7f82c8bf7104e406cccb4c720e96\"\n  },\n  \"keys\": {}\n}",
+			"home/.codex-work/AGENTS.md": "file 644 their own\n",
+			"home/.codex-work/config.toml": "file 644 model = \"o3\"\n",
+			"home/.codex-work/hooks.json": "file 644 {\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"echo mine\"\n          }\n        ]\n      },\n      null,\n      \"junk\",\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"Mine\": [\n      {\n        \"matcher\": \"x\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"echo keep\"\n          }\n        ]\n      }\n    ],\n    \"Odd\": {\n      \"not\": \"an array\"\n    },\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Artifact\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\"\n          }\n        ]\n      },\n      {\n        \"matcher\": \"^request_user_input$\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": null\n          },\n          \"plain\"\n        ]\n      },\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SessionEnd\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"UserPromptSubmit\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"Interrupt\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ]\n  },\n  \"model\": \"user's own\"\n}",
+			"home/.codex-work/prompts": "link $ROOT/home/.codex/prompts"
+		}
+	},
+	{
+		"name": "a Codex home with hooks that are not an object",
+		"agent": "codex",
+		"profile": "home/.codex-work",
+		"before": {
+			"home": "dir",
+			"home/.codex-work": "dir",
+			"home/.codex-work/hooks.json": "file 644 {\"hooks\": [1], \"x\": 1}"
+		},
+		"after": {
+			"home": "dir",
+			"home/.codex-work": "dir",
+			"home/.codex-work/.organon-profile.json": "file 644 {\n  \"version\": 1,\n  \"sharedFrom\": \"$ROOT/home/.codex\",\n  \"files\": {},\n  \"keys\": {}\n}",
+			"home/.codex-work/hooks.json": "file 644 {\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SessionEnd\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"UserPromptSubmit\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"^request_user_input$\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"Interrupt\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"[ -n \\\"$ORGANON_HOME_DIR\\\" ] && [ -x \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" ] && ORGANON_HOOK_HARNESS=codex \\\"$ORGANON_HOME_DIR/hooks/notify.sh\\\" || true\"\n          }\n        ]\n      }\n    ]\n  },\n  \"x\": 1\n}"
+		}
+	}
+]
