@@ -3805,6 +3805,38 @@ error shape. Open: boot provisioning may now overlap Node's `shareClaudeContextF
 host start; that writes worktree context while provisioning writes profile links, believed to be
 separate paths (unverified).
 
+### 6-3e-c results
+
+Usage switched on with the other next flags, 2026-12-24: the desktop's `nextTerminalsEnv` adds
+`ORGANON_NEXT_USAGE=1`, and the coordinator deletes an inherited value, so `next-terminals-off`
+turns it off with the rest; host-service's boot gate reads the same name.
+
+Dev-app E2E (2026-12-24, independent tester, two runs, the second after a reboot). Safety setup:
+a debug front door, so the debug-only test URL variables point every provider at a local fake
+server or a closed port (D-112); a fake `security` that never returns a credential first on
+`PATH` for Node and a second fake for Rust through `ORGANON_SECURITY_BIN`; a throwaway home whose
+shell rc files put the fakes first, since host-service takes `PATH` from `zsh -ilc` (checked with
+`ps eww` before every start); a canary read first; no provider quota spent and the real Keychain
+never used. Routing read from host-service's own request log (Node seeing only the `OPTIONS`
+preflight) and from the fake server's log.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | the desktop's no-argument `usage.quota` answered by Rust from one load per five minutes; the Claude page shows the fake readings | pass |
+| 2 | `forceRefresh` makes exactly one new request per provider (Claude usage and profile, Codex) | pass |
+| 3 | a legacy settings row with no pointer file: Node answers and migrates it, later reads stay in Node through the window a forced read extends, then Rust answers again | pass |
+| 4 | history (7 and 30 days) and `leaderboardPayload` answered by Rust with Node paused | pass |
+| 5 | `prepareAccount` and `setDefaultAccount` of a profile in Rust: session-share links, ledger, shared settings keys and 11 managed hook events, pointer written; the same steps in Node give an identical tree and a byte-identical `settings.json` | pass |
+| 6 | `removeAccount` in Rust: the same four Keychain delete commands as Node (fake `security`), folder removed, pointer reset, cache dropped | pass |
+| 7 | boot provisioning: Rust repairs a deleted hook and logs it, Node logs no run of its own, a vanished Codex folder is not recreated | pass |
+| 8 | chat pools and `defaultAccountAtLimit` reading the Rust cache | not exercised (needs a real chat); covered by the `front_door` and lib tests |
+| 9 | `next-terminals-off`: every usage call goes to Node with byte-identical history and leaderboard answers, Node provisions at boot; the flag is back once the file is removed | pass |
+
+Notes, none blocking: with Node paused the Claude page's quota card waits on Node's
+`accountPools.get` and `providers.diagnostics` in the same batch, and the first streamed line of a
+mixed batch took about 2 seconds. A second front-door kill inside the stability window left
+host-service alone for that session, by design (`frontDoorFailed`).
+
 ### 6-3d-1 results
 
 The Claude and Codex half of the original's `collectUsageEntries` in Rust, 2026-12-23, not
