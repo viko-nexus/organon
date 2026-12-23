@@ -208,7 +208,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       (make the choice sticky per host run, or skip reading until Node's cache has expired); the
       Rust chat pools' bridge calls to Node's `usage.quota` move to the Rust cache; a failed HTTP
       client build answers `Unsupported` instead of a default client that would use a system
-      proxy.
+      proxy. Split 2026-12-23, all behind the one `ORGANON_NEXT_USAGE` flag, which switches on
+      only in 6-3e-c, once the rest of the writes (6-3c-2) have landed, so Node's quota cache is
+      never the reader beside a Rust one:
+      - [x] 6-3e-prep: one quota cache per host run, a hand-back window that keeps the reads
+        after a hand-back in Node until its readings lapse, `usage.quota`'s accounts for the chat
+        pools and `defaultAccountAtLimit`, coalesced history reads with Node's 110-second worker
+        timeout, 2026-12-23 ([results](../app-rs/host-port-plan.md#6-3e-prep-results)).
+      - [ ] 6-3e-a: the `usage.quota` arm, the pools reading the Rust cache.
+      - [ ] 6-3e-b: `provisionSelectedAccounts` at boot in Rust; Node skips its own under the flag.
+      - [ ] 6-3e-c: the switch (desktop flag), dev-app E2E, build and install.
   - [ ] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
     after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
     terminal daemon's state (97), git status (51), hooks (50) and pull requests (43). With #387
@@ -398,7 +407,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [x] 6-4e-5d: switch, dev-app E2E, build and install, 2026-12-23
           ([results](../app-rs/host-port-plan.md#6-4e-5d-results)); installed 2026-12-23 01:15
           (install-443).
-      - [ ] 6-4f: file watching (`fs:watch`, `fs:watch-file`, `fs:events`) in Rust. Added
+      - [x] 6-4f: file watching (`fs:watch`, `fs:watch-file`, `fs:events`) in Rust. Added
         2026-12-22: until then Node's `/events` stays the upstream for file events, and
         host-service cannot retire. Split 2026-12-23, behind `ORGANON_NEXT_FILE_EVENTS=1`:
         - [x] 6-4f-a: the watcher core (workspace-fs's `FsWatcherManager`), not on `/events`
@@ -407,8 +416,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           2026-12-23 ([results](../app-rs/host-port-plan.md#6-4f-a-2-results)).
         - [x] 6-4f-b: the `fs:` frames of `/events` answered by Rust, per client, 2026-12-23
           ([results](../app-rs/host-port-plan.md#6-4f-b-results)).
-        - [ ] 6-4f-c: switch, dev-app E2E, build and install. Switch and dev-app E2E done
-          2026-12-23 ([results](../app-rs/host-port-plan.md#6-4f-c-results)); build and install open.
+        - [x] 6-4f-c: switch, dev-app E2E, build and install, 2026-12-23
+          ([#455](https://github.com/viko-nexus/organon/pull/455),
+          [results](../app-rs/host-port-plan.md#6-4f-c-results)); installed 2026-12-23 23:20
+          (install-455).
 
 ## Risks
 

@@ -1,18 +1,24 @@
 //! The Claude and Codex half of `collectUsageEntries` (trpc/router/usage/history/entries.ts),
 //! phase 13 step 6-3d-1: the transcript walk of `logs.ts` and the line parsers of `parse.ts`.
 //!
-//! No procedure answers from this yet. `usage.history` and `usage.leaderboardPayload` read the
-//! same entries plus eleven more agents' stores (Cursor's over its API), then price and bucket
-//! them; until those parts are ported, both calls stay with the original.
+//! `usage.history` and `usage.leaderboardPayload` read these entries plus eleven more agents'
+//! stores (Cursor's over its API), then price and bucket them (6-3d-2 to 6-3d-5).
 //!
 //! Memory: a transcript is read in 64 KiB chunks and one line is held at a time, at most
 //! `MAX_LINE_LENGTH` bytes. The original skips a line past 32 Mi UTF-16 units; here a line past
 //! 32 MiB is skipped only when it is ASCII (bytes are units then), and any other case where the
 //! two counts could disagree goes to the original.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::os::unix::ffi::OsStrExt;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use futures_util::FutureExt;
+use futures_util::future::{BoxFuture, Shared};
 
 use serde_json::{Map, Value};
 
@@ -77,9 +83,10 @@ pub(super) struct Sources<'a> {
     pub home: &'a str,
     pub claude_config_dir: Option<&'a str>,
     pub env: &'a Env,
-    /// Cursor's usage events, fetched first by [`cursor::fetch_events`]; `None` adds no Cursor
-    /// entries, as the original's signed-out or failed read does.
-    pub cursor_events: Option<&'a [Value]>,
+    /// Cursor's usage events from [`cursor::fetch_events`], fetched while the walk runs and
+    /// waited for when Cursor's turn comes; called once. `None` adds no Cursor entries, as the
+    /// original's signed-out or failed read does.
+    pub cursor_events: &'a dyn Fn() -> Result<Option<Vec<Value>>, Unreproduced>,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -190,6 +197,7 @@ pub(super) fn collect_log_files(
     now_ms: f64,
 ) -> Result<Vec<LogFile>, Unreproduced> {
     fn walk(dir: &str, cutoff: f64, out: &mut Vec<LogFile>) -> Result<(), Unreproduced> {
+        stopped()?;
         let Ok(read) = std::fs::read_dir(dir) else {
             return Ok(());
         };
@@ -257,6 +265,7 @@ fn for_each_line(
     path: &str,
     mut on_line: impl FnMut(&str) -> Result<Flow, Unreproduced>,
 ) -> Result<(), Unreproduced> {
+    stopped()?;
     let Ok(mut file) = std::fs::File::open(path) else {
         return Ok(());
     };
@@ -745,42 +754,157 @@ pub(super) struct Host {
     pub env: Env,
 }
 
-/// Cursor's events, then the blocking scan with them; `None` hands the call to the original.
+thread_local! {
+    /// The stop flag of the scan running on this blocking thread, installed by [`scan`].
+    static STOP: RefCell<Option<Arc<AtomicBool>>> = const { RefCell::new(None) };
+}
+
+/// Ends a scan whose read was given up at its timeout, as the original's worker is shut down
+/// then; checked before each file or folder the walk opens.
+pub(super) fn stopped() -> Result<(), Unreproduced> {
+    let stop = STOP.with_borrow(|flag| flag.as_ref().is_some_and(|f| f.load(Ordering::Relaxed)));
+    if stop {
+        Err(Unreproduced("a scan whose read was given up"))
+    } else {
+        Ok(())
+    }
+}
+
+/// Raises a scan's stop flag when its read ends, also when the read is dropped at its timeout.
+struct StopOnDrop(Arc<AtomicBool>);
+
+impl Drop for StopOnDrop {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Relaxed);
+    }
+}
+
+/// Takes the stop flag off a blocking thread, which later runs other work.
+struct ClearStop;
+
+impl Drop for ClearStop {
+    fn drop(&mut self) {
+        STOP.set(None);
+    }
+}
+
+/// The blocking scan, with Cursor's events fetched alongside it as the original's collectors
+/// run together; `None` hands the call to the original.
 async fn scan<T: Send + 'static>(
     host: Host,
     cutoff: f64,
     now: f64,
     work: impl FnOnce(&Sources<'_>) -> Result<T, Unreproduced> + Send + 'static,
 ) -> Option<T> {
-    let events = cursor::fetch_events(&host.env, &host.home, cutoff, now)
-        .await
-        .ok()?;
-    tokio::task::spawn_blocking(move || {
+    let stop = Arc::new(AtomicBool::new(false));
+    let _stop = StopOnDrop(stop.clone());
+    let (send, events) = std::sync::mpsc::sync_channel(1);
+    let (env, home) = (host.env.clone(), host.home.clone());
+    let walk = tokio::task::spawn_blocking(move || {
+        STOP.set(Some(stop));
+        let _clear = ClearStop;
+        let events = Mutex::new(Some(events));
+        let cursor_events = || {
+            let taken = events.lock().unwrap_or_else(|e| e.into_inner()).take();
+            // A closed channel: the read was given up while the walk waited.
+            taken
+                .and_then(|events| events.recv().ok())
+                .unwrap_or(Err(Unreproduced("a Cursor read that was given up")))
+        };
         let sources = Sources {
             home: &host.home,
             claude_config_dir: host.claude_config_dir.as_deref(),
             env: &host.env,
-            cursor_events: events.as_deref(),
+            cursor_events: &cursor_events,
         };
         work(&sources).ok()
-    })
-    .await
-    .ok()
-    .flatten()
+    });
+    let _ = send.send(cursor::fetch_events(&env, &home, cutoff, now).await);
+    walk.await.ok().flatten()
+}
+
+/// The original's worker gives up on a read after this (`timeoutMs: 110_000`).
+const READ_TIMEOUT: Duration = Duration::from_secs(110);
+
+/// The original worker task's name (`usage/history`, `usage/leaderboard-payload`) and window.
+type Key = (&'static str, u32);
+type Pending = Shared<BoxFuture<'static, Result<Option<Value>, TimedOut>>>;
+
+/// A read given up after [`READ_TIMEOUT`]: the message of the original's `WorkerTaskError`,
+/// which reaches the client as an internal error.
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct TimedOut(pub String);
+
+/// The `usage.history` and `usage.leaderboardPayload` reads in flight, by procedure and window.
+#[derive(Default)]
+pub(super) struct InFlight(Mutex<HashMap<Key, Pending>>);
+
+impl InFlight {
+    fn calls(&self) -> std::sync::MutexGuard<'_, HashMap<Key, Pending>> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+/// Takes a finished read out of [`InFlight`], also when it panicked.
+struct Done(Arc<super::State>, Key);
+
+impl Drop for Done {
+    fn drop(&mut self) {
+        self.0.history.calls().remove(&self.1);
+    }
+}
+
+/// The original's worker strategy `coalesce` with `dedupeKey` `usage-history:<days>` and the
+/// like: a call joins the read already running for its procedure and window, which runs to
+/// the end even when no caller waits any more, or until its timeout ends it.
+async fn coalesced(
+    ctx: &super::super::Ctx,
+    key: Key,
+    read: impl Future<Output = Option<Value>> + Send + 'static,
+) -> Result<Option<Value>, TimedOut> {
+    let state = ctx.usage_state.clone();
+    let pending = state
+        .history
+        .calls()
+        .entry(key)
+        .or_insert_with(|| {
+            let done = Done(state.clone(), key);
+            let task = tokio::spawn(async move {
+                let _done = done;
+                tokio::time::timeout(READ_TIMEOUT, read).await.map_err(|_| {
+                    let ms = READ_TIMEOUT.as_millis();
+                    TimedOut(format!(
+                        "[usage-worker] Task \"{}\" timed out after {ms}ms",
+                        key.0
+                    ))
+                })
+            });
+            async move { task.await.unwrap_or(Ok(None)) }
+                .boxed()
+                .shared()
+        })
+        .clone();
+    pending.await
 }
 
 /// `usage.history`'s answer: `prepare`'s cwd labels from host.db, then `computeUsageHistory`.
-/// shortcut: concurrent calls for the same window each scan, where the original's worker
-/// coalesces them; the Usage page asks once per window at a time.
-pub(super) async fn history(ctx: &super::super::Ctx, host: Host, days: u32) -> Option<Value> {
-    let labels = super::super::read_db(ctx, |db| Ok(aggregate::read_cwd_labels(db)))
-        .await?
-        .ok()?;
-    let now = super::now_ms();
-    let cutoff = aggregate::LocalTime::new().ok()?.cutoff(now, days).ok()?;
-    scan(host, cutoff, now, move |sources| {
-        let clock = aggregate::LocalTime::new()?;
-        aggregate::usage_history(sources, days, &labels, now, &clock)
+pub(super) async fn history(
+    ctx: &super::super::Ctx,
+    host: Host,
+    days: u32,
+) -> Result<Option<Value>, TimedOut> {
+    let owned = ctx.clone();
+    coalesced(ctx, ("usage/history", days), async move {
+        let labels = super::super::read_db(&owned, |db| Ok(aggregate::read_cwd_labels(db)))
+            .await?
+            .ok()?;
+        let now = super::now_ms();
+        let cutoff = aggregate::LocalTime::new().ok()?.cutoff(now, days).ok()?;
+        scan(host, cutoff, now, move |sources| {
+            let clock = aggregate::LocalTime::new()?;
+            aggregate::usage_history(sources, days, &labels, now, &clock)
+        })
+        .await
     })
     .await
 }
@@ -791,17 +915,21 @@ pub(super) async fn leaderboard_payload(
     ctx: &super::super::Ctx,
     host: Host,
     days: u32,
-) -> Option<Value> {
-    let now = super::now_ms();
-    let prs = super::super::read_db(ctx, move |db| {
-        Ok(leaderboard::count_agent_prs_by_day(db, days, now))
-    })
-    .await?
-    .ok()?;
-    let cutoff = leaderboard::utc_midnight_cutoff(days, now);
-    scan(host, cutoff, now, move |sources| {
-        let collected = collect(sources, f64::from(days), cutoff, now, &[])?;
-        leaderboard::leaderboard_payload(&collected, &prs)
+) -> Result<Option<Value>, TimedOut> {
+    let owned = ctx.clone();
+    coalesced(ctx, ("usage/leaderboard-payload", days), async move {
+        let now = super::now_ms();
+        let prs = super::super::read_db(&owned, move |db| {
+            Ok(leaderboard::count_agent_prs_by_day(db, days, now))
+        })
+        .await?
+        .ok()?;
+        let cutoff = leaderboard::utc_midnight_cutoff(days, now);
+        scan(host, cutoff, now, move |sources| {
+            let collected = collect(sources, f64::from(days), cutoff, now, &[])?;
+            leaderboard::leaderboard_payload(&collected, &prs)
+        })
+        .await
     })
     .await
 }

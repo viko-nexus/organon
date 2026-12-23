@@ -50,6 +50,8 @@ pub(crate) struct Reviewer {
     pub(super) db: PathBuf,
     pub(super) app_home: Option<PathBuf>,
     bridge: Bridge,
+    /// This host's own quota reads, tried before the original's.
+    quota: Option<crate::procedures::Ctx>,
     pub(super) slots: Arc<Slots>,
 }
 
@@ -77,8 +79,14 @@ impl Reviewer {
             db,
             app_home: app_home.map(PathBuf::from),
             bridge,
+            quota: None,
             slots,
         }
+    }
+
+    pub(crate) fn with_quota(mut self, quota: Option<crate::procedures::Ctx>) -> Self {
+        self.quota = quota;
+        self
     }
 
     /// Whether the chat is to be read now: at every tenth prompt its owner sent.
@@ -136,7 +144,7 @@ impl Reviewer {
         let Some(asked) = asked? else {
             return Ok(None);
         };
-        if native_chat::at_limit(&self.bridge, chat.preset).await {
+        if native_chat::at_limit(&self.bridge, self.quota.as_ref(), chat.preset).await {
             let event = json!({"agent":chat.agent,"reason":"at_limit"});
             log_event(home, skipped, event);
             return Ok(None);

@@ -67,7 +67,7 @@ fn collect_in(
             home,
             claude_config_dir: config_dir,
             env: &env,
-            cursor_events: None,
+            cursor_events: &|| Ok(None),
         },
         days,
         cutoff,
@@ -328,7 +328,7 @@ fn the_local_collectors_match_the_originals_on_the_shared_fixture() {
                 home,
                 claude_config_dir: None,
                 env: &env,
-                cursor_events: None,
+                cursor_events: &|| Ok(None),
             },
             case["days"].as_f64().unwrap(),
             case["cutoffMs"].as_f64().unwrap(),
@@ -367,7 +367,7 @@ fn collect_local(home: &Path, vars: &[(&str, &str)]) -> Result<Collected, Unrepr
             home: home.to_str().unwrap(),
             claude_config_dir: None,
             env: &env,
-            cursor_events: None,
+            cursor_events: &|| Ok(None),
         },
         7.0,
         NOW - 7.0 * 86_400_000.0,
@@ -481,4 +481,85 @@ fn the_stores_are_only_read() {
     assert_eq!(got.entries[0].cost_usd, Some(0.1));
     assert_eq!(std::fs::read(&db).unwrap(), before);
     assert_eq!(names(db.parent().unwrap()), listed);
+}
+
+#[tokio::test]
+async fn concurrent_reads_of_one_window_share_one_run() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let ctx = crate::procedures::Ctx::from_env(|_| None);
+    let runs = Arc::new(AtomicUsize::new(0));
+    let read = |answer: u32| {
+        let runs = runs.clone();
+        async move {
+            runs.fetch_add(1, Ordering::SeqCst);
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            Some(json!(answer))
+        }
+    };
+    let (a, b, other) = tokio::join!(
+        coalesced(&ctx, ("history", 7), read(1)),
+        coalesced(&ctx, ("history", 7), read(2)),
+        coalesced(&ctx, ("history", 30), read(3)),
+    );
+    assert_eq!(
+        (a, b, other),
+        (Ok(Some(json!(1))), Ok(Some(json!(1))), Ok(Some(json!(3))))
+    );
+    assert_eq!(runs.load(Ordering::SeqCst), 2);
+    assert!(
+        ctx.usage_state.history.calls().is_empty(),
+        "finished reads leave"
+    );
+
+    let again = coalesced(&ctx, ("history", 7), read(4)).await;
+    assert_eq!(again, Ok(Some(json!(4))), "a later call reads again");
+    let separate = crate::procedures::Ctx::from_env(|_| None);
+    let (here, there) = tokio::join!(
+        coalesced(&ctx, ("history", 7), read(5)),
+        coalesced(&separate, ("history", 7), read(6)),
+    );
+    assert_eq!(
+        (here, there),
+        (Ok(Some(json!(5))), Ok(Some(json!(6)))),
+        "one host run each"
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_read_past_its_time_answers_the_original_timeout_error() {
+    let ctx = crate::procedures::Ctx::from_env(|_| None);
+    let got = coalesced(&ctx, ("usage/history", 7), std::future::pending()).await;
+    // WorkerTaskRunner's message for the usage worker's task, which has no phase.
+    let message = "[usage-worker] Task \"usage/history\" timed out after 110000ms";
+    assert_eq!(got, Err(TimedOut(message.into())));
+    assert!(
+        ctx.usage_state.history.calls().is_empty(),
+        "a timed-out read leaves"
+    );
+}
+
+#[tokio::test]
+async fn a_given_up_scan_stops_at_its_next_file() {
+    let home = tempfile::tempdir().unwrap();
+    let host = Host {
+        home: home.path().to_str().unwrap().to_owned(),
+        claude_config_dir: None,
+        // No `security` to run: the Cursor read finds no login and adds nothing.
+        env: Env::default(),
+    };
+    let (ended, ends) = std::sync::mpsc::channel();
+    let work = move |_: &Sources<'_>| -> Result<(), Unreproduced> {
+        loop {
+            if let Err(stop) = stopped() {
+                ended.send(()).unwrap();
+                return Err(stop);
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    };
+    let given_up = tokio::time::timeout(Duration::from_millis(50), scan(host, 0.0, 0.0, work));
+    assert!(given_up.await.is_err());
+    ends.recv_timeout(Duration::from_secs(5))
+        .expect("the walk ends once its read is given up");
+    assert!(stopped().is_ok(), "no flag outside a scan");
 }

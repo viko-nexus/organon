@@ -22,6 +22,8 @@ use super::{Entry, Unreproduced, num};
 use crate::procedures::usage::truthy;
 
 pub(super) fn open(path: &str) -> Option<Connection> {
+    // A given-up scan opens no more stores; its next file check ends it.
+    super::stopped().ok()?;
     let conn = Connection::open_with_flags(
         path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,

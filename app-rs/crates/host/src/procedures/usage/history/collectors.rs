@@ -86,9 +86,9 @@ pub(super) fn collect(
         all.entries.extend(part.entries);
         all.scanned += part.scanned;
     }
-    if let Some(events) = sources.cursor_events {
+    if let Some(events) = (sources.cursor_events)()? {
         all.entries.extend(super::cursor::entries(
-            events,
+            &events,
             cutoff,
             home,
             cwd_candidates,
@@ -114,6 +114,7 @@ fn absolute(path: String) -> Result<String, Unreproduced> {
 /// `readdir(dir)` (with `withFileTypes` and `isDirectory()` when `dirs_only`), in libuv's
 /// sorted order; `None` where it throws.
 pub(super) fn names(dir: &str, dirs_only: bool) -> Result<Option<Vec<String>>, Unreproduced> {
+    super::stopped()?;
     let Ok(read) = std::fs::read_dir(dir) else {
         return Ok(None);
     };
@@ -150,6 +151,7 @@ pub(super) fn parse_json(text: &str) -> Result<Option<Value>, Unreproduced> {
 
 /// `JSON.parse(await readFile(path, "utf-8"))`, `None` where either throws.
 pub(super) fn read_json_file(path: &str) -> Result<Option<Value>, Unreproduced> {
+    super::stopped()?;
     let Ok(meta) = std::fs::metadata(path) else {
         return Ok(None);
     };

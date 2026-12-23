@@ -1090,6 +1090,7 @@ pub(crate) struct Launched {
 }
 
 impl NativeChat {
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn new(
         db: PathBuf,
         agents: Vec<NativeAgent>,
@@ -1098,9 +1099,10 @@ impl NativeChat {
         app_home: Option<String>,
         attachments: Option<String>,
         bridge: Option<crate::bridge::Bridge>,
+        quota: Option<crate::procedures::Ctx>,
     ) -> (Self, mpsc::UnboundedReceiver<Leaving>) {
         let (moves, leaving) = mpsc::unbounded_channel();
-        let accounts = Accounts::new(bridge.clone(), app_home.as_deref());
+        let accounts = Accounts::new(bridge.clone(), quota, app_home.as_deref());
         let native = Self {
             db,
             agents,
@@ -1382,6 +1384,7 @@ impl NativeChat {
     fn reviewer(&self, bridge: crate::bridge::Bridge) -> crate::memory::review::Reviewer {
         let slots = self.reviewing.clone();
         crate::memory::review::Reviewer::new(self.db.clone(), self.app_home.clone(), bridge, slots)
+            .with_quota(self.accounts.quota().cloned())
     }
 
     /// The owner's yes to a skill that a review offered in the notice `item`. Returns the notice's

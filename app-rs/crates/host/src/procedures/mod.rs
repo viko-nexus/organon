@@ -55,6 +55,7 @@ mod workspace_creation;
 mod workspace_update;
 
 pub(crate) use pull_request_rows::iso_millis;
+pub(crate) use usage::quota_accounts;
 pub(crate) use workspace_cleanup::project_deletion::sweep as purge_deleted_projects;
 pub(crate) use workspace_cleanup::reconcile::run as reconcile_archived_workspaces;
 
@@ -121,6 +122,8 @@ pub struct Ctx {
     pub next_usage: bool,
     /// What the `usage` reads take from the environment.
     pub(crate) usage: usage::Env,
+    /// The quota cache and the history reads in flight, one per host run.
+    pub(crate) usage_state: Arc<usage::State>,
 }
 
 impl Ctx {
@@ -163,6 +166,7 @@ impl Ctx {
             next_file_events: get("ORGANON_NEXT_FILE_EVENTS").as_deref() == Some("1"),
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             usage: usage::Env::from_env(&get),
+            usage_state: Arc::default(),
         }
     }
 

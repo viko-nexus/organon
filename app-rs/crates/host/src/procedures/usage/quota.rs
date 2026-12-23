@@ -7,6 +7,8 @@
 //! Anthropic answers fast pollers with 429, so the switch is all at once in 6-3e: one [`Cache`]
 //! per host, and every reader of the quota (`usage.quota`, `setDefaultAccount`, `removeAccount`,
 //! `defaultAccountAtLimit`, the native chat's account pools) moves to it in the same change.
+//! A read handed to the original keeps the reads after it there until the original's
+//! five-minute readings lapse, so the two caches never poll in the same window.
 //!
 //! Every local read comes first, then the network: a case the port does not model is
 //! [`Unsupported`] before any provider is called, so the original can answer it alone.
@@ -130,6 +132,9 @@ struct State {
     cached: Option<Cached>,
     agy_checked_at: f64,
     next_id: u64,
+    /// When a read last went to the original, which then loads and keeps its own readings for
+    /// five minutes: until they lapse, every read goes there, so one host polls the providers.
+    handed_back_at: Option<f64>,
 }
 
 struct Cached {
@@ -139,7 +144,9 @@ struct Cached {
 }
 
 impl Cache {
-    pub(crate) fn new() -> Arc<Self> {
+    /// `Unsupported` when the HTTP client cannot be built: a default client would use the system
+    /// proxy, where `fetch` uses none.
+    pub(crate) fn new() -> Result<Arc<Self>, Unsupported> {
         // undici's own request headers, which `fetch` sends with every call.
         let mut headers = HeaderMap::new();
         for (name, value) in [
@@ -154,19 +161,20 @@ impl Cache {
             .default_headers(headers)
             .no_proxy()
             .build()
-            .unwrap_or_default();
-        Arc::new(Self {
+            .map_err(|_| Unsupported)?;
+        Ok(Arc::new(Self {
             client,
             claude_gate: Gate::default(),
             codex_gate: Gate::default(),
             last_good: Mutex::new(None),
             saving: tokio::sync::Mutex::new(()),
             state: Mutex::new(State::default()),
-        })
+        }))
     }
 
     /// `getQuota`: every account, from the cache while it is under five minutes old. While it
-    /// is fresh, a lapsed Antigravity login is read again every 30 seconds.
+    /// is fresh, a lapsed Antigravity login is read again every 30 seconds. `Unsupported` also
+    /// while the original holds the readings ([`Cache::hand_back`]).
     pub(crate) async fn quota(
         self: &Arc<Self>,
         sources: &Sources,
@@ -176,6 +184,16 @@ impl Cache {
             let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
             let state = &mut *guard;
             let now = now_ms();
+            if let Some(at) = state.handed_back_at {
+                if now - at < QUOTA_CACHE_TTL_MS {
+                    // The original loads again on a forced refresh.
+                    if force_refresh {
+                        state.handed_back_at = Some(now);
+                    }
+                    return Err(Unsupported);
+                }
+                state.handed_back_at = None;
+            }
             match state.cached.as_mut() {
                 Some(cached) if !force_refresh && now - cached.cached_at < QUOTA_CACHE_TTL_MS => {
                     if now - state.agy_checked_at >= AGY_RECHECK_MS {
@@ -217,8 +235,18 @@ impl Cache {
             if state.cached.as_ref().is_some_and(|c| c.id == id) {
                 state.cached = None;
             }
+            state.handed_back_at = Some(now_ms());
         }
         result
+    }
+
+    /// A quota read went to the original for a reason found outside [`Cache::quota`]: the
+    /// reads after it go there too until the original's readings lapse.
+    pub(crate) fn hand_back(&self) {
+        self.state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .handed_back_at = Some(now_ms());
     }
 
     /// `cachedQuota = null`, as `removeAccount` does.
