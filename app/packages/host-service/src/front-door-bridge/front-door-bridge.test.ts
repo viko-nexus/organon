@@ -1366,3 +1366,62 @@ describe("POST /front-door/workspace-delete", () => {
 		).toEqual({ result: { data: { error: "agent did not stop" } } });
 	});
 });
+
+describe("POST /front-door/provision-account", () => {
+	function setup(
+		provisionAccount: (agent: string, dir: string) => Promise<void>,
+	) {
+		const app = new Hono();
+		registerFrontDoorBridge({
+			app,
+			db: createTestDb(),
+			eventBus: recordingBus().bus,
+			hostAuth: {
+				validate: (request) =>
+					request.headers.get("authorization") === "Bearer secret",
+				validateToken: () => false,
+			},
+			provisionAccount,
+		});
+		return async (body: unknown, authorization = "Bearer secret") => {
+			const response = await app.request("/front-door/provision-account", {
+				method: "POST",
+				headers: { authorization },
+				body: JSON.stringify(body),
+			});
+			return { status: response.status, body: await response.json() };
+		};
+	}
+
+	it("provisions the account it is given, with no discovery check", async () => {
+		const seen: string[][] = [];
+		const call = setup(async (agent, dir) => {
+			seen.push([agent, dir]);
+		});
+		expect(
+			(await call({ agent: "claude", dir: "/x" }, "Bearer no")).status,
+		).toBe(401);
+		expect((await call({ agent: "gemini", dir: "/x" })).status).toBe(400);
+		expect((await call({ agent: "codex", dir: "" })).status).toBe(400);
+		const claude = await call({ agent: "claude", dir: "/not/discovered" });
+		expect(claude).toEqual({
+			status: 200,
+			body: { result: { data: { error: null } } },
+		});
+		await call({ agent: "codex", dir: "/codex-home" });
+		expect(seen).toEqual([
+			["claude", "/not/discovered"],
+			["codex", "/codex-home"],
+		]);
+	});
+
+	it("answers a failure as an error", async () => {
+		const call = setup(async () => {
+			throw new Error("no room");
+		});
+		expect(await call({ agent: "claude", dir: "/x" })).toEqual({
+			status: 500,
+			body: { error: { message: "no room" } },
+		});
+	});
+});

@@ -1220,12 +1220,12 @@ pub(crate) async fn provision_selected_accounts(ctx: Ctx) {
         };
         let checked = Provisioning::checked(&ctx, agent, &dir, home.clone(), &app_home).await;
         // A profile this port does not provision alike, such as one with its own `skills/`,
-        // is handed to the original, which shares and provisions it.
+        // is handed to the original, which shares and provisions it as its own boot run does.
         let Some(provisioning) = checked else {
-            let input = json!({"json": {"agent": agent, "selection": dir}});
+            let input = json!({"agent": agent, "dir": dir});
             let handed = match ctx.bridge.as_ref() {
                 Some(bridge) => bridge
-                    .call("/trpc/usage.prepareAccount", &input, PREPARE_TIMEOUT)
+                    .call("/front-door/provision-account", &input, PREPARE_TIMEOUT)
                     .await
                     .map(drop),
                 None => Err(anyhow::anyhow!("no bridge to the original")),
@@ -2115,15 +2115,21 @@ mod tests {
         let root = dir.path().canonicalize().unwrap();
         let (home, app) = (root.join("home"), root.join("app"));
         std::fs::create_dir_all(home.join(".claude/skills")).unwrap();
+        std::fs::create_dir_all(home.join(".codex")).unwrap();
         // Its own `skills/` folder with a skill in it, which the port does not provision alike.
-        let profile = home.join(".claude-own");
-        std::fs::create_dir_all(profile.join("skills/mine")).unwrap();
+        let claude = home.join(".claude-own");
+        std::fs::create_dir_all(claude.join("skills/mine")).unwrap();
+        // A ledger `JSON.parse` would throw on: the original's to run.
+        let codex = home.join(".codex-odd");
+        std::fs::create_dir_all(&codex).unwrap();
+        std::fs::write(codex.join(".organon-profile.json"), "{").unwrap();
         std::fs::create_dir_all(app.join("state")).unwrap();
-        std::fs::write(
-            app.join("state/default-claude-config-dir"),
-            profile.to_str().unwrap(),
-        )
-        .unwrap();
+        for (name, profile) in [
+            ("default-claude-config-dir", &claude),
+            ("default-codex-home", &codex),
+        ] {
+            std::fs::write(app.join("state").join(name), profile.to_str().unwrap()).unwrap();
+        }
         let db = root.join("host.db");
         rusqlite::Connection::open(&db)
             .unwrap()
@@ -2133,17 +2139,26 @@ mod tests {
             )
             .unwrap();
 
-        let seen = Arc::new(std::sync::Mutex::new(Vec::<(String, Value)>::new()));
+        // The original fails the first hand-off; the loop goes on to the next account.
+        let seen = Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
         let record = seen.clone();
         let app_router = axum::Router::new().route(
-            "/trpc/{*path}",
-            axum::routing::post(
-                move |axum::extract::Path(path): axum::extract::Path<String>,
-                      axum::Json(body): axum::Json<Value>| async move {
-                    record.lock().unwrap().push((path, body));
-                    axum::Json(json!({"result": {"data": {"json": null}}}))
-                },
-            ),
+            "/front-door/provision-account",
+            axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
+                let mut seen = record.lock().unwrap();
+                seen.push(body);
+                let status = if seen.len() == 1 {
+                    axum::http::StatusCode::INTERNAL_SERVER_ERROR
+                } else {
+                    axum::http::StatusCode::OK
+                };
+                let answer = if seen.len() == 1 {
+                    json!({"error": {"message": "no room"}})
+                } else {
+                    json!({"result": {"data": {"error": null}}})
+                };
+                (status, axum::Json(answer))
+            }),
         );
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
             .await
@@ -2169,10 +2184,15 @@ mod tests {
         provision_selected_accounts(ctx).await;
 
         let seen = seen.lock().unwrap().clone();
-        let expected = json!({"json": {"agent": "claude", "selection": profile.to_str().unwrap()}});
-        assert_eq!(seen, [("usage.prepareAccount".to_owned(), expected)]);
+        assert_eq!(
+            seen,
+            [
+                json!({"agent": "claude", "dir": claude.to_str().unwrap()}),
+                json!({"agent": "codex", "dir": codex.to_str().unwrap()}),
+            ]
+        );
         assert!(
-            std::fs::symlink_metadata(profile.join("skills"))
+            std::fs::symlink_metadata(claude.join("skills"))
                 .unwrap()
                 .is_dir(),
             "the port leaves the profile to the original"

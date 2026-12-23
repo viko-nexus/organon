@@ -17,6 +17,10 @@ import { broadcastTagFolderScope } from "../tag-folders";
 import type { TerminalAgentBinding } from "../terminal-agents";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
 import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
+import {
+	provisionClaudeAccount,
+	provisionCodexAccount,
+} from "../trpc/router/usage/account-provisioning";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import {
 	claimWorkspaceDestroy,
@@ -662,6 +666,10 @@ export function registerFrontDoorBridge({
 	hostAuth,
 	chats,
 	checkpoints,
+	provisionAccount = (agent, dir) =>
+		agent === "claude"
+			? provisionClaudeAccount(dir)
+			: provisionCodexAccount(dir),
 }: {
 	app: Hono;
 	db: HostDb;
@@ -670,6 +678,7 @@ export function registerFrontDoorBridge({
 	hostAuth: HostAuthProvider;
 	chats?: BridgedChats;
 	checkpoints?: TurnCheckpoints;
+	provisionAccount?: (agent: "claude" | "codex", dir: string) => Promise<void>;
 }): void {
 	app.post(
 		"/front-door/bridge",
@@ -715,6 +724,34 @@ export function registerFrontDoorBridge({
 				apiKey,
 			).catch(() => undefined);
 			return c.json({ result: { data: account ?? null } });
+		},
+	);
+
+	// One selected account's provisioning at host start, which the Rust host
+	// hands here when it does not provision that profile alike (6-3e-b): as
+	// `provisionSelectedAccounts` does, with no discovery check.
+	const provisionAccountSchema = z.object({
+		agent: z.enum(["claude", "codex"]),
+		dir: z.string().min(1),
+	});
+	app.post(
+		"/front-door/provision-account",
+		bodyLimit({ maxSize: 64 * 1024 }),
+		async (c) => {
+			if (!(await hostAuth.validate(c.req.raw))) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+			const parsed = provisionAccountSchema.safeParse(
+				await c.req.json().catch(() => null),
+			);
+			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
+			try {
+				await provisionAccount(parsed.data.agent, parsed.data.dir);
+				return c.json({ result: { data: { error: null } } });
+			} catch (error) {
+				const message = error instanceof Error ? error.message : String(error);
+				return c.json({ error: { message } }, 500);
+			}
 		},
 	);
 
