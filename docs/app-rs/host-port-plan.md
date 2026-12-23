@@ -3765,6 +3765,21 @@ back to Node instead of falling back to a default client that reads the system p
 Keychain read waits without a short timeout, as Node's `execFile` sets none; the client sends
 undici's default headers; and `Number(true)` reads as 1.
 
+### 6-3d-5 results
+
+`usage.history` and `usage.leaderboardPayload` answer in Rust behind `ORGANON_NEXT_USAGE=1`,
+2026-12-23, still off (the flag switches on in 6-3e). Ported: leaderboard days (UTC buckets,
+`toFixed(6)` with JavaScript's tie rounding), factory days and agent PRs from host.db through the
+read-only connection. Cursor's events are fetched first, the store scan runs in
+`spawn_blocking`, and any input not reproduced exactly hands the call back to Node. The
+synchronous collectors (Copilot, Devin, Hermes) now run first, since their labels land first in
+Node, which closes the label-order note from 6-3d-3.
+
+`tests/usage_history_leaderboard.json` holds the original's output for scratch homes and DBs;
+`front_door.rs` checks the routing with the flag off and on. The 110-second timeout answer
+(Node's `[usage-worker] Task "usage/history" timed out after 110000ms`, with the scan stopped)
+lands with the 6-3e prep.
+
 ### 6-4e-4f results
 
 Workspace create switched on with the other next flags, 2026-12-23: the desktop's
