@@ -1328,7 +1328,7 @@ impl NewWorktree<'_> {
             );
             let mut plan = match plan {
                 Ok(plan) => plan,
-                Err(PlanError::Tag(m)) => return Err(error("BAD_REQUEST", &m, path)),
+                Err(PlanError::BadRequest(m)) => return Err(error("BAD_REQUEST", &m, path)),
                 Err(PlanError::Git(m)) => return Err(internal(m, path)),
             };
             if !plan.used_existing_branch
