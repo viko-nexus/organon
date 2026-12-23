@@ -3347,6 +3347,14 @@ fails with `EADDRINUSE`; the E2E used a temporary `.env` with its own ports. Not
 six-hourly timer and the 30-day window (time), a Keychain save through the dialog, the dirty delete
 through the dialog.
 
+### 6-4e-6a results
+
+The restore claim through the front-door bridge, 2026-12-23. `/front-door/workspace-delete`'s
+claim now takes a kind, `delete` (the default, so older callers keep working) or `restore`. A
+restore claim is held like host-service's own restore, so its deletes and restores refuse while
+the Rust host restores; check and release work as for a destroy. `Bridge::claim_restore` sends
+it. Nothing calls it until 6-4e-6c.
+
 ### 6-4e-5a results
 
 Node's event broadcasts relayed through a Rust queue, 2026-12-22, not switched on (behind
