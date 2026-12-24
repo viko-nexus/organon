@@ -3707,9 +3707,6 @@ msgstr "에이전트를 시작하지 못했습니다"
 msgid "Could not start cloud workspace provisioning"
 msgstr "클라우드 워크스페이스 프로비저닝을 시작할 수 없습니다"
 
-msgid "Could not stop it"
-msgstr "중지할 수 없습니다"
-
 msgid "Could not stop watching"
 msgstr "감시를 중지할 수 없습니다"
 
@@ -12533,10 +12530,6 @@ msgstr "{name} 중지"
 msgid "Stop dictation"
 msgstr "받아쓰기 중지"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "로컬 {0} 중지"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "다른 기기에서 삭제하려면 여기에서 Organon를 종료하세요."
 
@@ -14255,9 +14248,6 @@ msgstr "워크스페이스 기준 상대 경로나 절대 경로 폴더를 사�
 
 msgid "Use accounts"
 msgstr "계정 사용 방식"
-
-msgid "Use another port"
-msgstr "다른 포트 사용"
 
 msgid "Use as workspace run"
 msgstr "워크스페이스 실행으로 사용"

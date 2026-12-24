@@ -3707,9 +3707,6 @@ msgstr "Impossible de démarrer l'agent"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Impossible de démarrer le provisionnement de l'espace de travail cloud"
 
-msgid "Could not stop it"
-msgstr "Impossible de l'arrêter"
-
 msgid "Could not stop watching"
 msgstr "Impossible d'arrêter la surveillance"
 
@@ -12533,10 +12530,6 @@ msgstr "Arrêter {name}"
 msgid "Stop dictation"
 msgstr "Arrêter la dictée"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Arrêter le {0} local"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Arrêtez Organon ici pour le supprimer depuis un autre appareil."
 
@@ -14255,9 +14248,6 @@ msgstr "Utilisez un chemin relatif à l'espace de travail ou un dossier absolu."
 
 msgid "Use accounts"
 msgstr "Utiliser les comptes"
-
-msgid "Use another port"
-msgstr "Utiliser un autre port"
 
 msgid "Use as workspace run"
 msgstr "Utiliser comme exécution de l'espace de travail"

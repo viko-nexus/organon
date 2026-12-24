@@ -9,7 +9,6 @@ import { useHotkey } from "renderer/hotkeys";
 import { messagesWebviews } from "renderer/lib/messages";
 import { DashboardSidebar } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar";
 import { DashboardSidebarPortsProvider } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarPortsProvider";
-import { PortForwardsProvider } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/PortForwardsProvider";
 import { WorkspaceSidebarPanel } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceSidebarPanel";
 import { useHistoryNavigationShortcuts } from "renderer/routes/_authenticated/_dashboard/hooks/useHistoryNavigationShortcuts";
 import { useOpenNewWorkspaceInViewedProject } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewWorkspaceInViewedProject";
@@ -17,7 +16,6 @@ import { useSeedDefaultBackups } from "renderer/routes/_authenticated/_dashboard
 import { LaptopPanel } from "renderer/routes/_authenticated/components/LaptopPanel";
 import { useDevSeedV2Sidebar } from "renderer/routes/_authenticated/hooks/useDevSeedV2Sidebar";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
-import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useAutomationFailuresStore } from "renderer/stores/automation-failures";
 import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 import { usePortsDisplayMode } from "renderer/stores/inline-workspace-ports";
@@ -29,7 +27,6 @@ import { ContentBoundary } from "../components/ContentBoundary";
 import { AddRepositoryModals } from "./components/AddRepositoryModals";
 import { ContentCard } from "./components/ContentCard";
 import { NavigationRail } from "./components/NavigationRail";
-import { RemotePortForwarder } from "./components/RemotePortForwarder";
 import { ResourceGuardNotice } from "./components/ResourceGuardNotice";
 import { TitleBar } from "./components/TitleBar";
 import { TitleBarSlotsProvider } from "./providers/TitleBarSlotsProvider";
@@ -92,18 +89,8 @@ function DashboardLayout() {
 				: null,
 		[hostWorkspaces, currentWorkspaceId],
 	);
-	const { machineId: localMachineId } = useLocalHostService();
 	const openNewWorkspaceInViewedProject = useOpenNewWorkspaceInViewedProject();
 	useWorkspaceNamingFailedToast();
-	// Forwarding needs port data only for a workspace on another machine;
-	// a local selection must not switch on cross-host port polling.
-	// machineId is "" until the device query answers; treat unknown as local
-	// rather than switching on cross-host polling for a workspace that may
-	// not be remote at all.
-	const selectedWorkspaceIsRemote =
-		currentWorkspace != null &&
-		localMachineId !== "" &&
-		currentWorkspace.hostId !== localMachineId;
 
 	const toggleWorkspaceSidebarCollapsed = useWorkspaceSidebarStore(
 		(s) => s.toggleCollapsed,
@@ -180,55 +167,46 @@ function DashboardLayout() {
 		// the same context; polling stays off when nothing renders ports (a
 		// collapsed/closed sidebar in inline mode).
 		<DashboardSidebarPortsProvider
-			enabled={
-				portsDisplayMode === "topbar" ||
-				!isWorkspaceSidebarCollapsed ||
-				// Port forwarding follows the selected remote workspace and
-				// needs its port list even when no ports UI is on screen.
-				selectedWorkspaceIsRemote
-			}
+			enabled={portsDisplayMode === "topbar" || !isWorkspaceSidebarCollapsed}
 		>
-			<PortForwardsProvider>
-				<RemotePortForwarder />
-				{isOrganonShell ? (
-					<>
-						<CommandPaletteHost />
-						<TitleBarSlotsProvider>
-							<div className="flex h-full w-full flex-col overflow-hidden bg-shell-frame">
-								<TitleBar />
-								<div className="flex min-h-0 flex-1">
-									<NavigationRail />
-									<WorkspaceSidebarPanel
-										collapsedWidth={0}
-										slides
-										onLayoutFrame={relayoutWebviews}
-										className="mb-1.5 h-auto self-stretch rounded-l-[10px] border-y border-l border-r-0 bg-sidebar [--sidebar:var(--shell-sidebar)]"
-									>
-										<DashboardSidebar />
-									</WorkspaceSidebarPanel>
-									<ContentCard joinsSidebar={!isWorkspaceSidebarCollapsed}>
-										{content}
-									</ContentCard>
-								</div>
-							</div>
-						</TitleBarSlotsProvider>
-						{mounts}
-					</>
-				) : (
-					<div className="flex h-full w-full overflow-hidden">
-						<CommandPaletteHost />
-						{sidebarPanel}
-						<div className="flex flex-1 flex-col min-w-0 min-h-0">
-							<div className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
-								<div className="relative flex flex-1 min-h-0 min-w-0">
+			{isOrganonShell ? (
+				<>
+					<CommandPaletteHost />
+					<TitleBarSlotsProvider>
+						<div className="flex h-full w-full flex-col overflow-hidden bg-shell-frame">
+							<TitleBar />
+							<div className="flex min-h-0 flex-1">
+								<NavigationRail />
+								<WorkspaceSidebarPanel
+									collapsedWidth={0}
+									slides
+									onLayoutFrame={relayoutWebviews}
+									className="mb-1.5 h-auto self-stretch rounded-l-[10px] border-y border-l border-r-0 bg-sidebar [--sidebar:var(--shell-sidebar)]"
+								>
+									<DashboardSidebar />
+								</WorkspaceSidebarPanel>
+								<ContentCard joinsSidebar={!isWorkspaceSidebarCollapsed}>
 									{content}
-								</div>
+								</ContentCard>
 							</div>
 						</div>
-						{mounts}
+					</TitleBarSlotsProvider>
+					{mounts}
+				</>
+			) : (
+				<div className="flex h-full w-full overflow-hidden">
+					<CommandPaletteHost />
+					{sidebarPanel}
+					<div className="flex flex-1 flex-col min-w-0 min-h-0">
+						<div className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
+							<div className="relative flex flex-1 min-h-0 min-w-0">
+								{content}
+							</div>
+						</div>
 					</div>
-				)}
-			</PortForwardsProvider>
+					{mounts}
+				</div>
+			)}
 		</DashboardSidebarPortsProvider>
 	);
 }

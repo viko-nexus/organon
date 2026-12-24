@@ -87,7 +87,6 @@ import {
 	finishPendingOrganizationForget,
 	syncInstalledPluginMcpServers,
 } from "./lib/plugin-installs";
-import { portForwardManager } from "./lib/port-forward";
 import { ensureProjectIconsDir, getProjectIconPath } from "./lib/project-icons";
 import { runQuitCleanup } from "./lib/quit-sequence";
 import { getKeepAwake } from "./lib/remote-access";
@@ -382,9 +381,6 @@ app.on("before-quit", async (event) => {
 	// Electron exits once the windows close and cuts that wait short.
 	holdingQuitForCleanup = forceFullCleanup;
 	if (holdingQuitForCleanup) event.preventDefault();
-	// Local port-forward listeners hold no state worth draining; drop them so
-	// nothing keeps 127.0.0.1:<port> bound after the app is gone.
-	portForwardManager.stopAll();
 	// Snapshot all open windows (bounds + org) before they close, so relaunch
 	// restores them. markAppQuitting() stops per-window close handlers from
 	// shrinking the set as windows close one-by-one.

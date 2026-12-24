@@ -3707,9 +3707,6 @@ msgstr "Agent konnte nicht gestartet werden"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Bereitstellung des Cloud-Arbeitsbereichs konnte nicht gestartet werden"
 
-msgid "Could not stop it"
-msgstr "Konnte nicht beendet werden"
-
 msgid "Could not stop watching"
 msgstr "Beobachten ließ sich nicht beenden"
 
@@ -12533,10 +12530,6 @@ msgstr "{name} stoppen"
 msgid "Stop dictation"
 msgstr "Diktat beenden"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Lokalen {0} beenden"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Beende Organon hier, um von einem anderen Gerät aus zu löschen."
 
@@ -14255,9 +14248,6 @@ msgstr "Nutze einen Pfad relativ zum Arbeitsbereich oder einen absoluten Ordner.
 
 msgid "Use accounts"
 msgstr "Konten nutzen"
-
-msgid "Use another port"
-msgstr "Anderen Port verwenden"
 
 msgid "Use as workspace run"
 msgstr "Als Arbeitsbereich-Run verwenden"

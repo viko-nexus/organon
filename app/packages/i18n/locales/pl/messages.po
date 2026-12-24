@@ -3707,9 +3707,6 @@ msgstr "Nie udało się uruchomić agenta"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Nie udało się rozpocząć provisioningu obszaru roboczego w chmurze"
 
-msgid "Could not stop it"
-msgstr "Nie udało się zatrzymać"
-
 msgid "Could not stop watching"
 msgstr "Nie udało się przestać obserwować"
 
@@ -12533,10 +12530,6 @@ msgstr "Zatrzymaj {name}"
 msgid "Stop dictation"
 msgstr "Zatrzymaj dyktowanie"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Zatrzymaj lokalny {0}"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Zatrzymaj tutaj Organon, aby usunąć hosta z innego urządzenia."
 
@@ -14255,9 +14248,6 @@ msgstr "Użyj ścieżki względem obszaru roboczego albo folderu bezwzględnego.
 
 msgid "Use accounts"
 msgstr "Używanie kont"
-
-msgid "Use another port"
-msgstr "Użyj innego portu"
 
 msgid "Use as workspace run"
 msgstr "Użyj jako uruchomienia obszaru roboczego"

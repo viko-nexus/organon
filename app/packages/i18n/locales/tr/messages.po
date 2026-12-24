@@ -3707,9 +3707,6 @@ msgstr "Ajan başlatılamadı"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Bulut çalışma alanı sağlama işlemi başlatılamadı"
 
-msgid "Could not stop it"
-msgstr "Durdurulamadı"
-
 msgid "Could not stop watching"
 msgstr "İzleme durdurulamadı"
 
@@ -12533,10 +12530,6 @@ msgstr "{name} öğesini durdur"
 msgid "Stop dictation"
 msgstr "Sesle yazmayı durdur"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Yerel {0} durdur"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Başka bir cihazdan silmek için Organon'i burada durdurun."
 
@@ -14255,9 +14248,6 @@ msgstr "Çalışma alanına göreli bir yol ya da mutlak bir klasör kullanın."
 
 msgid "Use accounts"
 msgstr "Hesap kullanımı"
-
-msgid "Use another port"
-msgstr "Başka bir port kullan"
 
 msgid "Use as workspace run"
 msgstr "Çalışma alanı çalıştırması olarak kullan"

@@ -3707,9 +3707,6 @@ msgstr "Не удалось запустить агента"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Не удалось начать создание облачной рабочей области"
 
-msgid "Could not stop it"
-msgstr "Не удалось остановить"
-
 msgid "Could not stop watching"
 msgstr "Не удалось прекратить отслеживание"
 
@@ -12533,10 +12530,6 @@ msgstr "Остановить {name}"
 msgid "Stop dictation"
 msgstr "Остановить диктовку"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Остановить локальный {0}"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Остановите Organon здесь, чтобы удалить с другого устройства."
 
@@ -14255,9 +14248,6 @@ msgstr "Укажите путь относительно рабочей обла
 
 msgid "Use accounts"
 msgstr "Использование аккаунтов"
-
-msgid "Use another port"
-msgstr "Использовать другой порт"
 
 msgid "Use as workspace run"
 msgstr "Использовать как запуск рабочей области"

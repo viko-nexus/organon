@@ -3707,9 +3707,6 @@ msgstr "Tidak bisa memulai agen"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Tidak bisa memulai provisioning workspace cloud"
 
-msgid "Could not stop it"
-msgstr "Tidak bisa dihentikan"
-
 msgid "Could not stop watching"
 msgstr "Tidak bisa berhenti memantau"
 
@@ -12533,10 +12530,6 @@ msgstr "Hentikan {name}"
 msgid "Stop dictation"
 msgstr "Hentikan dikte"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Hentikan {0} lokal"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Hentikan Organon di sini untuk menghapus dari perangkat lain."
 
@@ -14255,9 +14248,6 @@ msgstr "Pakai path relatif terhadap workspace atau folder absolut."
 
 msgid "Use accounts"
 msgstr "Pemakaian akun"
-
-msgid "Use another port"
-msgstr "Gunakan port lain"
 
 msgid "Use as workspace run"
 msgstr "Pakai sebagai run workspace"

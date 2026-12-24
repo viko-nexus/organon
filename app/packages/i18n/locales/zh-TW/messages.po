@@ -3707,9 +3707,6 @@ msgstr "無法啟動代理程式"
 msgid "Could not start cloud workspace provisioning"
 msgstr "無法開始配置雲端工作區"
 
-msgid "Could not stop it"
-msgstr "無法停止"
-
 msgid "Could not stop watching"
 msgstr "無法停止關注"
 
@@ -12533,10 +12530,6 @@ msgstr "停止 {name}"
 msgid "Stop dictation"
 msgstr "停止語音輸入"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "停止本地 {0}"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "在此停止Organon，然後從其他裝置刪除。"
 
@@ -14255,9 +14248,6 @@ msgstr "使用相對於工作區的路徑或絕對路徑資料夾。"
 
 msgid "Use accounts"
 msgstr "帳號使用方式"
-
-msgid "Use another port"
-msgstr "使用其他埠"
 
 msgid "Use as workspace run"
 msgstr "用作工作區執行指令碼"

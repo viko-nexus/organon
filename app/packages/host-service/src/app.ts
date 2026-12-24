@@ -35,7 +35,6 @@ import {
 import { registerFrontDoorBridge } from "./front-door-bridge";
 import { createMemoryReviewer } from "./memory/runner";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
-import { registerForwardMuxRoute } from "./ports/forward-mux-route";
 import { chatPortTerminalIds, portManager } from "./ports/port-manager";
 import {
 	PROJECT_PURGE_INTERVAL_MS,
@@ -498,19 +497,12 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	app.use("/events", wsAuth);
 	app.use("/chat-v3/*", wsAuth);
 	app.use("/browser/*", wsAuth);
-	app.use("/fwd", wsAuth);
 
 	registerEventBusRoute({ app, eventBus, upgradeWebSocket });
 	registerBrowserCdpRoute({
 		app,
 		upgradeWebSocket,
 		getBridge: () => config.browserBridge,
-	});
-	registerForwardMuxRoute({
-		app,
-		upgradeWebSocket,
-		getPortsByWorkspace: (workspaceId) =>
-			portManager.getPortsByWorkspace(workspaceId),
 	});
 	registerWorkspaceTerminalRoute({
 		app,
