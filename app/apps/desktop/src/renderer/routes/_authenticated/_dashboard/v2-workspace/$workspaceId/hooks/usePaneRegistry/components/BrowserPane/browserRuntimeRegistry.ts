@@ -17,6 +17,15 @@ import {
 
 /** Matches a panel drawn over the page; its browsers sit above it, below dialogs. */
 const RAISED_LAYER_SELECTOR = "[data-browser-layer=raised]";
+
+// A pane under an inert subtree (a workspace covered by the page layer)
+// takes no input: its hoisted webview sits outside that subtree.
+function isInert(entry: { placeholder: Element | null }): boolean {
+	return (
+		entry.placeholder instanceof Element &&
+		entry.placeholder.closest("[inert]") !== null
+	);
+}
 const RAISED_WEBVIEW_Z = "31";
 const RAISED_OVERLAY_Z = "32";
 
@@ -134,7 +143,7 @@ export class BrowserRuntimeRegistryImpl {
 	>();
 	private lastStamp = 0;
 	/** App UI painted over the panes (the page layer); webviews leave its area uncovered. */
-	private occluder: DOMRectReadOnly | null = null;
+	private occluder: Element | null = null;
 	private pendingEviction: ReturnType<typeof setTimeout> | null = null;
 	private sweeping = false;
 	private sweepAgain = false;
@@ -253,16 +262,16 @@ export class BrowserRuntimeRegistryImpl {
 	private applyPointerPassthrough(passthrough: boolean) {
 		for (const entry of this.entries.values()) {
 			if (!this.isShown(entry)) continue;
-			entry.webview.style.pointerEvents = passthrough ? "none" : "auto";
+			entry.webview.style.pointerEvents =
+				passthrough || isInert(entry) ? "none" : "auto";
 		}
 	}
 
 	private applyShownStyle(entry: RegistryEntry): void {
 		entry.webview.style.visibility = "visible";
 		entry.webview.style.opacity = "";
-		entry.webview.style.pointerEvents = pointerPassthrough.active
-			? "none"
-			: "auto";
+		entry.webview.style.pointerEvents =
+			pointerPassthrough.active || isInert(entry) ? "none" : "auto";
 		entry.overlay.style.visibility = "visible";
 	}
 
@@ -289,7 +298,9 @@ export class BrowserRuntimeRegistryImpl {
 				? visibleClipPath(
 						rect,
 						clippingAncestorRects(entry.placeholder),
-						this.occluder ? [this.occluder] : [],
+						this.occluder?.isConnected
+							? [this.occluder.getBoundingClientRect()]
+							: [],
 					)
 				: "";
 		const raised =
@@ -306,9 +317,12 @@ export class BrowserRuntimeRegistryImpl {
 		}
 	}
 
-	/** Sets the area app UI paints over the panes, or null when none does. */
-	setOccluder(rect: DOMRectReadOnly | null): void {
-		this.occluder = rect;
+	/**
+	 * Sets the app UI painted over the panes, or null when none is. Its rect
+	 * is read on each layout, so moves no observer sees still count.
+	 */
+	setOccluder(element: Element | null): void {
+		this.occluder = element;
 		this.relayout();
 	}
 

@@ -119,17 +119,22 @@ export function PageLayerShell({
 
 	// Browser panes are hoisted above the pane tree, so they leave the
 	// layer's area uncovered; the rest of the workspace shows beside it.
+	// The registry reads the layer's rect on each layout; the observers and
+	// the re-run on a move (sidebar resize or collapse, full page) relayout.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-runs when the layer moves, which its observer cannot see
 	useLayoutEffect(() => {
 		const layer = layerRef.current;
-		if (!isOpen || !layer) return;
-		const occlude = () => {
-			browserRuntimeRegistry.setOccluder(layer.getBoundingClientRect());
+		const container = containerRef.current;
+		if (!isOpen || !layer || !container) return;
+		browserRuntimeRegistry.setOccluder(layer);
+		messagesWebviews.relayout();
+		const relayout = () => {
+			browserRuntimeRegistry.relayout();
 			messagesWebviews.relayout();
 		};
-		occlude();
-		const observer = new ResizeObserver(occlude);
+		const observer = new ResizeObserver(relayout);
 		observer.observe(layer);
+		observer.observe(container);
 		return () => {
 			observer.disconnect();
 			browserRuntimeRegistry.setOccluder(null);
@@ -195,11 +200,9 @@ export function PageLayerShell({
 						onWidthChange={(next) => setWidth(page, next)}
 						onDoubleClickHandle={() => resetWidth(page)}
 						handleSide="right"
-						className={cn(
-							"bg-background",
-							anchor && "rounded-[10px] border",
-							!fillsCard && "shadow-lg",
-						)}
+						// The card is drawn by the section, so the whole resize
+						// handle, half of it past the edge, stays grabbable.
+						className="overflow-visible border-r-0"
 					>
 						<section
 							ref={layerRef}
@@ -207,7 +210,11 @@ export function PageLayerShell({
 							aria-label={titles[page]}
 							data-page-layer={page}
 							onKeyDown={onKeyDown}
-							className="flex h-full min-w-0 flex-col outline-none"
+							className={cn(
+								"flex h-full min-w-0 flex-col overflow-hidden bg-background outline-none",
+								anchor && "rounded-[10px] border",
+								!fillsCard && "shadow-lg",
+							)}
 						>
 							<header className="flex h-9 shrink-0 items-center gap-2 border-b border-border pr-1.5 pl-3">
 								<h2 className="min-w-0 flex-1 truncate font-medium text-sm">
@@ -217,10 +224,11 @@ export function PageLayerShell({
 									variant="ghost"
 									size="icon"
 									className="size-7"
+									// Named apart from the chat pane's own "Expand".
 									aria-label={
 										isFullPage
-											? t({ message: "Collapse" })
-											: t({ message: "Expand" })
+											? t({ message: "Layer" })
+											: t({ message: "Full page" })
 									}
 									aria-pressed={isFullPage}
 									onClick={() =>

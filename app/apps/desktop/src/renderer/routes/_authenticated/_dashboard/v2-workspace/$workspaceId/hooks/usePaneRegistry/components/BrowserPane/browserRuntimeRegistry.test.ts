@@ -383,6 +383,86 @@ describe("browserRuntimeRegistry overlay layer", () => {
 		}
 	});
 
+	test("a browser under an inert subtree takes no clicks, even after a gesture", () => {
+		const paneId = "inert-pane";
+		const covered = document.createElement("div");
+		covered.setAttribute("inert", "");
+		const placeholder = covered.appendChild(document.createElement("div"));
+		document.body.appendChild(covered);
+		const entry = { ...makeEntry(), placeholder };
+		registryInternals.entries.set(paneId, entry as never);
+		const root = document.documentElement as unknown as {
+			toggleAttribute?: unknown;
+		};
+		const ownToggleAttribute = Object.getOwnPropertyDescriptor(
+			root,
+			"toggleAttribute",
+		);
+		root.toggleAttribute = () => {};
+		try {
+			browserRuntimeRegistry.relayout();
+			expect(entry.webview.style.pointerEvents).toBe("none");
+			pointerPassthrough.set("inert-gesture", true);
+			pointerPassthrough.set("inert-gesture", false);
+			expect(entry.webview.style.pointerEvents).toBe("none");
+			covered.removeAttribute("inert");
+			browserRuntimeRegistry.relayout();
+			expect(entry.webview.style.pointerEvents).toBe("auto");
+		} finally {
+			pointerPassthrough.set("inert-gesture", false);
+			if (ownToggleAttribute) {
+				Object.defineProperty(root, "toggleAttribute", ownToggleAttribute);
+			} else {
+				delete root.toggleAttribute;
+			}
+			registryInternals.entries.delete(paneId);
+			covered.remove();
+		}
+	});
+
+	test("reads the occluder's rect on each layout, so a moved layer stays cut out", () => {
+		const placeholder = document.createElement("div");
+		document.body.appendChild(placeholder);
+		placeholder.getBoundingClientRect = () =>
+			({
+				top: 0,
+				left: 0,
+				right: 1000,
+				bottom: 600,
+				width: 1000,
+				height: 600,
+			}) as DOMRect;
+		// The layer's width changes without the layer resizing the panes.
+		let layerWidth = 400;
+		const layer = document.createElement("section");
+		document.body.appendChild(layer);
+		layer.getBoundingClientRect = () =>
+			({
+				top: 0,
+				left: 0,
+				right: layerWidth,
+				bottom: 600,
+				width: layerWidth,
+				height: 600,
+			}) as DOMRect;
+		const entry = { ...makeEntry(), placeholder };
+		try {
+			browserRuntimeRegistry.setOccluder(layer);
+			registryInternals.updateLayout(entry as never);
+			expect(entry.webview.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+			layerWidth = 600;
+			registryInternals.updateLayout(entry as never);
+			expect(entry.webview.style.clipPath).toBe("inset(0px 0px 0px 600px)");
+			layer.remove();
+			registryInternals.updateLayout(entry as never);
+			expect(entry.webview.style.clipPath).toBe("");
+		} finally {
+			browserRuntimeRegistry.setOccluder(null);
+			placeholder.remove();
+			layer.remove();
+		}
+	});
+
 	test("reports no overlay for an unknown pane", () => {
 		expect(browserRuntimeRegistry.getOverlayContainer("nope")).toBeNull();
 	});

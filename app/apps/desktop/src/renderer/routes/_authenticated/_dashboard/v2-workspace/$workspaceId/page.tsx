@@ -14,6 +14,7 @@ import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
+import { useClosePageLayer } from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell/hooks/usePageLayerNavigation";
 import {
 	usePageLayerAnchor,
 	usePageLayerCovered,
@@ -202,6 +203,7 @@ function V2WorkspaceContent() {
 	const setPageLayerAnchor = usePageLayerAnchor();
 	// Under a layer the title bar shows nothing of this workspace (phase 22).
 	const isCoveredByLayer = usePageLayerCovered();
+	const closePageLayer = useClosePageLayer();
 	useBareContentCard();
 	const isWorkspaceSidebarCollapsed = useWorkspaceSidebarStore((s) =>
 		s.isCollapsed(),
@@ -630,7 +632,16 @@ function V2WorkspaceContent() {
 			onInteractionStateChange={onWorkspaceInteractionStateChange}
 			toolbar={renderWorkspaceToolbar(true)}
 			isFullScreen={rightPaneMode === "expanded"}
-			onToggleFullScreen={toggleRightPaneAreaFullScreen}
+			onToggleFullScreen={
+				// Expanding the chat pane would hide it under the layer: close
+				// the layer first.
+				isCoveredByLayer
+					? () => {
+							closePageLayer();
+							toggleRightPaneAreaFullScreen();
+						}
+					: toggleRightPaneAreaFullScreen
+			}
 			isFocused={isRightAreaFocused}
 			edge={sideEdge}
 			squareLeft={
@@ -710,6 +721,9 @@ function V2WorkspaceContent() {
 							data-workspace-id={workspaceId}
 							data-pane-area="center"
 							ref={setPageLayerAnchor}
+							// Under a layer the strip beside it shows the workspace
+							// live but takes no input (phase 22).
+							inert={isCoveredByLayer}
 						>
 							<RoundedClip
 								squareLeft={isCenterSquareLeft}

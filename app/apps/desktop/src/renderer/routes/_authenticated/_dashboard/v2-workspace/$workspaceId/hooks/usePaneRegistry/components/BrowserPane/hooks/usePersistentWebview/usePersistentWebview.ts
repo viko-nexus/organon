@@ -2,6 +2,7 @@ import type { RendererContext } from "@organon/panes";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { replayForwardedKey } from "renderer/hotkeys";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
+import { usePageLayerCovered } from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell/PageLayerAnchorContext";
 import type {
 	BrowserPaneData,
 	PaneViewerData,
@@ -28,6 +29,8 @@ export function usePersistentWebview({
 	);
 	const ctxRef = useRef(ctx);
 	ctxRef.current = ctx;
+	const coveredRef = useRef(false);
+	coveredRef.current = usePageLayerCovered();
 	// Workspace scoping for the browser bridge (CLI/agent control). Read from
 	// the provider, not the route: the page layer keeps panes mounted while
 	// another route shows (phase 22).
@@ -123,6 +126,9 @@ export function usePersistentWebview({
 			{ paneId },
 			{
 				onData: () => {
+					// A ⌘W from a guest focused before a layer opened over it
+					// must not close a pane the user cannot see (phase 22).
+					if (coveredRef.current) return;
 					void ctxRef.current.actions.close();
 				},
 			},
