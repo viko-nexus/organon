@@ -3837,6 +3837,12 @@ Notes, none blocking: with Node paused the Claude page's quota card waits on Nod
 mixed batch took about 2 seconds. A second front-door kill inside the stability window left
 host-service alone for that session, by design (`frontDoorFailed`).
 
+Installed 2026-12-24 09:17 (PR 474 build, merge `11522c8e`) and verified by the installer:
+signature, bundle hashes, local API, chat sessions, profile migration, and `ORGANON_NEXT_USAGE=1`
+on host-service beside the earlier next flags. macOS showed a Keychain prompt at 09:14, right after
+the start. Not exercised in the installed app: the Usage page with the owner's real accounts.
+Rollback: the PR 466 bundle is kept in `install-474`.
+
 ### 6-3d-1 results
 
 The Claude and Codex half of the original's `collectUsageEntries` in Rust, 2026-12-23, not
