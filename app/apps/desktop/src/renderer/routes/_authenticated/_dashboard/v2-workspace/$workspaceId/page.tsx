@@ -17,6 +17,7 @@ import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/co
 import { useClosePageLayer } from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell/hooks/usePageLayerNavigation";
 import {
 	usePageLayerAnchor,
+	usePageLayerCover,
 	usePageLayerCovered,
 } from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell/PageLayerAnchorContext";
 import { RightSidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/RightSidebarToggle";
@@ -204,6 +205,7 @@ function V2WorkspaceContent() {
 	const setPageLayerAnchor = usePageLayerAnchor();
 	// Under a layer the title bar shows nothing of this workspace (phase 22).
 	const isCoveredByLayer = usePageLayerCovered();
+	const layerCover = usePageLayerCover();
 	const closePageLayer = useClosePageLayer();
 	useBareContentCard();
 	const isWorkspaceSidebarCollapsed = useWorkspaceSidebarStore((s) =>
@@ -532,17 +534,18 @@ function V2WorkspaceContent() {
 		isRightPaneAreaEnabled && sidebarOpen && focusedArea === "right";
 	const getCloseTarget = useCallback(() => {
 		const area = closeTargetArea({
-			coveredByLayer: isCoveredByLayer,
+			cover: layerCover,
 			sideEdge,
 			rightOpen: isRightPaneAreaEnabled && sidebarOpen,
 			activeArea: activeAreaRef.current,
+			focused: document.activeElement,
 		});
 		if (area === null) return null;
 		return area === "right"
 			? { store: rightStore, onBeforeCloseTab: onBeforeCloseRightTab }
 			: { store, onBeforeCloseTab };
 	}, [
-		isCoveredByLayer,
+		layerCover,
 		sideEdge,
 		isRightPaneAreaEnabled,
 		sidebarOpen,
@@ -573,7 +576,7 @@ function V2WorkspaceContent() {
 		launcher,
 		getCloseTarget,
 		chatPaneVisible:
-			isCoveredByLayer &&
+			layerCover === "partial" &&
 			sideEdge === "right" &&
 			isRightPaneAreaEnabled &&
 			sidebarOpen,
@@ -703,10 +706,14 @@ function V2WorkspaceContent() {
 									: "border-l-0 pl-1.5"
 						}
 						side={
-							// Left of the center, the panel is under the layer too.
+							// Left of the center, or in full page, the panel is under the
+							// layer too.
 							<div
 								className="contents"
-								inert={isCoveredByLayer && sideEdge === "left"}
+								inert={
+									layerCover === "full" ||
+									(layerCover === "partial" && sideEdge === "left")
+								}
 							>
 								{isRightPaneAreaEnabled ? (
 									<>

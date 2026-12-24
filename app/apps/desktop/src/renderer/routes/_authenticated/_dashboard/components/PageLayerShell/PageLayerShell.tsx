@@ -220,7 +220,9 @@ export function PageLayerShell({
 			<PageLayerAnchorContext.Provider value={setAnchor}>
 				{workspaceId !== null && (
 					<ContentBoundary>
-						<PageLayerCoveredContext.Provider value={covered}>
+						<PageLayerCoveredContext.Provider
+							value={!covered ? "none" : fillsCard ? "full" : "partial"}
+						>
 							<HotkeysSuspendedContext.Provider value={covered}>
 								<V2WorkspaceScope key={workspaceId} workspaceId={workspaceId}>
 									<Suspense fallback={null}>
