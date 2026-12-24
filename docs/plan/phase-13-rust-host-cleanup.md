@@ -479,8 +479,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([git_status.rs L763-L773](https://github.com/viko-nexus/organon/blob/04f035c370/app-rs/crates/host/src/procedures/git_status.rs#L763-L773)),
           and `listMcpServers` waits on the login shell instead of giving up after 2 s
           ([mcp_servers.rs L364-L368](https://github.com/viko-nexus/organon/blob/04f035c370/app-rs/crates/host/src/procedures/mcp_servers.rs#L364-L368)).
-        - [ ] 6-5c: `sessions.installedAgents` in Rust
-          ([installedChatAgents.ts L11-L35](https://github.com/viko-nexus/organon/blob/04f035c370/app/packages/host-service/src/chat-v3/installedChatAgents.ts#L11-L35)).
+        - [x] 6-5c: `sessions.installedAgents` in Rust
+          ([installedChatAgents.ts L11-L35](https://github.com/viko-nexus/organon/blob/04f035c370/app/packages/host-service/src/chat-v3/installedChatAgents.ts#L11-L35)),
+          2026-12-25 ([#508](https://github.com/viko-nexus/organon/pull/508)); recorded and replayed
+          against Node on a scratch home, 1/1 on both hosts.
         - [ ] 6-5d: `host.info`, `system.updateStatus` (a desktop-started host is never
           updatable), `system.update` refused, and `host.apiToken` in Rust. `host.info` reads the
           organization from the desktop's own local API, as Node does.

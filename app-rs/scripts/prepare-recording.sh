@@ -682,6 +682,18 @@ GH
 chmod +x "$S/bin/gh"
 printf 'export PATH="%s:$PATH"\n' "$S/bin" > "$S/home/.zshrc"
 printf 'export PATH="%s:$PATH"\n' "$S/bin" >> "$S/home/.bash_profile"
+# Wave 6-5c: agent CLIs for `sessions.installedAgents`, after the system folders. Stand-ins
+# for claude and opencode, a codex that is not executable, and Organon's own wrapper folders
+# (the original provisions <home>/.organon/bin; .organon-dev/bin holds an agy), which do not
+# count as installed.
+mkdir -p "$S/agents-bin" "$S/home/.organon-dev/bin"
+for b in "$S/agents-bin/claude" "$S/agents-bin/opencode" "$S/home/.organon-dev/bin/agy"; do
+  printf '#!/bin/sh\nexit 1\n' > "$b"; chmod 755 "$b"
+done
+printf '#!/bin/sh\nexit 1\n' > "$S/agents-bin/codex"
+AGENT_PATH="$S/home/.organon/bin:$S/home/.organon-dev/bin/:$S/agents-bin"
+printf 'export PATH="$PATH:%s"\n' "$AGENT_PATH" >> "$S/home/.zshrc"
+printf 'export PATH="$PATH:%s"\n' "$AGENT_PATH" >> "$S/home/.bash_profile"
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"

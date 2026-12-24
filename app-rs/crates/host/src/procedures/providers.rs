@@ -87,7 +87,7 @@ pub(crate) async fn resolve_agent_cli(
 /// `findOnPath`: the first executable file named `binary` on `PATH`.
 /// Chat runs Organon's wrapper first when it exists; the wrapper hands off to this same first
 /// binary on `PATH`, so the version matches and only the path shown can differ.
-fn find_on_path(binary: &str, path: &str) -> Option<PathBuf> {
+pub(super) fn find_on_path(binary: &str, path: &str) -> Option<PathBuf> {
     std::env::split_paths(path)
         .filter(|dir| !dir.as_os_str().is_empty())
         .map(|dir| dir.join(binary))

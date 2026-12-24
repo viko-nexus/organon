@@ -1560,7 +1560,9 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
 
     let reads_chats = calls.iter().zip(&answered_here).any(|(call, here)| {
         let chats = ["sessions.", "skillLearning.", "accountPools."];
-        here.is_some() && chats.iter().any(|router| call.path.starts_with(router))
+        here.is_some()
+            && call.path != "sessions.installedAgents"
+            && chats.iter().any(|router| call.path.starts_with(router))
     });
     if reads_chats {
         caller.chats = door.chat_live().await;

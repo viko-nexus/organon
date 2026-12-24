@@ -24,6 +24,7 @@ pub(crate) mod git_write;
 mod github;
 mod github_repositories;
 mod input;
+mod installed_agents;
 mod issue_search;
 mod issues;
 mod link_preview;
@@ -126,8 +127,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_USAGE=1`: this host answers `usage.logins` and `usage.sessionAccount` (6-3a),
     /// and `usage.history` and `usage.leaderboardPayload` (6-3d).
     pub next_usage: bool,
-    /// `ORGANON_NEXT_HOST_REST=1`: this host answers the calls it gave back to the original for
-    /// certain inputs: `git.getStatus`'s refusals and `listMcpServers` on a slow login shell (6-5b).
+    /// `ORGANON_NEXT_HOST_REST=1`: this host answers the last calls that reached the original
+    /// (6-5): `git.getStatus`'s refusals and `listMcpServers` on a slow login shell (6-5b), and
+    /// `sessions.installedAgents` (6-5c).
     pub next_host_rest: bool,
     /// What the `usage` reads take from the environment.
     pub(crate) usage: usage::Env,
@@ -830,6 +832,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(sessions::answer(ctx, call, caller)),
+        }),
+        "sessions.installedAgents" if ctx.next_host_rest => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(installed_agents::answer(ctx)),
         }),
         "sessions.resume" if with_db => Some(Procedure {
             protected: true,
@@ -1537,6 +1544,14 @@ mod tests {
         let ctx = ctx(&[("RELAY_URL", "https://relay")]);
         ctx.set_original_version("2.0.9".into());
         assert!(lookup("health.check", &ctx).is_none());
+    }
+
+    #[test]
+    fn the_host_rest_calls_stay_with_the_original_until_their_flag_is_on() {
+        let off = ctx(&[("HOME", "/h")]);
+        assert!(lookup("sessions.installedAgents", &off).is_none());
+        let on = ctx(&[("HOME", "/h"), ("ORGANON_NEXT_HOST_REST", "1")]);
+        assert!(lookup("sessions.installedAgents", &on).is_some_and(|p| p.protected));
     }
 
     #[test]
