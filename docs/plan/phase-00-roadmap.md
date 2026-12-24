@@ -122,7 +122,7 @@ None.
       the six sidebar pages open as a layer by default, or full page per page; new projects go to
       the selected sidebar folder; Settings → Projects follows the sidebar.
       Owner fixes in #498/#499 (drawer layout, Messages, re-opened projects); installed and verified 2026-12-24 as install-499.
-      Step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)): chat pane keys under the drawer, sidebar toggle in the drawer; installed 2026-12-25 as install-503.
+      Step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)): chat pane keys under the drawer, sidebar toggle in the drawer; installed 2026-12-25 as install-503; the owner accepted phase 22 in the installed app that day.
 
 ## Phase 0 · Repository (done 2026-11-17)
 
