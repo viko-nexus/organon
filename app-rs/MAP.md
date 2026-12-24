@@ -11,7 +11,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | Wave | Router | Rust | State |
 |---|---|---|---|
 | 0 | `health` | `check` | done 2026-11-22, replay 2/2 |
-| 6-5d | `system.updateStatus`, `system.update`, `host.info`, `host.apiToken` | `host_info::update_status`, `update`, `info`, `api_token` | done 2026-12-25 ([#510](https://github.com/viko-nexus/organon/pull/510)), replay 8/8, with `ORGANON_NEXT_HOST_REST=1`, on since 6-5f; a desktop-started host is never updatable, and the calls that need a JWT go to the original while the desktop sets `ORGANON_AUTH_CONFIG_PATH` |
+| 6-5d | `system.updateStatus`, `system.update`, `host.info`, `host.apiToken` | `host_info::update_status`, `update`, `info`, `api_token` | done 2026-12-25 ([#510](https://github.com/viko-nexus/organon/pull/510)), replay 8/8, with `ORGANON_NEXT_HOST_REST=1`, on since 6-5f; a desktop-started host is never updatable; since 6-5g ([#513](https://github.com/viko-nexus/organon/pull/513)) the desktop host's JWT is minted from its `auth-token.enc`, read here |
 | 6-5c | `sessions.installedAgents` | `installed_agents::answer` | done 2026-12-25 ([#508](https://github.com/viko-nexus/organon/pull/508)), replay 1/1, with `ORGANON_NEXT_HOST_REST=1`, on since 6-5f |
 | 1d | `config` (reads) | `getConfigContent`, `getConfigFiles` | done 2026-11-23, replay 12/12 |
 | 2b | `config.shouldShowSetupCard`, `config.getWorkspaceRunDefinition` | `shouldShowSetupCard`, `getWorkspaceRunDefinition` | done 2026-11-23, replay 56/56 (with the writes below) |

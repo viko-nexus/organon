@@ -3812,13 +3812,11 @@ The last host reads switched on with the other next flags, 2026-12-25: the deskt
 so `next-terminals-off` turns it off with the rest. Node reads no such flag; only the Rust host
 does.
 
-What the desktop's own environment leaves with Node, by design: the desktop always sets
-`ORGANON_AUTH_CONFIG_PATH`, and its host-service entry reads the session token fresh from
-`auth-token.enc` on every mint, so a re-login needs no restart. The Rust host has only the
-boot-time `AUTH_TOKEN`, so it hands every call that needs a JWT to Node in the desktop's host:
-`host.info`, `host.apiToken` and the owner check of `system.update`. `system.updateStatus`,
-`sessions.installedAgents`, the `git.getStatus` refusals, `listMcpServers` and
-`promptSuggestions.next` are answered here.
+The desktop always sets `ORGANON_AUTH_CONFIG_PATH`, but its host-service entry mints from
+`auth-token.enc`, read fresh on every mint, so a re-login needs no restart. 6-5g
+([#513](https://github.com/viko-nexus/organon/pull/513)) reads that file in Rust as well, so
+`host.info`, `host.apiToken` and the owner check of `system.update` are answered here too; a token
+file the original would move aside is still its to answer.
 
 Dev-app E2E: open.
 
