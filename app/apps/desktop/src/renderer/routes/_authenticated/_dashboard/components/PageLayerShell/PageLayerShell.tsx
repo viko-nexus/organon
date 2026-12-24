@@ -149,6 +149,20 @@ export function PageLayerShell({
 		if (isOpen) layerRef.current?.focus({ preventScroll: true });
 	}, [isOpen]);
 
+	// A click on the inert workspace beside the layer leaves focus on the
+	// body; Escape still closes the layer from there.
+	useEffect(() => {
+		if (!isOpen) return;
+		const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
+			if (event.key !== "Escape" || event.defaultPrevented) return;
+			if (document.activeElement !== document.body) return;
+			event.preventDefault();
+			closeLayer();
+		};
+		window.addEventListener("keydown", onWindowKeyDown);
+		return () => window.removeEventListener("keydown", onWindowKeyDown);
+	}, [isOpen, closeLayer]);
+
 	const onKeyDown = (event: KeyboardEvent) => {
 		if (event.key !== "Escape" || event.defaultPrevented) return;
 		// Portalled menus and dialogs bubble here through React but are not
