@@ -2256,3 +2256,12 @@ The owner decided three open points of phase 13:
   loss or an account switch is unchanged.
 
 Evidence: owner decision in chat on 2026-12-24.
+
+## D-115 · 2026-12-24 · Sidebar pages open as a layer by default
+
+Pull requests, Messages, Workspaces, Mail, Servers and Usage open as a resizable layer over the
+workspace, between the sidebar and the chat pane, which stays visible. A ⤢ button switches a page
+to full page, which covers the chat pane too. Settings has one "Layer / Full page" choice per page;
+Layer is the default for all six. Plan: [phase 22](../plan/phase-22-overlay-pages-layout.md).
+
+Evidence: owner request with a screenshot and answers in chat on 2026-12-24.

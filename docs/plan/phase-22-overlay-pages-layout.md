@@ -1,6 +1,6 @@
 # Phase 22 · Sidebar pages open as a resizable layer over the workspace
 
-**Status: proposed 2026-12-24 by the owner. Not started.**
+**Status: approved 2026-12-24 by the owner (answers below). Not started.**
 
 ## Request
 
@@ -41,14 +41,15 @@ The owner asked:
   layer header: [title] ……………… [⤢ full page] [✕ close]
 ```
 
-- **Layer mode (default proposal):** the page opens over the workspace area, from the sidebar's
+- **Layer mode (the default):** the page opens over the workspace area, from the sidebar's
   edge up to the chat pane. The workspace stays mounted under it, so terminals and the browser keep
   running. Esc, ✕ or clicking the same sidebar item again closes the layer.
 - **Resize:** the right edge drags. The width is remembered per page, with a minimum width and a
   maximum that stops at the chat pane.
-- **Full page:** the ⤢ button turns the layer into today's full page, and back again.
-- **Setting:** Settings → Appearance (or Layout) gets "Open sidebar pages as: Layer / Full page".
-  It applies to all six pages. A per-page choice is only added if the owner asks for it.
+- **Full page:** the ⤢ button turns the layer into a full page that also covers the chat pane,
+  and back again.
+- **Setting:** Settings → Appearance (or Layout) gets "Open as: Layer / Full page" for each of the
+  six pages, each one defaulting to Layer.
 
 ## Steps (one PR each, in order)
 
@@ -58,8 +59,8 @@ The owner asked:
 2. [ ] **Resize and memory:** a drag handle, minimum and maximum width, and the width saved per
    page in the local preferences.
 3. [ ] **Full page toggle:** the ⤢ button in the layer header, plus Esc and close behaviour.
-4. [ ] **Setting:** "Open sidebar pages as: Layer / Full page" in Settings, plus a settings-search
-   entry. Turn the layer on as the default if the owner agrees.
+4. [ ] **Setting:** "Open as: Layer / Full page" per page in Settings, plus settings-search
+   entries; Layer becomes the default for all six.
 5. [ ] **E2E in the dev app** for each of the six pages:
    - opens as a layer;
    - resizes and keeps its width;
@@ -70,12 +71,13 @@ The owner asked:
 
    Then build and install.
 
-## Questions for the owner
+## Owner answers (2026-12-24)
 
-1. Should the layer be the default, or should full page stay the default until the setting is
-   changed?
-2. Should the chat pane stay visible in full page mode as well, or does full page cover it too?
-3. One setting for all six pages, or one per page?
+1. The layer is the default.
+2. Full page covers the chat pane too.
+3. One setting per page.
+
+Recorded as [D-115](../product/decisions.md#d-115--2026-12-24--sidebar-pages-open-as-a-layer-by-default).
 
 ## Not planned
 
