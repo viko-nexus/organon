@@ -3805,6 +3805,21 @@ error shape. Open: boot provisioning may now overlap Node's `shareClaudeContextF
 host start; that writes worktree context while provisioning writes profile links, believed to be
 separate paths (unverified).
 
+### 6-5f results
+
+The last host reads switched on with the other next flags, 2026-12-25: the desktop's
+`nextTerminalsEnv` adds `ORGANON_NEXT_HOST_REST=1`, and the coordinator deletes an inherited value,
+so `next-terminals-off` turns it off with the rest. Node reads no such flag; only the Rust host
+does.
+
+The desktop always sets `ORGANON_AUTH_CONFIG_PATH`, but its host-service entry mints from
+`auth-token.enc`, read fresh on every mint, so a re-login needs no restart. 6-5g
+([#513](https://github.com/viko-nexus/organon/pull/513)) reads that file in Rust as well, so
+`host.info`, `host.apiToken` and the owner check of `system.update` are answered here too; a token
+file the original would move aside is still its to answer.
+
+Dev-app E2E: open.
+
 ### 6-3e-c results
 
 Usage switched on with the other next flags, 2026-12-24: the desktop's `nextTerminalsEnv` adds

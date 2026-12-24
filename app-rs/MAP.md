@@ -11,8 +11,8 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | Wave | Router | Rust | State |
 |---|---|---|---|
 | 0 | `health` | `check` | done 2026-11-22, replay 2/2 |
-| 4 | `system.updateStatus` | | moves with the self-updater: its state lives in the original |
-| retire | `host.info` | | only the tray calls it, by a plain GET the front door hands to the original; ported when host-service retires |
+| 6-5d | `system.updateStatus`, `system.update`, `host.info`, `host.apiToken` | `host_info::update_status`, `update`, `info`, `api_token` | done 2026-12-25 ([#510](https://github.com/viko-nexus/organon/pull/510)), replay 8/8, with `ORGANON_NEXT_HOST_REST=1`, on since 6-5f; a desktop-started host is never updatable; since 6-5g ([#513](https://github.com/viko-nexus/organon/pull/513)) the desktop host's JWT is minted from its `auth-token.enc`, read here |
+| 6-5c | `sessions.installedAgents` | `installed_agents::answer` | done 2026-12-25 ([#508](https://github.com/viko-nexus/organon/pull/508)), replay 1/1, with `ORGANON_NEXT_HOST_REST=1`, on since 6-5f |
 | 1d | `config` (reads) | `getConfigContent`, `getConfigFiles` | done 2026-11-23, replay 12/12 |
 | 2b | `config.shouldShowSetupCard`, `config.getWorkspaceRunDefinition` | `shouldShowSetupCard`, `getWorkspaceRunDefinition` | done 2026-11-23, replay 56/56 (with the writes below) |
 | 1a | `workspace` (reads) | `get`, `repositories`, `list` | done 2026-11-22, replay 15/15 |
@@ -62,7 +62,8 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 6-1 | `git.getPullRequest`, `git.getCheckJobLogs`, `agentTooling.listMcpServers`, `project.listGitHubRepositories` | `pull_requests::get_pull_request`, `get_check_job_logs`, `mcp_servers::list`, `github_repositories::list` | done 2026-12-18 ([#385](https://github.com/viko-nexus/organon/pull/385)), replay 34/34 |
 | 6-2 | `linkPreview.get` | `link_preview::get` | done 2026-12-18 ([#386](https://github.com/viko-nexus/organon/pull/386)), replay 14/14, and 32/32 once on live links |
 | 6-4a | `git.getStatus`, `git.getDiffStatsByWorkspaces` | `git_status::get_status`, `get_diff_stats_by_workspaces` | done 2026-12-18 ([#387](https://github.com/viko-nexus/organon/pull/387)), replay 26/26; since 6-4b the last answer is kept and patched from the git watcher here, and `/events` gives its `git:watch` to it; with `ORGANON_NEXT_HOST_REST=1` (6-5b) `getStatus` answers its refusals here as the original words them, and `listMcpServers` waits for the login shell |
-| 6 | `agents`, `terminalAgents`, `usage`, `promptSuggestions` | | open |
+| 6 | `agents`, `terminalAgents`, `usage` | | open |
+| 6-5e | `promptSuggestions.next` | `prompt_suggestions::next` | done 2026-12-25 ([#511](https://github.com/viko-nexus/organon/pull/511)), replay 4/4, with `ORGANON_NEXT_HOST_REST=1`, on since 6-5f |
 | — | `agentJobs` (9), `agentTooling.listSlashCommands`, `workspaces.aiRename` and `generateBranchName`: no caller in the desktop, the CLI or the shared packages (searched 2026-12-18) | | not ported, as [D-82](../docs/product/decisions.md) |
 | — | `project.setTagSetting`, `deleteTagSetting`: the desktop's fallback for a host without `tagFolders`, which Rust answers since 4-1 | | not ported |
 | ? | `sandbox`, `teleport`, `mobile` | | check reachability first |

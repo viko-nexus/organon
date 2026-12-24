@@ -7,7 +7,7 @@ import { isProcessAlive, readManifest } from "./host/manifest";
 const HOST_API_TOKEN_TIMEOUT_MS = 5_000;
 
 /**
- * In a Superset terminal, the API token of the account that runs the
+ * In an Organon terminal, the API token of the account that runs the
  * workspace's host, so the CLI acts as that account and not its own login.
  * Null outside one, or when the host is down or too old to give one.
  */
