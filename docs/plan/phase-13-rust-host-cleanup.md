@@ -96,7 +96,11 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
    `/fwd` ([#476](https://github.com/viko-nexus/organon/pull/476)), `pageWatch`
    ([#477](https://github.com/viko-nexus/organon/pull/477)) and the rest of Pages
    ([#479](https://github.com/viko-nexus/organon/pull/479)). Step 5 is done. The same day an agent whose shell exits by itself is no
-   longer resumed ([#478](https://github.com/viko-nexus/organon/pull/478)).
+   longer resumed ([#478](https://github.com/viko-nexus/organon/pull/478)). Installed 2026-12-24 13:12
+   (install-483, merge `ef414f2f`, which also carries the signing fixes
+   [#481](https://github.com/viko-nexus/organon/pull/481) and [#483](https://github.com/viko-nexus/organon/pull/483)).
+   After the install, `~/.claude/settings.json` no longer has Organon's `artifact-guard` entry,
+   the official app's entry is still there, and `~/.organon/hooks` has no guard script.
 6. **Milestone B: a second trial.** Start after the Rust agent runtime no longer needs the
    TypeScript chat runtime ([what still needs it](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)). Three working days, with Milestone A's criteria:
    - no 5xx or panic;
