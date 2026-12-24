@@ -8,7 +8,7 @@ interface PageLayerState {
 	openModes: Partial<Record<LayerPage, LayerMode>>;
 	/** The width each page's layer was last dragged to; unset is the default. */
 	widths: Partial<Record<LayerPage, number>>;
-	/** The workspace kept mounted under a layer; in memory only. */
+	/** The workspace kept mounted under a layer; saved, so a layer open at restart reopens over it. */
 	backgroundWorkspaceId: string | null;
 	setOpenMode: (page: LayerPage, mode: LayerMode) => void;
 	setWidth: (page: LayerPage, width: number) => void;
@@ -42,6 +42,7 @@ export const usePageLayerStore = create<PageLayerState>()(
 				partialize: (state) => ({
 					openModes: state.openModes,
 					widths: state.widths,
+					backgroundWorkspaceId: state.backgroundWorkspaceId,
 				}),
 			},
 		),

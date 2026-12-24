@@ -16,12 +16,12 @@ describe("usePageLayerStore widths", () => {
 		expect(usePageLayerStore.getState().widths.servers).toBe(500);
 	});
 
-	it("saves the widths but not the workspace kept under the layer", () => {
+	it("saves the widths and the workspace kept under the layer", () => {
 		usePageLayerStore.getState().setBackgroundWorkspaceId("w1");
 		usePageLayerStore.getState().setWidth("usage", 700);
 		const saved = JSON.parse(localStorage.getItem("page-layer") ?? "{}");
 		expect(saved.state.widths.usage).toBe(700);
-		expect(saved.state.backgroundWorkspaceId).toBeUndefined();
+		expect(saved.state.backgroundWorkspaceId).toBe("w1");
 	});
 
 	it("opens every page as a layer until set otherwise", () => {
