@@ -1393,6 +1393,12 @@ msgstr "Không tới được địa chỉ"
 msgid "Adds skills to your agents"
 msgstr "Thêm skill cho các agent của bạn"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Thêm vào {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Thêm vào cấp cao nhất"
+
 msgid "Admin"
 msgstr "Admin"
 

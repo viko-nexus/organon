@@ -1393,6 +1393,12 @@ msgstr "Indirizzo irraggiungibile"
 msgid "Adds skills to your agents"
 msgstr "Aggiunge skill ai tuoi agenti"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Aggiunge a {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Aggiunge al livello principale"
+
 msgid "Admin"
 msgstr "Amministratore"
 

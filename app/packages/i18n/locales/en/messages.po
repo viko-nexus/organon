@@ -1393,6 +1393,12 @@ msgstr "Address Unreachable"
 msgid "Adds skills to your agents"
 msgstr "Adds skills to your agents"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Adds to {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Adds to the top level"
+
 msgid "Admin"
 msgstr "Admin"
 

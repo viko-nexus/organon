@@ -9,7 +9,16 @@ import { OverflowFadeContainer } from "@organon/ui/overflow-fade-container";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	memo,
+	type KeyboardEvent as ReactKeyboardEvent,
+	type MouseEvent as ReactMouseEvent,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { HiOutlineCog6Tooth } from "react-icons/hi2";
 import {
 	SidebarCardSlot,
@@ -28,6 +37,7 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
 import { useSidebarProjectHighlightStore } from "renderer/stores/sidebar-project-highlight";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
+import { useSidebarSelectedFolderStore } from "renderer/stores/sidebar-selected-folder";
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
 import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
 import { DashboardSidebarCollapsedFolder } from "./components/DashboardSidebarCollapsedFolder";
@@ -310,6 +320,42 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		(node: HTMLDivElement | null) => node?.scrollIntoView({ block: "nearest" }),
 		[],
 	);
+	// The folder picked as the target for new projects (open, clone, create,
+	// template); none puts them at the top level.
+	const selectedFolderKey = useSidebarSelectedFolderStore((s) => s.folderKey);
+	const toggleSelectedFolder = useSidebarSelectedFolderStore((s) => s.toggle);
+	const clearSelectedFolder = useSidebarSelectedFolderStore((s) => s.clear);
+	const selectedFolderLabel = useMemo(
+		() =>
+			selectedFolderKey
+				? (flattenProjectFolders(folderGrouping.folders)
+						.find(({ folder }) => folder.key === selectedFolderKey)
+						?.path.join(" / ") ?? null)
+				: null,
+		[folderGrouping, selectedFolderKey],
+	);
+	// A folder that went away (deleted, renamed on disk) is no target.
+	useEffect(() => {
+		if (selectedFolderKey && selectedFolderLabel === null)
+			clearSelectedFolder();
+	}, [selectedFolderKey, selectedFolderLabel, clearSelectedFolder]);
+	// A click on the list's empty space or Esc clears the target folder.
+	const folderSelectionHandlers = {
+		onClick: (event: ReactMouseEvent<HTMLDivElement>) => {
+			if (event.target === event.currentTarget) clearSelectedFolder();
+		},
+		onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => {
+			const target = event.target as HTMLElement;
+			// Menus portal out of the list; their Esc only closes the menu.
+			if (
+				event.key === "Escape" &&
+				event.currentTarget.contains(target) &&
+				!target.closest("input, textarea, [contenteditable='true']")
+			) {
+				clearSelectedFolder();
+			}
+		},
+	};
 	// "New folder" makes its folders where the top folders sit (D-67).
 	const projectsRoot = useMemo(
 		() => projectsRootFolder(orderedGroups),
@@ -796,6 +842,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							onSortModeChange={setSidebarProjectSortMode}
 							filterQuery={projectFilterQuery}
 							onFilterQueryChange={setProjectFilterQuery}
+							targetFolderLabel={selectedFolderLabel}
 							onNewFolder={
 								projectsRoot
 									? () => setNewFolderParent(projectsRoot)
@@ -820,6 +867,8 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 									<DashboardSidebarProjectFolderHeader
 										folderKey={row.folder.key}
 										label={row.folder.label}
+										isSelected={row.folder.key === selectedFolderKey}
+										onSelect={toggleSelectedFolder}
 										isCollapsed={
 											row.folder.isCollapsed &&
 											!isFilterActive &&
@@ -990,6 +1039,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											<OverflowFadeContainer
 												fadeEdges={["top", "bottom"]}
 												className="flex-1 overflow-y-auto hide-scrollbar"
+												{...folderSelectionHandlers}
 											>
 												<DashboardSidebarGithubNotice
 													status={githubStatus}
@@ -1007,6 +1057,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 										<OverflowFadeContainer
 											fadeEdges={["top", "bottom"]}
 											className="min-h-0 flex-1 overflow-y-auto hide-scrollbar"
+											{...folderSelectionHandlers}
 										>
 											<DashboardSidebarGithubNotice
 												status={githubStatus}

@@ -45,7 +45,9 @@ export function TemplateGalleryModal({
 }: TemplateGalleryModalProps) {
 	const { _: translate } = useLingui();
 	const hostService = useLocalHostService();
-	const finalizeSetup = useFinalizeProjectSetup();
+	const finalizeSetup = useFinalizeProjectSetup({
+		placeInSelectedFolder: true,
+	});
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
 	const parentDir = homeDir ? `${homeDir}/.organon/projects` : null;
 	const [cloningId, setCloningId] = useState<string | null>(null);

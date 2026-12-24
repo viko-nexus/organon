@@ -1393,6 +1393,12 @@ msgstr "Alamat Tak Terjangkau"
 msgid "Adds skills to your agents"
 msgstr "Menambahkan skill ke agen Anda"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Ditambahkan ke {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Ditambahkan ke tingkat atas"
+
 msgid "Admin"
 msgstr "Admin"
 

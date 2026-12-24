@@ -1387,6 +1387,12 @@ msgstr "Адреса недоступна"
 msgid "Adds skills to your agents"
 msgstr "Додає навички вашим агентам"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Додає до {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Додає на верхній рівень"
+
 msgid "Admin"
 msgstr "Адміністратор"
 

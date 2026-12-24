@@ -1393,6 +1393,12 @@ msgstr "地址无法访问"
 msgid "Adds skills to your agents"
 msgstr "为你的智能体添加技能"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "添加到 {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "添加到顶层"
+
 msgid "Admin"
 msgstr "管理员"
 

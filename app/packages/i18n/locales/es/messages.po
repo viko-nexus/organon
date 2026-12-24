@@ -1393,6 +1393,12 @@ msgstr "Dirección inaccesible"
 msgid "Adds skills to your agents"
 msgstr "Añade skills a tus agentes"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Añade a {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Añade al nivel superior"
+
 msgid "Admin"
 msgstr "Administrador"
 

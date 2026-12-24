@@ -1393,6 +1393,12 @@ msgstr "Adres nieosiągalny"
 msgid "Adds skills to your agents"
 msgstr "Dodaje umiejętności Twoim agentom"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Dodaje do {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Dodaje na najwyższym poziomie"
+
 msgid "Admin"
 msgstr "Administrator"
 
