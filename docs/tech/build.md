@@ -114,6 +114,9 @@ install.
   the hook passes the certificate's SHA-1 to `@electron/osx-sign` with identity validation off.
   The entitlements for each file still come from electron-builder.
 - Without the certificate the build falls back to ad-hoc, as before, and logs it.
+- Signing skips Apple's timestamp server (`timestamp: "none"`): local builds are not notarized,
+  and on 2026-12-24 three builds in a row failed when one of hundreds of timestamp requests got
+  no answer ("A timestamp was expected but was not found"). The certificate is valid until 2036.
 - Check a build: `codesign -d -r- Organon.app` must show `certificate leaf`, and
   `codesign --verify --deep --strict Organon.app` must pass.
 - The certificate was made on 2026-11-21 and is valid until 2036-11-18. It is a 2048-bit RSA

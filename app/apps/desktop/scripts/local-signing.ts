@@ -54,5 +54,8 @@ export async function signWithLocalIdentity(
 		...options,
 		identity: identity ?? "-",
 		identityValidation: false,
+		// Local builds are never notarized, so skip Apple's timestamp server: one
+		// dropped request among hundreds of signed files failed the whole build.
+		timestamp: "none",
 	});
 }
