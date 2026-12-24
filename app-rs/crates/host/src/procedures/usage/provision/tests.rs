@@ -220,3 +220,26 @@ fn hook_commands_of_any_install_are_recognized() {
         assert!(!managed.owns(mine), "{mine}");
     }
 }
+
+#[test]
+fn an_old_artifact_guard_of_organon_is_stripped_and_nobody_elses() {
+    let managed = Managed {
+        notify_path: "/h/.organon/hooks/notify.sh".into(),
+        guard_path: Some("/h/.organon/hooks/artifact-guard.sh".into()),
+    };
+    for owned in [
+        "/h/.organon/hooks/artifact-guard.sh",
+        "\"$ORGANON_HOME_DIR/hooks/artifact-guard.sh\" || true",
+        "/u/.organon-dev/hooks/artifact-guard.sh",
+    ] {
+        assert!(managed.owns(owned), "{owned}");
+    }
+    for theirs in [
+        "/u/.paradev/hooks/artifact-guard.sh",
+        "/u/hooks/artifact-guard.sh",
+    ] {
+        assert!(!managed.owns(theirs), "{theirs}");
+    }
+    let written = desired_hooks(Agent::Claude);
+    assert!(!format!("{written:?}").contains("artifact-guard"));
+}

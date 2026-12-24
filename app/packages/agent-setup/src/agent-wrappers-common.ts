@@ -49,7 +49,7 @@ const LEGACY_ARTIFACT_GUARD_PATH_MARKER = `$ORGANON_HOME_DIR/hooks/${LEGACY_ARTI
 // $PWD/organon-dev-data — without a leading dot — so we must recognize that
 // variant to reap stale notify.sh paths from deleted worktrees.
 const ORGANON_MANAGED_HOOK_PATH_PATTERN =
-	/\/(?:\.(?:organon|organon)(?:-[^/'"\s\\]+)?|(?:organon|organon)-dev-data)\//;
+	/\/(?:\.organon(?:-[^/'"\s\\]+)?|organon-dev-data)\//;
 
 import { writeFileIfChanged } from "./write-file-if-changed";
 
