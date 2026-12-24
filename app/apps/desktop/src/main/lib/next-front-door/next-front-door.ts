@@ -15,10 +15,11 @@ export const NEXT_TERMINALS_OFF_FILE = "next-terminals-off";
  * its terminals, the `/events` broadcasts (6-4e-5d), which its terminals
  * send, the workspace and session creates (6-4e-4) and restores (6-4e-6),
  * which need its terminals, the `fs:` watches of `/events` (6-4f), the
- * usage accounts and quota (6-3), and the last host reads (6-5): the
- * switches, and the pty daemon's script, which sits next to host-service's.
- * Empty without the front door or with the off file, so host-service runs
- * them as before.
+ * usage accounts and quota (6-3), the last host reads (6-5), and a Rust
+ * chat's pane tab and the close that ends its terminal (7-2): the switches,
+ * and the pty daemon's script, which sits next to host-service's. Empty
+ * without the front door or with the off file, so host-service runs them as
+ * before.
  */
 export function nextTerminalsEnv({
 	frontDoor,
@@ -47,6 +48,8 @@ export function nextTerminalsEnv({
 		ORGANON_NEXT_WORKSPACE_RESTORE: "1",
 		ORGANON_NEXT_USAGE: "1",
 		ORGANON_NEXT_HOST_REST: "1",
+		ORGANON_NEXT_HOST_REST_2: "1",
+		ORGANON_NEXT_PANES_CHAT: "1",
 		ORGANON_PTY_DAEMON_SCRIPT_PATH: path.join(
 			path.dirname(hostScript),
 			"pty-daemon.js",
