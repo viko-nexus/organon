@@ -233,7 +233,7 @@ fn ids<'a>(ids: impl Iterator<Item = &'a str>) -> String {
 }
 
 /// `validateAgentModelSelection`.
-fn validate_model(preset: &str, label: &str, model: Option<&str>) -> Result<(), String> {
+pub(crate) fn validate_model(preset: &str, label: &str, model: Option<&str>) -> Result<(), String> {
     let Some(model) = given(model) else {
         return Ok(());
     };

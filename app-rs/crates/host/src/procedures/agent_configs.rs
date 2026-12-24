@@ -106,6 +106,11 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
 }
 
 /// `listOrdered`.
+/// `seedDefaultsLocked` leaves the table as it is: it has an agent.
+pub(super) fn has_agents(conn: &Connection) -> rusqlite::Result<bool> {
+    Ok(!list_ordered(conn)?.is_empty())
+}
+
 fn list_ordered(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
     conn.prepare(&format!(
         "select {COLUMNS} from \"host_agent_configs\" where {NOT_A_ROLE} order by \"host_agent_configs\".\"display_order\" asc"
