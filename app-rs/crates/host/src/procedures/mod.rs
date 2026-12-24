@@ -108,6 +108,9 @@ pub struct Ctx {
     pub desktop_bridge: Option<panes::DesktopBridge>,
     /// `ORGANON_NEXT_PANES=1`: this host answers `panes` (6-4e-1).
     pub next_panes: bool,
+    /// `ORGANON_NEXT_PANES_CHAT=1`: with `next_panes`, a Rust chat's `panes.newTab` and a
+    /// `panes.close` that ends a terminal no Node chat runs on are answered here too (7-2, D-108).
+    pub next_panes_chat: bool,
     /// `ORGANON_NEXT_AGENTS_RUN=1`: this host answers `agents.run` for terminal agents (6-4e-2b).
     pub next_agents_run: bool,
     /// `ORGANON_NEXT_AGENT_RESUME=1`: this host answers `terminalAgents.resume`, `getOrCreate`
@@ -197,6 +200,7 @@ impl Ctx {
                 .unwrap_or_else(|| "https://api.github.com".into()),
             desktop_bridge: panes::DesktopBridge::from_env(&get),
             next_panes: get("ORGANON_NEXT_PANES").as_deref() == Some("1"),
+            next_panes_chat: get("ORGANON_NEXT_PANES_CHAT").as_deref() == Some("1"),
             next_agents_run: get("ORGANON_NEXT_AGENTS_RUN").as_deref() == Some("1"),
             next_agent_resume: get("ORGANON_NEXT_AGENT_RESUME").as_deref() == Some("1"),
             next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
@@ -1213,7 +1217,7 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             // `panes.list` is a query: the original's five-second query limit.
             timeout_ms: (path == "panes.list").then_some(5_000),
-            run: |ctx, call, _| Box::pin(panes::run(ctx, call)),
+            run: |ctx, call, caller| Box::pin(panes::run(ctx, call, caller)),
         }),
         _ if path.starts_with("terminal.")
             || path.starts_with("terminalAgents.")

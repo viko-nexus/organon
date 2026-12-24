@@ -1562,8 +1562,10 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     let reads_chats = calls.iter().zip(&answered_here).any(|(call, here)| {
         let chats = ["sessions.", "skillLearning.", "accountPools."];
         here.is_some()
-            && call.path != "sessions.installedAgents"
-            && chats.iter().any(|router| call.path.starts_with(router))
+            && (call.path != "sessions.installedAgents"
+                && chats.iter().any(|router| call.path.starts_with(router))
+                // Whether a chat runs on the terminal the pane's close ends (7-2).
+                || call.path == "panes.close" && door.ctx.next_panes_chat)
     });
     if reads_chats {
         caller.chats = door.chat_live().await;

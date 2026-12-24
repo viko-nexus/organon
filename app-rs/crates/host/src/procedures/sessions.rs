@@ -156,7 +156,7 @@ async fn require_workspace(ctx: &Ctx, call: &Call) -> Result<String, Answer> {
 }
 
 /// `requireChatSession`: the chat the call names, in its workspace.
-async fn require_chat(ctx: &Ctx, call: &Call) -> Result<ChatSessionRow, Answer> {
+pub(super) async fn require_chat(ctx: &Ctx, call: &Call) -> Result<ChatSessionRow, Answer> {
     let id = named(call, "sessionId").filter(|id| !id.is_empty());
     let id = id.ok_or(Answer::Original)?;
     let workspace = require_workspace(ctx, call).await?;

@@ -8425,6 +8425,179 @@ async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
 }
 
 #[tokio::test]
+async fn panes_open_rust_chats_and_end_terminals_here_when_switched_on() {
+    const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c22";
+    const WS2: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c22";
+    const CHAT: &str = "rust:2b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c22";
+    const PLAIN: &str = "rust:3b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c22";
+    const MISSING: &str = "rust:4b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c22";
+    // `chat.db` sits next to the host database.
+    let dir = chat_fixture();
+    let tmp = tempfile::Builder::new()
+        .prefix("c")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute_batch("pragma foreign_keys = off").unwrap();
+        conn.execute(
+            "insert into workspaces (id, project_id, worktree_path, branch, created_at, updated_at)
+             values (?1, 'p', '/x', 'main', 1, 1), (?2, 'p', '/y', 'main', 1, 1)",
+            [WS, WS2],
+        )
+        .unwrap();
+        conn.execute(
+            "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
+             values ('t-own', ?1, 'active', 1)",
+            [WS],
+        )
+        .unwrap();
+        let chats = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+        chats
+            .execute(
+                "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at)
+                 values (?1, ?3, 'claude-acp', 'e', 'idle', 1), (?2, ?3, 'test', 'e', 'idle', 1)",
+                [CHAT, PLAIN, WS],
+            )
+            .unwrap();
+    }
+    let live = std::sync::Arc::new(std::sync::Mutex::new(json!({ "node": "t-own" })));
+    let desktop = spawn(Router::new().route("/pane-layout", any(fake_desktop))).await;
+    let shown = live.clone();
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc)).route(
+        "/front-door/chat-live",
+        get(move || {
+            let shown = shown.lock().unwrap().clone();
+            async move { axum::Json(shown) }
+        }),
+    ))
+    .await;
+    let start = |chats: bool| {
+        let db_text = db.display().to_string();
+        let desktop = desktop.clone();
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "BROWSER_BRIDGE_URL" => Some(format!("http://{desktop}")),
+            "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
+            "ORGANON_NEXT_PANES" => Some("1".into()),
+            "ORGANON_NEXT_PANES_CHAT" => chats.then(|| "1".into()),
+            _ => None,
+        });
+        ctx.set_original_version("9.9.9".into());
+        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        let home = dir.path().join(if chats { "on" } else { "off" });
+        std::fs::create_dir_all(&home).unwrap();
+        door.start_terminals(organon_next_host::terminal_layer::Config {
+            db_path: db.clone(),
+            namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+                "org-test",
+                Some(home.to_str().unwrap()),
+                "/nonexistent",
+                None,
+                tmp.path(),
+            ),
+            node: "node".into(),
+            node_args: Vec::new(),
+            script: dir.path().join("missing.js"),
+            app_home: Some(home),
+            home: dir.path().display().to_string(),
+            hook_url: String::new(),
+            development: false,
+            plain_shell: true,
+            host_trustd: Some(false),
+            bridge: None,
+        });
+        door
+    };
+    let input = |v: Value| json!({ "0": { "json": v } });
+    let refused = |o: &Outcome| match o {
+        Outcome::Error(shape, _) => (
+            shape["data"]["code"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            shape["message"].as_str().unwrap_or_default().to_owned(),
+        ),
+        other => panic!("not an error: {other:?}"),
+    };
+    let tab = |session: &str| {
+        input(json!({ "workspaceId": WS, "sessionId": session, "area": "sidebar" }))
+    };
+    let ends = input(json!({ "workspaceId": WS, "paneId": "p1" }));
+
+    // Switched off, both stay the original's.
+    let off = spawn(router(start(false))).await;
+    let chat = batch(&off, "panes.newTab", tab(CHAT)).await;
+    assert_eq!(json_of(&chat[0])["path"], "panes.newTab");
+    let closed = batch(&off, "panes.close", ends.clone()).await;
+    assert_eq!(json_of(&closed[0])["path"], "panes.close");
+
+    let addr = spawn(router(start(true))).await;
+    let chat = batch(&addr, "panes.newTab", tab(CHAT)).await;
+    let op = json_of(&chat[0])["tabId"].clone();
+    assert_eq!(
+        (
+            op["type"].clone(),
+            op["area"].clone(),
+            op["chat"]["sessionId"].clone()
+        ),
+        (json!("newTab"), json!("sidebar"), json!(CHAT))
+    );
+    assert_eq!(op["chat"]["agentId"], "claude");
+    // No terminal runs the chat: a new ID, never the chat's own.
+    let terminal = op["chat"]["terminalId"].as_str().unwrap();
+    assert!(
+        terminal.len() == 36 && !terminal.starts_with("rust:"),
+        "{terminal}"
+    );
+    let node = batch(&addr, "panes.newTab", tab("node-chat")).await;
+    assert_eq!(json_of(&node[0])["path"], "panes.newTab", "Node's chat");
+    assert_eq!(
+        refused(&batch(&addr, "panes.newTab", tab(PLAIN)).await[0]),
+        (
+            "BAD_REQUEST".into(),
+            "This is not an ACP chat session.".into()
+        )
+    );
+    assert_eq!(
+        refused(&batch(&addr, "panes.newTab", tab(MISSING)).await[0]),
+        (
+            "NOT_FOUND".into(),
+            format!("Chat session {MISSING} not found in workspace {WS}.")
+        )
+    );
+    let elsewhere = input(json!({ "workspaceId": WS2, "sessionId": CHAT }));
+    assert_eq!(
+        refused(&batch(&addr, "panes.newTab", elsewhere).await[0]).0,
+        "NOT_FOUND"
+    );
+
+    // A Node chat runs on the pane's terminal: the original ends it.
+    let closed = batch(&addr, "panes.close", ends.clone()).await;
+    assert_eq!(json_of(&closed[0])["path"], "panes.close");
+    *live.lock().unwrap() = json!({ "node": "t-else", "t-self": null });
+    let closed = batch(&addr, "panes.close", ends).await;
+    let closed = json_of(&closed[0]);
+    assert_eq!(
+        (closed["paneId"].clone(), closed["terminalId"].clone()),
+        (json!("close"), json!("t-own"))
+    );
+    // `killSession` refuses another workspace's terminal, after the pane closed, as Node does.
+    let foreign = input(json!({ "workspaceId": WS2, "paneId": "p1" }));
+    assert_eq!(
+        refused(&batch(&addr, "panes.close", foreign).await[0]),
+        (
+            "FORBIDDEN".into(),
+            "Terminal session does not belong to this workspace".into()
+        )
+    );
+}
+
+#[tokio::test]
 async fn agents_run_launches_terminal_agents_when_switched_on() {
     const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
     const ARCHIVED: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";

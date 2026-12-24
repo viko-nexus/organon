@@ -524,6 +524,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           11 `pullRequests` ones of D-82 included;
           `notifications.show` (CLI) and `sessions.capabilities` (automations) kept, they have
           callers.
+        - [ ] 7-2: `panes.newTab` with a `sessionId` and the `panes.close` that ends a terminal
+          (D-108), behind a new flag `ORGANON_NEXT_PANES_CHAT=1`, off until its switch. Rust
+          answers a Rust chat's tab (`chatTabTarget` with the terminal from this layer's agent
+          store) and a close whose terminal runs no Node chat (`killSession`, then the Rust chat
+          bound to it closes as the user's). A Node-owned chat, such as Antigravity's, and a close
+          when Node's live chats cannot be read stay Node's. PR: PR_LINK.
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller

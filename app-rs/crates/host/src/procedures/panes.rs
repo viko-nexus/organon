@@ -1,8 +1,9 @@
 //! `panes` (phase 13, 6-4e-1): pane layout ops for the desktop app over its browser bridge,
 //! with each terminal pane's title and agent state from the terminal layer. Answered only with
 //! `ORGANON_NEXT_PANES=1` and the layer running. A chat's `newTab` and a `close` that ends a
-//! terminal stay the original's: both reach the chat runtime. Input zod would refuse goes to the
-//! original too, which refuses it the same way.
+//! terminal stay the original's, as both reach the chat runtime, unless `ORGANON_NEXT_PANES_CHAT=1`
+//! (7-2, D-108): then a Rust chat's `newTab`, and a `close` whose terminal runs no Node chat, are
+//! answered here. Input zod would refuse goes to the original too, which refuses it the same way.
 
 use std::sync::LazyLock;
 
@@ -11,7 +12,7 @@ use rusqlite::OptionalExtension;
 use serde_json::{Map, Value, json};
 
 use super::terminals::layer;
-use super::{Answer, Ctx, input, read_db};
+use super::{Answer, Caller, Ctx, input, read_db};
 use crate::trpc::{Call, Output, procedure_error};
 
 const DIRECTIONS: [&str; 4] = ["right", "left", "down", "up"];
@@ -103,7 +104,7 @@ fn some(value: impl Into<Value>) -> Option<Value> {
     Some(value.into())
 }
 
-pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
+pub(super) async fn run(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let Some(input) = input::object(&call) else {
         return Answer::Original;
     };
@@ -138,6 +139,11 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
                         "BAD_REQUEST",
                         "Pass a terminalId or a sessionId, not both".into(),
                     ),
+                    (None, Some(session))
+                        if ctx.next_panes_chat && crate::chat_journal::rust_owned(&session) =>
+                    {
+                        Step::Chat(session, area, focus)
+                    }
                     (None, Some(_)) => Step::Original,
                     (Some(terminal), None) => {
                         let op = op(
@@ -257,7 +263,10 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
             }
             answer(apply(&ctx, &workspace, op).await, &path)
         }
-        Step::Close(pane, keep) => close(&ctx, &workspace, pane, keep, &path).await,
+        Step::Chat(session, area, focus) => {
+            chat_tab(&ctx, &call, &workspace, session, area, focus).await
+        }
+        Step::Close(pane, keep) => close(&ctx, &caller, &workspace, pane, keep, &path).await,
         Step::Open {
             tool,
             url,
@@ -307,6 +316,8 @@ enum Step {
     Apply(Value),
     /// An op that names a terminal, which must be this workspace's.
     Terminal(String, Value),
+    /// `newTab` of a Rust chat: its session, area and focus.
+    Chat(String, Option<String>, Option<bool>),
     Close(String, bool),
     Open {
         tool: String,
@@ -333,7 +344,91 @@ fn answer(result: Result<Value, Refused>, path: &str) -> Answer {
     }
 }
 
-async fn close(ctx: &Ctx, workspace: &str, pane: String, keep: bool, path: &str) -> Answer {
+/// `newTab` with `chatTabTarget`, for a chat this host runs: Node's own `terminalOfChat` is this
+/// layer's store, which host-service mirrors its chat events to.
+async fn chat_tab(
+    ctx: &Ctx,
+    call: &Call,
+    workspace: &str,
+    session: String,
+    area: Option<String>,
+    focus: Option<bool>,
+) -> Answer {
+    let chat = match super::sessions::require_chat(ctx, call).await {
+        Ok(chat) => chat,
+        Err(refused) => return refused,
+    };
+    let (Some(agent), Some(layer)) = (crate::native_chat::preset(&chat.harness), layer(ctx)) else {
+        return Answer::Original;
+    };
+    // The front door refuses other calls that name a Rust chat's ID, as a terminal too.
+    let terminal = layer.store.terminal_of_chat(&session);
+    let Some(terminal) = terminal.or_else(crate::js::random_uuid) else {
+        return Answer::Original;
+    };
+    let target = json!({ "sessionId": session, "terminalId": terminal, "agentId": agent });
+    let op = op(
+        "newTab",
+        vec![
+            ("chat", some(target)),
+            ("area", area.map(Value::from)),
+            ("focus", focus.map(Value::from)),
+        ],
+    );
+    answer(apply(ctx, workspace, op).await, &call.path)
+}
+
+/// What ending `terminal` needs: the Rust chat bound to it, if any. `None` when Node runs a chat
+/// on it, or this host cannot tell, so the original ends it.
+fn ends_here(
+    ctx: &Ctx,
+    caller: &Caller,
+    workspace: &str,
+    terminal: &str,
+) -> Option<Option<String>> {
+    if !ctx.next_panes_chat {
+        return None;
+    }
+    let bound = layer(ctx)?.store.get_chat(terminal);
+    ending(
+        caller.chats.as_ref(),
+        bound,
+        caller.native.is_some(),
+        workspace,
+        terminal,
+    )
+}
+
+/// [`ends_here`] once its parts are read: the chats that run now on either host, the chat
+/// binding of the terminal, and whether this host runs chats.
+fn ending(
+    live: Option<&crate::chat_reads::LiveSessions>,
+    bound: Option<crate::terminal_agents::Binding>,
+    native: bool,
+    workspace: &str,
+    terminal: &str,
+) -> Option<Option<String>> {
+    let node_runs = live?.iter().any(|(id, on)| {
+        !crate::chat_journal::rust_owned(id) && on.as_deref().unwrap_or(id) == terminal
+    });
+    if node_runs {
+        return None;
+    }
+    let chat = bound
+        .filter(|b| b.workspace_id == workspace)
+        .and_then(|b| b.chat_session_id)
+        .filter(|id| crate::chat_journal::rust_owned(id));
+    (chat.is_none() || native).then_some(chat)
+}
+
+async fn close(
+    ctx: &Ctx,
+    caller: &Caller,
+    workspace: &str,
+    pane: String,
+    keep: bool,
+    path: &str,
+) -> Answer {
     let before = match apply(ctx, workspace, op("list", vec![])).await {
         Ok(before) => before,
         Err(refused) => return refused.answer(path),
@@ -343,10 +438,14 @@ async fn close(ctx: &Ctx, workspace: &str, pane: String, keep: bool, path: &str)
         .find(|p| p["id"].as_str() == Some(pane.as_str()))
         .and_then(|p| p["terminalId"].as_str().filter(|t| !t.is_empty()))
         .map(str::to_owned);
-    if terminal.is_some() && !keep {
+    let ending = match terminal.as_deref().filter(|_| !keep) {
         // Ending the terminal closes its chats, which the chat runtime holds.
-        return Answer::Original;
-    }
+        Some(ended) => match ends_here(ctx, caller, workspace, ended) {
+            Some(chat) => Some((ended.to_owned(), chat)),
+            None => return Answer::Original,
+        },
+        None => None,
+    };
     let closed = apply(
         ctx,
         workspace,
@@ -358,6 +457,12 @@ async fn close(ctx: &Ctx, workspace: &str, pane: String, keep: bool, path: &str)
     .await;
     match closed {
         Ok(Value::Object(mut result)) => {
+            if let Some((ended, chat)) = ending
+                && let Some(refused) =
+                    end_terminal(ctx, caller, workspace, &ended, chat, path).await
+            {
+                return refused;
+            }
             result.insert(
                 "terminalId".into(),
                 terminal.map_or(Value::Null, Value::from),
@@ -367,6 +472,41 @@ async fn close(ctx: &Ctx, workspace: &str, pane: String, keep: bool, path: &str)
         Ok(_) => error("INTERNAL_SERVER_ERROR", "Desktop app sent no layout", path),
         Err(refused) => refused.answer(path),
     }
+}
+
+/// The terminal's `killSession`, then `closeChatsOnTerminal` for the Rust chat on it. `Some` is
+/// the error the original throws.
+async fn end_terminal(
+    ctx: &Ctx,
+    caller: &Caller,
+    workspace: &str,
+    terminal: &str,
+    chat: Option<String>,
+    path: &str,
+) -> Option<Answer> {
+    let kill = Call {
+        path: path.to_owned(),
+        input: Some(json!({ "json": { "workspaceId": workspace, "terminalId": terminal } })),
+    };
+    match super::terminals::kill_session(ctx.clone(), kill).await {
+        Answer::Value(_) => {}
+        Answer::Original => {
+            return Some(error(
+                "INTERNAL_SERVER_ERROR",
+                "The terminal layer is not running",
+                path,
+            ));
+        }
+        refused => return Some(refused),
+    }
+    let (Some(chat), Some(native)) = (chat, &caller.native) else {
+        return None;
+    };
+    let input = json!({ "sessionId": chat, "userClosed": true });
+    let closed = native.command(&chat, "closeSession", &input).await;
+    closed
+        .err()
+        .map(|e| error("INTERNAL_SERVER_ERROR", &e.to_string(), path))
 }
 
 /// `allLayoutTabs`: the main area's tabs, then the sidebar's.
@@ -661,6 +801,51 @@ fn resolve_open_path(tool: &str, path: &str, worktree: &str) -> Result<String, R
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_terminal_ends_here_unless_node_may_run_a_chat_on_it() {
+        const RUST: &str = "rust:0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
+        let live = |pairs: &[(&str, Option<&str>)]| -> crate::chat_reads::LiveSessions {
+            pairs
+                .iter()
+                .map(|(id, on)| (id.to_string(), on.map(str::to_owned)))
+                .collect()
+        };
+        let bound = |workspace: &str, chat: &str| crate::terminal_agents::Binding {
+            terminal_id: "t".into(),
+            workspace_id: workspace.into(),
+            chat_session_id: Some(chat.into()),
+            ..Default::default()
+        };
+        let none = live(&[]);
+        assert_eq!(
+            ending(None, None, true, "w", "t"),
+            None,
+            "Node's chats unknown"
+        );
+        assert_eq!(ending(Some(&none), None, false, "w", "t"), Some(None));
+        // A Node chat on the terminal, by its terminal or, without one, by its own ID.
+        let on_it = live(&[("node", Some("t"))]);
+        assert_eq!(ending(Some(&on_it), None, true, "w", "t"), None);
+        let is_it = live(&[("t", None)]);
+        assert_eq!(ending(Some(&is_it), None, true, "w", "t"), None);
+        let elsewhere = live(&[("node", Some("u")), (RUST, Some("t"))]);
+        assert_eq!(ending(Some(&elsewhere), None, true, "w", "t"), Some(None));
+        let rust = Some(bound("w", RUST));
+        assert_eq!(
+            ending(Some(&none), rust.clone(), true, "w", "t"),
+            Some(Some(RUST.into()))
+        );
+        assert_eq!(
+            ending(Some(&none), rust, false, "w", "t"),
+            None,
+            "no chat host here"
+        );
+        let other = Some(bound("w2", RUST));
+        assert_eq!(ending(Some(&none), other, false, "w", "t"), Some(None));
+        let node = Some(bound("w", "node"));
+        assert_eq!(ending(Some(&none), node, false, "w", "t"), Some(None));
+    }
 
     #[test]
     fn titles_lose_their_leading_glyphs() {
