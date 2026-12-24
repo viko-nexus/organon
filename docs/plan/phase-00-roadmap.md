@@ -83,6 +83,12 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 - [ ] 17 · [Chat provider dropdown and active provider identity](phase-17-chat-provider-dropdown.md)
       (manual switching, picker, title, shortcuts, and narrow layout verified on [#306](https://github.com/viko-nexus/organon/pull/306); real-limit fallback seen live 2026-12-17; a move to a Claude model on 9Router and a rejected move remain).
 
+### Proposed
+
+- [ ] 22 · [Sidebar pages open as a resizable layer over the workspace](phase-22-overlay-pages-layout.md)
+      (proposed by the owner 2026-12-24: Pull requests, Messages, Workspaces, Mail, Servers and Usage
+      as a layer or full page, chosen in Settings; not started).
+
 ### Deferred or blocked
 
 - [ ] 05 · [Servers monitor](phase-05-servers-monitor.md) (MVP, containers and alerts built
