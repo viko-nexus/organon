@@ -53,15 +53,21 @@ The owner asked:
 
 ## Steps (one PR each, in order)
 
-1. [ ] **Layer shell:** a layer container in the dashboard layout that renders the six routes over
+0. [x] **Prep (owner request, 2026-12-24):** drop "Open in right pane" from the center "+" menu
+   ([#487](https://github.com/viko-nexus/organon/pull/487)) and the pull request list from the right pane's New Tab ([#488](https://github.com/viko-nexus/organon/pull/488)).
+1. [x] **Layer shell:** a layer container in the dashboard layout that renders the six routes over
    the workspace instead of replacing it. Opening and closing work, and the workspace stays
-   mounted. Behind a setting that is off.
-2. [ ] **Resize and memory:** a drag handle, minimum and maximum width, and the width saved per
-   page in the local preferences.
-3. [ ] **Full page toggle:** the ⤢ button in the layer header, plus Esc and close behaviour.
-4. [ ] **Setting:** "Open as: Layer / Full page" per page in Settings, plus settings-search
-   entries; Layer becomes the default for all six.
-5. [ ] **E2E in the dev app** for each of the six pages:
+   mounted. Behind a setting that is off. Done 2026-12-24, [#486](https://github.com/viko-nexus/organon/pull/486).
+   - [x] 1b. Usage moves from `/settings/usage/*` to `/usage/*`, with redirects from the old paths,
+     so it can open as a layer. Done 2026-12-24, [#490](https://github.com/viko-nexus/organon/pull/490).
+2. [x] **Resize and memory:** a drag handle, minimum and maximum width, and the width saved per
+   page in the local preferences. Done 2026-12-24, [#491](https://github.com/viko-nexus/organon/pull/491).
+3. [x] **Full page toggle:** the ⤢ button in the layer header, plus Esc and close behaviour.
+   Done 2026-12-24, [#492](https://github.com/viko-nexus/organon/pull/492).
+4. [x] **Setting:** "Open as: Layer / Full page" per page in Settings, plus settings-search
+   entries; Layer becomes the default for all six. Done 2026-12-24, [#493](https://github.com/viko-nexus/organon/pull/493), with the
+   QA fixes below.
+5. [x] **E2E in the dev app** for each of the six pages:
    - opens as a layer;
    - resizes and keeps its width;
    - switches to full page and back;
@@ -69,7 +75,54 @@ The owner asked:
    - a running terminal under the layer keeps running;
    - the chat pane stays usable.
 
-   Then build and install.
+   Done 2026-12-24 across six QA runs on local merges, in a throwaway HOME with fake `claude`
+   and `security`. Fixes that landed in [#493](https://github.com/viko-nexus/organon/pull/493) before the merge:
+   - **Terminal closed under the Mail layer (blocker).** The layer opened from the location
+     before the next route's code had loaded. A second, live workspace layout then mounted inside
+     the layer, and its ⌘W closed a terminal. The fix renders the layer from the route matches,
+     and suspends the workspace as soon as a layer page is requested.
+   - **Browser pane over the layer.** The pinch-zoom code wiped the layer cut-out whenever the
+     webview's width changed, for example on a sidebar collapse. The browser registry is now the
+     only writer of the webview clip, and it combines the zoom clip with the layer cut-out.
+   - The covered workspace is `inert`. Expand on the chat pane closes the layer first. The
+     workspace under the layer survives restarts and is dropped once it is deleted. Esc closes
+     the layer after a click beside it.
+
+   Known limits:
+   - While a layer is open, the visible chat pane loses ⌘W and ⌘T.
+   - With the sidebar collapsed, the layer covers the sidebar toggle; ⌘B still works.
+   - After a reload, the Browser tab can come back instead of the Terminal tab. This also
+     happens on main before phase 22.
+
+   Build and install: see [Install](#install-2026-12-24) below.
+6. [x] **New projects go to the selected sidebar folder (owner bug, 2026-12-24).** A project's
+   folder came only from its parent directory, so every repo added directly in `~/Projects`
+   joined the folder for `~/Projects`. A sidebar folder can now be selected, with a highlight. A
+   new project added by open, clone, create or template goes into the selected folder, or to the
+   top level when none is selected. A row click selects a folder and never collapses it; the
+   chevron toggles collapse. Done 2026-12-24, [#494](https://github.com/viko-nexus/organon/pull/494).
+7. [x] **Settings → Projects follows the sidebar (owner request, 2026-12-24).** The list uses the
+   sidebar's folders, order, names and icons, with hidden projects last. The project page shows
+   General (Name, Icon, Location, Repository) and a closed Advanced section (branch prefix,
+   naming instructions, worktrees, sparse checkout). Advanced opens by itself when a field
+   differs from its default, on a matching search, or on a `?focus=` link. Done 2026-12-24,
+   [#495](https://github.com/viko-nexus/organon/pull/495).
+
+## Install (2026-12-24)
+
+install-495 is built from main [`1284519dba`](https://github.com/viko-nexus/organon/commit/1284519dbaae6467ac36b0bb8739380cf4ec369c)
+and holds #486 to #495.
+- The candidate passed the build check: signature and bundle hashes.
+- The installer then waited on the "owner at the Mac" gate. The owner ordered the install
+  forced, so the gate was skipped for this one install; the "chats idle" and "no terminal" gates
+  still held.
+- Installed at 19:25. Signed by Organon Local Signing, `codesign --verify --deep --strict` passes,
+  and `app.asar` matches the candidate.
+- The reopened app then waited on the macOS Keychain prompt, so the installer's own service
+  check (local API, Rust chat read, terminals) could not finish. The installer was stopped before
+  its automatic rollback, so the new app stays installed.
+- The service check is still open until the owner answers the prompt.
+- Rollback: `~/.organon/install-495/Organon-prev.app` (the PR 483 build).
 
 ## Owner answers (2026-12-24)
 
