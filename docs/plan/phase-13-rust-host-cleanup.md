@@ -463,6 +463,37 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([#455](https://github.com/viko-nexus/organon/pull/455),
           [results](../app-rs/host-port-plan.md#6-4f-c-results)); installed 2026-12-23 23:20
           (install-455).
+      - [ ] 6-5: the last `/trpc/` calls that reach Node, before Milestone B (survey 2026-12-25 at
+        [`04f035c370`](https://github.com/viko-nexus/organon/tree/04f035c370)). On the installed
+        app, `/next/stats` showed 18 of 567 calls (3.2%) going to Node about an hour after a restart:
+        `sessions.installedAgents` 8, `git.getStatus` 2, `health.check` 2, `host.info` 2,
+        `agentTooling.listMcpServers` 1, `promptSuggestions.next` 1, `sessions.closedMidTurn` 1 and
+        `system.updateStatus` 1. b to e are built behind one flag, `ORGANON_NEXT_HOST_REST=1`, off
+        until f.
+        - [ ] 6-5a: `/next/stats` counts the desktop's plain `health.check` probes apart. A plain
+          `health.check` goes to Node by design
+          ([front_door.rs L1539-L1540](https://github.com/viko-nexus/organon/blob/04f035c370/app-rs/crates/host/src/front_door.rs#L1539-L1540))
+          until step 7.
+        - [ ] 6-5b: `git.getStatus` answers a plain folder or a missing workspace with Node's
+          errors instead of handing it back
+          ([git_status.rs L763-L773](https://github.com/viko-nexus/organon/blob/04f035c370/app-rs/crates/host/src/procedures/git_status.rs#L763-L773)),
+          and `listMcpServers` waits on the login shell instead of giving up after 2 s
+          ([mcp_servers.rs L364-L368](https://github.com/viko-nexus/organon/blob/04f035c370/app-rs/crates/host/src/procedures/mcp_servers.rs#L364-L368)).
+        - [ ] 6-5c: `sessions.installedAgents` in Rust
+          ([installedChatAgents.ts L11-L35](https://github.com/viko-nexus/organon/blob/04f035c370/app/packages/host-service/src/chat-v3/installedChatAgents.ts#L11-L35)).
+        - [ ] 6-5d: `host.info`, `system.updateStatus` (a desktop-started host is never
+          updatable), `system.update` refused, and `host.apiToken` in Rust. `host.info` reads the
+          organization from the desktop's own local API, as Node does.
+        - [ ] 6-5e: `promptSuggestions.next` in Rust, on the memory review's one-shot runner; tests
+          use a fake agent and spend no quota.
+        - [ ] 6-5f: switch b to e on, dev-app E2E, build and install.
+        - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
+          moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
+        - Step 7 work found in the same survey, in order: delete the procedures with no caller
+          (D-82); `panes.newTab` with a `sessionId` and the chat-ending `panes.close` (D-108);
+          Rust-chat calls that still enter host-service; the eight-chat cap (the owner picks the
+          limit); concurrent chat starts; `browser.*` and `/browser/*`; the `/events` bus; start
+          without host-service (migrations in Rust, the desktop starts Rust).
 
 ## Risks
 
