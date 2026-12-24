@@ -19,6 +19,7 @@
 | [plan/phase-19-openbot-agents-and-fallback.md](plan/phase-19-openbot-agents-and-fallback.md) | Providers and Agents settings, backup models, skills and account pools (done for the chats that the Rust host runs). |
 | [plan/phase-20-rust-agent-runtime.md](plan/phase-20-rust-agent-runtime.md) | The Rust host runs the chats of the agents named on its switch, today Claude, 9Router and OpenCode; next: the live Antigravity check, then Antigravity on the switch. |
 | [plan/phase-21-team-chat.md](plan/phase-21-team-chat.md) | Team chat and orchestration, planned after the Rust agent runtime. |
+| [plan/phase-22-overlay-pages-layout.md](plan/phase-22-overlay-pages-layout.md) | Sidebar pages as a resizable layer or full page, proposed 2026-12-24. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
 | [media/demo-video/README.md](media/demo-video/README.md) | The 48-second demo video, its GIF preview and the HyperFrames source to render it again. |
