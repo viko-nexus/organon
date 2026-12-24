@@ -23,8 +23,9 @@ use cache::{CACHE, Plan};
 pub(crate) use cache::{attach, record};
 
 use super::git::{
-    Base, ChangedFile, Numstat, StatusFile, base_comparison, file_status, files_json,
-    optional_string, parse_name_status, parse_numstat, parse_status, worktree,
+    Base, ChangedFile, Field, Numstat, StatusFile, base_comparison, file_status, files_json,
+    git_worktree, optional_string, parse_name_status, parse_numstat, parse_status, worktree,
+    zod_refusal,
 };
 use super::git_write::run;
 use super::workspace::input_string;
@@ -754,21 +755,46 @@ async fn status(
     WALKS.read(key, background, walk).await.ok()
 }
 
+/// `git.getStatus`'s input, as `zod_refusal` checks it.
+const STATUS_INPUT: [(&str, Field); 3] = [
+    ("workspaceId", Field::String),
+    ("baseBranch", Field::OptionalString),
+    (
+        "priority",
+        Field::OptionalEnum(&["foreground", "background"]),
+    ),
+];
+
 pub async fn get_status(ctx: Ctx, call: Call) -> Answer {
+    // With `ORGANON_NEXT_HOST_REST=1` (6-5b) the refusals are answered here, as Node words them.
+    let refused = |call: &Call| {
+        ctx.next_host_rest
+            .then(|| zod_refusal(call, &STATUS_INPUT))
+            .flatten()
+            .unwrap_or(Answer::Original)
+    };
     let (Some(id), Ok(base), Ok(priority)) = (
         input_string(&call, "workspaceId"),
         optional_string(&call, "baseBranch"),
         optional_string(&call, "priority"),
     ) else {
-        return Answer::Original;
+        return refused(&call);
     };
     let background = match priority.as_deref() {
         None | Some("foreground") => false,
         Some("background") => true,
-        Some(_) => return Answer::Original,
+        Some(_) => return refused(&call),
     };
-    let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+    let root = if ctx.next_host_rest {
+        match git_worktree(&ctx, id.clone(), &call.path).await {
+            Ok(root) => root,
+            Err(refusal) => return refusal.unwrap_or(Answer::Original),
+        }
+    } else {
+        let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
+            return Answer::Original;
+        };
+        root
     };
     let Some(found) = status(&ctx, id, root, base, background).await else {
         return Answer::Original;

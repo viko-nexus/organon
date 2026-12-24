@@ -126,6 +126,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_USAGE=1`: this host answers `usage.logins` and `usage.sessionAccount` (6-3a),
     /// and `usage.history` and `usage.leaderboardPayload` (6-3d).
     pub next_usage: bool,
+    /// `ORGANON_NEXT_HOST_REST=1`: this host answers the calls it gave back to the original for
+    /// certain inputs: `git.getStatus`'s refusals and `listMcpServers` on a slow login shell (6-5b).
+    pub next_host_rest: bool,
     /// What the `usage` reads take from the environment.
     pub(crate) usage: usage::Env,
     /// The quota cache and the history reads in flight, one per host run.
@@ -176,6 +179,7 @@ impl Ctx {
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
             next_file_events: get("ORGANON_NEXT_FILE_EVENTS").as_deref() == Some("1"),
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
+            next_host_rest: get("ORGANON_NEXT_HOST_REST").as_deref() == Some("1"),
             usage: usage::Env::from_env(&get),
             usage_state: Arc::default(),
             test_git_isolated: cfg!(debug_assertions)

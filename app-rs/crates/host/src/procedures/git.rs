@@ -49,6 +49,114 @@ pub(super) async fn worktree_of(ctx: &Ctx, id: String) -> Option<String> {
     (readable && !plain_folder).then_some(path)
 }
 
+/// `resolveGitWorktreePath` whole, with the errors it throws (6-5b, `ORGANON_NEXT_HOST_REST=1`):
+/// `Ok` for a folder git runs in, `Err(Some)` for Node's refusal, `Err(None)` for the original,
+/// which lets git fail on a path that is a file and words a database error its own way.
+pub(super) async fn git_worktree(
+    ctx: &Ctx,
+    id: String,
+    path: &str,
+) -> Result<String, Option<Answer>> {
+    let refuse = |code: &str, message: &str| {
+        let (shape, meta) = crate::trpc::procedure_error(code, message, path);
+        Err(Some(Answer::Error(shape, meta)))
+    };
+    let Some(row) = read_db(ctx, move |conn| find_workspace(conn, &id))
+        .await
+        .ok_or(None)?
+    else {
+        return refuse("NOT_FOUND", "Workspace not found");
+    };
+    let Some(worktree) = text(&row, "worktreePath").filter(|p| !p.is_empty()) else {
+        return refuse("NOT_FOUND", "Workspace not found");
+    };
+    match crate::terminal::path_state(std::path::Path::new(worktree)) {
+        "inaccessible" => {
+            return refuse("FORBIDDEN", &super::git_write::inaccessible(Some(worktree)));
+        }
+        "missing" => return refuse("NOT_FOUND", "Worktree no longer exists on disk"),
+        "file" => return Err(None),
+        _ => {}
+    }
+    if row.get("branch").is_none_or(Value::is_null)
+        && std::fs::metadata(format!("{worktree}/.git")).is_err()
+    {
+        return refuse(
+            "PRECONDITION_FAILED",
+            "This folder is not a git repository.",
+        );
+    }
+    Ok(worktree.to_owned())
+}
+
+/// zod 4's refusal of an input `z.object` of `fields` reads, as tRPC answers it: `BAD_REQUEST`
+/// whose message is `JSON.stringify(issues, null, 2)`. `None` for input superjson meta makes
+/// the original's to read, and for input zod takes.
+pub(super) fn zod_refusal(call: &Call, fields: &[(&str, Field)]) -> Option<Answer> {
+    let received = |value: Option<&Value>| match value {
+        None => "undefined",
+        Some(Value::Null) => "null",
+        Some(Value::Bool(_)) => "boolean",
+        Some(Value::Number(_)) => "number",
+        Some(Value::String(_)) => "string",
+        Some(Value::Array(_)) => "array",
+        Some(Value::Object(_)) => "object",
+    };
+    let invalid_type = |expected: &str, path: Vec<&str>, value: Option<&Value>| {
+        json!({
+            "expected": expected,
+            "code": "invalid_type",
+            "path": path,
+            "message": format!("Invalid input: expected {expected}, received {}", received(value)),
+        })
+    };
+    let input = super::input::plain(call).ok()?;
+    let mut issues = Vec::new();
+    match &input {
+        Some(Value::Object(object)) => {
+            for (name, field) in fields {
+                let value = object.get(*name);
+                match field {
+                    Field::String if !matches!(value, Some(Value::String(_))) => {
+                        issues.push(invalid_type("string", vec![*name], value));
+                    }
+                    Field::OptionalString if !matches!(value, None | Some(Value::String(_))) => {
+                        issues.push(invalid_type("string", vec![*name], value));
+                    }
+                    Field::OptionalEnum(values)
+                        if value
+                            .is_some_and(|v| !v.as_str().is_some_and(|v| values.contains(&v))) =>
+                    {
+                        let options: Vec<String> =
+                            values.iter().map(|v| format!("\"{v}\"")).collect();
+                        issues.push(json!({
+                            "code": "invalid_value",
+                            "values": values,
+                            "path": [name],
+                            "message": format!("Invalid option: expected one of {}", options.join("|")),
+                        }));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        other => issues.push(invalid_type("object", vec![], other.as_ref())),
+    }
+    if issues.is_empty() {
+        return None;
+    }
+    let message = serde_json::to_string_pretty(&issues).ok()?;
+    let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, &call.path);
+    Some(Answer::Error(shape, meta))
+}
+
+/// A field of an input object, as `zod_refusal` checks it.
+pub(super) enum Field {
+    String,
+    OptionalString,
+    OptionalEnum(&'static [&'static str]),
+}
+
 /// An optional string input: `Ok(None)` when absent, `Err` for any other type.
 pub(super) fn optional_string(call: &Call, key: &str) -> Result<Option<String>, ()> {
     match super::input::plain(call)?.as_ref().and_then(|i| i.get(key)) {
