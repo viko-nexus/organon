@@ -121,7 +121,13 @@ and holds #486 to #495.
 - The reopened app then waited on the macOS Keychain prompt, so the installer's own service
   check (local API, Rust chat read, terminals) could not finish. The installer was stopped before
   its automatic rollback, so the new app stays installed.
-- The service check is still open until the owner answers the prompt.
+- The owner answered the prompt, and the installer's service check then passed:
+  - the local API answers;
+  - the Rust chat read works;
+  - terminals run in Rust;
+  - the native chat switch still lists `claude 9router opencode`.
+
+  The installed UI has not been exercised by hand.
 - Rollback: `~/.organon/install-495/Organon-prev.app` (the PR 483 build).
 
 ## Owner answers (2026-12-24)
