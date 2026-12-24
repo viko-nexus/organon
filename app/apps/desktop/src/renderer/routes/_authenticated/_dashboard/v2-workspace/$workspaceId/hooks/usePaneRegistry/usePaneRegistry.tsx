@@ -850,10 +850,8 @@ export function usePaneRegistry({
 					if (!page) return undefined;
 					return (
 						<PagePaneHeaderExtras
-							onCreateNewAgentSession={createNewAgentSession}
 							data={page}
 							paneId={pagesListPageUiId(ctx.pane.id, page)}
-							workspaceId={workspaceId}
 						/>
 					);
 				},
@@ -1049,10 +1047,8 @@ export function usePaneRegistry({
 				),
 				renderHeaderExtras: (ctx: RendererContext<PaneViewerData>) => (
 					<PagePaneHeaderExtras
-						onCreateNewAgentSession={createNewAgentSession}
 						data={ctx.pane.data as PagePaneData}
 						paneId={ctx.pane.id}
-						workspaceId={workspaceId}
 					/>
 				),
 				renderPane: (ctx: RendererContext<PaneViewerData>) => (

@@ -16,7 +16,6 @@ import { hostRouter } from "./host";
 import { issuesRouter } from "./issues";
 import { linkPreviewRouter } from "./link-preview";
 import { notificationsRouter } from "./notifications";
-import { pageWatchRouter } from "./page-watch";
 import { panesRouter } from "./panes";
 import { portsRouter } from "./ports";
 import { projectRouter } from "./project";
@@ -61,7 +60,6 @@ export const appRouter = router({
 	pullRequests: pullRequestsRouter,
 	project: projectRouter,
 	tagFolders: tagFoldersRouter,
-	pageWatch: pageWatchRouter,
 	panes: panesRouter,
 	ports: portsRouter,
 	settings: settingsRouter,

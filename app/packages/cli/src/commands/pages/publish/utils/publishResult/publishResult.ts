@@ -1,9 +1,9 @@
 /**
  * The one place the publish result is shaped, for humans and agents alike.
  * The contract mirrors an artifact publish — what was published, where it
- * lives, and whether this session watches it — with notes in a fixed order
- * so single-file and directory publishes read the same, and `assets`,
- * `unanchored` and `watching` always present in the JSON — `--json` prints
+ * lives — with notes in a fixed order so single-file and directory publishes
+ * read the same, and `assets` and `unanchored` always present in the JSON —
+ * `--json` prints
  * only `data`, so anything a caller has to act on lives there too.
  */
 export function publishResult({
@@ -12,8 +12,6 @@ export function publishResult({
 	assets,
 	externalPath,
 	unanchored,
-	watching,
-	watchNote,
 }: {
 	page: { id: string; title: string; version: number; url: string } & Record<
 		string,
@@ -27,8 +25,6 @@ export function publishResult({
 	};
 	externalPath: string | null;
 	unanchored: boolean;
-	watching: boolean;
-	watchNote: string | null;
 }): { data: Record<string, unknown>; message: string } {
 	const republish = `organon pages publish ${
 		/\s/.test(path) ? JSON.stringify(path) : path
@@ -56,15 +52,11 @@ export function publishResult({
 			`To add a version instead: ${republish}`,
 		);
 	}
-	if (watchNote) lines.push(watchNote);
-
 	return {
 		data: {
 			...page,
 			unanchored,
 			...(unanchored ? { republish } : {}),
-			watching,
-			...(watchNote ? { watchNote } : {}),
 			assets: { uploaded: assets.uploaded, reused: assets.reused },
 		},
 		message: lines.join("\n"),

@@ -1,6 +1,5 @@
 import type { SubagentPaneData } from "../../../../../../types";
 import { TerminalConnectionIndicator } from "./components/TerminalConnectionIndicator";
-import { TerminalPageWatchChip } from "./components/TerminalPageWatchChip";
 import { TerminalSubagentsMenu } from "./components/TerminalSubagentsMenu";
 
 interface TerminalPaneHeaderExtrasProps {
@@ -30,10 +29,6 @@ export function TerminalPaneHeaderExtras({
 				terminalId={terminalId}
 				terminalInstanceId={terminalInstanceId}
 				onNewShell={onNewShell}
-			/>
-			<TerminalPageWatchChip
-				workspaceId={workspaceId}
-				terminalId={terminalId}
 			/>
 		</div>
 	);

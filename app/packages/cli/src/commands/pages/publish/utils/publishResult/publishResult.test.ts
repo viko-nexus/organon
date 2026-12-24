@@ -16,16 +16,13 @@ describe("publishResult", () => {
 			assets: { uploaded: 0, reused: 0, warnings: [] },
 			externalPath: null,
 			unanchored: false,
-			watching: false,
-			watchNote: null,
 		});
 		expect(message).toBe(`Published "Q3 Report" v3\n${PAGE.url}`);
 		expect(data.assets).toEqual({ uploaded: 0, reused: 0 });
-		expect(data.watching).toBe(false);
 		expect(data.id).toBe("p1");
 	});
 
-	test("directory publish: notes in fixed order — assets, warnings, external, watch", () => {
+	test("directory publish: notes in fixed order — assets, warnings, external", () => {
 		const { data, message } = publishResult({
 			page: PAGE,
 			path: "report.html",
@@ -36,8 +33,6 @@ describe("publishResult", () => {
 			},
 			externalPath: "~external/report/index.html",
 			unanchored: false,
-			watching: true,
-			watchNote: "Watching for comments — they will be sent to this session",
 		});
 		expect(message.split("\n")).toEqual([
 			'Published "Q3 Report" v3',
@@ -45,25 +40,8 @@ describe("publishResult", () => {
 			"2 assets (1 unchanged, not re-uploaded)",
 			"demo.mov may not play in every browser",
 			'Outside the workspace, so this page is keyed as "~external/report/index.html"',
-			"Watching for comments — they will be sent to this session",
 		]);
-		expect(data.watching).toBe(true);
 		expect(data.assets).toEqual({ uploaded: 1, reused: 1 });
-	});
-
-	test("watch failures land in data, not just the message", () => {
-		const { data } = publishResult({
-			page: PAGE,
-			path: "report.html",
-			assets: { uploaded: 0, reused: 0, warnings: [] },
-			externalPath: null,
-			unanchored: false,
-			watching: false,
-			watchNote: "Not watching for comments: could not reach the host",
-		});
-		expect(data.watchNote).toBe(
-			"Not watching for comments: could not reach the host",
-		);
 	});
 
 	test("unanchored publish: says how to reach this page again", () => {
@@ -73,8 +51,6 @@ describe("publishResult", () => {
 			assets: { uploaded: 0, reused: 0, warnings: [] },
 			externalPath: null,
 			unanchored: true,
-			watching: false,
-			watchNote: null,
 		});
 		expect(message.split("\n")).toEqual([
 			'Published "Q3 Report" v3',
@@ -93,8 +69,6 @@ describe("publishResult", () => {
 			assets: { uploaded: 0, reused: 0, warnings: [] },
 			externalPath: null,
 			unanchored: true,
-			watching: false,
-			watchNote: null,
 		});
 		expect(data.republish).toBe(
 			"organon pages publish reports/q3.html --page p1",
@@ -108,8 +82,6 @@ describe("publishResult", () => {
 			assets: { uploaded: 0, reused: 0, warnings: [] },
 			externalPath: null,
 			unanchored: true,
-			watching: false,
-			watchNote: null,
 		});
 		expect(data.republish).toBe(
 			'organon pages publish "my reports/q3.html" --page p1',
@@ -123,8 +95,6 @@ describe("publishResult", () => {
 			assets: { uploaded: 0, reused: 0, warnings: [] },
 			externalPath: null,
 			unanchored: false,
-			watching: false,
-			watchNote: null,
 		});
 		expect(message).not.toContain("--page");
 		expect(data.republish).toBeUndefined();
@@ -137,8 +107,6 @@ describe("publishResult", () => {
 			assets: { uploaded: 1, reused: 0, warnings: [] },
 			externalPath: null,
 			unanchored: false,
-			watching: false,
-			watchNote: null,
 		});
 		expect(message).toContain("1 asset");
 		expect(message).not.toContain("unchanged");

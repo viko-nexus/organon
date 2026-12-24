@@ -2,22 +2,16 @@ import { CommentModeButton, PageShareButton } from "@organon/ui/page-comments";
 import { PagePresenceStack } from "@organon/ui/presence";
 import { usePageHeaderData } from "renderer/routes/_authenticated/_dashboard/hooks/usePageHeaderData";
 import type { PagePaneData } from "../../../../types";
-import type { CreateNewAgentSession } from "../../../useAgentSessionLauncher";
 import { usePagePaneUi } from "../../hooks/usePagePaneUi";
-import { PageWatcherMenu } from "./components/PageWatcherMenu";
 
 interface PagePaneHeaderExtrasProps {
 	data: PagePaneData;
 	paneId: string;
-	workspaceId: string;
-	onCreateNewAgentSession: CreateNewAgentSession;
 }
 
 export function PagePaneHeaderExtras({
 	data,
 	paneId,
-	workspaceId,
-	onCreateNewAgentSession,
 }: PagePaneHeaderExtrasProps) {
 	const {
 		page,
@@ -39,12 +33,6 @@ export function PagePaneHeaderExtras({
 	return (
 		<>
 			<PagePresenceStack pageId={page?.id} viewerId={currentUserId} />
-			<PageWatcherMenu
-				workspaceId={workspaceId}
-				pageId={page?.id}
-				canManage={editable}
-				onCreateNewAgentSession={onCreateNewAgentSession}
-			/>
 			{canComment ? (
 				<CommentModeButton
 					compact

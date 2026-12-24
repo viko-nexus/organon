@@ -20,7 +20,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { env } from "renderer/env.renderer";
-import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
@@ -515,15 +514,6 @@ export function WorkspaceActivityMenu({
 			enabled: open && !paneAreaStyle && favoritePageIds.length > 0,
 			staleTime: 60_000,
 		},
-	);
-
-	// A publish from this workspace registers its agent as the page's watcher.
-	useWorkspaceEvent(
-		"page-watch:changed",
-		workspaceId,
-		useCallback(() => {
-			void utils.page.listPaginated.invalidate(workspaceListInput);
-		}, [utils, workspaceListInput]),
 	);
 
 	const { workspace, pinned, hasNew } = useMemo(
