@@ -28,6 +28,37 @@ interface DashboardSidebarGroupHeaderProps
 	glyph?: ReactNode;
 	/** Shown in the actions' place until hover, e.g. agent status. */
 	status?: ReactNode;
+	/**
+	 * Makes the chevron column its own button for collapsing, with this
+	 * label; the header's click then does whatever `onToggleCollapse` does.
+	 */
+	chevron?: { label: string; onToggle: () => void };
+}
+
+/** The glyph, with the chevron showing in its place on hover. */
+function ChevronMark({
+	glyph,
+	isCollapsed,
+}: {
+	glyph?: ReactNode;
+	isCollapsed: boolean;
+}) {
+	return (
+		<>
+			{glyph ? (
+				<span className="grid place-items-center group-hover:hidden">
+					{glyph}
+				</span>
+			) : null}
+			<HiChevronRight
+				className={cn(
+					"size-3 text-muted-foreground transition-transform duration-150",
+					glyph && "hidden group-hover:block",
+					!isCollapsed && "rotate-90",
+				)}
+			/>
+		</>
+	);
 }
 
 /** Shared visual and interaction shell for every nested sidebar group. */
@@ -46,6 +77,7 @@ export const DashboardSidebarGroupHeader = forwardRef<
 			indentation = "workspace",
 			glyph,
 			status,
+			chevron,
 			className,
 			...props
 		},
@@ -77,25 +109,30 @@ export const DashboardSidebarGroupHeader = forwardRef<
 			)}
 			{...props}
 		>
-			<div
-				className={cn(
-					"mr-1 grid h-5 w-5 shrink-0 place-items-center",
-					isDraggable && "cursor-grab active:cursor-grabbing",
-				)}
-			>
-				{glyph ? (
-					<span className="grid place-items-center group-hover:hidden">
-						{glyph}
-					</span>
-				) : null}
-				<HiChevronRight
+			{chevron && !isEditing ? (
+				<button
+					type="button"
+					aria-label={chevron.label}
+					aria-expanded={!isCollapsed}
+					onClick={(event) => {
+						event.stopPropagation();
+						chevron.onToggle();
+					}}
+					onKeyDown={(event) => event.stopPropagation()}
+					className="mr-1 grid h-5 w-5 shrink-0 place-items-center rounded hover:bg-fill-hover"
+				>
+					<ChevronMark glyph={glyph} isCollapsed={isCollapsed} />
+				</button>
+			) : (
+				<div
 					className={cn(
-						"size-3 text-muted-foreground transition-transform duration-150",
-						glyph && "hidden group-hover:block",
-						!isCollapsed && "rotate-90",
+						"mr-1 grid h-5 w-5 shrink-0 place-items-center",
+						isDraggable && "cursor-grab active:cursor-grabbing",
 					)}
-				/>
-			</div>
+				>
+					<ChevronMark glyph={glyph} isCollapsed={isCollapsed} />
+				</div>
+			)}
 			<div className="flex min-w-0 flex-1 items-center gap-1.5">{label}</div>
 			{!isEditing && (
 				// One action keeps the 20px slot; several sit side by side with a gap.
