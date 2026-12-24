@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { RendererContext, Tab } from "@organon/panes";
-import { useParams } from "@tanstack/react-router";
 import { GlobeIcon, SquareDashedMousePointer, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -11,8 +10,8 @@ import {
 	BROWSER_IMPORT_BANNER_ID,
 	useBrowserImportBannerDismissalsStore,
 } from "renderer/stores/browser-import-banner-dismissals";
+import { useWorkspace } from "../../../../../providers/WorkspaceProvider";
 import type { BrowserPaneData, PaneViewerData } from "../../../../types";
-
 import { BrowserErrorOverlay } from "./components/BrowserErrorOverlay";
 import { BrowserFindBar } from "./components/BrowserFindBar";
 import { BrowserTabFavicon } from "./components/BrowserTabFavicon";
@@ -83,7 +82,7 @@ export function BrowserPane({
 		paneId,
 		ctx,
 	});
-	const { workspaceId } = useParams({ strict: false });
+	const workspaceId = useWorkspace().workspace.id;
 	const designMode = useDesignModeState(paneId);
 	const isFindBarOpen = useFindBarOpen(paneId);
 	const deviceToolbar = useDeviceToolbarState(paneId);

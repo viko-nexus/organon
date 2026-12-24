@@ -4,7 +4,7 @@ import {
 	useMaybeWorkspaceClient,
 	workspaceTrpc,
 } from "@organon/workspace-client";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { openQuickOpen } from "renderer/commandPalette";
 import { useQuickOpenStore } from "renderer/commandPalette/ui/QuickOpen";
@@ -14,6 +14,7 @@ import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
+import { usePageLayerAnchor } from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell/PageLayerAnchorContext";
 import { RightSidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/RightSidebarToggle";
 import { RoundedClip } from "renderer/routes/_authenticated/_dashboard/components/RoundedClip";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
@@ -92,6 +93,10 @@ import { useV2WorkspaceRun } from "./hooks/useV2WorkspaceRun";
 import { useWorkspaceFileNavigation } from "./hooks/useWorkspaceFileNavigation";
 import { useWorkspaceHotkeys } from "./hooks/useWorkspaceHotkeys";
 import { useWorkspaceOpenInHotkey } from "./hooks/useWorkspaceOpenInHotkey";
+import {
+	useWorkspacePageSearch,
+	type WorkspaceSearch,
+} from "./hooks/useWorkspacePageSearch";
 import { useWorkspacePaneOpeners } from "./hooks/useWorkspacePaneOpeners";
 import { useWorkspaceRightPane } from "./hooks/useWorkspaceRightPane";
 import { RightPaneLinkTargetProvider } from "./providers/RightPaneLinkTargetProvider";
@@ -121,20 +126,6 @@ const relayoutBrowserPanes = () => browserRuntimeRegistry.relayout();
 const defaultRightPaneAreaWidth = (containerWidth: number) =>
 	Math.round(containerWidth * 0.4);
 const defaultRightSidebarWidth = () => 340;
-
-interface WorkspaceSearch {
-	sessionId?: string;
-	terminalId?: string;
-	focusRequestId?: string;
-	/** Deep link from the sidebar's agents chip into a subagent transcript. */
-	subagentTerminalId?: string;
-	subagentId?: string;
-	subagentAgentId?: string;
-	subagentType?: string;
-	openUrl?: string;
-	openUrlTarget?: V2WorkspaceUrlOpenTarget;
-	openUrlRequestId?: string;
-}
 
 function parseOpenUrlTarget(
 	value: unknown,
@@ -205,12 +196,13 @@ function V2WorkspaceContent() {
 		openUrl,
 		openUrlTarget,
 		openUrlRequestId,
-	} = Route.useSearch();
+	} = useWorkspacePageSearch();
 	const { workspace } = useWorkspace();
 	const workspaceId = workspace.id;
-	const navigate = Route.useNavigate();
+	const navigate = useNavigate({ from: Route.fullPath });
 	const titleBarMainSlot = useTitleBarMainSlot();
 	const isOrganonShell = useOrganonShell();
+	const setPageLayerAnchor = usePageLayerAnchor();
 	useBareContentCard();
 	const isWorkspaceSidebarCollapsed = useWorkspaceSidebarStore((s) =>
 		s.isCollapsed(),
@@ -741,6 +733,7 @@ function V2WorkspaceContent() {
 							)}
 							data-workspace-id={workspaceId}
 							data-pane-area="center"
+							ref={setPageLayerAnchor}
 						>
 							<RoundedClip
 								squareLeft={isCenterSquareLeft}

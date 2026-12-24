@@ -1,5 +1,4 @@
 import type { RendererContext } from "@organon/panes";
-import { useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { replayForwardedKey } from "renderer/hotkeys";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
@@ -7,6 +6,7 @@ import type {
 	BrowserPaneData,
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
+import { useWorkspace } from "../../../../../../../providers/WorkspaceProvider";
 import { browserRuntimeRegistry } from "../../browserRuntimeRegistry";
 import { DEFAULT_BROWSER_URL } from "../../constants";
 import { openLinkInNewTab } from "../../utils/openLinkInNewTab";
@@ -28,9 +28,10 @@ export function usePersistentWebview({
 	);
 	const ctxRef = useRef(ctx);
 	ctxRef.current = ctx;
-	// Workspace scoping for the browser bridge (CLI/agent control). Panes only
-	// render inside the $workspaceId route, so this is always present.
-	const { workspaceId } = useParams({ strict: false });
+	// Workspace scoping for the browser bridge (CLI/agent control). Read from
+	// the provider, not the route: the page layer keeps panes mounted while
+	// another route shows (phase 22).
+	const workspaceId = useWorkspace().workspace.id;
 
 	const paneData = ctx.pane.data as BrowserPaneData;
 	// Read through a ref so attach keys on paneId alone: navigation echoes

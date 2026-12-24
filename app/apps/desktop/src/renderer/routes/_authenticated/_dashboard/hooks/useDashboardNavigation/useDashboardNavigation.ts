@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useClosePageLayer } from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell";
 import {
 	pullRequestsSearchFromFilters,
 	usePullRequestsFilterStore,
@@ -10,6 +11,7 @@ import {
 	getUsageLastSection,
 	usageSectionPath,
 } from "renderer/routes/_authenticated/settings/usage/utils/usageLastSection";
+import { usePageLayerEnabled } from "renderer/stores/page-layer";
 
 /** The rail's destinations. Each list screen reopens with the filters it last showed. */
 export function useDashboardNavigation() {
@@ -17,6 +19,12 @@ export function useDashboardNavigation() {
 	const matchRoute = useMatchRoute();
 	const { gateFeature, hasAccess } = usePaywall();
 	const cloudUtils = cloudTrpc.useUtils();
+	const isPageLayerEnabled = usePageLayerEnabled();
+	const closePageLayer = useClosePageLayer();
+	// A page open as a layer closes when its sidebar item is clicked again.
+	const openOrCloseLayer =
+		(isOpen: boolean, open: () => unknown) => (): unknown =>
+			isPageLayerEnabled && isOpen ? closePageLayer() : open();
 
 	// Automations are Pro, but an org that already has some (a downgrade) can
 	// still reach the list to pause, edit, or delete them; the page gates the
@@ -41,12 +49,23 @@ export function useDashboardNavigation() {
 		});
 	};
 
+	const isWorkspacesOpen = !!matchRoute({ to: "/v2-workspaces" });
+	const isPullRequestsOpen = !!matchRoute({
+		to: "/pull-requests",
+		fuzzy: true,
+	});
+	const isMailOpen = !!matchRoute({ to: "/mail", fuzzy: true });
+	const isServersOpen = !!matchRoute({ to: "/servers", fuzzy: true });
+	const isMessagesOpen = !!matchRoute({ to: "/messages", fuzzy: true });
+
 	return {
 		isHomeOpen: !!matchRoute({ to: "/new-workspace" }),
 		openHome: () => navigate({ to: "/new-workspace" }),
 
-		isWorkspacesOpen: !!matchRoute({ to: "/v2-workspaces" }),
-		openWorkspaces: () => navigate({ to: "/v2-workspaces" }),
+		isWorkspacesOpen,
+		openWorkspaces: openOrCloseLayer(isWorkspacesOpen, () =>
+			navigate({ to: "/v2-workspaces" }),
+		),
 
 		isAutomationsOpen: !!matchRoute({ to: "/automations", fuzzy: true }),
 		openAutomations,
@@ -56,8 +75,8 @@ export function useDashboardNavigation() {
 				search: { status: "failed", scope: "mine" },
 			}),
 
-		isPullRequestsOpen: !!matchRoute({ to: "/pull-requests", fuzzy: true }),
-		openPullRequests: () => {
+		isPullRequestsOpen,
+		openPullRequests: openOrCloseLayer(isPullRequestsOpen, () => {
 			const pullRequestsFilters = usePullRequestsFilterStore.getState();
 			return navigate({
 				to: "/pull-requests",
@@ -71,15 +90,19 @@ export function useDashboardNavigation() {
 					mergedOnly: pullRequestsFilters.mergedOnly,
 				}),
 			});
-		},
+		}),
 
-		isMailOpen: !!matchRoute({ to: "/mail", fuzzy: true }),
-		openMail: () => navigate({ to: "/mail" }),
-		isServersOpen: !!matchRoute({ to: "/servers", fuzzy: true }),
-		openServers: () => navigate({ to: "/servers" }),
+		isMailOpen,
+		openMail: openOrCloseLayer(isMailOpen, () => navigate({ to: "/mail" })),
+		isServersOpen,
+		openServers: openOrCloseLayer(isServersOpen, () =>
+			navigate({ to: "/servers" }),
+		),
 
-		isMessagesOpen: !!matchRoute({ to: "/messages", fuzzy: true }),
-		openMessages: () => navigate({ to: "/messages" }),
+		isMessagesOpen,
+		openMessages: openOrCloseLayer(isMessagesOpen, () =>
+			navigate({ to: "/messages" }),
+		),
 
 		isPluginsOpen: !!matchRoute({ to: "/plugins", fuzzy: true }),
 		openPlugins: () => navigate({ to: "/plugins" }),
