@@ -3,10 +3,8 @@ import type { CreatePaneInput } from "@organon/panes";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { AppWindow } from "lucide-react";
-import { env } from "renderer/env.renderer";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { getPullRequestTarget } from "renderer/lib/github/getPullRequestTarget";
-import { parseOrganonPageUrl } from "renderer/lib/parseOrganonPageUrl";
 import { usePullRequestsSplitViewStore } from "renderer/routes/_authenticated/_dashboard/pull-requests/stores/pullRequestsSplitViewStore";
 import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 
@@ -21,9 +19,7 @@ export function OpenBrowserPageInAppButton({
 	const navigate = useNavigate();
 	const { projects } = useHostProjects();
 	const target = getPullRequestTarget(currentUrl, projects);
-	const pageSlug = parseOrganonPageUrl(currentUrl, env.NEXT_PUBLIC_WEB_URL);
-	const canOpen = pageSlug !== null || target !== null;
-	if (!canOpen) return null;
+	if (!target) return null;
 
 	return (
 		<Tooltip>
@@ -34,20 +30,9 @@ export function OpenBrowserPageInAppButton({
 					className="flex h-[22px] shrink-0 items-center gap-1 rounded-md bg-accent px-1.5 text-[11px] font-medium leading-none text-accent-foreground transition-colors hover:bg-accent/80"
 					onClick={() => {
 						if (onOpenInPane) {
-							if (pageSlug)
-								onOpenInPane({ kind: "page", data: { slug: pageSlug } });
-							else if (target)
-								onOpenInPane({ kind: "pull-request", data: target.ref });
+							onOpenInPane({ kind: "pull-request", data: target.ref });
 							return;
 						}
-						if (pageSlug) {
-							void navigate({
-								to: "/pages/$slug",
-								params: { slug: pageSlug },
-							});
-							return;
-						}
-						if (!target) return;
 						usePullRequestsSplitViewStore.getState().expandDetail();
 						void navigate({
 							to: "/pull-requests/$prNumber",

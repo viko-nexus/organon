@@ -22,9 +22,6 @@ msgstr ", selezionato"
 msgid "./"
 msgstr "./"
 
-msgid "· updated {updatedAgo}"
-msgstr "· aggiornata {updatedAgo}"
-
 #. placeholder {0}: activeSavedView.name
 msgid "“{0}” and its filters are removed. The workspaces are not affected."
 msgstr "“{0}” e i suoi filtri vengono rimossi. I workspace non sono interessati."
@@ -285,7 +282,6 @@ msgid "{0} · behind"
 msgstr "{0} · non aggiornato"
 
 #. placeholder {0}: creator.name
-#. placeholder {0}: option.name
 msgid "{0} (you)"
 msgstr "{0} (tu)"
 
@@ -477,9 +473,6 @@ msgstr "{cookieCount} cookie · dimentica questo sito"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# automazione} other {# automazioni}}"
 
-msgid "{count, plural, one {# comment, new replies} other {# comments, new replies}}"
-msgstr "{count, plural, one {# commento, nuove risposte} other {# commenti, nuove risposte}}"
-
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# commento} other {# commenti}}"
 
@@ -576,9 +569,6 @@ msgstr "{credit} di credito verrà scalato dalle prossime fatture."
 msgid "{current} of {total}"
 msgstr "{current} di {total}"
 
-msgid "{current} of {total}+"
-msgstr "{current} di {total}+"
-
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} di {totalBranches}"
 
@@ -606,10 +596,6 @@ msgstr "{editCount, plural, one {# modifica non salvata} other {# modifiche non 
 msgid "{enabled} of {total} on"
 msgstr "{enabled} di {total} attive"
 
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByAnotherOrganization"
-msgstr "{entryPath} in questo workspace è già pubblicato come pagina in un'altra organizzazione. Sposta il file oppure pubblica con l'id di quella pagina."
-
 msgid "{failing} failing"
 msgstr "{failing} con errori"
 
@@ -636,9 +622,6 @@ msgstr "{formerName} ora è {productName}!"
 
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} ha raggiunto il limite di utilizzo, quindi questa chat continua qui."
-
-msgid "{hidden, plural, one {Show # reply} other {Show # replies}}"
-msgstr "{hidden, plural, one {Mostra # risposta} other {Mostra # risposte}}"
 
 msgid "{hiddenCount, plural, one {Show # more file} other {Show # more files}}"
 msgstr "{hiddenCount, plural, one {Mostra # altro file} other {Mostra altri # file}}"
@@ -784,18 +767,6 @@ msgstr "{othersCount, plural, one {Modificato anche in questo workspace: # file}
 msgid "{ownLabel} has no sign-in on this Mac yet, so this account becomes its own sign-in, used wherever {ownLabel} runs. Accounts added after it get their own profiles."
 msgstr "{ownLabel} non ha ancora un accesso su questo Mac, quindi questo account diventa il suo accesso, usato ovunque si esegua {ownLabel}. Gli account aggiunti dopo avranno profili propri."
 
-msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} può leggere e modificare i dati del tuo account {pluginLabel} a tuo nome, anche nelle versioni future di questa pagina. Può inviare ciò che legge ad altri siti web. Consenti solo le pagine di cui ti fidi."
-
-msgid "{pageTitle} can use {pluginLabel} as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} può usare {pluginLabel} a tuo nome, anche nelle versioni future di questa pagina. Può inviare ciò che legge ad altri siti web. Consenti solo le pagine di cui ti fidi."
-
-msgid "{pageTitle} uses {pluginLabel}. Install it to continue."
-msgstr "{pageTitle} usa {pluginLabel}. Installalo per continuare."
-
-msgid "{pageTitle} will use this account."
-msgstr "{pageTitle} userà questo account."
-
 msgid "{passing}/{total} checks"
 msgstr "{passing}/{total} controlli"
 
@@ -885,9 +856,6 @@ msgstr "{teardownFailureCount, plural, one {\"Elimina comunque\" salta lo script
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {Elimina comunque} other {Elimina comunque #}}"
-
-msgid "{title} (copy)"
-msgstr "{title} (copia)"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} interrotto"
@@ -1187,16 +1155,8 @@ msgstr "Acme Inc."
 msgid "Actions"
 msgstr "Azioni"
 
-#. placeholder {0}: page.title
-msgid "Actions for {0}"
-msgstr "Azioni per {0}"
-
 msgid "Active"
 msgstr "Attiva"
-
-msgctxt "presence"
-msgid "Active"
-msgstr "Attivo"
 
 msgid "active {lastActive}"
 msgstr "attivo {lastActive}"
@@ -1512,9 +1472,6 @@ msgstr "Tutti i {0} →"
 msgid "All {0} checks passed"
 msgstr "Tutti i {0} controlli superati"
 
-msgid "All {versionCount} versions and their content are removed. Anyone with the link loses access."
-msgstr "Tutte le {versionCount} versioni e i loro contenuti vengono rimossi. Chi ha il link perde l'accesso."
-
 msgid "All authors"
 msgstr "Tutti gli autori"
 
@@ -1523,9 +1480,6 @@ msgstr "Tutte le modifiche salvate"
 
 msgid "All checks skipped or cancelled"
 msgstr "Tutti i controlli saltati o annullati"
-
-msgid "All comments"
-msgstr "Tutti i commenti"
 
 msgid "All commits"
 msgstr "Tutti i commit"
@@ -1569,9 +1523,6 @@ msgstr "Tutti i tuoi dati verranno eliminati definitivamente dopo {ACCOUNT_DELET
 
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Tutte le sessioni del terminale aperte verranno terminate e i servizi host in esecuzione verranno arrestati. Usa invece “Chiudi {displayName}” se vuoi che i servizi restino attivi per il prossimo avvio."
-
-msgid "All pages"
-msgstr "Tutte le pagine"
 
 msgid "All plans"
 msgstr "Tutti i piani"
@@ -1629,9 +1580,6 @@ msgstr "Consenti l'accesso remoto a questo dispositivo tramite relay"
 
 msgid "Allow this action?"
 msgstr "Consentire questa azione?"
-
-msgid "Allow this page to use {pluginLabel}?"
-msgstr "Consentire a questa pagina di usare {pluginLabel}?"
 
 msgid "Allowed"
 msgstr "Consentito"
@@ -1723,18 +1671,6 @@ msgstr "qualsiasi mittente"
 msgid "Anyone"
 msgstr "Chiunque"
 
-msgid "Anyone in {organizationName}"
-msgstr "Chiunque in {organizationName}"
-
-msgid "Anyone in {organizationName} who isn't listed here loses access."
-msgstr "Chiunque in {organizationName} non sia elencato qui perde l’accesso."
-
-msgid "Anyone with the link"
-msgstr "Chiunque abbia il link"
-
-msgid "Anyone with the link can view it, including people outside {organizationName} and people who aren't signed in."
-msgstr "Chiunque abbia il link può vederla, comprese le persone esterne a {organizationName} e chi non ha effettuato l’accesso."
-
 msgid "Anywhere"
 msgstr "Ovunque"
 
@@ -1798,9 +1734,6 @@ msgstr "Si applica ai percorsi delle cartelle nell'output del terminale e nei me
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Si applica all'albero dei file, all'elenco delle modifiche e all'intestazione del diff."
-
-msgid "Applies to the Pages menu and page links in terminals, chat, and other pages."
-msgstr "Si applica al menu Pagine e ai link alle pagine in terminali, chat e altre pagine."
 
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Si applica agli URL nei terminali, nei messaggi di chat e nei browser dei task."
@@ -1896,9 +1829,6 @@ msgstr "Chiedi prima"
 msgid "Ask for approval"
 msgstr "Chiedi approvazione"
 
-msgid "Ask for this to be removed"
-msgstr "Chiedi di rimuoverlo"
-
 msgid "Ask me first"
 msgstr "Chiedimi prima"
 
@@ -1931,9 +1861,6 @@ msgstr "Allega"
 
 msgid "Attach files"
 msgstr "Allega file"
-
-msgid "Attach image"
-msgstr "Allega immagine"
 
 msgid "Attached"
 msgstr "Collegata"
@@ -2087,17 +2014,11 @@ msgstr "Indietro"
 msgid "Back to automations"
 msgstr "Torna alle automazioni"
 
-msgid "Back to current"
-msgstr "Torna alla versione corrente"
-
 msgid "Back to its repository's folder"
 msgstr "Riporta nella cartella del suo repository"
 
 msgid "Back to main chat"
 msgstr "Torna alla chat principale"
-
-msgid "Back to pages"
-msgstr "Torna alle pagine"
 
 msgid "Back to the library"
 msgstr "Torna alla libreria"
@@ -2350,17 +2271,8 @@ msgstr "Immagini e file nella cache"
 msgid "Cached input"
 msgstr "Input dalla cache"
 
-msgid "Can comment"
-msgstr "Può commentare"
-
-msgid "Can edit"
-msgstr "Può modificare"
-
 msgid "Can merge without conflicts"
 msgstr "Può essere unita senza conflitti"
-
-msgid "Can view"
-msgstr "Può visualizzare"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Impossibile comprimere la sezione del workspace corrente"
@@ -2659,9 +2571,6 @@ msgstr "Controlli superati"
 msgid "Checks unavailable"
 msgstr "Controlli non disponibili"
 
-msgid "Choose a {pluginLabel} account"
-msgstr "Scegli un account {pluginLabel}"
-
 msgid "Choose a folder"
 msgstr "Scegli una cartella"
 
@@ -2704,14 +2613,11 @@ msgstr "Scegli il modello"
 msgid "Choose what to clear from the in-app browser."
 msgstr "Scegli cosa cancellare dal browser interno."
 
-msgid "Choose where agents started from comments, design mode, and Pages open."
-msgstr "Scegli dove aprire gli agenti avviati dai commenti, dalla modalità design e da Pages."
+msgid "Choose where agents started from comments and design mode open."
+msgstr "Scegli dove aprire gli agenti avviati dai commenti e dalla modalità design."
 
 msgid "Choosing this removes any credential saved here for {label}."
 msgstr "Questa scelta rimuove tutte le credenziali salvate qui per {label}."
-
-msgid "Clarify this"
-msgstr "Chiarisci questo"
 
 msgid "Clean cache"
 msgstr "Svuota cache"
@@ -2878,9 +2784,6 @@ msgstr "Chiudi la chat"
 msgid "Close Comment"
 msgstr "Chiudi il commento"
 
-msgid "Close comments"
-msgstr "Chiudi i commenti"
-
 msgid "Close Diff"
 msgstr "Chiudi il diff"
 
@@ -2898,9 +2801,6 @@ msgstr "Chiudi le altre app che usano il microfono"
 
 msgid "Close Others"
 msgstr "Chiudi le altre"
-
-msgid "Close Page"
-msgstr "Chiudi la pagina"
 
 msgid "Close pane"
 msgstr "Chiudi riquadro"
@@ -3065,12 +2965,6 @@ msgstr "Solo comandi"
 msgid "Comment"
 msgstr "Commenta"
 
-msgid "Comment not found"
-msgstr "Commento non trovato"
-
-msgid "Comment on this page"
-msgstr "Commenta questa pagina"
-
 msgid "Commenting as your GitHub account"
 msgstr "Commenti con il tuo account GitHub"
 
@@ -3161,9 +3055,6 @@ msgstr "Collega"
 msgid "Connect {name}"
 msgstr "Collega {name}"
 
-msgid "Connect {pluginLabel}"
-msgstr "Collega {pluginLabel}"
-
 msgid "Connect a microphone to use dictation"
 msgstr "Collega un microfono per usare la dettatura"
 
@@ -3193,9 +3084,6 @@ msgstr "Collega i repo e sincronizza le pull request."
 
 msgid "Connect this computer"
 msgstr "Collega questo computer"
-
-msgid "Connect your {pluginLabel} account, then reload this page."
-msgstr "Collega il tuo account {pluginLabel}, poi ricarica questa pagina."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
@@ -3261,9 +3149,6 @@ msgstr "Connettore"
 
 msgid "Connectors carry risk"
 msgstr "I connettori comportano rischi"
-
-msgid "Consider alternatives"
-msgstr "Valuta alternative"
 
 msgid "Contact Us"
 msgstr "Contattaci"
@@ -3519,9 +3404,6 @@ msgstr "Impossibile aggiungere il repository"
 msgid "Could not change access"
 msgstr "Impossibile modificare l’accesso"
 
-msgid "Could not change the shared version"
-msgstr "Impossibile cambiare la versione condivisa"
-
 msgid "Could not change who gets this plugin"
 msgstr "Impossibile cambiare chi riceve questo plugin"
 
@@ -3555,9 +3437,6 @@ msgstr "Impossibile creare il progetto. Prova con un altro nome o controlla i lo
 msgid "Could not create the project. Please try again."
 msgstr "Impossibile creare il progetto. Riprova."
 
-msgid "Could not delete this page"
-msgstr "Impossibile eliminare questa pagina"
-
 msgid "Could not disable plugin"
 msgstr "Impossibile disattivare il plugin"
 
@@ -3569,9 +3448,6 @@ msgstr "Impossibile scaricare {names}."
 
 msgid "Could not download the template. Check your internet connection and try again."
 msgstr "Impossibile scaricare il modello. Controlla la connessione a internet e riprova."
-
-msgid "Could not duplicate this page"
-msgstr "Impossibile duplicare questa pagina"
 
 msgid "Could not forget {domain}"
 msgstr "Impossibile dimenticare {domain}"
@@ -3665,9 +3541,6 @@ msgstr "Impossibile rimuovere il repository"
 
 msgid "Could not remove the server"
 msgstr "Impossibile rimuovere il server"
-
-msgid "Could not rename this page"
-msgstr "Impossibile rinominare questa pagina"
 
 msgid "Could not resend the invite"
 msgstr "Impossibile inviare di nuovo l’invito"
@@ -3806,9 +3679,6 @@ msgstr "Impossibile caricare i contributori. Digita invece un nome utente."
 
 msgid "Couldn't load earlier messages. Retry"
 msgstr "Impossibile caricare i messaggi precedenti. Riprova"
-
-msgid "Couldn't load pages"
-msgstr "Impossibile caricare le pagine"
 
 msgid "Couldn't load review comments"
 msgstr "Impossibile caricare i commenti di revisione"
@@ -4291,9 +4161,6 @@ msgstr "Eliminare \"{hostName}\"?"
 msgid "Delete \"{projectName}\"?"
 msgstr "Eliminare \"{projectName}\"?"
 
-msgid "Delete “{title}”?"
-msgstr "Eliminare “{title}”?"
-
 #. placeholder {0}: confirm.slug
 msgid "Delete {0} from the library?"
 msgstr "Eliminare {0} dalla libreria?"
@@ -4344,9 +4211,6 @@ msgstr "Elimina immagine"
 msgid "Delete organization"
 msgstr "Elimina l'organizzazione"
 
-msgid "Delete page"
-msgstr "Elimina la pagina"
-
 msgid "Delete permanently"
 msgstr "Elimina definitivamente"
 
@@ -4371,14 +4235,8 @@ msgstr "Eliminare la sessione \"{workspaceName}\"?"
 msgid "Delete team"
 msgstr "Elimina il team"
 
-msgid "Delete this"
-msgstr "Elimina questo"
-
 msgid "Delete this view?"
 msgstr "Eliminare questa vista?"
-
-msgid "Delete thread"
-msgstr "Elimina il thread"
 
 #. placeholder {0}: activeSavedView.name
 msgid "Delete view {0}"
@@ -4816,9 +4674,6 @@ msgstr "menu a discesa"
 msgid "Due today"
 msgstr "Da pagare oggi"
 
-msgid "Duplicate"
-msgstr "Duplica"
-
 msgid "e.g. bun run dev"
 msgstr "es. bun run dev"
 
@@ -4877,9 +4732,6 @@ msgstr "Modifica {title}"
 msgid "Edit address"
 msgstr "Modifica indirizzo"
 
-msgid "Edit comment"
-msgstr "Modifica il commento"
-
 msgid "Edit files without asking; ask before commands"
 msgstr "Modifica i file senza chiedere; chiedi prima dei comandi"
 
@@ -4908,9 +4760,6 @@ msgstr "Modificato"
 msgctxt "shell intent"
 msgid "Edited"
 msgstr "Modificato"
-
-msgid "Edited {ago}"
-msgstr "Modificato {ago}"
 
 msgid "Editing"
 msgstr "Modifica"
@@ -4994,9 +4843,6 @@ msgstr "Attiva la skill"
 
 msgid "Enabled"
 msgstr "Attive"
-
-msgid "Ensure no regression"
-msgstr "Assicurati che non ci siano regressioni"
 
 msgid "Enter a full email address"
 msgstr "Inserisci un indirizzo email completo"
@@ -5102,12 +4948,6 @@ msgstr "Tutti in questa organizzazione usano questo account."
 
 msgid "Everyone in this organization uses this connection."
 msgstr "Tutti in questa organizzazione usano questa connessione."
-
-msgid "Everyone sees new versions as they are published"
-msgstr "Tutti vedono le nuove versioni man mano che vengono pubblicate"
-
-msgid "Everyone stays on v{sharedVersion} until you change this"
-msgstr "Tutti restano sulla v{sharedVersion} finché non lo cambi"
 
 msgid "Everyone with access to this organization."
 msgstr "Tutti quelli che hanno accesso a questa organizzazione."
@@ -5305,17 +5145,11 @@ msgstr "Creazione dell'elemento non riuscita"
 msgid "Failed to create organization"
 msgstr "Creazione dell'organizzazione non riuscita"
 
-msgid "Failed to create page"
-msgstr "Creazione della pagina non riuscita"
-
 msgid "Failed to create team"
 msgstr "Creazione del team non riuscita"
 
 msgid "Failed to create terminal"
 msgstr "Impossibile creare il terminale"
-
-msgid "Failed to create thread"
-msgstr "Creazione del thread non riuscita"
 
 msgid "Failed to create workspace"
 msgstr "Creazione del workspace non riuscita"
@@ -5415,12 +5249,6 @@ msgstr "Apertura del portale di fatturazione non riuscita"
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Apertura non riuscita: {0}"
-
-msgid "Failed to post reply"
-msgstr "Impossibile pubblicare la risposta"
-
-msgid "Failed to record page version"
-msgstr "Registrazione della versione della pagina non riuscita"
 
 msgid "Failed to remove"
 msgstr "Rimozione non riuscita"
@@ -5674,17 +5502,11 @@ msgstr "Filtra gli agenti..."
 msgid "Filter by @{normalizedSearch}"
 msgstr "Filtra per @{normalizedSearch}"
 
-msgid "Filter by author: {label}"
-msgstr "Filtra per autore: {label}"
-
 msgid "Filter by reviews"
 msgstr "Filtra per revisioni"
 
 msgid "Filter by state"
 msgstr "Filtra per stato"
-
-msgid "Filter by workspace: {label}"
-msgstr "Filtra per workspace: {label}"
 
 msgid "Filter hosts"
 msgstr "Filtra gli host"
@@ -5742,9 +5564,6 @@ msgstr "Cerca nel terminale"
 
 msgid "Find in this chat"
 msgstr "Cerca in questa chat"
-
-msgid "Find is not available for this page"
-msgstr "La ricerca non è disponibile per questa pagina"
 
 msgid "Finder"
 msgstr "Finder"
@@ -6091,9 +5910,6 @@ msgstr "Nome utente GitHub"
 msgid "GitHub username…"
 msgstr "Nome utente GitHub…"
 
-msgid "Give me an example"
-msgstr "Fammi un esempio"
-
 msgid "Give the provider a name."
 msgstr "Dai un nome al provider."
 
@@ -6153,12 +5969,6 @@ msgstr "Raggruppa i nuovi branch sotto una cartella."
 
 msgid "Grouping"
 msgstr "Raggruppamento"
-
-msgid "Guest"
-msgstr "Ospite"
-
-msgid "Guest {number}"
-msgstr "Ospite {number}"
 
 msgid "Guides AI-generated workspace and branch names for this project. Empty uses the default naming."
 msgstr "Guida i nomi di workspace e branch generati dall'AI per questo progetto. Se vuoto, usa la denominazione predefinita."
@@ -6268,9 +6078,6 @@ msgstr "Nascondi l'elenco delle pull request"
 
 msgid "Hide pull request preview"
 msgstr "Nascondi l'anteprima della pull request"
-
-msgid "Hide resolved ({resolvedCount})"
-msgstr "Nascondi i risolti ({resolvedCount})"
 
 msgid "Hide text"
 msgstr "Nascondi testo"
@@ -6455,9 +6262,6 @@ msgstr "Immagine copiata"
 msgid "Image is too large (max 10MB)"
 msgstr "L'immagine è troppo grande (max 10MB)"
 
-msgid "Image not found — upload it first"
-msgstr "Immagine non trovata — caricala prima"
-
 #. placeholder {0}: getBaseName(filePath)
 msgid "Image preview of {0}. Zoom with plus and minus, pan with arrow keys, press 0 to reset."
 msgstr "Anteprima dell'immagine di {0}. Zoom con più e meno, sposta con i tasti freccia, premi 0 per reimpostare."
@@ -6632,9 +6436,6 @@ msgstr "Ispezione di {0}"
 msgid "Install"
 msgstr "Installa"
 
-msgid "Install {pluginLabel}?"
-msgstr "Installare {pluginLabel}?"
-
 msgid "Install & restart"
 msgstr "Installa e riavvia"
 
@@ -6766,9 +6567,6 @@ msgstr "Copia i cookie dal tuo profilo \"{profileName}\" nel browser dell'app. G
 msgid "It keeps the title from your prompt."
 msgstr "Mantiene il titolo del tuo prompt."
 
-msgid "It may have been deleted, or it belongs to another organization."
-msgstr "Potrebbe essere stata eliminata oppure appartiene a un'altra organizzazione."
-
 msgid "It must join again and pass its checks to merge."
 msgstr "Per essere unita deve rientrare in coda e superare i controlli."
 
@@ -6828,9 +6626,6 @@ msgstr "Iscrizione…"
 
 msgid "Jump to user message {position}"
 msgstr "Vai al messaggio utente {position}"
-
-msgid "Just me"
-msgstr "Solo io"
 
 msgid "just now"
 msgstr "proprio ora"
@@ -6947,9 +6742,6 @@ msgstr "Ultima esecuzione (ora)"
 msgid "Last seen"
 msgstr "Ultimo accesso"
 
-msgid "Last seen {lastSeen}"
-msgstr "Visto l'ultima volta: {lastSeen}"
-
 msgid "Last used"
 msgstr "Ultimo usato"
 
@@ -6958,12 +6750,6 @@ msgstr "Latenza"
 
 msgid "Later messages are removed."
 msgstr "I messaggi successivi verranno rimossi."
-
-msgid "Latest"
-msgstr "Ultima"
-
-msgid "Latest (v{latestVersion})"
-msgstr "Ultima (v{latestVersion})"
 
 msgid "Launch"
 msgstr "Avvio"
@@ -6991,9 +6777,6 @@ msgstr "Lascia un commento"
 
 msgid "Leave and delete"
 msgstr "Esci ed elimina"
-
-msgid "Leave comment mode"
-msgstr "Esci dalla modalità commento"
 
 msgid "Leave it empty to go back to the default name."
 msgstr "Lascia vuoto per tornare al nome predefinito."
@@ -7080,17 +6863,8 @@ msgstr "Tema chiaro"
 msgid "Lime"
 msgstr "Lime"
 
-msgid "Limit access"
-msgstr "Limita l’accesso"
-
 msgid "Limit has reset"
 msgstr "Il limite si è azzerato"
-
-msgid "Limit to {organizationName}?"
-msgstr "Limitare a {organizationName}?"
-
-msgid "Limit to people invited?"
-msgstr "Limitare alle persone invitate?"
 
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
@@ -7197,9 +6971,6 @@ msgstr "Caricamento delle modifiche..."
 
 msgid "Loading chat"
 msgstr "Caricamento della chat"
-
-msgid "Loading comments…"
-msgstr "Caricamento dei commenti…"
 
 msgid "Loading contributors…"
 msgstr "Caricamento dei contributori…"
@@ -7319,9 +7090,6 @@ msgstr "Esamina il server {alias} via SSH (ssh {alias}). Ultima lettura di Organ
 msgid "Looking for installed browsers…"
 msgstr "Ricerca dei browser installati…"
 
-msgid "Looks good"
-msgstr "Mi sembra buono"
-
 msgid "Low"
 msgstr "Bassa"
 
@@ -7370,14 +7138,8 @@ msgstr "Imposta come predefinito"
 msgid "Make default: launch new terminals and agents on this account."
 msgstr "Imposta come predefinito: avvia i nuovi terminali e agenti su questo account."
 
-msgid "Make public"
-msgstr "Rendi pubblica"
-
 msgid "Make sure the device is awake, online, and running Organon."
 msgstr "Assicurati che il dispositivo sia attivo, online e che Organon sia in esecuzione."
-
-msgid "Make this page public?"
-msgstr "Rendere pubblica questa pagina?"
 
 msgid "Makes the Run button launch this terminal script for matching projects."
 msgstr "Fa sì che il pulsante Esegui avvii questo script del terminale per i progetti corrispondenti."
@@ -7480,9 +7242,6 @@ msgstr "Contrassegno come pronta per la revisione…"
 
 msgid "Marking ready…"
 msgstr "Contrassegno come pronta…"
-
-msgid "Match existing patterns"
-msgstr "Segui i pattern esistenti"
 
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Adatta le scorciatoie alle etichette della tua tastiera (es. ⌘Z si attiva sempre sul tasto etichettato \"Z\" — fisicamente KeyY su QWERTZ). Quando è disattivata, le scorciatoie sono ancorate alle posizioni fisiche dei tasti e ignorano la sorgente di input attuale."
@@ -7686,9 +7445,6 @@ msgstr "Perse"
 
 msgid "Missed <0>· 7d</0>"
 msgstr "Perse <0>· 7g</0>"
-
-msgid "Missing overview"
-msgstr "Manca una panoramica"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.missingInput"
@@ -7895,9 +7651,6 @@ msgstr "Richiede input"
 msgid "Needs me"
 msgstr "Richiede la mia attenzione"
 
-msgid "Needs tests"
-msgstr "Servono test"
-
 msgid "needs update"
 msgstr "da aggiornare"
 
@@ -7922,10 +7675,6 @@ msgstr "Non consentire mai"
 msgctxt "changed file badge"
 msgid "new"
 msgstr "nuovo"
-
-msgctxt "badge on a page published since the menu was last opened"
-msgid "New"
-msgstr "Nuova"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "I nuovi agenti {providerLabel} useranno {accountLabel}."
@@ -7995,9 +7744,6 @@ msgstr "Notifiche di nuova posta"
 
 msgid "New message"
 msgstr "Nuovo messaggio"
-
-msgid "New page"
-msgstr "Nuova pagina"
 
 msgid "New password"
 msgstr "Nuova password"
@@ -8102,9 +7848,6 @@ msgstr "Scheda successiva (seconda scorciatoia)"
 msgid "Next Workspace"
 msgstr "Workspace successivo"
 
-msgid "Nice approach"
-msgstr "Buon approccio"
-
 msgid "No"
 msgstr "No"
 
@@ -8198,9 +7941,6 @@ msgstr "Nessun commento"
 
 msgid "No comments yet."
 msgstr "Ancora nessun commento."
-
-msgid "No comments yet. Turn on comment mode and click anything on the page to start one."
-msgstr "Ancora nessun commento. Attiva la modalità commento e fai clic su un elemento qualsiasi della pagina per iniziarne uno."
 
 msgid "No commits to open a pull request from"
 msgstr "Nessun commit da cui aprire una pull request"
@@ -8322,9 +8062,6 @@ msgstr "Nessun modello corrispondente"
 msgid "No matching org members."
 msgstr "Nessun membro dell'organizzazione corrispondente."
 
-msgid "No matching pages"
-msgstr "Nessuna pagina corrispondente"
-
 msgid "No matching pull requests"
 msgstr "Nessuna pull request corrispondente"
 
@@ -8360,12 +8097,6 @@ msgstr "Nessuna organizzazione selezionata"
 
 msgid "No other chats here"
 msgstr "Nessun'altra chat qui"
-
-msgid "No pages match"
-msgstr "Nessuna pagina corrisponde"
-
-msgid "No pages yet"
-msgstr "Ancora nessuna pagina"
 
 msgid "No payload is stored for this run."
 msgstr "Nessun payload è memorizzato per questa esecuzione."
@@ -8527,9 +8258,6 @@ msgstr "Nessun progetto v1 trovato su questo dispositivo."
 msgid "No v1 terminal scripts found."
 msgstr "Nessuno script del terminale v1 trovato."
 
-msgid "No versions yet"
-msgstr "Ancora nessuna versione"
-
 msgid "No versions yet."
 msgstr "Ancora nessuna versione."
 
@@ -8613,9 +8341,6 @@ msgstr "Non ora"
 
 msgid "Not on the leaderboard. Opt in first."
 msgstr "Non sei in classifica. Attiva prima l'adesione."
-
-msgid "Not on this version"
-msgstr "Non presente in questa versione"
 
 msgid "not read yet"
 msgstr "non ancora letta"
@@ -8786,9 +8511,6 @@ msgstr "Solo i proprietari dell'host possono cambiare questa posizione."
 msgid "Only host owners or organization owners can delete this host"
 msgstr "Solo i proprietari dell'host o i proprietari dell'organizzazione possono eliminarlo"
 
-msgid "Only images can be attached to a comment"
-msgstr "A un commento si possono allegare solo immagini"
-
 msgid "Only import themes from sources you trust."
 msgstr "Importa solo temi da fonti attendibili."
 
@@ -8825,14 +8547,8 @@ msgstr "Solo le persone possono gestire un canale"
 msgid "Only people in this organization can join"
 msgstr "Solo le persone di questa organizzazione possono unirsi"
 
-msgid "Only people invited"
-msgstr "Solo le persone invitate"
-
 msgid "Only the author can change a comment"
 msgstr "Solo l’autore può modificare un commento"
-
-msgid "Only the author can edit a comment"
-msgstr "Solo l'autore può modificare un commento"
 
 msgid "Only the first 1,000 rows and 100 columns are shown."
 msgstr "Sono mostrate solo le prime 1.000 righe e 100 colonne."
@@ -8858,17 +8574,8 @@ msgstr "Solo il proprietario può vedere la cronologia dei prompt"
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Solo il proprietario o un proprietario dell'organizzazione può archiviare questa automazione"
 
-msgid "Only the person who created this page can change it"
-msgstr "Solo chi ha creato questa pagina può modificarla"
-
-msgid "Only the thread's author or the page's owner can delete it"
-msgstr "Solo l'autore del thread o il proprietario della pagina può eliminarlo"
-
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "Vuoi solo toglierlo dalla barra laterale? Nascondilo. Nessun altro ne è interessato."
-
-msgid "Only you can see this page"
-msgstr "Solo tu puoi vedere questa pagina"
 
 msgid "Only you can use these accounts. Teammates connect their own."
 msgstr "Solo tu puoi usare questi account. I colleghi collegano i propri."
@@ -9246,9 +8953,6 @@ msgstr "Apertura delle cartelle"
 msgid "Opening in Chat Interface…"
 msgstr "Apertura nell’interfaccia chat…"
 
-msgid "Opening pages"
-msgstr "Apertura delle pagine"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Le scorciatoie con Opzione possono impedire di digitare i caratteri speciali"
 
@@ -9417,9 +9121,6 @@ msgstr "Altri provider"
 msgid "Other ways to get Git"
 msgstr "Altri modi per ottenere Git"
 
-msgid "Out of scope"
-msgstr "Fuori ambito"
-
 msgid "Outdated"
 msgstr "Obsoleto"
 
@@ -9454,47 +9155,11 @@ msgstr "Possiede ogni sessione PTY e sopravvive ai riavvii dell'app."
 msgid "Package"
 msgstr "Pacchetto"
 
-msgid "Page"
-msgstr "Pagina"
-
-msgid "Page by you"
-msgstr "Pagina creata da te"
-
-msgid "Page content is not available"
-msgstr "Il contenuto della pagina non è disponibile"
-
-msgid "Page deleted"
-msgstr "Pagina eliminata"
-
-msgid "Page duplicated"
-msgstr "Pagina duplicata"
-
-msgid "Page has no versions"
-msgstr "La pagina non ha versioni"
-
-msgid "Page links"
-msgstr "Link alle pagine"
-
 msgid "Page Load Failed"
 msgstr "Caricamento della pagina non riuscito"
 
-msgid "Page not found"
-msgstr "Pagina non trovata"
-
 msgid "Page Not Found"
 msgstr "Pagina non trovata"
-
-msgid "Page report rate limiting is not configured"
-msgstr "Il limite di frequenza per le segnalazioni di pagina non è configurato"
-
-msgid "Page title"
-msgstr "Titolo della pagina"
-
-msgid "Pages"
-msgstr "Pagine"
-
-msgid "Pages could not be loaded"
-msgstr "Impossibile caricare le pagine"
 
 msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
 msgstr "Le pagine qui non conservano cronologia, cookie o dati dei siti dopo la chiusura dell'ultima scheda in incognito. Le estensioni sono disattivate."
@@ -9594,9 +9259,6 @@ msgstr "Inviti in sospeso"
 
 msgid "People"
 msgstr "Persone"
-
-msgid "People outside {organizationName} lose access, and the public link stops working."
-msgstr "Le persone esterne a {organizationName} perdono l’accesso e il link pubblico smette di funzionare."
 
 msgid "People with access"
 msgstr "Persone con accesso"
@@ -10010,9 +9672,6 @@ msgstr "Argomenti solo per il prompt"
 msgid "Prompts you submit will show up here."
 msgstr "I prompt che invii compariranno qui."
 
-msgid "Provide either id or slug"
-msgstr "Fornisci un id oppure uno slug"
-
 msgid "Provider"
 msgstr "Provider"
 
@@ -10030,9 +9689,6 @@ msgstr "Provider"
 
 msgid "Public leaderboard"
 msgstr "Classifica pubblica"
-
-msgid "Publish new versions, rename and share"
-msgstr "Pubblicare nuove versioni, rinominare e condividere"
 
 msgid "Publishes your token counts and model names, never repo names, file paths or prompts. You can leave at any time, which deletes everything you've published."
 msgstr "Pubblica i tuoi conteggi di token e i nomi dei modelli, mai i nomi dei repository, i percorsi dei file o i prompt. Puoi uscire in qualsiasi momento, il che elimina tutto ciò che hai pubblicato."
@@ -10131,9 +9787,6 @@ msgstr "Crea workspace rapido"
 
 msgid "Quick Create Workspace"
 msgstr "Crea workspace rapido"
-
-msgid "Quick feedback"
-msgstr "Feedback rapido"
 
 msgid "Quick Look"
 msgstr "Visualizzazione rapida"
@@ -10238,12 +9891,6 @@ msgstr "Leggere i dati che copi e incolli"
 
 msgid "Read MCP servers again"
 msgstr "Rileggi i server MCP"
-
-msgid "Read the page"
-msgstr "Leggere la pagina"
-
-msgid "Read the page and leave comments"
-msgstr "Leggere la pagina e lasciare commenti"
 
 msgid "Read your browsing history"
 msgstr "Leggere la cronologia di navigazione"
@@ -10501,9 +10148,6 @@ msgstr "Rimuovi dalla barra laterale"
 msgid "Remove icon"
 msgstr "Rimuovi l'icona"
 
-msgid "Remove image"
-msgstr "Rimuovi immagine"
-
 msgid "Remove link"
 msgstr "Rimuovi link"
 
@@ -10622,9 +10266,6 @@ msgstr "Rinomina il gruppo"
 msgid "Rename host"
 msgstr "Rinomina l'host"
 
-msgid "Rename page"
-msgstr "Rinomina pagina"
-
 msgid "Rename provider"
 msgstr "Rinomina provider"
 
@@ -10662,9 +10303,6 @@ msgstr "Riapri"
 msgid "Reopen Closed Tab"
 msgstr "Riapri la scheda chiusa"
 
-msgid "Reopen thread"
-msgstr "Riapri il thread"
-
 msgid "Reopening…"
 msgstr "Riapertura…"
 
@@ -10698,9 +10336,6 @@ msgstr "Rispondi"
 msgid "Reply all"
 msgstr "Rispondi a tutti"
 
-msgid "Reply to thread…"
-msgstr "Rispondi al thread…"
-
 msgid "Replying to {replyingTo}"
 msgstr "In risposta a {replyingTo}"
 
@@ -10709,12 +10344,6 @@ msgstr "repo"
 
 msgid "Report Issue"
 msgstr "Segnala un problema"
-
-msgid "Report not found"
-msgstr "Segnalazione non trovata"
-
-msgid "Reporting is briefly unavailable. Try again shortly."
-msgstr "La segnalazione non è disponibile per un momento. Riprova tra poco."
 
 msgid "Repos"
 msgstr "Repo"
@@ -10827,9 +10456,6 @@ msgstr "Risolvi prima i conflitti con {0}"
 
 msgid "resolve the workspace path"
 msgstr "risolvere il percorso del workspace"
-
-msgid "Resolve thread"
-msgstr "Risolvi il thread"
 
 msgid "Resolved"
 msgstr "Risolto"
@@ -11423,9 +11049,6 @@ msgstr "Cerca server MCP…"
 msgid "Search models"
 msgstr "Cerca modelli"
 
-msgid "Search pages"
-msgstr "Cerca pagine"
-
 msgid "Search plugins"
 msgstr "Cerca plugin"
 
@@ -11634,9 +11257,6 @@ msgstr "Inviare sequenze di tasti, gestire le finestre e controllare altre appli
 msgid "Send message"
 msgstr "Invia messaggio"
 
-msgid "Send reply"
-msgstr "Invia la risposta"
-
 msgid "Send to agent"
 msgstr "Invia all'agente"
 
@@ -11801,23 +11421,8 @@ msgstr "forme o controlli modulo"
 msgid "Share"
 msgstr "Condividi"
 
-msgid "Share designs and reports. Let your agent handle the feedback."
-msgstr "Condividi design e report. Lascia che il tuo agente gestisca il feedback."
-
-msgid "Share page"
-msgstr "Condividi la pagina"
-
-msgid "Share page (public)"
-msgstr "Condividi la pagina (pubblica)"
-
 msgid "Shared"
 msgstr "Condiviso"
-
-msgid "Shared version"
-msgstr "Versione condivisa"
-
-msgid "Shared with me"
-msgstr "Condivisi con me"
 
 msgid "Shared with your organization"
 msgstr "Condivisa con la tua organizzazione"
@@ -11841,10 +11446,6 @@ msgstr "Mostra"
 msgid "Show {0} in the workspace bar"
 msgstr "Mostra {0} nella barra del workspace"
 
-#. placeholder {0}: formatNumber(moreCount)
-msgid "Show {0} more"
-msgstr "Mostra altri {0}"
-
 msgid "Show {alias}"
 msgstr "Mostra {alias}"
 
@@ -11862,9 +11463,6 @@ msgstr "Mostra tutti e {total}"
 
 msgid "Show all changes"
 msgstr "Mostra tutte le modifiche"
-
-msgid "Show all comments"
-msgstr "Mostra tutti i commenti"
 
 msgid "Show all lines"
 msgstr "Mostra tutte le righe"
@@ -11901,9 +11499,6 @@ msgstr "Mostra i messaggi precedenti"
 
 msgid "Show emails"
 msgstr "Mostra le email"
-
-msgid "Show everyone who opened this page"
-msgstr "Mostra tutti quelli che hanno aperto questa pagina"
 
 msgid "Show fewer"
 msgstr "Mostra meno"
@@ -11967,9 +11562,6 @@ msgstr "Mostra l'anteprima della pull request"
 
 msgid "Show quota rings on sidebar"
 msgstr "Mostra gli anelli di quota nella barra laterale"
-
-msgid "Show resolved ({resolvedCount})"
-msgstr "Mostra i risolti ({resolvedCount})"
 
 msgid "Show review comments"
 msgstr "Mostra i commenti di revisione"
@@ -12228,10 +11820,6 @@ msgstr "Parte del tuo lavoro v1 richiede attenzione"
 
 msgid "Someone"
 msgstr "Qualcuno"
-
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByColleague"
-msgstr "Qualcun altro ha già pubblicato {entryPath} da questo workspace. Pubblica con un id di pagina esplicito per aggiungere una versione alla sua pagina, oppure sposta il file."
 
 msgid "Something else? Add it here"
 msgstr "Altro? Aggiungilo qui"
@@ -12584,9 +12172,6 @@ msgstr "Nuova skill suggerita: {name}"
 
 msgid "Suggested skill update: {name}"
 msgstr "Aggiornamento della skill suggerito: {name}"
-
-msgid "Summarize the changes in this workspace"
-msgstr "Riassumi le modifiche in questo workspace"
 
 msgid "Summarizes the chat to free up context."
 msgstr "Riassume la chat per liberare contesto."
@@ -13051,9 +12636,6 @@ msgstr "Il servizio host si riavvia una volta verificato il download. I terminal
 msgid "The host went back to its previous build."
 msgstr "L'host è tornato alla build precedente."
 
-msgid "The image upload expired — attach it again"
-msgstr "Il caricamento dell'immagine è scaduto — allegala di nuovo"
-
 msgid "The library keeps every version. An agent has a copy of one of them."
 msgstr "La libreria conserva ogni versione. Un agente ha una copia di una di esse."
 
@@ -13104,9 +12686,6 @@ msgstr "Il servizio host di Organon si è arrestato in modo imprevisto ({cause})
 
 msgid "The owner's account no longer exists."
 msgstr "L'account del proprietario non esiste più."
-
-msgid "The page and its content are removed. Anyone with the link loses access."
-msgstr "La pagina e il suo contenuto vengono rimossi. Chi ha il link perde l'accesso."
 
 msgid "The page could not be loaded"
 msgstr "Impossibile caricare la pagina"
@@ -13193,9 +12772,6 @@ msgstr "I passaggi che l’agente segue e come li verifica."
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "Il riepilogo per una nuova chat non è stato completato. Riprova quando l'agente è inattivo."
-
-msgid "The title shows everywhere this page is listed and in its link preview."
-msgstr "Il titolo compare ovunque questa pagina sia elencata e nell'anteprima del suo link."
 
 msgid "The update can also:"
 msgstr "L'aggiornamento può anche:"
@@ -13409,18 +12985,6 @@ msgstr "Questo modello non è disponibile"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Questo spostamento si è interrotto. La chat è ancora nel workspace precedente."
 
-msgid "This page could not be opened"
-msgstr "Impossibile aprire questa pagina"
-
-msgid "This page is being published from somewhere else — retry"
-msgstr "Questa pagina è in fase di pubblicazione da un'altra parte — riprova"
-
-msgid "This page no longer exists"
-msgstr "Questa pagina non esiste più"
-
-msgid "This page was taken down and can no longer be changed"
-msgstr "Questa pagina è stata rimossa e non può più essere modificata"
-
 msgid "This pane can't be shown"
 msgstr "Questo riquadro non può essere mostrato"
 
@@ -13513,9 +13077,6 @@ msgstr "Questo terminale è aperto anche su uno schermo più piccolo, quindi è 
 
 msgid "This thread has no comment to reply to."
 msgstr "Questo thread non ha commenti a cui rispondere."
-
-msgid "This thread is not open to agents. A person has to comment on it before an agent can reply."
-msgstr "Questo thread non è stato passato a un agente. Qualcuno deve prima passarlo dalla pagina."
 
 msgid "This turn"
 msgstr "Questo turno"
@@ -13611,9 +13172,6 @@ msgstr "Ragionamento approfondito"
 msgid "Thought for a few seconds"
 msgstr "Ha pensato per qualche secondo"
 
-msgid "Thread not found"
-msgstr "Thread non trovato"
-
 msgid "threaded comments"
 msgstr "commenti in thread"
 
@@ -13643,9 +13201,6 @@ msgstr "A:"
 
 msgid "To: {toList}"
 msgstr "A: {toList}"
-
-msgid "Today"
-msgstr "Oggi"
 
 msgid "Toggle left sidebar"
 msgstr "Mostra/nascondi barra laterale sinistra"
@@ -13710,9 +13265,6 @@ msgstr "Troppe macchine stanno pubblicando per questo account."
 msgid "Too many prompt submissions. Try again later."
 msgstr "Troppi invii di prompt. Riprova più tardi."
 
-msgid "Too many reports. Try again later."
-msgstr "Troppe segnalazioni. Riprova più tardi."
-
 msgid "Too many support reports. Try again later."
 msgstr "Troppe segnalazioni al supporto. Riprova più tardi."
 
@@ -13775,9 +13327,6 @@ msgstr "Attiva automazioni dai messaggi dei canali Teams."
 
 msgid "Trigger not found"
 msgstr "Trigger non trovato"
-
-msgid "Try a different search or filter."
-msgstr "Prova con un'altra ricerca o un altro filtro."
 
 msgid "Try a different search term or another place."
 msgstr "Prova con un altro termine di ricerca o un altro posto."
@@ -13952,9 +13501,6 @@ msgstr "Sconosciuto"
 msgid "Unknown account"
 msgstr "Account sconosciuto"
 
-msgid "Unknown author"
-msgstr "Autore sconosciuto"
-
 msgid "Unknown command /{name}"
 msgstr "Comando sconosciuto /{name}"
 
@@ -13994,9 +13540,6 @@ msgstr "Progetto sconosciuto"
 
 msgid "Unknown user"
 msgstr "Utente sconosciuto"
-
-msgid "Unknown workspace"
-msgstr "Workspace sconosciuto"
 
 msgid "Unlimited"
 msgstr "Illimitati"
@@ -14052,9 +13595,6 @@ msgstr "Senza titolo"
 
 msgid "Untitled chat"
 msgstr "Chat senza titolo"
-
-msgid "Untitled Page"
-msgstr "Pagina senza titolo"
 
 msgid "Untitled script"
 msgstr "Script senza titolo"
@@ -14250,9 +13790,6 @@ msgstr "Usa Organon sul telefono con Pro."
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Usa il menu della barra di stato di Organon > Servizio host > Riavvia, poi riprova."
 
-msgid "Use this account"
-msgstr "Usa questo account"
-
 msgid "Use this folder"
 msgstr "Usa questa cartella"
 
@@ -14330,15 +13867,8 @@ msgstr "Vercel AI Gateway ha rifiutato questa chiave."
 msgid "Verified and saved"
 msgstr "Verificato e salvato"
 
-msgid "Verify this"
-msgstr "Verifica questo"
-
 msgid "Version"
 msgstr "Versione"
-
-#. placeholder {0}: entry.version
-msgid "Version {0}"
-msgstr "Versione {0}"
 
 #. placeholder {0}: confirm.skill.expectedRevision
 msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
@@ -14347,23 +13877,14 @@ msgstr "La versione {0} è stata salvata mentre stavi modificando. Resta nella c
 msgid "Version {revision} · {date}"
 msgstr "Versione {revision} · {date}"
 
-msgid "Version {version}"
-msgstr "Versione {version}"
-
 msgid "Version {version} installs the next time you restart."
 msgstr "La versione {version} verrà installata al prossimo riavvio."
-
-msgid "Version {version} is available"
-msgstr "La versione {version} è disponibile"
 
 msgid "Version {version} is the latest version."
 msgstr "La versione {version} è l'ultima disponibile."
 
 msgid "Version Control"
 msgstr "Controllo di versione"
-
-msgid "Version history"
-msgstr "Cronologia delle versioni"
 
 msgid "Version not found"
 msgstr "Versione non trovata"
@@ -14384,9 +13905,6 @@ msgstr "Visualizza"
 msgctxt "menu"
 msgid "View"
 msgstr "Visualizza"
-
-msgid "View {name}"
-msgstr "Vedi {name}"
 
 msgid "View all"
 msgstr "Vedi tutti"
@@ -14561,14 +14079,8 @@ msgstr "Che cosa fa e quando usarla. L’agente sceglie una skill in base a ques
 msgid "What should run automatically?"
 msgstr "Cosa dovrebbe girare automaticamente?"
 
-msgid "What should the page show?"
-msgstr "Cosa deve mostrare la pagina?"
-
 msgid "What should we build next?"
 msgstr "Cosa costruiamo adesso?"
-
-msgid "What these were written against is no longer on the page, so they have no pin."
-msgstr "Ciò a cui si riferivano non è più nella pagina, quindi non hanno un segnaposto."
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Ciò che viene detto a questo agente all’inizio di ogni chat. Una modifica vale dal prossimo avvio di una chat. OpenCode e Pi non lo leggono."
@@ -14737,9 +14249,6 @@ msgstr "Vuoi riassegnarla?"
 msgid "Wrap lines"
 msgstr "A capo automatico"
 
-msgid "Write a comment…"
-msgstr "Scrivi un commento…"
-
 msgid "Write a message first"
 msgstr "Scrivi prima un messaggio"
 
@@ -14781,9 +14290,6 @@ msgstr "Sì"
 msgid "Yes, demote me"
 msgstr "Sì, retrocedimi"
 
-msgid "Yesterday"
-msgstr "Ieri"
-
 msgid "you"
 msgstr "te"
 
@@ -14802,9 +14308,6 @@ msgstr "Sei sul <0>piano {currentPlanLabel}</0>. Se hai domande o vuoi ulteriore
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Sei l'unico proprietario di un'organizzazione che ha altri membri. Trasferisci la proprietà o elimina prima l'organizzazione."
 
-msgid "You are viewing version {version}, read-only"
-msgstr "Stai visualizzando la versione {version}, in sola lettura"
-
 msgid "You can change this later in Settings."
 msgstr "Puoi cambiarlo più tardi nelle Impostazioni."
 
@@ -14822,12 +14325,6 @@ msgstr "Puoi condividere solo con persone e team di questa organizzazione"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Puoi ripristinarlo da Impostazioni → Progetti per 30 giorni. La cartella del repository non viene mai eliminata."
-
-msgid "You can view this page but not change it"
-msgstr "Puoi visualizzare questa pagina ma non modificarla"
-
-msgid "You can view this page but not comment on it"
-msgstr "Puoi visualizzare questa pagina ma non commentarla"
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Non puoi lasciare l'organizzazione perché ne sei l'unico proprietario"

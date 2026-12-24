@@ -22,9 +22,6 @@ msgstr ", geselecteerd"
 msgid "./"
 msgstr "./"
 
-msgid "· updated {updatedAgo}"
-msgstr "· bijgewerkt {updatedAgo}"
-
 #. placeholder {0}: activeSavedView.name
 msgid "“{0}” and its filters are removed. The workspaces are not affected."
 msgstr "“{0}” en de bijbehorende filters worden verwijderd. De werkruimtes blijven ongewijzigd."
@@ -285,7 +282,6 @@ msgid "{0} · behind"
 msgstr "{0} · verouderd"
 
 #. placeholder {0}: creator.name
-#. placeholder {0}: option.name
 msgid "{0} (you)"
 msgstr "{0} (jij)"
 
@@ -477,9 +473,6 @@ msgstr "{cookieCount} cookies · deze site vergeten"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# automatisering} other {# automatiseringen}}"
 
-msgid "{count, plural, one {# comment, new replies} other {# comments, new replies}}"
-msgstr "{count, plural, one {# opmerking, nieuwe reacties} other {# opmerkingen, nieuwe reacties}}"
-
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# opmerking} other {# opmerkingen}}"
 
@@ -576,9 +569,6 @@ msgstr "{credit} tegoed wordt verrekend met je volgende facturen."
 msgid "{current} of {total}"
 msgstr "{current} van {total}"
 
-msgid "{current} of {total}+"
-msgstr "{current} van {total}+"
-
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} van {totalBranches}"
 
@@ -606,10 +596,6 @@ msgstr "{editCount, plural, one {# niet-opgeslagen wijziging} other {# niet-opge
 msgid "{enabled} of {total} on"
 msgstr "{enabled} van {total} aan"
 
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByAnotherOrganization"
-msgstr "{entryPath} in deze workspace is al gepubliceerd als pagina in een andere organisatie. Verplaats het bestand of publiceer met het id van die pagina."
-
 msgid "{failing} failing"
 msgstr "{failing} met fouten"
 
@@ -636,9 +622,6 @@ msgstr "{formerName} is nu {productName}!"
 
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} heeft zijn gebruikslimiet bereikt, dus deze chat gaat hier verder."
-
-msgid "{hidden, plural, one {Show # reply} other {Show # replies}}"
-msgstr "{hidden, plural, one {# reactie tonen} other {# reacties tonen}}"
 
 msgid "{hiddenCount, plural, one {Show # more file} other {Show # more files}}"
 msgstr "{hiddenCount, plural, one {Nog # bestand tonen} other {Nog # bestanden tonen}}"
@@ -784,18 +767,6 @@ msgstr "{othersCount, plural, one {Ook gewijzigd in deze werkruimte: # bestand} 
 msgid "{ownLabel} has no sign-in on this Mac yet, so this account becomes its own sign-in, used wherever {ownLabel} runs. Accounts added after it get their own profiles."
 msgstr "{ownLabel} is op deze Mac nog niet aangemeld, dus dit account wordt zijn eigen aanmelding, gebruikt overal waar {ownLabel} draait. Accounts die je daarna toevoegt krijgen een eigen profiel."
 
-msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} kan namens jou gegevens in je {pluginLabel}-account lezen en wijzigen, ook in toekomstige versies van deze pagina. Wat de pagina leest, kan ze naar andere websites sturen. Sta alleen pagina’s toe die je vertrouwt."
-
-msgid "{pageTitle} can use {pluginLabel} as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} kan {pluginLabel} namens jou gebruiken, ook in toekomstige versies van deze pagina. Wat de pagina leest, kan ze naar andere websites sturen. Sta alleen pagina’s toe die je vertrouwt."
-
-msgid "{pageTitle} uses {pluginLabel}. Install it to continue."
-msgstr "{pageTitle} gebruikt {pluginLabel}. Installeer het om door te gaan."
-
-msgid "{pageTitle} will use this account."
-msgstr "{pageTitle} gebruikt dit account."
-
 msgid "{passing}/{total} checks"
 msgstr "{passing}/{total} checks"
 
@@ -885,9 +856,6 @@ msgstr "{teardownFailureCount, plural, one {Toch verwijderen slaat het teardown-
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {Toch verwijderen} other {Toch # verwijderen}}"
-
-msgid "{title} (copy)"
-msgstr "{title} (kopie)"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} onderbroken"
@@ -1187,14 +1155,6 @@ msgstr "Acme Inc."
 msgid "Actions"
 msgstr "Acties"
 
-#. placeholder {0}: page.title
-msgid "Actions for {0}"
-msgstr "Acties voor {0}"
-
-msgid "Active"
-msgstr "Actief"
-
-msgctxt "presence"
 msgid "Active"
 msgstr "Actief"
 
@@ -1512,9 +1472,6 @@ msgstr "Alle {0} →"
 msgid "All {0} checks passed"
 msgstr "Alle {0} checks geslaagd"
 
-msgid "All {versionCount} versions and their content are removed. Anyone with the link loses access."
-msgstr "Alle {versionCount} versies en hun inhoud worden verwijderd. Iedereen met de link verliest toegang."
-
 msgid "All authors"
 msgstr "Alle auteurs"
 
@@ -1523,9 +1480,6 @@ msgstr "Alle wijzigingen opgeslagen"
 
 msgid "All checks skipped or cancelled"
 msgstr "Alle checks overgeslagen of geannuleerd"
-
-msgid "All comments"
-msgstr "Alle opmerkingen"
 
 msgid "All commits"
 msgstr "Alle commits"
@@ -1569,9 +1523,6 @@ msgstr "Al je gegevens worden na {ACCOUNT_DELETION_GRACE_DAYS} dagen definitief 
 
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Alle open terminalsessies worden beëindigd en draaiende hostservices worden gestopt. Gebruik “{displayName} sluiten” als je wilt dat de services blijven draaien voor de volgende keer."
-
-msgid "All pages"
-msgstr "Alle pagina's"
 
 msgid "All plans"
 msgstr "Alle plannen"
@@ -1629,9 +1580,6 @@ msgstr "Externe toegang tot dit apparaat via de relay toestaan"
 
 msgid "Allow this action?"
 msgstr "Deze actie toestaan?"
-
-msgid "Allow this page to use {pluginLabel}?"
-msgstr "Deze pagina toestaan {pluginLabel} te gebruiken?"
 
 msgid "Allowed"
 msgstr "Toegestaan"
@@ -1723,18 +1671,6 @@ msgstr "elke afzender"
 msgid "Anyone"
 msgstr "Iedereen"
 
-msgid "Anyone in {organizationName}"
-msgstr "Iedereen in {organizationName}"
-
-msgid "Anyone in {organizationName} who isn't listed here loses access."
-msgstr "Iedereen in {organizationName} die hier niet staat, verliest de toegang."
-
-msgid "Anyone with the link"
-msgstr "Iedereen met de link"
-
-msgid "Anyone with the link can view it, including people outside {organizationName} and people who aren't signed in."
-msgstr "Iedereen met de link kan hem bekijken, ook personen buiten {organizationName} en personen die niet zijn aangemeld."
-
 msgid "Anywhere"
 msgstr "Overal"
 
@@ -1798,9 +1734,6 @@ msgstr "Geldt voor mappaden in terminaluitvoer en chatberichten. Mappen kunnen n
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Geldt voor de bestandsboom, de lijst met wijzigingen en de diff-header."
-
-msgid "Applies to the Pages menu and page links in terminals, chat, and other pages."
-msgstr "Geldt voor het Pagina's-menu en paginalinks in terminals, chat en andere pagina's."
 
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Geldt voor URL's in terminals, chatberichten en taakbrowsers."
@@ -1896,9 +1829,6 @@ msgstr "Eerst vragen"
 msgid "Ask for approval"
 msgstr "Om goedkeuring vragen"
 
-msgid "Ask for this to be removed"
-msgstr "Vraag om verwijdering"
-
 msgid "Ask me first"
 msgstr "Vraag het mij eerst"
 
@@ -1931,9 +1861,6 @@ msgstr "Bijvoegen"
 
 msgid "Attach files"
 msgstr "Bestanden bijvoegen"
-
-msgid "Attach image"
-msgstr "Afbeelding toevoegen"
 
 msgid "Attached"
 msgstr "Gekoppeld"
@@ -2087,17 +2014,11 @@ msgstr "Terug"
 msgid "Back to automations"
 msgstr "Terug naar automatiseringen"
 
-msgid "Back to current"
-msgstr "Terug naar huidige"
-
 msgid "Back to its repository's folder"
 msgstr "Terug naar de map van de repository"
 
 msgid "Back to main chat"
 msgstr "Terug naar de hoofdchat"
-
-msgid "Back to pages"
-msgstr "Terug naar pagina's"
 
 msgid "Back to the library"
 msgstr "Terug naar de bibliotheek"
@@ -2350,17 +2271,8 @@ msgstr "Afbeeldingen en bestanden in de cache"
 msgid "Cached input"
 msgstr "Gecachete input"
 
-msgid "Can comment"
-msgstr "Kan reageren"
-
-msgid "Can edit"
-msgstr "Kan bewerken"
-
 msgid "Can merge without conflicts"
 msgstr "Kan zonder conflicten worden gemerged"
-
-msgid "Can view"
-msgstr "Kan bekijken"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "De sectie van de huidige werkruimte kan niet worden ingeklapt"
@@ -2659,9 +2571,6 @@ msgstr "Checks geslaagd"
 msgid "Checks unavailable"
 msgstr "Checks niet beschikbaar"
 
-msgid "Choose a {pluginLabel} account"
-msgstr "Kies een {pluginLabel}-account"
-
 msgid "Choose a folder"
 msgstr "Kies een map"
 
@@ -2704,14 +2613,11 @@ msgstr "Model kiezen"
 msgid "Choose what to clear from the in-app browser."
 msgstr "Kies wat je uit de ingebouwde browser wilt wissen."
 
-msgid "Choose where agents started from comments, design mode, and Pages open."
-msgstr "Kies waar agents worden geopend die vanuit opmerkingen, de ontwerpmodus en Pages worden gestart."
+msgid "Choose where agents started from comments and design mode open."
+msgstr "Kies waar agents worden geopend die vanuit opmerkingen en de ontwerpmodus worden gestart."
 
 msgid "Choosing this removes any credential saved here for {label}."
 msgstr "Als je dit kiest, worden alle hier opgeslagen inloggegevens voor {label} verwijderd."
-
-msgid "Clarify this"
-msgstr "Verduidelijk dit"
 
 msgid "Clean cache"
 msgstr "Cache wissen"
@@ -2878,9 +2784,6 @@ msgstr "Chat sluiten"
 msgid "Close Comment"
 msgstr "Opmerking sluiten"
 
-msgid "Close comments"
-msgstr "Opmerkingen sluiten"
-
 msgid "Close Diff"
 msgstr "Diff sluiten"
 
@@ -2898,9 +2801,6 @@ msgstr "Sluit andere apps die de microfoon gebruiken"
 
 msgid "Close Others"
 msgstr "Andere sluiten"
-
-msgid "Close Page"
-msgstr "Pagina sluiten"
 
 msgid "Close pane"
 msgstr "Paneel sluiten"
@@ -3065,12 +2965,6 @@ msgstr "Alleen opdrachten"
 msgid "Comment"
 msgstr "Reageren"
 
-msgid "Comment not found"
-msgstr "Opmerking niet gevonden"
-
-msgid "Comment on this page"
-msgstr "Reageren op deze pagina"
-
 msgid "Commenting as your GitHub account"
 msgstr "Je reageert als je GitHub-account"
 
@@ -3161,9 +3055,6 @@ msgstr "Verbinden"
 msgid "Connect {name}"
 msgstr "{name} verbinden"
 
-msgid "Connect {pluginLabel}"
-msgstr "{pluginLabel} verbinden"
-
 msgid "Connect a microphone to use dictation"
 msgstr "Sluit een microfoon aan om te dicteren"
 
@@ -3193,9 +3084,6 @@ msgstr "Koppel repo's en synchroniseer pull requests."
 
 msgid "Connect this computer"
 msgstr "Verbind deze computer"
-
-msgid "Connect your {pluginLabel} account, then reload this page."
-msgstr "Verbind je {pluginLabel}-account en laad deze pagina daarna opnieuw."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
@@ -3261,9 +3149,6 @@ msgstr "Connector"
 
 msgid "Connectors carry risk"
 msgstr "Connectors brengen risico met zich mee"
-
-msgid "Consider alternatives"
-msgstr "Overweeg alternatieven"
 
 msgid "Contact Us"
 msgstr "Contact opnemen"
@@ -3519,9 +3404,6 @@ msgstr "Kan repository niet toevoegen"
 msgid "Could not change access"
 msgstr "Kan toegang niet wijzigen"
 
-msgid "Could not change the shared version"
-msgstr "Kan de gedeelde versie niet wijzigen"
-
 msgid "Could not change who gets this plugin"
 msgstr "Kan niet wijzigen wie deze plugin krijgt"
 
@@ -3555,9 +3437,6 @@ msgstr "Kan project niet aanmaken. Probeer een andere naam of bekijk de logs."
 msgid "Could not create the project. Please try again."
 msgstr "Kan het project niet maken. Probeer het opnieuw."
 
-msgid "Could not delete this page"
-msgstr "Kan deze pagina niet verwijderen"
-
 msgid "Could not disable plugin"
 msgstr "Kan plugin niet uitschakelen"
 
@@ -3569,9 +3448,6 @@ msgstr "Kan {names} niet downloaden."
 
 msgid "Could not download the template. Check your internet connection and try again."
 msgstr "Kan de template niet downloaden. Controleer je internetverbinding en probeer het opnieuw."
-
-msgid "Could not duplicate this page"
-msgstr "Deze pagina kon niet worden gedupliceerd"
 
 msgid "Could not forget {domain}"
 msgstr "Kan {domain} niet vergeten"
@@ -3665,9 +3541,6 @@ msgstr "Kan repository niet verwijderen"
 
 msgid "Could not remove the server"
 msgstr "Kan de server niet verwijderen"
-
-msgid "Could not rename this page"
-msgstr "Kan deze pagina niet hernoemen"
 
 msgid "Could not resend the invite"
 msgstr "Kan de uitnodiging niet opnieuw versturen"
@@ -3806,9 +3679,6 @@ msgstr "Kan contributors niet laden. Typ in plaats daarvan een gebruikersnaam."
 
 msgid "Couldn't load earlier messages. Retry"
 msgstr "Eerdere berichten konden niet worden geladen. Opnieuw proberen"
-
-msgid "Couldn't load pages"
-msgstr "Kan pagina's niet laden"
 
 msgid "Couldn't load review comments"
 msgstr "Kan reviewopmerkingen niet laden"
@@ -4291,9 +4161,6 @@ msgstr "\"{hostName}\" verwijderen?"
 msgid "Delete \"{projectName}\"?"
 msgstr "\"{projectName}\" verwijderen?"
 
-msgid "Delete “{title}”?"
-msgstr "“{title}” verwijderen?"
-
 #. placeholder {0}: confirm.slug
 msgid "Delete {0} from the library?"
 msgstr "{0} uit de bibliotheek verwijderen?"
@@ -4344,9 +4211,6 @@ msgstr "Afbeelding verwijderen"
 msgid "Delete organization"
 msgstr "Organisatie verwijderen"
 
-msgid "Delete page"
-msgstr "Pagina verwijderen"
-
 msgid "Delete permanently"
 msgstr "Definitief verwijderen"
 
@@ -4371,14 +4235,8 @@ msgstr "Sessie \"{workspaceName}\" verwijderen?"
 msgid "Delete team"
 msgstr "Team verwijderen"
 
-msgid "Delete this"
-msgstr "Dit verwijderen"
-
 msgid "Delete this view?"
 msgstr "Deze weergave verwijderen?"
-
-msgid "Delete thread"
-msgstr "Thread verwijderen"
 
 #. placeholder {0}: activeSavedView.name
 msgid "Delete view {0}"
@@ -4816,9 +4674,6 @@ msgstr "dropdown"
 msgid "Due today"
 msgstr "Vandaag te betalen"
 
-msgid "Duplicate"
-msgstr "Dupliceren"
-
 msgid "e.g. bun run dev"
 msgstr "bijv. bun run dev"
 
@@ -4877,9 +4732,6 @@ msgstr "{title} bewerken"
 msgid "Edit address"
 msgstr "Adres bewerken"
 
-msgid "Edit comment"
-msgstr "Opmerking bewerken"
-
 msgid "Edit files without asking; ask before commands"
 msgstr "Bestanden bewerken zonder te vragen; vragen vóór commando's"
 
@@ -4908,9 +4760,6 @@ msgstr "Bewerkt"
 msgctxt "shell intent"
 msgid "Edited"
 msgstr "Bewerkt"
-
-msgid "Edited {ago}"
-msgstr "Bewerkt {ago}"
 
 msgid "Editing"
 msgstr "Bewerken"
@@ -4994,9 +4843,6 @@ msgstr "Skill inschakelen"
 
 msgid "Enabled"
 msgstr "Ingeschakeld"
-
-msgid "Ensure no regression"
-msgstr "Zorg dat er geen regressie is"
 
 msgid "Enter a full email address"
 msgstr "Voer een volledig e-mailadres in"
@@ -5102,12 +4948,6 @@ msgstr "Iedereen in deze organisatie gebruikt dit account."
 
 msgid "Everyone in this organization uses this connection."
 msgstr "Iedereen in deze organisatie gebruikt deze verbinding."
-
-msgid "Everyone sees new versions as they are published"
-msgstr "Iedereen ziet nieuwe versies zodra ze worden gepubliceerd"
-
-msgid "Everyone stays on v{sharedVersion} until you change this"
-msgstr "Iedereen blijft op v{sharedVersion} tot je dit wijzigt"
 
 msgid "Everyone with access to this organization."
 msgstr "Iedereen met toegang tot deze organisatie."
@@ -5305,17 +5145,11 @@ msgstr "Aanmaken van item mislukt"
 msgid "Failed to create organization"
 msgstr "Aanmaken van organisatie mislukt"
 
-msgid "Failed to create page"
-msgstr "Aanmaken van pagina mislukt"
-
 msgid "Failed to create team"
 msgstr "Aanmaken van team mislukt"
 
 msgid "Failed to create terminal"
 msgstr "Terminal maken mislukt"
-
-msgid "Failed to create thread"
-msgstr "Aanmaken van thread mislukt"
 
 msgid "Failed to create workspace"
 msgstr "Aanmaken van werkruimte mislukt"
@@ -5415,12 +5249,6 @@ msgstr "Openen van het facturatieportaal mislukt"
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Openen mislukt: {0}"
-
-msgid "Failed to post reply"
-msgstr "Antwoord plaatsen mislukt"
-
-msgid "Failed to record page version"
-msgstr "Vastleggen van paginaversie mislukt"
 
 msgid "Failed to remove"
 msgstr "Verwijderen mislukt"
@@ -5674,17 +5502,11 @@ msgstr "Agents filteren..."
 msgid "Filter by @{normalizedSearch}"
 msgstr "Filteren op @{normalizedSearch}"
 
-msgid "Filter by author: {label}"
-msgstr "Filteren op auteur: {label}"
-
 msgid "Filter by reviews"
 msgstr "Filteren op reviews"
 
 msgid "Filter by state"
 msgstr "Filteren op status"
-
-msgid "Filter by workspace: {label}"
-msgstr "Filteren op werkruimte: {label}"
 
 msgid "Filter hosts"
 msgstr "Hosts filteren"
@@ -5742,9 +5564,6 @@ msgstr "Zoeken in terminal"
 
 msgid "Find in this chat"
 msgstr "Zoeken in deze chat"
-
-msgid "Find is not available for this page"
-msgstr "Zoeken is niet beschikbaar voor deze pagina"
 
 msgid "Finder"
 msgstr "Finder"
@@ -6091,9 +5910,6 @@ msgstr "GitHub-gebruikersnaam"
 msgid "GitHub username…"
 msgstr "GitHub-gebruikersnaam…"
 
-msgid "Give me an example"
-msgstr "Geef een voorbeeld"
-
 msgid "Give the provider a name."
 msgstr "Geef de provider een naam."
 
@@ -6153,12 +5969,6 @@ msgstr "Groepeer nieuwe branches onder een map."
 
 msgid "Grouping"
 msgstr "Groepering"
-
-msgid "Guest"
-msgstr "Gast"
-
-msgid "Guest {number}"
-msgstr "Gast {number}"
 
 msgid "Guides AI-generated workspace and branch names for this project. Empty uses the default naming."
 msgstr "Stuurt de door AI gegenereerde namen van werkruimtes en branches voor dit project. Leeg gebruikt de standaardnaamgeving."
@@ -6268,9 +6078,6 @@ msgstr "Lijst met pull requests verbergen"
 
 msgid "Hide pull request preview"
 msgstr "Voorbeeld van pull request verbergen"
-
-msgid "Hide resolved ({resolvedCount})"
-msgstr "Opgeloste verbergen ({resolvedCount})"
 
 msgid "Hide text"
 msgstr "Tekst verbergen"
@@ -6455,9 +6262,6 @@ msgstr "Afbeelding gekopieerd"
 msgid "Image is too large (max 10MB)"
 msgstr "Afbeelding is te groot (max. 10 MB)"
 
-msgid "Image not found — upload it first"
-msgstr "Afbeelding niet gevonden — upload deze eerst"
-
 #. placeholder {0}: getBaseName(filePath)
 msgid "Image preview of {0}. Zoom with plus and minus, pan with arrow keys, press 0 to reset."
 msgstr "Voorbeeld van afbeelding {0}. Zoom met plus en min, verschuif met de pijltoetsen, druk op 0 om te resetten."
@@ -6632,9 +6436,6 @@ msgstr "{0} inspecteren"
 msgid "Install"
 msgstr "Installeren"
 
-msgid "Install {pluginLabel}?"
-msgstr "{pluginLabel} installeren?"
-
 msgid "Install & restart"
 msgstr "Installeren en herstarten"
 
@@ -6766,9 +6567,6 @@ msgstr "De cookies uit je profiel \"{profileName}\" worden gekopieerd naar de br
 msgid "It keeps the title from your prompt."
 msgstr "De titel uit je prompt blijft staan."
 
-msgid "It may have been deleted, or it belongs to another organization."
-msgstr "Mogelijk is die verwijderd, of hoort die bij een andere organisatie."
-
 msgid "It must join again and pass its checks to merge."
 msgstr "Om te mergen moet hij opnieuw aansluiten en zijn checks doorstaan."
 
@@ -6828,9 +6626,6 @@ msgstr "Meedoen…"
 
 msgid "Jump to user message {position}"
 msgstr "Naar gebruikersbericht {position}"
-
-msgid "Just me"
-msgstr "Alleen ik"
 
 msgid "just now"
 msgstr "zojuist"
@@ -6947,9 +6742,6 @@ msgstr "Laatste run (tijd)"
 msgid "Last seen"
 msgstr "Laatst gezien"
 
-msgid "Last seen {lastSeen}"
-msgstr "Laatst gezien: {lastSeen}"
-
 msgid "Last used"
 msgstr "Laatst gebruikt"
 
@@ -6958,12 +6750,6 @@ msgstr "Latentie"
 
 msgid "Later messages are removed."
 msgstr "Latere berichten worden verwijderd."
-
-msgid "Latest"
-msgstr "Nieuwste"
-
-msgid "Latest (v{latestVersion})"
-msgstr "Nieuwste (v{latestVersion})"
 
 msgid "Launch"
 msgstr "Starten"
@@ -6991,9 +6777,6 @@ msgstr "Laat een reactie achter"
 
 msgid "Leave and delete"
 msgstr "Verlaten en verwijderen"
-
-msgid "Leave comment mode"
-msgstr "Opmerkingsmodus verlaten"
 
 msgid "Leave it empty to go back to the default name."
 msgstr "Laat leeg om terug te gaan naar de standaardnaam."
@@ -7080,17 +6863,8 @@ msgstr "Licht thema"
 msgid "Lime"
 msgstr "Limoen"
 
-msgid "Limit access"
-msgstr "Toegang beperken"
-
 msgid "Limit has reset"
 msgstr "Limiet is gereset"
-
-msgid "Limit to {organizationName}?"
-msgstr "Beperken tot {organizationName}?"
-
-msgid "Limit to people invited?"
-msgstr "Beperken tot uitgenodigde personen?"
 
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
@@ -7197,9 +6971,6 @@ msgstr "Wijzigingen laden..."
 
 msgid "Loading chat"
 msgstr "Chat laden"
-
-msgid "Loading comments…"
-msgstr "Opmerkingen laden…"
 
 msgid "Loading contributors…"
 msgstr "Contributors laden…"
@@ -7319,9 +7090,6 @@ msgstr "Bekijk de server {alias} via SSH (ssh {alias}). Laatste meting van Organ
 msgid "Looking for installed browsers…"
 msgstr "Zoeken naar geïnstalleerde browsers…"
 
-msgid "Looks good"
-msgstr "Ziet er goed uit"
-
 msgid "Low"
 msgstr "Laag"
 
@@ -7370,14 +7138,8 @@ msgstr "Standaard maken"
 msgid "Make default: launch new terminals and agents on this account."
 msgstr "Standaard maken: start nieuwe terminals en agents op dit account."
 
-msgid "Make public"
-msgstr "Openbaar maken"
-
 msgid "Make sure the device is awake, online, and running Organon."
 msgstr "Zorg dat het apparaat wakker en online is en dat Organon erop draait."
-
-msgid "Make this page public?"
-msgstr "Deze pagina openbaar maken?"
 
 msgid "Makes the Run button launch this terminal script for matching projects."
 msgstr "Laat de knop Uitvoeren dit terminalscript starten voor overeenkomende projecten."
@@ -7480,9 +7242,6 @@ msgstr "Markeren als klaar voor review…"
 
 msgid "Marking ready…"
 msgstr "Markeren als klaar…"
-
-msgid "Match existing patterns"
-msgstr "Volg bestaande patronen"
 
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Koppel sneltoetsen aan de opschriften op je toetsenbord (bijv. ⌘Z werkt altijd op de toets met \"Z\" — fysiek KeyY op QWERTZ). Staat dit uit, dan zijn sneltoetsen aan fysieke toetsposities gekoppeld en negeren ze de huidige invoerbron."
@@ -7686,9 +7445,6 @@ msgstr "Gemist"
 
 msgid "Missed <0>· 7d</0>"
 msgstr "Gemist <0>· 7d</0>"
-
-msgid "Missing overview"
-msgstr "Overzicht ontbreekt"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.missingInput"
@@ -7895,9 +7651,6 @@ msgstr "Invoer nodig"
 msgid "Needs me"
 msgstr "Heeft mij nodig"
 
-msgid "Needs tests"
-msgstr "Heeft tests nodig"
-
 msgid "needs update"
 msgstr "update nodig"
 
@@ -7922,10 +7675,6 @@ msgstr "Nooit toestaan"
 msgctxt "changed file badge"
 msgid "new"
 msgstr "nieuw"
-
-msgctxt "badge on a page published since the menu was last opened"
-msgid "New"
-msgstr "Nieuw"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Nieuwe {providerLabel}-agents gebruiken {accountLabel}."
@@ -7995,9 +7744,6 @@ msgstr "Meldingen voor nieuwe mail"
 
 msgid "New message"
 msgstr "Nieuw bericht"
-
-msgid "New page"
-msgstr "Nieuwe pagina"
 
 msgid "New password"
 msgstr "Nieuw wachtwoord"
@@ -8102,9 +7848,6 @@ msgstr "Volgend tabblad (tweede sneltoets)"
 msgid "Next Workspace"
 msgstr "Volgende werkruimte"
 
-msgid "Nice approach"
-msgstr "Goede aanpak"
-
 msgid "No"
 msgstr "Nee"
 
@@ -8198,9 +7941,6 @@ msgstr "Geen opmerkingen"
 
 msgid "No comments yet."
 msgstr "Nog geen opmerkingen."
-
-msgid "No comments yet. Turn on comment mode and click anything on the page to start one."
-msgstr "Nog geen opmerkingen. Zet de opmerkingsmodus aan en klik op iets op de pagina om er een te plaatsen."
 
 msgid "No commits to open a pull request from"
 msgstr "Geen commits om een pull request van te openen"
@@ -8322,9 +8062,6 @@ msgstr "Geen overeenkomende modellen"
 msgid "No matching org members."
 msgstr "Geen overeenkomende leden in de organisatie."
 
-msgid "No matching pages"
-msgstr "Geen overeenkomende pagina's"
-
 msgid "No matching pull requests"
 msgstr "Geen overeenkomende pull requests"
 
@@ -8360,12 +8097,6 @@ msgstr "Geen organisatie geselecteerd"
 
 msgid "No other chats here"
 msgstr "Geen andere chats hier"
-
-msgid "No pages match"
-msgstr "Geen overeenkomende pagina's"
-
-msgid "No pages yet"
-msgstr "Nog geen pagina's"
 
 msgid "No payload is stored for this run."
 msgstr "Er is geen payload opgeslagen voor deze run."
@@ -8527,9 +8258,6 @@ msgstr "Geen v1-projecten op dit apparaat gevonden."
 msgid "No v1 terminal scripts found."
 msgstr "Geen v1-terminalscripts gevonden."
 
-msgid "No versions yet"
-msgstr "Nog geen versies"
-
 msgid "No versions yet."
 msgstr "Nog geen versies."
 
@@ -8613,9 +8341,6 @@ msgstr "Niet nu"
 
 msgid "Not on the leaderboard. Opt in first."
 msgstr "Niet op de ranglijst. Doe eerst mee."
-
-msgid "Not on this version"
-msgstr "Niet in deze versie"
 
 msgid "not read yet"
 msgstr "nog niet gelezen"
@@ -8786,9 +8511,6 @@ msgstr "Alleen eigenaren van de host kunnen deze locatie wijzigen."
 msgid "Only host owners or organization owners can delete this host"
 msgstr "Alleen eigenaren van de host of organisatie-eigenaren kunnen deze host verwijderen"
 
-msgid "Only images can be attached to a comment"
-msgstr "Aan een reactie kunnen alleen afbeeldingen worden toegevoegd"
-
 msgid "Only import themes from sources you trust."
 msgstr "Importeer alleen thema’s uit vertrouwde bronnen."
 
@@ -8825,14 +8547,8 @@ msgstr "Alleen mensen kunnen een kanaal beheren"
 msgid "Only people in this organization can join"
 msgstr "Alleen mensen in deze organisatie kunnen deelnemen"
 
-msgid "Only people invited"
-msgstr "Alleen uitgenodigde personen"
-
 msgid "Only the author can change a comment"
 msgstr "Alleen de auteur kan een reactie wijzigen"
-
-msgid "Only the author can edit a comment"
-msgstr "Alleen de auteur kan een opmerking bewerken"
 
 msgid "Only the first 1,000 rows and 100 columns are shown."
 msgstr "Alleen de eerste 1.000 rijen en 100 kolommen worden getoond."
@@ -8858,17 +8574,8 @@ msgstr "Alleen de eigenaar kan de promptgeschiedenis bekijken"
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Alleen de eigenaar of een organisatie-eigenaar kan deze automatisering archiveren"
 
-msgid "Only the person who created this page can change it"
-msgstr "Alleen degene die deze pagina heeft gemaakt kan hem wijzigen"
-
-msgid "Only the thread's author or the page's owner can delete it"
-msgstr "Alleen de auteur van de thread of de eigenaar van de pagina kan hem verwijderen"
-
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "Wil je het alleen uit je zijbalk halen? Verberg het dan. Niemand anders merkt er iets van."
-
-msgid "Only you can see this page"
-msgstr "Alleen jij kunt deze pagina zien"
 
 msgid "Only you can use these accounts. Teammates connect their own."
 msgstr "Alleen jij kunt deze accounts gebruiken. Teamgenoten koppelen hun eigen accounts."
@@ -9246,9 +8953,6 @@ msgstr "Mappen openen"
 msgid "Opening in Chat Interface…"
 msgstr "Openen in chatinterface…"
 
-msgid "Opening pages"
-msgstr "Pagina's openen"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Option-sneltoetsen kunnen het typen van speciale tekens blokkeren"
 
@@ -9417,9 +9121,6 @@ msgstr "Andere providers"
 msgid "Other ways to get Git"
 msgstr "Andere manieren om Git te krijgen"
 
-msgid "Out of scope"
-msgstr "Buiten scope"
-
 msgid "Outdated"
 msgstr "Verouderd"
 
@@ -9454,47 +9155,11 @@ msgstr "Bezit elke PTY-sessie en overleeft herstarts van de app."
 msgid "Package"
 msgstr "Pakket"
 
-msgid "Page"
-msgstr "Pagina"
-
-msgid "Page by you"
-msgstr "Pagina van jou"
-
-msgid "Page content is not available"
-msgstr "Pagina-inhoud is niet beschikbaar"
-
-msgid "Page deleted"
-msgstr "Pagina verwijderd"
-
-msgid "Page duplicated"
-msgstr "Pagina gedupliceerd"
-
-msgid "Page has no versions"
-msgstr "Pagina heeft geen versies"
-
-msgid "Page links"
-msgstr "Paginalinks"
-
 msgid "Page Load Failed"
 msgstr "Pagina laden mislukt"
 
-msgid "Page not found"
-msgstr "Pagina niet gevonden"
-
 msgid "Page Not Found"
 msgstr "Pagina niet gevonden"
-
-msgid "Page report rate limiting is not configured"
-msgstr "Rate limiting voor paginarapportages is niet geconfigureerd"
-
-msgid "Page title"
-msgstr "Paginatitel"
-
-msgid "Pages"
-msgstr "Pagina's"
-
-msgid "Pages could not be loaded"
-msgstr "Pagina's konden niet worden geladen"
 
 msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
 msgstr "Pagina's hier bewaren geen geschiedenis, cookies of sitegegevens nadat het laatste incognitotabblad is gesloten. Extensies staan uit."
@@ -9594,9 +9259,6 @@ msgstr "Openstaande uitnodigingen"
 
 msgid "People"
 msgstr "Personen"
-
-msgid "People outside {organizationName} lose access, and the public link stops working."
-msgstr "Personen buiten {organizationName} verliezen de toegang en de openbare link werkt niet meer."
 
 msgid "People with access"
 msgstr "Personen met toegang"
@@ -10010,9 +9672,6 @@ msgstr "Alleen-prompt-argumenten"
 msgid "Prompts you submit will show up here."
 msgstr "Prompts die je verstuurt verschijnen hier."
 
-msgid "Provide either id or slug"
-msgstr "Geef een id of een slug op"
-
 msgid "Provider"
 msgstr "Provider"
 
@@ -10030,9 +9689,6 @@ msgstr "Providers"
 
 msgid "Public leaderboard"
 msgstr "Openbare ranglijst"
-
-msgid "Publish new versions, rename and share"
-msgstr "Nieuwe versies publiceren, hernoemen en delen"
 
 msgid "Publishes your token counts and model names, never repo names, file paths or prompts. You can leave at any time, which deletes everything you've published."
 msgstr "Publiceert je tokenaantallen en modelnamen, nooit repositorynamen, bestandspaden of prompts. Je kunt op elk moment stoppen; daarmee wordt alles wat je hebt gepubliceerd verwijderd."
@@ -10131,9 +9787,6 @@ msgstr "Werkruimte snel aanmaken"
 
 msgid "Quick Create Workspace"
 msgstr "Werkruimte snel aanmaken"
-
-msgid "Quick feedback"
-msgstr "Snelle feedback"
 
 msgid "Quick Look"
 msgstr "Snelle weergave"
@@ -10238,12 +9891,6 @@ msgstr "Gegevens lezen die je kopieert en plakt"
 
 msgid "Read MCP servers again"
 msgstr "MCP-servers opnieuw lezen"
-
-msgid "Read the page"
-msgstr "De pagina lezen"
-
-msgid "Read the page and leave comments"
-msgstr "De pagina lezen en reacties plaatsen"
 
 msgid "Read your browsing history"
 msgstr "Je browsegeschiedenis lezen"
@@ -10501,9 +10148,6 @@ msgstr "Uit zijbalk verwijderen"
 msgid "Remove icon"
 msgstr "Icoon verwijderen"
 
-msgid "Remove image"
-msgstr "Afbeelding verwijderen"
-
 msgid "Remove link"
 msgstr "Link verwijderen"
 
@@ -10622,9 +10266,6 @@ msgstr "Groepsnaam wijzigen"
 msgid "Rename host"
 msgstr "Host hernoemen"
 
-msgid "Rename page"
-msgstr "Pagina hernoemen"
-
 msgid "Rename provider"
 msgstr "Provider hernoemen"
 
@@ -10662,9 +10303,6 @@ msgstr "Heropenen"
 msgid "Reopen Closed Tab"
 msgstr "Gesloten tabblad heropenen"
 
-msgid "Reopen thread"
-msgstr "Thread heropenen"
-
 msgid "Reopening…"
 msgstr "Bezig met heropenen…"
 
@@ -10698,9 +10336,6 @@ msgstr "Antwoorden"
 msgid "Reply all"
 msgstr "Allen beantwoorden"
 
-msgid "Reply to thread…"
-msgstr "Reageren op thread…"
-
 msgid "Replying to {replyingTo}"
 msgstr "Antwoord aan {replyingTo}"
 
@@ -10709,12 +10344,6 @@ msgstr "repo"
 
 msgid "Report Issue"
 msgstr "Probleem melden"
-
-msgid "Report not found"
-msgstr "Melding niet gevonden"
-
-msgid "Reporting is briefly unavailable. Try again shortly."
-msgstr "Melden is even niet beschikbaar. Probeer het zo opnieuw."
 
 msgid "Repos"
 msgstr "Repo's"
@@ -10827,9 +10456,6 @@ msgstr "Los eerst de conflicten met {0} op"
 
 msgid "resolve the workspace path"
 msgstr "het pad van de werkruimte bepalen"
-
-msgid "Resolve thread"
-msgstr "Thread oplossen"
 
 msgid "Resolved"
 msgstr "Opgelost"
@@ -11423,9 +11049,6 @@ msgstr "MCP-servers zoeken…"
 msgid "Search models"
 msgstr "Modellen zoeken"
 
-msgid "Search pages"
-msgstr "Pagina's zoeken"
-
 msgid "Search plugins"
 msgstr "Plugins zoeken"
 
@@ -11634,9 +11257,6 @@ msgstr "Toetsaanslagen versturen, vensters beheren en andere applicaties bediene
 msgid "Send message"
 msgstr "Bericht versturen"
 
-msgid "Send reply"
-msgstr "Antwoord versturen"
-
 msgid "Send to agent"
 msgstr "Naar agent sturen"
 
@@ -11801,23 +11421,8 @@ msgstr "vormen of formulierbesturingselementen"
 msgid "Share"
 msgstr "Delen"
 
-msgid "Share designs and reports. Let your agent handle the feedback."
-msgstr "Deel ontwerpen en rapporten. Laat je agent de feedback verwerken."
-
-msgid "Share page"
-msgstr "Pagina delen"
-
-msgid "Share page (public)"
-msgstr "Pagina delen (openbaar)"
-
 msgid "Shared"
 msgstr "Gedeeld"
-
-msgid "Shared version"
-msgstr "Gedeelde versie"
-
-msgid "Shared with me"
-msgstr "Gedeeld met mij"
 
 msgid "Shared with your organization"
 msgstr "Gedeeld met je organisatie"
@@ -11841,10 +11446,6 @@ msgstr "Tonen"
 msgid "Show {0} in the workspace bar"
 msgstr "{0} tonen in de werkruimtebalk"
 
-#. placeholder {0}: formatNumber(moreCount)
-msgid "Show {0} more"
-msgstr "Nog {0} tonen"
-
 msgid "Show {alias}"
 msgstr "{alias} tonen"
 
@@ -11862,9 +11463,6 @@ msgstr "Alle {total} tonen"
 
 msgid "Show all changes"
 msgstr "Alle wijzigingen tonen"
-
-msgid "Show all comments"
-msgstr "Alle opmerkingen tonen"
 
 msgid "Show all lines"
 msgstr "Alle regels tonen"
@@ -11901,9 +11499,6 @@ msgstr "Eerdere berichten tonen"
 
 msgid "Show emails"
 msgstr "E-mails tonen"
-
-msgid "Show everyone who opened this page"
-msgstr "Iedereen tonen die deze pagina heeft geopend"
 
 msgid "Show fewer"
 msgstr "Minder tonen"
@@ -11967,9 +11562,6 @@ msgstr "Voorbeeld van pull request tonen"
 
 msgid "Show quota rings on sidebar"
 msgstr "Quotumringen in de zijbalk tonen"
-
-msgid "Show resolved ({resolvedCount})"
-msgstr "Opgeloste tonen ({resolvedCount})"
 
 msgid "Show review comments"
 msgstr "Reviewopmerkingen tonen"
@@ -12228,10 +11820,6 @@ msgstr "Een deel van je v1-werk vraagt aandacht"
 
 msgid "Someone"
 msgstr "Iemand"
-
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByColleague"
-msgstr "Iemand anders heeft {entryPath} vanuit deze workspace al gepubliceerd. Publiceer met een expliciet pagina-id om een versie aan hun pagina toe te voegen, of verplaats het bestand."
 
 msgid "Something else? Add it here"
 msgstr "Iets anders? Voeg het hier toe"
@@ -12584,9 +12172,6 @@ msgstr "Nieuwe skill voorgesteld: {name}"
 
 msgid "Suggested skill update: {name}"
 msgstr "Skill-update voorgesteld: {name}"
-
-msgid "Summarize the changes in this workspace"
-msgstr "Vat de wijzigingen in deze werkruimte samen"
 
 msgid "Summarizes the chat to free up context."
 msgstr "Vat de chat samen om context vrij te maken."
@@ -13051,9 +12636,6 @@ msgstr "De hostservice start opnieuw zodra de download is geverifieerd. Terminal
 msgid "The host went back to its previous build."
 msgstr "De host is teruggegaan naar de vorige build."
 
-msgid "The image upload expired — attach it again"
-msgstr "De upload van de afbeelding is verlopen — voeg deze opnieuw toe"
-
 msgid "The library keeps every version. An agent has a copy of one of them."
 msgstr "De bibliotheek bewaart elke versie. Een agent heeft een kopie van een ervan."
 
@@ -13104,9 +12686,6 @@ msgstr "De Organon-hostservice is onverwacht gestopt ({cause}) en kon niet autom
 
 msgid "The owner's account no longer exists."
 msgstr "Het account van de eigenaar bestaat niet meer."
-
-msgid "The page and its content are removed. Anyone with the link loses access."
-msgstr "De pagina en de inhoud worden verwijderd. Iedereen met de link verliest toegang."
 
 msgid "The page could not be loaded"
 msgstr "De pagina kon niet worden geladen"
@@ -13193,9 +12772,6 @@ msgstr "De stappen die de agent volgt en hoe hij ze controleert."
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "De samenvatting voor een nieuwe chat is niet afgerond. Probeer het opnieuw als de agent inactief is."
-
-msgid "The title shows everywhere this page is listed and in its link preview."
-msgstr "De titel verschijnt overal waar deze pagina wordt vermeld en in het linkvoorbeeld."
 
 msgid "The update can also:"
 msgstr "De update kan ook:"
@@ -13409,18 +12985,6 @@ msgstr "Dit model is niet beschikbaar"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Dit verplaatsen is gestopt. De chat staat nog in de oude werkruimte."
 
-msgid "This page could not be opened"
-msgstr "Deze pagina kon niet worden geopend"
-
-msgid "This page is being published from somewhere else — retry"
-msgstr "Deze pagina wordt ergens anders gepubliceerd — probeer opnieuw"
-
-msgid "This page no longer exists"
-msgstr "Deze pagina bestaat niet meer"
-
-msgid "This page was taken down and can no longer be changed"
-msgstr "Deze pagina is offline gehaald en kan niet meer worden gewijzigd"
-
 msgid "This pane can't be shown"
 msgstr "Dit paneel kan niet worden weergegeven"
 
@@ -13513,9 +13077,6 @@ msgstr "Deze terminal is ook open op een kleiner scherm en is daarom daarop afge
 
 msgid "This thread has no comment to reply to."
 msgstr "Deze thread heeft geen opmerking om op te reageren."
-
-msgid "This thread is not open to agents. A person has to comment on it before an agent can reply."
-msgstr "Deze thread is niet aan een agent overgedragen. Iemand moet hem eerst vanaf de pagina overdragen."
 
 msgid "This turn"
 msgstr "Deze beurt"
@@ -13611,9 +13172,6 @@ msgstr "Grondige redeneerinspanning"
 msgid "Thought for a few seconds"
 msgstr "Een paar seconden nagedacht"
 
-msgid "Thread not found"
-msgstr "Thread niet gevonden"
-
 msgid "threaded comments"
 msgstr "opmerkingen in threads"
 
@@ -13643,9 +13201,6 @@ msgstr "Aan:"
 
 msgid "To: {toList}"
 msgstr "Aan: {toList}"
-
-msgid "Today"
-msgstr "Vandaag"
 
 msgid "Toggle left sidebar"
 msgstr "Linkerzijbalk tonen/verbergen"
@@ -13710,9 +13265,6 @@ msgstr "Te veel machines publiceren voor dit account."
 msgid "Too many prompt submissions. Try again later."
 msgstr "Te veel promptinzendingen. Probeer het later opnieuw."
 
-msgid "Too many reports. Try again later."
-msgstr "Te veel meldingen. Probeer het later opnieuw."
-
 msgid "Too many support reports. Try again later."
 msgstr "Te veel supportmeldingen. Probeer het later opnieuw."
 
@@ -13775,9 +13327,6 @@ msgstr "Trigger automatiseringen vanuit berichten in Teams-kanalen."
 
 msgid "Trigger not found"
 msgstr "Trigger niet gevonden"
-
-msgid "Try a different search or filter."
-msgstr "Probeer een andere zoekopdracht of filter."
 
 msgid "Try a different search term or another place."
 msgstr "Probeer een andere zoekterm of een andere plek."
@@ -13952,9 +13501,6 @@ msgstr "Onbekend"
 msgid "Unknown account"
 msgstr "Onbekend account"
 
-msgid "Unknown author"
-msgstr "Onbekende auteur"
-
 msgid "Unknown command /{name}"
 msgstr "Onbekend commando /{name}"
 
@@ -13994,9 +13540,6 @@ msgstr "Onbekend project"
 
 msgid "Unknown user"
 msgstr "Onbekende gebruiker"
-
-msgid "Unknown workspace"
-msgstr "Onbekende werkruimte"
 
 msgid "Unlimited"
 msgstr "Onbeperkt"
@@ -14052,9 +13595,6 @@ msgstr "Naamloos"
 
 msgid "Untitled chat"
 msgstr "Naamloze chat"
-
-msgid "Untitled Page"
-msgstr "Naamloze pagina"
 
 msgid "Untitled script"
 msgstr "Naamloos script"
@@ -14250,9 +13790,6 @@ msgstr "Gebruik Organon op je telefoon met Pro."
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Gebruik het Organon-menu in de menubalk > Hostservice > Opnieuw starten en probeer het opnieuw."
 
-msgid "Use this account"
-msgstr "Dit account gebruiken"
-
 msgid "Use this folder"
 msgstr "Deze map gebruiken"
 
@@ -14330,15 +13867,8 @@ msgstr "Vercel AI Gateway heeft deze sleutel geweigerd."
 msgid "Verified and saved"
 msgstr "Geverifieerd en opgeslagen"
 
-msgid "Verify this"
-msgstr "Controleer dit"
-
 msgid "Version"
 msgstr "Versie"
-
-#. placeholder {0}: entry.version
-msgid "Version {0}"
-msgstr "Versie {0}"
 
 #. placeholder {0}: confirm.skill.expectedRevision
 msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
@@ -14347,23 +13877,14 @@ msgstr "Versie {0} is opgeslagen terwijl je aan het bewerken was. Die blijft in 
 msgid "Version {revision} · {date}"
 msgstr "Versie {revision} · {date}"
 
-msgid "Version {version}"
-msgstr "Versie {version}"
-
 msgid "Version {version} installs the next time you restart."
 msgstr "Versie {version} wordt geïnstalleerd zodra je opnieuw opstart."
-
-msgid "Version {version} is available"
-msgstr "Versie {version} is beschikbaar"
 
 msgid "Version {version} is the latest version."
 msgstr "Versie {version} is de nieuwste versie."
 
 msgid "Version Control"
 msgstr "Versiebeheer"
-
-msgid "Version history"
-msgstr "Versiegeschiedenis"
 
 msgid "Version not found"
 msgstr "Versie niet gevonden"
@@ -14384,9 +13905,6 @@ msgstr "Bekijken"
 msgctxt "menu"
 msgid "View"
 msgstr "Weergave"
-
-msgid "View {name}"
-msgstr "{name} bekijken"
 
 msgid "View all"
 msgstr "Alles bekijken"
@@ -14561,14 +14079,8 @@ msgstr "Wat de skill doet en wanneer je die gebruikt. De agent kiest een skill o
 msgid "What should run automatically?"
 msgstr "Wat moet automatisch draaien?"
 
-msgid "What should the page show?"
-msgstr "Wat moet de pagina laten zien?"
-
 msgid "What should we build next?"
 msgstr "Wat gaan we hierna bouwen?"
-
-msgid "What these were written against is no longer on the page, so they have no pin."
-msgstr "Waar deze op sloegen staat niet meer op de pagina, dus ze hebben geen markering."
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Wat deze agent aan het begin van elke chat te horen krijgt. Een wijziging geldt vanaf de volgende keer dat een chat start. OpenCode en Pi lezen dit niet."
@@ -14737,9 +14249,6 @@ msgstr "Wil je hem opnieuw toewijzen?"
 msgid "Wrap lines"
 msgstr "Regels afbreken"
 
-msgid "Write a comment…"
-msgstr "Schrijf een opmerking…"
-
 msgid "Write a message first"
 msgstr "Schrijf eerst een bericht"
 
@@ -14781,9 +14290,6 @@ msgstr "Ja"
 msgid "Yes, demote me"
 msgstr "Ja, degradeer mij"
 
-msgid "Yesterday"
-msgstr "Gisteren"
-
 msgid "you"
 msgstr "jou"
 
@@ -14802,9 +14308,6 @@ msgstr "Je zit op het <0>{currentPlanLabel}-plan</0>. Heb je vragen of wil je me
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Je bent de enige eigenaar van een organisatie met andere leden. Draag het eigendom over of verwijder de organisatie eerst."
 
-msgid "You are viewing version {version}, read-only"
-msgstr "Je bekijkt versie {version}, alleen-lezen"
-
 msgid "You can change this later in Settings."
 msgstr "Je kunt dit later wijzigen in Instellingen."
 
@@ -14822,12 +14325,6 @@ msgstr "Je kunt alleen delen met personen en teams in deze organisatie"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Je kunt het 30 dagen lang herstellen via Instellingen → Projecten. De repositorymap wordt nooit verwijderd."
-
-msgid "You can view this page but not change it"
-msgstr "Je kunt deze pagina bekijken, maar niet wijzigen"
-
-msgid "You can view this page but not comment on it"
-msgstr "Je kunt deze pagina bekijken, maar er niet op reageren"
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Je kunt de organisatie niet verlaten als enige eigenaar"

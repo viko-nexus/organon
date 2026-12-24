@@ -2,7 +2,6 @@ import { afterEach, expect, mock, test } from "bun:test";
 import { deriveTimeline, emptySnapshot, reduceMany } from "@organon/chat/core";
 import type { DurableEnvelope, DurableEvent } from "@organon/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { pageLinkFinder } from "../../../../../../../../utils/pageLinks";
 import {
 	type TurnFailureActions,
 	TurnFailureActionsProvider,
@@ -65,7 +64,6 @@ test("a reopened chat shows its failed turn as one card, and Continue continues 
 		deriveTimeline(reduceMany(emptySnapshot(), stored)),
 		[],
 		new Set(),
-		pageLinkFinder("http://127.0.0.1:4890"),
 	);
 	const status = rows.find((row) => row.kind === "turn_status");
 	if (status?.kind !== "turn_status") throw new Error("no status row");

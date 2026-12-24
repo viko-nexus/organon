@@ -3,9 +3,7 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useLingui } from "@lingui/react/macro";
-import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import {
 	dropZoneId,
@@ -18,8 +16,6 @@ import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader"
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
 import { SidebarDropZone } from "../SidebarDropZone";
 import { SortableWorkspaceItem } from "../SortableWorkspaceItem";
-import { PinnedPageRow } from "./components/PinnedPageRow";
-import { usePinnedPages } from "./hooks/usePinnedPages";
 
 interface DashboardSidebarPinnedSectionProps {
 	pinnedWorkspaces: DashboardSidebarPinnedWorkspace[];
@@ -36,7 +32,7 @@ interface DashboardSidebarPinnedSectionProps {
  * the first pin can land. The header toggles a persisted section collapse that
  * hides the rows, independent of the Projects header. The collapsed rail renders
  * no section chrome anywhere, so collapsed mode is a plain icon stack with a
- * trailing divider. Pinned pages follow the workspaces; they are not sortable.
+ * trailing divider.
  */
 export function DashboardSidebarPinnedSection({
 	pinnedWorkspaces,
@@ -50,44 +46,21 @@ export function DashboardSidebarPinnedSection({
 	const isSectionCollapsed = useSidebarSectionsCollapseStore(
 		(s) => s.collapsed.pinned,
 	);
-	const navigate = useNavigate();
-	const matchRoute = useMatchRoute();
-	const { pinnedPages, setFavorite } = usePinnedPages();
-	const activePage = matchRoute({ to: "/pages/$slug", fuzzy: true });
-	const activePageSlug = activePage ? activePage.slug : null;
-	const renderPageRows = (collapsed: boolean) =>
-		pinnedPages.map((page) => (
-			<PinnedPageRow
-				key={page.id}
-				title={page.title}
-				isActive={page.slug === activePageSlug}
-				isCollapsed={collapsed}
-				onClick={() =>
-					void navigate({ to: "/pages/$slug", params: { slug: page.slug } })
-				}
-				onUnpin={() => setFavorite(page.id, false)}
-			/>
-		));
-	const hasPinnedPages = pinnedPages.length > 0;
 	// Captured once per drag, on the render where the drag flag flips: items
-	// or pages that change mid-drag must not mount or unmount the section
-	// under the pointer.
+	// that change mid-drag must not mount or unmount the section under the
+	// pointer.
 	const snapshotPickup = () => ({
 		isDraggingWorkspace,
 		empty: isDraggingWorkspace && pinnedItems.length === 0,
-		hasPinnedPages,
 	});
 	const [pickup, setPickup] = useState(snapshotPickup);
 	if (pickup.isDraggingWorkspace !== isDraggingWorkspace) {
 		setPickup(snapshotPickup());
 	}
 	const emptyAtPickup = pickup.empty;
-	const showsPinnedPages = isDraggingWorkspace
-		? pickup.hasPinnedPages
-		: hasPinnedPages;
 
 	if (isCollapsed) {
-		if (pinnedWorkspaces.length === 0 && !hasPinnedPages) return null;
+		if (pinnedWorkspaces.length === 0) return null;
 		return (
 			<div className="flex flex-col gap-0.5 py-1">
 				{pinnedWorkspaces.map((workspace) => (
@@ -98,13 +71,12 @@ export function DashboardSidebarPinnedSection({
 						onHoverCardOpen={onWorkspaceHover}
 					/>
 				))}
-				{renderPageRows(true)}
 				<div className="mx-3 mt-1 border-b border-border" />
 			</div>
 		);
 	}
 
-	if (pinnedItems.length === 0 && !isDraggingWorkspace && !hasPinnedPages) {
+	if (pinnedItems.length === 0 && !isDraggingWorkspace) {
 		return null;
 	}
 
@@ -133,68 +105,58 @@ export function DashboardSidebarPinnedSection({
 	);
 	const isFloatingDropZone = pinnedItems.length === 0 && emptyAtPickup;
 
-	if (isFloatingDropZone && !showsPinnedPages) {
+	if (isFloatingDropZone) {
 		return floatingDropZone;
 	}
 
 	return (
-		<>
-			{/* Pinned pages keep the section mounted with no pinned workspace,
-			    so the first workspace pin still needs the floating target. */}
-			{isFloatingDropZone && floatingDropZone}
-			<div className="mt-3 pb-1 first:mt-0">
-				<DashboardSidebarSectionHeader
-					label={t({ message: "Pinned" })}
-					section="pinned"
-				/>
-				{!isSectionCollapsed && (
-					<SortableContext
-						items={pinnedItems}
-						strategy={verticalListSortingStrategy}
-					>
-						{pinnedItems.map((id) => {
-							const parsed = parseId(id);
-							if (!parsed || parsed.type !== "workspace") return null;
-							const workspace = workspacesById.get(parsed.realId);
-							if (!workspace) return null;
-							const project = workspace.projectId
-								? projectsById.get(workspace.projectId)
-								: null;
-							return (
-								<SortableWorkspaceItem
-									key={String(id)}
-									sortableId={String(id)}
-									workspace={workspace}
-									indentation="top-level"
-									pinnedContext={{
-										projectName: project?.name ?? null,
-										projectIconUrl: project?.iconUrl ?? null,
-									}}
-									onHoverCardOpen={onWorkspaceHover}
-								/>
-							);
-						})}
-					</SortableContext>
-				)}
-				{/* Takes the departing last workspace row's place, above the pages, so
-				    the rows under the pointer hold still. Renders regardless of
+		<div className="mt-3 pb-1 first:mt-0">
+			<DashboardSidebarSectionHeader
+				label={t({ message: "Pinned" })}
+				section="pinned"
+			/>
+			{!isSectionCollapsed && (
+				<SortableContext
+					items={pinnedItems}
+					strategy={verticalListSortingStrategy}
+				>
+					{pinnedItems.map((id) => {
+						const parsed = parseId(id);
+						if (!parsed || parsed.type !== "workspace") return null;
+						const workspace = workspacesById.get(parsed.realId);
+						if (!workspace) return null;
+						const project = workspace.projectId
+							? projectsById.get(workspace.projectId)
+							: null;
+						return (
+							<SortableWorkspaceItem
+								key={String(id)}
+								sortableId={String(id)}
+								workspace={workspace}
+								indentation="top-level"
+								pinnedContext={{
+									projectName: project?.name ?? null,
+									projectIconUrl: project?.iconUrl ?? null,
+								}}
+								onHoverCardOpen={onWorkspaceHover}
+							/>
+						);
+					})}
+				</SortableContext>
+			)}
+			{/* Takes the departing last workspace row's place, so the rows
+				    under the pointer hold still. Renders regardless of
 				    collapse so the first pin can always land. */}
-				{pinnedItems.length === 0 &&
-					isDraggingWorkspace &&
-					!isFloatingDropZone && (
-						<SidebarDropZone
-							dropZoneId={dropZoneId(PINNED_CONTAINER)}
-							label={t({
-								message: "Drop to pin",
-							})}
-						/>
-					)}
-				{!isSectionCollapsed && showsPinnedPages && (
-					<div className="flex flex-col gap-px px-2">
-						{renderPageRows(false)}
-					</div>
+			{pinnedItems.length === 0 &&
+				isDraggingWorkspace &&
+				!isFloatingDropZone && (
+					<SidebarDropZone
+						dropZoneId={dropZoneId(PINNED_CONTAINER)}
+						label={t({
+							message: "Drop to pin",
+						})}
+					/>
 				)}
-			</div>
-		</>
+		</div>
 	);
 }

@@ -12,7 +12,6 @@ export function AgentMessageRow({
 	lastReply,
 	item,
 	onFork,
-	pagesShownEarlier,
 	text,
 }: {
 	item: AgentMessage;
@@ -22,8 +21,6 @@ export function AgentMessageRow({
 	/** False when there is no project to cut a worktree from. */
 	canForkToWorktree?: boolean;
 	lastReply: boolean;
-	/** Slugs of the pages an earlier message of the turn already shows a card for. */
-	pagesShownEarlier?: string | undefined;
 }) {
 	const streaming = item.completedAtMs === undefined;
 	const paced = usePacedText(text, streaming);
@@ -40,10 +37,7 @@ export function AgentMessageRow({
 			<MarkdownView
 				className="text-foreground"
 				fading={fading}
-				final={!streaming && !paced.revealing}
 				findItemId={item.id}
-				pageCards
-				pagesShownEarlier={pagesShownEarlier}
 				text={paced.text}
 			/>
 			{images.length > 0 && <AttachmentRail className="mt-1" images={images} />}

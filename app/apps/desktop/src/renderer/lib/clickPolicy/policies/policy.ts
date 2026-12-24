@@ -59,7 +59,7 @@ export function buildPolicy(
 	};
 }
 
-type MapKey = "fileLinks" | "urlLinks" | "sidebarFileLinks" | "pageLinks";
+type MapKey = "fileLinks" | "urlLinks" | "sidebarFileLinks";
 
 export function usePolicy(
 	key: MapKey,

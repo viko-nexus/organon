@@ -8,45 +8,33 @@ import { cn } from "@organon/ui/utils";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { ArrowLeft, GitCompareArrows, ListTree } from "lucide-react";
 import {
-	type MouseEvent,
 	type ReactNode,
 	useCallback,
 	useEffect,
-	useId,
 	useMemo,
 	useRef,
 	useState,
 	useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
-import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
-import {
-	usePagePolicy,
-	usePullRequestLinkPolicy,
-} from "renderer/lib/clickPolicy";
-import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { usePullRequestLinkPolicy } from "renderer/lib/clickPolicy";
 import {
 	type OpenPullRequestPane,
 	openPullRequestLink,
 } from "renderer/lib/github/openPullRequestLink";
 import { clearTerminalBackgroundMarker } from "renderer/lib/terminal/terminal-background-intents";
-import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { WORKSPACE_SIDEBAR_ATTRIBUTE } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceSidebarPanel";
-import { usePageFavorites } from "renderer/routes/_authenticated/_dashboard/hooks/usePageFavorites";
-import { usePagesList } from "renderer/routes/_authenticated/_dashboard/hooks/usePagesList";
 import { PullRequestMergeFlowDialog } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestMergeFlowDialog";
 import { PullRequestStackPosition } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestStackPosition";
 import { usePullRequestMergeFlow } from "renderer/routes/_authenticated/_dashboard/pull-requests/hooks/usePullRequestMergeFlow";
 import type { PullRequestTarget } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestClient";
-import { pagesListInput } from "renderer/routes/_authenticated/_dashboard/utils/pagesListInput";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
 import { AsciiSpinner } from "renderer/screens/main/components/AsciiSpinner";
 import { PRIcon } from "renderer/screens/main/components/PRIcon";
 import type { StoreApi } from "zustand/vanilla";
-import type { CreateNewAgentSession } from "../../hooks/useAgentSessionLauncher";
 import {
 	useOpenStackLayer,
 	usePendingStackLayer,
@@ -54,9 +42,8 @@ import {
 import { usePRFlowState } from "../../hooks/usePRFlowState";
 import { usePullRequestActions } from "../../hooks/usePullRequestActions";
 import { useShipActions } from "../../hooks/useShipActions";
-import { useRightPaneLinkTarget } from "../../providers/RightPaneLinkTargetProvider";
 import { useWorkspaceGitStatus } from "../../providers/WorkspaceGitStatusProvider";
-import type { PagePaneData, PaneViewerData } from "../../types";
+import type { PaneViewerData } from "../../types";
 import {
 	BACKGROUND_TERMINAL_ATTACHMENT_DEBOUNCE_MS,
 	getAttachedTerminalIdsKey,
@@ -69,12 +56,10 @@ import type { AgentWork } from "../../utils/collectAgentWork";
 import { computeChecksRollup } from "../../utils/computeChecksStatus";
 import { focusOrAddTerminalPane } from "../../utils/focusTerminalPane";
 import { getShipMenuActions } from "../../utils/getShipMenuActions";
-import { openPagePaneInStore } from "../../utils/openPagePaneInStore";
 import { AgentWorkRow } from "../AgentWorkRow";
 import { ChangesStats } from "../ChangesStats";
 import { CommitForm } from "../CommitForm";
 import { CreatePrForm } from "../CreatePrForm";
-import { NewPageComposer } from "../NewPageComposer";
 import { PRStatusIndicators } from "../PRStatusIndicators";
 import { ActivityMenuHeader } from "./components/ActivityMenuHeader";
 import { AnimatedHeight } from "./components/AnimatedHeight";
@@ -82,7 +67,6 @@ import { BackgroundWorkRow } from "./components/BackgroundWorkRow";
 import { ChangesMenuRow } from "./components/ChangesMenuRow";
 import { FinishedSubagentRow } from "./components/FinishedSubagentRow";
 import { MenuGroup } from "./components/MenuGroup";
-import { PagesMenuRow } from "./components/PagesMenuRow";
 import {
 	type PullRequestEntry,
 	PullRequestRow,
@@ -99,10 +83,6 @@ import { useAgentWorkActions } from "./hooks/useAgentWorkActions";
 import { useWorkspacePullRequests } from "./hooks/useWorkspacePullRequests";
 import { useActivityPanelStore } from "./stores/activityPanelStore";
 import {
-	usePagesMenuSeenAt,
-	usePagesMenuSeenStore,
-} from "./stores/pagesMenuSeenStore";
-import {
 	type BackgroundWork,
 	collectBackgroundWork,
 } from "./utils/collectBackgroundWork";
@@ -111,9 +91,7 @@ import {
 	pullRequestDisplayState,
 	showsChecks,
 } from "./utils/pullRequestDisplayState";
-import { type MenuPage, selectMenuPages } from "./utils/selectMenuPages";
 
-const MENU_PAGE_LIMIT = 200;
 const CLOCK_TICK_MS = 1000;
 
 const CAPSULE_BUTTON_CLASS =
@@ -127,9 +105,6 @@ interface WorkspaceActivityMenuProps {
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
 	linkedStores: readonly StoreApi<WorkspaceStore<PaneViewerData>>[];
 	isLayoutReady: boolean;
-	onOpenPage: (page: PagePaneData, placement: "split" | "tab") => void;
-	onCreateNewAgentSession: CreateNewAgentSession;
-	onFocusAgentTerminal: (terminalId: string) => void;
 	onOpenPullRequest: OpenPullRequestPane;
 	changes?: { isOpen: boolean; onToggle: () => void };
 }
@@ -139,16 +114,12 @@ export function WorkspaceActivityMenu({
 	store,
 	linkedStores,
 	isLayoutReady,
-	onOpenPage,
-	onCreateNewAgentSession,
-	onFocusAgentTerminal,
 	onOpenPullRequest,
 	changes,
 }: WorkspaceActivityMenuProps) {
 	const { t } = useLingui();
 	const isOrganonShell = useOrganonShell();
 	const paneAreaStyle = changes != null;
-	const { favoritePageIds } = usePageFavorites();
 	const gitStatus = useWorkspaceGitStatus();
 	const changesStats = useMemo(
 		() => (gitStatus.data ? changesPillStats(gitStatus.data) : null),
@@ -199,7 +170,6 @@ export function WorkspaceActivityMenu({
 		return () => clearTimeout(timer);
 	}, [docked]);
 	const panelId = `workspace-activity-${workspaceId}`;
-	const newPageStatusId = useId();
 	const {
 		flowState,
 		sync: branchSync,
@@ -289,13 +259,6 @@ export function WorkspaceActivityMenu({
 	);
 	const pendingLayer = stackSwitch?.layer ?? null;
 
-	const pagePolicy = usePagePolicy("4-tier");
-	const rightPane = useRightPaneLinkTarget();
-	const utils = cloudTrpc.useUtils();
-	const seenAt = usePagesMenuSeenAt(workspaceId);
-	const markSeen = usePagesMenuSeenStore((state) => state.markSeen);
-
-	const [composing, setComposing] = useState(false);
 	const [now, setNow] = useState(() => Date.now());
 	const [stopping, setStopping] = useState<ReadonlySet<string>>(new Set());
 	const [pendingWork, setPendingWork] = useState<ReadonlySet<string>>(
@@ -492,64 +455,13 @@ export function WorkspaceActivityMenu({
 		return () => clearInterval(timer);
 	}, [open, runningCount]);
 
-	// This menu orders by publish time, not creation time, so it takes one
-	// large batch rather than the grid's scroll-sized one. Built once because
-	// `invalidate` matches a cached query by its input — a different `limit`
-	// here than below and neither a publish nor opening the menu would refresh.
-	const workspaceFilter = useMemo(
-		() => ({ workspaceId, limit: MENU_PAGE_LIMIT }),
-		[workspaceId],
-	);
-	const workspaceListInput = useMemo(
-		() => pagesListInput(workspaceFilter),
-		[workspaceFilter],
-	);
-	const workspacePagesQuery = usePagesList(workspaceFilter, {
-		staleTime: 60_000,
-	});
-	// Only the pins, by id — this menu never needed the rest of the org.
-	const pinnedPagesQuery = usePagesList(
-		{ ids: favoritePageIds, limit: MENU_PAGE_LIMIT },
-		{
-			enabled: open && !paneAreaStyle && favoritePageIds.length > 0,
-			staleTime: 60_000,
-		},
-	);
-
-	const { workspace, pinned, hasNew } = useMemo(
-		() =>
-			selectMenuPages({
-				workspacePages: workspacePagesQuery.items,
-				orgPages: paneAreaStyle ? [] : pinnedPagesQuery.items,
-				favoritePageIds: paneAreaStyle ? [] : favoritePageIds,
-				seenAt,
-			}),
-		[
-			workspacePagesQuery.items,
-			pinnedPagesQuery.items,
-			favoritePageIds,
-			paneAreaStyle,
-			seenAt,
-		],
-	);
-
-	const newestPublishedAt = workspace[0]?.publishedAtMs ?? 0;
-	useEffect(() => {
-		if (open) markSeen(workspaceId, newestPublishedAt);
-	}, [open, workspaceId, newestPublishedAt, markSeen]);
-
 	useEffect(() => {
 		if (fits) setFloatingOpen(workspaceId, false);
 	}, [fits, workspaceId, setFloatingOpen]);
 
 	const setFloating = (next: boolean) => {
 		setFloatingOpen(workspaceId, next);
-		if (next) {
-			void utils.page.listPaginated.invalidate(workspaceListInput);
-			return;
-		}
-		setComposing(false);
-		setShipView(null);
+		if (!next) setShipView(null);
 	};
 
 	const shortcut =
@@ -564,31 +476,6 @@ export function WorkspaceActivityMenu({
 			return;
 		}
 		setFloating(!popoverOpen);
-	};
-
-	const handleOpenPage = (page: MenuPage, event: MouseEvent) => {
-		const action = pagePolicy.getAction(event) ?? "pane";
-		if (action === "external") {
-			const url = new URL(
-				`/page/${encodeURIComponent(page.slug)}`,
-				env.NEXT_PUBLIC_WEB_URL,
-			).toString();
-			electronTrpcClient.external.openUrl.mutate(url).catch((error) => {
-				console.error(
-					"[WorkspaceActivityMenu] Failed to open page:",
-					url,
-					error,
-				);
-			});
-			return;
-		}
-		const pageData = { pageId: page.id, slug: page.slug, title: page.title };
-		if (rightPane) {
-			rightPane.reveal();
-			openPagePaneInStore(rightPane.store, pageData, "tab");
-			return;
-		}
-		onOpenPage(pageData, action === "newTab" ? "tab" : "split");
 	};
 
 	const handleOpenWork = (work: BackgroundWork) => {
@@ -682,14 +569,13 @@ export function WorkspaceActivityMenu({
 			data-activity-panel
 			onKeyDown={(event) => {
 				if (event.key === "Escape") {
-					if (!shipView && !composing) return;
+					if (!shipView) return;
 					event.preventDefault();
 					event.stopPropagation();
-					if (shipView) setShipView(null);
-					else setComposing(false);
+					setShipView(null);
 					return;
 				}
-				if (composing || shipView) return;
+				if (shipView) return;
 				if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
 				const items = [
 					...event.currentTarget.querySelectorAll<HTMLElement>(
@@ -704,24 +590,7 @@ export function WorkspaceActivityMenu({
 			}}
 		>
 			<AnimatedHeight>
-				{composing ? (
-					<div key="composing" className={VIEW_ENTER_CLASSNAME}>
-						<button
-							type="button"
-							onClick={() => setComposing(false)}
-							className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent"
-						>
-							<ArrowLeft className="size-3.5 shrink-0" />
-							<Trans>New page</Trans>
-						</button>
-						<NewPageComposer
-							workspaceId={workspaceId}
-							onSent={() => setComposing(false)}
-							onCreateNewAgentSession={onCreateNewAgentSession}
-							onFocusAgentTerminal={onFocusAgentTerminal}
-						/>
-					</div>
-				) : shipView ? (
+				{shipView ? (
 					<div key="ship" className={VIEW_ENTER_CLASSNAME}>
 						<button
 							type="button"
@@ -808,36 +677,11 @@ export function WorkspaceActivityMenu({
 								</div>
 							</MenuGroup>
 						)}
-						<MenuGroup
-							title={<Trans>Pages</Trans>}
-							addLabel={t({ message: "New page" })}
-							onAdd={() => setComposing(true)}
-						>
-							<div>
-								{workspace.length > 0
-									? workspace.map((page) => (
-											<PagesMenuRow
-												key={page.id}
-												page={page}
-												onOpen={handleOpenPage}
-											/>
-										))
-									: emptyRow(<Trans>No pages yet</Trans>)}
-							</div>
-						</MenuGroup>
-						{pinned.length > 0 && (
-							<MenuGroup title={<Trans>Pinned</Trans>}>
-								<div>
-									{pinned.map((page) => (
-										<PagesMenuRow
-											key={page.id}
-											page={page}
-											onOpen={handleOpenPage}
-										/>
-									))}
-								</div>
-							</MenuGroup>
-						)}
+						{!(changes && !currentPr) &&
+							pullRequests.length === 0 &&
+							agentWork.subagents.length + agentWork.finished.length === 0 &&
+							processes.length + agentWork.shells.length === 0 &&
+							emptyRow(<Trans>Nothing here yet.</Trans>)}
 					</div>
 				)}
 			</AnimatedHeight>
@@ -873,7 +717,6 @@ export function WorkspaceActivityMenu({
 							aria-label={t({ message: "Workspace activity" })}
 							aria-expanded={open}
 							aria-controls={open ? panelId : undefined}
-							aria-describedby={hasNew ? newPageStatusId : undefined}
 							className={
 								isOrganonShell
 									? cn(headerTabClassName(open), SHELL_SEGMENT_CLASS)
@@ -895,25 +738,7 @@ export function WorkspaceActivityMenu({
 									<span className="size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
 									<span className="tabular-nums">{runningCount}</span>
 								</>
-							) : (
-								!paneAreaStyle &&
-								workspace.length > 0 && (
-									<span className="tabular-nums">{workspace.length}</span>
-								)
-							)}
-							{hasNew && (
-								<>
-									<span
-										aria-hidden="true"
-										className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-blue-500"
-									/>
-									<span id={newPageStatusId} className="sr-only">
-										<Trans context="badge on a page published since the menu was last opened">
-											New
-										</Trans>
-									</span>
-								</>
-							)}
+							) : null}
 						</button>
 					</TooltipTrigger>
 					<TooltipContent side="bottom">
@@ -1020,7 +845,7 @@ export function WorkspaceActivityMenu({
 				sideOffset={0}
 				className="w-80 border-0 bg-transparent p-0 shadow-none duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] data-[state=closed]:duration-150 data-[state=closed]:ease-[cubic-bezier(0.4,0,1,1)] data-[side=bottom]:slide-in-from-top-1 motion-reduce:animate-none"
 				onEscapeKeyDown={(event) => {
-					if (shipView || composing) event.preventDefault();
+					if (shipView) event.preventDefault();
 				}}
 				onInteractOutside={(event) => {
 					const target = event.target as Element;

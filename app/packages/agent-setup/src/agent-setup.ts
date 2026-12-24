@@ -59,18 +59,30 @@ import {
 	removePiExtension,
 	removeVibeManagedHooks,
 } from "./agent-wrappers";
-import { createArtifactGuardScript } from "./artifact-guard-hook";
+import { removeOwnedFileIfMarked } from "./agent-wrappers-common";
 import { resolveDisabledSkillIds } from "./disabled-skills";
+import {
+	getLegacyArtifactGuardScriptPath,
+	LEGACY_ARTIFACT_GUARD_SCRIPT_MARKER,
+} from "./legacy-artifact-guard";
 import { createManagedSkills } from "./managed-skills";
 import { createNotifyScript } from "./notify-hook";
 
 type LabeledAction = readonly [label: string, action: () => void];
 
+function removeLegacyArtifactGuardScript(): void {
+	removeOwnedFileIfMarked(
+		getLegacyArtifactGuardScriptPath(),
+		LEGACY_ARTIFACT_GUARD_SCRIPT_MARKER,
+		"legacy artifact guard hook",
+	);
+}
+
 /** Shared prerequisites: per-agent hooks reference these scripts. */
 const BOOTSTRAP_SETUP: readonly LabeledAction[] = [
 	["cleanup-global-opencode-plugin", cleanupGlobalOpenCodePlugin],
 	["notify-script", createNotifyScript],
-	["artifact-guard-script", createArtifactGuardScript],
+	["remove-legacy-artifact-guard-script", removeLegacyArtifactGuardScript],
 ];
 
 interface AgentSetupDefinition {

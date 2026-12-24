@@ -81,9 +81,6 @@ export function useDashboardNavigation() {
 		isMessagesOpen: !!matchRoute({ to: "/messages", fuzzy: true }),
 		openMessages: () => navigate({ to: "/messages" }),
 
-		isPagesOpen: !!matchRoute({ to: "/pages", fuzzy: true }),
-		openPages: () => navigate({ to: "/pages" }),
-
 		isPluginsOpen: !!matchRoute({ to: "/plugins", fuzzy: true }),
 		openPlugins: () => navigate({ to: "/plugins" }),
 

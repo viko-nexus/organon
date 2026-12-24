@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { agentCliInstallCommand } from "@organon/shared/agent-cli-install";
 import { ORGANON_MANAGED_BINARIES } from "./agent-setup-targets";
-import { ARTIFACT_GUARD_SCRIPT_NAME } from "./artifact-guard-hook";
+import { LEGACY_ARTIFACT_GUARD_SCRIPT_NAME } from "./legacy-artifact-guard";
 import { NOTIFY_SCRIPT_NAME } from "./notify-hook";
 import { getBinDir } from "./paths";
 
@@ -43,13 +43,7 @@ export function getManagedNotifyHookCommand(
 	return `[ -n "$ORGANON_HOME_DIR" ] && [ -x "$ORGANON_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" ] && ORGANON_HOOK_HARNESS=${agentId}${eventAssignment} "$ORGANON_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" || true`;
 }
 
-export const MANAGED_ARTIFACT_GUARD_RELATIVE_PATH = `hooks/${ARTIFACT_GUARD_SCRIPT_NAME}`;
-
-export const DYNAMIC_ARTIFACT_GUARD_PATH_MARKER = `$ORGANON_HOME_DIR/${MANAGED_ARTIFACT_GUARD_RELATIVE_PATH}`;
-
-export function getManagedArtifactGuardHookCommand(): string {
-	return `[ -n "$ORGANON_HOME_DIR" ] && [ -x "$ORGANON_HOME_DIR/${MANAGED_ARTIFACT_GUARD_RELATIVE_PATH}" ] && "$ORGANON_HOME_DIR/${MANAGED_ARTIFACT_GUARD_RELATIVE_PATH}" || true`;
-}
+const LEGACY_ARTIFACT_GUARD_PATH_MARKER = `$ORGANON_HOME_DIR/hooks/${LEGACY_ARTIFACT_GUARD_SCRIPT_NAME}`;
 
 // Dev setup (.organon/lib/setup/steps.sh) points ORGANON_HOME_DIR at
 // $PWD/organon-dev-data — without a leading dot — so we must recognize that
@@ -107,14 +101,15 @@ export function isManagedNotifyCommand(
 	);
 }
 
-export function isManagedArtifactGuardCommand(
+/** Every form of the removed artifact guard's hook command, so a merge strips it. */
+export function isLegacyArtifactGuardCommand(
 	command: string | undefined,
 	artifactGuardScriptPath: string,
 ): boolean {
 	return Boolean(
 		command?.includes(artifactGuardScriptPath) ||
-			command?.includes(DYNAMIC_ARTIFACT_GUARD_PATH_MARKER) ||
-			isOrganonManagedHookCommand(command, ARTIFACT_GUARD_SCRIPT_NAME),
+			command?.includes(LEGACY_ARTIFACT_GUARD_PATH_MARKER) ||
+			isOrganonManagedHookCommand(command, LEGACY_ARTIFACT_GUARD_SCRIPT_NAME),
 	);
 }
 

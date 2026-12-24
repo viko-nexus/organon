@@ -49,8 +49,6 @@ export const CLOUD_TRPC_ROUTER_ROOTS = [
 	"host",
 	"integration",
 	"organization",
-	"page",
-	"pageComment",
 	"plugins",
 	"support",
 	"task",

@@ -16,16 +16,11 @@ import type {
 	TurnError,
 	UserMessage,
 } from "@organon/chat/protocol";
-import type {
-	PageLink,
-	PageLinkFinder,
-} from "../../../../../../utils/pageLinks";
 import {
 	changesFiles,
 	type TurnFileChange,
 	turnChangedFiles,
 } from "../turnChangedFiles";
-import { turnPageLinks } from "../turnPageLinks";
 
 export type TranscriptRow =
 	| {
@@ -44,10 +39,6 @@ export type TranscriptRow =
 			key: string;
 			groupStart: boolean;
 			item: Item;
-			/** Pages to show as cards under a tool call. */
-			pages?: readonly PageLink[];
-			/** Slugs an agent message leaves to the earlier message that shows them. */
-			pagesShownEarlier?: string;
 			/** An approval whose target tool call is the row right above it. */
 			afterTarget?: boolean;
 	  }
@@ -61,8 +52,6 @@ export type TranscriptRow =
 			steps: Item[];
 			defaultCollapsed: boolean;
 			active?: boolean;
-			/** Pages to show as cards under the run, so a collapsed run still shows them. */
-			pages?: readonly PageLink[];
 	  }
 	| {
 			kind: "turn_status";
@@ -145,7 +134,6 @@ export function transcriptRows(
 	groups: readonly TurnGroup[],
 	outbox: readonly OutboxEntry[],
 	pendingApprovalTargets: ReadonlySet<string>,
-	findPageLinks: PageLinkFinder,
 	hiddenToolIds: ReadonlySet<string> = new Set(),
 	standaloneTool: (tool: ToolCall) => boolean = () => false,
 ): TranscriptRow[] {
@@ -160,7 +148,6 @@ export function transcriptRows(
 		};
 		const turn = group.turn;
 		const turnSettled = turn !== null && turn.status !== "running";
-		const links = turnPageLinks(group.entries, turnSettled, findPageLinks);
 		let noticeDetail = "";
 		let run = null as Extract<TranscriptRow, { kind: "tool_run" }> | null;
 		let runAt = -1;
@@ -174,7 +161,6 @@ export function transcriptRows(
 				key: transcriptItemKey(only),
 				groupStart: run.groupStart,
 				item: only,
-				...(run.pages ? { pages: run.pages } : {}),
 			};
 		};
 		const endRun = () => {
@@ -188,8 +174,6 @@ export function transcriptRows(
 					? (item as UserMessage).clientId
 					: undefined;
 			if (clientId) echoedClientIds.add(clientId);
-			const pages = links.fromTools.get(item.id);
-			const pagesShownEarlier = links.shownEarlier.get(item.id);
 			const targetId =
 				item.kind === "approval_request"
 					? (item as ApprovalRequest).targetItemId
@@ -204,8 +188,6 @@ export function transcriptRows(
 				key: transcriptItemKey(item),
 				groupStart,
 				item,
-				...(pages ? { pages } : {}),
-				...(pagesShownEarlier ? { pagesShownEarlier } : {}),
 				...(afterTarget ? { afterTarget } : {}),
 			});
 			if (item.kind === "agent_message") lastReplyAt = rows.length - 1;
@@ -216,13 +198,11 @@ export function transcriptRows(
 			index: number,
 		) => {
 			if (items.length === 0) return;
-			const pages = items.flatMap((tool) => links.fromTools.get(tool.id) ?? []);
 			const waiting = items.some((tool) => pendingApprovalTargets.has(tool.id));
 			if (run) {
 				run.items.push(...items);
 				run.steps.push(...items);
 				if (waiting) run.defaultCollapsed = false;
-				if (pages.length > 0) run.pages = [...(run.pages ?? []), ...pages];
 				return;
 			}
 			run = {
@@ -232,7 +212,6 @@ export function transcriptRows(
 				items: [...items],
 				steps: [...items],
 				defaultCollapsed: !waiting,
-				...(pages.length > 0 ? { pages } : {}),
 			};
 			runAt = rows.length;
 			push(run);

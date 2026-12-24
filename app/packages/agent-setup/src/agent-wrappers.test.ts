@@ -34,7 +34,6 @@ const originalOrganonHomeDir = process.env.ORGANON_HOME_DIR;
 const originalHome = process.env.HOME;
 
 let managedClaudeHookCommand: string;
-let managedArtifactGuardCommand: string;
 let managedDroidHookCommand: string;
 let managedCodexHookCommand: string;
 let managedMastraHookCommand: string;
@@ -43,7 +42,6 @@ beforeAll(() => {
 	process.env.ORGANON_HOME_DIR = TEST_ORGANON_HOME_DIR;
 	process.env.HOME = TEST_HOME_DIR;
 	managedClaudeHookCommand = getClaudeManagedHookCommand();
-	managedArtifactGuardCommand = getManagedArtifactGuardHookCommand();
 	managedDroidHookCommand = getManagedNotifyHookCommand("droid");
 	managedCodexHookCommand = getManagedNotifyHookCommand("codex");
 	managedMastraHookCommand = getManagedNotifyHookCommand("mastracode");
@@ -110,8 +108,7 @@ const {
 	PI_EXTENSION_MARKER,
 	removeClaudeManagedHooks,
 } = await import("./agent-wrappers");
-const { getManagedArtifactGuardHookCommand, getManagedNotifyHookCommand } =
-	await import("./agent-wrappers-common");
+const { getManagedNotifyHookCommand } = await import("./agent-wrappers-common");
 
 function requireContent(content: string | null): string {
 	if (content === null) throw new Error("Expected merged hook content");
@@ -1891,58 +1888,51 @@ describe("agent-wrappers claude settings.json", () => {
 		);
 	});
 
-	it("registers the Artifact guard as a PreToolUse hook", () => {
-		const content = requireContent(
-			getClaudeGlobalSettingsJsonContent("/tmp/.organon/hooks/notify.sh"),
-		);
-		const parsed = JSON.parse(content) as {
-			hooks: Record<
-				string,
-				Array<{
-					matcher?: string;
-					hooks: Array<{ type: string; command: string }>;
-				}>
-			>;
-		};
-
-		const guards = parsed.hooks.PreToolUse.filter(
-			(def) => def.matcher === "Artifact",
-		);
-		expect(guards).toHaveLength(1);
-		expect(guards[0]?.hooks[0]?.command).toBe(managedArtifactGuardCommand);
-		expect(managedArtifactGuardCommand).toContain(
-			"$ORGANON_HOME_DIR/hooks/artifact-guard.sh",
-		);
-		expect(managedArtifactGuardCommand).not.toContain("notify.sh");
-	});
-
-	it("does not duplicate the Artifact guard when merging over its own output", () => {
+	it("strips an old Artifact guard entry on merge and keeps user PreToolUse hooks", () => {
 		const claudeSettingsPath = path.join(
 			TEST_HOME_DIR,
 			".claude",
 			"settings.json",
 		);
 		mkdirSync(path.dirname(claudeSettingsPath), { recursive: true });
-
-		const notifyPath = "/tmp/.organon/hooks/notify.sh";
-		const first = requireContent(
-			getClaudeGlobalSettingsJsonContent(notifyPath),
+		const legacyGuard =
+			'[ -n "$ORGANON_HOME_DIR" ] && [ -x "$ORGANON_HOME_DIR/hooks/artifact-guard.sh" ] && "$ORGANON_HOME_DIR/hooks/artifact-guard.sh" || true';
+		writeFileSync(
+			claudeSettingsPath,
+			JSON.stringify({
+				hooks: {
+					PreToolUse: [
+						{
+							matcher: "Artifact",
+							hooks: [{ type: "command", command: legacyGuard }],
+						},
+						{
+							matcher: "Bash",
+							hooks: [{ type: "command", command: "/opt/my-pretooluse.sh" }],
+						},
+					],
+				},
+			}),
 		);
-		writeFileSync(claudeSettingsPath, first);
-		const second = requireContent(
-			getClaudeGlobalSettingsJsonContent(notifyPath),
-		);
 
-		expect(JSON.parse(second)).toEqual(JSON.parse(first));
-		const parsed = JSON.parse(second) as {
-			hooks: Record<string, Array<{ matcher?: string }>>;
+		const parsed = JSON.parse(
+			requireContent(
+				getClaudeGlobalSettingsJsonContent("/tmp/.organon/hooks/notify.sh"),
+			),
+		) as {
+			hooks: Record<
+				string,
+				Array<{ matcher?: string; hooks: Array<{ command: string }> }>
+			>;
 		};
-		expect(
-			parsed.hooks.PreToolUse.filter((def) => def.matcher === "Artifact"),
-		).toHaveLength(1);
+		const commands = Object.values(parsed.hooks).flatMap((defs) =>
+			defs.flatMap((def) => def.hooks.map((hook) => hook.command)),
+		);
+		expect(commands.some((c) => c.includes("artifact-guard.sh"))).toBe(false);
+		expect(commands).toContain("/opt/my-pretooluse.sh");
 	});
 
-	it("removes the Artifact guard on teardown and keeps user PreToolUse hooks", () => {
+	it("removes an old Artifact guard on teardown and keeps user PreToolUse hooks", () => {
 		const claudeSettingsPath = path.join(
 			TEST_HOME_DIR,
 			".claude",
@@ -1966,6 +1956,17 @@ describe("agent-wrappers claude settings.json", () => {
 				}>
 			>;
 		};
+		withUserHook.hooks.PreToolUse = [
+			{
+				matcher: "Artifact",
+				hooks: [
+					{
+						type: "command",
+						command: '"$ORGANON_HOME_DIR/hooks/artifact-guard.sh" || true',
+					},
+				],
+			},
+		];
 		withUserHook.hooks.PreToolUse.push({
 			matcher: "Bash",
 			hooks: [{ type: "command", command: "/opt/my-pretooluse.sh" }],

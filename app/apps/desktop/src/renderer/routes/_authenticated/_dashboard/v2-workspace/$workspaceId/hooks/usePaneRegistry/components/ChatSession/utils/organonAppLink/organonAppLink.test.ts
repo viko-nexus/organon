@@ -5,7 +5,6 @@ const WEB = "http://127.0.0.1:4890";
 
 describe("parseOrganonAppLink", () => {
 	test.each([
-		["http://127.0.0.1:4890/page/my-page", { kind: "page", slug: "my-page" }],
 		["http://127.0.0.1:4890/tasks/SUP-12/", { kind: "task", taskId: "SUP-12" }],
 		[
 			"http://127.0.0.1:4890/automations/a1",

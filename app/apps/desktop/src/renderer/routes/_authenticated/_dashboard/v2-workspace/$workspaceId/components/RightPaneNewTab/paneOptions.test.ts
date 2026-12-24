@@ -17,7 +17,6 @@ describe("createRightPane", () => {
 			"browser",
 			"diff",
 			"files",
-			"pages-list",
 		]);
 		expect(panes.find((pane) => pane.kind === "browser")?.data).toEqual({
 			url: "https://example.com",

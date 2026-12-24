@@ -52,8 +52,6 @@ const EXPECTED_SUBMIT: Record<string, string> = {
 		"true",
 	[`${V2_PANES}/TerminalPane/components/TerminalRichInput/TerminalRichInput.tsx`]:
 		"true",
-	"routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/NewPageComposer/NewPageComposer.tsx":
-		"true",
 };
 
 describe("submit on the shared agent writer", () => {

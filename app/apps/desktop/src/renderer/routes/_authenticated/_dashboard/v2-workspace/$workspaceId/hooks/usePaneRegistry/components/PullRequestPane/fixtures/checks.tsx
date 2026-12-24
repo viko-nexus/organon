@@ -157,7 +157,6 @@ for (const state of ["loading", "error"] as const) {
 			<PullRequestPane
 				data={{ repoFullName: "owner/repo", number: 12 }}
 				onOpenDiff={mock()}
-				onOpenPage={mock()}
 				onOpenPullRequest={mock()}
 			/>,
 		);
@@ -186,7 +185,6 @@ test("matching projects retain project actions even while Summary loads", async 
 		<PullRequestPane
 			data={{ repoFullName: "owner/repo", number: 12 }}
 			onOpenDiff={mock()}
-			onOpenPage={mock()}
 			onOpenPullRequest={mock()}
 		/>,
 	);

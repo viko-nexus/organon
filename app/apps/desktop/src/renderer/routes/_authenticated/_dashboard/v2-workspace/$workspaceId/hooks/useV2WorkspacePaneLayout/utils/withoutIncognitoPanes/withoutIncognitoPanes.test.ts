@@ -1,7 +1,10 @@
 import { describe, expect, it } from "bun:test";
 import type { Tab, WorkspaceState } from "@organon/panes";
 import type { PaneViewerData } from "../../../../types";
-import { withoutIncognitoPanes } from "./withoutIncognitoPanes";
+import {
+	withoutIncognitoPanes,
+	withoutRetiredPanes,
+} from "./withoutIncognitoPanes";
 
 const browser = (id: string, url: string, incognito = false) => ({
 	id,
@@ -11,7 +14,7 @@ const browser = (id: string, url: string, incognito = false) => ({
 
 const tab = (
 	id: string,
-	panes: ReturnType<typeof browser>[],
+	panes: { id: string; kind: string; data: PaneViewerData }[],
 ): Tab<PaneViewerData> =>
 	({
 		id,
@@ -70,5 +73,38 @@ describe("withoutIncognitoPanes", () => {
 		expect(saved.tabs[0]?.layout).toEqual({ type: "pane", paneId: "p1" });
 		expect(saved.tabs[0]?.activePaneId).toBe("p1");
 		expect(JSON.stringify(saved)).not.toContain("secret.example");
+	});
+});
+
+describe("withoutRetiredPanes", () => {
+	const page = (id: string, kind: "page" | "pages-list") => ({
+		id,
+		kind,
+		data: { slug: "report" } as unknown as PaneViewerData,
+	});
+
+	it("drops old Page panes from a saved layout and keeps the rest", () => {
+		const state: WorkspaceState<PaneViewerData> = {
+			version: 1,
+			tabs: [
+				tab("t1", [browser("p1", "https://a.example"), page("p2", "page")]),
+				tab("t2", [page("p3", "pages-list")]),
+			],
+			activeTabId: "t2",
+		};
+		const loaded = withoutRetiredPanes(state);
+		expect(loaded.tabs.map((t) => t.id)).toEqual(["t1"]);
+		expect(loaded.activeTabId).toBe("t1");
+		expect(Object.keys(loaded.tabs[0]?.panes ?? {})).toEqual(["p1"]);
+		expect(loaded.tabs[0]?.layout).toEqual({ type: "pane", paneId: "p1" });
+	});
+
+	it("leaves a layout without Page panes untouched", () => {
+		const state: WorkspaceState<PaneViewerData> = {
+			version: 1,
+			tabs: [tab("t1", [browser("p1", "https://a.example")])],
+			activeTabId: "t1",
+		};
+		expect(withoutRetiredPanes(state)).toBe(state);
 	});
 });

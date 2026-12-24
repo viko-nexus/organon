@@ -86,12 +86,6 @@ export interface PullRequestPaneData {
 	number: number;
 }
 
-export interface PagePaneData {
-	slug: string;
-	pageId?: string;
-	title?: string;
-}
-
 export interface EarlierChat {
 	sessionId: string;
 	/** The provider it ran on, such as "Claude". */
@@ -155,11 +149,6 @@ export interface ReviewPaneData {
 	kind: "review";
 }
 
-export interface PagesListPaneData {
-	kind: "pages-list";
-	page?: PagePaneData;
-}
-
 export const NEW_TAB_PANE_KIND = "new-tab";
 
 export interface NewTabPaneData {
@@ -213,10 +202,8 @@ export type PaneViewerData =
 	| DiffPaneData
 	| CommentPaneData
 	| PullRequestPaneData
-	| PagePaneData
 	| FilesPaneData
 	| ChangesListPaneData
 	| ReviewPaneData
-	| PagesListPaneData
 	| NewTabPaneData
 	| SubagentPaneData;

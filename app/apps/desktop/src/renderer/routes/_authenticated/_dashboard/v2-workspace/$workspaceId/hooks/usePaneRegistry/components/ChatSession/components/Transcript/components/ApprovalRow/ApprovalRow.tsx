@@ -149,7 +149,7 @@ export function ApprovalRow({
 				))}
 			{asked && (
 				<div className="max-h-96 overflow-auto rounded-lg bg-background/70 px-3 py-2">
-					<MarkdownView final text={asked} />
+					<MarkdownView text={asked} />
 				</div>
 			)}
 			{pending && (item.reason || unrestricted) && (

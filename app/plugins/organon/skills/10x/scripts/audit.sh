@@ -42,10 +42,9 @@ run_json localWorkspaces workspaces list --local
 run_json agents agents list --local
 run_json hosts hosts list
 run_json tasks tasks list
-(unset ORGANON_WORKSPACE_ID; run_json pages pages list)
 
 args=()
-for key in whoami automations workspaces localWorkspaces agents hosts tasks pages; do
+for key in whoami automations workspaces localWorkspaces agents hosts tasks; do
   args+=(--slurpfile "$key" "$DIR/$key.json")
 done
-jq -n "${args[@]}" '{whoami: $whoami[0], automations: $automations[0], workspaces: $workspaces[0], localWorkspaces: $localWorkspaces[0], agents: $agents[0], hosts: $hosts[0], tasks: $tasks[0], pages: $pages[0]}'
+jq -n "${args[@]}" '{whoami: $whoami[0], automations: $automations[0], workspaces: $workspaces[0], localWorkspaces: $localWorkspaces[0], agents: $agents[0], hosts: $hosts[0], tasks: $tasks[0]}'

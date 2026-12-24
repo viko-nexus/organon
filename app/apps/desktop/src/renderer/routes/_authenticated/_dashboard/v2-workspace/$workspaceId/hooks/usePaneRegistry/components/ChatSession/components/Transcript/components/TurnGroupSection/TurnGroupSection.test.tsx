@@ -11,7 +11,6 @@ import type {
 	ToolCall,
 } from "@organon/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { NestedItemsProvider } from "../../providers/NestedItemsProvider";
 import { replyFooters } from "../../utils/replyFooters";
 import { subagentLines } from "../../utils/subagentLines";
@@ -81,7 +80,6 @@ function renderTranscript(
 			deriveTimeline(snapshot, { nestChildItems: true }),
 			[],
 			new Set(),
-			pageLinkFinder("http://127.0.0.1:4890"),
 			new Set(),
 			(each) => subagentLines(each, childrenByParent.get(each.id)) !== null,
 		),

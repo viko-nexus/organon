@@ -31,8 +31,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { env } from "renderer/env.renderer";
-import { pageLinkFinder } from "../../../../utils/pageLinks";
 import {
 	CHAT_COLUMN_CLASSNAME,
 	CHAT_SCROLLER_GUTTER_CLASSNAME,
@@ -60,7 +58,6 @@ import {
 	transcriptRows,
 } from "./utils/transcriptRows";
 
-const findPageLinks = pageLinkFinder(env.NEXT_PUBLIC_WEB_URL);
 const REMEMBER_SIZE_CLASSNAME = "[contain-intrinsic-size:auto_240px]";
 const OFFSCREEN_CLASSNAME = "[content-visibility:auto]";
 const RECENT_ROWS_RENDERED_IN_FULL = 30;
@@ -234,7 +231,6 @@ export function Transcript({
 					groups,
 					outbox,
 					pendingApprovalTargets,
-					findPageLinks,
 					commandsInApprovals,
 					(tool) => subagentLines(tool, childrenByParent.get(tool.id)) !== null,
 				),

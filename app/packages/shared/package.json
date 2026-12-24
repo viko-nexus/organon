@@ -64,17 +64,9 @@
 			"types": "./src/page-comments-runtime.ts",
 			"default": "./src/page-comments-runtime.ts"
 		},
-		"./page-storage-runtime": {
-			"types": "./src/page-storage-runtime.ts",
-			"default": "./src/page-storage-runtime.ts"
-		},
 		"./page-tools": {
 			"types": "./src/page-tools.ts",
 			"default": "./src/page-tools.ts"
-		},
-		"./page-tools-runtime": {
-			"types": "./src/page-tools-runtime.ts",
-			"default": "./src/page-tools-runtime.ts"
 		},
 		"./move-book": {
 			"types": "./src/move-book/index.ts",
@@ -103,10 +95,6 @@
 		"./workspace-access": {
 			"types": "./src/workspace-access.ts",
 			"default": "./src/workspace-access.ts"
-		},
-		"./page-presence-client": {
-			"types": "./src/page-presence-client.ts",
-			"default": "./src/page-presence-client.ts"
 		},
 		"./page-comments": {
 			"types": "./src/page-comments/index.ts",
@@ -543,14 +531,6 @@
 		"./workspace-activity": {
 			"types": "./src/workspace-activity.ts",
 			"default": "./src/workspace-activity.ts"
-		},
-		"./page-storage-access": {
-			"types": "./src/page-storage-access.ts",
-			"default": "./src/page-storage-access.ts"
-		},
-		"./page-storage-ticket": {
-			"types": "./src/page-storage-ticket.ts",
-			"default": "./src/page-storage-ticket.ts"
 		},
 		"./missing-procedure-error": {
 			"types": "./src/missing-procedure-error.ts",

@@ -35,13 +35,6 @@ describe("unfurlLink", () => {
 				label: "Side Letter.pdf",
 			},
 		],
-		[
-			"http://127.0.0.1:4890/page/plugin-page-xy56xt",
-			{
-				icon: { kind: "plugin", name: "organon" },
-				label: "plugin-page-xy56xt",
-			},
-		],
 	])("%s", (href, expected) => {
 		expect(unfurlLink(href, false, WEB)).toEqual(expected as never);
 	});

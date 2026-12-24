@@ -220,21 +220,14 @@ meaningful step, and check the console for page errors before declaring
 success.
 
 When the evidence is the deliverable, a bug report or a before-and-after or a
-walkthrough someone else has to read, publish it rather than listing file
-paths nobody can open. Put the screenshots in a directory beside an
-`index.html` that lays them out, and publish the directory: the images ride
-along at their relative paths, so nothing needs inlining.
+walkthrough someone else has to read, put the screenshots in a directory beside
+an `index.html` that lays them out, and give the user that one path instead of
+a list of files.
 
-```bash
-organon pages publish ./evidence/ --workspace <id> --title "Checkout flow: 3 blockers"
-```
-
-Read every screenshot before it goes up. A pane is signed in to every site in
-the shared browser session, so a capture can hold a session token, an email
-address, a customer name, or a dashboard that was never meant to leave the tab. New pages default
-to org-wide visibility. Crop or redact what does not belong in the report, pass
-`--visibility just_me` when the org does not need it, and confirm with the user
-before publishing.
+Read every screenshot before you hand it over. A pane is signed in to every
+site in the shared browser session, so a capture can hold a session token, an
+email address, a customer name, or a dashboard that was never meant to leave
+the tab. Crop or redact what does not belong in the report.
 
 ## Safety
 
