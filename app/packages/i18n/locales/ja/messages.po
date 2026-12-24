@@ -1393,6 +1393,12 @@ msgstr "アドレスに到達できません"
 msgid "Adds skills to your agents"
 msgstr "エージェントにスキルを追加します"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "{targetFolderLabel} に追加"
+
+msgid "Adds to the top level"
+msgstr "最上位に追加"
+
 msgid "Admin"
 msgstr "管理者"
 

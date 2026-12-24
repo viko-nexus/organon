@@ -1393,6 +1393,12 @@ msgstr "주소에 연결할 수 없음"
 msgid "Adds skills to your agents"
 msgstr "에이전트에 스킬을 추가합니다"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "{targetFolderLabel}에 추가"
+
+msgid "Adds to the top level"
+msgstr "최상위에 추가"
+
 msgid "Admin"
 msgstr "관리자"
 

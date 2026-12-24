@@ -1393,6 +1393,12 @@ msgstr "地址無法存取"
 msgid "Adds skills to your agents"
 msgstr "為你的代理程式新增技能"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "新增到 {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "新增到頂層"
+
 msgid "Admin"
 msgstr "管理員"
 

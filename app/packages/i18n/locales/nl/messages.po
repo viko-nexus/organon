@@ -1393,6 +1393,12 @@ msgstr "Adres onbereikbaar"
 msgid "Adds skills to your agents"
 msgstr "Voegt skills toe aan je agents"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Voegt toe aan {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Voegt toe op het hoogste niveau"
+
 msgid "Admin"
 msgstr "Beheerder"
 

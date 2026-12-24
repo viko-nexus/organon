@@ -3,6 +3,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
@@ -43,6 +44,8 @@ interface DashboardSidebarWorkspacesHeaderProps {
 	onFilterQueryChange: (query: string) => void;
 	/** Opens "New folder"; left out when no project shows where to make it. */
 	onNewFolder?: () => void;
+	/** The selected folder new projects go into; null for the top level. */
+	targetFolderLabel?: string | null;
 }
 
 export function DashboardSidebarWorkspacesHeader({
@@ -51,6 +54,7 @@ export function DashboardSidebarWorkspacesHeader({
 	filterQuery,
 	onFilterQueryChange,
 	onNewFolder,
+	targetFolderLabel = null,
 }: DashboardSidebarWorkspacesHeaderProps) {
 	const { t } = useLingui();
 	const isSectionCollapsed = useSidebarSectionsCollapseStore(
@@ -197,6 +201,13 @@ export function DashboardSidebarWorkspacesHeader({
 					onClick={(event) => event.stopPropagation()}
 					onKeyDown={(event) => event.stopPropagation()}
 				>
+					<DropdownMenuLabel className="max-w-64 truncate text-xs font-normal text-muted-foreground">
+						{targetFolderLabel ? (
+							<Trans>Adds to {targetFolderLabel}</Trans>
+						) : (
+							<Trans>Adds to the top level</Trans>
+						)}
+					</DropdownMenuLabel>
 					<DropdownMenuItem onSelect={handleImportFolder}>
 						<VscFolderOpened className="size-4" />
 						<Trans>Open project</Trans>

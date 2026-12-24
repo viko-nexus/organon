@@ -21,6 +21,12 @@ export interface ProjectFolder<P> {
 	createdInApp: boolean;
 }
 
+/**
+ * A hand-made move to no folder: the project shows at the top level, beside
+ * the folders. Folder keys are paths, so this one never matches a folder.
+ */
+export const TOP_LEVEL_FOLDER_KEY = "organon:top-level";
+
 /** The directory that holds the repository, with `/` separators. */
 export function folderKeyForRepoPath(
 	repoPath: string | null | undefined,
@@ -146,7 +152,7 @@ export function groupProjectsIntoFolders<
 	for (const project of projects) {
 		const key =
 			assignments[project.id] ?? folderKeyForRepoPath(project.repoPath);
-		if (key) placed.push({ key, project });
+		if (key && key !== TOP_LEVEL_FOLDER_KEY) placed.push({ key, project });
 		else ungrouped.push(project);
 	}
 
@@ -204,6 +210,21 @@ export function groupProjectsIntoFolders<
 	};
 	settle(top, 0);
 	return { folders: top, ungrouped };
+}
+
+/**
+ * The folder move a project added from the sidebar needs: into the folder
+ * selected there, else to the top level. Null when its repository's folder
+ * already is the selected one.
+ */
+export function newProjectFolderKey(
+	selectedFolderKey: string | null,
+	repoPath: string | null | undefined,
+): string | null {
+	if (!selectedFolderKey) return TOP_LEVEL_FOLDER_KEY;
+	return selectedFolderKey === folderKeyForRepoPath(repoPath)
+		? null
+		: selectedFolderKey;
 }
 
 /**

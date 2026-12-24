@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { cn } from "@organon/ui/utils";
 import { type ReactNode, useState } from "react";
 import {
 	LuFolderPlus,
@@ -9,6 +10,7 @@ import {
 import { getFileIcon } from "renderer/lib/fileIcons";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { DashboardSidebarGroupHeader } from "../DashboardSidebarGroupHeader";
+import { rowClickExpands } from "./rowClickExpands";
 
 const folderBaseName = (folderKey: string) =>
 	folderKey.slice(folderKey.lastIndexOf("/") + 1);
@@ -16,6 +18,10 @@ const folderBaseName = (folderKey: string) =>
 interface DashboardSidebarProjectFolderHeaderProps {
 	folderKey: string;
 	label: string;
+	/** The target folder for new projects, drawn selected. */
+	isSelected?: boolean;
+	/** A row click selects the folder, or clears it when already selected. */
+	onSelect?: (folderKey: string) => void;
 	isCollapsed: boolean;
 	onToggleCollapse: (folderKey: string, isCollapsed: boolean) => void;
 	onRename: (folderKey: string, displayName: string | null) => void;
@@ -33,6 +39,8 @@ interface DashboardSidebarProjectFolderHeaderProps {
 export function DashboardSidebarProjectFolderHeader({
 	folderKey,
 	label,
+	isSelected = false,
+	onSelect,
 	isCollapsed,
 	onToggleCollapse,
 	onRename,
@@ -56,7 +64,12 @@ export function DashboardSidebarProjectFolderHeader({
 			indentation="top-level"
 			// Folder names read at the weight of the project names beside them, and
 			// sit in the project rows' columns (mx-2, pl-2).
-			className="ml-2 text-foreground"
+			className={cn(
+				"ml-2 text-foreground",
+				isSelected && "bg-fill-selected hover:bg-fill-selected",
+			)}
+			aria-pressed={isSelected}
+			data-selected={isSelected || undefined}
 			glyph={
 				<img
 					src={getFileIcon(folderBaseName(folderKey), true, !isCollapsed).src}
@@ -68,7 +81,19 @@ export function DashboardSidebarProjectFolderHeader({
 			isCollapsed={isCollapsed}
 			isEditing={isRenaming}
 			status={status}
-			onToggleCollapse={() => onToggleCollapse(folderKey, !isCollapsed)}
+			// The row selects (and opens) the folder, the chevron alone collapses it:
+			// selecting must never hide the folder new projects go into.
+			onToggleCollapse={() => {
+				onSelect?.(folderKey);
+				if (rowClickExpands({ isSelected, isCollapsed }))
+					onToggleCollapse(folderKey, false);
+			}}
+			chevron={{
+				label: isCollapsed
+					? t({ message: "Expand" })
+					: t({ message: "Collapse" }),
+				onToggle: () => onToggleCollapse(folderKey, !isCollapsed),
+			}}
 			label={
 				isRenaming ? (
 					<RenameInput

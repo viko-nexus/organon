@@ -23,7 +23,9 @@ export function useFolderFirstImport(options?: {
 	const { t } = useLingui();
 	const hostService = useLocalHostService();
 	const { waitForHostReady } = hostService;
-	const finalizeSetup = useFinalizeProjectSetup();
+	const finalizeSetup = useFinalizeProjectSetup({
+		placeInSelectedFolder: true,
+	});
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
 	const requestGitInit = useRequestGitInitConfirm();
 	const { onError, onMultipleProjects } = options ?? {};

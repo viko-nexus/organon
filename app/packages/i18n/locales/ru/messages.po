@@ -1393,6 +1393,12 @@ msgstr "Адрес недоступен"
 msgid "Adds skills to your agents"
 msgstr "Добавляет навыки вашим агентам"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Добавляет в {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Добавляет на верхний уровень"
+
 msgid "Admin"
 msgstr "Администратор"
 

@@ -5,8 +5,10 @@ import {
 	folderKeyForRepoPath,
 	folderLabel,
 	groupProjectsIntoFolders,
+	newProjectFolderKey,
 	type ProjectFolder,
 	projectsRootFolder,
+	TOP_LEVEL_FOLDER_KEY,
 } from "./groupProjectsIntoFolders";
 
 const project = (id: string, repoPath?: string) => ({ id, repoPath });
@@ -311,4 +313,61 @@ test("folders sort A-Z with numbers in natural order", () => {
 		"Sprint-2",
 		"sprint-10",
 	]);
+});
+
+describe("where a newly added project goes", () => {
+	// A repository right inside the projects root (rparfume) makes the root
+	// itself a folder; renamed "R Parfume", it took every later project there.
+	const disk = [
+		project("rparfume", "/Users/me/Projects/rparfume"),
+		project("chronicle", "/Users/me/Projects/chronicle/backend"),
+		project("organon", "/Users/me/Projects/viko-nexus/organon"),
+	];
+	const settings = {
+		"/Users/me/Projects": {
+			folderKey: "/Users/me/Projects",
+			displayName: "R Parfume",
+			isCollapsed: false,
+		},
+	};
+	const added = project("doa", "/Users/me/Projects/dibantu-doa");
+	const labelOf = (
+		assignments: Record<string, string>,
+		id: string,
+	): string | null =>
+		flattenProjectFolders(
+			groupProjectsIntoFolders([...disk, added], { assignments, settings })
+				.folders,
+		).find(({ folder }) => folder.projects.some((p) => p.id === id))?.folder
+			.label ?? null;
+
+	test("by its path alone it lands in the folder that holds the root's repositories", () => {
+		expect(labelOf({}, "doa")).toBe("R Parfume");
+	});
+
+	test("with no folder selected it goes to the top level", () => {
+		const key = newProjectFolderKey(null, added.repoPath);
+		expect(key).toBe(TOP_LEVEL_FOLDER_KEY);
+		const { ungrouped } = groupProjectsIntoFolders([...disk, added], {
+			assignments: { doa: key as string },
+			settings,
+		});
+		expect(ungrouped.map((p) => p.id)).toEqual(["doa"]);
+		expect(labelOf({ doa: key as string }, "doa")).toBeNull();
+	});
+
+	test("with a folder selected it goes into that folder", () => {
+		const key = newProjectFolderKey(
+			"/Users/me/Projects/viko-nexus",
+			added.repoPath,
+		);
+		expect(key).toBe("/Users/me/Projects/viko-nexus");
+		expect(labelOf({ doa: key as string }, "doa")).toBe("viko-nexus");
+	});
+
+	test("needs no move when the selected folder already holds it on disk", () => {
+		expect(
+			newProjectFolderKey("/Users/me/Projects", added.repoPath),
+		).toBeNull();
+	});
 });

@@ -1393,6 +1393,12 @@ msgstr "Adrese erişilemiyor"
 msgid "Adds skills to your agents"
 msgstr "Ajanlarınıza beceri ekler"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "{targetFolderLabel} içine ekler"
+
+msgid "Adds to the top level"
+msgstr "En üst düzeye ekler"
+
 msgid "Admin"
 msgstr "Yönetici"
 

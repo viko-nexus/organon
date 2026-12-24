@@ -1393,6 +1393,12 @@ msgstr "Adresa je nedostupná"
 msgid "Adds skills to your agents"
 msgstr "Přidá vašim agentům skills"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Přidá do {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Přidá na nejvyšší úroveň"
+
 msgid "Admin"
 msgstr "Správce"
 

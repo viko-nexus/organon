@@ -1393,6 +1393,12 @@ msgstr "Endereço inacessível"
 msgid "Adds skills to your agents"
 msgstr "Adiciona skills aos seus agentes"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Adiciona a {targetFolderLabel}"
+
+msgid "Adds to the top level"
+msgstr "Adiciona ao nível superior"
+
 msgid "Admin"
 msgstr "Administrador"
 

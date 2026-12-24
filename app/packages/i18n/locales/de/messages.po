@@ -1393,6 +1393,12 @@ msgstr "Adresse nicht erreichbar"
 msgid "Adds skills to your agents"
 msgstr "Fügt deinen Agenten Skills hinzu"
 
+msgid "Adds to {targetFolderLabel}"
+msgstr "Fügt zu {targetFolderLabel} hinzu"
+
+msgid "Adds to the top level"
+msgstr "Fügt auf oberster Ebene hinzu"
+
 msgid "Admin"
 msgstr "Admin"
 

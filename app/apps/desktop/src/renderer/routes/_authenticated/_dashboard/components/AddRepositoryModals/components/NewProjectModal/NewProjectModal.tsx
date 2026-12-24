@@ -47,7 +47,9 @@ export function NewProjectModal({
 	const { t } = useLingui();
 	const hostService = useLocalHostService();
 	const { activeHostUrl } = hostService;
-	const finalizeSetup = useFinalizeProjectSetup();
+	const finalizeSetup = useFinalizeProjectSetup({
+		placeInSelectedFolder: true,
+	});
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
 
