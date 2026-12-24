@@ -20,6 +20,9 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       (waves 3, 5 and 6 shipped: the PR runtime, terminals, panes, agent runs and resume,
       workspace create, restore and delete, the event bus, file watching and `usage` run in Rust,
       the last installed 2026-12-24 ([#474](https://github.com/viko-nexus/organon/pull/474)).
+      Step 6-5 (the last host calls on Node, [#507](https://github.com/viko-nexus/organon/pull/507)–[#513](https://github.com/viko-nexus/organon/pull/513))
+      installed 2026-12-25 as install-512: only `sessions.closedMidTurn` and probes still reach Node.
+      Next: 6-5h and step 7 prep (7-1).
       `/fwd`, page watchers and Pages were removed (D-114). Left: the drizzle folder move. Legacy
       Channels/Devs and Tasks were removed in [#250](https://github.com/viko-nexus/organon/pull/250)
       and [#251](https://github.com/viko-nexus/organon/pull/251). Milestone B and Node retirement
