@@ -116,10 +116,10 @@ None.
       Acceptance complete 2026-12-13 on [#304](https://github.com/viko-nexus/organon/pull/304);
       installed resize, pending Save, and two-Files CLI close passed.
 - [x] 22 · [Sidebar pages open as a resizable layer over the workspace](phase-22-overlay-pages-layout.md) —
-      Done 2026-12-24 ([#486](https://github.com/viko-nexus/organon/pull/486)–[#495](https://github.com/viko-nexus/organon/pull/495), D-115):
+      Done 2026-12-24 ([#486](https://github.com/viko-nexus/organon/pull/486)–[#499](https://github.com/viko-nexus/organon/pull/499), D-115):
       the six sidebar pages open as a layer by default, or full page per page; new projects go to
       the selected sidebar folder; Settings → Projects follows the sidebar.
-      Installed 2026-12-24 as install-495 (forced on the owner's order).
+      Owner fixes in #498/#499 (drawer layout, Messages, re-opened projects); installed and verified 2026-12-24 as install-499.
 
 ## Phase 0 · Repository (done 2026-11-17)
 
