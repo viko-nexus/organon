@@ -108,7 +108,38 @@ The owner asked:
    differs from its default, on a matching search, or on a `?focus=` link. Done 2026-12-24,
    [#495](https://github.com/viko-nexus/organon/pull/495).
 
+8. [x] **Owner fixes after install-495 (2026-12-24).** The owner found three problems that the
+   earlier QA runs had missed, because those runs used the default layout, git workspaces and no
+   Messages account:
+   - **Messages was empty.** The layer painted over the hoisted messaging webview. The webview is
+     now raised when its placeholder sits inside the layer, and it leaves the resize handle free.
+     Done in [#499](https://github.com/viko-nexus/organon/pull/499).
+   - **The layer looked like a split.** With the agent position set to Right, the layer started
+     after the workspace's side panel. The owner then chose the design: the layer is a drawer
+     attached to the sidebar, flush and full height, on the sidebar's surface, with a shadow on
+     its right edge and the workspace to its right dimmed. A click on the dimmed area closes it.
+     One shared width for all pages is remembered across restarts; Mail opens at least 800 px wide
+     without overwriting it. The whole workspace under the drawer is inert, side panel included.
+     Done in [#499](https://github.com/viko-nexus/organon/pull/499).
+   - **A re-opened project kept its disk folder.** An existing project is now placed like a new
+     one. A selected folder always wins; with no selection, a stored move is kept and an
+     unassigned project goes to the top level. The context menu has Move to folder → Top level.
+     Done in [#498](https://github.com/viko-nexus/organon/pull/498).
+
+   QA run8 on a local merge with the owner's layout passed every check.
+
 ## Install (2026-12-24)
+
+**install-499** is built from main [`e2a125f568`](https://github.com/viko-nexus/organon/commit/e2a125f568e659deb61343f97bc681b72254bf3f)
+and holds #498 and #499 on top of install-495. It was installed and verified at 21:18 through the
+normal gates, with no force:
+- signature, bundle hashes, local API, Rust chat read and terminals all pass;
+- the native chat switch still lists `claude 9router opencode`.
+
+The installed UI has not been exercised by hand. Rollback: `~/.organon/install-499/Organon-prev.app`
+(the PR 495 build).
+
+### install-495
 
 install-495 is built from main [`1284519dba`](https://github.com/viko-nexus/organon/commit/1284519dbaae6467ac36b0bb8739380cf4ec369c)
 and holds #486 to #495.
