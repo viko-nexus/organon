@@ -540,6 +540,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           resumed chat, session workspace or empty agent table; those and every refusal stay
           Node's) and refuses that resume itself
           ([#521](https://github.com/viko-nexus/organon/pull/521)).
+        - [ ] 7-4: the eight-chat cap (`MAX_SESSIONS`): today the ninth new chat goes to Node,
+          which has no cap, and after retirement it has nowhere to go. The owner chose, 2026-12-25:
+          stop the agent of the oldest resting chat (the chat stays open), and refuse with a
+          message when all eight are busy.
+        - [ ] 7-5: Rust chats start side by side, behind a new flag `ORGANON_NEXT_PARALLEL_START=1`,
+          off until its switch. The `creates` lock is held only for the receipt, a slot of the cap
+          and the pool pick, not while the agent starts; a resume takes a slot the same way, which
+          closes the race where a create and a resume both passed at seven. A slot goes once the
+          chat is live or its start fails. PR: PR_LINK.
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller

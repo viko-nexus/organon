@@ -4061,6 +4061,81 @@ async fn calls_trpc_refuses_are_the_original_to_refuse() {
     assert_eq!(stats["originalCalls"], 3);
 }
 
+/// Two chats started together with `ORGANON_NEXT_PARALLEL_START=1` take about one agent start, not
+/// two; without it they start one after another, as before (7-5).
+#[tokio::test]
+async fn chats_start_side_by_side_when_switched_on() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+read -r init; sleep 1; reply "$init" '{"protocolVersion":1}'
+read -r new; reply "$new" '{"sessionId":"oc"}'
+read -r _ || true
+"#;
+    let took = |parallel: bool| async move {
+        let dir = chat_fixture();
+        let db = dir.path().join("host.db");
+        let cwd = dir.path().join("work");
+        std::fs::create_dir(&cwd).unwrap();
+        register_chat_workspace(&db, &cwd);
+        let original =
+            spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+        let db_text = db.display().to_string();
+        let door = FrontDoor::new(
+            format!("http://{original}"),
+            "s3cret".into(),
+            Ctx::from_env(move |key| match key {
+                "HOST_DB_PATH" => Some(db_text.clone()),
+                "ORGANON_NEXT_PARALLEL_START" => parallel.then(|| "1".into()),
+                _ => None,
+            }),
+            vec![],
+        );
+        let agents = vec![NativeAgent {
+            harness: "opencode-acp".into(),
+            gateways: false,
+            command: "/bin/sh".into(),
+            args: vec!["-c".into(), script.into(), "opencode".into(), "acp".into()],
+            translator: None,
+        }];
+        let host = spawn(router_with_native_agents(door, agents, None)).await;
+        let client = reqwest::Client::new();
+        let create = |n: u8| {
+            let request = client
+                .post(format!("http://{host}/chat-v3/trpc/createSession"))
+                .bearer_auth("s3cret")
+                .header("content-type", "application/json")
+                .body(
+                    json!({"harness":"opencode-acp","workspaceId":"fixture",
+                        "commandId":format!("{n}2345678-1234-4234-8234-123456789abc")})
+                    .to_string(),
+                );
+            async move {
+                let response = request.send().await.unwrap();
+                (response.status(), response.text().await.unwrap())
+            }
+        };
+        let started = std::time::Instant::now();
+        let (a, b) = tokio::join!(create(1), create(2));
+        let took = started.elapsed();
+        for (status, body) in [a, b] {
+            assert_eq!(status, StatusCode::OK, "{body}");
+            assert!(body.contains("\"sessionId\":\"rust:"), "{body}");
+        }
+        drop(dir);
+        took
+    };
+    // Serial first: the first start also reads the login shell's environment, once per process.
+    let serial = took(false).await;
+    let side_by_side = took(true).await;
+    println!("side by side {side_by_side:?}, serial {serial:?}");
+    assert!(
+        side_by_side < std::time::Duration::from_millis(1800),
+        "{side_by_side:?}"
+    );
+    assert!(serial >= std::time::Duration::from_secs(2), "{serial:?}");
+}
+
 /// OpenCode starts as Node starts it (`opencode acp`, no start mode, no memory `_meta`), its chat
 /// is recorded under its own harness, and a create the native path cannot serve goes to Node.
 #[tokio::test]

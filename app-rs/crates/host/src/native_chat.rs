@@ -63,6 +63,11 @@ pub(crate) struct NativeChat {
     /// Held while a memory review runs, of any chat.
     reviewing: Arc<crate::memory::review::Slots>,
     creates: Mutex<()>,
+    /// `ORGANON_NEXT_PARALLEL_START=1`: `creates` is held only to take a slot, not while the agent
+    /// starts.
+    pub(crate) parallel_start: bool,
+    /// The chats that hold a slot of the cap while their agent starts, by command.
+    starting: Arc<std::sync::Mutex<HashSet<String>>>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
     resumes: Mutex<()>,
     sessions: Mutex<HashMap<String, Live>>,
@@ -724,6 +729,33 @@ fn client_capabilities() -> Value {
 }
 pub(crate) const MAX_SESSIONS: usize = 8;
 
+/// A start's place under the cap, and on its login, until the chat is live or the start fails.
+struct Slot {
+    command: String,
+    starting: Arc<std::sync::Mutex<HashSet<String>>>,
+    accounts: Arc<Accounts>,
+}
+
+impl Slot {
+    /// Who sits on the login meanwhile: not a session ID, which a start does not have yet.
+    fn holder(&self) -> String {
+        format!("starting:{}", self.command)
+    }
+}
+
+impl Drop for Slot {
+    fn drop(&mut self) {
+        lock_starting(&self.starting).remove(&self.command);
+        self.accounts.leaves(&self.holder());
+    }
+}
+
+fn lock_starting(
+    starting: &std::sync::Mutex<HashSet<String>>,
+) -> std::sync::MutexGuard<'_, HashSet<String>> {
+    starting.lock().unwrap_or_else(|held| held.into_inner())
+}
+
 pub(crate) fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -1114,6 +1146,8 @@ impl NativeChat {
             bridge,
             reviewing: Arc::default(),
             creates: Mutex::default(),
+            parallel_start: false,
+            starting: Arc::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
             continued: Arc::default(),
@@ -1271,7 +1305,7 @@ impl NativeChat {
     }
 
     async fn create_once(&self, command_id: String, mut start: Start) -> Result<Option<Value>> {
-        let serial = self.creates.lock().await;
+        let mut serial = Some(self.creates.lock().await);
         let lookup = command_id.clone();
         match write(self.db.clone(), move |journal| {
             journal.claim_create(&lookup, now())
@@ -1286,7 +1320,7 @@ impl NativeChat {
         }
         if start.resume.is_some() {
             // Opening a long conversation takes a while; the receipt already guards this create.
-            drop(serial);
+            serial.take();
             return match self.resume_once(&command_id, start).await {
                 Ok(Some(chat)) => Ok(Some(chat)),
                 // Not a Rust chat's agent session, so it is Node's to resume.
@@ -1306,15 +1340,26 @@ impl NativeChat {
                 }
             };
         }
-        let launched = match self.check_room(MAX_SESSIONS).await {
-            Ok(()) if self.leaves_to_node(&start).await => Err(anyhow!("Node runs this gateway")),
-            Ok(()) => {
-                start.account = self.pool_login(&start).await;
-                self.launch(&start, false).await
+        let room = match self.parallel_start {
+            true => self.reserve(&command_id, MAX_SESSIONS).await.map(Some),
+            false => self.check_room(MAX_SESSIONS).await.map(|()| None),
+        };
+        let launched = match room {
+            Ok(_) if self.leaves_to_node(&start).await => Err(anyhow!("Node runs this gateway")),
+            Ok(slot) => {
+                let holder = slot.as_ref().map(Slot::holder);
+                start.account = self.pool_login(&start, holder.as_deref()).await;
+                if slot.is_some() {
+                    // The slot holds the room and the login; the agent starts beside others.
+                    serial.take();
+                }
+                let launched = self.launch(&start, false).await;
+                launched.map(|launched| (launched, slot))
             }
             Err(full) => Err(full),
         };
-        let Ok((acp, agent_id, launched)) = launched else {
+        // The slot is let go once the chat is live, or as the start fails.
+        let Ok(((acp, agent_id, launched), _slot)) = launched else {
             write(self.db.clone(), move |journal| {
                 journal.send_create_to_node(&command_id)
             })
@@ -1343,7 +1388,7 @@ impl NativeChat {
     }
 
     /// The login its provider's pool gives a new chat, unless its configuration names one.
-    async fn pool_login(&self, start: &Start) -> Option<String> {
+    async fn pool_login(&self, start: &Start, holder: Option<&str>) -> Option<String> {
         let preset = preset(&start.harness)?;
         if !self.accounts.pools(preset) {
             return None;
@@ -1366,7 +1411,7 @@ impl NativeChat {
                 return None;
             }
         }
-        self.accounts.for_new_chat(preset).await
+        self.accounts.for_new_chat(preset, holder).await
     }
 
     /// `accountPools.get`.
@@ -1675,10 +1720,15 @@ impl NativeChat {
             start.account = state["account"].as_str().map(str::to_owned);
             start.home = state.get("home").cloned();
         }
-        let launched = match self.check_room(MAX_SESSIONS).await {
-            Ok(()) if from_node && self.leaves_to_node(&start).await => return Ok(None),
-            Ok(()) => self.launch(&start, true).await,
-            Err(full) => Err(full),
+        // Held until the chat is live, as a create's.
+        let room = match self.parallel_start {
+            true => self.reserve(command_id, MAX_SESSIONS).await.map(Some),
+            false => self.check_room(MAX_SESSIONS).await.map(|()| None),
+        };
+        let (launched, _slot) = match room {
+            Ok(_) if from_node && self.leaves_to_node(&start).await => return Ok(None),
+            Ok(slot) => (self.launch(&start, true).await, slot),
+            Err(full) => (Err(full), None),
         };
         let (acp, agent_id, launched) = match launched {
             // Nothing is written yet, so the chat is still Node's, which can open it as before.
@@ -1773,12 +1823,34 @@ impl NativeChat {
 
     async fn check_room(&self, limit: usize) -> Result<()> {
         let sessions = self.sessions.lock().await;
-        let live = sessions.values().filter(|s| !s.commands.is_closed());
+        self.room(&sessions, limit)
+    }
+
+    /// Chats whose agent runs, and those whose agent starts, against `limit`.
+    fn room(&self, sessions: &HashMap<String, Live>, limit: usize) -> Result<()> {
+        let live = sessions
+            .values()
+            .filter(|s| !s.commands.is_closed())
+            .count();
+        let starting = lock_starting(&self.starting).len();
         ensure!(
-            live.count() < limit,
+            live + starting < limit,
             "Too many chats are open. Close one and try again."
         );
         Ok(())
+    }
+
+    /// [`Self::check_room`], and a slot taken in the same look, so that starts side by side never
+    /// pass the cap together. The slot goes when it is dropped.
+    async fn reserve(&self, command: &str, limit: usize) -> Result<Slot> {
+        let sessions = self.sessions.lock().await;
+        self.room(&sessions, limit)?;
+        lock_starting(&self.starting).insert(command.to_owned());
+        Ok(Slot {
+            command: command.to_owned(),
+            starting: self.starting.clone(),
+            accounts: self.accounts.clone(),
+        })
     }
 
     /// Starts the agent's process and initializes it, with no conversation open yet.
@@ -4823,6 +4895,39 @@ impl Approval {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn starts_side_by_side_hold_the_cap_together() {
+        let (native, _leaving) =
+            NativeChat::new("".into(), vec![], vec![], None, None, None, None, None);
+        let native = Arc::new(native);
+        // Creates and resumes take slots the same way; twenty at once leave eight.
+        let tries = (0..20).map(|n| {
+            let native = native.clone();
+            tokio::spawn(async move { native.reserve(&format!("c{n}"), MAX_SESSIONS).await })
+        });
+        let mut held = Vec::new();
+        for slot in futures_util::future::join_all(tries).await {
+            if let Ok(slot) = slot.unwrap() {
+                held.push(slot);
+            }
+        }
+        assert_eq!(held.len(), MAX_SESSIONS);
+        assert!(native.check_room(MAX_SESSIONS).await.is_err());
+        // At seven, one of a create and a resume gets the last place.
+        held.pop();
+        let (create, resume) = tokio::join!(
+            native.reserve("create", MAX_SESSIONS),
+            native.reserve("resume", MAX_SESSIONS)
+        );
+        assert_eq!(usize::from(create.is_ok()) + usize::from(resume.is_ok()), 1);
+        // A start that failed lets its place go.
+        drop((create, resume));
+        assert!(native.reserve("again", MAX_SESSIONS).await.is_ok());
+        held.clear();
+        assert_eq!(lock_starting(&native.starting).len(), 0);
+        assert!(native.check_room(1).await.is_ok());
+    }
 
     enum Step {
         /// Answer the pending approval this long after it is recorded.
