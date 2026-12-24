@@ -37,7 +37,7 @@ export function UsageModelTable({ history }: { history: UsageHistory }) {
 						className="cursor-pointer transition-colors hover:bg-muted/60"
 						onClick={() =>
 							navigate({
-								to: "/settings/usage/model/$modelKey",
+								to: "/usage/model/$modelKey",
 								params: { modelKey: `${row.agent}|${row.model}` },
 							})
 						}

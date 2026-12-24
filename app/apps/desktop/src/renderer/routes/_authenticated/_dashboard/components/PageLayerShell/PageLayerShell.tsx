@@ -121,6 +121,7 @@ export function PageLayerShell({
 		workspaces: t({ message: "Workspaces" }),
 		mail: t({ message: "Mail" }),
 		servers: t({ message: "Servers" }),
+		usage: t({ message: "Usage" }),
 	};
 	const coversAll = insets.left === 0 && insets.right === 0 && !anchor;
 

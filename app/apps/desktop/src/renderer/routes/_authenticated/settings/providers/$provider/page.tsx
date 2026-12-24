@@ -5,11 +5,11 @@ import {
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
 import { GreekIcon } from "renderer/components/icons/GreekIcon";
+import { UsageView } from "renderer/routes/_authenticated/_dashboard/usage/components/UsageView";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { z } from "zod";
 import { SettingsDetailHeader } from "../../components/SettingsDetailHeader";
-import { UsageView } from "../../usage/components/UsageView";
 import { PROVIDER_IDS } from "../components/ProviderList";
 import { ProviderRuntime } from "./components/ProviderRuntime";
 

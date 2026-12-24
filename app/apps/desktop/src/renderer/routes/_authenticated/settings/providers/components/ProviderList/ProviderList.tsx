@@ -24,13 +24,13 @@ import {
 	V2_AGENT_CONFIGS_QUERY_KEY,
 } from "renderer/hooks/useV2AgentConfigs";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { dedupeUsageAccounts } from "renderer/routes/_authenticated/_dashboard/usage/components/UsageView/utils/dedupeUsageAccounts";
 import { RenameDialog } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/RenameDialog";
 import { SettingsLinkGroup } from "renderer/routes/_authenticated/settings/components/SettingsLinkGroup";
 import {
 	SETTINGS_LINK_ROW_CLASS as ROW,
 	SettingsLinkRow,
 } from "renderer/routes/_authenticated/settings/components/SettingsLinkRow";
-import { dedupeUsageAccounts } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/dedupeUsageAccounts";
 import { isNineRouterConfig } from "renderer/routes/_authenticated/utils/providerEntries";
 import { AddCustomProviderDialog } from "./components/AddCustomProviderDialog";
 import { RemoveCustomProviderDialog } from "./components/RemoveCustomProviderDialog";

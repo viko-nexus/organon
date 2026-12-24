@@ -1,5 +1,5 @@
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
-import { visibleQuotaAgents } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/visibleQuotaAgents";
+import { visibleQuotaAgents } from "renderer/routes/_authenticated/_dashboard/usage/components/UsageView/utils/visibleQuotaAgents";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 
 export type ProviderId = UsageAccount["agent"] | "9router";

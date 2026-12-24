@@ -136,7 +136,7 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	["src/renderer/stores/workspace-agents-row.ts", ["workspace-agents-row"]],
 	["src/renderer/stores/chat-turn-snapshots.ts", ["chat-turn-snapshots"]],
 	[
-		"src/renderer/routes/_authenticated/settings/usage/utils/usageLastSection/usageLastSection.ts",
+		"src/renderer/routes/_authenticated/_dashboard/usage/utils/usageLastSection/usageLastSection.ts",
 		["usage-last-section-v1"],
 	],
 	["src/renderer/stores/inline-workspace-ports.ts", ["inline-workspace-ports"]],

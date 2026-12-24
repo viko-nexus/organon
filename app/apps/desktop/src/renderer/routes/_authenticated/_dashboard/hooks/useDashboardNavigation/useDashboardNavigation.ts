@@ -10,7 +10,7 @@ import {
 import {
 	getUsageLastSection,
 	usageSectionPath,
-} from "renderer/routes/_authenticated/settings/usage/utils/usageLastSection";
+} from "renderer/routes/_authenticated/_dashboard/usage/utils/usageLastSection";
 import { usePageLayerEnabled } from "renderer/stores/page-layer";
 
 /** The rail's destinations. Each list screen reopens with the filters it last showed. */
@@ -57,6 +57,7 @@ export function useDashboardNavigation() {
 	const isMailOpen = !!matchRoute({ to: "/mail", fuzzy: true });
 	const isServersOpen = !!matchRoute({ to: "/servers", fuzzy: true });
 	const isMessagesOpen = !!matchRoute({ to: "/messages", fuzzy: true });
+	const isUsageOpen = !!matchRoute({ to: "/usage", fuzzy: true });
 
 	return {
 		isHomeOpen: !!matchRoute({ to: "/new-workspace" }),
@@ -109,6 +110,9 @@ export function useDashboardNavigation() {
 
 		// Reopens whichever Usage section (token / machine resources) was
 		// visited last.
-		openUsage: () => navigate({ to: usageSectionPath(getUsageLastSection()) }),
+		isUsageOpen,
+		openUsage: openOrCloseLayer(isUsageOpen, () =>
+			navigate({ to: usageSectionPath(getUsageLastSection()) }),
+		),
 	};
 }

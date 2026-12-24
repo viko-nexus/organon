@@ -1,17 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
-import { UsageWorkspacesPage } from "../components/UsageWorkspacesPage";
-import { useRecordUsageSection } from "../hooks/useRecordUsageSection";
+import { redirectToDashboardUsage } from "../utils/dashboardUsageHref";
 
+// Usage moved under the dashboard (phase 22); old links keep working.
 export const Route = createFileRoute(
 	"/_authenticated/settings/usage/workspaces/",
 )({
-	component: WorkspacesUsagePage,
+	beforeLoad: redirectToDashboardUsage,
 });
-
-function WorkspacesUsagePage() {
-	const { activeHostUrl } = useLocalHostService();
-	useRecordUsageSection("token");
-
-	return <UsageWorkspacesPage hostUrl={activeHostUrl} />;
-}

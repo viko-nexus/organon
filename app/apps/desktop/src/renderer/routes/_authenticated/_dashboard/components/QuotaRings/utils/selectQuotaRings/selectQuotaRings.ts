@@ -2,7 +2,7 @@ import type {
 	UsageAccount,
 	UsageQuotaWindow,
 } from "renderer/hooks/host-service/useHostUsageQuota";
-import { dedupeUsageAccounts } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/dedupeUsageAccounts";
+import { dedupeUsageAccounts } from "renderer/routes/_authenticated/_dashboard/usage/components/UsageView/utils/dedupeUsageAccounts";
 import {
 	fallbackAccountKey,
 	fallbackRank,

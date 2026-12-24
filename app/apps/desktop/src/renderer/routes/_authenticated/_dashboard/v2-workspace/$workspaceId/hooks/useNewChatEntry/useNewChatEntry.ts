@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
+import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
-import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/settings/usage/hooks/useSetDefaultUsageAccount";
 import type { ProviderEntry } from "renderer/routes/_authenticated/utils/providerEntries";
 import { pickNewChatEntry } from "./pickNewChatEntry";
 import { selectNewChatEntry } from "./selectNewChatEntry";

@@ -1,28 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
-import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
-import { z } from "zod";
-import { UsageHistorySection } from "./components/UsageHistorySection";
-import { useRecordUsageSection } from "./hooks/useRecordUsageSection";
+import { redirectToDashboardUsage } from "./utils/dashboardUsageHref";
 
+// Usage moved under the dashboard (phase 22); old links keep working.
 export const Route = createFileRoute("/_authenticated/settings/usage/")({
-	validateSearch: z.object({
-		workspaceId: z.string().optional(),
-	}),
-	component: UsagePage,
+	beforeLoad: redirectToDashboardUsage,
 });
-
-function UsagePage() {
-	const { activeHostUrl } = useLocalHostService();
-	const { workspaceId } = Route.useSearch();
-	const workspaceHostUrl = useWorkspaceHostUrl(workspaceId ?? null);
-	useRecordUsageSection("token");
-
-	return (
-		<div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-3 px-6 py-4">
-			<UsageHistorySection
-				hostUrl={workspaceId ? workspaceHostUrl : activeHostUrl}
-			/>
-		</div>
-	);
-}

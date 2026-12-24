@@ -43,7 +43,7 @@ export type SettingsRoute =
 	| "/settings/messages"
 	| "/settings/mail"
 	| "/settings/servers"
-	| "/settings/usage"
+	| "/usage"
 	| "/settings/providers"
 	| "/settings/agent-profiles"
 	| "/settings/keyboard"
@@ -150,14 +150,14 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				keywords: ["server", "vps", "ssh", "monitor"],
 			},
 			{
-				id: "/settings/usage",
+				// Opens the Usage page beside the workspace, outside Settings.
+				id: "/usage",
 				section: "usage",
 				label: msg({
 					message: "Usage",
 				}),
 				icon: HiOutlineChartBar,
 				keywords: ["tokens", "cost", "quota", "cpu", "memory", "resources"],
-				fullWidth: true,
 			},
 			{
 				id: "/settings/mobile",

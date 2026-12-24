@@ -16,7 +16,7 @@ function pillClass(isActive: boolean) {
 export function UsageSectionToggle() {
 	const { t } = useLingui();
 	const matchRoute = useMatchRoute();
-	const onResources = matchRoute({ to: "/settings/usage/resources" }) !== false;
+	const onResources = matchRoute({ to: "/usage/resources" }) !== false;
 
 	return (
 		<nav
@@ -26,14 +26,14 @@ export function UsageSectionToggle() {
 			className="flex items-center gap-2"
 		>
 			<Link
-				to="/settings/usage"
+				to="/usage"
 				className={pillClass(!onResources)}
 				aria-current={onResources ? undefined : "page"}
 			>
 				<Trans>Token usage</Trans>
 			</Link>
 			<Link
-				to="/settings/usage/resources"
+				to="/usage/resources"
 				className={pillClass(onResources)}
 				aria-current={onResources ? "page" : undefined}
 			>

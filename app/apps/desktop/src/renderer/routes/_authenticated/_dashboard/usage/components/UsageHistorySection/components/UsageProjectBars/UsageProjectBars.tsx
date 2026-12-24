@@ -23,7 +23,7 @@ export function UsageProjectBars({ history }: { history: UsageHistory }) {
 				</span>
 				<span className="flex items-baseline gap-2">
 					<Link
-						to="/settings/usage/workspaces"
+						to="/usage/workspaces"
 						className="rounded px-1 text-[10px] transition-colors hover:bg-muted hover:text-foreground"
 					>
 						<Trans>All {history.projects.length} →</Trans>

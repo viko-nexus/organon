@@ -6,7 +6,7 @@ import { UsageRingsToggle } from "./components/UsageRingsToggle";
 import { UsageSectionToggle } from "./components/UsageSectionToggle";
 import { UsageSidebarToggle } from "./components/UsageSidebarToggle";
 
-export const Route = createFileRoute("/_authenticated/settings/usage")({
+export const Route = createFileRoute("/_authenticated/_dashboard/usage")({
 	component: UsageLayout,
 });
 
