@@ -229,8 +229,10 @@ export function newProjectFolderKey(
 
 /**
  * The folder move for a project added from the sidebar's add menu, also one
- * that was already a project: it is placed like a new one unless it carries
- * a move of its own (made by hand, or by an earlier add), which it keeps.
+ * that was already a project. A selected folder always wins: the menu says
+ * the project goes there. With none selected, a project that came back keeps
+ * its stored move (made by hand, or by an earlier add) and an unmoved one
+ * goes to the top level, like a new project.
  */
 export function addedProjectFolderKey(input: {
 	selectedFolderKey: string | null;
@@ -242,13 +244,20 @@ export function addedProjectFolderKey(input: {
 	/** False while the stored moves have not loaded yet. */
 	assignmentsLoaded: boolean;
 }): string | null {
+	const { selectedFolderKey, assignedFolderKey } = input;
+	if (selectedFolderKey) {
+		if (assignedFolderKey === selectedFolderKey) return null;
+		// A move elsewhere gives way, even when the selection is its disk folder.
+		if (assignedFolderKey !== undefined) return selectedFolderKey;
+		return newProjectFolderKey(selectedFolderKey, input.repoPath);
+	}
 	// A move made by hand is never undone; unknown moves count as made.
 	if (
 		input.created === false &&
-		(!input.assignmentsLoaded || input.assignedFolderKey !== undefined)
+		(!input.assignmentsLoaded || assignedFolderKey !== undefined)
 	)
 		return null;
-	return newProjectFolderKey(input.selectedFolderKey, input.repoPath);
+	return TOP_LEVEL_FOLDER_KEY;
 }
 
 /**

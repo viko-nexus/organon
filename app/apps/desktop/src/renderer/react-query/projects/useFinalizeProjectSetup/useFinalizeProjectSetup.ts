@@ -21,8 +21,9 @@ export interface ProjectSetupResult {
  *
  * With `placeInSelectedFolder`, a new project goes into the sidebar folder
  * selected there, or to the top level when none is, instead of the folder
- * that holds its repository on disk. A project that came back is placed the
- * same way, unless it was moved to a folder before: it keeps that move.
+ * that holds its repository on disk. A project that came back goes into the
+ * selected folder too; with none selected it keeps a move made before
+ * (addedProjectFolderKey).
  */
 export function useFinalizeProjectSetup(options?: {
 	placeInSelectedFolder?: boolean;
