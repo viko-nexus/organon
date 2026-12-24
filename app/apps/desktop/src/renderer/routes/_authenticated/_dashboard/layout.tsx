@@ -1,4 +1,9 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Outlet,
+	useNavigate,
+	useRouterState,
+} from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { CommandPaletteHost } from "renderer/commandPalette";
 import { useWorkspaceNamingFailedToast } from "renderer/hooks/host-service/useWorkspaceNamingFailedToast";
@@ -19,6 +24,11 @@ import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/Host
 import { useAutomationFailuresStore } from "renderer/stores/automation-failures";
 import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 import { usePortsDisplayMode } from "renderer/stores/inline-workspace-ports";
+import {
+	layerPageForPath,
+	usePageLayerEnabled,
+	usePageLayerStore,
+} from "renderer/stores/page-layer";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import { syncPersistedStoreAcrossWindows } from "renderer/stores/syncPersistedStoreAcrossWindows";
 import { useV2NotificationStore } from "renderer/stores/v2-notifications";
@@ -27,6 +37,10 @@ import { ContentBoundary } from "../components/ContentBoundary";
 import { AddRepositoryModals } from "./components/AddRepositoryModals";
 import { ContentCard } from "./components/ContentCard";
 import { NavigationRail } from "./components/NavigationRail";
+import {
+	PageLayerShell,
+	useBackgroundWorkspaceId,
+} from "./components/PageLayerShell";
 import { ResourceGuardNotice } from "./components/ResourceGuardNotice";
 import { TitleBar } from "./components/TitleBar";
 import { TitleBarSlotsProvider } from "./providers/TitleBarSlotsProvider";
@@ -79,6 +93,23 @@ function DashboardLayout() {
 	});
 	const currentWorkspaceId = v2Match !== false ? v2Match.workspaceId : null;
 	useHistoryNavigationShortcuts();
+
+	// Phase 22: sidebar pages open as a layer over the workspace, which stays
+	// mounted under it. Off until the setting lands; off, nothing changes.
+	const isPageLayerEnabled = usePageLayerEnabled();
+	const pathname = useRouterState({
+		select: (state) => state.location.pathname,
+	});
+	const layerPage = isPageLayerEnabled ? layerPageForPath(pathname) : null;
+	const setBackgroundWorkspaceId = usePageLayerStore(
+		(state) => state.setBackgroundWorkspaceId,
+	);
+	useEffect(() => {
+		if (currentWorkspaceId) setBackgroundWorkspaceId(currentWorkspaceId);
+	}, [currentWorkspaceId, setBackgroundWorkspaceId]);
+	const backgroundWorkspaceId = useBackgroundWorkspaceId();
+	const showsPageLayerShell =
+		isPageLayerEnabled && (currentWorkspaceId !== null || layerPage !== null);
 
 	const currentWorkspace = useMemo(
 		() =>
@@ -144,9 +175,22 @@ function DashboardLayout() {
 		matchRoute({ to: "/messages", fuzzy: true }) !== false;
 	const content = (
 		<>
-			<ContentBoundary>
-				<Outlet />
-			</ContentBoundary>
+			{showsPageLayerShell ? (
+				<PageLayerShell
+					workspaceId={currentWorkspaceId ?? backgroundWorkspaceId}
+					page={layerPage}
+				>
+					{layerPage !== null && (
+						<ContentBoundary>
+							<Outlet />
+						</ContentBoundary>
+					)}
+				</PageLayerShell>
+			) : (
+				<ContentBoundary>
+					<Outlet />
+				</ContentBoundary>
+			)}
 			<LaptopPanel shown={showsLaptopPanel} />
 		</>
 	);

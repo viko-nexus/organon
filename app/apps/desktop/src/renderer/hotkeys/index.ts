@@ -4,6 +4,7 @@ export { formatHotkeyDisplay } from "./display";
 export {
 	getBinding,
 	getDispatchChord,
+	HotkeysSuspendedContext,
 	useBinding,
 	useDispatchChord,
 	useFormatBinding,
