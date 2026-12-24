@@ -2161,6 +2161,9 @@ msgstr "分支或标签（可选）"
 msgid "Branch prefix"
 msgstr "分支前缀"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "分支前缀、命名说明、worktree 和 sparse checkout。"
+
 msgid "Branch renamed to {newName}"
 msgstr "分支已重命名为{newName}"
 
@@ -2170,9 +2173,6 @@ msgstr "在此分叉对话"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "分支：{0}"
-
-msgid "Branches & naming"
-msgstr "分支与命名"
 
 msgid "breadcrumb"
 msgstr "面包屑导航"
@@ -6031,6 +6031,9 @@ msgstr "帮助"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "已从侧边栏隐藏“{0}”"
 
+msgid "Hidden"
+msgstr "已隐藏"
+
 msgid "Hidden folders"
 msgstr "已隐藏的文件夹"
 
@@ -6197,9 +6200,6 @@ msgstr "每小时"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "{label} 在云工作区中的身份验证方式。"
-
-msgid "How branches and workspace names are created for this project."
-msgstr "此项目如何创建分支和工作区名称。"
 
 msgid "How do you want to work?"
 msgstr "你想如何工作？"
@@ -7068,9 +7068,6 @@ msgstr "本地工作区"
 
 msgid "Location"
 msgstr "位置"
-
-msgid "Location & checkout"
-msgstr "位置与检出"
 
 msgid "Log out"
 msgstr "退出登录"
@@ -14132,9 +14129,6 @@ msgstr "工作区显示终端和聊天的一侧。文件、更改和浏览器位
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "点击侧边栏中检测到的端口标记时打开的位置。"
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "仓库和新建worktree在此主机上的位置。"
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "达到使用上限时,此智能体的聊天按此顺序继续的位置。"

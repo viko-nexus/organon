@@ -2161,6 +2161,9 @@ msgstr "브랜치 또는 태그(선택 사항)"
 msgid "Branch prefix"
 msgstr "브랜치 접두사"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "브랜치 접두사, 이름 지정 지침, worktree 및 sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "브랜치 이름을 {newName}(으)로 변경했습니다"
 
@@ -2170,9 +2173,6 @@ msgstr "여기서 대화 분기"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "브랜치: {0}"
-
-msgid "Branches & naming"
-msgstr "브랜치 및 이름 지정"
 
 msgid "breadcrumb"
 msgstr "브레드크럼"
@@ -6031,6 +6031,9 @@ msgstr "도움말"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "\"{0}\"을(를) 사이드바에서 숨겼습니다"
 
+msgid "Hidden"
+msgstr "숨김"
+
 msgid "Hidden folders"
 msgstr "숨긴 폴더"
 
@@ -6197,9 +6200,6 @@ msgstr "매시간"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "클라우드 워크스페이스에서 {label}이(가) 인증하는 방법입니다."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "이 프로젝트에서 브랜치와 워크스페이스 이름이 만들어지는 방식입니다."
 
 msgid "How do you want to work?"
 msgstr "어떻게 작업하시겠어요?"
@@ -7068,9 +7068,6 @@ msgstr "로컬 워크스페이스"
 
 msgid "Location"
 msgstr "위치"
-
-msgid "Location & checkout"
-msgstr "위치 및 체크아웃"
 
 msgid "Log out"
 msgstr "로그아웃"
@@ -14132,9 +14129,6 @@ msgstr "워크스페이스에서 터미널과 채팅을 표시하는 쪽입니�
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "사이드바의 감지된 포트 배지를 클릭했을 때 열리는 위치입니다."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "이 호스트에서 리포지토리와 새 worktree가 자리 잡는 위치입니다."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "사용 한도에 도달했을 때 이 에이전트의 채팅이 이 순서로 이어지는 곳."

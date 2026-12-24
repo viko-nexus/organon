@@ -2161,6 +2161,9 @@ msgstr "Nhánh hoặc tag (tùy chọn)"
 msgid "Branch prefix"
 msgstr "Tiền tố nhánh"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Tiền tố nhánh, hướng dẫn đặt tên, worktree và sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Đã đổi tên nhánh thành {newName}"
 
@@ -2170,9 +2173,6 @@ msgstr "Tạo nhánh hội thoại tại đây"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Nhánh: {0}"
-
-msgid "Branches & naming"
-msgstr "Nhánh & đặt tên"
 
 msgid "breadcrumb"
 msgstr "đường dẫn phân cấp"
@@ -6031,6 +6031,9 @@ msgstr "Trợ giúp"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "Đã ẩn \"{0}\" khỏi thanh bên"
 
+msgid "Hidden"
+msgstr "Đã ẩn"
+
 msgid "Hidden folders"
 msgstr "Thư mục đã ẩn"
 
@@ -6197,9 +6200,6 @@ msgstr "Hằng giờ"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Cách {label} xác thực trong không gian làm việc đám mây."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Cách tạo nhánh và tên workspace cho dự án này."
 
 msgid "How do you want to work?"
 msgstr "Bạn muốn làm việc như thế nào?"
@@ -7068,9 +7068,6 @@ msgstr "Workspace cục bộ"
 
 msgid "Location"
 msgstr "Vị trí"
-
-msgid "Location & checkout"
-msgstr "Vị trí & checkout"
 
 msgid "Log out"
 msgstr "Đăng xuất"
@@ -14132,9 +14129,6 @@ msgstr "Nơi workspace hiển thị terminal và chat. Tệp, thay đổi và tr
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở thanh bên."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Nơi repository và các worktree mới nằm trên host này."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Nơi các cuộc trò chuyện của tác nhân này tiếp tục khi đạt giới hạn sử dụng, theo thứ tự này."

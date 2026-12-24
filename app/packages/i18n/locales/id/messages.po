@@ -2161,6 +2161,9 @@ msgstr "Branch atau tag (opsional)"
 msgid "Branch prefix"
 msgstr "Prefix branch"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Prefiks branch, instruksi penamaan, worktree, dan sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Nama branch diganti menjadi {newName}"
 
@@ -2170,9 +2173,6 @@ msgstr "Cabangkan percakapan di sini"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Branch: {0}"
-
-msgid "Branches & naming"
-msgstr "Branch & penamaan"
 
 msgid "breadcrumb"
 msgstr "breadcrumb"
@@ -6031,6 +6031,9 @@ msgstr "Bantuan"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "\"{0}\" disembunyikan dari sidebar"
 
+msgid "Hidden"
+msgstr "Tersembunyi"
+
 msgid "Hidden folders"
 msgstr "Folder tersembunyi"
 
@@ -6197,9 +6200,6 @@ msgstr "Tiap jam"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Cara {label} melakukan autentikasi di workspace cloud."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Bagaimana branch dan nama workspace dibuat untuk proyek ini."
 
 msgid "How do you want to work?"
 msgstr "Bagaimana Anda ingin bekerja?"
@@ -7068,9 +7068,6 @@ msgstr "Workspace lokal"
 
 msgid "Location"
 msgstr "Lokasi"
-
-msgid "Location & checkout"
-msgstr "Lokasi & checkout"
 
 msgid "Log out"
 msgstr "Keluar"
@@ -14132,9 +14129,6 @@ msgstr "Tempat workspace menampilkan terminal dan chat. File, perubahan, dan bro
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Ke mana badge port yang terdeteksi di sidebar terbuka saat diklik."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Di mana repositori dan worktree baru berada di host ini."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Tempat chat agent ini berlanjut saat batas pemakaian tercapai, sesuai urutan ini."

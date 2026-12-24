@@ -2161,6 +2161,9 @@ msgstr "Dal veya etiket (isteğe bağlı)"
 msgid "Branch prefix"
 msgstr "Dal ön eki"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Dal öneki, adlandırma talimatları, worktree'ler ve sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Dal {newName} olarak yeniden adlandırıldı"
 
@@ -2170,9 +2173,6 @@ msgstr "Konuşmayı buradan çatalla"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Dal: {0}"
-
-msgid "Branches & naming"
-msgstr "Dallar ve adlandırma"
 
 msgid "breadcrumb"
 msgstr "gezinti yolu"
@@ -6031,6 +6031,9 @@ msgstr "Yardım"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "\"{0}\" kenar çubuğundan gizlendi"
 
+msgid "Hidden"
+msgstr "Gizli"
+
 msgid "Hidden folders"
 msgstr "Gizli klasörler"
 
@@ -6197,9 +6200,6 @@ msgstr "Saatlik"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "{label} bulut çalışma alanlarında nasıl kimlik doğrular."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Bu proje için dalların ve çalışma alanı adlarının nasıl oluşturulacağı."
 
 msgid "How do you want to work?"
 msgstr "Nasıl çalışmak istersiniz?"
@@ -7068,9 +7068,6 @@ msgstr "Yerel çalışma alanları"
 
 msgid "Location"
 msgstr "Konum"
-
-msgid "Location & checkout"
-msgstr "Konum ve checkout"
 
 msgid "Log out"
 msgstr "Oturumu kapat"
@@ -14132,9 +14129,6 @@ msgstr "Çalışma alanının terminalleri ve sohbetleri gösterdiği taraf. Dos
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kenar çubuğundaki algılanan port rozetlerine tıklandığında nerede açılacağı."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Deponun ve yeni worktree'lerin bu host'ta nerede bulunacağı."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Kullanım sınırına ulaşıldığında bu ajanın sohbetlerinin bu sırayla devam ettiği yer."

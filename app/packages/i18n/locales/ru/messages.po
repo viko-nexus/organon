@@ -2161,6 +2161,9 @@ msgstr "Ветка или тег (необязательно)"
 msgid "Branch prefix"
 msgstr "Префикс ветки"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Префикс веток, правила именования, worktree и sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Ветка переименована в {newName}"
 
@@ -2170,9 +2173,6 @@ msgstr "Ответвить разговор здесь"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Ветка: {0}"
-
-msgid "Branches & naming"
-msgstr "Ветки и именование"
 
 msgid "breadcrumb"
 msgstr "навигационная цепочка"
@@ -6031,6 +6031,9 @@ msgstr "Помощь"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "«{0}» скрыт с боковой панели"
 
+msgid "Hidden"
+msgstr "Скрытые"
+
 msgid "Hidden folders"
 msgstr "Скрытые папки"
 
@@ -6197,9 +6200,6 @@ msgstr "Ежечасно"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Как {label} проходит аутентификацию в облачных рабочих областях."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Как создаются ветки и имена рабочих областей для этого проекта."
 
 msgid "How do you want to work?"
 msgstr "Как вы хотите работать?"
@@ -7068,9 +7068,6 @@ msgstr "Локальные рабочие области"
 
 msgid "Location"
 msgstr "Расположение"
-
-msgid "Location & checkout"
-msgstr "Расположение и выгрузка"
 
 msgid "Log out"
 msgstr "Выйти"
@@ -14132,9 +14129,6 @@ msgstr "Где рабочая область показывает термина
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Куда ведут значки обнаруженных портов в боковой панели при клике."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Где на этом хосте находятся репозиторий и новые worktree."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Где продолжаются чаты этого агента при достижении лимита, в этом порядке."

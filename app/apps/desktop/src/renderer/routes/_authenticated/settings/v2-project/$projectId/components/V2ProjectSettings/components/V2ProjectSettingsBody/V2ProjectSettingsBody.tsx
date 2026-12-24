@@ -1,13 +1,19 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Label } from "@organon/ui/label";
-import type { ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { type ReactNode, useId, useState } from "react";
+import { LuChevronDown, LuChevronRight } from "react-icons/lu";
 import {
 	PROJECT_ICON_NONE,
 	resolveProjectIconUrl,
 } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import type { HostProjectItem } from "renderer/hooks/host-projects/useHostProjects";
-import type { HostServiceClient } from "renderer/lib/host-service-client";
+import {
+	getHostServiceClientByUrl,
+	type HostServiceClient,
+} from "renderer/lib/host-service-client";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
+import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
 	HostSelect,
 	type HostSelectOption,
@@ -21,6 +27,7 @@ import { NamingInstructionsSection } from "../NamingInstructionsSection";
 import { RepositorySection } from "../RepositorySection";
 import { SparseCheckoutSection } from "../SparseCheckoutSection";
 import { WorktreeLocationSection } from "../WorktreeLocationSection";
+import { advancedOpensByDefault } from "./advancedSettings";
 
 type HostProjectRow = Awaited<
 	ReturnType<HostServiceClient["project"]["get"]["query"]>
@@ -41,6 +48,8 @@ interface V2ProjectSettingsBodyProps {
 	locationSection: ReactNode;
 	scriptsEditor: ReactNode;
 	dangerZone: ReactNode;
+	/** A `?focus=` deep link; one into Advanced opens it. */
+	focusField?: string | null;
 }
 
 export function V2ProjectSettingsBody({
@@ -58,6 +67,7 @@ export function V2ProjectSettingsBody({
 	locationSection,
 	scriptsEditor,
 	dangerZone,
+	focusField = null,
 }: V2ProjectSettingsBodyProps) {
 	const { t } = useLingui();
 	// Icons are per-host. Prefer the targeted host's row — the one the picker
@@ -70,6 +80,35 @@ export function V2ProjectSettingsBody({
 	});
 	// Accent color follows the same per-host precedence as the icon.
 	const projectColor = hostProject ? hostProject.color : project.color;
+	// Advanced starts open when it holds a custom value, a search matches it,
+	// or a deep link points into it; a click overrides that for this project.
+	const searchQuery = useSettingsSearchQuery();
+	// The host-wide branch prefix, the default a project prefix is measured
+	// against; same query as Settings > Git.
+	const hostBranchPrefixQuery = useQuery({
+		queryKey: ["host-branch-prefix", targetHostUrl] as const,
+		enabled: !!targetHostUrl && isHostOnline,
+		queryFn: () => {
+			if (!targetHostUrl) throw new Error("Host service unavailable");
+			return getHostServiceClientByUrl(
+				targetHostUrl,
+			).settings.branchPrefix.get.query();
+		},
+	});
+	const advancedId = useId();
+	const [advancedToggle, setAdvancedToggle] = useState<{
+		projectId: string;
+		open: boolean;
+	} | null>(null);
+	const isAdvancedOpen =
+		advancedToggle?.projectId === projectId
+			? advancedToggle.open
+			: advancedOpensByDefault({
+					project: hostProject,
+					hostBranchPrefix: hostBranchPrefixQuery.data,
+					searchQuery,
+					focusField,
+				});
 	const canRename = Boolean(
 		targetHostUrl && targetHostId && project.hostIds.includes(targetHostId),
 	);
@@ -113,14 +152,6 @@ export function V2ProjectSettingsBody({
 						/>
 					</SettingsRow>
 					<SettingsRow
-						label={t({
-							message: "Repository",
-						})}
-						htmlFor="project-repo"
-					>
-						<RepositorySection repoUrl={project.repoUrl} />
-					</SettingsRow>
-					<SettingsRow
 						label={t({ message: "Icon" })}
 						hint={t({
 							message:
@@ -139,60 +170,6 @@ export function V2ProjectSettingsBody({
 							color={projectColor}
 						/>
 					</SettingsRow>
-				</SettingsSection>
-
-				<SettingsSection
-					title={t({
-						message: "Branches & naming",
-					})}
-					description={t({
-						message:
-							"How branches and workspace names are created for this project.",
-					})}
-				>
-					{targetHostUrl && hostProject && (
-						<SettingsRow
-							label={t({
-								message: "Branch prefix",
-							})}
-							hint={t({
-								message:
-									"Namespace new branches for this project. Defaults to the host-wide Git setting.",
-							})}
-						>
-							<BranchPrefixSection
-								projectId={projectId}
-								hostUrl={targetHostUrl}
-								mode={hostProject.branchPrefixMode ?? null}
-								customPrefix={hostProject.branchPrefixCustom ?? null}
-								onChanged={() => onHostProjectChanged()}
-							/>
-						</SettingsRow>
-					)}
-					{targetHostUrl && hostProject && (
-						<NamingInstructionsSection
-							// Remount per project AND per target host: the editor holds
-							// draft text and pending-save state that must not carry
-							// across either boundary (same rule as SparseCheckoutSection).
-							key={`${projectId}:${targetHostId}`}
-							projectId={projectId}
-							hostUrl={targetHostUrl}
-							// Hosts older than this setting omit the field entirely.
-							instructions={hostProject.namingInstructions ?? null}
-							onChanged={() => onHostProjectChanged()}
-						/>
-					)}
-				</SettingsSection>
-
-				<SettingsSection
-					title={t({
-						message: "Location & checkout",
-					})}
-					description={t({
-						message:
-							"Where the repository and new worktrees live on this host.",
-					})}
-				>
 					<SettingsRow
 						label={t({
 							message: "Location",
@@ -202,57 +179,130 @@ export function V2ProjectSettingsBody({
 					</SettingsRow>
 					<SettingsRow
 						label={t({
-							message: "Worktrees",
+							message: "Repository",
 						})}
-						hint={t({
-							message:
-								"Base directory for new worktree workspaces on this host.",
-						})}
+						htmlFor="project-repo"
 					>
-						<WorktreeLocationSection
-							projectId={projectId}
-							currentPath={hostProject?.worktreeBaseDir ?? null}
-							hostUrl={targetHostUrl}
-							hostName={targetHostName}
-							isRemoteTarget={isRemoteTarget}
-							isHostOnline={isHostOnline}
-							isProjectSetup={Boolean(hostProject)}
-							onChanged={() => onHostProjectChanged()}
-						/>
+						<RepositorySection repoUrl={project.repoUrl} />
 					</SettingsRow>
-					{targetHostUrl && hostProject && (
-						<div className="pt-4">
-							<div className="mb-3">
-								<Label
-									htmlFor="project-sparse-checkout"
-									className="text-sm font-medium"
-								>
-									<Trans>Sparse checkout</Trans>
-								</Label>
-								<p className="mt-0.5 text-xs text-muted-foreground">
-									<Trans>
-										Folders to check out into new worktrees, one per line,
-										relative to the repo root. Files at the root are always
-										included. Empty checks out everything.
-									</Trans>
-								</p>
-							</div>
-							<SparseCheckoutSection
-								// Remount per project AND per target host: the editor
-								// holds draft text and pending-save state, and switching
-								// either while the field is focused must not carry the
-								// draft or an in-flight save across the boundary — a
-								// project can be viewed across multiple hosts.
-								key={`${projectId}:${targetHostId}`}
-								projectId={projectId}
-								hostUrl={targetHostUrl}
-								// Hosts older than this setting omit the field entirely.
-								paths={hostProject.sparseCheckoutPaths ?? []}
-								onChanged={() => onHostProjectChanged()}
-							/>
-						</div>
-					)}
 				</SettingsSection>
+
+				<section className="space-y-3">
+					<button
+						type="button"
+						aria-controls={advancedId}
+						aria-expanded={isAdvancedOpen}
+						onClick={() =>
+							setAdvancedToggle({ projectId, open: !isAdvancedOpen })
+						}
+						className="flex w-full items-start gap-2 rounded-sm text-left"
+					>
+						{isAdvancedOpen ? (
+							<LuChevronDown className="mt-1 size-4 shrink-0" />
+						) : (
+							<LuChevronRight className="mt-1 size-4 shrink-0" />
+						)}
+						<span className="min-w-0">
+							<span className="block text-base font-semibold">
+								<Trans>Advanced</Trans>
+							</span>
+							<span className="mt-0.5 block text-xs text-muted-foreground">
+								<Trans>
+									Branch prefix, naming instructions, worktrees and sparse
+									checkout.
+								</Trans>
+							</span>
+						</span>
+					</button>
+					{isAdvancedOpen ? (
+						<div id={advancedId}>
+							{targetHostUrl && hostProject && (
+								<SettingsRow
+									label={t({
+										message: "Branch prefix",
+									})}
+									hint={t({
+										message:
+											"Namespace new branches for this project. Defaults to the host-wide Git setting.",
+									})}
+								>
+									<BranchPrefixSection
+										projectId={projectId}
+										hostUrl={targetHostUrl}
+										mode={hostProject.branchPrefixMode ?? null}
+										customPrefix={hostProject.branchPrefixCustom ?? null}
+										onChanged={() => onHostProjectChanged()}
+									/>
+								</SettingsRow>
+							)}
+							{targetHostUrl && hostProject && (
+								<NamingInstructionsSection
+									// Remount per project AND per target host: the editor holds
+									// draft text and pending-save state that must not carry
+									// across either boundary (same rule as SparseCheckoutSection).
+									key={`${projectId}:${targetHostId}`}
+									projectId={projectId}
+									hostUrl={targetHostUrl}
+									// Hosts older than this setting omit the field entirely.
+									instructions={hostProject.namingInstructions ?? null}
+									onChanged={() => onHostProjectChanged()}
+								/>
+							)}
+							<SettingsRow
+								label={t({
+									message: "Worktrees",
+								})}
+								hint={t({
+									message:
+										"Base directory for new worktree workspaces on this host.",
+								})}
+							>
+								<WorktreeLocationSection
+									projectId={projectId}
+									currentPath={hostProject?.worktreeBaseDir ?? null}
+									hostUrl={targetHostUrl}
+									hostName={targetHostName}
+									isRemoteTarget={isRemoteTarget}
+									isHostOnline={isHostOnline}
+									isProjectSetup={Boolean(hostProject)}
+									onChanged={() => onHostProjectChanged()}
+								/>
+							</SettingsRow>
+							{targetHostUrl && hostProject && (
+								<div className="pt-4">
+									<div className="mb-3">
+										<Label
+											htmlFor="project-sparse-checkout"
+											className="text-sm font-medium"
+										>
+											<Trans>Sparse checkout</Trans>
+										</Label>
+										<p className="mt-0.5 text-xs text-muted-foreground">
+											<Trans>
+												Folders to check out into new worktrees, one per line,
+												relative to the repo root. Files at the root are always
+												included. Empty checks out everything.
+											</Trans>
+										</p>
+									</div>
+									<SparseCheckoutSection
+										// Remount per project AND per target host: the editor
+										// holds draft text and pending-save state, and switching
+										// either while the field is focused must not carry the
+										// draft or an in-flight save across the boundary — a
+										// project can be viewed across multiple hosts.
+										key={`${projectId}:${targetHostId}`}
+										projectId={projectId}
+										hostUrl={targetHostUrl}
+										// Hosts older than this setting omit the field entirely.
+										paths={hostProject.sparseCheckoutPaths ?? []}
+										onChanged={() => onHostProjectChanged()}
+									/>
+								</div>
+							)}
+						</div>
+					) : null}
+				</section>
 
 				{targetHostUrl && (
 					<SettingsSection

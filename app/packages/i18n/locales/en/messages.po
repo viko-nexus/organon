@@ -2161,6 +2161,9 @@ msgstr "Branch or tag (optional)"
 msgid "Branch prefix"
 msgstr "Branch prefix"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Branch prefix, naming instructions, worktrees and sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Branch renamed to {newName}"
 
@@ -2170,9 +2173,6 @@ msgstr "Branch this conversation"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Branch: {0}"
-
-msgid "Branches & naming"
-msgstr "Branches & naming"
 
 msgid "breadcrumb"
 msgstr "breadcrumb"
@@ -6031,6 +6031,9 @@ msgstr "Help"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "Hid \"{0}\" from the sidebar"
 
+msgid "Hidden"
+msgstr "Hidden"
+
 msgid "Hidden folders"
 msgstr "Hidden folders"
 
@@ -6197,9 +6200,6 @@ msgstr "Hourly"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "How {label} authenticates in cloud workspaces."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "How branches and workspace names are created for this project."
 
 msgid "How do you want to work?"
 msgstr "How do you want to work?"
@@ -7068,9 +7068,6 @@ msgstr "Local workspaces"
 
 msgid "Location"
 msgstr "Location"
-
-msgid "Location & checkout"
-msgstr "Location & checkout"
 
 msgid "Log out"
 msgstr "Log out"
@@ -14132,9 +14129,6 @@ msgstr "Where a workspace shows its terminals and chats. Files, changes and the 
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Where detected-port badges in the sidebar open when clicked."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Where the repository and new worktrees live on this host."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Where this agent's chats continue when a usage limit is reached, in this order."

@@ -151,6 +151,7 @@ export function V2ProjectSettings({
 				});
 			}}
 			onHostProjectChanged={refetchHostProject}
+			focusField={focusField ?? null}
 			locationSection={
 				<ProjectLocationSection
 					projectId={projectId}

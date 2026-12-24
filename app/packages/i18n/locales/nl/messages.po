@@ -2161,6 +2161,9 @@ msgstr "Branch of tag (optioneel)"
 msgid "Branch prefix"
 msgstr "Branchprefix"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Branchvoorvoegsel, naamgevingsinstructies, worktrees en sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Branch hernoemd naar {newName}"
 
@@ -2170,9 +2173,6 @@ msgstr "Gesprek hier afsplitsen"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Branch: {0}"
-
-msgid "Branches & naming"
-msgstr "Branches en naamgeving"
 
 msgid "breadcrumb"
 msgstr "kruimelpad"
@@ -6031,6 +6031,9 @@ msgstr "Help"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "\"{0}\" uit de zijbalk verborgen"
 
+msgid "Hidden"
+msgstr "Verborgen"
+
 msgid "Hidden folders"
 msgstr "Verborgen mappen"
 
@@ -6197,9 +6200,6 @@ msgstr "Elk uur"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Hoe {label} zich verifieert in cloudwerkruimtes."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Hoe branches en namen van werkruimtes voor dit project worden gemaakt."
 
 msgid "How do you want to work?"
 msgstr "Hoe wil je werken?"
@@ -7068,9 +7068,6 @@ msgstr "Lokale werkruimtes"
 
 msgid "Location"
 msgstr "Locatie"
-
-msgid "Location & checkout"
-msgstr "Locatie en checkout"
 
 msgid "Log out"
 msgstr "Uitloggen"
@@ -14132,9 +14129,6 @@ msgstr "Waar een werkruimte zijn terminals en chats toont. Bestanden, wijziginge
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Waar de badges van gedetecteerde poorten in de zijbalk openen bij een klik."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Waar de repository en nieuwe worktrees op deze host staan."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Waar de chats van deze agent verdergaan bij een gebruikslimiet, in deze volgorde."

@@ -4,7 +4,10 @@ import { HiMagnifyingGlass } from "react-icons/hi2";
 
 export interface SettingsListGroup<T> {
 	id: string;
-	title: string;
+	/** Null shows the rows without a heading. */
+	title: string | null;
+	/** Shown before the title; the heading then keeps the title's own case. */
+	icon?: ReactNode;
 	rows: T[];
 }
 
@@ -89,9 +92,18 @@ export function SettingsListSidebar<T>({
 
 				{groupsWithRows.map((group) => (
 					<div key={group.id}>
-						{showGroupHeaders && (
-							<h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-2 mb-2">
-								{group.title}
+						{showGroupHeaders && group.title !== null && (
+							<h2
+								className={cn(
+									"px-2 mb-2",
+									group.icon
+										? "flex items-center gap-1.5 text-[13px] font-medium text-foreground"
+										: "text-xs font-semibold text-muted-foreground uppercase tracking-wide",
+								)}
+								title={group.icon ? group.title : undefined}
+							>
+								{group.icon}
+								<span className="truncate">{group.title}</span>
 							</h2>
 						)}
 						<nav className="flex flex-col gap-0.5">

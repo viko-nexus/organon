@@ -2161,6 +2161,9 @@ msgstr "Branche ou tag (facultatif)"
 msgid "Branch prefix"
 msgstr "Préfixe de branche"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Préfixe de branche, consignes de nommage, worktrees et sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Branche renommée en {newName}"
 
@@ -2170,9 +2173,6 @@ msgstr "Dupliquer la conversation ici"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Branche : {0}"
-
-msgid "Branches & naming"
-msgstr "Branches et nommage"
 
 msgid "breadcrumb"
 msgstr "fil d'Ariane"
@@ -6031,6 +6031,9 @@ msgstr "Aide"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "« {0} » masqué de la barre latérale"
 
+msgid "Hidden"
+msgstr "Masqués"
+
 msgid "Hidden folders"
 msgstr "Dossiers masqués"
 
@@ -6197,9 +6200,6 @@ msgstr "Toutes les heures"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Comment {label} s’authentifie dans les espaces de travail cloud."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Comment les branches et les noms d'espaces de travail sont créés pour ce projet."
 
 msgid "How do you want to work?"
 msgstr "Comment voulez-vous travailler ?"
@@ -7068,9 +7068,6 @@ msgstr "Espaces de travail locaux"
 
 msgid "Location"
 msgstr "Emplacement"
-
-msgid "Location & checkout"
-msgstr "Emplacement et checkout"
 
 msgid "Log out"
 msgstr "Se déconnecter"
@@ -14132,9 +14129,6 @@ msgstr "Où un espace de travail affiche ses terminaux et ses chats. Les fichier
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Ce qu'ouvrent les badges de ports détectés de la barre latérale lorsqu'on clique dessus."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Où se trouvent le dépôt et les nouveaux worktrees sur cet hôte."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Où les discussions de cet agent continuent quand une limite d'utilisation est atteinte, dans cet ordre."

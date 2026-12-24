@@ -2161,6 +2161,9 @@ msgstr "Gałąź lub tag (opcjonalnie)"
 msgid "Branch prefix"
 msgstr "Prefiks gałęzi"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Prefiks gałęzi, instrukcje nazewnictwa, worktree i sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Nazwę gałęzi zmieniono na {newName}"
 
@@ -2170,9 +2173,6 @@ msgstr "Rozgałęź rozmowę tutaj"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Gałąź: {0}"
-
-msgid "Branches & naming"
-msgstr "Gałęzie i nazewnictwo"
 
 msgid "breadcrumb"
 msgstr "ścieżka nawigacji"
@@ -6031,6 +6031,9 @@ msgstr "Pomoc"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "Ukryto „{0}” z paska bocznego"
 
+msgid "Hidden"
+msgstr "Ukryte"
+
 msgid "Hidden folders"
 msgstr "Ukryte foldery"
 
@@ -6197,9 +6200,6 @@ msgstr "Co godzinę"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Jak {label} uwierzytelnia się w chmurowych obszarach roboczych."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Jak powstają gałęzie i nazwy obszarów roboczych w tym projekcie."
 
 msgid "How do you want to work?"
 msgstr "Jak chcesz pracować?"
@@ -7068,9 +7068,6 @@ msgstr "Lokalne obszary robocze"
 
 msgid "Location"
 msgstr "Lokalizacja"
-
-msgid "Location & checkout"
-msgstr "Lokalizacja i checkout"
 
 msgid "Log out"
 msgstr "Wyloguj się"
@@ -14132,9 +14129,6 @@ msgstr "Gdzie obszar roboczy pokazuje terminale i czaty. Pliki, zmiany i przegl�
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Gdzie otwierają się plakietki wykrytych portów na pasku bocznym po kliknięciu."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Gdzie na tym hoście znajduje się repozytorium i nowe worktree."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Gdzie czaty tego agenta są kontynuowane po osiągnięciu limitu użycia, w tej kolejności."

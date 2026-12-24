@@ -122,6 +122,8 @@ export const SETTING_ITEM_ID = {
 	PROJECT_SCRIPTS: "project-scripts",
 	PROJECT_WORKTREE_LOCATION: "project-worktree-location",
 	PROJECT_SPARSE_CHECKOUT: "project-sparse-checkout",
+	PROJECT_BRANCH_PREFIX: "project-branch-prefix",
+	PROJECT_NAMING_INSTRUCTIONS: "project-naming-instructions",
 
 	ORGANIZATION_PLUGIN_SOURCES: "organization-plugin-sources",
 	ORGANIZATION_PLUGIN_ACCESS: "organization-plugin-access",
@@ -1933,6 +1935,29 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"folder",
 			"storage",
 			"override",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.PROJECT_BRANCH_PREFIX,
+		section: "project",
+		title: "Branch Prefix",
+		description: "Namespace new branches for this project",
+		keywords: ["project", "branch", "prefix", "namespace", "git", "naming"],
+	},
+	{
+		id: SETTING_ITEM_ID.PROJECT_NAMING_INSTRUCTIONS,
+		section: "project",
+		title: "Naming Instructions",
+		description:
+			"How branch and workspace names are generated for this project",
+		keywords: [
+			"project",
+			"naming",
+			"instructions",
+			"branch",
+			"workspace",
+			"name",
+			"prompt",
 		],
 	},
 	{
