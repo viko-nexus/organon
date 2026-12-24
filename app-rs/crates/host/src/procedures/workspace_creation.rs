@@ -323,6 +323,10 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
     let Some(search) = search_input(&call) else {
         return Answer::Original;
     };
+    // The first page asks for a fetch: the original's own until ORGANON_NEXT_HOST_REST_2.
+    if search.refresh && !ctx.next_host_rest_2 {
+        return Answer::Original;
+    }
     let Some(folder) = project_folder(&ctx, search.project_id.clone()).await else {
         return Answer::Original;
     };
@@ -335,10 +339,6 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
         return Answer::Original;
     }
     if search.refresh {
-        // The first page asks for a fetch: the original's own until ORGANON_NEXT_HOST_REST_2.
-        if !ctx.next_host_rest_2 {
-            return Answer::Original;
-        }
         if should_refetch_remote(&search.project_id) {
             #[cfg(not(test))]
             let env = crate::git_env::for_repo(&repo).await;
@@ -595,6 +595,63 @@ mod tests {
         let mut again = names(search_branches(on, call(true)).await).unwrap_or_default();
         again.sort();
         assert_eq!(again, ["later", "main"]);
+    }
+
+    #[tokio::test]
+    async fn a_fetch_that_fails_answers_the_cached_refs() {
+        let dir = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+        let remote = dir.path().join("remote");
+        std::fs::create_dir_all(&remote).unwrap_or_else(|e| panic!("{e}"));
+        sh(&remote, &["init", "-q", "-b", "main"]);
+        sh(&remote, &["commit", "-q", "--allow-empty", "-m", "one"]);
+        sh(dir.path(), &["clone", "-q", "remote", "repo"]);
+        let repo = dir.path().join("repo");
+        // The remote gone: what an offline fetch meets.
+        sh(
+            &repo,
+            &[
+                "remote",
+                "set-url",
+                "origin",
+                "/nonexistent/organon-test-remote",
+            ],
+        );
+        let repo = repo.to_string_lossy().into_owned();
+        let db = dir.path().join("host.db");
+        let conn = rusqlite::Connection::open(&db).unwrap_or_else(|e| panic!("{e}"));
+        conn.execute_batch(
+            "create table projects (id text primary key, repo_path text, deleted_at integer);
+             create table workspaces (id text, project_id text, branch text, worktree_path text, archived_at integer);",
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+        conn.execute(
+            "insert into projects (id, repo_path) values ('fetch-offline', ?1)",
+            [&repo],
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+        let db = db.to_string_lossy().into_owned();
+        let on = super::super::tests::ctx(&[
+            ("HOST_DB_PATH", db.as_str()),
+            ("ORGANON_NEXT_HOST_REST_2", "1"),
+        ]);
+        let call = Call {
+            path: "workspaceCreation.searchBranches".into(),
+            input: Some(json!({ "json": { "projectId": "fetch-offline", "refresh": true } })),
+        };
+        assert_eq!(
+            names(search_branches(on, call).await),
+            Some(vec!["main".to_owned()])
+        );
+        // A missing project with the flag off stays the original's, as before 6-5h.
+        let off = super::super::tests::ctx(&[("HOST_DB_PATH", db.as_str())]);
+        let missing = Call {
+            path: "workspaceCreation.searchBranches".into(),
+            input: Some(json!({ "json": { "projectId": "missing", "refresh": true } })),
+        };
+        assert!(matches!(
+            search_branches(off, missing).await,
+            Answer::Original
+        ));
     }
 
     #[test]

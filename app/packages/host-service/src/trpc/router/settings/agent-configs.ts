@@ -160,9 +160,11 @@ export function seedDefaultsIfEmpty(db: HostDbOrTx): HostAgentConfigRow[] {
 
 /**
  * `seedDefaultsIfEmpty` with the check and the insert under the write lock: the
- * Rust front door seeds an empty table too.
+ * Rust front door seeds an empty table too. A table with rows, the usual case,
+ * is read without the lock, so a busy writer does not hold the caller up.
  */
 export function seedDefaultsLocked(db: HostDb): void {
+	if (listOrdered(db).length > 0) return;
 	db.transaction((tx) => seedDefaultsIfEmpty(tx), { behavior: "immediate" });
 }
 

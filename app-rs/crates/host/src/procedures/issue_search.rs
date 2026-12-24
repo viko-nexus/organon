@@ -386,6 +386,10 @@ async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Result<Target, Unresolve
         })),
         // Not a repository, or one without a GitHub remote: which of the two, asked again.
         Ok(None) => {
+            // Only a refusal Rust words needs to know which: the original words it otherwise.
+            if !ctx.next_host_rest_2 {
+                return Some(Err(Unresolved::Inspect(path)));
+            }
             // simple-git refuses a folder that is not there before it runs git.
             let top = if std::path::Path::new(&path).is_dir() {
                 super::project_create::run(&path, &["rev-parse", "--show-toplevel"]).await

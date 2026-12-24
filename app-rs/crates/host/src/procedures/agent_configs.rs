@@ -889,6 +889,22 @@ mod tests {
         (dir, super::super::tests::ctx(&pairs))
     }
 
+    #[test]
+    fn a_table_seeded_after_the_snapshot_is_not_seeded_again() {
+        let (_dir, ctx) = agents_db(&[]);
+        let Some(db) = ctx.db_path.clone() else {
+            panic!("no database");
+        };
+        let conn = Connection::open(db).unwrap_or_else(|e| panic!("{e}"));
+        // The original seeds between this host's empty snapshot and its write.
+        let seeds = default_seeds().unwrap_or_default();
+        for (index, preset) in seeds.iter().enumerate() {
+            insert_preset(&conn, preset, index as i64, 1).unwrap_or_else(|e| panic!("{e}"));
+        }
+        let rows = prepare(&conn, true).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(rows.len(), seeds.len());
+    }
+
     #[tokio::test]
     async fn an_empty_table_is_seeded_here_only_with_the_flag() {
         let (_dir, off) = agents_db(&[]);

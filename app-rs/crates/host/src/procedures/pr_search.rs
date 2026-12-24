@@ -612,6 +612,15 @@ mod tests {
             not_setup["meta"]["data.teardownFailure"],
             json!(["undefined"])
         );
+        // The issue search keeps every refusal the original's.
+        let issues = Call {
+            path: "workspaceCreation.searchGitHubIssues".into(),
+            input: Some(json!({ "json": { "projectId": "plain" } })),
+        };
+        assert!(matches!(
+            super::super::issue_search::search_github_issues(on.clone(), issues).await,
+            Answer::Original
+        ));
         let empty = refusal(search_pull_requests(on, ask("empty", None)).await);
         assert_eq!(
             empty["shape"]["data"]["projectNotSetup"]["projectId"],
