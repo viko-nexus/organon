@@ -470,7 +470,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         `agentTooling.listMcpServers` 1, `promptSuggestions.next` 1, `sessions.closedMidTurn` 1 and
         `system.updateStatus` 1. b to e are built behind one flag, `ORGANON_NEXT_HOST_REST=1`, off
         until f.
-        - [ ] 6-5a: `/next/stats` counts the desktop's plain `health.check` probes apart. A plain
+        - [x] 6-5a, 2026-12-25 ([#507](https://github.com/viko-nexus/organon/pull/507)): `/next/stats` counts the desktop's plain `health.check` probes apart, as `probeCalls`, left out of `fallbackRate`. A plain
           `health.check` goes to Node by design
           ([front_door.rs L1539-L1540](https://github.com/viko-nexus/organon/blob/04f035c370/app-rs/crates/host/src/front_door.rs#L1539-L1540))
           until step 7.
