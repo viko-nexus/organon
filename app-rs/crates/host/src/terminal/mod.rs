@@ -338,8 +338,8 @@ pub(crate) fn rows(conn: &Connection) -> rusqlite::Result<HashMap<String, Row>> 
         .collect()
 }
 
-/// `markTerminalAgentBindingEnded`.
-/// The end reason of the agent bound to a terminal whose shell exited with `signal`.
+/// The end reason of the agent bound to a terminal whose shell exited with `signal`; 0 also
+/// stands for unknown (an adopted pty after a daemon handoff reports no status).
 pub(crate) fn exit_end_reason(signal: i64) -> &'static str {
     if signal == 0 {
         "detached"
@@ -348,6 +348,7 @@ pub(crate) fn exit_end_reason(signal: i64) -> &'static str {
     }
 }
 
+/// `markTerminalAgentBindingEnded`.
 pub(crate) fn mark_agent_ended(
     conn: &Connection,
     terminal: &str,
@@ -1137,8 +1138,9 @@ impl Terminals {
             )
         });
         // A shell that exits by itself ran `exit`: the user ended the agent's terminal, so it is
-        // not resumed. A shell killed by a signal took the agent with it: unless its hook said
-        // goodbye, it can be resumed.
+        // not resumed. Signal 0 or unknown (an adopted pty after a daemon handoff reports every
+        // exit without a status) counts as such a self-exit. A shell killed by a signal took the
+        // agent with it: unless its hook said goodbye, it can be resumed.
         let reason = exit_end_reason(signal);
         if let Err(error) = self.db(|c| mark_agent_ended(c, id, reason, at)) {
             eprintln!("[terminal] failed to mark agent binding ended for {id}: {error}");

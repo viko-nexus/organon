@@ -82,8 +82,10 @@ export type BindingDb = Pick<HostDb, "select" | "update">;
 /**
  * The end reason of the agent bound to a terminal whose shell exited with
  * `signal`. A shell that exits by itself ran `exit`: the user ended the
- * agent's terminal, which is not resumed. A shell killed by a signal took the
- * agent with it.
+ * agent's terminal, which is not resumed. Signal 0 or unknown (an adopted pty
+ * after a daemon handoff reports every exit without a status, read as 0)
+ * counts as such a self-exit. A shell killed by a signal took the agent with
+ * it.
  */
 export function terminalExitEndReason(signal: number): TerminalAgentEndReason {
 	return signal === 0 ? "detached" : "terminal-exited";
