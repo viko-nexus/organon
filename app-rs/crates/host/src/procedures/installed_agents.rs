@@ -19,9 +19,14 @@ const CHAT_PRESET_BINARIES: [(&str, &str); 4] = [
 ];
 
 pub async fn answer(ctx: Ctx) -> Answer {
-    // The original waits for its terminal base env, the login shell's; without one it reads its
-    // own process env, which this host does not have.
-    let (Some(env), Some(app_home)) = (crate::git_env::shell_env().await, ctx.app_home()) else {
+    // The original waits for its terminal base env, the login shell's, read once at its start;
+    // without one it answers from its process env with the macOS `PATH` repaired, as this does.
+    let env = crate::git_env::tool_environment_once().await;
+    answer_from(&ctx, &env)
+}
+
+fn answer_from(ctx: &Ctx, env: &Env) -> Answer {
+    let Some(app_home) = ctx.app_home() else {
         return Answer::Original;
     };
     // `env.HOME || homedir()`.
@@ -33,7 +38,7 @@ pub async fn answer(ctx: Ctx) -> Answer {
         return Answer::Original;
     };
     let wrapper_dir = crate::node_path::join(&[&app_home, "bin"]);
-    let presets = installed_presets(&env, &wrapper_dir, home);
+    let presets = installed_presets(env, &wrapper_dir, home);
     Answer::Value(Output::json(json!({ "presetIds": presets })))
 }
 
@@ -75,9 +80,14 @@ fn basename(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-/// `/^\.organon(?:-.*)?$/`.
+/// `/^\.organon(?:-.*)?$/`: JavaScript's `.` takes no line terminator.
 fn is_organon_home(name: &str) -> bool {
-    name == ".organon" || (name.starts_with(".organon-") && !name.contains('\n'))
+    name.strip_prefix(".organon").is_some_and(|rest| {
+        rest.is_empty()
+            || rest
+                .strip_prefix('-')
+                .is_some_and(|rest| !rest.contains(['\n', '\r', '\u{2028}', '\u{2029}']))
+    })
 }
 
 #[cfg(test)]
@@ -149,11 +159,40 @@ mod tests {
     }
 
     #[test]
+    fn an_environment_without_home_falls_back_to_the_host_home() {
+        let root = tempfile::tempdir().unwrap();
+        let home = root.path().join("home");
+        let dev_bin = home.join(".organon-dev/bin");
+        tool(&dev_bin, "claude");
+        let tools = root.path().join("tools");
+        tool(&tools, "codex");
+        let s = |p: &std::path::Path| p.to_str().unwrap().to_owned();
+        let app_home = s(&root.path().join("app"));
+        let ctx = Ctx::from_env(|name| match name {
+            "HOME" => Some(s(&home)),
+            "ORGANON_HOME_DIR" => Some(app_home.clone()),
+            _ => None,
+        });
+        // The fallback env, as when the login shell was not read: no HOME of its own. Only the
+        // host's home makes `.organon-dev/bin` Organon's.
+        let env = env(&format!("{}:{}", s(&dev_bin), s(&tools)));
+        match answer_from(&ctx, &env) {
+            Answer::Value(Output::Value { json, .. }) => {
+                assert_eq!(json, json!({ "presetIds": ["codex"] }));
+            }
+            _ => panic!("answered here"),
+        }
+    }
+
+    #[test]
     fn organon_home_names_match_the_original_pattern() {
         assert!(is_organon_home(".organon"));
         assert!(is_organon_home(".organon-"));
         assert!(is_organon_home(".organon-dev"));
         assert!(!is_organon_home(".organonx"));
+        for terminator in ["\n", "\r", "\u{2028}", "\u{2029}"] {
+            assert!(!is_organon_home(&format!(".organon-a{terminator}b")));
+        }
         assert!(!is_organon_home("organon"));
     }
 }

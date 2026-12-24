@@ -124,14 +124,12 @@ pub struct Ctx {
     pub next_events: bool,
     /// `ORGANON_NEXT_FILE_EVENTS=1`: this host answers the `fs:` watches on `/events` (6-4f).
     pub next_file_events: bool,
-    /// `ORGANON_NEXT_HOST_REST=1`: this host answers the last calls that reached the original
-    /// (6-5): `sessions.installedAgents` (6-5c).
-    pub next_host_rest: bool,
     /// `ORGANON_NEXT_USAGE=1`: this host answers `usage.logins` and `usage.sessionAccount` (6-3a),
     /// and `usage.history` and `usage.leaderboardPayload` (6-3d).
     pub next_usage: bool,
-    /// `ORGANON_NEXT_HOST_REST=1`: this host answers the calls it gave back to the original for
-    /// certain inputs: `git.getStatus`'s refusals and `listMcpServers` on a slow login shell (6-5b).
+    /// `ORGANON_NEXT_HOST_REST=1`: this host answers the last calls that reached the original
+    /// (6-5): `git.getStatus`'s refusals and `listMcpServers` on a slow login shell (6-5b), and
+    /// `sessions.installedAgents` (6-5c).
     pub next_host_rest: bool,
     /// What the `usage` reads take from the environment.
     pub(crate) usage: usage::Env,
