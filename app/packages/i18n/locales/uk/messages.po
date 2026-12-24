@@ -2149,6 +2149,9 @@ msgstr "Гілка або тег (необов'язково)"
 msgid "Branch prefix"
 msgstr "Префікс гілки"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Префікс гілок, правила іменування, worktree та sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Гілку перейменовано на {newName}"
 
@@ -2158,9 +2161,6 @@ msgstr "Створити гілку розмови"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Гілка: {0}"
-
-msgid "Branches & naming"
-msgstr "Гілки й назви"
 
 msgid "breadcrumb"
 msgstr "хлібні крихти"
@@ -6016,6 +6016,9 @@ msgstr "Довідка"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "«{0}» приховано з бічної панелі"
 
+msgid "Hidden"
+msgstr "Приховані"
+
 msgid "Hidden folders"
 msgstr "Приховані папки"
 
@@ -6182,9 +6185,6 @@ msgstr "Щогодини"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Як {label} проходить автентифікацію в хмарних робочих просторах."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Як створюються гілки та назви робочих просторів для цього проєкту."
 
 msgid "How do you want to work?"
 msgstr "Як ви хочете працювати?"
@@ -7050,9 +7050,6 @@ msgstr "Локальні робочі простори"
 
 msgid "Location"
 msgstr "Розташування"
-
-msgid "Location & checkout"
-msgstr "Розташування й чекаут"
 
 msgid "Log out"
 msgstr "Вийти"
@@ -14108,9 +14105,6 @@ msgstr "Де робочий простір показує термінали й 
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Де відкриваються бейджі виявлених портів на бічній панелі, коли їх натиснути."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Де на цьому хості зберігаються репозиторій і нові worktrees."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Де продовжуються чати цього агента після досягнення ліміту, у цьому порядку."

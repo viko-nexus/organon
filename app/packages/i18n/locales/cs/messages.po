@@ -2155,6 +2155,9 @@ msgstr "Větev nebo tag (volitelné)"
 msgid "Branch prefix"
 msgstr "Prefix větve"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Prefix větví, pokyny k pojmenování, worktree a sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "Větev přejmenována na {newName}"
 
@@ -2164,9 +2167,6 @@ msgstr "Rozvětvit konverzaci zde"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Větev: {0}"
-
-msgid "Branches & naming"
-msgstr "Větve a pojmenování"
 
 msgid "breadcrumb"
 msgstr "drobečková navigace"
@@ -6022,6 +6022,9 @@ msgstr "Nápověda"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "„{0}“ skryto z postranního panelu"
 
+msgid "Hidden"
+msgstr "Skryté"
+
 msgid "Hidden folders"
 msgstr "Skryté složky"
 
@@ -6188,9 +6191,6 @@ msgstr "Každou hodinu"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Jak se {label} ověřuje v cloudových pracovních prostorech."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Jak se u tohoto projektu vytvářejí větve a názvy pracovních prostorů."
 
 msgid "How do you want to work?"
 msgstr "Jak chcete pracovat?"
@@ -7056,9 +7056,6 @@ msgstr "Lokální pracovní prostory"
 
 msgid "Location"
 msgstr "Umístění"
-
-msgid "Location & checkout"
-msgstr "Umístění a checkout"
 
 msgid "Log out"
 msgstr "Odhlásit se"
@@ -14114,9 +14111,6 @@ msgstr "Kde pracovní prostor zobrazuje terminály a chaty. Soubory, změny a pr
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kam vedou odznaky rozpoznaných portů v postranním panelu po kliknutí."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Kde na tomto hostu leží repozitář a nové worktree."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Kde chaty tohoto agenta pokračují po dosažení limitu, v tomto pořadí."

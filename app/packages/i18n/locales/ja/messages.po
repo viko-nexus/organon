@@ -2155,6 +2155,9 @@ msgstr "ブランチまたはタグ（任意）"
 msgid "Branch prefix"
 msgstr "ブランチプレフィックス"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "ブランチ接頭辞、命名の指示、worktree、sparse checkout。"
+
 msgid "Branch renamed to {newName}"
 msgstr "ブランチ名を{newName}に変更しました"
 
@@ -2164,9 +2167,6 @@ msgstr "ここで会話を分岐"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "ブランチ: {0}"
-
-msgid "Branches & naming"
-msgstr "ブランチと命名"
 
 msgid "breadcrumb"
 msgstr "パンくずリスト"
@@ -6022,6 +6022,9 @@ msgstr "ヘルプ"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "「{0}」をサイドバーから非表示にしました"
 
+msgid "Hidden"
+msgstr "非表示"
+
 msgid "Hidden folders"
 msgstr "非表示のフォルダ"
 
@@ -6188,9 +6191,6 @@ msgstr "毎時"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "クラウドワークスペースでの {label} の認証方法。"
-
-msgid "How branches and workspace names are created for this project."
-msgstr "このプロジェクトのブランチ名とワークスペース名の作成方法。"
 
 msgid "How do you want to work?"
 msgstr "どのように作業しますか？"
@@ -7056,9 +7056,6 @@ msgstr "ローカルワークスペース"
 
 msgid "Location"
 msgstr "場所"
-
-msgid "Location & checkout"
-msgstr "場所とチェックアウト"
 
 msgid "Log out"
 msgstr "ログアウト"
@@ -14114,9 +14111,6 @@ msgstr "ワークスペースでターミナルとチャットを表示する側
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "サイドバーの検出ポートバッジをクリックしたときの開き方。"
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "このホスト上でリポジトリと新規ワークツリーを置く場所。"
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "使用上限に達したとき、このエージェントのチャットがこの順に続く先。"

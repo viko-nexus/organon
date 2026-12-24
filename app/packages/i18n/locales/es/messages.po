@@ -2155,6 +2155,9 @@ msgstr "Rama o etiqueta (opcional)"
 msgid "Branch prefix"
 msgstr "Prefijo de rama"
 
+msgid "Branch prefix, naming instructions, worktrees and sparse checkout."
+msgstr "Prefijo de rama, instrucciones de nombres, worktrees y sparse checkout."
+
 msgid "Branch renamed to {newName}"
 msgstr "La rama pasó a llamarse {newName}"
 
@@ -2164,9 +2167,6 @@ msgstr "Bifurcar la conversación aquí"
 #. placeholder {0}: workspace.branch
 msgid "Branch: {0}"
 msgstr "Rama: {0}"
-
-msgid "Branches & naming"
-msgstr "Ramas y nombres"
 
 msgid "breadcrumb"
 msgstr "ruta de navegación"
@@ -6022,6 +6022,9 @@ msgstr "Ayuda"
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "\"{0}\" oculto de la barra lateral"
 
+msgid "Hidden"
+msgstr "Ocultos"
+
 msgid "Hidden folders"
 msgstr "Carpetas ocultas"
 
@@ -6188,9 +6191,6 @@ msgstr "Cada hora"
 
 msgid "How {label} authenticates in cloud workspaces."
 msgstr "Cómo se autentica {label} en los espacios de trabajo en la nube."
-
-msgid "How branches and workspace names are created for this project."
-msgstr "Cómo se crean las ramas y los nombres de los espacios de trabajo de este proyecto."
 
 msgid "How do you want to work?"
 msgstr "¿Cómo quieres trabajar?"
@@ -7056,9 +7056,6 @@ msgstr "Espacios de trabajo locales"
 
 msgid "Location"
 msgstr "Ubicación"
-
-msgid "Location & checkout"
-msgstr "Ubicación y checkout"
 
 msgid "Log out"
 msgstr "Cerrar sesión"
@@ -14114,9 +14111,6 @@ msgstr "Dónde muestra un espacio de trabajo sus terminales y chats. Los archivo
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Dónde se abren las etiquetas de puertos detectados de la barra lateral al hacer clic."
-
-msgid "Where the repository and new worktrees live on this host."
-msgstr "Dónde viven el repositorio y los worktrees nuevos en este host."
 
 msgid "Where this agent's chats continue when a usage limit is reached, in this order."
 msgstr "Dónde siguen los chats de este agente al alcanzar un límite de uso, en este orden."
