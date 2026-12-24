@@ -1,0 +1,8 @@
+{"path": "host.info"}
+{"path": "host.info", "auth": false}
+{"path": "host.apiToken"}
+{"path": "host.apiToken", "headers": {"x-organon-relayed": "1"}}
+{"path": "system.updateStatus"}
+{"path": "system.update", "input": {"json": {}}}
+{"path": "system.update", "input": {"json": {"version": "1.2.4"}}, "headers": {"x-organon-user-id": "user-1"}}
+{"path": "system.update", "input": {"json": {"version": "1.2"}}, "headers": {"x-organon-user-id": "user-1"}}

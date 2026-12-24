@@ -1527,6 +1527,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         chats: None,
         native: None,
         gone: procedures::Gone::default(),
+        relayed: parts.headers.contains_key("x-organon-relayed"),
     };
     let answered_here: Vec<Option<procedures::Procedure>> = calls
         .iter()
