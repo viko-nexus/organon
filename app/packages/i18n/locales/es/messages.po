@@ -3707,9 +3707,6 @@ msgstr "No se pudo iniciar el agente"
 msgid "Could not start cloud workspace provisioning"
 msgstr "No se pudo iniciar el aprovisionamiento del espacio de trabajo en la nube"
 
-msgid "Could not stop it"
-msgstr "No se pudo detener"
-
 msgid "Could not stop watching"
 msgstr "No se pudo dejar de observar"
 
@@ -12533,10 +12530,6 @@ msgstr "Detener {name}"
 msgid "Stop dictation"
 msgstr "Detener el dictado"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Detener {0} local"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Detén Organon aquí para eliminarlo desde otro dispositivo."
 
@@ -14255,9 +14248,6 @@ msgstr "Usa una ruta relativa al espacio de trabajo o una carpeta absoluta."
 
 msgid "Use accounts"
 msgstr "Usar las cuentas"
-
-msgid "Use another port"
-msgstr "Usar otro puerto"
 
 msgid "Use as workspace run"
 msgstr "Usar como ejecución del espacio de trabajo"

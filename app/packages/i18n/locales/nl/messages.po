@@ -3707,9 +3707,6 @@ msgstr "Kan agent niet starten"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Kan het provisioneren van de cloudwerkruimte niet starten"
 
-msgid "Could not stop it"
-msgstr "Kon niet worden gestopt"
-
 msgid "Could not stop watching"
 msgstr "Kon niet stoppen met volgen"
 
@@ -12533,10 +12530,6 @@ msgstr "{name} stoppen"
 msgid "Stop dictation"
 msgstr "Dicteren stoppen"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Lokale {0} stoppen"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Stop Organon hier om vanaf een ander apparaat te verwijderen."
 
@@ -14255,9 +14248,6 @@ msgstr "Gebruik een pad relatief aan de werkruimte of een absolute map."
 
 msgid "Use accounts"
 msgstr "Accounts gebruiken"
-
-msgid "Use another port"
-msgstr "Een andere poort gebruiken"
 
 msgid "Use as workspace run"
 msgstr "Gebruiken als run van de werkruimte"

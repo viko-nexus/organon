@@ -3707,9 +3707,6 @@ msgstr "Could not start agent"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Could not start cloud workspace provisioning"
 
-msgid "Could not stop it"
-msgstr "Could not stop it"
-
 msgid "Could not stop watching"
 msgstr "Could not stop watching"
 
@@ -12533,10 +12530,6 @@ msgstr "Stop {name}"
 msgid "Stop dictation"
 msgstr "Stop dictation"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Stop local {0}"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Stop Organon here to delete from another device."
 
@@ -14255,9 +14248,6 @@ msgstr "Use a workspace-relative path or an absolute folder."
 
 msgid "Use accounts"
 msgstr "Use accounts"
-
-msgid "Use another port"
-msgstr "Use another port"
 
 msgid "Use as workspace run"
 msgstr "Use as workspace run"

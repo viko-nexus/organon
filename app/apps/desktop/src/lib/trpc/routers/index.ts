@@ -24,7 +24,6 @@ import { createNotificationsRouter } from "./notifications";
 import { createPaneLayoutRouter } from "./pane-layout/pane-layout";
 import { createPermissionsRouter } from "./permissions";
 import { createPluginsRouter } from "./plugins";
-import { createPortForwardsRouter } from "./port-forwards";
 import { createProjectFoldersRouter } from "./project-folders";
 import { createRemoteAccessRouter } from "./remote-access";
 import { createResourceGuardRouter } from "./resource-guard";
@@ -56,7 +55,6 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		paneLayout: createPaneLayoutRouter(),
 		permissions: createPermissionsRouter(),
 		plugins: createPluginsRouter(),
-		portForwards: createPortForwardsRouter(),
 		remoteAccess: createRemoteAccessRouter(),
 		resourceMetrics: createResourceMetricsRouter(),
 		mail: createMailRouter(),

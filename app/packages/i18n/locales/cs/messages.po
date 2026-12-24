@@ -3707,9 +3707,6 @@ msgstr "Nepodařilo se spustit agenta"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Nepodařilo se spustit provisioning cloudového pracovního prostoru"
 
-msgid "Could not stop it"
-msgstr "Nepodařilo se ho zastavit"
-
 msgid "Could not stop watching"
 msgstr "Nepodařilo se přestat sledovat"
 
@@ -12533,10 +12530,6 @@ msgstr "Zastavit {name}"
 msgid "Stop dictation"
 msgstr "Zastavit diktování"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Zastavit lokální {0}"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Ukončete tady Organon, ať ho smažete z jiného zařízení."
 
@@ -14255,9 +14248,6 @@ msgstr "Použijte cestu relativní k pracovnímu prostoru nebo absolutní složk
 
 msgid "Use accounts"
 msgstr "Použití účtů"
-
-msgid "Use another port"
-msgstr "Použít jiný port"
 
 msgid "Use as workspace run"
 msgstr "Použít jako spuštění pracovního prostoru"

@@ -3707,9 +3707,6 @@ msgstr "Không thể khởi động agent"
 msgid "Could not start cloud workspace provisioning"
 msgstr "Không thể bắt đầu cấp phát workspace trên cloud"
 
-msgid "Could not stop it"
-msgstr "Không thể dừng"
-
 msgid "Could not stop watching"
 msgstr "Không thể ngừng theo dõi"
 
@@ -12533,10 +12530,6 @@ msgstr "Dừng {name}"
 msgid "Stop dictation"
 msgstr "Dừng đọc chính tả"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "Dừng {0} cục bộ"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "Hãy dừng Organon ở đây để xóa từ thiết bị khác."
 
@@ -14255,9 +14248,6 @@ msgstr "Dùng đường dẫn tương đối với workspace hoặc một thư m
 
 msgid "Use accounts"
 msgstr "Cách dùng tài khoản"
-
-msgid "Use another port"
-msgstr "Dùng port khác"
 
 msgid "Use as workspace run"
 msgstr "Dùng làm lệnh chạy của workspace"

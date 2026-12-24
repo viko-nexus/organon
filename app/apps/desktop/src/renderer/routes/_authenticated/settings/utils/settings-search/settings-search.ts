@@ -1573,7 +1573,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"badge",
 			"localhost",
 			"server",
-			"forwarded",
 			"click",
 			"cmd",
 			"ctrl",

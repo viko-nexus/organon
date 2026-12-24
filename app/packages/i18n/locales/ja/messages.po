@@ -3707,9 +3707,6 @@ msgstr "エージェントを起動できませんでした"
 msgid "Could not start cloud workspace provisioning"
 msgstr "クラウドワークスペースのプロビジョニングを開始できませんでした"
 
-msgid "Could not stop it"
-msgstr "停止できませんでした"
-
 msgid "Could not stop watching"
 msgstr "監視を停止できませんでした"
 
@@ -12533,10 +12530,6 @@ msgstr "{name} を停止"
 msgid "Stop dictation"
 msgstr "音声入力を停止"
 
-#. placeholder {0}: owner.processName
-msgid "Stop local {0}"
-msgstr "ローカルの {0} を停止"
-
 msgid "Stop Organon here to delete from another device."
 msgstr "別のデバイスから削除するには、ここでOrganonを停止してください。"
 
@@ -14255,9 +14248,6 @@ msgstr "ワークスペースからの相対パスか絶対パスのフォルダ
 
 msgid "Use accounts"
 msgstr "アカウントの使い方"
-
-msgid "Use another port"
-msgstr "別のポートを使用"
 
 msgid "Use as workspace run"
 msgstr "ワークスペースの実行に使用"

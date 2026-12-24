@@ -3,13 +3,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import type { ReactNode } from "react";
 import { LuX } from "react-icons/lu";
 import { STROKE_WIDTH } from "renderer/screens/main/components/WorkspaceSidebar/constants";
-import type { PortForward } from "shared/types";
 import type { DashboardSidebarPort } from "../../hooks/useDashboardSidebarPortsData";
 import { formatPortRowLabel } from "../../utils/formatPortRowLabel";
 
 interface DashboardSidebarPortRowProps {
 	port: Pick<DashboardSidebarPort, "port" | "label" | "hostType">;
-	forward: Pick<PortForward, "status"> | null;
 	isBusy: boolean;
 	onOpen: () => void;
 	onClose: () => void;
@@ -18,14 +16,13 @@ interface DashboardSidebarPortRowProps {
 
 export function DashboardSidebarPortRow({
 	port,
-	forward,
 	isBusy,
 	onOpen,
 	onClose,
 	actions,
 }: DashboardSidebarPortRowProps) {
 	const { t } = useLingui();
-	const address = formatPortRowLabel({ port, forward });
+	const address = formatPortRowLabel({ port });
 	const addressText = (
 		<span className="min-w-0 truncate font-mono text-[11px] tabular-nums text-muted-foreground">
 			{address.text}
