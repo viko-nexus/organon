@@ -502,7 +502,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `system.update` on Node. 2026-12-25 ([#513](https://github.com/viko-nexus/organon/pull/513),
           behind `ORGANON_NEXT_HOST_REST=1`); a file made by the original's own `encrypt` decrypts
           to the same token.
-        - [ ] 6-5f: switch b to e and g on, dev-app E2E, build and install.
+        - [ ] 6-5f: switch b to e and g on, dev-app E2E, build and install. Switch in
+          [#512](https://github.com/viko-nexus/organon/pull/512): the desktop's
+          `nextTerminalsEnv` adds `ORGANON_NEXT_HOST_REST=1`
+          ([results](../app-rs/host-port-plan.md#6-5f-results)); dev-app E2E, build and install open.
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller

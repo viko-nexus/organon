@@ -3805,6 +3805,23 @@ error shape. Open: boot provisioning may now overlap Node's `shareClaudeContextF
 host start; that writes worktree context while provisioning writes profile links, believed to be
 separate paths (unverified).
 
+### 6-5f results
+
+The last host reads switched on with the other next flags, 2026-12-25: the desktop's
+`nextTerminalsEnv` adds `ORGANON_NEXT_HOST_REST=1`, and the coordinator deletes an inherited value,
+so `next-terminals-off` turns it off with the rest. Node reads no such flag; only the Rust host
+does.
+
+What the desktop's own environment leaves with Node, by design: the desktop always sets
+`ORGANON_AUTH_CONFIG_PATH`, and its host-service entry reads the session token fresh from
+`auth-token.enc` on every mint, so a re-login needs no restart. The Rust host has only the
+boot-time `AUTH_TOKEN`, so it hands every call that needs a JWT to Node in the desktop's host:
+`host.info`, `host.apiToken` and the owner check of `system.update`. `system.updateStatus`,
+`sessions.installedAgents`, the `git.getStatus` refusals, `listMcpServers` and
+`promptSuggestions.next` are answered here.
+
+Dev-app E2E: open.
+
 ### 6-3e-c results
 
 Usage switched on with the other next flags, 2026-12-24: the desktop's `nextTerminalsEnv` adds
