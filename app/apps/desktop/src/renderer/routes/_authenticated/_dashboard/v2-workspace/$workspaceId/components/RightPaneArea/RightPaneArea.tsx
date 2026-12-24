@@ -25,15 +25,12 @@ import {
 	titleBarTabBarProps,
 	useTitleBarSideSlot,
 } from "renderer/routes/_authenticated/_dashboard/providers/TitleBarSlotsProvider";
-import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
 import { getV2NotificationSourcesForTab } from "renderer/stores/v2-notifications";
 import type { StoreApi } from "zustand/vanilla";
-import { useNewTabLists } from "../../hooks/useNewTabLists";
 import { renderBrowserTabIcon } from "../../hooks/usePaneRegistry/components/BrowserPane";
 import type { PaneViewerData } from "../../types";
 import { NEW_TAB_PANE } from "../RightPaneNewTab";
 import { V2NotificationStatusIndicator } from "../V2NotificationStatusIndicator";
-import { PullRequestCountsPrefetch } from "./components/PullRequestCountsPrefetch";
 import {
 	withNewTabSplitButton,
 	withNewTabSplitMenu,
@@ -78,9 +75,6 @@ export function RightPaneArea({
 	squareLeft = false,
 }: RightPaneAreaProps) {
 	const { t } = useLingui();
-	const { workspace } = useWorkspace();
-	// Keeps the New Tab's lists cached and fresh while the workspace is open.
-	const { pullRequests } = useNewTabLists(workspace.id);
 	const rightPaneActions = useMemo(
 		() => withNewTabSplitButton(paneActions),
 		[paneActions],
@@ -105,9 +99,6 @@ export function RightPaneArea({
 
 	return (
 		<div className="contents" data-pane-area="right" ref={measurePaneBox}>
-			{pullRequests.map((pr) => (
-				<PullRequestCountsPrefetch key={pr.url} pullRequest={pr.ref} />
-			))}
 			<Workspace<PaneViewerData>
 				{...titleBarTabBarProps(titleBarSideSlot, { paneArea: "right" })}
 				appearance={isOrganonShell ? "cards" : "default"}

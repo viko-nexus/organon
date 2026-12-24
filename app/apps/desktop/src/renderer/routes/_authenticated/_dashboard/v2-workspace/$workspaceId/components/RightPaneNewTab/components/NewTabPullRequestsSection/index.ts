@@ -1,1 +1,0 @@
-export { NewTabPullRequestsSection } from "./NewTabPullRequestsSection";

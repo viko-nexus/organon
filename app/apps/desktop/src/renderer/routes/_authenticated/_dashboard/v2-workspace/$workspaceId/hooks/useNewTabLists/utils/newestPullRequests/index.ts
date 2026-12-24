@@ -1,1 +1,0 @@
-export { newestPullRequests } from "./newestPullRequests";

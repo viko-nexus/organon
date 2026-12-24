@@ -2,13 +2,10 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { CreatePaneInput } from "@organon/panes";
 import { type HotkeyId, useHotkeyDisplay } from "renderer/hotkeys";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
-import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
 import { EmptyTabActionButton } from "renderer/screens/main/components/WorkspaceView/ContentView/TabsContent/components/EmptyTabActionButton";
 import { useDefaultBrowserUrl } from "../../hooks/useDefaultBrowserUrl";
-import { useNewTabLists } from "../../hooks/useNewTabLists";
 import { useV2TerminalLauncher } from "../../hooks/useV2TerminalLauncher";
 import type { PaneViewerData } from "../../types";
-import { NewTabPullRequestsSection } from "./components/NewTabPullRequestsSection";
 import { createRightPane, getRightPaneOptions } from "./paneOptions";
 
 interface RightPaneNewTabProps {
@@ -17,10 +14,8 @@ interface RightPaneNewTabProps {
 
 export function RightPaneNewTab({ onOpen }: RightPaneNewTabProps) {
 	const { i18n } = useLingui();
-	const { workspace } = useWorkspace();
 	const launcher = useV2TerminalLauncher();
 	const browserUrl = useDefaultBrowserUrl();
-	const { pullRequests } = useNewTabLists(workspace.id);
 	const hotkeyKeys: Partial<Record<HotkeyId, string[]>> = {
 		NEW_GROUP: useHotkeyDisplay("NEW_GROUP").keys,
 		NEW_BROWSER: useHotkeyDisplay("NEW_BROWSER").keys,
@@ -54,10 +49,6 @@ export function RightPaneNewTab({ onOpen }: RightPaneNewTabProps) {
 						))}
 					</div>
 				</CloudSection>
-				<NewTabPullRequestsSection
-					pullRequests={pullRequests}
-					onOpen={onOpen}
-				/>
 			</div>
 		</div>
 	);
