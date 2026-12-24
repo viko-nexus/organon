@@ -2265,3 +2265,23 @@ to full page, which covers the chat pane too. Settings has one "Layer / Full pag
 Layer is the default for all six. Plan: [phase 22](../plan/phase-22-overlay-pages-layout.md).
 
 Evidence: owner request with a screenshot and answers in chat on 2026-12-24.
+
+## D-116 · 2026-12-24 · Antigravity goes on the Rust switch
+
+**Draft: holds until the live check passes and the owner says yes.**
+
+`agy` joins `claude`, `9router` and `opencode` in `~/.organon/rust-chat-on`, so the file reads
+`claude 9router opencode agy`. New Antigravity chats then run in the Rust host, and the chats Node
+made with it go on in Rust when a pane opens them (D-105). No code changes: the host already reads
+`agy` from the file (D-102), and the installer checks the file's exact content, so the next
+installer names the four agents.
+
+Why now: the Rust host has run Antigravity's turns, cancel, approvals and the Node fallback since
+2026-12-15, and its quota notice is a usage limit. What was missing is a real answer on the owner's
+subscription login and a resume after a restart, which waited for quota. The owner allowed a few
+short live turns on 2026-12-24.
+
+Evidence: the owner in chat on 2026-12-24; the live check in
+[phase 20 step 3](../plan/phase-20-rust-agent-runtime.md#how) (to be linked when it has run),
+[#317](https://github.com/viko-nexus/organon/pull/317), [#335](https://github.com/viko-nexus/organon/pull/335)
+and [#341](https://github.com/viko-nexus/organon/pull/341).

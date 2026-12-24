@@ -405,6 +405,28 @@ mid-turn.
        - Found and fixed: a prompt the quota refuses ends as a finished turn whose text is the
          notice. The Rust host now fails it as a usage limit with its reset time, so the queue
          waits. Node still shows it as an answer.
+       - **Live-check plan, 2026-12-24** (the owner allowed a few short turns of real quota). Run by
+         QA, in this order. Both checks use the owner's own `agy` login (`~/.gemini`), read by the
+         agent, and touch neither the installed app's data nor its `~/.organon/rust-chat-on`.
+         1. Quota first, no prompt: `agy usage --json` shows weekly headroom. Without it, stop.
+         2. Harness, 2 turns: `TEST_AGY_BIN=$HOME/.local/bin/agy cargo test --locked -p
+            organon-next-host --test front_door real_antigravity_remembers_its_conversation_after_a_restart
+            -- --ignored --exact` (scratch `host.db`, `chat.db` and workspace). It closes this box and
+            step 6's Antigravity resume box. Set no `TEST_AGY_GEMINI_API_KEY`: a key run makes
+            `agy acp` remember the key method in `~/.gemini/antigravity-cli/cache/acp-auth-state.json`,
+            and then the owner's own chats are refused until `authenticate` with `oauth-personal`.
+         3. Desktop, about 4 short turns, as Claude's check in [#347](https://github.com/viko-nexus/organon/pull/347):
+            a dev app with its own data (`app/organon-dev-data/`), its own API port, the Rust host
+            through `ORGANON_DEV_FRONT_DOOR`, and `agy` alone in that folder's `rust-chat-on`. One
+            chat: a reply, an edit that asks first (approve once, refuse once), Stop during a reply,
+            then quit and reopen the dev app and ask for the code word (resume). Read the chat's
+            rows in the dev app's `chat.db` to see that Rust ran it.
+         - Risks: the turns spend the owner's weekly Antigravity quota; the agent writes its own
+           conversation files under `~/.gemini`; a dev app that starts the Rust usage readers may
+           ask for the Keychain (unverified for `agy`; seen for Claude's accounts), so run it with the
+           owner present.
+         - Then the switch file reads `claude 9router opencode agy`, and the installer's two checks
+           of it name the same four, in that order ([D-116](../product/decisions.md#d-116--2026-12-24--antigravity-goes-on-the-rust-switch)).
    - **Gemini CLI — dropped 2026-12-17 ([D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)).** The spike's `session/new`
      was rejected for the available account. This is not the Antigravity Gemini API-key path.
 4. [ ] **Claude and Codex** through their translators. Pi was built too, and dropped ([D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)).
@@ -726,7 +748,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 
 | What Node still does | What it waits for |
 |---|---|
-| Runs new Antigravity chats | Live check after 2026-12-19 12:33 WITA, then its name on the switch |
+| Runs new Antigravity chats | The live check ([plan](#how), step 3), then its name on the switch ([D-116](../product/decisions.md#d-116--2026-12-24--antigravity-goes-on-the-rust-switch)) |
 | Runs new Codex chats | Live check after 2026-12-22 01:52 WITA, then the owner's yes for the switch |
 | Runs Claude chats on 9Router and other gateways | Nothing: on the switch since 2026-12-16 ([#353](https://github.com/viko-nexus/organon/pull/353)), live turn seen that day |
 | Runs OpenCode chats | Nothing: on the switch since 2026-12-17 ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)); in use since 09:02 WITA. The CLI is not installed on this Mac |
