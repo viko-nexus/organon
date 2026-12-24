@@ -8,6 +8,19 @@ export interface PageViewportZoom {
 	height: number;
 }
 
+/** The transform applyPageViewportZoom wrote, in the element's pixels. */
+export interface PageViewportFrame {
+	scale: number;
+	left: number;
+	top: number;
+	width: number;
+	height: number;
+}
+
+/**
+ * Returns what it wrote: the zoom's frame, null when it reset the element to
+ * no zoom, or undefined when it left the element as it was.
+ */
 export function applyPageViewportZoom(
 	element: {
 		offsetWidth: number;
@@ -15,7 +28,7 @@ export function applyPageViewportZoom(
 		style: { transform: string; transformOrigin: string; clipPath: string };
 	},
 	viewport: PageViewportZoom,
-): void {
+): PageViewportFrame | null | undefined {
 	const { scale } = viewport;
 	if (
 		![scale, viewport.x, viewport.y, viewport.width, viewport.height].every(
@@ -26,18 +39,18 @@ export function applyPageViewportZoom(
 		viewport.width <= 0 ||
 		viewport.height <= 0
 	)
-		return;
+		return undefined;
 	if (scale === 1) {
 		element.style.transform = "";
 		element.style.transformOrigin = "";
 		element.style.clipPath = "";
-		return;
+		return null;
 	}
 	// The viewport is in page CSS pixels, which differ from the element's
 	// pixels when the page has its own zoom factor.
 	const width = element.offsetWidth;
 	const height = element.offsetHeight;
-	if (width <= 0 || height <= 0) return;
+	if (width <= 0 || height <= 0) return undefined;
 	const x = (viewport.x * width) / viewport.width;
 	const y = (viewport.y * height) / viewport.height;
 	const left = Math.max(0, Math.min(x, width * (scale - 1)));
@@ -45,6 +58,7 @@ export function applyPageViewportZoom(
 	element.style.transformOrigin = "0 0";
 	element.style.transform = `translate(${-left}px, ${-top}px) scale(${scale})`;
 	element.style.clipPath = `inset(${top / scale}px ${width - (left + width) / scale}px ${height - (top + height) / scale}px ${left / scale}px)`;
+	return { scale, left, top, width, height };
 }
 
 export const PAGE_PINCH_ZOOM_RUNTIME_SOURCE = `(onZoom = () => {}, isLocked = () => false) => {

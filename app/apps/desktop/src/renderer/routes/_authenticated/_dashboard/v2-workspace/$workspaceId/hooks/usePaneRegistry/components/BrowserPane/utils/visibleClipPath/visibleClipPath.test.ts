@@ -81,4 +81,39 @@ describe("visibleClipPath", () => {
 			).toBe("");
 		});
 	});
+	describe("with a pinch zoom", () => {
+		// What applyPageViewportZoom writes for scale 2 at (200, 150) on an
+		// 800x600 webview: translate(-200px, -150px) scale(2).
+		const zoomed = { scale: 2, left: 200, top: 150, width: 800, height: 600 };
+		const full = { top: 0, left: 0, width: 800, height: 600 };
+
+		test("keeps the zoom's own clip when nothing else cuts the webview", () => {
+			expect(visibleClipPath(full, [], [], zoomed)).toBe(
+				"inset(75px 300px 225px 100px)",
+			);
+		});
+
+		test("keeps an occluder cut out of a zoomed webview", () => {
+			// Screen x 400..800 stays visible: local x (400 + 200) / 2 = 300 on.
+			expect(
+				visibleClipPath(
+					full,
+					[],
+					[{ top: 0, left: 0, width: 400, height: 600 }],
+					zoomed,
+				),
+			).toBe("inset(75px 300px 225px 300px)");
+		});
+
+		test("still hides a webview with nothing visible", () => {
+			expect(
+				visibleClipPath(
+					full,
+					[{ top: 0, left: 800, width: 0, height: 600 }],
+					[],
+					zoomed,
+				),
+			).toBe("inset(50%)");
+		});
+	});
 });

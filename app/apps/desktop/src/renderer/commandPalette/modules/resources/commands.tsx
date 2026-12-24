@@ -8,12 +8,9 @@ import type { Command } from "../../core/types";
 
 /**
  * Provided by the actions module (ordering within the Actions section).
- * Usage lives under Settings, so a settings-tab entry for it exists too, but
- * that's only reachable by first drilling into "Settings" — the command
- * palette doesn't flatten `children` into top-level search. This is the
- * direct, one-step way in, reopening whichever section (token usage /
- * machine resources) was visited last — same behavior the removed sidebar
- * rail button had.
+ * Opens the Usage page (a dashboard page since phase 22) in one step,
+ * reopening whichever section (token usage / machine resources) was
+ * visited last, as the sidebar's Usage button does.
  */
 export const openUsageCommand: Command = {
 	id: "usage.open",

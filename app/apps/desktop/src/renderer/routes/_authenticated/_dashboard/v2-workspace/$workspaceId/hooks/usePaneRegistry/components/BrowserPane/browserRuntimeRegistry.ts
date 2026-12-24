@@ -1,3 +1,4 @@
+import type { PageViewportFrame } from "@organon/shared/page-zoom";
 import { HIDDEN_PAGE_SLEEP_MS } from "renderer/hooks/useSleepingHiddenPages";
 import { attachBrowserViewportZoom } from "renderer/lib/browser-viewport-zoom";
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
@@ -17,6 +18,15 @@ import {
 
 /** Matches a panel drawn over the page; its browsers sit above it, below dialogs. */
 const RAISED_LAYER_SELECTOR = "[data-browser-layer=raised]";
+
+// A pane under an inert subtree (a workspace covered by the page layer)
+// takes no input: its hoisted webview sits outside that subtree.
+function isInert(entry: { placeholder: Element | null }): boolean {
+	return (
+		entry.placeholder instanceof Element &&
+		entry.placeholder.closest("[inert]") !== null
+	);
+}
 const RAISED_WEBVIEW_Z = "31";
 const RAISED_OVERLAY_Z = "32";
 
@@ -68,6 +78,8 @@ interface RegistryEntry {
 	lastUsedAt: number;
 	/** In the in-memory incognito session: no history, and never unloaded. */
 	incognito: boolean;
+	/** The page's pinch zoom on the webview, composed into its clip. */
+	zoom?: PageViewportFrame | null;
 }
 
 // Each hidden webview is a full guest Chromium process. (SUPER-1545)
@@ -134,7 +146,7 @@ export class BrowserRuntimeRegistryImpl {
 	>();
 	private lastStamp = 0;
 	/** App UI painted over the panes (the page layer); webviews leave its area uncovered. */
-	private occluder: DOMRectReadOnly | null = null;
+	private occluder: Element | null = null;
 	private pendingEviction: ReturnType<typeof setTimeout> | null = null;
 	private sweeping = false;
 	private sweepAgain = false;
@@ -253,16 +265,16 @@ export class BrowserRuntimeRegistryImpl {
 	private applyPointerPassthrough(passthrough: boolean) {
 		for (const entry of this.entries.values()) {
 			if (!this.isShown(entry)) continue;
-			entry.webview.style.pointerEvents = passthrough ? "none" : "auto";
+			entry.webview.style.pointerEvents =
+				passthrough || isInert(entry) ? "none" : "auto";
 		}
 	}
 
 	private applyShownStyle(entry: RegistryEntry): void {
 		entry.webview.style.visibility = "visible";
 		entry.webview.style.opacity = "";
-		entry.webview.style.pointerEvents = pointerPassthrough.active
-			? "none"
-			: "auto";
+		entry.webview.style.pointerEvents =
+			pointerPassthrough.active || isInert(entry) ? "none" : "auto";
 		entry.overlay.style.visibility = "visible";
 	}
 
@@ -284,14 +296,17 @@ export class BrowserRuntimeRegistryImpl {
 	private updateLayout(entry: RegistryEntry) {
 		if (!entry.placeholder) return;
 		const rect = entry.placeholder.getBoundingClientRect();
-		const clipPath =
-			entry.placeholder instanceof Element
-				? visibleClipPath(
-						rect,
-						clippingAncestorRects(entry.placeholder),
-						this.occluder ? [this.occluder] : [],
-					)
-				: "";
+		const isElement = entry.placeholder instanceof Element;
+		const clips = isElement ? clippingAncestorRects(entry.placeholder) : [];
+		const occluders =
+			isElement && this.occluder?.isConnected
+				? [this.occluder.getBoundingClientRect()]
+				: [];
+		const clipPath = isElement ? visibleClipPath(rect, clips, occluders) : "";
+		// The registry owns the webview's clip; a pinch zoom's is folded in.
+		const webviewClipPath = entry.zoom
+			? visibleClipPath(rect, clips, occluders, entry.zoom)
+			: clipPath;
 		const raised =
 			entry.placeholder instanceof Element &&
 			entry.placeholder.closest(RAISED_LAYER_SELECTOR) !== null;
@@ -302,13 +317,29 @@ export class BrowserRuntimeRegistryImpl {
 			style.left = `${rect.left}px`;
 			style.width = `${rect.width}px`;
 			style.height = `${rect.height}px`;
-			style.clipPath = clipPath;
 		}
+		entry.webview.style.clipPath = webviewClipPath;
+		entry.overlay.style.clipPath = clipPath;
 	}
 
-	/** Sets the area app UI paints over the panes, or null when none does. */
-	setOccluder(rect: DOMRectReadOnly | null): void {
-		this.occluder = rect;
+	/** The page's pinch zoom was written to its webview; fold it into the clip. */
+	private applyViewportZoom(
+		paneId: string,
+		zoom: PageViewportFrame | null,
+	): void {
+		const entry = this.entries.get(paneId);
+		if (!entry) return;
+		entry.zoom = zoom;
+		if (entry.placeholder) this.updateLayout(entry);
+		else if (zoom === null) entry.webview.style.clipPath = "";
+	}
+
+	/**
+	 * Sets the app UI painted over the panes, or null when none is. Its rect
+	 * is read on each layout, so moves no observer sees still count.
+	 */
+	setOccluder(element: Element | null): void {
+		this.occluder = element;
 		this.relayout();
 	}
 
@@ -391,7 +422,9 @@ export class BrowserRuntimeRegistryImpl {
 		{ incognito = false }: { incognito?: boolean } = {},
 	): RegistryEntry {
 		const webview = document.createElement("webview") as Electron.WebviewTag;
-		const detachViewportZoom = attachBrowserViewportZoom(webview);
+		const detachViewportZoom = attachBrowserViewportZoom(webview, (frame) =>
+			this.applyViewportZoom(paneId, frame),
+		);
 		webview.setAttribute(
 			"partition",
 			incognito ? INCOGNITO_BROWSER_PARTITION : BROWSER_PARTITION,

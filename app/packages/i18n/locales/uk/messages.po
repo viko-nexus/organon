@@ -5772,6 +5772,9 @@ msgstr "Повний доступ пропускає більшість підт
 msgid "Full Disk Access"
 msgstr "Повний доступ до диска"
 
+msgid "Full page"
+msgstr "Уся сторінка"
+
 msgid "GB-hours"
 msgstr "ГБ-години"
 
@@ -6756,6 +6759,9 @@ msgstr "Запускати цей скрипт термінала під час 
 
 msgid "Launch this terminal script whenever a new terminal tab opens."
 msgstr "Запускати цей скрипт термінала щоразу, коли відкривається нова вкладка термінала."
+
+msgid "Layer"
+msgstr "Шар"
 
 msgid "Layout"
 msgstr "Макет"
@@ -8688,6 +8694,9 @@ msgstr "Відкрити diff у новій вкладці"
 
 msgid "Open documentation"
 msgstr "Відкрити документацію"
+
+msgid "Open each page as a layer beside the chat pane, or as a full page that covers it."
+msgstr "Відкривайте кожну сторінку шаром поруч із панеллю чату або на всю сторінку, що її закриває."
 
 msgid "Open existing PR or create a new one on GitHub"
 msgstr "Відкрити наявний PR або створити новий на GitHub"
@@ -11622,6 +11631,9 @@ msgstr "Рядки файлів на бічній панелі"
 
 msgid "Sidebar order"
 msgstr "Порядок на бічній панелі"
+
+msgid "Sidebar pages"
+msgstr "Сторінки бічної панелі"
 
 msgid "Sign in"
 msgstr "Увійти"

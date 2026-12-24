@@ -5778,6 +5778,9 @@ msgstr "Akses penuh melewati sebagian besar persetujuan, tetapi agen tetap berta
 msgid "Full Disk Access"
 msgstr "Full Disk Access"
 
+msgid "Full page"
+msgstr "Halaman penuh"
+
 msgid "GB-hours"
 msgstr "GB-jam"
 
@@ -6762,6 +6765,9 @@ msgstr "Jalankan skrip terminal ini saat workspace baru dibuat."
 
 msgid "Launch this terminal script whenever a new terminal tab opens."
 msgstr "Jalankan skrip terminal ini setiap kali tab terminal baru dibuka."
+
+msgid "Layer"
+msgstr "Lapisan"
 
 msgid "Layout"
 msgstr "Tata letak"
@@ -8694,6 +8700,9 @@ msgstr "Buka Diff di Tab Baru"
 
 msgid "Open documentation"
 msgstr "Buka dokumentasi"
+
+msgid "Open each page as a layer beside the chat pane, or as a full page that covers it."
+msgstr "Buka setiap halaman sebagai lapisan di samping panel chat, atau sebagai halaman penuh yang menutupinya."
 
 msgid "Open existing PR or create a new one on GitHub"
 msgstr "Buka PR yang ada atau buat yang baru di GitHub"
@@ -11628,6 +11637,9 @@ msgstr "Baris file di sidebar"
 
 msgid "Sidebar order"
 msgstr "Urutan sidebar"
+
+msgid "Sidebar pages"
+msgstr "Halaman bilah samping"
 
 msgid "Sign in"
 msgstr "Masuk"

@@ -5778,6 +5778,9 @@ msgstr "O Acesso total pula a maioria das aprovações, mas o agente ainda pergu
 msgid "Full Disk Access"
 msgstr "Acesso Total ao Disco"
 
+msgid "Full page"
+msgstr "Página inteira"
+
 msgid "GB-hours"
 msgstr "GB-horas"
 
@@ -6762,6 +6765,9 @@ msgstr "Executa este script de terminal quando uma nova área de trabalho é cri
 
 msgid "Launch this terminal script whenever a new terminal tab opens."
 msgstr "Executa este script de terminal sempre que uma nova aba de terminal abrir."
+
+msgid "Layer"
+msgstr "Camada"
 
 msgid "Layout"
 msgstr "Layout"
@@ -8694,6 +8700,9 @@ msgstr "Abrir o diff em nova aba"
 
 msgid "Open documentation"
 msgstr "Abrir a documentação"
+
+msgid "Open each page as a layer beside the chat pane, or as a full page that covers it."
+msgstr "Abra cada página como uma camada ao lado do painel do chat ou como uma página inteira que o cobre."
 
 msgid "Open existing PR or create a new one on GitHub"
 msgstr "Abrir o PR existente ou criar um novo no GitHub"
@@ -11628,6 +11637,9 @@ msgstr "Linhas de arquivo da barra lateral"
 
 msgid "Sidebar order"
 msgstr "Ordem da barra lateral"
+
+msgid "Sidebar pages"
+msgstr "Páginas da barra lateral"
 
 msgid "Sign in"
 msgstr "Entrar"

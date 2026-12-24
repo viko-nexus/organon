@@ -5778,6 +5778,9 @@ msgstr "Tam erişim çoğu onayı atlar, ancak ajan bazı riskli işlemlerden ö
 msgid "Full Disk Access"
 msgstr "Tam Disk Erişimi"
 
+msgid "Full page"
+msgstr "Tam sayfa"
+
 msgid "GB-hours"
 msgstr "GB-saat"
 
@@ -6762,6 +6765,9 @@ msgstr "Yeni bir çalışma alanı oluşturulduğunda bu terminal betiğini baş
 
 msgid "Launch this terminal script whenever a new terminal tab opens."
 msgstr "Yeni bir terminal sekmesi açıldığında bu terminal betiğini başlat."
+
+msgid "Layer"
+msgstr "Katman"
 
 msgid "Layout"
 msgstr "Düzen"
@@ -8694,6 +8700,9 @@ msgstr "Farkı yeni sekmede aç"
 
 msgid "Open documentation"
 msgstr "Belgeleri aç"
+
+msgid "Open each page as a layer beside the chat pane, or as a full page that covers it."
+msgstr "Her sayfayı sohbet bölmesinin yanında bir katman olarak ya da onu da kaplayan tam sayfa olarak açın."
 
 msgid "Open existing PR or create a new one on GitHub"
 msgstr "Mevcut PR'ı aç veya GitHub'da yeni bir tane oluştur"
@@ -11628,6 +11637,9 @@ msgstr "Kenar çubuğu dosya satırları"
 
 msgid "Sidebar order"
 msgstr "Kenar çubuğu sırası"
+
+msgid "Sidebar pages"
+msgstr "Kenar çubuğu sayfaları"
 
 msgid "Sign in"
 msgstr "Oturum aç"

@@ -193,3 +193,30 @@ describe("settings search - providers", () => {
 		);
 	});
 });
+
+describe("settings search - sidebar page open modes", () => {
+	const openModeIds = [
+		SETTING_ITEM_ID.APPEARANCE_OPEN_PULL_REQUESTS,
+		SETTING_ITEM_ID.APPEARANCE_OPEN_MESSAGES,
+		SETTING_ITEM_ID.APPEARANCE_OPEN_WORKSPACES,
+		SETTING_ITEM_ID.APPEARANCE_OPEN_MAIL,
+		SETTING_ITEM_ID.APPEARANCE_OPEN_SERVERS,
+		SETTING_ITEM_ID.APPEARANCE_OPEN_USAGE,
+	];
+
+	it('"full page" and "layer" find all six, in Appearance', () => {
+		for (const query of ["full page", "layer"]) {
+			const results = searchSettings(query).filter((item) =>
+				openModeIds.includes(item.id as (typeof openModeIds)[number]),
+			);
+			expect(results).toHaveLength(6);
+			expect(results.every((item) => item.section === "appearance")).toBe(true);
+		}
+	});
+
+	it('"mail layer" finds the Mail choice', () => {
+		expect(getIds(searchSettings("mail layer"))).toContain(
+			SETTING_ITEM_ID.APPEARANCE_OPEN_MAIL,
+		);
+	});
+});

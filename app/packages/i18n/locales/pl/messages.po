@@ -5778,6 +5778,9 @@ msgstr "Pełny dostęp pomija większość zatwierdzeń, ale agent nadal pyta pr
 msgid "Full Disk Access"
 msgstr "Pełny dostęp do dysku"
 
+msgid "Full page"
+msgstr "Cała strona"
+
 msgid "GB-hours"
 msgstr "GB-godziny"
 
@@ -6762,6 +6765,9 @@ msgstr "Uruchamiaj ten skrypt terminala przy tworzeniu nowego obszaru roboczego.
 
 msgid "Launch this terminal script whenever a new terminal tab opens."
 msgstr "Uruchamiaj ten skrypt terminala przy każdym otwarciu nowej karty terminala."
+
+msgid "Layer"
+msgstr "Warstwa"
 
 msgid "Layout"
 msgstr "Układ"
@@ -8694,6 +8700,9 @@ msgstr "Otwórz różnice w nowej karcie"
 
 msgid "Open documentation"
 msgstr "Otwórz dokumentację"
+
+msgid "Open each page as a layer beside the chat pane, or as a full page that covers it."
+msgstr "Otwieraj każdą stronę jako warstwę obok panelu czatu albo jako całą stronę, która go zakrywa."
 
 msgid "Open existing PR or create a new one on GitHub"
 msgstr "Otwórz istniejący PR lub utwórz nowy na GitHub"
@@ -11628,6 +11637,9 @@ msgstr "Wiersze plików na pasku bocznym"
 
 msgid "Sidebar order"
 msgstr "Kolejność paska bocznego"
+
+msgid "Sidebar pages"
+msgstr "Strony paska bocznego"
 
 msgid "Sign in"
 msgstr "Zaloguj się"

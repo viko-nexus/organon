@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
+import type { LayerPage } from "renderer/stores/page-layer";
 import {
 	isItemVisible,
 	SETTING_ITEM_ID,
@@ -9,6 +10,7 @@ import { AgentPositionSection } from "./components/AgentPositionSection";
 import { FontSettingSection } from "./components/FontSettingSection";
 import { LanguageSection } from "./components/LanguageSection";
 import { MarkdownStyleSection } from "./components/MarkdownStyleSection";
+import { PageOpenModeSection } from "./components/PageOpenModeSection";
 import { ThemeSection } from "./components/ThemeSection";
 
 /**
@@ -26,6 +28,15 @@ function SectionList({ children }: { children: ReactNode[] }) {
 		</div>
 	);
 }
+
+const PAGE_OPEN_MODE_ITEMS: ReadonlyArray<[LayerPage, SettingItemId]> = [
+	["pullRequests", SETTING_ITEM_ID.APPEARANCE_OPEN_PULL_REQUESTS],
+	["messages", SETTING_ITEM_ID.APPEARANCE_OPEN_MESSAGES],
+	["workspaces", SETTING_ITEM_ID.APPEARANCE_OPEN_WORKSPACES],
+	["mail", SETTING_ITEM_ID.APPEARANCE_OPEN_MAIL],
+	["servers", SETTING_ITEM_ID.APPEARANCE_OPEN_SERVERS],
+	["usage", SETTING_ITEM_ID.APPEARANCE_OPEN_USAGE],
+];
 
 interface AppearanceSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -61,6 +72,9 @@ export function AppearanceSettings({ visibleItems }: AppearanceSettingsProps) {
 		visibleItems,
 	);
 	const showThemeSection = showTheme || showCustomThemes;
+	const openModePages = PAGE_OPEN_MODE_ITEMS.filter(([, id]) =>
+		isItemVisible(id, visibleItems),
+	).map(([page]) => page);
 
 	return (
 		<div className="p-6 max-w-5xl w-full">
@@ -86,6 +100,14 @@ export function AppearanceSettings({ visibleItems }: AppearanceSettingsProps) {
 						{showLanguage && <LanguageSection />}
 						{showMarkdown && <MarkdownStyleSection />}
 						{showAgentPosition && <AgentPositionSection />}
+					</div>
+				)}
+				{openModePages.length > 0 && (
+					<div
+						key="page-open-modes"
+						className="rounded-lg border border-border overflow-hidden"
+					>
+						<PageOpenModeSection pages={openModePages} />
 					</div>
 				)}
 				{(showEditorFont || showTerminalFont) && (

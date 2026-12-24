@@ -1,4 +1,5 @@
 import { describe, expect, mock, spyOn, test } from "bun:test";
+import { applyPageViewportZoom } from "@organon/shared/page-zoom";
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
 import { INCOGNITO_BROWSER_PARTITION } from "shared/constants";
 import { BrowserRuntimeRegistryImpl } from "./browserRuntimeRegistry";
@@ -380,6 +381,167 @@ describe("browserRuntimeRegistry overlay layer", () => {
 			browserRuntimeRegistry.detach(paneId);
 			registryInternals.entries.delete(paneId);
 			sidebar.remove();
+		}
+	});
+
+	test("a browser under an inert subtree takes no clicks, even after a gesture", () => {
+		const paneId = "inert-pane";
+		const covered = document.createElement("div");
+		covered.setAttribute("inert", "");
+		const placeholder = covered.appendChild(document.createElement("div"));
+		document.body.appendChild(covered);
+		const entry = { ...makeEntry(), placeholder };
+		registryInternals.entries.set(paneId, entry as never);
+		const root = document.documentElement as unknown as {
+			toggleAttribute?: unknown;
+		};
+		const ownToggleAttribute = Object.getOwnPropertyDescriptor(
+			root,
+			"toggleAttribute",
+		);
+		root.toggleAttribute = () => {};
+		try {
+			browserRuntimeRegistry.relayout();
+			expect(entry.webview.style.pointerEvents).toBe("none");
+			pointerPassthrough.set("inert-gesture", true);
+			pointerPassthrough.set("inert-gesture", false);
+			expect(entry.webview.style.pointerEvents).toBe("none");
+			covered.removeAttribute("inert");
+			browserRuntimeRegistry.relayout();
+			expect(entry.webview.style.pointerEvents).toBe("auto");
+		} finally {
+			pointerPassthrough.set("inert-gesture", false);
+			if (ownToggleAttribute) {
+				Object.defineProperty(root, "toggleAttribute", ownToggleAttribute);
+			} else {
+				delete root.toggleAttribute;
+			}
+			registryInternals.entries.delete(paneId);
+			covered.remove();
+		}
+	});
+
+	test("reads the occluder's rect on each layout, so a moved layer stays cut out", () => {
+		const placeholder = document.createElement("div");
+		document.body.appendChild(placeholder);
+		placeholder.getBoundingClientRect = () =>
+			({
+				top: 0,
+				left: 0,
+				right: 1000,
+				bottom: 600,
+				width: 1000,
+				height: 600,
+			}) as DOMRect;
+		// The layer's width changes without the layer resizing the panes.
+		let layerWidth = 400;
+		const layer = document.createElement("section");
+		document.body.appendChild(layer);
+		layer.getBoundingClientRect = () =>
+			({
+				top: 0,
+				left: 0,
+				right: layerWidth,
+				bottom: 600,
+				width: layerWidth,
+				height: 600,
+			}) as DOMRect;
+		const entry = { ...makeEntry(), placeholder };
+		try {
+			browserRuntimeRegistry.setOccluder(layer);
+			registryInternals.updateLayout(entry as never);
+			expect(entry.webview.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+			layerWidth = 600;
+			registryInternals.updateLayout(entry as never);
+			expect(entry.webview.style.clipPath).toBe("inset(0px 0px 0px 600px)");
+			layer.remove();
+			registryInternals.updateLayout(entry as never);
+			expect(entry.webview.style.clipPath).toBe("");
+		} finally {
+			browserRuntimeRegistry.setOccluder(null);
+			placeholder.remove();
+			layer.remove();
+		}
+	});
+
+	test("the pinch-zoom loop keeps the layer's cut-out, at scale 1 and zoomed", () => {
+		const paneId = "zoomed-under-layer";
+		const placeholder = document.createElement("div");
+		document.body.appendChild(placeholder);
+		placeholder.getBoundingClientRect = () =>
+			({
+				top: 0,
+				left: 0,
+				right: 1000,
+				bottom: 600,
+				width: 1000,
+				height: 600,
+			}) as DOMRect;
+		const layer = document.createElement("section");
+		document.body.appendChild(layer);
+		layer.getBoundingClientRect = () =>
+			({
+				top: 0,
+				left: 0,
+				right: 400,
+				bottom: 600,
+				width: 400,
+				height: 600,
+			}) as DOMRect;
+		const webview = {
+			offsetWidth: 1000,
+			offsetHeight: 600,
+			style: { transform: "", transformOrigin: "", clipPath: "" } as Record<
+				string,
+				string
+			>,
+		};
+		const entry = { ...makeEntry(), placeholder, webview };
+		const internals = browserRuntimeRegistry as unknown as {
+			applyViewportZoom: (
+				paneId: string,
+				frame: ReturnType<typeof applyPageViewportZoom>,
+			) => void;
+		};
+		// One turn of attachBrowserViewportZoom's loop.
+		const zoomLoop = (scale: number, x: number, y: number) =>
+			internals.applyViewportZoom(
+				paneId,
+				applyPageViewportZoom(webview as never, {
+					scale,
+					x,
+					y,
+					width: 1000,
+					height: 600,
+				}),
+			);
+		registryInternals.entries.set(paneId, entry as never);
+		try {
+			browserRuntimeRegistry.setOccluder(layer);
+			registryInternals.updateLayout(entry as never);
+			expect(webview.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+
+			zoomLoop(1, 0, 0);
+			expect(webview.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+
+			zoomLoop(2, 200, 150);
+			expect(webview.style.transform).toBe(
+				"translate(-200px, -150px) scale(2)",
+			);
+			// Screen x 400..1000 stays visible: local x (400 + 200) / 2 = 300 on.
+			expect(webview.style.clipPath).toBe("inset(75px 400px 225px 300px)");
+			expect(entry.overlay.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+			registryInternals.updateLayout(entry as never);
+			expect(webview.style.clipPath).toBe("inset(75px 400px 225px 300px)");
+
+			zoomLoop(1, 0, 0);
+			expect(webview.style.transform).toBe("");
+			expect(webview.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+		} finally {
+			browserRuntimeRegistry.setOccluder(null);
+			registryInternals.entries.delete(paneId);
+			placeholder.remove();
+			layer.remove();
 		}
 	});
 

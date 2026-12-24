@@ -11,7 +11,6 @@ import {
 	getUsageLastSection,
 	usageSectionPath,
 } from "renderer/routes/_authenticated/_dashboard/usage/utils/usageLastSection";
-import { usePageLayerEnabled } from "renderer/stores/page-layer";
 
 /** The rail's destinations. Each list screen reopens with the filters it last showed. */
 export function useDashboardNavigation() {
@@ -19,12 +18,11 @@ export function useDashboardNavigation() {
 	const matchRoute = useMatchRoute();
 	const { gateFeature, hasAccess } = usePaywall();
 	const cloudUtils = cloudTrpc.useUtils();
-	const isPageLayerEnabled = usePageLayerEnabled();
 	const closePageLayer = useClosePageLayer();
 	// A page open as a layer closes when its sidebar item is clicked again.
 	const openOrCloseLayer =
 		(isOpen: boolean, open: () => unknown) => (): unknown =>
-			isPageLayerEnabled && isOpen ? closePageLayer() : open();
+			isOpen ? closePageLayer() : open();
 
 	// Automations are Pro, but an org that already has some (a downgrade) can
 	// still reach the list to pause, edit, or delete them; the page gates the
