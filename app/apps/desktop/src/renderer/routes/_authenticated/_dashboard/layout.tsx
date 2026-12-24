@@ -26,7 +26,6 @@ import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-inten
 import { usePortsDisplayMode } from "renderer/stores/inline-workspace-ports";
 import {
 	layerPageForPath,
-	usePageLayerEnabled,
 	usePageLayerStore,
 } from "renderer/stores/page-layer";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
@@ -94,13 +93,12 @@ function DashboardLayout() {
 	const currentWorkspaceId = v2Match !== false ? v2Match.workspaceId : null;
 	useHistoryNavigationShortcuts();
 
-	// Phase 22: sidebar pages open as a layer over the workspace, which stays
-	// mounted under it. Off until the setting lands; off, nothing changes.
-	const isPageLayerEnabled = usePageLayerEnabled();
+	// Phase 22 (D-115): sidebar pages open as a layer over the workspace,
+	// which stays mounted under it.
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
-	const layerPage = isPageLayerEnabled ? layerPageForPath(pathname) : null;
+	const layerPage = layerPageForPath(pathname);
 	const setBackgroundWorkspaceId = usePageLayerStore(
 		(state) => state.setBackgroundWorkspaceId,
 	);
@@ -108,8 +106,7 @@ function DashboardLayout() {
 		if (currentWorkspaceId) setBackgroundWorkspaceId(currentWorkspaceId);
 	}, [currentWorkspaceId, setBackgroundWorkspaceId]);
 	const backgroundWorkspaceId = useBackgroundWorkspaceId();
-	const showsPageLayerShell =
-		isPageLayerEnabled && (currentWorkspaceId !== null || layerPage !== null);
+	const showsPageLayerShell = currentWorkspaceId !== null || layerPage !== null;
 
 	const currentWorkspace = useMemo(
 		() =>

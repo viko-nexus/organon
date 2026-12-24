@@ -23,4 +23,14 @@ describe("usePageLayerStore widths", () => {
 		expect(saved.state.widths.usage).toBe(700);
 		expect(saved.state.backgroundWorkspaceId).toBeUndefined();
 	});
+
+	it("opens every page as a layer until set otherwise", () => {
+		expect(usePageLayerStore.getState().openModes).toEqual({});
+		usePageLayerStore.getState().setOpenMode("mail", "fullPage");
+		expect(usePageLayerStore.getState().openModes).toEqual({
+			mail: "fullPage",
+		});
+		const saved = JSON.parse(localStorage.getItem("page-layer") ?? "{}");
+		expect(saved.state.openModes.mail).toBe("fullPage");
+	});
 });

@@ -365,7 +365,13 @@ export function DashboardSidebarHeader({
 									aria-label={t({
 										message: "Usage",
 									})}
-									className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover"
+									aria-current={navigation.isUsageOpen ? "page" : undefined}
+									className={cn(
+										"flex size-7 items-center justify-center rounded-md transition-colors",
+										navigation.isUsageOpen
+											? "bg-fill-selected text-muted-foreground"
+											: "text-muted-foreground hover:bg-fill-hover",
+									)}
 								>
 									<LuGauge className="size-3.5" strokeWidth={1.5} />
 								</button>
@@ -670,7 +676,13 @@ export function DashboardSidebarHeader({
 					aria-label={t({
 						message: "Usage",
 					})}
-					className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
+					aria-current={navigation.isUsageOpen ? "page" : undefined}
+					className={cn(
+						"flex h-7 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium transition-colors",
+						navigation.isUsageOpen
+							? "bg-fill-selected text-foreground"
+							: "text-muted-foreground hover:bg-fill-hover hover:text-foreground",
+					)}
 				>
 					<LuGauge
 						className="size-4 shrink-0 text-muted-foreground"

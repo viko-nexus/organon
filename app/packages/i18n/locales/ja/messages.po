@@ -5778,6 +5778,9 @@ msgstr "フルアクセスではほとんどの承認が省略されますが、
 msgid "Full Disk Access"
 msgstr "フルディスクアクセス"
 
+msgid "Full page"
+msgstr "全画面"
+
 msgid "GB-hours"
 msgstr "GB 時間"
 
@@ -6762,6 +6765,9 @@ msgstr "新しいワークスペースが作成されたときにこのターミ
 
 msgid "Launch this terminal script whenever a new terminal tab opens."
 msgstr "新しいターミナルタブを開くたびにこのターミナルスクリプトを起動します。"
+
+msgid "Layer"
+msgstr "レイヤー"
 
 msgid "Layout"
 msgstr "レイアウト"
@@ -8694,6 +8700,9 @@ msgstr "新しいタブで差分を開く"
 
 msgid "Open documentation"
 msgstr "ドキュメントを開く"
+
+msgid "Open each page as a layer beside the chat pane, or as a full page that covers it."
+msgstr "各ページを、チャットペインの横に表示するレイヤーか、チャットペインも覆う全画面で開きます。"
 
 msgid "Open existing PR or create a new one on GitHub"
 msgstr "既存のPRを開く、またはGitHubで新規作成する"
@@ -11628,6 +11637,9 @@ msgstr "サイドバーのファイル行"
 
 msgid "Sidebar order"
 msgstr "サイドバー順"
+
+msgid "Sidebar pages"
+msgstr "サイドバーのページ"
 
 msgid "Sign in"
 msgstr "サインイン"

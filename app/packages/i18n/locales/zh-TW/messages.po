@@ -5778,6 +5778,9 @@ msgstr "完整存取會略過大多數核准，但代理程式在執行某些有
 msgid "Full Disk Access"
 msgstr "完全磁碟存取權限"
 
+msgid "Full page"
+msgstr "整頁"
+
 msgid "GB-hours"
 msgstr "GB 小時"
 
@@ -6762,6 +6765,9 @@ msgstr "建立新工作區時啟動此終端指令碼。"
 
 msgid "Launch this terminal script whenever a new terminal tab opens."
 msgstr "每當開啟新的終端分頁時啟動此終端指令碼。"
+
+msgid "Layer"
+msgstr "浮層"
 
 msgid "Layout"
 msgstr "佈局"
@@ -8694,6 +8700,9 @@ msgstr "在新分頁中開啟差異"
 
 msgid "Open documentation"
 msgstr "開啟文件"
+
+msgid "Open each page as a layer beside the chat pane, or as a full page that covers it."
+msgstr "將每個頁面以聊天窗格旁的浮層開啟，或以覆蓋聊天窗格的整頁開啟。"
 
 msgid "Open existing PR or create a new one on GitHub"
 msgstr "開啟現有PR，或在GitHub上建立新PR"
@@ -11628,6 +11637,9 @@ msgstr "側邊欄檔案行"
 
 msgid "Sidebar order"
 msgstr "側邊欄順序"
+
+msgid "Sidebar pages"
+msgstr "側邊欄頁面"
 
 msgid "Sign in"
 msgstr "登入"

@@ -23,6 +23,7 @@ import {
 	layerWidth,
 	resolveLayerMode,
 	usePageLayerStore,
+	usePageOpenMode,
 } from "renderer/stores/page-layer";
 import { ContentBoundary } from "../../../components/ContentBoundary";
 import { useClosePageLayer } from "./hooks/usePageLayerNavigation";
@@ -83,9 +84,10 @@ export function PageLayerShell({
 		null,
 	);
 	if (modeOverride && modeOverride.page !== page) setModeOverride(null);
+	const opensAs = usePageOpenMode(page);
 	const isFullPage =
 		page !== null &&
-		resolveLayerMode(page, "layer", modeOverride) === "fullPage";
+		resolveLayerMode(page, opensAs, modeOverride) === "fullPage";
 
 	useLayoutEffect(() => {
 		const container = containerRef.current;

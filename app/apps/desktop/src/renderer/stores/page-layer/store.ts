@@ -1,15 +1,16 @@
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
+import type { LayerMode } from "./layerMode";
 import type { LayerPage } from "./layerPage";
 
 interface PageLayerState {
-	/** Off until the per-page setting lands (phase 22 step 4). */
-	enabled: boolean;
+	/** How each page opens, set in Settings → Appearance; unset is a layer. */
+	openModes: Partial<Record<LayerPage, LayerMode>>;
 	/** The width each page's layer was last dragged to; unset is the default. */
 	widths: Partial<Record<LayerPage, number>>;
 	/** The workspace kept mounted under a layer; in memory only. */
 	backgroundWorkspaceId: string | null;
-	setEnabled: (enabled: boolean) => void;
+	setOpenMode: (page: LayerPage, mode: LayerMode) => void;
 	setWidth: (page: LayerPage, width: number) => void;
 	resetWidth: (page: LayerPage) => void;
 	setBackgroundWorkspaceId: (workspaceId: string) => void;
@@ -19,10 +20,11 @@ export const usePageLayerStore = create<PageLayerState>()(
 	devtools(
 		persist(
 			(set) => ({
-				enabled: false,
+				openModes: {},
 				widths: {},
 				backgroundWorkspaceId: null,
-				setEnabled: (enabled) => set({ enabled }),
+				setOpenMode: (page, mode) =>
+					set((state) => ({ openModes: { ...state.openModes, [page]: mode } })),
 				setWidth: (page, width) =>
 					set((state) => ({
 						widths: { ...state.widths, [page]: Math.round(width) },
@@ -38,7 +40,7 @@ export const usePageLayerStore = create<PageLayerState>()(
 			{
 				name: "page-layer",
 				partialize: (state) => ({
-					enabled: state.enabled,
+					openModes: state.openModes,
 					widths: state.widths,
 				}),
 			},
@@ -47,5 +49,8 @@ export const usePageLayerStore = create<PageLayerState>()(
 	),
 );
 
-export const usePageLayerEnabled = () =>
-	usePageLayerStore((state) => state.enabled);
+/** How `page` opens from the sidebar (D-115: a layer unless set otherwise). */
+export const usePageOpenMode = (page: LayerPage | null): LayerMode =>
+	usePageLayerStore((state) =>
+		page ? (state.openModes[page] ?? "layer") : "layer",
+	);
