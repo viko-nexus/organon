@@ -39,14 +39,14 @@ const summary = (sections: ReturnType<typeof sidebarProjectSections>) =>
 	]);
 
 describe("sidebarProjectSections", () => {
-	test("manual: the sidebar's folders A-Z, projects in sidebar order, loose ones last", () => {
+	test("manual: the sidebar's folders A-Z, subfolders first, projects in sidebar order, loose ones last", () => {
 		expect(
 			summary(
 				sidebarProjectSections(projects, { settings, sortMode: "manual" }),
 			),
 		).toEqual([
-			["Doa SAS", ["bali", "akun"]],
 			["Doa SAS / flowdealing", ["flow"]],
+			["Doa SAS", ["bali", "akun"]],
 			["R Parfume", ["rparfume"]],
 			["viko-nexus", ["organon"]],
 			[null, ["cloud"]],
@@ -58,11 +58,54 @@ describe("sidebarProjectSections", () => {
 			summary(sidebarProjectSections(projects, { settings, sortMode: "name" })),
 		).toEqual([
 			[null, ["cloud"]],
-			["Doa SAS", ["akun", "bali"]],
+			["Doa SAS", ["akun"]],
 			["Doa SAS / flowdealing", ["flow"]],
+			["Doa SAS", ["bali"]],
 			["R Parfume", ["rparfume"]],
 			["viko-nexus", ["organon"]],
 		]);
+	});
+
+	describe("a folder whose subfolder comes before its projects", () => {
+		// As on the owner's Mac: repositories right in ~/Projects ("R Parfume")
+		// beside the viko-nexus folder, which then nests inside it.
+		const root = [
+			project("new-top", "new-top", "/Users/me/Projects/new-top"),
+			project("monis", "monis-rent", "/Users/me/Projects/monis-rent"),
+			project("rparfume", "rparfume", "/Users/me/Projects/rparfume"),
+			project("organon", "organon", "/Users/me/Projects/viko-nexus/organon"),
+		];
+
+		test("manual: the subfolder's section sits before the folder's projects", () => {
+			expect(
+				summary(sidebarProjectSections(root, { settings, sortMode: "manual" })),
+			).toEqual([
+				["R Parfume / viko-nexus", ["organon"]],
+				["R Parfume", ["new-top", "monis", "rparfume"]],
+			]);
+		});
+
+		test("by name: the subfolder takes its A-Z place among the projects", () => {
+			expect(
+				summary(sidebarProjectSections(root, { settings, sortMode: "name" })),
+			).toEqual([
+				["R Parfume", ["monis", "new-top", "rparfume"]],
+				["R Parfume / viko-nexus", ["organon"]],
+			]);
+		});
+
+		test("projects on both sides of a subfolder get a section each", () => {
+			const sections = sidebarProjectSections(
+				[...root, project("zeta", "zeta", "/Users/me/Projects/zeta")],
+				{ settings, sortMode: "name" },
+			);
+			expect(summary(sections)).toEqual([
+				["R Parfume", ["monis", "new-top", "rparfume"]],
+				["R Parfume / viko-nexus", ["organon"]],
+				["R Parfume", ["zeta"]],
+			]);
+			expect(new Set(sections.map((s) => s.key)).size).toBe(sections.length);
+		});
 	});
 
 	test("follows a project moved by hand", () => {

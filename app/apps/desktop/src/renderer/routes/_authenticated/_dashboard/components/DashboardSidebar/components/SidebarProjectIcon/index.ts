@@ -1,0 +1,1 @@
+export { SidebarProjectIcon } from "./SidebarProjectIcon";

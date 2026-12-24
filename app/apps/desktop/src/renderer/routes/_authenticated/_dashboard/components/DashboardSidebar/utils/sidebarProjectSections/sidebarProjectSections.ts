@@ -15,14 +15,15 @@ export interface SidebarProjectSection<P> {
 	folder: ProjectFolder<P> | null;
 	/** Folder labels from the top folder down; empty outside folders. */
 	path: string[];
-	/** The projects directly in this folder, in sidebar order. */
+	/** Consecutive sidebar rows directly in this folder. */
 	projects: P[];
 }
 
 /**
- * The sidebar's project tree as a flat list of sections, in the sidebar's
- * order: folders by name, subfolders after their folder, projects in drag
- * order (or A-Z, mixed with the folders, when sorted by name).
+ * The sidebar's project tree as a flat list of sections, rows in exactly the
+ * sidebar's order: subfolders before a folder's projects, projects in drag
+ * order; when sorted by name, folders and projects mixed A-Z at each level.
+ * A folder's projects that follow its subfolders get a section of their own.
  */
 export function sidebarProjectSections<
 	P extends { id: string; name: string; repoPath?: string | null },
@@ -39,45 +40,43 @@ export function sidebarProjectSections<
 		byName ? sortProjectsByName([...projects]) : projects,
 		options,
 	);
-	const sections: SidebarProjectSection<P>[] = [];
-	const addFolder = (folder: ProjectFolder<P>, path: string[]) => {
-		const own = [...path, folder.label];
-		sections.push({
-			key: folder.key,
-			folder,
-			path: own,
-			projects: folder.projects,
+	type Row = { folder: ProjectFolder<P> | null; path: string[]; project: P };
+	// Mirrors DashboardSidebar's folderedGroups (manual) and inNameOrder (name).
+	const rowsOf = (
+		folders: ProjectFolder<P>[],
+		loose: P[],
+		parent: ProjectFolder<P> | null,
+		path: string[],
+	): Row[] => {
+		const folderBlocks = folders.map((folder) => {
+			const own = [...path, folder.label];
+			return {
+				name: folder.label,
+				rows: rowsOf(folder.folders, folder.projects, folder, own),
+			};
 		});
-		for (const child of folder.folders) addFolder(child, own);
-	};
-	const addLoose = (project: P) => {
-		const last = sections.at(-1);
-		if (last && last.folder === null) last.projects.push(project);
-		else
-			sections.push({
-				key: `loose:${project.id}`,
-				folder: null,
-				path: [],
-				projects: [project],
-			});
-	};
-	type Item = { folder: ProjectFolder<P> } | { project: P };
-	const blocks: { name: string; rows: Item[] }[] = [
-		...tree.folders.map((folder) => ({
-			name: folder.label,
-			rows: [{ folder }],
-		})),
-		...tree.ungrouped.map((project) => ({
+		const projectBlocks = loose.map((project) => ({
 			name: project.name,
-			rows: [{ project }],
-		})),
-	];
-	const items = byName
-		? interleaveByName(blocks)
-		: blocks.flatMap((block) => block.rows);
-	for (const item of items) {
-		if ("folder" in item) addFolder(item.folder, []);
-		else addLoose(item.project);
+			rows: [{ folder: parent, path, project }],
+		}));
+		const blocks = [...folderBlocks, ...projectBlocks];
+		return byName
+			? interleaveByName(blocks)
+			: blocks.flatMap((block) => block.rows);
+	};
+	const sections: SidebarProjectSection<P>[] = [];
+	for (const row of rowsOf(tree.folders, tree.ungrouped, null, [])) {
+		const last = sections.at(-1);
+		if (last && last.folder === row.folder) {
+			last.projects.push(row.project);
+			continue;
+		}
+		sections.push({
+			key: `${row.folder?.key ?? "loose"}:${row.project.id}`,
+			folder: row.folder,
+			path: row.path,
+			projects: [row.project],
+		});
 	}
 	return sections;
 }

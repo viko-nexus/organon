@@ -21,10 +21,35 @@ describe("hasCustomAdvancedSettings", () => {
 		expect(hasCustomAdvancedSettings(null)).toBe(false);
 	});
 
+	test("a branch prefix counts only when it differs from the host default", () => {
+		const hostNone = { mode: "none", customPrefix: null };
+		const hostGithub = { mode: "github", customPrefix: null };
+		const hostEks = { mode: "custom", customPrefix: "eks" };
+		const prefix = (mode: string | null, custom: string | null = null) => ({
+			...defaults,
+			branchPrefixMode: mode,
+			branchPrefixCustom: custom,
+		});
+		// null uses the host default.
+		expect(hasCustomAdvancedSettings(prefix(null), hostGithub)).toBe(false);
+		// "none" under a host that never set one changes nothing.
+		expect(hasCustomAdvancedSettings(prefix("none"), hostNone)).toBe(false);
+		expect(hasCustomAdvancedSettings(prefix("none"))).toBe(false);
+		// "none" under a host prefix turns the prefix off: custom.
+		expect(hasCustomAdvancedSettings(prefix("none"), hostGithub)).toBe(true);
+		expect(hasCustomAdvancedSettings(prefix("github"), hostGithub)).toBe(false);
+		expect(hasCustomAdvancedSettings(prefix("custom", "eks"), hostEks)).toBe(
+			false,
+		);
+		expect(hasCustomAdvancedSettings(prefix("custom", "abc"), hostEks)).toBe(
+			true,
+		);
+		expect(hasCustomAdvancedSettings(prefix("author"), hostNone)).toBe(true);
+	});
+
 	test("is true for any one custom value", () => {
 		for (const custom of [
 			{ branchPrefixMode: "custom", branchPrefixCustom: "eks" },
-			{ branchPrefixMode: "none" },
 			{ namingInstructions: "Use ticket ids" },
 			{ worktreeBaseDir: "/tmp/scratch-worktrees" },
 			{ sparseCheckoutPaths: ["apps/web"] },

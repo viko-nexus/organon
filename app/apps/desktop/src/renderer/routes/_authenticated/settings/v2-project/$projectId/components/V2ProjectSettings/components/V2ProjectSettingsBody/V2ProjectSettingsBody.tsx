@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Label } from "@organon/ui/label";
+import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useId, useState } from "react";
 import { LuChevronDown, LuChevronRight } from "react-icons/lu";
 import {
@@ -7,7 +8,10 @@ import {
 	resolveProjectIconUrl,
 } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import type { HostProjectItem } from "renderer/hooks/host-projects/useHostProjects";
-import type { HostServiceClient } from "renderer/lib/host-service-client";
+import {
+	getHostServiceClientByUrl,
+	type HostServiceClient,
+} from "renderer/lib/host-service-client";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
@@ -79,6 +83,18 @@ export function V2ProjectSettingsBody({
 	// Advanced starts open when it holds a custom value, a search matches it,
 	// or a deep link points into it; a click overrides that for this project.
 	const searchQuery = useSettingsSearchQuery();
+	// The host-wide branch prefix, the default a project prefix is measured
+	// against; same query as Settings > Git.
+	const hostBranchPrefixQuery = useQuery({
+		queryKey: ["host-branch-prefix", targetHostUrl] as const,
+		enabled: !!targetHostUrl && isHostOnline,
+		queryFn: () => {
+			if (!targetHostUrl) throw new Error("Host service unavailable");
+			return getHostServiceClientByUrl(
+				targetHostUrl,
+			).settings.branchPrefix.get.query();
+		},
+	});
 	const advancedId = useId();
 	const [advancedToggle, setAdvancedToggle] = useState<{
 		projectId: string;
@@ -89,6 +105,7 @@ export function V2ProjectSettingsBody({
 			? advancedToggle.open
 			: advancedOpensByDefault({
 					project: hostProject,
+					hostBranchPrefix: hostBranchPrefixQuery.data,
 					searchQuery,
 					focusField,
 				});

@@ -24,14 +24,40 @@ interface AdvancedValues {
 	sparseCheckoutPaths?: readonly string[] | null;
 }
 
+/** The host-wide branch prefix; the host reports `none` when never set. */
+export interface HostBranchPrefix {
+	mode: string;
+	customPrefix: string | null;
+}
+
+/**
+ * A project's branch prefix counts as custom only when it resolves to
+ * something other than the host-wide default: `null` uses that default, and
+ * a project `none` under a host `none` changes nothing.
+ */
+function branchPrefixIsCustom(
+	project: AdvancedValues,
+	host: HostBranchPrefix,
+): boolean {
+	const mode = project.branchPrefixMode;
+	if (!mode) return false;
+	if (mode !== host.mode) return true;
+	return (
+		mode === "custom" &&
+		(project.branchPrefixCustom ?? "").trim() !==
+			(host.customPrefix ?? "").trim()
+	);
+}
+
 /** True when a field of the Advanced section holds anything but its default. */
 export function hasCustomAdvancedSettings(
 	project: AdvancedValues | null | undefined,
+	// shortcut: until the host answers, its default is taken as never set.
+	host: HostBranchPrefix = { mode: "none", customPrefix: null },
 ): boolean {
 	if (!project) return false;
 	return Boolean(
-		project.branchPrefixMode ||
-			project.branchPrefixCustom?.trim() ||
+		branchPrefixIsCustom(project, host) ||
 			project.namingInstructions?.trim() ||
 			project.worktreeBaseDir ||
 			(project.sparseCheckoutPaths?.length ?? 0) > 0,
@@ -44,10 +70,12 @@ export function hasCustomAdvancedSettings(
  */
 export function advancedOpensByDefault(input: {
 	project: AdvancedValues | null | undefined;
+	hostBranchPrefix?: HostBranchPrefix;
 	searchQuery: string;
 	focusField: string | null;
 }): boolean {
-	if (hasCustomAdvancedSettings(input.project)) return true;
+	if (hasCustomAdvancedSettings(input.project, input.hostBranchPrefix))
+		return true;
 	if (input.focusField && ADVANCED_FOCUS_FIELDS.has(input.focusField))
 		return true;
 	const query = input.searchQuery.trim();

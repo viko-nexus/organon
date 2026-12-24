@@ -5,10 +5,10 @@ import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProje
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { getFileIcon } from "renderer/lib/fileIcons";
+import { SidebarProjectIcon } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/SidebarProjectIcon";
 import { useSidebarProjectList } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarData";
 import { useProjectFolders } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useProjectFolders";
 import { sidebarProjectSections } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/utils/sidebarProjectSections";
-import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import {
 	type SettingsListGroup,
 	SettingsListSidebar,
@@ -138,11 +138,11 @@ export function ProjectsSettingsSidebar({
 						"gap-2",
 					)}
 				>
-					<ProjectThumbnail
+					<SidebarProjectIcon
 						projectName={row.name}
 						iconUrl={row.iconUrl}
 						color={row.color}
-						className="size-5"
+						className="size-4 shrink-0"
 					/>
 					<span className="truncate">{row.name}</span>
 				</Link>
