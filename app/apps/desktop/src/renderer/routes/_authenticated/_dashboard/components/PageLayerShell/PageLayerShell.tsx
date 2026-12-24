@@ -44,6 +44,17 @@ interface LayerArea extends LayerInsets {
 
 const NO_AREA: LayerArea = { left: 0, right: 0, available: 0 };
 
+function relayoutWebviews() {
+	browserRuntimeRegistry.relayout();
+	messagesWebviews.relayout();
+}
+
+/** The card's gap to the sidebar, the top and bottom, and the chat pane (px; `inset-y-2 left-2`). */
+const CARD_INSET = 8;
+
+// Mail's columns at their default widths, with room left for the reader.
+const PAGE_MIN_WIDTH: Partial<Record<LayerPage, number>> = { mail: 800 };
+
 function isEditable(target: EventTarget): boolean {
 	return (
 		target instanceof HTMLElement &&
@@ -120,28 +131,20 @@ export function PageLayerShell({
 		return () => observer.disconnect();
 	}, [isOpen, anchor]);
 
-	// Browser panes are hoisted above the pane tree, so they leave the
-	// layer's area uncovered; the rest of the workspace shows beside it.
-	// The registry reads the layer's rect on each layout; the observers and
-	// the re-run on a move (sidebar resize or collapse, full page) relayout.
+	// Webviews are hoisted out of the pane tree and laid over placeholders,
+	// whose observers miss moves: relayout when the card moves or resizes.
+	// The card and backdrop paint over the workspace's webviews (app DOM over
+	// a z-index auto webview), so those need no cut-out and show dimmed.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-runs when the layer moves, which its observer cannot see
 	useLayoutEffect(() => {
 		const layer = layerRef.current;
 		const container = containerRef.current;
 		if (!isOpen || !layer || !container) return;
-		browserRuntimeRegistry.setOccluder(layer);
-		messagesWebviews.relayout();
-		const relayout = () => {
-			browserRuntimeRegistry.relayout();
-			messagesWebviews.relayout();
-		};
-		const observer = new ResizeObserver(relayout);
+		relayoutWebviews();
+		const observer = new ResizeObserver(relayoutWebviews);
 		observer.observe(layer);
 		observer.observe(container);
-		return () => {
-			observer.disconnect();
-			browserRuntimeRegistry.setOccluder(null);
-		};
+		return () => observer.disconnect();
 	}, [isOpen, area.left, isFullPage]);
 
 	// Keys go to the layer, not to a terminal left focused under it.
@@ -184,7 +187,12 @@ export function PageLayerShell({
 	// Full page, or with no center area to follow, the layer fills the
 	// content card, chat pane included.
 	const fillsCard = isFullPage || !anchor;
-	const width = layerWidth(savedWidth, area.available);
+	const width = layerWidth(
+		savedWidth,
+		// The card keeps a gap on each side.
+		area.available - 2 * CARD_INSET,
+		page ? PAGE_MIN_WIDTH[page] : undefined,
+	);
 
 	return (
 		<div ref={containerRef} className="relative flex min-h-0 min-w-0 flex-1">
@@ -204,10 +212,31 @@ export function PageLayerShell({
 				)}
 			</PageLayerAnchorContext.Provider>
 			{page !== null && (
+				// The covered area: the workspace up to the chat pane, or the whole
+				// card in full page. Pages' webviews raise above it.
 				<div
-					className={cn("absolute inset-y-0 z-20 flex", fillsCard && "right-0")}
-					style={{ left: fillsCard ? 0 : area.left }}
+					data-browser-layer="raised"
+					className="absolute inset-y-0 z-20"
+					style={{
+						left: fillsCard ? 0 : area.left,
+						right: fillsCard ? 0 : area.right,
+					}}
+					// The card's slide moves a page's webview placeholder without
+					// resizing it.
+					onAnimationEnd={relayoutWebviews}
 				>
+					{!fillsCard && (
+						// Dims the workspace on every side of the card. App DOM paints
+						// over hoisted webviews, so browser panes are dimmed too.
+						<button
+							type="button"
+							tabIndex={-1}
+							aria-label={t({ message: "Close" })}
+							data-page-layer-backdrop=""
+							className="absolute inset-0 cursor-default bg-black/25 animate-in fade-in-0 duration-150 motion-reduce:animate-none dark:bg-black/45"
+							onClick={closeLayer}
+						/>
+					)}
 					<ResizablePanel
 						disabled={fillsCard}
 						commitOnRelease
@@ -219,7 +248,12 @@ export function PageLayerShell({
 						handleSide="right"
 						// The card is drawn by the section, so the whole resize
 						// handle, half of it past the edge, stays grabbable.
-						className="overflow-visible border-r-0"
+						className={cn(
+							"overflow-visible border-r-0",
+							fillsCard
+								? "absolute inset-0"
+								: "absolute inset-y-2 left-2 h-auto animate-in fade-in-0 slide-in-from-left-4 duration-150 ease-out motion-reduce:animate-none",
+						)}
 					>
 						<section
 							ref={layerRef}
@@ -229,8 +263,7 @@ export function PageLayerShell({
 							onKeyDown={onKeyDown}
 							className={cn(
 								"flex h-full min-w-0 flex-col overflow-hidden bg-background outline-none",
-								anchor && "rounded-[10px] border",
-								!fillsCard && "shadow-lg",
+								!fillsCard && "rounded-xl border border-border shadow-2xl",
 							)}
 						>
 							<header className="flex h-9 shrink-0 items-center gap-2 border-b border-border pr-1.5 pl-3">

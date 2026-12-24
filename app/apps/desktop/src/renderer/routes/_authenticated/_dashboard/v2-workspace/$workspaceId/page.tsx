@@ -721,8 +721,8 @@ function V2WorkspaceContent() {
 							data-workspace-id={workspaceId}
 							data-pane-area="center"
 							ref={setPageLayerAnchor}
-							// Under a layer the strip beside it shows the workspace
-							// live but takes no input (phase 22).
+							// Under a layer the workspace takes no input; the strip a
+							// narrowed layer leaves is dimmed (phase 22).
 							inert={isCoveredByLayer}
 						>
 							<RoundedClip

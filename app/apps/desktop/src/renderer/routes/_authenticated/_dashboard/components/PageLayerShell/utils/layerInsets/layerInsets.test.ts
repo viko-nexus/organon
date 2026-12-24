@@ -15,9 +15,14 @@ describe("layerInsets", () => {
 		});
 	});
 
-	it("starts after the chat pane on the left", () => {
+	it("starts at the sidebar's edge, over any panel left of the center area", () => {
+		// A plain-folder workspace with its Files panel at 200..600.
+		expect(layerInsets(box(200, 1000), box(600, 500))).toEqual({
+			left: 0,
+			right: 100,
+		});
 		expect(layerInsets(box(200, 1000), box(600, 600))).toEqual({
-			left: 400,
+			left: 0,
 			right: 0,
 		});
 	});
