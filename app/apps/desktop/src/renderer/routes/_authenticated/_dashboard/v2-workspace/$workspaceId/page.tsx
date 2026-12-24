@@ -106,6 +106,7 @@ import type {
 	PaneViewerData,
 	SubagentPaneData,
 } from "./types";
+import { closeTargetArea } from "./utils/closeTargetArea";
 import { isWorktreeMissing } from "./utils/isWorktreeMissing";
 import { mainAreaHoldsWindowChrome } from "./utils/mainAreaHoldsWindowChrome";
 import {
@@ -529,20 +530,27 @@ function V2WorkspaceContent() {
 	const [focusedArea, setFocusedArea] = useState<PaneArea>("center");
 	const isRightAreaFocused =
 		isRightPaneAreaEnabled && sidebarOpen && focusedArea === "right";
-	const getCloseTarget = useCallback(
-		() =>
-			isRightPaneAreaEnabled && sidebarOpen && activeAreaRef.current === "right"
-				? { store: rightStore, onBeforeCloseTab: onBeforeCloseRightTab }
-				: { store, onBeforeCloseTab },
-		[
-			isRightPaneAreaEnabled,
-			sidebarOpen,
-			rightStore,
-			onBeforeCloseRightTab,
-			store,
-			onBeforeCloseTab,
-		],
-	);
+	const getCloseTarget = useCallback(() => {
+		const area = closeTargetArea({
+			coveredByLayer: isCoveredByLayer,
+			sideEdge,
+			rightOpen: isRightPaneAreaEnabled && sidebarOpen,
+			activeArea: activeAreaRef.current,
+		});
+		if (area === null) return null;
+		return area === "right"
+			? { store: rightStore, onBeforeCloseTab: onBeforeCloseRightTab }
+			: { store, onBeforeCloseTab };
+	}, [
+		isCoveredByLayer,
+		sideEdge,
+		isRightPaneAreaEnabled,
+		sidebarOpen,
+		rightStore,
+		onBeforeCloseRightTab,
+		store,
+		onBeforeCloseTab,
+	]);
 	const centerContextMenuActions = usePaneAreaMoveActions({
 		defaults: defaultContextMenuActions,
 		enabled: isRightPaneAreaEnabled,
@@ -564,6 +572,11 @@ function V2WorkspaceContent() {
 		paneRegistry,
 		launcher,
 		getCloseTarget,
+		chatPaneVisible:
+			isCoveredByLayer &&
+			sideEdge === "right" &&
+			isRightPaneAreaEnabled &&
+			sidebarOpen,
 	});
 	useWorkspaceOpenInHotkey(workspaceId);
 	useRightSidebarHotkeys({

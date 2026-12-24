@@ -7,8 +7,8 @@ import {
 	type WorkspaceProps,
 	type WorkspaceStore,
 } from "@organon/panes";
-import { useCallback, useMemo, useRef } from "react";
-import { useHotkey } from "renderer/hotkeys";
+import { useCallback, useContext, useMemo, useRef } from "react";
+import { HotkeysSuspendedContext, useHotkey } from "renderer/hotkeys";
 import type { V2TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import type { StoreApi } from "zustand";
 import {
@@ -37,6 +37,7 @@ export function useWorkspaceHotkeys({
 	paneRegistry,
 	launcher,
 	getCloseTarget,
+	chatPaneVisible,
 }: {
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
 	viewer: PaneTarget;
@@ -46,11 +47,17 @@ export function useWorkspaceHotkeys({
 	openChangesPane: () => void;
 	paneRegistry: PaneRegistry<PaneViewerData>;
 	launcher: TerminalLauncher;
+	/** Null under a page layer unless the visible chat pane is focused. */
 	getCloseTarget: () => {
 		store: StoreApi<WorkspaceStore<PaneViewerData>>;
 		onBeforeCloseTab?: WorkspaceProps<PaneViewerData>["onBeforeCloseTab"];
-	};
+	} | null;
+	/** A page layer covers the workspace but leaves the chat pane visible. */
+	chatPaneVisible: boolean;
 }) {
+	const suspended = useContext(HotkeysSuspendedContext);
+	// Close and new-tab keys stay on for the chat pane a layer leaves visible.
+	const chatPaneKeys = { enabledWhileSuspended: chatPaneVisible };
 	const defaultBrowserUrl = useDefaultBrowserUrl();
 	const visiblePresets = useMemo(
 		() => matchedPresets.filter((preset) => preset.pinnedToBar !== false),
@@ -60,7 +67,8 @@ export function useWorkspaceHotkeys({
 	// --- Tab creation ---
 
 	const replaceFocusedNewTab = (kind: RightPaneKind): boolean => {
-		const target = getCloseTarget().store;
+		const target = getCloseTarget()?.store;
+		if (!target) return false;
 		const active = target.getState().getActivePane();
 		if (active?.pane.kind !== NEW_TAB_PANE_KIND) return false;
 		replaceNewTabPane(
@@ -74,10 +82,16 @@ export function useWorkspaceHotkeys({
 		return true;
 	};
 
-	useHotkey("NEW_GROUP", async () => {
-		if (replaceFocusedNewTab("terminal")) return;
-		await addTerminalTab();
-	});
+	useHotkey(
+		"NEW_GROUP",
+		async () => {
+			if (replaceFocusedNewTab("terminal")) return;
+			// A new terminal would open in the covered center.
+			if (suspended) return;
+			await addTerminalTab();
+		},
+		chatPaneKeys,
+	);
 
 	useHotkey("NEW_BROWSER", () => {
 		if (replaceFocusedNewTab("browser")) return;
@@ -102,42 +116,52 @@ export function useWorkspaceHotkeys({
 	// --- Tab management ---
 
 	const isClosingPaneRef = useRef(false);
-	useHotkey("CLOSE_PANE", async () => {
-		if (isClosingPaneRef.current) return;
-		isClosingPaneRef.current = true;
-		try {
-			const state = getCloseTarget().store.getState();
-			const active = state.getActivePane();
-			if (!active) return;
-			const definition = paneRegistry[active.pane.kind];
-			if (definition?.onBeforeClose) {
-				const allowed = await definition.onBeforeClose(active.pane);
-				if (!allowed) return;
+	useHotkey(
+		"CLOSE_PANE",
+		async () => {
+			const target = getCloseTarget();
+			if (!target || isClosingPaneRef.current) return;
+			isClosingPaneRef.current = true;
+			try {
+				const state = target.store.getState();
+				const active = state.getActivePane();
+				if (!active) return;
+				const definition = paneRegistry[active.pane.kind];
+				if (definition?.onBeforeClose) {
+					const allowed = await definition.onBeforeClose(active.pane);
+					if (!allowed) return;
+				}
+				state.closePane({ tabId: active.tabId, paneId: active.pane.id });
+			} finally {
+				isClosingPaneRef.current = false;
 			}
-			state.closePane({ tabId: active.tabId, paneId: active.pane.id });
-		} finally {
-			isClosingPaneRef.current = false;
-		}
-	});
+		},
+		chatPaneKeys,
+	);
 
 	const isClosingTabRef = useRef(false);
-	useHotkey("CLOSE_TAB", async () => {
-		if (isClosingTabRef.current) return;
-		isClosingTabRef.current = true;
-		try {
-			const { store: targetStore, onBeforeCloseTab } = getCloseTarget();
-			const state = targetStore.getState();
-			const tab = state.getActiveTab();
-			if (!tab) return;
-			if (onBeforeCloseTab) {
-				const allowed = await onBeforeCloseTab(tab);
-				if (!allowed) return;
+	useHotkey(
+		"CLOSE_TAB",
+		async () => {
+			const target = getCloseTarget();
+			if (!target || isClosingTabRef.current) return;
+			isClosingTabRef.current = true;
+			try {
+				const { store: targetStore, onBeforeCloseTab } = target;
+				const state = targetStore.getState();
+				const tab = state.getActiveTab();
+				if (!tab) return;
+				if (onBeforeCloseTab) {
+					const allowed = await onBeforeCloseTab(tab);
+					if (!allowed) return;
+				}
+				state.removeTab(tab.id);
+			} finally {
+				isClosingTabRef.current = false;
 			}
-			state.removeTab(tab.id);
-		} finally {
-			isClosingTabRef.current = false;
-		}
-	});
+		},
+		chatPaneKeys,
+	);
 
 	useHotkey("PREV_TAB", () => cycleActiveTab(store, -1));
 	useHotkey("NEXT_TAB", () => cycleActiveTab(store, 1));
