@@ -28,7 +28,11 @@ export function useFinalizeProjectSetup(options?: {
 	placeInSelectedFolder?: boolean;
 }) {
 	const { ensureProjectInSidebar } = useDashboardSidebarState();
-	const { assignments, assignProject } = useProjectFolders();
+	const {
+		isLoaded: assignmentsLoaded,
+		assignments,
+		assignProject,
+	} = useProjectFolders();
 	const queryClient = useQueryClient();
 	const placeInSelectedFolder = options?.placeInSelectedFolder ?? false;
 
@@ -41,6 +45,7 @@ export function useFinalizeProjectSetup(options?: {
 					repoPath: result.repoPath,
 					created: result.created,
 					assignedFolderKey: assignments[result.projectId],
+					assignmentsLoaded,
 				});
 				if (folderKey) assignProject(result.projectId, folderKey);
 			}
@@ -51,6 +56,7 @@ export function useFinalizeProjectSetup(options?: {
 		[
 			ensureProjectInSidebar,
 			assignments,
+			assignmentsLoaded,
 			assignProject,
 			placeInSelectedFolder,
 			queryClient,

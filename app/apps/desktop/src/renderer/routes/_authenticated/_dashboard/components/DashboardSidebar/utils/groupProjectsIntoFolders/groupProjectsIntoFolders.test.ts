@@ -384,6 +384,7 @@ describe("where a project added again goes", () => {
 			repoPath,
 			created: false,
 			assignedFolderKey: undefined,
+			assignmentsLoaded: true,
 		});
 		expect(key).toBe(TOP_LEVEL_FOLDER_KEY);
 		const { ungrouped, folders } = groupProjectsIntoFolders(
@@ -406,6 +407,7 @@ describe("where a project added again goes", () => {
 				repoPath,
 				created: false,
 				assignedFolderKey: undefined,
+				assignmentsLoaded: true,
 			}),
 		).toBe("/Users/me/Projects/viko-nexus");
 	});
@@ -421,9 +423,23 @@ describe("where a project added again goes", () => {
 					repoPath,
 					created: false,
 					assignedFolderKey,
+					assignmentsLoaded: true,
 				}),
 			).toBeNull();
 		}
+	});
+
+	test("before the stored moves load, a project that came back stays put and a new one is placed", () => {
+		const input = {
+			selectedFolderKey: null,
+			repoPath,
+			assignedFolderKey: undefined,
+			assignmentsLoaded: false,
+		};
+		expect(addedProjectFolderKey({ ...input, created: false })).toBeNull();
+		expect(addedProjectFolderKey({ ...input, created: true })).toBe(
+			TOP_LEVEL_FOLDER_KEY,
+		);
 	});
 
 	test("a new project is placed whatever was stored", () => {
@@ -433,6 +449,7 @@ describe("where a project added again goes", () => {
 				repoPath,
 				created: true,
 				assignedFolderKey: undefined,
+				assignmentsLoaded: true,
 			}),
 		).toBe(TOP_LEVEL_FOLDER_KEY);
 	});

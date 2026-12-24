@@ -239,8 +239,14 @@ export function addedProjectFolderKey(input: {
 	created?: boolean;
 	/** The project's stored move, if any. */
 	assignedFolderKey: string | undefined;
+	/** False while the stored moves have not loaded yet. */
+	assignmentsLoaded: boolean;
 }): string | null {
-	if (input.created === false && input.assignedFolderKey !== undefined)
+	// A move made by hand is never undone; unknown moves count as made.
+	if (
+		input.created === false &&
+		(!input.assignmentsLoaded || input.assignedFolderKey !== undefined)
+	)
 		return null;
 	return newProjectFolderKey(input.selectedFolderKey, input.repoPath);
 }
