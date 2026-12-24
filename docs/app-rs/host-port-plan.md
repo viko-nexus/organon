@@ -3818,7 +3818,33 @@ The desktop always sets `ORGANON_AUTH_CONFIG_PATH`, but its host-service entry m
 `host.info`, `host.apiToken` and the owner check of `system.update` are answered here too; a token
 file the original would move aside is still its to answer.
 
-Dev-app E2E: open.
+Dev-app E2E (2026-12-25, independent tester, a dev app on its own ports and throwaway home, fake
+`claude`, `codex` and `security` first on the login `PATH`, the owner's layout: agent position
+Right, a plain-folder workspace with Files open and a git workspace). No real agent turn and no
+quota spent; the owner's `~/.organon`, auth file and Keychain untouched.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | `/next/stats` after two minutes of use: rustCalls 626, originalCalls 3, probeCalls 2 (fallback 0.5%) | pass |
+| 2 | `sessions.installedAgents` answered by Rust, the same as Node | pass |
+| 3 | `host.info` in Rust, as a batch call and as the tray's plain GET | pass |
+| 4 | `system.updateStatus` in Rust: idle, not updatable | pass |
+| 5 | `git.getStatus` on the plain folder: Node's PRECONDITION_FAILED, no toast; the git workspace's Changes unchanged | pass |
+| 6 | `listMcpServers` the same with the flag on and off | pass |
+| 7 | `promptSuggestions.next` reaches Rust (a preset with no binary answers `{suggestion:null}`) | pass, without a real turn |
+| 8 | `organon auth whoami` in a dev-app terminal: `host.apiToken` in Rust | pass |
+| 9 | re-login without a restart | not run: a dev app signs in locally only at start, and sign-out stops the hosts |
+| 10 | `next-terminals-off`: the same calls go to Node with the same answers; back in Rust once removed | pass |
+
+Calls still on Node in that run, outside 6-5: `workspaceCreation.searchBranches`,
+`workspaceCreation.searchPullRequests` and, at boot, `settings.agentConfigs.list` (planned as
+6-5h). Evidence: `~/.organon/e2e-ui-followup-evidence/host-rest-6-5f-2026-12-25/` (local).
+
+Installed 2026-12-25 03:00 as install-512 (main
+[`c58cc1d868`](https://github.com/viko-nexus/organon/commit/c58cc1d8680d12f3bbc8993dcad1ea5e2ccd269e)):
+signature, bundle hashes, local API, chat read and profile migration pass, and host-service runs
+with `ORGANON_NEXT_HOST_REST=1`. Shortly after the restart the installed front door showed
+rustCalls 123, originalCalls 1 (`sessions.closedMidTurn`), probeCalls 2.
 
 ### 6-3e-c results
 
