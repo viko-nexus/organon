@@ -1,5 +1,9 @@
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
 import {
+	RAISED_LAYER_SELECTOR,
+	RAISED_WEBVIEW_Z,
+} from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/constants";
+import {
 	clippingAncestorRects,
 	visibleClipPath,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/utils/visibleClipPath";
@@ -281,6 +285,11 @@ export class MessagesWebviews {
 		style.width = `${rect.width}px`;
 		style.height = `${rect.height}px`;
 		style.clipPath = visibleClipPath(rect, clippingAncestorRects(placeholder));
+		// In the page layer, the page must sit above the layer's background.
+		style.zIndex =
+			placeholder.closest(RAISED_LAYER_SELECTOR) !== null
+				? RAISED_WEBVIEW_Z
+				: "";
 		const hidden =
 			this.covered.has(key) ||
 			getComputedStyle(placeholder).visibility === "hidden";

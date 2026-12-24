@@ -9,15 +9,13 @@ import {
 	INCOGNITO_BROWSER_PARTITION,
 } from "shared/constants";
 import type { BrowserLoadError } from "shared/tabs-types";
+import { RAISED_LAYER_SELECTOR, RAISED_WEBVIEW_Z } from "./constants";
 import { sanitizeUrl } from "./sanitizeUrl";
 import { selectWebviewsToUnload } from "./utils/selectWebviewsToUnload";
 import {
 	clippingAncestorRects,
 	visibleClipPath,
 } from "./utils/visibleClipPath";
-
-/** Matches a panel drawn over the page; its browsers sit above it, below dialogs. */
-const RAISED_LAYER_SELECTOR = "[data-browser-layer=raised]";
 
 // A pane under an inert subtree (a workspace covered by the page layer)
 // takes no input: its hoisted webview sits outside that subtree.
@@ -27,7 +25,6 @@ function isInert(entry: { placeholder: Element | null }): boolean {
 		entry.placeholder.closest("[inert]") !== null
 	);
 }
-const RAISED_WEBVIEW_Z = "31";
 const RAISED_OVERLAY_Z = "32";
 
 export interface BrowserRuntimeState {

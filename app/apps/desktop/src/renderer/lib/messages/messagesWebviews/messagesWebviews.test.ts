@@ -168,6 +168,26 @@ describe("MessagesWebviews", () => {
 		expect(webview.style.visibility).toBe("hidden");
 	});
 
+	test("paints the page above the page layer it opens in", async () => {
+		const { registry } = makeRegistry();
+		await registry.load(
+			"telegram-1",
+			"persist:messages-telegram-1",
+			"https://web.telegram.org/",
+		);
+		// The page layer is drawn over the workspace (phase 22): a page
+		// shown in it must sit above the layer, not under its background.
+		const layer = document.createElement("div");
+		layer.setAttribute("data-browser-layer", "raised");
+		const inLayer = layer.appendChild(document.createElement("div"));
+		const inPage = document.createElement("div");
+		document.body.append(layer, inPage);
+		registry.attach("telegram-1", inLayer);
+		expect(webviewOf().style.zIndex).toBe("31");
+		registry.attach("telegram-1", inPage);
+		expect(webviewOf().style.zIndex).toBe("");
+	});
+
 	test("removes the page when the service sleeps", async () => {
 		const { registry, handlers } = makeRegistry();
 		await registry.load(
