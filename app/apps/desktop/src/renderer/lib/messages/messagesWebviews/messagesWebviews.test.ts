@@ -168,6 +168,68 @@ describe("MessagesWebviews", () => {
 		expect(webview.style.visibility).toBe("hidden");
 	});
 
+	test("paints the page above the page layer it opens in", async () => {
+		const { registry } = makeRegistry();
+		await registry.load(
+			"telegram-1",
+			"persist:messages-telegram-1",
+			"https://web.telegram.org/",
+		);
+		// The page layer is drawn over the workspace (phase 22): a page
+		// shown in it must sit above the layer, not under its background.
+		const layer = document.createElement("div");
+		layer.setAttribute("data-browser-layer", "raised");
+		const inLayer = layer.appendChild(document.createElement("div"));
+		const inPage = document.createElement("div");
+		document.body.append(layer, inPage);
+		registry.attach("telegram-1", inLayer);
+		expect(webviewOf().style.zIndex).toBe("31");
+		registry.attach("telegram-1", inPage);
+		expect(webviewOf().style.zIndex).toBe("");
+	});
+
+	test("leaves the page layer's resize handle uncovered", async () => {
+		const { registry } = makeRegistry();
+		await registry.load(
+			"telegram-1",
+			"persist:messages-telegram-1",
+			"https://web.telegram.org/",
+		);
+		const box =
+			(left: number, width: number, top = 0, height = 900) =>
+			() =>
+				({
+					left,
+					top,
+					width,
+					height,
+					right: left + width,
+					bottom: top + height,
+				}) as DOMRect;
+		// The layer: wrapper > panel > [page, handle], as PageLayerShell draws it.
+		const layer = document.createElement("div");
+		layer.setAttribute("data-browser-layer", "raised");
+		const panel = layer.appendChild(document.createElement("div"));
+		const page = panel.appendChild(document.createElement("section"));
+		const handle = panel.appendChild(document.createElement("div"));
+		handle.setAttribute("role", "separator");
+		handle.getBoundingClientRect = box(988, 20);
+		// A separator inside the page is not the layer's handle.
+		const pageSeparator = page.appendChild(document.createElement("div"));
+		pageSeparator.setAttribute("role", "separator");
+		pageSeparator.getBoundingClientRect = box(400, 4);
+		const placeholder = page.appendChild(document.createElement("div"));
+		placeholder.getBoundingClientRect = box(300, 700, 90, 810);
+		// The test DOM reads every ancestor as clipping: make them the window.
+		for (const element of [layer, panel, page]) {
+			element.getBoundingClientRect = box(0, 1470, 0, 922);
+		}
+		document.body.append(layer);
+		registry.attach("telegram-1", placeholder);
+		expect(webviewOf().style.clipPath).toBe("inset(0px 12px 0px 0px)");
+		layer.remove();
+	});
+
 	test("removes the page when the service sleeps", async () => {
 		const { registry, handlers } = makeRegistry();
 		await registry.load(

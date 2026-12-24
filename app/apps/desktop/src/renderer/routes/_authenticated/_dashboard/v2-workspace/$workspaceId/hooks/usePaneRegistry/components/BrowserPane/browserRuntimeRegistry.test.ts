@@ -331,6 +331,25 @@ describe("browserRuntimeRegistry overlay layer", () => {
 		}
 	});
 
+	test("a panel raised under a covered workspace stays under the layer", () => {
+		const covered = document.createElement("div");
+		covered.setAttribute("inert", "");
+		const panel = covered.appendChild(document.createElement("div"));
+		panel.setAttribute("data-browser-layer", "raised");
+		const placeholder = panel.appendChild(document.createElement("div"));
+		document.body.appendChild(covered);
+		try {
+			const entry = { ...makeEntry(), placeholder };
+			registryInternals.updateLayout(entry as never);
+			expect(entry.webview.style.zIndex).toBe("");
+			covered.removeAttribute("inert");
+			registryInternals.updateLayout(entry as never);
+			expect(entry.webview.style.zIndex).toBe("31");
+		} finally {
+			covered.remove();
+		}
+	});
+
 	test("a browser shown again after an agent parked it takes clicks", () => {
 		const paneId = "reshown-pane";
 		const placeholder = document.createElement("div");
@@ -403,12 +422,14 @@ describe("browserRuntimeRegistry overlay layer", () => {
 		try {
 			browserRuntimeRegistry.relayout();
 			expect(entry.webview.style.pointerEvents).toBe("none");
+			expect((entry.webview as { inert?: boolean }).inert).toBe(true);
 			pointerPassthrough.set("inert-gesture", true);
 			pointerPassthrough.set("inert-gesture", false);
 			expect(entry.webview.style.pointerEvents).toBe("none");
 			covered.removeAttribute("inert");
 			browserRuntimeRegistry.relayout();
 			expect(entry.webview.style.pointerEvents).toBe("auto");
+			expect((entry.webview as { inert?: boolean }).inert).toBe(false);
 		} finally {
 			pointerPassthrough.set("inert-gesture", false);
 			if (ownToggleAttribute) {

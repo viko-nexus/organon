@@ -9,15 +9,13 @@ import {
 	INCOGNITO_BROWSER_PARTITION,
 } from "shared/constants";
 import type { BrowserLoadError } from "shared/tabs-types";
+import { RAISED_LAYER_SELECTOR, RAISED_WEBVIEW_Z } from "./constants";
 import { sanitizeUrl } from "./sanitizeUrl";
 import { selectWebviewsToUnload } from "./utils/selectWebviewsToUnload";
 import {
 	clippingAncestorRects,
 	visibleClipPath,
 } from "./utils/visibleClipPath";
-
-/** Matches a panel drawn over the page; its browsers sit above it, below dialogs. */
-const RAISED_LAYER_SELECTOR = "[data-browser-layer=raised]";
 
 // A pane under an inert subtree (a workspace covered by the page layer)
 // takes no input: its hoisted webview sits outside that subtree.
@@ -27,7 +25,6 @@ function isInert(entry: { placeholder: Element | null }): boolean {
 		entry.placeholder.closest("[inert]") !== null
 	);
 }
-const RAISED_WEBVIEW_Z = "31";
 const RAISED_OVERLAY_Z = "32";
 
 export interface BrowserRuntimeState {
@@ -275,6 +272,8 @@ export class BrowserRuntimeRegistryImpl {
 		entry.webview.style.opacity = "";
 		entry.webview.style.pointerEvents =
 			pointerPassthrough.active || isInert(entry) ? "none" : "auto";
+		// Nor focus: Tab would reach the page under the layer.
+		entry.webview.inert = isInert(entry);
 		entry.overlay.style.visibility = "visible";
 	}
 
@@ -307,9 +306,11 @@ export class BrowserRuntimeRegistryImpl {
 		const webviewClipPath = entry.zoom
 			? visibleClipPath(rect, clips, occluders, entry.zoom)
 			: clipPath;
+		// A panel raised under a covered (inert) workspace stays under the layer.
 		const raised =
 			entry.placeholder instanceof Element &&
-			entry.placeholder.closest(RAISED_LAYER_SELECTOR) !== null;
+			entry.placeholder.closest(RAISED_LAYER_SELECTOR) !== null &&
+			!isInert(entry);
 		entry.webview.style.zIndex = raised ? RAISED_WEBVIEW_Z : "";
 		entry.overlay.style.zIndex = raised ? RAISED_OVERLAY_Z : "1";
 		for (const style of [entry.webview.style, entry.overlay.style]) {

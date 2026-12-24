@@ -2,9 +2,9 @@ import { describe, expect, it } from "bun:test";
 import { LAYER_MIN_WIDTH, layerWidth } from "./layerWidth";
 
 describe("layerWidth", () => {
-	it("defaults to 60% of the space", () => {
+	it("defaults to all of the space, up to the chat pane", () => {
 		expect(layerWidth(undefined, 1000)).toEqual({
-			width: 600,
+			width: 1000,
 			min: LAYER_MIN_WIDTH,
 			max: 1000,
 		});
@@ -14,6 +14,15 @@ describe("layerWidth", () => {
 		expect(layerWidth(700, 1000).width).toBe(700);
 		expect(layerWidth(1400, 1000).width).toBe(1000);
 		expect(layerWidth(100, 1000).width).toBe(LAYER_MIN_WIDTH);
+	});
+
+	it("takes a page's own minimum", () => {
+		expect(layerWidth(500, 1000, 800)).toEqual({
+			width: 800,
+			min: 800,
+			max: 1000,
+		});
+		expect(layerWidth(500, 700, 800).width).toBe(700);
 	});
 
 	it("fills a space narrower than the minimum", () => {
