@@ -65,12 +65,12 @@ describe("createHostTransport", () => {
 		);
 		await transport.call({
 			routingKey: "rk",
-			procedure: "workspaces.aiRename",
-			input: { sessionId: "s1" },
+			procedure: "pullRequests.refreshByWorkspaces",
+			input: { workspaceIds: ["ws"] },
 			method: "POST",
 		});
 		expect(JSON.parse(String(requests[0]?.init?.body))).toEqual(
-			SuperJSON.serialize({ sessionId: "s1" }),
+			SuperJSON.serialize({ workspaceIds: ["ws"] }),
 		);
 		expect(new Headers(requests[0]?.init?.headers).get("authorization")).toBe(
 			"Bearer cached",

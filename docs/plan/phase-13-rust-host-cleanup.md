@@ -520,7 +520,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           and chat creation) now hold the lock too. Tests on scratch databases and local git
           remotes; not recorded against Node.
         - [x] 7-1: remove the tRPC procedures that have no caller (D-82 and a new decision).
-          2026-12-25 ([#516](https://github.com/viko-nexus/organon/pull/516), D-118): 30 removed;
+          2026-12-25 ([#516](https://github.com/viko-nexus/organon/pull/516), D-118): 40 removed, the
+          11 `pullRequests` ones of D-82 included;
           `notifications.show` (CLI) and `sessions.capabilities` (automations) kept, they have
           callers.
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which

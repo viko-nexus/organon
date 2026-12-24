@@ -1731,6 +1731,7 @@ API, never the workspace's host
 - The owner agreed on 2026-12-01 ("setuju"; for `searchRemoteBranches`, "oke").
 - Limit: callers were found by their `.query`/`.mutate` calls; a call built from a name held in
   a string would not show.
+- Amended by D-118 (2026-12-25): the 24 are removed from host-service now, not when it retires.
 
 ## D-83 · 2026-12-01 · New workspaces use the project folder, not a worktree
 
@@ -2296,8 +2297,8 @@ to [#344](https://github.com/viko-nexus/organon/pull/344).
 
 ## D-118 · 2026-12-25 · Procedures with no caller leave host-service
 
-Host-service drops 30 tRPC procedures that nothing calls, instead of keeping them until it
-retires (which D-82 said for the GitHub ones). Phase 13 step 7-1.
+Host-service drops 40 tRPC procedures that nothing calls, instead of keeping them until it
+retires (which D-82 said for the `pullRequests` and `github` ones). Phase 13 step 7-1.
 
 - **Removed:**
   - `agentJobs` (all 9: `context`, `exec`, `output`, `kill`, `readFile`, `writeFile`, `mkdir`,
@@ -2306,13 +2307,17 @@ retires (which D-82 said for the GitHub ones). Phase 13 step 7-1.
   - `workspaces.aiRename` and `workspaces.generateBranchName`, with the rename helpers only
     `aiRename` used;
   - the 13 unused `github` procedures that D-82 lists (`getWorkItem` stays);
+  - the 11 unused `pullRequests` procedures that D-82 lists (`getContent`, `getContentByRepo`,
+    `getDiff`, `getDiffByRepo`, `addComment`, `getThreads`, `mergePR`, `replyToThread`,
+    `setDraft`, `setState`, `setThreadResolution`), with the content, diff and after-write
+    helpers only they used;
   - `filesystem.copyPath`;
   - `git.getPullRequestThreads`, `git.replyToReviewThread` and `git.setReviewThreadResolution`.
-- **Already covered:** D-82 named the 13 `github` procedures as uncalled. The phase 13 plan and
-  [MAP.md](../../app-rs/MAP.md) also left `agentJobs`, `listSlashCommands`, `aiRename` and
-  `generateBranchName` unported "as D-82" after a search on 2026-12-18. The other four are new
-  here: `copyPath` and the three `git` review-thread procedures. The 11 `pullRequests`
-  procedures in D-82 were already gone.
+- **Already covered:** D-82 named the 11 `pullRequests` and 13 `github` procedures as uncalled.
+  The phase 13 plan and [MAP.md](../../app-rs/MAP.md) also left `agentJobs`,
+  `listSlashCommands`, `aiRename` and `generateBranchName` unported "as D-82" after a search on
+  2026-12-18. The other four are new here: `copyPath` and the three `git` review-thread
+  procedures.
 - **Kept**, because they have a caller:
   - `notifications.show`: the CLI's `organon notifications show`
     ([command.ts L40](https://github.com/viko-nexus/organon/blob/9744dfb3a9/app/packages/cli/src/commands/notifications/show/command.ts#L40));
@@ -2337,5 +2342,9 @@ retires (which D-82 said for the GitHub ones). Phase 13 step 7-1.
     functions with the same name (the shared `generateBranchName`, the workspace-fs `copyPath`
     that `external.copyPath` uses).
   - The workspace-fs client's `copyPath` is used only for its types in the desktop.
+  - The desktop's `setThreadResolution`, `replyToThread` and `getThreads` in the pull request
+    page are local mutation names; they go through its pull request client (main process or API),
+    not host-service
+    ([PullRequestCodeTab.tsx L316](https://github.com/viko-nexus/organon/blob/9744dfb3a9/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestCodeTab/PullRequestCodeTab.tsx#L316)).
 - **Limit:** a name sent from outside this repository, such as by a hand-written `curl`, would
   not show. The front door's `/next/stats` after install lists any path that still reaches Node.

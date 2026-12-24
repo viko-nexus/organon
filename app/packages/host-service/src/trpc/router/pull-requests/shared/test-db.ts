@@ -1,6 +1,5 @@
 import { Database } from "bun:sqlite";
 import { resolve } from "node:path";
-import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { HostDb } from "../../../../db";
@@ -87,19 +86,6 @@ export function seedDuplicateCasingRow(db: HostDb, repoPath = "/tmp/repo") {
 			workspaceRow("ws-dup", repoPath, "pr-42-dup", { lastActivityAt: 5 }),
 		)
 		.run();
-}
-
-export function readPullRequestRow(db: HostDb, id = "pr-42") {
-	return db
-		.select({
-			state: pullRequests.state,
-			isDraft: pullRequests.isDraft,
-			mergedAt: pullRequests.mergedAt,
-			projectId: pullRequests.projectId,
-		})
-		.from(pullRequests)
-		.where(eq(pullRequests.id, id))
-		.get();
 }
 
 function pullRequestRow(
