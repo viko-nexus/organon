@@ -23,6 +23,7 @@ pub(crate) mod git_status;
 pub(crate) mod git_write;
 mod github;
 mod github_repositories;
+mod host_info;
 mod input;
 mod installed_agents;
 mod issue_search;
@@ -64,7 +65,7 @@ pub(crate) use workspace_cleanup::reconcile::run as reconcile_archived_workspace
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::sync::{Arc, OnceLock, RwLock};
+use std::sync::{Arc, LazyLock, OnceLock, RwLock};
 
 use futures_util::future::BoxFuture;
 use serde_json::{Value, json};
@@ -128,9 +129,17 @@ pub struct Ctx {
     /// and `usage.history` and `usage.leaderboardPayload` (6-3d).
     pub next_usage: bool,
     /// `ORGANON_NEXT_HOST_REST=1`: this host answers the last calls that reached the original
-    /// (6-5): `git.getStatus`'s refusals and `listMcpServers` on a slow login shell (6-5b), and
-    /// `sessions.installedAgents` (6-5c).
+    /// (6-5): `git.getStatus`'s refusals and `listMcpServers` on a slow login shell (6-5b),
+    /// `sessions.installedAgents` (6-5c), and `host.info`, `host.apiToken`, `system.updateStatus`
+    /// and `system.update` (6-5d).
     pub next_host_rest: bool,
+    /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
+    pub(crate) api_url: Option<String>,
+    /// `AUTH_TOKEN`, the session token the JWT is minted from; `None` when a config file holds
+    /// it instead (`ORGANON_AUTH_CONFIG_PATH`), which only the original reads.
+    pub(crate) auth_token: Option<host_info::Secret>,
+    /// The JWT and organization caches, one per host run.
+    pub(crate) host_rest: Arc<host_info::State>,
     /// What the `usage` reads take from the environment.
     pub(crate) usage: usage::Env,
     /// The quota cache and the history reads in flight, one per host run.
@@ -143,6 +152,8 @@ pub struct Ctx {
 impl Ctx {
     pub fn from_env(get: impl Fn(&str) -> Option<String>) -> Self {
         const INSTALL_SOURCES: [&str; 4] = ["desktop", "cli", "dev", "unknown"];
+        // `uptime` counts from here, as `process.uptime()` counts from the process start.
+        LazyLock::force(&host_info::STARTED);
         let install_source = get("ORGANON_HOST_INSTALL_SOURCE")
             .filter(|v| INSTALL_SOURCES.contains(&v.as_str()))
             .unwrap_or_else(|| "unknown".into());
@@ -182,6 +193,11 @@ impl Ctx {
             next_file_events: get("ORGANON_NEXT_FILE_EVENTS").as_deref() == Some("1"),
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             next_host_rest: get("ORGANON_NEXT_HOST_REST").as_deref() == Some("1"),
+            api_url: get("ORGANON_API_URL").filter(|v| !v.is_empty()),
+            auth_token: get("AUTH_TOKEN")
+                .filter(|v| !v.is_empty() && get("ORGANON_AUTH_CONFIG_PATH").is_none())
+                .map(host_info::Secret),
+            host_rest: Arc::default(),
             usage: usage::Env::from_env(&get),
             usage_state: Arc::default(),
             test_git_isolated: cfg!(debug_assertions)
@@ -304,6 +320,8 @@ pub struct Caller {
     /// Runs this host's chats, for a `sessions.*` call.
     pub(crate) native: Option<std::sync::Arc<crate::native_chat::NativeChat>>,
     pub gone: Gone,
+    /// `x-organon-relayed` is set: the call came through the relay, not from this machine.
+    pub relayed: bool,
 }
 
 /// The request's `signal` in tRPC: done once the client has gone and the answer stream, which
@@ -387,6 +405,7 @@ pub fn is_mutation(path: &str) -> bool {
             path,
             "accountPools.set"
                 | "agents.run"
+                | "system.update"
                 | "pullRequests.refreshByWorkspaces"
                 | "terminal.createSession"
                 | "terminal.launchSession"
@@ -1276,6 +1295,27 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             run: |ctx, _, _| Box::pin(external_worktrees::detect(ctx)),
         }),
         // Queries: the original's five-second query limit.
+        // No limit of their own, as in the original.
+        "host.info" if ctx.next_host_rest => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(host_info::info(ctx, call)),
+        }),
+        "host.apiToken" if ctx.next_host_rest => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(host_info::api_token(ctx, call, caller)),
+        }),
+        "system.updateStatus" if ctx.next_host_rest => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(host_info::update_status(ctx)),
+        }),
+        "system.update" if ctx.next_host_rest => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(host_info::update(ctx, call, caller)),
+        }),
         "usage.logins" if ctx.next_usage => Some(Procedure {
             protected: true,
             timeout_ms: Some(5_000),
@@ -1547,14 +1587,6 @@ mod tests {
     }
 
     #[test]
-    fn the_host_rest_calls_stay_with_the_original_until_their_flag_is_on() {
-        let off = ctx(&[("HOME", "/h")]);
-        assert!(lookup("sessions.installedAgents", &off).is_none());
-        let on = ctx(&[("HOME", "/h"), ("ORGANON_NEXT_HOST_REST", "1")]);
-        assert!(lookup("sessions.installedAgents", &on).is_some_and(|p| p.protected));
-    }
-
-    #[test]
     fn database_procedures_need_the_database() {
         assert!(lookup("workspace.get", &ctx(&[])).is_none());
         assert!(lookup("workspace.get", &ctx(&[("HOST_DB_PATH", "/x")])).is_some());
@@ -1580,6 +1612,25 @@ mod tests {
         // Value printed by Node: createHmac("sha256", salt).update("ABC").digest("hex").slice(0, 32)
         assert_eq!(host_id_from_machine_id("ABC"), HOST_ID_OF_ABC);
         assert_eq!(ctx(&[("HOST_CLIENT_ID", " given ")]).host_id(), "given");
+    }
+
+    #[test]
+    fn the_host_rest_calls_stay_with_the_original_until_their_flag_is_on() {
+        const PATHS: [&str; 5] = [
+            "sessions.installedAgents",
+            "host.info",
+            "host.apiToken",
+            "system.updateStatus",
+            "system.update",
+        ];
+        let off = ctx(&[("HOME", "/h")]);
+        let on = ctx(&[("HOME", "/h"), ("ORGANON_NEXT_HOST_REST", "1")]);
+        for path in PATHS {
+            assert!(lookup(path, &off).is_none(), "{path}");
+            assert!(lookup(path, &on).is_some_and(|p| p.protected), "{path}");
+        }
+        assert!(is_mutation("system.update"));
+        assert!(!is_mutation("system.updateStatus"));
     }
 
     #[tokio::test]

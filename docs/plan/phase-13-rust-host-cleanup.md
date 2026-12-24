@@ -483,9 +483,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([installedChatAgents.ts L11-L35](https://github.com/viko-nexus/organon/blob/04f035c370/app/packages/host-service/src/chat-v3/installedChatAgents.ts#L11-L35)),
           2026-12-25 ([#508](https://github.com/viko-nexus/organon/pull/508)); recorded and replayed
           against Node on a scratch home, 1/1 on both hosts.
-        - [ ] 6-5d: `host.info`, `system.updateStatus` (a desktop-started host is never
+        - [x] 6-5d: `host.info`, `system.updateStatus` (a desktop-started host is never
           updatable), `system.update` refused, and `host.apiToken` in Rust. `host.info` reads the
-          organization from the desktop's own local API, as Node does.
+          organization from the desktop's own local API, as Node does. 2026-12-25
+          ([#510](https://github.com/viko-nexus/organon/pull/510)); recorded and replayed against
+          Node with a stand-in local API, 8/8 on both hosts, flag on and off; the tray's plain GET
+          of `host.info` is answered by Rust with the flag on.
         - [ ] 6-5e: `promptSuggestions.next` in Rust, on the memory review's one-shot runner; tests
           use a fake agent and spend no quota.
         - [ ] 6-5f: switch b to e on, dev-app E2E, build and install.
