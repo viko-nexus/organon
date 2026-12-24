@@ -14,7 +14,10 @@ import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
-import { usePageLayerAnchor } from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell/PageLayerAnchorContext";
+import {
+	usePageLayerAnchor,
+	usePageLayerCovered,
+} from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell/PageLayerAnchorContext";
 import { RightSidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/RightSidebarToggle";
 import { RoundedClip } from "renderer/routes/_authenticated/_dashboard/components/RoundedClip";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
@@ -203,6 +206,8 @@ function V2WorkspaceContent() {
 	const titleBarMainSlot = useTitleBarMainSlot();
 	const isOrganonShell = useOrganonShell();
 	const setPageLayerAnchor = usePageLayerAnchor();
+	// Under a layer the title bar shows nothing of this workspace (phase 22).
+	const isCoveredByLayer = usePageLayerCovered();
 	useBareContentCard();
 	const isWorkspaceSidebarCollapsed = useWorkspaceSidebarStore((s) =>
 		s.isCollapsed(),
@@ -665,7 +670,7 @@ function V2WorkspaceContent() {
 
 	return (
 		<FileDocumentStoreProvider stores={fileDocumentStores}>
-			<WorkspaceTitleLabel slot={titleBarMainSlot} />
+			<WorkspaceTitleLabel slot={isCoveredByLayer ? null : titleBarMainSlot} />
 			<WorkspaceAgentEffects store={store} rightStore={rightStore} />
 			<RightPaneLinkTargetProvider value={rightPaneLinkTarget}>
 				<WorkspaceGitStatusProvider
@@ -746,7 +751,7 @@ function V2WorkspaceContent() {
 										key={workspaceId}
 										{...titleBarTabBarProps(titleBarMainSlot, {
 											paneArea: "center",
-											inert: rightPaneMode === "expanded",
+											inert: rightPaneMode === "expanded" || isCoveredByLayer,
 										})}
 										appearance={isOrganonShell ? "cards" : "default"}
 										flush={isOrganonShell}

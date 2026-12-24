@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useContext, useRef } from "react";
 import { type Options, useHotkeys } from "react-hotkeys-hook";
 import { formatHotkeyDisplay } from "../../display";
 import type { HotkeyId } from "../../registry";
@@ -7,6 +7,7 @@ import { useEffectiveLayoutMap } from "../../stores/keyboardPreferencesStore";
 import type { HotkeyDisplay } from "../../types";
 import { bindingToDispatchChord } from "../../utils/binding";
 import { useBinding } from "../useBinding";
+import { HotkeysSuspendedContext } from "./HotkeysSuspendedContext";
 
 // react-hotkeys-hook doesn't check AltGraph or IME composition. Use its
 // `ignoreEventWhen` option (runs after match, before preventDefault) to
@@ -29,6 +30,7 @@ export function useHotkey(
 	const callbackRef = useRef(callback);
 	callbackRef.current = callback;
 	const callerIgnore = options?.ignoreEventWhen;
+	const suspended = useContext(HotkeysSuspendedContext);
 	useHotkeys(
 		chord ?? "",
 		(e, _h) => {
@@ -41,6 +43,7 @@ export function useHotkey(
 			enableOnFormTags: true,
 			enableOnContentEditable: true,
 			...options,
+			enabled: suspended ? false : (options?.enabled ?? true),
 			ignoreEventWhen: callerIgnore
 				? (e) => shouldIgnoreEvent(e) || callerIgnore(e)
 				: shouldIgnoreEvent,

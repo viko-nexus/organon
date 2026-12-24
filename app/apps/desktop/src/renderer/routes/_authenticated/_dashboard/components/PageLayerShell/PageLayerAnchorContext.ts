@@ -8,3 +8,8 @@ const noAnchor: SetAnchor = () => {};
 export const PageLayerAnchorContext = createContext<SetAnchor>(noAnchor);
 
 export const usePageLayerAnchor = () => useContext(PageLayerAnchorContext);
+
+/** True while a layer covers the workspace it wraps. */
+export const PageLayerCoveredContext = createContext(false);
+
+export const usePageLayerCovered = () => useContext(PageLayerCoveredContext);

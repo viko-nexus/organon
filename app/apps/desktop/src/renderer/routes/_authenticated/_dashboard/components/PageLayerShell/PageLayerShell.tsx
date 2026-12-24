@@ -10,6 +10,7 @@ import {
 	useState,
 } from "react";
 import { LuX } from "react-icons/lu";
+import { HotkeysSuspendedContext } from "renderer/hotkeys";
 import { messagesWebviews } from "renderer/lib/messages";
 import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import { Route as WorkspacePageRoute } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/page";
@@ -17,7 +18,10 @@ import { V2WorkspaceScope } from "renderer/routes/_authenticated/_dashboard/v2-w
 import type { LayerPage } from "renderer/stores/page-layer";
 import { ContentBoundary } from "../../../components/ContentBoundary";
 import { useClosePageLayer } from "./hooks/usePageLayerNavigation";
-import { PageLayerAnchorContext } from "./PageLayerAnchorContext";
+import {
+	PageLayerAnchorContext,
+	PageLayerCoveredContext,
+} from "./PageLayerAnchorContext";
 import { type LayerInsets, layerInsets } from "./utils/layerInsets";
 
 // The workspace route's own page, rendered here so it stays mounted while a
@@ -125,11 +129,15 @@ export function PageLayerShell({
 			<PageLayerAnchorContext.Provider value={setAnchor}>
 				{workspaceId !== null && (
 					<ContentBoundary>
-						<V2WorkspaceScope key={workspaceId} workspaceId={workspaceId}>
-							<Suspense fallback={null}>
-								<WorkspacePage />
-							</Suspense>
-						</V2WorkspaceScope>
+						<PageLayerCoveredContext.Provider value={isOpen}>
+							<HotkeysSuspendedContext.Provider value={isOpen}>
+								<V2WorkspaceScope key={workspaceId} workspaceId={workspaceId}>
+									<Suspense fallback={null}>
+										<WorkspacePage />
+									</Suspense>
+								</V2WorkspaceScope>
+							</HotkeysSuspendedContext.Provider>
+						</PageLayerCoveredContext.Provider>
 					</ContentBoundary>
 				)}
 			</PageLayerAnchorContext.Provider>
