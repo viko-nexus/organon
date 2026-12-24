@@ -72,7 +72,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | Wave | Route | State |
 |---|---|---|
 | 0 | every other HTTP route and WebSocket | proxied to the original |
-| 4 | `/events`, `/terminal/*`, `/fwd`, `/browser/*` | open |
+| 4 | `/events`, `/terminal/*`, `/browser/*` | open (`/fwd` removed on 2026-12-24, D-114) |
 | 20.2 | `/chat-v3/trpc` | Rust reads lists, session metadata, pages, outlines, and item bodies, and runs the chats of the agents named in `~/.organon/rust-chat-on`; Node serves the others |
 | 20.2 | `/chat-v3/sessions/:sessionId/stream` | Rust replays stored events for closed sessions; Node handles resets and continues the stream of its own chats; Rust streams the chats it runs |
 | 20.3+ | Other `/chat-v3/*` calls | answered by Rust for its own chats ([phase 20](../docs/plan/phase-20-rust-agent-runtime.md)), else proxied to the original |

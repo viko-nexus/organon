@@ -68,7 +68,7 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
    repositories and plain folders.
 2. **Wave 4: live parts**, the largest wave, split in three:
    - 4a: the event bus `/events`;
-   - 4b: terminals and the pty daemon, the `ports` subscription, `/fwd` and the browser bridge;
+   - 4b: terminals and the pty daemon, the `ports` subscription, `/fwd` (removed 2026-12-24, D-114) and the browser bridge;
    - with the pane bridge: `panes.newTab`, also for chats (moved here from phase 20, [D-108](../product/decisions.md#d-108--2026-12-17--panesnewtab-moves-to-rust-in-phase-13));
    - 4c: what waited for events: `git.getStatus`, `git.getDiffStatsByWorkspaces`, `tagFolders`
      writes, `workspace.update`, `panes`, `notifications`, `system.updateStatus`.
@@ -91,8 +91,12 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
    calls is to be checked), `/fwd`, `attachments.importFromCloud` and `searchRemoteBranches`
    (no local caller found; dropped once proven unused, [D-112](../product/decisions.md#d-112--2026-12-22--test-base-urls-for-the-usage-readers-and-the-last-cloud-leftovers-go)). Removed 2026-12-22 (D-112):
    `attachments.importFromCloud` with the CLI's unreachable cloud upload branch, and
-   `workspaceCreation.searchRemoteBranches` (no caller since [bffc6658e0](https://github.com/viko-nexus/organon/commit/bffc6658e0)). `/fwd` and `pageWatch`
-   remain, pending an owner decision.
+   `workspaceCreation.searchRemoteBranches` (no caller since [bffc6658e0](https://github.com/viko-nexus/organon/commit/bffc6658e0)). Removed 2026-12-24 by the
+   owner's decision ([D-114](../product/decisions.md#d-114--2026-12-24--remote-port-forward-and-pages-go-an-exited-agent-stays-ended)):
+   `/fwd` ([#476](https://github.com/viko-nexus/organon/pull/476)), `pageWatch`
+   ([#477](https://github.com/viko-nexus/organon/pull/477)) and the rest of Pages
+   (PAGES_PR). Step 5 is done. The same day an agent whose shell exits by itself is no
+   longer resumed ([#478](https://github.com/viko-nexus/organon/pull/478)).
 6. **Milestone B: a second trial.** Start after the Rust agent runtime no longer needs the
    TypeScript chat runtime ([what still needs it](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)). Three working days, with Milestone A's criteria:
    - no 5xx or panic;

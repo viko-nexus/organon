@@ -20,7 +20,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       (waves 3, 5 and 6 shipped: the PR runtime, terminals, panes, agent runs and resume,
       workspace create, restore and delete, the event bus, file watching and `usage` run in Rust,
       the last installed 2026-12-24 ([#474](https://github.com/viko-nexus/organon/pull/474)).
-      Left: the owner's decision on `/fwd` and `pageWatch`, and the drizzle folder move. Legacy
+      `/fwd`, page watchers and Pages were removed (D-114). Left: the drizzle folder move. Legacy
       Channels/Devs and Tasks were removed in [#250](https://github.com/viko-nexus/organon/pull/250)
       and [#251](https://github.com/viko-nexus/organon/pull/251). Milestone B and Node retirement
       follow phase 20).

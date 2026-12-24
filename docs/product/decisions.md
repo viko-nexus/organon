@@ -2237,3 +2237,22 @@ fake test fixtures (Stripe's documented example key, placeholder tokens) and Ver
 none of them credentials. No `.env`, key or certificate file was ever committed.
 
 Evidence: owner decision in chat on 2026-12-24.
+
+## D-114 · 2026-12-24 · Remote port forward and Pages go; an exited agent stays ended
+
+The owner decided three open points of phase 13:
+
+- `/fwd`, the remote port forward, is removed instead of ported to Rust
+  ([#476](https://github.com/viko-nexus/organon/pull/476)). It served cloud workspaces only, and
+  the CLI's `organon ports` listed only forwards reported to the cloud.
+- Page watchers (`pageWatch`) are removed ([#477](https://github.com/viko-nexus/organon/pull/477)),
+  and with them the rest of Pages (PAGES_PR): publishing, the viewer, comments, the CLI `pages`
+  commands and Organon's `artifact-guard` hook that sent agents to Pages. Every part called the
+  cloud `api.page.*`, which Organon does not run (hard rule 1); locally the list was always empty.
+  The cloud server packages (`packages/trpc`, `packages/db`) are left as they are.
+- Typing `exit` in an agent's shell ends the agent for good: a shell that exits by itself marks
+  the agent `detached`, not a resume candidate
+  ([#478](https://github.com/viko-nexus/organon/pull/478)). Resume after a crash, sleep, daemon
+  loss or an account switch is unchanged.
+
+Evidence: owner decision in chat on 2026-12-24.
