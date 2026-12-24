@@ -15,7 +15,7 @@ with grep, so the numbers are close, not exact:
 - 33 tRPC routers with about 140 queries, 200 mutations and 1 subscription
   ([router.ts](https://github.com/viko-nexus/organon/blob/95f4f3553acc79875b3b7a1105cab269cbe6bba3/app/packages/host-service/src/trpc/router/router.ts)).
   The largest are `usage` (7,027 lines), `workspace-creation` (6,868) and `git` (4,107).
-- WebSocket routes: `/events`, `/terminal/*`, `/chat-v3/*`, `/browser/*`, `/fwd`, and
+- WebSocket routes: `/events`, `/terminal/*`, `/chat-v3/*`, `/browser/*`, `/fwd` (removed 2026-12-24, D-114), and
   `/desktop/*`, which serves cloud sandboxes only
   ([app.ts L487-L492](https://github.com/viko-nexus/organon/blob/95f4f3553acc79875b3b7a1105cab269cbe6bba3/app/packages/host-service/src/app.ts#L487-L492)).
 - Runtime behind the routes: the git watcher, the PR runtime, the filesystem manager, a worker
