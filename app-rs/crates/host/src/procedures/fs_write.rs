@@ -5,8 +5,8 @@
 //! The answers are rebuilt here; every error goes to the original, so its messages (Node's
 //! errno text, `WorkspaceFsPathError`'s) reach the client. Each check the original makes before
 //! it changes anything is made here first, so a call handed back has changed nothing, or only
-//! what the original then does again the same way. `copyPath` stays with the original: no
-//! client calls it, and Node's `fs.cp` rules are its own.
+//! what the original then does again the same way. `copyPath` had no client and was removed
+//! from the original (D-118).
 
 use std::io::ErrorKind;
 use std::os::unix::fs::PermissionsExt;

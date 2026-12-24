@@ -8,7 +8,6 @@ import type { RustHostChats } from "./chat-v3/rustHostChats";
 import type { HostDb } from "./db";
 import type { EventBus } from "./events";
 import type { ApiAuthProvider } from "./providers/auth/types";
-import type { AgentJobRunner } from "./runtime/agent-jobs";
 import type { WorkspaceFilesystemManager } from "./runtime/filesystem";
 import type { GitCredentialProvider, GitFactory } from "./runtime/git";
 import type { PullRequestRuntimeManager } from "./runtime/pull-requests";
@@ -30,7 +29,6 @@ export interface HostServiceRuntime {
 	};
 	/** The chats the Rust host in front of this one runs; absent without it. */
 	rustChats?: RustHostChats;
-	agentJobs?: AgentJobRunner;
 }
 
 export interface HostServiceContext {

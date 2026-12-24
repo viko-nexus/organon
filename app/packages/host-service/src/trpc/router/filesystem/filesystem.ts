@@ -497,20 +497,6 @@ export const filesystemRouter = router({
 			return await withFsErrorTranslation(() => service.movePath(serviceInput));
 		}),
 
-	copyPath: protectedProcedure
-		.input(
-			z.object({
-				workspaceId: z.string(),
-				sourceAbsolutePath: z.string(),
-				destinationAbsolutePath: z.string(),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const { workspaceId, ...serviceInput } = input;
-			const service = getFilesystemService(ctx, workspaceId);
-			return await withFsErrorTranslation(() => service.copyPath(serviceInput));
-		}),
-
 	resolveFileReference: queryProcedure
 		.meta({ timeoutMs: 30_000 })
 		.input(
