@@ -443,6 +443,30 @@ mid-turn.
      been run in the installed app yet. Chats made before stay in Node.
    - [ ] Codex verified live. On 2026-12-16 it launched, opened a session and took the prompt, then
      answered that the account's usage limit lasts until 2026-12-22 01:52. The chat shows that text.
+     - **Live-check plan, 2026-12-24** (the owner allowed a few short turns of real quota). Run by
+       QA after Antigravity's, in this order. Both checks use the owner's own Codex login
+       (`~/.codex`), read by the agent, and touch neither the installed app's data nor its
+       `~/.organon/rust-chat-on`.
+       1. Quota first, no prompt: the Codex rows of Usage in the installed app show the login open.
+          Without headroom, stop.
+       2. Harness, 2 turns: `TEST_TRANSLATOR_NODE=<Electron's Node> TEST_TRANSLATOR_MODULES=<app
+          node_modules> cargo test --locked -p organon-next-host --test front_door
+          real_codex_remembers_its_conversation_after_a_restart -- --ignored --exact`, as Claude's
+          ran (scratch `host.db`, `chat.db` and workspace; `codex-acp` 2.1.0, `codex` 0.171.0). It
+          closes this box and step 6's Codex resume box. It runs on the login's default model.
+       3. Desktop, about 4 short turns, as Claude's check in [#347](https://github.com/viko-nexus/organon/pull/347):
+          a dev app with its own data, its own API port, the Rust host through
+          `ORGANON_DEV_FRONT_DOOR`, and `codex` alone in that folder's `rust-chat-on`. One chat: a
+          reply, an approval in the mode that asks, Stop during a reply, a steer while a turn runs,
+          then quit and reopen the dev app and ask for the code word (resume).
+       - Stays open, not a blocker: a move to the real Codex and back (step 5) needs a real limit
+         or provider error, and Codex's sub-agents and background work need longer turns.
+       - Risks: the turns spend the owner's Codex quota; the agent writes its own session files
+         under `~/.codex/sessions`; a dev app that starts the Rust usage readers may ask for the
+         Keychain, so run it with the owner present.
+       - Then the switch file adds `codex` (after `agy` if that went on first), and the installer's
+         two checks of it name the same agents, in that order
+         ([D-117](../product/decisions.md#d-117--2026-12-24--codex-goes-on-the-rust-switch)).
    - [x] Before Claude or Codex go on the switch, what Node still does for them and Rust does not.
      Closed 2026-12-17: every part below is done, and the three small ones left out are a box in step 7.
      Roles and gateway configurations such as 9Router stayed with Node until step 6a and [#353](https://github.com/viko-nexus/organon/pull/353).
@@ -727,7 +751,7 @@ Read from the code on 2026-12-16. `chat-v3` and `chat-runtime` go once every lin
 | What Node still does | What it waits for |
 |---|---|
 | Runs new Antigravity chats | Live check after 2026-12-19 12:33 WITA, then its name on the switch |
-| Runs new Codex chats | Live check after 2026-12-22 01:52 WITA, then the owner's yes for the switch |
+| Runs new Codex chats | The live check ([plan](#how), step 4), then the owner's yes for the switch ([D-117](../product/decisions.md#d-117--2026-12-24--codex-goes-on-the-rust-switch)) |
 | Runs Claude chats on 9Router and other gateways | Nothing: on the switch since 2026-12-16 ([#353](https://github.com/viko-nexus/organon/pull/353)), live turn seen that day |
 | Runs OpenCode chats | Nothing: on the switch since 2026-12-17 ([D-106](../product/decisions.md#d-106--2026-12-17--opencode-goes-on-the-rust-switch)); in use since 09:02 WITA. The CLI is not installed on this Mac |
 | Runs Pi and Gemini CLI chats | Nothing: dropped on 2026-12-17 ([#372](https://github.com/viko-nexus/organon/pull/372)) |

@@ -2265,3 +2265,23 @@ to full page, which covers the chat pane too. Settings has one "Layer / Full pag
 Layer is the default for all six. Plan: [phase 22](../plan/phase-22-overlay-pages-layout.md).
 
 Evidence: owner request with a screenshot and answers in chat on 2026-12-24.
+
+## D-117 · 2026-12-24 · Codex goes on the Rust switch
+
+**Draft: holds until the live check passes and the owner says yes.**
+
+`codex` joins the agents in `~/.organon/rust-chat-on`, after `agy` when Antigravity went on first
+(D-116): `claude 9router opencode agy codex`. New Codex chats then run in the Rust host through
+`codex-acp`, which the Rust host starts with Electron's own Node, and the chats Node made with Codex
+go on in Rust when a pane opens them (D-105). No code changes: the host already reads `codex` from
+the file (D-102), and the next installer checks the new content.
+
+Why now: everything Node did for Codex and Rust did not was closed on 2026-12-17 (forms, steering,
+checkpoints, rewind and fork, sub-agents and the turns Codex starts by itself). What was missing is a
+real answer and a resume after a restart, which waited for the account's usage limit to end
+(2026-12-22). The owner allowed a few short live turns on 2026-12-24.
+
+Evidence: the owner in chat on 2026-12-24; the live check in
+[phase 20 step 4](../plan/phase-20-rust-agent-runtime.md#how) (to be linked when it has run),
+[#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342)
+to [#344](https://github.com/viko-nexus/organon/pull/344).
