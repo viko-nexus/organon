@@ -88,9 +88,9 @@ The owner asked:
      workspace under the layer survives restarts and is dropped once it is deleted. Esc closes
      the layer after a click beside it.
 
-   Known limits:
-   - While a layer is open, the visible chat pane loses ⌘W and ⌘T.
-   - With the sidebar collapsed, the layer covers the sidebar toggle; ⌘B still works.
+   Known limits (the first two fixed in step 9):
+   - ~~While a layer is open, the visible chat pane loses ⌘W and ⌘T.~~
+   - ~~With the sidebar collapsed, the layer covers the sidebar toggle; ⌘B still works.~~
    - After a reload, the Browser tab can come back instead of the Terminal tab. This also
      happens on main before phase 22.
 
@@ -128,7 +128,24 @@ The owner asked:
 
    QA run8 on a local merge with the owner's layout passed every check.
 
+9. [x] **Two known limits of step 5 (2026-12-24).** While a drawer leaves the chat pane visible,
+   ⌘W, ⌘⇧W and ⌘T reach that pane once focus is in it (a click on it or its tabs); in full page
+   they stay off. With the sidebar collapsed, the drawer header shows the sidebar toggle. Done
+   2026-12-24, [#503](https://github.com/viko-nexus/organon/pull/503); dev-app E2E with the
+   owner's layout passed. Left as is: going from full page back to the drawer keeps the last
+   focus on the chat pane, so ⌘W can close a chat tab without a new click.
+
 ## Install (2026-12-24)
+
+**install-503** is built from main [`6a92a8e339`](https://github.com/viko-nexus/organon/commit/6a92a8e339ae197d3cb8cc93d0a9559329382e44)
+and holds step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)) and Codex on the Rust
+switch ([#502](https://github.com/viko-nexus/organon/pull/502), D-117). It was installed and
+verified 2026-12-25 00:59 through the normal gates: signature, bundle hashes, local API, Rust chat
+read and profile migration pass; the switch lists `claude 9router opencode codex`. The installed UI
+has not been exercised by hand. Rollback: `~/.organon/install-503/Organon-prev.app` (the PR 499
+build).
+
+### install-499
 
 **install-499** is built from main [`e2a125f568`](https://github.com/viko-nexus/organon/commit/e2a125f568e659deb61343f97bc681b72254bf3f)
 and holds #498 and #499 on top of install-495. It was installed and verified at 21:18 through the
@@ -136,8 +153,8 @@ normal gates, with no force:
 - signature, bundle hashes, local API, Rust chat read and terminals all pass;
 - the native chat switch still lists `claude 9router opencode`.
 
-The installed UI has not been exercised by hand. Rollback: `~/.organon/install-499/Organon-prev.app`
-(the PR 495 build).
+The installed UI has not been exercised by hand. Its rollback bundle (the PR 495 build) was removed
+after install-503.
 
 ### install-495
 

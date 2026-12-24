@@ -67,7 +67,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - The CLI's `sessions resume` runs in Rust ([#367](https://github.com/viko-nexus/organon/pull/367)); installed 2026-12-17, to be seen live.
       - The chat API's types are in the chat package, so the UI no longer needs `chat-runtime` ([#368](https://github.com/viko-nexus/organon/pull/368)).
       - Codex passed its live check on 2026-12-24 (a reply, approval, Stop, steer and resume after a
-        restart) and is on the switch from that day's install ([D-117](../product/decisions.md#d-117--2026-12-24--codex-goes-on-the-rust-switch)).
+        restart) and is on the switch since install-503, 2026-12-25 ([D-117](../product/decisions.md#d-117--2026-12-24--codex-goes-on-the-rust-switch)).
       - Open, in order: the live Antigravity check (its weekly quota is 0 until 2026-12-29 21:23 WITA),
         then Antigravity on the switch ([#501](https://github.com/viko-nexus/organon/pull/501), draft);
         the rest of the live checks of steps 5 and 7; the rest of step 7
@@ -122,6 +122,7 @@ None.
       the six sidebar pages open as a layer by default, or full page per page; new projects go to
       the selected sidebar folder; Settings → Projects follows the sidebar.
       Owner fixes in #498/#499 (drawer layout, Messages, re-opened projects); installed and verified 2026-12-24 as install-499.
+      Step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)): chat pane keys under the drawer, sidebar toggle in the drawer; installed 2026-12-25 as install-503.
 
 ## Phase 0 · Repository (done 2026-11-17)
 

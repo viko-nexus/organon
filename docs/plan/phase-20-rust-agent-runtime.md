@@ -491,8 +491,9 @@ mid-turn.
          ([D-117](../product/decisions.md#d-117--2026-12-24--codex-goes-on-the-rust-switch)).
    - [x] Codex on the switch, 2026-12-24, with the owner's yes
      ([D-117](../product/decisions.md#d-117--2026-12-24--codex-goes-on-the-rust-switch)). Antigravity
-     was not on first, so the file names `claude 9router opencode codex`. It takes effect with the
-     install of that day.
+     was not on first, so the file names `claude 9router opencode codex`. In effect since install-503
+     (2026-12-25 00:59, main [`6a92a8e339`](https://github.com/viko-nexus/organon/commit/6a92a8e339ae197d3cb8cc93d0a9559329382e44)):
+     the installer checked the switch, the signature, bundle hashes, local API and a Rust chat read.
    - [x] Before Claude or Codex go on the switch, what Node still does for them and Rust does not.
      Closed 2026-12-17: every part below is done, and the three small ones left out are a box in step 7.
      Roles and gateway configurations such as 9Router stayed with Node until step 6a and [#353](https://github.com/viko-nexus/organon/pull/353).
