@@ -45,6 +45,8 @@ pub(crate) struct State {
     jwt: Mutex<Option<(String, Instant)>>,
     failure: Mutex<Option<MintFailure>>,
     organization: Mutex<Option<(Value, Instant)>>,
+    /// The key's machine id in place of `getMachineId()`, for tests that must not read the real one.
+    machine_id: Option<fn() -> &'static str>,
 }
 
 impl std::fmt::Debug for State {
@@ -208,13 +210,15 @@ async fn jwt(ctx: &Ctx) -> Result<String, Fail> {
 async fn session_token(ctx: &Ctx) -> Result<String, Fail> {
     if let Some(file) = ctx.auth_token_file.clone() {
         // scrypt's key derivation takes tens of milliseconds: off the async threads.
-        let stored = tokio::task::spawn_blocking(move || {
-            session_token::read(&file, session_token::machine_id)
-        })
-        .await
-        .map_err(|_| Fail::Original)?;
+        let machine_id = ctx
+            .host_rest
+            .machine_id
+            .unwrap_or(session_token::machine_id);
+        let stored = tokio::task::spawn_blocking(move || session_token::read(&file, machine_id))
+            .await
+            .map_err(|_| Fail::Original)?;
         match stored {
-            session_token::Stored::Token(token) => return Ok(token),
+            session_token::Stored::Token(token) => return Ok(token.0),
             session_token::Stored::Missing => {}
             session_token::Stored::Original => return Err(Fail::Original),
         }

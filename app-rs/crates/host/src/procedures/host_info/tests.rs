@@ -524,3 +524,51 @@ fn an_update_version_is_ascii_semver() {
     )));
     assert!(!valid_update_input(Some(&json!({ "version": "1.2.4\n" }))));
 }
+
+#[tokio::test]
+async fn the_stored_token_wins_over_the_boot_one_and_is_read_on_every_mint() -> std::io::Result<()>
+{
+    use super::session_token::fixtures::{RELOGIN, VALID, bytes, fake_machine_id};
+    let fake = fake();
+    let home = tempfile::tempdir()?;
+    let file = home.path().join("auth-token.enc");
+    std::fs::write(&file, bytes(VALID))?;
+    let dir = home.path().to_string_lossy().into_owned();
+    let mut ctx = host(
+        &local_api(fake.clone()).await?,
+        &[("ORGANON_HOME_DIR", &dir)],
+    );
+    let Some(state) = Arc::get_mut(&mut ctx.host_rest) else {
+        panic!("state shared");
+    };
+    state.machine_id = Some(fake_machine_id);
+    let mints = |fake: &Fake| -> Vec<String> {
+        asked(fake)
+            .into_iter()
+            .filter(|line| line.starts_with("/api/auth/token "))
+            .map(|line| line.split(' ').nth(2).unwrap_or("").to_owned())
+            .collect()
+    };
+
+    value(super::api_token(ctx.clone(), call("host.apiToken", None), Caller::default()).await);
+    assert_eq!(mints(&fake), ["fake-session-token-0001"]);
+
+    // A re-login rewrites the file; the next mint takes the new token without a restart.
+    std::fs::write(&file, bytes(RELOGIN))?;
+    invalidate(&ctx);
+    value(super::api_token(ctx.clone(), call("host.apiToken", None), Caller::default()).await);
+    assert_eq!(
+        mints(&fake),
+        ["fake-session-token-0001", "fake-session-token-0002"]
+    );
+
+    // The file gone: the boot AUTH_TOKEN.
+    std::fs::remove_file(&file)?;
+    invalidate(&ctx);
+    value(super::api_token(ctx, call("host.apiToken", None), Caller::default()).await);
+    assert_eq!(
+        mints(&fake).last().map(String::as_str),
+        Some("session-secret")
+    );
+    Ok(())
+}
