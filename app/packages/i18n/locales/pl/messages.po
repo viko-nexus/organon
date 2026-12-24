@@ -13295,6 +13295,9 @@ msgstr "Za stary, aby ta aplikacja mogła się z nim komunikować. Przestrzenie 
 msgid "Tools"
 msgstr "Narzędzia"
 
+msgid "Top level"
+msgstr "Najwyższy poziom"
+
 msgid "Top-up amount"
 msgstr "Liczba do doładowania"
 

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	addedProjectFolderKey,
 	collapsedFoldersLeadingTo,
 	flattenProjectFolders,
 	folderKeyForRepoPath,
@@ -369,5 +370,70 @@ describe("where a newly added project goes", () => {
 		expect(
 			newProjectFolderKey("/Users/me/Projects", added.repoPath),
 		).toBeNull();
+	});
+});
+
+describe("where a project added again goes", () => {
+	// dibantu-doa was added before folders could be picked: it has no move
+	// of its own and sits in "R Parfume" only because ~/Projects holds it.
+	const repoPath = "/Users/me/Projects/dibantu-doa";
+
+	test("an existing project shown only by its disk folder goes to the top level when re-opened with no selection", () => {
+		const key = addedProjectFolderKey({
+			selectedFolderKey: null,
+			repoPath,
+			created: false,
+			assignedFolderKey: undefined,
+		});
+		expect(key).toBe(TOP_LEVEL_FOLDER_KEY);
+		const { ungrouped, folders } = groupProjectsIntoFolders(
+			[
+				project("rparfume", "/Users/me/Projects/rparfume"),
+				project("doa", repoPath),
+			],
+			{ assignments: { doa: key as string } },
+		);
+		expect(ungrouped.map((p) => p.id)).toEqual(["doa"]);
+		expect(folders.flatMap((f) => f.projects.map((p) => p.id))).toEqual([
+			"rparfume",
+		]);
+	});
+
+	test("it goes into the selected folder like a new one", () => {
+		expect(
+			addedProjectFolderKey({
+				selectedFolderKey: "/Users/me/Projects/viko-nexus",
+				repoPath,
+				created: false,
+				assignedFolderKey: undefined,
+			}),
+		).toBe("/Users/me/Projects/viko-nexus");
+	});
+
+	test("a project moved by hand keeps its folder", () => {
+		for (const assignedFolderKey of [
+			"/Users/me/Projects/viko-nexus",
+			TOP_LEVEL_FOLDER_KEY,
+		]) {
+			expect(
+				addedProjectFolderKey({
+					selectedFolderKey: null,
+					repoPath,
+					created: false,
+					assignedFolderKey,
+				}),
+			).toBeNull();
+		}
+	});
+
+	test("a new project is placed whatever was stored", () => {
+		expect(
+			addedProjectFolderKey({
+				selectedFolderKey: null,
+				repoPath,
+				created: true,
+				assignedFolderKey: undefined,
+			}),
+		).toBe(TOP_LEVEL_FOLDER_KEY);
 	});
 });

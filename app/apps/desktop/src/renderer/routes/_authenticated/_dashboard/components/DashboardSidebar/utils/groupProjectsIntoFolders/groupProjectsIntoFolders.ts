@@ -228,6 +228,24 @@ export function newProjectFolderKey(
 }
 
 /**
+ * The folder move for a project added from the sidebar's add menu, also one
+ * that was already a project: it is placed like a new one unless it carries
+ * a move of its own (made by hand, or by an earlier add), which it keeps.
+ */
+export function addedProjectFolderKey(input: {
+	selectedFolderKey: string | null;
+	repoPath: string | null | undefined;
+	/** False when the folder was already a project and that one came back. */
+	created?: boolean;
+	/** The project's stored move, if any. */
+	assignedFolderKey: string | undefined;
+}): string | null {
+	if (input.created === false && input.assignedFolderKey !== undefined)
+		return null;
+	return newProjectFolderKey(input.selectedFolderKey, input.repoPath);
+}
+
+/**
  * The folder the top-level folders sit in, such as `/Users/me/Projects`: the
  * base of the area that holds the most projects. "New folder" makes its
  * folders here. Null when no project has a path.

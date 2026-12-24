@@ -13295,6 +13295,9 @@ msgstr "너무 오래되어 이 앱과 통신할 수 없습니다. 업데이트�
 msgid "Tools"
 msgstr "도구"
 
+msgid "Top level"
+msgstr "최상위"
+
 msgid "Top-up amount"
 msgstr "충전량"
 

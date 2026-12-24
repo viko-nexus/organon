@@ -13295,6 +13295,9 @@ msgstr "Troppo vecchio per comunicare con questa app. I workspace su questo host
 msgid "Tools"
 msgstr "Strumenti"
 
+msgid "Top level"
+msgstr "Livello principale"
+
 msgid "Top-up amount"
 msgstr "Quantità di ricarica"
 

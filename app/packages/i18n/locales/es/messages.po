@@ -13295,6 +13295,9 @@ msgstr "Demasiado antiguo para que esta app se comunique con él. Los espacios d
 msgid "Tools"
 msgstr "Herramientas"
 
+msgid "Top level"
+msgstr "Nivel superior"
+
 msgid "Top-up amount"
 msgstr "Cantidad de recarga"
 

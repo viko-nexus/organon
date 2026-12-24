@@ -13295,6 +13295,9 @@ msgstr "版本太舊，此應用程式無法與其通訊。更新之前，此主
 msgid "Tools"
 msgstr "工具"
 
+msgid "Top level"
+msgstr "頂層"
+
 msgid "Top-up amount"
 msgstr "加值數量"
 

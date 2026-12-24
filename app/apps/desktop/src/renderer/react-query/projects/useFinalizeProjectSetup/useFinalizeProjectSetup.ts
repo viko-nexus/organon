@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useProjectFolders } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useProjectFolders";
-import { newProjectFolderKey } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/utils/groupProjectsIntoFolders";
+import { addedProjectFolderKey } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/utils/groupProjectsIntoFolders";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useSidebarSelectedFolderStore } from "renderer/stores/sidebar-selected-folder";
 import { hostProjectListQueryKey } from "../useHostProjectIds";
@@ -21,30 +21,39 @@ export interface ProjectSetupResult {
  *
  * With `placeInSelectedFolder`, a new project goes into the sidebar folder
  * selected there, or to the top level when none is, instead of the folder
- * that holds its repository on disk. A project that came back keeps its place.
+ * that holds its repository on disk. A project that came back is placed the
+ * same way, unless it was moved to a folder before: it keeps that move.
  */
 export function useFinalizeProjectSetup(options?: {
 	placeInSelectedFolder?: boolean;
 }) {
 	const { ensureProjectInSidebar } = useDashboardSidebarState();
-	const { assignProject } = useProjectFolders();
+	const { assignments, assignProject } = useProjectFolders();
 	const queryClient = useQueryClient();
 	const placeInSelectedFolder = options?.placeInSelectedFolder ?? false;
 
 	return useCallback(
 		(hostUrl: string, result: ProjectSetupResult) => {
 			ensureProjectInSidebar(result.projectId);
-			if (placeInSelectedFolder && result.created !== false) {
-				const folderKey = newProjectFolderKey(
-					useSidebarSelectedFolderStore.getState().folderKey,
-					result.repoPath,
-				);
+			if (placeInSelectedFolder) {
+				const folderKey = addedProjectFolderKey({
+					selectedFolderKey: useSidebarSelectedFolderStore.getState().folderKey,
+					repoPath: result.repoPath,
+					created: result.created,
+					assignedFolderKey: assignments[result.projectId],
+				});
 				if (folderKey) assignProject(result.projectId, folderKey);
 			}
 			void queryClient.invalidateQueries({
 				queryKey: hostProjectListQueryKey(hostUrl),
 			});
 		},
-		[ensureProjectInSidebar, assignProject, placeInSelectedFolder, queryClient],
+		[
+			ensureProjectInSidebar,
+			assignments,
+			assignProject,
+			placeInSelectedFolder,
+			queryClient,
+		],
 	);
 }

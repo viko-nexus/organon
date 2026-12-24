@@ -13295,6 +13295,9 @@ msgstr "古すぎてこのアプリと通信できません。更新するまで
 msgid "Tools"
 msgstr "ツール"
 
+msgid "Top level"
+msgstr "最上位"
+
 msgid "Top-up amount"
 msgstr "チャージ量"
 

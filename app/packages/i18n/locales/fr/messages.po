@@ -13295,6 +13295,9 @@ msgstr "Trop ancien pour que cette application puisse communiquer avec lui. Les 
 msgid "Tools"
 msgstr "Outils"
 
+msgid "Top level"
+msgstr "Premier niveau"
+
 msgid "Top-up amount"
 msgstr "Montant de recharge"
 

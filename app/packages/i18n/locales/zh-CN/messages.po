@@ -13295,6 +13295,9 @@ msgstr "版本太旧，此应用无法与其通信。更新之前，此主机上
 msgid "Tools"
 msgstr "工具"
 
+msgid "Top level"
+msgstr "顶层"
+
 msgid "Top-up amount"
 msgstr "充值数量"
 

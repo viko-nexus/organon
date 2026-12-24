@@ -13295,6 +13295,9 @@ msgstr "Quá cũ để ứng dụng này giao tiếp. Các workspace trên máy 
 msgid "Tools"
 msgstr "Tool"
 
+msgid "Top level"
+msgstr "Cấp cao nhất"
+
 msgid "Top-up amount"
 msgstr "Số lượng nạp"
 
