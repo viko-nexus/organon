@@ -141,8 +141,8 @@ The owner asked:
 and holds step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)) and Codex on the Rust
 switch ([#502](https://github.com/viko-nexus/organon/pull/502), D-117). It was installed and
 verified 2026-12-25 00:59 through the normal gates: signature, bundle hashes, local API, Rust chat
-read and profile migration pass; the switch lists `claude 9router opencode codex`. The installed UI
-has not been exercised by hand. Rollback: `~/.organon/install-503/Organon-prev.app` (the PR 499
+read and profile migration pass; the switch lists `claude 9router opencode codex`. The owner used
+the installed app on 2026-12-25: a Codex chat and the page layers work, and phase 22 is accepted. Rollback: `~/.organon/install-503/Organon-prev.app` (the PR 499
 build).
 
 ### install-499
