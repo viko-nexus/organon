@@ -2246,7 +2246,7 @@ The owner decided three open points of phase 13:
   ([#476](https://github.com/viko-nexus/organon/pull/476)). It served cloud workspaces only, and
   the CLI's `organon ports` listed only forwards reported to the cloud.
 - Page watchers (`pageWatch`) are removed ([#477](https://github.com/viko-nexus/organon/pull/477)),
-  and with them the rest of Pages (PAGES_PR): publishing, the viewer, comments, the CLI `pages`
+  and with them the rest of Pages ([#479](https://github.com/viko-nexus/organon/pull/479)): publishing, the viewer, comments, the CLI `pages`
   commands and Organon's `artifact-guard` hook that sent agents to Pages. Every part called the
   cloud `api.page.*`, which Organon does not run (hard rule 1); locally the list was always empty.
   The cloud server packages (`packages/trpc`, `packages/db`) are left as they are.

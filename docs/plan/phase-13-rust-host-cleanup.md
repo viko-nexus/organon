@@ -95,7 +95,7 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
    owner's decision ([D-114](../product/decisions.md#d-114--2026-12-24--remote-port-forward-and-pages-go-an-exited-agent-stays-ended)):
    `/fwd` ([#476](https://github.com/viko-nexus/organon/pull/476)), `pageWatch`
    ([#477](https://github.com/viko-nexus/organon/pull/477)) and the rest of Pages
-   (PAGES_PR). Step 5 is done. The same day an agent whose shell exits by itself is no
+   ([#479](https://github.com/viko-nexus/organon/pull/479)). Step 5 is done. The same day an agent whose shell exits by itself is no
    longer resumed ([#478](https://github.com/viko-nexus/organon/pull/478)).
 6. **Milestone B: a second trial.** Start after the Rust agent runtime no longer needs the
    TypeScript chat runtime ([what still needs it](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)). Three working days, with Milestone A's criteria:
