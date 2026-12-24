@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { localSigningIdentity } from "./local-signing";
+import { localSigningIdentity, withoutTimestamp } from "./local-signing";
 
 const found = `Policy: Code Signing
   Matching identities
@@ -28,5 +28,26 @@ describe("localSigningIdentity", () => {
 				`  1) 0123456789ABCDEF0123456789ABCDEF01234567 "Organon Local Signing Old"`,
 			),
 		).toBeNull();
+	});
+});
+
+describe("withoutTimestamp", () => {
+	test("keeps electron-builder's per-file options and turns the timestamp off", () => {
+		const optionsForFile = withoutTimestamp((filePath) => ({
+			entitlements: `${filePath}.plist`,
+			hardenedRuntime: true,
+			timestamp: undefined,
+		}));
+		expect(optionsForFile("/a.app")).toEqual({
+			entitlements: "/a.app.plist",
+			hardenedRuntime: true,
+			timestamp: "none",
+		});
+	});
+
+	test("turns the timestamp off without per-file options", () => {
+		expect(withoutTimestamp(undefined)("/a.app")).toEqual({
+			timestamp: "none",
+		});
 	});
 });

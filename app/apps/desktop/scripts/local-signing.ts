@@ -22,6 +22,22 @@ export function localSigningIdentity(
 }
 
 type SignOptions = Record<string, unknown>;
+type OptionsForFile = (filePath: string) => SignOptions;
+
+/**
+ * Local builds are never notarized, so every file is signed without Apple's
+ * timestamp server: one dropped request among hundreds of signed files failed
+ * the whole build. `@electron/osx-sign` reads the timestamp only from the
+ * per-file options electron-builder passes, not from the top-level ones.
+ */
+export function withoutTimestamp(
+	optionsForFile: OptionsForFile | undefined,
+): OptionsForFile {
+	return (filePath) => ({
+		...(optionsForFile?.(filePath) ?? {}),
+		timestamp: "none",
+	});
+}
 
 /**
  * electron-builder's custom `mac.sign`: its options already carry the
@@ -54,8 +70,8 @@ export async function signWithLocalIdentity(
 		...options,
 		identity: identity ?? "-",
 		identityValidation: false,
-		// Local builds are never notarized, so skip Apple's timestamp server: one
-		// dropped request among hundreds of signed files failed the whole build.
-		timestamp: "none",
+		optionsForFile: withoutTimestamp(
+			options.optionsForFile as OptionsForFile | undefined,
+		),
 	});
 }
