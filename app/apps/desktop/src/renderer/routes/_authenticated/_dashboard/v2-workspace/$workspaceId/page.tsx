@@ -37,11 +37,6 @@ import { ChangesControl } from "./components/ChangesControl";
 import { HostConnectionPill } from "./components/HostConnectionPill";
 import { RightPaneArea } from "./components/RightPaneArea";
 import { MIN_RIGHT_PANE_AREA_WIDTH } from "./components/RightPaneArea/constants";
-import {
-	createRightPane,
-	getRightPaneOptions,
-	type RightPaneKind,
-} from "./components/RightPaneNewTab";
 import { V2NotificationStatusIndicator } from "./components/V2NotificationStatusIndicator";
 import { V2PresetsBar } from "./components/V2PresetsBar";
 import { V2WorkspaceOpenInButton } from "./components/V2WorkspaceOpenInButton";
@@ -67,7 +62,6 @@ import { useConsumeAutomationRunLink } from "./hooks/useConsumeAutomationRunLink
 import { useConsumeOpenUrlRequest } from "./hooks/useConsumeOpenUrlRequest";
 import { useConsumeSubagentLink } from "./hooks/useConsumeSubagentLink";
 import { useCreatePendingMigratedTerminals } from "./hooks/useCreatePendingMigratedTerminals";
-import { useDefaultBrowserUrl } from "./hooks/useDefaultBrowserUrl";
 import { useDefaultContextMenuActions } from "./hooks/useDefaultContextMenuActions";
 import { useDefaultPaneActions } from "./hooks/useDefaultPaneActions";
 import { useDiffPaneTarget } from "./hooks/useDiffPaneTarget";
@@ -523,29 +517,6 @@ function V2WorkspaceContent() {
 		isAgentAreaEmpty,
 		openNewChat,
 	});
-	const browserUrl = useDefaultBrowserUrl();
-	const rightPaneOptions = useMemo(
-		() =>
-			isRightPaneAreaEnabled
-				? getRightPaneOptions().filter((option) => option.kind !== "terminal")
-				: [],
-		[isRightPaneAreaEnabled],
-	);
-	const openInRightPane = useCallback(
-		(kind: RightPaneKind) => {
-			if (kind === "diff") {
-				openChanges();
-				return;
-			}
-			rightStore.getState().addTab({
-				panes: [
-					createRightPane(kind, { mintTerminalId: launcher.mint, browserUrl }),
-				],
-			});
-			openRightSidebar();
-		},
-		[openChanges, rightStore, launcher, browserUrl, openRightSidebar],
-	);
 	useRunPendingChatHandoff({
 		workspaceId,
 		isLayoutReady,
@@ -789,8 +760,6 @@ function V2WorkspaceContent() {
 												onAddChanges={
 													isRightPaneAreaEnabled ? undefined : openChanges
 												}
-												rightPaneOptions={rightPaneOptions}
-												onOpenInRightPane={openInRightPane}
 												showPresetsBar={showPresetsBar}
 												onToggleShowPresetsBar={setShowPresetsBar}
 											/>
