@@ -49,9 +49,6 @@ function relayoutWebviews() {
 	messagesWebviews.relayout();
 }
 
-/** The card's gap to the sidebar, the top and bottom, and the chat pane (px; `inset-y-2 left-2`). */
-const CARD_INSET = 8;
-
 // Mail's columns at their default widths, with room left for the reader.
 const PAGE_MIN_WIDTH: Partial<Record<LayerPage, number>> = { mail: 800 };
 
@@ -132,8 +129,8 @@ export function PageLayerShell({
 	}, [isOpen, anchor]);
 
 	// Webviews are hoisted out of the pane tree and laid over placeholders,
-	// whose observers miss moves: relayout when the card moves or resizes.
-	// The card and backdrop paint over the workspace's webviews (app DOM over
+	// whose observers miss moves: relayout when the drawer moves or resizes.
+	// The drawer and backdrop paint over the workspace's webviews (app DOM over
 	// a z-index auto webview), so those need no cut-out and show dimmed.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-runs when the layer moves, which its observer cannot see
 	useLayoutEffect(() => {
@@ -189,8 +186,7 @@ export function PageLayerShell({
 	const fillsCard = isFullPage || !anchor;
 	const width = layerWidth(
 		savedWidth,
-		// The card keeps a gap on each side.
-		area.available - 2 * CARD_INSET,
+		area.available,
 		page ? PAGE_MIN_WIDTH[page] : undefined,
 	);
 
@@ -221,19 +217,19 @@ export function PageLayerShell({
 						left: fillsCard ? 0 : area.left,
 						right: fillsCard ? 0 : area.right,
 					}}
-					// The card's slide moves a page's webview placeholder without
+					// The drawer's slide moves a page's webview placeholder without
 					// resizing it.
 					onAnimationEnd={relayoutWebviews}
 				>
 					{!fillsCard && (
-						// Dims the workspace on every side of the card. App DOM paints
+						// Dims the workspace right of the drawer. App DOM paints
 						// over hoisted webviews, so browser panes are dimmed too.
 						<button
 							type="button"
 							tabIndex={-1}
 							aria-label={t({ message: "Close" })}
 							data-page-layer-backdrop=""
-							className="absolute inset-0 cursor-default bg-black/25 animate-in fade-in-0 duration-150 motion-reduce:animate-none dark:bg-black/45"
+							className="absolute inset-0 cursor-default bg-black/20 animate-in fade-in-0 duration-150 motion-reduce:animate-none dark:bg-black/40"
 							onClick={closeLayer}
 						/>
 					)}
@@ -246,13 +242,13 @@ export function PageLayerShell({
 						onWidthChange={(next) => setWidth(page, next)}
 						onDoubleClickHandle={() => resetWidth(page)}
 						handleSide="right"
-						// The card is drawn by the section, so the whole resize
+						// The drawer is drawn by the section, so the whole resize
 						// handle, half of it past the edge, stays grabbable.
 						className={cn(
 							"overflow-visible border-r-0",
 							fillsCard
 								? "absolute inset-0"
-								: "absolute inset-y-2 left-2 h-auto animate-in fade-in-0 slide-in-from-left-4 duration-150 ease-out motion-reduce:animate-none",
+								: "absolute inset-y-0 left-0 h-auto animate-in fade-in-0 slide-in-from-left-4 duration-150 ease-out motion-reduce:animate-none",
 						)}
 					>
 						<section
@@ -262,8 +258,12 @@ export function PageLayerShell({
 							data-page-layer={page}
 							onKeyDown={onKeyDown}
 							className={cn(
-								"flex h-full min-w-0 flex-col overflow-hidden bg-background outline-none",
-								!fillsCard && "rounded-xl border border-border shadow-2xl",
+								"flex h-full min-w-0 flex-col overflow-hidden outline-none",
+								fillsCard
+									? "bg-background"
+									: // A drawer out of the sidebar: its surface (opaque here, as it
+										// sits over the workspace) and a shadow cast to the right only.
+										"border-r border-border bg-sidebar shadow-[12px_0_24px_-12px_rgb(0_0_0/0.3)] dark:bg-[color-mix(in_oklab,var(--muted)_35%,var(--background))] dark:shadow-[12px_0_24px_-12px_rgb(0_0_0/0.6)]",
 							)}
 						>
 							<header className="flex h-9 shrink-0 items-center gap-2 border-b border-border pr-1.5 pl-3">
