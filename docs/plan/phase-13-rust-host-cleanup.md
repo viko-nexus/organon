@@ -173,7 +173,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
     names the calls Node still answers, so the next parts follow real use.
   - [x] 6-2: `linkPreview.get`, the hover card of a link in a chat, 2026-12-18 ([#386](https://github.com/viko-nexus/organon/pull/386),
     [results](../app-rs/host-port-plan.md#6-2-link-previews)).
-  - [ ] 6-3: `usage` (account quota, history and switching), the largest part that stands alone.
+  - [x] 6-3: `usage` (account quota, history and switching), the largest part that stands alone.
     Split 2026-12-22 (survey), each off behind `ORGANON_NEXT_USAGE=1`:
     - [x] 6-3a: `usage.logins` and `usage.sessionAccount`, local reads, 2026-12-22
       ([results](../app-rs/host-port-plan.md#6-3a-results)).
@@ -212,7 +212,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
       - [x] 6-3d-5: leaderboard days, factory days, agent PRs, and the `usage.history` and
         `usage.leaderboardPayload` lookup arms (host.db read-only), 2026-12-23, off until 6-3e
         ([results](../app-rs/host-port-plan.md#6-3d-5-results)).
-    - [ ] 6-3e: the switch (all at once: one host polls Anthropic, which answers fast pollers with
+    - [x] 6-3e: the switch (all at once: one host polls Anthropic, which answers fast pollers with
       429), `provisionSelectedAccounts` at boot, `defaultAccountAtLimit`, E2E and install. From
       the 6-3b review: a call handed to Node must not leave two caches and two read gates polling
       (make the choice sticky per host run, or skip reading until Node's cache has expired); the
@@ -229,9 +229,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         ([results](../app-rs/host-port-plan.md#6-3e-a-results)).
       - [x] 6-3e-b: `provisionSelectedAccounts` at boot in Rust; Node skips its own under the flag,
         2026-12-24 ([results](../app-rs/host-port-plan.md#6-3e-b-results)).
-      - [ ] 6-3e-c: the switch (desktop flag), dev-app E2E, build and install. Switch and
-        dev-app E2E done 2026-12-24 ([results](../app-rs/host-port-plan.md#6-3e-c-results));
-        build and install open.
+      - [x] 6-3e-c: the switch (desktop flag), dev-app E2E, build and install, 2026-12-24
+        ([#474](https://github.com/viko-nexus/organon/pull/474),
+        [results](../app-rs/host-port-plan.md#6-3e-c-results)); installed 2026-12-24 09:17
+        (install-474).
   - [x] 6-4: the live parts, in this order. Read in the installed app on 2026-12-18 (ten minutes
     after a start): Node answered 570 of 1,015 calls, the most for terminal agents (157), the
     terminal daemon's state (97), git status (51), hooks (50) and pull requests (43). With #387
