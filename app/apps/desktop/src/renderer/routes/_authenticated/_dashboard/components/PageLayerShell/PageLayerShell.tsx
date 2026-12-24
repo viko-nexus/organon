@@ -27,6 +27,10 @@ import {
 	usePageOpenMode,
 } from "renderer/stores/page-layer";
 import { ContentBoundary } from "../../../components/ContentBoundary";
+import { WindowChrome } from "../WindowChrome";
+import { WINDOW_CHROME_BAND_CLASS } from "../WindowChrome/constants";
+import { useCollapsedSidebarBand } from "../WindowChrome/hooks/useCollapsedSidebarBand";
+import { WindowChromeScope } from "../WindowChromeScope";
 import { useClosePageLayer } from "./hooks/usePageLayerNavigation";
 import {
 	PageLayerAnchorContext,
@@ -103,6 +107,7 @@ export function PageLayerShell({
 	const setWidth = usePageLayerStore((state) => state.setWidth);
 	const resetWidth = usePageLayerStore((state) => state.resetWidth);
 	const isOpen = page !== null;
+	const isBanded = useCollapsedSidebarBand();
 	// The ⤢ choice lasts while its page stays open.
 	const [modeOverride, setModeOverride] = useState<LayerModeOverride | null>(
 		null,
@@ -215,7 +220,9 @@ export function PageLayerShell({
 			<PageLayerAnchorContext.Provider value={setAnchor}>
 				{workspaceId !== null && (
 					<ContentBoundary>
-						<PageLayerCoveredContext.Provider value={covered}>
+						<PageLayerCoveredContext.Provider
+							value={!covered ? "none" : fillsCard ? "full" : "partial"}
+						>
 							<HotkeysSuspendedContext.Provider value={covered}>
 								<V2WorkspaceScope key={workspaceId} workspaceId={workspaceId}>
 									<Suspense fallback={null}>
@@ -288,7 +295,15 @@ export function PageLayerShell({
 										"border-r border-border bg-sidebar shadow-[12px_0_24px_-12px_rgb(0_0_0/0.3)] dark:bg-[color-mix(in_oklab,var(--muted)_35%,var(--background))] dark:shadow-[12px_0_24px_-12px_rgb(0_0_0/0.6)]",
 							)}
 						>
-							<header className="flex h-9 shrink-0 items-center gap-2 border-b border-border pr-1.5 pl-3">
+							<header
+								className={cn(
+									"flex shrink-0 items-center gap-2 border-b border-border pr-1.5",
+									// With the sidebar a rail, the drawer holds the window
+									// controls and the sidebar toggle it covers.
+									isBanded ? cn("h-12", WINDOW_CHROME_BAND_CLASS) : "h-9 pl-3",
+								)}
+							>
+								<WindowChrome />
 								<h2 className="min-w-0 flex-1 truncate font-medium text-sm">
 									{titles[page]}
 								</h2>
@@ -327,7 +342,9 @@ export function PageLayerShell({
 								</Button>
 							</header>
 							<div className="relative flex min-h-0 min-w-0 flex-1">
-								{children}
+								<WindowChromeScope enabled={false}>
+									{children}
+								</WindowChromeScope>
 							</div>
 						</section>
 					</ResizablePanel>

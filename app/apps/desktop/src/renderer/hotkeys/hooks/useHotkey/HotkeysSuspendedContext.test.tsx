@@ -8,6 +8,9 @@ const { act, cleanup, render } = await import("@testing-library/react");
 const { getDispatchChord, HotkeysSuspendedContext, useHotkey } = await import(
 	"renderer/hotkeys"
 );
+const { closeTargetArea } = await import(
+	"renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/closeTargetArea"
+);
 
 afterEach(cleanup);
 
@@ -71,5 +74,50 @@ describe("HotkeysSuspendedContext", () => {
 		);
 		pressClosePane();
 		expect(outside).toHaveBeenCalledTimes(1);
+	});
+
+	// CLOSE_PANE (⌘W): CLOSE_TAB's test chord holds ctrl+alt, which this
+	// DOM reads as AltGraph, so useHotkey ignores it.
+	test("under a drawer, the chat pane's close fires and a covered pane's does not", () => {
+		const closed = mock((_area: string) => {});
+		// As useWorkspaceHotkeys: kept on for the visible chat pane, acting on
+		// the area closeTargetArea picks from where focus is.
+		function Close() {
+			useHotkey(
+				"CLOSE_PANE",
+				() => {
+					const area = closeTargetArea({
+						cover: "partial",
+						sideEdge: "right",
+						rightOpen: true,
+						activeArea: "right",
+						focused: document.activeElement,
+					});
+					if (area) closed(area);
+				},
+				{ enabledWhileSuspended: true },
+			);
+			return null;
+		}
+		const focusIn = (paneArea: string) => {
+			const element = document.createElement("div");
+			element.setAttribute("data-pane-area", paneArea);
+			const input = element.appendChild(document.createElement("input"));
+			document.body.appendChild(element);
+			input.focus();
+		};
+		render(
+			<HotkeysSuspendedContext.Provider value>
+				<Close />
+			</HotkeysSuspendedContext.Provider>,
+		);
+		focusIn("right");
+		pressClosePane();
+		expect(closed).toHaveBeenCalledTimes(1);
+		expect(closed).toHaveBeenLastCalledWith("right");
+
+		focusIn("center");
+		pressClosePane();
+		expect(closed).toHaveBeenCalledTimes(1);
 	});
 });

@@ -9,7 +9,16 @@ export const PageLayerAnchorContext = createContext<SetAnchor>(noAnchor);
 
 export const usePageLayerAnchor = () => useContext(PageLayerAnchorContext);
 
-/** True while a layer covers the workspace it wraps. */
-export const PageLayerCoveredContext = createContext(false);
+/**
+ * How much of the workspace it wraps a layer covers: none, all but the chat
+ * pane (a drawer), or all of it (full page).
+ */
+export type PageLayerCover = "none" | "partial" | "full";
 
-export const usePageLayerCovered = () => useContext(PageLayerCoveredContext);
+export const PageLayerCoveredContext = createContext<PageLayerCover>("none");
+
+/** True while a layer covers the workspace it wraps. */
+export const usePageLayerCovered = () =>
+	useContext(PageLayerCoveredContext) !== "none";
+
+export const usePageLayerCover = () => useContext(PageLayerCoveredContext);

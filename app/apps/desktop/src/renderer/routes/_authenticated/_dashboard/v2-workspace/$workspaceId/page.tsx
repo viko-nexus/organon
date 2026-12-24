@@ -5,7 +5,14 @@ import {
 	workspaceTrpc,
 } from "@organon/workspace-client";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { openQuickOpen } from "renderer/commandPalette";
 import { useQuickOpenStore } from "renderer/commandPalette/ui/QuickOpen";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
@@ -17,6 +24,7 @@ import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/co
 import { useClosePageLayer } from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell/hooks/usePageLayerNavigation";
 import {
 	usePageLayerAnchor,
+	usePageLayerCover,
 	usePageLayerCovered,
 } from "renderer/routes/_authenticated/_dashboard/components/PageLayerShell/PageLayerAnchorContext";
 import { RightSidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/RightSidebarToggle";
@@ -106,6 +114,7 @@ import type {
 	PaneViewerData,
 	SubagentPaneData,
 } from "./types";
+import { closeTargetArea } from "./utils/closeTargetArea";
 import { isWorktreeMissing } from "./utils/isWorktreeMissing";
 import { mainAreaHoldsWindowChrome } from "./utils/mainAreaHoldsWindowChrome";
 import {
@@ -203,6 +212,7 @@ function V2WorkspaceContent() {
 	const setPageLayerAnchor = usePageLayerAnchor();
 	// Under a layer the title bar shows nothing of this workspace (phase 22).
 	const isCoveredByLayer = usePageLayerCovered();
+	const layerCover = usePageLayerCover();
 	const closePageLayer = useClosePageLayer();
 	useBareContentCard();
 	const isWorkspaceSidebarCollapsed = useWorkspaceSidebarStore((s) =>
@@ -527,22 +537,38 @@ function V2WorkspaceContent() {
 	const onBeforeCloseRightTab = useTabCloseGuard(rightStore);
 	const activeAreaRef = useRef<PaneArea>("center");
 	const [focusedArea, setFocusedArea] = useState<PaneArea>("center");
+	// A chat pane picked before a layer opened is not the one the user looks
+	// at under it; only a click or focus in it since then targets it.
+	const layerOpen = layerCover !== "none";
+	useLayoutEffect(() => {
+		if (!layerOpen) return;
+		activeAreaRef.current = "center";
+		setFocusedArea("center");
+	}, [layerOpen]);
 	const isRightAreaFocused =
 		isRightPaneAreaEnabled && sidebarOpen && focusedArea === "right";
-	const getCloseTarget = useCallback(
-		() =>
-			isRightPaneAreaEnabled && sidebarOpen && activeAreaRef.current === "right"
-				? { store: rightStore, onBeforeCloseTab: onBeforeCloseRightTab }
-				: { store, onBeforeCloseTab },
-		[
-			isRightPaneAreaEnabled,
-			sidebarOpen,
-			rightStore,
-			onBeforeCloseRightTab,
-			store,
-			onBeforeCloseTab,
-		],
-	);
+	const getCloseTarget = useCallback(() => {
+		const area = closeTargetArea({
+			cover: layerCover,
+			sideEdge,
+			rightOpen: isRightPaneAreaEnabled && sidebarOpen,
+			activeArea: activeAreaRef.current,
+			focused: document.activeElement,
+		});
+		if (area === null) return null;
+		return area === "right"
+			? { store: rightStore, onBeforeCloseTab: onBeforeCloseRightTab }
+			: { store, onBeforeCloseTab };
+	}, [
+		layerCover,
+		sideEdge,
+		isRightPaneAreaEnabled,
+		sidebarOpen,
+		rightStore,
+		onBeforeCloseRightTab,
+		store,
+		onBeforeCloseTab,
+	]);
 	const centerContextMenuActions = usePaneAreaMoveActions({
 		defaults: defaultContextMenuActions,
 		enabled: isRightPaneAreaEnabled,
@@ -564,6 +590,11 @@ function V2WorkspaceContent() {
 		paneRegistry,
 		launcher,
 		getCloseTarget,
+		chatPaneVisible:
+			layerCover === "partial" &&
+			sideEdge === "right" &&
+			isRightPaneAreaEnabled &&
+			sidebarOpen,
 	});
 	useWorkspaceOpenInHotkey(workspaceId);
 	useRightSidebarHotkeys({
@@ -690,10 +721,14 @@ function V2WorkspaceContent() {
 									: "border-l-0 pl-1.5"
 						}
 						side={
-							// Left of the center, the panel is under the layer too.
+							// Left of the center, or in full page, the panel is under the
+							// layer too.
 							<div
 								className="contents"
-								inert={isCoveredByLayer && sideEdge === "left"}
+								inert={
+									layerCover === "full" ||
+									(layerCover === "partial" && sideEdge === "left")
+								}
 							>
 								{isRightPaneAreaEnabled ? (
 									<>

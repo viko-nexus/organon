@@ -22,19 +22,25 @@ function shouldIgnoreEvent(e: KeyboardEvent): boolean {
 export function useHotkey(
 	id: HotkeyId,
 	callback: (e: KeyboardEvent) => void,
-	options?: Options,
+	{
+		enabledWhileSuspended = false,
+		...options
+	}: Options & {
+		/** Stays on under HotkeysSuspendedContext: for a pane the layer leaves visible. */
+		enabledWhileSuspended?: boolean;
+	} = {},
 ): HotkeyDisplay {
 	const binding = useBinding(id);
 	const layoutMap = useEffectiveLayoutMap();
 	const chord = bindingToDispatchChord(binding, layoutMap);
 	const callbackRef = useRef(callback);
 	callbackRef.current = callback;
-	const callerIgnore = options?.ignoreEventWhen;
+	const callerIgnore = options.ignoreEventWhen;
 	const suspended = useContext(HotkeysSuspendedContext);
 	useHotkeys(
 		chord ?? "",
 		(e, _h) => {
-			if (options?.preventDefault !== false) {
+			if (options.preventDefault !== false) {
 				e.preventDefault();
 			}
 			callbackRef.current(e);
@@ -43,7 +49,8 @@ export function useHotkey(
 			enableOnFormTags: true,
 			enableOnContentEditable: true,
 			...options,
-			enabled: suspended ? false : (options?.enabled ?? true),
+			enabled:
+				suspended && !enabledWhileSuspended ? false : (options.enabled ?? true),
 			ignoreEventWhen: callerIgnore
 				? (e) => shouldIgnoreEvent(e) || callerIgnore(e)
 				: shouldIgnoreEvent,
