@@ -318,6 +318,24 @@ pub(super) async fn ask(home: &Path, chat: &Chat, prompt: &str) -> Result<String
     run(command, TIMEOUT).await
 }
 
+/// A run's process group, ended with all its children when the run is dropped before it ends,
+/// such as when its caller has gone; `kill_on_drop` alone reaches only the direct child.
+struct Group(Option<u32>);
+
+impl Group {
+    fn kill(&mut self) {
+        if let Some(group) = self.0.take() {
+            crate::git_env::kill_group(group);
+        }
+    }
+}
+
+impl Drop for Group {
+    fn drop(&mut self) {
+        self.kill();
+    }
+}
+
 /// What a command prints. It runs in a group of its own, so a late one goes with its children.
 pub(crate) async fn run(mut command: Command, timeout: Duration) -> Result<String> {
     let child = command
@@ -327,14 +345,14 @@ pub(crate) async fn run(mut command: Command, timeout: Duration) -> Result<Strin
         .process_group(0)
         .kill_on_drop(true)
         .spawn()?;
-    let group = child.id();
-    let _listed = group.map(crate::acp_stdio::OneShot::new);
+    let mut group = Group(child.id());
+    let _listed = group.0.map(crate::acp_stdio::OneShot::new);
     let Ok(output) = tokio::time::timeout(timeout, child.wait_with_output()).await else {
-        if let Some(group) = group {
-            crate::git_env::kill_group(group);
-        }
+        group.kill();
         bail!("the agent did not answer in {} seconds", timeout.as_secs());
     };
+    // Reaped: its group id may name another group from here on.
+    group.0 = None;
     let output = output?;
     // Some CLIs print their error on stdout.
     let tail = |bytes: &[u8], max: usize| {

@@ -1322,7 +1322,7 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
         "promptSuggestions.next" if ctx.next_host_rest => Some(Procedure {
             protected: true,
             timeout_ms: None,
-            run: |ctx, call, _| Box::pin(prompt_suggestions::next(ctx, call)),
+            run: |ctx, call, caller| Box::pin(prompt_suggestions::next(ctx, call, caller)),
         }),
         "usage.logins" if ctx.next_usage => Some(Procedure {
             protected: true,
