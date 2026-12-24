@@ -46,7 +46,6 @@ export interface RustTerminals {
 		workspaceId?: string;
 		includeExited?: boolean;
 	}): Promise<Array<Record<string, unknown> & { terminalId: string }>>;
-	alive(terminalId: string, workspaceId: string): Promise<boolean>;
 	sendAgent(input: {
 		terminalId: string;
 		workspaceId: string;
@@ -188,8 +187,6 @@ export function createRustTerminals(
 		disposeWorkspace: (workspaceId) =>
 			call("disposeWorkspace", { workspaceId }),
 		list: (input) => call("list", input),
-		alive: async (terminalId, workspaceId) =>
-			(await call("alive", { terminalId, workspaceId })).alive === true,
 		sendAgent: (input) => call("sendAgent", input),
 		recordEvent: (input) => write("recordEvent", input),
 		updateChat: (terminalId, patch) =>

@@ -213,10 +213,6 @@ msgstr "{0, plural, one {# otomasyon arşivlendi} other {# otomasyon arşivlendi
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {# soru soruldu} other {# soru soruldu}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, one {Yorumlar bu ajana gider} other {Yorumlar bu ajanlara gider}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -273,10 +269,6 @@ msgstr "{0, plural, one {# otomasyon geri yüklendi. Duraklatılmış olanlar du
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {# otomasyon geri yüklendi} other {# otomasyon geri yüklendi}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {Yorumlar için # sayfa izleniyor} other {Yorumlar için # sayfa izleniyor}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1305,9 +1297,6 @@ msgstr "Klasörden ekle…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Gmail, Yahoo veya kendi alan adınızdaki e-postayı ekleyin. Organon, bir web sayfasını açık tutmadan yeni postaları arka planda denetler."
-
-msgid "Add listening agent"
-msgstr "Dinleyen ajan ekle"
 
 msgid "Add member"
 msgstr "Üye ekle"
@@ -3524,9 +3513,6 @@ msgstr "Maliyet"
 msgid "Cost to you: $0"
 msgstr "Size maliyeti: $0"
 
-msgid "Could not add agent"
-msgstr "Ajan eklenemedi"
-
 msgid "Could not add repository"
 msgstr "Depo eklenemedi"
 
@@ -3701,14 +3687,8 @@ msgstr "Simge ayarlanamadı"
 msgid "Could not share"
 msgstr "Paylaşılamadı"
 
-msgid "Could not start agent"
-msgstr "Ajan başlatılamadı"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "Bulut çalışma alanı sağlama işlemi başlatılamadı"
-
-msgid "Could not stop watching"
-msgstr "İzleme durdurulamadı"
 
 msgid "Could not submit prompt. Try again."
 msgstr "İstem gönderilemedi. Yeniden deneyin."
@@ -7169,12 +7149,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Listelendi"
 
-msgid "Listening agents"
-msgstr "Dinleyen ajanlar"
-
-msgid "Listening status unavailable"
-msgstr "Dinleme durumu kullanılamıyor"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Listeleniyor"
@@ -8311,9 +8285,6 @@ msgstr "İnternet bağlantısı yok"
 
 msgid "No known creators"
 msgstr "Bilinen oluşturan yok"
-
-msgid "No listening agents"
-msgstr "Dinleyen ajan yok"
 
 msgid "No live sessions"
 msgstr "Canlı oturum yok"
@@ -9530,9 +9501,6 @@ msgstr "Son gizli sekme kapandıktan sonra buradaki sayfalar geçmiş, çerez ve
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Uygulama içi tarayıcıdaki sayfalar bu yakınlaştırmayla açılır. Elle yakınlaştırdığınız bir site kendi yakınlaştırmasını korur."
-
-msgid "Pages this agent is watching for comments"
-msgstr "Bu ajanın yorumlar için izlediği sayfalar"
 
 msgid "pagination"
 msgstr "sayfalama"
@@ -12541,9 +12509,6 @@ msgstr "Ajanı durdur ve şimdi gönder"
 
 msgid "Stop the agent before you edit a message"
 msgstr "Bir mesajı düzenlemeden önce ajanı durdurun"
-
-msgid "Stop watching"
-msgstr "İzlemeyi durdur"
 
 msgid "Stop workspace run command"
 msgstr "Çalışma alanı çalıştırma komutunu durdur"

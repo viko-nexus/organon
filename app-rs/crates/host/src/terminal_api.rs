@@ -30,8 +30,6 @@ struct Create {
 #[serde(rename_all = "camelCase")]
 struct Target {
     terminal_id: String,
-    #[serde(default)]
-    workspace_id: String,
 }
 
 #[derive(Deserialize)]
@@ -196,16 +194,6 @@ pub async fn handle(
                     .list(l.workspace_id.as_deref(), l.include_exited)
             )
         }),
-        "alive" => match read::<Target>(input) {
-            Ok(t) => {
-                let session = layer
-                    .terminals
-                    .get_or_adopt(&t.terminal_id, &t.workspace_id)
-                    .await;
-                Ok(json!({ "alive": session.is_ok_and(|s| !s.exited()) }))
-            }
-            Err(e) => Err(e),
-        },
         "sendAgent" => match read::<SendAgent>(input) {
             Ok(send) => Ok(match send_agent(layer, send).await {
                 Ok(()) => json!({ "success": true }),

@@ -213,10 +213,6 @@ msgstr "{0, plural, one {# automatisering gearchiveerd} other {# automatiseringe
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {# vraag gesteld} other {# vragen gesteld}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, one {Reacties gaan naar deze agent} other {Reacties gaan naar deze agents}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -273,10 +269,6 @@ msgstr "{0, plural, one {# automatisering hersteld. Gepauzeerde blijven gepauzee
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {# automatisering hersteld} other {# automatiseringen hersteld}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {Volgt # pagina voor reacties} other {Volgt # pagina's voor reacties}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1305,9 +1297,6 @@ msgstr "Toevoegen uit map…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Voeg Gmail, Yahoo of e-mail op je eigen domein toe. Organon controleert op de achtergrond op nieuwe mail zonder een webpagina open te houden."
-
-msgid "Add listening agent"
-msgstr "Luisterende agent toevoegen"
 
 msgid "Add member"
 msgstr "Lid toevoegen"
@@ -3524,9 +3513,6 @@ msgstr "Kosten"
 msgid "Cost to you: $0"
 msgstr "Kosten voor jou: $0"
 
-msgid "Could not add agent"
-msgstr "Kon agent niet toevoegen"
-
 msgid "Could not add repository"
 msgstr "Kan repository niet toevoegen"
 
@@ -3701,14 +3687,8 @@ msgstr "Kan icoon niet instellen"
 msgid "Could not share"
 msgstr "Delen mislukt"
 
-msgid "Could not start agent"
-msgstr "Kan agent niet starten"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "Kan het provisioneren van de cloudwerkruimte niet starten"
-
-msgid "Could not stop watching"
-msgstr "Kon niet stoppen met volgen"
 
 msgid "Could not submit prompt. Try again."
 msgstr "Kan prompt niet insturen. Probeer het opnieuw."
@@ -7169,12 +7149,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Weergegeven"
 
-msgid "Listening agents"
-msgstr "Luisterende agents"
-
-msgid "Listening status unavailable"
-msgstr "Luisterstatus niet beschikbaar"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Weergeven"
@@ -8311,9 +8285,6 @@ msgstr "Geen internetverbinding"
 
 msgid "No known creators"
 msgstr "Geen bekende makers"
-
-msgid "No listening agents"
-msgstr "Geen luisterende agents"
 
 msgid "No live sessions"
 msgstr "Geen actieve sessies"
@@ -9530,9 +9501,6 @@ msgstr "Pagina's hier bewaren geen geschiedenis, cookies of sitegegevens nadat h
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Pagina's in de ingebouwde browser openen met deze zoom. Een site die je handmatig zoomt, houdt zijn eigen zoom."
-
-msgid "Pages this agent is watching for comments"
-msgstr "Pagina's die deze agent volgt voor reacties"
 
 msgid "pagination"
 msgstr "paginering"
@@ -12541,9 +12509,6 @@ msgstr "Agent stoppen en nu verzenden"
 
 msgid "Stop the agent before you edit a message"
 msgstr "Stop de agent voordat je een bericht bewerkt"
-
-msgid "Stop watching"
-msgstr "Stoppen met volgen"
 
 msgid "Stop workspace run command"
 msgstr "Run-commando van werkruimte stoppen"
