@@ -1,24 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
-import { UsageDrilldownPage } from "../../components/UsageDrilldownPage";
-import { useRecordUsageSection } from "../../hooks/useRecordUsageSection";
+import { redirectToDashboardUsage } from "../../utils/dashboardUsageHref";
 
+// Usage moved under the dashboard (phase 22); old links keep working.
 export const Route = createFileRoute(
 	"/_authenticated/settings/usage/model/$modelKey/",
 )({
-	component: ModelUsagePage,
+	beforeLoad: redirectToDashboardUsage,
 });
-
-function ModelUsagePage() {
-	const { modelKey } = Route.useParams();
-	const { activeHostUrl } = useLocalHostService();
-	useRecordUsageSection("token");
-
-	return (
-		<UsageDrilldownPage
-			hostUrl={activeHostUrl}
-			kind="model"
-			entityKey={modelKey}
-		/>
-	);
-}

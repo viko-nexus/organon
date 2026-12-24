@@ -44,7 +44,6 @@ const SECTION_ORDER: SettingsSection[] = [
 	"messages",
 	"mail",
 	"servers",
-	"usage",
 	"providers",
 	"agentProfiles",
 	"mobile",
@@ -85,7 +84,8 @@ const SECTION_PATHS: Partial<Record<SettingsSection, string>> = {
 	teams: "/settings/teams",
 	appearance: "/settings/appearance",
 	ringtones: "/settings/ringtones",
-	usage: "/settings/usage",
+	// Usage opens beside the workspace, outside Settings (phase 22).
+	usage: "/usage",
 	providers: "/settings/providers",
 	agentProfiles: "/settings/agent-profiles",
 	keyboard: "/settings/keyboard",
@@ -116,16 +116,6 @@ function getSectionFromPath(pathname: string): SettingsSection | null {
 function getPathFromSection(section: SettingsSection): string {
 	return SECTION_PATHS[section] ?? "/settings/account";
 }
-
-/**
- * Sections whose drilldown routes (a param segment with no index route of
- * its own) would 404 if the Escape handler below popped just one path
- * segment — going up from those lands on /settings/usage instead.
- */
-const NON_ROUTABLE_ESCAPE_PARENTS = new Set([
-	"/settings/usage/model",
-	"/settings/usage/workspace",
-]);
 
 function SettingsLayout() {
 	const pluginsVisible = usePluginsSettingsVisible();
@@ -161,7 +151,6 @@ function SettingsLayout() {
 
 		if (currentSection === "project") return;
 		if (currentSection === "hosts") return;
-		if (currentSection === "usage") return;
 
 		const currentHasMatches = (matchCounts[currentSection] ?? 0) > 0;
 
@@ -191,12 +180,7 @@ function SettingsLayout() {
 				return;
 			}
 
-			const parent = `/${segments.slice(0, -1).join("/")}`;
-			navigate({
-				to: NON_ROUTABLE_ESCAPE_PARENTS.has(parent)
-					? "/settings/usage"
-					: parent,
-			});
+			navigate({ to: `/${segments.slice(0, -1).join("/")}` });
 		},
 		{ enableOnFormTags: false, enableOnContentEditable: false },
 		[navigate, location.pathname, originRoute],

@@ -69,7 +69,7 @@ export function SidebarSystemUsage() {
 			<TooltipTrigger asChild>
 				<button
 					type="button"
-					onClick={() => navigate({ to: "/settings/usage/resources" })}
+					onClick={() => navigate({ to: "/usage/resources" })}
 					aria-label={t({ message: "System usage" })}
 					className="grid grid-cols-3 gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-fill-hover"
 				>

@@ -23,8 +23,6 @@ export function setUsageLastSection(section: UsageSection): void {
 
 export function usageSectionPath(
 	section: UsageSection,
-): "/settings/usage" | "/settings/usage/resources" {
-	return section === "resources"
-		? "/settings/usage/resources"
-		: "/settings/usage";
+): "/usage" | "/usage/resources" {
+	return section === "resources" ? "/usage/resources" : "/usage";
 }

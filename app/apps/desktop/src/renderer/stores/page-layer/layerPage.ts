@@ -4,7 +4,8 @@ export type LayerPage =
 	| "messages"
 	| "workspaces"
 	| "mail"
-	| "servers";
+	| "servers"
+	| "usage";
 
 const LAYER_PAGE_BY_SEGMENT: Readonly<Record<string, LayerPage>> = {
 	"pull-requests": "pullRequests",
@@ -12,6 +13,7 @@ const LAYER_PAGE_BY_SEGMENT: Readonly<Record<string, LayerPage>> = {
 	"v2-workspaces": "workspaces",
 	mail: "mail",
 	servers: "servers",
+	usage: "usage",
 };
 
 /** The layer page a route path shows, or null for any other route. */

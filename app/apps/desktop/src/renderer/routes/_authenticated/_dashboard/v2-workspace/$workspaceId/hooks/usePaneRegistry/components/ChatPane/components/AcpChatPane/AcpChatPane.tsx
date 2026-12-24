@@ -25,10 +25,10 @@ import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { readDefaultChatAgent } from "renderer/lib/default-chat-agent";
 import { recordFeatureEvent } from "renderer/lib/feature-events";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
 import { useAgentProfiles } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
 import { isCustomProvider } from "renderer/routes/_authenticated/settings/providers/components/ProviderList/utils/customProviders";
-import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/settings/usage/hooks/useSetDefaultUsageAccount";
 import { chatBackups } from "renderer/routes/_authenticated/utils/agentBackupOrder";
 import {
 	fallbackAccountKey,

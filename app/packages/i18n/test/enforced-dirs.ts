@@ -43,7 +43,7 @@ export const ENFORCED_DIRS: readonly string[] = [
 	"apps/desktop/src/renderer/routes/_authenticated/settings/security",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/teams",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/terminal",
-	"apps/desktop/src/renderer/routes/_authenticated/settings/usage",
+	"apps/desktop/src/renderer/routes/_authenticated/_dashboard/usage",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/utils",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/v2-project",
 	// batch 3: v2-workspace, shared renderer components, palette, auth routes
