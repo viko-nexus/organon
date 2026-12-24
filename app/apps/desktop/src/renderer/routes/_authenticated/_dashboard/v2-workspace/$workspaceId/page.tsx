@@ -690,25 +690,31 @@ function V2WorkspaceContent() {
 									: "border-l-0 pl-1.5"
 						}
 						side={
-							isRightPaneAreaEnabled ? (
-								<>
-									{rightPaneArea}
-									{rightPaneMode === "expanded" && <HostConnectionPill />}
-								</>
-							) : (
-								<WorkspaceSidebar
-									workspaceId={workspaceId}
-									runButton={workspaceRunButton}
-									onSelectFile={openFilePaneFromTreeClick}
-									onSelectDiffFile={openDiffPane}
-									onOpenComment={openCommentPane}
-									onOpenPullRequest={openPullRequestPane}
-									onSearch={handleQuickOpen}
-									selectedFilePath={selectedFilePath}
-									selectedDiffTarget={diffPaneTarget}
-									pendingReveal={pendingReveal}
-								/>
-							)
+							// Left of the center, the panel is under the layer too.
+							<div
+								className="contents"
+								inert={isCoveredByLayer && sideEdge === "left"}
+							>
+								{isRightPaneAreaEnabled ? (
+									<>
+										{rightPaneArea}
+										{rightPaneMode === "expanded" && <HostConnectionPill />}
+									</>
+								) : (
+									<WorkspaceSidebar
+										workspaceId={workspaceId}
+										runButton={workspaceRunButton}
+										onSelectFile={openFilePaneFromTreeClick}
+										onSelectDiffFile={openDiffPane}
+										onOpenComment={openCommentPane}
+										onOpenPullRequest={openPullRequestPane}
+										onSearch={handleQuickOpen}
+										selectedFilePath={selectedFilePath}
+										selectedDiffTarget={diffPaneTarget}
+										pendingReveal={pendingReveal}
+									/>
+								)}
+							</div>
 						}
 					>
 						<div

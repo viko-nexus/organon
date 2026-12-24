@@ -13,6 +13,7 @@ import {
 import { LuMaximize2, LuMinimize2, LuX } from "react-icons/lu";
 import { HotkeysSuspendedContext } from "renderer/hotkeys";
 import { messagesWebviews } from "renderer/lib/messages";
+import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
 import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import { Route as WorkspacePageRoute } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/page";
 import { V2WorkspaceScope } from "renderer/routes/_authenticated/_dashboard/v2-workspace/components/V2WorkspaceScope";
@@ -49,6 +50,20 @@ function relayoutWebviews() {
 	messagesWebviews.relayout();
 }
 
+// The drawer's slide moves a page's webview placeholder without resizing it:
+// relayout on each frame of the slide (150 ms).
+function followSlide() {
+	const until = performance.now() + 250;
+	const frame = () => {
+		relayoutWebviews();
+		if (performance.now() < until) requestAnimationFrame(frame);
+	};
+	requestAnimationFrame(frame);
+}
+
+// A webview under the pointer would swallow a resize drag's moves.
+const RESIZE_PASSTHROUGH = "page-layer-resize";
+
 // Mail's columns at their default widths, with room left for the reader.
 const PAGE_MIN_WIDTH: Partial<Record<LayerPage, number>> = { mail: 800 };
 
@@ -84,9 +99,7 @@ export function PageLayerShell({
 	const layerRef = useRef<HTMLElement>(null);
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const [area, setArea] = useState<LayerArea>(NO_AREA);
-	const savedWidth = usePageLayerStore((state) =>
-		page ? state.widths[page] : undefined,
-	);
+	const savedWidth = usePageLayerStore((state) => state.width ?? undefined);
 	const setWidth = usePageLayerStore((state) => state.setWidth);
 	const resetWidth = usePageLayerStore((state) => state.resetWidth);
 	const isOpen = page !== null;
@@ -143,6 +156,13 @@ export function PageLayerShell({
 		observer.observe(container);
 		return () => observer.disconnect();
 	}, [isOpen, area.left, isFullPage]);
+
+	// Once the layer closes, the panes it covered take input again.
+	useEffect(() => {
+		if (isOpen) return;
+		pointerPassthrough.set(RESIZE_PASSTHROUGH, false);
+		relayoutWebviews();
+	}, [isOpen]);
 
 	// Keys go to the layer, not to a terminal left focused under it.
 	useEffect(() => {
@@ -217,8 +237,7 @@ export function PageLayerShell({
 						left: fillsCard ? 0 : area.left,
 						right: fillsCard ? 0 : area.right,
 					}}
-					// The drawer's slide moves a page's webview placeholder without
-					// resizing it.
+					onAnimationStart={followSlide}
 					onAnimationEnd={relayoutWebviews}
 				>
 					{!fillsCard && (
@@ -239,8 +258,11 @@ export function PageLayerShell({
 						width={width.width}
 						minWidth={width.min}
 						maxWidth={width.max}
-						onWidthChange={(next) => setWidth(page, next)}
-						onDoubleClickHandle={() => resetWidth(page)}
+						onWidthChange={setWidth}
+						onResizingChange={(resizing) =>
+							pointerPassthrough.set(RESIZE_PASSTHROUGH, resizing)
+						}
+						onDoubleClickHandle={resetWidth}
 						handleSide="right"
 						// The drawer is drawn by the section, so the whole resize
 						// handle, half of it past the edge, stays grabbable.

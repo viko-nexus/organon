@@ -10,6 +10,15 @@ import {
 import type { MessagesInstanceKey } from "shared/messages/catalog";
 import { MESSAGES_CHANNELS } from "shared/messages/channels";
 
+// PageLayerShell's layer: wrapper > panel > [page, resize handle].
+function layerHandle(layer: Element | null): Element | undefined {
+	for (const panel of layer?.children ?? []) {
+		for (const child of panel.children) {
+			if (child.getAttribute("role") === "separator") return child;
+		}
+	}
+}
+
 export type MessagesWebviewStatus = "loading" | "ready" | "failed" | "sleeping";
 
 export interface MessagesBadgeReport {
@@ -284,12 +293,16 @@ export class MessagesWebviews {
 		style.left = `${rect.left}px`;
 		style.width = `${rect.width}px`;
 		style.height = `${rect.height}px`;
-		style.clipPath = visibleClipPath(rect, clippingAncestorRects(placeholder));
-		// In the page layer, the page must sit above the layer's background.
-		style.zIndex =
-			placeholder.closest(RAISED_LAYER_SELECTOR) !== null
-				? RAISED_WEBVIEW_Z
-				: "";
+		// In the page layer, the page must sit above the layer's background,
+		// but leave uncovered the layer's resize handle, which reaches into it.
+		const layer = placeholder.closest(RAISED_LAYER_SELECTOR);
+		const handle = layerHandle(layer);
+		style.clipPath = visibleClipPath(
+			rect,
+			clippingAncestorRects(placeholder),
+			handle ? [handle.getBoundingClientRect()] : [],
+		);
+		style.zIndex = layer ? RAISED_WEBVIEW_Z : "";
 		const hidden =
 			this.covered.has(key) ||
 			getComputedStyle(placeholder).visibility === "hidden";

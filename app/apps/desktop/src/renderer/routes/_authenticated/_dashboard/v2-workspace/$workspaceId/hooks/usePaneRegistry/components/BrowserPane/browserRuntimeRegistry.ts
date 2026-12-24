@@ -272,6 +272,8 @@ export class BrowserRuntimeRegistryImpl {
 		entry.webview.style.opacity = "";
 		entry.webview.style.pointerEvents =
 			pointerPassthrough.active || isInert(entry) ? "none" : "auto";
+		// Nor focus: Tab would reach the page under the layer.
+		entry.webview.inert = isInert(entry);
 		entry.overlay.style.visibility = "visible";
 	}
 
@@ -304,9 +306,11 @@ export class BrowserRuntimeRegistryImpl {
 		const webviewClipPath = entry.zoom
 			? visibleClipPath(rect, clips, occluders, entry.zoom)
 			: clipPath;
+		// A panel raised under a covered (inert) workspace stays under the layer.
 		const raised =
 			entry.placeholder instanceof Element &&
-			entry.placeholder.closest(RAISED_LAYER_SELECTOR) !== null;
+			entry.placeholder.closest(RAISED_LAYER_SELECTOR) !== null &&
+			!isInert(entry);
 		entry.webview.style.zIndex = raised ? RAISED_WEBVIEW_Z : "";
 		entry.overlay.style.zIndex = raised ? RAISED_OVERLAY_Z : "1";
 		for (const style of [entry.webview.style, entry.overlay.style]) {

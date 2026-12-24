@@ -6,13 +6,13 @@ import type { LayerPage } from "./layerPage";
 interface PageLayerState {
 	/** How each page opens, set in Settings → Appearance; unset is a layer. */
 	openModes: Partial<Record<LayerPage, LayerMode>>;
-	/** The width each page's layer was last dragged to; unset is the default. */
-	widths: Partial<Record<LayerPage, number>>;
+	/** The width the layer was last dragged to, on any page; null is the default. */
+	width: number | null;
 	/** The workspace kept mounted under a layer; saved, so a layer open at restart reopens over it. */
 	backgroundWorkspaceId: string | null;
 	setOpenMode: (page: LayerPage, mode: LayerMode) => void;
-	setWidth: (page: LayerPage, width: number) => void;
-	resetWidth: (page: LayerPage) => void;
+	setWidth: (width: number) => void;
+	resetWidth: () => void;
 	setBackgroundWorkspaceId: (workspaceId: string) => void;
 }
 
@@ -21,27 +21,30 @@ export const usePageLayerStore = create<PageLayerState>()(
 		persist(
 			(set) => ({
 				openModes: {},
-				widths: {},
+				width: null,
 				backgroundWorkspaceId: null,
 				setOpenMode: (page, mode) =>
 					set((state) => ({ openModes: { ...state.openModes, [page]: mode } })),
-				setWidth: (page, width) =>
-					set((state) => ({
-						widths: { ...state.widths, [page]: Math.round(width) },
-					})),
-				resetWidth: (page) =>
-					set((state) => {
-						const { [page]: _reset, ...widths } = state.widths;
-						return { widths };
-					}),
+				setWidth: (width) => set({ width: Math.round(width) }),
+				resetWidth: () => set({ width: null }),
 				setBackgroundWorkspaceId: (backgroundWorkspaceId) =>
 					set({ backgroundWorkspaceId }),
 			}),
 			{
 				name: "page-layer",
+				// v1: one width for all pages, not one per page. The old widths
+				// carry no time, so the default (the max) replaces them.
+				version: 1,
+				migrate: (persisted) => {
+					const { widths: _widths, ...state } = persisted as Record<
+						string,
+						unknown
+					>;
+					return { ...state, width: null } as unknown as PageLayerState;
+				},
 				partialize: (state) => ({
 					openModes: state.openModes,
-					widths: state.widths,
+					width: state.width,
 					backgroundWorkspaceId: state.backgroundWorkspaceId,
 				}),
 			},
