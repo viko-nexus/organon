@@ -10,7 +10,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { LuX } from "react-icons/lu";
+import { LuMaximize2, LuMinimize2, LuX } from "react-icons/lu";
 import { HotkeysSuspendedContext } from "renderer/hotkeys";
 import { messagesWebviews } from "renderer/lib/messages";
 import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
@@ -18,8 +18,10 @@ import { Route as WorkspacePageRoute } from "renderer/routes/_authenticated/_das
 import { V2WorkspaceScope } from "renderer/routes/_authenticated/_dashboard/v2-workspace/components/V2WorkspaceScope";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
 import {
+	type LayerModeOverride,
 	type LayerPage,
 	layerWidth,
+	resolveLayerMode,
 	usePageLayerStore,
 } from "renderer/stores/page-layer";
 import { ContentBoundary } from "../../../components/ContentBoundary";
@@ -76,6 +78,14 @@ export function PageLayerShell({
 	const setWidth = usePageLayerStore((state) => state.setWidth);
 	const resetWidth = usePageLayerStore((state) => state.resetWidth);
 	const isOpen = page !== null;
+	// The ⤢ choice lasts while its page stays open.
+	const [modeOverride, setModeOverride] = useState<LayerModeOverride | null>(
+		null,
+	);
+	if (modeOverride && modeOverride.page !== page) setModeOverride(null);
+	const isFullPage =
+		page !== null &&
+		resolveLayerMode(page, "layer", modeOverride) === "fullPage";
 
 	useLayoutEffect(() => {
 		const container = containerRef.current;
@@ -122,7 +132,7 @@ export function PageLayerShell({
 			observer.disconnect();
 			browserRuntimeRegistry.setOccluder(null);
 		};
-	}, [isOpen, area.left]);
+	}, [isOpen, area.left, isFullPage]);
 
 	// Keys go to the layer, not to a terminal left focused under it.
 	useEffect(() => {
@@ -147,8 +157,9 @@ export function PageLayerShell({
 		servers: t({ message: "Servers" }),
 		usage: t({ message: "Usage" }),
 	};
-	// With no center area to follow, the layer fills the content card.
-	const fillsCard = !anchor;
+	// Full page, or with no center area to follow, the layer fills the
+	// content card, chat pane included.
+	const fillsCard = isFullPage || !anchor;
 	const width = layerWidth(savedWidth, area.available);
 
 	return (
@@ -171,7 +182,7 @@ export function PageLayerShell({
 			{page !== null && (
 				<div
 					className={cn("absolute inset-y-0 z-20 flex", fillsCard && "right-0")}
-					style={{ left: area.left }}
+					style={{ left: fillsCard ? 0 : area.left }}
 				>
 					<ResizablePanel
 						disabled={fillsCard}
@@ -184,7 +195,8 @@ export function PageLayerShell({
 						handleSide="right"
 						className={cn(
 							"bg-background",
-							!fillsCard && "rounded-[10px] border shadow-lg",
+							anchor && "rounded-[10px] border",
+							!fillsCard && "shadow-lg",
 						)}
 					>
 						<section
@@ -199,6 +211,29 @@ export function PageLayerShell({
 								<h2 className="min-w-0 flex-1 truncate font-medium text-sm">
 									{titles[page]}
 								</h2>
+								<Button
+									variant="ghost"
+									size="icon"
+									className="size-7"
+									aria-label={
+										isFullPage
+											? t({ message: "Collapse" })
+											: t({ message: "Expand" })
+									}
+									aria-pressed={isFullPage}
+									onClick={() =>
+										setModeOverride({
+											page,
+											mode: isFullPage ? "layer" : "fullPage",
+										})
+									}
+								>
+									{isFullPage ? (
+										<LuMinimize2 className="size-4" />
+									) : (
+										<LuMaximize2 className="size-4" />
+									)}
+								</Button>
 								<Button
 									variant="ghost"
 									size="icon"
