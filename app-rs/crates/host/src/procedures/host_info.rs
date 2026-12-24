@@ -451,14 +451,15 @@ pub async fn api_token(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         Ok(token) => token,
         Err(fail) => return answer_fail(fail, &call.path),
     };
-    if !outlives_command(&token) {
+    // `readBearer` gives "" for an empty minted token, which `!token` refuses without a re-mint.
+    if !token.is_empty() && !outlives_command(&token) {
         invalidate(&ctx);
         token = match jwt(&ctx).await {
             Ok(token) => token,
             Err(fail) => return answer_fail(fail, &call.path),
         };
     }
-    if !outlives_command(&token) {
+    if token.is_empty() || !outlives_command(&token) {
         return error(
             "PRECONDITION_FAILED",
             "This host has no unexpired API token to give.",
@@ -505,7 +506,10 @@ fn valid_update_input(input: Option<&Value>) -> bool {
     let version_ok = match input.get("version") {
         None => true,
         Some(Value::String(v)) => {
-            regex::Regex::new(r"^\d+\.\d+\.\d+$").is_ok_and(|r| r.is_match(v))
+            // ASCII digits as in the original's JS regex; Rust's `\d` also takes other scripts' digits.
+            static SEMVER: LazyLock<Option<regex::Regex>> =
+                LazyLock::new(|| regex::Regex::new(r"^[0-9]+\.[0-9]+\.[0-9]+$").ok());
+            SEMVER.as_ref().is_some_and(|r| r.is_match(v))
         }
         Some(_) => false,
     };
@@ -545,6 +549,9 @@ pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     .await
     {
         Ok(data) => data,
+        // system.ts's `update` passes these on unworded: no `rethrowCloudUnreachable` or
+        // `rethrowSessionRejected` there, so the original words them.
+        Err(Fail::Error("SERVICE_UNAVAILABLE" | "UNAUTHORIZED", _)) => return Answer::Original,
         Err(fail) => return answer_fail(fail, &call.path),
     };
     match data.get("json").and_then(|j| j.get("allowed")) {

@@ -62,6 +62,9 @@ async fn local_api(fake: Arc<Fake>) -> std::io::Result<String> {
                     json!([{ "result": { "data": { "json": lock(&fake.organization) } } }])
                 }
                 "/api/trpc/host.authorizeUpdate" => match lock(&fake.allowed) {
+                    Value::String(s) if s == "unauthorized" => {
+                        trpc_error("The JWT was refused", "UNAUTHORIZED", 401)
+                    }
                     Value::Null => trpc_error(
                         "No procedure found on path \"host.authorizeUpdate\"",
                         "NOT_FOUND",
@@ -379,4 +382,109 @@ async fn update_is_refused_as_the_original_refuses_it() -> std::io::Result<()> {
         )
     );
     Ok(())
+}
+
+#[tokio::test]
+async fn info_waits_for_the_originals_version() -> std::io::Result<()> {
+    let fake = fake();
+    let api = local_api(fake.clone()).await?;
+    let ctx = super::super::tests::ctx(&[
+        ("ORGANON_NEXT_HOST_REST", "1"),
+        ("ORGANON_API_URL", &api),
+        ("AUTH_TOKEN", "session-secret"),
+        ("ORGANIZATION_ID", "org-1"),
+    ]);
+    assert!(matches!(
+        super::info(ctx, call("host.info", None)).await,
+        Answer::Original
+    ));
+    assert!(asked(&fake).is_empty());
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_empty_minted_token_is_no_token_to_give() -> std::io::Result<()> {
+    let fake = fake();
+    *fake.jwt.lock().unwrap_or_else(|e| e.into_inner()) = String::new();
+    let ctx = host(&local_api(fake.clone()).await?, &[]);
+    assert_eq!(
+        refused(super::api_token(ctx, call("host.apiToken", None), Caller::default()).await),
+        (
+            "PRECONDITION_FAILED".into(),
+            "This host has no unexpired API token to give.".into()
+        )
+    );
+    // `!token` refuses at once: no second mint.
+    assert_eq!(asked(&fake).len(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_second_refused_jwt_is_the_apis_own_error() -> std::io::Result<()> {
+    let fake = fake();
+    *fake.allowed.lock().unwrap_or_else(|e| e.into_inner()) = json!("unauthorized");
+    let ctx = host(&local_api(fake.clone()).await?, &[]);
+    let owner = Caller {
+        user_id: Some("u1".into()),
+        ..Caller::default()
+    };
+    assert_eq!(
+        refused(super::update(ctx, call("system.update", Some(json!({}))), owner).await),
+        ("INTERNAL_SERVER_ERROR".into(), "The JWT was refused".into())
+    );
+    let paths: Vec<String> = asked(&fake)
+        .iter()
+        .map(|line| line.split(' ').next().unwrap_or("").to_owned())
+        .collect();
+    // Refused once, a fresh JWT minted, refused again.
+    assert_eq!(
+        paths,
+        [
+            "/api/auth/token",
+            "/api/trpc/host.authorizeUpdate",
+            "/api/auth/token",
+            "/api/trpc/host.authorizeUpdate",
+        ]
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn update_leaves_an_unreachable_or_rejected_session_to_the_original() -> std::io::Result<()> {
+    let owner = Caller {
+        user_id: Some("u1".into()),
+        ..Caller::default()
+    };
+    let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
+    let port = listener.local_addr()?.port();
+    drop(listener);
+    let closed = host(&format!("http://127.0.0.1:{port}"), &[]);
+    assert!(matches!(
+        super::update(
+            closed,
+            call("system.update", Some(json!({}))),
+            owner.clone()
+        )
+        .await,
+        Answer::Original
+    ));
+
+    let fake = fake();
+    *fake.mint_status.lock().unwrap_or_else(|e| e.into_inner()) = 401;
+    let rejected = host(&local_api(fake.clone()).await?, &[]);
+    assert!(matches!(
+        super::update(rejected, call("system.update", Some(json!({}))), owner).await,
+        Answer::Original
+    ));
+    assert_eq!(asked(&fake).len(), 1);
+    Ok(())
+}
+
+#[test]
+fn an_update_version_is_ascii_semver() {
+    assert!(valid_update_input(Some(&json!({ "version": "1.2.4" }))));
+    assert!(!valid_update_input(Some(
+        &json!({ "version": "\u{0661}.2.4" })
+    )));
+    assert!(!valid_update_input(Some(&json!({ "version": "1.2.4\n" }))));
 }

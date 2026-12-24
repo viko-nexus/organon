@@ -1587,7 +1587,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn database_procedures_need_the_database() {
         assert!(lookup("workspace.get", &ctx(&[])).is_none());
         assert!(lookup("workspace.get", &ctx(&[("HOST_DB_PATH", "/x")])).is_some());
