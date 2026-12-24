@@ -548,7 +548,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           off until its switch. The `creates` lock is held only for the receipt, a slot of the cap
           and the pool pick, not while the agent starts; a resume takes a slot the same way, which
           closes the race where a create and a resume both passed at seven. A slot goes once the
-          chat is live or its start fails. PR: PR_LINK.
+          chat is live or its start fails. PR: [#520](https://github.com/viko-nexus/organon/pull/520).
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller
