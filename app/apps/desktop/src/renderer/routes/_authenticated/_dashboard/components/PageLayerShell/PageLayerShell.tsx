@@ -5,6 +5,7 @@ import {
 	type KeyboardEvent,
 	type ReactNode,
 	Suspense,
+	useEffect,
 	useLayoutEffect,
 	useRef,
 	useState,
@@ -15,7 +16,12 @@ import { messagesWebviews } from "renderer/lib/messages";
 import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import { Route as WorkspacePageRoute } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/page";
 import { V2WorkspaceScope } from "renderer/routes/_authenticated/_dashboard/v2-workspace/components/V2WorkspaceScope";
-import type { LayerPage } from "renderer/stores/page-layer";
+import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
+import {
+	type LayerPage,
+	layerWidth,
+	usePageLayerStore,
+} from "renderer/stores/page-layer";
 import { ContentBoundary } from "../../../components/ContentBoundary";
 import { useClosePageLayer } from "./hooks/usePageLayerNavigation";
 import {
@@ -28,12 +34,12 @@ import { type LayerInsets, layerInsets } from "./utils/layerInsets";
 // layer page's route is shown over it. Code-split, so it suspends once.
 const WorkspacePage = WorkspacePageRoute.options.component ?? (() => null);
 
-const relayoutWebviews = () => {
-	browserRuntimeRegistry.relayout();
-	messagesWebviews.relayout();
-};
+interface LayerArea extends LayerInsets {
+	/** Width between the insets: the space the layer may grow into. */
+	available: number;
+}
 
-const FULL_COVER: LayerInsets = { left: 0, right: 0 };
+const NO_AREA: LayerArea = { left: 0, right: 0, available: 0 };
 
 function isEditable(target: EventTarget): boolean {
 	return (
@@ -63,19 +69,31 @@ export function PageLayerShell({
 	const containerRef = useRef<HTMLDivElement>(null);
 	const layerRef = useRef<HTMLElement>(null);
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-	const [insets, setInsets] = useState<LayerInsets>(FULL_COVER);
+	const [area, setArea] = useState<LayerArea>(NO_AREA);
+	const savedWidth = usePageLayerStore((state) =>
+		page ? state.widths[page] : undefined,
+	);
+	const setWidth = usePageLayerStore((state) => state.setWidth);
+	const resetWidth = usePageLayerStore((state) => state.resetWidth);
 	const isOpen = page !== null;
 
 	useLayoutEffect(() => {
 		const container = containerRef.current;
 		if (!isOpen || !container) return;
 		const measure = () => {
-			const next = layerInsets(
-				container.getBoundingClientRect(),
+			const box = container.getBoundingClientRect();
+			const insets = layerInsets(
+				box,
 				anchor?.isConnected ? anchor.getBoundingClientRect() : null,
 			);
-			setInsets((current) =>
-				current.left === next.left && current.right === next.right
+			const next = {
+				...insets,
+				available: Math.max(0, box.width - insets.left - insets.right),
+			};
+			setArea((current) =>
+				current.left === next.left &&
+				current.right === next.right &&
+				current.available === next.available
 					? current
 					: next,
 			);
@@ -87,23 +105,29 @@ export function PageLayerShell({
 		return () => observer.disconnect();
 	}, [isOpen, anchor]);
 
-	// Browser panes are hoisted above the pane tree, so the covered area is
-	// hidden for the registry to park them; terminals keep running under it.
+	// Browser panes are hoisted above the pane tree, so they leave the
+	// layer's area uncovered; the rest of the workspace shows beside it.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-runs when the layer moves, which its observer cannot see
 	useLayoutEffect(() => {
-		if (!isOpen || !anchor) return;
-		anchor.style.visibility = "hidden";
-		relayoutWebviews();
-		return () => {
-			anchor.style.visibility = "";
-			relayoutWebviews();
+		const layer = layerRef.current;
+		if (!isOpen || !layer) return;
+		const occlude = () => {
+			browserRuntimeRegistry.setOccluder(layer.getBoundingClientRect());
+			messagesWebviews.relayout();
 		};
-	}, [isOpen, anchor]);
+		occlude();
+		const observer = new ResizeObserver(occlude);
+		observer.observe(layer);
+		return () => {
+			observer.disconnect();
+			browserRuntimeRegistry.setOccluder(null);
+		};
+	}, [isOpen, area.left]);
 
-	// Hoisted webviews inside the page follow the layer's moves.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: runs on each inset change
-	useLayoutEffect(() => {
-		if (isOpen) relayoutWebviews();
-	}, [isOpen, insets]);
+	// Keys go to the layer, not to a terminal left focused under it.
+	useEffect(() => {
+		if (isOpen) layerRef.current?.focus({ preventScroll: true });
+	}, [isOpen]);
 
 	const onKeyDown = (event: KeyboardEvent) => {
 		if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -123,7 +147,9 @@ export function PageLayerShell({
 		servers: t({ message: "Servers" }),
 		usage: t({ message: "Usage" }),
 	};
-	const coversAll = insets.left === 0 && insets.right === 0 && !anchor;
+	// With no center area to follow, the layer fills the content card.
+	const fillsCard = !anchor;
+	const width = layerWidth(savedWidth, area.available);
 
 	return (
 		<div ref={containerRef} className="relative flex min-h-0 min-w-0 flex-1">
@@ -143,33 +169,52 @@ export function PageLayerShell({
 				)}
 			</PageLayerAnchorContext.Provider>
 			{page !== null && (
-				<section
-					ref={layerRef}
-					aria-label={titles[page]}
-					data-page-layer={page}
-					onKeyDown={onKeyDown}
-					style={{ left: insets.left, right: insets.right }}
-					className={cn(
-						"absolute inset-y-0 z-20 flex min-w-0 flex-col overflow-hidden bg-background",
-						!coversAll && "rounded-[10px] border border-border shadow-lg",
-					)}
+				<div
+					className={cn("absolute inset-y-0 z-20 flex", fillsCard && "right-0")}
+					style={{ left: area.left }}
 				>
-					<header className="flex h-9 shrink-0 items-center gap-2 border-b border-border pr-1.5 pl-3">
-						<h2 className="min-w-0 flex-1 truncate font-medium text-sm">
-							{titles[page]}
-						</h2>
-						<Button
-							variant="ghost"
-							size="icon"
-							className="size-7"
-							aria-label={t({ message: "Close" })}
-							onClick={closeLayer}
+					<ResizablePanel
+						disabled={fillsCard}
+						commitOnRelease
+						width={width.width}
+						minWidth={width.min}
+						maxWidth={width.max}
+						onWidthChange={(next) => setWidth(page, next)}
+						onDoubleClickHandle={() => resetWidth(page)}
+						handleSide="right"
+						className={cn(
+							"bg-background",
+							!fillsCard && "rounded-[10px] border shadow-lg",
+						)}
+					>
+						<section
+							ref={layerRef}
+							tabIndex={-1}
+							aria-label={titles[page]}
+							data-page-layer={page}
+							onKeyDown={onKeyDown}
+							className="flex h-full min-w-0 flex-col outline-none"
 						>
-							<LuX className="size-4" />
-						</Button>
-					</header>
-					<div className="relative flex min-h-0 min-w-0 flex-1">{children}</div>
-				</section>
+							<header className="flex h-9 shrink-0 items-center gap-2 border-b border-border pr-1.5 pl-3">
+								<h2 className="min-w-0 flex-1 truncate font-medium text-sm">
+									{titles[page]}
+								</h2>
+								<Button
+									variant="ghost"
+									size="icon"
+									className="size-7"
+									aria-label={t({ message: "Close" })}
+									onClick={closeLayer}
+								>
+									<LuX className="size-4" />
+								</Button>
+							</header>
+							<div className="relative flex min-h-0 min-w-0 flex-1">
+								{children}
+							</div>
+						</section>
+					</ResizablePanel>
+				</div>
 			)}
 		</div>
 	);
