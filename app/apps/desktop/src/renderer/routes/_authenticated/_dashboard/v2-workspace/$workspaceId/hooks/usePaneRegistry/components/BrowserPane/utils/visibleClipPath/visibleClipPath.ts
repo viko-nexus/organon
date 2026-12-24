@@ -10,10 +10,20 @@ interface Box {
 // An occluder is app UI that must paint over the webview (the page layer,
 // phase 22); its area is cut away. A clip path holds one rectangle, so an
 // occluder that leaves an L shape or a hole hides the whole webview.
+/** A pinch zoom's transform on the webview; see applyPageViewportZoom. */
+interface ZoomFrame {
+	scale: number;
+	left: number;
+	top: number;
+	width: number;
+	height: number;
+}
+
 export function visibleClipPath(
 	box: Box,
 	clips: Box[],
 	occluders: Box[] = [],
+	zoom: ZoomFrame | null = null,
 ): string {
 	let top = box.top;
 	let left = box.left;
@@ -49,6 +59,13 @@ export function visibleClipPath(
 		box.top + box.height - bottom,
 		left - box.left,
 	];
+	if (zoom) {
+		// The clip applies before the zoom's transform: map the screen insets
+		// into the element's pixels, inside the zoom's own visible area.
+		const [t, r, b, l] = insets.map((inset) => Math.max(0, inset));
+		const { scale, width, height } = zoom;
+		return `inset(${(zoom.top + t) / scale}px ${width - (zoom.left + width - r) / scale}px ${height - (zoom.top + height - b) / scale}px ${(zoom.left + l) / scale}px)`;
+	}
 	if (insets.every((inset) => inset <= 0)) return "";
 	return `inset(${insets.map((inset) => `${Math.max(0, inset)}px`).join(" ")})`;
 }

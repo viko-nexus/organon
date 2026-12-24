@@ -1,3 +1,4 @@
+import type { PageViewportFrame } from "@organon/shared/page-zoom";
 import { HIDDEN_PAGE_SLEEP_MS } from "renderer/hooks/useSleepingHiddenPages";
 import { attachBrowserViewportZoom } from "renderer/lib/browser-viewport-zoom";
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
@@ -77,6 +78,8 @@ interface RegistryEntry {
 	lastUsedAt: number;
 	/** In the in-memory incognito session: no history, and never unloaded. */
 	incognito: boolean;
+	/** The page's pinch zoom on the webview, composed into its clip. */
+	zoom?: PageViewportFrame | null;
 }
 
 // Each hidden webview is a full guest Chromium process. (SUPER-1545)
@@ -293,16 +296,17 @@ export class BrowserRuntimeRegistryImpl {
 	private updateLayout(entry: RegistryEntry) {
 		if (!entry.placeholder) return;
 		const rect = entry.placeholder.getBoundingClientRect();
-		const clipPath =
-			entry.placeholder instanceof Element
-				? visibleClipPath(
-						rect,
-						clippingAncestorRects(entry.placeholder),
-						this.occluder?.isConnected
-							? [this.occluder.getBoundingClientRect()]
-							: [],
-					)
-				: "";
+		const isElement = entry.placeholder instanceof Element;
+		const clips = isElement ? clippingAncestorRects(entry.placeholder) : [];
+		const occluders =
+			isElement && this.occluder?.isConnected
+				? [this.occluder.getBoundingClientRect()]
+				: [];
+		const clipPath = isElement ? visibleClipPath(rect, clips, occluders) : "";
+		// The registry owns the webview's clip; a pinch zoom's is folded in.
+		const webviewClipPath = entry.zoom
+			? visibleClipPath(rect, clips, occluders, entry.zoom)
+			: clipPath;
 		const raised =
 			entry.placeholder instanceof Element &&
 			entry.placeholder.closest(RAISED_LAYER_SELECTOR) !== null;
@@ -313,8 +317,21 @@ export class BrowserRuntimeRegistryImpl {
 			style.left = `${rect.left}px`;
 			style.width = `${rect.width}px`;
 			style.height = `${rect.height}px`;
-			style.clipPath = clipPath;
 		}
+		entry.webview.style.clipPath = webviewClipPath;
+		entry.overlay.style.clipPath = clipPath;
+	}
+
+	/** The page's pinch zoom was written to its webview; fold it into the clip. */
+	private applyViewportZoom(
+		paneId: string,
+		zoom: PageViewportFrame | null,
+	): void {
+		const entry = this.entries.get(paneId);
+		if (!entry) return;
+		entry.zoom = zoom;
+		if (entry.placeholder) this.updateLayout(entry);
+		else if (zoom === null) entry.webview.style.clipPath = "";
 	}
 
 	/**
@@ -405,7 +422,9 @@ export class BrowserRuntimeRegistryImpl {
 		{ incognito = false }: { incognito?: boolean } = {},
 	): RegistryEntry {
 		const webview = document.createElement("webview") as Electron.WebviewTag;
-		const detachViewportZoom = attachBrowserViewportZoom(webview);
+		const detachViewportZoom = attachBrowserViewportZoom(webview, (frame) =>
+			this.applyViewportZoom(paneId, frame),
+		);
 		webview.setAttribute(
 			"partition",
 			incognito ? INCOGNITO_BROWSER_PARTITION : BROWSER_PARTITION,

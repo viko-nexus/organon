@@ -83,9 +83,9 @@ describe("page viewport zoom", () => {
 		expect(types.isPromise(result)).toBe(true);
 		expect(await result).toMatchObject({ scale: 1 });
 		const next = runInContext(NEXT_PAGE_VIEWPORT_ZOOM_SCRIPT, context);
-		expect(
-			await Promise.race([next, Bun.sleep(5).then(() => "pending")]),
-		).toBe("pending");
+		expect(await Promise.race([next, Bun.sleep(5).then(() => "pending")])).toBe(
+			"pending",
+		);
 	});
 	test("preserves ordinary scrolling and requires host opt-in", () => {
 		const page = setup();
@@ -178,5 +178,36 @@ describe("page viewport zoom", () => {
 		);
 		expect(style.transform).toBe("translate(-200px, -150px) scale(2)");
 		expect(style.clipPath).toBe("inset(75px 200px 125px 100px)");
+	});
+	test("reports the transform it wrote, so another clip writer can compose with it", () => {
+		const style = { transform: "", transformOrigin: "", clipPath: "" };
+		const surface = { offsetWidth: 800, offsetHeight: 600, style };
+		expect(
+			applyPageViewportZoom(surface, {
+				scale: 2,
+				x: 200,
+				y: 150,
+				width: 800,
+				height: 600,
+			}),
+		).toEqual({ scale: 2, left: 200, top: 150, width: 800, height: 600 });
+		expect(
+			applyPageViewportZoom(surface, {
+				scale: 1,
+				x: 0,
+				y: 0,
+				width: 800,
+				height: 600,
+			}),
+		).toBeNull();
+		expect(
+			applyPageViewportZoom(surface, {
+				scale: 9,
+				x: 0,
+				y: 0,
+				width: 800,
+				height: 600,
+			}),
+		).toBeUndefined();
 	});
 });

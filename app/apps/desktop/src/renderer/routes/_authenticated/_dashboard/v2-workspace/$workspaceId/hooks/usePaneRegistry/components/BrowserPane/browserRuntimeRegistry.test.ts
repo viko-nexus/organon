@@ -1,4 +1,5 @@
 import { describe, expect, mock, spyOn, test } from "bun:test";
+import { applyPageViewportZoom } from "@organon/shared/page-zoom";
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
 import { INCOGNITO_BROWSER_PARTITION } from "shared/constants";
 import { BrowserRuntimeRegistryImpl } from "./browserRuntimeRegistry";
@@ -458,6 +459,87 @@ describe("browserRuntimeRegistry overlay layer", () => {
 			expect(entry.webview.style.clipPath).toBe("");
 		} finally {
 			browserRuntimeRegistry.setOccluder(null);
+			placeholder.remove();
+			layer.remove();
+		}
+	});
+
+	test("the pinch-zoom loop keeps the layer's cut-out, at scale 1 and zoomed", () => {
+		const paneId = "zoomed-under-layer";
+		const placeholder = document.createElement("div");
+		document.body.appendChild(placeholder);
+		placeholder.getBoundingClientRect = () =>
+			({
+				top: 0,
+				left: 0,
+				right: 1000,
+				bottom: 600,
+				width: 1000,
+				height: 600,
+			}) as DOMRect;
+		const layer = document.createElement("section");
+		document.body.appendChild(layer);
+		layer.getBoundingClientRect = () =>
+			({
+				top: 0,
+				left: 0,
+				right: 400,
+				bottom: 600,
+				width: 400,
+				height: 600,
+			}) as DOMRect;
+		const webview = {
+			offsetWidth: 1000,
+			offsetHeight: 600,
+			style: { transform: "", transformOrigin: "", clipPath: "" } as Record<
+				string,
+				string
+			>,
+		};
+		const entry = { ...makeEntry(), placeholder, webview };
+		const internals = browserRuntimeRegistry as unknown as {
+			applyViewportZoom: (
+				paneId: string,
+				frame: ReturnType<typeof applyPageViewportZoom>,
+			) => void;
+		};
+		// One turn of attachBrowserViewportZoom's loop.
+		const zoomLoop = (scale: number, x: number, y: number) =>
+			internals.applyViewportZoom(
+				paneId,
+				applyPageViewportZoom(webview as never, {
+					scale,
+					x,
+					y,
+					width: 1000,
+					height: 600,
+				}),
+			);
+		registryInternals.entries.set(paneId, entry as never);
+		try {
+			browserRuntimeRegistry.setOccluder(layer);
+			registryInternals.updateLayout(entry as never);
+			expect(webview.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+
+			zoomLoop(1, 0, 0);
+			expect(webview.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+
+			zoomLoop(2, 200, 150);
+			expect(webview.style.transform).toBe(
+				"translate(-200px, -150px) scale(2)",
+			);
+			// Screen x 400..1000 stays visible: local x (400 + 200) / 2 = 300 on.
+			expect(webview.style.clipPath).toBe("inset(75px 400px 225px 300px)");
+			expect(entry.overlay.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+			registryInternals.updateLayout(entry as never);
+			expect(webview.style.clipPath).toBe("inset(75px 400px 225px 300px)");
+
+			zoomLoop(1, 0, 0);
+			expect(webview.style.transform).toBe("");
+			expect(webview.style.clipPath).toBe("inset(0px 0px 0px 400px)");
+		} finally {
+			browserRuntimeRegistry.setOccluder(null);
+			registryInternals.entries.delete(paneId);
 			placeholder.remove();
 			layer.remove();
 		}
