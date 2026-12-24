@@ -63,6 +63,20 @@ What it shows, to copy:
 
 Steps 4 and 5 below build this panel and badge next to OpenBot's waiting card.
 
+### Keep: watching a member agent work (owner, 2026-12-24)
+
+The owner showed a second screenshot (not stored: it shows a client project's code). An agent runs
+in an Organon terminal pane, and next to it the workspace shows what that agent is changing live:
+the changed-files list with line counts, and the diff of each file, while the agent keeps working.
+The owner likes this and asked to keep it: when the orchestrator gives a task to a member agent,
+the person must be able to see, transparently, what that agent is doing.
+
+- Each member agent's row in the agent map opens that agent's own live view: its terminal or chat
+  transcript, plus the files it has changed so far and their diffs (the existing Changes view of
+  its workspace or worktree).
+- Removals in other phases must not take this away: the terminal pane, the Changes view and its
+  ⌘⇧G shortcut stay.
+
 ## Steps
 
 1. [ ] **Data:** `channels`, `channel_members`, `channel_tasks` and `channel_messages` in the host
