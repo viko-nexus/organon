@@ -133,6 +133,8 @@ export class BrowserRuntimeRegistryImpl {
 		Set<(result: Electron.FoundInPageResult) => void>
 	>();
 	private lastStamp = 0;
+	/** App UI painted over the panes (the page layer); webviews leave its area uncovered. */
+	private occluder: DOMRectReadOnly | null = null;
 	private pendingEviction: ReturnType<typeof setTimeout> | null = null;
 	private sweeping = false;
 	private sweepAgain = false;
@@ -284,7 +286,11 @@ export class BrowserRuntimeRegistryImpl {
 		const rect = entry.placeholder.getBoundingClientRect();
 		const clipPath =
 			entry.placeholder instanceof Element
-				? visibleClipPath(rect, clippingAncestorRects(entry.placeholder))
+				? visibleClipPath(
+						rect,
+						clippingAncestorRects(entry.placeholder),
+						this.occluder ? [this.occluder] : [],
+					)
 				: "";
 		const raised =
 			entry.placeholder instanceof Element &&
@@ -298,6 +304,12 @@ export class BrowserRuntimeRegistryImpl {
 			style.height = `${rect.height}px`;
 			style.clipPath = clipPath;
 		}
+	}
+
+	/** Sets the area app UI paints over the panes, or null when none does. */
+	setOccluder(rect: DOMRectReadOnly | null): void {
+		this.occluder = rect;
+		this.relayout();
 	}
 
 	// The placeholder's ResizeObserver misses moves that do not resize it, so

@@ -21,4 +21,64 @@ describe("visibleClipPath", () => {
 			visibleClipPath(box, [{ top: 0, left: 500, width: 0, height: 800 }]),
 		).toBe("inset(50%)");
 	});
+
+	describe("with an occluder", () => {
+		// box spans x 100..500, y 0..300.
+		test("cuts away a full-height layer over its left part", () => {
+			expect(
+				visibleClipPath(
+					box,
+					[],
+					[{ top: 0, left: 0, width: 300, height: 300 }],
+				),
+			).toBe("inset(0px 0px 0px 200px)");
+		});
+
+		test("cuts away a full-height layer over its right part", () => {
+			expect(
+				visibleClipPath(
+					box,
+					[],
+					[{ top: -10, left: 400, width: 500, height: 400 }],
+				),
+			).toBe("inset(0px 100px 0px 0px)");
+		});
+
+		test("hides it under a layer that covers all of it", () => {
+			expect(
+				visibleClipPath(
+					box,
+					[],
+					[{ top: 0, left: 0, width: 1000, height: 300 }],
+				),
+			).toBe("inset(50%)");
+		});
+
+		test("hides it when the cut would leave no rectangle", () => {
+			expect(
+				visibleClipPath(
+					box,
+					[],
+					[{ top: 0, left: 200, width: 100, height: 300 }],
+				),
+			).toBe("inset(50%)");
+			expect(
+				visibleClipPath(
+					box,
+					[],
+					[{ top: 50, left: 0, width: 300, height: 100 }],
+				),
+			).toBe("inset(50%)");
+		});
+
+		test("ignores an occluder beside it", () => {
+			expect(
+				visibleClipPath(
+					box,
+					[],
+					[{ top: 0, left: 0, width: 100, height: 300 }],
+				),
+			).toBe("");
+		});
+	});
 });
