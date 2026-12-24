@@ -50,7 +50,10 @@ import { sweepAgentBindingsAfterDaemonLoss } from "../terminal-agents/daemon-los
 import { terminalHarnessSession } from "../terminal-agents/harness-session-ref.ts";
 import { readHarnessTranscriptOffLoop } from "../terminal-agents/harness-sessions/read-off-loop.ts";
 import { matchesAgentBinding } from "../terminal-agents/matches-agent-binding.ts";
-import { markTerminalAgentBindingEnded } from "../terminal-agents/persistence.ts";
+import {
+	markTerminalAgentBindingEnded,
+	terminalExitEndReason,
+} from "../terminal-agents/persistence.ts";
 import type { TerminalAgentStore } from "../terminal-agents/store.ts";
 import type { TerminalAgentBinding } from "../terminal-agents/types.ts";
 import { resolveDefaultAccountTerminalEnv } from "../trpc/router/usage/default-account.ts";
@@ -3522,13 +3525,14 @@ async function createTerminalSessionUnlocked({
 					)
 					.run();
 
-				// The agent died with the pty; unless its SessionEnd hook already
-				// marked a clean detach, keep the binding as a resume candidate.
+				// `exit` typed in the shell ends the agent for good; a shell killed
+				// by a signal took the agent with it, and unless its SessionEnd hook
+				// already marked a clean detach, the binding stays a resume candidate.
 				try {
 					markTerminalAgentBindingEnded(
 						db,
 						terminalId,
-						"terminal-exited",
+						terminalExitEndReason(session.exitSignal),
 						occurredAt,
 					);
 				} catch (error) {
