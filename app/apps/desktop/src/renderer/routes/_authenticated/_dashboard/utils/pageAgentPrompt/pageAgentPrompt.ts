@@ -11,9 +11,9 @@ const ASK_WHAT_TO_CREATE =
 
 const BUILD_AND_PUBLISH = `Before building, run organon pages --help and organon auth whoami to check that the CLI supports Pages and is authenticated. Follow the skill's content policy and design guidance. Keep the source inside this workspace and verify it renders correctly.
 
-Publish with organon pages publish, following the skill's instructions. Creating an HTML file or opening a local preview does not complete this task. Only report it as published after the command succeeds and returns a page URL. Verify that the publish result reports watching: true for this agent session; if not, explain that comment delivery is not active and what needs fixing.
+Publish with organon pages publish, following the skill's instructions. Creating an HTML file or opening a local preview does not complete this task. Only report it as published after the command succeeds and returns a page URL.
 
-Return the published link and explain how teammates can pin comments to the page. When feedback arrives, update the source, republish to the same page, reply with what changed, and resolve only the threads you addressed. If authentication, upload, or watching fails, report the failing command and actual error clearly; do not claim the page or feedback loop is ready.`;
+Return the published link and explain how teammates can pin comments to the page. If authentication or upload fails, report the failing command and actual error clearly; do not claim the page is ready.`;
 
 export function buildPageAgentPrompt(request?: string): string {
 	const trimmed = request?.trim();

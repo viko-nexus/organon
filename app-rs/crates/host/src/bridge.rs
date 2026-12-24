@@ -131,7 +131,7 @@ pub enum Message {
         occurred_at: i64,
     },
     /// The workspace's live terminal agents as this host's store holds them, for the original's
-    /// readers of its own store (page watch, a send to an agent) until they move (6-4d-4b).
+    /// readers of its own store (a send to an agent) until they move (6-4d-4b).
     #[serde(rename = "agentBindings")]
     AgentBindings {
         #[serde(rename = "workspaceId")]

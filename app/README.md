@@ -63,7 +63,7 @@ For a walkthrough of workspace creation and review, see [Your First Parallel Ses
 
 - **Change your app's UI.** Use **Design** in the browser pane to select an element and send your requested change to an agent with element context. [Walkthrough](https://github.com/viko-nexus/organon/blog/change-ui-with-your-coding-agent) · [Design Mode docs](https://github.com/viko-nexus/organon/tree/main/docs/browser#design-mode)
 - **Ask an agent to fix a PR.** Open **Pull requests → Code**, select diff lines, and send feedback to a running or new agent session. Posting to GitHub is optional. [Walkthrough](https://github.com/viko-nexus/organon/blog/send-pr-feedback-to-your-agent) · [PR docs](https://github.com/viko-nexus/organon/tree/main/docs/pull-requests#comment-straight-to-an-agent)
-- **Review a report with your team.** Ask an agent to publish a Page. Teammates pin comments, and a watching agent can revise it at the same link. Keep its host and session running for feedback delivery. [Walkthrough](https://github.com/viko-nexus/organon/blog/review-agent-work-with-pages) · [Pages docs](https://github.com/viko-nexus/organon/tree/main/docs/pages)
+- **Review a report with your team.** Ask an agent to publish a Page. Teammates pin comments on it, and the agent can publish a new version at the same link. [Walkthrough](https://github.com/viko-nexus/organon/blog/review-agent-work-with-pages) · [Pages docs](https://github.com/viko-nexus/organon/tree/main/docs/pages)
 
 <details>
 <summary>See the diff viewer and browser previews</summary>

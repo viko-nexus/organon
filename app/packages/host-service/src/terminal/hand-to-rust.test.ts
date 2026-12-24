@@ -12,7 +12,7 @@ import {
 	rustTerminals,
 	useRustTerminals,
 } from "./rust-terminals";
-import { disposeSessionsByWorkspaceId, isAgentTerminalAlive } from "./terminal";
+import { disposeSessionsByWorkspaceId } from "./terminal";
 
 /** A Rust host that records each call and answers from `answers`. */
 function fakeRust(answers: Record<string, unknown> = {}) {
@@ -116,15 +116,11 @@ describe("handTerminalsToRust", () => {
 		});
 	});
 
-	it("answers the terminal functions from the Rust host", async () => {
+	it("answers a workspace dispose from the Rust host", async () => {
 		setup({
-			alive: { alive: true },
 			disposeWorkspace: { terminated: 2, failed: 0 },
 		});
 		const db = {} as HostDb;
-		expect(
-			await isAgentTerminalAlive({ terminalId: "t1", workspaceId: "w1", db }),
-		).toBe(true);
 		expect(await disposeSessionsByWorkspaceId("w1", db)).toEqual({
 			terminated: 2,
 			failed: 0,
