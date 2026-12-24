@@ -19,7 +19,7 @@ async fn spawn(app: Router) -> String {
     addr.to_string()
 }
 
-/// A front door on a new database with a plain folder, a gone worktree and a git workspace,
+/// A front door on a new database with a plain folder, gone and odd worktrees,
 /// before an original that fails every call it gets.
 async fn front_door(folder: &Path, rest: bool) -> String {
     let db = folder.join("host.db");
@@ -28,14 +28,16 @@ async fn front_door(folder: &Path, rest: bool) -> String {
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).expect("migrated");
     let plain = folder.join("plain");
     std::fs::create_dir(&plain).expect("folder");
-    let repo = folder.join("repo");
-    std::fs::create_dir_all(repo.join(".git")).expect("folder");
+    std::fs::create_dir(folder.join("locked")).expect("folder");
+    std::fs::write(folder.join("file.txt"), "a file").expect("file");
     let conn = rusqlite::Connection::open(&db).expect("database");
     for (id, branch, path) in [
         ("plain", None, plain),
         ("gone", Some("main"), folder.join("gone")),
         ("plain-gone", None, folder.join("plain-gone")),
         ("blank", Some("main"), "".into()),
+        ("locked", Some("main"), folder.join("locked")),
+        ("file", Some("main"), folder.join("file.txt")),
     ] {
         conn.execute(
             "insert into workspaces (id, name, type, branch, worktree_path, created_at, updated_at)
@@ -116,6 +118,26 @@ async fn refusals_are_answered_as_the_original_words_them() {
             "This folder is not a git repository.".into()
         )
     );
+
+    // A folder this host may not read, as `getPathState` finds it.
+    use std::os::unix::fs::PermissionsExt;
+    let locked = folder.path().join("locked");
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).expect("chmod");
+    let answer = refusal(&addr, ask("locked")).await;
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+    assert_eq!(answer.0, "FORBIDDEN");
+    assert!(
+        answer.1.starts_with(&format!(
+            "Organon does not have permission to read {}.",
+            locked.display()
+        )),
+        "{}",
+        answer.1
+    );
+    // A worktree that is a file is git's to fail on, in the original.
+    let (code, message) = refusal(&addr, ask("file")).await;
+    assert_eq!(code, "INTERNAL_SERVER_ERROR");
+    assert!(message.contains("original host-service"), "{message}");
 
     let type_issue = |path: &str, received: &str| {
         format!(

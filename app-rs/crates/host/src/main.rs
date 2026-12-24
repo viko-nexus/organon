@@ -152,6 +152,10 @@ async fn serve() -> Result<()> {
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
     // In the background: the desktop waits only 10 s for the front door to answer.
     tokio::spawn(migrate_host_db(ctx.claude_config_dir()));
+    // The original reads its login shell once at start; with 6-5b's calls this host does too.
+    if ctx.next_host_rest {
+        tokio::spawn(organon_next_host::git_env::tool_environment_once());
+    }
     let (new_chats, resume_only) = native_agents(&ctx);
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();

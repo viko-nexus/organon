@@ -316,27 +316,24 @@ type Env = crate::git_env::Env;
 
 /// The default accounts' folders and the login shell's environment the agent would start with.
 /// With `ORGANON_NEXT_HOST_REST=1` (6-5b) it waits for the shell as the original does, inside the
-/// call's time limit; a shell that could not be read leaves the original on its own environment,
-/// and this host's is the same, both started by the desktop. Without it, a shell not read in
-/// `SHELL_WAIT` and an account read that failed go to the original.
+/// call's time limit, and after a read that failed takes the fallback at once, as the original
+/// answers from its own after its one read at start. An account read that failed goes to the
+/// original either way, which words that error its own way. Without the flag, a shell not read
+/// in `SHELL_WAIT` goes there too.
 async fn agent_env(
     rest: bool,
     accounts: anyhow::Result<Env>,
     shell: tokio::task::JoinHandle<Option<Env>>,
-    path: &str,
 ) -> Result<(Env, Env), Answer> {
+    let Ok(accounts) = accounts else {
+        return Err(Answer::Original);
+    };
     if !rest {
-        let shell = tokio::time::timeout(SHELL_WAIT, shell).await;
-        let (Ok(accounts), Ok(Ok(Some(shell)))) = (accounts, shell) else {
+        let Ok(Ok(Some(shell))) = tokio::time::timeout(SHELL_WAIT, shell).await else {
             return Err(Answer::Original);
         };
         return Ok((accounts, shell));
     }
-    let accounts = accounts.map_err(|error| {
-        let (shape, meta) =
-            crate::trpc::procedure_error("INTERNAL_SERVER_ERROR", &error.to_string(), path);
-        Answer::Error(shape, meta)
-    })?;
     let shell = shell.await.ok().flatten();
     Ok((
         accounts,
@@ -395,8 +392,12 @@ pub async fn list(ctx: Ctx, call: Call) -> Answer {
     }
     // The folders the agent would launch with, the default account's first.
     // Its own task, so that a shell still starting finishes for the next call.
-    let shell = tokio::spawn(crate::git_env::shell_env());
-    let (accounts, shell) = match agent_env(ctx.next_host_rest, accounts, shell, &call.path).await {
+    let shell = if ctx.next_host_rest {
+        tokio::spawn(async { Some(crate::git_env::tool_environment_once().await) })
+    } else {
+        tokio::spawn(crate::git_env::shell_env())
+    };
+    let (accounts, shell) = match agent_env(ctx.next_host_rest, accounts, shell).await {
         Ok(both) => both,
         Err(answer) => return answer,
     };
@@ -439,10 +440,9 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_slow_shell_goes_to_the_original_unless_the_host_answers_the_rest() {
         let slow = SHELL_WAIT * 2;
-        let path = "agentTooling.listMcpServers";
-        let off = agent_env(false, Ok(Env::new()), shell_after(slow), path).await;
+        let off = agent_env(false, Ok(Env::new()), shell_after(slow)).await;
         assert!(matches!(off, Err(Answer::Original)));
-        let (_, shell) = agent_env(true, Ok(Env::new()), shell_after(slow), path)
+        let (_, shell) = agent_env(true, Ok(Env::new()), shell_after(slow))
             .await
             .unwrap_or_else(|_| panic!("waits for the shell"));
         assert_eq!(
@@ -450,24 +450,19 @@ mod tests {
             Some("/shell/codex")
         );
         let unread = tokio::spawn(async { None });
-        let (_, shell) = agent_env(true, Ok(Env::new()), unread, path)
+        let (_, shell) = agent_env(true, Ok(Env::new()), unread)
             .await
             .unwrap_or_else(|_| panic!("its own environment"));
         assert_eq!(shell, std::env::vars().collect::<Env>());
     }
 
     #[tokio::test(start_paused = true)]
-    async fn an_account_read_that_failed_is_an_error_when_the_host_answers_the_rest() {
-        let path = "agentTooling.listMcpServers";
-        let failed = || Err(anyhow::anyhow!("no such table: host_settings"));
-        let off = agent_env(false, failed(), shell_after(SHELL_WAIT / 2), path).await;
-        assert!(matches!(off, Err(Answer::Original)));
-        match agent_env(true, failed(), shell_after(SHELL_WAIT / 2), path).await {
-            Err(Answer::Error(shape, _)) => {
-                assert_eq!(shape["message"], "no such table: host_settings");
-                assert_eq!(shape["data"]["code"], "INTERNAL_SERVER_ERROR");
-            }
-            _ => panic!("an error"),
+    async fn an_account_read_that_failed_goes_to_the_original() {
+        for rest in [false, true] {
+            let failed = Err(anyhow::anyhow!("no such table: host_settings")
+                .context("Default account could not be read"));
+            let answer = agent_env(rest, failed, shell_after(SHELL_WAIT / 2)).await;
+            assert!(matches!(answer, Err(Answer::Original)), "rest {rest}");
         }
     }
 
