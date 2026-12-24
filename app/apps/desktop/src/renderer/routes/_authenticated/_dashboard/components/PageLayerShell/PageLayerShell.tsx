@@ -61,10 +61,13 @@ function isEditable(target: EventTarget): boolean {
 export function PageLayerShell({
 	workspaceId,
 	page,
+	covered,
 	children,
 }: {
 	workspaceId: string | null;
 	page: LayerPage | null;
+	/** The workspace takes no input: a layer is shown, or about to be. */
+	covered: boolean;
 	children: ReactNode;
 }) {
 	const { t } = useLingui();
@@ -174,8 +177,8 @@ export function PageLayerShell({
 			<PageLayerAnchorContext.Provider value={setAnchor}>
 				{workspaceId !== null && (
 					<ContentBoundary>
-						<PageLayerCoveredContext.Provider value={isOpen}>
-							<HotkeysSuspendedContext.Provider value={isOpen}>
+						<PageLayerCoveredContext.Provider value={covered}>
+							<HotkeysSuspendedContext.Provider value={covered}>
 								<V2WorkspaceScope key={workspaceId} workspaceId={workspaceId}>
 									<Suspense fallback={null}>
 										<WorkspacePage />

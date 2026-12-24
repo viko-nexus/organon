@@ -89,8 +89,11 @@ function DashboardLayout() {
 	// Phase 22 (D-115): sidebar pages open as a layer over the workspace,
 	// which stays mounted under it. Read from the rendered matches, never
 	// the location (see useRenderedDashboardView).
-	const { workspaceId: renderedWorkspaceId, layerPage } =
-		useRenderedDashboardView();
+	const {
+		workspaceId: renderedWorkspaceId,
+		layerPage,
+		coversWorkspace,
+	} = useRenderedDashboardView();
 	const setBackgroundWorkspaceId = usePageLayerStore(
 		(state) => state.setBackgroundWorkspaceId,
 	);
@@ -169,6 +172,7 @@ function DashboardLayout() {
 				<PageLayerShell
 					workspaceId={renderedWorkspaceId ?? backgroundWorkspaceId}
 					page={layerPage}
+					covered={coversWorkspace}
 				>
 					{layerPage !== null && (
 						<ContentBoundary>

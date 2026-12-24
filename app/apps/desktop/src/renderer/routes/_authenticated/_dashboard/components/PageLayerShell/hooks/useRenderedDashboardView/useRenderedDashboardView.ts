@@ -35,10 +35,15 @@ export function renderedLayerPage(
  * shown for the new location would hold the old route in its <Outlet />: a
  * second, live copy of the workspace (the ⌘W that closed a hidden terminal,
  * phase 22 E2E 2026-12-24).
+ *
+ * `coversWorkspace` is true from the moment the location is a layer page,
+ * before the layer is drawn: in that wait the workspace must already take
+ * no keys (phase 22 follow-up E2E, F1).
  */
 export function useRenderedDashboardView(): {
 	workspaceId: string | null;
 	layerPage: LayerPage | null;
+	coversWorkspace: boolean;
 } {
 	const workspaceId = useRouterState({
 		select: (state) => renderedWorkspaceId(state.matches as RenderedMatch[]),
@@ -46,5 +51,12 @@ export function useRenderedDashboardView(): {
 	const layerPage = useRouterState({
 		select: (state) => renderedLayerPage(state.matches as RenderedMatch[]),
 	});
-	return { workspaceId, layerPage };
+	const locationIsLayer = useRouterState({
+		select: (state) => layerPageForPath(state.location.pathname) !== null,
+	});
+	return {
+		workspaceId,
+		layerPage,
+		coversWorkspace: layerPage !== null || locationIsLayer,
+	};
 }

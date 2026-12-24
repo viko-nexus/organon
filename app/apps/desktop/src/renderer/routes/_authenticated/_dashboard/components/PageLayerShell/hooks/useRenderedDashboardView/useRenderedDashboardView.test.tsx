@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, mock, test } from "bun:test";
 
 (
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -13,7 +13,31 @@ const {
 	Outlet,
 	RouterProvider,
 } = await import("@tanstack/react-router");
+const { getDispatchChord, HotkeysSuspendedContext, useHotkey } = await import(
+	"renderer/hotkeys"
+);
 const { useRenderedDashboardView } = await import("./useRenderedDashboardView");
+
+type View = ReturnType<typeof useRenderedDashboardView>;
+
+function pressClosePane() {
+	const parts = (getDispatchChord("CLOSE_PANE") ?? "").split("+");
+	const letter = parts.at(-1) ?? "";
+	const init: KeyboardEventInit = {
+		key: letter,
+		code: `Key${letter.toUpperCase()}`,
+		metaKey: parts.includes("meta"),
+		ctrlKey: parts.includes("ctrl"),
+		shiftKey: parts.includes("shift"),
+		altKey: parts.includes("alt"),
+		bubbles: true,
+		cancelable: true,
+	};
+	act(() => {
+		document.dispatchEvent(new KeyboardEvent("keydown", init));
+		document.dispatchEvent(new KeyboardEvent("keyup", init));
+	});
+}
 
 afterEach(cleanup);
 
@@ -22,24 +46,28 @@ afterEach(cleanup);
  * the location says /mail while the workspace route is still rendered.
  */
 function setup() {
-	const seen: Array<{ workspaceId: string | null; layerPage: string | null }> =
-		[];
+	const seen: View[] = [];
+	const closePane = mock(() => {});
+	function WorkspacePage() {
+		useHotkey("CLOSE_PANE", closePane);
+		return <div>workspace</div>;
+	}
 	let finishMailLoad = () => {};
 	const mailLoad = new Promise<void>((resolve) => {
 		finishMailLoad = resolve;
 	});
-	function Probe() {
-		seen.push(useRenderedDashboardView());
-		return null;
-	}
-	const rootRoute = createRootRoute({
-		component: () => (
-			<>
-				<Probe />
+	// The dashboard layout's wiring: the workspace's hotkeys are suspended
+	// while the view covers it.
+	function Dashboard() {
+		const view = useRenderedDashboardView();
+		seen.push(view);
+		return (
+			<HotkeysSuspendedContext.Provider value={view.coversWorkspace}>
 				<Outlet />
-			</>
-		),
-	});
+			</HotkeysSuspendedContext.Provider>
+		);
+	}
+	const rootRoute = createRootRoute({ component: Dashboard });
 	const authenticated = createRoute({
 		getParentRoute: () => rootRoute,
 		id: "_authenticated",
@@ -55,7 +83,7 @@ function setup() {
 	const workspacePage = createRoute({
 		getParentRoute: () => workspace,
 		path: "/",
-		component: () => <div>workspace</div>,
+		component: WorkspacePage,
 	});
 	const mail = createRoute({
 		getParentRoute: () => dashboard,
@@ -72,16 +100,22 @@ function setup() {
 		]),
 		history: createMemoryHistory({ initialEntries: ["/v2-workspace/w1"] }),
 	});
-	return { router, seen, finishMailLoad };
+	return { router, seen, finishMailLoad, closePane };
 }
 
 describe("useRenderedDashboardView", () => {
-	test("keeps showing the workspace until the layer page is rendered", async () => {
-		const { router, seen, finishMailLoad } = setup();
+	test("keeps showing the workspace until the layer page is rendered, with its hotkeys off", async () => {
+		const { router, seen, finishMailLoad, closePane } = setup();
 		const view = render(<RouterProvider router={router as never} />);
 		await act(() => router.load());
 		await view.findByText("workspace");
-		expect(seen.at(-1)).toEqual({ workspaceId: "w1", layerPage: null });
+		expect(seen.at(-1)).toEqual({
+			workspaceId: "w1",
+			layerPage: null,
+			coversWorkspace: false,
+		});
+		pressClosePane();
+		expect(closePane).toHaveBeenCalledTimes(1);
 
 		let navigation: Promise<void> = Promise.resolve();
 		await act(async () => {
@@ -91,13 +125,24 @@ describe("useRenderedDashboardView", () => {
 		// The location moved; the rendered route did not.
 		expect(router.state.location.pathname).toBe("/mail");
 		expect(view.queryByText("workspace")).not.toBeNull();
-		expect(seen.at(-1)).toEqual({ workspaceId: "w1", layerPage: null });
+		// The layer is not drawn yet, but the workspace already takes no keys.
+		expect(seen.at(-1)).toEqual({
+			workspaceId: "w1",
+			layerPage: null,
+			coversWorkspace: true,
+		});
+		pressClosePane();
+		expect(closePane).toHaveBeenCalledTimes(1);
 
 		await act(async () => {
 			finishMailLoad();
 			await navigation;
 		});
 		await view.findByText("mail");
-		expect(seen.at(-1)).toEqual({ workspaceId: null, layerPage: "mail" });
+		expect(seen.at(-1)).toEqual({
+			workspaceId: null,
+			layerPage: "mail",
+			coversWorkspace: true,
+		});
 	});
 });
