@@ -1,9 +1,4 @@
-import {
-	createFileRoute,
-	Outlet,
-	useNavigate,
-	useRouterState,
-} from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { CommandPaletteHost } from "renderer/commandPalette";
 import { useWorkspaceNamingFailedToast } from "renderer/hooks/host-service/useWorkspaceNamingFailedToast";
@@ -24,10 +19,7 @@ import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/Host
 import { useAutomationFailuresStore } from "renderer/stores/automation-failures";
 import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 import { usePortsDisplayMode } from "renderer/stores/inline-workspace-ports";
-import {
-	layerPageForPath,
-	usePageLayerStore,
-} from "renderer/stores/page-layer";
+import { usePageLayerStore } from "renderer/stores/page-layer";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import { syncPersistedStoreAcrossWindows } from "renderer/stores/syncPersistedStoreAcrossWindows";
 import { useV2NotificationStore } from "renderer/stores/v2-notifications";
@@ -39,6 +31,7 @@ import { NavigationRail } from "./components/NavigationRail";
 import {
 	PageLayerShell,
 	useBackgroundWorkspaceId,
+	useRenderedDashboardView,
 } from "./components/PageLayerShell";
 import { ResourceGuardNotice } from "./components/ResourceGuardNotice";
 import { TitleBar } from "./components/TitleBar";
@@ -94,19 +87,19 @@ function DashboardLayout() {
 	useHistoryNavigationShortcuts();
 
 	// Phase 22 (D-115): sidebar pages open as a layer over the workspace,
-	// which stays mounted under it.
-	const pathname = useRouterState({
-		select: (state) => state.location.pathname,
-	});
-	const layerPage = layerPageForPath(pathname);
+	// which stays mounted under it. Read from the rendered matches, never
+	// the location (see useRenderedDashboardView).
+	const { workspaceId: renderedWorkspaceId, layerPage } =
+		useRenderedDashboardView();
 	const setBackgroundWorkspaceId = usePageLayerStore(
 		(state) => state.setBackgroundWorkspaceId,
 	);
 	useEffect(() => {
-		if (currentWorkspaceId) setBackgroundWorkspaceId(currentWorkspaceId);
-	}, [currentWorkspaceId, setBackgroundWorkspaceId]);
+		if (renderedWorkspaceId) setBackgroundWorkspaceId(renderedWorkspaceId);
+	}, [renderedWorkspaceId, setBackgroundWorkspaceId]);
 	const backgroundWorkspaceId = useBackgroundWorkspaceId();
-	const showsPageLayerShell = currentWorkspaceId !== null || layerPage !== null;
+	const showsPageLayerShell =
+		renderedWorkspaceId !== null || layerPage !== null;
 
 	const currentWorkspace = useMemo(
 		() =>
@@ -174,7 +167,7 @@ function DashboardLayout() {
 		<>
 			{showsPageLayerShell ? (
 				<PageLayerShell
-					workspaceId={currentWorkspaceId ?? backgroundWorkspaceId}
+					workspaceId={renderedWorkspaceId ?? backgroundWorkspaceId}
 					page={layerPage}
 				>
 					{layerPage !== null && (
