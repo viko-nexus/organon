@@ -15,7 +15,7 @@ use serde_json::{Map, Value, json};
 
 use super::issue_search::{
     Issue, MAX_SAFE, Normalized, Target, by_update, chunks, login, normalize, project_of, read,
-    run, search, targets, whole,
+    resolved_targets, run, search, whole,
 };
 use super::pull_request_rows::{check, normalized_checks, safe_int};
 use super::{Answer, Ctx};
@@ -312,14 +312,20 @@ fn search_items(chunk: &[&Target], stdout: &[u8]) -> Option<(Vec<Issue>, i64)> {
     Some((rows, total))
 }
 
-async fn answer(ctx: Ctx, call: Call) -> Option<Value> {
+/// The page, or the original's refusal of a project that does not resolve (with
+/// `ORGANON_NEXT_HOST_REST_2=1`); `None` for the original to answer.
+async fn answer(ctx: Ctx, call: Call) -> Option<Result<Value, Answer>> {
     let input = super::input::object(&call)?;
     let search = search(&input)?;
     let filters = filters(&input)?;
     if !filters.defer_checks {
         return None;
     }
-    let targets = targets(&ctx, &search).await?;
+    let targets = match resolved_targets(&ctx, &search).await? {
+        Ok(targets) if !targets.is_empty() => targets,
+        Err(failure) if ctx.next_host_rest_2 => return Some(Err(failure.answer(&call.path))),
+        _ => return None,
+    };
     let page = search.page;
     let normalized: Vec<Normalized> = targets
         .iter()
@@ -336,13 +342,13 @@ async fn answer(ctx: Ctx, call: Call) -> Option<Value> {
             .iter()
             .map(|t| format!("{}/{}", t.owner, t.name))
             .collect();
-        return Some(json!({
+        return Some(Ok(json!({
             "pullRequests": [],
             "totalCount": 0,
             "hasNextPage": false,
             "page": page,
             "repoMismatch": repos.join(", "),
-        }));
+        })));
     }
     let env = crate::git_env::tool_env().await;
     if let Some(Normalized::Direct(number)) = normalized
@@ -379,12 +385,12 @@ async fn answer(ctx: Ctx, call: Call) -> Option<Value> {
             )?);
         }
         let total = found.len();
-        return Some(json!({
+        return Some(Ok(json!({
             "pullRequests": by_update(found),
             "totalCount": total,
             "hasNextPage": false,
             "page": page,
-        }));
+        })));
     }
     let authors = filters.authors.as_ref().map(|list| {
         list.iter()
@@ -462,18 +468,19 @@ async fn answer(ctx: Ctx, call: Call) -> Option<Value> {
     if total.unsigned_abs() > MAX_SAFE as u64 {
         return None;
     }
-    Some(json!({
+    Some(Ok(json!({
         "pullRequests": by_update(rows),
         "totalCount": total,
         "hasNextPage": next,
         "page": page,
         "checksDeferred": true,
-    }))
+    })))
 }
 
 pub async fn search_pull_requests(ctx: Ctx, call: Call) -> Answer {
     match answer(ctx, call).await {
-        Some(value) => Answer::Value(Output::json(value)),
+        Some(Ok(value)) => Answer::Value(Output::json(value)),
+        Some(Err(refused)) => refused,
         None => Answer::Original,
     }
 }
@@ -481,6 +488,145 @@ pub async fn search_pull_requests(ctx: Ctx, call: Call) -> Answer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A scratch host database with these projects: (id, folder).
+    fn projects_db(projects: &[(&str, &str)], extra: &[(&str, &str)]) -> (tempfile::TempDir, Ctx) {
+        let dir = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+        let db = dir.path().join("host.db");
+        let conn = rusqlite::Connection::open(&db).unwrap_or_else(|e| panic!("{e}"));
+        conn.execute_batch(
+            "create table projects (id text primary key, repo_path text, remote_name text, deleted_at integer);",
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+        for (id, folder) in projects {
+            conn.execute(
+                "insert into projects (id, repo_path) values (?1, ?2)",
+                [id, folder],
+            )
+            .unwrap_or_else(|e| panic!("{e}"));
+        }
+        let db = db.to_string_lossy().into_owned();
+        let mut pairs = vec![("HOST_DB_PATH", db.as_str())];
+        pairs.extend_from_slice(extra);
+        (dir, super::super::tests::ctx(&pairs))
+    }
+
+    fn refusal(answer: Answer) -> Value {
+        match answer {
+            Answer::Error(shape, meta) => json!({ "shape": shape, "meta": meta }),
+            Answer::Original => json!("original"),
+            Answer::Value(_) => panic!("answered"),
+        }
+    }
+
+    fn ask(project: &str, batch: Option<&[&str]>) -> Call {
+        let mut input = json!({ "projectId": project, "deferChecks": true });
+        if let Some(ids) = batch {
+            input["projectIds"] = json!(ids);
+        }
+        Call {
+            path: "workspaceCreation.searchPullRequests".into(),
+            input: Some(json!({ "json": input })),
+        }
+    }
+
+    #[tokio::test]
+    async fn a_project_that_does_not_resolve_is_refused_as_the_original_refuses_it() {
+        let folders = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+        let plain = folders.path().join("plain");
+        let repo = folders.path().join("repo");
+        std::fs::create_dir_all(&plain).unwrap_or_else(|e| panic!("{e}"));
+        std::fs::create_dir_all(&repo).unwrap_or_else(|e| panic!("{e}"));
+        let init = std::process::Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(&repo)
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .status();
+        assert!(init.is_ok_and(|s| s.success()));
+        let plain = plain.to_string_lossy().into_owned();
+        let repo_root = std::fs::canonicalize(&repo)
+            .unwrap_or_else(|e| panic!("{e}"))
+            .to_string_lossy()
+            .into_owned();
+        let repo = repo.to_string_lossy().into_owned();
+        let projects = [
+            ("plain", plain.as_str()),
+            ("repo", repo.as_str()),
+            ("empty", ""),
+        ];
+        let flag = [("ORGANON_NEXT_HOST_REST_2", "1")];
+
+        let (_off_dir, off) = projects_db(&projects, &[]);
+        assert_eq!(
+            refusal(search_pull_requests(off, ask("plain", None)).await),
+            json!("original")
+        );
+
+        let (_dir, on) = projects_db(&projects, &flag);
+        let refused = |answer| {
+            let r = refusal(answer);
+            (
+                r["shape"]["data"]["code"].clone(),
+                r["shape"]["message"].clone(),
+            )
+        };
+        assert_eq!(
+            refused(search_pull_requests(on.clone(), ask("plain", None)).await),
+            (
+                json!("BAD_REQUEST"),
+                json!(format!("Failed to inspect git repository at {plain}"))
+            )
+        );
+        assert_eq!(
+            refused(search_pull_requests(on.clone(), ask("repo", None)).await),
+            (
+                json!("BAD_REQUEST"),
+                json!(format!("Repository at {repo_root} has no GitHub remote."))
+            )
+        );
+        // A batch where nothing resolves throws its first failure, in the order asked.
+        assert_eq!(
+            refused(search_pull_requests(on.clone(), ask("repo", Some(&["repo", "plain"]))).await),
+            (
+                json!("BAD_REQUEST"),
+                json!(format!("Repository at {repo_root} has no GitHub remote."))
+            )
+        );
+        let not_setup = refusal(search_pull_requests(on.clone(), ask("gone", None)).await);
+        assert_eq!(
+            not_setup["shape"]["message"],
+            json!("Project is not set up on this host")
+        );
+        assert_eq!(
+            not_setup["shape"]["data"]["code"],
+            json!("PRECONDITION_FAILED")
+        );
+        assert_eq!(not_setup["shape"]["data"]["httpStatus"], json!(412));
+        assert_eq!(
+            not_setup["shape"]["data"]["projectNotSetup"],
+            json!({ "kind": "PROJECT_NOT_SETUP", "projectId": "gone" })
+        );
+        assert!(not_setup["meta"].get("data.projectNotSetup").is_none());
+        assert_eq!(
+            not_setup["meta"]["data.teardownFailure"],
+            json!(["undefined"])
+        );
+        // The issue search keeps every refusal the original's.
+        let issues = Call {
+            path: "workspaceCreation.searchGitHubIssues".into(),
+            input: Some(json!({ "json": { "projectId": "plain" } })),
+        };
+        assert!(matches!(
+            super::super::issue_search::search_github_issues(on.clone(), issues).await,
+            Answer::Original
+        ));
+        let empty = refusal(search_pull_requests(on, ask("empty", None)).await);
+        assert_eq!(
+            empty["shape"]["data"]["projectNotSetup"]["projectId"],
+            json!("empty")
+        );
+    }
 
     fn target(id: &str, owner: &str, name: &str) -> Target {
         Target {

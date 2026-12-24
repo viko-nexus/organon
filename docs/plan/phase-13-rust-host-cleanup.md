@@ -507,9 +507,18 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `nextTerminalsEnv` adds `ORGANON_NEXT_HOST_REST=1`; dev-app E2E 9 pass, re-login not run
           ([results](../app-rs/host-port-plan.md#6-5f-results)); installed 2026-12-25 03:00
           (install-512).
-        - [ ] 6-5h: `workspaceCreation.searchBranches`, `workspaceCreation.searchPullRequests` and
+        - [x] 6-5h: `workspaceCreation.searchBranches`, `workspaceCreation.searchPullRequests` and
           `settings.agentConfigs.list` (at boot), found on Node in the 6-5f E2E; behind a new flag
-          `ORGANON_NEXT_HOST_REST_2=1`, off until its switch.
+          `ORGANON_NEXT_HOST_REST_2=1`, off until its switch. 2026-12-25
+          ([#515](https://github.com/viko-nexus/organon/pull/515)). All three were ported and handed
+          back: the desktop asks every first page of branches with `refresh: true`, which Rust left
+          to Node; a project that does not resolve (a plain folder, a repository without a GitHub
+          remote, a project not set up) Rust left to Node to refuse; and an empty agent table Rust
+          left to Node to seed. With the flag Rust fetches (`--prune --quiet --no-tags`, once per
+          project per 30 s, errors ignored), words the three refusals as Node does, and seeds the
+          defaults under the write lock; Node's last two unlocked seeds (`sessions.capabilities`
+          and chat creation) now hold the lock too. Tests on scratch databases and local git
+          remotes; not recorded against Node.
         - [ ] 7-1: remove the tRPC procedures that have no caller (D-82 and a new decision).
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.

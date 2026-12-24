@@ -9,7 +9,7 @@ import {
 } from "../../../terminal/env";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import { chatLaunchTarget, storedChatConfig } from "../agents/agents";
-import { seedDefaultsIfEmpty } from "../settings/agent-configs";
+import { seedDefaultsLocked } from "../settings/agent-configs";
 import {
 	createChatSessionInWorkspace,
 	createChatSessionSchema,
@@ -49,7 +49,7 @@ export const sessionsRouter = router({
 	capabilities: protectedProcedure
 		.input(z.object({ agent: z.string().min(1) }))
 		.query(({ ctx, input }) => {
-			seedDefaultsIfEmpty(ctx.db);
+			seedDefaultsLocked(ctx.db);
 			const target = chatLaunchTarget(ctx.db, {
 				workspaceId: "",
 				agent: input.agent,

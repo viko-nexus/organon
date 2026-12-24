@@ -7,7 +7,7 @@ import { workspaces } from "../../../db/schema";
 import { resolveHostAgentConfig } from "../../../terminal-agents/agent-config";
 import type { HostServiceContext } from "../../../types";
 import { chatContinuationTarget, chatLaunchTarget } from "../agents/agents";
-import { seedDefaultsIfEmpty } from "../settings/agent-configs";
+import { seedDefaultsLocked } from "../settings/agent-configs";
 import { seedAgentFolderTrust } from "../workspace-creation/shared/seed-agent-trust";
 import { createChatSession } from "./create-chat-session";
 import { sessionsClientId } from "./utils/sessionsClientId";
@@ -130,7 +130,7 @@ export async function createChatSessionInWorkspace(
 ): Promise<ChatSessionResult> {
 	const input = createChatSessionSchema.parse(rawInput);
 	const workspace = requireSessionWorkspace(ctx, input.workspaceId);
-	seedDefaultsIfEmpty(ctx.db);
+	seedDefaultsLocked(ctx.db);
 	const resolved = chatLaunchTarget(ctx.db, {
 		workspaceId: input.workspaceId,
 		agent: input.agent,

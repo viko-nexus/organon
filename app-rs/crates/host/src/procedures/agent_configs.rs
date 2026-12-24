@@ -410,9 +410,20 @@ fn backfill_plan(rows: &[Row]) -> Result<Vec<(String, String)>, Unheld> {
 }
 
 /// `prepareAgentRows`: seeds the defaults into an empty table, gives untouched presets their
-/// fork args. An empty table is left to the original (`refuse_empty`), so seeding is not here.
-fn prepare(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
+/// fork args. Without `seed` an empty table is left to the original (`refuse_empty`). With it
+/// (`ORGANON_NEXT_HOST_REST_2=1`) the check and the seeds hold the write lock together, as the
+/// original's every seed does.
+fn prepare(conn: &Connection, seed: bool) -> rusqlite::Result<Vec<Row>> {
     let mut rows = list_ordered(conn)?;
+    if seed && rows.is_empty() {
+        // `seedDefaultsIfEmpty`; the rows' times are not in any answer.
+        let now = now_ms();
+        let seeds = default_seeds().ok_or(rusqlite::Error::InvalidQuery)?;
+        for (index, preset) in seeds.iter().enumerate() {
+            insert_preset(conn, preset, index as i64, now)?;
+        }
+        rows = list_ordered(conn)?;
+    }
     refuse_empty(&rows)?;
     let backfill = backfill_plan(&rows).map_err(|_| unheld())?;
     for (id, fork_args) in &backfill {
@@ -452,9 +463,13 @@ pub async fn list(ctx: Ctx) -> Answer {
     }
     // Most lists write nothing: read first, in one snapshot, and take the write lock only when
     // there is work.
-    let read = read_db(&ctx, |conn| {
+    let seed = ctx.next_host_rest_2;
+    let read = read_db(&ctx, move |conn| {
         let snapshot = conn.unchecked_transaction()?;
         let rows = list_ordered(&snapshot)?;
+        if seed && rows.is_empty() {
+            return Ok(None);
+        }
         refuse_empty(&rows)?;
         match backfill_plan(&rows) {
             Err(Unheld) => Err(unheld()),
@@ -467,7 +482,10 @@ pub async fn list(ctx: Ctx) -> Answer {
         None => Answer::Original,
         Some(Some(out)) => value(out),
         Some(None) => {
-            let written = write_db(&ctx, |tx| outputs(&prepare(tx)?).map_err(|_| unheld())).await;
+            let written = write_db(&ctx, move |tx| {
+                outputs(&prepare(tx, seed)?).map_err(|_| unheld())
+            })
+            .await;
             written.map_or(Answer::Original, value)
         }
     }
@@ -848,6 +866,72 @@ pub async fn reset_to_defaults(ctx: Ctx) -> Answer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A scratch host database with the agent table as the migrations leave it.
+    fn agents_db(extra: &[(&str, &str)]) -> (tempfile::TempDir, Ctx) {
+        let dir = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+        let db = dir.path().join("host.db");
+        let conn = Connection::open(&db).unwrap_or_else(|e| panic!("{e}"));
+        conn.execute_batch(
+            "pragma journal_mode = wal;
+             create table host_agent_configs (id text primary key not null, preset_id text not null,
+               label text not null, command text not null, args_json text default '[]' not null,
+               prompt_transport text not null, prompt_args_json text default '[]' not null,
+               env_json text default '{}' not null, display_order integer not null,
+               created_at integer not null, updated_at integer not null, icon_id text,
+               resume_args_json text default '[]' not null, fork_args_json text default '[]' not null,
+               parent_id text, role_key text);",
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+        let db = db.to_string_lossy().into_owned();
+        let mut pairs = vec![("HOST_DB_PATH", db.as_str())];
+        pairs.extend_from_slice(extra);
+        (dir, super::super::tests::ctx(&pairs))
+    }
+
+    #[test]
+    fn a_table_seeded_after_the_snapshot_is_not_seeded_again() {
+        let (_dir, ctx) = agents_db(&[]);
+        let Some(db) = ctx.db_path.clone() else {
+            panic!("no database");
+        };
+        let conn = Connection::open(db).unwrap_or_else(|e| panic!("{e}"));
+        // The original seeds between this host's empty snapshot and its write.
+        let seeds = default_seeds().unwrap_or_default();
+        for (index, preset) in seeds.iter().enumerate() {
+            insert_preset(&conn, preset, index as i64, 1).unwrap_or_else(|e| panic!("{e}"));
+        }
+        let rows = prepare(&conn, true).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(rows.len(), seeds.len());
+    }
+
+    #[tokio::test]
+    async fn an_empty_table_is_seeded_here_only_with_the_flag() {
+        let (_dir, off) = agents_db(&[]);
+        assert!(matches!(list(off).await, Answer::Original));
+
+        let (_dir, on) = agents_db(&[("ORGANON_NEXT_HOST_REST_2", "1")]);
+        let Answer::Value(Output::Value { json: first, .. }) = list(on.clone()).await else {
+            panic!("not answered");
+        };
+        let seeded: Vec<&str> = first
+            .as_array()
+            .map(|rows| rows.iter().filter_map(|r| r["presetId"].as_str()).collect())
+            .unwrap_or_default();
+        let expected: Vec<&str> = default_seeds()
+            .unwrap_or_default()
+            .iter()
+            .map(|p| p.preset_id.as_str())
+            .collect();
+        assert!(!expected.is_empty());
+        assert_eq!(seeded, expected);
+        assert_eq!(first[0]["order"], json!(0));
+        // Seeded once: the next list reads the same rows.
+        let Answer::Value(Output::Value { json: again, .. }) = list(on).await else {
+            panic!("not answered");
+        };
+        assert_eq!(again, first);
+    }
 
     #[test]
     fn a_custom_provider_named_9router_is_not_9router() {

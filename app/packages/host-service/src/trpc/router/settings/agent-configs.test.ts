@@ -12,7 +12,11 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import * as schema from "../../../db/schema";
 import type { HostServiceContext } from "../../../types";
-import { agentConfigsRouter, ensurePresetRow } from "./agent-configs";
+import {
+	agentConfigsRouter,
+	ensurePresetRow,
+	seedDefaultsLocked,
+} from "./agent-configs";
 
 function presetBody(presetId: string) {
 	const preset = getPresetById(presetId);
@@ -710,8 +714,25 @@ describe("writes another process could race", () => {
 			db: checked,
 			isAuthenticated: true,
 		} as unknown as HostServiceContext;
-		return { caller: agentConfigsRouter.createCaller(ctx), held };
+		return {
+			caller: agentConfigsRouter.createCaller(ctx),
+			held,
+			db: checked as unknown as Parameters<typeof seedDefaultsLocked>[0],
+		};
 	}
+
+	it("seed an empty table under the write lock, and read a full one without it", async () => {
+		const { caller, held, db } = lockCheckingCaller();
+		seedDefaultsLocked(db);
+		expect(held).toEqual([true]);
+		const seeded = await caller.list();
+		expect(seeded.length).toBeGreaterThan(0);
+
+		held.length = 0;
+		seedDefaultsLocked(db);
+		expect(held).toEqual([]);
+		expect(await caller.list()).toEqual(seeded);
+	});
 
 	it("hold the write lock from their first read", async () => {
 		const { caller, held } = lockCheckingCaller();
