@@ -489,8 +489,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([#510](https://github.com/viko-nexus/organon/pull/510)); recorded and replayed against
           Node with a stand-in local API, 8/8 on both hosts, flag on and off; the tray's plain GET
           of `host.info` is answered by Rust with the flag on.
-        - [ ] 6-5e: `promptSuggestions.next` in Rust, on the memory review's one-shot runner; tests
-          use a fake agent and spend no quota.
+        - [x] 6-5e: `promptSuggestions.next` in Rust, on the memory review's one-shot runner; tests
+          use a fake agent and spend no quota. 2026-12-25
+          ([#511](https://github.com/viko-nexus/organon/pull/511)); recorded and replayed against
+          Node with a fake `opencode` on a scratch home, 4/4 on both hosts, flag on and off.
         - [ ] 6-5f: switch b to e on, dev-app E2E, build and install.
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.

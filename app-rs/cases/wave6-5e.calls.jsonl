@@ -1,0 +1,4 @@
+{"path": "promptSuggestions.next", "input": {"json": {"agent": "opencode", "userMessage": "Fix the failing build", "agentMessage": "Fixed the import. Want me to run the tests?"}}}
+{"path": "promptSuggestions.next", "input": {"json": {"agent": "opencode", "userMessage": "Fix it", "agentMessage": "  \n "}}}
+{"path": "promptSuggestions.next", "input": {"json": {"agent": "amp", "userMessage": "Fix it", "agentMessage": "Done."}}}
+{"path": "promptSuggestions.next", "input": {"json": {"agent": "", "userMessage": "Fix it", "agentMessage": "Done."}}}

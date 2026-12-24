@@ -36,6 +36,7 @@ mod project;
 mod project_clone;
 mod project_create;
 mod project_settings;
+mod prompt_suggestions;
 pub(crate) mod provider_keys;
 pub(crate) mod providers;
 pub(crate) mod pull_request_rows;
@@ -130,8 +131,8 @@ pub struct Ctx {
     pub next_usage: bool,
     /// `ORGANON_NEXT_HOST_REST=1`: this host answers the last calls that reached the original
     /// (6-5): `git.getStatus`'s refusals and `listMcpServers` on a slow login shell (6-5b),
-    /// `sessions.installedAgents` (6-5c), and `host.info`, `host.apiToken`, `system.updateStatus`
-    /// and `system.update` (6-5d).
+    /// `sessions.installedAgents` (6-5c), `host.info`, `host.apiToken`, `system.updateStatus`
+    /// and `system.update` (6-5d), and `promptSuggestions.next` (6-5e).
     pub next_host_rest: bool,
     /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
     pub(crate) api_url: Option<String>,
@@ -406,6 +407,7 @@ pub fn is_mutation(path: &str) -> bool {
             "accountPools.set"
                 | "agents.run"
                 | "system.update"
+                | "promptSuggestions.next"
                 | "pullRequests.refreshByWorkspaces"
                 | "terminal.createSession"
                 | "terminal.launchSession"
@@ -1316,6 +1318,12 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(host_info::update(ctx, call, caller)),
         }),
+        // Its own 30-second limit on the agent, none on the call, as in the original.
+        "promptSuggestions.next" if ctx.next_host_rest => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(prompt_suggestions::next(ctx, call, caller)),
+        }),
         "usage.logins" if ctx.next_usage => Some(Procedure {
             protected: true,
             timeout_ms: Some(5_000),
@@ -1616,12 +1624,13 @@ mod tests {
 
     #[test]
     fn the_host_rest_calls_stay_with_the_original_until_their_flag_is_on() {
-        const PATHS: [&str; 5] = [
+        const PATHS: [&str; 6] = [
             "sessions.installedAgents",
             "host.info",
             "host.apiToken",
             "system.updateStatus",
             "system.update",
+            "promptSuggestions.next",
         ];
         let off = ctx(&[("HOME", "/h")]);
         let on = ctx(&[("HOME", "/h"), ("ORGANON_NEXT_HOST_REST", "1")]);
@@ -1631,6 +1640,7 @@ mod tests {
         }
         assert!(is_mutation("system.update"));
         assert!(!is_mutation("system.updateStatus"));
+        assert!(is_mutation("promptSuggestions.next"));
     }
 
     #[tokio::test]
