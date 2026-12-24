@@ -3786,6 +3786,47 @@ async fn health_check_goes_to_the_original_until_its_version_is_known() {
     assert_eq!(json_of(&outcomes[0])["path"], "health.check");
 }
 
+/// The desktop's and the CLI's plain `health.check` asks whether the original itself answers: it
+/// goes there, and the stats count it apart from the fallbacks.
+#[tokio::test]
+async fn a_plain_health_check_is_a_probe_not_a_fallback() {
+    let addr = front_door().await;
+    for _ in 0..2 {
+        let text = reqwest::Client::new()
+            .get(format!("http://{addr}/trpc/health.check"))
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .expect("send")
+            .text()
+            .await
+            .expect("body");
+        assert!(
+            text.contains("health.check"),
+            "the original answers: {text}"
+        );
+    }
+    // A plain request with another call: that one is still a fallback.
+    reqwest::Client::new()
+        .post(format!(
+            "http://{addr}/trpc/health.check,git.status?batch=1"
+        ))
+        .header("content-type", "application/json")
+        .bearer_auth("s3cret")
+        .body("{}")
+        .send()
+        .await
+        .expect("send");
+    // In a stream, Rust answers it.
+    batch(&addr, "health.check", json!({})).await;
+    let stats = stats_of(&addr).await;
+    assert_eq!(stats["probeCalls"], 3);
+    assert_eq!(stats["originalCalls"], 1);
+    assert_eq!(stats["originalPaths"], json!({ "git.status": 1 }));
+    assert_eq!(stats["rustCalls"], 1);
+    assert_eq!(stats["fallbackRate"], 0.5);
+}
+
 #[tokio::test]
 async fn health_check_in_rust_reports_the_original_version() {
     let addr = front_door().await;
