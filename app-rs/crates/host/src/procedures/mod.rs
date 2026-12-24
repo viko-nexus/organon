@@ -136,9 +136,13 @@ pub struct Ctx {
     pub next_host_rest: bool,
     /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
     pub(crate) api_url: Option<String>,
-    /// `AUTH_TOKEN`, the session token the JWT is minted from; `None` when a config file holds
-    /// it instead (`ORGANON_AUTH_CONFIG_PATH`), which only the original reads.
+    /// `AUTH_TOKEN`, the boot session token the JWT is minted from. A standalone host with a
+    /// config file (`ORGANON_AUTH_CONFIG_PATH`) reads it from there instead, which only the
+    /// original does: `None` then. A desktop host without `ORGANON_HOME_DIR` is `None` too.
     pub(crate) auth_token: Option<host_info::Secret>,
+    /// A desktop-started host's `auth-token.enc` in `ORGANON_HOME_DIR`, read before
+    /// `AUTH_TOKEN` on every mint, as its `getSessionToken` reads `loadToken()`.
+    pub(crate) auth_token_file: Option<PathBuf>,
     /// The JWT and organization caches, one per host run.
     pub(crate) host_rest: Arc<host_info::State>,
     /// What the `usage` reads take from the environment.
@@ -158,6 +162,11 @@ impl Ctx {
         let install_source = get("ORGANON_HOST_INSTALL_SOURCE")
             .filter(|v| INSTALL_SOURCES.contains(&v.as_str()))
             .unwrap_or_else(|| "unknown".into());
+        // The desktop's host-service entry mints from `loadToken()`, whatever the config path.
+        let desktop = install_source == "desktop";
+        let auth_token_file = get("ORGANON_HOME_DIR")
+            .filter(|dir| desktop && !dir.is_empty())
+            .map(|dir| PathBuf::from(dir).join("auth-token.enc"));
         Self {
             original_version: Arc::default(),
             install_source,
@@ -196,8 +205,16 @@ impl Ctx {
             next_host_rest: get("ORGANON_NEXT_HOST_REST").as_deref() == Some("1"),
             api_url: get("ORGANON_API_URL").filter(|v| !v.is_empty()),
             auth_token: get("AUTH_TOKEN")
-                .filter(|v| !v.is_empty() && get("ORGANON_AUTH_CONFIG_PATH").is_none())
+                .filter(|v| {
+                    !v.is_empty()
+                        && if desktop {
+                            auth_token_file.is_some()
+                        } else {
+                            get("ORGANON_AUTH_CONFIG_PATH").is_none()
+                        }
+                })
                 .map(host_info::Secret),
+            auth_token_file,
             host_rest: Arc::default(),
             usage: usage::Env::from_env(&get),
             usage_state: Arc::default(),
