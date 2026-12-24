@@ -519,7 +519,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           defaults under the write lock; Node's last two unlocked seeds (`sessions.capabilities`
           and chat creation) now hold the lock too. Tests on scratch databases and local git
           remotes; not recorded against Node.
-        - [ ] 7-1: remove the tRPC procedures that have no caller (D-82 and a new decision).
+        - [x] 7-1: remove the tRPC procedures that have no caller (D-82 and a new decision).
+          2026-12-25 ([#516](https://github.com/viko-nexus/organon/pull/516), D-118): 30 removed;
+          `notifications.show` (CLI) and `sessions.capabilities` (automations) kept, they have
+          callers.
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller
