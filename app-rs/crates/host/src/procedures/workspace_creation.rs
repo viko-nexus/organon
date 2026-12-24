@@ -338,24 +338,22 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
     if !is_directory(&repo) {
         return Answer::Original;
     }
-    if search.refresh {
-        if should_refetch_remote(&search.project_id) {
-            #[cfg(not(test))]
-            let env = crate::git_env::for_repo(&repo).await;
-            // Tests fetch from a local remote, without the login shell or the owner's git config.
-            #[cfg(test)]
-            let env: crate::git_env::Env = std::env::vars()
-                .chain([
-                    ("GIT_CONFIG_GLOBAL".to_owned(), "/dev/null".to_owned()),
-                    ("GIT_CONFIG_NOSYSTEM".to_owned(), "1".to_owned()),
-                    ("GIT_TERMINAL_PROMPT".to_owned(), "0".to_owned()),
-                ])
-                .collect();
-            // Offline: the cached refs are answered.
-            let _ =
-                super::git_write::run(&env, &repo, &["fetch", "--prune", "--quiet", "--no-tags"])
-                    .await;
-        }
+    // The first page fetches, once per project per 30 s.
+    if search.refresh && should_refetch_remote(&search.project_id) {
+        #[cfg(not(test))]
+        let env = crate::git_env::for_repo(&repo).await;
+        // Tests fetch from a local remote, without the login shell or the owner's git config.
+        #[cfg(test)]
+        let env: crate::git_env::Env = std::env::vars()
+            .chain([
+                ("GIT_CONFIG_GLOBAL".to_owned(), "/dev/null".to_owned()),
+                ("GIT_CONFIG_NOSYSTEM".to_owned(), "1".to_owned()),
+                ("GIT_TERMINAL_PROMPT".to_owned(), "0".to_owned()),
+            ])
+            .collect();
+        // Offline: the cached refs are answered.
+        let _ =
+            super::git_write::run(&env, &repo, &["fetch", "--prune", "--quiet", "--no-tags"]).await;
     }
     // `resolveDefaultBranchName`
     let default_branch = match git(
