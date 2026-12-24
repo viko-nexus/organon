@@ -1,1 +1,0 @@
-export { NewTabPagesSection } from "./NewTabPagesSection";

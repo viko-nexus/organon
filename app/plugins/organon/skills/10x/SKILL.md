@@ -1,6 +1,6 @@
 ---
 name: 10x
-description: Personalized audit that teaches the advanced Organon features the user isn't using yet (automations, parallel agents, tasks, multi-host, terminal remote control, custom commands, MCP, pages) and sets them up live. Use when the user wants to get more out of Organon, asks "what else can Organon do", "how do I 10x my workflow", "what am I missing", or wants to learn a specific Organon feature.
+description: Personalized audit that teaches the advanced Organon features the user isn't using yet (automations, parallel agents, tasks, multi-host, terminal remote control, custom commands, MCP) and sets them up live. Use when the user wants to get more out of Organon, asks "what else can Organon do", "how do I 10x my workflow", "what am I missing", or wants to learn a specific Organon feature.
 argument-hint: optional topic, e.g. automations
 allowed-tools: Bash(organon:*) Bash(organon:*) Bash(bash ${CLAUDE_SKILL_DIR}/scripts/audit.sh *)
 ---
@@ -13,7 +13,7 @@ Teach the user the advanced Organon features they aren't using yet, grounded in 
 
 ## 1. Audit (read-only)
 
-Run `bash scripts/audit.sh` from this skill's directory (`bash ${CLAUDE_SKILL_DIR}/scripts/audit.sh` in Claude Code). It runs `organon auth whoami`, `automations list`, `workspaces list` (the cloud for accounts with cloud workspaces, else this machine) and `workspaces list --local`, `agents list --local`, `hosts list`, `tasks list`, and `pages list` with `--json`, tolerating individual failures, and prints one JSON object.
+Run `bash scripts/audit.sh` from this skill's directory (`bash ${CLAUDE_SKILL_DIR}/scripts/audit.sh` in Claude Code). It runs `organon auth whoami`, `automations list`, `workspaces list` (the cloud for accounts with cloud workspaces, else this machine) and `workspaces list --local`, `agents list --local`, `hosts list`, and `tasks list` with `--json`, tolerating individual failures, and prints one JSON object.
 
 If the CLI is missing, offer to install it: `curl -fsSL https://github.com/viko-nexus/organon/cli/install.sh | sh`. If unauthenticated, `organon auth login`. If the audit is impossible, ask the user what their current workflow looks like and proceed from their answer.
 
@@ -38,7 +38,6 @@ For each recommendation in order: a two-sentence pitch, then ask (use the ask_us
 | Terminal remote-control | Read and drive any agent's terminal from anywhere | `organon terminals list / read / send` |
 | Custom slash commands | Your repo's own workflows as commands every agent can run | create `.agents/commands/<name>.md` in their repo |
 | MCP servers | Give every workspace agent the same extra tools | add servers to `.mcp.json` at their repo root |
-| Pages | Turn a report, dashboard, or digest into a link the org can read and pin comments to, versioned on every republish | the page skill, or `organon pages publish report.html --workspace <id> --title "..."`, then `organon pages comments list` |
 | Feedback loop | Report bugs or ideas without leaving the agent | the feedback skill |
 
 ## Rules

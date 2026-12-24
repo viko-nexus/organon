@@ -8,13 +8,7 @@ export type PaneSplitDirection = (typeof PANE_SPLIT_DIRECTIONS)[number];
 export const PANE_AREAS = ["main", "sidebar"] as const;
 export type PaneArea = (typeof PANE_AREAS)[number];
 
-export const SIDEBAR_TOOLS = [
-	"changes",
-	"file",
-	"files",
-	"pages",
-	"browser",
-] as const;
+export const SIDEBAR_TOOLS = ["changes", "file", "files", "browser"] as const;
 export type SidebarTool = (typeof SIDEBAR_TOOLS)[number];
 
 const paneId = z.string().min(1);
@@ -71,7 +65,6 @@ export const paneLayoutOpSchema = z.discriminatedUnion("type", [
 		type: z.literal("open"),
 		tool: z.enum(SIDEBAR_TOOLS),
 		url: z.string().min(1).optional(),
-		slug: z.string().min(1).optional(),
 		/** Absolute for `file`, relative to the worktree for `changes`. */
 		path: z.string().min(1).optional(),
 		line: z.number().int().positive().optional(),

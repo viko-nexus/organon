@@ -34,8 +34,7 @@ export function AgentSessionPlacementSetting({
 				</Label>
 				<p className="text-xs text-muted-foreground">
 					<Trans>
-						Choose where agents started from comments, design mode, and Pages
-						open.
+						Choose where agents started from comments and design mode open.
 					</Trans>
 				</p>
 			</div>

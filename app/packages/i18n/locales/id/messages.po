@@ -22,9 +22,6 @@ msgstr ", terpilih"
 msgid "./"
 msgstr "./"
 
-msgid "· updated {updatedAgo}"
-msgstr "· diperbarui {updatedAgo}"
-
 #. placeholder {0}: activeSavedView.name
 msgid "“{0}” and its filters are removed. The workspaces are not affected."
 msgstr "“{0}” beserta filternya akan dihapus. Workspace tidak terpengaruh."
@@ -285,7 +282,6 @@ msgid "{0} · behind"
 msgstr "{0} · tertinggal"
 
 #. placeholder {0}: creator.name
-#. placeholder {0}: option.name
 msgid "{0} (you)"
 msgstr "{0} (Anda)"
 
@@ -477,9 +473,6 @@ msgstr "{cookieCount} cookie · lupakan situs ini"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# otomatisasi} other {# otomatisasi}}"
 
-msgid "{count, plural, one {# comment, new replies} other {# comments, new replies}}"
-msgstr "{count, plural, one {# komentar, balasan baru} other {# komentar, balasan baru}}"
-
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# komentar} other {# komentar}}"
 
@@ -576,9 +569,6 @@ msgstr "{credit} kredit akan dipotong dari tagihan berikutnya."
 msgid "{current} of {total}"
 msgstr "{current} dari {total}"
 
-msgid "{current} of {total}+"
-msgstr "{current} dari {total}+"
-
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} dari {totalBranches}"
 
@@ -606,10 +596,6 @@ msgstr "{editCount, plural, other {# editan belum disimpan}}"
 msgid "{enabled} of {total} on"
 msgstr "{enabled} dari {total} aktif"
 
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByAnotherOrganization"
-msgstr "{entryPath} di workspace ini sudah diterbitkan sebagai halaman di organisasi lain. Pindahkan berkasnya atau terbitkan dengan id halaman tersebut."
-
 msgid "{failing} failing"
 msgstr "{failing} bermasalah"
 
@@ -636,9 +622,6 @@ msgstr "{formerName} kini menjadi {productName}!"
 
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} mencapai batas pemakaian, jadi chat ini berlanjut di sini."
-
-msgid "{hidden, plural, one {Show # reply} other {Show # replies}}"
-msgstr "{hidden, plural, one {Tampilkan # balasan} other {Tampilkan # balasan}}"
 
 msgid "{hiddenCount, plural, one {Show # more file} other {Show # more files}}"
 msgstr "{hiddenCount, plural, one {Tampilkan # file lagi} other {Tampilkan # file lagi}}"
@@ -784,18 +767,6 @@ msgstr "{othersCount, plural, one {Juga berubah di workspace ini: # file} other 
 msgid "{ownLabel} has no sign-in on this Mac yet, so this account becomes its own sign-in, used wherever {ownLabel} runs. Accounts added after it get their own profiles."
 msgstr "{ownLabel} belum punya login di Mac ini, jadi akun ini menjadi login miliknya sendiri, dipakai di mana pun {ownLabel} berjalan. Akun yang ditambahkan sesudahnya mendapat profil sendiri."
 
-msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} dapat membaca dan mengubah data di akun {pluginLabel} Anda atas nama Anda, termasuk di versi halaman ini yang akan datang. Halaman ini dapat mengirim apa yang dibacanya ke situs web lain. Izinkan hanya halaman yang Anda percayai."
-
-msgid "{pageTitle} can use {pluginLabel} as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} dapat menggunakan {pluginLabel} atas nama Anda, termasuk di versi halaman ini yang akan datang. Halaman ini dapat mengirim apa yang dibacanya ke situs web lain. Izinkan hanya halaman yang Anda percayai."
-
-msgid "{pageTitle} uses {pluginLabel}. Install it to continue."
-msgstr "{pageTitle} menggunakan {pluginLabel}. Instal untuk melanjutkan."
-
-msgid "{pageTitle} will use this account."
-msgstr "{pageTitle} akan menggunakan akun ini."
-
 msgid "{passing}/{total} checks"
 msgstr "{passing}/{total} check"
 
@@ -885,9 +856,6 @@ msgstr "{teardownFailureCount, plural, one {Tetap hapus akan melewati skrip tear
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {Tetap hapus} other {Tetap hapus #}}"
-
-msgid "{title} (copy)"
-msgstr "{title} (salinan)"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} dihentikan"
@@ -1187,14 +1155,6 @@ msgstr "Acme Inc."
 msgid "Actions"
 msgstr "Aksi"
 
-#. placeholder {0}: page.title
-msgid "Actions for {0}"
-msgstr "Aksi untuk {0}"
-
-msgid "Active"
-msgstr "Aktif"
-
-msgctxt "presence"
 msgid "Active"
 msgstr "Aktif"
 
@@ -1512,9 +1472,6 @@ msgstr "Semua {0} →"
 msgid "All {0} checks passed"
 msgstr "Semua {0} check lulus"
 
-msgid "All {versionCount} versions and their content are removed. Anyone with the link loses access."
-msgstr "Semua {versionCount} versi beserta isinya dihapus. Siapa pun yang punya tautannya kehilangan akses."
-
 msgid "All authors"
 msgstr "Semua penulis"
 
@@ -1523,9 +1480,6 @@ msgstr "Semua perubahan tersimpan"
 
 msgid "All checks skipped or cancelled"
 msgstr "Semua check dilewati atau dibatalkan"
-
-msgid "All comments"
-msgstr "Semua komentar"
 
 msgid "All commits"
 msgstr "Semua commit"
@@ -1569,9 +1523,6 @@ msgstr "Semua data Anda akan dihapus permanen setelah {ACCOUNT_DELETION_GRACE_DA
 
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Semua sesi terminal yang terbuka akan dimatikan dan host-service yang berjalan akan dihentikan. Pakai “Close {displayName}” kalau Anda ingin layanannya tetap berjalan untuk peluncuran berikutnya."
-
-msgid "All pages"
-msgstr "Semua halaman"
 
 msgid "All plans"
 msgstr "Semua paket"
@@ -1629,9 +1580,6 @@ msgstr "Izinkan akses jarak jauh ke perangkat ini melalui relay"
 
 msgid "Allow this action?"
 msgstr "Izinkan tindakan ini?"
-
-msgid "Allow this page to use {pluginLabel}?"
-msgstr "Izinkan halaman ini menggunakan {pluginLabel}?"
 
 msgid "Allowed"
 msgstr "Diizinkan"
@@ -1723,18 +1671,6 @@ msgstr "pengirim mana pun"
 msgid "Anyone"
 msgstr "Siapa pun"
 
-msgid "Anyone in {organizationName}"
-msgstr "Siapa pun di {organizationName}"
-
-msgid "Anyone in {organizationName} who isn't listed here loses access."
-msgstr "Siapa pun di {organizationName} yang tidak tercantum di sini kehilangan akses."
-
-msgid "Anyone with the link"
-msgstr "Siapa saja yang memiliki tautan"
-
-msgid "Anyone with the link can view it, including people outside {organizationName} and people who aren't signed in."
-msgstr "Siapa saja yang memiliki tautan dapat melihatnya, termasuk orang di luar {organizationName} dan orang yang belum masuk."
-
 msgid "Anywhere"
 msgstr "Di mana saja"
 
@@ -1798,9 +1734,6 @@ msgstr "Berlaku untuk path folder di output terminal dan pesan chat. Folder tida
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Berlaku untuk pohon file, daftar perubahan, dan header diff."
-
-msgid "Applies to the Pages menu and page links in terminals, chat, and other pages."
-msgstr "Berlaku untuk menu Halaman dan tautan halaman di terminal, chat, dan halaman lain."
 
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Berlaku untuk URL di terminal, pesan chat, dan browser tugas."
@@ -1896,9 +1829,6 @@ msgstr "Tanya dulu"
 msgid "Ask for approval"
 msgstr "Minta persetujuan"
 
-msgid "Ask for this to be removed"
-msgstr "Minta ini dihapus"
-
 msgid "Ask me first"
 msgstr "Tanya saya dulu"
 
@@ -1931,9 +1861,6 @@ msgstr "Lampirkan"
 
 msgid "Attach files"
 msgstr "Lampirkan file"
-
-msgid "Attach image"
-msgstr "Lampirkan gambar"
 
 msgid "Attached"
 msgstr "Terhubung"
@@ -2087,17 +2014,11 @@ msgstr "Kembali"
 msgid "Back to automations"
 msgstr "Kembali ke otomatisasi"
 
-msgid "Back to current"
-msgstr "Kembali ke versi saat ini"
-
 msgid "Back to its repository's folder"
 msgstr "Kembalikan ke folder repositorinya"
 
 msgid "Back to main chat"
 msgstr "Kembali ke obrolan utama"
-
-msgid "Back to pages"
-msgstr "Kembali ke halaman"
 
 msgid "Back to the library"
 msgstr "Kembali ke perpustakaan"
@@ -2350,17 +2271,8 @@ msgstr "Gambar dan file ter-cache"
 msgid "Cached input"
 msgstr "Input ter-cache"
 
-msgid "Can comment"
-msgstr "Dapat berkomentar"
-
-msgid "Can edit"
-msgstr "Dapat mengedit"
-
 msgid "Can merge without conflicts"
 msgstr "Dapat di-merge tanpa konflik"
-
-msgid "Can view"
-msgstr "Dapat melihat"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Bagian workspace saat ini tidak bisa diciutkan"
@@ -2659,9 +2571,6 @@ msgstr "Check lulus"
 msgid "Checks unavailable"
 msgstr "Check tidak tersedia"
 
-msgid "Choose a {pluginLabel} account"
-msgstr "Pilih akun {pluginLabel}"
-
 msgid "Choose a folder"
 msgstr "Pilih folder"
 
@@ -2704,14 +2613,11 @@ msgstr "Pilih model"
 msgid "Choose what to clear from the in-app browser."
 msgstr "Pilih apa yang ingin dibersihkan dari browser dalam aplikasi."
 
-msgid "Choose where agents started from comments, design mode, and Pages open."
-msgstr "Pilih tempat membuka agen yang dimulai dari komentar, mode desain, dan Pages."
+msgid "Choose where agents started from comments and design mode open."
+msgstr "Pilih tempat membuka agen yang dimulai dari komentar dan mode desain."
 
 msgid "Choosing this removes any credential saved here for {label}."
 msgstr "Memilih ini menghapus semua kredensial yang tersimpan di sini untuk {label}."
-
-msgid "Clarify this"
-msgstr "Perjelas ini"
 
 msgid "Clean cache"
 msgstr "Bersihkan cache"
@@ -2878,9 +2784,6 @@ msgstr "Tutup Chat"
 msgid "Close Comment"
 msgstr "Tutup Komentar"
 
-msgid "Close comments"
-msgstr "Tutup komentar"
-
 msgid "Close Diff"
 msgstr "Tutup Diff"
 
@@ -2898,9 +2801,6 @@ msgstr "Tutup aplikasi lain yang memakai mikrofon"
 
 msgid "Close Others"
 msgstr "Tutup lainnya"
-
-msgid "Close Page"
-msgstr "Tutup Halaman"
 
 msgid "Close pane"
 msgstr "Tutup panel"
@@ -3065,12 +2965,6 @@ msgstr "Hanya perintah"
 msgid "Comment"
 msgstr "Komentar"
 
-msgid "Comment not found"
-msgstr "Komentar tidak ditemukan"
-
-msgid "Comment on this page"
-msgstr "Komentari halaman ini"
-
 msgid "Commenting as your GitHub account"
 msgstr "Berkomentar sebagai akun GitHub Anda"
 
@@ -3161,9 +3055,6 @@ msgstr "Hubungkan"
 msgid "Connect {name}"
 msgstr "Hubungkan {name}"
 
-msgid "Connect {pluginLabel}"
-msgstr "Hubungkan {pluginLabel}"
-
 msgid "Connect a microphone to use dictation"
 msgstr "Hubungkan mikrofon untuk memakai dikte"
 
@@ -3193,9 +3084,6 @@ msgstr "Hubungkan repo dan sinkronkan pull request."
 
 msgid "Connect this computer"
 msgstr "Hubungkan komputer ini"
-
-msgid "Connect your {pluginLabel} account, then reload this page."
-msgstr "Hubungkan akun {pluginLabel} Anda, lalu muat ulang halaman ini."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
@@ -3261,9 +3149,6 @@ msgstr "Konektor"
 
 msgid "Connectors carry risk"
 msgstr "Konektor membawa risiko"
-
-msgid "Consider alternatives"
-msgstr "Pertimbangkan alternatif"
 
 msgid "Contact Us"
 msgstr "Hubungi Kami"
@@ -3519,9 +3404,6 @@ msgstr "Tidak dapat menambahkan repositori"
 msgid "Could not change access"
 msgstr "Tidak bisa mengubah akses"
 
-msgid "Could not change the shared version"
-msgstr "Tidak bisa mengubah versi yang dibagikan"
-
 msgid "Could not change who gets this plugin"
 msgstr "Tidak dapat mengubah siapa yang mendapat plugin ini"
 
@@ -3555,9 +3437,6 @@ msgstr "Tidak bisa membuat proyek. Coba nama lain atau periksa log."
 msgid "Could not create the project. Please try again."
 msgstr "Tidak dapat membuat proyek. Silakan coba lagi."
 
-msgid "Could not delete this page"
-msgstr "Tidak bisa menghapus halaman ini"
-
 msgid "Could not disable plugin"
 msgstr "Tidak dapat menonaktifkan plugin"
 
@@ -3569,9 +3448,6 @@ msgstr "Tidak dapat mengunduh {names}."
 
 msgid "Could not download the template. Check your internet connection and try again."
 msgstr "Tidak dapat mengunduh template. Periksa koneksi internet Anda, lalu coba lagi."
-
-msgid "Could not duplicate this page"
-msgstr "Tidak dapat menduplikasi halaman ini"
 
 msgid "Could not forget {domain}"
 msgstr "Tidak bisa melupakan {domain}"
@@ -3665,9 +3541,6 @@ msgstr "Tidak dapat menghapus repositori"
 
 msgid "Could not remove the server"
 msgstr "Tidak dapat menghapus server"
-
-msgid "Could not rename this page"
-msgstr "Tidak dapat mengganti nama halaman ini"
 
 msgid "Could not resend the invite"
 msgstr "Tidak bisa mengirim ulang undangan"
@@ -3806,9 +3679,6 @@ msgstr "Tidak bisa memuat kontributor. Ketik username saja."
 
 msgid "Couldn't load earlier messages. Retry"
 msgstr "Tidak dapat memuat pesan sebelumnya. Coba lagi"
-
-msgid "Couldn't load pages"
-msgstr "Tidak dapat memuat halaman"
 
 msgid "Couldn't load review comments"
 msgstr "Tidak bisa memuat komentar review"
@@ -4291,9 +4161,6 @@ msgstr "Hapus \"{hostName}\"?"
 msgid "Delete \"{projectName}\"?"
 msgstr "Hapus \"{projectName}\"?"
 
-msgid "Delete “{title}”?"
-msgstr "Hapus “{title}”?"
-
 #. placeholder {0}: confirm.slug
 msgid "Delete {0} from the library?"
 msgstr "Hapus {0} dari perpustakaan?"
@@ -4344,9 +4211,6 @@ msgstr "Hapus gambar"
 msgid "Delete organization"
 msgstr "Hapus organisasi"
 
-msgid "Delete page"
-msgstr "Hapus halaman"
-
 msgid "Delete permanently"
 msgstr "Hapus permanen"
 
@@ -4371,14 +4235,8 @@ msgstr "Hapus sesi \"{workspaceName}\"?"
 msgid "Delete team"
 msgstr "Hapus tim"
 
-msgid "Delete this"
-msgstr "Hapus ini"
-
 msgid "Delete this view?"
 msgstr "Hapus tampilan ini?"
-
-msgid "Delete thread"
-msgstr "Hapus thread"
 
 #. placeholder {0}: activeSavedView.name
 msgid "Delete view {0}"
@@ -4816,9 +4674,6 @@ msgstr "dropdown"
 msgid "Due today"
 msgstr "Jatuh tempo hari ini"
 
-msgid "Duplicate"
-msgstr "Duplikat"
-
 msgid "e.g. bun run dev"
 msgstr "mis. bun run dev"
 
@@ -4877,9 +4732,6 @@ msgstr "Ubah {title}"
 msgid "Edit address"
 msgstr "Edit alamat"
 
-msgid "Edit comment"
-msgstr "Edit komentar"
-
 msgid "Edit files without asking; ask before commands"
 msgstr "Edit file tanpa bertanya; tanya sebelum perintah"
 
@@ -4908,9 +4760,6 @@ msgstr "Diedit"
 msgctxt "shell intent"
 msgid "Edited"
 msgstr "Diedit"
-
-msgid "Edited {ago}"
-msgstr "Diedit {ago}"
 
 msgid "Editing"
 msgstr "Pengeditan"
@@ -4994,9 +4843,6 @@ msgstr "Aktifkan skill"
 
 msgid "Enabled"
 msgstr "Aktif"
-
-msgid "Ensure no regression"
-msgstr "Pastikan tidak ada regresi"
 
 msgid "Enter a full email address"
 msgstr "Masukkan alamat email lengkap"
@@ -5102,12 +4948,6 @@ msgstr "Semua orang di organisasi ini menggunakan akun ini."
 
 msgid "Everyone in this organization uses this connection."
 msgstr "Semua orang di organisasi ini menggunakan koneksi ini."
-
-msgid "Everyone sees new versions as they are published"
-msgstr "Semua orang melihat versi baru begitu dipublikasikan"
-
-msgid "Everyone stays on v{sharedVersion} until you change this"
-msgstr "Semua orang tetap di v{sharedVersion} sampai Anda mengubahnya"
 
 msgid "Everyone with access to this organization."
 msgstr "Semua orang yang punya akses ke organisasi ini."
@@ -5305,17 +5145,11 @@ msgstr "Gagal membuat item"
 msgid "Failed to create organization"
 msgstr "Gagal membuat organisasi"
 
-msgid "Failed to create page"
-msgstr "Gagal membuat halaman"
-
 msgid "Failed to create team"
 msgstr "Gagal membuat tim"
 
 msgid "Failed to create terminal"
 msgstr "Gagal membuat terminal"
-
-msgid "Failed to create thread"
-msgstr "Gagal membuat thread"
 
 msgid "Failed to create workspace"
 msgstr "Gagal membuat workspace"
@@ -5415,12 +5249,6 @@ msgstr "Gagal membuka portal penagihan"
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Gagal membuka: {0}"
-
-msgid "Failed to post reply"
-msgstr "Gagal mengirim balasan"
-
-msgid "Failed to record page version"
-msgstr "Gagal mencatat versi halaman"
 
 msgid "Failed to remove"
 msgstr "Gagal menghapus"
@@ -5674,17 +5502,11 @@ msgstr "Filter agen..."
 msgid "Filter by @{normalizedSearch}"
 msgstr "Filter menurut @{normalizedSearch}"
 
-msgid "Filter by author: {label}"
-msgstr "Filter menurut penulis: {label}"
-
 msgid "Filter by reviews"
 msgstr "Filter menurut review"
 
 msgid "Filter by state"
 msgstr "Filter menurut status"
-
-msgid "Filter by workspace: {label}"
-msgstr "Filter menurut workspace: {label}"
 
 msgid "Filter hosts"
 msgstr "Filter host"
@@ -5742,9 +5564,6 @@ msgstr "Cari di Terminal"
 
 msgid "Find in this chat"
 msgstr "Cari di chat ini"
-
-msgid "Find is not available for this page"
-msgstr "Pencarian tidak tersedia untuk halaman ini"
 
 msgid "Finder"
 msgstr "Finder"
@@ -6091,9 +5910,6 @@ msgstr "Username GitHub"
 msgid "GitHub username…"
 msgstr "Username GitHub…"
 
-msgid "Give me an example"
-msgstr "Beri contoh"
-
 msgid "Give the provider a name."
 msgstr "Beri nama provider ini."
 
@@ -6153,12 +5969,6 @@ msgstr "Kelompokkan branch baru di bawah satu folder."
 
 msgid "Grouping"
 msgstr "Pengelompokan"
-
-msgid "Guest"
-msgstr "Tamu"
-
-msgid "Guest {number}"
-msgstr "Tamu {number}"
 
 msgid "Guides AI-generated workspace and branch names for this project. Empty uses the default naming."
 msgstr "Mengarahkan nama workspace dan branch yang dibuat AI untuk proyek ini. Kosong berarti memakai penamaan bawaan."
@@ -6268,9 +6078,6 @@ msgstr "Sembunyikan daftar pull request"
 
 msgid "Hide pull request preview"
 msgstr "Sembunyikan pratinjau pull request"
-
-msgid "Hide resolved ({resolvedCount})"
-msgstr "Sembunyikan yang terselesaikan ({resolvedCount})"
 
 msgid "Hide text"
 msgstr "Sembunyikan teks"
@@ -6455,9 +6262,6 @@ msgstr "Gambar disalin"
 msgid "Image is too large (max 10MB)"
 msgstr "Gambar terlalu besar (maks 10MB)"
 
-msgid "Image not found — upload it first"
-msgstr "Gambar tidak ditemukan — unggah terlebih dahulu"
-
 #. placeholder {0}: getBaseName(filePath)
 msgid "Image preview of {0}. Zoom with plus and minus, pan with arrow keys, press 0 to reset."
 msgstr "Pratinjau gambar {0}. Zoom dengan plus dan minus, geser dengan tombol panah, tekan 0 untuk reset."
@@ -6632,9 +6436,6 @@ msgstr "Memeriksa {0}"
 msgid "Install"
 msgstr "Instal"
 
-msgid "Install {pluginLabel}?"
-msgstr "Instal {pluginLabel}?"
-
 msgid "Install & restart"
 msgstr "Instal & mulai ulang"
 
@@ -6766,9 +6567,6 @@ msgstr "Menyalin cookie dari profil \"{profileName}\" Anda ke browser di dalam a
 msgid "It keeps the title from your prompt."
 msgstr "Judul dari prompt Anda tetap dipakai."
 
-msgid "It may have been deleted, or it belongs to another organization."
-msgstr "Mungkin sudah dihapus, atau milik organisasi lain."
-
 msgid "It must join again and pass its checks to merge."
 msgstr "Agar bisa di-merge, ia harus masuk lagi dan lolos pemeriksaannya."
 
@@ -6828,9 +6626,6 @@ msgstr "Bergabung…"
 
 msgid "Jump to user message {position}"
 msgstr "Lompat ke pesan pengguna {position}"
-
-msgid "Just me"
-msgstr "Saya saja"
 
 msgid "just now"
 msgstr "baru saja"
@@ -6947,9 +6742,6 @@ msgstr "Run terakhir (waktu)"
 msgid "Last seen"
 msgstr "Terakhir terlihat"
 
-msgid "Last seen {lastSeen}"
-msgstr "Terakhir terlihat: {lastSeen}"
-
 msgid "Last used"
 msgstr "Terakhir digunakan"
 
@@ -6958,12 +6750,6 @@ msgstr "Latensi"
 
 msgid "Later messages are removed."
 msgstr "Pesan berikutnya akan dihapus."
-
-msgid "Latest"
-msgstr "Terbaru"
-
-msgid "Latest (v{latestVersion})"
-msgstr "Terbaru (v{latestVersion})"
 
 msgid "Launch"
 msgstr "Peluncuran"
@@ -6991,9 +6777,6 @@ msgstr "Tinggalkan komentar"
 
 msgid "Leave and delete"
 msgstr "Keluar dan hapus"
-
-msgid "Leave comment mode"
-msgstr "Keluar dari mode komentar"
 
 msgid "Leave it empty to go back to the default name."
 msgstr "Kosongkan untuk kembali ke nama bawaan."
@@ -7080,17 +6863,8 @@ msgstr "Tema terang"
 msgid "Lime"
 msgstr "Limau"
 
-msgid "Limit access"
-msgstr "Batasi akses"
-
 msgid "Limit has reset"
 msgstr "Batas telah direset"
-
-msgid "Limit to {organizationName}?"
-msgstr "Batasi ke {organizationName}?"
-
-msgid "Limit to people invited?"
-msgstr "Batasi ke orang yang diundang?"
 
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
@@ -7197,9 +6971,6 @@ msgstr "Memuat perubahan..."
 
 msgid "Loading chat"
 msgstr "Memuat obrolan"
-
-msgid "Loading comments…"
-msgstr "Memuat komentar…"
 
 msgid "Loading contributors…"
 msgstr "Memuat kontributor…"
@@ -7319,9 +7090,6 @@ msgstr "Periksa server {alias} lewat SSH (ssh {alias}). Pembacaan terakhir Organ
 msgid "Looking for installed browsers…"
 msgstr "Mencari browser yang terpasang…"
 
-msgid "Looks good"
-msgstr "Terlihat bagus"
-
 msgid "Low"
 msgstr "Rendah"
 
@@ -7370,14 +7138,8 @@ msgstr "Jadikan bawaan"
 msgid "Make default: launch new terminals and agents on this account."
 msgstr "Jadikan bawaan: jalankan terminal dan agen baru dengan akun ini."
 
-msgid "Make public"
-msgstr "Jadikan publik"
-
 msgid "Make sure the device is awake, online, and running Organon."
 msgstr "Pastikan perangkat aktif, terhubung ke internet, dan menjalankan Organon."
-
-msgid "Make this page public?"
-msgstr "Jadikan halaman ini publik?"
 
 msgid "Makes the Run button launch this terminal script for matching projects."
 msgstr "Membuat tombol Run menjalankan skrip terminal ini untuk proyek yang cocok."
@@ -7480,9 +7242,6 @@ msgstr "Menandai siap ditinjau…"
 
 msgid "Marking ready…"
 msgstr "Menandai siap…"
-
-msgid "Match existing patterns"
-msgstr "Ikuti pola yang ada"
 
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Cocokkan pintasan dengan label pada keyboard Anda (mis. ⌘Z selalu aktif pada tombol berlabel \"Z\" — KeyY fisik di QWERTZ). Saat mati, pintasan terikat pada posisi tombol fisik dan mengabaikan sumber input saat ini."
@@ -7686,9 +7445,6 @@ msgstr "Terlewat"
 
 msgid "Missed <0>· 7d</0>"
 msgstr "Terlewat <0>· 7h</0>"
-
-msgid "Missing overview"
-msgstr "Ringkasan tidak ada"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.missingInput"
@@ -7895,9 +7651,6 @@ msgstr "Perlu input"
 msgid "Needs me"
 msgstr "Butuh saya"
 
-msgid "Needs tests"
-msgstr "Butuh tes"
-
 msgid "needs update"
 msgstr "perlu diperbarui"
 
@@ -7922,10 +7675,6 @@ msgstr "Jangan pernah izinkan"
 msgctxt "changed file badge"
 msgid "new"
 msgstr "baru"
-
-msgctxt "badge on a page published since the menu was last opened"
-msgid "New"
-msgstr "Baru"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Agen {providerLabel} yang baru akan memakai {accountLabel}."
@@ -7995,9 +7744,6 @@ msgstr "Notifikasi email baru"
 
 msgid "New message"
 msgstr "Pesan baru"
-
-msgid "New page"
-msgstr "Halaman baru"
 
 msgid "New password"
 msgstr "Password baru"
@@ -8102,9 +7848,6 @@ msgstr "Tab Berikutnya (Pintasan Kedua)"
 msgid "Next Workspace"
 msgstr "Workspace Berikutnya"
 
-msgid "Nice approach"
-msgstr "Pendekatan yang bagus"
-
 msgid "No"
 msgstr "Tidak"
 
@@ -8198,9 +7941,6 @@ msgstr "Tidak ada komentar"
 
 msgid "No comments yet."
 msgstr "Belum ada komentar."
-
-msgid "No comments yet. Turn on comment mode and click anything on the page to start one."
-msgstr "Belum ada komentar. Aktifkan mode komentar lalu klik apa pun di halaman untuk memulai."
 
 msgid "No commits to open a pull request from"
 msgstr "Tidak ada commit untuk membuka pull request"
@@ -8322,9 +8062,6 @@ msgstr "Tidak ada model yang cocok"
 msgid "No matching org members."
 msgstr "Tidak ada anggota organisasi yang cocok."
 
-msgid "No matching pages"
-msgstr "Tidak ada halaman yang cocok"
-
 msgid "No matching pull requests"
 msgstr "Tidak ada pull request yang cocok"
 
@@ -8360,12 +8097,6 @@ msgstr "Tidak ada organisasi yang dipilih"
 
 msgid "No other chats here"
 msgstr "Tidak ada obrolan lain di sini"
-
-msgid "No pages match"
-msgstr "Tidak ada halaman yang cocok"
-
-msgid "No pages yet"
-msgstr "Belum ada halaman"
 
 msgid "No payload is stored for this run."
 msgstr "Tidak ada payload yang tersimpan untuk run ini."
@@ -8527,9 +8258,6 @@ msgstr "Tidak ada proyek v1 di perangkat ini."
 msgid "No v1 terminal scripts found."
 msgstr "Tidak ada skrip terminal v1."
 
-msgid "No versions yet"
-msgstr "Belum ada versi"
-
 msgid "No versions yet."
 msgstr "Belum ada versi."
 
@@ -8613,9 +8341,6 @@ msgstr "Nanti saja"
 
 msgid "Not on the leaderboard. Opt in first."
 msgstr "Tidak ada di papan peringkat. Ikut serta dulu."
-
-msgid "Not on this version"
-msgstr "Tidak ada di versi ini"
 
 msgid "not read yet"
 msgstr "belum dibaca"
@@ -8786,9 +8511,6 @@ msgstr "Hanya pemilik host yang bisa mengubah lokasi ini."
 msgid "Only host owners or organization owners can delete this host"
 msgstr "Hanya pemilik host atau pemilik organisasi yang bisa menghapus host ini"
 
-msgid "Only images can be attached to a comment"
-msgstr "Hanya gambar yang dapat dilampirkan ke komentar"
-
 msgid "Only import themes from sources you trust."
 msgstr "Hanya impor tema dari sumber tepercaya."
 
@@ -8825,14 +8547,8 @@ msgstr "Hanya orang yang dapat mengelola kanal"
 msgid "Only people in this organization can join"
 msgstr "Hanya orang di organisasi ini yang dapat bergabung"
 
-msgid "Only people invited"
-msgstr "Hanya orang yang diundang"
-
 msgid "Only the author can change a comment"
 msgstr "Hanya penulis yang bisa mengubah komentar"
-
-msgid "Only the author can edit a comment"
-msgstr "Hanya penulis yang bisa mengedit komentar"
 
 msgid "Only the first 1,000 rows and 100 columns are shown."
 msgstr "Hanya 1.000 baris dan 100 kolom pertama yang ditampilkan."
@@ -8858,17 +8574,8 @@ msgstr "Hanya pemilik yang bisa melihat riwayat prompt"
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Hanya pemilik atau pemilik organisasi yang dapat mengarsipkan otomatisasi ini"
 
-msgid "Only the person who created this page can change it"
-msgstr "Hanya orang yang membuat halaman ini yang bisa mengubahnya"
-
-msgid "Only the thread's author or the page's owner can delete it"
-msgstr "Hanya penulis thread atau pemilik halaman yang bisa menghapusnya"
-
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "Hanya ingin menghapusnya dari sidebar Anda? Sembunyikan saja. Tidak ada orang lain yang terpengaruh."
-
-msgid "Only you can see this page"
-msgstr "Hanya Anda yang dapat melihat halaman ini"
 
 msgid "Only you can use these accounts. Teammates connect their own."
 msgstr "Hanya Anda yang dapat menggunakan akun ini. Rekan tim menghubungkan akun mereka sendiri."
@@ -9246,9 +8953,6 @@ msgstr "Membuka folder"
 msgid "Opening in Chat Interface…"
 msgstr "Membuka di antarmuka chat…"
 
-msgid "Opening pages"
-msgstr "Membuka halaman"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Pintasan Option bisa menghalangi pengetikan karakter khusus"
 
@@ -9417,9 +9121,6 @@ msgstr "Provider lainnya"
 msgid "Other ways to get Git"
 msgstr "Cara lain mendapatkan Git"
 
-msgid "Out of scope"
-msgstr "Di luar cakupan"
-
 msgid "Outdated"
 msgstr "Usang"
 
@@ -9454,47 +9155,11 @@ msgstr "Memiliki setiap sesi PTY dan bertahan saat aplikasi dimulai ulang."
 msgid "Package"
 msgstr "Paket"
 
-msgid "Page"
-msgstr "Halaman"
-
-msgid "Page by you"
-msgstr "Halaman oleh Anda"
-
-msgid "Page content is not available"
-msgstr "Konten halaman tidak tersedia"
-
-msgid "Page deleted"
-msgstr "Halaman dihapus"
-
-msgid "Page duplicated"
-msgstr "Halaman diduplikasi"
-
-msgid "Page has no versions"
-msgstr "Halaman tidak punya versi"
-
-msgid "Page links"
-msgstr "Tautan halaman"
-
 msgid "Page Load Failed"
 msgstr "Halaman Gagal Dimuat"
 
-msgid "Page not found"
-msgstr "Halaman tidak ditemukan"
-
 msgid "Page Not Found"
 msgstr "Halaman Tidak Ditemukan"
-
-msgid "Page report rate limiting is not configured"
-msgstr "Batas laju pelaporan halaman belum dikonfigurasi"
-
-msgid "Page title"
-msgstr "Judul halaman"
-
-msgid "Pages"
-msgstr "Halaman"
-
-msgid "Pages could not be loaded"
-msgstr "Halaman tidak dapat dimuat"
 
 msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
 msgstr "Halaman di sini tidak menyimpan riwayat, cookie, atau data situs setelah tab samaran terakhir ditutup. Ekstensi nonaktif."
@@ -9594,9 +9259,6 @@ msgstr "Undangan Tertunda"
 
 msgid "People"
 msgstr "Orang"
-
-msgid "People outside {organizationName} lose access, and the public link stops working."
-msgstr "Orang di luar {organizationName} kehilangan akses, dan tautan publik berhenti berfungsi."
 
 msgid "People with access"
 msgstr "Orang yang punya akses"
@@ -10010,9 +9672,6 @@ msgstr "Argumen khusus prompt"
 msgid "Prompts you submit will show up here."
 msgstr "Prompt yang Anda kirim akan muncul di sini."
 
-msgid "Provide either id or slug"
-msgstr "Berikan id atau slug"
-
 msgid "Provider"
 msgstr "Penyedia"
 
@@ -10030,9 +9689,6 @@ msgstr "Provider"
 
 msgid "Public leaderboard"
 msgstr "Papan peringkat publik"
-
-msgid "Publish new versions, rename and share"
-msgstr "Menerbitkan versi baru, mengganti nama, dan berbagi"
 
 msgid "Publishes your token counts and model names, never repo names, file paths or prompts. You can leave at any time, which deletes everything you've published."
 msgstr "Mempublikasikan jumlah token dan nama model Anda, tidak pernah nama repo, path file, atau prompt. Anda bisa keluar kapan saja, dan itu menghapus semua yang sudah Anda publikasikan."
@@ -10131,9 +9787,6 @@ msgstr "Buat workspace cepat"
 
 msgid "Quick Create Workspace"
 msgstr "Buat Workspace Cepat"
-
-msgid "Quick feedback"
-msgstr "Masukan cepat"
 
 msgid "Quick Look"
 msgstr "Lihat Cepat"
@@ -10238,12 +9891,6 @@ msgstr "Membaca data yang Anda salin dan tempel"
 
 msgid "Read MCP servers again"
 msgstr "Baca ulang server MCP"
-
-msgid "Read the page"
-msgstr "Membaca halaman"
-
-msgid "Read the page and leave comments"
-msgstr "Membaca halaman dan meninggalkan komentar"
 
 msgid "Read your browsing history"
 msgstr "Membaca histori penjelajahan Anda"
@@ -10501,9 +10148,6 @@ msgstr "Hapus dari Sidebar"
 msgid "Remove icon"
 msgstr "Hapus ikon"
 
-msgid "Remove image"
-msgstr "Hapus gambar"
-
 msgid "Remove link"
 msgstr "Hapus tautan"
 
@@ -10622,9 +10266,6 @@ msgstr "Ganti nama grup"
 msgid "Rename host"
 msgstr "Ganti nama host"
 
-msgid "Rename page"
-msgstr "Ganti nama halaman"
-
 msgid "Rename provider"
 msgstr "Ganti nama penyedia"
 
@@ -10662,9 +10303,6 @@ msgstr "Buka lagi"
 msgid "Reopen Closed Tab"
 msgstr "Buka Lagi Tab yang Ditutup"
 
-msgid "Reopen thread"
-msgstr "Buka lagi thread"
-
 msgid "Reopening…"
 msgstr "Membuka kembali…"
 
@@ -10698,9 +10336,6 @@ msgstr "Balas"
 msgid "Reply all"
 msgstr "Balas semua"
 
-msgid "Reply to thread…"
-msgstr "Balas thread…"
-
 msgid "Replying to {replyingTo}"
 msgstr "Membalas {replyingTo}"
 
@@ -10709,12 +10344,6 @@ msgstr "repo"
 
 msgid "Report Issue"
 msgstr "Laporkan Masalah"
-
-msgid "Report not found"
-msgstr "Laporan tidak ditemukan"
-
-msgid "Reporting is briefly unavailable. Try again shortly."
-msgstr "Pelaporan sedang tidak tersedia sesaat. Coba lagi sebentar lagi."
 
 msgid "Repos"
 msgstr "Repo"
@@ -10827,9 +10456,6 @@ msgstr "Selesaikan dulu konflik dengan {0}"
 
 msgid "resolve the workspace path"
 msgstr "menentukan path workspace"
-
-msgid "Resolve thread"
-msgstr "Selesaikan thread"
 
 msgid "Resolved"
 msgstr "Terselesaikan"
@@ -11423,9 +11049,6 @@ msgstr "Cari server MCP…"
 msgid "Search models"
 msgstr "Cari model"
 
-msgid "Search pages"
-msgstr "Cari halaman"
-
 msgid "Search plugins"
 msgstr "Cari plugin"
 
@@ -11634,9 +11257,6 @@ msgstr "Mengirim ketukan tombol, mengelola jendela, dan mengendalikan aplikasi l
 msgid "Send message"
 msgstr "Kirim pesan"
 
-msgid "Send reply"
-msgstr "Kirim balasan"
-
 msgid "Send to agent"
 msgstr "Kirim ke agen"
 
@@ -11801,23 +11421,8 @@ msgstr "bentuk atau kontrol formulir"
 msgid "Share"
 msgstr "Bagikan"
 
-msgid "Share designs and reports. Let your agent handle the feedback."
-msgstr "Bagikan desain dan laporan. Biarkan agen Anda menangani masukan."
-
-msgid "Share page"
-msgstr "Bagikan halaman"
-
-msgid "Share page (public)"
-msgstr "Bagikan halaman (publik)"
-
 msgid "Shared"
 msgstr "Dibagikan"
-
-msgid "Shared version"
-msgstr "Versi yang dibagikan"
-
-msgid "Shared with me"
-msgstr "Dibagikan dengan saya"
 
 msgid "Shared with your organization"
 msgstr "Dibagikan dengan organisasi Anda"
@@ -11841,10 +11446,6 @@ msgstr "Tampilkan"
 msgid "Show {0} in the workspace bar"
 msgstr "Tampilkan {0} di bilah workspace"
 
-#. placeholder {0}: formatNumber(moreCount)
-msgid "Show {0} more"
-msgstr "Tampilkan {0} lagi"
-
 msgid "Show {alias}"
 msgstr "Tampilkan {alias}"
 
@@ -11862,9 +11463,6 @@ msgstr "Tampilkan semua {total}"
 
 msgid "Show all changes"
 msgstr "Tampilkan semua perubahan"
-
-msgid "Show all comments"
-msgstr "Tampilkan semua komentar"
 
 msgid "Show all lines"
 msgstr "Tampilkan semua baris"
@@ -11901,9 +11499,6 @@ msgstr "Tampilkan pesan sebelumnya"
 
 msgid "Show emails"
 msgstr "Tampilkan email"
-
-msgid "Show everyone who opened this page"
-msgstr "Tampilkan semua yang membuka halaman ini"
 
 msgid "Show fewer"
 msgstr "Tampilkan lebih sedikit"
@@ -11967,9 +11562,6 @@ msgstr "Tampilkan pratinjau pull request"
 
 msgid "Show quota rings on sidebar"
 msgstr "Tampilkan cincin kuota di bilah samping"
-
-msgid "Show resolved ({resolvedCount})"
-msgstr "Tampilkan yang terselesaikan ({resolvedCount})"
 
 msgid "Show review comments"
 msgstr "Tampilkan komentar review"
@@ -12228,10 +11820,6 @@ msgstr "Sebagian pekerjaan v1 Anda perlu perhatian"
 
 msgid "Someone"
 msgstr "Seseorang"
-
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByColleague"
-msgstr "Orang lain sudah menerbitkan {entryPath} dari workspace ini. Terbitkan dengan id halaman yang eksplisit untuk menambahkan versi ke halaman mereka, atau pindahkan berkasnya."
 
 msgid "Something else? Add it here"
 msgstr "Ada yang lain? Tambahkan di sini"
@@ -12584,9 +12172,6 @@ msgstr "Saran skill baru: {name}"
 
 msgid "Suggested skill update: {name}"
 msgstr "Saran pembaruan skill: {name}"
-
-msgid "Summarize the changes in this workspace"
-msgstr "Rangkum perubahan di workspace ini"
 
 msgid "Summarizes the chat to free up context."
 msgstr "Merangkum chat untuk mengosongkan konteks."
@@ -13051,9 +12636,6 @@ msgstr "Layanan host dimulai ulang setelah unduhan diverifikasi. Terminal tersam
 msgid "The host went back to its previous build."
 msgstr "Host kembali ke build sebelumnya."
 
-msgid "The image upload expired — attach it again"
-msgstr "Unggahan gambar kedaluwarsa — lampirkan lagi"
-
 msgid "The library keeps every version. An agent has a copy of one of them."
 msgstr "Perpustakaan menyimpan setiap versi. Agen memegang salinan salah satunya."
 
@@ -13104,9 +12686,6 @@ msgstr "Layanan host Organon berhenti tak terduga ({cause}) dan tidak bisa dimul
 
 msgid "The owner's account no longer exists."
 msgstr "Akun pemiliknya sudah tidak ada."
-
-msgid "The page and its content are removed. Anyone with the link loses access."
-msgstr "Halaman beserta isinya dihapus. Siapa pun yang punya tautannya kehilangan akses."
 
 msgid "The page could not be loaded"
 msgstr "Halamannya tidak bisa dimuat"
@@ -13193,9 +12772,6 @@ msgstr "Langkah yang diikuti agen, dan cara memeriksa hasilnya."
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "Ringkasan untuk chat baru tidak selesai. Coba lagi saat agen sedang tidak bekerja."
-
-msgid "The title shows everywhere this page is listed and in its link preview."
-msgstr "Judul muncul di semua tempat halaman ini terdaftar dan di pratinjau tautannya."
 
 msgid "The update can also:"
 msgstr "Pembaruan ini juga dapat:"
@@ -13409,18 +12985,6 @@ msgstr "Model ini tidak tersedia"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Pemindahan ini berhenti. Chat masih ada di workspace lamanya."
 
-msgid "This page could not be opened"
-msgstr "Halaman ini tidak bisa dibuka"
-
-msgid "This page is being published from somewhere else — retry"
-msgstr "Halaman ini sedang dipublikasikan dari tempat lain — coba lagi"
-
-msgid "This page no longer exists"
-msgstr "Halaman ini sudah tidak ada"
-
-msgid "This page was taken down and can no longer be changed"
-msgstr "Halaman ini telah ditarik dan tidak bisa diubah lagi"
-
 msgid "This pane can't be shown"
 msgstr "Panel ini tidak dapat ditampilkan"
 
@@ -13513,9 +13077,6 @@ msgstr "Terminal ini juga terbuka di layar yang lebih kecil, jadi ukurannya dise
 
 msgid "This thread has no comment to reply to."
 msgstr "Thread ini tidak punya komentar untuk dibalas."
-
-msgid "This thread is not open to agents. A person has to comment on it before an agent can reply."
-msgstr "Thread ini belum diserahkan ke agen. Seseorang harus menyerahkannya dari halaman itu dulu."
 
 msgid "This turn"
 msgstr "Giliran ini"
@@ -13611,9 +13172,6 @@ msgstr "Upaya penalaran menyeluruh"
 msgid "Thought for a few seconds"
 msgstr "Berpikir beberapa detik"
 
-msgid "Thread not found"
-msgstr "Thread tidak ditemukan"
-
 msgid "threaded comments"
 msgstr "komentar berutas"
 
@@ -13643,9 +13201,6 @@ msgstr "Kepada:"
 
 msgid "To: {toList}"
 msgstr "Kepada: {toList}"
-
-msgid "Today"
-msgstr "Hari ini"
 
 msgid "Toggle left sidebar"
 msgstr "Alihkan sidebar kiri"
@@ -13710,9 +13265,6 @@ msgstr "Terlalu banyak mesin yang mempublikasikan untuk akun ini."
 msgid "Too many prompt submissions. Try again later."
 msgstr "Terlalu banyak prompt yang dikirim. Coba lagi nanti."
 
-msgid "Too many reports. Try again later."
-msgstr "Terlalu banyak laporan. Coba lagi nanti."
-
 msgid "Too many support reports. Try again later."
 msgstr "Terlalu banyak laporan dukungan. Coba lagi nanti."
 
@@ -13775,9 +13327,6 @@ msgstr "Picu otomatisasi dari pesan channel Teams."
 
 msgid "Trigger not found"
 msgstr "Pemicu tidak ditemukan"
-
-msgid "Try a different search or filter."
-msgstr "Coba pencarian atau filter lain."
 
 msgid "Try a different search term or another place."
 msgstr "Coba kata kunci lain atau tempat lain."
@@ -13952,9 +13501,6 @@ msgstr "Tidak diketahui"
 msgid "Unknown account"
 msgstr "Akun tidak dikenal"
 
-msgid "Unknown author"
-msgstr "Penulis tidak dikenal"
-
 msgid "Unknown command /{name}"
 msgstr "Perintah tidak dikenal /{name}"
 
@@ -13994,9 +13540,6 @@ msgstr "Proyek Tidak Diketahui"
 
 msgid "Unknown user"
 msgstr "Pengguna tidak diketahui"
-
-msgid "Unknown workspace"
-msgstr "Workspace tidak dikenal"
 
 msgid "Unlimited"
 msgstr "Tanpa batas"
@@ -14052,9 +13595,6 @@ msgstr "Tanpa judul"
 
 msgid "Untitled chat"
 msgstr "Obrolan tanpa judul"
-
-msgid "Untitled Page"
-msgstr "Halaman Tanpa Judul"
 
 msgid "Untitled script"
 msgstr "Skrip tanpa judul"
@@ -14250,9 +13790,6 @@ msgstr "Gunakan Organon di ponsel dengan Pro."
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Pakai menu tray Organon > Host Service > Restart, lalu coba lagi."
 
-msgid "Use this account"
-msgstr "Gunakan akun ini"
-
 msgid "Use this folder"
 msgstr "Pakai folder ini"
 
@@ -14330,15 +13867,8 @@ msgstr "Vercel AI Gateway menolak kunci ini."
 msgid "Verified and saved"
 msgstr "Terverifikasi dan tersimpan"
 
-msgid "Verify this"
-msgstr "Verifikasi ini"
-
 msgid "Version"
 msgstr "Versi"
-
-#. placeholder {0}: entry.version
-msgid "Version {0}"
-msgstr "Versi {0}"
 
 #. placeholder {0}: confirm.skill.expectedRevision
 msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
@@ -14347,23 +13877,14 @@ msgstr "Versi {0} tersimpan saat Anda sedang mengedit. Versi itu tetap ada di ri
 msgid "Version {revision} · {date}"
 msgstr "Versi {revision} · {date}"
 
-msgid "Version {version}"
-msgstr "Versi {version}"
-
 msgid "Version {version} installs the next time you restart."
 msgstr "Versi {version} akan dipasang saat Anda memulai ulang berikutnya."
-
-msgid "Version {version} is available"
-msgstr "Versi {version} tersedia"
 
 msgid "Version {version} is the latest version."
 msgstr "Versi {version} adalah versi terbaru."
 
 msgid "Version Control"
 msgstr "Version Control"
-
-msgid "Version history"
-msgstr "Riwayat versi"
 
 msgid "Version not found"
 msgstr "Versi tidak ditemukan"
@@ -14384,9 +13905,6 @@ msgstr "Lihat"
 msgctxt "menu"
 msgid "View"
 msgstr "Tampilan"
-
-msgid "View {name}"
-msgstr "Lihat {name}"
 
 msgid "View all"
 msgstr "Lihat semua"
@@ -14561,14 +14079,8 @@ msgstr "Apa kegunaannya dan kapan dipakai. Agen memilih skill dari teks ini."
 msgid "What should run automatically?"
 msgstr "Apa yang perlu berjalan otomatis?"
 
-msgid "What should the page show?"
-msgstr "Apa yang harus ditampilkan halaman ini?"
-
 msgid "What should we build next?"
 msgstr "Apa yang harus kita bangun berikutnya?"
-
-msgid "What these were written against is no longer on the page, so they have no pin."
-msgstr "Yang menjadi acuannya sudah tidak ada di halaman, jadi tidak punya penanda."
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Yang disampaikan ke agen ini di awal setiap chat. Perubahan berlaku saat chat berikutnya dimulai. OpenCode dan Pi tidak membacanya."
@@ -14737,9 +14249,6 @@ msgstr "Ingin menetapkannya ulang?"
 msgid "Wrap lines"
 msgstr "Bungkus baris"
 
-msgid "Write a comment…"
-msgstr "Tulis komentar…"
-
 msgid "Write a message first"
 msgstr "Tulis pesan terlebih dahulu"
 
@@ -14781,9 +14290,6 @@ msgstr "Ya"
 msgid "Yes, demote me"
 msgstr "Ya, turunkan peran saya"
 
-msgid "Yesterday"
-msgstr "Kemarin"
-
 msgid "you"
 msgstr "Anda"
 
@@ -14802,9 +14308,6 @@ msgstr "Anda memakai <0>paket {currentPlanLabel}</0>. Kalau ada pertanyaan atau 
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Anda satu-satunya pemilik organisasi yang punya anggota lain. Alihkan kepemilikan atau hapus organisasinya dulu."
 
-msgid "You are viewing version {version}, read-only"
-msgstr "Anda melihat versi {version}, hanya-baca"
-
 msgid "You can change this later in Settings."
 msgstr "Anda dapat mengubahnya nanti di Pengaturan."
 
@@ -14822,12 +14325,6 @@ msgstr "Anda hanya dapat berbagi dengan orang dan tim di organisasi ini"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Anda dapat memulihkannya dari Pengaturan → Proyek selama 30 hari. Folder repositori tidak pernah dihapus."
-
-msgid "You can view this page but not change it"
-msgstr "Anda dapat melihat halaman ini tetapi tidak dapat mengubahnya"
-
-msgid "You can view this page but not comment on it"
-msgstr "Anda dapat melihat halaman ini tetapi tidak dapat berkomentar"
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Anda tidak dapat keluar dari organisasi sebagai satu-satunya pemilik"

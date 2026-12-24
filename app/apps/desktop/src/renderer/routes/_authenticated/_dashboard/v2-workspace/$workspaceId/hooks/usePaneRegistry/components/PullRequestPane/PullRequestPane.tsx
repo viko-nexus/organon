@@ -26,28 +26,24 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestClient";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
 import { normalizeThreadsToComments } from "../../../../components/CommentsSection/utils/normalizeThreadsToComments";
-import type { PagePaneData, PullRequestPaneData } from "../../../../types";
+import type { PullRequestPaneData } from "../../../../types";
 import { useOpenStackLayer } from "../../../useOpenStackLayer";
 import {
 	type OpenReviewDiff,
 	useReviewCommentNavigation,
 } from "../../../useReviewCommentNavigation";
-import { PullRequestEvidence } from "./components/PullRequestEvidence";
-import { usePullRequestEvidence } from "./hooks/usePullRequestEvidence";
 import { usePullRequestPaneDetail } from "./hooks/usePullRequestPaneDetail";
 import { buildReviewThreadEntries } from "./utils/buildReviewThreadEntries";
 
 interface PullRequestPaneProps {
 	data: PullRequestPaneData;
 	onOpenDiff: OpenReviewDiff;
-	onOpenPage: (page: PagePaneData) => void;
 	onOpenPullRequest: (ref: PullRequestRef) => void;
 }
 
 export function PullRequestPane({
 	data,
 	onOpenDiff,
-	onOpenPage,
 	onOpenPullRequest,
 }: PullRequestPaneProps) {
 	const [activeTab, setActiveTab] = useState<PullRequestDetailTab>("summary");
@@ -97,16 +93,6 @@ export function PullRequestPane({
 		? pullRequestRefFromUrl(linkedPR.data.url)
 		: null;
 	const isLinkedPR = linkedRef !== null && isSamePullRequest(linkedRef, data);
-	const evidence = usePullRequestEvidence(
-		detail.data?.body,
-		activeTab === "summary" && isTabVisible,
-	);
-	const showEvidence =
-		evidence.hasLinks &&
-		(evidence.isPending ||
-			evidence.isError ||
-			evidence.pages.length > 0 ||
-			evidence.moreCount > 0);
 	const threads = usePullRequestThreads(target, { enabled: isTabVisible });
 	const onOpenInDiff = useReviewCommentNavigation(workspace.id, onOpenDiff);
 	const prUrl =
@@ -210,26 +196,6 @@ export function PullRequestPane({
 				hostId={workspace.hostId}
 				commentTarget={commentTarget}
 				threads={activityThreads}
-				summaryAside={
-					showEvidence ? (
-						<PullRequestEvidence
-							pages={evidence.pages}
-							totalCount={evidence.totalCount}
-							moreCount={evidence.moreCount}
-							onShowMore={evidence.onShowMore}
-							isPending={evidence.isPending}
-							isError={evidence.isError}
-							onRetry={evidence.onRetry}
-							onOpenPage={(page) =>
-								onOpenPage({
-									pageId: page.id,
-									slug: page.slug,
-									title: page.title,
-								})
-							}
-						/>
-					) : null
-				}
 			/>
 		</div>
 	);

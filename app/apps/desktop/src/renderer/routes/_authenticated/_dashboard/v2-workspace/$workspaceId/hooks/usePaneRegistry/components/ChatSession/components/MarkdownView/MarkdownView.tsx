@@ -4,15 +4,9 @@ import {
 } from "@organon/chat-ui/ChatMarkdown";
 import { cn } from "@organon/ui/utils";
 import { memo, type ReactNode, useMemo } from "react";
-import { env } from "renderer/env.renderer";
-import { pageLinkFinder } from "../../../../utils/pageLinks";
 import { CHAT_MARKDOWN_COMPONENTS, CHAT_REMARK_PLUGINS } from "../../constants";
 import { CODE_CARD_CLASSNAME } from "../ChatCodeBlock";
-import { PageLinkCard } from "../PageLinkCard";
-import { pageLinksByBlock } from "./utils/pageLinksByBlock";
 import { planMarkdown } from "./utils/planMarkdown";
-
-const findPageLinks = pageLinkFinder(env.NEXT_PUBLIC_WEB_URL);
 
 const MarkdownBlock = memo(function MarkdownBlock({
 	block,
@@ -35,10 +29,7 @@ const MarkdownBlock = memo(function MarkdownBlock({
 export function MarkdownView({
 	className,
 	fading = false,
-	final = false,
 	findItemId,
-	pageCards = false,
-	pagesShownEarlier = "",
 	text,
 }: {
 	text: string;
@@ -46,44 +37,14 @@ export function MarkdownView({
 	fading?: boolean;
 	/** The item whose text this is, for the find bar to highlight within. */
 	findItemId?: string;
-	/** A page link also shows as a card, under the first settled block that has it. */
-	pageCards?: boolean;
-	/** The text has stopped growing, so its last block is settled too. */
-	final?: boolean;
-	/** Space-separated slugs of the pages the turn already shows a card for. */
-	pagesShownEarlier?: string;
 }) {
 	const plan = useMemo(() => planMarkdown(text), [text]);
 	const tailKey = `${plan.stable.reduce((sum, entry) => sum + entry.block.length, 0)}`;
-	const cards = useMemo(() => {
-		if (!pageCards) return [];
-		const settled = plan.stable.map((entry) => entry.block);
-		if (final && plan.tail !== null) settled.push(plan.tail);
-		return pageLinksByBlock(
-			settled,
-			pagesShownEarlier.split(" ").filter(Boolean),
-			findPageLinks,
-		);
-	}, [pageCards, final, plan, pagesShownEarlier]);
-
 	const blocks: ReactNode[] = [];
-	const pushCards = (blockIndex: number) => {
-		for (const link of cards[blockIndex] ?? []) {
-			blocks.push(
-				<PageLinkCard
-					className="-mt-2"
-					key={`page:${link.slug}`}
-					slug={link.slug}
-					url={link.url}
-				/>,
-			);
-		}
-	};
 	plan.stable.forEach((entry, index) => {
 		blocks.push(
 			<MarkdownBlock block={entry.block} first={index === 0} key={entry.key} />,
 		);
-		pushCards(index);
 	});
 	if (plan.tail !== null) {
 		blocks.push(
@@ -106,7 +67,6 @@ export function MarkdownView({
 				/>
 			),
 		);
-		pushCards(plan.stable.length);
 	}
 	return (
 		<div

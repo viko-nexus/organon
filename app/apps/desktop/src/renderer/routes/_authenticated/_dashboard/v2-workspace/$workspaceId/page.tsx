@@ -297,12 +297,8 @@ function V2WorkspaceContent() {
 		enabled: isRightPaneAreaEnabled && isRightLayoutReady,
 	});
 	const launcher = useV2TerminalLauncher();
-	const {
-		createNewAgentSession,
-		openAgentChat,
-		openNewChat,
-		focusAgentTerminal,
-	} = useAgentSessionLauncher({ workspaceId, store });
+	const { createNewAgentSession, openAgentChat, openNewChat } =
+		useAgentSessionLauncher({ workspaceId, store });
 	const addChatTab = useCallback(() => {
 		void openNewChat();
 	}, [openNewChat]);
@@ -397,7 +393,6 @@ function V2WorkspaceContent() {
 		openChangesPane,
 		toggleChangesPane,
 		openCommentPane,
-		openPagePane,
 		openPullRequestPane,
 	} = useWorkspacePaneOpeners({
 		store,
@@ -647,9 +642,6 @@ function V2WorkspaceContent() {
 			store={store}
 			linkedStores={linkedPaneStores}
 			isLayoutReady={isLayoutReady && isRightLayoutReady}
-			onOpenPage={openPagePane}
-			onCreateNewAgentSession={createNewAgentSession}
-			onFocusAgentTerminal={focusAgentTerminal}
 			onOpenPullRequest={openPullRequestPane}
 			changes={
 				isRightPaneAreaEnabled

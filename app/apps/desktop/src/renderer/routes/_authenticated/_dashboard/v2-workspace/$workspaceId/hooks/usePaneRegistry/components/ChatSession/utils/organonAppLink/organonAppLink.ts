@@ -1,8 +1,6 @@
 import { isOwnOriginTwin } from "@organon/shared/own-domains";
-import { parseOrganonPageUrl } from "renderer/lib/parseOrganonPageUrl";
 
 export type OrganonAppLink =
-	| { kind: "page"; slug: string }
 	| { kind: "task"; taskId: string }
 	| { kind: "automation"; automationId: string }
 	| { kind: "plugin"; pluginName: string }
@@ -50,8 +48,6 @@ export function parseOrganonAppLink(
 		return null;
 	}
 	if (!isOwnOriginTwin(url.origin, web.origin)) return null;
-	const slug = parseOrganonPageUrl(href, webUrl);
-	if (slug) return { kind: "page", slug };
 	for (const [pattern, build] of ROUTES) {
 		const segment = url.pathname.match(pattern)?.[1];
 		if (!segment) continue;

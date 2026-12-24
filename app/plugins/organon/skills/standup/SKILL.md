@@ -32,18 +32,9 @@ Cloud workspaces: `organon workspaces list --json` gives each one's `status` and
 
 Lead with what needs the user, one line per item: workspace, agent, state, and the next action. Then in-flight, then completed, then stale-workspace cleanup suggestions. Keep the whole digest scannable: no terminal dumps, quote at most the single relevant line an agent printed.
 
-Offer the digest as a page when someone other than the user will read it, or when they want it
-to persist past the scrollback. Write the report you just composed to an `.html` file inside a
-workspace, then publish that file: the CLI publishes a document, not your terminal output.
-
-```bash
-organon pages publish standup.html --workspace <id> --title "Standup" --label "what shipped overnight"
-```
-
-Publishing the same file from the same workspace each morning versions one page instead of
-scattering a new one daily, so the history becomes the record of the week. A digest often runs
-from outside any workspace, and a publish with no workspace is refused, so pass `--workspace`
-explicitly. Offer it; never publish one unasked.
+Offer to save the digest to a file, such as `standup.md` inside a workspace, when someone other
+than the user will read it, or when they want it to persist past the scrollback. Offer it; never
+write one unasked.
 
 ## Rules
 

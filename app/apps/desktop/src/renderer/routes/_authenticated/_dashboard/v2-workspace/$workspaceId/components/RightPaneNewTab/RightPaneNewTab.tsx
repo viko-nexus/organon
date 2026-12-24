@@ -8,7 +8,6 @@ import { useDefaultBrowserUrl } from "../../hooks/useDefaultBrowserUrl";
 import { useNewTabLists } from "../../hooks/useNewTabLists";
 import { useV2TerminalLauncher } from "../../hooks/useV2TerminalLauncher";
 import type { PaneViewerData } from "../../types";
-import { NewTabPagesSection } from "./components/NewTabPagesSection";
 import { NewTabPullRequestsSection } from "./components/NewTabPullRequestsSection";
 import { createRightPane, getRightPaneOptions } from "./paneOptions";
 
@@ -21,7 +20,7 @@ export function RightPaneNewTab({ onOpen }: RightPaneNewTabProps) {
 	const { workspace } = useWorkspace();
 	const launcher = useV2TerminalLauncher();
 	const browserUrl = useDefaultBrowserUrl();
-	const { pages, pullRequests } = useNewTabLists(workspace.id);
+	const { pullRequests } = useNewTabLists(workspace.id);
 	const hotkeyKeys: Partial<Record<HotkeyId, string[]>> = {
 		NEW_GROUP: useHotkeyDisplay("NEW_GROUP").keys,
 		NEW_BROWSER: useHotkeyDisplay("NEW_BROWSER").keys,
@@ -55,7 +54,6 @@ export function RightPaneNewTab({ onOpen }: RightPaneNewTabProps) {
 						))}
 					</div>
 				</CloudSection>
-				<NewTabPagesSection pages={pages} onOpen={onOpen} />
 				<NewTabPullRequestsSection
 					pullRequests={pullRequests}
 					onOpen={onOpen}

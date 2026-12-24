@@ -4,10 +4,7 @@ import { useEffect, useMemo } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import type { OpenFile } from "../../../../../../types";
 import { SessionView } from "../../../ChatSession/components/SessionView";
-import type {
-	OpenLink,
-	OpenPage,
-} from "../../../ChatSession/providers/ChatPaneActionsProvider";
+import type { OpenLink } from "../../../ChatSession/providers/ChatPaneActionsProvider";
 
 /** A Organon agent's session on this workspace, in the same chat view as any other chat. */
 export function AgentChatPane({
@@ -18,7 +15,6 @@ export function AgentChatPane({
 	pendingPrompts,
 	onPendingPromptsSent,
 	onOpenFile,
-	onOpenPage,
 	onOpenLink,
 	getOpenFilePaths,
 	onOpenHistory,
@@ -30,7 +26,6 @@ export function AgentChatPane({
 	pendingPrompts: UserContent[][];
 	onPendingPromptsSent: () => void;
 	onOpenFile?: OpenFile;
-	onOpenPage?: OpenPage;
 	onOpenLink?: OpenLink;
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	onOpenHistory?: () => void;
@@ -64,7 +59,6 @@ export function AgentChatPane({
 			onPendingPromptsSent={onPendingPromptsSent}
 			agentLabel={agentName}
 			openFile={onOpenFile}
-			openPage={onOpenPage}
 			openLink={onOpenLink}
 			getOpenFilePaths={getOpenFilePaths}
 			onOpenHistory={onOpenHistory}

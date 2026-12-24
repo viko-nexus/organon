@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@organon/i18n/errors";
 import { cn } from "@organon/ui/utils";
-import { lazy, type ReactNode, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { WorkItemDetailState } from "../../../components/WorkItemDetailState";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";
@@ -31,7 +31,6 @@ export function PullRequestDetailContent({
 	repoFullName,
 	detail,
 	threads,
-	summaryAside,
 	commentTarget = null,
 	preview = null,
 }: {
@@ -50,7 +49,6 @@ export function PullRequestDetailContent({
 	};
 	/** The workspace pane's review threads for the Summary's activity rail. */
 	threads?: PullRequestActivityThreads;
-	summaryAside?: ReactNode;
 	/** Where a conversation comment posts; null hides the composer. */
 	commentTarget?: PullRequestCommentTarget | null;
 	/** Shown in the loading skeleton's header slot until the detail arrives. */
@@ -109,7 +107,6 @@ export function PullRequestDetailContent({
 						data={detail.data}
 						commentTarget={commentTarget}
 						threads={threads}
-						aside={summaryAside}
 					/>
 				</div>
 			) : activeTab === "summary" || !prUrl ? (

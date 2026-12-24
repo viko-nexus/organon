@@ -10,7 +10,6 @@ import { cn } from "@organon/ui/utils";
 import { GoGitPullRequest } from "react-icons/go";
 import {
 	LuClock,
-	LuFileText,
 	LuGauge,
 	LuLayers,
 	LuMail,
@@ -57,10 +56,6 @@ import { SidebarSearchButton } from "../SidebarSearchButton";
 interface DashboardSidebarHeaderProps {
 	isCollapsed?: boolean;
 }
-
-// Tasks and pages run on the cloud service Organon does not have; their
-// entries stay hidden until they work locally.
-const SHOW_CLOUD_NAV = false;
 
 export function DashboardSidebarHeader({
 	isCollapsed = false,
@@ -381,32 +376,6 @@ export function DashboardSidebarHeader({
 						</Tooltip>
 					)}
 
-					{SHOW_CLOUD_NAV && (
-						<Tooltip delayDuration={300}>
-							<TooltipTrigger asChild>
-								<button
-									type="button"
-									onClick={navigation.openPages}
-									aria-label={t({
-										message: "Pages",
-									})}
-									aria-current={navigation.isPagesOpen ? "page" : undefined}
-									className={cn(
-										"flex size-7 items-center justify-center rounded-md transition-colors",
-										navigation.isPagesOpen
-											? "bg-fill-selected text-muted-foreground"
-											: "text-muted-foreground hover:bg-fill-hover",
-									)}
-								>
-									<LuFileText className="size-3.5" strokeWidth={1.5} />
-								</button>
-							</TooltipTrigger>
-							<TooltipContent side="right">
-								<Trans>Pages</Trans>
-							</TooltipContent>
-						</Tooltip>
-					)}
-
 					{isPluginsEnabled && (
 						<Tooltip delayDuration={300}>
 							<TooltipTrigger asChild>
@@ -709,31 +678,6 @@ export function DashboardSidebarHeader({
 					/>
 					<span className="flex-1 text-left">
 						<Trans>Usage</Trans>
-					</span>
-				</button>
-			)}
-
-			{SHOW_CLOUD_NAV && (
-				<button
-					type="button"
-					onClick={navigation.openPages}
-					aria-label={t({
-						message: "Pages",
-					})}
-					aria-current={navigation.isPagesOpen ? "page" : undefined}
-					className={cn(
-						"flex h-7 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium transition-colors",
-						navigation.isPagesOpen
-							? "bg-fill-selected text-foreground"
-							: "text-muted-foreground hover:bg-fill-hover hover:text-foreground",
-					)}
-				>
-					<LuFileText
-						className="size-4 shrink-0 text-muted-foreground"
-						strokeWidth={1.5}
-					/>
-					<span className="flex-1 text-left">
-						<Trans>Pages</Trans>
 					</span>
 				</button>
 			)}

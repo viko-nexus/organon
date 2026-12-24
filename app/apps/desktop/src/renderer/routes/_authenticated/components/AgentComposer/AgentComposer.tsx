@@ -9,7 +9,6 @@ import { useMemo } from "react";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useAttachmentPreview } from "./hooks/useAttachmentPreview";
 import { useComposerDictation } from "./hooks/useComposerDictation";
-import { usePageMentionProvider } from "./hooks/usePageMentionProvider";
 import { usePluginMentionProvider } from "./hooks/usePluginMentionProvider";
 
 const NO_COMMANDS: PromptInputCommand[] = [];
@@ -43,12 +42,11 @@ export function AgentComposer({
 	...props
 }: AgentComposerProps) {
 	const pluginProvider = usePluginMentionProvider();
-	const pageProvider = usePageMentionProvider();
 	const composerDictation = useComposerDictation();
 	const attachmentPreview = useAttachmentPreview();
 	const providers = useMemo(
-		() => [pluginProvider, pageProvider, ...mentionProviders],
-		[pluginProvider, pageProvider, mentionProviders],
+		() => [pluginProvider, ...mentionProviders],
+		[pluginProvider, mentionProviders],
 	);
 	return (
 		<>

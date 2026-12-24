@@ -13,7 +13,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
 	Circle,
 	Files,
-	FileText,
 	FolderTree,
 	GitCompareArrows,
 	GitPullRequest,
@@ -66,8 +65,6 @@ import {
 	type DevtoolsPaneData,
 	type FilePaneData,
 	NEW_TAB_PANE_KIND,
-	type PagePaneData,
-	type PagesListPaneData,
 	type PaneViewerData,
 	type PullRequestPaneData,
 	SUBAGENT_PANE_KIND,
@@ -80,7 +77,6 @@ import {
 	focusOrAddTerminalPane,
 	focusTerminalPane,
 } from "../../utils/focusTerminalPane";
-import { openPagePaneInStore } from "../../utils/openPagePaneInStore";
 import { openPullRequestPaneInStore } from "../../utils/openPullRequestPaneInStore";
 import { closePersistentFilesView } from "../../utils/persistentFilesView/closePersistentFilesView";
 import { confirmFileViewChange } from "../../utils/persistentFilesView/confirmFileViewChange";
@@ -107,11 +103,6 @@ import { FilePane } from "./components/FilePane";
 import { FilePaneHeaderExtras } from "./components/FilePane/components/FilePaneHeaderExtras";
 import { FilesTreePane } from "./components/FilesTreePane";
 import { FileViewLayout } from "./components/FileViewLayout";
-import { PagePane } from "./components/PagePane";
-import { PagePaneHeaderExtras } from "./components/PagePaneHeaderExtras";
-import { PagePaneTitle } from "./components/PagePaneTitle";
-import { PagesListPane } from "./components/PagesListPane";
-import { PagesListPaneTitle } from "./components/PagesListPaneTitle";
 import { PullRequestPane } from "./components/PullRequestPane";
 import { PullRequestPaneHeaderExtras } from "./components/PullRequestPane/components/PullRequestPaneHeaderExtras";
 import { ReviewPane } from "./components/ReviewPane";
@@ -123,8 +114,6 @@ import { terminalContextMenuLinkStore } from "./components/TerminalPane/contextM
 import { useSurfaceFork } from "./hooks/useSurfaceFork";
 import { useUndoableChatClose } from "./hooks/useUndoableChatClose";
 import { openInActions } from "./utils/openInActions";
-import { pagePaneLabel } from "./utils/pagePaneLabel";
-import { pagesListPageUiId } from "./utils/pagesListPageUiId";
 import { replaceEndedTerminal } from "./utils/replaceEndedTerminal";
 
 function getFileName(filePath: string): string {
@@ -825,45 +814,6 @@ export function usePaneRegistry({
 					<ReviewPane context={ctx} workspaceId={workspaceId} />
 				),
 			},
-			"pages-list": {
-				getIcon: () => <FileText className="size-3.5" />,
-				getTitle: (pane) => {
-					const { page } = pane.data as PagesListPaneData;
-					return page ? pagePaneLabel(page) : t({ message: "Pages" });
-				},
-				renderTitle: (ctx: RendererContext<PaneViewerData>) => {
-					const { page } = ctx.pane.data as PagesListPaneData;
-					if (!page) return undefined;
-					return (
-						<PagesListPaneTitle
-							page={page}
-							pageUiId={pagesListPageUiId(ctx.pane.id, page)}
-							onBack={() => ctx.actions.updateData({ kind: "pages-list" })}
-							onOpenPage={(next) =>
-								ctx.actions.updateData({ kind: "pages-list", page: next })
-							}
-						/>
-					);
-				},
-				renderHeaderExtras: (ctx: RendererContext<PaneViewerData>) => {
-					const { page } = ctx.pane.data as PagesListPaneData;
-					if (!page) return undefined;
-					return (
-						<PagePaneHeaderExtras
-							data={page}
-							paneId={pagesListPageUiId(ctx.pane.id, page)}
-						/>
-					);
-				},
-				renderPane: (ctx: RendererContext<PaneViewerData>) => (
-					<PagesListPane
-						context={ctx}
-						workspaceId={workspaceId}
-						onCreateNewAgentSession={createNewAgentSession}
-						onFocusAgentTerminal={focusAgentTerminal}
-					/>
-				),
-			},
 			[NEW_TAB_PANE_KIND]: {
 				getIcon: () => <Plus className="size-3.5" />,
 				getTitle: () => t({ message: "New Tab" }),
@@ -991,7 +941,6 @@ export function usePaneRegistry({
 					<PullRequestPane
 						data={ctx.pane.data as PullRequestPaneData}
 						onOpenDiff={onOpenDiff}
-						onOpenPage={(page) => openPagePaneInStore(ctx.store, page)}
 						onOpenPullRequest={(ref) =>
 							openPullRequestPaneInStore(ctx.store, ref)
 						}
@@ -1033,47 +982,6 @@ export function usePaneRegistry({
 						}}
 					/>
 				),
-			},
-			page: {
-				getIcon: () => <FileText className="size-3.5" />,
-				getTitle: (pane) => pagePaneLabel(pane.data as PagePaneData),
-				renderTitle: (ctx: RendererContext<PaneViewerData>) => (
-					<PagePaneTitle
-						data={ctx.pane.data as PagePaneData}
-						paneId={ctx.pane.id}
-						onClose={() => ctx.actions.close()}
-						onOpenPage={(page) => openPagePaneInStore(ctx.store, page, "tab")}
-					/>
-				),
-				renderHeaderExtras: (ctx: RendererContext<PaneViewerData>) => (
-					<PagePaneHeaderExtras
-						data={ctx.pane.data as PagePaneData}
-						paneId={ctx.pane.id}
-					/>
-				),
-				renderPane: (ctx: RendererContext<PaneViewerData>) => (
-					<PagePane
-						store={ctx.store}
-						data={ctx.pane.data as PagePaneData}
-						paneId={ctx.pane.id}
-						onDataChange={(data) =>
-							ctx.actions.updateData(data as PaneViewerData)
-						}
-						onFocus={ctx.actions.focus}
-						isActive={ctx.isActive}
-					/>
-				),
-				contextMenuActions: (_ctx, defaults) =>
-					defaults.map((d) =>
-						d.key === "close-pane"
-							? {
-									...d,
-									label: t({
-										message: "Close Page",
-									}),
-								}
-							: d,
-					),
 			},
 			devtools: {
 				getTitle: () =>

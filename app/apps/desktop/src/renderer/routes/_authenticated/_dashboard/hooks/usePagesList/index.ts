@@ -1,1 +1,0 @@
-export { usePagesList } from "./usePagesList";

@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { PiClockClockwise } from "react-icons/pi";
-import { TbGitPullRequest, TbNote, TbSmartHome } from "react-icons/tb";
+import { TbGitPullRequest, TbSmartHome } from "react-icons/tb";
 import { VscExtensions } from "react-icons/vsc";
 import { UpdatesPill } from "renderer/components/UpdatesPill";
 import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
@@ -33,12 +33,6 @@ export function NavigationRail() {
 				icon={TbSmartHome}
 				isActive={navigation.isHomeOpen}
 				onClick={navigation.openHome}
-			/>
-			<RailButton
-				label={t({ message: "Pages" })}
-				icon={TbNote}
-				isActive={navigation.isPagesOpen}
-				onClick={navigation.openPages}
 			/>
 			{isPluginsEnabled && (
 				<RailButton

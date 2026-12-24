@@ -1,5 +1,4 @@
 import type { WorkspaceStore } from "@organon/panes";
-import { env } from "renderer/env.renderer";
 import {
 	type FolderLinkAction,
 	type LinkAction,
@@ -12,14 +11,12 @@ import {
 	pullRequestRefFromBareUrl,
 	pullRequestRefFromUrl,
 } from "renderer/lib/github/pullRequestRef";
-import { parseOrganonPageUrl } from "renderer/lib/parseOrganonPageUrl";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import type { RightPaneLinkTarget } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/providers/RightPaneLinkTargetProvider";
 import type {
 	OpenFile,
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
-import { openPagePaneInStore } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/openPagePaneInStore";
 import { openPullRequestPaneInStore } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/openPullRequestPaneInStore";
 import { openUrlInRightPane } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/openUrlInRightPane";
 import { openUrlInV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/openUrlInV2Workspace";
@@ -122,22 +119,9 @@ export function runUrlLinkAction(
 		openPullRequestPane(deps, pullRequest, action);
 		return;
 	}
-	const pageSlug = parseOrganonPageUrl(url, env.NEXT_PUBLIC_WEB_URL);
 	if (deps.rightPane) {
 		deps.rightPane.reveal();
-		if (pageSlug) {
-			openPagePaneInStore(deps.rightPane.store, { slug: pageSlug }, "tab");
-			return;
-		}
 		openUrlInRightPane(deps.rightPane.store, url, options);
-		return;
-	}
-	if (pageSlug) {
-		openPagePaneInStore(
-			deps.store,
-			{ slug: pageSlug },
-			action === "newTab" ? "tab" : "split",
-		);
 		return;
 	}
 	openUrlInV2Workspace({

@@ -22,7 +22,6 @@ import type {
 	ChatPaneData,
 	DiffPaneData,
 	FilePaneData,
-	PagesListPaneData,
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import { NEW_DIFF_PANE } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/openChangesPaneInStore";
@@ -307,21 +306,6 @@ function toolPane(
 				existing: findSidebarPane(areas, (pane) => pane.kind === "files"),
 				pane: { kind: "files", data: { kind: "files" } },
 			};
-		case "pages": {
-			const data: PagesListPaneData = op.slug
-				? { kind: "pages-list", page: { slug: op.slug } }
-				: { kind: "pages-list" };
-			return {
-				existing: findSidebarPane(
-					areas,
-					(pane) =>
-						pane.kind === "pages-list" &&
-						(!op.slug ||
-							(pane.data as PagesListPaneData).page?.slug === op.slug),
-				),
-				pane: { kind: "pages-list", data },
-			};
-		}
 		case "browser":
 			return {
 				existing: null,

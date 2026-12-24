@@ -16,7 +16,7 @@ use crate::trpc::{Call, Output, procedure_error};
 
 const DIRECTIONS: [&str; 4] = ["right", "left", "down", "up"];
 const AREAS: [&str; 2] = ["main", "sidebar"];
-const SIDEBAR_TOOLS: [&str; 5] = ["changes", "file", "files", "pages", "browser"];
+const SIDEBAR_TOOLS: [&str; 4] = ["changes", "file", "files", "browser"];
 
 /// The desktop's bridge: `BROWSER_BRIDGE_URL` and `BROWSER_BRIDGE_SECRET`, both set.
 #[derive(Debug, Clone)]
@@ -220,7 +220,6 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
                 Step::Open {
                     tool: one_of(&input, "tool", &SIDEBAR_TOOLS)?,
                     url: optional_string(&input, "url", 1)?,
-                    slug: optional_string(&input, "slug", 1)?,
                     path: optional_string(&input, "path", 1)?,
                     line,
                     background: optional_bool(&input, "background")?,
@@ -262,7 +261,6 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
         Step::Open {
             tool,
             url,
-            slug,
             path: target,
             line,
             background,
@@ -293,7 +291,6 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
                 vec![
                     ("tool", some(tool)),
                     ("url", url.map(Value::from)),
-                    ("slug", slug.map(Value::from)),
                     ("path", target.map(Value::from)),
                     ("line", line),
                     ("background", background.map(Value::from)),
@@ -314,7 +311,6 @@ enum Step {
     Open {
         tool: String,
         url: Option<String>,
-        slug: Option<String>,
         path: Option<String>,
         line: Option<Value>,
         background: Option<bool>,

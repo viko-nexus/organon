@@ -1,6 +1,4 @@
 import { useCallback } from "react";
-import { env } from "renderer/env.renderer";
-import { parseOrganonPageUrl } from "renderer/lib/parseOrganonPageUrl";
 import type { LinkAction, ModifierEvent, TierMode } from "../types";
 import { usePolicy } from "./policy";
 
@@ -10,13 +8,6 @@ export type UrlLinkAction = (
 ) => LinkAction | null;
 
 export function useUrlLinkAction(mode: TierMode): UrlLinkAction {
-	const { getAction: getUrlAction } = usePolicy("urlLinks", "url", mode);
-	const { getAction: getPageAction } = usePolicy("pageLinks", "url", mode);
-	return useCallback(
-		(event, url) =>
-			parseOrganonPageUrl(url, env.NEXT_PUBLIC_WEB_URL) === null
-				? getUrlAction(event)
-				: getPageAction(event),
-		[getUrlAction, getPageAction],
-	);
+	const { getAction } = usePolicy("urlLinks", "url", mode);
+	return useCallback((event) => getAction(event), [getAction]);
 }

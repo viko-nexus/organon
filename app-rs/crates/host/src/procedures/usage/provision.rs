@@ -421,13 +421,6 @@ fn notify_command(agent: &str) -> String {
     )
 }
 
-/// `getManagedArtifactGuardHookCommand()`.
-fn guard_command() -> String {
-    format!(
-        "[ -n \"$ORGANON_HOME_DIR\" ] && [ -x \"$ORGANON_HOME_DIR/{GUARD_RELATIVE}\" ] && \"$ORGANON_HOME_DIR/{GUARD_RELATIVE}\" || true"
-    )
-}
-
 /// `isOrganonManagedHookCommand`: a hook script under an Organon home of any install.
 fn is_organon_hook_command(command: &str, script: &str) -> bool {
     static HOME: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
@@ -452,6 +445,7 @@ impl Managed {
         let notify = command.contains(&self.notify_path)
             || command.contains(&format!("$ORGANON_HOME_DIR/{NOTIFY_RELATIVE}"))
             || is_organon_hook_command(command, "notify.sh");
+        // The artifact guard was removed with Pages; its old entries are stripped, never written.
         let guard = self.guard_path.as_ref().is_some_and(|path| {
             command.contains(path)
                 || command.contains(&format!("$ORGANON_HOME_DIR/{GUARD_RELATIVE}"))
@@ -477,7 +471,7 @@ fn desired_hooks(agent: Agent) -> Vec<(String, Vec<Value>)> {
         );
         Value::Object(entry)
     };
-    let mut desired: Vec<(String, Vec<Value>)> = events
+    events
         .iter()
         .map(|(event, matcher)| {
             (
@@ -485,14 +479,7 @@ fn desired_hooks(agent: Agent) -> Vec<(String, Vec<Value>)> {
                 vec![entry(*matcher, notify_command(harness))],
             )
         })
-        .collect();
-    if agent == Agent::Claude {
-        desired.push((
-            "PreToolUse".into(),
-            vec![entry(Some("Artifact"), guard_command())],
-        ));
-    }
-    desired
+        .collect()
 }
 
 /// Hook entries the original's merge would throw on, or read through `Object`'s prototype.

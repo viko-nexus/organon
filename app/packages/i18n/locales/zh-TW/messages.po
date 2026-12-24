@@ -22,9 +22,6 @@ msgstr "，已選中"
 msgid "./"
 msgstr "./"
 
-msgid "· updated {updatedAgo}"
-msgstr "· 更新於{updatedAgo}"
-
 #. placeholder {0}: activeSavedView.name
 msgid "“{0}” and its filters are removed. The workspaces are not affected."
 msgstr "將移除「{0}」及其篩選條件。工作區不受影響。"
@@ -285,7 +282,6 @@ msgid "{0} · behind"
 msgstr "{0} · 落後"
 
 #. placeholder {0}: creator.name
-#. placeholder {0}: option.name
 msgid "{0} (you)"
 msgstr "{0}（你）"
 
@@ -477,9 +473,6 @@ msgstr "{cookieCount}個cookie · 忘記此站點"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# 個自動化} other {# 個自動化}}"
 
-msgid "{count, plural, one {# comment, new replies} other {# comments, new replies}}"
-msgstr "{count, plural, one {#條評論，有新回覆} other {#條評論，有新回覆}}"
-
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {#條評論} other {#條評論}}"
 
@@ -576,9 +569,6 @@ msgstr "{credit} 的抵扣額將用於後續帳單。"
 msgid "{current} of {total}"
 msgstr "第 {current} 項，共 {total} 項"
 
-msgid "{current} of {total}+"
-msgstr "第 {current} 項，共 {total}+ 項"
-
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
@@ -606,10 +596,6 @@ msgstr "{editCount, plural, other {# 處未儲存的編輯}}"
 msgid "{enabled} of {total} on"
 msgstr "已開啟 {enabled}/{total}"
 
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByAnotherOrganization"
-msgstr "此工作區中的 {entryPath} 已在其他組織中發佈為頁面。請移動該檔案，或使用那個頁面的 id 發佈。"
-
 msgid "{failing} failing"
 msgstr "{failing} 個異常"
 
@@ -636,9 +622,6 @@ msgstr "{formerName} 現已更名為 {productName}！"
 
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} 已達使用上限，此聊天將在這裡繼續。"
-
-msgid "{hidden, plural, one {Show # reply} other {Show # replies}}"
-msgstr "{hidden, plural, one {顯示 # 則回覆} other {顯示 # 則回覆}}"
 
 msgid "{hiddenCount, plural, one {Show # more file} other {Show # more files}}"
 msgstr "{hiddenCount, plural, one {再顯示 # 個檔案} other {再顯示 # 個檔案}}"
@@ -784,18 +767,6 @@ msgstr "{othersCount, plural, one {此工作區中還有更改：# 個檔案} ot
 msgid "{ownLabel} has no sign-in on this Mac yet, so this account becomes its own sign-in, used wherever {ownLabel} runs. Accounts added after it get their own profiles."
 msgstr "這台 Mac 上的 {ownLabel} 還沒有登入，因此此帳號將成為它自己的登入，在 {ownLabel} 執行的任何地方使用。之後新增的帳號會有各自的設定檔。"
 
-msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} 可以以你的身分讀取和變更你的 {pluginLabel} 帳戶中的資料，包括此頁面的未來版本。它可以把讀取的內容傳送到其他網站。只允許你信任的頁面。"
-
-msgid "{pageTitle} can use {pluginLabel} as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} 可以以你的身分使用 {pluginLabel}，包括此頁面的未來版本。它可以把讀取的內容傳送到其他網站。只允許你信任的頁面。"
-
-msgid "{pageTitle} uses {pluginLabel}. Install it to continue."
-msgstr "{pageTitle} 使用 {pluginLabel}。請安裝後繼續。"
-
-msgid "{pageTitle} will use this account."
-msgstr "{pageTitle} 將使用此帳戶。"
-
 msgid "{passing}/{total} checks"
 msgstr "{passing}/{total}項檢查"
 
@@ -885,9 +856,6 @@ msgstr "{teardownFailureCount, plural, one {「仍然刪除」會跳過受影響
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {仍然刪除} other {仍然刪除#個}}"
-
-msgid "{title} (copy)"
-msgstr "{title}（副本）"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中斷"
@@ -1187,16 +1155,8 @@ msgstr "Acme Inc."
 msgid "Actions"
 msgstr "操作"
 
-#. placeholder {0}: page.title
-msgid "Actions for {0}"
-msgstr "{0}的操作"
-
 msgid "Active"
 msgstr "啟用中"
-
-msgctxt "presence"
-msgid "Active"
-msgstr "活躍"
 
 msgid "active {lastActive}"
 msgstr "{lastActive}活躍"
@@ -1512,9 +1472,6 @@ msgstr "全部{0}個 →"
 msgid "All {0} checks passed"
 msgstr "{0}項檢查全部通過"
 
-msgid "All {versionCount} versions and their content are removed. Anyone with the link loses access."
-msgstr "全部{versionCount}個版本及其內容都會被移除。持有連結的人將失去存取權限。"
-
 msgid "All authors"
 msgstr "所有作者"
 
@@ -1523,9 +1480,6 @@ msgstr "所有更改已儲存"
 
 msgid "All checks skipped or cancelled"
 msgstr "所有檢查已跳過或取消"
-
-msgid "All comments"
-msgstr "所有評論"
 
 msgid "All commits"
 msgstr "所有提交"
@@ -1569,9 +1523,6 @@ msgstr "你的所有資料將在{ACCOUNT_DELETION_GRACE_DAYS}天後被永久刪�
 
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "所有開啟的終端會話都會被結束，正在執行的主機服務也會停止。如果希望服務繼續執行以便下次啟動，請改用「關閉{displayName}」。"
-
-msgid "All pages"
-msgstr "所有頁面"
 
 msgid "All plans"
 msgstr "全部方案"
@@ -1629,9 +1580,6 @@ msgstr "允許透過中繼遠端存取此裝置"
 
 msgid "Allow this action?"
 msgstr "允許此操作？"
-
-msgid "Allow this page to use {pluginLabel}?"
-msgstr "允許此頁面使用 {pluginLabel}？"
 
 msgid "Allowed"
 msgstr "已允許"
@@ -1723,18 +1671,6 @@ msgstr "任意發件人"
 msgid "Anyone"
 msgstr "任何人"
 
-msgid "Anyone in {organizationName}"
-msgstr "{organizationName} 中的任何人"
-
-msgid "Anyone in {organizationName} who isn't listed here loses access."
-msgstr "{organizationName} 中未列在此處的任何人都將失去存取權限。"
-
-msgid "Anyone with the link"
-msgstr "知道連結的任何人"
-
-msgid "Anyone with the link can view it, including people outside {organizationName} and people who aren't signed in."
-msgstr "知道連結的任何人都可以檢視，包括 {organizationName} 以外的人和未登入的人。"
-
 msgid "Anywhere"
 msgstr "所有位置"
 
@@ -1798,9 +1734,6 @@ msgstr "適用於終端輸出和聊天訊息中的資料夾路徑。資料夾無
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "適用於檔案樹、更改列表和差異標題。"
-
-msgid "Applies to the Pages menu and page links in terminals, chat, and other pages."
-msgstr "適用於頁面選單，以及終端機、聊天和其他頁面中的頁面連結。"
 
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "適用於終端、聊天訊息和任務瀏覽器中的URL。"
@@ -1896,9 +1829,6 @@ msgstr "先詢問"
 msgid "Ask for approval"
 msgstr "要求批准"
 
-msgid "Ask for this to be removed"
-msgstr "請求移除"
-
 msgid "Ask me first"
 msgstr "先問我"
 
@@ -1931,9 +1861,6 @@ msgstr "附加"
 
 msgid "Attach files"
 msgstr "附加檔案"
-
-msgid "Attach image"
-msgstr "附加圖片"
 
 msgid "Attached"
 msgstr "已附加"
@@ -2087,17 +2014,11 @@ msgstr "返回"
 msgid "Back to automations"
 msgstr "返回自動化"
 
-msgid "Back to current"
-msgstr "返回目前版本"
-
 msgid "Back to its repository's folder"
 msgstr "移回其儲存庫所在的資料夾"
 
 msgid "Back to main chat"
 msgstr "返回主聊天"
-
-msgid "Back to pages"
-msgstr "返回頁面"
 
 msgid "Back to the library"
 msgstr "返回技能庫"
@@ -2350,17 +2271,8 @@ msgstr "快取的圖片和檔案"
 msgid "Cached input"
 msgstr "快取輸入"
 
-msgid "Can comment"
-msgstr "可評論"
-
-msgid "Can edit"
-msgstr "可編輯"
-
 msgid "Can merge without conflicts"
 msgstr "可以在無衝突的情況下合併"
-
-msgid "Can view"
-msgstr "可檢視"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "無法收合目前工作區所在的分組"
@@ -2659,9 +2571,6 @@ msgstr "檢查通過"
 msgid "Checks unavailable"
 msgstr "檢查無法使用"
 
-msgid "Choose a {pluginLabel} account"
-msgstr "選擇 {pluginLabel} 帳戶"
-
 msgid "Choose a folder"
 msgstr "選擇資料夾"
 
@@ -2704,14 +2613,11 @@ msgstr "選擇模型"
 msgid "Choose what to clear from the in-app browser."
 msgstr "選擇要從應用程式內瀏覽器清除的內容。"
 
-msgid "Choose where agents started from comments, design mode, and Pages open."
-msgstr "選擇從留言、設計模式和 Pages 啟動的代理程式的開啟位置。"
+msgid "Choose where agents started from comments and design mode open."
+msgstr "選擇從留言和設計模式啟動的代理程式的開啟位置。"
 
 msgid "Choosing this removes any credential saved here for {label}."
 msgstr "選擇此項會刪除此處為 {label} 儲存的所有憑證。"
-
-msgid "Clarify this"
-msgstr "闡明這裡"
 
 msgid "Clean cache"
 msgstr "清除快取"
@@ -2878,9 +2784,6 @@ msgstr "關閉聊天"
 msgid "Close Comment"
 msgstr "關閉評論"
 
-msgid "Close comments"
-msgstr "關閉評論"
-
 msgid "Close Diff"
 msgstr "關閉差異"
 
@@ -2898,9 +2801,6 @@ msgstr "請關閉其他正在使用麥克風的應用"
 
 msgid "Close Others"
 msgstr "關閉其他"
-
-msgid "Close Page"
-msgstr "關閉頁面"
 
 msgid "Close pane"
 msgstr "關閉窗格"
@@ -3065,12 +2965,6 @@ msgstr "僅指令"
 msgid "Comment"
 msgstr "評論"
 
-msgid "Comment not found"
-msgstr "未找到評論"
-
-msgid "Comment on this page"
-msgstr "評論這個頁面"
-
 msgid "Commenting as your GitHub account"
 msgstr "以你的 GitHub 帳號發表留言"
 
@@ -3161,9 +3055,6 @@ msgstr "連線"
 msgid "Connect {name}"
 msgstr "連線 {name}"
 
-msgid "Connect {pluginLabel}"
-msgstr "連線 {pluginLabel}"
-
 msgid "Connect a microphone to use dictation"
 msgstr "請連線麥克風以使用語音輸入"
 
@@ -3193,9 +3084,6 @@ msgstr "連線儲存庫並同步拉取請求。"
 
 msgid "Connect this computer"
 msgstr "連線至這台電腦"
-
-msgid "Connect your {pluginLabel} account, then reload this page."
-msgstr "連線你的 {pluginLabel} 帳戶，然後重新載入此頁面。"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
@@ -3261,9 +3149,6 @@ msgstr "連接器"
 
 msgid "Connectors carry risk"
 msgstr "連接器存在風險"
-
-msgid "Consider alternatives"
-msgstr "考慮其他方案"
 
 msgid "Contact Us"
 msgstr "聯絡我們"
@@ -3519,9 +3404,6 @@ msgstr "無法新增儲存庫"
 msgid "Could not change access"
 msgstr "無法變更存取權限"
 
-msgid "Could not change the shared version"
-msgstr "無法更改分享的版本"
-
 msgid "Could not change who gets this plugin"
 msgstr "無法變更此外掛的取得對象"
 
@@ -3555,9 +3437,6 @@ msgstr "無法建立專案。請換一個名稱，或檢視日誌。"
 msgid "Could not create the project. Please try again."
 msgstr "無法建立專案。請再試一次。"
 
-msgid "Could not delete this page"
-msgstr "無法刪除這個頁面"
-
 msgid "Could not disable plugin"
 msgstr "無法停用外掛"
 
@@ -3569,9 +3448,6 @@ msgstr "無法下載 {names}。"
 
 msgid "Could not download the template. Check your internet connection and try again."
 msgstr "無法下載範本。請檢查網路連線後再試一次。"
-
-msgid "Could not duplicate this page"
-msgstr "無法複製此頁面"
 
 msgid "Could not forget {domain}"
 msgstr "無法忘記{domain}"
@@ -3665,9 +3541,6 @@ msgstr "無法移除儲存庫"
 
 msgid "Could not remove the server"
 msgstr "無法移除伺服器"
-
-msgid "Could not rename this page"
-msgstr "無法重新命名此頁面"
 
 msgid "Could not resend the invite"
 msgstr "無法重新傳送邀請"
@@ -3806,9 +3679,6 @@ msgstr "無法載入貢獻者，請直接輸入使用者名稱。"
 
 msgid "Couldn't load earlier messages. Retry"
 msgstr "無法載入較早的訊息。重試"
-
-msgid "Couldn't load pages"
-msgstr "無法載入頁面"
 
 msgid "Couldn't load review comments"
 msgstr "無法載入審查評論"
@@ -4291,9 +4161,6 @@ msgstr "刪除「{hostName}」？"
 msgid "Delete \"{projectName}\"?"
 msgstr "刪除「{projectName}」？"
 
-msgid "Delete “{title}”?"
-msgstr "刪除「{title}」？"
-
 #. placeholder {0}: confirm.slug
 msgid "Delete {0} from the library?"
 msgstr "從技能庫中刪除 {0}？"
@@ -4344,9 +4211,6 @@ msgstr "刪除圖片"
 msgid "Delete organization"
 msgstr "刪除組織"
 
-msgid "Delete page"
-msgstr "刪除頁面"
-
 msgid "Delete permanently"
 msgstr "永久刪除"
 
@@ -4371,14 +4235,8 @@ msgstr "刪除會話「{workspaceName}」？"
 msgid "Delete team"
 msgstr "刪除團隊"
 
-msgid "Delete this"
-msgstr "刪除這裡"
-
 msgid "Delete this view?"
 msgstr "要刪除此檢視嗎？"
-
-msgid "Delete thread"
-msgstr "刪除討論串"
 
 #. placeholder {0}: activeSavedView.name
 msgid "Delete view {0}"
@@ -4816,9 +4674,6 @@ msgstr "下拉選單"
 msgid "Due today"
 msgstr "今日應付"
 
-msgid "Duplicate"
-msgstr "複製"
-
 msgid "e.g. bun run dev"
 msgstr "例如：bun run dev"
 
@@ -4877,9 +4732,6 @@ msgstr "編輯{title}"
 msgid "Edit address"
 msgstr "編輯網址"
 
-msgid "Edit comment"
-msgstr "編輯評論"
-
 msgid "Edit files without asking; ask before commands"
 msgstr "無需詢問即可編輯檔案；執行指令前詢問"
 
@@ -4908,9 +4760,6 @@ msgstr "已編輯"
 msgctxt "shell intent"
 msgid "Edited"
 msgstr "已編輯"
-
-msgid "Edited {ago}"
-msgstr "編輯於{ago}"
 
 msgid "Editing"
 msgstr "編輯"
@@ -4994,9 +4843,6 @@ msgstr "啟用技能"
 
 msgid "Enabled"
 msgstr "已啟用"
-
-msgid "Ensure no regression"
-msgstr "確保沒有回歸"
 
 msgid "Enter a full email address"
 msgstr "請輸入完整的電子郵件地址"
@@ -5102,12 +4948,6 @@ msgstr "此組織中的所有人都使用此帳號。"
 
 msgid "Everyone in this organization uses this connection."
 msgstr "此組織中的所有人都使用此連線。"
-
-msgid "Everyone sees new versions as they are published"
-msgstr "新版本一經發布，所有人都會看到"
-
-msgid "Everyone stays on v{sharedVersion} until you change this"
-msgstr "在你更改之前，所有人都停留在v{sharedVersion}"
 
 msgid "Everyone with access to this organization."
 msgstr "有權存取此組織的所有人。"
@@ -5305,17 +5145,11 @@ msgstr "建立項失敗"
 msgid "Failed to create organization"
 msgstr "建立組織失敗"
 
-msgid "Failed to create page"
-msgstr "建立頁面失敗"
-
 msgid "Failed to create team"
 msgstr "建立團隊失敗"
 
 msgid "Failed to create terminal"
 msgstr "無法建立終端機"
-
-msgid "Failed to create thread"
-msgstr "建立討論串失敗"
 
 msgid "Failed to create workspace"
 msgstr "建立工作區失敗"
@@ -5415,12 +5249,6 @@ msgstr "開啟帳單門戶失敗"
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "開啟失敗：{0}"
-
-msgid "Failed to post reply"
-msgstr "回覆張貼失敗"
-
-msgid "Failed to record page version"
-msgstr "記錄頁面版本失敗"
 
 msgid "Failed to remove"
 msgstr "移除失敗"
@@ -5674,17 +5502,11 @@ msgstr "篩選代理程式..."
 msgid "Filter by @{normalizedSearch}"
 msgstr "按@{normalizedSearch}篩選"
 
-msgid "Filter by author: {label}"
-msgstr "依作者篩選：{label}"
-
 msgid "Filter by reviews"
 msgstr "按審查篩選"
 
 msgid "Filter by state"
 msgstr "按狀態篩選"
-
-msgid "Filter by workspace: {label}"
-msgstr "依工作區篩選：{label}"
 
 msgid "Filter hosts"
 msgstr "篩選主機"
@@ -5742,9 +5564,6 @@ msgstr "在終端中查詢"
 
 msgid "Find in this chat"
 msgstr "在此聊天中查詢"
-
-msgid "Find is not available for this page"
-msgstr "此頁面無法使用查詢"
 
 msgid "Finder"
 msgstr "Finder"
@@ -6091,9 +5910,6 @@ msgstr "GitHub使用者名稱"
 msgid "GitHub username…"
 msgstr "GitHub使用者名稱…"
 
-msgid "Give me an example"
-msgstr "給我一個範例"
-
 msgid "Give the provider a name."
 msgstr "為供應商命名。"
 
@@ -6153,12 +5969,6 @@ msgstr "將新分支歸入一個資料夾。"
 
 msgid "Grouping"
 msgstr "分組"
-
-msgid "Guest"
-msgstr "訪客"
-
-msgid "Guest {number}"
-msgstr "訪客 {number}"
 
 msgid "Guides AI-generated workspace and branch names for this project. Empty uses the default naming."
 msgstr "指導此專案中AI生成的工作區和分支名稱。留空則使用預設命名。"
@@ -6268,9 +6078,6 @@ msgstr "隱藏拉取請求列表"
 
 msgid "Hide pull request preview"
 msgstr "隱藏拉取請求預覽"
-
-msgid "Hide resolved ({resolvedCount})"
-msgstr "隱藏已解決 ({resolvedCount})"
 
 msgid "Hide text"
 msgstr "隱藏文字"
@@ -6455,9 +6262,6 @@ msgstr "已複製圖片"
 msgid "Image is too large (max 10MB)"
 msgstr "圖片過大（最大10MB）"
 
-msgid "Image not found — upload it first"
-msgstr "找不到圖片 — 請先上傳"
-
 #. placeholder {0}: getBaseName(filePath)
 msgid "Image preview of {0}. Zoom with plus and minus, pan with arrow keys, press 0 to reset."
 msgstr "{0}的圖片預覽。用加號和減號縮放，用方向鍵平移，按0重置。"
@@ -6632,9 +6436,6 @@ msgstr "正在檢查{0}"
 msgid "Install"
 msgstr "安裝"
 
-msgid "Install {pluginLabel}?"
-msgstr "安裝 {pluginLabel}？"
-
 msgid "Install & restart"
 msgstr "安裝並重啟"
 
@@ -6766,9 +6567,6 @@ msgstr "將你的「{profileName}」設定檔中的 Cookie 複製到應用程式
 msgid "It keeps the title from your prompt."
 msgstr "將保留根據你的提示產生的標題。"
 
-msgid "It may have been deleted, or it belongs to another organization."
-msgstr "它可能已被刪除，或屬於另一個組織。"
-
 msgid "It must join again and pass its checks to merge."
 msgstr "要合併，它必須重新加入佇列並通過檢查。"
 
@@ -6828,9 +6626,6 @@ msgstr "正在加入…"
 
 msgid "Jump to user message {position}"
 msgstr "跳轉到使用者訊息{position}"
-
-msgid "Just me"
-msgstr "僅我的"
 
 msgid "just now"
 msgstr "剛剛"
@@ -6947,9 +6742,6 @@ msgstr "上次執行（時間）"
 msgid "Last seen"
 msgstr "最後上線"
 
-msgid "Last seen {lastSeen}"
-msgstr "上次上線：{lastSeen}"
-
 msgid "Last used"
 msgstr "上次使用"
 
@@ -6958,12 +6750,6 @@ msgstr "延遲"
 
 msgid "Later messages are removed."
 msgstr "之後的訊息將被移除。"
-
-msgid "Latest"
-msgstr "最新"
-
-msgid "Latest (v{latestVersion})"
-msgstr "最新（v{latestVersion}）"
 
 msgid "Launch"
 msgstr "啟動"
@@ -6991,9 +6777,6 @@ msgstr "留下留言"
 
 msgid "Leave and delete"
 msgstr "退出並刪除"
-
-msgid "Leave comment mode"
-msgstr "退出評論模式"
 
 msgid "Leave it empty to go back to the default name."
 msgstr "留空則恢復為預設名稱。"
@@ -7080,17 +6863,8 @@ msgstr "淺色主題"
 msgid "Lime"
 msgstr "萊姆綠"
 
-msgid "Limit access"
-msgstr "限制存取"
-
 msgid "Limit has reset"
 msgstr "上限已重設"
-
-msgid "Limit to {organizationName}?"
-msgstr "限制為 {organizationName}？"
-
-msgid "Limit to people invited?"
-msgstr "限制為僅受邀者？"
 
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
@@ -7197,9 +6971,6 @@ msgstr "正在載入更改..."
 
 msgid "Loading chat"
 msgstr "正在載入聊天"
-
-msgid "Loading comments…"
-msgstr "正在載入評論…"
 
 msgid "Loading contributors…"
 msgstr "正在載入貢獻者…"
@@ -7319,9 +7090,6 @@ msgstr "請透過 SSH 檢查伺服器 {alias}（ssh {alias}）。Organon 的最�
 msgid "Looking for installed browsers…"
 msgstr "正在查詢已安裝的瀏覽器…"
 
-msgid "Looks good"
-msgstr "看起來不錯"
-
 msgid "Low"
 msgstr "低"
 
@@ -7370,14 +7138,8 @@ msgstr "設為預設"
 msgid "Make default: launch new terminals and agents on this account."
 msgstr "設為預設：新終端和代理程式將使用此帳戶啟動。"
 
-msgid "Make public"
-msgstr "公開"
-
 msgid "Make sure the device is awake, online, and running Organon."
 msgstr "請確認裝置未進入睡眠模式、已連上網路且正在執行 Organon。"
-
-msgid "Make this page public?"
-msgstr "公開此頁面？"
 
 msgid "Makes the Run button launch this terminal script for matching projects."
 msgstr "讓匹配專案的「執行」按鈕啟動此終端指令碼。"
@@ -7480,9 +7242,6 @@ msgstr "正在標記為可審查…"
 
 msgid "Marking ready…"
 msgstr "正在標記為就緒…"
-
-msgid "Match existing patterns"
-msgstr "沿用現有模式"
 
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "讓快速鍵匹配鍵盤上的標籤（例如⌘Z始終觸發標有「Z」的按鍵——在QWERTZ上是物理KeyY）。關閉後，快速鍵錨定在物理按鍵位置，忽略目前輸入源。"
@@ -7686,9 +7445,6 @@ msgstr "已錯過"
 
 msgid "Missed <0>· 7d</0>"
 msgstr "已錯過 <0>· 7天</0>"
-
-msgid "Missing overview"
-msgstr "缺少概覽"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.missingInput"
@@ -7895,9 +7651,6 @@ msgstr "需要輸入"
 msgid "Needs me"
 msgstr "需要我處理"
 
-msgid "Needs tests"
-msgstr "需要測試"
-
 msgid "needs update"
 msgstr "需要更新"
 
@@ -7921,10 +7674,6 @@ msgstr "永不允許"
 
 msgctxt "changed file badge"
 msgid "new"
-msgstr "新"
-
-msgctxt "badge on a page published since the menu was last opened"
-msgid "New"
 msgstr "新"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
@@ -7995,9 +7744,6 @@ msgstr "新郵件通知"
 
 msgid "New message"
 msgstr "新訊息"
-
-msgid "New page"
-msgstr "新增頁面"
 
 msgid "New password"
 msgstr "新密碼"
@@ -8102,9 +7848,6 @@ msgstr "下一個分頁（第二快捷鍵）"
 msgid "Next Workspace"
 msgstr "下一個工作區"
 
-msgid "Nice approach"
-msgstr "想法不錯"
-
 msgid "No"
 msgstr "否"
 
@@ -8198,9 +7941,6 @@ msgstr "沒有留言"
 
 msgid "No comments yet."
 msgstr "暫無評論。"
-
-msgid "No comments yet. Turn on comment mode and click anything on the page to start one."
-msgstr "還沒有評論。開啟評論模式，點擊頁面上的任何元素即可開始。"
 
 msgid "No commits to open a pull request from"
 msgstr "沒有可用於建立拉取請求的提交"
@@ -8322,9 +8062,6 @@ msgstr "沒有符合的模型"
 msgid "No matching org members."
 msgstr "沒有匹配的組織成員。"
 
-msgid "No matching pages"
-msgstr "沒有符合的頁面"
-
 msgid "No matching pull requests"
 msgstr "沒有符合的拉取請求"
 
@@ -8360,12 +8097,6 @@ msgstr "未選擇組織"
 
 msgid "No other chats here"
 msgstr "這裡沒有其他聊天"
-
-msgid "No pages match"
-msgstr "沒有匹配的頁面"
-
-msgid "No pages yet"
-msgstr "還沒有頁面"
 
 msgid "No payload is stored for this run."
 msgstr "此次執行未儲存酬載。"
@@ -8527,9 +8258,6 @@ msgstr "此裝置上找不到 v1 專案。"
 msgid "No v1 terminal scripts found."
 msgstr "找不到 v1 終端機指令碼。"
 
-msgid "No versions yet"
-msgstr "還沒有版本"
-
 msgid "No versions yet."
 msgstr "還沒有任何版本。"
 
@@ -8613,9 +8341,6 @@ msgstr "暫不"
 
 msgid "Not on the leaderboard. Opt in first."
 msgstr "不在排行榜中。請先加入。"
-
-msgid "Not on this version"
-msgstr "不在此版本中"
 
 msgid "not read yet"
 msgstr "尚未讀取"
@@ -8786,9 +8511,6 @@ msgstr "只有主機擁有者可以更改此位置。"
 msgid "Only host owners or organization owners can delete this host"
 msgstr "只有主機擁有者或組織擁有者才能刪除此主機"
 
-msgid "Only images can be attached to a comment"
-msgstr "評論只能附加圖片"
-
 msgid "Only import themes from sources you trust."
 msgstr "請僅匯入來自可信來源的佈景主題。"
 
@@ -8825,14 +8547,8 @@ msgstr "只有成員本人可以管理頻道"
 msgid "Only people in this organization can join"
 msgstr "只有此組織中的成員可以加入"
 
-msgid "Only people invited"
-msgstr "僅受邀者"
-
 msgid "Only the author can change a comment"
 msgstr "只有作者可以修改留言"
-
-msgid "Only the author can edit a comment"
-msgstr "只有作者才能編輯評論"
 
 msgid "Only the first 1,000 rows and 100 columns are shown."
 msgstr "僅顯示前 1,000 列和 100 欄。"
@@ -8858,17 +8574,8 @@ msgstr "只有擁有者能檢視提示詞歷史"
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "只有擁有者或組織擁有者可以歸檔此自動化"
 
-msgid "Only the person who created this page can change it"
-msgstr "只有建立此頁面的人才能修改它"
-
-msgid "Only the thread's author or the page's owner can delete it"
-msgstr "只有討論串的作者或頁面擁有者才能刪除它"
-
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "只是想把它從側邊欄移除？請改為隱藏。不會影響其他人。"
-
-msgid "Only you can see this page"
-msgstr "僅你可見此頁面"
 
 msgid "Only you can use these accounts. Teammates connect their own."
 msgstr "只有你可以使用這些帳號。隊友會連結自己的帳號。"
@@ -9246,9 +8953,6 @@ msgstr "開啟資料夾"
 msgid "Opening in Chat Interface…"
 msgstr "正在聊天介面中開啟…"
 
-msgid "Opening pages"
-msgstr "開啟頁面"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Option快速鍵可能會影響特殊字元的輸入"
 
@@ -9417,9 +9121,6 @@ msgstr "其他提供者"
 msgid "Other ways to get Git"
 msgstr "取得 Git 的其他方式"
 
-msgid "Out of scope"
-msgstr "超出範圍"
-
 msgid "Outdated"
 msgstr "已過時"
 
@@ -9454,47 +9155,11 @@ msgstr "持有所有PTY會話，並在應用重啟後繼續存活。"
 msgid "Package"
 msgstr "包裹"
 
-msgid "Page"
-msgstr "頁面"
-
-msgid "Page by you"
-msgstr "你建立的頁面"
-
-msgid "Page content is not available"
-msgstr "頁面內容不可用"
-
-msgid "Page deleted"
-msgstr "頁面已刪除"
-
-msgid "Page duplicated"
-msgstr "已複製頁面"
-
-msgid "Page has no versions"
-msgstr "頁面沒有任何版本"
-
-msgid "Page links"
-msgstr "頁面連結"
-
 msgid "Page Load Failed"
 msgstr "頁面載入失敗"
 
-msgid "Page not found"
-msgstr "未找到頁面"
-
 msgid "Page Not Found"
 msgstr "頁面未找到"
-
-msgid "Page report rate limiting is not configured"
-msgstr "未設定頁面檢舉的速率限制"
-
-msgid "Page title"
-msgstr "頁面標題"
-
-msgid "Pages"
-msgstr "頁面"
-
-msgid "Pages could not be loaded"
-msgstr "無法載入頁面"
 
 msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
 msgstr "關閉最後一個無痕分頁後，這裡開啟的頁面不會保留瀏覽紀錄、Cookie 或網站資料。擴充功能已關閉。"
@@ -9594,9 +9259,6 @@ msgstr "待處理邀請"
 
 msgid "People"
 msgstr "人員"
-
-msgid "People outside {organizationName} lose access, and the public link stops working."
-msgstr "{organizationName} 以外的人將失去存取權限，公開連結也將失效。"
 
 msgid "People with access"
 msgstr "有存取權限的人"
@@ -10010,9 +9672,6 @@ msgstr "僅提示詞引數"
 msgid "Prompts you submit will show up here."
 msgstr "你提交過的提示詞會顯示在這裡。"
 
-msgid "Provide either id or slug"
-msgstr "請提供id或slug"
-
 msgid "Provider"
 msgstr "供應商"
 
@@ -10030,9 +9689,6 @@ msgstr "提供者"
 
 msgid "Public leaderboard"
 msgstr "公開排行榜"
-
-msgid "Publish new versions, rename and share"
-msgstr "發布新版本、重新命名和共用"
 
 msgid "Publishes your token counts and model names, never repo names, file paths or prompts. You can leave at any time, which deletes everything you've published."
 msgstr "會公開你的token數量和模型名稱，絕不會公開儲存庫名、檔案路徑或提示詞。你可以隨時退出，退出會刪除你釋出過的所有內容。"
@@ -10131,9 +9787,6 @@ msgstr "快速建立工作區"
 
 msgid "Quick Create Workspace"
 msgstr "快速建立工作區"
-
-msgid "Quick feedback"
-msgstr "快速回饋"
 
 msgid "Quick Look"
 msgstr "快速查看"
@@ -10238,12 +9891,6 @@ msgstr "讀取你複製及貼上的資料"
 
 msgid "Read MCP servers again"
 msgstr "重新讀取MCP伺服器"
-
-msgid "Read the page"
-msgstr "閱讀頁面"
-
-msgid "Read the page and leave comments"
-msgstr "閱讀頁面並發表評論"
 
 msgid "Read your browsing history"
 msgstr "讀取你的瀏覽記錄"
@@ -10501,9 +10148,6 @@ msgstr "從側邊欄移除"
 msgid "Remove icon"
 msgstr "移除圖示"
 
-msgid "Remove image"
-msgstr "移除圖片"
-
 msgid "Remove link"
 msgstr "移除連結"
 
@@ -10622,9 +10266,6 @@ msgstr "重新命名群組"
 msgid "Rename host"
 msgstr "重新命名主機"
 
-msgid "Rename page"
-msgstr "重新命名頁面"
-
 msgid "Rename provider"
 msgstr "重新命名供應商"
 
@@ -10662,9 +10303,6 @@ msgstr "重新開啟"
 msgid "Reopen Closed Tab"
 msgstr "重新開啟已關閉的分頁"
 
-msgid "Reopen thread"
-msgstr "重新開啟討論串"
-
 msgid "Reopening…"
 msgstr "正在重新開啟…"
 
@@ -10698,9 +10336,6 @@ msgstr "回覆"
 msgid "Reply all"
 msgstr "全部回覆"
 
-msgid "Reply to thread…"
-msgstr "回覆討論串…"
-
 msgid "Replying to {replyingTo}"
 msgstr "回覆 {replyingTo}"
 
@@ -10709,12 +10344,6 @@ msgstr "儲存庫"
 
 msgid "Report Issue"
 msgstr "報告問題"
-
-msgid "Report not found"
-msgstr "找不到檢舉"
-
-msgid "Reporting is briefly unavailable. Try again shortly."
-msgstr "檢舉功能暫時無法使用，請稍後再試。"
 
 msgid "Repos"
 msgstr "儲存庫"
@@ -10827,9 +10456,6 @@ msgstr "請先解決與 {0} 的衝突"
 
 msgid "resolve the workspace path"
 msgstr "解析工作區路徑"
-
-msgid "Resolve thread"
-msgstr "解決討論串"
 
 msgid "Resolved"
 msgstr "已解決"
@@ -11423,9 +11049,6 @@ msgstr "搜尋MCP伺服器…"
 msgid "Search models"
 msgstr "搜尋模型"
 
-msgid "Search pages"
-msgstr "搜尋頁面"
-
 msgid "Search plugins"
 msgstr "搜尋外掛"
 
@@ -11634,9 +11257,6 @@ msgstr "傳送按鍵、管理視窗並控制其他應用程式程式。"
 msgid "Send message"
 msgstr "傳送訊息"
 
-msgid "Send reply"
-msgstr "傳送回覆"
-
 msgid "Send to agent"
 msgstr "傳送給代理程式"
 
@@ -11801,23 +11421,8 @@ msgstr "圖案或表單控制項"
 msgid "Share"
 msgstr "分享"
 
-msgid "Share designs and reports. Let your agent handle the feedback."
-msgstr "分享設計和報告，讓你的代理程式處理回饋。"
-
-msgid "Share page"
-msgstr "分享頁面"
-
-msgid "Share page (public)"
-msgstr "分享頁面（公開）"
-
 msgid "Shared"
 msgstr "共享"
-
-msgid "Shared version"
-msgstr "分享的版本"
-
-msgid "Shared with me"
-msgstr "與我共用"
 
 msgid "Shared with your organization"
 msgstr "與你的組織共享"
@@ -11841,10 +11446,6 @@ msgstr "顯示"
 msgid "Show {0} in the workspace bar"
 msgstr "在工作區列中顯示 {0}"
 
-#. placeholder {0}: formatNumber(moreCount)
-msgid "Show {0} more"
-msgstr "再顯示 {0} 個"
-
 msgid "Show {alias}"
 msgstr "顯示 {alias}"
 
@@ -11862,9 +11463,6 @@ msgstr "顯示全部 {total} 個"
 
 msgid "Show all changes"
 msgstr "顯示所有更改"
-
-msgid "Show all comments"
-msgstr "顯示所有評論"
 
 msgid "Show all lines"
 msgstr "顯示所有行"
@@ -11901,9 +11499,6 @@ msgstr "顯示較早的訊息"
 
 msgid "Show emails"
 msgstr "顯示電子郵件"
-
-msgid "Show everyone who opened this page"
-msgstr "顯示開啟過此頁面的所有人"
 
 msgid "Show fewer"
 msgstr "顯示較少"
@@ -11967,9 +11562,6 @@ msgstr "顯示拉取請求預覽"
 
 msgid "Show quota rings on sidebar"
 msgstr "在側邊欄顯示配額圓環"
-
-msgid "Show resolved ({resolvedCount})"
-msgstr "顯示已解決 ({resolvedCount})"
 
 msgid "Show review comments"
 msgstr "顯示評審評論"
@@ -12228,10 +11820,6 @@ msgstr "部分 v1 工作需要你處理"
 
 msgid "Someone"
 msgstr "某人"
-
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByColleague"
-msgstr "其他人已發佈此工作區中的 {entryPath}。使用明確的頁面 id 發佈以為其頁面新增版本，或移動該檔案。"
 
 msgid "Something else? Add it here"
 msgstr "還有其他？在此新增"
@@ -12584,9 +12172,6 @@ msgstr "建議新技能：{name}"
 
 msgid "Suggested skill update: {name}"
 msgstr "建議更新技能：{name}"
-
-msgid "Summarize the changes in this workspace"
-msgstr "總結此工作區中的變更"
 
 msgid "Summarizes the chat to free up context."
 msgstr "摘要對話以騰出上下文空間。"
@@ -13051,9 +12636,6 @@ msgstr "下載驗證完成後主機服務會重新啟動。終端機會自動重
 msgid "The host went back to its previous build."
 msgstr "主機已回退到先前的版本。"
 
-msgid "The image upload expired — attach it again"
-msgstr "圖片上傳已過期 — 請重新附加"
-
 msgid "The library keeps every version. An agent has a copy of one of them."
 msgstr "技能庫會保留每個版本。代理程式擁有其中一個版本的副本。"
 
@@ -13104,9 +12686,6 @@ msgstr "Organon主機服務意外停止（{cause}），且無法自動重啟。"
 
 msgid "The owner's account no longer exists."
 msgstr "擁有者的帳戶已不存在。"
-
-msgid "The page and its content are removed. Anyone with the link loses access."
-msgstr "頁面及其內容會被移除。持有連結的人將失去存取權限。"
 
 msgid "The page could not be loaded"
 msgstr "無法載入該頁面"
@@ -13193,9 +12772,6 @@ msgstr "代理程式遵循的步驟，以及如何檢查結果。"
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "新聊天的摘要未完成。請在代理程式閒置時重試。"
-
-msgid "The title shows everywhere this page is listed and in its link preview."
-msgstr "標題會顯示在此頁面列出的所有位置以及連結預覽中。"
 
 msgid "The update can also:"
 msgstr "此更新還可以："
@@ -13409,18 +12985,6 @@ msgstr "此模型無法使用"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "此次移動已停止。聊天仍在原本的工作區中。"
 
-msgid "This page could not be opened"
-msgstr "無法開啟這個頁面"
-
-msgid "This page is being published from somewhere else — retry"
-msgstr "此頁面正在別處釋出，請重試"
-
-msgid "This page no longer exists"
-msgstr "這個頁面已不存在"
-
-msgid "This page was taken down and can no longer be changed"
-msgstr "此頁面已下架，無法再修改"
-
 msgid "This pane can't be shown"
 msgstr "無法顯示此窗格"
 
@@ -13513,9 +13077,6 @@ msgstr "此終端機也在較小的螢幕上開啟，因此已調整為符合該
 
 msgid "This thread has no comment to reply to."
 msgstr "這個討論裡沒有可回覆的評論。"
-
-msgid "This thread is not open to agents. A person has to comment on it before an agent can reply."
-msgstr "此討論串尚未移交給代理程式。需要有人先從頁面上移交。"
 
 msgid "This turn"
 msgstr "本輪"
@@ -13611,9 +13172,6 @@ msgstr "深入的推理投入"
 msgid "Thought for a few seconds"
 msgstr "思考了幾秒"
 
-msgid "Thread not found"
-msgstr "未找到討論串"
-
 msgid "threaded comments"
 msgstr "對話式註解"
 
@@ -13643,9 +13201,6 @@ msgstr "收件者："
 
 msgid "To: {toList}"
 msgstr "收件者：{toList}"
-
-msgid "Today"
-msgstr "今天"
 
 msgid "Toggle left sidebar"
 msgstr "切換左側邊欄"
@@ -13710,9 +13265,6 @@ msgstr "此帳戶釋出資料的機器過多。"
 msgid "Too many prompt submissions. Try again later."
 msgstr "提示詞提交次數過多。請稍後重試。"
 
-msgid "Too many reports. Try again later."
-msgstr "檢舉次數過多，請稍後再試。"
-
 msgid "Too many support reports. Try again later."
 msgstr "支援請求次數過多。請稍後重試。"
 
@@ -13775,9 +13327,6 @@ msgstr "用Teams頻道訊息觸發自動化。"
 
 msgid "Trigger not found"
 msgstr "未找到觸發器"
-
-msgid "Try a different search or filter."
-msgstr "換個搜尋詞或篩選條件試試。"
 
 msgid "Try a different search term or another place."
 msgstr "試試其他搜尋詞或其他位置。"
@@ -13952,9 +13501,6 @@ msgstr "未知"
 msgid "Unknown account"
 msgstr "未知帳號"
 
-msgid "Unknown author"
-msgstr "未知作者"
-
 msgid "Unknown command /{name}"
 msgstr "未知命令 /{name}"
 
@@ -13994,9 +13540,6 @@ msgstr "未知專案"
 
 msgid "Unknown user"
 msgstr "未知使用者"
-
-msgid "Unknown workspace"
-msgstr "未知工作區"
 
 msgid "Unlimited"
 msgstr "無限"
@@ -14052,9 +13595,6 @@ msgstr "未命名"
 
 msgid "Untitled chat"
 msgstr "未命名聊天"
-
-msgid "Untitled Page"
-msgstr "未命名頁面"
 
 msgid "Untitled script"
 msgstr "未命名指令碼"
@@ -14250,9 +13790,6 @@ msgstr "透過 Pro 在手機上使用 Organon。"
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "請使用Organon托盤選單 > 主機服務 > 重啟，然後重試。"
 
-msgid "Use this account"
-msgstr "使用此帳戶"
-
 msgid "Use this folder"
 msgstr "使用此資料夾"
 
@@ -14330,15 +13867,8 @@ msgstr "Vercel AI Gateway 拒絕了此金鑰。"
 msgid "Verified and saved"
 msgstr "已驗證並儲存"
 
-msgid "Verify this"
-msgstr "核實這裡"
-
 msgid "Version"
 msgstr "版本"
-
-#. placeholder {0}: entry.version
-msgid "Version {0}"
-msgstr "版本{0}"
 
 #. placeholder {0}: confirm.skill.expectedRevision
 msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
@@ -14347,23 +13877,14 @@ msgstr "你編輯時，版本 {0} 已被儲存。它會留在歷史記錄中，�
 msgid "Version {revision} · {date}"
 msgstr "版本 {revision} · {date}"
 
-msgid "Version {version}"
-msgstr "版本{version}"
-
 msgid "Version {version} installs the next time you restart."
 msgstr "版本{version}將在下次重新啟動時安裝。"
-
-msgid "Version {version} is available"
-msgstr "版本{version}現已可用"
 
 msgid "Version {version} is the latest version."
 msgstr "版本{version}已是最新版本。"
 
 msgid "Version Control"
 msgstr "版本控制"
-
-msgid "Version history"
-msgstr "版本歷史"
 
 msgid "Version not found"
 msgstr "未找到版本"
@@ -14384,9 +13905,6 @@ msgstr "檢視"
 msgctxt "menu"
 msgid "View"
 msgstr "檢視"
-
-msgid "View {name}"
-msgstr "檢視{name}"
 
 msgid "View all"
 msgstr "檢視全部"
@@ -14561,14 +14079,8 @@ msgstr "它的用途和使用時機。代理程式根據這段文字選擇技能
 msgid "What should run automatically?"
 msgstr "哪些事應該自動執行？"
 
-msgid "What should the page show?"
-msgstr "頁面應顯示什麼?"
-
 msgid "What should we build next?"
 msgstr "接下來做點什麼？"
-
-msgid "What these were written against is no longer on the page, so they have no pin."
-msgstr "這些評論所針對的內容已不在頁面上，因此沒有標記。"
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "每次聊天開始時告知此代理程式的內容。變更會在下次啟動聊天時生效。OpenCode 和 Pi 不會讀取它。"
@@ -14737,9 +14249,6 @@ msgstr "要重新分配嗎？"
 msgid "Wrap lines"
 msgstr "自動換行"
 
-msgid "Write a comment…"
-msgstr "寫下評論…"
-
 msgid "Write a message first"
 msgstr "請先輸入訊息"
 
@@ -14781,9 +14290,6 @@ msgstr "是"
 msgid "Yes, demote me"
 msgstr "是，降低我的角色"
 
-msgid "Yesterday"
-msgstr "昨天"
-
 msgid "you"
 msgstr "你"
 
@@ -14802,9 +14308,6 @@ msgstr "你目前使用的是<0>{currentPlanLabel}方案</0>。如有任何疑�
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "你是某個仍有其他成員的組織的唯一擁有者。請先轉移所有權或刪除該組織。"
 
-msgid "You are viewing version {version}, read-only"
-msgstr "您正在檢視版本 {version}，唯讀"
-
 msgid "You can change this later in Settings."
 msgstr "之後可以在設定中變更。"
 
@@ -14822,12 +14325,6 @@ msgstr "你只能與此組織中的人員和團隊分享"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "你可以在 30 天內從「設定 → 專案」還原。儲存庫資料夾永遠不會被刪除。"
-
-msgid "You can view this page but not change it"
-msgstr "你可以檢視此頁面，但不能變更"
-
-msgid "You can view this page but not comment on it"
-msgstr "你可以檢視此頁面，但不能評論"
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "你是唯一的擁有者，無法退出組織"

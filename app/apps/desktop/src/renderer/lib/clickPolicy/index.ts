@@ -32,7 +32,6 @@ export {
 	useChangesSidebarFilePolicy,
 } from "./policies/useChangesSidebarFilePolicy";
 export { useInlineFilePolicy } from "./policies/useInlineFilePolicy";
-export { usePagePolicy } from "./policies/usePagePolicy";
 export { useSidebarFilePolicy } from "./policies/useSidebarFilePolicy";
 export { useTerminalFilePolicy } from "./policies/useTerminalFilePolicy";
 export {

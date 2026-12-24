@@ -65,8 +65,6 @@ const organonApp: LinkUnfurler = ({ href }, webUrl) => {
 	if (!link) return null;
 	const icon = { kind: "plugin", name: "organon" } as const;
 	switch (link.kind) {
-		case "page":
-			return { icon, label: link.slug };
 		case "task":
 			return { icon, label: link.taskId };
 		case "plugin":

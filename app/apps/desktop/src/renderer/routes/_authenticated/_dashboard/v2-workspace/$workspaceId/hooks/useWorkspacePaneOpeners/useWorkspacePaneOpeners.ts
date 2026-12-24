@@ -13,7 +13,6 @@ import type {
 	DiffFocusSide,
 	DiffPaneData,
 	DiffPaneFilter,
-	PagePaneData,
 	PaneTarget,
 	PaneViewerData,
 	TerminalPaneData,
@@ -22,7 +21,6 @@ import {
 	closeVisibleChangesPane,
 	openChangesPaneInStore,
 } from "../../utils/openChangesPaneInStore";
-import { openPagePaneInStore } from "../../utils/openPagePaneInStore";
 import { openPullRequestPaneInStore } from "../../utils/openPullRequestPaneInStore";
 import {
 	getWorkspaceSidebarTab,
@@ -63,7 +61,6 @@ export function useWorkspacePaneOpeners({
 	/** Close the visible Changes pane, or open/focus one when none is showing. */
 	toggleChangesPane: () => void;
 	openCommentPane: (comment: CommentPaneData) => void;
-	openPagePane: (page: PagePaneData, placement: "split" | "tab") => void;
 	/** Focus or open the pane showing the workspace's linked PR summary. */
 	openPullRequestPane: OpenPullRequestPane;
 } {
@@ -233,14 +230,6 @@ export function useWorkspacePaneOpeners({
 		openChangesPane();
 	}, [store, openChangesPane, collections, workspace.id, setRightSidebarOpen]);
 
-	const openPagePane = useCallback(
-		(page: PagePaneData, placement: "split" | "tab") => {
-			viewer.reveal();
-			openPagePaneInStore(viewer.store, page, placement);
-		},
-		[viewer],
-	);
-
 	const openPullRequestPane = useCallback<OpenPullRequestPane>(
 		(ref, placement) => {
 			viewer.reveal();
@@ -256,7 +245,6 @@ export function useWorkspacePaneOpeners({
 		openChangesPane,
 		toggleChangesPane,
 		openCommentPane,
-		openPagePane,
 		openPullRequestPane,
 	};
 }

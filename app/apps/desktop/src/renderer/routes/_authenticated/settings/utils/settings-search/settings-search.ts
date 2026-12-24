@@ -98,7 +98,6 @@ export const SETTING_ITEM_ID = {
 	LINKS_SIDEBAR_FILE: "links-sidebar-file",
 	LINKS_PORT: "links-port",
 	LINKS_MAIL_MESSAGES: "links-mail-messages",
-	LINKS_PAGE: "links-page",
 
 	EXPERIMENTAL_V1_MIGRATION: "experimental-v1-migration",
 	EXPERIMENTAL_INLINE_WORKSPACE_PORTS: "experimental-inline-workspace-ports",
@@ -792,7 +791,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		section: "behavior",
 		title: "New agent sessions",
 		description:
-			"Choose where agents started from comments, design mode, and Pages open.",
+			"Choose where agents started from comments and design mode open.",
 		keywords: [
 			"agent",
 			"placement",
@@ -801,7 +800,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"tab",
 			"design",
 			"comments",
-			"pages",
 		],
 	},
 	{
@@ -1583,31 +1581,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"system",
 			"external",
 			"open",
-			"behavior",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.LINKS_PAGE,
-		section: "files",
-		title: "Page links",
-		description:
-			"How pages open when clicked in the Pages menu, terminals, chat, and other pages",
-		keywords: [
-			"links",
-			"page",
-			"pages",
-			"click",
-			"cmd",
-			"ctrl",
-			"shift",
-			"meta",
-			"pane",
-			"new tab",
-			"browser",
-			"external",
-			"open",
-			"terminal",
-			"chat",
 			"behavior",
 		],
 	},

@@ -11,9 +11,7 @@ import type {
 } from "@organon/chat/protocol";
 import { isImageAttachment } from "@organon/chat/protocol";
 import type { ReactNode } from "react";
-import type { PageLink } from "../../../../../../utils/pageLinks";
 import type { ChatForkTarget } from "../../../../types";
-import { PageLinkCard } from "../../../PageLinkCard";
 import type { TranscriptRow } from "../../utils/transcriptRows";
 import { AttachmentRail, type RailImage } from "../AttachmentRail";
 import { ReplyFooter } from "../ReplyFooter";
@@ -31,17 +29,6 @@ function outboxMessage(entry: OutboxEntry): UserMessage {
 		startedAtMs: 0,
 		content: entry.content,
 	};
-}
-
-function pageCards(pages: readonly PageLink[] | undefined): ReactNode {
-	return pages?.map((page) => (
-		<PageLinkCard
-			className="mt-1 mb-1.5"
-			key={page.slug}
-			slug={page.slug}
-			url={page.url}
-		/>
-	));
 }
 
 function toolImages(tools: readonly ToolCall[]): RailImage[] {
@@ -136,11 +123,9 @@ export function TurnGroupSection({
 						item={row.item}
 						onFork={onFork}
 						onRespond={onRespond}
-						pagesShownEarlier={row.pagesShownEarlier}
 						text={displayText(snapshot, row.item.id)}
 					/>
 					{row.item.kind === "tool_call" && imageRail([row.item as ToolCall])}
-					{pageCards(row.pages)}
 				</>
 			);
 		}
@@ -175,7 +160,6 @@ export function TurnGroupSection({
 						)}
 					/>
 					{imageRail(row.items)}
-					{pageCards(row.pages)}
 				</>
 			);
 		case "turn_status":

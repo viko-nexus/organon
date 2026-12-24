@@ -1,6 +1,6 @@
 ---
 name: panes
-description: Arrange the tabs and split panes of a Organon workspace in the desktop app from an agent, in the main area and the right sidebar. Use when the user asks to split a pane, open a tab, run a command in a new pane, resize, swap, move, focus, close, or even out panes, lay out a dashboard of terminals, show them something side by side, or open, show, hide, or expand the right sidebar with Changes, a file in the editor, Files, Pages, or a browser in it, including "split this and run the tests on the right", "open the logs in a new tab", "make this pane bigger", "put the server and the tests side by side", "close those extra panes", "show me the diff in the sidebar", "open cart.ts at line 40", "open localhost:3000 in the sidebar", "move that terminal to the sidebar", "hide the sidebar". Not for coordinating worker agents (use organon:orchestrate) or driving web pages (use organon:browser).
+description: Arrange the tabs and split panes of a Organon workspace in the desktop app from an agent, in the main area and the right sidebar. Use when the user asks to split a pane, open a tab, run a command in a new pane, resize, swap, move, focus, close, or even out panes, lay out a dashboard of terminals, show them something side by side, or open, show, hide, or expand the right sidebar with Changes, a file in the editor, Files, or a browser in it, including "split this and run the tests on the right", "open the logs in a new tab", "make this pane bigger", "put the server and the tests side by side", "close those extra panes", "show me the diff in the sidebar", "open cart.ts at line 40", "open localhost:3000 in the sidebar", "move that terminal to the sidebar", "hide the sidebar". Not for coordinating worker agents (use organon:orchestrate) or driving web pages (use organon:browser).
 argument-hint: the layout to build, or the pane change to make
 allowed-tools: Bash(organon:*) Bash(organon:*) Bash(jq:*)
 ---
@@ -16,7 +16,7 @@ user asked for and clean up what you open.
 
 A workspace has two pane areas, each with its own tabs and split panes: the
 **main** area in the center, and the **right sidebar** beside it, where the
-app opens Changes, Files, Pages, and the browser. Terminals go in the
+app opens Changes, Files, and the browser. Terminals go in the
 main area unless the user asks for the sidebar.
 
 ## Establish the control surface
@@ -80,7 +80,7 @@ reduce these results to an ID.
 | Move a pane beside another | `panes move --workspace $WS --pane P --to Q --direction right\|left\|down\|up` |
 | Move a pane into a tab of its own | `panes move --workspace $WS --pane P --new-tab` |
 | Move a pane to the other area | `panes move --workspace $WS --pane P --sidebar\|--main` |
-| Open Changes, Files, Pages, or a browser in the sidebar and show it | `panes open changes\|files\|pages\|browser --workspace $WS [--url URL] [--slug PAGE] [--background]` |
+| Open Changes, Files, or a browser in the sidebar and show it | `panes open changes\|files\|browser --workspace $WS [--url URL] [--background]` |
 | Show a file in the editor | `panes open file PATH --workspace $WS [--line N]` |
 | Show one file's diff in Changes | `panes open changes PATH --workspace $WS [--line N]` |
 | Show the sidebar | `panes sidebar show --workspace $WS [--full-screen]` |

@@ -1,1 +1,4 @@
-export { withoutIncognitoPanes } from "./withoutIncognitoPanes";
+export {
+	withoutIncognitoPanes,
+	withoutRetiredPanes,
+} from "./withoutIncognitoPanes";

@@ -3,8 +3,6 @@ import { createContext, type ReactNode, useContext, useMemo } from "react";
 import type { LinkAction, ModifierEvent } from "renderer/lib/clickPolicy";
 import type { DiffPaneFilter, OpenFile } from "../../../../../../types";
 
-export type OpenPage = (url: string, event: ModifierEvent) => void;
-
 /** Opens the diff pane narrowed to `filter`, at `path` when one is given. */
 export type OpenDiff = (filter: DiffPaneFilter, path?: string) => void;
 
@@ -40,8 +38,6 @@ export type ChatPaneActions = {
 	workspaceId?: string | undefined;
 	/** Absent where the chat has no worktree on disk to resolve paths against. */
 	worktreePath?: string | undefined;
-	/** Absent where the chat has no workspace to open pages into. */
-	openPage?: OpenPage | undefined;
 	openLink?: OpenLink | undefined;
 	/** Absent where the chat has no workspace panes to open files in. */
 	getOpenFilePaths?: (() => ReadonlySet<string>) | undefined;
@@ -64,7 +60,6 @@ export function ChatPaneActionsProvider({
 	turnChanges,
 	workspaceId,
 	worktreePath,
-	openPage,
 	openLink,
 	getOpenFilePaths,
 	editMessage,
@@ -77,7 +72,6 @@ export function ChatPaneActionsProvider({
 			turnChanges,
 			workspaceId,
 			worktreePath,
-			openPage,
 			openLink,
 			getOpenFilePaths,
 			editMessage,
@@ -89,7 +83,6 @@ export function ChatPaneActionsProvider({
 			turnChanges,
 			workspaceId,
 			worktreePath,
-			openPage,
 			openLink,
 			getOpenFilePaths,
 			editMessage,

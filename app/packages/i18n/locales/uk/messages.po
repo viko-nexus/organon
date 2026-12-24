@@ -16,9 +16,6 @@ msgstr ", вибрано"
 msgid "./"
 msgstr "./"
 
-msgid "· updated {updatedAgo}"
-msgstr "· оновлено {updatedAgo}"
-
 #. placeholder {0}: activeSavedView.name
 msgid "“{0}” and its filters are removed. The workspaces are not affected."
 msgstr "Подання «{0}» і його фільтри буде видалено. Робочі простори це не зачепить."
@@ -279,7 +276,6 @@ msgid "{0} · behind"
 msgstr "{0} · застаріла"
 
 #. placeholder {0}: creator.name
-#. placeholder {0}: option.name
 msgid "{0} (you)"
 msgstr "{0} (ви)"
 
@@ -471,9 +467,6 @@ msgstr "Файлів cookie: {cookieCount} · забути цей сайт"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# автоматизація} few {# автоматизації} many {# автоматизацій} other {# автоматизації}}"
 
-msgid "{count, plural, one {# comment, new replies} other {# comments, new replies}}"
-msgstr "{count, plural, one {# коментар, нові відповіді} few {# коментарі, нові відповіді} many {# коментарів, нові відповіді} other {# коментаря, нові відповіді}}"
-
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# коментар} few {# коментарі} many {# коментарів} other {# коментаря}}"
 
@@ -570,9 +563,6 @@ msgstr "{credit} кредиту піде на оплату наступних р
 msgid "{current} of {total}"
 msgstr "{current} з {total}"
 
-msgid "{current} of {total}+"
-msgstr "{current} з {total}+"
-
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} з {totalBranches}"
 
@@ -600,10 +590,6 @@ msgstr "{editCount, plural, one {# незбережена зміна} few {# н�
 msgid "{enabled} of {total} on"
 msgstr "Увімкнено: {enabled} з {total}"
 
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByAnotherOrganization"
-msgstr "{entryPath} у цьому робочому просторі вже опубліковано як сторінку в іншій організації. Перемістіть файл або опублікуйте його з ідентифікатором тієї сторінки."
-
 msgid "{failing} failing"
 msgstr "{failing} зі збоєм"
 
@@ -630,9 +616,6 @@ msgstr "{formerName} тепер називається {productName}!"
 
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} досяг ліміту використання, тож цей чат продовжується тут."
-
-msgid "{hidden, plural, one {Show # reply} other {Show # replies}}"
-msgstr "{hidden, plural, one {Показати # відповідь} few {Показати # відповіді} many {Показати # відповідей} other {Показати # відповіді}}"
 
 msgid "{hiddenCount, plural, one {Show # more file} other {Show # more files}}"
 msgstr "{hiddenCount, plural, one {Показати ще # файл} few {Показати ще # файли} many {Показати ще # файлів} other {Показати ще # файлу}}"
@@ -778,18 +761,6 @@ msgstr "{othersCount, plural, one {Також змінено в цьому ро�
 msgid "{ownLabel} has no sign-in on this Mac yet, so this account becomes its own sign-in, used wherever {ownLabel} runs. Accounts added after it get their own profiles."
 msgstr "На цьому Mac ще немає входу в {ownLabel}, тож цей обліковий запис стане його власним входом, який використовується всюди, де працює {ownLabel}. Наступні облікові записи отримають власні профілі."
 
-msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} може від вашого імені читати й змінювати дані у вашому обліковому записі {pluginLabel}, зокрема в майбутніх версіях цієї сторінки. Прочитане вона може надсилати на інші сайти. Дозволяйте лише сторінкам, яким довіряєте."
-
-msgid "{pageTitle} can use {pluginLabel} as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
-msgstr "{pageTitle} може від вашого імені використовувати {pluginLabel}, зокрема в майбутніх версіях цієї сторінки. Прочитане вона може надсилати на інші сайти. Дозволяйте лише сторінкам, яким довіряєте."
-
-msgid "{pageTitle} uses {pluginLabel}. Install it to continue."
-msgstr "{pageTitle} використовує {pluginLabel}. Встановіть його, щоб продовжити."
-
-msgid "{pageTitle} will use this account."
-msgstr "{pageTitle} використовуватиме цей обліковий запис."
-
 msgid "{passing}/{total} checks"
 msgstr "Перевірки: {passing}/{total}"
 
@@ -879,9 +850,6 @@ msgstr "{teardownFailureCount, plural, =1 {«Усе одно видалити» 
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, =1 {Усе одно видалити} one {Усе одно видалити #} few {Усе одно видалити #} many {Усе одно видалити #} other {Усе одно видалити #}}"
-
-msgid "{title} (copy)"
-msgstr "{title} (копія)"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}: перервано"
@@ -1181,16 +1149,8 @@ msgstr "Acme Inc."
 msgid "Actions"
 msgstr "Дії"
 
-#. placeholder {0}: page.title
-msgid "Actions for {0}"
-msgstr "Дії для {0}"
-
 msgid "Active"
 msgstr "Активний"
-
-msgctxt "presence"
-msgid "Active"
-msgstr "У мережі"
 
 msgid "active {lastActive}"
 msgstr "активність: {lastActive}"
@@ -1506,9 +1466,6 @@ msgstr "Усі {0} →"
 msgid "All {0} checks passed"
 msgstr "Пройдено всі перевірки: {0}"
 
-msgid "All {versionCount} versions and their content are removed. Anyone with the link loses access."
-msgstr "Усі версії ({versionCount}) і їхній вміст буде видалено. Усі, хто має посилання, втратять доступ."
-
 msgid "All authors"
 msgstr "Усі автори"
 
@@ -1517,9 +1474,6 @@ msgstr "Усі зміни збережено"
 
 msgid "All checks skipped or cancelled"
 msgstr "Усі перевірки пропущено або скасовано"
-
-msgid "All comments"
-msgstr "Усі коментарі"
 
 msgid "All commits"
 msgstr "Усі коміти"
@@ -1563,9 +1517,6 @@ msgstr "Усі ваші дані буде остаточно видалено ч
 
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Усі відкриті сеанси термінала буде завершено, а запущені служби хоста — зупинено. Якщо потрібно, щоб служби працювали до наступного запуску, скористайтеся «Закрити {displayName}»."
-
-msgid "All pages"
-msgstr "Усі сторінки"
 
 msgid "All plans"
 msgstr "Усі тарифи"
@@ -1623,9 +1574,6 @@ msgstr "Дозволити віддалений доступ до цього п�
 
 msgid "Allow this action?"
 msgstr "Дозволити цю дію?"
-
-msgid "Allow this page to use {pluginLabel}?"
-msgstr "Дозволити цій сторінці використовувати {pluginLabel}?"
 
 msgid "Allowed"
 msgstr "Дозволено"
@@ -1717,18 +1665,6 @@ msgstr "будь-який відправник"
 msgid "Anyone"
 msgstr "Будь-хто"
 
-msgid "Anyone in {organizationName}"
-msgstr "Будь-хто в {organizationName}"
-
-msgid "Anyone in {organizationName} who isn't listed here loses access."
-msgstr "Усі в {organizationName}, кого немає в цьому списку, втратять доступ."
-
-msgid "Anyone with the link"
-msgstr "Усі, хто має посилання"
-
-msgid "Anyone with the link can view it, including people outside {organizationName} and people who aren't signed in."
-msgstr "Усі, хто має посилання, зможуть її переглядати, зокрема люди поза {organizationName} і ті, хто не ввійшов."
-
 msgid "Anywhere"
 msgstr "Будь-де"
 
@@ -1792,9 +1728,6 @@ msgstr "Застосовується до шляхів папок у вивод�
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Застосовується до дерева файлів, списку змін і заголовка diff."
-
-msgid "Applies to the Pages menu and page links in terminals, chat, and other pages."
-msgstr "Застосовується до меню «Сторінки» й посилань на сторінки в терміналах, чаті та інших сторінках."
 
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Застосовується до URL у терміналах, повідомленнях чату й браузерах завдань."
@@ -1890,9 +1823,6 @@ msgstr "Спочатку запитувати"
 msgid "Ask for approval"
 msgstr "Запитувати схвалення"
 
-msgid "Ask for this to be removed"
-msgstr "Попросити видалити це"
-
 msgid "Ask me first"
 msgstr "Спочатку запитати мене"
 
@@ -1925,9 +1855,6 @@ msgstr "Прикріпити"
 
 msgid "Attach files"
 msgstr "Прикріпити файли"
-
-msgid "Attach image"
-msgstr "Прикріпити зображення"
 
 msgid "Attached"
 msgstr "Підключено"
@@ -2081,17 +2008,11 @@ msgstr "Назад"
 msgid "Back to automations"
 msgstr "Назад до автоматизацій"
 
-msgid "Back to current"
-msgstr "Повернутися до поточної"
-
 msgid "Back to its repository's folder"
 msgstr "Повернути в папку репозиторію"
 
 msgid "Back to main chat"
 msgstr "Повернутися до основного чату"
-
-msgid "Back to pages"
-msgstr "Назад до сторінок"
 
 msgid "Back to the library"
 msgstr "Назад до бібліотеки"
@@ -2344,17 +2265,8 @@ msgstr "Кешовані зображення та файли"
 msgid "Cached input"
 msgstr "Кешовані вхідні дані"
 
-msgid "Can comment"
-msgstr "Може коментувати"
-
-msgid "Can edit"
-msgstr "Може редагувати"
-
 msgid "Can merge without conflicts"
 msgstr "Можна злити без конфліктів"
-
-msgid "Can view"
-msgstr "Може переглядати"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Не можна згорнути розділ поточного робочого простору"
@@ -2653,9 +2565,6 @@ msgstr "Перевірки пройдено"
 msgid "Checks unavailable"
 msgstr "Перевірки недоступні"
 
-msgid "Choose a {pluginLabel} account"
-msgstr "Виберіть обліковий запис {pluginLabel}"
-
 msgid "Choose a folder"
 msgstr "Виберіть папку"
 
@@ -2698,14 +2607,11 @@ msgstr "Виберіть модель"
 msgid "Choose what to clear from the in-app browser."
 msgstr "Виберіть, що очистити у вбудованому браузері."
 
-msgid "Choose where agents started from comments, design mode, and Pages open."
-msgstr "Виберіть, де відкриваються агенти, запущені з коментарів, режиму дизайну та Pages."
+msgid "Choose where agents started from comments and design mode open."
+msgstr "Виберіть, де відкриваються агенти, запущені з коментарів і режиму дизайну."
 
 msgid "Choosing this removes any credential saved here for {label}."
 msgstr "Якщо вибрати це, усі збережені тут облікові дані для {label} буде видалено."
-
-msgid "Clarify this"
-msgstr "Уточнити це"
 
 msgid "Clean cache"
 msgstr "Очистити кеш"
@@ -2872,9 +2778,6 @@ msgstr "Закрити чат"
 msgid "Close Comment"
 msgstr "Закрити коментар"
 
-msgid "Close comments"
-msgstr "Закрити коментарі"
-
 msgid "Close Diff"
 msgstr "Закрити diff"
 
@@ -2892,9 +2795,6 @@ msgstr "Закрийте інші застосунки, що використо�
 
 msgid "Close Others"
 msgstr "Закрити інші"
-
-msgid "Close Page"
-msgstr "Закрити сторінку"
 
 msgid "Close pane"
 msgstr "Закрити панель"
@@ -3059,12 +2959,6 @@ msgstr "Лише команди"
 msgid "Comment"
 msgstr "Коментувати"
 
-msgid "Comment not found"
-msgstr "Коментар не знайдено"
-
-msgid "Comment on this page"
-msgstr "Коментувати цю сторінку"
-
 msgid "Commenting as your GitHub account"
 msgstr "Коментування від імені вашого облікового запису GitHub"
 
@@ -3155,9 +3049,6 @@ msgstr "Підключити"
 msgid "Connect {name}"
 msgstr "Підключити {name}"
 
-msgid "Connect {pluginLabel}"
-msgstr "Підключити {pluginLabel}"
-
 msgid "Connect a microphone to use dictation"
 msgstr "Підключіть мікрофон, щоб використовувати диктування"
 
@@ -3187,9 +3078,6 @@ msgstr "Підключайте репозиторії та синхронізу�
 
 msgid "Connect this computer"
 msgstr "Підключити цей комп'ютер"
-
-msgid "Connect your {pluginLabel} account, then reload this page."
-msgstr "Підключіть свій обліковий запис {pluginLabel}, а потім перезавантажте цю сторінку."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
@@ -3255,9 +3143,6 @@ msgstr "Конектор"
 
 msgid "Connectors carry risk"
 msgstr "Конектори становлять ризик"
-
-msgid "Consider alternatives"
-msgstr "Розглянь альтернативи"
 
 msgid "Contact Us"
 msgstr "Зв'яжіться з нами"
@@ -3513,9 +3398,6 @@ msgstr "Не вдалося додати репозиторій"
 msgid "Could not change access"
 msgstr "Не вдалося змінити доступ"
 
-msgid "Could not change the shared version"
-msgstr "Не вдалося змінити спільну версію"
-
 msgid "Could not change who gets this plugin"
 msgstr "Не вдалося змінити, хто отримує цей плагін"
 
@@ -3549,9 +3431,6 @@ msgstr "Не вдалося створити проєкт. Спробуйте і
 msgid "Could not create the project. Please try again."
 msgstr "Не вдалося створити проєкт. Спробуйте ще раз."
 
-msgid "Could not delete this page"
-msgstr "Не вдалося видалити цю сторінку"
-
 msgid "Could not disable plugin"
 msgstr "Не вдалося вимкнути плагін"
 
@@ -3563,9 +3442,6 @@ msgstr "Не вдалося завантажити: {names}."
 
 msgid "Could not download the template. Check your internet connection and try again."
 msgstr "Не вдалося завантажити шаблон. Перевірте підключення до інтернету й спробуйте ще раз."
-
-msgid "Could not duplicate this page"
-msgstr "Не вдалося дублювати цю сторінку"
 
 msgid "Could not forget {domain}"
 msgstr "Не вдалося забути {domain}"
@@ -3659,9 +3535,6 @@ msgstr "Не вдалося прибрати репозиторій"
 
 msgid "Could not remove the server"
 msgstr "Не вдалося видалити сервер"
-
-msgid "Could not rename this page"
-msgstr "Не вдалося перейменувати цю сторінку"
 
 msgid "Could not resend the invite"
 msgstr "Не вдалося повторно надіслати запрошення"
@@ -3800,9 +3673,6 @@ msgstr "Не вдалося завантажити контриб'юторів. 
 
 msgid "Couldn't load earlier messages. Retry"
 msgstr "Не вдалося завантажити попередні повідомлення. Повторити"
-
-msgid "Couldn't load pages"
-msgstr "Не вдалося завантажити сторінки"
 
 msgid "Couldn't load review comments"
 msgstr "Не вдалося завантажити коментарі рев'ю"
@@ -4285,9 +4155,6 @@ msgstr "Видалити «{hostName}»?"
 msgid "Delete \"{projectName}\"?"
 msgstr "Видалити «{projectName}»?"
 
-msgid "Delete “{title}”?"
-msgstr "Видалити «{title}»?"
-
 #. placeholder {0}: confirm.slug
 msgid "Delete {0} from the library?"
 msgstr "Видалити {0} з бібліотеки?"
@@ -4338,9 +4205,6 @@ msgstr "Видалити зображення"
 msgid "Delete organization"
 msgstr "Видалити організацію"
 
-msgid "Delete page"
-msgstr "Видалити сторінку"
-
 msgid "Delete permanently"
 msgstr "Видалити назавжди"
 
@@ -4365,14 +4229,8 @@ msgstr "Видалити сеанс «{workspaceName}»?"
 msgid "Delete team"
 msgstr "Видалити команду"
 
-msgid "Delete this"
-msgstr "Видалити це"
-
 msgid "Delete this view?"
 msgstr "Видалити це подання?"
-
-msgid "Delete thread"
-msgstr "Видалити тред"
 
 #. placeholder {0}: activeSavedView.name
 msgid "Delete view {0}"
@@ -4810,9 +4668,6 @@ msgstr "спадний список"
 msgid "Due today"
 msgstr "Сьогодні до сплати"
 
-msgid "Duplicate"
-msgstr "Дублювати"
-
 msgid "e.g. bun run dev"
 msgstr "наприклад, bun run dev"
 
@@ -4871,9 +4726,6 @@ msgstr "Редагувати: {title}"
 msgid "Edit address"
 msgstr "Змінити адресу"
 
-msgid "Edit comment"
-msgstr "Редагувати коментар"
-
 msgid "Edit files without asking; ask before commands"
 msgstr "Редагувати файли без запиту; питати перед командами"
 
@@ -4902,9 +4754,6 @@ msgstr "Змінено"
 msgctxt "shell intent"
 msgid "Edited"
 msgstr "Змінено"
-
-msgid "Edited {ago}"
-msgstr "Змінено {ago}"
 
 msgid "Editing"
 msgstr "Редагування"
@@ -4988,9 +4837,6 @@ msgstr "Увімкнути навичку"
 
 msgid "Enabled"
 msgstr "Увімкнені"
-
-msgid "Ensure no regression"
-msgstr "Переконайся, що немає регресії"
 
 msgid "Enter a full email address"
 msgstr "Введіть повну адресу електронної пошти"
@@ -5096,12 +4942,6 @@ msgstr "Усі в цій організації використовують ц�
 
 msgid "Everyone in this organization uses this connection."
 msgstr "Усі в цій організації використовують це підключення."
-
-msgid "Everyone sees new versions as they are published"
-msgstr "Усі бачать нові версії одразу після публікації"
-
-msgid "Everyone stays on v{sharedVersion} until you change this"
-msgstr "Усі залишаються на v{sharedVersion}, доки ви цього не зміните"
 
 msgid "Everyone with access to this organization."
 msgstr "Усі, хто має доступ до цієї організації."
@@ -5299,17 +5139,11 @@ msgstr "Не вдалося створити елемент"
 msgid "Failed to create organization"
 msgstr "Не вдалося створити організацію"
 
-msgid "Failed to create page"
-msgstr "Не вдалося створити сторінку"
-
 msgid "Failed to create team"
 msgstr "Не вдалося створити команду"
 
 msgid "Failed to create terminal"
 msgstr "Не вдалося створити термінал"
-
-msgid "Failed to create thread"
-msgstr "Не вдалося створити тред"
 
 msgid "Failed to create workspace"
 msgstr "Не вдалося створити робочий простір"
@@ -5409,12 +5243,6 @@ msgstr "Не вдалося відкрити портал оплати"
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Не вдалося відкрити: {0}"
-
-msgid "Failed to post reply"
-msgstr "Не вдалося надіслати відповідь"
-
-msgid "Failed to record page version"
-msgstr "Не вдалося записати версію сторінки"
 
 msgid "Failed to remove"
 msgstr "Не вдалося видалити"
@@ -5668,17 +5496,11 @@ msgstr "Фільтрувати агентів..."
 msgid "Filter by @{normalizedSearch}"
 msgstr "Фільтрувати за @{normalizedSearch}"
 
-msgid "Filter by author: {label}"
-msgstr "Фільтр за автором: {label}"
-
 msgid "Filter by reviews"
 msgstr "Фільтрувати за рев'ю"
 
 msgid "Filter by state"
 msgstr "Фільтрувати за станом"
-
-msgid "Filter by workspace: {label}"
-msgstr "Фільтр за робочим простором: {label}"
 
 msgid "Filter hosts"
 msgstr "Фільтрувати хости"
@@ -5736,9 +5558,6 @@ msgstr "Знайти в терміналі"
 
 msgid "Find in this chat"
 msgstr "Знайти в цьому чаті"
-
-msgid "Find is not available for this page"
-msgstr "Пошук недоступний для цієї сторінки"
 
 msgid "Finder"
 msgstr "Finder"
@@ -6085,9 +5904,6 @@ msgstr "Ім'я користувача GitHub"
 msgid "GitHub username…"
 msgstr "Ім'я користувача GitHub…"
 
-msgid "Give me an example"
-msgstr "Наведи приклад"
-
 msgid "Give the provider a name."
 msgstr "Дайте провайдеру назву."
 
@@ -6147,12 +5963,6 @@ msgstr "Групувати нові гілки в папці."
 
 msgid "Grouping"
 msgstr "Групування"
-
-msgid "Guest"
-msgstr "Гість"
-
-msgid "Guest {number}"
-msgstr "Гість {number}"
 
 msgid "Guides AI-generated workspace and branch names for this project. Empty uses the default naming."
 msgstr "Задає правила для згенерованих ШІ назв робочих просторів і гілок у цьому проєкті. Якщо порожньо, використовується стандартне іменування."
@@ -6262,9 +6072,6 @@ msgstr "Приховати список пул-реквестів"
 
 msgid "Hide pull request preview"
 msgstr "Приховати попередній перегляд пул-реквесту"
-
-msgid "Hide resolved ({resolvedCount})"
-msgstr "Приховати вирішені ({resolvedCount})"
 
 msgid "Hide text"
 msgstr "Приховати текст"
@@ -6449,9 +6256,6 @@ msgstr "Зображення скопійовано"
 msgid "Image is too large (max 10MB)"
 msgstr "Зображення завелике (макс. 10 МБ)"
 
-msgid "Image not found — upload it first"
-msgstr "Зображення не знайдено — спершу завантажте його"
-
 #. placeholder {0}: getBaseName(filePath)
 msgid "Image preview of {0}. Zoom with plus and minus, pan with arrow keys, press 0 to reset."
 msgstr "Попередній перегляд зображення {0}. Масштабуйте клавішами плюс і мінус, переміщуйте стрілками, натисніть 0, щоб скинути."
@@ -6626,9 +6430,6 @@ msgstr "Аналізуємо {0}"
 msgid "Install"
 msgstr "Встановити"
 
-msgid "Install {pluginLabel}?"
-msgstr "Встановити {pluginLabel}?"
-
 msgid "Install & restart"
 msgstr "Встановити й перезапустити"
 
@@ -6760,9 +6561,6 @@ msgstr "Файли cookie з вашого профілю «{profileName}» бу�
 msgid "It keeps the title from your prompt."
 msgstr "Назва з вашого промпту залишиться."
 
-msgid "It may have been deleted, or it belongs to another organization."
-msgstr "Можливо, його видалено або він належить іншій організації."
-
 msgid "It must join again and pass its checks to merge."
 msgstr "Щоб його злити, він має знову стати в чергу й пройти перевірки."
 
@@ -6822,9 +6620,6 @@ msgstr "Приєднання…"
 
 msgid "Jump to user message {position}"
 msgstr "Перейти до повідомлення користувача {position}"
-
-msgid "Just me"
-msgstr "Лише я"
 
 msgid "just now"
 msgstr "щойно"
@@ -6941,9 +6736,6 @@ msgstr "Останній запуск (час)"
 msgid "Last seen"
 msgstr "Востаннє в мережі"
 
-msgid "Last seen {lastSeen}"
-msgstr "Востаннє в мережі {lastSeen}"
-
 msgid "Last used"
 msgstr "Востаннє використано"
 
@@ -6952,12 +6744,6 @@ msgstr "Затримка"
 
 msgid "Later messages are removed."
 msgstr "Пізніші повідомлення буде видалено."
-
-msgid "Latest"
-msgstr "Остання"
-
-msgid "Latest (v{latestVersion})"
-msgstr "Остання (v{latestVersion})"
 
 msgid "Launch"
 msgstr "Запустити"
@@ -6985,9 +6771,6 @@ msgstr "Залишити коментар"
 
 msgid "Leave and delete"
 msgstr "Вийти й видалити"
-
-msgid "Leave comment mode"
-msgstr "Вийти з режиму коментування"
 
 msgid "Leave it empty to go back to the default name."
 msgstr "Залиште порожнім, щоб повернути типову назву."
@@ -7074,17 +6857,8 @@ msgstr "Світла тема"
 msgid "Lime"
 msgstr "Лайм"
 
-msgid "Limit access"
-msgstr "Обмежити доступ"
-
 msgid "Limit has reset"
 msgstr "Ліміт скинуто"
-
-msgid "Limit to {organizationName}?"
-msgstr "Лише для {organizationName}?"
-
-msgid "Limit to people invited?"
-msgstr "Лише для запрошених?"
 
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
@@ -7191,9 +6965,6 @@ msgstr "Завантаження змін..."
 
 msgid "Loading chat"
 msgstr "Завантаження чату"
-
-msgid "Loading comments…"
-msgstr "Завантаження коментарів…"
 
 msgid "Loading contributors…"
 msgstr "Завантаження учасників…"
@@ -7313,9 +7084,6 @@ msgstr "Перевір сервер {alias} через SSH (ssh {alias}). Ост
 msgid "Looking for installed browsers…"
 msgstr "Шукаємо встановлені браузери…"
 
-msgid "Looks good"
-msgstr "Виглядає добре"
-
 msgid "Low"
 msgstr "Низький"
 
@@ -7364,14 +7132,8 @@ msgstr "Зробити основним"
 msgid "Make default: launch new terminals and agents on this account."
 msgstr "Зробити основним: запускати нові термінали й агентів із цим обліковим записом."
 
-msgid "Make public"
-msgstr "Зробити публічним"
-
 msgid "Make sure the device is awake, online, and running Organon."
 msgstr "Переконайтеся, що пристрій не в режимі сну, підключений до мережі й на ньому запущено Organon."
-
-msgid "Make this page public?"
-msgstr "Зробити цю сторінку публічною?"
 
 msgid "Makes the Run button launch this terminal script for matching projects."
 msgstr "Кнопка «Запустити» запускатиме цей скрипт термінала для відповідних проєктів."
@@ -7474,9 +7236,6 @@ msgstr "Позначаємо як готовий до рев'ю..."
 
 msgid "Marking ready…"
 msgstr "Позначаємо як готовий…"
-
-msgid "Match existing patterns"
-msgstr "Дотримуватися наявних патернів"
 
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Зіставляти комбінації клавіш із позначками на клавіатурі (наприклад, ⌘Z завжди спрацьовує на клавіші з позначкою «Z» — фізична KeyY на QWERTZ). Якщо вимкнено, комбінації прив'язані до фізичного розташування клавіш і не враховують поточне джерело введення."
@@ -7680,9 +7439,6 @@ msgstr "Пропущено"
 
 msgid "Missed <0>· 7d</0>"
 msgstr "Пропущено <0>· 7 дн.</0>"
-
-msgid "Missing overview"
-msgstr "Огляд відсутній"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.missingInput"
@@ -7889,9 +7645,6 @@ msgstr "Потрібне введення"
 msgid "Needs me"
 msgstr "Чекає на мене"
 
-msgid "Needs tests"
-msgstr "Потрібні тести"
-
 msgid "needs update"
 msgstr "потрібне оновлення"
 
@@ -7916,10 +7669,6 @@ msgstr "Ніколи не дозволяти"
 msgctxt "changed file badge"
 msgid "new"
 msgstr "новий"
-
-msgctxt "badge on a page published since the menu was last opened"
-msgid "New"
-msgstr "Нове"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Нові агенти {providerLabel} використовуватимуть {accountLabel}."
@@ -7989,9 +7738,6 @@ msgstr "Сповіщення про нову пошту"
 
 msgid "New message"
 msgstr "Нове повідомлення"
-
-msgid "New page"
-msgstr "Нова сторінка"
 
 msgid "New password"
 msgstr "Новий пароль"
@@ -8096,9 +7842,6 @@ msgstr "Наступна вкладка (друга комбінація)"
 msgid "Next Workspace"
 msgstr "Наступний робочий простір"
 
-msgid "Nice approach"
-msgstr "Гарний підхід"
-
 msgid "No"
 msgstr "Ні"
 
@@ -8192,9 +7935,6 @@ msgstr "Немає коментарів"
 
 msgid "No comments yet."
 msgstr "Коментарів ще немає."
-
-msgid "No comments yet. Turn on comment mode and click anything on the page to start one."
-msgstr "Коментарів ще немає. Увімкніть режим коментування й натисніть будь-який елемент на сторінці, щоб почати."
 
 msgid "No commits to open a pull request from"
 msgstr "Немає комітів, з яких можна відкрити пул-реквест"
@@ -8316,9 +8056,6 @@ msgstr "Немає відповідних моделей"
 msgid "No matching org members."
 msgstr "Немає відповідних учасників організації."
 
-msgid "No matching pages"
-msgstr "Немає відповідних сторінок"
-
 msgid "No matching pull requests"
 msgstr "Немає відповідних пул-реквестів"
 
@@ -8354,12 +8091,6 @@ msgstr "Організацію не вибрано"
 
 msgid "No other chats here"
 msgstr "Тут немає інших чатів"
-
-msgid "No pages match"
-msgstr "Немає відповідних сторінок"
-
-msgid "No pages yet"
-msgstr "Сторінок ще немає"
 
 msgid "No payload is stored for this run."
 msgstr "Для цього запуску не збережено payload."
@@ -8521,9 +8252,6 @@ msgstr "На цьому пристрої не знайдено проєктів 
 msgid "No v1 terminal scripts found."
 msgstr "Скриптів термінала v1 не знайдено."
 
-msgid "No versions yet"
-msgstr "Версій ще немає"
-
 msgid "No versions yet."
 msgstr "Версій ще немає."
 
@@ -8607,9 +8335,6 @@ msgstr "Не зараз"
 
 msgid "Not on the leaderboard. Opt in first."
 msgstr "Вас немає в таблиці лідерів. Спершу погодьтеся на участь."
-
-msgid "Not on this version"
-msgstr "Немає в цій версії"
 
 msgid "not read yet"
 msgstr "ще не прочитано"
@@ -8780,9 +8505,6 @@ msgstr "Лише власники хоста можуть змінити це р
 msgid "Only host owners or organization owners can delete this host"
 msgstr "Лише власники хоста або власники організації можуть видалити цей хост"
 
-msgid "Only images can be attached to a comment"
-msgstr "До коментаря можна прикріпити лише зображення"
-
 msgid "Only import themes from sources you trust."
 msgstr "Імпортуйте теми лише з надійних джерел."
 
@@ -8819,14 +8541,8 @@ msgstr "Керувати каналом можуть лише люди"
 msgid "Only people in this organization can join"
 msgstr "Приєднатися можуть лише люди з цієї організації"
 
-msgid "Only people invited"
-msgstr "Лише запрошені люди"
-
 msgid "Only the author can change a comment"
 msgstr "Лише автор може змінити коментар"
-
-msgid "Only the author can edit a comment"
-msgstr "Лише автор може редагувати коментар"
 
 msgid "Only the first 1,000 rows and 100 columns are shown."
 msgstr "Показано лише перші 1000 рядків і 100 стовпців."
@@ -8852,17 +8568,8 @@ msgstr "Лише власник може переглядати історію �
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Лише власник або власник організації може архівувати цю автоматизацію"
 
-msgid "Only the person who created this page can change it"
-msgstr "Змінити цю сторінку може лише той, хто її створив"
-
-msgid "Only the thread's author or the page's owner can delete it"
-msgstr "Видалити його може лише автор треду або власник сторінки"
-
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "Хочете лише прибрати це з бічної панелі? Краще приховайте. Інших це не стосується."
-
-msgid "Only you can see this page"
-msgstr "Цю сторінку бачите лише ви"
 
 msgid "Only you can use these accounts. Teammates connect their own."
 msgstr "Лише ви можете використовувати ці облікові записи. Колеги підключають власні."
@@ -9240,9 +8947,6 @@ msgstr "Відкриття папок"
 msgid "Opening in Chat Interface…"
 msgstr "Відкриття в інтерфейсі чату…"
 
-msgid "Opening pages"
-msgstr "Відкриття сторінок"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Комбінації з клавішею Option можуть заважати введенню спеціальних символів"
 
@@ -9411,9 +9115,6 @@ msgstr "Інші провайдери"
 msgid "Other ways to get Git"
 msgstr "Інші способи отримати Git"
 
-msgid "Out of scope"
-msgstr "Поза скоупом"
-
 msgid "Outdated"
 msgstr "Застаріло"
 
@@ -9448,47 +9149,11 @@ msgstr "Керує всіма сеансами PTY і продовжує пра�
 msgid "Package"
 msgstr "Пакет"
 
-msgid "Page"
-msgstr "Сторінка"
-
-msgid "Page by you"
-msgstr "Ваша сторінка"
-
-msgid "Page content is not available"
-msgstr "Вміст сторінки недоступний"
-
-msgid "Page deleted"
-msgstr "Сторінку видалено"
-
-msgid "Page duplicated"
-msgstr "Сторінку дубльовано"
-
-msgid "Page has no versions"
-msgstr "Сторінка не має версій"
-
-msgid "Page links"
-msgstr "Посилання сторінки"
-
 msgid "Page Load Failed"
 msgstr "Не вдалося завантажити сторінку"
 
-msgid "Page not found"
-msgstr "Сторінку не знайдено"
-
 msgid "Page Not Found"
 msgstr "Сторінку не знайдено"
-
-msgid "Page report rate limiting is not configured"
-msgstr "Обмеження частоти скарг на сторінки не налаштовано"
-
-msgid "Page title"
-msgstr "Назва сторінки"
-
-msgid "Pages"
-msgstr "Сторінки"
-
-msgid "Pages could not be loaded"
-msgstr "Не вдалося завантажити сторінки"
 
 msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
 msgstr "Сторінки тут не зберігають історію, файли cookie чи дані сайтів після закриття останньої анонімної вкладки. Розширення вимкнено."
@@ -9588,9 +9253,6 @@ msgstr "Очікувані запрошення"
 
 msgid "People"
 msgstr "Люди"
-
-msgid "People outside {organizationName} lose access, and the public link stops working."
-msgstr "Люди поза {organizationName} втратять доступ, а публічне посилання перестане працювати."
 
 msgid "People with access"
 msgstr "Люди з доступом"
@@ -10004,9 +9666,6 @@ msgstr "Аргументи лише для промпту"
 msgid "Prompts you submit will show up here."
 msgstr "Тут з'являться надіслані вами промпти."
 
-msgid "Provide either id or slug"
-msgstr "Укажіть id або slug"
-
 msgid "Provider"
 msgstr "Провайдер"
 
@@ -10024,9 +9683,6 @@ msgstr "Провайдери"
 
 msgid "Public leaderboard"
 msgstr "Публічна таблиця лідерів"
-
-msgid "Publish new versions, rename and share"
-msgstr "Публікувати нові версії, перейменовувати й ділитися"
 
 msgid "Publishes your token counts and model names, never repo names, file paths or prompts. You can leave at any time, which deletes everything you've published."
 msgstr "Публікує кількість ваших токенів і назви моделей, але ніколи не назви репозиторіїв, шляхи до файлів чи промпти. Ви можете вийти будь-коли, і все, що ви опублікували, буде видалено."
@@ -10125,9 +9781,6 @@ msgstr "Швидко створити робочий простір"
 
 msgid "Quick Create Workspace"
 msgstr "Швидко створити робочий простір"
-
-msgid "Quick feedback"
-msgstr "Швидкий відгук"
 
 msgid "Quick Look"
 msgstr "Швидкий перегляд"
@@ -10232,12 +9885,6 @@ msgstr "Читати дані, які ви копіюєте та вставля�
 
 msgid "Read MCP servers again"
 msgstr "Перечитати сервери MCP"
-
-msgid "Read the page"
-msgstr "Прочитати сторінку"
-
-msgid "Read the page and leave comments"
-msgstr "Прочитати сторінку й залишити коментарі"
 
 msgid "Read your browsing history"
 msgstr "Читати історію переглядів"
@@ -10495,9 +10142,6 @@ msgstr "Прибрати з бічної панелі"
 msgid "Remove icon"
 msgstr "Прибрати значок"
 
-msgid "Remove image"
-msgstr "Прибрати зображення"
-
 msgid "Remove link"
 msgstr "Прибрати посилання"
 
@@ -10616,9 +10260,6 @@ msgstr "Перейменувати групу"
 msgid "Rename host"
 msgstr "Перейменувати хост"
 
-msgid "Rename page"
-msgstr "Перейменувати сторінку"
-
 msgid "Rename provider"
 msgstr "Перейменувати постачальника"
 
@@ -10656,9 +10297,6 @@ msgstr "Відкрити знову"
 msgid "Reopen Closed Tab"
 msgstr "Знову відкрити закриту вкладку"
 
-msgid "Reopen thread"
-msgstr "Знову відкрити тред"
-
 msgid "Reopening…"
 msgstr "Повторне відкриття…"
 
@@ -10692,9 +10330,6 @@ msgstr "Відповісти"
 msgid "Reply all"
 msgstr "Відповісти всім"
 
-msgid "Reply to thread…"
-msgstr "Відповісти в треді…"
-
 msgid "Replying to {replyingTo}"
 msgstr "Відповідь для {replyingTo}"
 
@@ -10703,12 +10338,6 @@ msgstr "репозиторій"
 
 msgid "Report Issue"
 msgstr "Повідомити про проблему"
-
-msgid "Report not found"
-msgstr "Скаргу не знайдено"
-
-msgid "Reporting is briefly unavailable. Try again shortly."
-msgstr "Надсилання скарг тимчасово недоступне. Спробуйте трохи згодом."
 
 msgid "Repos"
 msgstr "Репозиторії"
@@ -10821,9 +10450,6 @@ msgstr "Спершу розв'яжіть конфлікти з {0}"
 
 msgid "resolve the workspace path"
 msgstr "визначити шлях до робочого простору"
-
-msgid "Resolve thread"
-msgstr "Вирішити тред"
 
 msgid "Resolved"
 msgstr "Вирішено"
@@ -11417,9 +11043,6 @@ msgstr "Пошук серверів MCP…"
 msgid "Search models"
 msgstr "Пошук моделей"
 
-msgid "Search pages"
-msgstr "Пошук сторінок"
-
 msgid "Search plugins"
 msgstr "Пошук плагінів"
 
@@ -11628,9 +11251,6 @@ msgstr "Надсилати натискання клавіш, керувати �
 msgid "Send message"
 msgstr "Надіслати повідомлення"
 
-msgid "Send reply"
-msgstr "Надіслати відповідь"
-
 msgid "Send to agent"
 msgstr "Надіслати агенту"
 
@@ -11795,23 +11415,8 @@ msgstr "фігури або елементи керування форми"
 msgid "Share"
 msgstr "Поділитися"
 
-msgid "Share designs and reports. Let your agent handle the feedback."
-msgstr "Діліться дизайнами та звітами. Нехай ваш агент опрацює відгуки."
-
-msgid "Share page"
-msgstr "Поділитися сторінкою"
-
-msgid "Share page (public)"
-msgstr "Поділитися сторінкою (публічно)"
-
 msgid "Shared"
 msgstr "Спільний"
-
-msgid "Shared version"
-msgstr "Спільна версія"
-
-msgid "Shared with me"
-msgstr "Доступні мені"
 
 msgid "Shared with your organization"
 msgstr "Спільне з вашою організацією"
@@ -11835,10 +11440,6 @@ msgstr "Показати"
 msgid "Show {0} in the workspace bar"
 msgstr "Показувати {0} на панелі робочого простору"
 
-#. placeholder {0}: formatNumber(moreCount)
-msgid "Show {0} more"
-msgstr "Показати ще {0}"
-
 msgid "Show {alias}"
 msgstr "Показувати {alias}"
 
@@ -11856,9 +11457,6 @@ msgstr "Показати всі {total}"
 
 msgid "Show all changes"
 msgstr "Показати всі зміни"
-
-msgid "Show all comments"
-msgstr "Показати всі коментарі"
 
 msgid "Show all lines"
 msgstr "Показати всі рядки"
@@ -11895,9 +11493,6 @@ msgstr "Показати попередні повідомлення"
 
 msgid "Show emails"
 msgstr "Показати електронні адреси"
-
-msgid "Show everyone who opened this page"
-msgstr "Показати всіх, хто відкривав цю сторінку"
 
 msgid "Show fewer"
 msgstr "Показати менше"
@@ -11961,9 +11556,6 @@ msgstr "Показати попередній перегляд пул-рекве
 
 msgid "Show quota rings on sidebar"
 msgstr "Показувати кільця лімітів на бічній панелі"
-
-msgid "Show resolved ({resolvedCount})"
-msgstr "Показати вирішені ({resolvedCount})"
 
 msgid "Show review comments"
 msgstr "Показати коментарі рев'ю"
@@ -12222,10 +11814,6 @@ msgstr "Частина роботи з v1 потребує вашої уваги
 
 msgid "Someone"
 msgstr "Хтось"
-
-#. js-lingui-explicit-id
-msgid "serverError.page.entryPathHeldByColleague"
-msgstr "Хтось інший уже опублікував {entryPath} з цього робочого простору. Опублікуйте з явним ідентифікатором сторінки, щоб додати версію до його сторінки, або перемістіть файл."
 
 msgid "Something else? Add it here"
 msgstr "Щось інше? Додайте тут"
@@ -12578,9 +12166,6 @@ msgstr "Запропоновано нову навичку: {name}"
 
 msgid "Suggested skill update: {name}"
 msgstr "Запропоновано оновлення навички: {name}"
-
-msgid "Summarize the changes in this workspace"
-msgstr "Стисло опиши зміни в цьому робочому просторі"
 
 msgid "Summarizes the chat to free up context."
 msgstr "Стисло підсумовує чат, щоб звільнити контекст."
@@ -13045,9 +12630,6 @@ msgstr "Служба хоста перезапуститься, щойно за�
 msgid "The host went back to its previous build."
 msgstr "Хост повернувся до попередньої збірки."
 
-msgid "The image upload expired — attach it again"
-msgstr "Термін дії завантаженого зображення минув — прикріпіть його знову"
-
 msgid "The library keeps every version. An agent has a copy of one of them."
 msgstr "Бібліотека зберігає всі версії. Агент має копію однієї з них."
 
@@ -13098,9 +12680,6 @@ msgstr "Служба хоста Organon неочікувано зупинила�
 
 msgid "The owner's account no longer exists."
 msgstr "Облікового запису власника більше не існує."
-
-msgid "The page and its content are removed. Anyone with the link loses access."
-msgstr "Сторінку та її вміст буде видалено. Усі, хто має посилання, втратять доступ."
 
 msgid "The page could not be loaded"
 msgstr "Не вдалося завантажити сторінку"
@@ -13187,9 +12766,6 @@ msgstr "Кроки, яких дотримується агент, і як він
 
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "Підсумок для нового чату не завершився. Спробуйте ще раз, коли агент буде вільний."
-
-msgid "The title shows everywhere this page is listed and in its link preview."
-msgstr "Назва показується скрізь, де є ця сторінка, і в попередньому перегляді її посилання."
 
 msgid "The update can also:"
 msgstr "Оновлення також зможе:"
@@ -13403,18 +12979,6 @@ msgstr "Ця модель недоступна"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Це перенесення зупинено. Чат досі в попередньому робочому просторі."
 
-msgid "This page could not be opened"
-msgstr "Не вдалося відкрити цю сторінку"
-
-msgid "This page is being published from somewhere else — retry"
-msgstr "Цю сторінку зараз публікують з іншого місця — спробуйте ще раз"
-
-msgid "This page no longer exists"
-msgstr "Цієї сторінки більше не існує"
-
-msgid "This page was taken down and can no longer be changed"
-msgstr "Цю сторінку знято з публікації, і її більше не можна змінити"
-
 msgid "This pane can't be shown"
 msgstr "Цю панель неможливо показати"
 
@@ -13507,9 +13071,6 @@ msgstr "Цей термінал також відкрито на меншому 
 
 msgid "This thread has no comment to reply to."
 msgstr "У цьому треді немає коментаря, на який можна відповісти."
-
-msgid "This thread is not open to agents. A person has to comment on it before an agent can reply."
-msgstr "Цей тред закритий для агентів. Щоб агент міг відповісти, людина має спершу залишити в ньому коментар."
 
 msgid "This turn"
 msgstr "Цей хід"
@@ -13605,9 +13166,6 @@ msgstr "Ретельні міркування"
 msgid "Thought for a few seconds"
 msgstr "Міркував кілька секунд"
 
-msgid "Thread not found"
-msgstr "Тред не знайдено"
-
 msgid "threaded comments"
 msgstr "ланцюжки приміток"
 
@@ -13637,9 +13195,6 @@ msgstr "Кому:"
 
 msgid "To: {toList}"
 msgstr "Кому: {toList}"
-
-msgid "Today"
-msgstr "Сьогодні"
 
 msgid "Toggle left sidebar"
 msgstr "Показати/сховати ліву бічну панель"
@@ -13704,9 +13259,6 @@ msgstr "Забагато машин публікують для цього об�
 msgid "Too many prompt submissions. Try again later."
 msgstr "Забагато надісланих промптів. Спробуйте пізніше."
 
-msgid "Too many reports. Try again later."
-msgstr "Забагато звітів. Спробуйте пізніше."
-
 msgid "Too many support reports. Try again later."
 msgstr "Забагато звернень до підтримки. Спробуйте пізніше."
 
@@ -13769,9 +13321,6 @@ msgstr "Запускайте автоматизації з повідомлен�
 
 msgid "Trigger not found"
 msgstr "Тригер не знайдено"
-
-msgid "Try a different search or filter."
-msgstr "Спробуйте інший пошуковий запит або фільтр."
 
 msgid "Try a different search term or another place."
 msgstr "Спробуйте інший пошуковий запит або інше місце."
@@ -13946,9 +13495,6 @@ msgstr "Невідомий"
 msgid "Unknown account"
 msgstr "Невідомий обліковий запис"
 
-msgid "Unknown author"
-msgstr "Невідомий автор"
-
 msgid "Unknown command /{name}"
 msgstr "Невідома команда /{name}"
 
@@ -13988,9 +13534,6 @@ msgstr "Невідомий проєкт"
 
 msgid "Unknown user"
 msgstr "Невідомий користувач"
-
-msgid "Unknown workspace"
-msgstr "Невідомий робочий простір"
 
 msgid "Unlimited"
 msgstr "Без обмежень"
@@ -14046,9 +13589,6 @@ msgstr "Без назви"
 
 msgid "Untitled chat"
 msgstr "Чат без назви"
-
-msgid "Untitled Page"
-msgstr "Сторінка без назви"
 
 msgid "Untitled script"
 msgstr "Скрипт без назви"
@@ -14244,9 +13784,6 @@ msgstr "Користуйтеся Organon на телефоні з Pro."
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Виберіть у меню Organon у системному треї «Служба хоста» > «Перезапустити», а потім повторіть спробу."
 
-msgid "Use this account"
-msgstr "Використати цей обліковий запис"
-
 msgid "Use this folder"
 msgstr "Використати цю папку"
 
@@ -14324,15 +13861,8 @@ msgstr "Vercel AI Gateway відхилив цей ключ."
 msgid "Verified and saved"
 msgstr "Перевірено й збережено"
 
-msgid "Verify this"
-msgstr "Перевірити це"
-
 msgid "Version"
 msgstr "Версія"
-
-#. placeholder {0}: entry.version
-msgid "Version {0}"
-msgstr "Версія {0}"
 
 #. placeholder {0}: confirm.skill.expectedRevision
 msgid "Version {0} was saved while you were editing. It stays in the history, and yours becomes the latest."
@@ -14341,23 +13871,14 @@ msgstr "Поки ви редагували, було збережено верс
 msgid "Version {revision} · {date}"
 msgstr "Версія {revision} · {date}"
 
-msgid "Version {version}"
-msgstr "Версія {version}"
-
 msgid "Version {version} installs the next time you restart."
 msgstr "Версію {version} буде встановлено під час наступного перезапуску."
-
-msgid "Version {version} is available"
-msgstr "Доступна версія {version}"
 
 msgid "Version {version} is the latest version."
 msgstr "Версія {version} — найновіша."
 
 msgid "Version Control"
 msgstr "Керування версіями"
-
-msgid "Version history"
-msgstr "Історія версій"
 
 msgid "Version not found"
 msgstr "Версію не знайдено"
@@ -14378,9 +13899,6 @@ msgstr "Переглянути"
 msgctxt "menu"
 msgid "View"
 msgstr "Вигляд"
-
-msgid "View {name}"
-msgstr "Переглянути {name}"
 
 msgid "View all"
 msgstr "Показати всі"
@@ -14555,14 +14073,8 @@ msgstr "Що вона робить і коли її застосовувати. 
 msgid "What should run automatically?"
 msgstr "Що має запускатися автоматично?"
 
-msgid "What should the page show?"
-msgstr "Що має показувати сторінка?"
-
 msgid "What should we build next?"
 msgstr "Що нам створити далі?"
-
-msgid "What these were written against is no longer on the page, so they have no pin."
-msgstr "Того, до чого їх було написано, більше немає на сторінці, тому вони не мають прив'язки."
 
 msgid "What this agent is told at the start of every chat. A change applies the next time a chat starts. OpenCode and Pi do not read it."
 msgstr "Що повідомляється цьому агенту на початку кожного чату. Зміна діє з наступного запуску чату. OpenCode і Pi цього не читають."
@@ -14731,9 +14243,6 @@ msgstr "Бажаєте перепризначити його?"
 msgid "Wrap lines"
 msgstr "Переносити рядки"
 
-msgid "Write a comment…"
-msgstr "Напишіть коментар…"
-
 msgid "Write a message first"
 msgstr "Спершу напишіть повідомлення"
 
@@ -14775,9 +14284,6 @@ msgstr "Так"
 msgid "Yes, demote me"
 msgstr "Так, понизити мене"
 
-msgid "Yesterday"
-msgstr "Учора"
-
 msgid "you"
 msgstr "ви"
 
@@ -14796,9 +14302,6 @@ msgstr "Ви на <0>тарифі {currentPlanLabel}</0>. Якщо у вас є 
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Ви єдиний власник організації, у якій є інші учасники. Спершу передайте право власності або видаліть організацію."
 
-msgid "You are viewing version {version}, read-only"
-msgstr "Ви переглядаєте версію {version} лише для читання"
-
 msgid "You can change this later in Settings."
 msgstr "Це можна змінити пізніше в налаштуваннях."
 
@@ -14816,12 +14319,6 @@ msgstr "Ділитися можна лише з людьми й командам
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Ви можете відновити його в «Налаштування → Проєкти» протягом 30 днів. Папку репозиторію ніколи не буде видалено."
-
-msgid "You can view this page but not change it"
-msgstr "Ви можете переглядати цю сторінку, але не можете її змінювати"
-
-msgid "You can view this page but not comment on it"
-msgstr "Ви можете переглядати цю сторінку, але не можете її коментувати"
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Ви не можете вийти з організації, бо ви її єдиний власник"

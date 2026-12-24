@@ -21,7 +21,6 @@ import { EarlierChats } from "./components/AcpChatPane/components/EarlierChats";
 import { AgentChatPane } from "./components/AgentChatPane";
 import { MoveNotices } from "./components/MoveNotices";
 import { useOpenChatLink } from "./hooks/useOpenChatLink";
-import { useOpenChatPage } from "./hooks/useOpenChatPage";
 import { paneMoves, withMove } from "./utils/chatMoves";
 import { followedChatPaneData } from "./utils/followedChatPaneData";
 import {
@@ -47,7 +46,6 @@ export function ChatPane({
 }) {
 	const { t } = useLingui();
 	const data = ctx.pane.data as ChatPaneData;
-	const openPage = useOpenChatPage(ctx.store);
 	const { hint, showHint } = useLinkClickHint();
 	const openLink = useOpenChatLink({
 		store: ctx.store,
@@ -137,7 +135,6 @@ export function ChatPane({
 					pendingPrompts={pendingPrompts}
 					onPendingPromptsSent={clearPendingPrompts}
 					onOpenFile={onOpenFile}
-					onOpenPage={openPage}
 					onOpenLink={openLink}
 					getOpenFilePaths={getOpenFilePaths}
 					onOpenHistory={onOpenHistory}
@@ -290,7 +287,6 @@ export function ChatPane({
 			}
 			onOpenDiff={openDiff}
 			onOpenFile={onOpenFile}
-			onOpenPage={openPage}
 			onOpenLink={openLink}
 			getOpenFilePaths={getOpenFilePaths}
 			onOpenHistory={onOpenHistory}

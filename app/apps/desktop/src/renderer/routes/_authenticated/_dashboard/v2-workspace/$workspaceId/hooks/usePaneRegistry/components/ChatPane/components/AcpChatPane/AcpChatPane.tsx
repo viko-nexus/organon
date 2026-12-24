@@ -59,7 +59,6 @@ import { useSessionClient } from "../../../ChatSession/hooks/useSessionClient";
 import type {
 	OpenDiff,
 	OpenLink,
-	OpenPage,
 } from "../../../ChatSession/providers/ChatPaneActionsProvider";
 import type {
 	ChatEditRequest,
@@ -133,7 +132,6 @@ export function AcpChatPane({
 	onOpenDiff,
 	onRestoreQueuedPrompts,
 	onOpenFile,
-	onOpenPage,
 	onOpenLink,
 	getOpenFilePaths,
 	onOpenHistory,
@@ -177,7 +175,6 @@ export function AcpChatPane({
 	onSessionInfo: (info: SessionInfo) => void;
 	onOpenFile?: OpenFile;
 	onOpenDiff?: OpenDiff;
-	onOpenPage?: OpenPage;
 	onOpenLink?: OpenLink;
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	/** Opens the pane header's chat history picker, as `/resume` does. */
@@ -1296,7 +1293,6 @@ export function AcpChatPane({
 			sessionAccount={sessionAccount}
 			openDiff={onOpenDiff}
 			openFile={onOpenFile}
-			openPage={onOpenPage}
 			openLink={onOpenLink}
 			getOpenFilePaths={getOpenFilePaths}
 			onOpenHistory={onOpenHistory}

@@ -26,7 +26,7 @@ const UNFURLED_LINK_CLASSNAME =
 	"rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-foreground no-underline box-decoration-clone transition-colors hover:bg-foreground/[0.12] hover:text-foreground hover:no-underline";
 
 function openInApp(
-	link: Exclude<OrganonAppLink, { kind: "page" | "task" }>,
+	link: Exclude<OrganonAppLink, { kind: "task" }>,
 	navigate: UseNavigateResult<string>,
 ): void {
 	switch (link.kind) {
@@ -73,7 +73,7 @@ function withModifier(event: MouseEvent): boolean {
 
 export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
 	const { t } = useLingui();
-	const { openPage, openLink, workspaceId } = useChatPaneActions();
+	const { openLink, workspaceId } = useChatPaneActions();
 	const navigate = useNavigate();
 	const isLocalPath = props.href?.startsWith(LOCAL_PATH_PREFIX) ?? false;
 	const href = isLocalPath
@@ -117,12 +117,7 @@ export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
 				unfurl && UNFURLED_LINK_CLASSNAME,
 			)}
 			onClick={(event) => {
-				if (appLink?.kind === "page" && openPage) {
-					event.preventDefault();
-					openPage(href, event);
-					return;
-				}
-				if (appLink && appLink.kind !== "page" && !withModifier(event)) {
+				if (appLink && !withModifier(event)) {
 					event.preventDefault();
 					openInApp(appLink, navigate);
 					return;

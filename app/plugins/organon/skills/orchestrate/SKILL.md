@@ -180,16 +180,10 @@ A long run usually finishes while the user is looking elsewhere. Tell them with 
 organon notifications show "Parallel run finished" --body "4 done, 1 blocked" --sound
 ```
 
-A run across several workspaces is worth a page. One link carrying every outcome, branch, and
-check reads better than a long terminal block, it survives the session, and reviewers can pin
-a comment to the row they disagree with:
-
-```bash
-organon pages publish run-summary.html --workspace <id> --title "Parallel run: auth refactor"
-```
-
-Offer it and publish only once the user agrees. A page is persistent and
-org-visible by default, and a run summary quotes whatever the workers printed.
+A run across several workspaces is worth a summary file. One `run-summary.md` carrying every
+outcome, branch, and check reads better than a long terminal block, and it survives the session.
+Offer it and write it only once the user agrees. A run summary quotes whatever the workers
+printed, so read it before it is shared.
 
 Keep completed terminals available when the user may want to inspect or continue them. Close a terminal only when cleanup is requested or clearly part of the workflow:
 

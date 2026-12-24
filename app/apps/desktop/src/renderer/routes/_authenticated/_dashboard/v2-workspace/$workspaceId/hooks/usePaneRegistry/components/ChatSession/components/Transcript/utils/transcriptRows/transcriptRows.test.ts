@@ -14,12 +14,7 @@ import type {
 	ToolCall,
 	UserMessage,
 } from "@organon/chat/protocol";
-import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { transcriptRows } from "./transcriptRows";
-
-const WEB_URL = "http://127.0.0.1:4890";
-const REPORT = `${WEB_URL}/page/quarterly-report-a3f9k`;
-const find = pageLinkFinder(WEB_URL);
 
 const prompt: UserMessage = {
 	id: "item-1",
@@ -46,15 +41,15 @@ function group(turnId: string, running: boolean): TurnGroup {
 	};
 }
 
-function publish(id: string, startedAtMs: number): ToolCall {
+function runTool(id: string, startedAtMs: number): ToolCall {
 	return {
 		id,
 		kind: "tool_call",
-		title: "organon pages publish report.html",
+		title: "bun run build",
 		toolKind: "execute",
 		toolName: "execute",
 		status: "completed",
-		content: [{ type: "text", text: `Published ${REPORT}\n` }],
+		content: [{ type: "text", text: "Built\n" }],
 		startedAtMs,
 	};
 }
@@ -100,7 +95,6 @@ describe("transcriptRows", () => {
 			],
 			[],
 			new Set(),
-			find,
 		);
 		expect(rows.map((row) => row.kind)).toEqual([
 			"item",
@@ -146,7 +140,6 @@ describe("transcriptRows", () => {
 			],
 			[],
 			new Set(),
-			find,
 		);
 		expect(rows.some((row) => row.kind === "item")).toBe(false);
 		expect(rows.at(-1)).toMatchObject({ kind: "turn_status", error });
@@ -168,7 +161,6 @@ describe("transcriptRows", () => {
 			],
 			[],
 			new Set(),
-			find,
 		);
 		expect(rows.find((row) => row.kind === "working")).toMatchObject({
 			stopped: true,
@@ -201,7 +193,6 @@ describe("transcriptRows", () => {
 			],
 			[],
 			new Set(),
-			find,
 		);
 		expect(rows.filter((row) => row.kind === "turn_status")).toHaveLength(1);
 	});
@@ -222,7 +213,6 @@ describe("transcriptRows", () => {
 			],
 			[],
 			new Set(),
-			find,
 		);
 		expect(rows.at(-1)).toMatchObject({
 			kind: "turn_status",
@@ -235,7 +225,7 @@ describe("transcriptRows", () => {
 			id: "approval:tool-1",
 			kind: "approval_request",
 			targetItemId: "tool-1",
-			title: "organon pages publish report.html",
+			title: "bun run build",
 			status: "answered",
 			startedAtMs: 6,
 		};
@@ -250,15 +240,14 @@ describe("transcriptRows", () => {
 				[{ turnId: "t1", turn: null, entries }],
 				[],
 				new Set(),
-				find,
 			).find((row) => row.kind === "item" && row.item.id === approval.id);
 
 		const adjacent = rowsFor([
-			{ kind: "tool_run", items: [publish("tool-1", 4)] },
+			{ kind: "tool_run", items: [runTool("tool-1", 4)] },
 			{ kind: "item", item: approval },
 		]);
 		const separated = rowsFor([
-			{ kind: "tool_run", items: [publish("tool-1", 4)] },
+			{ kind: "tool_run", items: [runTool("tool-1", 4)] },
 			{ kind: "item", item: between },
 			{ kind: "item", item: approval },
 		]);
@@ -268,14 +257,13 @@ describe("transcriptRows", () => {
 	});
 
 	test("a prompt keeps one key from sending, through its echo, into its turn", () => {
-		const pending = transcriptRows([], [sending], new Set(), find);
+		const pending = transcriptRows([], [sending], new Set());
 		const echoed = transcriptRows(
 			[group("minted", false)],
 			[sending],
 			new Set(),
-			find,
 		);
-		const attributed = transcriptRows([group("t1", true)], [], new Set(), find);
+		const attributed = transcriptRows([group("t1", true)], [], new Set());
 
 		expect(pending.map((row) => row.key)).toEqual(["client-1"]);
 		expect(echoed.map((row) => row.key)).toEqual(["client-1"]);
@@ -296,7 +284,7 @@ describe("transcriptRows", () => {
 				},
 			],
 		};
-		const rows = transcriptRows([turn], [], new Set(), find);
+		const rows = transcriptRows([turn], [], new Set());
 		expect(rows.map((row) => row.kind)).toEqual(["item", "item", "working"]);
 		expect(rows[0]?.groupStart).toBe(true);
 	});
@@ -324,7 +312,6 @@ describe("transcriptRows", () => {
 				],
 				[],
 				new Set(),
-				find,
 			).find((row) => row.kind === "working");
 		expect(held("pending")).toMatchObject({ running: true, waiting: true });
 		expect(held("answered")).toMatchObject({ running: true, waiting: false });
@@ -348,7 +335,6 @@ describe("transcriptRows", () => {
 				],
 				[],
 				new Set(),
-				find,
 			).flatMap((row) =>
 				row.kind === "tool_run"
 					? [row.steps.map((step) => step.id).join(" ")]
@@ -360,13 +346,13 @@ describe("transcriptRows", () => {
 		expect(
 			steps([
 				thought("r1", 2),
-				publish("b1", 3),
+				runTool("b1", 3),
 				thought("r2", 4),
-				publish("b2", 5),
+				runTool("b2", 5),
 				thought("r3", 6),
 			]),
 		).toEqual(["r1", "b1 r2 b2 r3"]);
-		expect(steps([publish("b1", 3)])).toEqual(["b1"]);
+		expect(steps([runTool("b1", 3)])).toEqual(["b1"]);
 	});
 
 	test("a tool run starts collapsed unless it waits on an approval", () => {
@@ -391,7 +377,7 @@ describe("transcriptRows", () => {
 										content: [],
 										startedAtMs: 3,
 									},
-									publish("b2", 4),
+									runTool("b2", 4),
 								],
 							},
 						],
@@ -399,7 +385,6 @@ describe("transcriptRows", () => {
 				],
 				[],
 				pendingApprovalTargets,
-				find,
 			)
 				.filter((row) => row.kind === "tool_run")
 				.map((row) => row.kind === "tool_run" && row.defaultCollapsed);
@@ -419,14 +404,13 @@ describe("transcriptRows", () => {
 						turnId: "t1",
 						turn: { id: "t1", status, startedAtMs: 2 },
 						entries: [
-							{ kind: "tool_run", items: [publish("b1", 3), publish("b2", 4)] },
+							{ kind: "tool_run", items: [runTool("b1", 3), runTool("b2", 4)] },
 							...after,
 						],
 					},
 				],
 				[],
 				new Set(),
-				find,
 			)
 				.filter((row) => row.kind === "tool_run")
 				.map((row) => row.kind === "tool_run" && row.active === true);
@@ -443,73 +427,6 @@ describe("transcriptRows", () => {
 		expect(activeFlags("running", [])).toEqual([true]);
 		expect(activeFlags("completed", [])).toEqual([false]);
 		expect(activeFlags("running", [reply])).toEqual([false]);
-	});
-
-	test("a settled turn shows a page its tool run printed and its reply did not link", () => {
-		const turn = (status: "running" | "completed"): TurnGroup => ({
-			turnId: "t1",
-			turn: { id: "t1", status, startedAtMs: 2 },
-			entries: [
-				{ kind: "item", item: prompt },
-				{ kind: "tool_run", items: [publish("c1", 3), publish("c2", 4)] },
-				{
-					kind: "item",
-					item: {
-						id: "a1",
-						kind: "agent_message",
-						text: "Published.",
-						startedAtMs: 5,
-					},
-				},
-			],
-		});
-		const pagesOf = (status: "running" | "completed") =>
-			transcriptRows([turn(status)], [], new Set(), find).flatMap((row) =>
-				row.kind === "tool_run" ? [row.pages] : [],
-			);
-
-		expect(pagesOf("running")).toEqual([undefined]);
-		expect(pagesOf("completed")).toEqual([
-			[{ slug: "quarterly-report-a3f9k", url: REPORT }],
-		]);
-	});
-
-	test("a page the reply links is left to the reply, once", () => {
-		const turn: TurnGroup = {
-			turnId: "t1",
-			turn: { id: "t1", status: "completed", startedAtMs: 2 },
-			entries: [
-				{ kind: "item", item: publish("c1", 3) },
-				{
-					kind: "item",
-					item: {
-						id: "a1",
-						kind: "agent_message",
-						text: `Here it is: ${REPORT}`,
-						startedAtMs: 4,
-					},
-				},
-				{
-					kind: "item",
-					item: {
-						id: "a2",
-						kind: "agent_message",
-						text: `As I said, ${REPORT}`,
-						startedAtMs: 5,
-					},
-				},
-			],
-		};
-		const rows = transcriptRows([turn], [], new Set(), find);
-		const byId = Object.fromEntries(
-			rows.flatMap((row) => (row.kind === "item" ? [[row.item.id, row]] : [])),
-		);
-		expect(byId.c1).not.toHaveProperty("pages");
-		expect(byId.a1).not.toHaveProperty("pagesShownEarlier");
-		expect(byId.a2).toHaveProperty(
-			"pagesShownEarlier",
-			"quarterly-report-a3f9k",
-		);
 	});
 });
 
@@ -539,7 +456,6 @@ test("a subagent's task call leaves its tool run", () => {
 		],
 		[],
 		new Set(),
-		find,
 		new Set(),
 		(each) => each.id === "task-1",
 	);
@@ -577,7 +493,7 @@ test("a failed turn says its failure once, on the turn's own row, keeping the st
 			notice("n2", "Could not read report.pdf"),
 		]),
 	};
-	const rows = transcriptRows([failed], [], new Set(), find);
+	const rows = transcriptRows([failed], [], new Set());
 	expect(
 		rows.map((row) => (row.kind === "item" ? row.item.id : row.kind)),
 	).toEqual(["item-1", "n2", "working", "turn_status"]);
@@ -610,7 +526,7 @@ describe("the changed-files card", () => {
 		startedAtMs: 4,
 		completedAtMs: 5,
 	};
-	const later = publish("tool-later", 6);
+	const later = runTool("tool-later", 6);
 	const turnGroup = (
 		status: "running" | "completed" | "interrupted",
 		tools: ToolCall[],
@@ -625,7 +541,7 @@ describe("the changed-files card", () => {
 		],
 	});
 	const kinds = (groups: TurnGroup[]) =>
-		transcriptRows(groups, [], new Set(), find).map((row) =>
+		transcriptRows(groups, [], new Set()).map((row) =>
 			row.kind === "item" ? row.item.id : row.kind,
 		);
 
@@ -646,7 +562,7 @@ describe("the changed-files card", () => {
 	test("only the newest card offers Undo, and none while a turn runs", () => {
 		const second = { ...turnGroup("completed", [edit]), turnId: "t2" };
 		const newest = (groups: TurnGroup[]) =>
-			transcriptRows(groups, [], new Set(), find).flatMap((row) =>
+			transcriptRows(groups, [], new Set()).flatMap((row) =>
 				row.kind === "changed_files" ? [[row.turnId, row.newest === true]] : [],
 			);
 
@@ -681,7 +597,6 @@ describe("the changed-files card", () => {
 			[turnGroup("completed", [{ ...edit, status: "failed" }])],
 			[],
 			new Set(),
-			find,
 		).find((row) => row.kind === "changed_files");
 		expect(commandOnly).toMatchObject({ files: [] });
 	});
@@ -721,7 +636,6 @@ test("a stop replayed from Claude Code history is a stopped row where it happene
 		}),
 		[],
 		new Set(),
-		find,
 	);
 
 	expect(rows.map((row) => row.key)).toEqual([

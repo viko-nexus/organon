@@ -1,1 +1,0 @@
-export { acceptsFrameMessage } from "./acceptsFrameMessage";

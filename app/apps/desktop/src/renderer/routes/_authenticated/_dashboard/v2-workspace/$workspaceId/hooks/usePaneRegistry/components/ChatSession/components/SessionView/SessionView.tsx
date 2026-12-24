@@ -42,7 +42,6 @@ import {
 	ChatPaneActionsProvider,
 	type OpenDiff,
 	type OpenLink,
-	type OpenPage,
 	type TurnChangesSource,
 } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
@@ -141,7 +140,6 @@ export function SessionView({
 	onSessionState,
 	openDiff,
 	openFile,
-	openPage,
 	openLink,
 	getOpenFilePaths,
 	onOpenHistory,
@@ -226,7 +224,6 @@ export function SessionView({
 	};
 	openFile?: OpenFile;
 	openDiff?: OpenDiff;
-	openPage?: OpenPage;
 	openLink?: OpenLink;
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	/** Opens the pane header's chat history picker, as `/resume` does. */
@@ -965,7 +962,6 @@ export function SessionView({
 			openDiff={openDiff}
 			turnChanges={turnChanges}
 			openFile={openFile}
-			openPage={openPage}
 			openLink={openLink}
 			getOpenFilePaths={getOpenFilePaths}
 			workspaceId={workspaceId}

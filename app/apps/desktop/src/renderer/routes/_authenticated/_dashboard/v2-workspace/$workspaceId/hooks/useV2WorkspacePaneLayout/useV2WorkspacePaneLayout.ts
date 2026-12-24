@@ -19,7 +19,10 @@ import {
 	getSharedPaneLayoutSnapshot,
 	preserveLocalPaneSelection,
 } from "./utils/preserveLocalPaneSelection";
-import { withoutIncognitoPanes } from "./utils/withoutIncognitoPanes";
+import {
+	withoutIncognitoPanes,
+	withoutRetiredPanes,
+} from "./utils/withoutIncognitoPanes";
 
 const EMPTY_STATE: WorkspaceState<PaneViewerData> = {
 	version: 1,
@@ -52,10 +55,11 @@ export function useV2WorkspacePaneLayout({
 	// paint after every workspace switch, flashing its contents in one
 	// effect-cycle late.
 	const workspaceRuntime = useMemo(() => {
-		const persistedLayout =
+		const persistedLayout = withoutRetiredPanes(
 			(collections.v2WorkspaceLocalState.get(workspaceId)?.[slot] as
 				| WorkspaceState<PaneViewerData>
-				| undefined) ?? EMPTY_STATE;
+				| undefined) ?? EMPTY_STATE,
+		);
 		const seededLayout = applyRememberedV2PaneSelection(
 			selectionKey,
 			persistedLayout,
@@ -92,9 +96,11 @@ export function useV2WorkspacePaneLayout({
 	const persistedPaneLayout = useMemo(
 		() =>
 			localWorkspaceState?.workspaceId === workspaceId
-				? ((localWorkspaceState[slot] as
-						| WorkspaceState<PaneViewerData>
-						| undefined) ?? EMPTY_STATE)
+				? withoutRetiredPanes(
+						(localWorkspaceState[slot] as
+							| WorkspaceState<PaneViewerData>
+							| undefined) ?? EMPTY_STATE,
+					)
 				: EMPTY_STATE,
 		[localWorkspaceState, workspaceId, slot],
 	);
