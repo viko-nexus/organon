@@ -273,7 +273,7 @@ fn save(db: &Path, home: &Path, session: &str, chat: &Chat, output: &str) -> Res
 
 /// Each CLI's one-shot run with its small model and its tools off or read-only
 /// (`resolveNonInteractiveCommand` with `suggestionSafeArgs`). The prompt comes last.
-fn one_shot(preset: &str) -> Option<&'static [&'static str]> {
+pub(crate) fn one_shot(preset: &str) -> Option<&'static [&'static str]> {
     Some(match preset {
         "claude" => &[
             "--model",
@@ -319,7 +319,7 @@ pub(super) async fn ask(home: &Path, chat: &Chat, prompt: &str) -> Result<String
 }
 
 /// What a command prints. It runs in a group of its own, so a late one goes with its children.
-async fn run(mut command: Command, timeout: Duration) -> Result<String> {
+pub(crate) async fn run(mut command: Command, timeout: Duration) -> Result<String> {
     let child = command
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
