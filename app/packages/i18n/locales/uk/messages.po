@@ -207,10 +207,6 @@ msgstr "{0, plural, one {# автоматизацію архівовано} few 
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {Поставлено # запитання} few {Поставлено # запитання} many {Поставлено # запитань} other {Поставлено # запитання}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, =1 {Коментарі надходять цьому агентові} one {Коментарі надходять цим агентам} few {Коментарі надходять цим агентам} many {Коментарі надходять цим агентам} other {Коментарі надходять цим агентам}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -267,10 +263,6 @@ msgstr "{0, plural, one {# автоматизацію відновлено. Пр
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {# автоматизацію відновлено} few {# автоматизації відновлено} many {# автоматизацій відновлено} other {# автоматизації відновлено}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {Відстежує коментарі на # сторінці} few {Відстежує коментарі на # сторінках} many {Відстежує коментарі на # сторінках} other {Відстежує коментарі на # сторінки}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1299,9 +1291,6 @@ msgstr "Додати з папки…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Додайте Gmail, Yahoo або пошту на власному домені. Organon перевіряє нову пошту у фоні, не тримаючи відкритою вебсторінку."
-
-msgid "Add listening agent"
-msgstr "Додати агента для коментарів"
 
 msgid "Add member"
 msgstr "Додати учасника"
@@ -3518,9 +3507,6 @@ msgstr "Вартість"
 msgid "Cost to you: $0"
 msgstr "Ваші витрати: $0"
 
-msgid "Could not add agent"
-msgstr "Не вдалося додати агента"
-
 msgid "Could not add repository"
 msgstr "Не вдалося додати репозиторій"
 
@@ -3695,14 +3681,8 @@ msgstr "Не вдалося встановити значок"
 msgid "Could not share"
 msgstr "Не вдалося поділитися"
 
-msgid "Could not start agent"
-msgstr "Не вдалося запустити агента"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "Не вдалося почати підготовку хмарного робочого простору"
-
-msgid "Could not stop watching"
-msgstr "Не вдалося припинити стеження"
 
 msgid "Could not submit prompt. Try again."
 msgstr "Не вдалося надіслати промпт. Спробуйте ще раз."
@@ -7163,12 +7143,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Переглянуто"
 
-msgid "Listening agents"
-msgstr "Агенти, що слухають"
-
-msgid "Listening status unavailable"
-msgstr "Статус прослуховування недоступний"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Перегляд"
@@ -8305,9 +8279,6 @@ msgstr "Немає підключення до інтернету"
 
 msgid "No known creators"
 msgstr "Немає відомих авторів"
-
-msgid "No listening agents"
-msgstr "Немає агентів, що слухають"
 
 msgid "No live sessions"
 msgstr "Немає активних сеансів"
@@ -9524,9 +9495,6 @@ msgstr "Сторінки тут не зберігають історію, фай
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Сторінки у вбудованому браузері відкриваються з цим масштабом. Сайт, масштаб якого ви змінили вручну, зберігає свій масштаб."
-
-msgid "Pages this agent is watching for comments"
-msgstr "Сторінки, на яких цей агент стежить за коментарями"
 
 msgid "pagination"
 msgstr "пагінація"
@@ -12535,9 +12503,6 @@ msgstr "Зупинити агента й надіслати це зараз"
 
 msgid "Stop the agent before you edit a message"
 msgstr "Зупиніть агента, перш ніж редагувати повідомлення"
-
-msgid "Stop watching"
-msgstr "Припинити стеження"
 
 msgid "Stop workspace run command"
 msgstr "Зупинити команду запуску робочого простору"

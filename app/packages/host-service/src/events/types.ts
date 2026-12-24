@@ -240,12 +240,6 @@ export interface EventBusErrorMessage {
 	workspaceId?: string;
 }
 
-export interface PageWatchChangedMessage {
-	type: "page-watch:changed";
-	workspaceId: string;
-	occurredAt: number;
-}
-
 /** A chat session in the workspace was created, changed, stopped or removed; refetch `listSessions`. */
 export interface ChatSessionsChangedMessage {
 	type: "chat:sessions-changed";
@@ -265,7 +259,6 @@ export type ServerMessage =
 	| WorkspaceNamingFailedMessage
 	| ProjectChangedMessage
 	| TagFoldersChangedMessage
-	| PageWatchChangedMessage
 	| ChatSessionsChangedMessage
 	| EventBusErrorMessage;
 

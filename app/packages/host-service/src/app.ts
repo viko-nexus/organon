@@ -3,7 +3,6 @@ import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
 import { resolveAppHomeDir } from "@organon/agent-setup/paths";
-import { isRustSession } from "@organon/chat-runtime";
 import {
 	ORGANON_RELAYED_HEADER,
 	ORGANON_USER_ID_HEADER,
@@ -34,7 +33,6 @@ import {
 } from "./events";
 import { registerFrontDoorBridge } from "./front-door-bridge";
 import { createMemoryReviewer } from "./memory/runner";
-import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
 import { chatPortTerminalIds, portManager } from "./ports/port-manager";
 import {
 	PROJECT_PURGE_INTERVAL_MS,
@@ -55,15 +53,11 @@ import {
 } from "./runtime/pull-requests";
 import { handTerminalsToRust } from "./terminal/hand-to-rust";
 import { createRustTerminals } from "./terminal/rust-terminals";
-import {
-	isAgentTerminalAlive,
-	registerWorkspaceTerminalRoute,
-} from "./terminal/terminal";
+import { registerWorkspaceTerminalRoute } from "./terminal/terminal";
 import {
 	SqliteTerminalAgentBindingPersistence,
 	TerminalAgentStore,
 } from "./terminal-agents";
-import { sendToAgent } from "./terminal-agents/send-to-agent";
 import { appRouter } from "./trpc/router";
 import {
 	ATTACHMENT_SWEEP_INTERVAL_MS,
@@ -259,65 +253,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		? createRustHostChats(config.frontDoor)
 		: undefined;
 
-	const pageWatch = new PageWatchManager({
-		api: {
-			listThreads: (pageId) => api.pageComment.list.query({ pageId }),
-			claimWatch: (input) => api.page.claimWatch.mutate(input),
-			renewWatch: (input) => api.page.renewWatch.mutate(input),
-			releaseWatch: (input) => api.page.releaseWatch.mutate(input),
-			reserveWatchDelivery: (input) =>
-				api.page.reserveWatchDelivery.mutate(input),
-			finishWatchDelivery: (input) =>
-				api.page.finishWatchDelivery.mutate(input),
-		},
-		sendToTerminal: async ({
-			workspaceId,
-			terminalId,
-			expectedAgent,
-			acquireDelivery,
-			text,
-			signal,
-		}) => {
-			const result = await sendToAgent({
-				terminalId,
-				workspaceId,
-				text,
-				submit: true,
-				expectedAgent,
-				acquireDelivery,
-				signal,
-				terminalAgentStore,
-				chatRuntime: () => chatV3.runtime(),
-				rustChats,
-				db,
-				eventBus,
-			});
-			if ("error" in result) {
-				if (result.inputStaged) return { inputStaged: true } as const;
-				throw new Error(result.error);
-			}
-		},
-		isTerminalAlive: (terminalId, workspaceId) => {
-			const chat = terminalAgentStore.getChat(terminalId);
-			if (chat?.chatSessionId) {
-				// Its binding goes when the Rust host says the chat stopped.
-				if (isRustSession(chat.chatSessionId)) return rustChats !== undefined;
-				const live = chatV3.runtime().live.get(chat.chatSessionId);
-				return live !== null && live.state.status !== "dead";
-			}
-			return isAgentTerminalAlive({ terminalId, workspaceId, db, eventBus });
-		},
-		isAgentBusy: (terminalId) =>
-			agentIsBusy(
-				terminalAgentStore.getChatOrTerminalAgent(terminalId)?.lastEventType,
-			),
-		getAgent: (terminalId) => {
-			const binding = terminalAgentStore.getChatOrTerminalAgent(terminalId);
-			return binding?.endedAt === undefined ? binding : undefined;
-		},
-	});
-	pageWatch.subscribeToTerminalEvents(eventBus);
-
 	const agentJobs = new AgentJobRunner({
 		rootDir: join(resolveAppHomeDir(), "agent-jobs"),
 		onActivity: (workspaceId) => terminalAgentStore.noteActivity(workspaceId),
@@ -331,7 +266,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		agentJobs,
 		filesystem,
 		pullRequests: pullRequestRuntime,
-		pageWatch,
 		chat: () => chatV3.runtime(),
 		chatSync,
 		closeChats: async (scopeId: string) => {
@@ -610,11 +544,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			pullRequestRuntime.stop();
 		} catch (err) {
 			console.warn("[host-service] pullRequestRuntime.stop failed:", err);
-		}
-		try {
-			pageWatch.stop();
-		} catch (err) {
-			console.warn("[host-service] pageWatch.stop failed:", err);
 		}
 		try {
 			await chatV3.dispose();

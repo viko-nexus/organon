@@ -213,10 +213,6 @@ msgstr "{0, plural, one {已歸檔 # 個自動化} other {已歸檔 # 個自動�
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, other {提出了 # 個問題}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, one {評論將傳送給此代理程式} other {評論將傳送給這些代理程式}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -273,10 +269,6 @@ msgstr "{0, plural, one {已恢復 # 個自動化。已暫停的仍保持暫停�
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {已恢復 # 個自動化} other {已恢復 # 個自動化}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {正在關注#個頁面的評論} other {正在關注#個頁面的評論}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1305,9 +1297,6 @@ msgstr "從資料夾新增…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "新增 Gmail、Yahoo 或你自有網域的電子郵件。Organon 會在背景檢查新郵件，不必一直開著網頁。"
-
-msgid "Add listening agent"
-msgstr "新增監聽代理"
 
 msgid "Add member"
 msgstr "新增成員"
@@ -3524,9 +3513,6 @@ msgstr "費用"
 msgid "Cost to you: $0"
 msgstr "你的費用：$0"
 
-msgid "Could not add agent"
-msgstr "無法新增代理程式"
-
 msgid "Could not add repository"
 msgstr "無法新增儲存庫"
 
@@ -3701,14 +3687,8 @@ msgstr "無法設定圖示"
 msgid "Could not share"
 msgstr "無法分享"
 
-msgid "Could not start agent"
-msgstr "無法啟動代理程式"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "無法開始配置雲端工作區"
-
-msgid "Could not stop watching"
-msgstr "無法停止關注"
 
 msgid "Could not submit prompt. Try again."
 msgstr "無法提交提示詞。請重試。"
@@ -7169,12 +7149,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "已列出"
 
-msgid "Listening agents"
-msgstr "監聽代理"
-
-msgid "Listening status unavailable"
-msgstr "無法取得監聽狀態"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "列出中"
@@ -8311,9 +8285,6 @@ msgstr "無網路連線"
 
 msgid "No known creators"
 msgstr "沒有已知的建立者"
-
-msgid "No listening agents"
-msgstr "沒有監聽代理"
 
 msgid "No live sessions"
 msgstr "沒有活動會話"
@@ -9530,9 +9501,6 @@ msgstr "關閉最後一個無痕分頁後，這裡開啟的頁面不會保留瀏
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "App 內瀏覽器中的頁面會以此縮放比例開啟。你手動縮放過的網站會保留自己的縮放比例。"
-
-msgid "Pages this agent is watching for comments"
-msgstr "此代理程式正在關注這些頁面的評論"
 
 msgid "pagination"
 msgstr "分頁"
@@ -12541,9 +12509,6 @@ msgstr "停止代理並立即傳送"
 
 msgid "Stop the agent before you edit a message"
 msgstr "編輯訊息前請先停止代理程式"
-
-msgid "Stop watching"
-msgstr "停止關注"
 
 msgid "Stop workspace run command"
 msgstr "停止工作區執行命令"

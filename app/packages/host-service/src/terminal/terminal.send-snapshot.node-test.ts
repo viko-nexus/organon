@@ -27,7 +27,6 @@ import { fileURLToPath } from "node:url";
 import { Server } from "@organon/pty-daemon";
 import { createDb, type HostDb } from "../db/index.ts";
 import { projects, workspaces } from "../db/schema.ts";
-import { buildWatchPrompt } from "../page-watch/buildPrompt.ts";
 import {
 	markTerminalAgentBindingEnded,
 	SqliteTerminalAgentBindingPersistence,
@@ -518,31 +517,11 @@ describe("writeFramedInputToSession / snapshotSession", () => {
 		__resetSessionsForTesting();
 		await disposeDaemonClient();
 
-		const prompts = Array.from({ length: 8 }, (_, index) =>
-			buildWatchPrompt({
-				title: `Review ${index}`,
-				slug: `review-${index}`,
-				pageId: `page-${index}`,
-				threads: [
-					{
-						id: `thread-${index}`,
-						anchorKind: "element",
-						anchor: { path: "main > section", tag: "section" },
-						anchorText: "日本語 👍🏽 café",
-						resolved: false,
-						version: 1,
-						comments: [
-							{
-								id: `comment-${index}`,
-								authorKind: "human",
-								authorName: "Kiet",
-								body: "Looks good 👍🏽 日本語 café\n".repeat(300),
-								createdAt: new Date(),
-							},
-						],
-					},
-				],
-			}),
+		// Long multi-line feedback with wide and combined characters.
+		const prompts = Array.from(
+			{ length: 8 },
+			(_, index) =>
+				`Review ${index} (page-${index})\n${"Looks good 👍🏽 日本語 café\n".repeat(300)}`,
 		);
 		const results = await Promise.all(
 			prompts.map((text, index) => {

@@ -213,10 +213,6 @@ msgstr "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {Asked # question} other {Asked # questions}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -273,10 +269,6 @@ msgstr "{0, plural, one {Restored # automation. Paused ones stay paused.} other 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {Restored # automation} other {Restored # automations}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1305,9 +1297,6 @@ msgstr "Add from folder…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
-
-msgid "Add listening agent"
-msgstr "Add listening agent"
 
 msgid "Add member"
 msgstr "Add member"
@@ -3524,9 +3513,6 @@ msgstr "Cost"
 msgid "Cost to you: $0"
 msgstr "Cost to you: $0"
 
-msgid "Could not add agent"
-msgstr "Could not add agent"
-
 msgid "Could not add repository"
 msgstr "Could not add repository"
 
@@ -3701,14 +3687,8 @@ msgstr "Could not set icon"
 msgid "Could not share"
 msgstr "Could not share"
 
-msgid "Could not start agent"
-msgstr "Could not start agent"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "Could not start cloud workspace provisioning"
-
-msgid "Could not stop watching"
-msgstr "Could not stop watching"
 
 msgid "Could not submit prompt. Try again."
 msgstr "Could not submit prompt. Try again."
@@ -7169,12 +7149,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Listed"
 
-msgid "Listening agents"
-msgstr "Listening agents"
-
-msgid "Listening status unavailable"
-msgstr "Listening status unavailable"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Listing"
@@ -8311,9 +8285,6 @@ msgstr "No Internet Connection"
 
 msgid "No known creators"
 msgstr "No known creators"
-
-msgid "No listening agents"
-msgstr "No listening agents"
 
 msgid "No live sessions"
 msgstr "No live sessions"
@@ -9530,9 +9501,6 @@ msgstr "Pages here keep no history, cookies or site data after the last incognit
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
-
-msgid "Pages this agent is watching for comments"
-msgstr "Pages this agent is watching for comments"
 
 msgid "pagination"
 msgstr "pagination"
@@ -12541,9 +12509,6 @@ msgstr "Stop the agent and send this now"
 
 msgid "Stop the agent before you edit a message"
 msgstr "Stop the agent before you edit a message"
-
-msgid "Stop watching"
-msgstr "Stop watching"
 
 msgid "Stop workspace run command"
 msgstr "Stop workspace run command"

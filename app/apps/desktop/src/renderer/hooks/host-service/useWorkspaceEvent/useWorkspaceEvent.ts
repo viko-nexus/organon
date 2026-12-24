@@ -3,7 +3,6 @@ import type {
 	AgentLifecyclePayload,
 	ChatSessionsChangedPayload,
 	GitChangedPayload,
-	PageWatchChangedPayload,
 	PortChangedPayload,
 	TerminalLifecyclePayload,
 } from "@organon/workspace-client";
@@ -53,12 +52,6 @@ export function useWorkspaceEvent(
 	enabled?: boolean,
 ): void;
 export function useWorkspaceEvent(
-	type: "page-watch:changed",
-	workspaceId: string,
-	callback: (payload: PageWatchChangedPayload) => void,
-	enabled?: boolean,
-): void;
-export function useWorkspaceEvent(
 	type: "chat:sessions-changed",
 	workspaceId: string,
 	callback: (payload: ChatSessionsChangedPayload) => void,
@@ -72,7 +65,6 @@ export function useWorkspaceEvent(
 		| "agent:bindings-changed"
 		| "terminal:lifecycle"
 		| "port:changed"
-		| "page-watch:changed"
 		| "chat:sessions-changed",
 	workspaceId: string,
 	callback:
@@ -82,7 +74,6 @@ export function useWorkspaceEvent(
 		| ((payload: AgentBindingsChangedPayload) => void)
 		| ((payload: TerminalLifecyclePayload) => void)
 		| ((payload: PortChangedPayload) => void)
-		| ((payload: PageWatchChangedPayload) => void)
 		| ((payload: ChatSessionsChangedPayload) => void),
 	enabled = true,
 ): void {
@@ -140,15 +131,6 @@ export function useWorkspaceEvent(
 				workspaceId,
 				(_wid, payload) => {
 					(handler as (payload: PortChangedPayload) => void)(payload);
-				},
-			);
-			cleanups.push(removeListener);
-		} else if (type === "page-watch:changed") {
-			const removeListener = bus.on(
-				"page-watch:changed",
-				workspaceId,
-				(_wid, payload) => {
-					(handler as (payload: PageWatchChangedPayload) => void)(payload);
 				},
 			);
 			cleanups.push(removeListener);

@@ -213,10 +213,6 @@ msgstr "{0, plural, one {자동화 #개를 보관했습니다} other {자동화 
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, other {질문 #개를 했습니다}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, one {댓글은 이 에이전트에게 전달됩니다} other {댓글은 이 에이전트들에게 전달됩니다}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -273,10 +269,6 @@ msgstr "{0, plural, one {자동화 #개를 복원했습니다. 일시 중지된 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {자동화 #개를 복원했습니다} other {자동화 #개를 복원했습니다}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {#개 페이지의 댓글을 감시 중} other {#개 페이지의 댓글을 감시 중}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1305,9 +1297,6 @@ msgstr "폴더에서 추가…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Gmail, Yahoo 또는 자체 도메인 이메일을 추가하세요. Organon은 웹 페이지를 열어 두지 않고 백그라운드에서 새 메일을 확인합니다."
-
-msgid "Add listening agent"
-msgstr "댓글을 수신할 에이전트 추가"
 
 msgid "Add member"
 msgstr "멤버 추가"
@@ -3524,9 +3513,6 @@ msgstr "비용"
 msgid "Cost to you: $0"
 msgstr "실제 비용: $0"
 
-msgid "Could not add agent"
-msgstr "에이전트를 추가하지 못했습니다"
-
 msgid "Could not add repository"
 msgstr "리포지토리를 추가할 수 없습니다"
 
@@ -3701,14 +3687,8 @@ msgstr "아이콘을 설정할 수 없습니다"
 msgid "Could not share"
 msgstr "공유할 수 없습니다"
 
-msgid "Could not start agent"
-msgstr "에이전트를 시작하지 못했습니다"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "클라우드 워크스페이스 프로비저닝을 시작할 수 없습니다"
-
-msgid "Could not stop watching"
-msgstr "감시를 중지할 수 없습니다"
 
 msgid "Could not submit prompt. Try again."
 msgstr "프롬프트를 제출할 수 없습니다. 다시 시도하세요."
@@ -7169,12 +7149,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "목록 표시함"
 
-msgid "Listening agents"
-msgstr "댓글 수신 에이전트"
-
-msgid "Listening status unavailable"
-msgstr "댓글 수신 상태를 확인할 수 없음"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "목록 표시 중"
@@ -8311,9 +8285,6 @@ msgstr "인터넷 연결 없음"
 
 msgid "No known creators"
 msgstr "알려진 만든 사람이 없습니다"
-
-msgid "No listening agents"
-msgstr "댓글 수신 에이전트 없음"
 
 msgid "No live sessions"
 msgstr "활성 세션 없음"
@@ -9530,9 +9501,6 @@ msgstr "마지막 시크릿 탭을 닫으면 여기서 연 페이지의 방문 �
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "인앱 브라우저의 페이지가 이 배율로 열립니다. 직접 확대/축소한 사이트는 자체 배율을 유지합니다."
-
-msgid "Pages this agent is watching for comments"
-msgstr "이 에이전트가 댓글을 감시 중인 페이지"
 
 msgid "pagination"
 msgstr "페이지 매김"
@@ -12541,9 +12509,6 @@ msgstr "에이전트를 중지하고 지금 보내기"
 
 msgid "Stop the agent before you edit a message"
 msgstr "메시지를 편집하기 전에 에이전트를 중지하세요"
-
-msgid "Stop watching"
-msgstr "감시 중지"
 
 msgid "Stop workspace run command"
 msgstr "워크스페이스 실행 명령 중지"

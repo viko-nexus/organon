@@ -25,23 +25,20 @@ describe("createRustTerminals", () => {
 	it("posts each call to its action with the host secret", async () => {
 		const { calls, terminals } = fakeHost({
 			create: { terminalId: "t1", status: "active" },
-			alive: { alive: true },
 			findActive: { binding: null },
 		});
 		expect(
 			await terminals.create({ terminalId: "t1", workspaceId: "w1" }),
 		).toEqual({ terminalId: "t1", status: "active" });
-		expect(await terminals.alive("t1", "w1")).toBe(true);
 		expect(await terminals.findActive("w1", "claude")).toBeUndefined();
 		await terminals.portsUpsert("t1", "w1", null);
 		expect(calls.map((c) => c.url)).toEqual([
 			"http://127.0.0.1:1/next/terminals/create",
-			"http://127.0.0.1:1/next/terminals/alive",
 			"http://127.0.0.1:1/next/terminals/findActive",
 			"http://127.0.0.1:1/next/terminals/portsUpsert",
 		]);
 		expect(calls.every((c) => c.auth === "Bearer s3cret")).toBe(true);
-		expect(calls[3]?.body).toEqual({
+		expect(calls[2]?.body).toEqual({
 			terminalId: "t1",
 			workspaceId: "w1",
 			pid: null,

@@ -1190,20 +1190,6 @@ interface AgentMessageTarget {
 	acquireDelivery?: () => Promise<{ isValid: () => boolean } | null>;
 }
 
-export async function isAgentTerminalAlive(input: {
-	terminalId: string;
-	workspaceId: string;
-	db: HostDb;
-	eventBus?: EventBus;
-}): Promise<boolean> {
-	const rust = rustTerminals();
-	if (rust) {
-		return rust.alive(input.terminalId, input.workspaceId).catch(() => false);
-	}
-	const session = await getOrAdoptSession(input);
-	return !("error" in session) && !session.exited;
-}
-
 export function writeFramedInputToSession(input: SessionMessageInput) {
 	return writeSessionMessage(input);
 }

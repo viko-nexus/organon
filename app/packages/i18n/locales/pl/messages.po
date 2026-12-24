@@ -213,10 +213,6 @@ msgstr "{0, plural, one {Zarchiwizowano # automatyzację} few {Zarchiwizowano # 
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {Zadano # pytanie} few {Zadano # pytania} many {Zadano # pytań} other {Zadano # pytania}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, one {Komentarze trafiają do tego agenta} few {Komentarze trafiają do tych agentów} many {Komentarze trafiają do tych agentów} other {Komentarze trafiają do tych agentów}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -273,10 +269,6 @@ msgstr "{0, plural, one {Przywrócono # automatyzację. Wstrzymane pozostają ws
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {Przywrócono # automatyzację} few {Przywrócono # automatyzacje} many {Przywrócono # automatyzacji} other {Przywrócono # automatyzacji}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {Obserwuje # stronę pod kątem komentarzy} few {Obserwuje # strony pod kątem komentarzy} many {Obserwuje # stron pod kątem komentarzy} other {Obserwuje # strony pod kątem komentarzy}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1305,9 +1297,6 @@ msgstr "Dodaj z folderu…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Dodaj Gmail, Yahoo lub pocztę we własnej domenie. Organon sprawdza nową pocztę w tle, bez otwartej strony internetowej."
-
-msgid "Add listening agent"
-msgstr "Dodaj agenta nasłuchującego"
 
 msgid "Add member"
 msgstr "Dodaj członka"
@@ -3524,9 +3513,6 @@ msgstr "Koszt"
 msgid "Cost to you: $0"
 msgstr "Twój koszt: $0"
 
-msgid "Could not add agent"
-msgstr "Nie udało się dodać agenta"
-
 msgid "Could not add repository"
 msgstr "Nie udało się dodać repozytorium"
 
@@ -3701,14 +3687,8 @@ msgstr "Nie udało się ustawić ikony"
 msgid "Could not share"
 msgstr "Nie udało się udostępnić"
 
-msgid "Could not start agent"
-msgstr "Nie udało się uruchomić agenta"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "Nie udało się rozpocząć provisioningu obszaru roboczego w chmurze"
-
-msgid "Could not stop watching"
-msgstr "Nie udało się przestać obserwować"
 
 msgid "Could not submit prompt. Try again."
 msgstr "Nie udało się wysłać promptu. Spróbuj ponownie."
@@ -7169,12 +7149,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Wyświetlono"
 
-msgid "Listening agents"
-msgstr "Agenci nasłuchujący"
-
-msgid "Listening status unavailable"
-msgstr "Status nasłuchiwania jest niedostępny"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Wyświetlanie"
@@ -8311,9 +8285,6 @@ msgstr "Brak połączenia z internetem"
 
 msgid "No known creators"
 msgstr "Brak znanych twórców"
-
-msgid "No listening agents"
-msgstr "Brak agentów nasłuchujących"
 
 msgid "No live sessions"
 msgstr "Brak aktywnych sesji"
@@ -9530,9 +9501,6 @@ msgstr "Strony otwarte tutaj nie zachowują historii, plików cookie ani danych 
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Strony we wbudowanej przeglądarce otwierają się z tym powiększeniem. Witryna powiększona ręcznie zachowuje własne powiększenie."
-
-msgid "Pages this agent is watching for comments"
-msgstr "Strony, które ten agent obserwuje pod kątem komentarzy"
 
 msgid "pagination"
 msgstr "paginacja"
@@ -12541,9 +12509,6 @@ msgstr "Zatrzymaj agenta i wyślij teraz"
 
 msgid "Stop the agent before you edit a message"
 msgstr "Zatrzymaj agenta przed edycją wiadomości"
-
-msgid "Stop watching"
-msgstr "Przestań obserwować"
 
 msgid "Stop workspace run command"
 msgstr "Zatrzymaj polecenie uruchamiania obszaru roboczego"

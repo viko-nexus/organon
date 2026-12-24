@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
-import { boolean, CLIError, positional, string } from "@organon/cli-framework";
+import { CLIError, positional, string } from "@organon/cli-framework";
 import { OFFERED_VISIBILITIES } from "@organon/trpc/page-schema";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceId } from "../workspaceRef";
@@ -9,7 +9,6 @@ import {
 	type DirectoryAsset,
 } from "./utils/collectDirectoryPublish";
 import { publishResult } from "./utils/publishResult";
-import { registerWatch, watchTerminalId } from "./utils/registerWatch";
 import {
 	EXTERNAL_ENTRY_PREFIX,
 	externalEntryPath,
@@ -41,9 +40,6 @@ export default command({
 		),
 		workspace: string().desc(
 			"Workspace to publish into, by name or id (defaults to $ORGANON_WORKSPACE_ID). Without one the page is still published, but only --page can version it later",
-		),
-		noWatch: boolean().desc(
-			"Do not watch this page for new comments from this session",
 		),
 	},
 	run: async ({ ctx, args, options }) => {
@@ -176,45 +172,12 @@ export default command({
 
 		const unanchored = !page.linked && !options.page;
 
-		const terminalId = watchTerminalId();
-		const organizationId = ctx.config.organizationId;
-		let watching = false;
-		let watchNote: string | null = null;
-
-		if (
-			!options.noWatch &&
-			workspaceId !== undefined &&
-			terminalId !== undefined &&
-			organizationId !== undefined
-		) {
-			try {
-				await registerWatch({
-					pageId: page.id,
-					slug: page.slug,
-					title: page.title,
-					workspaceId,
-					terminalId,
-					organizationId,
-					userJwt: ctx.bearer,
-					api: ctx.api,
-				});
-				watching = true;
-				watchNote = "Watching for comments — they will be sent to this session";
-			} catch (error) {
-				watchNote = `Not watching for comments: ${
-					error instanceof Error ? error.message : "could not reach the host"
-				}`;
-			}
-		}
-
 		return publishResult({
 			page,
 			path: args.path as string,
 			assets: uploaded,
 			externalPath,
 			unanchored,
-			watching,
-			watchNote,
 		});
 	},
 });

@@ -213,10 +213,6 @@ msgstr "{0, plural, one {Đã lưu trữ # tự động hóa} other {Đã lưu t
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, other {Đã hỏi # câu hỏi}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, one {Bình luận sẽ được gửi tới agent này} other {Bình luận sẽ được gửi tới các agent này}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -273,10 +269,6 @@ msgstr "{0, plural, one {Đã khôi phục # tự động hóa. Các tự độn
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {Đã khôi phục # tự động hóa} other {Đã khôi phục # tự động hóa}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {Đang theo dõi # trang để nhận bình luận} other {Đang theo dõi # trang để nhận bình luận}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1305,9 +1297,6 @@ msgstr "Thêm từ thư mục…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Thêm Gmail, Yahoo hoặc email trên tên miền riêng. Organon kiểm tra thư mới ở chế độ nền mà không cần mở trang web."
-
-msgid "Add listening agent"
-msgstr "Thêm tác nhân lắng nghe"
 
 msgid "Add member"
 msgstr "Thêm thành viên"
@@ -3524,9 +3513,6 @@ msgstr "Chi phí"
 msgid "Cost to you: $0"
 msgstr "Chi phí của bạn: $0"
 
-msgid "Could not add agent"
-msgstr "Không thể thêm tác nhân"
-
 msgid "Could not add repository"
 msgstr "Không thể thêm repository"
 
@@ -3701,14 +3687,8 @@ msgstr "Không thể đặt biểu tượng"
 msgid "Could not share"
 msgstr "Không thể chia sẻ"
 
-msgid "Could not start agent"
-msgstr "Không thể khởi động agent"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "Không thể bắt đầu cấp phát workspace trên cloud"
-
-msgid "Could not stop watching"
-msgstr "Không thể ngừng theo dõi"
 
 msgid "Could not submit prompt. Try again."
 msgstr "Không thể gửi prompt. Hãy thử lại."
@@ -7169,12 +7149,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Đã liệt kê"
 
-msgid "Listening agents"
-msgstr "Tác nhân lắng nghe"
-
-msgid "Listening status unavailable"
-msgstr "Không có thông tin trạng thái lắng nghe"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Đang liệt kê"
@@ -8311,9 +8285,6 @@ msgstr "Không có kết nối internet"
 
 msgid "No known creators"
 msgstr "Không có người tạo nào được biết"
-
-msgid "No listening agents"
-msgstr "Không có tác nhân lắng nghe"
 
 msgid "No live sessions"
 msgstr "Không có phiên nào đang chạy"
@@ -9530,9 +9501,6 @@ msgstr "Các trang ở đây không lưu lịch sử, cookie hay dữ liệu tra
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Các trang trong trình duyệt tích hợp mở với mức thu phóng này. Trang bạn tự thu phóng sẽ giữ mức thu phóng riêng."
-
-msgid "Pages this agent is watching for comments"
-msgstr "Các trang agent này đang theo dõi bình luận"
 
 msgid "pagination"
 msgstr "phân trang"
@@ -12541,9 +12509,6 @@ msgstr "Dừng tác tử và gửi ngay"
 
 msgid "Stop the agent before you edit a message"
 msgstr "Hãy dừng tác tử trước khi chỉnh sửa tin nhắn"
-
-msgid "Stop watching"
-msgstr "Ngừng theo dõi"
 
 msgid "Stop workspace run command"
 msgstr "Dừng lệnh chạy của workspace"

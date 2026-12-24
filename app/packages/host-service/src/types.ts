@@ -7,7 +7,6 @@ import type { ClosedMidTurnChat } from "./chat-v3/closedMidTurn";
 import type { RustHostChats } from "./chat-v3/rustHostChats";
 import type { HostDb } from "./db";
 import type { EventBus } from "./events";
-import type { PageWatchManager } from "./page-watch/index.ts";
 import type { ApiAuthProvider } from "./providers/auth/types";
 import type { AgentJobRunner } from "./runtime/agent-jobs";
 import type { WorkspaceFilesystemManager } from "./runtime/filesystem";
@@ -21,7 +20,6 @@ export type ApiClient = TRPCClient<AppRouter>;
 export interface HostServiceRuntime {
 	filesystem: WorkspaceFilesystemManager;
 	pullRequests: PullRequestRuntimeManager;
-	pageWatch: PageWatchManager;
 	chat?: () => ChatRuntime;
 	chatSync?: ChatSync;
 	closeChats?: (scopeId: string) => Promise<void>;

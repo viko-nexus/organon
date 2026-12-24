@@ -213,10 +213,6 @@ msgstr "{0, plural, one {# automatizace archivována} few {# automatizace archiv
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {Položena # otázka} few {Položeny # otázky} many {Položeno # otázek} other {Položeno # otázek}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, one {Komentáře jdou tomuto agentovi} few {Komentáře jdou těmto agentům} many {Komentáře jdou těmto agentům} other {Komentáře jdou těmto agentům}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -273,10 +269,6 @@ msgstr "{0, plural, one {# automatizace obnovena. Pozastavené zůstávají poza
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {# automatizace obnovena} few {# automatizace obnoveny} many {# automatizace obnoveno} other {# automatizací obnoveno}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {Sleduje # stránku kvůli komentářům} few {Sleduje # stránky kvůli komentářům} many {Sleduje # stránky kvůli komentářům} other {Sleduje # stránek kvůli komentářům}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1305,9 +1297,6 @@ msgstr "Přidat ze složky…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Přidejte Gmail, Yahoo nebo e-mail na vlastní doméně. Organon kontroluje novou poštu na pozadí, aniž by držel otevřenou webovou stránku."
-
-msgid "Add listening agent"
-msgstr "Přidat naslouchajícího agenta"
 
 msgid "Add member"
 msgstr "Přidat člena"
@@ -3524,9 +3513,6 @@ msgstr "Náklady"
 msgid "Cost to you: $0"
 msgstr "Vaše náklady: 0 $"
 
-msgid "Could not add agent"
-msgstr "Agenta se nepodařilo přidat"
-
 msgid "Could not add repository"
 msgstr "Repozitář se nepodařilo přidat"
 
@@ -3701,14 +3687,8 @@ msgstr "Nepodařilo se nastavit ikonu"
 msgid "Could not share"
 msgstr "Nepodařilo se sdílet"
 
-msgid "Could not start agent"
-msgstr "Nepodařilo se spustit agenta"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "Nepodařilo se spustit provisioning cloudového pracovního prostoru"
-
-msgid "Could not stop watching"
-msgstr "Nepodařilo se přestat sledovat"
 
 msgid "Could not submit prompt. Try again."
 msgstr "Prompt se nepodařilo odeslat. Zkuste to znovu."
@@ -7169,12 +7149,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Vypsáno"
 
-msgid "Listening agents"
-msgstr "Naslouchající agenti"
-
-msgid "Listening status unavailable"
-msgstr "Stav naslouchání není dostupný"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Výpis"
@@ -8311,9 +8285,6 @@ msgstr "Bez připojení k internetu"
 
 msgid "No known creators"
 msgstr "Žádní známí autoři"
-
-msgid "No listening agents"
-msgstr "Žádní naslouchající agenti"
 
 msgid "No live sessions"
 msgstr "Žádné živé relace"
@@ -9530,9 +9501,6 @@ msgstr "Stránky zde po zavření poslední anonymní karty neuchovávají histo
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Stránky v prohlížeči aplikace se otevírají s tímto přiblížením. Web, který přiblížíte ručně, si ponechá vlastní přiblížení."
-
-msgid "Pages this agent is watching for comments"
-msgstr "Stránky, které tento agent sleduje kvůli komentářům"
 
 msgid "pagination"
 msgstr "stránkování"
@@ -12541,9 +12509,6 @@ msgstr "Zastavit agenta a odeslat hned"
 
 msgid "Stop the agent before you edit a message"
 msgstr "Před úpravou zprávy zastavte agenta"
-
-msgid "Stop watching"
-msgstr "Přestat sledovat"
 
 msgid "Stop workspace run command"
 msgstr "Zastavit spouštěcí příkaz pracovního prostoru"

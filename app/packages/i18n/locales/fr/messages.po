@@ -213,10 +213,6 @@ msgstr "{0, plural, one {# automatisation archivée} other {# automatisations ar
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {# question posée} other {# questions posées}}"
 
-#. placeholder {0}: Math.max(watchers.length, 1)
-msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
-msgstr "{0, plural, one {Les commentaires sont envoyés à cet agent} other {Les commentaires sont envoyés à ces agents}}"
-
 #. placeholder {0}: failures.length
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
@@ -273,10 +269,6 @@ msgstr "{0, plural, one {# automatisation restaurée. Celles en pause restent en
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation} other {Restored # automations}}"
 msgstr "{0, plural, one {# automatisation restaurée} other {# automatisations restaurées}}"
-
-#. placeholder {0}: mine.length
-msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
-msgstr "{0, plural, one {Surveille # page pour les commentaires} other {Surveille # pages pour les commentaires}}"
 
 #. placeholder {0}: formatDayLabel(firstDay)
 #. placeholder {1}: formatDayLabel(lastDay)
@@ -1305,9 +1297,6 @@ msgstr "Ajouter depuis un dossier…"
 
 msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
 msgstr "Ajoutez Gmail, Yahoo ou l'e-mail de votre propre domaine. Organon vérifie les nouveaux messages en arrière-plan sans garder de page web ouverte."
-
-msgid "Add listening agent"
-msgstr "Ajouter un agent à l’écoute"
 
 msgid "Add member"
 msgstr "Ajouter un membre"
@@ -3524,9 +3513,6 @@ msgstr "Coût"
 msgid "Cost to you: $0"
 msgstr "Coût pour vous : 0 $"
 
-msgid "Could not add agent"
-msgstr "Impossible d’ajouter l’agent"
-
 msgid "Could not add repository"
 msgstr "Impossible d'ajouter le dépôt"
 
@@ -3701,14 +3687,8 @@ msgstr "Impossible de définir l'icône"
 msgid "Could not share"
 msgstr "Impossible de partager"
 
-msgid "Could not start agent"
-msgstr "Impossible de démarrer l'agent"
-
 msgid "Could not start cloud workspace provisioning"
 msgstr "Impossible de démarrer le provisionnement de l'espace de travail cloud"
-
-msgid "Could not stop watching"
-msgstr "Impossible d'arrêter la surveillance"
 
 msgid "Could not submit prompt. Try again."
 msgstr "Impossible de soumettre le prompt. Réessayez."
@@ -7169,12 +7149,6 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Listé"
 
-msgid "Listening agents"
-msgstr "Agents à l’écoute"
-
-msgid "Listening status unavailable"
-msgstr "État d’écoute indisponible"
-
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Listage de"
@@ -8311,9 +8285,6 @@ msgstr "Aucune connexion internet"
 
 msgid "No known creators"
 msgstr "Aucun créateur connu"
-
-msgid "No listening agents"
-msgstr "Aucun agent à l’écoute"
 
 msgid "No live sessions"
 msgstr "Aucune session active"
@@ -9530,9 +9501,6 @@ msgstr "Les pages ouvertes ici ne conservent ni historique, ni cookies, ni donn�
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Les pages du navigateur intégré s'ouvrent avec ce zoom. Un site que vous zoomez à la main garde son propre zoom."
-
-msgid "Pages this agent is watching for comments"
-msgstr "Pages dont cet agent surveille les commentaires"
 
 msgid "pagination"
 msgstr "pagination"
@@ -12541,9 +12509,6 @@ msgstr "Arrêter l'agent et envoyer maintenant"
 
 msgid "Stop the agent before you edit a message"
 msgstr "Arrêtez l'agent avant de modifier un message"
-
-msgid "Stop watching"
-msgstr "Arrêter la surveillance"
 
 msgid "Stop workspace run command"
 msgstr "Arrêter la commande d'exécution de l'espace de travail"

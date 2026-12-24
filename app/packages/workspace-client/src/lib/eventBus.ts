@@ -25,7 +25,6 @@ type EventType =
 	| "workspace:naming-failed"
 	| "project:changed"
 	| "tag-folders:changed"
-	| "page-watch:changed"
 	| "chat:sessions-changed";
 
 interface FsEventsPayload {
@@ -114,10 +113,6 @@ export interface ProjectChangedPayload {
 	occurredAt: number;
 }
 
-export interface PageWatchChangedPayload {
-	occurredAt: number;
-}
-
 export interface ChatSessionsChangedPayload {
 	occurredAt: number;
 }
@@ -167,17 +162,12 @@ type EventListener<T extends EventType> = T extends "fs:events"
 													scope: string,
 													payload: TagFoldersChangedPayload,
 												) => void
-											: T extends "page-watch:changed"
+											: T extends "chat:sessions-changed"
 												? (
 														workspaceId: string,
-														payload: PageWatchChangedPayload,
+														payload: ChatSessionsChangedPayload,
 													) => void
-												: T extends "chat:sessions-changed"
-													? (
-															workspaceId: string,
-															payload: ChatSessionsChangedPayload,
-														) => void
-													: never;
+												: never;
 
 interface ListenerEntry {
 	type: EventType;
@@ -317,7 +307,6 @@ function handleMessage(state: ConnectionState, data: unknown): void {
 			message.type === "workspace:changed" ||
 			message.type === "workspace:create-settled" ||
 			message.type === "workspace:naming-failed" ||
-			message.type === "page-watch:changed" ||
 			message.type === "chat:sessions-changed"
 				? message.workspaceId
 				: message.type === "project:changed"
@@ -363,11 +352,6 @@ function handleMessage(state: ConnectionState, data: unknown): void {
 			(entry.callback as EventListener<"terminal:lifecycle">)(
 				workspaceId,
 				payload,
-			);
-		} else if (message.type === "page-watch:changed") {
-			(entry.callback as EventListener<"page-watch:changed">)(
-				message.workspaceId,
-				{ occurredAt: message.occurredAt },
 			);
 		} else if (message.type === "port:changed") {
 			(entry.callback as EventListener<"port:changed">)(message.workspaceId, {
