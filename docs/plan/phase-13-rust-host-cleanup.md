@@ -474,7 +474,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `health.check` goes to Node by design
           ([front_door.rs L1539-L1540](https://github.com/viko-nexus/organon/blob/04f035c370/app-rs/crates/host/src/front_door.rs#L1539-L1540))
           until step 7.
-        - [ ] 6-5b: `git.getStatus` answers a plain folder or a missing workspace with Node's
+        - [x] 6-5b, 2026-12-25 ([#509](https://github.com/viko-nexus/organon/pull/509), behind `ORGANON_NEXT_HOST_REST=1`, off until 6-5f): `git.getStatus` answers a plain folder or a missing workspace with Node's
           errors instead of handing it back
           ([git_status.rs L763-L773](https://github.com/viko-nexus/organon/blob/04f035c370/app-rs/crates/host/src/procedures/git_status.rs#L763-L773)),
           and `listMcpServers` waits on the login shell instead of giving up after 2 s

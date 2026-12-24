@@ -3,7 +3,8 @@
 //! nothing is started or contacted.
 //!
 //! The original keeps an answer for 30 seconds; this one reads the files each time, so `refresh`
-//! has nothing to do. Goes to the original: input its zod refuses, a login shell not read yet, and
+//! has nothing to do. Goes to the original: input its zod refuses, a login shell not read yet
+//! (unless `ORGANON_NEXT_HOST_REST=1`, 6-5b, which waits for it), and
 //! a JSON file this host cannot read as JavaScript might (it then answers for both cases).
 
 use std::collections::HashSet;
@@ -311,6 +312,35 @@ fn discover(worktree: &str, agent: &str, paths: &Paths) -> Option<Vec<Value>> {
     Some(entries.collect())
 }
 
+type Env = crate::git_env::Env;
+
+/// The default accounts' folders and the login shell's environment the agent would start with.
+/// With `ORGANON_NEXT_HOST_REST=1` (6-5b) it waits for the shell as the original does, inside the
+/// call's time limit, and after a read that failed takes the fallback at once, as the original
+/// answers from its own after its one read at start. An account read that failed goes to the
+/// original either way, which words that error its own way. Without the flag, a shell not read
+/// in `SHELL_WAIT` goes there too.
+async fn agent_env(
+    rest: bool,
+    accounts: anyhow::Result<Env>,
+    shell: tokio::task::JoinHandle<Option<Env>>,
+) -> Result<(Env, Env), Answer> {
+    let Ok(accounts) = accounts else {
+        return Err(Answer::Original);
+    };
+    if !rest {
+        let Ok(Ok(Some(shell))) = tokio::time::timeout(SHELL_WAIT, shell).await else {
+            return Err(Answer::Original);
+        };
+        return Ok((accounts, shell));
+    }
+    let shell = shell.await.ok().flatten();
+    Ok((
+        accounts,
+        shell.unwrap_or_else(|| std::env::vars().collect()),
+    ))
+}
+
 pub async fn list(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
         return Answer::Original;
@@ -347,7 +377,7 @@ pub async fn list(ctx: Ctx, call: Call) -> Answer {
             conn,
             &crate::default_accounts::Ambient::of_this_host(),
         );
-        Ok((worktree, preset, accounts.ok()))
+        Ok((worktree, preset, accounts))
     })
     .await;
     let Some((worktree, preset, accounts)) = read else {
@@ -362,10 +392,14 @@ pub async fn list(ctx: Ctx, call: Call) -> Answer {
     }
     // The folders the agent would launch with, the default account's first.
     // Its own task, so that a shell still starting finishes for the next call.
-    let shell = tokio::spawn(crate::git_env::shell_env());
-    let shell = tokio::time::timeout(SHELL_WAIT, shell).await;
-    let (Some(accounts), Ok(Ok(Some(shell)))) = (accounts, shell) else {
-        return Answer::Original;
+    let shell = if ctx.next_host_rest {
+        tokio::spawn(async { Some(crate::git_env::tool_environment_once().await) })
+    } else {
+        tokio::spawn(crate::git_env::shell_env())
+    };
+    let (accounts, shell) = match agent_env(ctx.next_host_rest, accounts, shell).await {
+        Ok(both) => both,
+        Err(answer) => return answer,
     };
     let folder = |key: &str| {
         let value = accounts.get(key).or_else(|| shell.get(key))?;
@@ -395,6 +429,42 @@ pub async fn list(ctx: Ctx, call: Call) -> Answer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn shell_after(wait: std::time::Duration) -> tokio::task::JoinHandle<Option<Env>> {
+        tokio::spawn(async move {
+            tokio::time::sleep(wait).await;
+            Some(Env::from([("CODEX_HOME".into(), "/shell/codex".into())]))
+        })
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_slow_shell_goes_to_the_original_unless_the_host_answers_the_rest() {
+        let slow = SHELL_WAIT * 2;
+        let off = agent_env(false, Ok(Env::new()), shell_after(slow)).await;
+        assert!(matches!(off, Err(Answer::Original)));
+        let (_, shell) = agent_env(true, Ok(Env::new()), shell_after(slow))
+            .await
+            .unwrap_or_else(|_| panic!("waits for the shell"));
+        assert_eq!(
+            shell.get("CODEX_HOME").map(String::as_str),
+            Some("/shell/codex")
+        );
+        let unread = tokio::spawn(async { None });
+        let (_, shell) = agent_env(true, Ok(Env::new()), unread)
+            .await
+            .unwrap_or_else(|_| panic!("its own environment"));
+        assert_eq!(shell, std::env::vars().collect::<Env>());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_account_read_that_failed_goes_to_the_original() {
+        for rest in [false, true] {
+            let failed = Err(anyhow::anyhow!("no such table: host_settings")
+                .context("Default account could not be read"));
+            let answer = agent_env(rest, failed, shell_after(SHELL_WAIT / 2)).await;
+            assert!(matches!(answer, Err(Answer::Original)), "rest {rest}");
+        }
+    }
 
     fn write(path: &Path, text: &str) -> std::io::Result<()> {
         std::fs::create_dir_all(path.parent().unwrap_or(path))?;

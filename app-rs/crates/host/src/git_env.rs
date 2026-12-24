@@ -148,6 +148,8 @@ pub struct GitEnv {
     snapshot: std::sync::Mutex<Option<(Instant, Env)>>,
     snapshot_reads: InFlight<Env>,
     refreshing: AtomicBool,
+    /// A read failed with no snapshot before it.
+    shell_failed: AtomicBool,
     told_terminal: AtomicBool,
     remotes: Cache<Option<String>>,
     remote_reads: InFlight<Option<String>>,
@@ -185,6 +187,12 @@ pub fn shell_env() -> Pin<Box<dyn Future<Output = Option<Env>> + Send>> {
         let snapshot = SHARED.snapshot.lock().ok()?;
         snapshot.as_ref().map(|(_, env)| env.clone())
     })
+}
+
+/// The login shell's environment, else the fallback; after a read that failed, the fallback at
+/// once (6-5b, `ORGANON_NEXT_HOST_REST=1`).
+pub fn tool_environment_once() -> Pin<Box<dyn Future<Output = Env> + Send>> {
+    Box::pin(SHARED.tool_environment_once())
 }
 
 /// `credentials.getToken("github.com")`: the token Octokit signs in with.
@@ -385,6 +393,7 @@ impl GitEnv {
             snapshot: std::sync::Mutex::default(),
             snapshot_reads: InFlight::new(),
             refreshing: AtomicBool::new(false),
+            shell_failed: AtomicBool::new(false),
             told_terminal: AtomicBool::new(false),
             remotes: Cache::default(),
             remote_reads: InFlight::new(),
@@ -437,6 +446,23 @@ impl GitEnv {
         }
     }
 
+    /// This process's environment with the macOS `PATH` repaired: what is used without a shell.
+    fn fallback(&self) -> Env {
+        let mut env = self.process.clone();
+        augment_path(&mut env);
+        env
+    }
+
+    /// `getToolEnvironment` as the original answers it after its one read at start (6-5b): once
+    /// a read failed with nothing read before, the fallback at once, without waiting again.
+    async fn tool_environment_once(&'static self) -> Env {
+        let read = self.snapshot.lock().ok().is_some_and(|s| s.is_some());
+        if !read && self.shell_failed.load(Ordering::Acquire) {
+            return self.fallback();
+        }
+        self.tool_environment().await
+    }
+
     /// Reads the login shell once for every caller waiting on it; a failure answers the
     /// fallback and keeps any earlier snapshot.
     async fn read_snapshot(&'static self) -> Env {
@@ -453,14 +479,13 @@ impl GitEnv {
                         if let Some((_, env)) = self.snapshot.lock().ok().and_then(|s| s.clone()) {
                             return env;
                         }
+                        self.shell_failed.store(true, Ordering::Release);
                         if !error.starts_with(TERMINAL)
                             || !self.told_terminal.swap(true, Ordering::AcqRel)
                         {
                             eprintln!("[git-env] login shell environment not read: {error}");
                         }
-                        let mut env = self.process.clone();
-                        augment_path(&mut env);
-                        env
+                        self.fallback()
                     }
                 }
             })
@@ -896,6 +921,34 @@ mod tests {
             Err("Shell env resolution timed out after 300ms".into())
         );
         assert!(started.elapsed() < Duration::from_secs(5));
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn after_a_shell_that_timed_out_the_fallback_answers_at_once() -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let home = dir.path().to_string_lossy().into_owned();
+        let process = env(&[
+            ("HOME", &home),
+            ("PATH", "/usr/bin:/bin"),
+            ("ONLY_HERE", "1"),
+        ]);
+        let hangs = script(dir.path(), "hangs", "sleep 30")?;
+        let hanging = fixed_with(process, &hangs, Duration::from_millis(300));
+        let started = Instant::now();
+        let first = hanging.tool_environment_once().await;
+        assert!(
+            started.elapsed() >= Duration::from_millis(300),
+            "the first call waits"
+        );
+        assert_eq!(first.get("ONLY_HERE").map(String::as_str), Some("1"));
+        let again = Instant::now();
+        let second = hanging.tool_environment_once().await;
+        assert!(
+            again.elapsed() < Duration::from_millis(100),
+            "the second answers at once"
+        );
+        assert_eq!(second, first);
         Ok(())
     }
 

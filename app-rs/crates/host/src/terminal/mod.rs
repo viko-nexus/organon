@@ -359,7 +359,7 @@ pub(crate) fn mark_agent_ended(
 }
 
 /// `getPathState`: stat refused or a directory that cannot be opened is inaccessible.
-fn path_state(path: &Path) -> &'static str {
+pub(crate) fn path_state(path: &Path) -> &'static str {
     use std::io::ErrorKind::PermissionDenied;
     match std::fs::metadata(path) {
         Err(e) if e.kind() == PermissionDenied => "inaccessible",
