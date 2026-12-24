@@ -178,6 +178,8 @@ export function useProjectFolders() {
 	);
 
 	return {
+		/** False until the folder list first loads. */
+		isLoaded: data !== undefined,
 		settings,
 		assignments,
 		createdFolderKeys,

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	addedProjectFolderKey,
 	collapsedFoldersLeadingTo,
 	flattenProjectFolders,
 	folderKeyForRepoPath,
@@ -369,5 +370,127 @@ describe("where a newly added project goes", () => {
 		expect(
 			newProjectFolderKey("/Users/me/Projects", added.repoPath),
 		).toBeNull();
+	});
+});
+
+describe("where a project added again goes", () => {
+	// dibantu-doa was added before folders could be picked: it has no move
+	// of its own and sits in "R Parfume" only because ~/Projects holds it.
+	const repoPath = "/Users/me/Projects/dibantu-doa";
+
+	test("an existing project shown only by its disk folder goes to the top level when re-opened with no selection", () => {
+		const key = addedProjectFolderKey({
+			selectedFolderKey: null,
+			repoPath,
+			created: false,
+			assignedFolderKey: undefined,
+			assignmentsLoaded: true,
+		});
+		expect(key).toBe(TOP_LEVEL_FOLDER_KEY);
+		const { ungrouped, folders } = groupProjectsIntoFolders(
+			[
+				project("rparfume", "/Users/me/Projects/rparfume"),
+				project("doa", repoPath),
+			],
+			{ assignments: { doa: key as string } },
+		);
+		expect(ungrouped.map((p) => p.id)).toEqual(["doa"]);
+		expect(folders.flatMap((f) => f.projects.map((p) => p.id))).toEqual([
+			"rparfume",
+		]);
+	});
+
+	test("it goes into the selected folder like a new one", () => {
+		expect(
+			addedProjectFolderKey({
+				selectedFolderKey: "/Users/me/Projects/viko-nexus",
+				repoPath,
+				created: false,
+				assignedFolderKey: undefined,
+				assignmentsLoaded: true,
+			}),
+		).toBe("/Users/me/Projects/viko-nexus");
+	});
+
+	describe("with a folder selected, the selection wins over a stored move", () => {
+		const selected = "/Users/me/Projects/viko-nexus";
+		const reopen = (assignedFolderKey: string | undefined, folder = selected) =>
+			addedProjectFolderKey({
+				selectedFolderKey: folder,
+				repoPath,
+				created: false,
+				assignedFolderKey,
+				assignmentsLoaded: true,
+			});
+
+		test("a project moved to the top level or another folder goes into the selected one", () => {
+			expect(reopen(TOP_LEVEL_FOLDER_KEY)).toBe(selected);
+			expect(reopen("/Users/me/Projects/doa-sas")).toBe(selected);
+		});
+
+		test("a stored move away from its disk folder gives way when that disk folder is selected", () => {
+			expect(reopen(TOP_LEVEL_FOLDER_KEY, "/Users/me/Projects")).toBe(
+				"/Users/me/Projects",
+			);
+		});
+
+		test("no change when it already sits in the selected folder", () => {
+			expect(reopen(selected)).toBeNull();
+			expect(reopen(undefined, "/Users/me/Projects")).toBeNull();
+		});
+
+		test("the selection holds before the stored moves load", () => {
+			expect(
+				addedProjectFolderKey({
+					selectedFolderKey: selected,
+					repoPath,
+					created: false,
+					assignedFolderKey: undefined,
+					assignmentsLoaded: false,
+				}),
+			).toBe(selected);
+		});
+	});
+
+	test("with no folder selected, a project moved by hand keeps its folder", () => {
+		for (const assignedFolderKey of [
+			"/Users/me/Projects/viko-nexus",
+			TOP_LEVEL_FOLDER_KEY,
+		]) {
+			expect(
+				addedProjectFolderKey({
+					selectedFolderKey: null,
+					repoPath,
+					created: false,
+					assignedFolderKey,
+					assignmentsLoaded: true,
+				}),
+			).toBeNull();
+		}
+	});
+
+	test("before the stored moves load, a project that came back stays put and a new one is placed", () => {
+		const input = {
+			selectedFolderKey: null,
+			repoPath,
+			assignedFolderKey: undefined,
+			assignmentsLoaded: false,
+		};
+		expect(addedProjectFolderKey({ ...input, created: false })).toBeNull();
+		expect(addedProjectFolderKey({ ...input, created: true })).toBe(
+			TOP_LEVEL_FOLDER_KEY,
+		);
+	});
+
+	test("a new project is placed whatever was stored", () => {
+		expect(
+			addedProjectFolderKey({
+				selectedFolderKey: null,
+				repoPath,
+				created: true,
+				assignedFolderKey: undefined,
+				assignmentsLoaded: true,
+			}),
+		).toBe(TOP_LEVEL_FOLDER_KEY);
 	});
 });

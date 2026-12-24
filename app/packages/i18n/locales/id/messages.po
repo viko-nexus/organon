@@ -13295,6 +13295,9 @@ msgstr "Terlalu lama untuk berkomunikasi dengan aplikasi ini. Workspace di host 
 msgid "Tools"
 msgstr "Alat"
 
+msgid "Top level"
+msgstr "Tingkat atas"
+
 msgid "Top-up amount"
 msgstr "Jumlah isi ulang"
 

@@ -13295,6 +13295,9 @@ msgstr "Слишком старая версия для этого прилож�
 msgid "Tools"
 msgstr "Инструменты"
 
+msgid "Top level"
+msgstr "Верхний уровень"
+
 msgid "Top-up amount"
 msgstr "Объём пополнения"
 

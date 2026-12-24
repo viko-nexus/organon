@@ -13295,6 +13295,9 @@ msgstr "Te oud om met deze app te communiceren. Werkruimtes op deze host openen 
 msgid "Tools"
 msgstr "Tools"
 
+msgid "Top level"
+msgstr "Hoogste niveau"
+
 msgid "Top-up amount"
 msgstr "Bijkoopaantal"
 

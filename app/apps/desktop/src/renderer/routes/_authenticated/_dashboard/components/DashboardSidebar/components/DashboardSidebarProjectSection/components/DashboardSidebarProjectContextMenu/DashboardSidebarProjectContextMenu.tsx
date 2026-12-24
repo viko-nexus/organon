@@ -23,6 +23,7 @@ import {
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useProjectFoldersMenu } from "../../../../hooks/useProjectFolders";
 import type { DashboardSidebarProject } from "../../../../types";
+import { TOP_LEVEL_FOLDER_KEY } from "../../../../utils/groupProjectsIntoFolders";
 
 interface DashboardSidebarProjectContextMenuProps {
 	projectId: string;
@@ -60,6 +61,8 @@ export function DashboardSidebarProjectContextMenu({
 		foldersMenu?.folders.filter((folder) => folder.key !== currentFolderKey) ??
 		[];
 	const isMovedByHand = foldersMenu?.isMovedByHand(projectId) ?? false;
+	// In a folder now, by its disk folder or a move: it can go beside the folders.
+	const canMoveToTopLevel = currentFolderKey !== null;
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
@@ -105,7 +108,8 @@ export function DashboardSidebarProjectContextMenu({
 							<LuFolderInput className="size-4 mr-2" />
 							<Trans>Import untracked worktrees</Trans>
 						</ContextMenuItem>
-						{foldersMenu && (otherFolders.length > 0 || isMovedByHand) ? (
+						{foldersMenu &&
+						(otherFolders.length > 0 || isMovedByHand || canMoveToTopLevel) ? (
 							<ContextMenuSub>
 								<ContextMenuSubTrigger>
 									<LuFolderTree className="size-4 mr-2" />
@@ -123,9 +127,26 @@ export function DashboardSidebarProjectContextMenu({
 											<span className="truncate">{folder.label}</span>
 										</ContextMenuItem>
 									))}
-									{isMovedByHand ? (
+									{canMoveToTopLevel ? (
 										<>
 											{otherFolders.length > 0 ? (
+												<ContextMenuSeparator />
+											) : null}
+											<ContextMenuItem
+												onSelect={() =>
+													foldersMenu.assignProject(
+														projectId,
+														TOP_LEVEL_FOLDER_KEY,
+													)
+												}
+											>
+												<Trans>Top level</Trans>
+											</ContextMenuItem>
+										</>
+									) : null}
+									{isMovedByHand ? (
+										<>
+											{otherFolders.length > 0 || canMoveToTopLevel ? (
 												<ContextMenuSeparator />
 											) : null}
 											<ContextMenuItem

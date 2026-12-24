@@ -13289,6 +13289,9 @@ msgstr "Версія застаріла, і цей застосунок не м�
 msgid "Tools"
 msgstr "Інструменти"
 
+msgid "Top level"
+msgstr "Верхній рівень"
+
 msgid "Top-up amount"
 msgstr "Сума поповнення"
 

@@ -1,4 +1,5 @@
 export {
+	addedProjectFolderKey,
 	collapsedFoldersLeadingTo,
 	flattenProjectFolders,
 	folderKeyForRepoPath,

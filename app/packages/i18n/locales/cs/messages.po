@@ -13295,6 +13295,9 @@ msgstr "Příliš staré pro komunikaci s touto aplikací. Pracovní prostory na
 msgid "Tools"
 msgstr "Nástroje"
 
+msgid "Top level"
+msgstr "Nejvyšší úroveň"
+
 msgid "Top-up amount"
 msgstr "Množství dobití"
 

@@ -13295,6 +13295,9 @@ msgstr "Bu uygulamanın iletişim kuramayacağı kadar eski. Güncellenene kadar
 msgid "Tools"
 msgstr "Araçlar"
 
+msgid "Top level"
+msgstr "En üst düzey"
+
 msgid "Top-up amount"
 msgstr "Yükleme miktarı"
 
