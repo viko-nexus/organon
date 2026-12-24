@@ -539,7 +539,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           answers `sessions.create` for an agent it runs (no attachments, start mode, continued or
           resumed chat, session workspace or empty agent table; those and every refusal stay
           Node's) and refuses that resume itself
-          (PR_LINK_7_3).
+          ([#521](https://github.com/viko-nexus/organon/pull/521)).
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller
