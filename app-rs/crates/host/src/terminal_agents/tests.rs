@@ -85,6 +85,41 @@ fn agent_config(
 }
 
 #[test]
+fn a_shell_that_exits_by_itself_is_not_resumed_and_a_killed_one_is() {
+    let db = db();
+    let s = store(&db);
+    let exit = |terminal: &str, signal: i64, at: i64| {
+        let reason = crate::terminal::exit_end_reason(signal);
+        s.db(|c| persistence::mark_ended(c, terminal, reason, at))
+            .unwrap();
+        let candidate = s
+            .db(|c| persistence::find_resume_candidate(c, "w1", terminal))
+            .unwrap();
+        (row(&s, terminal).unwrap().end_reason, candidate.is_some())
+    };
+    for (id, session) in [("typed", "s1"), ("killed", "s2"), ("quit", "s3")] {
+        terminal(&s, id, Some("w1"), "active");
+        s.record_event(event(id, "Start", Some("claude"), Some(session), 100))
+            .unwrap();
+    }
+
+    assert_eq!(
+        exit("typed", 0, 1_000),
+        (Some("detached".into()), false),
+        "`exit` typed in the shell"
+    );
+    assert_eq!(
+        exit("killed", 1, 1_000),
+        (Some("terminal-exited".into()), true),
+        "a shell killed by SIGHUP"
+    );
+    // The agent's SessionEnd, then `exit` in its shell well inside the death-gasp window.
+    s.record_event(event("quit", "Detached", Some("claude"), Some("s3"), 1_000))
+        .unwrap();
+    assert_eq!(exit("quit", 0, 2_000), (Some("detached".into()), false));
+}
+
+#[test]
 fn an_ended_row_changes_reason_only_for_a_death_gasp_or_a_dispose() {
     let db = db();
     let s = store(&db);

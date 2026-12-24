@@ -17,6 +17,7 @@ import {
 	recordTerminalAgentTranscriptPath,
 	SqliteTerminalAgentBindingPersistence,
 	seedEndedTerminalAgentBinding,
+	terminalExitEndReason,
 	unclaimResumeCandidateBinding,
 } from "./persistence";
 import { TerminalAgentStore } from "./store";
@@ -259,6 +260,37 @@ describe("binding end marking and resume candidates", () => {
 		expect(findResumeCandidateBinding(db, "ws-1", "t1")?.endReason).toBe(
 			"terminal-exited",
 		);
+	});
+
+	it("does not resume a shell that exited by itself (`exit`)", () => {
+		const db = createTestDb();
+		seedWithSessionId(db, "t1");
+		markTerminalAgentBindingEnded(db, "t1", terminalExitEndReason(0), 10_000);
+		expect(findResumeCandidateBinding(db, "ws-1", "t1")).toBeUndefined();
+		expect(
+			db
+				.select({ endReason: terminalAgentBindings.endReason })
+				.from(terminalAgentBindings)
+				.where(eq(terminalAgentBindings.terminalId, "t1"))
+				.get()?.endReason,
+		).toBe("detached");
+	});
+
+	it("resumes the agent of a shell killed by a signal", () => {
+		const db = createTestDb();
+		seedWithSessionId(db, "t1");
+		markTerminalAgentBindingEnded(db, "t1", terminalExitEndReason(1), 10_000);
+		expect(findResumeCandidateBinding(db, "ws-1", "t1")?.endReason).toBe(
+			"terminal-exited",
+		);
+	});
+
+	it("keeps a detach when the shell then exits by itself inside the death-gasp window", () => {
+		const db = createTestDb();
+		seedWithSessionId(db, "t1");
+		markTerminalAgentBindingEnded(db, "t1", "detached", 10_000);
+		markTerminalAgentBindingEnded(db, "t1", terminalExitEndReason(0), 12_000);
+		expect(findResumeCandidateBinding(db, "ws-1", "t1")).toBeUndefined();
 	});
 
 	it("does not offer bindings without an agent session id", () => {
