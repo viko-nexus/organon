@@ -5,7 +5,14 @@ import {
 	workspaceTrpc,
 } from "@organon/workspace-client";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { openQuickOpen } from "renderer/commandPalette";
 import { useQuickOpenStore } from "renderer/commandPalette/ui/QuickOpen";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
@@ -530,6 +537,14 @@ function V2WorkspaceContent() {
 	const onBeforeCloseRightTab = useTabCloseGuard(rightStore);
 	const activeAreaRef = useRef<PaneArea>("center");
 	const [focusedArea, setFocusedArea] = useState<PaneArea>("center");
+	// A chat pane picked before a layer opened is not the one the user looks
+	// at under it; only a click or focus in it since then targets it.
+	const layerOpen = layerCover !== "none";
+	useLayoutEffect(() => {
+		if (!layerOpen) return;
+		activeAreaRef.current = "center";
+		setFocusedArea("center");
+	}, [layerOpen]);
 	const isRightAreaFocused =
 		isRightPaneAreaEnabled && sidebarOpen && focusedArea === "right";
 	const getCloseTarget = useCallback(() => {

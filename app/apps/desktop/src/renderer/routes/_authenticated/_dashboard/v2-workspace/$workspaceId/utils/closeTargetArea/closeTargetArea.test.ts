@@ -51,6 +51,28 @@ describe("closeTargetArea", () => {
 		).toBeNull();
 	});
 
+	it("under a drawer, body focus acts on the chat pane only after a click in it", () => {
+		const drawer = { ...base, cover: "partial" as const };
+		// A click on a chat tab or empty pane space since the layer opened.
+		expect(closeTargetArea({ ...drawer, focused: document.body })).toBe(
+			"right",
+		);
+		// A "right" from before the layer opened was reset to center.
+		expect(
+			closeTargetArea({
+				...drawer,
+				activeArea: "center",
+				focused: document.body,
+			}),
+		).toBeNull();
+		// Focus in the drawer, even with a fresh click in the chat pane.
+		const inDrawer = document.body.appendChild(document.createElement("input"));
+		expect(closeTargetArea({ ...drawer, focused: inDrawer })).toBeNull();
+		expect(
+			closeTargetArea({ ...base, cover: "full", focused: document.body }),
+		).toBeNull();
+	});
+
 	it("in full page, acts on nothing: the chat pane is covered too", () => {
 		expect(
 			closeTargetArea({ ...base, cover: "full", focused: area("right") }),
