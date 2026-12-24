@@ -1,1 +1,0 @@
-export { NewTabPullRequestRow } from "./NewTabPullRequestRow";
