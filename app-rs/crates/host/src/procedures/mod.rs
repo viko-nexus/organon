@@ -134,6 +134,10 @@ pub struct Ctx {
     /// `sessions.installedAgents` (6-5c), `host.info`, `host.apiToken`, `system.updateStatus`
     /// and `system.update` (6-5d), and `promptSuggestions.next` (6-5e).
     pub next_host_rest: bool,
+    /// `ORGANON_NEXT_HOST_REST_2=1`: what the 6-5f E2E still found on the original (6-5h):
+    /// `searchBranches`' first page (`refresh`), `searchPullRequests` refusing a project it cannot
+    /// resolve, and `settings.agentConfigs.list` seeding an empty table.
+    pub next_host_rest_2: bool,
     /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
     pub(crate) api_url: Option<String>,
     /// `AUTH_TOKEN`, the boot session token the JWT is minted from. A standalone host with a
@@ -203,6 +207,7 @@ impl Ctx {
             next_file_events: get("ORGANON_NEXT_FILE_EVENTS").as_deref() == Some("1"),
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             next_host_rest: get("ORGANON_NEXT_HOST_REST").as_deref() == Some("1"),
+            next_host_rest_2: get("ORGANON_NEXT_HOST_REST_2").as_deref() == Some("1"),
             api_url: get("ORGANON_API_URL").filter(|v| !v.is_empty()),
             auth_token: get("AUTH_TOKEN")
                 .filter(|v| {

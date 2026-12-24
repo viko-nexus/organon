@@ -330,41 +330,111 @@ pub(super) async fn run(args: &[&str], env: &Env, cwd: &str) -> Option<Vec<u8>> 
         .then_some(out.stdout)
 }
 
-/// `resolveGithubRepo`: `Some(None)` where it throws, `None` where Rust cannot tell.
-async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Option<Target>> {
+/// Why `resolveGithubRepo` throws, as the original words it.
+pub(super) enum Unresolved {
+    /// `projectNotSetupError`.
+    NotSetup(String),
+    /// `readGitToplevel` failed, in the project's folder.
+    Inspect(String),
+    /// No GitHub remote in the repository's top folder.
+    NoRemote(String),
+}
+
+impl Unresolved {
+    pub(super) fn answer(&self, path: &str) -> Answer {
+        let (code, message) = match self {
+            Self::NotSetup(_) => (
+                "PRECONDITION_FAILED",
+                "Project is not set up on this host".into(),
+            ),
+            Self::Inspect(folder) => (
+                "BAD_REQUEST",
+                format!("Failed to inspect git repository at {folder}"),
+            ),
+            Self::NoRemote(root) => (
+                "BAD_REQUEST",
+                format!("Repository at {root} has no GitHub remote."),
+            ),
+        };
+        let (mut shape, mut meta) = crate::trpc::procedure_error(code, &message, path);
+        if let Self::NotSetup(project_id) = self {
+            // The errorFormatter copies a `PROJECT_NOT_SETUP` cause into the shape.
+            shape["data"]["projectNotSetup"] =
+                json!({ "kind": "PROJECT_NOT_SETUP", "projectId": project_id });
+            meta.remove("data.projectNotSetup");
+        }
+        Answer::Error(shape, meta)
+    }
+}
+
+/// `resolveGithubRepo`: `Err` where it throws, `None` where Rust cannot tell.
+async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Result<Target, Unresolved>> {
     let Some((path, remote)) =
         super::pull_requests::live_project(ctx, project_id.to_owned()).await?
     else {
-        return Some(None);
+        return Some(Err(Unresolved::NotSetup(project_id.to_owned())));
     };
     if path.is_empty() {
-        return Some(None);
+        return Some(Err(Unresolved::NotSetup(project_id.to_owned())));
     }
     match super::pull_requests::github_repo_and_root(&path, remote.as_deref()).await {
-        Ok(Some((repo, root))) => Some(Some(Target {
+        Ok(Some((repo, root))) => Some(Ok(Target {
             project_id: project_id.to_owned(),
             owner: repo.owner,
             name: repo.name,
             path: root,
         })),
-        Ok(None) => Some(None),
+        // Not a repository, or one without a GitHub remote: which of the two, asked again.
+        Ok(None) => {
+            // simple-git refuses a folder that is not there before it runs git.
+            let top = if std::path::Path::new(&path).is_dir() {
+                super::project_create::run(&path, &["rev-parse", "--show-toplevel"]).await
+            } else {
+                Err(String::new())
+            };
+            match top {
+                Err(_) => Some(Err(Unresolved::Inspect(path))),
+                Ok(root) => {
+                    let root = root.strip_suffix('\n').unwrap_or(&root);
+                    (!root.is_empty()).then(|| Err(Unresolved::NoRemote(root.to_owned())))
+                }
+            }
+        }
         Err(()) => None,
     }
 }
 
-/// `resolveProjectRepos`: `None` where the original throws (one project alone that does not
-/// resolve, or no project resolving) or Rust cannot tell.
-pub(super) async fn targets(ctx: &Ctx, search: &Search) -> Option<Vec<Target>> {
+/// `resolveProjectRepos`: the projects' repositories, or why the original throws (one project
+/// alone that does not resolve, or no project resolving: the first in order); `None` where Rust
+/// cannot tell.
+pub(super) async fn resolved_targets(
+    ctx: &Ctx,
+    search: &Search,
+) -> Option<Result<Vec<Target>, Unresolved>> {
     let mut targets = Vec::new();
+    let mut first_failure = None;
     for project_id in &search.project_ids {
         match resolve(ctx, project_id).await? {
-            Some(target) => targets.push(target),
+            Ok(target) => targets.push(target),
             // A batch leaves out a project that does not resolve; one project alone throws.
-            None if search.batch => {}
-            None => return None,
+            Err(failure) if search.batch => {
+                first_failure.get_or_insert(failure);
+            }
+            Err(failure) => return Some(Err(failure)),
         }
     }
-    (!targets.is_empty()).then_some(targets)
+    match first_failure {
+        Some(failure) if targets.is_empty() => Some(Err(failure)),
+        _ => Some(Ok(targets)),
+    }
+}
+
+/// [`resolved_targets`] with every refusal the original's to word.
+pub(super) async fn targets(ctx: &Ctx, search: &Search) -> Option<Vec<Target>> {
+    resolved_targets(ctx, search)
+        .await?
+        .ok()
+        .filter(|targets| !targets.is_empty())
 }
 
 async fn answer(ctx: Ctx, call: Call) -> Option<Value> {

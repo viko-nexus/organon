@@ -180,6 +180,7 @@ struct Search {
     offset: usize,
     limit: usize,
     worktrees_only: bool,
+    refresh: bool,
 }
 
 fn search_input(call: &Call) -> Option<Search> {
@@ -210,10 +211,11 @@ fn search_input(call: &Call) -> Option<Search> {
             usize::try_from(n).ok()?
         }
     };
-    match input.get("refresh") {
-        None | Some(Value::Bool(false)) => {}
+    let refresh = match input.get("refresh") {
+        None => false,
+        Some(Value::Bool(refresh)) => *refresh,
         _ => return None,
-    }
+    };
     let worktrees_only = match input.get("filter") {
         None => false,
         Some(Value::String(f)) if f == "all" => false,
@@ -226,6 +228,7 @@ fn search_input(call: &Call) -> Option<Search> {
         offset,
         limit,
         worktrees_only,
+        refresh,
     })
 }
 
@@ -293,6 +296,29 @@ struct Branch {
     remote: bool,
 }
 
+/// `REMOTE_REFETCH_TTL_MS`: one `git fetch` per project per 30 s.
+const REMOTE_REFETCH_TTL: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// `shouldRefetchRemote` and `markRefetchRemote` together: true, and marked, when the project's
+/// last fetch from here is 30 s old or there was none.
+fn should_refetch_remote(project_id: &str) -> bool {
+    static LAST: std::sync::Mutex<Option<std::collections::HashMap<String, std::time::Instant>>> =
+        std::sync::Mutex::new(None);
+    let mut last = LAST
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let last = last.get_or_insert_with(Default::default);
+    let now = std::time::Instant::now();
+    if last
+        .get(project_id)
+        .is_some_and(|at| now.duration_since(*at) < REMOTE_REFETCH_TTL)
+    {
+        return false;
+    }
+    last.insert(project_id.to_owned(), now);
+    true
+}
+
 pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
     let Some(search) = search_input(&call) else {
         return Answer::Original;
@@ -307,6 +333,29 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
     };
     if !is_directory(&repo) {
         return Answer::Original;
+    }
+    if search.refresh {
+        // The first page asks for a fetch: the original's own until ORGANON_NEXT_HOST_REST_2.
+        if !ctx.next_host_rest_2 {
+            return Answer::Original;
+        }
+        if should_refetch_remote(&search.project_id) {
+            #[cfg(not(test))]
+            let env = crate::git_env::for_repo(&repo).await;
+            // Tests fetch from a local remote, without the login shell or the owner's git config.
+            #[cfg(test)]
+            let env: crate::git_env::Env = std::env::vars()
+                .chain([
+                    ("GIT_CONFIG_GLOBAL".to_owned(), "/dev/null".to_owned()),
+                    ("GIT_CONFIG_NOSYSTEM".to_owned(), "1".to_owned()),
+                    ("GIT_TERMINAL_PROMPT".to_owned(), "0".to_owned()),
+                ])
+                .collect();
+            // Offline: the cached refs are answered.
+            let _ =
+                super::git_write::run(&env, &repo, &["fetch", "--prune", "--quiet", "--no-tags"])
+                    .await;
+        }
     }
     // `resolveDefaultBranchName`
     let default_branch = match git(
@@ -469,6 +518,84 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn sh(dir: &std::path::Path, args: &[&str]) {
+        let status = std::process::Command::new("git")
+            .args(args)
+            .current_dir(dir)
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_AUTHOR_NAME", "T")
+            .env("GIT_AUTHOR_EMAIL", "t@t")
+            .env("GIT_COMMITTER_NAME", "T")
+            .env("GIT_COMMITTER_EMAIL", "t@t")
+            .status();
+        assert!(status.is_ok_and(|s| s.success()), "git {args:?}");
+    }
+
+    fn names(answer: Answer) -> Option<Vec<String>> {
+        let Answer::Value(Output::Value { json, .. }) = answer else {
+            return None;
+        };
+        Some(
+            json["items"]
+                .as_array()?
+                .iter()
+                .filter_map(|i| i["name"].as_str().map(str::to_owned))
+                .collect(),
+        )
+    }
+
+    #[tokio::test]
+    async fn the_first_page_fetches_once_per_thirty_seconds_with_the_flag() {
+        let dir = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+        let remote = dir.path().join("remote");
+        std::fs::create_dir_all(&remote).unwrap_or_else(|e| panic!("{e}"));
+        sh(&remote, &["init", "-q", "-b", "main"]);
+        sh(&remote, &["commit", "-q", "--allow-empty", "-m", "one"]);
+        sh(dir.path(), &["clone", "-q", "remote", "repo"]);
+        sh(&remote, &["branch", "later"]);
+        let repo = dir.path().join("repo").to_string_lossy().into_owned();
+        let db = dir.path().join("host.db");
+        let conn = rusqlite::Connection::open(&db).unwrap_or_else(|e| panic!("{e}"));
+        conn.execute_batch(
+            "create table projects (id text primary key, repo_path text, deleted_at integer);
+             create table workspaces (id text, project_id text, branch text, worktree_path text, archived_at integer);",
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+        conn.execute(
+            "insert into projects (id, repo_path) values ('fetch-p1', ?1)",
+            [&repo],
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+        let db = db.to_string_lossy().into_owned();
+        let call = |refresh: bool| Call {
+            path: "workspaceCreation.searchBranches".into(),
+            input: Some(json!({ "json": { "projectId": "fetch-p1", "refresh": refresh } })),
+        };
+        let off = super::super::tests::ctx(&[("HOST_DB_PATH", db.as_str())]);
+        assert!(matches!(
+            search_branches(off.clone(), call(true)).await,
+            Answer::Original
+        ));
+        assert_eq!(
+            names(search_branches(off, call(false)).await),
+            Some(vec!["main".to_owned()])
+        );
+
+        let on = super::super::tests::ctx(&[
+            ("HOST_DB_PATH", db.as_str()),
+            ("ORGANON_NEXT_HOST_REST_2", "1"),
+        ]);
+        let mut fetched = names(search_branches(on.clone(), call(true)).await).unwrap_or_default();
+        fetched.sort();
+        assert_eq!(fetched, ["later", "main"]);
+        // Inside the 30 s the first page reads the refs as they are.
+        sh(&remote, &["branch", "latest"]);
+        let mut again = names(search_branches(on, call(true)).await).unwrap_or_default();
+        again.sort();
+        assert_eq!(again, ["later", "main"]);
+    }
 
     #[test]
     fn worktree_list_follows_parse_worktree_list() {

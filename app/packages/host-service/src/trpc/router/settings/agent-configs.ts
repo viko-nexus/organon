@@ -158,6 +158,14 @@ export function seedDefaultsIfEmpty(db: HostDbOrTx): HostAgentConfigRow[] {
 	return listOrdered(db);
 }
 
+/**
+ * `seedDefaultsIfEmpty` with the check and the insert under the write lock: the
+ * Rust front door seeds an empty table too.
+ */
+export function seedDefaultsLocked(db: HostDb): void {
+	db.transaction((tx) => seedDefaultsIfEmpty(tx), { behavior: "immediate" });
+}
+
 export function ensurePresetRow(db: HostDb, presetId: string): void {
 	// The check, the highest order and the insert hold the write lock together:
 	// the Rust front door adds agents too.
