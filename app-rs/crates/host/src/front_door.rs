@@ -42,6 +42,9 @@ pub struct FrontDoor {
     events_seen: Mutex<std::collections::HashMap<String, u64>>,
     rust_calls: AtomicU64,
     original_calls: AtomicU64,
+    /// Plain `health.check`s: the desktop and the CLI asking whether the original itself answers.
+    /// They go there by design until host-service retires, so they are not fallbacks.
+    probe_calls: AtomicU64,
     /// The original's calls by procedure, to see what is left to move.
     original_paths: Mutex<BTreeMap<String, u64>>,
 }
@@ -102,6 +105,7 @@ impl FrontDoor {
             events_seen: Mutex::default(),
             rust_calls: AtomicU64::new(0),
             original_calls: AtomicU64::new(0),
+            probe_calls: AtomicU64::new(0),
             original_paths: Mutex::default(),
         })
     }
@@ -1105,6 +1109,7 @@ async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Respon
     axum::Json(json!({
         "rustCalls": rust,
         "originalCalls": original,
+        "probeCalls": door.probe_calls.load(Ordering::Relaxed),
         "fallbackRate": if total == 0 { 0.0 } else { original as f64 / total as f64 },
         "originalPaths": door.original_paths.lock().map(|p| p.clone()).unwrap_or_default(),
     }))
@@ -1543,7 +1548,9 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     }
     door.rust_calls.fetch_add(here, Ordering::Relaxed);
     for (call, procedure) in calls.iter().zip(&answered_here) {
-        if here == 0 || procedure.is_none() {
+        if plain && call.path == "health.check" {
+            door.probe_calls.fetch_add(1, Ordering::Relaxed);
+        } else if here == 0 || procedure.is_none() {
             door.count_original(&call.path);
         }
     }
