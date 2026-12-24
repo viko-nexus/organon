@@ -493,14 +493,26 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           use a fake agent and spend no quota. 2026-12-25
           ([#511](https://github.com/viko-nexus/organon/pull/511)); recorded and replayed against
           Node with a fake `opencode` on a scratch home, 4/4 on both hosts, flag on and off.
-        - [ ] 6-5f: switch b to e on, dev-app E2E, build and install.
+        - [x] 6-5g: the desktop host's session token in Rust, read as its host-service's
+          `loadToken` reads it, fresh on every mint so a re-login needs no restart: `auth-token.enc`
+          in `ORGANON_HOME_DIR`, AES-256-GCM under a key from `scryptSync(getMachineId(), salt, 32)`
+          ([auth-token-crypto.ts](https://github.com/viko-nexus/organon/blob/a478463e4c/app/packages/shared/src/auth-token-crypto.ts)),
+          else the boot `AUTH_TOKEN`; a file the original would move aside is its to answer. Without
+          it the desktop's `ORGANON_AUTH_CONFIG_PATH` kept `host.info`, `host.apiToken` and
+          `system.update` on Node. 2026-12-25 ([#513](https://github.com/viko-nexus/organon/pull/513),
+          behind `ORGANON_NEXT_HOST_REST=1`); a file made by the original's own `encrypt` decrypts
+          to the same token.
+        - [ ] 6-5f: switch b to e and g on, dev-app E2E, build and install.
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller
           (D-82); `panes.newTab` with a `sessionId` and the chat-ending `panes.close` (D-108);
           Rust-chat calls that still enter host-service; the eight-chat cap (the owner picks the
           limit); concurrent chat starts; `browser.*` and `/browser/*`; the `/events` bus; start
-          without host-service (migrations in Rust, the desktop starts Rust).
+          without host-service (migrations in Rust, the desktop starts Rust); once host-service
+          retires, Rust quarantines a corrupt `auth-token.enc` as `loadToken` does (renamed to
+          `<file>.corrupt-<ms>-<uuid>`, then the boot `AUTH_TOKEN`, under the desktop's auth lock),
+          which 6-5g leaves to Node.
 
 ## Risks
 

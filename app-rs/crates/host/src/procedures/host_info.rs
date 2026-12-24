@@ -157,10 +157,10 @@ async fn jwt(ctx: &Ctx) -> Result<String, Fail> {
     {
         return Ok(token.clone());
     }
-    let (Some(api), Some(session)) = (ctx.api_url.as_deref(), ctx.auth_token.as_ref()) else {
+    let Some(api) = ctx.api_url.as_deref() else {
         return Err(Fail::Original);
     };
-    let session = &session.0;
+    let session = &session_token(ctx).await?;
     if looks_like_jwt(session) {
         return Ok(session.clone());
     }
@@ -201,6 +201,28 @@ async fn jwt(ctx: &Ctx) -> Result<String, Fail> {
             Err(fail)
         }
     }
+}
+
+/// `getSessionToken`: the desktop's stored token, read fresh so a re-login needs no restart,
+/// else the boot `AUTH_TOKEN`.
+async fn session_token(ctx: &Ctx) -> Result<String, Fail> {
+    if let Some(file) = ctx.auth_token_file.clone() {
+        // scrypt's key derivation takes tens of milliseconds: off the async threads.
+        let stored = tokio::task::spawn_blocking(move || {
+            session_token::read(&file, session_token::machine_id)
+        })
+        .await
+        .map_err(|_| Fail::Original)?;
+        match stored {
+            session_token::Stored::Token(token) => return Ok(token),
+            session_token::Stored::Missing => {}
+            session_token::Stored::Original => return Err(Fail::Original),
+        }
+    }
+    ctx.auth_token
+        .as_ref()
+        .map(|token| token.0.clone())
+        .ok_or(Fail::Original)
 }
 
 fn invalidate(ctx: &Ctx) {
@@ -568,6 +590,8 @@ pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         _ => Answer::Original,
     }
 }
+
+mod session_token;
 
 #[cfg(test)]
 mod tests;

@@ -112,6 +112,8 @@ fn host(api: &str, extra: &[(&str, &str)]) -> Ctx {
         ("ORGANIZATION_ID", "org-1"),
         ("HOST_CLIENT_ID", "host-1"),
         ("ORGANON_HOST_INSTALL_SOURCE", "desktop"),
+        // No auth-token.enc there: the boot AUTH_TOKEN is the session token.
+        ("ORGANON_HOME_DIR", "/nonexistent/organon-test-home"),
     ];
     pairs.extend_from_slice(extra);
     let ctx = super::super::tests::ctx(&pairs);
@@ -292,8 +294,42 @@ fn outlives_command_reads_exp_like_the_original() {
 fn the_session_token_never_shows_in_debug() {
     let ctx = host("http://127.0.0.1:9", &[]);
     assert!(!format!("{ctx:?}").contains("session-secret"));
-    let from_file = host("http://127.0.0.1:9", &[("ORGANON_AUTH_CONFIG_PATH", "/x")]);
-    assert!(from_file.auth_token.is_none());
+    // The desktop's host mints from its token file and AUTH_TOKEN, whatever the config path; a
+    // standalone host with a config file is the original's.
+    let desktop = host("http://127.0.0.1:9", &[("ORGANON_AUTH_CONFIG_PATH", "/x")]);
+    assert!(desktop.auth_token.is_some());
+    let cli = host(
+        "http://127.0.0.1:9",
+        &[
+            ("ORGANON_AUTH_CONFIG_PATH", "/x"),
+            ("ORGANON_HOST_INSTALL_SOURCE", "cli"),
+        ],
+    );
+    assert!(cli.auth_token.is_none() && cli.auth_token_file.is_none());
+    let no_home = super::super::tests::ctx(&[
+        ("AUTH_TOKEN", "session-secret"),
+        ("ORGANON_HOST_INSTALL_SOURCE", "desktop"),
+    ]);
+    assert!(no_home.auth_token.is_none());
+}
+
+#[tokio::test]
+async fn a_token_file_the_original_must_move_aside_is_its_answer() -> std::io::Result<()> {
+    let fake = fake();
+    let home = tempfile::tempdir()?;
+    // Not a file: the original quarantines it, then mints from AUTH_TOKEN.
+    std::fs::create_dir(home.path().join("auth-token.enc"))?;
+    let dir = home.path().to_string_lossy().into_owned();
+    let ctx = host(
+        &local_api(fake.clone()).await?,
+        &[("ORGANON_HOME_DIR", &dir)],
+    );
+    assert!(matches!(
+        super::info(ctx, call("host.info", None)).await,
+        Answer::Original
+    ));
+    assert!(asked(&fake).is_empty());
+    Ok(())
 }
 
 #[tokio::test]
