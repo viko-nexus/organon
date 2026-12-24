@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import {
-	deriveWorkspaceBranchFromPrompt,
 	generateFriendlyBranchName,
 	sanitizeUserBranchName,
 } from "@organon/shared/workspace-launch";
@@ -12,14 +11,12 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { workspaces } from "../../../db/schema";
-import { getProjectIncludingDeleted } from "../../../projects/local-project-store";
 import { createGitEnvResolver } from "../../../runtime/git";
 import { getGitAuthorName } from "../../../runtime/git/identity";
 import { resolveRef } from "../../../runtime/git/refs";
 import type { HostServiceContext } from "../../../types";
 import { getHostWorkerPool } from "../../../workers/host-worker-pool";
 import {
-	gitAuthorNameTask,
 	gitFetchBaseRefTask,
 	gitRestoreWorktreeTask,
 	type RestoreWorktreeResult,
@@ -84,10 +81,7 @@ import {
 import type { GitClient } from "../workspace-creation/shared/types";
 import { normalizeWorktreePath } from "../workspace-creation/shared/worktree-list";
 import { safeResolveWorktreePath } from "../workspace-creation/shared/worktree-paths";
-import {
-	applyAiWorkspaceRename,
-	sanitizeBranchCandidate,
-} from "../workspace-creation/utils/ai-workspace-names";
+import { sanitizeBranchCandidate } from "../workspace-creation/utils/ai-workspace-names";
 import { resolveProjectBranchPrefix } from "../workspace-creation/utils/branch-prefix";
 import type { ExecGh } from "../workspace-creation/utils/exec-gh";
 import { listBranchNames } from "../workspace-creation/utils/list-branch-names";
@@ -361,23 +355,6 @@ function createWorkerBaseRefFetcher(
 			},
 		);
 	};
-}
-
-/**
- * `resolveProjectBranchPrefix`'s `getAuthorName` for callers with no other
- * git need (unlike `create`, which already holds an on-loop client bound to
- * `repoPath` from building the worktree). Reads the *same repo's*
- * `user.name` off-loop in the worker pool instead of constructing a new
- * `ctx.git()` client on this loop (see the no-main-loop-blocking ratchet) —
- * repo-scoped, not the home-directory identity `gitIdentityTask` reads for
- * the global settings preview, so a repo-local `user.name` override still
- * agrees with what `create` used for this same branch.
- */
-function createOffLoopAuthorNameGetter(
-	repoPath: string,
-): () => Promise<string | null> {
-	return () =>
-		getHostWorkerPool().run(gitAuthorNameTask, { worktreePath: repoPath });
 }
 
 async function planBranchSource(
@@ -1519,93 +1496,6 @@ export const workspacesRouter = router({
 		.mutation(async ({ ctx, input }) => ({
 			workspace: await restoreArchivedWorkspace(ctx, input.workspaceId),
 		})),
-
-	aiRename: protectedProcedure
-		.input(
-			z.object({
-				workspaceId: z.string().uuid(),
-				prompt: z.string().min(1),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const local = getLocalWorkspace(ctx.db, input.workspaceId);
-			if (!local) {
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: `Workspace not found: ${input.workspaceId}`,
-				});
-			}
-			// AI rename also renames the git branch against the project repo;
-			// session workspaces (null projectId) have neither.
-			const project = local.projectId
-				? getProjectIncludingDeleted(ctx.db, local.projectId)
-				: undefined;
-			if (!project) {
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: "Local project not found for workspace",
-				});
-			}
-			const repoPath = project.repoPath ?? "";
-			// A workspace on a folder without git has no branch to rename.
-			const hasBranch = local.branch !== null;
-			const branchPrefix =
-				repoPath && hasBranch
-					? await resolveProjectBranchPrefix({
-							ctx,
-							project,
-							getAuthorName: createOffLoopAuthorNameGetter(repoPath),
-							existingBranches: await listBranchNames(ctx, repoPath),
-						}).catch((err) => {
-							console.warn(
-								"[workspaces.aiRename] branch prefix resolution failed",
-								err,
-							);
-							return undefined;
-						})
-					: undefined;
-			void applyAiWorkspaceRename({
-				ctx,
-				workspaceId: input.workspaceId,
-				repoPath,
-				worktreePath: local.worktreePath,
-				oldBranchName: local.branch ?? "",
-				oldWorkspaceName: local.name || (local.branch ?? ""),
-				prompt: input.prompt,
-				namingInstructions: project.namingInstructions,
-				renameTitle: true,
-				renameBranch: hasBranch,
-				branchPrefix,
-			}).catch((err) => {
-				console.warn("[workspaces.aiRename] failed", err);
-			});
-			return { success: true as const };
-		}),
-
-	generateBranchName: protectedProcedure
-		.input(
-			z.object({
-				projectId: z.string(),
-				prompt: z.string().min(1),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const localProject = requireLocalProject(ctx, input.projectId);
-			const existingBranches = await listBranchNames(
-				ctx,
-				localProject.repoPath,
-			);
-			const derived = deriveWorkspaceBranchFromPrompt(input.prompt);
-			if (!derived) return { branchName: null };
-			const prefix = await resolveProjectBranchPrefix({
-				ctx,
-				project: localProject,
-				getAuthorName: createOffLoopAuthorNameGetter(localProject.repoPath),
-				existingBranches,
-			});
-			const candidate = prefix ? `${prefix}/${derived}` : derived;
-			return { branchName: deduplicateBranchName(candidate, existingBranches) };
-		}),
 });
 
 // Server-side caller for createEnqueued's background run of the real create.

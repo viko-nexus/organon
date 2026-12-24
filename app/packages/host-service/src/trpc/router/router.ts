@@ -1,7 +1,6 @@
 import { memoryRouter } from "../../memory/router";
 import { router } from "../index";
 import { accountPoolsRouter } from "./account-pools";
-import { agentJobsRouter } from "./agent-jobs";
 import { agentProfilesRouter } from "./agent-profiles";
 import { agentToolingRouter } from "./agent-tooling";
 import { agentsRouter } from "./agents";
@@ -40,7 +39,6 @@ export const appRouter = router({
 	accountPools: accountPoolsRouter,
 	agents: agentsRouter,
 	promptSuggestions: promptSuggestionsRouter,
-	agentJobs: agentJobsRouter,
 	agentProfiles: agentProfilesRouter,
 	sessions: sessionsRouter,
 	agentTooling: agentToolingRouter,

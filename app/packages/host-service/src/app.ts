@@ -1,8 +1,6 @@
-import { join } from "node:path";
 import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
-import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 import {
 	ORGANON_RELAYED_HEADER,
 	ORGANON_USER_ID_HEADER,
@@ -40,7 +38,6 @@ import {
 } from "./projects/project-deletion";
 import type { ApiAuthProvider } from "./providers/auth";
 import type { HostAuthProvider } from "./providers/host-auth";
-import { AgentJobRunner } from "./runtime/agent-jobs";
 import { runArchivedWorkspaceReconcile } from "./runtime/archived-workspace-reconcile";
 import { registerBrowserCdpRoute } from "./runtime/browser-bridge/browser-cdp-route";
 import { WorkspaceFilesystemManager } from "./runtime/filesystem";
@@ -253,17 +250,11 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		? createRustHostChats(config.frontDoor)
 		: undefined;
 
-	const agentJobs = new AgentJobRunner({
-		rootDir: join(resolveAppHomeDir(), "agent-jobs"),
-		onActivity: (workspaceId) => terminalAgentStore.noteActivity(workspaceId),
-	});
-
 	const chatSync = createChatSync({
 		runtime: () => chatV3.existingRuntime(),
 		api,
 	});
 	const runtime = {
-		agentJobs,
 		filesystem,
 		pullRequests: pullRequestRuntime,
 		chat: () => chatV3.runtime(),
@@ -533,7 +524,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	const dispose = async (): Promise<void> => {
 		stopChatRetention();
 		stopUnwatchedAgents();
-		agentJobs.stopAll();
 		clearInterval(projectPurgeTimer);
 		clearInterval(attachmentSweepTimer);
 		await disposeWorkspaceTitleJobs(db);

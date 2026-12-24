@@ -29,17 +29,14 @@ import {
 import { cancelAndWaitWorkspaceTitleCommit } from "../../../workspaces/workspace-title-jobs";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import { rethrowWorkerTaskAbort } from "../../worker-abort";
-import { resolveGithubRepo } from "../workspace-creation/shared/project-helpers";
 import type {
 	ChangedFile,
 	CheckConclusionState,
 	CheckRun,
 	CheckStatusState,
 	Commit,
-	IssueComment,
 	MergeableState,
 	PullRequestReviewDecision,
-	PullRequestReviewThread,
 	PullRequestState,
 } from "./types";
 import { scheduleBaseRefFetch } from "./utils/base-ref-freshness";
@@ -54,12 +51,6 @@ import {
 } from "./utils/git-helpers";
 import { gitStatusRefreshLimiter } from "./utils/git-status-refresh-limiter";
 import { gitStatusStore } from "./utils/git-status-store";
-import {
-	type GraphQLThreadsResult,
-	parseGraphQLThreads,
-	REVIEW_THREADS_QUERY,
-} from "./utils/graphql";
-import { replyToReviewComment } from "./utils/reply-to-review-comment";
 import {
 	resolveGitWorktreePath,
 	type resolveWorktreePath,
@@ -1196,202 +1187,5 @@ export const gitRouter = router({
 				},
 			);
 			return { logs: typeof data === "string" ? data : String(data) };
-		}),
-
-	/** @deprecated Use the API's `integration.github.getPullRequestThreads`, which acts as the viewer. Kept for released clients. */
-	getPullRequestThreads: queryProcedure
-		.meta({ timeoutMs: 30_000 })
-		.input(z.object({ workspaceId: z.string() }))
-		.query(async ({ ctx, input }) => {
-			const workspace = ctx.db.query.workspaces
-				.findFirst({ where: eq(workspaces.id, input.workspaceId) })
-				.sync();
-			if (!workspace) {
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: "Workspace not found",
-				});
-			}
-			if (!workspace.pullRequestId) {
-				return { reviewThreads: [], conversationComments: [] };
-			}
-
-			const pr = ctx.db.query.pullRequests
-				.findFirst({ where: eq(pullRequests.id, workspace.pullRequestId) })
-				.sync();
-			if (!pr) {
-				throw new TRPCError({
-					code: "INTERNAL_SERVER_ERROR",
-					message: `Pull request ${workspace.pullRequestId} not found in database`,
-				});
-			}
-
-			// Session workspaces (null projectId) have no GitHub remote.
-			if (workspace.projectId === null) {
-				return { reviewThreads: [], conversationComments: [] };
-			}
-			let repo: { owner: string; name: string };
-			try {
-				repo = await resolveGithubRepo(ctx, workspace.projectId);
-			} catch (err) {
-				// Expected resolver failures (project not set up locally, no
-				// GitHub remote) degrade silently — the review tab just stays
-				// empty. Anything else is a real bug; propagate it.
-				if (err instanceof TRPCError) {
-					return { reviewThreads: [], conversationComments: [] };
-				}
-				throw err;
-			}
-
-			const octokit = await ctx.github();
-
-			let reviewThreads: PullRequestReviewThread[] = [];
-			try {
-				const result: GraphQLThreadsResult = await octokit.graphql(
-					REVIEW_THREADS_QUERY,
-					{
-						owner: repo.owner,
-						name: repo.name,
-						prNumber: pr.prNumber,
-					},
-				);
-				reviewThreads = parseGraphQLThreads(result);
-			} catch (error) {
-				console.warn(
-					"[git.getPullRequestThreads] Failed to fetch review threads:",
-					error,
-				);
-			}
-
-			const conversationComments: IssueComment[] = [];
-			try {
-				let page = 1;
-				let hasMore = true;
-				while (hasMore) {
-					const { data: comments } = await octokit.issues.listComments({
-						owner: repo.owner,
-						repo: repo.name,
-						issue_number: pr.prNumber,
-						per_page: 100,
-						page,
-					});
-					for (const c of comments) {
-						const body = c.body?.trim();
-						if (!body) continue;
-						conversationComments.push({
-							id: c.id,
-							user: {
-								login: c.user?.login ?? "ghost",
-								avatarUrl: c.user?.avatar_url ?? "",
-							},
-							body,
-							createdAt: c.created_at ?? "",
-							htmlUrl: c.html_url ?? "",
-						});
-					}
-					hasMore = comments.length === 100;
-					page++;
-				}
-			} catch (error) {
-				console.warn(
-					"[git.getPullRequestThreads] Failed to fetch conversation comments:",
-					error,
-				);
-			}
-
-			return { reviewThreads, conversationComments };
-		}),
-
-	/** @deprecated Use the API's `integration.github.setPullRequestThreadResolution`, which acts as the viewer. Kept for released clients. */
-	setReviewThreadResolution: protectedProcedure
-		.input(
-			z.object({
-				workspaceId: z.string(),
-				threadId: z.string(),
-				resolved: z.boolean(),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const workspace = ctx.db.query.workspaces
-				.findFirst({ where: eq(workspaces.id, input.workspaceId) })
-				.sync();
-			if (!workspace) {
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: "Workspace not found",
-				});
-			}
-
-			const octokit = await ctx.github();
-			const mutation = input.resolved
-				? `mutation($threadId: ID!) {
-					resolveReviewThread(input: {threadId: $threadId}) {
-						thread { id isResolved }
-					}
-				}`
-				: `mutation($threadId: ID!) {
-					unresolveReviewThread(input: {threadId: $threadId}) {
-						thread { id isResolved }
-					}
-				}`;
-
-			try {
-				await octokit.graphql(mutation, { threadId: input.threadId });
-			} catch (error) {
-				const message =
-					error instanceof Error ? error.message : "GraphQL mutation failed";
-				throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message });
-			}
-
-			return { threadId: input.threadId, isResolved: input.resolved };
-		}),
-
-	/**
-	 * Replies into a review thread on the workspace's linked PR. Threads onto
-	 * `commentId` — a REST databaseId from getPullRequestThreads — which
-	 * GitHub accepts for any comment already in the thread.
-	 *
-	 * @deprecated Use the API's `integration.github.replyToPullRequestThread`, which acts as the viewer. Kept for released clients.
-	 */
-	replyToReviewThread: protectedProcedure
-		.input(
-			z.object({
-				workspaceId: z.string(),
-				commentId: z.number().int().positive(),
-				body: z.string().trim().min(1),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const workspace = ctx.db.query.workspaces
-				.findFirst({ where: eq(workspaces.id, input.workspaceId) })
-				.sync();
-			if (!workspace?.pullRequestId) {
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: "Workspace has no associated pull request",
-				});
-			}
-
-			const pr = ctx.db.query.pullRequests
-				.findFirst({ where: eq(pullRequests.id, workspace.pullRequestId) })
-				.sync();
-			if (!pr) {
-				throw new TRPCError({
-					code: "INTERNAL_SERVER_ERROR",
-					message: `Pull request ${workspace.pullRequestId} not found in database`,
-				});
-			}
-
-			// The PR row already names the repo the PR lives in, so there's no
-			// remote to parse (resolveGithubRepo). A comment id from some other
-			// PR 404s rather than landing somewhere unexpected.
-			const octokit = await ctx.github();
-			return replyToReviewComment(octokit, {
-				owner: pr.repoOwner,
-				repo: pr.repoName,
-				prNumber: pr.prNumber,
-				commentId: input.commentId,
-				body: input.body,
-			});
 		}),
 });

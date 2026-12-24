@@ -78,4 +78,3 @@
 {"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/dangling-in"}}}
 {"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/dir", "destinationAbsolutePath": "${WRITE_FIXTURE}/dir/sub/x"}}}
 {"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/a.txt"}}}
-{"path": "filesystem.copyPath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/copy.txt"}}}

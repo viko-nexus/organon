@@ -2293,3 +2293,49 @@ Evidence: the owner in chat on 2026-12-24; the live check in
 on this Mac, not in git;
 [#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342)
 to [#344](https://github.com/viko-nexus/organon/pull/344).
+
+## D-118 · 2026-12-25 · Procedures with no caller leave host-service
+
+Host-service drops 30 tRPC procedures that nothing calls, instead of keeping them until it
+retires (which D-82 said for the GitHub ones). Phase 13 step 7-1.
+
+- **Removed:**
+  - `agentJobs` (all 9: `context`, `exec`, `output`, `kill`, `readFile`, `writeFile`, `mkdir`,
+    `stat`, `readdir`), with its job runner;
+  - `agentTooling.listSlashCommands`, with the slash command discovery only it used;
+  - `workspaces.aiRename` and `workspaces.generateBranchName`, with the rename helpers only
+    `aiRename` used;
+  - the 13 unused `github` procedures that D-82 lists (`getWorkItem` stays);
+  - `filesystem.copyPath`;
+  - `git.getPullRequestThreads`, `git.replyToReviewThread` and `git.setReviewThreadResolution`.
+- **Already covered:** D-82 named the 13 `github` procedures as uncalled. The phase 13 plan and
+  [MAP.md](../../app-rs/MAP.md) also left `agentJobs`, `listSlashCommands`, `aiRename` and
+  `generateBranchName` unported "as D-82" after a search on 2026-12-18. The other four are new
+  here: `copyPath` and the three `git` review-thread procedures. The 11 `pullRequests`
+  procedures in D-82 were already gone.
+- **Kept**, because they have a caller:
+  - `notifications.show`: the CLI's `organon notifications show`
+    ([command.ts L40](https://github.com/viko-nexus/organon/blob/9744dfb3a9/app/packages/cli/src/commands/notifications/show/command.ts#L40));
+  - `sessions.capabilities`: the desktop's automation dispatcher calls it by name
+    ([dispatcher.ts L167](https://github.com/viko-nexus/organon/blob/9744dfb3a9/app/apps/desktop/src/main/lib/automations/dispatcher.ts#L167));
+  - `project.setTagSetting`: the desktop's fallback for a host without `tagFolders`.
+- **Why:**
+  - Organon has no released clients to keep them for (D-82).
+  - Dead procedures still had to be read, typechecked and listed in every survey of what the
+    Rust host still sends to Node.
+  - The desktop's pull request actions go through the API, never the workspace's host: its
+    `getPullRequestThreads` and `dequeuePullRequest` are the API's `integration.github` ones
+    ([pullRequestClient.ts L24-L43](https://github.com/viko-nexus/organon/blob/9744dfb3a9/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestClient/pullRequestClient.ts#L24-L43)).
+- **Evidence:** a search on 2026-12-25 of every tracked `.ts`, `.tsx`, `.js`, `.rs`, `.json`,
+  `.jsonl`, `.sh` and `.py` file in `app/` and `app-rs/`, outside host-service's own source, for
+  each procedure:
+  - as a typed call (`group.name`), a path string (`"group.name"`, `group/name`) or a bracket
+    lookup;
+  - and by its bare name, to catch names built from strings.
+  - The only hits outside host-service were tests of the procedures themselves, an example
+    string in host-client's transport test, the Rust replay case for `copyPath`, and unrelated
+    functions with the same name (the shared `generateBranchName`, the workspace-fs `copyPath`
+    that `external.copyPath` uses).
+  - The workspace-fs client's `copyPath` is used only for its types in the desktop.
+- **Limit:** a name sent from outside this repository, such as by a hand-written `curl`, would
+  not show. The front door's `/next/stats` after install lists any path that still reaches Node.
