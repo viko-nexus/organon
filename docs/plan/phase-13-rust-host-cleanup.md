@@ -529,7 +529,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           answers a Rust chat's tab (`chatTabTarget` with the terminal from this layer's agent
           store) and a close whose terminal runs no Node chat (`killSession`, then the Rust chat
           bound to it closes as the user's). A Node-owned chat, such as Antigravity's, and a close
-          when Node's live chats cannot be read stay Node's. PR: PR_LINK.
+          when Node's live chats cannot be read stay Node's. PR: [#518](https://github.com/viko-nexus/organon/pull/518).
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller
