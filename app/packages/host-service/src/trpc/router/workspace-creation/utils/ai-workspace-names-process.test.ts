@@ -34,6 +34,7 @@ test.skipIf(process.platform === "win32")(
 			where: () => query,
 			orderBy: () => query,
 			get: () => undefined,
+			all: () => [],
 		};
 		const db = { select: () => query } as unknown as HostDb;
 		let generation: Promise<unknown> | undefined;
