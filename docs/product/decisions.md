@@ -2268,10 +2268,12 @@ Evidence: owner request with a screenshot and answers in chat on 2026-12-24.
 
 ## D-117 · 2026-12-24 · Codex goes on the Rust switch
 
-**Draft: holds until the live check passes and the owner says yes.**
+**Accepted 2026-12-24.** The live check passed and the owner said yes to the check and to the
+switch that day.
 
-`codex` joins the agents in `~/.organon/rust-chat-on`, after `agy` when Antigravity went on first
-(D-116): `claude 9router opencode agy codex`. New Codex chats then run in the Rust host through
+`codex` joins the agents in `~/.organon/rust-chat-on`: `claude 9router opencode codex`. Antigravity
+did not go first: its weekly quota reads 0 until 2026-12-29 21:23 WITA, so its own switch (D-116,
+draft in [#501](https://github.com/viko-nexus/organon/pull/501)) waits. New Codex chats then run in the Rust host through
 `codex-acp`, which the Rust host starts with Electron's own Node, and the chats Node made with Codex
 go on in Rust when a pane opens them (D-105). No code changes: the host already reads `codex` from
 the file (D-102), and the next installer checks the new content.
@@ -2281,7 +2283,13 @@ checkpoints, rewind and fork, sub-agents and the turns Codex starts by itself). 
 real answer and a resume after a restart, which waited for the account's usage limit to end
 (2026-12-22). The owner allowed a few short live turns on 2026-12-24.
 
+Cost seen: one percentage point of the 30-day Codex window (20% to 21%). Host-service's prompt suggestions and
+workspace-name generation also call `codex exec` (5 calls in the check), so they spend Codex quota
+too.
+
 Evidence: the owner in chat on 2026-12-24; the live check in
-[phase 20 step 4](../plan/phase-20-rust-agent-runtime.md#how) (to be linked when it has run),
+[phase 20 step 4](../plan/phase-20-rust-agent-runtime.md#how), passed 2026-12-24 (harness 1 passed in
+16.83 s; dev app reply, approval, Stop, steer and resume after a restart), recorded in QA's run record
+on this Mac, not in git;
 [#338](https://github.com/viko-nexus/organon/pull/338), [#342](https://github.com/viko-nexus/organon/pull/342)
 to [#344](https://github.com/viko-nexus/organon/pull/344).
