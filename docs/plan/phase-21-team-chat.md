@@ -39,6 +39,30 @@ in the host. The agent runtime moves to the Rust host in phase 20 (D-95). Buildi
 in TypeScript first would mean writing it twice. The Agents page is shipped. Implementation
 starts after [phase 20](phase-20-rust-agent-runtime.md) under [D-97](../product/decisions.md#d-97--2026-12-12--team-chat-is-its-own-phase-after-the-rust-runtime).
 
+## Design reference: the agent map (owner, 2026-12-24)
+
+The owner asked that the team chat show its agents the way Claude Code's agent map does, in the
+chat and, if it can be done, in the CLI as well. Screenshot taken from Claude Code's VS Code
+extension during phase 13 work on 2026-12-24, cropped to the two parts:
+
+![Agent map panel](../media/team-chat/agent-map-panel.png)
+
+![Agent count badge in the composer](../media/team-chat/agent-map-badge.png)
+
+What it shows, to copy:
+
+- **A badge in the composer bar**, "1 agent", that counts the agents still running and opens the map.
+- **A panel "Agent map"** with the total ("3 agents") and a tree: the main (orchestrator) agent on
+  top, its model and context size, and one indented row per member agent under it.
+- **Each row:** the agent's name and its task ("Dev A: 6-3a usage local reads"); a status dot
+  (orange while working, green when finished); a second line with what it is doing now ("Bash ·
+  Commit and push QA fixes") or "Finished"; on the right its elapsed time and tokens; a chevron
+  that opens that agent's own transcript.
+- **CLI, if feasible:** the same tree as text from an `organon` command (name to be decided in
+  step 3), with status, current activity, elapsed time and tokens per agent.
+
+Steps 4 and 5 below build this panel and badge next to OpenBot's waiting card.
+
 ## Steps
 
 1. [ ] **Data:** `channels`, `channel_members`, `channel_tasks` and `channel_messages` in the host
