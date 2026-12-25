@@ -388,6 +388,28 @@ rule: build it off, E2E in the dev app, then switch it on.
       keys, mentions and attachments).
 - [ ] **7 · The separate pickers** (Brain, BackupModels, automation AgentPicker, AgentSelect) use
       the shared picker.
+  - Flags for steps 5 to 8: one store, `chat-module`, with one persisted key and four flags, all
+    off: `pickers` (7), `comments` (6), `transcripts` (8), `terminal` (5).
+  - Survey (2026-12-25, main `56c736e649`): the shared picker is `ModelPicker`, with a provider
+    list, then models, effort and Fast; an agent with no models shows one "Default" row
+    ([ModelPanel L104-L106](https://github.com/viko-nexus/organon/blob/56c736e649/app/packages/chat-ui/src/components/ModelPicker/components/ModelPanel/ModelPanel.tsx#L104-L106)).
+  - [ ] **7a · Brain.** Behind `pickers`, the Brain group's provider, model and effort dropdowns
+        ([AgentPanel.tsx L208-L237](https://github.com/viko-nexus/organon/blob/56c736e649/app/apps/desktop/src/renderer/routes/_authenticated/components/AgentPanel/AgentPanel.tsx#L208-L237))
+        become one `ModelPicker`, with the new-workspace picker's catalog names. Catalog only: the
+        stored model feeds every launch of the agent, Node's too. The save rules stay: another
+        provider starts model, effort and login over, another model starts the effort over, and
+        a stored value the list lacks stays shown as not available.
+  - [x] **The automation AgentPicker and AgentSelect.** Closed 2026-12-25, no gain. Both pick an
+        agent only
+        ([AgentPicker.tsx](https://github.com/viko-nexus/organon/blob/56c736e649/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/automations/components/AgentPicker/AgentPicker.tsx),
+        [AgentSelect.tsx](https://github.com/viko-nexus/organon/blob/56c736e649/app/apps/desktop/src/renderer/components/AgentSelect/AgentSelect.tsx)):
+        an automation has no model, and "Continue with another agent" starts a terminal agent. In
+        `ModelPicker` they would be a provider list with one "Default" row, a step more for the
+        same pick.
+  - [x] **BackupModels.** Closed 2026-12-25, no fit. It edits an ordered list with move, remove
+        and "Ask before switching"
+        ([BackupModels.tsx](https://github.com/viko-nexus/organon/blob/56c736e649/app/apps/desktop/src/renderer/routes/_authenticated/components/AgentPanel/components/BackupModels/BackupModels.tsx));
+        `ModelPicker` has no list mode.
 - [ ] **8 · The mini transcripts** use `<Transcript>` in a compact mode.
 - [ ] **9 · Not in scope: a chat panel on every page.** The owner chose one module with the VS
       Code look on the existing screens (D-120). A panel that opens from any page stays out until

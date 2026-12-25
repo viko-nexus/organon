@@ -11,9 +11,11 @@ import {
 } from "@organon/ui/select";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
+import { useChatModule } from "renderer/stores/chat-module";
 import { AgentAvatar } from "../AgentAvatar";
 import { AgentSkills } from "./components/AgentSkills";
 import { BackupModels } from "./components/BackupModels";
+import { BrainPicker } from "./components/BrainPicker";
 import { EditableSection } from "./components/EditableSection";
 import { TextRow } from "./components/TextRow";
 import { brainChoices } from "./utils/brainChoices";
@@ -67,6 +69,7 @@ export function AgentPanel({
 }) {
 	const { t } = useLingui();
 	const { data: configs } = useV2AgentConfigs(hostUrl);
+	const sharedPicker = useChatModule("pickers");
 	const choices = brainChoices(
 		configs ?? [],
 		(presetId) => Boolean(acpHarnessForPreset(presetId)),
@@ -206,34 +209,40 @@ export function AgentPanel({
 			/>
 			<section className="flex flex-col gap-3">
 				<h3 className="text-sm font-semibold">{t({ message: "Brain" })}</h3>
-				{select(
-					"agent-provider",
-					t({ message: "Provider" }),
-					agent.provider,
-					choices.providers,
-					(provider) =>
-						onSave({
-							provider,
-							model: null,
-							reasoningEffort: null,
-							providerAccountId: null,
-						}),
-				)}
-				{select(
-					"agent-model",
-					t({ message: "Model" }),
-					agent.model,
-					choices.models,
-					(model) => onSave({ model, reasoningEffort: null }),
-					choices.models.length === 0,
-				)}
-				{select(
-					"agent-effort",
-					t({ message: "Effort" }),
-					agent.reasoningEffort,
-					choices.efforts,
-					(reasoningEffort) => onSave({ reasoningEffort }),
-					choices.efforts.length === 0,
+				{sharedPicker ? (
+					<BrainPicker agent={agent} configs={configs ?? []} onSave={onSave} />
+				) : (
+					<>
+						{select(
+							"agent-provider",
+							t({ message: "Provider" }),
+							agent.provider,
+							choices.providers,
+							(provider) =>
+								onSave({
+									provider,
+									model: null,
+									reasoningEffort: null,
+									providerAccountId: null,
+								}),
+						)}
+						{select(
+							"agent-model",
+							t({ message: "Model" }),
+							agent.model,
+							choices.models,
+							(model) => onSave({ model, reasoningEffort: null }),
+							choices.models.length === 0,
+						)}
+						{select(
+							"agent-effort",
+							t({ message: "Effort" }),
+							agent.reasoningEffort,
+							choices.efforts,
+							(reasoningEffort) => onSave({ reasoningEffort }),
+							choices.efforts.length === 0,
+						)}
+					</>
 				)}
 			</section>
 			<BackupModels
