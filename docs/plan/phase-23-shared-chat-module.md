@@ -164,6 +164,9 @@ rule: build it off, E2E in the dev app, then switch it on.
             (`useSubmitWorkspace` adds it whenever the launch opens as a chat).
       - [ ] **1d-4c · Switch.** `liveModelOptions` and `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` go on
             together, after a dev-app E2E.
+            `liveModelOptions` must never go on before `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS`: with
+            the setting on and the flag off, a Fast pick is dropped without a word, as Rust lets
+            `fast` through unread.
     - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.
 - [x] **2 · One provider list.** Done 2026-12-25 (2a to 2c). Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
