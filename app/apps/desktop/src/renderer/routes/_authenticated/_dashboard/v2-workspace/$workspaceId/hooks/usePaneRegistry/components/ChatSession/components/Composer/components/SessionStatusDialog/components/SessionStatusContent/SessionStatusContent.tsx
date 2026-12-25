@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { SessionUsage } from "@organon/chat/protocol";
+import { formatResetLabel } from "@organon/chat-ui/utils/formatResetIn";
 import { formatPercent } from "@organon/i18n/format";
 import type { ReactNode } from "react";
 import type { UsageQuotaWindow } from "renderer/hooks/host-service/useHostUsageQuota";
-import { formatResetLabel } from "renderer/utils/usage/formatResetIn";
 import { contextWindow } from "../../../../utils/contextWindow";
 
 export type WorkspaceKind = "local" | "worktree";

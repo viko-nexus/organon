@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { UsageLimit, UsageLimitAction } from "@organon/chat/protocol";
+import { formatResetLabel } from "@organon/chat-ui/utils/formatResetIn";
 import { formatPercent } from "@organon/i18n/format";
 import {
 	DropdownMenu,
@@ -36,7 +37,6 @@ import {
 	PILL_CHEVRON_CLASS,
 	PILL_TRIGGER_CLASS,
 } from "renderer/routes/_authenticated/components/AgentComposer/constants";
-import { formatResetLabel } from "renderer/utils/usage/formatResetIn";
 
 const TICK_MS = 30_000;
 const CLOSE_TICK_MS = 5_000;

@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
+import { formatResetLabel } from "@organon/chat-ui/utils/formatResetIn";
 import { formatPercent } from "@organon/i18n/format";
 import { cn } from "@organon/ui/utils";
 import { Gauge, X } from "lucide-react";
 import { useEffect } from "react";
-import { formatResetLabel } from "renderer/utils/usage/formatResetIn";
 import { useAccountUsage } from "../../../../../../hooks/useAccountUsage";
 import { useDismissedLimitWarnings } from "./stores/dismissedLimitWarnings";
 
