@@ -16,6 +16,7 @@ import { useChatModuleStore } from "renderer/stores/chat-module";
 
 const sends: { terminalId: string; text: string; submit: boolean }[] = [];
 let failUpload = false;
+let heldSend: Promise<void> | undefined;
 const uploads: string[][] = [];
 mock.module("renderer/hooks/host-service/useSendToTerminalAgent", () => ({
 	useSendToTerminalAgent: () => ({
@@ -25,6 +26,7 @@ mock.module("renderer/hooks/host-service/useSendToTerminalAgent", () => ({
 			submit: boolean;
 		}) => {
 			sends.push(input);
+			await heldSend;
 		},
 	}),
 }));
@@ -53,6 +55,7 @@ beforeEach(() => {
 	sends.length = 0;
 	uploads.length = 0;
 	failUpload = false;
+	heldSend = undefined;
 	window.localStorage.clear();
 	useChatModuleStore.getState().setPart("terminal", false);
 });
@@ -176,6 +179,25 @@ test("on: Enter sends the sanitized prompt into the terminal and clears the comp
 		submit: true,
 	});
 	await waitFor(() => expect(root.textContent).toBe(""));
+});
+
+test("on: text typed while the send runs is kept", async () => {
+	useChatModuleStore.getState().setPart("terminal", true);
+	let release = () => {};
+	heldSend = new Promise((resolve) => {
+		release = resolve;
+	});
+	const { view } = input("t1");
+	const root = lexical(view.container);
+	if (!root) throw new Error("no shared composer");
+	await typeIn(root, "first");
+	await act(async () => {
+		fireEvent.keyDown(root, { key: "Enter" });
+	});
+	await waitFor(() => expect(sends).toHaveLength(1));
+	await typeIn(root, "second");
+	await act(async () => release());
+	expect(root.textContent).toBe("second");
 });
 
 test("on: a file is written first and named after the text; a failed upload keeps the draft", async () => {

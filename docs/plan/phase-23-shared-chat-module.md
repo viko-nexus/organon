@@ -396,10 +396,30 @@ rule: build it off, E2E in the dev app, then switch it on.
         wrong for a terminal. File mentions serialize as `@path`, or `@"path"` for a path with a
         space or a plugin's name. `PromptInputHandle.clear()` is new: `restoreDraft` appends, so it
         cannot empty the box after a send that returned `false`. The send keeps
-        `sanitizePromptForPty`. Limits differ from the old input: they are the upload path's, at
-        most 10 files and 25 MB per file over relay, with no cap on a same-machine copy, checked at
-        send time; over a limit shows the `AttachmentLimitError` toast and keeps the draft.
-  - [ ] **5b · The switch.** `terminal` on by default, after a dev-app E2E with the owner's layout.
+        `sanitizePromptForPty`. Limits differ from the old input: they are the upload path's
+        ([sendAttachmentsToWorkspace.ts L170-L179](https://github.com/viko-nexus/organon/blob/92a82a6401/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/%24workspaceId/hooks/usePaneRegistry/utils/sendAttachmentsToWorkspace/sendAttachmentsToWorkspace.ts#L170-L179)),
+        checked at send time. At most 10 files everywhere. Over relay, 25 MB per file. On the same
+        machine, a file with a disk path is copied with no cap, and a file without one, such as
+        pasted image bytes, is capped at 200 MB (`MAX_ATTACHMENT_BYTES`). Over a limit shows the
+        `AttachmentLimitError` toast and keeps the draft.
+  - [x] **5b + module switch A.** Done 2026-12-26 ([#600](https://github.com/viko-nexus/organon/pull/600)).
+        `pickers`, `comments`, `transcripts` and `terminal` on by
+        default; a part saved off stays off, as in 4e. Text typed while a terminal send runs is
+        kept: the box clears only when the draft is unchanged since the send started. Dev-app E2E
+        on cbd7b0f38f with the owner's layout and fakes only: 8/8 PASS; the pull request's Code
+        tab was skipped because GitHub was unreachable. The evidence is local only
+        (`~/.organon/e2e-ui-followup-evidence/phase-23-switch-a-2026-12-25/`).
+        `liveModelOptions` and the Rust flag are switch B (1d-4c), later. Open follow-ups:
+    - [ ] **B** · One file dropped on the Diff comment box gives two chips and two uploads.
+    - [ ] **A** · A file dropped on the terminal composer is also pasted into the PTY, and focus
+          moves to xterm. The old input does the same.
+    - [ ] **M1** · The "⌘I to hide" hint overlaps the first line of a long draft.
+    - [ ] **M2** · The @ browse menu in the Diff comment box opens upward and is clipped by the
+          annotation slot.
+    - [ ] **M3** · The @ button in the DesignMode popover does nothing when there is nothing to
+          list.
+    - [ ] **C** · A subagent tool result with `is_error: true` shows a success dot, and its line
+          breaks show as spaces.
   - [ ] **5c · Remove Tiptap** and the ai-elements prompt-input, once 5b is in an installed build.
 - [ ] **6 · The three textarea composers** use a compact `<ChatComposer>` (no picker, the same
       keys, mentions and attachments).

@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { ChatComposer } from "@organon/chat-ui/ChatComposer";
 import { useChatHost } from "@organon/chat-ui/ChatHost";
 import type {
+	ComposerDraft,
 	ComposerDraftSegment,
 	ComposerMentionEntry,
 	ComposerMentionProvider,
@@ -38,6 +39,10 @@ interface TerminalChatInputProps {
  */
 const draftsByTerminalId = new Map<string, ComposerDraftSegment[]>();
 
+const sameDraft = (a?: ComposerDraft, b?: ComposerDraft) =>
+	a?.attachments === b?.attachments &&
+	JSON.stringify(a?.segments) === JSON.stringify(b?.segments);
+
 /**
  * The terminal's rich input on the shared chat composer: what is sent goes into the running
  * agent's PTY. Enter sends, Esc closes, files are written into the worktree first, and a long
@@ -61,6 +66,7 @@ export function TerminalChatInput({
 	);
 	const composerRef = useRef<PromptInputHandle>(null);
 	const [sending, setSending] = useState(false);
+	const draftRef = useRef<ComposerDraft>(undefined);
 	const [initialDraft] = useState(() => {
 		const segments = draftsByTerminalId.get(terminalId);
 		return segments ? { segments, attachments: [] } : undefined;
@@ -105,7 +111,10 @@ export function TerminalChatInput({
 	);
 
 	const sendAttachments = useSendAttachments(workspaceId);
-	const send = async ({ text, files }: PromptInputSubmitPayload) => {
+	const send = async (
+		{ text, files }: PromptInputSubmitPayload,
+		sentDraft: ComposerDraft | undefined,
+	) => {
 		// Write attachments into the worktree first: the prompt names them by path, so it must
 		// not reach the PTY before they exist. A failure keeps the draft and the files.
 		let attachmentPaths: string[] = [];
@@ -138,7 +147,8 @@ export function TerminalChatInput({
 			return;
 		}
 		terminalRuntimeRegistry.scrollToBottom(terminalId, terminalInstanceId);
-		composerRef.current?.clear();
+		// Text typed while the send ran stays, with what was sent.
+		if (sameDraft(sentDraft, draftRef.current)) composerRef.current?.clear();
 	};
 
 	// Focus on open. The panel can open before the editor takes focus, so retry across frames
@@ -204,6 +214,7 @@ export function TerminalChatInput({
 						pending={sending}
 						draft={initialDraft}
 						onDraftChange={(draft) => {
+							draftRef.current = draft;
 							if (draft.segments.length > 0)
 								draftsByTerminalId.set(terminalId, draft.segments);
 							else draftsByTerminalId.delete(terminalId);
@@ -219,7 +230,9 @@ export function TerminalChatInput({
 						onSubmit={(payload) => {
 							if (sending) return false;
 							setSending(true);
-							void send(payload).finally(() => setSending(false));
+							void send(payload, draftRef.current).finally(() =>
+								setSending(false),
+							);
 							// Cleared on a send that works; a failure keeps the draft.
 							return false;
 						}}

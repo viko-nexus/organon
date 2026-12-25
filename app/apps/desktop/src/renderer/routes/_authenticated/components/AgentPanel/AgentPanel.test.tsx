@@ -45,6 +45,7 @@ afterEach(() => {
 });
 
 test("with pickers off, the Brain group keeps its three dropdowns", () => {
+	act(() => useChatModuleStore.getState().setPart("pickers", false));
 	configs = [{ id: "claude-1", presetId: "claude", label: "Claude", env: {} }];
 	const view = panel();
 	for (const id of ["agent-provider", "agent-model", "agent-effort"]) {
