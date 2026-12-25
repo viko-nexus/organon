@@ -547,7 +547,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           Node's) and refuses that resume itself
           ([#521](https://github.com/viko-nexus/organon/pull/521)).
         - [x] 7-4: the eight-chat cap (`MAX_SESSIONS`) stays at 8 (D-119), behind a new flag
-          `ORGANON_NEXT_CHAT_EVICT=1`, off until its switch. 2026-12-25 (PR_LINK_7_4): a new or
+          `ORGANON_NEXT_CHAT_EVICT=1`, off until its switch. 2026-12-25 ([#522](https://github.com/viko-nexus/organon/pull/522)): a new or
           resumed Rust chat at the cap stops the agent of the chat whose last activity is oldest
           among those that rest (no turn, queue, limit, move or approval), even one a pane shows;
           the chat stays open and its next message starts it again. With none resting the start

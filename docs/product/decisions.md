@@ -2375,7 +2375,7 @@ behind `ORGANON_NEXT_CHAT_EVICT=1` until its switch.
   - fork and move allow one over the cap
     ([branch.rs L94](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat/branch.rs#L94),
     [moves.rs L599](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat/moves.rs#L599)).
-  - PR: PR_LINK_7_4.
+  - PR: [#522](https://github.com/viko-nexus/organon/pull/522).
 - **Limits:**
   - "Last activity" is the chat row's `updated_at`, which the journal sets when the chat's
     status changes.
