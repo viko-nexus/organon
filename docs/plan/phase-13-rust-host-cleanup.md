@@ -709,6 +709,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           the new `POST /next/workspace-lock` (`setRustWorkspaceLock`), so both hosts still
           share one guard; `claimWorkspaceRestore` became async for that. `closeChats` still
           goes to Node over the bridge, for the chats Node runs (Antigravity) until phase 20.
+          A claim Node holds is claimed again with its own id every 2 minutes until released,
+          and a claim whose answer timed out is sent once more with the same id. The switch must
+          add `ORGANON_NEXT_DESTROY_LOCK` together with `ORGANON_NEXT_WORKSPACE_CLEANUP` (already
+          on) to `nextTerminalsEnv` and to the coordinator's delete list.
           PR: [#535](https://github.com/viko-nexus/organon/pull/535).
         - [ ] 7-13: the first agents of a workspace create, for agents Node runs ([front-door-bridge.ts L826](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L826)).
           Behind `ORGANON_NEXT_FIRST_AGENTS=1`, off until its switch: `dispatchSugarAgents` is one

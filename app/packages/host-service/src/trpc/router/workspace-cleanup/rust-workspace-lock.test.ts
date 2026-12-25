@@ -4,6 +4,7 @@ import { createRustWorkspaceLock } from "./rust-workspace-lock";
 import {
 	claimWorkspaceRestore,
 	destroyWorkspace,
+	rustLockTiming,
 	setRustWorkspaceLock,
 } from "./workspace-cleanup";
 
@@ -48,9 +49,51 @@ describe("createRustWorkspaceLock", () => {
 			},
 		]);
 	});
+
+	it("sends a claim whose answer was lost once more with the same id", async () => {
+		const claims: unknown[] = [];
+		const fetchImpl = (async (_url: string, init: RequestInit) => {
+			claims.push(JSON.parse(String(init.body)).claim);
+			if (claims.length === 1) {
+				throw new DOMException("The operation timed out.", "TimeoutError");
+			}
+			return Response.json({ result: { data: { claimed: true } } });
+		}) as unknown as typeof fetch;
+		const lock = createRustWorkspaceLock(
+			{ endpoint: "http://rust", secret: "s" },
+			fetchImpl,
+		);
+		expect(await lock.claim("w1", "c1", "delete")).toEqual({ claimed: true });
+		expect(claims).toEqual(["c1", "c1"]);
+	});
 });
 
 describe("setRustWorkspaceLock", () => {
+	it("claims a held guard again with its own id until it is released", async () => {
+		const before = rustLockTiming.renewMs;
+		rustLockTiming.renewMs = 5;
+		const claims: string[] = [];
+		setRustWorkspaceLock({
+			claim: async (_workspaceId, claim) => {
+				claims.push(claim);
+				return { claimed: true };
+			},
+			release: async () => true,
+		});
+		try {
+			const release = await claimWorkspaceRestore("w-renew");
+			await new Promise((resolve) => setTimeout(resolve, 40));
+			release?.();
+			const renewed = claims.length;
+			expect(renewed).toBeGreaterThan(2);
+			expect(new Set(claims).size).toBe(1);
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(claims.length).toBe(renewed);
+		} finally {
+			rustLockTiming.renewMs = before;
+		}
+	});
+
 	it("makes this process's deletes and restores claim at the Rust host", async () => {
 		const calls: string[] = [];
 		let busy: "delete" | null = null;

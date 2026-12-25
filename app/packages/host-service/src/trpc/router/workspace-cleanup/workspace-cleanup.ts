@@ -76,6 +76,13 @@ export function setRustWorkspaceLock(lock: RustWorkspaceLock | null): void {
 	rustLock = lock;
 }
 
+/**
+ * How often a held Rust claim is claimed again with its own id, which starts
+ * its lapse (10 minutes, `DESTROY_CLAIM_HOLD`) over, so a long delete or
+ * restore keeps it. Patched in place by tests.
+ */
+export const rustLockTiming = { renewMs: 2 * 60_000 };
+
 /** Claims the guard for a delete or restore run here: its release, or what holds it. */
 async function claimHere(
 	workspaceId: string,
@@ -86,7 +93,26 @@ async function claimHere(
 		const claim = randomUUID();
 		const held = await lock.claim(workspaceId, claim, kind);
 		if (!held.claimed) return held.busy;
+		const renew = setInterval(() => {
+			lock
+				.claim(workspaceId, claim, kind)
+				.then((again) => {
+					if (!again.claimed) {
+						console.warn(
+							`[workspace-cleanup] the guard on ${workspaceId} lapsed and is held by a ${again.busy}`,
+						);
+					}
+				})
+				.catch((err) => {
+					console.warn(
+						`[workspace-cleanup] the guard on ${workspaceId} was not renewed:`,
+						err,
+					);
+				});
+		}, rustLockTiming.renewMs);
+		renew.unref?.();
 		return () => {
+			clearInterval(renew);
 			lock.release(workspaceId, claim).catch((err) => {
 				console.warn(
 					`[workspace-cleanup] the guard on ${workspaceId} was not released, it lapses:`,

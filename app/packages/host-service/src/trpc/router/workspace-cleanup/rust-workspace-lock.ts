@@ -24,7 +24,18 @@ export function createRustWorkspaceLock(
 	{ endpoint, secret }: FrontDoorConfig,
 	fetchImpl: typeof fetch = fetch,
 ): RustWorkspaceLock {
+	// A call whose answer was lost is sent once more with the same claim id, as
+	// the Rust host's own bridge does: a claim sent again renews it, so a lost
+	// answer cannot leave a claim nobody holds.
 	const call = async (body: Record<string, string>): Promise<unknown> => {
+		try {
+			return await callOnce(body);
+		} catch (err) {
+			if (!(err instanceof Error) || err.name !== "TimeoutError") throw err;
+			return callOnce(body);
+		}
+	};
+	const callOnce = async (body: Record<string, string>): Promise<unknown> => {
 		const response = await fetchImpl(`${endpoint}/next/workspace-lock`, {
 			method: "POST",
 			headers: {
