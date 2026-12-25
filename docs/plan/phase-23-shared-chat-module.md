@@ -432,6 +432,14 @@ rule: build it off, E2E in the dev app, then switch it on.
         ([BackupModels.tsx](https://github.com/viko-nexus/organon/blob/56c736e649/app/apps/desktop/src/renderer/routes/_authenticated/components/AgentPanel/components/BackupModels/BackupModels.tsx));
         `ModelPicker` has no list mode.
 - [ ] **8 · The mini transcripts** use `<Transcript>` in a compact mode.
+  - [x] **8a · EarlierChatMessages.** Done 2026-12-25 ([#597](https://github.com/viko-nexus/organon/pull/597)), off.
+        Behind `transcripts`: a read-only `Transcript` in a short box (`max-h-72`), which never takes
+        ⌘F from the live chat. Its scroll-to-bottom button stays, since `Transcript` has no prop to
+        hide it.
+  - [ ] **8b · SubagentTranscriptRow.** An adapter from the `terminalAgents.subagentTranscript`
+        entries to `Transcript` rows. A tool call and its result pair only when both carry the same
+        `callId`; anything else shows unpaired. 8b-1, the hosts sending `callId`:
+        [#596](https://github.com/viko-nexus/organon/pull/596).
 - [ ] **9 · Not in scope: a chat panel on every page.** The owner chose one module with the VS
       Code look on the existing screens (D-120). A panel that opens from any page stays out until
       the owner asks for it.
