@@ -385,3 +385,51 @@ test("a browse menu with nothing to list leaves Escape to the page", async () =>
 	});
 	expect(pageKeys).toEqual(["Escape"]);
 });
+
+test.each([
+	[true, 1],
+	[false, 0],
+])("pasteAsAttachment %p: a long paste makes %p attachments, a file still one", async (pasteAsAttachment, pasted) => {
+	const { PASTE_COMMAND } = await import("lexical");
+	const { editor, ref, drafts } = await composer({ pasteAsAttachment });
+	const long = "line\n".repeat(1200);
+	const paste = new ClipboardEvent("paste", { cancelable: true });
+	Object.defineProperty(paste, "clipboardData", {
+		value: {
+			getData: (type: string) => (type === "text/plain" ? long : ""),
+			types: ["text/plain"],
+			files: [],
+			items: [],
+		},
+	});
+	await act(async () => {
+		editor.dispatchCommand(PASTE_COMMAND, paste);
+	});
+	expect(drafts.at(-1)?.attachments.length ?? 0).toBe(pasted);
+	const text = editor.getEditorState().read(() => $getRoot().getTextContent());
+	expect(text.includes("line\nline")).toBe(!pasteAsAttachment);
+	await act(async () => {
+		ref.current?.addFiles([
+			new File(["x"], "notes.txt", { type: "text/plain" }),
+		]);
+	});
+	expect(drafts.at(-1)?.attachments.length).toBe(pasted + 1);
+});
+
+test("clear() empties the text and the attachments, as a send does", async () => {
+	const { editor, ref, drafts, sent } = await composer();
+	await act(async () => {
+		ref.current?.addFiles([
+			new File(["x"], "notes.txt", { type: "text/plain" }),
+		]);
+	});
+	expect(drafts.at(-1)?.attachments.length).toBe(1);
+	await act(async () => {
+		ref.current?.clear();
+	});
+	expect(editor.getEditorState().read(() => $getRoot().getTextContent())).toBe(
+		"",
+	);
+	expect(drafts.at(-1)?.attachments.length).toBe(0);
+	expect(sent).toEqual([]);
+});

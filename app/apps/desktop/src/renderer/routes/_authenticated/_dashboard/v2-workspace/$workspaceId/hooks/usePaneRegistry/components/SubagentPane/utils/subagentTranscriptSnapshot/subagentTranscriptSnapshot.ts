@@ -96,6 +96,7 @@ export function subagentTranscriptSnapshot(
 					const call = entry.callId ? calls.get(entry.callId) : undefined;
 					const output = { type: "text" as const, text: entry.text };
 					if (call) {
+						if (entry.callId) calls.delete(entry.callId);
 						// The call's event is not reduced yet, so its item still takes the result.
 						call.status = "completed";
 						call.content = [output];

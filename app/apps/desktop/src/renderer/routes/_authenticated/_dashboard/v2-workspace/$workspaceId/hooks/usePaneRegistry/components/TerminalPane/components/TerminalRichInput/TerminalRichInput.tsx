@@ -19,9 +19,11 @@ import { useSendToTerminalAgent } from "renderer/hooks/host-service/useSendToTer
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
+import { useChatModule } from "renderer/stores/chat-module";
 import { useSendAttachments } from "../../../../hooks/useSendAttachments";
 import { AttachmentLimitError } from "../../../../utils/sendAttachmentsToWorkspace";
 import { TerminalPaneIcon } from "../TerminalPaneIcon";
+import { TerminalChatInput } from "./components/TerminalChatInput";
 import { TiptapPromptEditor } from "./components/TiptapPromptEditor";
 import { prepareTerminalSubmission } from "./prepareTerminalSubmission";
 
@@ -69,9 +71,12 @@ const draftsByTerminalId = new Map<string, string>();
  * terminal.
  */
 export function TerminalRichInput(props: TerminalRichInputProps) {
+	const shared = useChatModule("terminal");
 	const [opened, setOpened] = useState(props.isOpen);
 	if (props.isOpen && !opened) setOpened(true);
 	if (!opened) return null;
+	// Keyed by terminalId as the provider below is: one composer, and its draft, per terminal.
+	if (shared) return <TerminalChatInput key={props.terminalId} {...props} />;
 	// Keyed by terminalId: composer state (draft, mention popover, undo
 	// history) is scoped to one terminal and rebuilt from the draft map when
 	// the pane switches terminals. The provider stays mounted while the

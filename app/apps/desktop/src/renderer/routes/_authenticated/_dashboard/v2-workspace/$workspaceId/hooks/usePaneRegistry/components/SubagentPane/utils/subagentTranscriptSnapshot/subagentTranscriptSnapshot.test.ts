@@ -138,3 +138,12 @@ describe("subagentTranscriptSnapshot", () => {
 		]);
 	});
 });
+
+test("a second result with a used callId shows unpaired, not over the first", () => {
+	const shown = items([
+		{ id: "c", kind: "tool_call", toolName: "Bash", text: "ls", callId: "k" },
+		{ id: "r1", kind: "tool_result", text: "first", callId: "k" },
+		{ id: "r2", kind: "tool_result", text: "second", callId: "k" },
+	]);
+	expect(shown.map((item) => item.output)).toEqual([["first"], ["second"]]);
+});
