@@ -305,9 +305,13 @@ rule: build it off, E2E in the dev app, then switch it on.
   - [x] **4a · Switch and header.** Done 2026-12-25 ([#564](https://github.com/viko-nexus/organon/pull/564)), in install-554. The `chat-look` store, `ChatLookSync`, the variants, and the
         header as one quiet line: the chat title, then its actions. Based on main; touches no
         picker or composer file.
-  - [ ] **4b · Message rows.** The user message as a bordered block, the agent's text plain at
+  - [x] **4b · Message rows.** Done 2026-12-25 ([#585](https://github.com/viko-nexus/organon/pull/585)). The user message as a bordered block, the agent's text plain at
         full width, the time and reply footer shown on hover, reasoning as a collapsed line. After
-        3c, on the moved rows.
+        3c, on the moved rows. As built: the agent's text, the hover-only time and reply footer
+        and the collapsed reasoning line already had this look, so with `messages` on the user
+        message becomes a bordered block across the column, left aligned with its attachments,
+        sender, actions and send error, and the reasoning line gets a chevron. Every change is a
+        `chat-messages:` class, so no component branches on the switch.
   - [ ] **4c · Tool-call rows.** One line per call (status, tool, target, running time) that opens
         to its content; a file change opens to its preview; a turn's calls get a compact group
         header; approvals and plans use the same line. After 3c.
