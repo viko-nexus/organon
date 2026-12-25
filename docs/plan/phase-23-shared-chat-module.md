@@ -402,11 +402,24 @@ rule: build it off, E2E in the dev app, then switch it on.
         machine, a file with a disk path is copied with no cap, and a file without one, such as
         pasted image bytes, is capped at 200 MB (`MAX_ATTACHMENT_BYTES`). Over a limit shows the
         `AttachmentLimitError` toast and keeps the draft.
-  - [ ] **5b + module switch A.** `pickers`, `comments`, `transcripts` and `terminal` on by
+  - [x] **5b + module switch A.** Done 2026-12-26 ([#600](https://github.com/viko-nexus/organon/pull/600)).
+        `pickers`, `comments`, `transcripts` and `terminal` on by
         default; a part saved off stays off, as in 4e. Text typed while a terminal send runs is
-        kept: the box clears only when the draft is unchanged since the send started. Waits for
-        the dev-app E2E with the owner's layout. `liveModelOptions` and the Rust flag are switch
-        B (1d-4c), later.
+        kept: the box clears only when the draft is unchanged since the send started. Dev-app E2E
+        on cbd7b0f38f with the owner's layout and fakes only: 8/8 PASS; the pull request's Code
+        tab was skipped because GitHub was unreachable. The evidence is local only
+        (`~/.organon/e2e-ui-followup-evidence/phase-23-switch-a-2026-12-25/`).
+        `liveModelOptions` and the Rust flag are switch B (1d-4c), later. Open follow-ups:
+    - [ ] **B** · One file dropped on the Diff comment box gives two chips and two uploads.
+    - [ ] **A** · A file dropped on the terminal composer is also pasted into the PTY, and focus
+          moves to xterm. The old input does the same.
+    - [ ] **M1** · The "⌘I to hide" hint overlaps the first line of a long draft.
+    - [ ] **M2** · The @ browse menu in the Diff comment box opens upward and is clipped by the
+          annotation slot.
+    - [ ] **M3** · The @ button in the DesignMode popover does nothing when there is nothing to
+          list.
+    - [ ] **C** · A subagent tool result with `is_error: true` shows a success dot, and its line
+          breaks show as spaces.
   - [ ] **5c · Remove Tiptap** and the ai-elements prompt-input, once 5b is in an installed build.
 - [ ] **6 · The three textarea composers** use a compact `<ChatComposer>` (no picker, the same
       keys, mentions and attachments).
