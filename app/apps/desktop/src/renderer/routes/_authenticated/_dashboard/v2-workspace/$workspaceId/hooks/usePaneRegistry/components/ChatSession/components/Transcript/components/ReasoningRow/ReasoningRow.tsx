@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Reasoning as ReasoningItem } from "@organon/chat/protocol";
+import { thoughtSummary } from "@organon/chat-ui/Transcript/components/ReasoningRow/utils/thoughtSummary";
 import { Shimmer } from "@organon/ui/ai-elements/shimmer";
 import {
 	Collapsible,
@@ -9,7 +10,6 @@ import {
 import { cn } from "@organon/ui/utils";
 import { useMemo, useState } from "react";
 import { MarkdownView } from "../../../MarkdownView";
-import { thoughtSummary } from "./utils/thoughtSummary";
 
 const THINKING_SWEEP_SECONDS = 1.6;
 

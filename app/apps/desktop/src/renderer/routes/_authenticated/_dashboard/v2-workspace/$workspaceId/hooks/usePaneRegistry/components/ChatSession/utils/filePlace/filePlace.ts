@@ -1,3 +1,7 @@
+import {
+	directoryOf,
+	fileName,
+} from "@organon/chat-ui/Transcript/utils/fileChange";
 import type { DiffPaneFilter } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import {
 	isAbsoluteFilesystemPath,
@@ -6,10 +10,6 @@ import {
 	toAbsoluteWorkspacePath,
 	toRelativeWorkspacePath,
 } from "shared/absolute-paths";
-import {
-	directoryOf,
-	fileName,
-} from "../../components/Transcript/utils/fileChange";
 
 export type FilePlace = {
 	absolutePath: string;

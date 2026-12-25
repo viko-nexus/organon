@@ -1,9 +1,9 @@
 import type { ToolCall, ToolContent } from "@organon/chat/protocol";
+import { diffStats } from "@organon/chat-ui/Transcript/utils/diffStats";
+import type { FileChange } from "@organon/chat-ui/Transcript/utils/fileChange";
 import { ShimmerLabel } from "@organon/ui/ai-elements/shimmer-label";
 import { useMemo } from "react";
 import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
-import { diffStats } from "../../../../utils/diffStats";
-import type { FileChange } from "../../../../utils/fileChange";
 import { FileChangePreview } from "../FileChangePreview";
 
 type DiffToolContent = Extract<ToolContent, { type: "diff" }>;

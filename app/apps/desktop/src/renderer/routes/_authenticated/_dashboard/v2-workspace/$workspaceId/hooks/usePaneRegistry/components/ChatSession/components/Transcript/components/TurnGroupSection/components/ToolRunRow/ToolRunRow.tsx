@@ -3,6 +3,9 @@ import type {
 	Reasoning as ReasoningItem,
 	ToolCall,
 } from "@organon/chat/protocol";
+import { stepSummary } from "@organon/chat-ui/Transcript/utils/stepSummary";
+import { isNestedTool } from "@organon/chat-ui/Transcript/utils/subagentLines";
+import { toolKindIcon } from "@organon/chat-ui/Transcript/utils/toolKindIcon";
 import { Shimmer } from "@organon/ui/ai-elements/shimmer";
 import {
 	Collapsible,
@@ -12,9 +15,6 @@ import {
 import { cn } from "@organon/ui/utils";
 import { ChevronRight } from "lucide-react";
 import { memo } from "react";
-import { stepSummary } from "../../../../utils/stepSummary";
-import { isNestedTool } from "../../../../utils/subagentLines";
-import { toolKindIcon } from "../../../../utils/toolKindIcon";
 import { NestedToolCallRow } from "../../../NestedToolCallRow";
 import { ReasoningRow } from "../../../ReasoningRow";
 import { ToolCallRow } from "../../../ToolCallRow";

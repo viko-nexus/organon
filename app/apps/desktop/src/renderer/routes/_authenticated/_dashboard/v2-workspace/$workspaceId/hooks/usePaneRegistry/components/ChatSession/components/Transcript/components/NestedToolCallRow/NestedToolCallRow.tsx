@@ -1,6 +1,6 @@
 import type { ToolCall } from "@organon/chat/protocol";
+import { subagentLines } from "@organon/chat-ui/Transcript/utils/subagentLines";
 import { useNestedItems } from "../../providers/NestedItemsProvider";
-import { subagentLines } from "../../utils/subagentLines";
 import { ChildItemsList } from "../ChildItemsList";
 import { SubagentEventLine } from "../SubagentEventLine";
 import { ToolCallRow } from "../ToolCallRow";

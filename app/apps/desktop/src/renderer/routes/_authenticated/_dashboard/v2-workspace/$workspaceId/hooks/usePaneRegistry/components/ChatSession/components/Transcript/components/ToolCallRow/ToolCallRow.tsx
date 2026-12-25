@@ -1,5 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import type { ToolCall } from "@organon/chat/protocol";
+import {
+	toolCallCommand,
+	unwrapShellCommand,
+} from "@organon/chat-ui/Transcript/utils/shellIntent";
+import { toolTitle } from "@organon/chat-ui/Transcript/utils/toolTitle";
 import { ShimmerLabel } from "@organon/ui/ai-elements/shimmer-label";
 import {
 	Collapsible,
@@ -12,8 +17,6 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { PluginIcon } from "renderer/components/PluginIcon";
 import { useTranscriptPlugins } from "../../providers/TranscriptPluginsProvider";
-import { toolCallCommand, unwrapShellCommand } from "../../utils/shellIntent";
-import { toolTitle } from "../../utils/toolTitle";
 import { ToolContentList } from "../ToolContentList";
 import { FileChangeTitle } from "./components/FileChangeTitle";
 import { RunningTime } from "./components/RunningTime";

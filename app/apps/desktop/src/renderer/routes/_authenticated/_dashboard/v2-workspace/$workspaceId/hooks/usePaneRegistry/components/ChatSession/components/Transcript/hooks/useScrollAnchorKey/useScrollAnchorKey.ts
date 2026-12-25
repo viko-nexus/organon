@@ -1,6 +1,6 @@
 import type { OutboxEntry } from "@organon/chat/core";
+import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import { type RefObject, useMemo, useRef, useState } from "react";
-import type { TranscriptRow } from "../../utils/transcriptRows";
 
 /**
  * The key of the latest message sent from this view: the transcript scrolls

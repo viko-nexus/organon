@@ -1,3 +1,4 @@
+import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import {
 	startTransition,
 	useCallback,
@@ -6,7 +7,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import type { TranscriptRow } from "../../utils/transcriptRows";
 import { rowHeightsFor } from "./utils/rowHeights";
 
 const INITIAL_ROWS = 40;

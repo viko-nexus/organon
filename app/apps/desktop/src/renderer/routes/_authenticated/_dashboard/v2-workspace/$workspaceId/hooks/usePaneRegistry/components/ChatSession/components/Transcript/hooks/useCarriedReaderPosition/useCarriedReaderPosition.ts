@@ -1,4 +1,9 @@
 import type { useMessageScroller } from "@organon/chat-ui/MessageScroller";
+import { rowElement } from "@organon/chat-ui/Transcript/utils/rowElement";
+import {
+	rowMessageId,
+	type TranscriptRow,
+} from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import {
 	type RefObject,
 	useEffect,
@@ -13,8 +18,6 @@ import {
 	type ReaderPosition,
 	trackReaderPosition,
 } from "../../../../utils/carriedReaderPosition";
-import { rowElement } from "../../utils/rowElement";
-import { rowMessageId, type TranscriptRow } from "../../utils/transcriptRows";
 import { readerPositionAt, restoreTarget } from "./utils/readerAnchor";
 
 function readPosition(

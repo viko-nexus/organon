@@ -1,5 +1,15 @@
 import { useLingui } from "@lingui/react/macro";
 import type { ToolCall, ToolContent } from "@organon/chat/protocol";
+import { TruncateStart } from "@organon/chat-ui/Transcript/components/TruncateStart";
+import {
+	diffPreviewLines,
+	type PreviewLine,
+} from "@organon/chat-ui/Transcript/utils/diffPreview";
+import type { DiffStats } from "@organon/chat-ui/Transcript/utils/diffStats";
+import {
+	directoryOf,
+	type FileChange,
+} from "@organon/chat-ui/Transcript/utils/fileChange";
 import {
 	HoverCard,
 	HoverCardContent,
@@ -9,13 +19,6 @@ import { cn } from "@organon/ui/utils";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
-import {
-	diffPreviewLines,
-	type PreviewLine,
-} from "../../../../utils/diffPreview";
-import type { DiffStats } from "../../../../utils/diffStats";
-import { directoryOf, type FileChange } from "../../../../utils/fileChange";
-import { TruncateStart } from "../../../TruncateStart";
 
 const OPEN_DELAY_MS = 300;
 const CLOSE_DELAY_MS = 180;

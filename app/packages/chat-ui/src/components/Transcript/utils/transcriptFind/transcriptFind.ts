@@ -1,11 +1,11 @@
 import {
 	displayText,
+	parseAttachmentTags,
 	readBookkeeping,
 	type SessionSnapshot,
 	userMessageText,
 } from "@organon/chat/core";
 import { type Item, isKnownItem, type ToolCall } from "@organon/chat/protocol";
-import { parseAttachmentTags } from "../../../../utils/attachmentTags";
 import { thoughtSummary } from "../../components/ReasoningRow/utils/thoughtSummary";
 import { textMatches } from "../textMatches";
 import { toolTitleText } from "../toolTitle";

@@ -1,7 +1,7 @@
 import { userMessageText } from "@organon/chat/core";
 import type { UserMessage } from "@organon/chat/protocol";
+import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import type { ReaderPosition } from "../../../../../../utils/carriedReaderPosition";
-import type { TranscriptRow } from "../../../../utils/transcriptRows";
 
 type UserMessageRow = Extract<TranscriptRow, { kind: "item" }>;
 

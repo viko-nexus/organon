@@ -15,6 +15,16 @@ import {
 	useMessageScrollerScrollable,
 } from "@organon/chat-ui/MessageScroller";
 import { ScrollToBottomButton } from "@organon/chat-ui/ScrollToBottomButton";
+import { TranscriptFindBar } from "@organon/chat-ui/Transcript/components/TranscriptFindBar";
+import { copySourceText } from "@organon/chat-ui/Transcript/utils/copySourceText";
+import { galleryImages } from "@organon/chat-ui/Transcript/utils/galleryImages";
+import { replyFooters } from "@organon/chat-ui/Transcript/utils/replyFooters";
+import { subagentLines } from "@organon/chat-ui/Transcript/utils/subagentLines";
+import {
+	rowMessageId,
+	type TranscriptRow,
+	transcriptRows,
+} from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import { Button } from "@organon/ui/button";
 import { Spinner } from "@organon/ui/spinner";
 import { cn } from "@organon/ui/utils";
@@ -36,7 +46,6 @@ import {
 	CHAT_SCROLLER_GUTTER_CLASSNAME,
 } from "../../constants";
 import type { ChatForkTarget } from "../../types";
-import { TranscriptFindBar } from "./components/TranscriptFindBar";
 import { TranscriptRowItem } from "./components/TranscriptRowItem";
 import { useCarriedReaderPosition } from "./hooks/useCarriedReaderPosition";
 import { useLoadOlderOnReach } from "./hooks/useLoadOlderOnReach";
@@ -48,15 +57,6 @@ import { useTranscriptWindow } from "./hooks/useTranscriptWindow";
 import { ChatImageGalleryProvider } from "./providers/ChatImageGalleryProvider";
 import { useNestedItems } from "./providers/NestedItemsProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
-import { copySourceText } from "./utils/copySourceText";
-import { galleryImages } from "./utils/galleryImages";
-import { replyFooters } from "./utils/replyFooters";
-import { subagentLines } from "./utils/subagentLines";
-import {
-	rowMessageId,
-	type TranscriptRow,
-	transcriptRows,
-} from "./utils/transcriptRows";
 
 const REMEMBER_SIZE_CLASSNAME = "[contain-intrinsic-size:auto_240px]";
 const OFFSCREEN_CLASSNAME = "[content-visibility:auto]";

@@ -6,6 +6,7 @@ import {
 } from "@organon/chat/core";
 import type { AvailableCommand, UserMessage } from "@organon/chat/protocol";
 import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
+import { MessageTime } from "@organon/chat-ui/Transcript/components/MessageTime";
 import { Message, MessageContent } from "@organon/ui/ai-elements/message";
 import { Badge } from "@organon/ui/badge";
 import { Button } from "@organon/ui/button";
@@ -24,7 +25,6 @@ import {
 } from "../../../../utils/messageElements";
 import { CopyButton } from "../../../CopyButton";
 import { AttachmentImage } from "../AttachmentImage";
-import { MessageTime } from "../MessageTime";
 import { AttachmentPartImage } from "./components/AttachmentPartImage";
 import { PastedTextBlock } from "./components/PastedTextBlock";
 import { UserMessageEditor } from "./components/UserMessageEditor";

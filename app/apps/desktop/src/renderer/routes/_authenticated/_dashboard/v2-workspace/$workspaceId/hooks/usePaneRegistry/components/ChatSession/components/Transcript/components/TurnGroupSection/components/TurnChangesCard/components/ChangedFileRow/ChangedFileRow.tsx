@@ -1,4 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { TruncateStart } from "@organon/chat-ui/Transcript/components/TruncateStart";
+import type { DiffStats } from "@organon/chat-ui/Transcript/utils/diffStats";
+import type { FileChangeKind } from "@organon/chat-ui/Transcript/utils/fileChange";
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -12,9 +15,6 @@ import type { CSSProperties } from "react";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { PathActionsMenuItems } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/PathActionsMenuItems";
 import type { FilePlace } from "../../../../../../../../utils/filePlace";
-import type { DiffStats } from "../../../../../../utils/diffStats";
-import type { FileChangeKind } from "../../../../../../utils/fileChange";
-import { TruncateStart } from "../../../../../TruncateStart";
 
 /**
  * One file of a turn's changes: the name stays whole while its folder gives

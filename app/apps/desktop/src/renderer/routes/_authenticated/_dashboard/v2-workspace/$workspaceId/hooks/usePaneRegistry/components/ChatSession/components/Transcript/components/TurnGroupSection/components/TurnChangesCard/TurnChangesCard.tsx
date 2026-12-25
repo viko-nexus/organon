@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import type { TurnFileChange } from "@organon/chat-ui/Transcript/utils/turnChangedFiles";
 import { Button } from "@organon/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
@@ -11,7 +12,6 @@ import type { DiffPaneFilter } from "../../../../../../../../../../types";
 import { useTurnChanges } from "../../../../../../hooks/useTurnChanges";
 import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
 import { reviewFilter } from "../../../../../../utils/filePlace";
-import type { TurnFileChange } from "../../../../utils/turnChangedFiles";
 import { ChangedFileRow } from "./components/ChangedFileRow";
 import {
 	type UndoOutcome,

@@ -20,7 +20,9 @@ const { ChatPaneActionsProvider } = await import(
 const { ChatImageGalleryProvider } = await import(
 	"../../providers/ChatImageGalleryProvider"
 );
-const { galleryImageId } = await import("../../utils/galleryImages");
+const { galleryImageId } = await import(
+	"@organon/chat-ui/Transcript/utils/galleryImages"
+);
 const { AttachmentImage } = await import("./AttachmentImage");
 
 afterEach(cleanup);

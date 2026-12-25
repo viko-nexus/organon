@@ -1,7 +1,7 @@
 import { hasOmittedBody } from "@organon/chat/core";
 import type { Item } from "@organon/chat/protocol";
+import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { TranscriptRow } from "../../utils/transcriptRows";
 
 const NEAR_MARGIN = "800px 0px";
 

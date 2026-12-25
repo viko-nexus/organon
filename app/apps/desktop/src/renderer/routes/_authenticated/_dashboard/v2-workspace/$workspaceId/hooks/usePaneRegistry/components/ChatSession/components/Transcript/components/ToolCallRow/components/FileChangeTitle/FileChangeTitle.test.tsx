@@ -1,8 +1,11 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import type { ToolCall } from "@organon/chat/protocol";
+import {
+	toolTitle,
+	toolTitleText,
+} from "@organon/chat-ui/Transcript/utils/toolTitle";
+import { collectHighlights } from "@organon/chat-ui/Transcript/utils/transcriptHighlights";
 import { cleanup, render } from "@testing-library/react";
-import { toolTitle, toolTitleText } from "../../../../utils/toolTitle";
-import { collectHighlights } from "../../../../utils/transcriptHighlights";
 import { FileChangeTitle } from "./FileChangeTitle";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.

@@ -15,7 +15,7 @@ const { ChatPaneActionsProvider } = await import(
 	"../../providers/ChatPaneActionsProvider"
 );
 const { collectHighlights } = await import(
-	"../Transcript/utils/transcriptHighlights"
+	"@organon/chat-ui/Transcript/utils/transcriptHighlights"
 );
 const { MarkdownView } = await import("./MarkdownView");
 
