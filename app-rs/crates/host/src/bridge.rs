@@ -430,10 +430,7 @@ impl Bridge {
     /// once more, since a lost event leaves the UI showing the old state; a refusal (4xx) is
     /// not, as it would be refused again.
     pub async fn publish(&self, messages: &[Message]) -> Result<()> {
-        for batch in messages.chunks(MAX_MESSAGES) {
-            self.send(batch, TIMEOUT, 2).await?;
-        }
-        Ok(())
+        self.send(messages, TIMEOUT, 2).await
     }
 
     /// One try, with `timeout`: for a message the original may take long to answer, where a
@@ -628,6 +625,20 @@ impl Bridge {
             }
             None => messages,
         };
+        // Chunked after the stamps, whose `updated` changes would push a full batch past the
+        // bridge's limit, which refuses it whole.
+        for batch in messages.chunks(MAX_MESSAGES) {
+            self.post(batch, timeout, tries).await?;
+        }
+        Ok(())
+    }
+
+    async fn post(
+        &self,
+        messages: &[Message],
+        timeout: std::time::Duration,
+        tries: usize,
+    ) -> Result<()> {
         self.tell_pull_requests(messages);
         // Before anyone is told: who asks next must not get the old status from this host. The git
         // watcher records what it sees itself.
@@ -1080,6 +1091,43 @@ mod tests {
             .map(|(_, body)| body["messages"].as_array().map_or(0, Vec::len))
             .collect();
         assert_eq!(sizes, [100, 100, 50]);
+    }
+
+    /// The `updated` changes the stamps add are counted in the bridge's limit (7-11a).
+    #[tokio::test]
+    async fn stamps_do_not_push_a_full_batch_past_the_limit() {
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("host.db");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../app/packages/host-service/drizzle");
+        crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
+        rusqlite::Connection::open(&path)
+            .expect("open")
+            .execute_batch(
+                "insert into projects (id, repo_path, created_at) values ('p', '/r', 1);
+                 insert into workspaces (id, project_id, worktree_path, branch, created_at)
+                 values ('live', 'p', '/a', 'a', 1);",
+            )
+            .expect("seed");
+        let (base, seen) = server(StatusCode::OK).await;
+        let bridge =
+            Bridge::new(&base, "s".into(), reqwest::Client::new()).with_activity(Some(path));
+        let mut messages: Vec<Message> = (0..99)
+            .map(|i| Message::GitStatus {
+                workspace_id: format!("w{i}"),
+            })
+            .collect();
+        messages.push(Message::AgentLifecycle {
+            event: serde_json::json!({ "workspaceId": "live", "eventType": "Stop", "occurredAt": 60_000 }),
+        });
+        bridge.publish(&messages).await.expect("published");
+        let sizes: Vec<usize> = seen
+            .lock()
+            .expect("seen")
+            .iter()
+            .map(|(_, body)| body["messages"].as_array().map_or(0, Vec::len))
+            .collect();
+        assert_eq!(sizes, [100, 1]);
     }
 
     #[tokio::test]
