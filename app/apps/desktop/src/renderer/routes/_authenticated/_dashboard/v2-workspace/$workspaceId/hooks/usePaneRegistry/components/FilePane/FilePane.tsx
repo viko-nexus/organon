@@ -1,4 +1,5 @@
 import type { RendererContext } from "@organon/panes";
+import { getPathDirectory } from "@organon/shared/absolute-paths";
 import { cn } from "@organon/ui/utils";
 import { useWorkspaceClient, workspaceTrpc } from "@organon/workspace-client";
 import { useCallback, useEffect } from "react";
@@ -6,7 +7,6 @@ import { FileSaveConflictDialog } from "renderer/components/FileSaveConflictDial
 import { MarkdownResourceProvider } from "renderer/components/MarkdownRenderer/providers/MarkdownResourceProvider";
 import type { LinkAction } from "renderer/lib/clickPolicy";
 import { useRightPaneLinkTarget } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/providers/RightPaneLinkTargetProvider";
-import { getPathDirectory } from "shared/absolute-paths";
 import { useStore } from "zustand";
 import {
 	decodeBase64,

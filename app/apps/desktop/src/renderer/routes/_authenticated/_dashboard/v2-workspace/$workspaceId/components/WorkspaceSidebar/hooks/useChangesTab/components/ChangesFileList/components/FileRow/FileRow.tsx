@@ -1,5 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { DiscardConfirmDialog } from "@organon/chat-ui/DiscardConfirmDialog";
 import { errorMessage } from "@organon/i18n/errors";
+import { toAbsoluteWorkspacePath } from "@organon/shared/absolute-paths";
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -37,13 +39,11 @@ import {
 } from "renderer/lib/clickPolicy";
 import { splitPath } from "renderer/lib/splitPath";
 import { ChangedFileRow } from "renderer/routes/_authenticated/_dashboard/components/ChangedFileRow";
-import { DiscardConfirmDialog } from "renderer/routes/_authenticated/_dashboard/components/DiscardConfirmDialog";
 import { PathActionsMenuItems } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/PathActionsMenuItems";
 import {
 	type ChangesetFile,
 	getChangesetFileKey,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useChangeset";
-import { toAbsoluteWorkspacePath } from "shared/absolute-paths";
 import { useFileDrag } from "../../hooks/useFileDrag";
 import { useStagingMutations } from "../../hooks/useStagingMutations";
 import { StageToggleButton } from "../StageToggleButton";

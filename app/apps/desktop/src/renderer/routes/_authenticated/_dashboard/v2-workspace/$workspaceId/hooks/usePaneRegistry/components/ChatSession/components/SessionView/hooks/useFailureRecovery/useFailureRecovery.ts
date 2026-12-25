@@ -1,10 +1,10 @@
 import { CONTINUE_PROMPT } from "@organon/chat/core";
 import type { SessionConfigOption, UserContent } from "@organon/chat/protocol";
-import { useCallback, useMemo, useRef, useState } from "react";
 import type {
 	AgentSignIn,
 	TurnFailureActions,
-} from "../../../../providers/TurnFailureActionsProvider";
+} from "@organon/chat-ui/Transcript/providers/TurnFailureActionsProvider";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 const CONTINUE: UserContent[] = [{ type: "text", text: CONTINUE_PROMPT }];
 

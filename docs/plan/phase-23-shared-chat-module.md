@@ -215,14 +215,15 @@ rule: build it off, E2E in the dev app, then switch it on.
             desktop; `LinkedIssue` and `LinkedPR` move with the parser.
     - [ ] **3c-4 · Tool-call rows.** Split on 2026-12-25 (main `e1fa610cec`). `<Transcript>`
           itself moves in 3d.
-      - [ ] **3c-4a · Tool rows.** The three Transcript providers, `ToolContentList`,
+      - [x] **3c-4a · Tool rows.** Done 2026-12-25 ([#576](https://github.com/viko-nexus/organon/pull/576)). The three Transcript providers, `ToolContentList`,
             `ToolCallRow`, `ApprovalRow`, `SubagentEventLine`, `NestedToolCallRow` and
             `ChildItemsList`, with `DiffStatText` and the `PluginMentionOption` type. `ChatHost`
             gains `PluginIcon`; `FileIcon` takes `isDirectory`.
       - [ ] **3c-4b · Turn sections.** `TurnGroupSection` with its cards, `TranscriptRowItem`,
             `TurnFailureActionsProvider`, `filePlace`, `useTurnChanges` and
             `DiscardConfirmDialog`; `absolute-paths` moves to `@organon/shared`. `ChatHost` gains
-            `PathActionsMenuItems` and `useGitChanged`.
+            `PathActionsMenuItems`, `useGitChanged` and `useOpenProviderSettings` (the failure
+            card's Providers button).
       - [ ] **3c-4c · Transcript hooks.** The eight Transcript hooks, `useTranscriptFind`
             included, and `carriedReaderPosition`; `useDebouncedValue` moves to
             `@organon/ui/hooks`. `ChatHost` gains `useFindHotkey`.

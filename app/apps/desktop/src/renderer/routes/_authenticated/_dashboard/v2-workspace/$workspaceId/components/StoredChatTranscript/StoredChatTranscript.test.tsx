@@ -8,6 +8,7 @@ import type { DurableEnvelope, DurableEvent } from "@organon/chat/protocol";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import type { ContextType } from "react";
+import { DesktopChatHostProvider } from "renderer/routes/_authenticated/providers/DesktopChatHostProvider";
 import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { StoredChatTranscript } from "./StoredChatTranscript";
@@ -110,7 +111,13 @@ test("a cloud workspace's stored chat renders while its box wakes, with no works
 						>
 					}
 				>
-					<StoredChatTranscript chatId="s1" pending={[]} snapshot={snapshot} />
+					<DesktopChatHostProvider>
+						<StoredChatTranscript
+							chatId="s1"
+							pending={[]}
+							snapshot={snapshot}
+						/>
+					</DesktopChatHostProvider>
 				</HostWorkspacesContext.Provider>
 			</LocalHostServiceContext.Provider>
 		</QueryClientProvider>,

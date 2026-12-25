@@ -1,13 +1,13 @@
+import {
+	isWithinWorkspacePath,
+	toAbsoluteWorkspacePath,
+	toRelativeWorkspacePath,
+} from "@organon/shared/absolute-paths";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { V2UserPreferencesApi } from "renderer/hooks/useV2UserPreferences";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
-import {
-	isWithinWorkspacePath,
-	toAbsoluteWorkspacePath,
-	toRelativeWorkspacePath,
-} from "shared/absolute-paths";
 import { useStore } from "zustand";
 import type { FilePaneData, OpenFile, PaneTarget } from "../../types";
 import { openFilePathsIn } from "../../utils/openFilePathsIn";

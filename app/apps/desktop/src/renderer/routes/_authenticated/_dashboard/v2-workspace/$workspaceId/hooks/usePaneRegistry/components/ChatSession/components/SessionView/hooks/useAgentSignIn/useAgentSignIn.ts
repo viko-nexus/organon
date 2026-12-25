@@ -1,6 +1,6 @@
+import type { AgentSignIn } from "@organon/chat-ui/Transcript/providers/TurnFailureActionsProvider";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
-import type { AgentSignIn } from "../../../../providers/TurnFailureActionsProvider";
 
 const AGENTS: Record<string, { label: string; login: string }> = {
 	claude: { label: "Claude", login: "claude auth login" },

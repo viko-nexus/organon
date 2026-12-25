@@ -44,6 +44,21 @@ export interface ChatHost {
 		className?: string;
 		isDirectory?: boolean;
 	}>;
+	/** The app's copy and reveal items for a file's context or dropdown menu. */
+	PathActionsMenuItems: ComponentType<{
+		absolutePath: string;
+		relativePath?: string;
+		menuType?: "context" | "dropdown";
+	}>;
+	/**
+	 * Calls `onChange` on the workspace's git changes; `paths` is absent for a
+	 * broad change such as a commit or checkout.
+	 */
+	useGitChanged: (
+		workspaceId: string,
+		onChange: (event: { paths?: string[] }) => void,
+		enabled: boolean,
+	) => void;
 	/** A plugin's icon, with the app's own fallback when its image fails. */
 	PluginIcon: ComponentType<{ pluginName: string; className?: string }>;
 	useIsDarkTheme: () => boolean;
@@ -62,6 +77,8 @@ export interface ChatHost {
 	) => ComposerChip;
 	/** The app's own web origin, whose links open inside the app. */
 	webUrl: string;
+	/** Opens Settings › Providers, where usage limits are managed. */
+	useOpenProviderSettings: () => () => void;
 	/** Opens a link to a page of the app itself. */
 	useOpenInApp: () => (link: Exclude<OrganonAppLink, { kind: "task" }>) => void;
 	/** Text colour of a GitHub pull request or issue state. */

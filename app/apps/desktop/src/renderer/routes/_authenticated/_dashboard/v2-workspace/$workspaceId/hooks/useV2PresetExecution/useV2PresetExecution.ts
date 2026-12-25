@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset } from "@organon/chat/core";
 import type { CreatePaneInput, Pane, WorkspaceStore } from "@organon/panes";
+import { toAbsoluteWorkspacePath } from "@organon/shared/absolute-paths";
 import { toast } from "@organon/ui/sonner";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { useLiveQuery } from "@tanstack/react-db";
@@ -16,7 +17,6 @@ import { useCollections } from "renderer/routes/_authenticated/providers/Collect
 import type { V2TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { getPresetLaunchPlan } from "renderer/stores/tabs/preset-launch";
-import { toAbsoluteWorkspacePath } from "shared/absolute-paths";
 import { filterMatchingPresetsForProject } from "shared/preset-project-targeting";
 import { getPresetsForTriggerField } from "shared/preset-trigger-selection";
 import { quote } from "shell-quote";

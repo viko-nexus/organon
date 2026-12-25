@@ -1,5 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { DiscardConfirmDialog } from "@organon/chat-ui/DiscardConfirmDialog";
 import { errorMessage } from "@organon/i18n/errors";
+import {
+	toAbsoluteWorkspacePath,
+	toRelativeWorkspacePath,
+} from "@organon/shared/absolute-paths";
 import { toast } from "@organon/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { workspaceTrpc } from "@organon/workspace-client";
@@ -22,7 +27,6 @@ import {
 	createPierreTreeStyle,
 	stripTrailingSlash,
 } from "renderer/lib/pierreTree";
-import { DiscardConfirmDialog } from "renderer/routes/_authenticated/_dashboard/components/DiscardConfirmDialog";
 import { useChangedFilesTree } from "renderer/routes/_authenticated/_dashboard/hooks/useChangedFilesTree";
 import type { FoldSignal } from "renderer/routes/_authenticated/_dashboard/hooks/useFoldSignal";
 import { PierreRowContextMenu } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/PierreRowContextMenu";
@@ -31,10 +35,6 @@ import {
 	type ChangesetFile,
 	getChangesetFileKey,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useChangeset";
-import {
-	toAbsoluteWorkspacePath,
-	toRelativeWorkspacePath,
-} from "shared/absolute-paths";
 import { useStagingMutations } from "../../hooks/useStagingMutations";
 import { StageToggleButton } from "../StageToggleButton";
 import { FileRowContextMenuItems } from "./components/FileRowContextMenuItems";

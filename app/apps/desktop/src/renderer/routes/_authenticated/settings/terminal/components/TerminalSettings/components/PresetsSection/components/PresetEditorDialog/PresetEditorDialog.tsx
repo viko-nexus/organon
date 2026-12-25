@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { HostAgentConfig } from "@organon/host-service/settings";
 import { errorMessage } from "@organon/i18n/errors";
 import type { ExecutionMode, TerminalPreset } from "@organon/local-db";
+import { isAbsoluteFilesystemPath } from "@organon/shared/absolute-paths";
 import { Alert, AlertDescription } from "@organon/ui/alert";
 import { Button } from "@organon/ui/button";
 import {
@@ -41,7 +42,6 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import type { PresetColumnKey } from "renderer/routes/_authenticated/settings/presets/types";
-import { isAbsoluteFilesystemPath } from "shared/absolute-paths";
 import { CommandsEditor } from "../../../PresetRow/components/CommandsEditor";
 import type { AutoApplyField } from "../../constants";
 import type { PresetProjectOption } from "../../preset-project-options";

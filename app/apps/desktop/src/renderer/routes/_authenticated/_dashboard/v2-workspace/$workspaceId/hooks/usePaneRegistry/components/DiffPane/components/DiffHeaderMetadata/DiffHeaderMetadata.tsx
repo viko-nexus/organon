@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { DiscardConfirmDialog } from "@organon/chat-ui/DiscardConfirmDialog";
 import { errorMessage } from "@organon/i18n/errors";
 import { toast } from "@organon/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
@@ -8,7 +9,6 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { LuCheck, LuCopy, LuExternalLink, LuUndo2, LuX } from "react-icons/lu";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import type { ClickPolicy } from "renderer/lib/clickPolicy";
-import { DiscardConfirmDialog } from "renderer/routes/_authenticated/_dashboard/components/DiscardConfirmDialog";
 import type { ChangesetFile } from "../../../../../useChangeset";
 import { useDiffHeaderHover } from "../../hooks/useDiffHeaderHover";
 

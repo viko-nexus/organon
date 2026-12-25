@@ -3,10 +3,10 @@ import type { OutboxEntry, SessionSnapshot } from "@organon/chat/core";
 import type { UserContent } from "@organon/chat/protocol";
 import { useTimeline } from "@organon/chat/react";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
+import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import { useMemo } from "react";
 import { Transcript } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript";
 import { useChildrenByParent } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript/hooks/useChildrenByParent";
-import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import { isTruncatedStoredChat } from "../../utils/loadStoredChatSnapshot";
 
 const ignore = () => {};

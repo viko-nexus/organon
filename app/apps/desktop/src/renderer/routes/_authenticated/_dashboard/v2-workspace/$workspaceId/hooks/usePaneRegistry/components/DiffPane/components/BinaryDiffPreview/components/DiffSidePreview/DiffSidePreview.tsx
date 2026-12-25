@@ -1,9 +1,9 @@
 import { Trans } from "@lingui/react/macro";
+import { toAbsoluteWorkspacePath } from "@organon/shared/absolute-paths";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { type ReactNode, useMemo } from "react";
 import { LuLoader } from "react-icons/lu";
 import { hashString } from "renderer/routes/_authenticated/_dashboard/utils/hashString";
-import { toAbsoluteWorkspacePath } from "shared/absolute-paths";
 import {
 	type ContentState,
 	decodeBase64,
