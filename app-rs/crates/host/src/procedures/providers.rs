@@ -190,6 +190,31 @@ pub async fn diagnostics(call: Call) -> Answer {
 /// `providers.liveOptions`: the select options (model, effort, Fast and so on) an agent last
 /// reported in a chat on `agentConfigId`, optionally on one pinned `account`; `null` before its
 /// first live start, so the picker keeps to the catalog. It starts no agent.
+/// The newest live options of a configuration, on that pinned login or else on none, read from
+/// `chat.db`: `{ configOptions, updatedAt }`, or `None` when no such chat reported any.
+pub(crate) async fn read_live_options(
+    ctx: &Ctx,
+    config: String,
+    account: Option<String>,
+) -> Option<Value> {
+    // A chat on the default configuration stores none, so that configuration also reads them.
+    let id = config.clone();
+    let default_harness = super::read_db(ctx, move |conn| {
+        let Some(preset) = super::agent_configs::preset_of(conn, &id)? else {
+            return Ok(None);
+        };
+        let default = super::agent_configs::default_chat_config(conn, &preset)?;
+        Ok(super::sessions::chat_harness(&preset).filter(|_| default.as_deref() == Some(&id)))
+    })
+    .await
+    .flatten();
+    crate::chat_db::read_chat_db(ctx.db_path.as_deref(), move |conn| {
+        crate::chat_db::last_live_options(conn, &config, default_harness, account.as_deref())
+    })
+    .await
+    .flatten()
+}
+
 pub async fn live_options(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
         return Answer::Original;
@@ -210,22 +235,7 @@ pub async fn live_options(ctx: Ctx, call: Call) -> Answer {
     let (true, Some(config)) = (known, config) else {
         return Answer::Original;
     };
-    // A chat on the default configuration stores none, so that configuration also reads them.
-    let id = config.clone();
-    let default_harness = super::read_db(&ctx, move |conn| {
-        let Some(preset) = super::agent_configs::preset_of(conn, &id)? else {
-            return Ok(None);
-        };
-        let default = super::agent_configs::default_chat_config(conn, &preset)?;
-        Ok(super::sessions::chat_harness(&preset).filter(|_| default.as_deref() == Some(&id)))
-    })
-    .await
-    .flatten();
-    let found = crate::chat_db::read_chat_db(ctx.db_path.as_deref(), move |conn| {
-        crate::chat_db::last_live_options(conn, &config, default_harness, account.as_deref())
-    })
-    .await
-    .flatten();
+    let found = read_live_options(&ctx, config, account).await;
     Answer::Value(Output::json(found.unwrap_or(Value::Null)))
 }
 
