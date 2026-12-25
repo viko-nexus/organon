@@ -418,7 +418,7 @@ rule: build it off, E2E in the dev app, then switch it on.
           annotation slot.
     - [ ] **M3** · The @ button in the DesignMode popover does nothing when there is nothing to
           list.
-    - [ ] **C** · A subagent tool result with `is_error: true` shows a success dot, and its line
+    - [x] **C** · Fixed 2026-12-26 ([#602](https://github.com/viko-nexus/organon/pull/602)): Claude's `is_error` marks the row failed; Codex has no flag we could check. Output shows in a code block. A subagent tool result with `is_error: true` shows a success dot, and its line
           breaks show as spaces.
   - [ ] **5c · Remove Tiptap** and the ai-elements prompt-input, once 5b is in an installed build.
 - [ ] **6 · The three textarea composers** use a compact `<ChatComposer>` (no picker, the same
