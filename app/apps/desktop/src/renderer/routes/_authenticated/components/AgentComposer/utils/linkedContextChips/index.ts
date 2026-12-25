@@ -1,10 +1,12 @@
 export {
+	type LinkedContextChipData,
+	linkedContextData,
+} from "@organon/chat-ui/utils/linkedContext";
+export {
 	draftLinkedContext,
 	LINKED_STATE_COLOR,
 	type LinkedContext,
-	type LinkedContextChipData,
 	linkedContextChip,
-	linkedContextData,
 	linkedContextOf,
 	linkedContextSeed,
 	linkedIssueChip,

@@ -1,5 +1,1 @@
-export {
-	type FileMentionMatch,
-	fileMentionChip,
-	fileMentionMatches,
-} from "./fileMentions";
+export { type FileMentionMatch, fileMentionMatches } from "./fileMentions";

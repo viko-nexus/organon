@@ -19,6 +19,11 @@ export const TEST_CHAT_HOST: ChatHost = {
 		themeType: "light",
 	}),
 	pluginIconUrl: (name) => `plugin-icons/${name}.svg`,
+	fileIconUrl: (fileName) => `file-icons/${fileName}`,
+	linkedContextChip: (data) =>
+		data.kind === "linked_pr"
+			? { label: `#${data.pr.prNumber}`, serialized: data.pr.url }
+			: { label: data.issue.slug, serialized: `@${data.issue.slug}` },
 	webUrl: "http://127.0.0.1:4890",
 	useOpenInApp: () => () => {},
 	githubToneText: {
@@ -27,7 +32,14 @@ export const TEST_CHAT_HOST: ChatHost = {
 		done: "text-violet",
 		closed: "text-red",
 	},
-	images: { useSource: () => LOADING, GalleryOverlay: () => null },
+	images: {
+		useSource: () => LOADING,
+		GalleryOverlay: () => null,
+		resolveCloudUrl: async () => null,
+		useAttachmentRead: () => async () => {
+			throw new Error("No host in tests");
+		},
+	},
 	useSkillSave: () => null,
 	previews: {
 		useWebsitePreview: () => LOADING,

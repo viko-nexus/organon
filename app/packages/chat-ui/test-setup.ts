@@ -74,3 +74,11 @@ const testI18n = new Proxy(realI18nModule.i18n, {
 	},
 });
 mock.module("@organon/i18n", () => ({ ...realI18nModule, i18n: testI18n }));
+
+// Components that read the locale from `@lingui/react` render without the
+// app's I18nProvider, as in the desktop's test setup.
+const realLinguiReact = await import("@lingui/react");
+mock.module("@lingui/react", () => ({
+	...realLinguiReact,
+	useLingui: () => ({ i18n: testI18n, _: testI18n._ }),
+}));

@@ -3,19 +3,17 @@ import {
 	type ComposerDraftSegment,
 	draftChips,
 } from "@organon/chat-ui/PromptInput";
+import {
+	type LinkedContextChipData,
+	type LinkedIssue,
+	type LinkedPR,
+	linkedContextData,
+} from "@organon/chat-ui/utils/linkedContext";
 import { GoIssueClosed, GoIssueOpened } from "react-icons/go";
 import { getPluginIconUrl } from "renderer/components/PluginIcon";
 import { PULL_REQUEST_ICON } from "renderer/routes/_authenticated/_dashboard/utils/toPullRequestDisplayState";
 import type { PullRequestDisplayState } from "renderer/routes/_authenticated/_dashboard/utils/toPullRequestDisplayState/toPullRequestDisplayState";
-import type {
-	LinkedIssue,
-	LinkedPR,
-} from "renderer/stores/new-workspace-draft";
 import { iconDataUrl } from "../iconDataUrl";
-
-export type LinkedContextChipData =
-	| { kind: "linked_issue"; issue: LinkedIssue }
-	| { kind: "linked_pr"; pr: LinkedPR };
 
 export type LinkedContext = { issues: LinkedIssue[]; pr: LinkedPR | null };
 
@@ -73,17 +71,6 @@ export function linkedPrChip(pr: LinkedPR): ComposerChip {
 		iconUrl: linkedPrIconUrl(pr),
 		data: { kind: "linked_pr", pr } satisfies LinkedContextChipData,
 	};
-}
-
-export function linkedContextData(data: unknown): LinkedContextChipData | null {
-	const linked = data as
-		| { kind?: unknown; issue?: LinkedIssue; pr?: LinkedPR }
-		| undefined;
-	if (linked?.kind === "linked_issue" && linked.issue)
-		return { kind: "linked_issue", issue: linked.issue };
-	if (linked?.kind === "linked_pr" && linked.pr)
-		return { kind: "linked_pr", pr: linked.pr };
-	return null;
 }
 
 export function linkedContextChip(

@@ -9,6 +9,7 @@ import type {
 	PromptInputCommand,
 	PromptInputHandle,
 } from "@organon/chat-ui/PromptInput";
+import { commandChip } from "@organon/chat-ui/utils/commandChip";
 import { fastOption } from "@organon/chat-ui/utils/toggleOption";
 import { COMPANY } from "@organon/shared/constants";
 import { toast } from "@organon/ui/sonner";
@@ -16,7 +17,6 @@ import { type RefObject, useCallback, useMemo, useState } from "react";
 import { useCreateAutomation } from "renderer/routes/_authenticated/_dashboard/hooks/useCreateAutomation";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
 import type { ChatForkTarget } from "../../../../types";
-import { commandChip } from "../../../../utils/commandChip";
 import {
 	APP_COMMANDS,
 	type AppCommand,

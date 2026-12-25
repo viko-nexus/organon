@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { primeAttachmentSource } from "@organon/chat-ui/utils/attachmentSource";
 import { errorMessage } from "@organon/i18n/errors";
 import { hostReadsAttachmentParts } from "@organon/shared/host-version";
 import { toast } from "@organon/ui/sonner";
@@ -17,7 +18,6 @@ import {
 	fitsInline,
 	sendAttachments,
 } from "../../../../../../utils/sendAttachmentsToWorkspace";
-import { primeAttachmentSource } from "../../../../utils/attachmentSource";
 import { formatAttachmentTag } from "../../../../utils/attachmentTags";
 
 export type UploadAttachmentsResult =

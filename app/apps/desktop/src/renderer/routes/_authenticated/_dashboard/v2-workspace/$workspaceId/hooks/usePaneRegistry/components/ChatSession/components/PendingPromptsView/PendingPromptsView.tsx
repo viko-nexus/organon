@@ -1,11 +1,11 @@
 import type { UserContent, UserMessage } from "@organon/chat/protocol";
+import { UserMessageRow } from "@organon/chat-ui/Transcript/components/UserMessageRow";
 import { cn } from "@organon/ui/utils";
 import { useMemo } from "react";
 import {
 	CHAT_COLUMN_CLASSNAME,
 	CHAT_SCROLLER_GUTTER_CLASSNAME,
 } from "../../constants";
-import { UserMessageRow } from "../Transcript/components/UserMessageRow";
 
 const NOTHING = () => {};
 const DELIVERING = { failed: false, onRetry: NOTHING, onDiscard: NOTHING };

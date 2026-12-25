@@ -5,10 +5,10 @@ import { AgentMessageRow } from "@organon/chat-ui/Transcript/components/AgentMes
 import { NoticeRow } from "@organon/chat-ui/Transcript/components/NoticeRow";
 import { PlanRow } from "@organon/chat-ui/Transcript/components/PlanRow";
 import { ReasoningRow } from "@organon/chat-ui/Transcript/components/ReasoningRow";
+import { UserMessageRow } from "@organon/chat-ui/Transcript/components/UserMessageRow";
 import { useNestedItems } from "../../../../providers/NestedItemsProvider";
 import { ApprovalRow } from "../../../ApprovalRow";
 import { NestedToolCallRow } from "../../../NestedToolCallRow";
-import { UserMessageRow } from "../../../UserMessageRow";
 import { parentAgentName } from "./utils/parentAgentName";
 
 export function ChildItem({

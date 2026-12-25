@@ -4,24 +4,10 @@ import type {
 } from "@organon/chat-ui/PromptInput";
 import { create } from "zustand";
 
-export type LinkedIssue = {
-	slug: string;
-	title: string;
-	source?: "github" | "internal" | "linear";
-	url?: string;
-	taskId?: string;
-	/** Provider branch name (e.g. Linear's), synced into `tasks.branch`. */
-	branch?: string;
-	number?: number;
-	state?: "open" | "closed";
-};
-
-export type LinkedPR = {
-	prNumber: number;
-	title: string;
-	url: string;
-	state: string;
-};
+export type {
+	LinkedIssue,
+	LinkedPR,
+} from "@organon/chat-ui/utils/linkedContext";
 
 export type BaseBranchSource = "local" | "remote-tracking";
 
