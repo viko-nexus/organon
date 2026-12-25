@@ -476,9 +476,6 @@ msgstr "{count, plural, one {# tự động hóa} other {# tự động hóa}}"
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# bình luận} other {# bình luận}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {# tệp} other {# tệp}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# lượt tìm} other {# lượt tìm}}"
 
@@ -542,9 +539,6 @@ msgstr "{count, plural, one {Tiếp tục # cuộc trò chuyện?} other {Tiếp
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, one {Cuộc trò chuyện này chưa xong khi Organon đóng} other {Các cuộc trò chuyện này chưa xong khi Organon đóng}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {Đã dùng # nguồn} other {Đã dùng # nguồn}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {đã dùng # công cụ} other {đã dùng # công cụ}}"
 
@@ -586,9 +580,6 @@ msgstr "{daysLeft, plural, other {Còn # ngày}}"
 
 msgid "{distance} ago"
 msgstr "{distance} trước"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {Đã suy nghĩ # giây} other {Đã suy nghĩ # giây}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {# chỉnh sửa chưa lưu}}"
@@ -856,9 +847,6 @@ msgstr "{teardownFailureCount, plural, one {Vẫn xóa sẽ bỏ qua script tear
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {Vẫn xóa} other {Vẫn xóa #}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName} bị gián đoạn"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Cả # check đều đạt} other {Cả # check đều đạt}}"
@@ -2259,9 +2247,6 @@ msgstr "Mua GB-giờ"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Khi đăng nhập, bạn đồng ý với <0>Điều khoản dịch vụ</0> và <1>Chính sách quyền riêng tư</1> của chúng tôi"
 
-msgid "Cache"
-msgstr "Cache"
-
 msgid "Cache savings"
 msgstr "Tiết kiệm nhờ cache"
 
@@ -2382,9 +2367,6 @@ msgstr "Ngày của chứng chỉ không hợp lệ"
 
 msgid "Certificate Error"
 msgstr "Lỗi chứng chỉ"
-
-msgid "Chain of Thought"
-msgstr "Chuỗi suy luận"
 
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
@@ -4756,9 +4738,6 @@ msgstr "Sửa script chạy"
 msgid "Edit script"
 msgstr "Sửa script"
 
-msgid "Edited"
-msgstr "Đã sửa"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "Đã sửa"
@@ -4777,9 +4756,6 @@ msgstr "Đang sửa"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "Đang sửa"
-
-msgid "Editing file..."
-msgstr "Đang sửa tệp..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "Đã tắt chỉnh sửa: không thể mở sổ làm việc này để chỉnh sửa nên nó được hiển thị ở chế độ chỉ đọc. ({reason})"
@@ -4910,9 +4886,6 @@ msgstr "Enterprise"
 msgid "Equalize Pane Splits"
 msgstr "Cân đều các khung"
 
-msgid "Error"
-msgstr "Lỗi"
-
 msgid "esc to dismiss"
 msgstr "esc để đóng"
 
@@ -5034,15 +5007,6 @@ msgstr "Giải thích repository này hoạt động thế nào…"
 
 msgid "Explain to me how this repository works"
 msgstr "Giải thích cho tôi repository này hoạt động thế nào"
-
-msgid "Explored"
-msgstr "Đã tìm hiểu"
-
-msgid "Exploring"
-msgstr "Đang tìm hiểu"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "Suy nghĩ mở rộng: {activeLabel}"
 
 msgid "Extensions"
 msgstr "Tiện ích mở rộng"
@@ -5451,9 +5415,6 @@ msgstr "Tính năng"
 msgid "Feedback rate limiting is not configured"
 msgstr "Chưa cấu hình giới hạn tần suất góp ý"
 
-msgid "file"
-msgstr "tệp"
-
 msgid "File"
 msgstr "Tệp"
 
@@ -5816,9 +5777,6 @@ msgstr "Tạo khóa"
 
 msgid "Generated file hidden"
 msgstr "Đã ẩn tệp được tạo tự động"
-
-msgid "Generated image"
-msgstr "Ảnh được tạo"
 
 msgid "Generating..."
 msgstr "Đang tạo..."
@@ -6432,9 +6390,6 @@ msgstr "Khởi tạo git"
 msgid "Inline code"
 msgstr "Mã nội dòng"
 
-msgid "Input"
-msgstr "Đầu vào"
-
 msgid "input, cache and output tokens"
 msgstr "token đầu vào, cache và đầu ra"
 
@@ -6972,9 +6927,6 @@ msgstr "Tải hình ảnh trong email"
 msgid "Load more"
 msgstr "Tải thêm"
 
-msgid "Loader"
-msgstr "Trình tải"
-
 msgid "Loading"
 msgstr "Đang tải"
 
@@ -6986,9 +6938,6 @@ msgstr "Đang tải cuộc trò chuyện"
 
 msgid "Loading contributors…"
 msgstr "Đang tải người đóng góp…"
-
-msgid "Loading conversation..."
-msgstr "Đang tải cuộc trò chuyện..."
 
 msgid "Loading diff…"
 msgstr "Đang tải diff…"
@@ -7255,14 +7204,8 @@ msgstr "Đang đánh dấu sẵn sàng…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Khớp phím tắt với ký tự in trên bàn phím của bạn (ví dụ ⌘Z luôn kích hoạt ở phím có nhãn \"Z\" — tức phím vật lý KeyY trên QWERTZ). Khi tắt, phím tắt gắn với vị trí phím vật lý và bỏ qua nguồn nhập hiện tại."
 
-msgid "Max"
-msgstr "Tối đa"
-
 msgid "Maximum"
 msgstr "Tối đa"
-
-msgid "Maximum reasoning effort"
-msgstr "Mức suy luận tối đa"
 
 msgid "Maximum size is 256 KB."
 msgstr "Kích thước tối đa là 256 KB."
@@ -7440,9 +7383,6 @@ msgstr "Micrô"
 msgid "Mine"
 msgstr "Của tôi"
 
-msgid "Minimal reasoning effort"
-msgstr "Mức suy luận tối thiểu"
-
 msgid "Minimum contrast"
 msgstr "Độ tương phản tối thiểu"
 
@@ -7480,17 +7420,11 @@ msgstr "Mô hình"
 msgid "Model (optional)"
 msgstr "Mô hình (tùy chọn)"
 
-msgid "Model context usage"
-msgstr "Mức dùng ngữ cảnh của mô hình"
-
 msgid "Models"
 msgstr "Mô hình"
 
 msgid "Models used"
 msgstr "Mô hình đã dùng"
-
-msgid "Moderate reasoning effort"
-msgstr "Mức suy luận vừa phải"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "Theo dõi workspace và quản lý tác vụ khi đang di chuyển. Tiếp tục cuộc trò chuyện từ bất cứ đâu."
@@ -7580,9 +7514,6 @@ msgstr "Chuyển lên"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "Đã chuyển \"{name}\" vào {group}"
-
-msgid "Multi-select"
-msgstr "Chọn nhiều"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7969,9 +7900,6 @@ msgstr "Chưa có lượt tải xuống nào"
 msgid "No emoji found"
 msgstr "Không tìm thấy emoji"
 
-msgid "No extended thinking"
-msgstr "Không suy nghĩ mở rộng"
-
 msgid "No failed runs."
 msgstr "Không có lần chạy thất bại."
 
@@ -8085,9 +8013,6 @@ msgstr "Chưa có thành viên nào."
 
 msgid "No merged pull requests."
 msgstr "Không có pull request nào đã merge."
-
-msgid "No messages yet"
-msgstr "Chưa có tin nhắn nào"
 
 msgid "No name on file"
 msgstr "Chưa có tên nào được lưu"
@@ -8311,9 +8236,6 @@ msgstr "Không khả dụng trên máy chủ này"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "Chưa gán · cấu hình trong Cài đặt → Liên kết"
-
-msgid "Not configured"
-msgstr "Chưa cấu hình"
 
 msgid "Not connected"
 msgstr "Chưa kết nối"
@@ -8617,9 +8539,6 @@ msgstr "Mở website {0}"
 msgid "Open {displayName}"
 msgstr "Mở {displayName}"
 
-msgid "Open {filePath}"
-msgstr "Mở {filePath}"
-
 msgid "Open {parentLabel}"
 msgstr "Mở {parentLabel}"
 
@@ -8750,9 +8669,6 @@ msgstr "Mở trong ứng dụng"
 msgid "Open in Browser"
 msgstr "Mở trong trình duyệt"
 
-msgid "Open in Changes pane"
-msgstr "Mở trong khung Thay đổi"
-
 msgid "Open in current tab"
 msgstr "Mở ở tab hiện tại"
 
@@ -8773,9 +8689,6 @@ msgstr "Mở trong editor"
 
 msgid "Open in external browser"
 msgstr "Mở trong trình duyệt ngoài"
-
-msgid "Open in File pane"
-msgstr "Mở trong khung Tệp"
 
 msgid "Open in file viewer"
 msgstr "Mở trong trình xem tệp"
@@ -9208,9 +9121,6 @@ msgstr "Mật khẩu"
 
 msgid "Paste"
 msgstr "Dán"
-
-msgid "Paste a link"
-msgstr "Dán liên kết"
 
 msgid "Paste an API key instead"
 msgstr "Dán khóa API thay thế"
@@ -9870,9 +9780,6 @@ msgstr "Truy cập chiếc Mac này từ bất cứ đâu qua relay của Organo
 msgid "Reachable again"
 msgstr "Đã kết nối lại"
 
-msgid "Read"
-msgstr "Đã đọc"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "Đã đọc"
@@ -9936,9 +9843,6 @@ msgstr "Sẵn sàng merge"
 
 msgid "Reapply all commits"
 msgstr "Áp dụng lại toàn bộ commit"
-
-msgid "Reasoning"
-msgstr "Suy luận"
 
 msgid "Reassign"
 msgstr "Gán lại"
@@ -10159,9 +10063,6 @@ msgstr "Gỡ khỏi thanh bên"
 
 msgid "Remove icon"
 msgstr "Gỡ biểu tượng"
-
-msgid "Remove link"
-msgstr "Xóa liên kết"
 
 msgid "Remove member"
 msgstr "Gỡ thành viên"
@@ -11281,9 +11182,6 @@ msgstr "Tên người gửi"
 msgid "Sender name for {email}"
 msgstr "Tên người gửi cho {email}"
 
-msgid "Sending..."
-msgstr "Đang gửi..."
-
 msgid "Sending…"
 msgstr "Đang gửi…"
 
@@ -11742,9 +11640,6 @@ msgstr "Mô phỏng cập nhật: sẵn sàng"
 msgid "Single tab + panes"
 msgstr "Một tab + khung"
 
-msgid "Single-select"
-msgstr "Chọn một"
-
 msgid "Size"
 msgstr "Kích thước"
 
@@ -11768,9 +11663,6 @@ msgstr "Skill đi kèm plugin Organon và được tự động cập nhật tro
 
 msgid "Skip"
 msgstr "Bỏ qua"
-
-msgid "Skip All"
-msgstr "Bỏ qua tất cả"
 
 msgid "Skipped"
 msgstr "Đã bỏ qua"
@@ -12010,9 +11902,6 @@ msgstr "Số star tăng mỗi tuần"
 
 msgid "Start 9Router with Organon"
 msgstr "Khởi động 9Router cùng Organon"
-
-msgid "Start a conversation to see messages here"
-msgstr "Bắt đầu một cuộc trò chuyện để thấy tin nhắn ở đây"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Bắt đầu một phiên agent mới với ngữ cảnh gần đây của terminal này. Tệp trong workspace vẫn là nguồn đáng tin cậy."
@@ -13184,9 +13073,6 @@ msgstr "Máy chủ của workspace này chưa thể hoàn tác thay đổi tệp
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "Máy chủ của workspace này chạy dịch vụ máy chủ cũ hơn mức ứng dụng hỗ trợ. Hãy cập nhật để kết nối lại; workspace và các tệp không bị ảnh hưởng."
 
-msgid "Thorough reasoning effort"
-msgstr "Mức suy luận kỹ lưỡng"
-
 msgid "Thought for a few seconds"
 msgstr "Đã suy nghĩ vài giây"
 
@@ -13222,9 +13108,6 @@ msgstr "Đến: {toList}"
 
 msgid "Toggle left sidebar"
 msgstr "Bật/tắt thanh bên trái"
-
-msgid "Toggle plan"
-msgstr "Ẩn/hiện kế hoạch"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "Bật/tắt toàn màn hình ngăn bên phải"
@@ -13309,9 +13192,6 @@ msgstr "Tổng"
 
 msgid "Total automations"
 msgstr "Tổng số tự động hóa"
-
-msgid "Total cost"
-msgstr "Tổng chi phí"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "Theo dõi và quản lý tác vụ được đồng bộ từ Linear. Nắm bắt công việc mà không cần rời Organon."
@@ -14028,14 +13908,8 @@ msgstr "Chúng tôi đã gọi vốn hạt giống {amount} để giúp bạn v�
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "Bạn sẽ quay lại ngay khi kết nối được khôi phục."
 
-msgid "Web Fetch"
-msgstr "Tải nội dung web"
-
 msgid "Web pages"
 msgstr "Trang web"
-
-msgid "Web Search"
-msgstr "Tìm kiếm web"
 
 msgid "Web servers"
 msgstr "Web server"
@@ -14285,12 +14159,6 @@ msgstr "Viết thư của bạn"
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Đang ghi"
-
-msgid "Writing file..."
-msgstr "Đang ghi tệp..."
-
-msgid "Wrote"
-msgstr "Đã ghi"
 
 msgctxt "shell intent"
 msgid "Wrote"

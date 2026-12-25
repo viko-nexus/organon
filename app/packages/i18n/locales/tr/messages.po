@@ -476,9 +476,6 @@ msgstr "{count, plural, one {# otomasyon} other {# otomasyon}}"
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# yorum} other {# yorum}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {# dosya} other {# dosya}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# arama} other {# arama}}"
 
@@ -542,9 +539,6 @@ msgstr "{count, plural, one {# sohbet sürdürülsün mü?} other {# sohbet sür
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, one {Bu sohbet, Organon kapandığında bitmemişti} other {Bu sohbetler, Organon kapandığında bitmemişti}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {# kaynak kullanıldı} other {# kaynak kullanıldı}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {# araç kullanıldı} other {# araç kullanıldı}}"
 
@@ -586,9 +580,6 @@ msgstr "{daysLeft, plural, one {# gün kaldı} other {# gün kaldı}}"
 
 msgid "{distance} ago"
 msgstr "{distance} önce"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {# saniye düşündü} other {# saniye düşündü}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# kaydedilmemiş düzenleme} other {# kaydedilmemiş düzenleme}}"
@@ -856,9 +847,6 @@ msgstr "{teardownFailureCount, plural, one {Yine de sil, etkilenen çalışma al
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {Yine de sil} other {Yine de # tanesini sil}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName} kesildi"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {# kontrolün tümü geçti} other {# kontrolün tümü geçti}}"
@@ -2259,9 +2247,6 @@ msgstr "GB-saat satın al"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Oturum açarak <0>Hizmet Şartları</0> ve <1>Gizlilik Politikası</1> belgelerimizi kabul etmiş olursunuz"
 
-msgid "Cache"
-msgstr "Önbellek"
-
 msgid "Cache savings"
 msgstr "Önbellek tasarrufu"
 
@@ -2382,9 +2367,6 @@ msgstr "Sertifika tarihi geçersiz"
 
 msgid "Certificate Error"
 msgstr "Sertifika hatası"
-
-msgid "Chain of Thought"
-msgstr "Düşünce zinciri"
 
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
@@ -4756,9 +4738,6 @@ msgstr "Çalıştırma betiğini düzenle"
 msgid "Edit script"
 msgstr "Betiği düzenle"
 
-msgid "Edited"
-msgstr "Düzenlendi"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "Düzenlendi"
@@ -4777,9 +4756,6 @@ msgstr "Düzenleniyor"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "Düzenleniyor"
-
-msgid "Editing file..."
-msgstr "Dosya düzenleniyor..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "Düzenleme kapalı: bu çalışma kitabı düzenleme için açılamadı, bu yüzden salt okunur gösteriliyor. ({reason})"
@@ -4910,9 +4886,6 @@ msgstr "Kurumsal"
 msgid "Equalize Pane Splits"
 msgstr "Bölme boyutlarını eşitle"
 
-msgid "Error"
-msgstr "Hata"
-
 msgid "esc to dismiss"
 msgstr "kapatmak için esc"
 
@@ -5034,15 +5007,6 @@ msgstr "Bu deponun nasıl çalıştığını açıkla…"
 
 msgid "Explain to me how this repository works"
 msgstr "Bu deponun nasıl çalıştığını anlat"
-
-msgid "Explored"
-msgstr "İncelendi"
-
-msgid "Exploring"
-msgstr "Araştırılıyor"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "Genişletilmiş düşünme: {activeLabel}"
 
 msgid "Extensions"
 msgstr "Uzantılar"
@@ -5451,9 +5415,6 @@ msgstr "Özellikler"
 msgid "Feedback rate limiting is not configured"
 msgstr "Geri bildirim hız sınırlaması yapılandırılmamış"
 
-msgid "file"
-msgstr "dosya"
-
 msgid "File"
 msgstr "Dosya"
 
@@ -5816,9 +5777,6 @@ msgstr "Anahtar oluştur"
 
 msgid "Generated file hidden"
 msgstr "Oluşturulan dosya gizlendi"
-
-msgid "Generated image"
-msgstr "Üretilen görsel"
 
 msgid "Generating..."
 msgstr "Oluşturuluyor..."
@@ -6432,9 +6390,6 @@ msgstr "git'i başlat"
 msgid "Inline code"
 msgstr "Satır içi kod"
 
-msgid "Input"
-msgstr "Girdi"
-
 msgid "input, cache and output tokens"
 msgstr "girdi, önbellek ve çıktı token'ları"
 
@@ -6972,9 +6927,6 @@ msgstr "E-postalardaki görselleri yükle"
 msgid "Load more"
 msgstr "Daha fazla yükle"
 
-msgid "Loader"
-msgstr "Yükleyici"
-
 msgid "Loading"
 msgstr "Yükleniyor"
 
@@ -6986,9 +6938,6 @@ msgstr "Sohbet yükleniyor"
 
 msgid "Loading contributors…"
 msgstr "Katkıda bulunanlar yükleniyor…"
-
-msgid "Loading conversation..."
-msgstr "Konuşma yükleniyor..."
 
 msgid "Loading diff…"
 msgstr "Fark yükleniyor…"
@@ -7255,14 +7204,8 @@ msgstr "Hazır olarak işaretleniyor…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Kısayolları klavyenizdeki etiketlerle eşleştirin (örn. ⌘Z her zaman \"Z\" etiketli tuşta çalışır — QWERTZ'de fiziksel KeyY). Kapalıyken kısayollar fiziksel tuş konumlarına sabitlenir ve geçerli giriş kaynağını yok sayar."
 
-msgid "Max"
-msgstr "En yüksek"
-
 msgid "Maximum"
 msgstr "En yüksek"
-
-msgid "Maximum reasoning effort"
-msgstr "En yüksek akıl yürütme çabası"
 
 msgid "Maximum size is 256 KB."
 msgstr "En büyük boyut 256 KB."
@@ -7440,9 +7383,6 @@ msgstr "Mikrofon"
 msgid "Mine"
 msgstr "Benim"
 
-msgid "Minimal reasoning effort"
-msgstr "En az akıl yürütme çabası"
-
 msgid "Minimum contrast"
 msgstr "En düşük kontrast"
 
@@ -7480,17 +7420,11 @@ msgstr "Model"
 msgid "Model (optional)"
 msgstr "Model (isteğe bağlı)"
 
-msgid "Model context usage"
-msgstr "Model bağlam kullanımı"
-
 msgid "Models"
 msgstr "Modeller"
 
 msgid "Models used"
 msgstr "Kullanılan modeller"
-
-msgid "Moderate reasoning effort"
-msgstr "Orta düzey akıl yürütme çabası"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "Yolda çalışma alanlarını izleyin ve görevleri yönetin. Konuşmalara her yerden devam edin."
@@ -7580,9 +7514,6 @@ msgstr "Yukarı taşı"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\", {group} grubuna taşındı"
-
-msgid "Multi-select"
-msgstr "Çoklu seçim"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7969,9 +7900,6 @@ msgstr "Henüz indirme yok"
 msgid "No emoji found"
 msgstr "Emoji bulunamadı"
 
-msgid "No extended thinking"
-msgstr "Genişletilmiş düşünme yok"
-
 msgid "No failed runs."
 msgstr "Başarısız çalıştırma yok."
 
@@ -8085,9 +8013,6 @@ msgstr "Henüz üye yok."
 
 msgid "No merged pull requests."
 msgstr "Birleştirilmiş pull request yok."
-
-msgid "No messages yet"
-msgstr "Henüz mesaj yok"
 
 msgid "No name on file"
 msgstr "Kayıtlı ad yok"
@@ -8311,9 +8236,6 @@ msgstr "Bu sunucuda kullanılamıyor"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "Atanmadı · Ayarlar → Bağlantılar bölümünden yapılandırın"
-
-msgid "Not configured"
-msgstr "Yapılandırılmadı"
 
 msgid "Not connected"
 msgstr "Bağlı değil"
@@ -8617,9 +8539,6 @@ msgstr "{0} web sitesini aç"
 msgid "Open {displayName}"
 msgstr "{displayName}'i aç"
 
-msgid "Open {filePath}"
-msgstr "Aç: {filePath}"
-
 msgid "Open {parentLabel}"
 msgstr "{parentLabel} aç"
 
@@ -8750,9 +8669,6 @@ msgstr "Uygulamada aç"
 msgid "Open in Browser"
 msgstr "Tarayıcıda aç"
 
-msgid "Open in Changes pane"
-msgstr "Değişiklikler bölmesinde aç"
-
 msgid "Open in current tab"
 msgstr "Geçerli sekmede aç"
 
@@ -8773,9 +8689,6 @@ msgstr "Düzenleyicide aç"
 
 msgid "Open in external browser"
 msgstr "Harici tarayıcıda aç"
-
-msgid "Open in File pane"
-msgstr "Dosya bölmesinde aç"
 
 msgid "Open in file viewer"
 msgstr "Dosya görüntüleyicide aç"
@@ -9208,9 +9121,6 @@ msgstr "Parola"
 
 msgid "Paste"
 msgstr "Yapıştır"
-
-msgid "Paste a link"
-msgstr "Bağlantı yapıştır"
 
 msgid "Paste an API key instead"
 msgstr "Bunun yerine bir API anahtarı yapıştır"
@@ -9870,9 +9780,6 @@ msgstr "Organon rölesi üzerinden bu Mac'e her yerden erişin veya bulut çalı
 msgid "Reachable again"
 msgstr "Yeniden erişilebilir"
 
-msgid "Read"
-msgstr "Okundu"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "Okundu"
@@ -9936,9 +9843,6 @@ msgstr "Birleştirmeye hazır"
 
 msgid "Reapply all commits"
 msgstr "Tüm commit'leri yeniden uygular"
-
-msgid "Reasoning"
-msgstr "Akıl yürütme"
 
 msgid "Reassign"
 msgstr "Yeniden ata"
@@ -10159,9 +10063,6 @@ msgstr "Kenar çubuğundan kaldır"
 
 msgid "Remove icon"
 msgstr "Simgeyi kaldır"
-
-msgid "Remove link"
-msgstr "Bağlantıyı kaldır"
 
 msgid "Remove member"
 msgstr "Üyeyi kaldır"
@@ -11281,9 +11182,6 @@ msgstr "Gönderen adı"
 msgid "Sender name for {email}"
 msgstr "{email} için gönderen adı"
 
-msgid "Sending..."
-msgstr "Gönderiliyor..."
-
 msgid "Sending…"
 msgstr "Gönderiliyor…"
 
@@ -11742,9 +11640,6 @@ msgstr "Güncellemeyi simüle et: hazır"
 msgid "Single tab + panes"
 msgstr "Tek sekme + bölmeler"
 
-msgid "Single-select"
-msgstr "Tekli seçim"
-
 msgid "Size"
 msgstr "Boyut"
 
@@ -11768,9 +11663,6 @@ msgstr "Beceriler Organon eklentisiyle gelir ve kullandığınız her ajanda oto
 
 msgid "Skip"
 msgstr "Atla"
-
-msgid "Skip All"
-msgstr "Tümünü atla"
 
 msgid "Skipped"
 msgstr "Atlandı"
@@ -12010,9 +11902,6 @@ msgstr "Hafta başına kazanılan yıldız"
 
 msgid "Start 9Router with Organon"
 msgstr "9Router’ı Organon ile başlat"
-
-msgid "Start a conversation to see messages here"
-msgstr "Mesajları burada görmek için bir konuşma başlatın"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Bu terminalin son bağlamıyla yeni bir ajan oturumu başlatır. Çalışma alanındaki dosyalar doğruluğun kaynağı olmayı sürdürür."
@@ -13184,9 +13073,6 @@ msgstr "Bu çalışma alanının ana makinesi henüz dosya değişikliklerini ge
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "Bu çalışma alanının ana makinesi, bu uygulamanın desteklediğinden daha eski bir ana makine hizmeti çalıştırıyor. Yeniden bağlanmak için güncelleyin; çalışma alanı ve dosyaları olduğu gibi kalır."
 
-msgid "Thorough reasoning effort"
-msgstr "Kapsamlı akıl yürütme çabası"
-
 msgid "Thought for a few seconds"
 msgstr "Birkaç saniye düşündü"
 
@@ -13222,9 +13108,6 @@ msgstr "Kime: {toList}"
 
 msgid "Toggle left sidebar"
 msgstr "Sol kenar çubuğunu aç/kapat"
-
-msgid "Toggle plan"
-msgstr "Planı aç/kapat"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "Sağ panelin tam ekranını aç/kapat"
@@ -13309,9 +13192,6 @@ msgstr "Toplam"
 
 msgid "Total automations"
 msgstr "Toplam otomasyon"
-
-msgid "Total cost"
-msgstr "Toplam maliyet"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "Linear'dan eşitlenen görevleri izleyin ve yönetin. Organon'den çıkmadan işinize hâkim olun."
@@ -14028,14 +13908,8 @@ msgstr "Bir kodlama ajanı ordusu yönetmenize yardımcı olmak için {amount} t
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "Bağlantı yeniden kurulur kurulmaz kaldığınız yere döneceksiniz."
 
-msgid "Web Fetch"
-msgstr "Web getirme"
-
 msgid "Web pages"
 msgstr "Web sayfaları"
-
-msgid "Web Search"
-msgstr "Web araması"
 
 msgid "Web servers"
 msgstr "Web sunucuları"
@@ -14285,12 +14159,6 @@ msgstr "Mesajınızı yazın"
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Yazılıyor"
-
-msgid "Writing file..."
-msgstr "Dosya yazılıyor..."
-
-msgid "Wrote"
-msgstr "Yazıldı"
 
 msgctxt "shell intent"
 msgid "Wrote"

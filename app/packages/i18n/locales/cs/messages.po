@@ -476,9 +476,6 @@ msgstr "{count, plural, one {# automatizace} few {# automatizace} many {# automa
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# komentář} few {# komentáře} many {# komentáře} other {# komentářů}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {# soubor} few {# soubory} many {# souboru} other {# souborů}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# hledání} few {# hledání} many {# hledání} other {# hledání}}"
 
@@ -542,9 +539,6 @@ msgstr "{count, plural, one {Obnovit # chat?} few {Obnovit # chaty?} many {Obnov
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, one {Tento chat nebyl dokončen, když se Organon zavřel} few {Tyto chaty nebyly dokončeny, když se Organon zavřel} many {Tyto chaty nebyly dokončeny, když se Organon zavřel} other {Tyto chaty nebyly dokončeny, když se Organon zavřel}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {Použit # zdroj} few {Použity # zdroje} many {Použito # zdroje} other {Použito # zdrojů}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {použit # nástroj} few {použity # nástroje} many {použito # nástroje} other {použito # nástrojů}}"
 
@@ -586,9 +580,6 @@ msgstr "{daysLeft, plural, one {Zbývá # den} few {Zbývají # dny} many {Zbýv
 
 msgid "{distance} ago"
 msgstr "před {distance}"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {Přemýšlel # sekundu} few {Přemýšlel # sekundy} many {Přemýšlel # sekundy} other {Přemýšlel # sekund}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# neuložená úprava} few {# neuložené úpravy} many {# neuložené úpravy} other {# neuložených úprav}}"
@@ -856,9 +847,6 @@ msgstr "{teardownFailureCount, plural, one {„Přesto smazat“ přeskočí tea
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {Přesto smazat} few {Přesto smazat #} many {Přesto smazat #} other {Přesto smazat #}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName} přerušeno"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Kontrola prošla} few {Všechny # kontroly prošly} many {Všech # kontroly prošlo} other {Všech # kontrol prošlo}}"
@@ -2259,9 +2247,6 @@ msgstr "Koupit GB-hodiny"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Přihlášením souhlasíte s <0>podmínkami služby</0> a <1>zásadami ochrany soukromí</1>"
 
-msgid "Cache"
-msgstr "Cache"
-
 msgid "Cache savings"
 msgstr "Úspora díky cache"
 
@@ -2382,9 +2367,6 @@ msgstr "Neplatné datum certifikátu"
 
 msgid "Certificate Error"
 msgstr "Chyba certifikátu"
-
-msgid "Chain of Thought"
-msgstr "Řetězec úvah"
 
 msgid "Change avatar"
 msgstr "Změnit avatar"
@@ -4756,9 +4738,6 @@ msgstr "Upravit run skript"
 msgid "Edit script"
 msgstr "Upravit skript"
 
-msgid "Edited"
-msgstr "Upraveno"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "Upraveno"
@@ -4777,9 +4756,6 @@ msgstr "Úprava"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "Úprava"
-
-msgid "Editing file..."
-msgstr "Upravuji soubor..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "Úpravy jsou vypnuté: sešit nelze otevřít k úpravám, proto se zobrazuje jen pro čtení. ({reason})"
@@ -4910,9 +4886,6 @@ msgstr "Enterprise"
 msgid "Equalize Pane Splits"
 msgstr "Vyrovnat rozdělení panelů"
 
-msgid "Error"
-msgstr "Chyba"
-
 msgid "esc to dismiss"
 msgstr "esc zavře"
 
@@ -5034,15 +5007,6 @@ msgstr "Vysvětli, jak tento repozitář funguje…"
 
 msgid "Explain to me how this repository works"
 msgstr "Vysvětlit mi, jak tento repozitář funguje"
-
-msgid "Explored"
-msgstr "Prozkoumáno"
-
-msgid "Exploring"
-msgstr "Zvažujeme"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "Rozšířené přemýšlení: {activeLabel}"
 
 msgid "Extensions"
 msgstr "Rozšíření"
@@ -5451,9 +5415,6 @@ msgstr "Funkce"
 msgid "Feedback rate limiting is not configured"
 msgstr "Omezení počtu zpětných vazeb není nastavené"
 
-msgid "file"
-msgstr "soubor"
-
 msgid "File"
 msgstr "Soubor"
 
@@ -5816,9 +5777,6 @@ msgstr "Vygenerovat klíč"
 
 msgid "Generated file hidden"
 msgstr "Vygenerovaný soubor je skrytý"
-
-msgid "Generated image"
-msgstr "Vygenerovaný obrázek"
 
 msgid "Generating..."
 msgstr "Generuji..."
@@ -6432,9 +6390,6 @@ msgstr "Inicializovat git"
 msgid "Inline code"
 msgstr "Kód v textu"
 
-msgid "Input"
-msgstr "Vstup"
-
 msgid "input, cache and output tokens"
 msgstr "vstupní tokeny, tokeny cache a výstupní tokeny"
 
@@ -6972,9 +6927,6 @@ msgstr "Načítat obrázky v e-mailech"
 msgid "Load more"
 msgstr "Načíst další"
 
-msgid "Loader"
-msgstr "Načítání"
-
 msgid "Loading"
 msgstr "Načítání"
 
@@ -6986,9 +6938,6 @@ msgstr "Načítání chatu"
 
 msgid "Loading contributors…"
 msgstr "Načítám přispěvatele…"
-
-msgid "Loading conversation..."
-msgstr "Načítám konverzaci..."
 
 msgid "Loading diff…"
 msgstr "Načítám rozdíly…"
@@ -7255,14 +7204,8 @@ msgstr "Označuje se jako připravený…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Přiřadit zkratky k popiskům na vaší klávesnici (např. ⌘Z se vždy spustí na klávese označené „Z“ — fyzicky KeyY na QWERTZ). Když je vypnuto, zkratky se vážou k fyzickým pozicím kláves a ignorují aktuální vstupní zdroj."
 
-msgid "Max"
-msgstr "Max"
-
 msgid "Maximum"
 msgstr "Maximum"
-
-msgid "Maximum reasoning effort"
-msgstr "Maximální míra uvažování"
 
 msgid "Maximum size is 256 KB."
 msgstr "Maximální velikost je 256 KB."
@@ -7440,9 +7383,6 @@ msgstr "Mikrofon"
 msgid "Mine"
 msgstr "Moje"
 
-msgid "Minimal reasoning effort"
-msgstr "Minimální uvažování"
-
 msgid "Minimum contrast"
 msgstr "Minimální kontrast"
 
@@ -7480,17 +7420,11 @@ msgstr "Model"
 msgid "Model (optional)"
 msgstr "Model (volitelné)"
 
-msgid "Model context usage"
-msgstr "Využití kontextu modelu"
-
 msgid "Models"
 msgstr "Modely"
 
 msgid "Models used"
 msgstr "Použité modely"
-
-msgid "Moderate reasoning effort"
-msgstr "Střední míra uvažování"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "Sledujte pracovní prostory a spravujte úkoly na cestách. Pokračujte v konverzacích odkudkoli."
@@ -7580,9 +7514,6 @@ msgstr "Posunout nahoru"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "„{name}“ přesunuto do skupiny {group}"
-
-msgid "Multi-select"
-msgstr "Výběr více možností"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7969,9 +7900,6 @@ msgstr "Zatím žádná stahování"
 msgid "No emoji found"
 msgstr "Žádné emoji nenalezeno"
 
-msgid "No extended thinking"
-msgstr "Bez rozšířeného přemýšlení"
-
 msgid "No failed runs."
 msgstr "Žádná neúspěšná spuštění."
 
@@ -8085,9 +8013,6 @@ msgstr "Zatím žádní členové."
 
 msgid "No merged pull requests."
 msgstr "Žádné sloučené pull requesty."
-
-msgid "No messages yet"
-msgstr "Zatím žádné zprávy"
 
 msgid "No name on file"
 msgstr "Není uloženo žádné jméno"
@@ -8311,9 +8236,6 @@ msgstr "Na tomto serveru není k dispozici"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "Nepřiřazeno · nastavte v Nastavení → Odkazy"
-
-msgid "Not configured"
-msgstr "Nenastaveno"
 
 msgid "Not connected"
 msgstr "Nepřipojeno"
@@ -8617,9 +8539,6 @@ msgstr "Otevřít web {0}"
 msgid "Open {displayName}"
 msgstr "Otevřít {displayName}"
 
-msgid "Open {filePath}"
-msgstr "Otevřít {filePath}"
-
 msgid "Open {parentLabel}"
 msgstr "Otevřít {parentLabel}"
 
@@ -8750,9 +8669,6 @@ msgstr "Otevřít v aplikaci"
 msgid "Open in Browser"
 msgstr "Otevřít v prohlížeči"
 
-msgid "Open in Changes pane"
-msgstr "Otevřít v panelu Změny"
-
 msgid "Open in current tab"
 msgstr "Otevřít v aktuální kartě"
 
@@ -8773,9 +8689,6 @@ msgstr "Otevřít v editoru"
 
 msgid "Open in external browser"
 msgstr "Otevřít v externím prohlížeči"
-
-msgid "Open in File pane"
-msgstr "Otevřít v panelu souboru"
 
 msgid "Open in file viewer"
 msgstr "Otevřít v prohlížeči souborů"
@@ -9208,9 +9121,6 @@ msgstr "Heslo"
 
 msgid "Paste"
 msgstr "Vložit"
-
-msgid "Paste a link"
-msgstr "Vložte odkaz"
 
 msgid "Paste an API key instead"
 msgstr "Místo toho vložit klíč API"
@@ -9870,9 +9780,6 @@ msgstr "Dosáhněte na tento Mac odkudkoli přes Organon relay nebo spusťte clo
 msgid "Reachable again"
 msgstr "Opět dostupný"
 
-msgid "Read"
-msgstr "Přečteno"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "Přečteno"
@@ -9936,9 +9843,6 @@ msgstr "Připraveno ke sloučení"
 
 msgid "Reapply all commits"
 msgstr "Znovu aplikuje všechny commity"
-
-msgid "Reasoning"
-msgstr "Uvažování"
 
 msgid "Reassign"
 msgstr "Přiřadit znovu"
@@ -10159,9 +10063,6 @@ msgstr "Odebrat z postranního panelu"
 
 msgid "Remove icon"
 msgstr "Odebrat ikonu"
-
-msgid "Remove link"
-msgstr "Odebrat odkaz"
 
 msgid "Remove member"
 msgstr "Odebrat člena"
@@ -11281,9 +11182,6 @@ msgstr "Jméno odesílatele"
 msgid "Sender name for {email}"
 msgstr "Jméno odesílatele pro {email}"
 
-msgid "Sending..."
-msgstr "Odesílám..."
-
 msgid "Sending…"
 msgstr "Odesílám…"
 
@@ -11742,9 +11640,6 @@ msgstr "Simulovat aktualizaci: připraveno"
 msgid "Single tab + panes"
 msgstr "Jedna karta + panely"
 
-msgid "Single-select"
-msgstr "Výběr jedné možnosti"
-
 msgid "Size"
 msgstr "Velikost"
 
@@ -11768,9 +11663,6 @@ msgstr "Skills se dodávají s pluginem Organon a v každém agentovi, kterého 
 
 msgid "Skip"
 msgstr "Přeskočit"
-
-msgid "Skip All"
-msgstr "Přeskočit vše"
 
 msgid "Skipped"
 msgstr "Přeskočeno"
@@ -12010,9 +11902,6 @@ msgstr "Získané hvězdy za týden"
 
 msgid "Start 9Router with Organon"
 msgstr "Spouštět 9Router s Organonem"
-
-msgid "Start a conversation to see messages here"
-msgstr "Začněte konverzaci a zprávy se objeví tady"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Spustí novou relaci agenta s nedávným kontextem tohoto terminálu. Zdrojem pravdy zůstávají soubory v pracovním prostoru."
@@ -13184,9 +13073,6 @@ msgstr "Hostitel tohoto pracovního prostoru zatím neumí vracet změny soubor�
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "Hostitel tohoto pracovního prostoru používá starší službu hostitele, než tato aplikace podporuje. Aktualizujte ji pro opětovné připojení; pracovní prostor a jeho soubory zůstanou nedotčené."
 
-msgid "Thorough reasoning effort"
-msgstr "Důkladné uvažování"
-
 msgid "Thought for a few seconds"
 msgstr "Přemýšlel pár sekund"
 
@@ -13222,9 +13108,6 @@ msgstr "Komu: {toList}"
 
 msgid "Toggle left sidebar"
 msgstr "Přepnout levý panel"
-
-msgid "Toggle plan"
-msgstr "Přepnout plán"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "Přepnout pravý panel na celou obrazovku"
@@ -13309,9 +13192,6 @@ msgstr "Celkem"
 
 msgid "Total automations"
 msgstr "Celkem automatizací"
-
-msgid "Total cost"
-msgstr "Celkové náklady"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "Sledujte a spravujte úkoly synchronizované z Linearu. Mějte práci pod kontrolou bez opuštění Organon."
@@ -14028,14 +13908,8 @@ msgstr "Získali jsme {amount} v seed kole, abychom vám pomohli řídit armádu
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "Jakmile se spojení obnoví, vrátíme vás zpět."
 
-msgid "Web Fetch"
-msgstr "Načtení webu"
-
 msgid "Web pages"
 msgstr "Webové stránky"
-
-msgid "Web Search"
-msgstr "Vyhledávání na webu"
 
 msgid "Web servers"
 msgstr "Webové servery"
@@ -14285,12 +14159,6 @@ msgstr "Napište zprávu"
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Zápis"
-
-msgid "Writing file..."
-msgstr "Zapisuji soubor..."
-
-msgid "Wrote"
-msgstr "Zapsáno"
 
 msgctxt "shell intent"
 msgid "Wrote"

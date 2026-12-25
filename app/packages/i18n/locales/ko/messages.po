@@ -476,9 +476,6 @@ msgstr "{count, plural, one {자동화 #개} other {자동화 #개}}"
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {댓글 #개} other {댓글 #개}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {파일 #개} other {파일 #개}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {검색 #회} other {검색 #회}}"
 
@@ -542,9 +539,6 @@ msgstr "{count, plural, other {채팅 #개를 재개할까요?}}"
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, other {Organon가 종료될 때 끝나지 않은 채팅입니다}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {출처 #개 사용} other {출처 #개 사용}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {도구 #개 사용} other {도구 #개 사용}}"
 
@@ -586,9 +580,6 @@ msgstr "{daysLeft, plural, other {#일 남음}}"
 
 msgid "{distance} ago"
 msgstr "{distance} 전"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {#초 동안 생각함} other {#초 동안 생각함}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {저장되지 않은 편집 #개}}"
@@ -856,9 +847,6 @@ msgstr "{teardownFailureCount, plural, one {그래도 삭제하면 해당 워크
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {그래도 #개 삭제} other {그래도 #개 삭제}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName} 중단됨"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#개 검사를 모두 통과했습니다} other {#개 검사를 모두 통과했습니다}}"
@@ -2259,9 +2247,6 @@ msgstr "GB 시간 구매"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "로그인하면 <0>서비스 약관</0>과 <1>개인정보 처리방침</1>에 동의하는 것으로 간주됩니다"
 
-msgid "Cache"
-msgstr "캐시"
-
 msgid "Cache savings"
 msgstr "캐시 절감"
 
@@ -2382,9 +2367,6 @@ msgstr "인증서 날짜가 올바르지 않음"
 
 msgid "Certificate Error"
 msgstr "인증서 오류"
-
-msgid "Chain of Thought"
-msgstr "생각의 흐름"
 
 msgid "Change avatar"
 msgstr "아바타 변경"
@@ -4756,9 +4738,6 @@ msgstr "실행 스크립트 편집"
 msgid "Edit script"
 msgstr "스크립트 편집"
 
-msgid "Edited"
-msgstr "수정됨"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "편집함"
@@ -4777,9 +4756,6 @@ msgstr "편집 중"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "편집 중"
-
-msgid "Editing file..."
-msgstr "파일 수정 중..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "편집이 꺼져 있습니다: 이 통합 문서를 편집용으로 열 수 없어 읽기 전용으로 표시합니다. ({reason})"
@@ -4910,9 +4886,6 @@ msgstr "엔터프라이즈"
 msgid "Equalize Pane Splits"
 msgstr "패널 크기 균등화"
 
-msgid "Error"
-msgstr "오류"
-
 msgid "esc to dismiss"
 msgstr "esc로 닫기"
 
@@ -5034,15 +5007,6 @@ msgstr "이 리포지토리가 어떻게 동작하는지 설명…"
 
 msgid "Explain to me how this repository works"
 msgstr "이 리포지토리가 어떻게 동작하는지 설명해 줘"
-
-msgid "Explored"
-msgstr "탐색 완료"
-
-msgid "Exploring"
-msgstr "탐색 중"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "확장 사고: {activeLabel}"
 
 msgid "Extensions"
 msgstr "확장 프로그램"
@@ -5451,9 +5415,6 @@ msgstr "기능"
 msgid "Feedback rate limiting is not configured"
 msgstr "피드백 요청 한도가 구성되지 않았습니다"
 
-msgid "file"
-msgstr "파일"
-
 msgid "File"
 msgstr "파일"
 
@@ -5816,9 +5777,6 @@ msgstr "키 생성"
 
 msgid "Generated file hidden"
 msgstr "생성된 파일 숨김"
-
-msgid "Generated image"
-msgstr "생성된 이미지"
 
 msgid "Generating..."
 msgstr "생성 중..."
@@ -6432,9 +6390,6 @@ msgstr "git 초기화"
 msgid "Inline code"
 msgstr "인라인 코드"
 
-msgid "Input"
-msgstr "입력"
-
 msgid "input, cache and output tokens"
 msgstr "입력, 캐시, 출력 토큰"
 
@@ -6972,9 +6927,6 @@ msgstr "이메일 이미지 불러오기"
 msgid "Load more"
 msgstr "더 보기"
 
-msgid "Loader"
-msgstr "로더"
-
 msgid "Loading"
 msgstr "불러오는 중"
 
@@ -6986,9 +6938,6 @@ msgstr "채팅 불러오는 중"
 
 msgid "Loading contributors…"
 msgstr "기여자 불러오는 중…"
-
-msgid "Loading conversation..."
-msgstr "대화를 불러오는 중..."
 
 msgid "Loading diff…"
 msgstr "차이 불러오는 중…"
@@ -7255,14 +7204,8 @@ msgstr "준비 완료로 표시하는 중…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "키보드에 인쇄된 문자에 맞춰 단축키를 매핑합니다(예: ⌘Z는 항상 \"Z\"라고 적힌 키에서 동작하며, QWERTZ에서는 물리 키 KeyY입니다). 끄면 단축키가 물리적 키 위치에 고정되며 현재 입력 소스를 무시합니다."
 
-msgid "Max"
-msgstr "최대"
-
 msgid "Maximum"
 msgstr "최대"
-
-msgid "Maximum reasoning effort"
-msgstr "최대 추론"
 
 msgid "Maximum size is 256 KB."
 msgstr "최대 크기는 256 KB입니다."
@@ -7440,9 +7383,6 @@ msgstr "마이크"
 msgid "Mine"
 msgstr "내 자동화"
 
-msgid "Minimal reasoning effort"
-msgstr "최소한의 추론"
-
 msgid "Minimum contrast"
 msgstr "최소 대비"
 
@@ -7480,17 +7420,11 @@ msgstr "모델"
 msgid "Model (optional)"
 msgstr "모델(선택 사항)"
 
-msgid "Model context usage"
-msgstr "모델 컨텍스트 사용량"
-
 msgid "Models"
 msgstr "모델"
 
 msgid "Models used"
 msgstr "사용한 모델"
-
-msgid "Moderate reasoning effort"
-msgstr "적당한 추론"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "이동 중에도 워크스페이스를 확인하고 작업을 관리하세요. 어디서든 대화를 이어갈 수 있습니다."
@@ -7580,9 +7514,6 @@ msgstr "위로 이동"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\"을(를) {group}(으)로 이동했습니다"
-
-msgid "Multi-select"
-msgstr "다중 선택"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7969,9 +7900,6 @@ msgstr "아직 다운로드가 없습니다"
 msgid "No emoji found"
 msgstr "이모지를 찾을 수 없음"
 
-msgid "No extended thinking"
-msgstr "확장 사고 없음"
-
 msgid "No failed runs."
 msgstr "실패한 실행이 없습니다."
 
@@ -8085,9 +8013,6 @@ msgstr "아직 멤버가 없습니다."
 
 msgid "No merged pull requests."
 msgstr "머지된 풀 리퀘스트가 없습니다."
-
-msgid "No messages yet"
-msgstr "아직 메시지가 없습니다"
 
 msgid "No name on file"
 msgstr "등록된 이름 없음"
@@ -8311,9 +8236,6 @@ msgstr "이 서버에서는 사용할 수 없습니다"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "지정되지 않음 · 설정 → 링크에서 구성하세요"
-
-msgid "Not configured"
-msgstr "구성되지 않음"
 
 msgid "Not connected"
 msgstr "연결되지 않음"
@@ -8617,9 +8539,6 @@ msgstr "{0} 웹사이트 열기"
 msgid "Open {displayName}"
 msgstr "{displayName} 열기"
 
-msgid "Open {filePath}"
-msgstr "{filePath} 열기"
-
 msgid "Open {parentLabel}"
 msgstr "{parentLabel} 열기"
 
@@ -8750,9 +8669,6 @@ msgstr "앱에서 열기"
 msgid "Open in Browser"
 msgstr "브라우저에서 열기"
 
-msgid "Open in Changes pane"
-msgstr "변경 사항 패널에서 열기"
-
 msgid "Open in current tab"
 msgstr "현재 탭에서 열기"
 
@@ -8773,9 +8689,6 @@ msgstr "에디터에서 열기"
 
 msgid "Open in external browser"
 msgstr "외부 브라우저에서 열기"
-
-msgid "Open in File pane"
-msgstr "파일 패널에서 열기"
 
 msgid "Open in file viewer"
 msgstr "파일 뷰어에서 열기"
@@ -9208,9 +9121,6 @@ msgstr "비밀번호"
 
 msgid "Paste"
 msgstr "붙여넣기"
-
-msgid "Paste a link"
-msgstr "링크 붙여넣기"
 
 msgid "Paste an API key instead"
 msgstr "대신 API 키 붙여 넣기"
@@ -9870,9 +9780,6 @@ msgstr "Organon 릴레이를 통해 어디서든 이 Mac에 접속하거나 클�
 msgid "Reachable again"
 msgstr "다시 연결됨"
 
-msgid "Read"
-msgstr "읽음"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "읽음"
@@ -9936,9 +9843,6 @@ msgstr "머지 준비됨"
 
 msgid "Reapply all commits"
 msgstr "모든 커밋 다시 적용"
-
-msgid "Reasoning"
-msgstr "추론"
 
 msgid "Reassign"
 msgstr "다시 지정"
@@ -10159,9 +10063,6 @@ msgstr "사이드바에서 제거"
 
 msgid "Remove icon"
 msgstr "아이콘 제거"
-
-msgid "Remove link"
-msgstr "링크 제거"
 
 msgid "Remove member"
 msgstr "멤버 제거"
@@ -11281,9 +11182,6 @@ msgstr "보낸 사람 이름"
 msgid "Sender name for {email}"
 msgstr "{email}의 보낸 사람 이름"
 
-msgid "Sending..."
-msgstr "보내는 중..."
-
 msgid "Sending…"
 msgstr "보내는 중…"
 
@@ -11742,9 +11640,6 @@ msgstr "업데이트 시뮬레이션: 준비 완료"
 msgid "Single tab + panes"
 msgstr "단일 탭 + 패널"
 
-msgid "Single-select"
-msgstr "단일 선택"
-
 msgid "Size"
 msgstr "크기"
 
@@ -11768,9 +11663,6 @@ msgstr "스킬은 Organon 플러그인에 포함되어 있으며 사용하는 �
 
 msgid "Skip"
 msgstr "건너뛰기"
-
-msgid "Skip All"
-msgstr "모두 건너뛰기"
 
 msgid "Skipped"
 msgstr "건너뜀"
@@ -12010,9 +11902,6 @@ msgstr "한 주에 늘어난 스타"
 
 msgid "Start 9Router with Organon"
 msgstr "Organon과 함께 9Router 시작"
-
-msgid "Start a conversation to see messages here"
-msgstr "대화를 시작하면 메시지가 여기에 표시됩니다"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "이 터미널의 최근 컨텍스트를 넘겨받아 새 에이전트 세션을 시작합니다. 워크스페이스의 파일이 여전히 기준입니다."
@@ -13184,9 +13073,6 @@ msgstr "이 워크스페이스의 호스트는 아직 파일 변경을 실행 �
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "이 워크스페이스의 호스트는 이 앱이 지원하는 것보다 오래된 호스트 서비스를 실행 중입니다. 업데이트하면 다시 연결됩니다. 워크스페이스와 파일은 그대로 유지됩니다."
 
-msgid "Thorough reasoning effort"
-msgstr "철저한 추론"
-
 msgid "Thought for a few seconds"
 msgstr "몇 초 동안 생각함"
 
@@ -13222,9 +13108,6 @@ msgstr "받는 사람: {toList}"
 
 msgid "Toggle left sidebar"
 msgstr "왼쪽 사이드바 토글"
-
-msgid "Toggle plan"
-msgstr "플랜 전환"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "오른쪽 패널 전체 화면 전환"
@@ -13309,9 +13192,6 @@ msgstr "합계"
 
 msgid "Total automations"
 msgstr "전체 자동화"
-
-msgid "Total cost"
-msgstr "총 비용"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "Linear에서 동기화된 작업을 추적하고 관리하세요. Organon를 벗어나지 않고 업무를 챙길 수 있습니다."
@@ -14028,14 +13908,8 @@ msgstr "코딩 에이전트 군단을 운영할 수 있도록 {amount} 규모의
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "다시 연결되면 원래 화면으로 돌아갈게요."
 
-msgid "Web Fetch"
-msgstr "웹 가져오기"
-
 msgid "Web pages"
 msgstr "웹 페이지"
-
-msgid "Web Search"
-msgstr "웹 검색"
 
 msgid "Web servers"
 msgstr "웹 서버"
@@ -14285,12 +14159,6 @@ msgstr "메시지를 작성하세요"
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "쓰는 중"
-
-msgid "Writing file..."
-msgstr "파일 쓰는 중..."
-
-msgid "Wrote"
-msgstr "씀"
 
 msgctxt "shell intent"
 msgid "Wrote"
