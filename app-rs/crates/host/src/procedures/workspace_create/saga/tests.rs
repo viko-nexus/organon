@@ -1277,12 +1277,18 @@ async fn a_chat_launch_takes_what_its_agent_reported_live_only_behind_the_flag()
     let config = "claude-cfg";
     rusqlite::Connection::open(&host.db)
         .unwrap()
-        .execute(
+        .execute_batch(
             "insert into host_agent_configs (id, preset_id, label, command, prompt_transport, env_json, display_order, created_at, updated_at)
-             values (?1, 'claude', 'Claude', 'claude', 'argv', '{}', 0, 1, 1)",
-            [config],
+             values ('claude-cfg', 'claude', 'Claude', 'claude', 'argv', '{}', 0, 1, 1),
+                    ('agy-cfg', 'agy', 'Antigravity', 'agy', 'argv', '{}', 1, 1, 1)",
         )
         .unwrap();
+    // Antigravity's catalog efforts depend on the model: none for its Claude models.
+    let agy = json!([
+        {"id":"model","category":"model","currentValue":"gemini-3.8-flash",
+         "options":[{"id":"gemini-3.8-flash"},{"id":"claude-sonnet-4-6"},{"id":"gemini-live"}]},
+        {"id":"effort","category":"thought_level","options":[{"id":"turbo"}]}
+    ]);
     let options = json!([
         {"id":"model","category":"model","currentValue":"default",
          "options":[{"id":"default"},{"id":"opus[1m]"}]},
@@ -1296,16 +1302,24 @@ async fn a_chat_launch_takes_what_its_agent_reported_live_only_behind_the_flag()
          create table chat_sessions_local (session_id text, scope_id text, harness text, harness_session_id text, agent_config_id text, epoch text, status text, title text, queued_count integer, updated_at integer, closed_at integer, closed_by_user integer);",
     )
     .unwrap();
+    let agy_event = json!({"type":"session","session":{"configOptions":agy}}).to_string();
     chat.execute(
-        "insert into chat_sessions_local values ('s','w','claude-acp',null,?1,'e','idle',null,0,7,null,0)",
-        [config],
+        "insert into chat_sessions_local values
+           ('s','w','claude-acp',null,'claude-cfg','e','idle',null,0,7,null,0),
+           ('a','w','agy-acp',null,'agy-cfg','e','idle',null,0,7,null,0)",
+        [],
     )
     .unwrap();
-    chat.execute("insert into chat_journal values ('s','e',1,1,?1)", [&event])
-        .unwrap();
+    chat.execute(
+        "insert into chat_journal values ('s','e',1,1,?1), ('a','e',1,1,?2)",
+        [&event, &agy_event],
+    )
+    .unwrap();
     let check = |ctx: super::super::super::Ctx, launch: Value| async move {
         let mut launch = launch;
-        launch["agent"] = json!(config);
+        if launch.get("agent").is_none() {
+            launch["agent"] = json!(config);
+        }
         launch["prompt"] = json!("x");
         let launches = [super::read_launch(&launch).unwrap()];
         match super::check_launches(&ctx, &launches, "workspaces.create").await {
@@ -1339,6 +1353,28 @@ async fn a_chat_launch_takes_what_its_agent_reported_live_only_behind_the_flag()
             "BAD_REQUEST",
         ),
         (json!({"model":"opus[1m]"}), "BAD_REQUEST"),
+        // A catalog model keeps its catalog efforts, live or not.
+        (
+            json!({"agent":"agy-cfg","surface":"chat","model":"gemini-3.8-flash","effort":"high"}),
+            "ok",
+        ),
+        (
+            json!({"agent":"agy-cfg","surface":"chat","model":"claude-sonnet-4-6","effort":"high"}),
+            "BAD_REQUEST",
+        ),
+        (
+            json!({"agent":"agy-cfg","surface":"chat","model":"gemini-3.8-flash","effort":"turbo"}),
+            "ok",
+        ),
+        // Next to a live-only model, only an effort reported next to it.
+        (
+            json!({"agent":"agy-cfg","surface":"chat","model":"gemini-live"}),
+            "ok",
+        ),
+        (
+            json!({"agent":"agy-cfg","surface":"chat","model":"gemini-live","effort":"high"}),
+            "BAD_REQUEST",
+        ),
     ] {
         assert_eq!(
             check(on.clone(), launch.clone()).await,

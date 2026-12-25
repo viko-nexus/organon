@@ -926,7 +926,11 @@ async fn check_launches(ctx: &Ctx, launches: &[Launch], path: &str) -> Result<()
         for (agent, model, effort, mode, chat, fast, live) in &options {
             let (model, effort) = match live {
                 Some(live) => {
-                    match live_picks(live, model.as_deref(), effort.as_deref(), fast.as_ref()) {
+                    let catalog = model
+                        .as_deref()
+                        .is_some_and(|m| catalog_model(conn, agent, m));
+                    let picks = (model.as_deref(), effort.as_deref(), fast.as_ref());
+                    match live_picks(live, picks, catalog) {
                         Ok(picks) => picks,
                         Err(m) => return Ok(Err(Refused::BadRequest(m))),
                     }
@@ -970,15 +974,26 @@ async fn live_options_of(ctx: &Ctx, launch: &Launch) -> Option<Vec<Value>> {
     Some(options.unwrap_or_default())
 }
 
-/// The model and effort left for the catalog check once `live` is known: a value the agent
-/// reported drops out, an effort only next to the model it was reported for (no model is the
-/// agent's `default`, as the picker reads it). `fast` must be a value the agent reported for its
-/// Fast option (`fast`, Codex's `fast-mode`).
+/// Whether the catalog offers `model` for `agent`'s preset.
+fn catalog_model(conn: &rusqlite::Connection, agent: &str, model: &str) -> bool {
+    let Ok(Some(config)) = crate::terminal_agents::persistence::resolve_agent_config(conn, agent)
+    else {
+        return false;
+    };
+    let preset = launch::launch_preset_id(&config.preset_id, &config.command);
+    launch::validate_model(&preset, &config.label, Some(model)).is_ok()
+}
+
+/// The model and effort left for the catalog check once `live` is known. A live model drops out
+/// only when the catalog lacks it (`catalog` false); a catalog one stays, so the effort is still
+/// checked next to it. An effort the agent reported next to the launched model drops out (no
+/// model is the agent's `default`, as the picker reads it); next to a live-only model, any other
+/// effort is refused. `fast` must be a value the agent reported for its Fast option (`fast`,
+/// Codex's `fast-mode`).
 fn live_picks<'a>(
     live: &[Value],
-    model: Option<&'a str>,
-    effort: Option<&'a str>,
-    fast: Option<&Value>,
+    (model, effort, fast): (Option<&'a str>, Option<&'a str>, Option<&Value>),
+    catalog: bool,
 ) -> Result<(Option<&'a str>, Option<&'a str>), String> {
     let option = |found: &dyn Fn(&Value) -> bool| live.iter().find(|o| found(o));
     let offers = |option: Option<&Value>, value: &str| {
@@ -997,12 +1012,17 @@ fn live_picks<'a>(
             _ => return Err(format!("Fast mode {fast} is not one the agent offers.")),
         }
     }
-    let live_model = model.is_some_and(|m| offers(model_option, m));
+    let live_only = !catalog && model.is_some_and(|m| offers(model_option, m));
     let reported_for = model_option.and_then(|o| o["currentValue"].as_str());
     let live_effort = effort.is_some_and(|e| offers(effort_option, e))
         && reported_for == Some(model.unwrap_or("default"));
+    if let (true, Some(model), Some(effort), false) = (live_only, model, effort, live_effort) {
+        return Err(format!(
+            "Effort \"{effort}\" is not one the agent offers next to model \"{model}\"."
+        ));
+    }
     Ok((
-        model.filter(|_| !live_model),
+        model.filter(|_| !live_only),
         effort.filter(|_| !live_effort),
     ))
 }
