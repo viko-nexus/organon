@@ -566,7 +566,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             `ORGANON_NEXT_CHAT_EVICT` is already on in the installed app: with both, a fork or an
             import at the cap stops a resting chat as a new chat does, and a fork never picks its
             own source. Without a resting chat a fork is still refused and an import still goes to
-            Node. Rewind and move are unchanged.
+            Node. Rewind and move are unchanged. PR: [#552](https://github.com/viko-nexus/organon/pull/552).
         - [x] 7-5: Rust chats start side by side, behind a new flag `ORGANON_NEXT_PARALLEL_START=1`,
           off until its switch. The `creates` lock is held only for the receipt, a slot of the cap
           and the pool pick, not while the agent starts; a resume takes a slot the same way, which
