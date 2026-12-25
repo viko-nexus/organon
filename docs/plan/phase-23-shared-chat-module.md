@@ -388,8 +388,11 @@ rule: build it off, E2E in the dev app, then switch it on.
       keys, mentions and attachments).
   - Behind `comments`. The keys stay: ⌘/Ctrl+Enter sends in the diff pane and the pull request,
     Enter in DesignMode. No mic. Attachments are written into the worktree before the send.
-  - [ ] **6a · One comment composer.** `CommentComposer` for the diff pane and the pull request's
-        Code tab, which were twins. No visible change: the same keys, markup and behaviour.
+  - [x] **6a · One comment composer.** Done 2026-12-25 ([#592](https://github.com/viko-nexus/organon/pull/592)).
+        `CommentComposer` for the diff pane and the pull request's
+        Code tab, which were twins. No visible change: the same keys, markup and behaviour. A
+        render dump before and after: the diff pane is byte-identical, the pull request differs only
+        in class order.
   - [ ] **6b · On `ChatComposer`.** Inline, behind `comments`, with a `PromptInput` prop that keeps
         ⌘↩. On the E2E list: Lexical inside the `@pierre/diffs` annotation slot.
   - [ ] **6c · DesignModePopover.**
