@@ -61,10 +61,10 @@ async fn found(ctx: &Ctx, call: &Call, live: Option<LiveSessions>) -> Result<Val
     data.await.ok_or(Answer::Original)
 }
 
-/// Gives a resume its command ID here: when Rust hands the chat back, host-service asks with the
-/// same one, and the agent is not started a second time.
+/// Gives a resume or a create its command ID here: when Rust hands the call back, host-service
+/// asks with the same one, and the agent is not started a second time.
 pub(crate) fn name_resume(call: &mut Call) {
-    if call.path == "sessions.resume"
+    if matches!(call.path.as_str(), "sessions.resume" | "sessions.create")
         && let Some(Value::Object(input)) = call.input.as_mut().and_then(|i| i.get_mut("json"))
         && !input.contains_key("commandId")
         && let Some(id) = crate::js::random_uuid()
@@ -94,8 +94,20 @@ async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
             "terminalId":terminal.as_ref().unwrap_or(&chat.session_id),"label":preset,
         }));
     }
-    // Node may still find the agent session of a chat it made in its journal.
-    let agent_session = chat.harness_session_id.ok_or(Answer::Original)?;
+    // Node may still find the agent session of a chat it made in its journal, never of a chat
+    // this host made.
+    let own = ctx.next_chat_direct && crate::chat_journal::rust_owned(&chat.session_id);
+    let agent_session = chat.harness_session_id.ok_or_else(|| {
+        if own {
+            refused(
+                "PRECONDITION_FAILED",
+                "This chat has no saved provider session to resume.",
+                call,
+            )
+        } else {
+            Answer::Original
+        }
+    })?;
     let Reopened {
         config,
         label,
@@ -127,6 +139,130 @@ async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
         answer["notice"] = json!(notice);
     }
     Ok(answer)
+}
+
+/// `sessions.create` for an agent this host runs (`ORGANON_NEXT_CHAT_DIRECT=1`): what
+/// `createChatSessionInWorkspace` does before it asks this host for the chat, and its prompt.
+/// The original keeps attachments, a continued or resumed chat, a start mode, a session workspace
+/// (it trusts the folder), an empty agent table (it seeds it), an agent this host does not run,
+/// and every refusal, so their answers stay its own.
+pub(super) async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
+    settled(created(&ctx, &call, caller).await)
+}
+
+async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer> {
+    let input = object(call).ok_or(Answer::Original)?;
+    let known = input.keys().all(|key| {
+        matches!(
+            key.as_str(),
+            "workspaceId" | "agent" | "prompt" | "model" | "effort" | "commandId"
+        )
+    });
+    let text = |key: &str| match input.get(key) {
+        None => Some(None),
+        Some(Value::String(text)) if !text.is_empty() => Some(Some(text.clone())),
+        Some(_) => None,
+    };
+    let prompt = match input.get("prompt") {
+        None => String::new(),
+        Some(Value::String(prompt)) => prompt.clone(),
+        Some(_) => return Err(Answer::Original),
+    };
+    let (true, Some(Some(agent)), Some(model), Some(effort), Some(Some(command))) = (
+        known,
+        text("agent"),
+        text("model"),
+        text("effort"),
+        text("commandId"),
+    ) else {
+        return Err(Answer::Original);
+    };
+    if !is_uuid(&command) {
+        return Err(Answer::Original);
+    }
+    // As `native_trpc` refuses it: receipts take lower case, so Node would create with none.
+    if command.bytes().any(|b| b.is_ascii_uppercase()) {
+        let message = "A create command ID must be a lower-case UUID";
+        return Err(refused("CONFLICT", message, call));
+    }
+    let workspace = require_workspace(ctx, call).await?;
+    let (native, Some(terminal)) = (
+        caller.native.ok_or(Answer::Original)?,
+        crate::js::random_uuid(),
+    ) else {
+        return Err(Answer::Original);
+    };
+    let place = workspace.clone();
+    let config = read_db(ctx, move |conn| {
+        let in_project = conn.query_row(
+            "select project_id is not null from workspaces where id = ?1",
+            [&place],
+            |row| row.get::<_, bool>(0),
+        )?;
+        if !in_project || !agent_configs::has_agents(conn)? {
+            return Ok(None);
+        }
+        crate::terminal_agents::persistence::resolve_agent_config(conn, &agent)
+    })
+    .await
+    .flatten()
+    .ok_or(Answer::Original)?;
+    let preset = chat_preset(&config.preset_id, &config.command);
+    let harness = match preset.as_str() {
+        "claude" => "claude-acp",
+        "codex" => "codex-acp",
+        "opencode" => "opencode-acp",
+        "agy" => "agy-acp",
+        _ => return Err(Answer::Original),
+    };
+    crate::terminal_agents::launch::validate_model(&preset, &config.label, model.as_deref())
+        .map_err(|_| Answer::Original)?;
+    let mut start = json!({
+        "commandId":command,"workspaceId":workspace,"harness":harness,
+        "agentConfigId":config.id,"terminalId":terminal,
+    });
+    if let Some(model) = model {
+        start["modelId"] = json!(model);
+    }
+    if let Some(effort) = effort {
+        start["effortId"] = json!(effort);
+    }
+    // As host-service words the front door's refusals (`/next/chats/create`, then `prompt`).
+    let internal = |message: String| refused("INTERNAL_SERVER_ERROR", &message, call);
+    let chat = native.clone().create_for_host(&start).await;
+    let chat = chat.map_err(|error| internal(format!("{error:#}")))?;
+    let chat = chat.ok_or(Answer::Original)?;
+    let id = chat["sessionId"]
+        .as_str()
+        .ok_or(Answer::Original)?
+        .to_owned();
+    if !crate::js::trim(&prompt).is_empty() {
+        let message = json!({
+            "commandId":command,"sessionId":id,
+            "clientId":format!("organon-sessions:{command}"),
+            "content":[{"type":"text","text":prompt}],
+        });
+        let sent = native.command(&id, "prompt", &message).await;
+        sent.map_err(|error| internal(error.to_string()))?;
+    }
+    let terminal = chat["terminalId"].as_str().unwrap_or(&id);
+    Ok(json!({"kind":"chat","sessionId":id,"terminalId":terminal,"label":config.label}))
+}
+
+/// `chatLaunchPresetId`: a custom agent that runs `claude` or `codex` chats as that CLI.
+fn chat_preset(preset: &str, command: &str) -> String {
+    let launch = crate::terminal_agents::launch::launch_preset_id(preset, command);
+    let program = crate::js::trim(command)
+        .split(crate::js::is_space)
+        .next()
+        .and_then(|token| token.rsplit(['/', '\\']).next())
+        .unwrap_or_default()
+        .to_lowercase();
+    let program = program.strip_suffix(".exe").unwrap_or(&program);
+    match program {
+        "claude" | "codex" if preset.starts_with("custom") => program.to_owned(),
+        _ => launch,
+    }
 }
 
 fn named(call: &Call, key: &str) -> Option<String> {

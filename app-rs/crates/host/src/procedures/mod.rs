@@ -141,6 +141,9 @@ pub struct Ctx {
     /// `searchBranches`' first page (`refresh`), `searchPullRequests` refusing a project it cannot
     /// resolve, and `settings.agentConfigs.list` seeding an empty table.
     pub next_host_rest_2: bool,
+    /// `ORGANON_NEXT_CHAT_DIRECT=1`: this host answers `sessions.create` for an agent it runs, and
+    /// refuses a resume of its own chat that has no agent session, without host-service (7-3).
+    pub next_chat_direct: bool,
     /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
     pub(crate) api_url: Option<String>,
     /// `AUTH_TOKEN`, the boot session token the JWT is minted from. A standalone host with a
@@ -212,6 +215,7 @@ impl Ctx {
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             next_host_rest: get("ORGANON_NEXT_HOST_REST").as_deref() == Some("1"),
             next_host_rest_2: get("ORGANON_NEXT_HOST_REST_2").as_deref() == Some("1"),
+            next_chat_direct: get("ORGANON_NEXT_CHAT_DIRECT").as_deref() == Some("1"),
             api_url: get("ORGANON_API_URL").filter(|v| !v.is_empty()),
             auth_token: get("AUTH_TOKEN")
                 .filter(|v| {
@@ -457,6 +461,7 @@ pub fn is_mutation(path: &str) -> bool {
                 | "ports.kill"
                 | "agentProfiles.create"
                 | "sessions.resume"
+                | "sessions.create"
                 | "providers.saveKey"
                 | "providers.deleteKey"
                 | "agentProfiles.update"
@@ -884,6 +889,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, _, _| Box::pin(installed_agents::answer(ctx)),
+        }),
+        "sessions.create" if with_db && ctx.next_chat_direct => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(sessions::create(ctx, call, caller)),
         }),
         "sessions.resume" if with_db => Some(Procedure {
             protected: true,

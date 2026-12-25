@@ -5201,6 +5201,299 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
     );
 }
 
+/// `ORGANON_NEXT_CHAT_DIRECT=1` (7-3): the CLI's `sessions.create` for an agent this host runs
+/// starts here without host-service, and a resume of a chat of this host with no agent session is
+/// refused here; with the flag off, or for anything else, Node answers as before.
+async fn chat_direct_host(
+    direct: bool,
+) -> (
+    tempfile::TempDir,
+    String,
+    std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>>,
+) {
+    use organon_next_host::front_door::router_with_native_chat;
+    use std::sync::{Arc, Mutex};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    register_chat_workspace(&db, &cwd);
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(&format!(
+            "{AGENT_CONFIGS}
+             alter table workspaces add column archived_at integer;
+             update workspaces set id = '{CHAT_DIRECT_WORK}';
+             insert into host_agent_configs (id, preset_id, label, command, display_order) values
+                ('agy-work', 'agy', 'Work', 'agy', 1), ('codex-one', 'codex', 'Codex', 'codex', 2);"
+        ))
+        .unwrap();
+    rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .execute(
+            "insert into chat_sessions_local
+                (session_id, scope_id, harness, harness_session_id, agent_config_id, epoch, status, updated_at)
+             values (?1, ?2, 'agy-acp', null, 'agy-work', 'e', 'dead', 1)",
+            [CHAT_DIRECT_NEVER_STARTED, CHAT_DIRECT_WORK],
+        )
+        .unwrap();
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let hears = asked.clone();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/chat-live",
+                get(|| async { axum::Json(json!({})) }),
+            )
+            .route(
+                "/trpc/{procedure}",
+                post(move |Path(procedure): Path<String>, body: String| {
+                    let body = serde_json::from_str(&body).unwrap_or_default();
+                    hears.lock().unwrap().push((procedure, body));
+                    async { (StatusCode::IM_A_TEAPOT, "node") }
+                }),
+            )
+            .fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") }),
+    )
+    .await;
+    let env = move |key: &str| match key {
+        "HOST_DB_PATH" => Some(db.display().to_string()),
+        "ORGANON_NEXT_CHAT_DIRECT" if direct => Some("1".into()),
+        _ => None,
+    };
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(env),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), RESUMABLE_AGENT.into()],
+        None,
+    ))
+    .await;
+    (dir, host, asked)
+}
+
+const CHAT_DIRECT_WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
+const CHAT_DIRECT_NEVER_STARTED: &str = "rust:6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b";
+
+async fn chat_direct_post(host: &str, path: &str, input: Value) -> (StatusCode, String) {
+    let response = reqwest::Client::new()
+        .post(format!("http://{host}{path}"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(json!({ "json": input }).to_string())
+        .send()
+        .await
+        .unwrap();
+    (response.status(), response.text().await.unwrap())
+}
+
+#[tokio::test]
+async fn chat_direct_creates_a_chat_of_an_agent_it_runs_here() {
+    let (dir, host, asked) = chat_direct_host(true).await;
+    let create = |agent: &str, more: Value| {
+        let mut input = json!({"workspaceId":CHAT_DIRECT_WORK,"agent":agent,"prompt":"hello there",
+            "commandId":"11111111-2222-4333-8444-555555555555"});
+        for (key, value) in more.as_object().unwrap() {
+            input[key] = value.clone();
+        }
+        chat_direct_post(&host, "/trpc/sessions.create", input)
+    };
+
+    let (status, body) = create("agy-work", json!({})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let chat = serde_json::from_str::<Value>(&body).unwrap()["result"]["data"]["json"].clone();
+    let id = chat["sessionId"].as_str().unwrap().to_owned();
+    assert!(id.starts_with("rust:"), "{chat}");
+    assert_eq!(
+        (&chat["kind"], &chat["label"]),
+        (&json!("chat"), &json!("Work"))
+    );
+    assert!(chat["terminalId"].is_string(), "{chat}");
+    assert!(asked.lock().unwrap().is_empty(), "Node is not asked");
+    let log = dir.path().join("work/child-log");
+    let prompted = async || {
+        for _ in 0..100 {
+            let log = std::fs::read_to_string(&log).unwrap_or_default();
+            if log.contains("\"session/prompt\"") && log.contains("hello there") {
+                return true;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        false
+    };
+    assert!(prompted().await, "the prompt reached the agent");
+    let (_, again) = create("agy-work", json!({"prompt":""})).await;
+    let again = serde_json::from_str::<Value>(&again).unwrap()["result"]["data"]["json"].clone();
+    assert_eq!(
+        again["sessionId"],
+        json!(id),
+        "the same command is the same chat"
+    );
+
+    // An agent this host does not run, attachments and a start mode stay Node's.
+    for (agent, more) in [
+        (
+            "codex-one",
+            json!({"commandId":"21111111-2222-4333-8444-555555555555"}),
+        ),
+        (
+            "agy-work",
+            json!({"attachmentIds":["31111111-2222-4333-8444-555555555555"]}),
+        ),
+        ("agy-work", json!({"mode":"plan"})),
+    ] {
+        let (_, body) = create(agent, more.clone()).await;
+        assert!(body.contains("host-service answered 418"), "{more}: {body}");
+    }
+    {
+        let asked = asked.lock().unwrap();
+        assert_eq!(asked.len(), 3, "{asked:?}");
+        assert!(asked.iter().all(|(path, _)| path == "sessions.create"));
+    }
+
+    let (status, body) = chat_direct_post(
+        &host,
+        "/trpc/sessions.resume",
+        json!({"workspaceId":CHAT_DIRECT_WORK,"sessionId":CHAT_DIRECT_NEVER_STARTED}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::PRECONDITION_FAILED, "{body}");
+    assert!(
+        body.contains("This chat has no saved provider session to resume."),
+        "{body}"
+    );
+}
+
+/// What `sessions.create` refuses itself, and what it leaves to Node, with the flag on.
+#[tokio::test]
+async fn chat_direct_refuses_and_hands_back_as_node_would() {
+    let (dir, host, asked) = chat_direct_host(true).await;
+    let db = rusqlite::Connection::open(dir.path().join("host.db")).unwrap();
+    let create = |n: u32, more: Value| {
+        let mut input = json!({"workspaceId":CHAT_DIRECT_WORK,"agent":"agy-work",
+            "commandId":format!("{n:08}-2222-4333-8444-555555555555")});
+        for (key, value) in more.as_object().unwrap() {
+            input[key] = value.clone();
+        }
+        chat_direct_post(&host, "/trpc/sessions.create", input)
+    };
+    let node_asks = || asked.lock().unwrap().len();
+
+    let gone = "9c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
+    let (status, body) = create(1, json!({"workspaceId":gone})).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
+    assert!(
+        body.contains(&format!(
+            "Workspace {gone} not found on this host — it may have been deleted."
+        )),
+        "{body}"
+    );
+    let upper = json!({"commandId":"ABCDEF00-2222-4333-8444-555555555555"});
+    let (status, body) = create(2, upper).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert!(
+        body.contains("A create command ID must be a lower-case UUID"),
+        "{body}"
+    );
+    assert_eq!(node_asks(), 0);
+
+    // A model it does not offer, a session workspace and an empty agent table are Node's.
+    let (_, body) = create(3, json!({"model":"not-offered"})).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    db.execute("update workspaces set project_id = null", [])
+        .unwrap();
+    let (_, body) = create(4, json!({})).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    db.execute("update workspaces set project_id = 'project'", [])
+        .unwrap();
+    let saved =
+        "create table kept as select * from host_agent_configs; delete from host_agent_configs";
+    db.execute_batch(saved).unwrap();
+    let (_, body) = create(5, json!({})).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    db.execute_batch("insert into host_agent_configs select * from kept")
+        .unwrap();
+    assert_eq!(node_asks(), 3);
+
+    // The chat is made before its prompt fails, as Node's create does.
+    let long = "x".repeat(1024 * 1024 + 1);
+    let (status, body) = create(6, json!({"prompt":long})).await;
+    assert_eq!(
+        status,
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "{}",
+        &body[..body.len().min(200)]
+    );
+    assert!(
+        body.contains("Prompt text is too long"),
+        "{}",
+        &body[..body.len().min(200)]
+    );
+    assert_eq!(node_asks(), 3);
+
+    // At the cap Rust hands a claimed create back; Node's own ask with that command gets `null`,
+    // so it starts the chat once, there.
+    for n in 7..14 {
+        let (status, body) = create(n, json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+    let starts = || {
+        let log = std::fs::read_to_string(dir.path().join("work/child-log")).unwrap();
+        log.matches("\"initialize\"").count()
+    };
+    let before = starts();
+    let (_, body) = create(14, json!({})).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    let command = "00000014-2222-4333-8444-555555555555";
+    {
+        let asked = asked.lock().unwrap();
+        let (path, input) = asked.last().unwrap();
+        assert_eq!(path, "sessions.create");
+        assert_eq!(input["0"]["json"]["commandId"], command, "{input}");
+    }
+    let retry = json!({"harness":"agy-acp","workspaceId":CHAT_DIRECT_WORK,"terminalId":"t-14",
+        "agentConfigId":"agy-work","commandId":command});
+    let answer = reqwest::Client::new()
+        .post(format!("http://{host}/next/chats/create"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(retry.to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(answer.status(), StatusCode::OK);
+    assert_eq!(answer.text().await.unwrap(), "null");
+    assert_eq!(starts(), before, "no agent started here for it");
+}
+
+#[tokio::test]
+async fn without_chat_direct_node_creates_and_resumes() {
+    let (_dir, host, asked) = chat_direct_host(false).await;
+    let create = json!({"workspaceId":CHAT_DIRECT_WORK,"agent":"agy-work","prompt":"hello"});
+    let answer = chat_direct_post(&host, "/trpc/sessions.create", create.clone()).await;
+    assert_eq!(
+        answer,
+        (StatusCode::IM_A_TEAPOT, "node".into()),
+        "proxied whole"
+    );
+    let resume = json!({"workspaceId":CHAT_DIRECT_WORK,"sessionId":CHAT_DIRECT_NEVER_STARTED});
+    let (_, body) = chat_direct_post(&host, "/trpc/sessions.resume", resume).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    let asked = asked.lock().unwrap();
+    let paths: Vec<&str> = asked.iter().map(|(path, _)| path.as_str()).collect();
+    assert_eq!(paths, ["sessions.create", "sessions.resume"]);
+    assert_eq!(
+        asked[0].1["json"], create,
+        "the create reaches Node as sent"
+    );
+}
+
 /// A conversation the agent had outside Organon opens with its history when Node lets it go.
 #[tokio::test]
 async fn a_conversation_from_outside_opens_with_its_history() {

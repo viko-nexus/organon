@@ -530,6 +530,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           store) and a close whose terminal runs no Node chat (`killSession`, then the Rust chat
           bound to it closes as the user's). A Node-owned chat, such as Antigravity's, and a close
           when Node's live chats cannot be read stay Node's. PR: [#518](https://github.com/viko-nexus/organon/pull/518).
+        - [ ] 7-3: Rust-chat calls that still enter host-service, behind a new flag
+          `ORGANON_NEXT_CHAT_DIRECT=1`, off until its switch. Survey 2026-12-25: `sessions.get`,
+          `read` and `skillLearning.save` are answered in Rust already; `sessions.create` always
+          went to Node, which only resolves the agent and checks the input before it asks the front
+          door (`/next/chats/create`) and prompts the chat; `sessions.resume` of a Rust chat with no
+          agent session went to Node only to be refused; `panes.newTab` is 7-2. With the flag Rust
+          answers `sessions.create` for an agent it runs (no attachments, start mode, continued or
+          resumed chat, session workspace or empty agent table; those and every refusal stay
+          Node's) and refuses that resume itself
+          ([#521](https://github.com/viko-nexus/organon/pull/521)).
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller
