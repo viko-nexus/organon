@@ -12886,6 +12886,9 @@ msgstr "Nelze vrátit zpět."
 msgid "This channel is archived"
 msgstr "Tento kanál je archivovaný"
 
+msgid "This chat could not be started."
+msgstr "Tento chat se nepodařilo spustit."
+
 msgid "This chat is empty."
 msgstr "Tento chat je prázdný."
 

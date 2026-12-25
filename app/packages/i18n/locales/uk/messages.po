@@ -12880,6 +12880,9 @@ msgstr "Цю дію неможливо скасувати."
 msgid "This channel is archived"
 msgstr "Цей канал архівовано"
 
+msgid "This chat could not be started."
+msgstr "Не вдалося запустити цей чат."
+
 msgid "This chat is empty."
 msgstr "Цей чат порожній."
 

@@ -12886,6 +12886,9 @@ msgstr "되돌릴 수 없습니다."
 msgid "This channel is archived"
 msgstr "이 채널은 보관되었습니다"
 
+msgid "This chat could not be started."
+msgstr "이 채팅을 시작할 수 없습니다."
+
 msgid "This chat is empty."
 msgstr "이 채팅은 비어 있습니다."
 

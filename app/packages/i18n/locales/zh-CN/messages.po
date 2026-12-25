@@ -12886,6 +12886,9 @@ msgstr "此操作无法撤销。"
 msgid "This channel is archived"
 msgstr "此频道已归档"
 
+msgid "This chat could not be started."
+msgstr "无法启动此聊天。"
+
 msgid "This chat is empty."
 msgstr "此聊天为空。"
 
