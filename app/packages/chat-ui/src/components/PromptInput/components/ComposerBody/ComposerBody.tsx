@@ -589,6 +589,8 @@ export function ComposerBody({
 		() => browseSections.flatMap((section) => section.entries),
 		[browseSections],
 	);
+	// A menu with nothing to list draws nothing, so it must not take the keys either.
+	const browseShown = browseOpen && browseSections.length > 0;
 
 	useEffect(() => {
 		setTypeaheadDismissed(false);
@@ -1069,7 +1071,7 @@ export function ComposerBody({
 
 	// Browse-mode keyboard: the editor may not be focused, so listen globally.
 	useEffect(() => {
-		if (!browseOpen) return;
+		if (!browseShown) return;
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 				event.preventDefault();
@@ -1135,7 +1137,7 @@ export function ComposerBody({
 	const chipMenuOpen =
 		mentionQuery !== null ||
 		commandQuery !== null ||
-		browseOpen ||
+		browseShown ||
 		submenu !== null;
 	const buttons = FOOTER_BUTTONS[layout];
 	const inline = layout === "inline";
