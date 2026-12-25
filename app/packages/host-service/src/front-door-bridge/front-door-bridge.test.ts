@@ -222,6 +222,50 @@ describe("applyBridgeMessages", () => {
 			}
 		});
 
+		it("writes the Rust host's copy again when a chat of this process gives the terminal back (7-11b)", async () => {
+			const { nodeChats, show, shown, startNodeChat, store } = setup(true);
+			// As `handTerminalsToRust` patches them: this process's copy, then the Rust host's.
+			const forwarded: string[] = [];
+			for (const name of [
+				"recordChatEvent",
+				"updateChat",
+				"endChat",
+			] as const) {
+				const own = TerminalAgentStore.prototype[name].bind(store) as (
+					...args: unknown[]
+				) => void;
+				store[name] = ((...args: unknown[]) => {
+					forwarded.push(name);
+					own(...args);
+				}) as never;
+			}
+			const { upsertSession, unregisterSession } = portManager;
+			portManager.upsertSession = () => forwarded.push("portsUpsert");
+			portManager.unregisterSession = () => forwarded.push("portsUnregister");
+			try {
+				await show({}, { started: true });
+				startNodeChat();
+				await show({ queuedPrompts: 1 });
+				expect(shown()?.chatSessionId).toBe("node-chat");
+				forwarded.length = 0;
+				nodeChats.stopped("node-chat");
+				expect(shown()?.chatSessionId).toBe(RUST_CHAT);
+				expect(forwarded).toEqual(
+					expect.arrayContaining([
+						"portsUpsert",
+						"recordChatEvent",
+						"updateChat",
+					]),
+				);
+				expect(forwarded.lastIndexOf("endChat")).toBeLessThan(
+					forwarded.indexOf("recordChatEvent"),
+				);
+			} finally {
+				portManager.upsertSession = upsertSession;
+				portManager.unregisterSession = unregisterSession;
+			}
+		});
+
 		it("is listed in its terminal, with the notification it asks for", async () => {
 			const { sent, show, shown } = setup();
 			expect(await show({}, { started: true })).toEqual([

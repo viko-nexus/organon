@@ -597,20 +597,30 @@ interface BridgedChats {
 
 type ShownTerminal = NonNullable<z.infer<typeof chatEventSchema>["terminal"]>;
 
-/** Puts in the terminal's place what the Rust host says it shows. */
+/**
+ * Puts in the terminal's place what the Rust host says it shows. A `replay`, once a chat of this
+ * process gave the terminal back, also writes the Rust host's copy: its own message came while
+ * this process held the terminal, and the release ended that copy.
+ */
 function showChat(
 	chats: BridgedChats,
 	workspaceId: string,
 	terminal: ShownTerminal,
+	replay = false,
 ): void {
 	const { ctx, nodeChats } = chats;
 	const { id: terminalId, chat, started = false, login, lifecycle } = terminal;
 	const again = () =>
-		showChat(chats, workspaceId, {
-			...terminal,
-			started: true,
-			lifecycle: null,
-		});
+		showChat(
+			chats,
+			workspaceId,
+			{
+				...terminal,
+				started: true,
+				lifecycle: null,
+			},
+			true,
+		);
 	if (nodeChats.rustChat(terminalId, chat && again, started)) return;
 	const store = ctx.terminalAgentStore;
 	const shown = store.getChat(terminalId)?.chatSessionId;
@@ -621,7 +631,8 @@ function showChat(
 		});
 	// `handTerminalsToRust` patches the instance to also write to the Rust host; the class's own
 	// methods write this process's copy only.
-	const copy = chats.rustChatBindings
+	const rustWritesOwn = chats.rustChatBindings && !replay;
+	const copy = rustWritesOwn
 		? {
 				recordChatEvent:
 					TerminalAgentStore.prototype.recordChatEvent.bind(store),
@@ -631,14 +642,14 @@ function showChat(
 		: store;
 	if (!chat) {
 		chatPortTerminalIds.delete(terminalId);
-		if (!chats.rustChatBindings) portManager.unregisterSession(terminalId);
+		if (!rustWritesOwn) portManager.unregisterSession(terminalId);
 		copy.endChat(terminalId);
 		changed();
 		return;
 	}
 	const { agentId, agentSessionId, sessionId, at } = chat;
 	chatPortTerminalIds.add(terminalId);
-	if (!chats.rustChatBindings)
+	if (!rustWritesOwn)
 		portManager.upsertSession(terminalId, workspaceId, chat.pid);
 	copy.recordChatEvent({
 		terminalId,
