@@ -548,11 +548,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([#521](https://github.com/viko-nexus/organon/pull/521)).
         - [x] 7-4: the eight-chat cap (`MAX_SESSIONS`) stays at 8 (D-119), behind a new flag
           `ORGANON_NEXT_CHAT_EVICT=1`, off until its switch. 2026-12-25 ([#522](https://github.com/viko-nexus/organon/pull/522)): a new or
-          resumed Rust chat at the cap stops the agent of the chat whose last activity is oldest
-          among those that rest (no turn, queue, limit, move or approval), even one a pane shows;
-          the chat stays open and its next message starts it again. With none resting the start
-          is refused ("Too many chats are open. Close one and try again.", `CONFLICT`) and not
-          sent to Node. A chat one start is stopping is not picked by another. Fork, import, rewind
+          resumed Rust chat at the cap stops the agent of the chat no pane shows whose row changed
+          longest ago (`updated_at`) among those that rest (no turn, queue, limit, move or
+          approval); the chat stays open and its next message starts it again. A chat a pane shows
+          is never stopped (QA, 2026-12-25: its pane restarts it at once, which stopped the next
+          one). With none of those resting the start is refused ("Too many chats are open. Close
+          one and try again.", `CONFLICT`) and not sent to Node. With the flag every start takes a
+          slot, so the cap holds without `ORGANON_NEXT_PARALLEL_START`. A chat one start is stopping
+          is not picked by another start, nor by the unwatched reaper. Fork, import, rewind
           and move take a slot (7-5) but stop no other chat: fork and import at the cap are refused
           or left to Node as before, rewind and move keep their one over the cap. Tests with the
           fake agent only.

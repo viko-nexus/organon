@@ -484,7 +484,7 @@ async fn native_trpc(
             Ok(id) => match native.clone().create(id.to_owned(), start).await {
                 Ok(result) => result.map(Ok),
                 // The pane shows why its chat did not reopen.
-                Err(error) if resuming || error.to_string() == crate::native_chat::ROOM_FULL => {
+                Err(error) if resuming || error.is::<crate::native_chat::RoomFull>() => {
                     Some(Err(error))
                 }
                 Err(_) => Some(Err(anyhow::anyhow!(

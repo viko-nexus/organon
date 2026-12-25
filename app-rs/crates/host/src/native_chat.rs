@@ -155,6 +155,12 @@ struct Steer {
 const MAX_QUEUED: usize = 64;
 
 impl Prompts {
+    /// Work that waits on the agent: a queued prompt (paused or not), a usage limit or a move to
+    /// another provider. A chat with any of it does not rest.
+    fn waiting(&self) -> bool {
+        !self.queue.is_empty() || self.limit.is_some() || self.moving
+    }
+
     async fn enqueue(
         &mut self,
         db: &std::path::Path,
@@ -738,6 +744,18 @@ fn client_capabilities() -> Value {
 }
 pub(crate) const MAX_SESSIONS: usize = 8;
 pub(crate) const ROOM_FULL: &str = "Too many chats are open. Close one and try again.";
+
+/// [`ROOM_FULL`] as an error a caller can tell apart from others.
+#[derive(Debug)]
+pub(crate) struct RoomFull;
+
+impl std::fmt::Display for RoomFull {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(ROOM_FULL)
+    }
+}
+
+impl std::error::Error for RoomFull {}
 
 /// A start's place under the cap, and on its login, until the chat is live or the start fails.
 struct Slot {
@@ -1375,7 +1393,7 @@ impl NativeChat {
             Ok(slot) => {
                 let holder = slot.as_ref().map(Slot::holder);
                 start.account = self.pool_login(&start, holder.as_deref()).await;
-                if slot.is_some() {
+                if self.parallel_start {
                     // The slot holds the room and the login; the agent starts beside others.
                     serial.take();
                 }
@@ -1856,12 +1874,13 @@ impl NativeChat {
             .filter(|s| !s.commands.is_closed())
             .count();
         let starting = lock_starting(&self.starting).len();
-        ensure!(live + starting < limit, ROOM_FULL);
+        ensure!(live + starting < limit, RoomFull);
         Ok(())
     }
 
-    /// A place under the cap for a start: a slot with `parallel_start`. With `evict`, each time
-    /// the cap is reached the agent of the chat that rested longest stops for it (D-119).
+    /// A place under the cap for a start: a slot with `parallel_start` or `evict`. With `evict`,
+    /// each time the cap is reached the agent of an unwatched chat that rested longest stops for
+    /// it (D-119).
     async fn room_for(&self, command: &str) -> Result<Option<Slot>> {
         for _ in 0..MAX_SESSIONS {
             match self.take_room(command, MAX_SESSIONS).await {
@@ -1870,21 +1889,29 @@ impl NativeChat {
                 room => return room,
             }
         }
-        Err(anyhow!(ROOM_FULL))
+        Err(RoomFull.into())
     }
 
-    /// Stops the agent of the running chat whose last activity is oldest among those that rest:
-    /// no turn, queue, limit, move or approval waits (`Work::Rest`). Even a chat a pane shows: it
-    /// stays open, and its next message or its pane starts the agent again. A chat one start is
-    /// stopping is not offered to another. Whether one stopped.
+    /// Stops the agent of the running chat that no pane shows and whose row changed longest ago
+    /// (`updated_at`, which every journal append sets) among those that rest: no turn, queue,
+    /// limit, move or approval waits (`Work::Rest`). A chat a pane shows is never stopped: its
+    /// pane would start it again at once, and that start would stop the next (D-119). The chat
+    /// stays open, and its next message starts the agent again. A chat one start is stopping is
+    /// not offered to another, nor to the unwatched reaper. Whether one stopped.
     async fn stop_longest_resting(&self) -> bool {
-        let running: HashMap<String, mpsc::Sender<Work>> = {
+        // The report to host-service listens too, as in `stop_unwatched`.
+        let own = usize::from(self.bridge.is_some());
+        let running: HashMap<String, Live> = {
             let sessions = self.sessions.lock().await;
             let stopping = lock_starting(&self.stopping);
             sessions
                 .iter()
-                .filter(|(id, live)| !live.commands.is_closed() && !stopping.contains(*id))
-                .map(|(id, live)| (id.clone(), live.commands.clone()))
+                .filter(|(id, live)| {
+                    !live.commands.is_closed()
+                        && !stopping.contains(*id)
+                        && live.events.receiver_count() <= own
+                })
+                .map(|(id, live)| (id.clone(), live.clone()))
                 .collect()
         };
         let ids: Vec<String> = running.keys().cloned().collect();
@@ -1904,10 +1931,14 @@ impl NativeChat {
             if !lock_starting(&self.stopping).insert(id.clone()) {
                 continue;
             }
+            let live = &running[&id];
             let (reply, rests) = oneshot::channel();
-            let asked = running[&id]
-                .try_send(Work::Rest { stop: true, reply })
-                .is_ok();
+            // Counted again: a pane may have opened since.
+            let asked = live.events.receiver_count() <= own
+                && live
+                    .commands
+                    .try_send(Work::Rest { stop: true, reply })
+                    .is_ok();
             let stopped = asked && rests.await.unwrap_or(false);
             lock_starting(&self.stopping).remove(&id);
             if stopped {
@@ -1935,10 +1966,11 @@ impl NativeChat {
         })
     }
 
-    /// Every start's look at the cap: [`Self::check_room`], or with `parallel_start` a slot it
-    /// keeps until its chat is live.
+    /// Every start's look at the cap: [`Self::check_room`], or with `parallel_start` or `evict` a
+    /// slot it keeps until its chat is live. With `evict` a resume, which does not hold `creates`,
+    /// may start while a create stops a chat for its room; only a slot keeps both under the cap.
     async fn take_room(&self, command: &str, limit: usize) -> Result<Option<Slot>> {
-        if self.parallel_start {
+        if self.parallel_start || self.evict {
             self.reserve(command, limit).await.map(Some)
         } else {
             self.check_room(limit).await.map(|()| None)
@@ -3520,11 +3552,7 @@ async fn run(
                     return;
                 }
                 Some(Work::Rest { stop, reply }) => {
-                    let rests = commands.is_empty()
-                        && prompts.queue.is_empty()
-                        && prompts.limit.is_none()
-                        && !prompts.moving
-                        && background.idle();
+                    let rests = commands.is_empty() && !prompts.waiting() && background.idle();
                     if rests && stop {
                         // Work that came meanwhile is refused, not lost: its reply is dropped.
                         commands.close();
@@ -5033,6 +5061,97 @@ mod tests {
         held.clear();
         assert_eq!(lock_starting(&native.starting).len(), 0);
         assert!(native.check_room(1).await.is_ok());
+    }
+
+    /// A running chat with no agent behind it, and what is sent to it.
+    fn fake_live() -> (Live, mpsc::Receiver<Work>) {
+        let (commands, work) = mpsc::channel(4);
+        let live = Live {
+            commands,
+            events: broadcast::channel(4).0,
+            terminal: None,
+            agent: crate::acp_stdio::AcpCaller::closed(),
+            native_id: "native".into(),
+            forks: None,
+        };
+        (live, work)
+    }
+
+    /// With `evict` alone every start takes a slot too, so twenty at once leave eight (7-4).
+    #[tokio::test]
+    async fn with_evict_every_start_takes_a_slot() {
+        let (mut native, _leaving) =
+            NativeChat::new("".into(), vec![], vec![], None, None, None, None, None);
+        native.evict = true;
+        let native = Arc::new(native);
+        let tries = (0..20).map(|n| {
+            let native = native.clone();
+            tokio::spawn(async move { native.take_room(&format!("c{n}"), MAX_SESSIONS).await })
+        });
+        let held: Vec<Slot> = futures_util::future::join_all(tries)
+            .await
+            .into_iter()
+            .filter_map(|slot| slot.unwrap().ok().flatten())
+            .collect();
+        assert_eq!(held.len(), MAX_SESSIONS);
+        let full = native
+            .take_room("ninth", MAX_SESSIONS)
+            .await
+            .err()
+            .expect("full");
+        assert!(full.is::<RoomFull>(), "{full:#}");
+    }
+
+    /// The unwatched reaper leaves alone a chat that a start is stopping for its room.
+    #[tokio::test]
+    async fn the_reaper_skips_a_chat_a_start_stops() {
+        let (native, _leaving) =
+            NativeChat::new("".into(), vec![], vec![], None, None, None, None, None);
+        let (live, mut work) = fake_live();
+        native.sessions.lock().await.insert("a".into(), live);
+        lock_starting(&native.stopping).insert("a".into());
+        assert_eq!(native.stop_unwatched(Duration::ZERO).await, 0);
+        assert!(work.try_recv().is_err(), "nothing was asked of it");
+
+        lock_starting(&native.stopping).remove("a");
+        let answer = async {
+            match work.recv().await {
+                Some(Work::Rest { stop: true, reply }) => reply.send(true).unwrap(),
+                _ => panic!("not asked to rest"),
+            }
+        };
+        let (stopped, ()) = tokio::join!(native.stop_unwatched(Duration::ZERO), answer);
+        assert_eq!(stopped, 1);
+    }
+
+    /// A queued prompt, paused or not, a usage limit and a provider move each keep a chat from
+    /// resting, so neither the reaper nor a start at the cap stops it.
+    #[test]
+    fn waiting_work_keeps_a_chat_from_resting() {
+        let queued = || crate::chat_journal::QueuedPrompt {
+            item: "i".into(),
+            turn: "t".into(),
+            client: "c".into(),
+            content: vec![],
+            queued_at: 1,
+            snapshot: false,
+        };
+        assert!(!Prompts::default().waiting());
+        let mut prompts = Prompts::default();
+        prompts.queue.push_back(queued());
+        assert!(prompts.waiting(), "a queued prompt");
+        prompts.paused = true;
+        assert!(prompts.waiting(), "a paused queue");
+        let prompts = Prompts {
+            limit: Some(json!({"resetsAt":1})),
+            ..Prompts::default()
+        };
+        assert!(prompts.waiting(), "a usage limit");
+        let prompts = Prompts {
+            moving: true,
+            ..Prompts::default()
+        };
+        assert!(prompts.waiting(), "a move");
     }
 
     #[tokio::test]

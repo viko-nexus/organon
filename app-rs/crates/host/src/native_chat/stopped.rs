@@ -90,9 +90,11 @@ impl NativeChat {
         let own = usize::from(self.bridge.is_some());
         let running: Vec<_> = {
             let sessions = self.sessions.lock().await;
+            // A chat a start stops for its room is that start's.
+            let stopping = super::lock_starting(&self.stopping);
             sessions
                 .iter()
-                .filter(|(_, live)| !live.commands.is_closed())
+                .filter(|(id, live)| !live.commands.is_closed() && !stopping.contains(*id))
                 .map(|(id, live)| (id.clone(), live.clone()))
                 .collect()
         };

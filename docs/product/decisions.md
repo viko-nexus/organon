@@ -2353,7 +2353,7 @@ retires (which D-82 said for the `pullRequests` and `github` ones). Phase 13 ste
 
 The Rust host keeps its cap of 8 running chat agents (`MAX_SESSIONS`). When a new or resumed Rust
 chat finds no room, Rust stops the agent process of the running chat whose last activity is
-oldest among those that rest, even one a pane shows. The chat stays open, and its next message
+oldest among those that rest. The chat stays open, and its next message
 starts the agent again on the same agent session. When all 8 are busy (none rests), the start is
 refused with "Too many chats are open. Close one and try again." (`CONFLICT`). Phase 13 step 7-4,
 behind `ORGANON_NEXT_CHAT_EVICT=1` until its switch.
@@ -2377,10 +2377,15 @@ behind `ORGANON_NEXT_CHAT_EVICT=1` until its switch.
     [moves.rs L599](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat/moves.rs#L599)).
   - PR: [#522](https://github.com/viko-nexus/organon/pull/522).
 - **Limits:**
-  - "Last activity" is the chat row's `updated_at`, which the journal sets when the chat's
-    status changes.
+  - "Last activity" is the chat row's `updated_at`, which every journal append sets.
   - Fork and move keep their one over the cap.
   - Node's own chats (Antigravity until its switch) do not count.
+- **Amended 2026-12-25 (QA of [#522](https://github.com/viko-nexus/organon/pull/522)):** a chat that
+  a pane shows is never stopped; at the cap with only shown chats resting, the start is refused.
+  A pane whose chat stops starts it again at once (`AcpChatPane`'s `recover()`), and that start
+  stopped the next chat, one after another. Shown is the unwatched reaper's own test, a stream
+  subscriber beyond the host's report
+  ([stopped.rs L88-L118](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat/stopped.rs#L88-L118)).
 
 ## D-120 · 2026-12-25 · One shared chat module with the VS Code look
 

@@ -5394,6 +5394,53 @@ async fn chat_evict_stops_the_chat_that_rested_longest() {
     assert_eq!(evict_live(&host).await, live, "no agent was stopped");
 }
 
+/// A pane that shows a chat (a stream subscriber), the way `AcpChatPane` does.
+async fn evict_watch(
+    host: &str,
+    id: &str,
+) -> tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>> {
+    let url = format!("ws://{host}/chat-v3/sessions/{id}/stream?token=s3cret");
+    let (socket, _) = tokio_tungstenite::connect_async(url)
+        .await
+        .expect("watching");
+    // The subscription is made as the upgrade is answered; give it a moment.
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    socket
+}
+
+/// A chat a pane shows is never stopped for a start: its pane would start it again at once, and
+/// that start would stop the next one (D-119, amended 2026-12-25). With only shown chats resting,
+/// the start is refused.
+#[tokio::test]
+async fn chat_evict_never_stops_a_chat_a_pane_shows() {
+    let (dir, host) = evict_host(true, false).await;
+    let ids = eight_resting(dir.path(), &host, [1, 2, 13, 14, 15, 16, 17, 18]).await;
+    let _shown = evict_watch(&host, &ids[0]).await;
+
+    // The oldest is shown, so the next oldest stops.
+    let (status, ninth) = evict_create(dir.path(), &host, 9).await;
+    assert_eq!(status, StatusCode::OK, "{ninth}");
+    let live = evict_live(&host).await;
+    assert_eq!(live.len(), 8, "{live:?}");
+    assert!(
+        live.contains(&ids[0]) && !live.contains(&ids[1]),
+        "{live:?}"
+    );
+
+    // Every running chat shown: refused, and none stops.
+    let mut panes = Vec::new();
+    for id in live.iter().filter(|id| **id != ids[0]) {
+        panes.push(evict_watch(&host, id).await);
+    }
+    let (status, refused) = evict_create(dir.path(), &host, 10).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+    assert_eq!(
+        refused["error"]["message"],
+        "Too many chats are open. Close one and try again."
+    );
+    assert_eq!(evict_live(&host).await, live, "no agent was stopped");
+}
+
 /// With starts side by side (7-5), four starts at once stop the four that rested longest.
 #[tokio::test]
 async fn chat_evict_with_parallel_starts_stops_each_chat_once() {
