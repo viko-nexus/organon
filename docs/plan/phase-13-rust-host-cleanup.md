@@ -766,7 +766,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             captures still goes to Rust (7-11c). Known gap: Node skips a Rust chat while one of
             its own (Antigravity) holds the terminal, and Rust does not know that, until
             Antigravity moves (phase 20). The switch adds the flag to `nextTerminalsEnv` and the
-            coordinator's delete list. PR: [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
+            coordinator's delete list. PR: [#549](https://github.com/viko-nexus/organon/pull/549).
           - [ ] 7-11c: `captureSessionAccount` in Rust, and `task.start` dropped by decision:
             `ctx.api` is the app's own local API at `http://127.0.0.1:4890/api/trpc`
             ([createApiClient.ts L63](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/packages/host-service/src/api/createApiClient/createApiClient.ts#L63),
