@@ -452,6 +452,80 @@ async fn a_typed_name_and_a_typed_branch() {
     );
 }
 
+/// `getHostWorktreeBaseDir` on a fresh database: the first create seeds the `host_settings` row
+/// from the v1 setting, under `~`, and creates its worktree there.
+#[tokio::test]
+async fn the_first_create_seeds_the_hosts_worktree_location() {
+    let mut host = host().await;
+    let conn = rusqlite::Connection::open(&host.db).unwrap();
+    conn.execute("update projects set worktree_base_dir = null", [])
+        .unwrap();
+    host.ctx.home = Some(host.root.display().to_string());
+    host.ctx.legacy_worktree_base_dir = Some(" ~/legacy ".into());
+    let named = json!({ "projectId": PROJECT, "name": "My Work" });
+    let (answer, _) = value(host.call("workspaces.create", named).await);
+    assert_eq!(answer["workspace"]["branch"], "my-work");
+    let legacy = host.root.join("legacy");
+    assert_eq!(
+        host.rows()[0].4,
+        legacy.join("Repo/my-work").display().to_string()
+    );
+    let stored: Option<String> = conn
+        .query_row(
+            "select worktree_base_dir from host_settings where id = 1",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(stored, Some(legacy.display().to_string()));
+}
+
+#[tokio::test]
+async fn a_legacy_location_that_does_not_normalize_seeds_none() {
+    let mut host = host().await;
+    let conn = rusqlite::Connection::open(&host.db).unwrap();
+    conn.execute("update projects set worktree_base_dir = null", [])
+        .unwrap();
+    host.ctx.home = Some(host.root.display().to_string());
+    host.ctx.legacy_worktree_base_dir = Some("relative/x".into());
+    let named = json!({ "projectId": PROJECT, "name": "My Work" });
+    let (answer, _) = value(host.call("workspaces.create", named).await);
+    assert_eq!(answer["workspace"]["branch"], "my-work");
+    let seeded: i64 = conn
+        .query_row(
+            "select count(*) from host_settings where id = 1 and worktree_base_dir is null",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(seeded, 1);
+}
+
+#[tokio::test]
+async fn the_seed_keeps_a_row_another_process_wrote() {
+    let host = host().await;
+    let mut conn = rusqlite::Connection::open(&host.db).unwrap();
+    for (stored, expected) in [(Some("/kept"), Some("/kept")), (None, None)] {
+        conn.execute(
+            "insert or replace into host_settings (id, worktree_base_dir) values (1, ?1)",
+            [stored],
+        )
+        .unwrap();
+        let tx = conn.transaction().unwrap();
+        let seeded = super::seed_host_worktree_base_dir(&tx, Some("/new".into())).unwrap();
+        tx.commit().unwrap();
+        assert_eq!(seeded.as_deref(), expected);
+        let now: Option<String> = conn
+            .query_row(
+                "select worktree_base_dir from host_settings where id = 1",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(now.as_deref(), stored);
+    }
+}
+
 #[tokio::test]
 async fn local_workspaces_share_the_checkout() {
     let host = host().await;

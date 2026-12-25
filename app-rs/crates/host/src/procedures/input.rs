@@ -32,8 +32,9 @@ pub(super) fn plain(call: &Call) -> Result<Option<Value>, ()> {
 /// superjson's `undefined` annotations (`{"values": {"a.b": ["undefined"]}, "v": 1}`) make
 /// their key absent, whatever the JSON holds there: `mutate({ path: undefined })` arrives as
 /// `{"path": null}` with one. Other meta goes to the original: a `Date` sent where a string is
-/// expected reads as a string here, and zod refuses it there. So does an annotation path into
-/// an array, an escaped one, or one through a prototype key.
+/// expected reads as a string here, and zod refuses it there. So does an annotation on an array
+/// element (zod sees `undefined` there, not a missing key), an escaped path, or one through a
+/// prototype key. A path may go through an array by index: `agents.0.model`.
 pub(super) fn object(call: &Call) -> Option<Map<String, Value>> {
     object_with_records(call, &[])
 }
@@ -67,7 +68,11 @@ pub(super) fn object_with_records(call: &Call, records: &[&str]) -> Option<Map<S
             }
             let mut at = &mut value;
             for part in parents {
-                at = at.as_object_mut()?.get_mut(*part)?;
+                at = match at {
+                    Value::Object(map) => map.get_mut(*part)?,
+                    Value::Array(items) => items.get_mut(array_index(part)?)?,
+                    _ => return None,
+                };
             }
             at.as_object_mut()?.remove(*last);
         }
@@ -76,6 +81,13 @@ pub(super) fn object_with_records(call: &Call, records: &[&str]) -> Option<Map<S
         Value::Object(map) => Some(map),
         _ => None,
     }
+}
+
+/// An array index as superjson writes it in a path: `String(index)`.
+fn array_index(part: &str) -> Option<usize> {
+    part.parse::<usize>()
+        .ok()
+        .filter(|index| index.to_string() == part)
 }
 
 #[cfg(test)]
@@ -131,6 +143,51 @@ mod tests {
                 .as_object()
                 .cloned()
         );
+    }
+
+    #[test]
+    fn an_undefined_key_inside_an_array_item_is_absent() {
+        // As superjson 2.2.6 writes the new-workspace form's `createLocalEnqueued` input, with an
+        // agent whose optional fields are `undefined`.
+        let create = call(json!({
+            "json": {
+                "id": "w", "projectId": "p", "name": null,
+                "agents": [{
+                    "agent": "claude", "prompt": "hi", "attachmentIds": null,
+                    "model": null, "effort": null, "mode": null,
+                }],
+            },
+            "meta": { "values": {
+                "name": ["undefined"],
+                "agents.0.attachmentIds": ["undefined"],
+                "agents.0.model": ["undefined"],
+                "agents.0.effort": ["undefined"],
+                "agents.0.mode": ["undefined"],
+            }, "v": 1 },
+        }));
+        assert_eq!(
+            object(&create),
+            json!({
+                "id": "w", "projectId": "p",
+                "agents": [{ "agent": "claude", "prompt": "hi" }],
+            })
+            .as_object()
+            .cloned()
+        );
+        for path in [
+            "agents.1.model",
+            "agents.01.model",
+            "agents.00.model",
+            "agents.+0.model",
+            "agents.-1.model",
+            "agents.x.model",
+        ] {
+            let odd = call(json!({
+                "json": { "agents": [{ "model": null }] },
+                "meta": { "values": { path: ["undefined"] }, "v": 1 },
+            }));
+            assert!(object(&odd).is_none(), "{path:?}");
+        }
     }
 
     #[test]
