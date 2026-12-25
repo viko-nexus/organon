@@ -124,7 +124,7 @@ async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
         "resume":{"harnessSessionId":agent_session},
     });
     let mut opened = native
-        .create_for_host(&start)
+        .create_for_host(&start, None)
         .await
         .map_err(|error| refused("CONFLICT", &format!("{error:#}"), call))?
         .ok_or(Answer::Original)?;
@@ -290,12 +290,9 @@ async fn created(
     if let Some(effort) = effort {
         start["effortId"] = json!(effort);
     }
-    if let Some(fast) = fast {
-        start["fastId"] = json!(fast);
-    }
     // As host-service words the front door's refusals (`/next/chats/create`, then `prompt`).
     let internal = |message: String| refused("INTERNAL_SERVER_ERROR", &message, call);
-    let chat = native.clone().create_for_host(&start).await;
+    let chat = native.clone().create_for_host(&start, fast).await;
     let chat = chat.map_err(|error| internal(format!("{error:#}")))?;
     let chat = chat.ok_or(Answer::Original)?;
     let id = chat["sessionId"]

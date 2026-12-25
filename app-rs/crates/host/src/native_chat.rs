@@ -1037,7 +1037,6 @@ impl Start {
                     | "terminalId"
                     | "modelId"
                     | "effortId"
-                    | "fastId"
                     | "modeId"
                     | "rememberSelections"
                     | "resume"
@@ -1068,7 +1067,7 @@ impl Start {
             terminal_id: text("terminalId")?,
             model: text("modelId")?,
             effort: text("effortId")?,
-            fast: text("fastId")?,
+            fast: None,
             mode: text("modeId")?,
             remember: fields.get("rememberSelections") == Some(&Value::Bool(true)),
             resume: match fields.get("resume") {
@@ -1328,13 +1327,19 @@ impl NativeChat {
     }
 
     /// `create` for a caller without a pane: with the terminal the chat is in, which a retried
-    /// create, or a chat that already ran, has from before. `None` leaves it to Node.
-    pub(crate) async fn create_for_host(self: Arc<Self>, input: &Value) -> Result<Option<Value>> {
+    /// create, or a chat that already ran, has from before. `fast` is a create's checked Fast mode
+    /// pick, behind the live launch flag. `None` leaves it to Node.
+    pub(crate) async fn create_for_host(
+        self: Arc<Self>,
+        input: &Value,
+        fast: Option<String>,
+    ) -> Result<Option<Value>> {
         let start = Start::parse(input)
             .filter(|start| self.serves(&input["harness"], start.resume.is_some()));
-        let (Some(start), Ok(id)) = (start, command_id(input)) else {
+        let (Some(mut start), Ok(id)) = (start, command_id(input)) else {
             return Ok(None);
         };
+        start.fast = fast;
         let Some(mut chat) = self.clone().create(id.to_owned(), start).await? else {
             return Ok(None);
         };
@@ -5712,18 +5717,13 @@ mod fast_option_tests {
     use super::*;
 
     #[test]
-    fn a_create_takes_its_fast_mode_pick() {
-        let start = |extra: Value| {
-            let mut input = json!({"harness":"claude-acp","workspaceId":"w","commandId":"c"});
-            input
-                .as_object_mut()
-                .unwrap()
-                .extend(extra.as_object().unwrap().clone());
-            Start::parse(&input).map(|start| start.fast)
-        };
-        assert_eq!(start(json!({"fastId":"on"})), Some(Some("on".to_owned())));
-        assert_eq!(start(json!({})), Some(None));
-        assert_eq!(start(json!({"fastId":""})), None);
+    fn a_create_takes_fast_mode_only_from_a_checked_launch() {
+        // Only `create_for_host`'s own `fast` sets it; a `fastId` field leaves the create to Node.
+        let input = json!({"harness":"claude-acp","workspaceId":"w","commandId":"c"});
+        assert_eq!(Start::parse(&input).map(|start| start.fast), Some(None));
+        let mut with = input.clone();
+        with["fastId"] = json!("on");
+        assert!(Start::parse(&with).is_none());
     }
 
     #[test]

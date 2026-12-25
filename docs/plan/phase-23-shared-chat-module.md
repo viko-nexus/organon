@@ -141,9 +141,16 @@ rule: build it off, E2E in the dev app, then switch it on.
             model, effort and Fast mode that `check_launches` let through. A launch that would go
             to Node (attachments, a start mode, an agent Rust's chat create does not serve, a
             session workspace, an empty agent table, the 7-13b switches off) is refused before
-            anything is made, in words that say what to change. When the whole create goes to
-            Node mid-way, the enqueued create sends Node the body without those picks and logs a
-            warning.
+            anything is made, in words that say what to change, and so is a create that goes to
+            Node before it makes anything (a hand-back, such as a project this host lacks). When
+            the whole create goes to Node mid-way, the enqueued create sends Node the body without
+            those picks and logs a warning.
+            - Known limit: after that mid-way hand-back, the chat starts on the agent's default
+              model, effort and Fast mode, and only the host's log says so.
+            - Known limit: with no pinned login, `read_live_options` takes the newest unpinned
+              chat's options, whatever login it ran on. After a change of the default login, a
+              model the new login lacks can pass the check; it then fails, visibly, when the chat
+              starts.
       - [ ] **1d-4b · Picker.** Behind `liveModelOptions`, the picker offers them only where the
             launch starts in Rust.
       - [ ] **1d-4c · Switch.** `liveModelOptions` and `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` go on

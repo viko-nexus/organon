@@ -764,19 +764,37 @@ pub(in crate::procedures) async fn create(ctx: Ctx, call: Call, caller: Caller) 
     else {
         return Answer::Original;
     };
-    // The original takes the body as it came, so a live pick is left to its catalog check.
-    let picks = ctx.next_live_launch_options
-        && input
-            .agents
-            .iter()
-            .any(|l| l.chat && (l.model.is_some() || l.effort.is_some() || l.fast.is_some()));
-    let answer = run(ctx, input, caller, path).await;
-    if picks && matches!(answer, Answer::Original) {
-        eprintln!(
-            "[workspaces.create] warn: the original runs this create: it keeps chat launches to the catalog and drops Fast mode"
-        );
+    // `run` checks them again; here only to know whether a hand-back would lose a live pick.
+    let here = chat_launches_here(&ctx, caller.native.as_ref());
+    let picks = match check_launches(&ctx, here, &input.agents, path).await {
+        Ok(picks) => picks,
+        Err(answer) => return answer,
+    };
+    let refuse = (!picks.is_empty()).then(|| handed_back(&picks, &input.agents, path));
+    match run(ctx, input, caller, path).await {
+        // The original keeps to the catalog and drops Fast mode, and it gets the body unchanged.
+        Answer::Original => refuse.unwrap_or(Answer::Original),
+        answer => answer,
     }
-    answer
+}
+
+/// The refusal for a create whose live picks were taken but that goes to the original before
+/// anything is made.
+fn handed_back(picks: &[LivePicks], launches: &[Launch], path: &str) -> Answer {
+    let place = Place {
+        attached: false,
+        mode: false,
+        runs_here: false,
+    };
+    let message = picks.first().and_then(|picks| {
+        let launch = launches.get(picks.launch)?;
+        refusal(picks, &launch.model, &launch.effort, place)
+    });
+    error(
+        "BAD_REQUEST",
+        message.as_deref().unwrap_or("This chat cannot start yet."),
+        path,
+    )
 }
 
 /// The original surely did not take the call: it was not reached, or it answered with an error.
@@ -831,6 +849,9 @@ pub(in crate::procedures) async fn create_enqueued(ctx: Ctx, call: Call, caller:
         Err(answer) => return answer,
     };
     if local_project(&ctx, &input).await.is_none() {
+        if !strips.is_empty() {
+            return handed_back(&strips, &input.agents, path);
+        }
         return Answer::Original;
     }
     let create = if local {
@@ -1011,7 +1032,8 @@ async fn check_launches(
             if live.is_some() && (picks.model || picks.effort || picks.fast) {
                 let place = Place {
                     attached: *attached,
-                    mode: mode.as_deref().is_some_and(|m| !m.is_empty()),
+                    // Any `mode` key, even an empty one, leaves the chat create to the original.
+                    mode: mode.is_some(),
                     runs_here: starts_here(conn, here.as_deref(), agent)?,
                 };
                 if let Some(message) = refusal(&picks, model, effort, place) {
@@ -1173,7 +1195,12 @@ fn live_picks<'a>(
         let fast_option = option(&|o| o["id"] == "fast" || o["id"] == "fast-mode");
         match fast.as_str() {
             Some(value) if offers(fast_option, value) => {}
-            _ => return Err(format!("Fast mode {fast} is not one the agent offers.")),
+            _ => {
+                let fast = fast
+                    .as_str()
+                    .map_or_else(|| fast.to_string(), str::to_owned);
+                return Err(format!("Fast mode {fast} is not one the agent offers."));
+            }
         }
     }
     let live_only = !catalog && model.is_some_and(|m| offers(model_option, m));

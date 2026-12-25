@@ -864,7 +864,7 @@ async fn native_host_create(
     if !door.authenticated(&headers) {
         return StatusCode::UNAUTHORIZED.into_response();
     }
-    match native.create_for_host(&input).await {
+    match native.create_for_host(&input, None).await {
         Ok(chat) => axum::Json(chat).into_response(),
         Err(error) => {
             let message = format!("{error:#}");
