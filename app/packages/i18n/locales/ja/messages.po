@@ -869,8 +869,8 @@ msgstr "{totalWorkspaceCount, plural, one {#件のワークスペース} other {
 msgid "{unavailableProjectName} has no GitHub remote. Pull requests appear here once it has one."
 msgstr "{unavailableProjectName} には GitHub リモートがありません。リモートが設定されると、ここにプルリクエストが表示されます。"
 
-msgid "{unavailableProjectName} is a plain folder, not a git repository. Pull requests appear here once it has a GitHub remote."
-msgstr "{unavailableProjectName} は git リポジトリではない通常のフォルダです。GitHub リモートが設定されると、ここにプルリクエストが表示されます。"
+msgid "{unavailableProjectName} is not a git repository. Pull requests appear here once it has a GitHub remote."
+msgstr "{unavailableProjectName} は git リポジトリではありません。GitHub リモートが設定されると、ここにプルリクエストが表示されます。"
 
 msgid "{uncommittedCount, plural, one {# file changed} other {# files changed}}"
 msgstr "{uncommittedCount, plural, one {#件のファイルが変更されました} other {#件のファイルが変更されました}}"

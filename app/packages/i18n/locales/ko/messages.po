@@ -869,8 +869,8 @@ msgstr "{totalWorkspaceCount, plural, one {워크스페이스 #개} other {워�
 msgid "{unavailableProjectName} has no GitHub remote. Pull requests appear here once it has one."
 msgstr "{unavailableProjectName}에 GitHub 원격 저장소가 없습니다. 원격 저장소가 생기면 여기에 풀 리퀘스트가 표시됩니다."
 
-msgid "{unavailableProjectName} is a plain folder, not a git repository. Pull requests appear here once it has a GitHub remote."
-msgstr "{unavailableProjectName}은(는) git 저장소가 아닌 일반 폴더입니다. GitHub 원격 저장소가 생기면 여기에 풀 리퀘스트가 표시됩니다."
+msgid "{unavailableProjectName} is not a git repository. Pull requests appear here once it has a GitHub remote."
+msgstr "{unavailableProjectName}은(는) git 저장소가 아닙니다. GitHub 원격 저장소가 생기면 여기에 풀 리퀘스트가 표시됩니다."
 
 msgid "{uncommittedCount, plural, one {# file changed} other {# files changed}}"
 msgstr "{uncommittedCount, plural, one {파일 #개 변경} other {파일 #개 변경}}"

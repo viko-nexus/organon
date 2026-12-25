@@ -869,8 +869,8 @@ msgstr "{totalWorkspaceCount, plural, one {#个工作区} other {#个工作区}}
 msgid "{unavailableProjectName} has no GitHub remote. Pull requests appear here once it has one."
 msgstr "{unavailableProjectName} 没有 GitHub 远程仓库。添加后，拉取请求会显示在这里。"
 
-msgid "{unavailableProjectName} is a plain folder, not a git repository. Pull requests appear here once it has a GitHub remote."
-msgstr "{unavailableProjectName} 是普通文件夹，不是 git 仓库。添加 GitHub 远程仓库后，拉取请求会显示在这里。"
+msgid "{unavailableProjectName} is not a git repository. Pull requests appear here once it has a GitHub remote."
+msgstr "{unavailableProjectName} 不是 git 仓库。添加 GitHub 远程仓库后，拉取请求会显示在这里。"
 
 msgid "{uncommittedCount, plural, one {# file changed} other {# files changed}}"
 msgstr "{uncommittedCount, plural, one {#个文件已更改} other {#个文件已更改}}"

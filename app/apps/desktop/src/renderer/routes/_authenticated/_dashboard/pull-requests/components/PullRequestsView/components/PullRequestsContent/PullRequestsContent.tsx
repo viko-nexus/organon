@@ -12,7 +12,7 @@ import { serializeProjectFilters } from "renderer/routes/_authenticated/_dashboa
 import type { ProjectQueryTarget } from "renderer/routes/_authenticated/_dashboard/hooks/useProjectQueryTargets";
 import { pullRequestDetailQueryOptions } from "renderer/routes/_authenticated/_dashboard/pull-requests/hooks/usePullRequestDetail";
 import { usePullRequestsSplitViewStore } from "renderer/routes/_authenticated/_dashboard/pull-requests/stores/pullRequestsSplitViewStore";
-import { readGithubRepoUnavailable } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/githubRepoUnavailable";
+import { splitListErrors } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/githubRepoUnavailable";
 import type { PullRequestReviewFilter } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestReviewFilter";
 import {
 	type PullRequestsList,
@@ -78,7 +78,7 @@ export function PullRequestsContent({
 		isFetching,
 		isFetchingNextPage,
 		hasNextPage,
-		error,
+		errors,
 		refetch,
 		scrollRef,
 		sentinelRef,
@@ -192,7 +192,7 @@ export function PullRequestsContent({
 	}
 
 	const isInitialLoad = isFetching && pullRequests.length === 0;
-	const repoUnavailable = readGithubRepoUnavailable(error);
+	const { repoUnavailable, error } = splitListErrors(errors);
 	const unavailableProjectName =
 		projectTargets.find(
 			(target) => target.projectId === repoUnavailable?.projectId,
@@ -216,16 +216,22 @@ export function PullRequestsContent({
 					isScrolled ? "border-border" : "border-transparent",
 				)}
 			>
-				{repoUnavailable && pullRequests.length === 0 ? (
+				{error && pullRequests.length === 0 ? (
+					<div className="flex flex-col items-start gap-3 px-4 py-4 text-sm text-destructive select-text cursor-text">
+						<span>{error.message}</span>
+						<Button variant="outline" size="sm" onClick={() => refetch()}>
+							<Trans>Try again</Trans>
+						</Button>
+					</div>
+				) : repoUnavailable && pullRequests.length === 0 ? (
 					<div className="flex h-full items-center justify-center p-8">
 						<div className="flex max-w-prose flex-col items-center gap-2 text-center text-muted-foreground">
 							<GoGitPullRequest className="size-8" />
 							<span className="text-sm text-wrap-pretty">
 								{repoUnavailable.kind === "NOT_A_GIT_REPOSITORY" ? (
 									<Trans>
-										{unavailableProjectName} is a plain folder, not a git
-										repository. Pull requests appear here once it has a GitHub
-										remote.
+										{unavailableProjectName} is not a git repository. Pull
+										requests appear here once it has a GitHub remote.
 									</Trans>
 								) : (
 									<Trans>
@@ -235,13 +241,6 @@ export function PullRequestsContent({
 								)}
 							</span>
 						</div>
-					</div>
-				) : error instanceof Error && pullRequests.length === 0 ? (
-					<div className="flex flex-col items-start gap-3 px-4 py-4 text-sm text-destructive select-text cursor-text">
-						<span>{error.message}</span>
-						<Button variant="outline" size="sm" onClick={() => refetch()}>
-							<Trans>Try again</Trans>
-						</Button>
 					</div>
 				) : repoMismatch ? (
 					<div className="px-4 py-3 text-sm text-muted-foreground select-text cursor-text">
@@ -274,7 +273,7 @@ export function PullRequestsContent({
 					</div>
 				) : (
 					<div className="flex flex-col gap-1.5 p-2">
-						{error instanceof Error && !repoUnavailable && (
+						{error && (
 							<div className="flex items-center gap-2 rounded-lg bg-destructive/5 px-4 py-2 text-xs text-destructive">
 								<span className="min-w-0 flex-1 truncate select-text cursor-text">
 									<Trans>

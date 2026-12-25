@@ -869,8 +869,8 @@ msgstr "{totalWorkspaceCount, plural, one {# workspace} other {# workspace}}"
 msgid "{unavailableProjectName} has no GitHub remote. Pull requests appear here once it has one."
 msgstr "{unavailableProjectName} non ha un remote GitHub. Le pull request appariranno qui quando ne avrà uno."
 
-msgid "{unavailableProjectName} is a plain folder, not a git repository. Pull requests appear here once it has a GitHub remote."
-msgstr "{unavailableProjectName} è una semplice cartella, non un repository git. Le pull request appariranno qui quando avrà un remote GitHub."
+msgid "{unavailableProjectName} is not a git repository. Pull requests appear here once it has a GitHub remote."
+msgstr "{unavailableProjectName} non è un repository git. Le pull request appariranno qui quando avrà un remote GitHub."
 
 msgid "{uncommittedCount, plural, one {# file changed} other {# files changed}}"
 msgstr "{uncommittedCount, plural, one {# file modificato} other {# file modificati}}"

@@ -869,8 +869,8 @@ msgstr "{totalWorkspaceCount, plural, one {# workspace} other {# workspace}}"
 msgid "{unavailableProjectName} has no GitHub remote. Pull requests appear here once it has one."
 msgstr "{unavailableProjectName} không có remote GitHub. Pull request sẽ xuất hiện ở đây khi có remote."
 
-msgid "{unavailableProjectName} is a plain folder, not a git repository. Pull requests appear here once it has a GitHub remote."
-msgstr "{unavailableProjectName} là thư mục thường, không phải kho git. Pull request sẽ xuất hiện ở đây khi thư mục có remote GitHub."
+msgid "{unavailableProjectName} is not a git repository. Pull requests appear here once it has a GitHub remote."
+msgstr "{unavailableProjectName} không phải là kho git. Pull request sẽ xuất hiện ở đây khi có remote GitHub."
 
 msgid "{uncommittedCount, plural, one {# file changed} other {# files changed}}"
 msgstr "{uncommittedCount, plural, one {# tệp thay đổi} other {# tệp thay đổi}}"

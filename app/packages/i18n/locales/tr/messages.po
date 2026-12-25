@@ -869,8 +869,8 @@ msgstr "{totalWorkspaceCount, plural, one {# çalışma alanı} other {# çalı�
 msgid "{unavailableProjectName} has no GitHub remote. Pull requests appear here once it has one."
 msgstr "{unavailableProjectName} için bir GitHub remote yok. Bir remote eklendiğinde pull request'ler burada görünür."
 
-msgid "{unavailableProjectName} is a plain folder, not a git repository. Pull requests appear here once it has a GitHub remote."
-msgstr "{unavailableProjectName} bir git deposu değil, düz bir klasör. Bir GitHub remote eklendiğinde pull request'ler burada görünür."
+msgid "{unavailableProjectName} is not a git repository. Pull requests appear here once it has a GitHub remote."
+msgstr "{unavailableProjectName} bir git deposu değil. Bir GitHub remote eklendiğinde pull request'ler burada görünür."
 
 msgid "{uncommittedCount, plural, one {# file changed} other {# files changed}}"
 msgstr "{uncommittedCount, plural, one {# dosya değişti} other {# dosya değişti}}"

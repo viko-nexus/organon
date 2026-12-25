@@ -26,3 +26,21 @@ export function readGithubRepoUnavailable(
 	}
 	return typeof projectId === "string" ? { kind, projectId } : null;
 }
+
+/**
+ * Splits a list's errors: the first project without a GitHub repository, and
+ * the first real error, which is never hidden behind it whatever the order.
+ */
+export function splitListErrors(errors: readonly Error[]): {
+	repoUnavailable: GithubRepoUnavailable | null;
+	error: Error | null;
+} {
+	let repoUnavailable: GithubRepoUnavailable | null = null;
+	let error: Error | null = null;
+	for (const candidate of errors) {
+		const unavailable = readGithubRepoUnavailable(candidate);
+		if (unavailable) repoUnavailable ??= unavailable;
+		else error ??= candidate;
+	}
+	return { repoUnavailable, error };
+}
