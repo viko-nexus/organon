@@ -3869,6 +3869,22 @@ API, chat read and profile migration pass; host-service runs with `ORGANON_NEXT_
 installed front door showed rustCalls 141, originalCalls 1 (`sessions.closedMidTurn`),
 probeCalls 2. Installed UI not exercised.
 
+### Switch 3 results
+
+`/events` served without host-service (7-7a, [#530](https://github.com/viko-nexus/organon/pull/530)), a new workspace's pull request
+sync from Rust's own event queue (7-7c, [#542](https://github.com/viko-nexus/organon/pull/542)), the attachment sweep (7-14,
+[#533](https://github.com/viko-nexus/organon/pull/533)) and a create's first agents (7-13, [#538](https://github.com/viko-nexus/organon/pull/538)) and first chats (7-13b,
+[#546](https://github.com/viko-nexus/organon/pull/546)) switch on with the other next flags: the desktop's `nextTerminalsEnv` adds
+`ORGANON_NEXT_EVENTS_DIRECT=1`, `ORGANON_NEXT_PR_CREATED=1`, `ORGANON_NEXT_ATTACHMENT_SWEEP=1`
+and `ORGANON_NEXT_FIRST_AGENTS=1`, and the coordinator deletes inherited values, so
+`next-terminals-off` turns them off with the rest. host-service also reads
+`ORGANON_NEXT_PR_CREATED` ([app.ts L228](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/app.ts#L228))
+and `ORGANON_NEXT_ATTACHMENT_SWEEP` ([app.ts L374](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/app.ts#L374)),
+to leave that work to Rust. It gets the same values: `nextTerminalsEnv` goes into host-service's
+env, and the front door's env is a copy of it.
+
+Dev-app E2E: open.
+
 ### 7-3 to 7-6 and 7-15 switch results
 
 Chats created without host-service (7-3, [#521](https://github.com/viko-nexus/organon/pull/521)),

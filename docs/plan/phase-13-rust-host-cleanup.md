@@ -581,6 +581,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([results](../app-rs/host-port-plan.md#7-3-to-7-6-and-7-15-switch-results)). 2026-12-25:
           dev-app E2E 7/8 PASS (7-15's own Rust path not reachable from the app, unit tests only);
           installed and verified as install-526 (11:59).
+        - [ ] Switch 3: the desktop's `nextTerminalsEnv` adds `ORGANON_NEXT_EVENTS_DIRECT=1`
+          (7-7a), `ORGANON_NEXT_PR_CREATED=1` (7-7c), `ORGANON_NEXT_ATTACHMENT_SWEEP=1` (7-14) and
+          `ORGANON_NEXT_FIRST_AGENTS=1` (7-13, 7-13b), and the coordinator deletes inherited values,
+          so `next-terminals-off` turns them off with the rest. Draft PR: not opened yet
+          ([results](../app-rs/host-port-plan.md#switch-3-results)). `ORGANON_NEXT_DESTROY_LOCK`
+          (7-12), `ORGANON_NEXT_ACTIVITY` (7-11a) and `ORGANON_NEXT_CHAT_BINDINGS` (7-11b) are
+          added once [#535](https://github.com/viko-nexus/organon/pull/535), [#545](https://github.com/viko-nexus/organon/pull/545) and [#549](https://github.com/viko-nexus/organon/pull/549) merge. Dev-app E2E, build
+          and install open.
         - [x] 7-6: the browser. Survey 2026-12-25 at 57c67672e2: the 13 `browser.*` procedures
           ([browser.ts L46-L141](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/trpc/router/browser/browser.ts#L46-L141)) are
           thin calls to the desktop's browser bridge
