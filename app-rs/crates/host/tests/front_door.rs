@@ -4129,11 +4129,122 @@ read -r _ || true
     let serial = took(false).await;
     let side_by_side = took(true).await;
     println!("side by side {side_by_side:?}, serial {serial:?}");
-    assert!(
-        side_by_side < std::time::Duration::from_millis(1800),
-        "{side_by_side:?}"
-    );
+    // Relative, so a loaded runner slows both alike.
+    assert!(side_by_side < serial * 3 / 4, "{side_by_side:?} {serial:?}");
     assert!(serial >= std::time::Duration::from_secs(2), "{serial:?}");
+}
+
+/// A host with `ORGANON_NEXT_PARALLEL_START` on and one fake OpenCode run by `script`, whose
+/// Node answers 418.
+async fn parallel_start_host(script: String) -> (tempfile::TempDir, String) {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    register_chat_workspace(&db, &cwd);
+    let original =
+        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
+    let db_text = db.display().to_string();
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "ORGANON_NEXT_PARALLEL_START" => Some("1".into()),
+            _ => None,
+        }),
+        vec![],
+    );
+    let agents = vec![NativeAgent {
+        harness: "opencode-acp".into(),
+        gateways: false,
+        command: "/bin/sh".into(),
+        args: vec!["-c".into(), script, "opencode".into(), "acp".into()],
+        translator: None,
+    }];
+    (
+        dir,
+        spawn(router_with_native_agents(door, agents, None)).await,
+    )
+}
+
+async fn create_session(host: &str, command: &str) -> (StatusCode, String) {
+    let response = reqwest::Client::new()
+        .post(format!("http://{host}/chat-v3/trpc/createSession"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(
+            json!({"harness":"opencode-acp","workspaceId":"fixture","commandId":command})
+                .to_string(),
+        )
+        .send()
+        .await
+        .unwrap();
+    (response.status(), response.text().await.unwrap())
+}
+
+/// With starts side by side, a create sent again while the first is starting waits for it and
+/// gets the same chat; only one agent starts.
+#[tokio::test]
+async fn one_command_sent_twice_at_once_starts_one_chat() {
+    let marks = tempfile::tempdir().unwrap();
+    let starts = marks.path().join("starts");
+    let script = format!(
+        r#"
+reply() {{ id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{{"jsonrpc":"2.0","id":%s,"result":%s}}\n' "$id" "$2"; }}
+echo started >> '{}'
+read -r init; sleep 1; reply "$init" '{{"protocolVersion":1}}'
+read -r new; reply "$new" '{{"sessionId":"oc"}}'
+read -r _ || true
+"#,
+        starts.display()
+    );
+    let (_dir, host) = parallel_start_host(script).await;
+    let command = "12345678-1234-4234-8234-123456789abc";
+    let (a, b) = tokio::join!(
+        create_session(&host, command),
+        create_session(&host, command)
+    );
+    let session = |(status, body): &(StatusCode, String)| {
+        assert_eq!(*status, StatusCode::OK, "{body}");
+        serde_json::from_str::<Value>(body).unwrap()["result"]["data"]["sessionId"].clone()
+    };
+    assert!(
+        session(&a).as_str().unwrap().starts_with("rust:"),
+        "{}",
+        a.1
+    );
+    assert_eq!(session(&a), session(&b));
+    assert_eq!(std::fs::read_to_string(&starts).unwrap().lines().count(), 1);
+}
+
+/// A start whose agent fails lets its slot go: eight chats still start after it.
+#[tokio::test]
+async fn a_failed_start_frees_its_slot() {
+    let marks = tempfile::tempdir().unwrap();
+    let failed = marks.path().join("failed");
+    let script = format!(
+        r#"
+reply() {{ id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{{"jsonrpc":"2.0","id":%s,"result":%s}}\n' "$id" "$2"; }}
+[ -e '{0}' ] || {{ : > '{0}'; exit 1; }}
+read -r init; reply "$init" '{{"protocolVersion":1}}'
+read -r new; reply "$new" '{{"sessionId":"oc"}}'
+read -r _ || true
+"#,
+        failed.display()
+    );
+    let (_dir, host) = parallel_start_host(script).await;
+    let (status, body) = create_session(&host, "02345678-1234-4234-8234-123456789abc").await;
+    assert_eq!(status, StatusCode::IM_A_TEAPOT, "{body}");
+    let host = &host;
+    let creates = (1..=8u8).map(|n| async move {
+        create_session(host, &format!("{n}2345678-1234-4234-8234-123456789abc")).await
+    });
+    for (status, body) in futures_util::future::join_all(creates).await {
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(body.contains("\"sessionId\":\"rust:"), "{body}");
+    }
 }
 
 /// OpenCode starts as Node starts it (`opencode acp`, no start mode, no memory `_meta`), its chat

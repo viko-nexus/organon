@@ -52,12 +52,14 @@ impl NativeChat {
             !elsewhere,
             "This conversation is running in another workspace. Close it there before opening it here."
         );
-        if !known.is_empty()
-            // Node may have opened it during the wait.
-            || !self.node_lets_go(&start).await
-            || self.check_room(MAX_SESSIONS).await.is_err()
-            || self.leaves_to_node(&start).await
-        {
+        // Node may have opened it during the wait.
+        if !known.is_empty() || !self.node_lets_go(&start).await {
+            return Ok(None);
+        }
+        let Ok(_slot) = self.take_room(command, MAX_SESSIONS).await else {
+            return Ok(None);
+        };
+        if self.leaves_to_node(&start).await {
             return Ok(None);
         }
         start.keep_replay = true;

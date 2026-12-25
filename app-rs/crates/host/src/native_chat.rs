@@ -68,6 +68,11 @@ pub(crate) struct NativeChat {
     pub(crate) parallel_start: bool,
     /// The chats that hold a slot of the cap while their agent starts, by command.
     starting: Arc<std::sync::Mutex<HashSet<String>>>,
+    /// Numbers each slot, so that two starts of one command hold two places.
+    slots: std::sync::atomic::AtomicU64,
+    /// With `parallel_start`: one create per command at a time, so that a retry sent meanwhile
+    /// waits for the first one's receipt instead of finding it pending.
+    commands: std::sync::Mutex<HashMap<String, std::sync::Weak<Mutex<()>>>>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
     resumes: Mutex<()>,
     sessions: Mutex<HashMap<String, Live>>,
@@ -1148,6 +1153,8 @@ impl NativeChat {
             creates: Mutex::default(),
             parallel_start: false,
             starting: Arc::default(),
+            slots: Default::default(),
+            commands: Default::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
             continued: Arc::default(),
@@ -1305,6 +1312,11 @@ impl NativeChat {
     }
 
     async fn create_once(&self, command_id: String, mut start: Start) -> Result<Option<Value>> {
+        let one = self.parallel_start.then(|| self.command_lock(&command_id));
+        let _one = match &one {
+            Some(one) => Some(one.lock().await),
+            None => None,
+        };
         let mut serial = Some(self.creates.lock().await);
         let lookup = command_id.clone();
         match write(self.db.clone(), move |journal| {
@@ -1340,11 +1352,7 @@ impl NativeChat {
                 }
             };
         }
-        let room = match self.parallel_start {
-            true => self.reserve(&command_id, MAX_SESSIONS).await.map(Some),
-            false => self.check_room(MAX_SESSIONS).await.map(|()| None),
-        };
-        let launched = match room {
+        let launched = match self.take_room(&command_id, MAX_SESSIONS).await {
             Ok(_) if self.leaves_to_node(&start).await => Err(anyhow!("Node runs this gateway")),
             Ok(slot) => {
                 let holder = slot.as_ref().map(Slot::holder);
@@ -1721,11 +1729,7 @@ impl NativeChat {
             start.home = state.get("home").cloned();
         }
         // Held until the chat is live, as a create's.
-        let room = match self.parallel_start {
-            true => self.reserve(command_id, MAX_SESSIONS).await.map(Some),
-            false => self.check_room(MAX_SESSIONS).await.map(|()| None),
-        };
-        let (launched, _slot) = match room {
+        let (launched, _slot) = match self.take_room(command_id, MAX_SESSIONS).await {
             Ok(_) if from_node && self.leaves_to_node(&start).await => return Ok(None),
             Ok(slot) => (self.launch(&start, true).await, slot),
             Err(full) => (Err(full), None),
@@ -1845,12 +1849,40 @@ impl NativeChat {
     async fn reserve(&self, command: &str, limit: usize) -> Result<Slot> {
         let sessions = self.sessions.lock().await;
         self.room(&sessions, limit)?;
-        lock_starting(&self.starting).insert(command.to_owned());
+        let n = self
+            .slots
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let key = format!("{command}#{n}");
+        lock_starting(&self.starting).insert(key.clone());
         Ok(Slot {
-            command: command.to_owned(),
+            command: key,
             starting: self.starting.clone(),
             accounts: self.accounts.clone(),
         })
+    }
+
+    /// Every start's look at the cap: [`Self::check_room`], or with `parallel_start` a slot it
+    /// keeps until its chat is live.
+    async fn take_room(&self, command: &str, limit: usize) -> Result<Option<Slot>> {
+        if self.parallel_start {
+            self.reserve(command, limit).await.map(Some)
+        } else {
+            self.check_room(limit).await.map(|()| None)
+        }
+    }
+
+    fn command_lock(&self, command: &str) -> Arc<Mutex<()>> {
+        let mut held = self
+            .commands
+            .lock()
+            .unwrap_or_else(|held| held.into_inner());
+        held.retain(|_, one| one.strong_count() > 0);
+        if let Some(one) = held.get(command).and_then(std::sync::Weak::upgrade) {
+            return one;
+        }
+        let one = Arc::new(Mutex::default());
+        held.insert(command.to_owned(), Arc::downgrade(&one));
+        one
     }
 
     /// Starts the agent's process and initializes it, with no conversation open yet.
@@ -4927,6 +4959,51 @@ mod tests {
         held.clear();
         assert_eq!(lock_starting(&native.starting).len(), 0);
         assert!(native.check_room(1).await.is_ok());
+    }
+
+    #[tokio::test]
+    async fn every_start_takes_a_slot_when_side_by_side() {
+        let (mut native, _leaving) =
+            NativeChat::new("".into(), vec![], vec![], None, None, None, None, None);
+        native.parallel_start = true;
+        let native = Arc::new(native);
+        let mut held = Vec::new();
+        for n in 0..MAX_SESSIONS - 1 {
+            held.push(
+                native
+                    .take_room(&format!("c{n}"), MAX_SESSIONS)
+                    .await
+                    .unwrap(),
+            );
+        }
+        // At seven, a create and an import (or a fork), both at the cap, end at eight.
+        let (create, import) = tokio::join!(
+            native.take_room("create", MAX_SESSIONS),
+            native.take_room("import", MAX_SESSIONS)
+        );
+        assert_eq!(usize::from(create.is_ok()) + usize::from(import.is_ok()), 1);
+        drop((create, import));
+        let create = native.take_room("create", MAX_SESSIONS).await.unwrap();
+        // A rewind or a move may go one over, and no further.
+        let rewind = native.take_room("rewind", MAX_SESSIONS + 1).await.unwrap();
+        assert!(native.take_room("move:x", MAX_SESSIONS + 1).await.is_err());
+        assert_eq!(lock_starting(&native.starting).len(), MAX_SESSIONS + 1);
+        drop((create, rewind));
+        // One command started twice holds two places.
+        let (one, again) = tokio::join!(
+            native.take_room("same", MAX_SESSIONS + 1),
+            native.take_room("same", MAX_SESSIONS + 1)
+        );
+        assert!(one.is_ok() && again.is_ok());
+        drop((one, again, held));
+        assert_eq!(lock_starting(&native.starting).len(), 0);
+        // A command has one lock while anyone holds it, and none after.
+        let first = native.command_lock("c");
+        assert!(Arc::ptr_eq(&first, &native.command_lock("c")));
+        assert!(!Arc::ptr_eq(&first, &native.command_lock("d")));
+        drop(first);
+        native.command_lock("e");
+        assert_eq!(native.commands.lock().unwrap().len(), 1);
     }
 
     enum Step {
