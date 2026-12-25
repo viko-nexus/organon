@@ -27,7 +27,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       side-by-side starts, browser, auth quarantine; [#520](https://github.com/viko-nexus/organon/pull/520)–[#529](https://github.com/viko-nexus/organon/pull/529), switch [#526](https://github.com/viko-nexus/organon/pull/526))
       installed 2026-12-25 as install-526. Switch 3 (7-7a, 7-7c, 7-11a, 7-11b, 7-12, 7-13,
       7-13b, 7-14; [#554](https://github.com/viko-nexus/organon/pull/554)) installed 2026-12-25 as
-      install-554. Next: the UI create fix (F1 under switch 3 in [phase 13](phase-13-rust-host-cleanup.md)), 7-8 (start without host-service) and the rest of 7-7 to 7-14.
+      install-554. The UI create fix F1 ([#571](https://github.com/viko-nexus/organon/pull/571)) installed as install-574 and the plain-folder PR page O2 ([#575](https://github.com/viko-nexus/organon/pull/575)) as install-583. Next: 7-8 (start without host-service) and the rest of 7-7 to 7-14.
       `/fwd`, page watchers and Pages were removed (D-114). Left: the drizzle folder move. Legacy
       Channels/Devs and Tasks were removed in [#250](https://github.com/viko-nexus/organon/pull/250)
       and [#251](https://github.com/viko-nexus/organon/pull/251). Milestone B and Node retirement
@@ -132,7 +132,7 @@ None.
       Owner fixes in #498/#499 (drawer layout, Messages, re-opened projects); installed and verified 2026-12-24 as install-499.
       Step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)): chat pane keys under the drawer, sidebar toggle in the drawer; installed 2026-12-25 as install-503; the owner accepted phase 22 in the installed app that day.
 - [ ] 23 · [One shared chat module](phase-23-shared-chat-module.md) —
-      Approved 2026-12-25 (D-120): one composer, model picker and provider list on every screen, styled like the VS Code extension's chat. In progress: steps 0, 2, 3a, 3b, 3c and 4a done; 1d-3 and 1d-4 open; 3d in progress.
+      Approved 2026-12-25 (D-120): one composer, model picker and provider list on every screen, styled like the VS Code extension's chat. In progress: steps 0, 2, 3a, 3b, 3c, 3d and 4a done (3c-2 to 3d in install-583); 1d-3 and 1d-4 open; next 4b.
 
 ## Phase 0 · Repository (done 2026-11-17)
 
