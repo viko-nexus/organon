@@ -662,6 +662,17 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           Milestone B gate.
         - [ ] 7-9: chat checkpoints of Rust chats (capture, turn start, turn end) run in Node's
           `applyCheckpoint` ([front-door-bridge.ts L446](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L446), [front-door-bridge.ts L555](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L555)).
+          Survey 2026-12-25 on `b6937f4605`: nothing to port. Rust takes its own chats' snapshots
+          and Undo since 2026-12-16 ([checkpoints.rs L1-L3](https://github.com/viko-nexus/organon/blob/b6937f4605/app-rs/crates/host/src/checkpoints.rs#L1-L3),
+          `capture` [L222](https://github.com/viko-nexus/organon/blob/b6937f4605/app-rs/crates/host/src/checkpoints.rs#L222), `turn_settled`
+          [L244](https://github.com/viko-nexus/organon/blob/b6937f4605/app-rs/crates/host/src/checkpoints.rs#L244)), and reads what ran beside a
+          turn from `chat.db` ([L125](https://github.com/viko-nexus/organon/blob/b6937f4605/app-rs/crates/host/src/checkpoints.rs#L125)). The bridge
+          only tells host-service of a Rust turn's start and end ([L208-L217](https://github.com/viko-nexus/organon/blob/b6937f4605/app-rs/crates/host/src/checkpoints.rs#L208-L217)),
+          so that Node's own chats can mark a turn that overlapped one as shared
+          ([gitCheckpoints.ts L103](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/chat-v3/gitCheckpoints.ts#L103),
+          [L146-L171](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/chat-v3/gitCheckpoints.ts#L146-L171)). Rust
+          never sends the bridge's `capture` step. The tell, and the bridge's `checkpoint` handling,
+          go once Node runs no chat (Antigravity, phase 20), with 7-8d.
         - [ ] 7-10: workspace AI naming jobs: `startNaming`, `cancelNaming`, `branchChosen`,
           `nameChosen` ([front-door-bridge.ts L403](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L403), [front-door-bridge.ts L499](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L499)).
         - [ ] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`
