@@ -11,6 +11,7 @@ import {
 	getAgentEfforts,
 	getAgentModelSupport,
 	getAgentModeSupport,
+	isCuratedAgentModel,
 } from "@organon/shared/agent-models";
 import { Button } from "@organon/ui/button";
 import { isEnterSubmit } from "@organon/ui/lib/keyboard";
@@ -83,8 +84,10 @@ import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSetting
 import {
 	AGENT_DEFAULT_OPTION_ID,
 	LAUNCH_EFFORT_OPTION_ID,
+	LAUNCH_FAST_OPTION_ID,
 	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
+	launchFastPick,
 	launchOptionValue,
 	launchPick,
 	liveLaunchConfigOptions,
@@ -95,6 +98,7 @@ import {
 	resolveLaunchProject,
 	toLaunchProject,
 } from "./utils/resolveLaunchProject";
+import { startsInRustChat } from "./utils/startsInRustChat";
 
 const NO_HIDDEN_MODES: ReadonlySet<string> = new Set();
 
@@ -551,6 +555,19 @@ export function NewWorkspaceScreen({
 		validModeIds,
 	);
 	const modeForLaunch = pickerModes ? selectedMode : null;
+	// Fast is picked per agent for this form only; untouched, a launch leaves it to the agent.
+	const [fastPick, setFastPick] = useState<{
+		agent: string;
+		value: string;
+	} | null>(null);
+	const selectedFast =
+		fastPick?.agent === selectedAgent ? fastPick.value : null;
+	const rustChat = startsInRustChat({
+		opensAsChat,
+		presetId: selectedPresetId,
+		attachments: draft.promptAttachments.length,
+		mode: modeForLaunch,
+	});
 	const { launchOptions, livePicks } = useMemo(() => {
 		const labels = {
 			model: t({ message: "Model" }),
@@ -565,6 +582,8 @@ export function NewWorkspaceScreen({
 						presetId: selectedPresetId,
 						selectedModel,
 						selectedEffort,
+						selectedFast,
+						rustChat,
 						labels,
 					})
 				: null;
@@ -579,11 +598,13 @@ export function NewWorkspaceScreen({
 					labels,
 				}),
 			// With the live picker, a launch sends only what it shows: a stored pick the live list
-			// lacks shows as the default and launches as no pick.
+			// lacks, or a live-only one once an attachment or a mode sends the launch to Node, shows
+			// as the default and launches as no pick.
 			livePicks: live
 				? {
 						model: launchPick(live, LAUNCH_MODEL_OPTION_ID),
 						effort: launchPick(live, LAUNCH_EFFORT_OPTION_ID),
+						fast: launchFastPick(live, selectedFast),
 					}
 				: null,
 		};
@@ -591,7 +612,9 @@ export function NewWorkspaceScreen({
 		effortOptions,
 		liveOptions,
 		modelSupport,
+		rustChat,
 		selectedEffort,
+		selectedFast,
 		selectedModel,
 		selectedPresetId,
 		t,
@@ -602,8 +625,10 @@ export function NewWorkspaceScreen({
 			const picked = launchOptionValue(value);
 			if (configId === LAUNCH_MODEL_OPTION_ID) setSelectedModel(picked);
 			else if (configId === LAUNCH_EFFORT_OPTION_ID) setSelectedEffort(picked);
+			else if (configId === LAUNCH_FAST_OPTION_ID)
+				setFastPick({ agent: selectedAgent, value });
 		},
-		[setSelectedEffort, setSelectedModel],
+		[selectedAgent, setSelectedEffort, setSelectedModel],
 	);
 	const pendingSwitchModel = useRef<{
 		agent: WorkspaceCreateAgent;
@@ -694,10 +719,17 @@ export function NewWorkspaceScreen({
 		projectId,
 		selectedAgent,
 		selectedPresetId,
-		livePicks ? livePicks.model : modelSupport ? selectedModel : null,
+		livePicks
+			? livePicks.model
+			: selectedPresetId &&
+					selectedModel &&
+					isCuratedAgentModel(selectedPresetId, selectedModel)
+				? selectedModel
+				: null,
 		livePicks ? livePicks.effort : effortForLaunch,
 		// A chat takes an effort only from the live picker.
 		livePicks ? livePicks.effort : null,
+		livePicks?.fast ?? null,
 		modeForLaunch,
 		uploadAttachments,
 		promptContext,

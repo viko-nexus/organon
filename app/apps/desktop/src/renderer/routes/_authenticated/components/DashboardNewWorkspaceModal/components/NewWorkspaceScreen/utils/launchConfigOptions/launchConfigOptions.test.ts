@@ -2,8 +2,10 @@ import { describe, expect, test } from "bun:test";
 import {
 	AGENT_DEFAULT_OPTION_ID,
 	LAUNCH_EFFORT_OPTION_ID,
+	LAUNCH_FAST_OPTION_ID,
 	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
+	launchFastPick,
 	launchOptionValue,
 	launchPick,
 	liveLaunchConfigOptions,
@@ -99,7 +101,16 @@ describe("liveLaunchConfigOptions", () => {
 				{ id: "ultra", label: "Ultra" },
 			],
 		},
-		{ id: "fast", label: "Fast", category: "fast", options: [] },
+		{
+			id: "fast",
+			label: "Fast mode",
+			category: "model_config",
+			currentValue: "off",
+			options: [
+				{ id: "on", label: "On" },
+				{ id: "off", label: "Off" },
+			],
+		},
 	];
 	const pick = (selectedModel: string | null, selectedEffort: string | null) =>
 		liveLaunchConfigOptions({
@@ -187,5 +198,74 @@ describe("liveLaunchConfigOptions", () => {
 				labels,
 			}),
 		).toBeNull();
+	});
+
+	// A launch that starts in Rust's chat create (step 1d-4), or one an attachment or a start mode
+	// sends to Node afterwards.
+	const launch = (
+		rustChat: boolean,
+		picks: {
+			model?: string | null;
+			effort?: string | null;
+			fast?: string | null;
+		},
+	) => {
+		const options =
+			liveLaunchConfigOptions({
+				live,
+				presetId: "claude",
+				selectedModel: picks.model ?? null,
+				selectedEffort: picks.effort ?? null,
+				selectedFast: picks.fast ?? null,
+				rustChat,
+				labels,
+			}) ?? [];
+		return {
+			options,
+			model: launchPick(options, LAUNCH_MODEL_OPTION_ID),
+			effort: launchPick(options, LAUNCH_EFFORT_OPTION_ID),
+			fast: launchFastPick(options, picks.fast ?? null),
+		};
+	};
+
+	test("a launch that starts in Rust offers the live-only models, efforts and Fast", () => {
+		const { options } = launch(true, {});
+		expect(options.map((option) => option.id)).toEqual([
+			LAUNCH_MODEL_OPTION_ID,
+			LAUNCH_EFFORT_OPTION_ID,
+			LAUNCH_FAST_OPTION_ID,
+		]);
+		expect(options[0]?.options.map((choice) => choice.id)).toEqual([
+			AGENT_DEFAULT_OPTION_ID,
+			"opus",
+			"opus[1m]",
+			"sonnet",
+		]);
+		expect(options[1]?.options.map((choice) => choice.id)).toContain("ultra");
+		expect(options[2]?.currentValue).toBe("off");
+		expect(launch(true, { model: "opus[1m]", fast: "on" })).toMatchObject({
+			model: "opus[1m]",
+			fast: "on",
+		});
+		expect(launch(true, { effort: "ultra" }).effort).toBe("ultra");
+	});
+
+	test("an untouched Fast toggle shows the agent's state and launches as no pick", () => {
+		const { options, fast } = launch(true, {});
+		expect(options[2]?.currentValue).toBe("off");
+		expect(fast).toBeNull();
+		expect(launch(true, { fast: "turbo" }).fast).toBeNull();
+	});
+
+	test("once the launch would go to Node, its live-only picks launch as no pick", () => {
+		const picks = { model: "opus[1m]", effort: "ultra", fast: "on" };
+		const { options, ...sent } = launch(false, picks);
+		expect(options.map((option) => option.id)).not.toContain(
+			LAUNCH_FAST_OPTION_ID,
+		);
+		expect(options[0]?.currentValue).toBe(AGENT_DEFAULT_OPTION_ID);
+		expect(sent).toEqual({ model: null, effort: null, fast: null });
+		// A catalog pick still launches.
+		expect(launch(false, { ...picks, model: "opus" }).model).toBe("opus");
 	});
 });
