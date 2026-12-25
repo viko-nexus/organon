@@ -2348,3 +2348,21 @@ retires (which D-82 said for the `pullRequests` and `github` ones). Phase 13 ste
     ([PullRequestCodeTab.tsx L316](https://github.com/viko-nexus/organon/blob/9744dfb3a9/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestCodeTab/PullRequestCodeTab.tsx#L316)).
 - **Limit:** a name sent from outside this repository, such as by a hand-written `curl`, would
   not show. The front door's `/next/stats` after install lists any path that still reaches Node.
+
+## D-120 · 2026-12-25 · One shared chat module with the VS Code look
+
+The AI chat becomes one module that every screen uses: one composer, one model picker, one
+provider list and one transcript, so the chat pane, the new-workspace screen, the draft chat, the
+terminal input and the comment boxes look and behave the same. The shared composer takes the look
+of the VS Code extension's chat: context chips, one compact control row and a status line.
+Phase 23.
+
+- **Owner's words:** "satu modul chat dipakai sama di semua layar dan tampilan seperti VSCode",
+  in answer to a choice between shared parts only (A) and A plus a chat panel on every page (B).
+- **Scope:** [phase 23](../plan/phase-23-shared-chat-module.md) steps 0 to 8 and the VS Code look
+  (step 4). A chat panel that opens from any page (step 9) is out until the owner asks for it.
+- **Why:** today three model sources and two provider lists make the same agent show different
+  names and options on different screens, and two composer stacks and several textarea composers
+  repeat the same work (survey in the phase file).
+- **Limit:** the look follows the app's own theme and components; nothing is copied from the
+  extension's code or assets.

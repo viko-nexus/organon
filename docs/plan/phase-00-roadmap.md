@@ -22,7 +22,8 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       the last installed 2026-12-24 ([#474](https://github.com/viko-nexus/organon/pull/474)).
       Step 6-5 (the last host calls on Node, [#507](https://github.com/viko-nexus/organon/pull/507)–[#513](https://github.com/viko-nexus/organon/pull/513))
       installed 2026-12-25 as install-512: only `sessions.closedMidTurn` and probes still reach Node.
-      Next: 6-5h and step 7 prep (7-1).
+      6-5h, 7-1 and 7-2 ([#515](https://github.com/viko-nexus/organon/pull/515)–[#519](https://github.com/viko-nexus/organon/pull/519))
+      installed 2026-12-25 as install-519. Next: step 7 (7-3 to 7-8).
       `/fwd`, page watchers and Pages were removed (D-114). Left: the drizzle folder move. Legacy
       Channels/Devs and Tasks were removed in [#250](https://github.com/viko-nexus/organon/pull/250)
       and [#251](https://github.com/viko-nexus/organon/pull/251). Milestone B and Node retirement
@@ -127,7 +128,7 @@ None.
       Owner fixes in #498/#499 (drawer layout, Messages, re-opened projects); installed and verified 2026-12-24 as install-499.
       Step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)): chat pane keys under the drawer, sidebar toggle in the drawer; installed 2026-12-25 as install-503; the owner accepted phase 22 in the installed app that day.
 - [ ] 23 · [One shared chat module](phase-23-shared-chat-module.md) —
-      Proposed 2026-12-25: one composer, model picker and provider list on every screen; waits for the owner's scope answer (A: shared parts, B: plus a chat panel on every page).
+      Approved 2026-12-25 (D-120): one composer, model picker and provider list on every screen, styled like the VS Code extension's chat. Not started.
 
 ## Phase 0 · Repository (done 2026-11-17)
 

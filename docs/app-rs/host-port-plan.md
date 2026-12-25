@@ -3856,7 +3856,18 @@ the other next flags in [#519](https://github.com/viko-nexus/organon/pull/519): 
 coordinator deletes inherited values, so `next-terminals-off` turns them off with the rest. Only
 the Rust host reads either flag.
 
-Dev-app E2E: open.
+Dev-app E2E (2026-12-25, independent tester, fake agents and a throwaway home, no quota): 8/8 PASS.
+Branch search with one fetch per project per 30 s and quiet failures; the PR-search refusals in
+Node's wording; 23 agent-config rows with no duplicates after two restarts; `panes.newTab` and
+`panes.close` on Rust chats answered in Rust, the other Rust chat left running; a Node
+(Antigravity-like) chat still Node's; `next-terminals-off` round trip. After a restart, stats
+showed originalCalls 1 (`sessions.closedMidTurn`).
+
+Installed 2026-12-25 10:19 as install-519 (main `b39463cd35`): signature, bundle hashes, local
+API, chat read and profile migration pass; host-service runs with `ORGANON_NEXT_HOST_REST=1`,
+`ORGANON_NEXT_HOST_REST_2=1` and `ORGANON_NEXT_PANES_CHAT=1`. Shortly after the restart the
+installed front door showed rustCalls 141, originalCalls 1 (`sessions.closedMidTurn`),
+probeCalls 2. Installed UI not exercised.
 
 ### 6-3e-c results
 
