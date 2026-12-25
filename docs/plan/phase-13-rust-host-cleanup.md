@@ -667,9 +667,36 @@ calendar time. The estimate is redone after wave 3 with its real duration.
         - [ ] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`
           and the bindings and git status mirrors ([front-door-bridge.ts L465](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L465), [front-door-bridge.ts L430](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L430), [front-door-bridge.ts L390](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L390),
           [front-door-bridge.ts L486](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L486)).
+          Survey 2026-12-25 at `21bd08fbd7`: a Rust chat's state goes Rust → Node `showChat`
+          ([front-door-bridge.ts L590-L654](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L590-L654))
+          → Node's `terminalAgentStore` → back to Rust ([hand-to-rust.ts L31-L61](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/packages/host-service/src/terminal/hand-to-rust.ts#L31-L61)),
+          and Node keeps its own copy for its readers. `fanOutAgentLifecycle`
+          ([fan-out-agent-lifecycle.ts L39-L86](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/packages/host-service/src/trpc/router/notifications/fan-out-agent-lifecycle.ts#L39-L86))
+          runs for Rust terminals and Rust chats: the broadcast (Rust already sends it), the
+          activity touch, the naming trigger (7-10) and `task.start`. Split, each behind its own
+          flag, off until its switch:
+          - [ ] 7-11a: the activity touch (`touchLocalWorkspaceActivity`, 30 s throttle,
+            `workspace:changed`) in Rust for Rust terminals and chats; Node's fan-out skips only
+            that part.
+          - [ ] 7-11b: a Rust chat's binding and ports go into the Rust layer directly, without
+            the round trip through Node; a slim message keeps Node's copy for its readers.
+          - [ ] 7-11c: `captureSessionAccount` in Rust, and `task.start` dropped by decision:
+            `ctx.api` is the app's own local API at `http://127.0.0.1:4890/api/trpc`
+            ([createApiClient.ts L63](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/packages/host-service/src/api/createApiClient/createApiClient.ts#L63),
+            [env.main.ts L21](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/apps/desktop/src/main/env.main.ts#L21)), which has no `task.*`
+            procedure ([local-api/procedures.ts L69-L132](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/apps/desktop/src/main/lib/local-api/procedures.ts#L69-L132)),
+            so the call never reaches a hosted service and always fails.
+          - The mirrors for Node's own readers (`agentBindings`, `gitStatus`) go with 7-8d, when
+            those readers go.
         - [ ] 7-12: the workspace-destroy lock (claim, check, release, `closeChats`) lives in
           Node's memory ([front-door-bridge.ts L784](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L784)).
         - [ ] 7-13: the first agents of a workspace create, for agents Node runs ([front-door-bridge.ts L826](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L826)).
+          Behind `ORGANON_NEXT_FIRST_AGENTS=1`, off until its switch: `dispatchSugarAgents` is one
+          `agents.run` per launch, so a create runs each launch through this host's own
+          `agents.run` first and sends only the ones it hands back to Node, then puts the results
+          back in order. Left for Node: chat launches (`surface: "chat"`, which Node's chat runtime
+          hands to Rust for the agents Rust runs), launches into a session workspace, and launches
+          Rust's `agents.run` cannot build. PR: [#538](https://github.com/viko-nexus/organon/pull/538).
         - [ ] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
           Behind `ORGANON_NEXT_ATTACHMENT_SWEEP=1`, off until its switch: Rust runs
           `sweepAttachmentStore` ([sweep.ts](https://github.com/viko-nexus/organon/blob/2325eb5b70/app/packages/host-service/src/trpc/router/attachments/sweep.ts))

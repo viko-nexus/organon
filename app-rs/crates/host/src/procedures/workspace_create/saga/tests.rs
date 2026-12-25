@@ -1210,3 +1210,41 @@ async fn a_session_it_does_not_reproduce_stays_the_original() {
     assert!(host.session_rows().is_empty());
     assert!(host.seen().is_empty());
 }
+
+/// 7-13: the launches the original started fill the places this host left, in order.
+#[test]
+fn first_agents_started_here_and_there_keep_their_order() {
+    let here = vec![
+        Some(json!({ "ok": true, "sessionId": "t1" })),
+        None,
+        Some(json!({ "ok": false, "error": "no agent" })),
+        None,
+    ];
+    let there = vec![
+        json!({ "ok": true, "chatSessionId": "c1" }),
+        json!({ "ok": true }),
+    ];
+    assert_eq!(
+        super::in_order(here, there),
+        [
+            json!({ "ok": true, "sessionId": "t1" }),
+            json!({ "ok": true, "chatSessionId": "c1" }),
+            json!({ "ok": false, "error": "no agent" }),
+            json!({ "ok": true }),
+        ]
+    );
+    assert!(super::in_order(Vec::new(), Vec::new()).is_empty());
+}
+
+#[tokio::test]
+async fn a_launch_that_panics_fails_only_itself() {
+    let failed = super::answered(async { panic!("launch broke") }).await;
+    assert_eq!(
+        failed,
+        Some(json!({
+            "ok": false,
+            "error": "Could not confirm that the agent started: the launch stopped",
+        }))
+    );
+    assert_eq!(super::answered(async { Answer::Original }).await, None);
+}
