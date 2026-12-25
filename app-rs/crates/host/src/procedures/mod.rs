@@ -10,7 +10,7 @@ pub(crate) mod agent_profiles;
 pub(crate) mod agent_skills;
 mod agents;
 pub(crate) mod attachments;
-mod browser;
+pub(crate) mod browser;
 mod config;
 mod contributors;
 mod external_worktrees;

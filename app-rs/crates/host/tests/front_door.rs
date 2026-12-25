@@ -12856,3 +12856,225 @@ async fn browser_calls_go_to_the_bridge_when_switched_on() {
         )
     );
 }
+
+/// The desktop bridge's per-pane CDP socket, for `/browser/{pane}/cdp`: it records each query,
+/// echoes text, opens late for `slow` (300 ms) and `stall` (5 s), and closes `closer` with 4000.
+async fn fake_cdp_bridge(seen: std::sync::Arc<std::sync::Mutex<Vec<String>>>) -> String {
+    use axum::extract::ws::{CloseFrame, Message as Ws};
+    let app = Router::new().route(
+        "/panes/{pane}/cdp",
+        get(
+            move |Path(pane): Path<String>, request: Request| async move {
+                seen.lock().unwrap().push(request.uri().to_string());
+                let (mut parts, _) = request.into_parts();
+                let upgrade =
+                    <WebSocketUpgrade as axum::extract::FromRequestParts<()>>::from_request_parts(
+                        &mut parts,
+                        &(),
+                    )
+                    .await
+                    .unwrap();
+                match pane.as_str() {
+                    "slow" => tokio::time::sleep(std::time::Duration::from_millis(300)).await,
+                    "stall" => tokio::time::sleep(std::time::Duration::from_secs(5)).await,
+                    _ => {}
+                }
+                upgrade.on_upgrade(move |mut socket| async move {
+                    if pane == "closer" {
+                        let frame = CloseFrame {
+                            code: 4000,
+                            reason: "bye".into(),
+                        };
+                        let _ = socket.send(Ws::Close(Some(frame))).await;
+                        return;
+                    }
+                    while let Some(Ok(Ws::Text(text))) = socket.recv().await {
+                        if socket
+                            .send(Ws::Text(format!("echo:{}", text.as_str()).into()))
+                            .await
+                            .is_err()
+                        {
+                            return;
+                        }
+                    }
+                })
+            },
+        ),
+    );
+    spawn(app).await
+}
+
+/// `/browser/{pane}/cdp` is relayed to the desktop bridge in Rust when switched on, with the
+/// original's buffer limit and close codes (7-6b).
+#[tokio::test]
+async fn browser_cdp_is_relayed_to_the_bridge_when_switched_on() {
+    use tokio_tungstenite::tungstenite::Message as Tm;
+    use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+    let seen: std::sync::Arc<std::sync::Mutex<Vec<String>>> = Default::default();
+    let desktop = fake_cdp_bridge(seen.clone()).await;
+    // The original: says who answered.
+    let node = spawn(Router::new().route(
+        "/browser/{pane}/cdp",
+        get(|upgrade: WebSocketUpgrade| async move {
+            upgrade.on_upgrade(|mut socket| async move {
+                let _ = socket
+                    .send(axum::extract::ws::Message::Text("node".into()))
+                    .await;
+            })
+        }),
+    ))
+    .await;
+    let start = |switched: bool, bridge: bool| {
+        let desktop = desktop.clone();
+        let ctx = Ctx::from_env(move |key| match key {
+            "BROWSER_BRIDGE_URL" => bridge.then(|| format!("http://{desktop}")),
+            "BROWSER_BRIDGE_SECRET" => Some("desk secret".into()),
+            "ORGANON_NEXT_BROWSER" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        FrontDoor::new(format!("http://{node}"), "s3cret".into(), ctx, vec![])
+    };
+    let on = spawn(router(start(true, true))).await;
+    let connect = |addr: String, path: &str| {
+        let url = format!("ws://{addr}{path}");
+        async move {
+            tokio_tungstenite::connect_async(url)
+                .await
+                .map(|(socket, _)| socket)
+        }
+    };
+    type Socket = tokio_tungstenite::WebSocketStream<
+        tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
+    >;
+    async fn next_text(socket: &mut Socket) -> String {
+        match tokio::time::timeout(std::time::Duration::from_secs(10), socket.next()).await {
+            Ok(Some(Ok(Tm::Text(text)))) => text.as_str().to_owned(),
+            other => panic!("no text: {other:?}"),
+        }
+    }
+    async fn closed_with(socket: &mut Socket) -> (u16, String) {
+        match tokio::time::timeout(std::time::Duration::from_secs(10), socket.next()).await {
+            Ok(Some(Ok(Tm::Close(Some(frame))))) => {
+                (u16::from(frame.code), frame.reason.as_str().to_owned())
+            }
+            other => panic!("not closed: {other:?}"),
+        }
+    }
+
+    // Both ways; frames sent before the bridge opens are kept and sent in order.
+    let mut socket = connect(
+        on.clone(),
+        "/browser/slow/cdp?workspaceId=w%201&token=s3cret",
+    )
+    .await
+    .unwrap();
+    for n in 0..3 {
+        socket.send(Tm::text(format!("m{n}"))).await.unwrap();
+    }
+    for n in 0..3 {
+        assert_eq!(next_text(&mut socket).await, format!("echo:m{n}"));
+    }
+    socket.send(Tm::text("later")).await.unwrap();
+    assert_eq!(next_text(&mut socket).await, "echo:later");
+    assert_eq!(
+        seen.lock().unwrap()[0],
+        "/panes/slow/cdp?workspaceId=w%201&token=desk%20secret"
+    );
+
+    // The bearer works as well as `?token=`.
+    let mut request = format!("ws://{on}/browser/a%2Fb/cdp?workspaceId=w")
+        .into_client_request()
+        .unwrap();
+    request
+        .headers_mut()
+        .insert("authorization", "Bearer s3cret".parse().unwrap());
+    let (mut socket, _) = tokio_tungstenite::connect_async(request).await.unwrap();
+    socket.send(Tm::text("hi")).await.unwrap();
+    assert_eq!(next_text(&mut socket).await, "echo:hi");
+    assert!(seen.lock().unwrap()[1].starts_with("/panes/a%2Fb/cdp?workspaceId=w&token="));
+
+    // The bridge's close is passed on with its code and reason.
+    let mut socket = connect(on.clone(), "/browser/closer/cdp?workspaceId=w&token=s3cret")
+        .await
+        .unwrap();
+    assert_eq!(closed_with(&mut socket).await, (4000, "bye".into()));
+
+    // A 65th pending frame, or more than 4 MiB pending, closes with 1009.
+    let mut socket = connect(on.clone(), "/browser/stall/cdp?workspaceId=w&token=s3cret")
+        .await
+        .unwrap();
+    for n in 0..65 {
+        socket.send(Tm::text(format!("f{n}"))).await.unwrap();
+    }
+    assert_eq!(
+        closed_with(&mut socket).await,
+        (1009, "CDP frame backlog exceeded".into())
+    );
+    let mut socket = connect(on.clone(), "/browser/stall/cdp?workspaceId=w&token=s3cret")
+        .await
+        .unwrap();
+    socket.send(Tm::text("x".repeat(3 << 20))).await.unwrap();
+    socket.send(Tm::text("x".repeat(2 << 20))).await.unwrap();
+    assert_eq!(
+        closed_with(&mut socket).await,
+        (1009, "CDP frame backlog exceeded".into())
+    );
+
+    // No workspaceId: 1008. No bridge: 1011. A bridge that refuses: 1011.
+    let mut socket = connect(on.clone(), "/browser/p/cdp?token=s3cret")
+        .await
+        .unwrap();
+    assert_eq!(
+        closed_with(&mut socket).await,
+        (1008, "workspaceId is required".into())
+    );
+    let bare = spawn(router(start(true, false))).await;
+    let mut socket = connect(bare, "/browser/p/cdp?workspaceId=w&token=s3cret")
+        .await
+        .unwrap();
+    assert_eq!(
+        closed_with(&mut socket).await,
+        (1011, "No browser bridge on this host".into())
+    );
+    let gone = {
+        let ctx = Ctx::from_env(|key| match key {
+            "BROWSER_BRIDGE_URL" => Some("http://127.0.0.1:9".into()),
+            "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
+            "ORGANON_NEXT_BROWSER" => Some("1".into()),
+            _ => None,
+        });
+        spawn(router(FrontDoor::new(
+            format!("http://{node}"),
+            "s3cret".into(),
+            ctx,
+            vec![],
+        )))
+        .await
+    };
+    let mut socket = connect(gone, "/browser/p/cdp?workspaceId=w&token=s3cret")
+        .await
+        .unwrap();
+    assert_eq!(
+        closed_with(&mut socket).await,
+        (1011, "Bridge CDP connection failed".into())
+    );
+
+    // A wrong or missing secret is refused before the upgrade.
+    for path in [
+        "/browser/p/cdp?workspaceId=w&token=nope",
+        "/browser/p/cdp?workspaceId=w",
+    ] {
+        let refused = connect(on.clone(), path).await;
+        assert!(
+            matches!(&refused, Err(tokio_tungstenite::tungstenite::Error::Http(res)) if res.status() == StatusCode::UNAUTHORIZED),
+            "{path}: {refused:?}"
+        );
+    }
+
+    // Switched off, the original answers.
+    let off = spawn(router(start(false, true))).await;
+    let mut socket = connect(off, "/browser/p/cdp?workspaceId=w&token=s3cret")
+        .await
+        .unwrap();
+    assert_eq!(next_text(&mut socket).await, "node");
+}

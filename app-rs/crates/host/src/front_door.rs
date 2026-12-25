@@ -293,6 +293,7 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
         .route("/next/terminals/{action}", post(terminals_route))
         .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
+        .route("/browser/{pane}/cdp", any(browser_cdp_route))
         .route("/chat-v3/trpc/{*paths}", any(chat_trpc))
         .route("/trpc/{*paths}", any(trpc_route))
         .fallback(any(fallback))
@@ -375,6 +376,7 @@ pub fn router_with_chats(
         .route("/next/terminals/{action}", post(terminals_route))
         .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
+        .route("/browser/{pane}/cdp", any(browser_cdp_route))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
         .route("/trpc/{*paths}", any(native_host_trpc))
@@ -1076,21 +1078,8 @@ async fn terminal_route(State(door): State<Arc<FrontDoor>>, request: Request) ->
     if request.method() == Method::OPTIONS {
         return fallback(State(door), request).await;
     }
-    let token = reqwest::Url::parse(&format!("http://localhost{}", request.uri()))
-        .ok()
-        .and_then(|url| {
-            url.query_pairs()
-                .find(|(key, _)| key == "token")
-                .map(|(_, value)| value.into_owned())
-        });
-    if !door.authenticated(request.headers())
-        && !token.is_some_and(|t| !t.is_empty() && door.matches_secret(&t))
-    {
-        return (
-            StatusCode::UNAUTHORIZED,
-            axum::Json(json!({ "error": "Unauthorized" })),
-        )
-            .into_response();
+    if !ws_authorized(&door, &request) {
+        return unauthorized();
     }
     door.rust_calls.fetch_add(1, Ordering::Relaxed);
     let headers = request.headers().clone();
@@ -1101,6 +1090,138 @@ async fn terminal_route(State(door): State<Arc<FrontDoor>>, request: Request) ->
     };
     door.cors_headers(&headers, response.headers_mut());
     response
+}
+
+fn query_value(uri: &axum::http::Uri, key: &str) -> Option<String> {
+    let url = reqwest::Url::parse(&format!("http://localhost{uri}")).ok()?;
+    url.query_pairs()
+        .find(|(k, _)| k == key)
+        .map(|(_, value)| value.into_owned())
+}
+
+/// host-service's `wsAuth`: the bearer secret, or the same secret as `?token=`.
+fn ws_authorized(door: &FrontDoor, request: &Request) -> bool {
+    door.authenticated(request.headers())
+        || query_value(request.uri(), "token")
+            .is_some_and(|t| !t.is_empty() && door.matches_secret(&t))
+}
+
+fn unauthorized() -> Response {
+    (
+        StatusCode::UNAUTHORIZED,
+        axum::Json(json!({ "error": "Unauthorized" })),
+    )
+        .into_response()
+}
+
+/// `registerBrowserCdpRoute` with `ORGANON_NEXT_BROWSER=1` (7-6b): a CDP client's socket relayed to
+/// the desktop bridge's socket for the pane. Anything else goes to the original.
+async fn browser_cdp_route(
+    State(door): State<Arc<FrontDoor>>,
+    Path(pane): Path<String>,
+    request: Request,
+) -> Response {
+    if !door.ctx.next_browser
+        || request.method() == Method::OPTIONS
+        || !is_websocket(request.headers())
+    {
+        return fallback(State(door), request).await;
+    }
+    if !ws_authorized(&door, &request) {
+        return unauthorized();
+    }
+    let workspace = query_value(request.uri(), "workspaceId").unwrap_or_default();
+    let (mut parts, _) = request.into_parts();
+    let upgrade = match WebSocketUpgrade::from_request_parts(&mut parts, &door).await {
+        Ok(upgrade) => upgrade,
+        Err(rejection) => return rejection.into_response(),
+    };
+    door.rust_calls.fetch_add(1, Ordering::Relaxed);
+    let bridge = door.ctx.desktop_bridge.clone();
+    upgrade.on_upgrade(move |client| cdp_relay(client, bridge, pane, workspace))
+}
+
+/// What the original buffers of a client's frames while the bridge's socket opens.
+const CDP_PENDING_FRAMES: usize = 64;
+const CDP_PENDING_BYTES: usize = 4 * 1024 * 1024;
+
+async fn cdp_relay(
+    mut client: WebSocket,
+    bridge: Option<procedures::panes::DesktopBridge>,
+    pane: String,
+    workspace: String,
+) {
+    let close = |code: u16, reason: &'static str| {
+        ws::Message::Close(Some(ws::CloseFrame {
+            code,
+            reason: reason.into(),
+        }))
+    };
+    let Some(bridge) = bridge else {
+        let _ = client
+            .send(close(1011, "No browser bridge on this host"))
+            .await;
+        return;
+    };
+    if workspace.is_empty() {
+        let _ = client.send(close(1008, "workspaceId is required")).await;
+        return;
+    }
+    let encode = procedures::browser::encode;
+    // Carries the bridge's secret: never logged.
+    let url = format!(
+        "{}/panes/{}/cdp?workspaceId={}&token={}",
+        bridge.url.replacen("http", "ws", 1),
+        encode(&pane),
+        encode(&workspace),
+        encode(&bridge.secret)
+    );
+    let connecting = tokio_tungstenite::connect_async(url);
+    tokio::pin!(connecting);
+    let (mut pending, mut bytes) = (Vec::new(), 0);
+    let mut upstream = loop {
+        tokio::select! {
+            connected = &mut connecting => match connected {
+                Ok((upstream, _)) => break upstream,
+                Err(_) => {
+                    let _ = client.send(close(1011, "Bridge CDP connection failed")).await;
+                    return;
+                }
+            },
+            message = client.recv() => {
+                let (message, size) = match message {
+                    // `data.length`, in UTF-16 units.
+                    Some(Ok(ws::Message::Text(text))) => (
+                        tungstenite::Message::text(text.as_str()),
+                        text.as_str().encode_utf16().count(),
+                    ),
+                    Some(Ok(ws::Message::Binary(data))) => {
+                        let size = data.len();
+                        (tungstenite::Message::binary(data), size)
+                    }
+                    Some(Ok(ws::Message::Ping(_) | ws::Message::Pong(_))) => continue,
+                    // The client left before the bridge answered.
+                    _ => return,
+                };
+                // The overflowing frame is counted, as the original counts it.
+                bytes += size;
+                if pending.len() >= CDP_PENDING_FRAMES || bytes > CDP_PENDING_BYTES {
+                    let _ = client.send(close(1009, "CDP frame backlog exceeded")).await;
+                    return;
+                }
+                pending.push(message);
+            }
+        }
+    };
+    for message in pending {
+        if upstream.send(message).await.is_err() {
+            let _ = client
+                .send(close(1011, "Bridge CDP connection failed"))
+                .await;
+            return;
+        }
+    }
+    pump(client, upstream, Takers::default(), None).await;
 }
 
 async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Response {
