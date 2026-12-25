@@ -91,7 +91,7 @@ export function ApprovalRow({
 		(options.length > 0 ? (
 			<OptionButtons item={{ ...item, options }} onRespond={onRespond} />
 		) : (
-			<div className="flex items-center justify-end gap-2">
+			<div className="flex items-center justify-end gap-2 chat-tools:flex-wrap">
 				<Button
 					onClick={() => onRespond(item.id, { type: "decline" })}
 					size="sm"
@@ -115,11 +115,11 @@ export function ApprovalRow({
 			</div>
 		));
 	const outcome =
-		item.status === "stale" ? (
-			<Trans>Expired</Trans>
-		) : item.status === "answered" ? (
-			decisionLabel(item.decision, options)
-		) : null;
+		item.status === "stale"
+			? i18n._(msg({ message: "Expired" }))
+			: item.status === "answered"
+				? decisionLabel(item.decision, options)
+				: null;
 	const card = item.form ? (
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
 	) : (
@@ -173,6 +173,7 @@ export function ApprovalRow({
 							"min-w-0 shrink truncate font-mono text-[11px] lowercase",
 							!afterTarget && "ml-auto",
 						)}
+						title={outcome}
 					>
 						{outcome}
 					</span>
