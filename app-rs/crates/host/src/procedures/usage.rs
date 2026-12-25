@@ -888,9 +888,14 @@ fn validate_session_account(snapshot: &Value, home: &str) -> Option<bool> {
     Some(current.is_some_and(|identity| snapshot.get("identity") == Some(&Value::String(identity))))
 }
 
-/// `readAccountIdentity`: a hash of the login's account id, subject and email, or `Some(None)`
-/// when there is no readable login. `None` for a relative folder.
+/// `readAccountIdentity`'s `identity`: see [`account_login`].
 fn account_identity(agent: &str, directory: &str, home: &str) -> Option<Option<String>> {
+    Some(account_login(agent, directory, home)?.map(|(identity, _)| identity))
+}
+
+/// `readAccountIdentity`: a hash of the login's account id, subject and email, and the email,
+/// or `Some(None)` when there is no readable login. `None` for a relative folder.
+fn account_login(agent: &str, directory: &str, home: &str) -> Option<Option<(String, String)>> {
     if !node_path::is_absolute(directory) {
         return None;
     }
@@ -910,7 +915,7 @@ fn account_identity(agent: &str, directory: &str, home: &str) -> Option<Option<S
     {
         return None;
     }
-    let read = || -> Option<String> {
+    let read = || -> Option<(String, String)> {
         if std::fs::metadata(&file).ok()?.len() > MAX_STATE_FILE_BYTES {
             return None;
         }
@@ -947,9 +952,78 @@ fn account_identity(agent: &str, directory: &str, home: &str) -> Option<Option<S
         }
         // `JSON.stringify([id, claims?.sub, email])`: an undefined entry is `null`.
         let text = serde_json::to_string(&json!([id, sub.unwrap_or(Value::Null), email])).ok()?;
-        Some(sha256_hex(text))
+        Some((sha256_hex(text), email.clone()))
     };
     Some(read())
+}
+
+/// `captureSessionAccount` (session-account.ts), for a terminal agent's `Attached` hook (7-11c):
+/// the login a session starts on, or `Some(None)` without one. `None` for a case the port does
+/// not model (a home not in `path.join` form, a relative folder, a state file serde_json
+/// refuses), which the caller leaves to the original.
+pub(crate) fn capture_session_account(
+    agent: Option<&str>,
+    profile: &str,
+    api_key: bool,
+    home: &str,
+    env: &Env,
+) -> Option<Option<Value>> {
+    let agent = match agent {
+        Some(agent @ ("claude" | "codex")) => agent,
+        _ => return Some(None),
+    };
+    if api_key {
+        return Some(Some(json!({
+            "agent": agent, "selection": null, "credentialKind": "api_key", "identity": "api-env",
+        })));
+    }
+    if home.ends_with('/') || !node_path::is_absolute(home) || node_path::normalize(home) != home {
+        return None;
+    }
+    let kind = |api: bool| if api { "api_key" } else { "subscription" };
+    let profiles: Vec<(String, Value, &str)> = if agent == "claude" {
+        let default = join(&[home, ".claude"]);
+        let default_kind = kind(has_api_marker("claude", &default));
+        std::iter::once((default, Value::Null, default_kind))
+            .chain(claude_profiles(home, false).ok()?.into_iter().map(|p| {
+                let api = p.api_fingerprint.is_some();
+                (p.config_dir.clone(), Value::String(p.config_dir), kind(api))
+            }))
+            .collect()
+    } else {
+        codex_homes(home, env)?
+            .into_iter()
+            .enumerate()
+            .map(|(index, (dir, (kind, _)))| {
+                let selection = if index == 0 { Value::Null } else { json!(dir) };
+                (dir, selection, kind)
+            })
+            .collect()
+    };
+    let wanted = if profile.is_empty() {
+        profiles.first().map_or("", |(dir, _, _)| dir.as_str())
+    } else {
+        profile
+    };
+    let directory = canonical(wanted)?;
+    for (dir, selection, kind) in profiles {
+        if canonical(&dir)? != directory {
+            continue;
+        }
+        if kind == "api_key" {
+            return Some(Some(json!({
+                "agent": agent, "selection": selection, "credentialKind": "api_key",
+                "identity": "api-profile",
+            })));
+        }
+        if let Some((identity, email)) = account_login(agent, &dir, home)? {
+            return Some(Some(json!({
+                "agent": agent, "selection": selection, "credentialKind": "subscription",
+                "identity": identity, "email": email, "directory": dir,
+            })));
+        }
+    }
+    Some(None)
 }
 
 /// `Buffer.from(text, "base64url")`: both alphabets, characters outside them skipped, up to the
@@ -1751,6 +1825,97 @@ mod tests {
             "the folder is API-billed now"
         );
         assert_eq!(validate_session_account(&json!("x"), home), None);
+    }
+
+    /// `captureSessionAccount`'s answers for the hook's account capture (7-11c), on a temp home.
+    #[test]
+    fn a_session_captures_the_login_it_starts_on() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().to_str().unwrap();
+        write(
+            &dir.path().join(".claude.json"),
+            r#"{"oauthAccount":{"emailAddress":"default@example.com","accountUuid":"u-default"}}"#,
+        );
+        std::fs::create_dir(dir.path().join(".claude")).unwrap();
+        let work = dir.path().join(".claude-work");
+        write(
+            &work.join(".claude.json"),
+            r#"{"oauthAccount":{"emailAddress":"work@example.com","accountUuid":"u-work"}}"#,
+        );
+        let billed = dir.path().join(".claude-billed");
+        write(&billed.join(API_BILLING_MARKER), "claude\n");
+        let jwt = dir.path().join(".codex-jwt");
+        write(
+            &jwt.join("auth.json"),
+            r#"{"tokens":{"access_token":"c","account_id":"acct-1","id_token":"h.eyJzdWIiOiJzdWItMSIsImVtYWlsIjoiand0QGV4YW1wbGUuY29tIiwibiI6Ilx1MDBlOSJ9==.s"}}"#,
+        );
+        let env = Env {
+            codex_home: Some(home.to_owned() + "/.codex"),
+            ..Env::default()
+        };
+        let capture = |agent: Option<&str>, profile: &Path, api: bool| {
+            capture_session_account(agent, profile.to_str().unwrap(), api, home, &env).unwrap()
+        };
+        let none = Path::new("");
+        assert_eq!(
+            capture(Some("claude"), none, false),
+            Some(json!({
+                "agent": "claude", "selection": null, "credentialKind": "subscription",
+                "identity": "34bd59ab56a2e59aac385eda84d368bea882fa37b361eaa3f46f1ca3a5feb78a",
+                "email": "default@example.com", "directory": home.to_owned() + "/.claude",
+            })),
+            "no profile is the default folder"
+        );
+        assert_eq!(
+            capture(Some("claude"), &work, false),
+            Some(json!({
+                "agent": "claude", "selection": work, "credentialKind": "subscription",
+                "identity": "df39f0dda8819c269cab2c77684e7b1ea6c47eb822bae8cd103f7598b9978593",
+                "email": "work@example.com", "directory": work,
+            }))
+        );
+        assert_eq!(
+            capture(Some("claude"), &billed, false),
+            Some(json!({
+                "agent": "claude", "selection": billed, "credentialKind": "api_key",
+                "identity": "api-profile",
+            }))
+        );
+        assert_eq!(
+            capture(Some("codex"), &work, true),
+            Some(json!({
+                "agent": "codex", "selection": null, "credentialKind": "api_key",
+                "identity": "api-env",
+            }))
+        );
+        assert_eq!(
+            capture(Some("codex"), &jwt, false),
+            Some(json!({
+                "agent": "codex", "selection": jwt, "credentialKind": "subscription",
+                "identity": "d8c4e7767c79f65b08009e88a7adfa5b111c58268c06b865b6039586b9bba243",
+                "email": "jwt@example.com", "directory": jwt,
+            }))
+        );
+        assert_eq!(
+            capture(Some("codex"), none, false),
+            None,
+            "no login in the default home"
+        );
+        assert_eq!(
+            capture(Some("claude"), &dir.path().join(".other"), false),
+            None
+        );
+        assert_eq!(capture(Some("gemini"), &work, true), None);
+        assert_eq!(capture(None, &work, false), None);
+        assert_eq!(
+            capture_session_account(Some("claude"), "relative", false, home, &env),
+            None,
+            "a relative folder is the original's"
+        );
+        assert_eq!(
+            capture_session_account(Some("claude"), "", false, &(home.to_owned() + "/"), &env),
+            None
+        );
     }
 
     #[test]

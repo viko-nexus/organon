@@ -662,9 +662,67 @@ pub(super) async fn notification_hook(ctx: Ctx, call: Call) -> Answer {
     if input.check().is_err() {
         return Answer::Original;
     }
-    match hook::hook(&layer.store, input, layer.effects()).await {
+    let effects = HookEffects {
+        layer: layer.effects(),
+        capture: ctx
+            .next_session_account
+            .then(|| Some((ctx.home.clone()?, ctx.usage.clone())))
+            .flatten(),
+    };
+    match hook::hook(&layer.store, input, &effects).await {
         Ok(outcome) => value(outcome),
         Err(e) => internal(format!("{e:#}"), &call.path),
+    }
+}
+
+/// The layer's hook effects, with the session account captured here under
+/// `ORGANON_NEXT_SESSION_ACCOUNT=1` (7-11c); a case the port does not model still goes to the
+/// original.
+struct HookEffects<'a> {
+    layer: &'a dyn hook::Effects,
+    /// `os.homedir()` and the usage reads' environment.
+    capture: Option<(String, super::usage::Env)>,
+}
+
+impl hook::Effects for HookEffects<'_> {
+    fn capture_account(
+        &self,
+        agent: Option<&str>,
+        profile: &str,
+        api_key: bool,
+    ) -> futures_util::future::BoxFuture<'static, Option<Value>> {
+        // Not polled unless this host cannot answer.
+        let original = self.layer.capture_account(agent, profile, api_key);
+        let Some((home, env)) = self.capture.clone() else {
+            return original;
+        };
+        let (agent, profile) = (agent.map(str::to_owned), profile.to_owned());
+        Box::pin(async move {
+            let here = tokio::task::spawn_blocking(move || {
+                super::usage::capture_session_account(
+                    agent.as_deref(),
+                    &profile,
+                    api_key,
+                    &home,
+                    &env,
+                )
+            })
+            .await
+            .ok()
+            .flatten();
+            match here {
+                Some(account) => account,
+                None => original.await,
+            }
+        })
+    }
+
+    fn bindings_changed(&self, workspace: &str, at: i64) {
+        self.layer.bindings_changed(workspace, at);
+    }
+
+    fn lifecycle(&self, event: hook::Lifecycle) {
+        self.layer.lifecycle(event);
     }
 }
 
