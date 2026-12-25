@@ -12889,11 +12889,12 @@ async fn fake_cdp_bridge(seen: std::sync::Arc<std::sync::Mutex<Vec<String>>>) ->
                         return;
                     }
                     while let Some(Ok(Ws::Text(text))) = socket.recv().await {
-                        if socket
-                            .send(Ws::Text(format!("echo:{}", text.as_str()).into()))
-                            .await
-                            .is_err()
-                        {
+                        let reply = match pane.as_str() {
+                            // Past tungstenite's default 16 MiB frame limit.
+                            "big" => "x".repeat(17 << 20),
+                            _ => format!("echo:{}", text.as_str()),
+                        };
+                        if socket.send(Ws::Text(reply.into())).await.is_err() {
                             return;
                         }
                     }
@@ -12992,6 +12993,35 @@ async fn browser_cdp_is_relayed_to_the_bridge_when_switched_on() {
     socket.send(Tm::text("hi")).await.unwrap();
     assert_eq!(next_text(&mut socket).await, "echo:hi");
     assert!(seen.lock().unwrap()[1].starts_with("/panes/a%2Fb/cdp?workspaceId=w&token="));
+
+    // A reply over 16 MiB passes, as through Node's `ws`.
+    let config = tokio_tungstenite::tungstenite::protocol::WebSocketConfig::default()
+        .max_message_size(None)
+        .max_frame_size(None);
+    let url = format!("ws://{on}/browser/big/cdp?workspaceId=w&token=s3cret");
+    let (mut socket, _) = tokio_tungstenite::connect_async_with_config(url, Some(config), false)
+        .await
+        .unwrap();
+    socket
+        .send(Tm::text("Page.captureScreenshot"))
+        .await
+        .unwrap();
+    assert_eq!(next_text(&mut socket).await.len(), 17 << 20);
+
+    // A client that leaves while the bridge opens gets its close answered.
+    let mut socket = connect(on.clone(), "/browser/stall/cdp?workspaceId=w&token=s3cret")
+        .await
+        .unwrap();
+    socket
+        .send(Tm::Close(Some(
+            tokio_tungstenite::tungstenite::protocol::CloseFrame {
+                code: 1000.into(),
+                reason: "done".into(),
+            },
+        )))
+        .await
+        .unwrap();
+    assert_eq!(closed_with(&mut socket).await, (1000, "done".into()));
 
     // The bridge's close is passed on with its code and reason.
     let mut socket = connect(on.clone(), "/browser/closer/cdp?workspaceId=w&token=s3cret")

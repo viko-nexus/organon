@@ -1138,8 +1138,14 @@ async fn browser_cdp_route(
     };
     door.rust_calls.fetch_add(1, Ordering::Relaxed);
     let bridge = door.ctx.desktop_bridge.clone();
-    upgrade.on_upgrade(move |client| cdp_relay(client, bridge, pane, workspace))
+    upgrade
+        .max_message_size(CDP_MAX_PAYLOAD)
+        .max_frame_size(CDP_MAX_PAYLOAD)
+        .on_upgrade(move |client| cdp_relay(client, bridge, pane, workspace))
 }
+
+/// `ws`'s default `maxPayload` (100 MiB), for both sockets: a CDP screenshot can pass 16 MiB.
+const CDP_MAX_PAYLOAD: usize = 100 << 20;
 
 /// What the original buffers of a client's frames while the bridge's socket opens.
 const CDP_PENDING_FRAMES: usize = 64;
@@ -1168,15 +1174,24 @@ async fn cdp_relay(
         return;
     }
     let encode = procedures::browser::encode;
-    // Carries the bridge's secret: never logged.
+    // `url.replace(/^http/, "ws")`.
+    let base = match bridge.url.strip_prefix("http") {
+        Some(rest) => format!("ws{rest}"),
+        None => bridge.url.clone(),
+    };
+    // Carries the bridge's secret: never logged. tungstenite's handshake trace prints this URL,
+    // so trace logging must never be turned on for tungstenite.
     let url = format!(
         "{}/panes/{}/cdp?workspaceId={}&token={}",
-        bridge.url.replacen("http", "ws", 1),
+        base,
         encode(&pane),
         encode(&workspace),
         encode(&bridge.secret)
     );
-    let connecting = tokio_tungstenite::connect_async(url);
+    let config = tungstenite::protocol::WebSocketConfig::default()
+        .max_message_size(Some(CDP_MAX_PAYLOAD))
+        .max_frame_size(None);
+    let connecting = tokio_tungstenite::connect_async_with_config(url, Some(config), false);
     tokio::pin!(connecting);
     let (mut pending, mut bytes) = (Vec::new(), 0);
     let mut upstream = loop {
@@ -1200,7 +1215,12 @@ async fn cdp_relay(
                         (tungstenite::Message::binary(data), size)
                     }
                     Some(Ok(ws::Message::Ping(_) | ws::Message::Pong(_))) => continue,
-                    // The client left before the bridge answered.
+                    // The client left before the bridge answered: its close is answered.
+                    Some(Ok(ws::Message::Close(_))) => {
+                        // tungstenite queued the reply; closing flushes it.
+                        let _ = SinkExt::close(&mut client).await;
+                        return;
+                    }
                     _ => return,
                 };
                 // The overflowing frame is counted, as the original counts it.
