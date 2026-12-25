@@ -136,7 +136,7 @@ export function CommentComposer({
 		<form
 			className={cn(
 				className,
-				"mx-3 my-1.5 overflow-hidden rounded-lg border border-border/80 bg-popover text-popover-foreground",
+				"mx-3 my-1.5 rounded-lg border border-border/80 bg-popover text-popover-foreground",
 				"shadow-[0_4px_16px_-4px_rgba(0,0,0,0.12),0_2px_4px_-2px_rgba(0,0,0,0.06)]",
 			)}
 			onSubmit={(e) => {
@@ -205,7 +205,7 @@ export function CommentComposer({
 				)}
 			</div>
 
-			<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-muted/30 px-2.5 py-1.5">
+			<div className="flex flex-wrap items-center justify-between gap-2 rounded-b-lg border-t border-border/60 bg-muted/30 px-2.5 py-1.5">
 				<AgentSessionPicker
 					workspaceId={workspaceId}
 					value={value}
