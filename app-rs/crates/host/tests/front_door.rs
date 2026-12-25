@@ -12669,3 +12669,190 @@ while True:
     conn, _ = server.accept()
     threading.Thread(target=serve, args=(conn,), daemon=True).start()
 "#;
+
+/// `browser.*` go to the desktop's browser bridge as host-service sends them, with its errors,
+/// when switched on (7-6a).
+#[tokio::test]
+async fn browser_calls_go_to_the_bridge_when_switched_on() {
+    use std::sync::{Arc, Mutex};
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("host.db");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        conn.execute_batch("pragma foreign_keys = off").unwrap();
+        conn.execute(
+            "insert into workspaces (id, project_id, worktree_path, branch, created_at, updated_at)
+             values ('w1', 'p1', '/x', 'main', 1, 1)",
+            [],
+        )
+        .unwrap();
+    }
+    let seen: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let record = seen.clone();
+    let desktop = spawn(
+        Router::new().fallback(move |headers: HeaderMap, request: Request| {
+            let record = record.clone();
+            async move {
+                let method = request.method().to_string();
+                let uri = request.uri().to_string();
+                let body = axum::body::to_bytes(request.into_body(), 1 << 20)
+                    .await
+                    .unwrap();
+                let body: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+                let auth = headers
+                    .get("authorization")
+                    .map(|v| v.to_str().unwrap().to_owned());
+                record
+                    .lock()
+                    .unwrap()
+                    .push(json!({ "method": method, "uri": uri, "body": body, "auth": auth }));
+                match uri.as_str() {
+                    "/panes/gone/navigate" => (
+                        StatusCode::NOT_FOUND,
+                        axum::Json(json!({ "error": "No pane gone" })),
+                    )
+                        .into_response(),
+                    "/panes/closed/reload" => StatusCode::SERVICE_UNAVAILABLE.into_response(),
+                    "/panes/slow/screenshot" => StatusCode::REQUEST_TIMEOUT.into_response(),
+                    _ => axum::Json(json!({ "uri": uri })).into_response(),
+                }
+            }
+        }),
+    )
+    .await;
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
+    let start = |switched: bool, bridge: bool| {
+        let db_text = db.display().to_string();
+        let desktop = desktop.clone();
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "BROWSER_BRIDGE_URL" => bridge.then(|| format!("http://{desktop}")),
+            "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
+            "ORGANON_NEXT_BROWSER" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+    };
+    let input = |v: Value| json!({ "0": { "json": v } });
+    let refused = |o: &Outcome| match o {
+        Outcome::Error(shape, _) => (
+            shape["data"]["code"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            shape["message"].as_str().unwrap_or_default().to_owned(),
+        ),
+        other => panic!("not an error: {other:?}"),
+    };
+
+    let off = spawn(router(start(false, true))).await;
+    let listed = batch(&off, "browser.list", input(json!({ "workspaceId": "w1" }))).await;
+    assert_eq!(
+        json_of(&listed[0])["path"],
+        "browser.list",
+        "the original answers"
+    );
+
+    let on = spawn(router(start(true, true))).await;
+    let listed = batch(&on, "browser.list", input(json!({ "workspaceId": "w 1" }))).await;
+    assert_eq!(json_of(&listed[0])["uri"], "/panes?workspaceId=w%201");
+    let opened = batch(
+        &on,
+        "browser.open",
+        input(json!({ "workspaceId": "w1", "url": "https://example.com" })),
+    )
+    .await;
+    assert_eq!(json_of(&opened[0])["uri"], "/open");
+    let eval = batch(
+        &on,
+        "browser.eval",
+        input(json!({ "workspaceId": "w1", "paneId": "p/1", "code": "1+1" })),
+    )
+    .await;
+    assert_eq!(json_of(&eval[0])["uri"], "/panes/p%2F1/eval");
+    let sources = batch(&on, "browser.importSources", json!({})).await;
+    assert_eq!(json_of(&sources[0])["uri"], "/import-sources");
+    {
+        let seen = seen.lock().unwrap();
+        assert!(seen.iter().all(|r| r["auth"] == "Bearer desk"), "{seen:?}");
+        let open = seen.iter().find(|r| r["uri"] == "/open").unwrap();
+        assert_eq!(open["method"], "POST");
+        assert_eq!(
+            open["body"],
+            json!({ "workspaceId": "w1", "url": "https://example.com", "target": "current-tab", "show": false, "projectId": "p1" })
+        );
+        assert_eq!(
+            seen.iter()
+                .find(|r| r["uri"].as_str().unwrap().starts_with("/panes?"))
+                .unwrap()["method"],
+            "GET"
+        );
+        assert_eq!(
+            seen.iter()
+                .find(|r| r["uri"] == "/panes/p%2F1/eval")
+                .unwrap()["body"],
+            json!({ "workspaceId": "w1", "code": "1+1" })
+        );
+    }
+    let missing = batch(
+        &on,
+        "browser.open",
+        input(json!({ "workspaceId": "nope", "url": "u" })),
+    )
+    .await;
+    assert_eq!(
+        refused(&missing[0]),
+        ("NOT_FOUND".into(), "Workspace not found".into())
+    );
+    let gone = batch(
+        &on,
+        "browser.navigate",
+        input(json!({ "workspaceId": "w1", "paneId": "gone", "url": "u" })),
+    )
+    .await;
+    assert_eq!(
+        refused(&gone[0]),
+        ("NOT_FOUND".into(), "No pane gone".into())
+    );
+    let closed = batch(
+        &on,
+        "browser.reload",
+        input(json!({ "workspaceId": "w1", "paneId": "closed" })),
+    )
+    .await;
+    assert_eq!(
+        refused(&closed[0]),
+        (
+            "PRECONDITION_FAILED".into(),
+            "Browser bridge error (503)".into()
+        )
+    );
+    let slow = batch(
+        &on,
+        "browser.screenshot",
+        input(json!({ "workspaceId": "w1", "paneId": "slow" })),
+    )
+    .await;
+    assert_eq!(refused(&slow[0]).0, "TIMEOUT");
+    // Input zod refuses goes to the original, which refuses it the same way.
+    let bad = batch(
+        &on,
+        "browser.extensions.install",
+        input(json!({ "extensionId": "x" })),
+    )
+    .await;
+    assert_eq!(json_of(&bad[0])["path"], "browser.extensions.install");
+
+    let bare = spawn(router(start(true, false))).await;
+    let none = batch(&bare, "browser.list", input(json!({ "workspaceId": "w1" }))).await;
+    assert_eq!(
+        refused(&none[0]),
+        (
+            "PRECONDITION_FAILED".into(),
+            "This host has no browser panes (no desktop app is attached to it).".into()
+        )
+    );
+}

@@ -10,6 +10,7 @@ pub(crate) mod agent_profiles;
 pub(crate) mod agent_skills;
 mod agents;
 pub(crate) mod attachments;
+mod browser;
 mod config;
 mod contributors;
 mod external_worktrees;
@@ -150,6 +151,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_CHAT_EVICT=1`: a Rust chat start at the cap stops the agent of the chat that
     /// rested longest, or is refused when none rests, instead of going to Node (7-4, D-119).
     pub next_chat_evict: bool,
+    /// `ORGANON_NEXT_BROWSER=1`: this host sends the `browser.*` procedures to the desktop's
+    /// browser bridge itself (7-6a).
+    pub next_browser: bool,
     /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
     pub(crate) api_url: Option<String>,
     /// `AUTH_TOKEN`, the boot session token the JWT is minted from. A standalone host with a
@@ -224,6 +228,7 @@ impl Ctx {
             next_chat_direct: get("ORGANON_NEXT_CHAT_DIRECT").as_deref() == Some("1"),
             next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
+            next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),
             api_url: get("ORGANON_API_URL").filter(|v| !v.is_empty()),
             auth_token: get("AUTH_TOKEN")
                 .filter(|v| {
@@ -440,6 +445,7 @@ pub async fn settle(procedure: &Procedure, ctx: Ctx, call: Call, caller: Caller)
 /// in a batch makes it a batch of mutations, which writes in the order it was sent.
 pub fn is_mutation(path: &str) -> bool {
     (path.starts_with("panes.") && path != "panes.list")
+        || browser::is_mutation(path)
         || matches!(
             path,
             "accountPools.set"
@@ -1230,6 +1236,12 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             // The one query among them: the original's five-second query limit.
             timeout_ms: (path == "terminalAgents.accountRestartCandidates").then_some(5_000),
             run: |ctx, call, _| Box::pin(agents::run(ctx, call)),
+        }),
+        // `protectedProcedure`, not `queryProcedure`: no query limit.
+        _ if browser::answers(path, ctx) => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(browser::run(ctx, call)),
         }),
         _ if panes::answers(path, ctx) => Some(Procedure {
             protected: true,

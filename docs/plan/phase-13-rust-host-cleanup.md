@@ -567,6 +567,22 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           and the pool pick, not while the agent starts; a resume takes a slot the same way, which
           closes the race where a create and a resume both passed at seven. A slot goes once the
           chat is live or its start fails. PR: [#520](https://github.com/viko-nexus/organon/pull/520).
+        - [ ] 7-6: the browser. Survey 2026-12-25 at 57c67672e2: the 13 `browser.*` procedures
+          ([browser.ts L46-L141](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/trpc/router/browser/browser.ts#L46-L141)) are
+          thin calls to the desktop's browser bridge
+          ([browser-bridge-client.ts L32-L163](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/runtime/browser-bridge/browser-bridge-client.ts#L32-L163));
+          only `browser.open` reads the host database (the workspace's project). Their only caller
+          is the CLI (`organon browser ...`, [commands/browser](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/cli/src/commands/browser));
+          the desktop's own `browser.*` calls go over Electron IPC, not to host-service, and
+          `browser.reload` has no caller. `/browser/:paneId/cdp`
+          ([browser-cdp-route.ts](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/runtime/browser-bridge/browser-cdp-route.ts))
+          is a WebSocket relay to the bridge's `/panes/:id/cdp`, with a pending buffer (64 frames
+          or 4 MiB) and its own close codes. Split, each behind `ORGANON_NEXT_BROWSER=1`, off
+          until its switch:
+          - [ ] 7-6a: the `browser.*` procedures in Rust, with the bridge's error codes and
+            messages. PR: not opened yet.
+          - [ ] 7-6b: the `/browser/:paneId/cdp` relay in Rust.
+          - [ ] 7-6c: switch on, with a dev-app E2E of `organon browser` and `organon browser cdp`.
         - Survey of 7-7 and 7-8, 2026-12-25, on main `57c67672e2`. Each box is behind its own flag,
           off until its switch.
         - [ ] 7-7a: Rust serves `/events` with no upstream, behind `ORGANON_NEXT_EVENTS_DIRECT=1`
