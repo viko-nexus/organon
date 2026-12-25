@@ -8,7 +8,16 @@ afterEach(() => {
 	act(() => useChatLookStore.getState().setPart("header", false));
 });
 
+test("every part is on by default (step 4e)", () => {
+	const fresh = useChatLookStore.getInitialState().parts;
+	expect(Object.values(fresh).every(Boolean)).toBe(true);
+});
+
 test("marks <html> only for the parts that are on", () => {
+	act(() => {
+		useChatLookStore.getState().setPart("header", false);
+		useChatLookStore.getState().setPart("messages", false);
+	});
 	render(<ChatLookSync />);
 	const root = document.documentElement;
 	expect(root.dataset.chatLookHeader).toBeUndefined();

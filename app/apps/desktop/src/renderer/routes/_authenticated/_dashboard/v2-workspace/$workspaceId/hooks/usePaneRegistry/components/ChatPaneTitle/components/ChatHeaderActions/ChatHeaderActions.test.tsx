@@ -9,6 +9,7 @@ afterEach(() => {
 });
 
 test("shows nothing while the header look is off", () => {
+	act(() => useChatLookStore.getState().setPart("header", false));
 	const view = render(
 		<ChatHeaderActions onNewChat={() => {}} onOpenHistory={() => {}} />,
 	);
