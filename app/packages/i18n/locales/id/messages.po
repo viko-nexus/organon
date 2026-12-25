@@ -476,9 +476,6 @@ msgstr "{count, plural, one {# otomatisasi} other {# otomatisasi}}"
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# komentar} other {# komentar}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {# file} other {# file}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# pencarian} other {# pencarian}}"
 
@@ -542,9 +539,6 @@ msgstr "{count, plural, one {Lanjutkan # chat?} other {Lanjutkan # chat?}}"
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, one {Chat ini belum selesai saat Organon ditutup} other {Chat-chat ini belum selesai saat Organon ditutup}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {Memakai # sumber} other {Memakai # sumber}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {menggunakan # alat} other {menggunakan # alat}}"
 
@@ -586,9 +580,6 @@ msgstr "{daysLeft, plural, other {Sisa # hari}}"
 
 msgid "{distance} ago"
 msgstr "{distance} lalu"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {Berpikir # detik} other {Berpikir # detik}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {# editan belum disimpan}}"
@@ -856,9 +847,6 @@ msgstr "{teardownFailureCount, plural, one {Tetap hapus akan melewati skrip tear
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {Tetap hapus} other {Tetap hapus #}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName} dihentikan"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Semua # check lulus} other {Semua # check lulus}}"
@@ -2259,9 +2247,6 @@ msgstr "Beli GB-jam"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Dengan masuk, Anda menyetujui <0>Ketentuan Layanan</0> dan <1>Kebijakan Privasi</1> kami"
 
-msgid "Cache"
-msgstr "Cache"
-
 msgid "Cache savings"
 msgstr "Penghematan cache"
 
@@ -2382,9 +2367,6 @@ msgstr "Tanggal Sertifikat Tidak Valid"
 
 msgid "Certificate Error"
 msgstr "Kesalahan Sertifikat"
-
-msgid "Chain of Thought"
-msgstr "Rantai Pemikiran"
 
 msgid "Change avatar"
 msgstr "Ganti avatar"
@@ -4756,9 +4738,6 @@ msgstr "Edit Skrip Run"
 msgid "Edit script"
 msgstr "Edit skrip"
 
-msgid "Edited"
-msgstr "Diedit"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "Diedit"
@@ -4777,9 +4756,6 @@ msgstr "Mengedit"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "Mengedit"
-
-msgid "Editing file..."
-msgstr "Mengedit file..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "Pengeditan nonaktif: workbook ini tidak dapat dibuka untuk diedit, jadi ditampilkan hanya baca. ({reason})"
@@ -4910,9 +4886,6 @@ msgstr "Enterprise"
 msgid "Equalize Pane Splits"
 msgstr "Samakan Pembagian Panel"
 
-msgid "Error"
-msgstr "Error"
-
 msgid "esc to dismiss"
 msgstr "esc untuk menutup"
 
@@ -5034,15 +5007,6 @@ msgstr "Jelaskan cara kerja repositori ini…"
 
 msgid "Explain to me how this repository works"
 msgstr "Jelaskan cara kerja repositori ini"
-
-msgid "Explored"
-msgstr "Sudah dijelajahi"
-
-msgid "Exploring"
-msgstr "Sedang dijajaki"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "Extended thinking: {activeLabel}"
 
 msgid "Extensions"
 msgstr "Ekstensi"
@@ -5451,9 +5415,6 @@ msgstr "Fitur"
 msgid "Feedback rate limiting is not configured"
 msgstr "Pembatasan laju masukan belum dikonfigurasi"
 
-msgid "file"
-msgstr "file"
-
 msgid "File"
 msgstr "File"
 
@@ -5816,9 +5777,6 @@ msgstr "Buat kunci"
 
 msgid "Generated file hidden"
 msgstr "File hasil generate disembunyikan"
-
-msgid "Generated image"
-msgstr "Gambar yang dihasilkan"
 
 msgid "Generating..."
 msgstr "Membuat..."
@@ -6432,9 +6390,6 @@ msgstr "Inisialisasi git"
 msgid "Inline code"
 msgstr "Kode sebaris"
 
-msgid "Input"
-msgstr "Input"
-
 msgid "input, cache and output tokens"
 msgstr "token input, cache, dan output"
 
@@ -6972,9 +6927,6 @@ msgstr "Muat gambar di email"
 msgid "Load more"
 msgstr "Muat lagi"
 
-msgid "Loader"
-msgstr "Loader"
-
 msgid "Loading"
 msgstr "Memuat"
 
@@ -6986,9 +6938,6 @@ msgstr "Memuat obrolan"
 
 msgid "Loading contributors…"
 msgstr "Memuat kontributor…"
-
-msgid "Loading conversation..."
-msgstr "Memuat percakapan..."
 
 msgid "Loading diff…"
 msgstr "Memuat diff…"
@@ -7255,14 +7204,8 @@ msgstr "Menandai siap…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Cocokkan pintasan dengan label pada keyboard Anda (mis. ⌘Z selalu aktif pada tombol berlabel \"Z\" — KeyY fisik di QWERTZ). Saat mati, pintasan terikat pada posisi tombol fisik dan mengabaikan sumber input saat ini."
 
-msgid "Max"
-msgstr "Maks"
-
 msgid "Maximum"
 msgstr "Maksimum"
-
-msgid "Maximum reasoning effort"
-msgstr "Upaya penalaran maksimum"
 
 msgid "Maximum size is 256 KB."
 msgstr "Ukuran maksimum 256 KB."
@@ -7440,9 +7383,6 @@ msgstr "Mikrofon"
 msgid "Mine"
 msgstr "Milik saya"
 
-msgid "Minimal reasoning effort"
-msgstr "Upaya penalaran minimal"
-
 msgid "Minimum contrast"
 msgstr "Kontras minimum"
 
@@ -7480,17 +7420,11 @@ msgstr "Model"
 msgid "Model (optional)"
 msgstr "Model (opsional)"
 
-msgid "Model context usage"
-msgstr "Penggunaan konteks model"
-
 msgid "Models"
 msgstr "Model"
 
 msgid "Models used"
 msgstr "Model yang dipakai"
-
-msgid "Moderate reasoning effort"
-msgstr "Upaya penalaran sedang"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "Pantau workspace dan kelola tugas saat bepergian. Lanjutkan percakapan dari mana saja."
@@ -7580,9 +7514,6 @@ msgstr "Naikkan"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\" dipindahkan ke {group}"
-
-msgid "Multi-select"
-msgstr "Pilih banyak"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7969,9 +7900,6 @@ msgstr "Belum ada unduhan"
 msgid "No emoji found"
 msgstr "Emoji tidak ditemukan"
 
-msgid "No extended thinking"
-msgstr "Tanpa extended thinking"
-
 msgid "No failed runs."
 msgstr "Tidak ada eksekusi yang gagal."
 
@@ -8085,9 +8013,6 @@ msgstr "Belum ada anggota."
 
 msgid "No merged pull requests."
 msgstr "Tidak ada pull request yang di-merge."
-
-msgid "No messages yet"
-msgstr "Belum ada pesan"
 
 msgid "No name on file"
 msgstr "Tidak ada nama tersimpan"
@@ -8311,9 +8236,6 @@ msgstr "Tidak tersedia di server ini"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "Tidak terikat · atur di Pengaturan → Tautan"
-
-msgid "Not configured"
-msgstr "Belum dikonfigurasi"
 
 msgid "Not connected"
 msgstr "Tidak terhubung"
@@ -8617,9 +8539,6 @@ msgstr "Buka situs web {0}"
 msgid "Open {displayName}"
 msgstr "Buka {displayName}"
 
-msgid "Open {filePath}"
-msgstr "Buka {filePath}"
-
 msgid "Open {parentLabel}"
 msgstr "Buka {parentLabel}"
 
@@ -8750,9 +8669,6 @@ msgstr "Buka di aplikasi"
 msgid "Open in Browser"
 msgstr "Buka di Browser"
 
-msgid "Open in Changes pane"
-msgstr "Buka di panel Perubahan"
-
 msgid "Open in current tab"
 msgstr "Buka di tab saat ini"
 
@@ -8773,9 +8689,6 @@ msgstr "Buka di Editor"
 
 msgid "Open in external browser"
 msgstr "Buka di browser eksternal"
-
-msgid "Open in File pane"
-msgstr "Buka di panel File"
 
 msgid "Open in file viewer"
 msgstr "Buka di penampil file"
@@ -9208,9 +9121,6 @@ msgstr "Password"
 
 msgid "Paste"
 msgstr "Tempel"
-
-msgid "Paste a link"
-msgstr "Tempel tautan"
 
 msgid "Paste an API key instead"
 msgstr "Tempel kunci API saja"
@@ -9870,9 +9780,6 @@ msgstr "Jangkau Mac ini dari mana saja lewat relay Organon, atau jalankan worksp
 msgid "Reachable again"
 msgstr "Dapat dijangkau lagi"
 
-msgid "Read"
-msgstr "Dibaca"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "Dibaca"
@@ -9936,9 +9843,6 @@ msgstr "Siap di-merge"
 
 msgid "Reapply all commits"
 msgstr "Terapkan ulang semua commit"
-
-msgid "Reasoning"
-msgstr "Penalaran"
 
 msgid "Reassign"
 msgstr "Tetapkan ulang"
@@ -10159,9 +10063,6 @@ msgstr "Hapus dari Sidebar"
 
 msgid "Remove icon"
 msgstr "Hapus ikon"
-
-msgid "Remove link"
-msgstr "Hapus tautan"
 
 msgid "Remove member"
 msgstr "Hapus anggota"
@@ -11281,9 +11182,6 @@ msgstr "Nama pengirim"
 msgid "Sender name for {email}"
 msgstr "Nama pengirim untuk {email}"
 
-msgid "Sending..."
-msgstr "Mengirim..."
-
 msgid "Sending…"
 msgstr "Mengirim…"
 
@@ -11742,9 +11640,6 @@ msgstr "Simulasikan pembaruan: siap"
 msgid "Single tab + panes"
 msgstr "Satu tab + panel"
 
-msgid "Single-select"
-msgstr "Pilih satu"
-
 msgid "Size"
 msgstr "Ukuran"
 
@@ -11768,9 +11663,6 @@ msgstr "Skill hadir bersama plugin Organon dan selalu diperbarui otomatis di set
 
 msgid "Skip"
 msgstr "Lewati"
-
-msgid "Skip All"
-msgstr "Lewati Semua"
 
 msgid "Skipped"
 msgstr "Dilewati"
@@ -12010,9 +11902,6 @@ msgstr "Star yang didapat per minggu"
 
 msgid "Start 9Router with Organon"
 msgstr "Jalankan 9Router bersama Organon"
-
-msgid "Start a conversation to see messages here"
-msgstr "Mulai percakapan untuk melihat pesan di sini"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Memulai sesi agen baru dengan konteks terbaru dari terminal ini. Berkas di ruang kerja tetap menjadi sumber kebenaran."
@@ -13184,9 +13073,6 @@ msgstr "Host workspace ini belum bisa membatalkan perubahan file."
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "Host workspace ini menjalankan layanan host yang lebih lama dari yang didukung aplikasi ini. Perbarui untuk tersambung kembali; workspace dan berkasnya tidak tersentuh."
 
-msgid "Thorough reasoning effort"
-msgstr "Upaya penalaran menyeluruh"
-
 msgid "Thought for a few seconds"
 msgstr "Berpikir beberapa detik"
 
@@ -13222,9 +13108,6 @@ msgstr "Kepada: {toList}"
 
 msgid "Toggle left sidebar"
 msgstr "Alihkan sidebar kiri"
-
-msgid "Toggle plan"
-msgstr "Alihkan rencana"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "Alihkan layar penuh panel kanan"
@@ -13309,9 +13192,6 @@ msgstr "Total"
 
 msgid "Total automations"
 msgstr "Total otomatisasi"
-
-msgid "Total cost"
-msgstr "Total biaya"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "Lacak dan kelola tugas yang disinkronkan dari Linear. Kuasai pekerjaan Anda tanpa meninggalkan Organon."
@@ -14028,14 +13908,8 @@ msgstr "Kami meraih pendanaan seed sebesar {amount} untuk membantu Anda menjalan
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "Anda akan kembali begitu koneksi tersambung lagi."
 
-msgid "Web Fetch"
-msgstr "Pengambilan web"
-
 msgid "Web pages"
 msgstr "Halaman web"
-
-msgid "Web Search"
-msgstr "Pencarian web"
 
 msgid "Web servers"
 msgstr "Web server"
@@ -14284,12 +14158,6 @@ msgstr "Tulis pesan Anda"
 
 msgctxt "shell intent"
 msgid "Writing"
-msgstr "Menulis"
-
-msgid "Writing file..."
-msgstr "Menulis file..."
-
-msgid "Wrote"
 msgstr "Menulis"
 
 msgctxt "shell intent"

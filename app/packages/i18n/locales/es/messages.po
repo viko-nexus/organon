@@ -476,9 +476,6 @@ msgstr "{count, plural, one {# automatización} other {# automatizaciones}}"
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# comentario} other {# comentarios}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {# archivo} other {# archivos}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# búsqueda} other {# búsquedas}}"
 
@@ -542,9 +539,6 @@ msgstr "{count, plural, one {¿Reanudar # chat?} other {¿Reanudar # chats?}}"
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, one {Este chat no había terminado cuando se cerró Organon} other {Estos chats no habían terminado cuando se cerró Organon}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {Se usó # fuente} other {Se usaron # fuentes}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {usó # herramienta} other {usó # herramientas}}"
 
@@ -586,9 +580,6 @@ msgstr "{daysLeft, plural, one {Queda # día} other {Quedan # días}}"
 
 msgid "{distance} ago"
 msgstr "hace {distance}"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {Pensó durante # segundo} other {Pensó durante # segundos}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# cambio sin guardar} other {# cambios sin guardar}}"
@@ -856,9 +847,6 @@ msgstr "{teardownFailureCount, plural, one {Eliminar de todos modos omite el scr
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {Eliminar de todos modos} other {Eliminar # de todos modos}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName} interrumpido"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {La comprobación se superó} other {Las # comprobaciones se superaron}}"
@@ -2259,9 +2247,6 @@ msgstr "Comprar GB-horas"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Al iniciar sesión, se aceptan los <0>Términos del servicio</0> y la <1>Política de privacidad</1>"
 
-msgid "Cache"
-msgstr "Caché"
-
 msgid "Cache savings"
 msgstr "Ahorro por caché"
 
@@ -2382,9 +2367,6 @@ msgstr "Fecha del certificado no válida"
 
 msgid "Certificate Error"
 msgstr "Error de certificado"
-
-msgid "Chain of Thought"
-msgstr "Cadena de razonamiento"
 
 msgid "Change avatar"
 msgstr "Cambiar el avatar"
@@ -4756,9 +4738,6 @@ msgstr "Editar el script de ejecución"
 msgid "Edit script"
 msgstr "Editar el script"
 
-msgid "Edited"
-msgstr "Editado"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "Editado"
@@ -4777,9 +4756,6 @@ msgstr "Editando"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "Editando"
-
-msgid "Editing file..."
-msgstr "Editando archivo..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "La edición está desactivada: este libro no se pudo abrir para editar, así que se muestra en solo lectura. ({reason})"
@@ -4910,9 +4886,6 @@ msgstr "Enterprise"
 msgid "Equalize Pane Splits"
 msgstr "Igualar división de paneles"
 
-msgid "Error"
-msgstr "Error"
-
 msgid "esc to dismiss"
 msgstr "esc para descartar"
 
@@ -5034,15 +5007,6 @@ msgstr "Explicar cómo funciona este repositorio…"
 
 msgid "Explain to me how this repository works"
 msgstr "Explícame cómo funciona este repositorio"
-
-msgid "Explored"
-msgstr "Explorado"
-
-msgid "Exploring"
-msgstr "Explorando"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "Razonamiento extendido: {activeLabel}"
 
 msgid "Extensions"
 msgstr "Extensiones"
@@ -5451,9 +5415,6 @@ msgstr "Funciones"
 msgid "Feedback rate limiting is not configured"
 msgstr "El límite de peticiones de comentarios no está configurado"
 
-msgid "file"
-msgstr "archivo"
-
 msgid "File"
 msgstr "Archivo"
 
@@ -5816,9 +5777,6 @@ msgstr "Generar clave"
 
 msgid "Generated file hidden"
 msgstr "Archivo generado oculto"
-
-msgid "Generated image"
-msgstr "Imagen generada"
 
 msgid "Generating..."
 msgstr "Generando..."
@@ -6432,9 +6390,6 @@ msgstr "Inicializar git"
 msgid "Inline code"
 msgstr "Código en línea"
 
-msgid "Input"
-msgstr "Entrada"
-
 msgid "input, cache and output tokens"
 msgstr "tokens de entrada, caché y salida"
 
@@ -6972,9 +6927,6 @@ msgstr "Cargar imágenes en los correos"
 msgid "Load more"
 msgstr "Cargar más"
 
-msgid "Loader"
-msgstr "Cargador"
-
 msgid "Loading"
 msgstr "Cargando"
 
@@ -6986,9 +6938,6 @@ msgstr "Cargando el chat"
 
 msgid "Loading contributors…"
 msgstr "Cargando colaboradores…"
-
-msgid "Loading conversation..."
-msgstr "Cargando la conversación..."
 
 msgid "Loading diff…"
 msgstr "Cargando diff…"
@@ -7255,14 +7204,8 @@ msgstr "Marcando como lista…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Ajusta los atajos a las etiquetas de tu teclado (p. ej. ⌘Z siempre se activa en la tecla marcada como \"Z\", la tecla física KeyY en QWERTZ). Si está desactivado, los atajos se anclan a las posiciones físicas de las teclas e ignoran la fuente de entrada actual."
 
-msgid "Max"
-msgstr "Máx."
-
 msgid "Maximum"
 msgstr "Máxima"
-
-msgid "Maximum reasoning effort"
-msgstr "Esfuerzo de razonamiento máximo"
 
 msgid "Maximum size is 256 KB."
 msgstr "El tamaño máximo es 256 KB."
@@ -7440,9 +7383,6 @@ msgstr "Micrófono"
 msgid "Mine"
 msgstr "Mías"
 
-msgid "Minimal reasoning effort"
-msgstr "Esfuerzo de razonamiento mínimo"
-
 msgid "Minimum contrast"
 msgstr "Contraste mínimo"
 
@@ -7480,17 +7420,11 @@ msgstr "Modelo"
 msgid "Model (optional)"
 msgstr "Modelo (opcional)"
 
-msgid "Model context usage"
-msgstr "Uso del contexto del modelo"
-
 msgid "Models"
 msgstr "Modelos"
 
 msgid "Models used"
 msgstr "Modelos usados"
-
-msgid "Moderate reasoning effort"
-msgstr "Esfuerzo de razonamiento moderado"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "Supervisar los espacios de trabajo y gestionar las tareas sobre la marcha. Continuar las conversaciones desde cualquier lugar."
@@ -7580,9 +7514,6 @@ msgstr "Subir"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "«{name}» movida a {group}"
-
-msgid "Multi-select"
-msgstr "Selección múltiple"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7969,9 +7900,6 @@ msgstr "Aún no hay descargas"
 msgid "No emoji found"
 msgstr "No se encontraron emojis"
 
-msgid "No extended thinking"
-msgstr "Sin razonamiento extendido"
-
 msgid "No failed runs."
 msgstr "Sin ejecuciones fallidas."
 
@@ -8085,9 +8013,6 @@ msgstr "Aún no hay miembros."
 
 msgid "No merged pull requests."
 msgstr "No hay pull requests fusionadas."
-
-msgid "No messages yet"
-msgstr "Aún no hay mensajes"
 
 msgid "No name on file"
 msgstr "No hay ningún nombre registrado"
@@ -8311,9 +8236,6 @@ msgstr "No disponible en este servidor"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "Sin asignar · configurar en Configuración → Enlaces"
-
-msgid "Not configured"
-msgstr "Sin configurar"
 
 msgid "Not connected"
 msgstr "Sin conectar"
@@ -8617,9 +8539,6 @@ msgstr "Abrir el sitio web de {0}"
 msgid "Open {displayName}"
 msgstr "Abrir {displayName}"
 
-msgid "Open {filePath}"
-msgstr "Abrir {filePath}"
-
 msgid "Open {parentLabel}"
 msgstr "Abrir {parentLabel}"
 
@@ -8750,9 +8669,6 @@ msgstr "Abrir en la aplicación"
 msgid "Open in Browser"
 msgstr "Abrir en el navegador"
 
-msgid "Open in Changes pane"
-msgstr "Abrir en el panel de cambios"
-
 msgid "Open in current tab"
 msgstr "Abrir en la pestaña actual"
 
@@ -8773,9 +8689,6 @@ msgstr "Abrir en el editor"
 
 msgid "Open in external browser"
 msgstr "Abrir en el navegador externo"
-
-msgid "Open in File pane"
-msgstr "Abrir en el panel de archivos"
 
 msgid "Open in file viewer"
 msgstr "Abrir en el visor de archivos"
@@ -9208,9 +9121,6 @@ msgstr "Contraseña"
 
 msgid "Paste"
 msgstr "Pegar"
-
-msgid "Paste a link"
-msgstr "Pega un enlace"
 
 msgid "Paste an API key instead"
 msgstr "Pegar una clave de API en su lugar"
@@ -9870,9 +9780,6 @@ msgstr "Llegar a este Mac desde cualquier lugar a través del relay de Organon, 
 msgid "Reachable again"
 msgstr "De nuevo accesible"
 
-msgid "Read"
-msgstr "Lectura"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "Leído"
@@ -9936,9 +9843,6 @@ msgstr "Lista para fusionar"
 
 msgid "Reapply all commits"
 msgstr "Reaplicar todos los commits"
-
-msgid "Reasoning"
-msgstr "Razonamiento"
 
 msgid "Reassign"
 msgstr "Reasignar"
@@ -10159,9 +10063,6 @@ msgstr "Quitar de la barra lateral"
 
 msgid "Remove icon"
 msgstr "Quitar el icono"
-
-msgid "Remove link"
-msgstr "Quitar enlace"
 
 msgid "Remove member"
 msgstr "Quitar el miembro"
@@ -11281,9 +11182,6 @@ msgstr "Nombre del remitente"
 msgid "Sender name for {email}"
 msgstr "Nombre del remitente para {email}"
 
-msgid "Sending..."
-msgstr "Enviando..."
-
 msgid "Sending…"
 msgstr "Enviando…"
 
@@ -11742,9 +11640,6 @@ msgstr "Simular actualización: lista"
 msgid "Single tab + panes"
 msgstr "Una pestaña + paneles"
 
-msgid "Single-select"
-msgstr "Selección única"
-
 msgid "Size"
 msgstr "Tamaño"
 
@@ -11768,9 +11663,6 @@ msgstr "Las skills vienen con el plugin de Organon y se mantienen actualizadas a
 
 msgid "Skip"
 msgstr "Omitir"
-
-msgid "Skip All"
-msgstr "Omitir todo"
 
 msgid "Skipped"
 msgstr "Omitido"
@@ -12010,9 +11902,6 @@ msgstr "Estrellas ganadas por semana"
 
 msgid "Start 9Router with Organon"
 msgstr "Iniciar 9Router con Organon"
-
-msgid "Start a conversation to see messages here"
-msgstr "Inicia una conversación para ver los mensajes aquí"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Inicia una nueva sesión de agente con el contexto reciente de este terminal. Los archivos del espacio de trabajo siguen siendo la fuente de verdad."
@@ -13184,9 +13073,6 @@ msgstr "El host de este espacio de trabajo aún no puede deshacer cambios de arc
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "El host de este espacio de trabajo ejecuta un servicio de host más antiguo del que admite esta app. Actualízalo para reconectar; el espacio de trabajo y sus archivos no se tocan."
 
-msgid "Thorough reasoning effort"
-msgstr "Esfuerzo de razonamiento exhaustivo"
-
 msgid "Thought for a few seconds"
 msgstr "Pensó durante unos segundos"
 
@@ -13222,9 +13108,6 @@ msgstr "Para: {toList}"
 
 msgid "Toggle left sidebar"
 msgstr "Alternar barra lateral izquierda"
-
-msgid "Toggle plan"
-msgstr "Alternar plan"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "Alternar pantalla completa del panel derecho"
@@ -13309,9 +13192,6 @@ msgstr "Total"
 
 msgid "Total automations"
 msgstr "Automatizaciones totales"
-
-msgid "Total cost"
-msgstr "Coste total"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "Seguir y gestionar las tareas sincronizadas desde Linear. Controlar el trabajo sin salir de Organon."
@@ -14028,14 +13908,8 @@ msgstr "Cerramos una ronda semilla de {amount} para ayudarte a ejecutar un ejér
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "Volverás a tu espacio en cuanto se restablezca la conexión."
 
-msgid "Web Fetch"
-msgstr "Obtención web"
-
 msgid "Web pages"
 msgstr "Páginas web"
-
-msgid "Web Search"
-msgstr "Búsqueda web"
 
 msgid "Web servers"
 msgstr "Servidores web"
@@ -14285,12 +14159,6 @@ msgstr "Escribe tu mensaje"
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Escribiendo"
-
-msgid "Writing file..."
-msgstr "Escribiendo archivo..."
-
-msgid "Wrote"
-msgstr "Escrito"
 
 msgctxt "shell intent"
 msgid "Wrote"

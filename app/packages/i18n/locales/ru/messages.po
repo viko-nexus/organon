@@ -476,9 +476,6 @@ msgstr "{count, plural, one {# автоматизация} few {# автомат
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# комментарий} few {# комментария} many {# комментариев} other {# комментария}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# поиск} few {# поиска} many {# поисков} other {# поиска}}"
 
@@ -542,9 +539,6 @@ msgstr "{count, plural, one {Возобновить # чат?} few {Возобн
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, one {Этот чат не был завершён, когда Organon закрылся} few {Эти чаты не были завершены, когда Organon закрылся} many {Эти чаты не были завершены, когда Organon закрылся} other {Эти чаты не были завершены, когда Organon закрылся}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {Использован # источник} few {Использовано # источника} many {Использовано # источников} other {Использовано # источника}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {использован # инструмент} few {использовано # инструмента} many {использовано # инструментов} other {использовано # инструмента}}"
 
@@ -586,9 +580,6 @@ msgstr "{daysLeft, plural, one {Остался # день} few {Осталось
 
 msgid "{distance} ago"
 msgstr "{distance} назад"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {Думал # секунду} few {Думал # секунды} many {Думал # секунд} other {Думал # секунды}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# несохранённое изменение} few {# несохранённых изменения} many {# несохранённых изменений} other {# несохранённого изменения}}"
@@ -856,9 +847,6 @@ msgstr "{teardownFailureCount, plural, one {«Всё равно удалить»
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {Всё равно удалить} few {Всё равно удалить #} many {Всё равно удалить #} other {Всё равно удалить #}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName} прерван"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Проверка пройдена} few {Все # проверки пройдены} many {Все # проверок пройдены} other {Все # проверки пройдены}}"
@@ -2259,9 +2247,6 @@ msgstr "Купить ГБ-часы"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Выполняя вход, вы соглашаетесь с <0>Условиями использования</0> и <1>Политикой конфиденциальности</1>"
 
-msgid "Cache"
-msgstr "Кеш"
-
 msgid "Cache savings"
 msgstr "Экономия на кеше"
 
@@ -2382,9 +2367,6 @@ msgstr "Недействительная дата сертификата"
 
 msgid "Certificate Error"
 msgstr "Ошибка сертификата"
-
-msgid "Chain of Thought"
-msgstr "Цепочка рассуждений"
 
 msgid "Change avatar"
 msgstr "Сменить аватар"
@@ -4756,9 +4738,6 @@ msgstr "Изменить скрипт запуска"
 msgid "Edit script"
 msgstr "Изменить скрипт"
 
-msgid "Edited"
-msgstr "Изменено"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "Изменён"
@@ -4777,9 +4756,6 @@ msgstr "Редактирование"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "Редактирование"
-
-msgid "Editing file..."
-msgstr "Редактирование файла..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "Редактирование отключено: книгу не удалось открыть для редактирования, поэтому она показана только для чтения. ({reason})"
@@ -4910,9 +4886,6 @@ msgstr "Enterprise"
 msgid "Equalize Pane Splits"
 msgstr "Выровнять размеры панелей"
 
-msgid "Error"
-msgstr "Ошибка"
-
 msgid "esc to dismiss"
 msgstr "esc — закрыть"
 
@@ -5034,15 +5007,6 @@ msgstr "Объясни, как устроен этот репозиторий…
 
 msgid "Explain to me how this repository works"
 msgstr "Объясни, как устроен этот репозиторий"
-
-msgid "Explored"
-msgstr "Изучено"
-
-msgid "Exploring"
-msgstr "Изучаем"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "Расширенное мышление: {activeLabel}"
 
 msgid "Extensions"
 msgstr "Расширения"
@@ -5451,9 +5415,6 @@ msgstr "Возможности"
 msgid "Feedback rate limiting is not configured"
 msgstr "Ограничение частоты отзывов не настроено"
 
-msgid "file"
-msgstr "файл"
-
 msgid "File"
 msgstr "Файл"
 
@@ -5816,9 +5777,6 @@ msgstr "Создать ключ"
 
 msgid "Generated file hidden"
 msgstr "Сгенерированный файл скрыт"
-
-msgid "Generated image"
-msgstr "Сгенерированное изображение"
 
 msgid "Generating..."
 msgstr "Генерация..."
@@ -6432,9 +6390,6 @@ msgstr "Инициализировать git"
 msgid "Inline code"
 msgstr "Код в строке"
 
-msgid "Input"
-msgstr "Ввод"
-
 msgid "input, cache and output tokens"
 msgstr "токены ввода, кеша и вывода"
 
@@ -6972,9 +6927,6 @@ msgstr "Загружать изображения в письмах"
 msgid "Load more"
 msgstr "Показать ещё"
 
-msgid "Loader"
-msgstr "Загрузчик"
-
 msgid "Loading"
 msgstr "Загрузка"
 
@@ -6986,9 +6938,6 @@ msgstr "Загрузка чата"
 
 msgid "Loading contributors…"
 msgstr "Загрузка контрибьюторов…"
-
-msgid "Loading conversation..."
-msgstr "Загрузка диалога..."
 
 msgid "Loading diff…"
 msgstr "Загрузка diff…"
@@ -7255,14 +7204,8 @@ msgstr "Помечаем как готовый…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Привязывать сочетания к обозначениям на вашей клавиатуре (например, ⌘Z всегда срабатывает на клавише с надписью «Z» — физическая KeyY на QWERTZ). Когда выключено, сочетания привязаны к физическим позициям клавиш и не зависят от текущего источника ввода."
 
-msgid "Max"
-msgstr "Макс."
-
 msgid "Maximum"
 msgstr "Максимум"
-
-msgid "Maximum reasoning effort"
-msgstr "Максимальные рассуждения"
 
 msgid "Maximum size is 256 KB."
 msgstr "Максимальный размер — 256 КБ."
@@ -7440,9 +7383,6 @@ msgstr "Микрофон"
 msgid "Mine"
 msgstr "Мои"
 
-msgid "Minimal reasoning effort"
-msgstr "Минимальные рассуждения"
-
 msgid "Minimum contrast"
 msgstr "Минимальный контраст"
 
@@ -7480,17 +7420,11 @@ msgstr "Модель"
 msgid "Model (optional)"
 msgstr "Модель (необязательно)"
 
-msgid "Model context usage"
-msgstr "Использование контекста модели"
-
 msgid "Models"
 msgstr "Модели"
 
 msgid "Models used"
 msgstr "Использованные модели"
-
-msgid "Moderate reasoning effort"
-msgstr "Умеренные рассуждения"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "Следите за рабочими областями и управляйте задачами на ходу. Продолжайте диалоги откуда угодно."
@@ -7580,9 +7514,6 @@ msgstr "Вверх"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "«{name}» перемещена в {group}"
-
-msgid "Multi-select"
-msgstr "Множественный выбор"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7969,9 +7900,6 @@ msgstr "Загрузок пока нет"
 msgid "No emoji found"
 msgstr "Эмодзи не найдены"
 
-msgid "No extended thinking"
-msgstr "Без расширенного мышления"
-
 msgid "No failed runs."
 msgstr "Неудачных запусков нет."
 
@@ -8085,9 +8013,6 @@ msgstr "Участников пока нет."
 
 msgid "No merged pull requests."
 msgstr "Нет объединённых пул-реквестов."
-
-msgid "No messages yet"
-msgstr "Сообщений пока нет"
 
 msgid "No name on file"
 msgstr "Имя не указано"
@@ -8311,9 +8236,6 @@ msgstr "Недоступно на этом сервере"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "Не назначено · настройте в Настройки → Ссылки"
-
-msgid "Not configured"
-msgstr "Не настроено"
 
 msgid "Not connected"
 msgstr "Не подключено"
@@ -8617,9 +8539,6 @@ msgstr "Открыть сайт {0}"
 msgid "Open {displayName}"
 msgstr "Открыть {displayName}"
 
-msgid "Open {filePath}"
-msgstr "Открыть {filePath}"
-
 msgid "Open {parentLabel}"
 msgstr "Открыть {parentLabel}"
 
@@ -8750,9 +8669,6 @@ msgstr "Открыть в приложении"
 msgid "Open in Browser"
 msgstr "Открыть в браузере"
 
-msgid "Open in Changes pane"
-msgstr "Открыть в панели изменений"
-
 msgid "Open in current tab"
 msgstr "Открыть в текущей вкладке"
 
@@ -8773,9 +8689,6 @@ msgstr "Открыть в редакторе"
 
 msgid "Open in external browser"
 msgstr "Открыть во внешнем браузере"
-
-msgid "Open in File pane"
-msgstr "Открыть в панели файла"
 
 msgid "Open in file viewer"
 msgstr "Открыть в просмотрщике файлов"
@@ -9208,9 +9121,6 @@ msgstr "Пароль"
 
 msgid "Paste"
 msgstr "Вставить"
-
-msgid "Paste a link"
-msgstr "Вставьте ссылку"
 
 msgid "Paste an API key instead"
 msgstr "Вставить ключ API вместо этого"
@@ -9870,9 +9780,6 @@ msgstr "Достучитесь до этого Mac откуда угодно ч�
 msgid "Reachable again"
 msgstr "Снова доступен"
 
-msgid "Read"
-msgstr "Прочитано"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "Прочитан"
@@ -9936,9 +9843,6 @@ msgstr "Готово к объединению"
 
 msgid "Reapply all commits"
 msgstr "Применить все коммиты заново"
-
-msgid "Reasoning"
-msgstr "Рассуждения"
 
 msgid "Reassign"
 msgstr "Переназначить"
@@ -10159,9 +10063,6 @@ msgstr "Убрать из боковой панели"
 
 msgid "Remove icon"
 msgstr "Удалить иконку"
-
-msgid "Remove link"
-msgstr "Удалить ссылку"
 
 msgid "Remove member"
 msgstr "Удалить участника"
@@ -11281,9 +11182,6 @@ msgstr "Имя отправителя"
 msgid "Sender name for {email}"
 msgstr "Имя отправителя для {email}"
 
-msgid "Sending..."
-msgstr "Отправка..."
-
 msgid "Sending…"
 msgstr "Отправка…"
 
@@ -11742,9 +11640,6 @@ msgstr "Симуляция обновления: готово"
 msgid "Single tab + panes"
 msgstr "Одна вкладка + панели"
 
-msgid "Single-select"
-msgstr "Одиночный выбор"
-
 msgid "Size"
 msgstr "Размер"
 
@@ -11768,9 +11663,6 @@ msgstr "Навыки поставляются с плагином Organon и а�
 
 msgid "Skip"
 msgstr "Пропустить"
-
-msgid "Skip All"
-msgstr "Пропустить всё"
 
 msgid "Skipped"
 msgstr "Пропущено"
@@ -12010,9 +11902,6 @@ msgstr "Звёзд в неделю"
 
 msgid "Start 9Router with Organon"
 msgstr "Запускать 9Router вместе с Organon"
-
-msgid "Start a conversation to see messages here"
-msgstr "Начните диалог, чтобы сообщения появились здесь"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Запускает новую сессию агента с недавним контекстом этого терминала. Источником истины остаются файлы рабочего пространства."
@@ -13184,9 +13073,6 @@ msgstr "Хост этой рабочей области пока не умеет
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "Хост этого рабочего пространства работает на более старой службе хоста, чем поддерживает приложение. Обновите её, чтобы переподключиться; рабочее пространство и файлы останутся нетронутыми."
 
-msgid "Thorough reasoning effort"
-msgstr "Тщательные рассуждения"
-
 msgid "Thought for a few seconds"
 msgstr "Думал несколько секунд"
 
@@ -13222,9 +13108,6 @@ msgstr "Кому: {toList}"
 
 msgid "Toggle left sidebar"
 msgstr "Переключить левую панель"
-
-msgid "Toggle plan"
-msgstr "Показать или скрыть план"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "Переключить полноэкранный режим правой панели"
@@ -13309,9 +13192,6 @@ msgstr "Итого"
 
 msgid "Total automations"
 msgstr "Всего автоматизаций"
-
-msgid "Total cost"
-msgstr "Общая стоимость"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "Отслеживайте задачи, синхронизированные из Linear, и управляйте ими. Держите работу под контролем, не покидая Organon."
@@ -14028,14 +13908,8 @@ msgstr "Мы привлекли {amount} в посевном раунде, чт�
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "Вы вернётесь к работе, как только связь восстановится."
 
-msgid "Web Fetch"
-msgstr "Загрузка веб-страницы"
-
 msgid "Web pages"
 msgstr "Веб-страницы"
-
-msgid "Web Search"
-msgstr "Поиск в интернете"
 
 msgid "Web servers"
 msgstr "Веб-серверы"
@@ -14285,12 +14159,6 @@ msgstr "Напишите сообщение"
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Запись"
-
-msgid "Writing file..."
-msgstr "Запись файла..."
-
-msgid "Wrote"
-msgstr "Записано"
 
 msgctxt "shell intent"
 msgid "Wrote"

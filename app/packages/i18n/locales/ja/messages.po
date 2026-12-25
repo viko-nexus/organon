@@ -476,9 +476,6 @@ msgstr "{count, plural, one {#件のオートメーション} other {#件のオ�
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {#件のコメント} other {#件のコメント}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {#件のファイル} other {#件のファイル}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {#件の検索} other {#件の検索}}"
 
@@ -542,9 +539,6 @@ msgstr "{count, plural, other {# 件のチャットを再開しますか?}}"
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, other {Organon の終了時に完了していなかったチャットです}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {#件のソースを使用} other {#件のソースを使用}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {#件のツールを使用} other {#件のツールを使用}}"
 
@@ -586,9 +580,6 @@ msgstr "{daysLeft, plural, other {残り # 日}}"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {#秒間思考しました} other {#秒間思考しました}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {未保存の編集 # 件}}"
@@ -856,9 +847,6 @@ msgstr "{teardownFailureCount, plural, one {「それでも削除」は該当ワ
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {それでも削除} other {それでも#件削除}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName}が中断されました"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#件のチェックにすべて成功しました} other {#件のチェックにすべて成功しました}}"
@@ -2259,9 +2247,6 @@ msgstr "GB 時間を購入"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "サインインすると、<0>利用規約</0>と<1>プライバシーポリシー</1>に同意したことになります"
 
-msgid "Cache"
-msgstr "キャッシュ"
-
 msgid "Cache savings"
 msgstr "キャッシュ節約"
 
@@ -2382,9 +2367,6 @@ msgstr "証明書の日付が無効です"
 
 msgid "Certificate Error"
 msgstr "証明書エラー"
-
-msgid "Chain of Thought"
-msgstr "思考プロセス"
 
 msgid "Change avatar"
 msgstr "アバターを変更"
@@ -4756,9 +4738,6 @@ msgstr "実行スクリプトを編集"
 msgid "Edit script"
 msgstr "スクリプトを編集"
 
-msgid "Edited"
-msgstr "編集"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "編集済み"
@@ -4777,9 +4756,6 @@ msgstr "編集中"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "編集中"
-
-msgid "Editing file..."
-msgstr "ファイルを編集中..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "編集はオフです: このブックは編集用に開けなかったため、読み取り専用で表示しています。({reason})"
@@ -4910,9 +4886,6 @@ msgstr "エンタープライズ"
 msgid "Equalize Pane Splits"
 msgstr "ペインの分割を均等化"
 
-msgid "Error"
-msgstr "エラー"
-
 msgid "esc to dismiss"
 msgstr "escで閉じる"
 
@@ -5034,15 +5007,6 @@ msgstr "このリポジトリの仕組みを説明…"
 
 msgid "Explain to me how this repository works"
 msgstr "このリポジトリの仕組みを教えて"
-
-msgid "Explored"
-msgstr "探索済み"
-
-msgid "Exploring"
-msgstr "探索中"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "拡張思考: {activeLabel}"
 
 msgid "Extensions"
 msgstr "拡張機能"
@@ -5451,9 +5415,6 @@ msgstr "機能"
 msgid "Feedback rate limiting is not configured"
 msgstr "フィードバックのレート制限が設定されていません"
 
-msgid "file"
-msgstr "ファイル"
-
 msgid "File"
 msgstr "ファイル"
 
@@ -5816,9 +5777,6 @@ msgstr "キーを生成"
 
 msgid "Generated file hidden"
 msgstr "生成されたファイルは非表示です"
-
-msgid "Generated image"
-msgstr "生成された画像"
 
 msgid "Generating..."
 msgstr "生成中..."
@@ -6432,9 +6390,6 @@ msgstr "Gitを初期化"
 msgid "Inline code"
 msgstr "インラインコード"
 
-msgid "Input"
-msgstr "入力"
-
 msgid "input, cache and output tokens"
 msgstr "入力・キャッシュ・出力トークン"
 
@@ -6972,9 +6927,6 @@ msgstr "メール内の画像を読み込む"
 msgid "Load more"
 msgstr "もっと見る"
 
-msgid "Loader"
-msgstr "ローダー"
-
 msgid "Loading"
 msgstr "読み込み中"
 
@@ -6986,9 +6938,6 @@ msgstr "チャットを読み込み中"
 
 msgid "Loading contributors…"
 msgstr "コントリビューターを読み込み中…"
-
-msgid "Loading conversation..."
-msgstr "会話を読み込み中..."
 
 msgid "Loading diff…"
 msgstr "差分を読み込み中…"
@@ -7255,14 +7204,8 @@ msgstr "準備完了にしています…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "ショートカットをキーボードの刻印に合わせます(例: ⌘Zは常に「Z」と刻印されたキーで発火 — QWERTZでは物理KeyY)。オフの場合、ショートカットは物理キー位置に固定され、現在の入力ソースを無視します。"
 
-msgid "Max"
-msgstr "最大"
-
 msgid "Maximum"
 msgstr "最大"
-
-msgid "Maximum reasoning effort"
-msgstr "最大限の推論"
 
 msgid "Maximum size is 256 KB."
 msgstr "最大サイズは256 KBです。"
@@ -7440,9 +7383,6 @@ msgstr "マイク"
 msgid "Mine"
 msgstr "自分"
 
-msgid "Minimal reasoning effort"
-msgstr "最小限の推論"
-
 msgid "Minimum contrast"
 msgstr "最小コントラスト"
 
@@ -7480,17 +7420,11 @@ msgstr "モデル"
 msgid "Model (optional)"
 msgstr "モデル(任意)"
 
-msgid "Model context usage"
-msgstr "モデルのコンテキスト使用量"
-
 msgid "Models"
 msgstr "モデル"
 
 msgid "Models used"
 msgstr "使用モデル"
-
-msgid "Moderate reasoning effort"
-msgstr "中程度の推論"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "外出先でもワークスペースを確認し、タスクを管理できます。どこからでも会話を続けられます。"
@@ -7580,9 +7514,6 @@ msgstr "上へ移動"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "「{name}」を {group} へ移動しました"
-
-msgid "Multi-select"
-msgstr "複数選択"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7969,9 +7900,6 @@ msgstr "ダウンロードはまだありません"
 msgid "No emoji found"
 msgstr "絵文字が見つかりません"
 
-msgid "No extended thinking"
-msgstr "拡張思考なし"
-
 msgid "No failed runs."
 msgstr "失敗した実行はありません。"
 
@@ -8085,9 +8013,6 @@ msgstr "メンバーはまだいません。"
 
 msgid "No merged pull requests."
 msgstr "マージ済みのプルリクエストはありません。"
-
-msgid "No messages yet"
-msgstr "メッセージはまだありません"
 
 msgid "No name on file"
 msgstr "登録された名前はありません"
@@ -8311,9 +8236,6 @@ msgstr "このサーバーでは利用できません"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "未割り当て · 設定 → リンクで設定"
-
-msgid "Not configured"
-msgstr "未設定"
 
 msgid "Not connected"
 msgstr "未接続"
@@ -8617,9 +8539,6 @@ msgstr "{0} のウェブサイトを開く"
 msgid "Open {displayName}"
 msgstr "{displayName}を開く"
 
-msgid "Open {filePath}"
-msgstr "{filePath}を開く"
-
 msgid "Open {parentLabel}"
 msgstr "{parentLabel}を開く"
 
@@ -8750,9 +8669,6 @@ msgstr "アプリで開く"
 msgid "Open in Browser"
 msgstr "ブラウザで開く"
 
-msgid "Open in Changes pane"
-msgstr "変更ペインで開く"
-
 msgid "Open in current tab"
 msgstr "現在のタブで開く"
 
@@ -8773,9 +8689,6 @@ msgstr "エディタで開く"
 
 msgid "Open in external browser"
 msgstr "外部ブラウザで開く"
-
-msgid "Open in File pane"
-msgstr "ファイルペインで開く"
 
 msgid "Open in file viewer"
 msgstr "ファイルビューアで開く"
@@ -9208,9 +9121,6 @@ msgstr "パスワード"
 
 msgid "Paste"
 msgstr "貼り付け"
-
-msgid "Paste a link"
-msgstr "リンクを貼り付け"
 
 msgid "Paste an API key instead"
 msgstr "代わりにAPIキーを貼り付ける"
@@ -9870,9 +9780,6 @@ msgstr "Organonリレー経由でどこからでもこのMacに接続でき、�
 msgid "Reachable again"
 msgstr "再び接続できます"
 
-msgid "Read"
-msgstr "読み取り"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "読み取り済み"
@@ -9936,9 +9843,6 @@ msgstr "マージ可能"
 
 msgid "Reapply all commits"
 msgstr "すべてのコミットを再適用"
-
-msgid "Reasoning"
-msgstr "推論"
 
 msgid "Reassign"
 msgstr "再割り当て"
@@ -10159,9 +10063,6 @@ msgstr "サイドバーから削除"
 
 msgid "Remove icon"
 msgstr "アイコンを削除"
-
-msgid "Remove link"
-msgstr "リンクを削除"
 
 msgid "Remove member"
 msgstr "メンバーを削除"
@@ -11281,9 +11182,6 @@ msgstr "送信者名"
 msgid "Sender name for {email}"
 msgstr "{email} の送信者名"
 
-msgid "Sending..."
-msgstr "送信中..."
-
 msgid "Sending…"
 msgstr "送信中…"
 
@@ -11742,9 +11640,6 @@ msgstr "アップデートをシミュレート: 準備完了"
 msgid "Single tab + panes"
 msgstr "単一タブ + ペイン"
 
-msgid "Single-select"
-msgstr "単一選択"
-
 msgid "Size"
 msgstr "サイズ"
 
@@ -11768,9 +11663,6 @@ msgstr "スキルはOrganonプラグインに同梱され、使用するすべ�
 
 msgid "Skip"
 msgstr "スキップ"
-
-msgid "Skip All"
-msgstr "すべてスキップ"
 
 msgid "Skipped"
 msgstr "スキップ"
@@ -12010,9 +11902,6 @@ msgstr "1週間あたりの獲得スター"
 
 msgid "Start 9Router with Organon"
 msgstr "Organonと一緒に9Routerを起動"
-
-msgid "Start a conversation to see messages here"
-msgstr "会話を始めるとここにメッセージが表示されます"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "このターミナルの直近のコンテキストを引き継いで、新しいエージェントセッションを開始します。ワークスペースのファイルが引き続き信頼できる情報源です。"
@@ -13184,9 +13073,6 @@ msgstr "このワークスペースのホストはまだファイルの変更を
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "このワークスペースのホストは、このアプリが対応するより古いホストサービスを実行しています。更新して再接続してください。ワークスペースとファイルはそのまま残ります。"
 
-msgid "Thorough reasoning effort"
-msgstr "徹底的な推論"
-
 msgid "Thought for a few seconds"
 msgstr "数秒間思考しました"
 
@@ -13222,9 +13108,6 @@ msgstr "宛先: {toList}"
 
 msgid "Toggle left sidebar"
 msgstr "左サイドバーを切り替え"
-
-msgid "Toggle plan"
-msgstr "プランの表示を切り替え"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "右ペインの全画面表示を切り替え"
@@ -13309,9 +13192,6 @@ msgstr "合計"
 
 msgid "Total automations"
 msgstr "自動化の合計"
-
-msgid "Total cost"
-msgstr "合計コスト"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "Linearから同期したタスクを追跡・管理できます。Organonを離れずに仕事を把握できます。"
@@ -14028,14 +13908,8 @@ msgstr "コーディングエージェント軍団を動かせるよう、シー
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "再接続でき次第、元の画面に戻ります。"
 
-msgid "Web Fetch"
-msgstr "ウェブ取得"
-
 msgid "Web pages"
 msgstr "Web ページ"
-
-msgid "Web Search"
-msgstr "ウェブ検索"
 
 msgid "Web servers"
 msgstr "Web サーバー"
@@ -14285,12 +14159,6 @@ msgstr "メッセージを入力"
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "書き込み中"
-
-msgid "Writing file..."
-msgstr "ファイルを書き込み中..."
-
-msgid "Wrote"
-msgstr "書き込み"
 
 msgctxt "shell intent"
 msgid "Wrote"

@@ -476,9 +476,6 @@ msgstr "{count, plural, one {# 个自动化} other {# 个自动化}}"
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {#条评论} other {#条评论}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {#个文件} other {#个文件}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {#次搜索} other {#次搜索}}"
 
@@ -542,9 +539,6 @@ msgstr "{count, plural, one {要继续 # 个聊天吗？} other {要继续 # 个
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, one {Organon 关闭时这个聊天还没完成} other {Organon 关闭时这些聊天还没完成}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {使用了#个来源} other {使用了#个来源}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {使用了 # 个工具} other {使用了 # 个工具}}"
 
@@ -586,9 +580,6 @@ msgstr "{daysLeft, plural, other {剩余 # 天}}"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {思考了#秒} other {思考了#秒}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, other {# 处未保存的编辑}}"
@@ -856,9 +847,6 @@ msgstr "{teardownFailureCount, plural, one {“仍然删除”会跳过受影响
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, one {仍然删除} other {仍然删除#个}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName}已中断"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#项检查全部通过} other {#项检查全部通过}}"
@@ -2259,9 +2247,6 @@ msgstr "购买 GB 小时"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "登录即表示你同意我们的<0>服务条款</0>和<1>隐私政策</1>"
 
-msgid "Cache"
-msgstr "缓存"
-
 msgid "Cache savings"
 msgstr "缓存节省"
 
@@ -2382,9 +2367,6 @@ msgstr "证书日期无效"
 
 msgid "Certificate Error"
 msgstr "证书错误"
-
-msgid "Chain of Thought"
-msgstr "思维链"
 
 msgid "Change avatar"
 msgstr "更换头像"
@@ -4756,9 +4738,6 @@ msgstr "编辑运行脚本"
 msgid "Edit script"
 msgstr "编辑脚本"
 
-msgid "Edited"
-msgstr "已编辑"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "已编辑"
@@ -4777,9 +4756,6 @@ msgstr "编辑中"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "编辑中"
-
-msgid "Editing file..."
-msgstr "正在编辑文件..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "编辑已关闭：无法打开此工作簿进行编辑，因此以只读方式显示。({reason})"
@@ -4910,9 +4886,6 @@ msgstr "企业版"
 msgid "Equalize Pane Splits"
 msgstr "均分窗格"
 
-msgid "Error"
-msgstr "错误"
-
 msgid "esc to dismiss"
 msgstr "按esc关闭"
 
@@ -5034,15 +5007,6 @@ msgstr "讲讲这个仓库是怎么运作的…"
 
 msgid "Explain to me how this repository works"
 msgstr "讲讲这个仓库是怎么运作的"
-
-msgid "Explored"
-msgstr "已探索"
-
-msgid "Exploring"
-msgstr "正在探索"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "扩展思考：{activeLabel}"
 
 msgid "Extensions"
 msgstr "扩展程序"
@@ -5451,9 +5415,6 @@ msgstr "功能"
 msgid "Feedback rate limiting is not configured"
 msgstr "未配置反馈速率限制"
 
-msgid "file"
-msgstr "文件"
-
 msgid "File"
 msgstr "文件"
 
@@ -5816,9 +5777,6 @@ msgstr "生成密钥"
 
 msgid "Generated file hidden"
 msgstr "已隐藏生成的文件"
-
-msgid "Generated image"
-msgstr "生成的图片"
 
 msgid "Generating..."
 msgstr "正在生成..."
@@ -6432,9 +6390,6 @@ msgstr "初始化 git"
 msgid "Inline code"
 msgstr "行内代码"
 
-msgid "Input"
-msgstr "输入"
-
 msgid "input, cache and output tokens"
 msgstr "输入、缓存和输出token"
 
@@ -6972,9 +6927,6 @@ msgstr "加载邮件中的图片"
 msgid "Load more"
 msgstr "加载更多"
 
-msgid "Loader"
-msgstr "加载器"
-
 msgid "Loading"
 msgstr "加载中"
 
@@ -6986,9 +6938,6 @@ msgstr "正在加载聊天"
 
 msgid "Loading contributors…"
 msgstr "正在加载贡献者…"
-
-msgid "Loading conversation..."
-msgstr "正在加载对话..."
 
 msgid "Loading diff…"
 msgstr "正在加载差异…"
@@ -7255,14 +7204,8 @@ msgstr "正在标记为就绪…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "让快捷键匹配键盘上的标签（例如⌘Z始终触发标有“Z”的按键——在QWERTZ上是物理KeyY）。关闭后，快捷键锚定在物理按键位置，忽略当前输入源。"
 
-msgid "Max"
-msgstr "最大"
-
 msgid "Maximum"
 msgstr "最大"
-
-msgid "Maximum reasoning effort"
-msgstr "最大的推理投入"
 
 msgid "Maximum size is 256 KB."
 msgstr "最大为256 KB。"
@@ -7440,9 +7383,6 @@ msgstr "麦克风"
 msgid "Mine"
 msgstr "我的"
 
-msgid "Minimal reasoning effort"
-msgstr "最少的推理投入"
-
 msgid "Minimum contrast"
 msgstr "最小对比度"
 
@@ -7480,17 +7420,11 @@ msgstr "模型"
 msgid "Model (optional)"
 msgstr "模型(可选)"
 
-msgid "Model context usage"
-msgstr "模型上下文用量"
-
 msgid "Models"
 msgstr "模型"
 
 msgid "Models used"
 msgstr "使用的模型"
-
-msgid "Moderate reasoning effort"
-msgstr "适中的推理投入"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "随时随地监控工作区、管理任务，在任何地方继续对话。"
@@ -7580,9 +7514,6 @@ msgstr "上移"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "已将“{name}”移动到 {group}"
-
-msgid "Multi-select"
-msgstr "多选"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7969,9 +7900,6 @@ msgstr "暂无下载"
 msgid "No emoji found"
 msgstr "未找到表情"
 
-msgid "No extended thinking"
-msgstr "不使用扩展思考"
-
 msgid "No failed runs."
 msgstr "没有失败的运行。"
 
@@ -8085,9 +8013,6 @@ msgstr "暂无成员。"
 
 msgid "No merged pull requests."
 msgstr "没有已合并的拉取请求。"
-
-msgid "No messages yet"
-msgstr "还没有消息"
 
 msgid "No name on file"
 msgstr "未登记姓名"
@@ -8311,9 +8236,6 @@ msgstr "此服务器不可用"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "未绑定 · 在设置→链接中配置"
-
-msgid "Not configured"
-msgstr "未配置"
 
 msgid "Not connected"
 msgstr "未连接"
@@ -8617,9 +8539,6 @@ msgstr "打开 {0} 官网"
 msgid "Open {displayName}"
 msgstr "打开{displayName}"
 
-msgid "Open {filePath}"
-msgstr "打开{filePath}"
-
 msgid "Open {parentLabel}"
 msgstr "打开 {parentLabel}"
 
@@ -8750,9 +8669,6 @@ msgstr "在应用中打开"
 msgid "Open in Browser"
 msgstr "在浏览器中打开"
 
-msgid "Open in Changes pane"
-msgstr "在“改动”面板中打开"
-
 msgid "Open in current tab"
 msgstr "在当前标签页打开"
 
@@ -8773,9 +8689,6 @@ msgstr "在编辑器中打开"
 
 msgid "Open in external browser"
 msgstr "在外部浏览器中打开"
-
-msgid "Open in File pane"
-msgstr "在“文件”面板中打开"
 
 msgid "Open in file viewer"
 msgstr "在文件查看器中打开"
@@ -9208,9 +9121,6 @@ msgstr "密码"
 
 msgid "Paste"
 msgstr "粘贴"
-
-msgid "Paste a link"
-msgstr "粘贴链接"
 
 msgid "Paste an API key instead"
 msgstr "改为粘贴 API 密钥"
@@ -9870,9 +9780,6 @@ msgstr "通过Organon中继从任何地方连接这台Mac，或启动云工作�
 msgid "Reachable again"
 msgstr "已恢复连接"
 
-msgid "Read"
-msgstr "已读取"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "已读取"
@@ -9936,9 +9843,6 @@ msgstr "可以合并"
 
 msgid "Reapply all commits"
 msgstr "重新应用所有提交"
-
-msgid "Reasoning"
-msgstr "推理"
 
 msgid "Reassign"
 msgstr "重新分配"
@@ -10159,9 +10063,6 @@ msgstr "从侧边栏移除"
 
 msgid "Remove icon"
 msgstr "移除图标"
-
-msgid "Remove link"
-msgstr "移除链接"
 
 msgid "Remove member"
 msgstr "移除成员"
@@ -11281,9 +11182,6 @@ msgstr "发件人名称"
 msgid "Sender name for {email}"
 msgstr "{email} 的发件人名称"
 
-msgid "Sending..."
-msgstr "正在发送..."
-
 msgid "Sending…"
 msgstr "正在发送…"
 
@@ -11742,9 +11640,6 @@ msgstr "模拟更新：就绪"
 msgid "Single tab + panes"
 msgstr "单标签页+窗格"
 
-msgid "Single-select"
-msgstr "单选"
-
 msgid "Size"
 msgstr "大小"
 
@@ -11768,9 +11663,6 @@ msgstr "技能随Organon插件一起提供，并会在你使用的每个智能�
 
 msgid "Skip"
 msgstr "跳过"
-
-msgid "Skip All"
-msgstr "全部跳过"
 
 msgid "Skipped"
 msgstr "已跳过"
@@ -12010,9 +11902,6 @@ msgstr "每周新增星标"
 
 msgid "Start 9Router with Organon"
 msgstr "随 Organon 启动 9Router"
-
-msgid "Start a conversation to see messages here"
-msgstr "开始一段对话，消息会显示在这里"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "以该终端最近的上下文启动一个新的智能体会话。工作区中的文件仍是准确来源。"
@@ -13184,9 +13073,6 @@ msgstr "此工作区的主机尚不能撤销文件更改。"
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "此工作区的主机运行的主机服务版本低于此应用支持的版本。更新后即可重新连接；工作区及其文件不受影响。"
 
-msgid "Thorough reasoning effort"
-msgstr "深入的推理投入"
-
 msgid "Thought for a few seconds"
 msgstr "思考了几秒"
 
@@ -13222,9 +13108,6 @@ msgstr "收件人：{toList}"
 
 msgid "Toggle left sidebar"
 msgstr "切换左侧边栏"
-
-msgid "Toggle plan"
-msgstr "切换计划"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "切换右侧面板全屏"
@@ -13309,9 +13192,6 @@ msgstr "合计"
 
 msgid "Total automations"
 msgstr "自动化总数"
-
-msgid "Total cost"
-msgstr "总费用"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "跟踪和管理从Linear同步的任务。不用离开Organon就能掌控工作。"
@@ -14028,14 +13908,8 @@ msgstr "我们完成了 {amount} 种子轮融资，帮你调动一支编程智�
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "连接恢复后，我们会立即带你回到工作区。"
 
-msgid "Web Fetch"
-msgstr "网页获取"
-
 msgid "Web pages"
 msgstr "网页"
-
-msgid "Web Search"
-msgstr "网页搜索"
 
 msgid "Web servers"
 msgstr "Web 服务器"
@@ -14285,12 +14159,6 @@ msgstr "撰写邮件"
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "写入中"
-
-msgid "Writing file..."
-msgstr "正在写入文件..."
-
-msgid "Wrote"
-msgstr "已写入"
 
 msgctxt "shell intent"
 msgid "Wrote"

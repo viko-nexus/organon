@@ -470,9 +470,6 @@ msgstr "{count, plural, one {# автоматизація} few {# автомат
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# коментар} few {# коментарі} many {# коментарів} other {# коментаря}}"
 
-msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {# файл} few {# файли} many {# файлів} other {# файлу}}"
-
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# пошук} few {# пошуки} many {# пошуків} other {# пошуку}}"
 
@@ -536,9 +533,6 @@ msgstr "{count, plural, one {Відновити # чат?} few {Відновит
 msgid "{count, plural, one {This chat hadn't finished when Organon closed} other {These chats hadn't finished when Organon closed}}"
 msgstr "{count, plural, one {Цей чат не був завершений, коли Organon закрився} few {Ці чати не були завершені, коли Organon закрився} many {Ці чати не були завершені, коли Organon закрився} other {Ці чати не були завершені, коли Organon закрився}}"
 
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {Використано # джерело} few {Використано # джерела} many {Використано # джерел} other {Використано # джерела}}"
-
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {використано # інструмент} few {використано # інструменти} many {використано # інструментів} other {використано # інструмента}}"
 
@@ -580,9 +574,6 @@ msgstr "{daysLeft, plural, one {Залишився # день} few {Залиши
 
 msgid "{distance} ago"
 msgstr "{distance} тому"
-
-msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
-msgstr "{duration, plural, one {Думав # секунду} few {Думав # секунди} many {Думав # секунд} other {Думав # секунди}}"
 
 msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgstr "{editCount, plural, one {# незбережена зміна} few {# незбережені зміни} many {# незбережених змін} other {# незбереженої зміни}}"
@@ -850,9 +841,6 @@ msgstr "{teardownFailureCount, plural, =1 {«Усе одно видалити» 
 
 msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
 msgstr "{teardownFailureCount, plural, =1 {Усе одно видалити} one {Усе одно видалити #} few {Усе одно видалити #} many {Усе одно видалити #} other {Усе одно видалити #}}"
-
-msgid "{toolName} interrupted"
-msgstr "{toolName}: перервано"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, =1 {Перевірку пройдено} one {Пройдено всі перевірки: #} few {Пройдено всі перевірки: #} many {Пройдено всі перевірки: #} other {Пройдено всі перевірки: #}}"
@@ -2253,9 +2241,6 @@ msgstr "Купити ГБ-години"
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Входячи, ви погоджуєтеся з нашими <0>Умовами використання</0> та <1>Політикою конфіденційності</1>"
 
-msgid "Cache"
-msgstr "Кеш"
-
 msgid "Cache savings"
 msgstr "Економія завдяки кешу"
 
@@ -2376,9 +2361,6 @@ msgstr "Недійсна дата сертифіката"
 
 msgid "Certificate Error"
 msgstr "Помилка сертифіката"
-
-msgid "Chain of Thought"
-msgstr "Хід міркувань"
 
 msgid "Change avatar"
 msgstr "Змінити аватар"
@@ -4750,9 +4732,6 @@ msgstr "Редагувати скрипт запуску"
 msgid "Edit script"
 msgstr "Редагувати скрипт"
 
-msgid "Edited"
-msgstr "Змінено"
-
 msgctxt "file change"
 msgid "Edited"
 msgstr "Змінено"
@@ -4771,9 +4750,6 @@ msgstr "Редагування"
 msgctxt "shell intent"
 msgid "Editing"
 msgstr "Редагування"
-
-msgid "Editing file..."
-msgstr "Редагування файлу..."
 
 msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
 msgstr "Редагування вимкнено: книгу не вдалося відкрити для редагування, тому її показано лише для читання. ({reason})"
@@ -4904,9 +4880,6 @@ msgstr "Enterprise"
 msgid "Equalize Pane Splits"
 msgstr "Вирівняти розміри панелей"
 
-msgid "Error"
-msgstr "Помилка"
-
 msgid "esc to dismiss"
 msgstr "esc, щоб закрити"
 
@@ -5028,15 +5001,6 @@ msgstr "Поясни, як працює цей репозиторій…"
 
 msgid "Explain to me how this repository works"
 msgstr "Поясни мені, як працює цей репозиторій"
-
-msgid "Explored"
-msgstr "Досліджено"
-
-msgid "Exploring"
-msgstr "Дослідження"
-
-msgid "Extended thinking: {activeLabel}"
-msgstr "Розширене мислення: {activeLabel}"
 
 msgid "Extensions"
 msgstr "Розширення"
@@ -5445,9 +5409,6 @@ msgstr "Можливості"
 msgid "Feedback rate limiting is not configured"
 msgstr "Обмеження частоти відгуків не налаштовано"
 
-msgid "file"
-msgstr "файл"
-
 msgid "File"
 msgstr "Файл"
 
@@ -5810,9 +5771,6 @@ msgstr "Згенерувати ключ"
 
 msgid "Generated file hidden"
 msgstr "Згенерований файл приховано"
-
-msgid "Generated image"
-msgstr "Згенероване зображення"
 
 msgid "Generating..."
 msgstr "Генерування..."
@@ -6426,9 +6384,6 @@ msgstr "Ініціалізувати git"
 msgid "Inline code"
 msgstr "Вбудований код"
 
-msgid "Input"
-msgstr "Поле введення"
-
 msgid "input, cache and output tokens"
 msgstr "токени введення, кешу й виведення"
 
@@ -6966,9 +6921,6 @@ msgstr "Завантажувати зображення в листах"
 msgid "Load more"
 msgstr "Завантажити ще"
 
-msgid "Loader"
-msgstr "Індикатор завантаження"
-
 msgid "Loading"
 msgstr "Завантаження"
 
@@ -6980,9 +6932,6 @@ msgstr "Завантаження чату"
 
 msgid "Loading contributors…"
 msgstr "Завантаження учасників…"
-
-msgid "Loading conversation..."
-msgstr "Завантаження розмови..."
 
 msgid "Loading diff…"
 msgstr "Завантаження diff…"
@@ -7249,14 +7198,8 @@ msgstr "Позначаємо як готовий…"
 msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
 msgstr "Зіставляти комбінації клавіш із позначками на клавіатурі (наприклад, ⌘Z завжди спрацьовує на клавіші з позначкою «Z» — фізична KeyY на QWERTZ). Якщо вимкнено, комбінації прив'язані до фізичного розташування клавіш і не враховують поточне джерело введення."
 
-msgid "Max"
-msgstr "Макс."
-
 msgid "Maximum"
 msgstr "Максимум"
-
-msgid "Maximum reasoning effort"
-msgstr "Максимальний рівень міркувань"
 
 msgid "Maximum size is 256 KB."
 msgstr "Максимальний розмір: 256 КБ."
@@ -7434,9 +7377,6 @@ msgstr "Мікрофон"
 msgid "Mine"
 msgstr "Мої"
 
-msgid "Minimal reasoning effort"
-msgstr "Мінімальний рівень міркувань"
-
 msgid "Minimum contrast"
 msgstr "Мінімальний контраст"
 
@@ -7474,17 +7414,11 @@ msgstr "Модель"
 msgid "Model (optional)"
 msgstr "Модель (необов'язково)"
 
-msgid "Model context usage"
-msgstr "Використання контексту моделі"
-
 msgid "Models"
 msgstr "Моделі"
 
 msgid "Models used"
 msgstr "Використані моделі"
-
-msgid "Moderate reasoning effort"
-msgstr "Помірний рівень міркувань"
 
 msgid "Monitor workspaces and manage tasks on the go. Continue conversations from anywhere."
 msgstr "Стежте за робочими просторами й керуйте завданнями в дорозі. Продовжуйте розмови звідусіль."
@@ -7574,9 +7508,6 @@ msgstr "Вгору"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "«{name}» переміщено до {group}"
-
-msgid "Multi-select"
-msgstr "Множинний вибір"
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
@@ -7963,9 +7894,6 @@ msgstr "Завантажень ще немає"
 msgid "No emoji found"
 msgstr "Емодзі не знайдено"
 
-msgid "No extended thinking"
-msgstr "Без розширеного мислення"
-
 msgid "No failed runs."
 msgstr "Немає невдалих запусків."
 
@@ -8079,9 +8007,6 @@ msgstr "Учасників ще немає."
 
 msgid "No merged pull requests."
 msgstr "Немає злитих пул-реквестів."
-
-msgid "No messages yet"
-msgstr "Повідомлень ще немає"
 
 msgid "No name on file"
 msgstr "Ім'я не вказано"
@@ -8305,9 +8230,6 @@ msgstr "Недоступно на цьому сервері"
 
 msgid "Not bound · configure in Settings → Links"
 msgstr "Не прив'язано · налаштуйте в Налаштування → Посилання"
-
-msgid "Not configured"
-msgstr "Не налаштовано"
 
 msgid "Not connected"
 msgstr "Не підключено"
@@ -8611,9 +8533,6 @@ msgstr "Відкрити вебсайт {0}"
 msgid "Open {displayName}"
 msgstr "Відкрити {displayName}"
 
-msgid "Open {filePath}"
-msgstr "Відкрити {filePath}"
-
 msgid "Open {parentLabel}"
 msgstr "Відкрити {parentLabel}"
 
@@ -8744,9 +8663,6 @@ msgstr "Відкрити в застосунку"
 msgid "Open in Browser"
 msgstr "Відкрити в браузері"
 
-msgid "Open in Changes pane"
-msgstr "Відкрити на панелі «Зміни»"
-
 msgid "Open in current tab"
 msgstr "Відкрити в поточній вкладці"
 
@@ -8767,9 +8683,6 @@ msgstr "Відкрити в редакторі"
 
 msgid "Open in external browser"
 msgstr "Відкрити в зовнішньому браузері"
-
-msgid "Open in File pane"
-msgstr "Відкрити на панелі файлів"
 
 msgid "Open in file viewer"
 msgstr "Відкрити в переглядачі файлів"
@@ -9202,9 +9115,6 @@ msgstr "Пароль"
 
 msgid "Paste"
 msgstr "Вставити"
-
-msgid "Paste a link"
-msgstr "Вставте посилання"
 
 msgid "Paste an API key instead"
 msgstr "Натомість вставити ключ API"
@@ -9864,9 +9774,6 @@ msgstr "Під'єднуйтеся до цього Mac звідусіль чер�
 msgid "Reachable again"
 msgstr "Знову доступний"
 
-msgid "Read"
-msgstr "Читання"
-
 msgctxt "shell intent"
 msgid "Read"
 msgstr "Прочитано"
@@ -9930,9 +9837,6 @@ msgstr "Готово до злиття"
 
 msgid "Reapply all commits"
 msgstr "Повторно застосувати всі коміти"
-
-msgid "Reasoning"
-msgstr "Міркування"
 
 msgid "Reassign"
 msgstr "Перепризначити"
@@ -10153,9 +10057,6 @@ msgstr "Прибрати з бічної панелі"
 
 msgid "Remove icon"
 msgstr "Прибрати значок"
-
-msgid "Remove link"
-msgstr "Прибрати посилання"
 
 msgid "Remove member"
 msgstr "Видалити учасника"
@@ -11275,9 +11176,6 @@ msgstr "Ім'я відправника"
 msgid "Sender name for {email}"
 msgstr "Ім'я відправника для {email}"
 
-msgid "Sending..."
-msgstr "Надсилання..."
-
 msgid "Sending…"
 msgstr "Надсилання…"
 
@@ -11736,9 +11634,6 @@ msgstr "Імітувати оновлення: готово"
 msgid "Single tab + panes"
 msgstr "Одна вкладка + панелі"
 
-msgid "Single-select"
-msgstr "Одиночний вибір"
-
 msgid "Size"
 msgstr "Розмір"
 
@@ -11762,9 +11657,6 @@ msgstr "Навички постачаються з плагіном Organon і �
 
 msgid "Skip"
 msgstr "Пропустити"
-
-msgid "Skip All"
-msgstr "Пропустити все"
 
 msgid "Skipped"
 msgstr "Пропущено"
@@ -12004,9 +11896,6 @@ msgstr "Нових зірок за тиждень"
 
 msgid "Start 9Router with Organon"
 msgstr "Запускати 9Router разом з Organon"
-
-msgid "Start a conversation to see messages here"
-msgstr "Почніть розмову, щоб тут з'явилися повідомлення"
 
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Запускає новий сеанс агента з недавнім контекстом цього термінала. Джерелом істини залишаються файли робочого простору."
@@ -13178,9 +13067,6 @@ msgstr "Хост цього робочого простору поки не вм
 msgid "This workspace's host runs an older host service than this app supports. Update it to reconnect; the workspace and its files are untouched."
 msgstr "На хості цього робочого простору працює старіша служба хоста, ніж підтримує цей застосунок. Оновіть її, щоб під'єднатися знову; робочий простір і його файли не змінено."
 
-msgid "Thorough reasoning effort"
-msgstr "Ретельні міркування"
-
 msgid "Thought for a few seconds"
 msgstr "Міркував кілька секунд"
 
@@ -13216,9 +13102,6 @@ msgstr "Кому: {toList}"
 
 msgid "Toggle left sidebar"
 msgstr "Показати/сховати ліву бічну панель"
-
-msgid "Toggle plan"
-msgstr "Показати/сховати план"
 
 msgid "Toggle Right Pane Full Screen"
 msgstr "Перемкнути повноекранний режим правої панелі"
@@ -13303,9 +13186,6 @@ msgstr "Усього"
 
 msgid "Total automations"
 msgstr "Усього автоматизацій"
-
-msgid "Total cost"
-msgstr "Загальна вартість"
 
 msgid "Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon."
 msgstr "Відстежуйте завдання, синхронізовані з Linear, і керуйте ними. Тримайте роботу під контролем, не виходячи з Organon."
@@ -14022,14 +13902,8 @@ msgstr "Ми залучили {amount} у seed-раунді, щоб допомо
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "Ми повернемо вас, щойно знову під'єднаємося."
 
-msgid "Web Fetch"
-msgstr "Завантаження вебсторінки"
-
 msgid "Web pages"
 msgstr "Вебсторінки"
-
-msgid "Web Search"
-msgstr "Пошук в інтернеті"
 
 msgid "Web servers"
 msgstr "Вебсервери"
@@ -14279,12 +14153,6 @@ msgstr "Напишіть повідомлення"
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Запис"
-
-msgid "Writing file..."
-msgstr "Запис файлу..."
-
-msgid "Wrote"
-msgstr "Записано"
 
 msgctxt "shell intent"
 msgid "Wrote"
