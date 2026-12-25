@@ -5,6 +5,7 @@ import type {
 	SessionUsage,
 	UserContent,
 } from "@organon/chat/protocol";
+import { ChatComposer } from "@organon/chat-ui/ChatComposer";
 import { type AgentSwitcher, ModelPicker } from "@organon/chat-ui/ModelPicker";
 import { ModePicker, type SessionMode } from "@organon/chat-ui/ModePicker";
 import type {
@@ -39,7 +40,6 @@ import { PluginIcon } from "renderer/components/PluginIcon";
 import { env } from "renderer/env.renderer";
 import { formatHotkeyDisplay, PLATFORM, useHotkey } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
-import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import { useFooterTier } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useFooterTier";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -637,7 +637,7 @@ export const Composer = memo(function Composer({
 					workspaceId={workspaceId}
 				/>
 			)}
-			<AgentComposer
+			<ChatComposer
 				className={CHAT_COLUMN_CLASSNAME}
 				commands={commands}
 				draft={storedDraft}
