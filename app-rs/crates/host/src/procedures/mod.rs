@@ -122,6 +122,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_WORKSPACE_CREATE=1`: this host answers `workspaces.create`,
     /// `workspaces.createLocal` and their `Enqueued` variants (6-4e-4).
     pub next_workspace_create: bool,
+    /// `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS=1`: a create's chat launch may take a model, effort or
+    /// `fast` value its agent reported live (phase 23 step 1d-2).
+    pub next_live_launch_options: bool,
     /// `ORGANON_NEXT_WORKSPACE_SESSION=1`: this host answers `workspaces.createSession`.
     pub next_workspace_session: bool,
     /// `ORGANON_NEXT_WORKSPACE_RESTORE=1`: this host answers `workspaces.restore` (6-4e-6).
@@ -225,6 +228,8 @@ impl Ctx {
             next_agent_resume: get("ORGANON_NEXT_AGENT_RESUME").as_deref() == Some("1"),
             next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
             next_workspace_create: get("ORGANON_NEXT_WORKSPACE_CREATE").as_deref() == Some("1"),
+            next_live_launch_options: get("ORGANON_NEXT_LIVE_LAUNCH_OPTIONS").as_deref()
+                == Some("1"),
             next_workspace_session: get("ORGANON_NEXT_WORKSPACE_SESSION").as_deref() == Some("1"),
             next_workspace_restore: get("ORGANON_NEXT_WORKSPACE_RESTORE").as_deref() == Some("1"),
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),

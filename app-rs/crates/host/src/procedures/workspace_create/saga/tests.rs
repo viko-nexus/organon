@@ -1210,3 +1210,92 @@ async fn a_session_it_does_not_reproduce_stays_the_original() {
     assert!(host.session_rows().is_empty());
     assert!(host.seen().is_empty());
 }
+
+#[tokio::test]
+async fn a_chat_launch_takes_what_its_agent_reported_live_only_behind_the_flag() {
+    let host = host().await;
+    let config = "claude-cfg";
+    rusqlite::Connection::open(&host.db)
+        .unwrap()
+        .execute(
+            "insert into host_agent_configs (id, preset_id, label, command, prompt_transport, env_json, display_order, created_at, updated_at)
+             values (?1, 'claude', 'Claude', 'claude', 'argv', '{}', 0, 1, 1)",
+            [config],
+        )
+        .unwrap();
+    let options = json!([
+        {"id":"model","category":"model","currentValue":"default",
+         "options":[{"id":"default"},{"id":"opus[1m]"}]},
+        {"id":"effort","category":"thought_level","options":[{"id":"ludicrous"}]},
+        {"id":"fast","category":"model_config","options":[{"id":"on"},{"id":"off"}]}
+    ]);
+    let event = json!({"type":"session","session":{"configOptions":options}}).to_string();
+    let chat = rusqlite::Connection::open(host.root.join("chat.db")).unwrap();
+    chat.execute_batch(
+        "create table chat_journal (session_id text, epoch text, seq integer, ts integer, event_json text);
+         create table chat_sessions_local (session_id text, scope_id text, harness text, harness_session_id text, agent_config_id text, epoch text, status text, title text, queued_count integer, updated_at integer, closed_at integer, closed_by_user integer);",
+    )
+    .unwrap();
+    chat.execute(
+        "insert into chat_sessions_local values ('s','w','claude-acp',null,?1,'e','idle',null,0,7,null,0)",
+        [config],
+    )
+    .unwrap();
+    chat.execute("insert into chat_journal values ('s','e',1,1,?1)", [&event])
+        .unwrap();
+    let check = |ctx: super::super::super::Ctx, launch: Value| async move {
+        let mut launch = launch;
+        launch["agent"] = json!(config);
+        launch["prompt"] = json!("x");
+        let launches = [super::read_launch(&launch).unwrap()];
+        match super::check_launches(&ctx, &launches, "workspaces.create").await {
+            Ok(()) => "ok".to_owned(),
+            Err(answer) => error_of(answer)["data"]["code"]
+                .as_str()
+                .unwrap()
+                .to_owned(),
+        }
+    };
+    let mut on = host.ctx.clone();
+    on.next_live_launch_options = true;
+    for (launch, expected) in [
+        (json!({"surface":"chat","model":"opus[1m]"}), "ok"),
+        (json!({"surface":"chat","effort":"ludicrous"}), "ok"),
+        (json!({"surface":"chat","fast":"on"}), "ok"),
+        (json!({"surface":"chat","fast":"maybe"}), "BAD_REQUEST"),
+        (json!({"surface":"chat","fast":true}), "BAD_REQUEST"),
+        // The effort was reported next to the default model, not this one.
+        (
+            json!({"surface":"chat","model":"opus[1m]","effort":"ludicrous"}),
+            "BAD_REQUEST",
+        ),
+        (
+            json!({"surface":"chat","model":"not-offered"}),
+            "BAD_REQUEST",
+        ),
+        // A terminal launch keeps to the catalog.
+        (
+            json!({"surface":"terminal","model":"opus[1m]"}),
+            "BAD_REQUEST",
+        ),
+        (json!({"model":"opus[1m]"}), "BAD_REQUEST"),
+    ] {
+        assert_eq!(
+            check(on.clone(), launch.clone()).await,
+            expected,
+            "{launch}"
+        );
+    }
+    let off = host.ctx.clone();
+    for (launch, expected) in [
+        (json!({"surface":"chat","model":"opus[1m]"}), "BAD_REQUEST"),
+        // zod drops `fast` without the flag.
+        (json!({"surface":"chat","fast":"maybe"}), "ok"),
+    ] {
+        assert_eq!(
+            check(off.clone(), launch.clone()).await,
+            expected,
+            "{launch}"
+        );
+    }
+}
