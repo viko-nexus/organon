@@ -385,8 +385,21 @@ rule: build it off, E2E in the dev app, then switch it on.
       ([AcpChatPane.tsx L376-L379](https://github.com/viko-nexus/organon/blob/5e313d567b/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/%24workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L376-L379)),
       and once it runs, the chat's composer shows the shared `ModelPicker`. Holding the start
       until the first message would change when the agent starts, which nobody asked for.
-- [ ] **5 · `TerminalRichInput` moves onto the shared composer.** Its Tiptap editor stays; its
-      toolbar and attachments become the package's.
+- [ ] **5 · `TerminalRichInput` moves onto the shared composer.** Its toolbar and attachments
+      become the package's. Tiptap and the ai-elements prompt-input go in 5c, only after the
+      switch has been on in an installed build.
+  - [ ] **5a · Terminal composer behind `terminal`.** `TerminalChatInput` on `<ChatComposer>`:
+        Enter sends, Shift+Enter is a new line, Esc closes, no mic, one draft per terminal. Files
+        are uploaded into the worktree before the text is sent; a failed upload or send keeps the
+        draft. A long paste stays text (`pasteAsAttachment={false}`), since a path in its place is
+        wrong for a terminal. File mentions serialize as `@path`, or `@"path"` for a path with a
+        space or a plugin's name. `PromptInputHandle.clear()` is new: `restoreDraft` appends, so it
+        cannot empty the box after a send that returned `false`. The send keeps
+        `sanitizePromptForPty`. Limits differ from the old input: they are the upload path's, at
+        most 10 files and 25 MB per file over relay, with no cap on a same-machine copy, checked at
+        send time; over a limit shows the `AttachmentLimitError` toast and keeps the draft.
+  - [ ] **5b · The switch.** `terminal` on by default, after a dev-app E2E with the owner's layout.
+  - [ ] **5c · Remove Tiptap** and the ai-elements prompt-input, once 5b is in an installed build.
 - [ ] **6 · The three textarea composers** use a compact `<ChatComposer>` (no picker, the same
       keys, mentions and attachments).
   - Behind `comments`. The keys stay: ⌘/Ctrl+Enter sends in the diff pane and the pull request,
