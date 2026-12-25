@@ -85,6 +85,7 @@ export function parseClaudeSubagentTranscript(
 						kind: "tool_call",
 						toolName: typeof block.name === "string" ? block.name : "tool",
 						text: summarizeToolInput(block.input),
+						...(typeof block.id === "string" ? { callId: block.id } : {}),
 						timestamp,
 					});
 					return;
@@ -94,6 +95,9 @@ export function parseClaudeSubagentTranscript(
 						id,
 						kind: "tool_result",
 						text: clip(body),
+						...(typeof block.tool_use_id === "string"
+							? { callId: block.tool_use_id }
+							: {}),
 						timestamp,
 					});
 					return;

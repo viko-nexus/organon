@@ -29,6 +29,14 @@
   {
    "parser": "generic",
    "raw": "{}\n[]"
+  },
+  {
+   "parser": "claude",
+   "raw": "{\"type\": \"assistant\", \"uuid\": \"a9\", \"message\": {\"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_9\", \"name\": \"Read\", \"input\": {\"file_path\": \"/a.ts\"}}]}}\n{\"type\": \"user\", \"uuid\": \"u9\", \"message\": {\"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"toolu_9\", \"content\": \"done\"}, {\"type\": \"tool_result\", \"content\": \"no id\"}]}}"
+  },
+  {
+   "parser": "codex",
+   "raw": "{\"type\": \"response_item\", \"payload\": {\"type\": \"function_call\", \"call_id\": \"call_9\", \"name\": \"shell\", \"arguments\": \"{\\\"command\\\":[\\\"ls\\\"]}\"}}\n{\"type\": \"response_item\", \"payload\": {\"type\": \"function_call_output\", \"call_id\": \"call_9\", \"output\": \"a.ts\"}}\n{\"type\": \"response_item\", \"payload\": {\"type\": \"custom_tool_call_output\", \"output\": \"no id\"}}\n{\"type\": \"response_item\", \"payload\": {\"type\": \"message\", \"role\": \"assistant\", \"call_id\": \"ignored\", \"content\": \"after\"}}"
   }
  ],
  "summaries": [

@@ -19,6 +19,9 @@ pub struct Entry {
     pub text: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_name: Option<String>,
+    /// The harness's own id that ties a tool call to its result, when the record has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub call_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timestamp: Option<i64>,
 }
@@ -187,8 +190,11 @@ pub fn parse_claude(text: &str) -> Vec<Entry> {
             kind,
             text,
             tool_name,
+            call_id: None,
             timestamp: at,
         };
+        let call =
+            |block: &Value, key: &str| block.get(key).and_then(Value::as_str).map(str::to_owned);
         match message.get("content") {
             Some(Value::String(content)) => {
                 if !crate::js::trim(content).is_empty() {
@@ -215,16 +221,17 @@ pub fn parse_claude(text: &str) -> Vec<Entry> {
                         Some("tool_use") => {
                             let name = block.get("name").and_then(Value::as_str).unwrap_or("tool");
                             let summary = summarize_tool_input(block.get("input"));
-                            entries.push(entry(id, "tool_call", summary, Some(name.to_owned())));
+                            entries.push(Entry {
+                                call_id: call(block, "id"),
+                                ..entry(id, "tool_call", summary, Some(name.to_owned()))
+                            });
                         }
                         Some("tool_result") => {
                             let body = blocks_text(block.get("content"));
-                            entries.push(entry(
-                                id,
-                                "tool_result",
-                                clip(crate::js::trim(&body)),
-                                None,
-                            ));
+                            entries.push(Entry {
+                                call_id: call(block, "tool_use_id"),
+                                ..entry(id, "tool_result", clip(crate::js::trim(&body)), None)
+                            });
                         }
                         _ => {}
                     }
@@ -268,12 +275,18 @@ pub fn parse_codex(text: &str) -> (Vec<Entry>, Option<String>) {
             Some("response_item") => {}
             _ => continue,
         }
+        let call_id = field("call_id").map(str::to_owned);
         let mut push = |kind, text: String, tool_name: Option<String>| {
+            // Only a tool call and its output carry a call_id.
+            let call_id = matches!(kind, "tool_call" | "tool_result")
+                .then(|| call_id.clone())
+                .flatten();
             entries.push(Entry {
                 id: id.clone(),
                 kind,
                 text,
                 tool_name,
+                call_id,
                 timestamp: at,
             });
         };

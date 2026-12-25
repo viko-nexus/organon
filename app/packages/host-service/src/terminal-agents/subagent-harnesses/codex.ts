@@ -41,6 +41,8 @@ export function parseCodexRolloutTranscript(text: string): {
 		if (!payload) continue;
 		const timestamp = parseTimestamp(record.timestamp);
 		const id = typeof payload.id === "string" ? payload.id : `line-${line}`;
+		const callId =
+			typeof payload.call_id === "string" ? { callId: payload.call_id } : {};
 
 		if (record.type === "session_meta") {
 			const nickname =
@@ -100,6 +102,7 @@ export function parseCodexRolloutTranscript(text: string): {
 					kind: "tool_call",
 					toolName: typeof payload.name === "string" ? payload.name : "tool",
 					text: summarizeToolInput(payload.arguments ?? payload.input),
+					...callId,
 					timestamp,
 				});
 				break;
@@ -118,6 +121,7 @@ export function parseCodexRolloutTranscript(text: string): {
 					id,
 					kind: "tool_result",
 					text: clip(body.trim()),
+					...callId,
 					timestamp,
 				});
 				break;
