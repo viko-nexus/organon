@@ -627,8 +627,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. With it the mint reads
           `auth-token.enc` as `loadToken` does: an unusable file (not a file, not decrypted or
           parsed) is renamed to `<file>.corrupt-<ms>-<uuid>`, a good one gets mode 0600, and after
-          any failure the host mints from its boot `AUTH_TOKEN`. Like `loadToken`, this takes no
-          auth lock. It has its own flag because a wrong verdict would move the owner's login
+          any failure the host mints from its boot `AUTH_TOKEN`. Only what both hosts call unusable
+          moves; an `expiresAt` that `parse_iso` refuses and `Date.parse` may take, or a decrypt
+          failure with the fallback machine id, still goes to Node unmoved. Like `loadToken`, this
+          takes no auth lock. It has its own flag because a wrong verdict would move the owner's login
           aside instead of handing the call to Node. PR: [#529](https://github.com/viko-nexus/organon/pull/529).
         - Antigravity's chats still run in Node's chat-v3 (`/chat-v3/*`, `/front-door/chat-live`,
           `chat-release`, [app.ts L438](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L438)): their move is [phase 20](phase-20-rust-agent-runtime.md)'s

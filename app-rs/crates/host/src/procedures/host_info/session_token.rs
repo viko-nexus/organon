@@ -41,7 +41,14 @@ enum Inspected {
     Invalid(&'static str),
     /// `lstat` or `readFile` failed: `loadToken` gives no token, and the file stays.
     Failed,
+    /// Only the original can tell: an `expiresAt` `parse_iso` refuses that `Date.parse` may take,
+    /// or contents that did not decrypt with the fallback machine id this host may have read
+    /// differently. Nothing is moved.
+    Undecided,
 }
+
+/// The id `getMachineId()` uses when the platform UUID cannot be read.
+const FALLBACK_MACHINE_ID: &str = "-organon-fallback";
 
 /// `inspectTokenStorage` and `parseStoredAuth` for one read of the token file.
 fn inspect(file: &Path, machine_id: fn() -> &'static str) -> Inspected {
@@ -57,7 +64,11 @@ fn inspect(file: &Path, machine_id: fn() -> &'static str) -> Inspected {
         return Inspected::Failed;
     };
     const UNUSABLE: &str = "contents could not be decrypted or parsed";
-    let Some(plain) = decrypt(&data, machine_id()) else {
+    let id = machine_id();
+    let Some(plain) = decrypt(&data, id) else {
+        if id.ends_with(FALLBACK_MACHINE_ID) {
+            return Inspected::Undecided;
+        }
         return Inspected::Invalid(UNUSABLE);
     };
     let Ok(serde_json::Value::Object(stored)) = serde_json::from_slice(plain.as_slice()) else {
@@ -66,8 +77,12 @@ fn inspect(file: &Path, machine_id: fn() -> &'static str) -> Inspected {
     let token = stored.get("token").and_then(|v| v.as_str());
     let expires_at = stored.get("expiresAt").and_then(|v| v.as_str());
     match (token, expires_at) {
-        (Some(token), Some(at)) if !token.is_empty() && crate::js::parse_iso(at).is_some() => {
-            Inspected::Valid(Secret(token.to_owned()))
+        (Some(token), Some(at)) if !token.is_empty() && !at.is_empty() => {
+            match crate::js::parse_iso(at) {
+                Some(_) => Inspected::Valid(Secret(token.to_owned())),
+                // shortcut: `Date.parse` takes forms `parse_iso` does not; those go to the original.
+                None => Inspected::Undecided,
+            }
         }
         _ => Inspected::Invalid(UNUSABLE),
     }
@@ -78,14 +93,15 @@ pub(super) fn read(file: &Path, machine_id: fn() -> &'static str) -> Stored {
     match inspect(file, machine_id) {
         Inspected::Missing => Stored::Missing,
         Inspected::Valid(token) => Stored::Token(token),
-        // shortcut: `Date.parse` takes forms `parse_iso` does not; those go to the original too.
-        Inspected::Invalid(_) | Inspected::Failed => Stored::Original,
+        Inspected::Invalid(_) | Inspected::Failed | Inspected::Undecided => Stored::Original,
     }
 }
 
 /// `loadToken` (`ORGANON_NEXT_AUTH_QUARANTINE=1`): an unusable file is renamed to
 /// `<file>.corrupt-<ms>-<uuid>` and, as after any failure, there is no stored token, so the host
-/// mints from its boot `AUTH_TOKEN`. Like `loadToken`, this takes no auth lock.
+/// mints from its boot `AUTH_TOKEN`. What only the original can tell goes to it, unmoved.
+// Like `loadToken`, this takes no auth lock: a `saveToken` that writes a new file between this
+// read and the rename would have that new file moved aside. Node's host-service has the same race.
 pub(super) fn load(file: &Path, machine_id: fn() -> &'static str) -> Stored {
     use std::os::unix::fs::PermissionsExt;
     match inspect(file, machine_id) {
@@ -107,6 +123,7 @@ pub(super) fn load(file: &Path, machine_id: fn() -> &'static str) -> Stored {
             eprintln!("[auth] Failed to inspect auth token storage");
             Stored::Missing
         }
+        Inspected::Undecided => Stored::Original,
     }
 }
 
@@ -209,6 +226,66 @@ mod tests {
             }
         }
         Ok(names)
+    }
+
+    /// `encrypt` (auth-token-crypto.ts) for test payloads: salt, iv, tag, then the ciphertext.
+    fn encrypt(plain: &str, machine_id: &str) -> Vec<u8> {
+        let (salt, iv) = ([7u8; SALT_LENGTH], [9u8; IV_LENGTH]);
+        let params = scrypt::Params::new(14, 8, 1).unwrap();
+        let mut key = [0u8; KEY_LENGTH];
+        scrypt::scrypt(machine_id.as_bytes(), &salt, &params, &mut key).unwrap();
+        let cipher = Aes256Gcm::new_from_slice(&key).unwrap();
+        let sealed = cipher
+            .encrypt(&Nonce::try_from(&iv[..]).unwrap(), plain.as_bytes())
+            .unwrap();
+        let (ciphertext, tag) = sealed.split_at(sealed.len() - AUTH_TAG_LENGTH);
+        [&salt[..], &iv[..], tag, ciphertext].concat()
+    }
+
+    #[test]
+    fn load_leaves_what_only_the_original_can_tell_in_place() -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let file = dir.path().join("auth-token.enc");
+        // The helper writes what `read` opens, so the cases below test the verdict, not it.
+        std::fs::write(
+            &file,
+            encrypt(
+                r#"{"token":"t","expiresAt":"2027-01-01T00:00:00.000Z"}"#,
+                fake_machine_id(),
+            ),
+        )?;
+        assert!(token_is(load(&file, fake_machine_id), "t"));
+        // `Date.parse` takes an ISO form without an offset and RFC 2822; `parse_iso` does not.
+        for at in [
+            "2027-01-01T00:00:00",
+            "Fri, 01 Jan 2027 00:00:00 GMT",
+            "not a date",
+        ] {
+            let payload = serde_json::json!({ "token": "t", "expiresAt": at }).to_string();
+            std::fs::write(&file, encrypt(&payload, fake_machine_id()))?;
+            assert!(is_original(&load(&file, fake_machine_id)), "{at}");
+            assert!(file.exists() && moved_aside(dir.path())?.is_empty(), "{at}");
+        }
+        // Not decrypted with the fallback id: this host may have read another id than Node.
+        std::fs::write(&file, bytes(VALID))?;
+        assert!(is_original(&load(&file, || "host-/home-organon-fallback")));
+        assert!(file.exists() && moved_aside(dir.path())?.is_empty());
+        // Where both agree it is unusable, it moves: an empty or missing `expiresAt`.
+        for payload in [
+            r#"{"token":"t","expiresAt":""}"#,
+            r#"{"token":"t"}"#,
+            r#"{"token":"","expiresAt":"2027-01-01T00:00:00.000Z"}"#,
+            "[]",
+        ] {
+            std::fs::write(&file, encrypt(payload, fake_machine_id()))?;
+            assert!(
+                matches!(load(&file, fake_machine_id), Stored::Missing),
+                "{payload}"
+            );
+            assert!(!file.exists(), "{payload}");
+        }
+        assert_eq!(moved_aside(dir.path())?.len(), 4);
+        Ok(())
     }
 
     #[test]
