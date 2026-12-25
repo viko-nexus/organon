@@ -9,6 +9,7 @@ import {
 	CollapsibleTrigger,
 } from "@organon/ui/collapsible";
 import { cn } from "@organon/ui/utils";
+import { ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
 const THINKING_SWEEP_SECONDS = 1.6;
@@ -43,7 +44,11 @@ export function ReasoningRow({
 
 	return (
 		<Collapsible onOpenChange={setOpen} open={open}>
-			<CollapsibleTrigger className="group flex w-full min-w-0 items-center py-1 text-left font-sans text-sm">
+			<CollapsibleTrigger className="group flex w-full min-w-0 items-center py-1 text-left font-sans text-sm chat-messages:gap-1">
+				<ChevronRight
+					aria-hidden
+					className="hidden size-3.5 shrink-0 text-foreground/40 transition-transform group-data-[state=open]:rotate-90 chat-messages:block"
+				/>
 				<span
 					className={cn(
 						"min-w-0 flex-1 truncate text-foreground/50 transition-colors duration-200 group-hover:text-foreground/75",
