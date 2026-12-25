@@ -544,6 +544,21 @@ mod tests {
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .status();
         assert!(init.is_ok_and(|s| s.success()));
+        // A folder this process may not open, and one that is gone: real errors, unmarked.
+        let blocked = folders.path().join("blocked");
+        std::fs::create_dir_all(&blocked).unwrap_or_else(|e| panic!("{e}"));
+        let mode = |bits| {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&blocked, std::fs::Permissions::from_mode(bits))
+                .unwrap_or_else(|e| panic!("{e}"));
+        };
+        mode(0o000);
+        let blocked_path = blocked.to_string_lossy().into_owned();
+        let deleted = folders
+            .path()
+            .join("deleted")
+            .to_string_lossy()
+            .into_owned();
         let plain = plain.to_string_lossy().into_owned();
         let repo_root = std::fs::canonicalize(&repo)
             .unwrap_or_else(|e| panic!("{e}"))
@@ -554,6 +569,8 @@ mod tests {
             ("plain", plain.as_str()),
             ("repo", repo.as_str()),
             ("empty", ""),
+            ("blocked", blocked_path.as_str()),
+            ("deleted", deleted.as_str()),
         ];
         let flag = [("ORGANON_NEXT_HOST_REST_2", "1")];
 
@@ -607,6 +624,26 @@ mod tests {
                 None
             )
         );
+        for (id, folder) in [("blocked", &blocked_path), ("deleted", &deleted)] {
+            let answer = search_pull_requests(on.clone(), ask(id, None)).await;
+            let r = refusal(answer);
+            assert_eq!(
+                r["shape"]["message"],
+                json!(format!("Failed to inspect git repository at {folder}")),
+                "{id}"
+            );
+            assert_eq!(
+                r["shape"]["data"]["githubRepoUnavailable"],
+                json!(null),
+                "{id}"
+            );
+            assert_eq!(
+                r["meta"]["data.githubRepoUnavailable"],
+                json!(["undefined"]),
+                "{id}"
+            );
+        }
+        mode(0o755);
         // A batch where nothing resolves throws its first failure, in the order asked.
         assert_eq!(
             refused(search_pull_requests(on.clone(), ask("repo", Some(&["repo", "plain"]))).await),

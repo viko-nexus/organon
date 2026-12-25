@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { chmodSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TRPCError } from "@trpc/server";
@@ -96,12 +96,18 @@ describe("tRPC error formatter", () => {
 		const scratch = mkdtempSync(join(tmpdir(), "organon-no-github-"));
 		const plain = join(scratch, "plain");
 		const repo = join(scratch, "repo");
-		execFileSync("mkdir", ["-p", plain, repo]);
+		// A folder this process may not open, and one that is gone: real errors.
+		const blocked = join(scratch, "blocked");
+		const deleted = join(scratch, "deleted");
+		execFileSync("mkdir", ["-p", plain, repo, blocked]);
 		execFileSync("git", ["init", "-q"], { cwd: repo });
+		chmodSync(blocked, 0o000);
 		const db = createTestDb();
 		for (const [id, repoPath] of [
 			["plain", plain],
 			["repo", repo],
+			["blocked", blocked],
+			["deleted", deleted],
 		]) {
 			db.insert(projects).values({ id, name: id, repoPath }).run();
 		}
@@ -144,5 +150,16 @@ describe("tRPC error formatter", () => {
 			kind: "NO_GITHUB_REMOTE",
 			projectId: "repo",
 		});
+		try {
+			for (const id of ["blocked", "deleted"]) {
+				const shape = await shapeOf(id);
+				expect(shape.message).toStartWith(
+					"Failed to inspect git repository at",
+				);
+				expect(shape.data.githubRepoUnavailable).toBeUndefined();
+			}
+		} finally {
+			chmodSync(blocked, 0o755);
+		}
 	});
 });

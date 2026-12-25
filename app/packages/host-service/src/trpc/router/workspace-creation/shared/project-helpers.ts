@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { TRPCError } from "@trpc/server";
 import { getLocalProject } from "../../../../projects/local-project-store";
 import { createUserSimpleGit } from "../../../../runtime/git/simple-git";
@@ -7,7 +8,7 @@ import type {
 	ProjectNotSetupCause,
 } from "../../../error-types";
 import { getGitHubRemotes } from "../../project/utils/git-remote";
-import { readGitToplevel } from "../../project/utils/resolve-repo";
+import { tryRevParseGitRoot } from "../../project/utils/resolve-repo";
 
 export function projectNotSetupError(projectId: string): TRPCError {
 	return new TRPCError({
@@ -48,18 +49,30 @@ export async function resolveGithubRepo(
 		throw projectNotSetupError(projectId);
 	}
 
-	let gitRoot: string;
+	// Only a folder git reads as not in a repository is marked for the page's
+	// calm state: missing git, a refused permission and the rest stay errors.
+	let gitRoot: string | null;
 	try {
-		gitRoot = await readGitToplevel(local.repoPath);
+		gitRoot = await tryRevParseGitRoot(local.repoPath);
 	} catch (err) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message: `Failed to inspect git repository at ${local.repoPath}`,
-			cause: {
-				kind: "NOT_A_GIT_REPOSITORY",
-				projectId,
-				error: err,
-			} satisfies GithubRepoUnavailableCause & { error: unknown },
+			cause: err,
+		});
+	}
+	if (gitRoot === null) {
+		// A folder that is gone reads as null too, and is a real error (as in Rust).
+		const stat = statSync(local.repoPath, { throwIfNoEntry: false });
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: `Failed to inspect git repository at ${local.repoPath}`,
+			cause: stat?.isDirectory()
+				? ({
+						kind: "NOT_A_GIT_REPOSITORY",
+						projectId,
+					} satisfies GithubRepoUnavailableCause)
+				: undefined,
 		});
 	}
 
