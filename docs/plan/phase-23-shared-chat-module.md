@@ -411,12 +411,15 @@ rule: build it off, E2E in the dev app, then switch it on.
         (`~/.organon/e2e-ui-followup-evidence/phase-23-switch-a-2026-12-25/`).
         `liveModelOptions` and the Rust flag are switch B (1d-4c), later. Open follow-ups:
     - [ ] **B** · One file dropped on the Diff comment box gives two chips and two uploads.
-    - [ ] **A** · A file dropped on the terminal composer is also pasted into the PTY, and focus
+          Not reproduced: one drop counts once in the composer alone, in a React portal and in a
+          portal into a shadow-DOM slot like the diff's. QA1's drop was a CDP synthetic one; it
+          waits for a real drag or the exact CDP call.
+    - [x] **A** · Fixed 2026-12-26 ([#601](https://github.com/viko-nexus/organon/pull/601)). A file dropped on the terminal composer is also pasted into the PTY, and focus
           moves to xterm. The old input does the same.
-    - [ ] **M1** · The "⌘I to hide" hint overlaps the first line of a long draft.
-    - [ ] **M2** · The @ browse menu in the Diff comment box opens upward and is clipped by the
+    - [x] **M1** · Fixed 2026-12-26 ([#601](https://github.com/viko-nexus/organon/pull/601)); the hint moved to the footer. The "⌘I to hide" hint overlaps the first line of a long draft.
+    - [x] **M2** · Fixed 2026-12-26 ([#601](https://github.com/viko-nexus/organon/pull/601)); the form no longer clips it. The @ browse menu in the Diff comment box opens upward and is clipped by the
           annotation slot.
-    - [ ] **M3** · The @ button in the DesignMode popover does nothing when there is nothing to
+    - [x] **M3** · Fixed 2026-12-26 ([#601](https://github.com/viko-nexus/organon/pull/601)); the button hides. The @ button in the DesignMode popover does nothing when there is nothing to
           list.
     - [x] **C** · Fixed 2026-12-26 ([#602](https://github.com/viko-nexus/organon/pull/602)): Claude's `is_error` marks the row failed; Codex has no flag we could check. Output shows in a code block. A subagent tool result with `is_error: true` shows a success dot, and its line
           breaks show as spaces.
