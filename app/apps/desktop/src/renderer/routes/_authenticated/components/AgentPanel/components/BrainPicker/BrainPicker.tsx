@@ -49,28 +49,38 @@ export function BrainPicker({
 			unavailable: (value) => t({ message: `${value} (not available)` }),
 		},
 	});
+	// No provider to pick and nothing to set: `ModelPicker` draws nothing, so show what the agent
+	// runs on, as the Provider dropdown did.
+	const nothingToPick =
+		picker.agents.length < 2 && picker.configOptions.length === 0;
 	return (
 		<div className="flex items-center justify-between gap-4">
 			<span className="text-sm">{t({ message: "Model" })}</span>
-			<ModelPicker
-				isDark={isDark}
-				open={open}
-				onOpenChange={setOpen}
-				configOptions={picker.configOptions}
-				onSelect={(configId, value) => {
-					const patch = brainOptionPatch(configId, value);
-					if (patch) onSave(patch);
-				}}
-				agentSwitcher={{
-					currentPresetId:
-						picker.agents.find((choice) => choice.key === picker.currentKey)
-							?.presetId ?? picker.currentKey,
-					currentKey: picker.currentKey,
-					agents: picker.agents,
-					onSwitch: (_presetId, model, _configId, key) =>
-						onSave(brainProviderPatch(key, model)),
-				}}
-			/>
+			{nothingToPick ? (
+				<span className="text-sm text-muted-foreground">
+					{t({ message: "Default" })}
+				</span>
+			) : (
+				<ModelPicker
+					isDark={isDark}
+					open={open}
+					onOpenChange={setOpen}
+					configOptions={picker.configOptions}
+					onSelect={(configId, value) => {
+						const patch = brainOptionPatch(configId, value);
+						if (patch) onSave(patch);
+					}}
+					agentSwitcher={{
+						currentPresetId:
+							picker.agents.find((choice) => choice.key === picker.currentKey)
+								?.presetId ?? picker.currentKey,
+						currentKey: picker.currentKey,
+						agents: picker.agents,
+						onSwitch: (_presetId, model, _configId, key) =>
+							onSave(brainProviderPatch(key, model)),
+					}}
+				/>
+			)}
 		</div>
 	);
 }
