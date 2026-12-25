@@ -5,7 +5,7 @@ import { FileLinkMenu } from "@organon/chat-ui/FileLinkMenu";
 import { isLocalPathText, pathFileName } from "@organon/chat-ui/utils/pathText";
 import { cn } from "@organon/ui/utils";
 import type { ComponentProps, KeyboardEvent } from "react";
-import { FileIcon } from "renderer/lib/fileIcons";
+import { useChatHost } from "../ChatHost";
 
 const PlainInlineCode = chatMarkdownComponents.inlineCode;
 const FILE_CHIP_CLASSNAME =
@@ -16,6 +16,7 @@ const OPENABLE_CLASSNAME =
 export function ChatInlineCode(props: ComponentProps<typeof PlainInlineCode>) {
 	const { openLink } = useChatPaneActions();
 	const insideLink = useIsInsideChatLink();
+	const { FileIcon } = useChatHost();
 	const text = typeof props.children === "string" ? props.children.trim() : "";
 	const fileName = pathFileName(text);
 	if (!fileName) return <PlainInlineCode {...props} />;

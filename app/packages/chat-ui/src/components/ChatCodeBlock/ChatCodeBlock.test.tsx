@@ -5,6 +5,7 @@ import {
 	type OpenLink,
 } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { TestChatHostProvider } from "../../test-utils/TestChatHostProvider";
 import { ChatCodeBlock } from "./ChatCodeBlock";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.
@@ -22,6 +23,7 @@ function renderFence(info: string, openLink?: OpenLink) {
 				{`\`\`\`${info}\nconst chunk = 1;\n\`\`\`\n`}
 			</ChatMarkdown>
 		</ChatPaneActionsProvider>,
+		{ wrapper: TestChatHostProvider },
 	);
 }
 
@@ -94,6 +96,7 @@ test("a diff fence spanning several files shows each file as a diff", async () =
 				{`\`\`\`diff\n${patch}\`\`\`\n`}
 			</ChatMarkdown>
 		</ChatPaneActionsProvider>,
+		{ wrapper: TestChatHostProvider },
 	);
 	const diffs = () =>
 		[...view.container.querySelectorAll("*")].filter((element) =>

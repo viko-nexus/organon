@@ -4,12 +4,6 @@ import { afterEach, expect, test } from "bun:test";
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-const {
-	createMemoryHistory,
-	createRootRoute,
-	createRouter,
-	RouterContextProvider,
-} = await import("@tanstack/react-router");
 const { cleanup, render } = await import("@testing-library/react");
 const { ChatPaneActionsProvider } = await import(
 	"@organon/chat-ui/ChatPaneActionsProvider"
@@ -18,20 +12,19 @@ const { collectHighlights } = await import(
 	"@organon/chat-ui/Transcript/utils/transcriptHighlights"
 );
 const { MarkdownView } = await import("./MarkdownView");
+const { TestChatHostProvider } = await import(
+	"../../test-utils/TestChatHostProvider"
+);
 
 afterEach(cleanup);
 
 test("find matches settled and streaming Markdown blocks", () => {
-	const router = createRouter({
-		routeTree: createRootRoute(),
-		history: createMemoryHistory(),
-	});
 	const message = (text: string) => (
-		<RouterContextProvider router={router}>
+		<TestChatHostProvider>
 			<ChatPaneActionsProvider>
 				<MarkdownView findItemId="message-1" text={text} />
 			</ChatPaneActionsProvider>
-		</RouterContextProvider>
+		</TestChatHostProvider>
 	);
 	const text = "A first report.\n\nA second report.";
 	const view = render(message(text));

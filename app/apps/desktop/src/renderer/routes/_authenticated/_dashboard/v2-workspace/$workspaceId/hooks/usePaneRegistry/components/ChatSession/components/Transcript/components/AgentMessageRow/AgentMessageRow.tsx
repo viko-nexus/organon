@@ -1,7 +1,7 @@
 import type { AgentMessage } from "@organon/chat/protocol";
 import { isImageAttachment } from "@organon/chat/protocol";
+import { MarkdownView } from "@organon/chat-ui/MarkdownView";
 import type { ChatForkTarget } from "../../../../types";
-import { MarkdownView } from "../../../MarkdownView";
 import { AttachmentRail } from "../AttachmentRail";
 import { ReplyFooter } from "../ReplyFooter";
 import { useBlockFading } from "./hooks/useBlockFading";

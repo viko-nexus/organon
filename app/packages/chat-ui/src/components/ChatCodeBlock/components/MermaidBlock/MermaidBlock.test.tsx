@@ -5,6 +5,7 @@ import {
 	MermaidRendererProvider,
 } from "@organon/chat-ui/MermaidDiagram";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { TestChatHostProvider } from "../../../../test-utils/TestChatHostProvider";
 import { ChatCodeBlock } from "../../ChatCodeBlock";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.
@@ -26,6 +27,7 @@ function renderMermaid(markdown: string, renderer: MermaidRenderer) {
 				{markdown}
 			</ChatMarkdown>
 		</MermaidRendererProvider>,
+		{ wrapper: TestChatHostProvider },
 	);
 }
 

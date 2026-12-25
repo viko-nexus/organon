@@ -1,6 +1,6 @@
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { cn } from "@organon/ui/utils";
-import { FileIcon } from "renderer/lib/fileIcons";
+import { useChatHost } from "../../../ChatHost";
 import { FENCE_LABEL_CLASSNAME } from "../../constants";
 import type { FenceFile } from "../../utils/fencedCode";
 
@@ -8,6 +8,7 @@ const PATH_CLASSNAME = cn(FENCE_LABEL_CLASSNAME, "font-mono");
 
 export function FenceFilePath({ file }: { file: FenceFile }) {
 	const { openLink } = useChatPaneActions();
+	const { FileIcon } = useChatHost();
 	return (
 		<div className="flex min-w-0 items-center gap-1.5">
 			<FileIcon className="size-4 shrink-0" fileName={file.fileName} />

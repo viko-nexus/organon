@@ -1,6 +1,8 @@
 import type { ChatTransport } from "@organon/chat/client";
+import type { DiffsThemeNames } from "@pierre/diffs/react";
 import {
 	type ComponentType,
+	type CSSProperties,
 	createContext,
 	type ReactNode,
 	useContext,
@@ -34,6 +36,12 @@ export interface ChatHost {
 	};
 	FileIcon: ComponentType<{ fileName: string; className?: string }>;
 	useIsDarkTheme: () => boolean;
+	/** The app's code highlighter theme, as the diff card and file viewer use it. */
+	useCodeTheme: (fontSize: number) => {
+		viewerStyle: CSSProperties;
+		theme: DiffsThemeNames;
+		themeType: "light" | "dark";
+	};
 	pluginIconUrl: (name: string, isDark: boolean) => string | undefined;
 	/** The app's own web origin, whose links open inside the app. */
 	webUrl: string;

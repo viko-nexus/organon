@@ -14,6 +14,7 @@ import { useAttachmentPreview } from "renderer/routes/_authenticated/components/
 import { useComposerDictation } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useComposerDictation";
 import { usePluginMentionProvider } from "renderer/routes/_authenticated/components/AgentComposer/hooks/usePluginMentionProvider";
 import { useChatSource } from "./hooks/useChatSource";
+import { useCodeTheme } from "./hooks/useCodeTheme";
 import { useGithubWorkItem } from "./hooks/useGithubWorkItem";
 import { useOpenInApp } from "./hooks/useOpenInApp";
 import { useSlackLinkPreview } from "./hooks/useSlackLinkPreview";
@@ -37,6 +38,7 @@ const DESKTOP_CHAT_HOST: ChatHost = {
 	useAttachmentPreview,
 	FileIcon,
 	useIsDarkTheme,
+	useCodeTheme,
 	pluginIconUrl: getPluginIconUrl,
 	webUrl: env.NEXT_PUBLIC_WEB_URL,
 	useOpenInApp,
