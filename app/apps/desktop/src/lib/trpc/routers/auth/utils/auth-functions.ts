@@ -224,6 +224,8 @@ function serializeAuthWrite<Result>(
  * - "token-saved": { token, expiresAt } - New token saved (OAuth callback)
  * - "organization-ids-saved": { token, organizationIds } - Membership cached
  * - "token-cleared": (no data) - Token deleted (sign-out)
+ * - "token-lost": (no data) - Stored token gone while host services keep
+ *   running on the last one (phase 13 7-16); the renderer shows sign-in
  */
 export const authEvents = new EventEmitter();
 

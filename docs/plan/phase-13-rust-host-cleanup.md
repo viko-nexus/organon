@@ -794,6 +794,18 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           aside instead of handing the call to Node. Done 2026-12-25, PR:
           [#529](https://github.com/viko-nexus/organon/pull/529); switch in
           [#526](https://github.com/viko-nexus/organon/pull/526).
+        - [ ] 7-16: the respawn loop after a quarantine. Found in #526's E2E on 2026-12-25: once
+          `loadToken` moves a corrupt `auth-token.enc` aside, the coordinator's config provider
+          returns null ([index.ts L661-L664](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/main/index.ts#L661-L664))
+          and a crashed host-service retries "no config available" forever
+          ([host-service-coordinator.ts L1519-L1528](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1519-L1528)).
+          Desktop main code, so TypeScript, behind its own flag `ORGANON_NEXT_AUTH_RESPAWN=1` in
+          the desktop's environment, off until its switch: the coordinator keeps each
+          organization's last spawn config in memory only (never written or logged), drops it in
+          `stop` and `stopAll` (sign-out and a new token go through `stopAll`), reuses it when the
+          provider returns null, and sends `auth-lost`; main turns that into the auth event
+          `token-lost`, which the renderer's `onTokenChanged` gets as null, so the app shows
+          sign-in while the services keep running.
         - Antigravity's chats still run in Node's chat-v3 (`/chat-v3/*`, `/front-door/chat-live`,
           `chat-release`, [app.ts L438](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L438)): their move is [phase 20](phase-20-rust-agent-runtime.md)'s
           (D-117), and 7-8d waits for it.

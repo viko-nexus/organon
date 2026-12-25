@@ -1144,6 +1144,52 @@ describe("HostServiceCoordinator respawn after a crash", () => {
 		expect(showAlertMock).not.toHaveBeenCalled();
 	});
 
+	test("reuses the last spawn config when the stored token is gone (7-16)", async () => {
+		const lastConfigs = (
+			coordinator as unknown as { lastConfigs: Map<string, unknown> }
+		).lastConfigs;
+		const authLost = mock(() => {});
+		coordinator.on("auth-lost", authLost);
+		coordinator.setConfigProvider(async () => null, { reuseLastConfig: true });
+		lastConfigs.set("org-1", spawnConfig);
+		trackRunning(8890);
+
+		internals.handleChildExit("org-1", 8890, null, "SIGKILL");
+		await flushRespawn();
+
+		expect(startMock).toHaveBeenCalledTimes(1);
+		expect(startMock.mock.calls[0]?.[1]).toEqual(spawnConfig);
+		expect(authLost).toHaveBeenCalledWith({ organizationId: "org-1" });
+	});
+
+	test("keeps retrying without the flag even with a last config (7-16)", async () => {
+		const lastConfigs = (
+			coordinator as unknown as { lastConfigs: Map<string, unknown> }
+		).lastConfigs;
+		coordinator.setConfigProvider(async () => null);
+		lastConfigs.set("org-1", spawnConfig);
+		trackRunning(8891);
+
+		internals.handleChildExit("org-1", 8891, null, "SIGKILL");
+		await flushRespawn();
+
+		expect(startMock).not.toHaveBeenCalled();
+		expect(pendingRespawns).toHaveLength(1);
+	});
+
+	test("stop and stopAll drop the last spawn config (7-16)", () => {
+		const lastConfigs = (
+			coordinator as unknown as { lastConfigs: Map<string, unknown> }
+		).lastConfigs;
+		lastConfigs.set("org-1", spawnConfig);
+		coordinator.stop("org-1");
+		expect(lastConfigs.size).toBe(0);
+		lastConfigs.set("org-1", spawnConfig);
+		lastConfigs.set("org-2", spawnConfig);
+		coordinator.stopAll();
+		expect(lastConfigs.size).toBe(0);
+	});
+
 	test("abandons an in-flight respawn when stopped while reading config", async () => {
 		// Cancelling the timer cannot help once it has fired: without an identity
 		// check the start below lands after teardown and leaves a child running.

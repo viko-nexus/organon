@@ -658,11 +658,18 @@ if (!gotTheLock) {
 		});
 
 		const hostServiceCoordinator = getHostServiceCoordinator();
-		hostServiceCoordinator.setConfigProvider(async () => {
-			const { token } = await loadToken();
-			if (!token) return null;
-			return { authToken: token, cloudApiUrl: mainEnv.NEXT_PUBLIC_API_URL };
-		});
+		hostServiceCoordinator.setConfigProvider(
+			async () => {
+				const { token } = await loadToken();
+				if (!token) return null;
+				return { authToken: token, cloudApiUrl: mainEnv.NEXT_PUBLIC_API_URL };
+			},
+			// Phase 13 7-16: off until its switch.
+			{ reuseLastConfig: process.env.ORGANON_NEXT_AUTH_RESPAWN === "1" },
+		);
+		// A respawn that had to reuse the last token: the stored one is gone, so
+		// the app shows sign-in without stopping the running services.
+		hostServiceCoordinator.on("auth-lost", () => authEvents.emit("token-lost"));
 
 		// The authenticated session's cached membership is the source of truth.
 		// Host data on disk can outlive membership and must never resurrect an

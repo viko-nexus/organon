@@ -353,6 +353,14 @@ export class HostServiceCoordinator extends EventEmitter {
 	private startGeneration = 0;
 	private configProvider: (() => Promise<SpawnConfig | null>) | null = null;
 	/**
+	 * Phase 13 7-16: the config each organization's child was last started
+	 * with, kept in memory only (never written or logged) so a respawn can
+	 * still start when the token file was quarantined meanwhile. Off unless
+	 * `setConfigProvider` is asked to reuse it; dropped by `stop`/`stopAll`.
+	 */
+	private reuseLastConfig = false;
+	private lastConfigs = new Map<string, SpawnConfig>();
+	/**
 	 * Seam for the respawn delay. Production uses `setTimeout`; tests replace it so
 	 * they assert the scheduling decision instead of sleeping through a jittered
 	 * production delay.
@@ -382,8 +390,12 @@ export class HostServiceCoordinator extends EventEmitter {
 	 * rotate across a long uptime, and reusing a stale one turns a recoverable
 	 * crash into a failed restart.
 	 */
-	setConfigProvider(provider: () => Promise<SpawnConfig | null>): void {
+	setConfigProvider(
+		provider: () => Promise<SpawnConfig | null>,
+		options: { reuseLastConfig?: boolean } = {},
+	): void {
 		this.configProvider = provider;
+		this.reuseLastConfig = options.reuseLastConfig ?? false;
 	}
 
 	async start(
@@ -400,6 +412,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		preferredPorts?: Iterable<number>,
 	): Promise<Connection> {
 		const generation = this.startGeneration;
+		if (this.reuseLastConfig) this.lastConfigs.set(organizationId, config);
 		const existing = this.instances.get(organizationId);
 		if (existing?.status === "running") {
 			// An adopted entry points at a foreign instance's child we don't
@@ -509,6 +522,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		// instance tracked (the crashed one was already deleted), and quitting or
 		// restarting must not let that timer resurrect a child.
 		this.clearRespawnState(organizationId);
+		this.lastConfigs.delete(organizationId);
 
 		const instance = this.instances.get(organizationId);
 		if (!instance) return null;
@@ -572,6 +586,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	stopAll(options: { resumeChats?: boolean } = {}): number[] {
 		this.startGeneration++;
 		this.desiredOrganizationIds.clear();
+		this.lastConfigs.clear();
 		const signalledPids: number[] = [];
 		for (const [id] of this.instances) {
 			const pid = this.stop(id, options);
@@ -1509,12 +1524,23 @@ export class HostServiceCoordinator extends EventEmitter {
 		}
 
 		try {
-			const config = await this.configProvider();
+			let config = await this.configProvider();
 			if (cancelled()) {
 				log.info(
 					`[host-service:${organizationId}] respawn attempt ${attempt} abandoned: stopped while reading config`,
 				);
 				return;
+			}
+			const lastConfig = this.lastConfigs.get(organizationId);
+			if (!config && this.reuseLastConfig && lastConfig) {
+				// The token file is gone (quarantined or unreadable) but sign-out
+				// would have dropped the last config through stopAll: keep the
+				// service up on it and ask the owner to sign in again.
+				log.warn(
+					`[host-service:${organizationId}] respawn attempt ${attempt}: no stored token, reusing the last spawn config`,
+				);
+				config = lastConfig;
+				this.emit("auth-lost", { organizationId });
 			}
 			if (!config) {
 				// Not treated as a deliberate sign-out: `loadToken` returns null for a
