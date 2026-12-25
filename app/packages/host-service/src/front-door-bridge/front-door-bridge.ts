@@ -111,6 +111,20 @@ const chatEventSchema = z.object({
 			login: z
 				.object({ agent: id, profile: z.string(), apiKey: z.boolean() })
 				.nullish(),
+			/**
+			 * The login's account, captured by the Rust host (7-11c-3); null when it found none.
+			 * Absent when this process captures it.
+			 */
+			account: z
+				.object({
+					agent: z.enum(["claude", "codex"]),
+					selection: z.string().nullable(),
+					credentialKind: z.enum(["subscription", "api_key"]),
+					identity: z.string(),
+					directory: z.string().optional(),
+					email: z.string().optional(),
+				})
+				.nullish(),
 			/** Notifies, and names the workspace. */
 			lifecycle: z
 				.object({
@@ -680,6 +694,12 @@ function showChat(
 		changed();
 	}
 	if (!login || shown === sessionId) return;
+	if (terminal.account !== undefined) {
+		if (!terminal.account) return;
+		copy.updateChat(terminalId, { account: terminal.account });
+		changed();
+		return;
+	}
 	void captureSessionAccount(login.agent, login.profile, login.apiKey)
 		.then((account) => {
 			if (!account || store.getChat(terminalId)?.chatSessionId !== sessionId)
