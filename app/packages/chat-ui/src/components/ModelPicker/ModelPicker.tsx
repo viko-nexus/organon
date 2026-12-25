@@ -42,6 +42,8 @@ export type ModelPickerProps = {
 	onOpenChange: (open: boolean) => void;
 	/** The app's theme, for the agents' icons. */
 	isDark: boolean;
+	/** False hides the favorites, for a picker whose rows are not chat models. */
+	favorites?: boolean;
 };
 
 const TRAIT_ROW_CLASS = cn(
@@ -58,6 +60,7 @@ export function ModelPicker({
 	onSelect,
 	open,
 	isDark,
+	favorites,
 }: ModelPickerProps) {
 	const searchRef = useRef<HTMLInputElement>(null);
 	const settingsRef = useRef<HTMLDivElement>(null);
@@ -218,6 +221,7 @@ export function ModelPicker({
 			>
 				{showsModels ? (
 					<ModelPanel
+						favorites={favorites}
 						agentSwitcher={
 							agentSwitcher && {
 								...agentSwitcher,
