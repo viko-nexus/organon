@@ -684,6 +684,46 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           go once Node runs no chat (Antigravity, phase 20), with 7-8d.
         - [ ] 7-10: workspace AI naming jobs: `startNaming`, `cancelNaming`, `branchChosen`,
           `nameChosen` ([front-door-bridge.ts L403](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L403), [front-door-bridge.ts L499](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L499)).
+          Survey 2026-12-25 at `a0ea780536`:
+          - The job ([workspace-naming-job.ts L146-L245](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/workspace-naming-job.ts#L146-L245))
+            keeps its state in memory ([workspace-naming-state.ts L15](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/workspaces/workspace-naming-state.ts#L15)),
+            one queued job per workspace that a rename or checkout cancels and waits for, and up
+            to 3 attempts (L36). A vague prompt gets a title now and its branch after the agent's
+            first reply. With no names, the first attempt takes the title derived from the prompt.
+            When an agent that can name gives up, the job sends `workspace:naming-failed` (L216).
+          - Model: the launch agent's own headless CLI (`nonInteractiveCommand`) with a small model
+            from `NAMING_SMALL_MODELS` ([ai-workspace-names.ts L189-L230](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/ai-workspace-names.ts#L189-L230)):
+            claude `haiku`, codex `gpt-5.6-luna`, gemini `gemini-2.5-flash`, vibe `devstral-small`;
+            the other presets with a headless command (19 in all) run on their default model. It
+            runs in a login shell in a scratch folder without `ANTHROPIC_API_KEY` or
+            `OPENAI_API_KEY` ([headless-agent.ts L38-L43](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/headless-agent.ts#L38-L43)), with a
+            20 s timeout and no quota check. The memory review in Rust differs: `one_shot` names only
+            claude (`haiku`, tools off), codex (`gpt-5.6-luna`, read-only), agy and opencode
+            ([review.rs L276](https://github.com/viko-nexus/organon/blob/a0ea780536/app-rs/crates/host/src/memory/review.rs#L276)), and it skips an agent `at_limit`
+            (L147). Decided 2026-12-25: parity, because a port must not narrow the feature. The
+            port keeps Node's table, `NAMING_SMALL_MODELS` and the presets with a headless command,
+            in its own per-preset table, with the same scratch folder, env stripping and 20 s
+            timeout. It reuses `one_shot`'s process plumbing (`review::run`).
+          - Trigger: `fanOutAgentLifecycle` calls `continueWorkspaceNaming` on every lifecycle event
+            ([fan-out-agent-lifecycle.ts L66](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/notifications/fan-out-agent-lifecycle.ts#L66)):
+            a `Start` runs a first attempt that never ran, and a `Stop` retries with its `preview` as
+            the agent's reply ([workspace-naming-job.ts L291](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/workspace-naming-job.ts#L291)).
+          - Rename: in the commit lock, `git branch -m` to `<name>-<id8>` under the old branch's
+            prefix, deduplicated against the repo's branches, then the row's name, branch and naming
+            state, and a git status mark (L247). The prompt's GitHub links (at most 2) add the
+            issue's title and body ([naming-links.ts L56](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/naming-links.ts#L56)).
+          Split, each behind `ORGANON_NEXT_NAMING=1`, off until its switch; with it this host answers
+          `startNaming`, `cancelNaming`, `branchChosen` and `nameChosen` itself:
+          - [ ] 7-10a: the job: state, the queue with cancel and wait, the attempt policy, the model
+            call with Node's per-preset table, the prompt title, the title write and
+            `workspace:naming-failed` (7-7b). Added over Node: an agent with quota data that is
+            `at_limit` is skipped, so naming never spends quota a limit has closed; it gets the
+            prompt's title.
+          - [ ] 7-10b: the trigger from this host's own lifecycle events (`Start`, `Stop` with
+            `preview`), so Node's `continueWorkspaceNaming` finds nothing for these workspaces.
+          - [ ] 7-10c: the branch rename.
+          - [ ] 7-10d: the prompt's GitHub links, through this host's GitHub calls.
+          - [ ] 7-10e: the switch, after a dev-app E2E with a fake agent CLI.
         - [ ] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`
           and the bindings and git status mirrors ([front-door-bridge.ts L465](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L465), [front-door-bridge.ts L430](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L430), [front-door-bridge.ts L390](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L390),
           [front-door-bridge.ts L486](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L486)).
