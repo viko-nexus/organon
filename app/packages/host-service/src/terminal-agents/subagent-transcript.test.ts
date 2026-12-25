@@ -81,6 +81,33 @@ describe("parseClaudeSubagentTranscript", () => {
 		]);
 	});
 
+	it("marks a tool result the harness flagged as an error", () => {
+		const text = JSON.stringify({
+			type: "user",
+			uuid: "u3",
+			message: {
+				content: [
+					{
+						type: "tool_result",
+						tool_use_id: "t1",
+						is_error: true,
+						content: "boom",
+					},
+					{
+						type: "tool_result",
+						tool_use_id: "t2",
+						is_error: false,
+						content: "ok",
+					},
+				],
+			},
+		});
+		expect(parseClaudeSubagentTranscript(text).map((e) => e.isError)).toEqual([
+			true,
+			undefined,
+		]);
+	});
+
 	it("skips lines that are not JSON", () => {
 		expect(parseClaudeSubagentTranscript("not json\n{}\n")).toEqual([]);
 	});

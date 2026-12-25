@@ -12,6 +12,8 @@ export interface SubagentTranscriptEntry {
 	toolName?: string;
 	/** The harness's own id that ties a tool call to its result, when the record has one. */
 	callId?: string;
+	/** True when the harness marked a tool result as an error. */
+	isError?: true;
 	timestamp?: number;
 }
 
