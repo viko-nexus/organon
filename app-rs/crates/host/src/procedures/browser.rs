@@ -291,11 +291,11 @@ async fn send(
     let response = request
         .send()
         .await
-        // shortcut: reqwest's message, not undici's ("fetch failed"); same code and prefix.
-        .map_err(|e| {
+        // undici's own message; the error itself would name the bridge's URL.
+        .map_err(|_| {
             Refused(
                 "INTERNAL_SERVER_ERROR",
-                format!("Browser bridge unreachable: {e}"),
+                "Browser bridge unreachable: fetch failed".into(),
             )
         })?;
     let status = response.status().as_u16();
@@ -367,5 +367,39 @@ mod tests {
         );
         assert!(open_input(&map(json!({"workspaceId":"w","url":"u","target":"window"}))).is_err());
         assert_eq!(encode("a-_.!~*'()b c/"), "a-_.!~*'()b%20c%2F");
+    }
+
+    #[test]
+    fn a_bridge_url_that_does_not_parse_is_no_bridge() {
+        let env = |url: &'static str| {
+            move |key: &str| match key {
+                "BROWSER_BRIDGE_URL" => Some(url.to_owned()),
+                "BROWSER_BRIDGE_SECRET" => Some("desk".to_owned()),
+                _ => None,
+            }
+        };
+        assert!(DesktopBridge::from_env(&env("http://127.0.0.1:1")).is_some());
+        assert!(DesktopBridge::from_env(&env("127.0.0.1:1")).is_none());
+        assert!(DesktopBridge::from_env(&env("")).is_none());
+    }
+
+    #[tokio::test]
+    async fn an_unreachable_bridge_is_worded_as_fetch_words_it() {
+        let bridge = DesktopBridge {
+            url: "http://127.0.0.1:9".into(),
+            secret: "desk".into(),
+        };
+        let Err(Refused(code, message)) =
+            send(&bridge, Request("GET", "/import-sources".into(), None)).await
+        else {
+            panic!("reached");
+        };
+        assert_eq!(
+            (code, message.as_str()),
+            (
+                "INTERNAL_SERVER_ERROR",
+                "Browser bridge unreachable: fetch failed"
+            )
+        );
     }
 }
