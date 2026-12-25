@@ -172,6 +172,9 @@ rule: build it off, E2E in the dev app, then switch it on.
             `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS=1` with them in `nextTerminalsEnv`, so the front
             door's off file and `next-terminals-off` turn it off with the rest. A test pins the
             two defaults together. Waits for the dev-app E2E with fake agents.
+            - Known limit, accepted 2026-12-26: in the off-file rollback mode the Rust flag goes
+              off but the renderer setting stays on. Creates then go to Node: a live-only model
+              fails Node's catalog check visibly, and a Fast pick is dropped without a word.
     - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.
 - [x] **2 · One provider list.** Done 2026-12-25 (2a to 2c). Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
