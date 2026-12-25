@@ -114,6 +114,25 @@ impl Client {
             _ => false,
         }
     }
+
+    /// The original's answer to a `git:watch` it would refuse at the limit, for a host with no
+    /// original to send it to: the client drops its watch and asks again later.
+    pub fn refusal(&self, message: &str) -> Option<String> {
+        let command: serde_json::Value = serde_json::from_str(message).ok()?;
+        let workspace_id = command["workspaceId"].as_str()?;
+        let refused = command["type"] == "git:watch"
+            && !self.ids.contains(workspace_id)
+            && self.ids.len() >= MAX_WATCHES;
+        refused.then(|| {
+            serde_json::json!({
+                "type": "error",
+                "code": "git-watch-cap",
+                "workspaceId": workspace_id,
+                "message": "Too many git watches for this client",
+            })
+            .to_string()
+        })
+    }
 }
 
 impl Drop for Client {

@@ -588,7 +588,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - [ ] 7-6c: switch on, with a dev-app E2E of `organon browser` and `organon browser cdp`.
         - Survey of 7-7 and 7-8, 2026-12-25, on main `57c67672e2`. Each box is behind its own flag,
           off until its switch.
-        - [ ] 7-7a: Rust serves `/events` with no upstream, behind `ORGANON_NEXT_EVENTS_DIRECT=1`
+        - [x] 7-7a: Rust serves `/events` with no upstream, behind `ORGANON_NEXT_EVENTS_DIRECT=1`
           (only with `ORGANON_NEXT_EVENTS` and `ORGANON_NEXT_FILE_EVENTS` on; else it proxies as
           today). Node already sends no event itself: with the relay every broadcast goes to Rust
           ([event-bus.ts L226](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/events/event-bus.ts#L226), [app.ts L211](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L211)), and Rust takes `git:*` and `fs:*` ([front_door.rs L1878](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L1878)). Node's
@@ -596,7 +596,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           the same secret itself, keeps the takers and the broadcasts, and drops what no taker
           takes. No replay: the client sends its watches again on each open
           ([eventBus.ts L398](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/workspace-client/src/lib/eventBus.ts#L398)). Size S; risk low to
-          medium (auth on the public port, reconnects if close codes differ).
+          medium (auth on the public port, reconnects if close codes differ). 2026-12-25
+          ([#530](https://github.com/viko-nexus/organon/pull/530)), off until its switch: the front
+          door checks the secret, `pump` runs with no upstream, and the takers and broadcasts are
+          as before. Tested with no original listening; no E2E yet.
         - [ ] 7-7b: the event producers still in Node move with their owners: `workspace:naming-failed`
           and the naming rename (7-10), `agent:lifecycle` side effects (7-11),
           `chat:sessions-changed` of Node chats ([app.ts L308](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L308)), `notifications.ts`, the project

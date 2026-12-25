@@ -13,6 +13,7 @@ use organon_next_host::front_door::{FrontDoor, router};
 use organon_next_host::procedures::Ctx;
 use serde_json::{Value, json};
 use tokio_tungstenite::tungstenite;
+use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
 type Client =
     tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
@@ -28,6 +29,21 @@ async fn spawn(app: Router) -> String {
 /// A front door on a new database with these worktrees, before an original whose `/events`
 /// sends back every message it gets.
 async fn front_door(folder: &Path, worktrees: &[(&str, &str)], flag: bool) -> String {
+    let flags: &[&str] = if flag {
+        &["ORGANON_NEXT_FILE_EVENTS"]
+    } else {
+        &[]
+    };
+    door_with(folder, worktrees, flags, true).await
+}
+
+/// [`front_door`] with these flags on, and without an original at all unless `original`.
+async fn door_with(
+    folder: &Path,
+    worktrees: &[(&str, &str)],
+    flags: &[&str],
+    original: bool,
+) -> String {
     let db = folder.join("host.db");
     let migrations =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
@@ -43,7 +59,7 @@ async fn front_door(folder: &Path, worktrees: &[(&str, &str)], flag: bool) -> St
         .expect("workspace");
     }
     row.commit().expect("commit");
-    let original = Router::new().route(
+    let echo = Router::new().route(
         "/events",
         get(|ws: WebSocketUpgrade| async move {
             ws.on_upgrade(|mut socket| async move {
@@ -53,11 +69,18 @@ async fn front_door(folder: &Path, worktrees: &[(&str, &str)], flag: bool) -> St
             })
         }),
     );
-    let upstream = spawn(original).await;
+    let upstream = if original {
+        spawn(echo).await
+    } else {
+        // A port nothing listens on.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        listener.local_addr().expect("addr").to_string()
+    };
     let db = db.to_string_lossy().into_owned();
+    let flags: Vec<String> = flags.iter().map(|flag| (*flag).to_owned()).collect();
     let ctx = Ctx::from_env(|name| match name {
         "HOST_DB_PATH" => Some(db.clone()),
-        "ORGANON_NEXT_FILE_EVENTS" if flag => Some("1".into()),
+        name if flags.iter().any(|flag| flag == name) => Some("1".into()),
         _ => None,
     });
     let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
@@ -266,4 +289,122 @@ async fn a_file_watch_is_checked_limited_and_only_where_the_folder_watch_is_blin
     send(&mut client, watch_file(&format!("{root}/one-more"))).await;
     let error = json!({ "type": "error", "message": "Too many file watches for this client" });
     assert_eq!(next_text(&mut client).await, error.to_string());
+}
+
+const DIRECT: [&str; 3] = [
+    "ORGANON_NEXT_EVENTS",
+    "ORGANON_NEXT_FILE_EVENTS",
+    "ORGANON_NEXT_EVENTS_DIRECT",
+];
+
+/// The upgrade is refused as `wsAuth` refuses it.
+async fn refused(url: String) {
+    match tokio_tungstenite::connect_async(url).await {
+        Err(tungstenite::Error::Http(response)) => {
+            assert_eq!(response.status().as_u16(), 401);
+            let body: Value = serde_json::from_slice(response.body().as_deref().unwrap()).unwrap();
+            assert_eq!(body, json!({ "error": "Unauthorized" }));
+        }
+        other => panic!("not refused: {:?}", other.map(|_| ())),
+    }
+}
+
+/// With `ORGANON_NEXT_EVENTS_DIRECT=1` (7-7a) `/events` needs no original: this host checks
+/// `wsAuth`'s secret, answers the watches and sends the broadcasts, and drops the rest.
+#[tokio::test]
+async fn events_direct_serves_events_without_an_original() {
+    let (dir, root) = scratch();
+    let addr = door_with(dir.path(), &[("w", &root)], &DIRECT, false).await;
+    refused(format!("ws://{addr}/events")).await;
+    refused(format!("ws://{addr}/events?token=wrong!")).await;
+    refused(format!("ws://{addr}/events?token=")).await;
+
+    let (mut client, _) =
+        tokio_tungstenite::connect_async(format!("ws://{addr}/events?token=s3cret"))
+            .await
+            .expect("connected");
+    client
+        .send(tungstenite::Message::text("no taker"))
+        .await
+        .unwrap();
+    send(
+        &mut client,
+        json!({ "type": "fs:watch", "workspaceId": "w" }),
+    )
+    .await;
+    let overflow = json!({
+        "type": "fs:events",
+        "workspaceId": "w",
+        "events": [{ "kind": "overflow", "absolutePath": root, "isDirectory": true }],
+    });
+    assert_eq!(next_text(&mut client).await, overflow.to_string());
+
+    let mut request = format!("ws://{addr}/events").into_client_request().unwrap();
+    request
+        .headers_mut()
+        .insert("authorization", "Bearer s3cret".parse().unwrap());
+    let (mut other, _) = tokio_tungstenite::connect_async(request)
+        .await
+        .expect("bearer");
+    let git = json!({ "type": "git:changed", "workspaceId": "w" });
+    let posted = reqwest::Client::new()
+        .post(format!("http://{addr}/next/events"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(json!({ "epoch": "e1", "seq": 1, "events": [git] }).to_string())
+        .send()
+        .await
+        .expect("posted");
+    assert_eq!(posted.status(), 200);
+    for client in [&mut client, &mut other] {
+        let next: Value = serde_json::from_str(&next_text(client).await).unwrap();
+        assert_eq!(next, git);
+    }
+}
+
+/// Without `ORGANON_NEXT_FILE_EVENTS` the direct flag is ignored: the original still answers.
+#[tokio::test]
+async fn events_direct_needs_file_events() {
+    let (dir, root) = scratch();
+    let flags = ["ORGANON_NEXT_EVENTS", "ORGANON_NEXT_EVENTS_DIRECT"];
+    let addr = door_with(dir.path(), &[("w", &root)], &flags, true).await;
+    let mut client = connect(&addr).await;
+    nothing_before(&mut client, "the original echoes").await;
+}
+
+/// With no original, a `git:watch` over the limit gets the original's refusal, addressed to its
+/// workspace, so the client drops the watch and asks again later.
+#[tokio::test]
+async fn events_direct_refuses_a_git_watch_over_the_limit() {
+    let (dir, root) = scratch();
+    let addr = door_with(dir.path(), &[("w", &root)], &DIRECT, false).await;
+    let (mut client, _) =
+        tokio_tungstenite::connect_async(format!("ws://{addr}/events?token=s3cret"))
+            .await
+            .expect("connected");
+    for n in 0..2000 {
+        send(
+            &mut client,
+            json!({ "type": "git:watch", "workspaceId": format!("g{n}") }),
+        )
+        .await;
+    }
+    // A watch held already is no refusal.
+    send(
+        &mut client,
+        json!({ "type": "git:watch", "workspaceId": "g0" }),
+    )
+    .await;
+    send(
+        &mut client,
+        json!({ "type": "git:watch", "workspaceId": "over" }),
+    )
+    .await;
+    let refusal = json!({
+        "type": "error",
+        "code": "git-watch-cap",
+        "workspaceId": "over",
+        "message": "Too many git watches for this client",
+    });
+    assert_eq!(next_text(&mut client).await, refusal.to_string());
 }
