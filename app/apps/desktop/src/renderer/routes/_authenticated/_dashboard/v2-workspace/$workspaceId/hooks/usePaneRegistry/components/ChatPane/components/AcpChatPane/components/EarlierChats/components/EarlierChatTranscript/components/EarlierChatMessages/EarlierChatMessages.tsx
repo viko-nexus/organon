@@ -3,10 +3,12 @@ import type { SessionClient } from "@organon/chat/client";
 import { useChatSession } from "@organon/chat/react";
 import { useEffect, useMemo } from "react";
 import type { EarlierChat } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
+import { useChatModule } from "renderer/stores/chat-module";
 import {
 	earlierChatMessages,
 	omittedMessageIds,
 } from "../../../../utils/earlierChatMessages";
+import { EarlierChatTimeline } from "./components/EarlierChatTimeline";
 
 export function EarlierChatMessages({
 	chat,
@@ -16,6 +18,7 @@ export function EarlierChatMessages({
 	client: SessionClient;
 }) {
 	const { t } = useLingui();
+	const shared = useChatModule("transcripts");
 	const session = useChatSession({ client, sendEnabled: false });
 	const omitted = omittedMessageIds(session.snapshot).join(",");
 	const { requestItemBodies } = session;
@@ -42,6 +45,12 @@ export function EarlierChatMessages({
 				<p className="text-xs text-muted-foreground">
 					<Trans>This earlier chat is no longer available.</Trans>
 				</p>
+			) : shared ? (
+				<EarlierChatTimeline
+					chatId={chat.sessionId}
+					snapshot={session.snapshot}
+					requestItemBodies={requestItemBodies}
+				/>
 			) : (
 				messages.map((message) => (
 					<div key={message.id} className="text-sm">
