@@ -27,6 +27,7 @@ export const TEST_CHAT_HOST: ChatHost = {
 		done: "text-violet",
 		closed: "text-red",
 	},
+	images: { useSource: () => LOADING, GalleryOverlay: () => null },
 	previews: {
 		useWebsitePreview: () => LOADING,
 		useGithubWorkItem: () => LOADING,

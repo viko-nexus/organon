@@ -197,8 +197,20 @@ rule: build it off, E2E in the dev app, then switch it on.
             moves to `chat-ui/hooks`.
       - [x] **3c-2b · Markdown.** Done 2026-12-25 ([#569](https://github.com/viko-nexus/organon/pull/569)), merged after install-554. `ChatCodeBlock` (with the code theme from `ChatHost`),
             `ChatInlineCode`, `MarkdownView` and `CHAT_MARKDOWN_COMPONENTS`.
-    - [ ] **3c-3 · Message rows.** `UserMessageRow`, `AgentMessageRow`, `ReasoningRow`,
-          `ReplyFooter`, the attachment rows, `NoticeRow` and the gallery providers.
+    - [ ] **3c-3 · Message rows.** Split on 2026-12-25 (main `2ce10dea6c`):
+      - [ ] **3c-3a · Attachments and gallery.** `AttachmentImage`, `AttachmentRail` and
+            `ChatImageGalleryProvider`. `ChatHost` gains `images` (`useSource` for the bytes,
+            `GalleryOverlay`); the image source hook and the gallery overlay stay in the desktop
+            behind it, with their tRPC tests.
+      - [ ] **3c-3b · Agent rows.** `AgentMessageRow`, `ReasoningRow`, `ReplyFooter` (with
+            `ChatForkTarget`) and `NoticeRow`. `ChatHost` gains `useSkillSave(workspaceId)` for
+            the skill notice's Save button.
+      - [ ] **3c-3c · User rows and chips.** `UserMessageRow`, the chip utils (`linkChip`,
+            `fileMentionChip`, `commandChip`, `mcpServerChips`), `messageElements`,
+            `attachmentSource` and the `linkedContextData` parser. The chip utils take a required
+            `icons` argument (`fileIconUrl`, `pluginIconUrl`); `ChatHost` gains `fileIconUrl` and
+            `images.resolveAttachments`; `matchRecentFiles` and the icon parts of the linked
+            context chips stay in the desktop.
     - [ ] **3c-4 · Tool-call rows.** `ToolCallRow`, `ToolContentList`, `ApprovalRow`,
           `NestedToolCallRow`, `SubagentEventLine`, `ChildItemsList`, `TurnGroupSection`,
           `TranscriptRowItem` and the Transcript hooks. `<Transcript>` itself moves in 3d.
