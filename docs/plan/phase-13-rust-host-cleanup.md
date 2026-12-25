@@ -567,6 +567,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           and the pool pick, not while the agent starts; a resume takes a slot the same way, which
           closes the race where a create and a resume both passed at seven. A slot goes once the
           chat is live or its start fails. PR: [#520](https://github.com/viko-nexus/organon/pull/520).
+        - [ ] 7-3 to 7-6 and 7-15 switch: the desktop's `nextTerminalsEnv` adds
+          `ORGANON_NEXT_CHAT_DIRECT=1` (7-3), `ORGANON_NEXT_CHAT_EVICT=1` (7-4),
+          `ORGANON_NEXT_PARALLEL_START=1` (7-5), `ORGANON_NEXT_BROWSER=1` (7-6) and
+          `ORGANON_NEXT_AUTH_QUARANTINE=1` (7-15), and the coordinator deletes inherited values, so
+          `next-terminals-off` turns them off with the rest. Switch in
+          [#526](https://github.com/viko-nexus/organon/pull/526)
+          ([results](../app-rs/host-port-plan.md#7-3-to-7-6-and-7-15-switch-results)); dev-app
+          E2E, build and install open.
         - [ ] 7-6: the browser. Survey 2026-12-25 at 57c67672e2: the 13 `browser.*` procedures
           ([browser.ts L46-L141](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/trpc/router/browser/browser.ts#L46-L141)) are
           thin calls to the desktop's browser bridge
@@ -579,13 +587,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           is a WebSocket relay to the bridge's `/panes/:id/cdp`, with a pending buffer (64 frames
           or 4 MiB) and its own close codes. Split, each behind `ORGANON_NEXT_BROWSER=1`, off
           until its switch:
-          - [ ] 7-6a: the `browser.*` procedures in Rust, with the bridge's error codes and
-            messages. PR: [#523](https://github.com/viko-nexus/organon/pull/523).
-          - [ ] 7-6b: the `/browser/:paneId/cdp` relay in Rust: `wsAuth` (bearer or `?token=`),
+          - [x] 7-6a: the `browser.*` procedures in Rust, with the bridge's error codes and
+            messages. Done 2026-12-25, PR: [#523](https://github.com/viko-nexus/organon/pull/523).
+          - [x] 7-6b: the `/browser/:paneId/cdp` relay in Rust: `wsAuth` (bearer or `?token=`),
             the bridge's `/panes/:id/cdp?workspaceId&token`, up to 64 frames or 4 MiB buffered
             while it opens (then 1009), 1011 without a bridge or when it fails, 1008 without a
-            `workspaceId`. PR: [#524](https://github.com/viko-nexus/organon/pull/524).
+            `workspaceId`. Done 2026-12-25, PR: [#524](https://github.com/viko-nexus/organon/pull/524).
           - [ ] 7-6c: switch on, with a dev-app E2E of `organon browser` and `organon browser cdp`.
+            The switch is in [#526](https://github.com/viko-nexus/organon/pull/526); E2E open.
         - Survey of 7-7 and 7-8, 2026-12-25, on main `57c67672e2`. Each box is behind its own flag,
           off until its switch.
         - [x] 7-7a: Rust serves `/events` with no upstream, behind `ORGANON_NEXT_EVENTS_DIRECT=1`
@@ -621,7 +630,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           project backfill ([app.ts L372](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L372)), the pty-daemon bootstrap and reaper ([serve.ts L53](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L53),
           [serve.ts L131](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L131)), the terminal base env ([serve.ts L39](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L39)). To drop: the vitals log, the cloud
           relay tunnel ([serve.ts L135](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L135)) and the self-updater ([serve.ts L152](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L152)). Size M; risk low to
-          medium.
+          medium. At retirement the auth mint's `Undecided` cases (7-15: an `expiresAt` that
+          `parse_iso` refuses, or a decrypt failure with the fallback machine id) have no Node to
+          go to: they need a real `Date.parse` equivalent in Rust, or a decision on how to treat
+          them.
         - [ ] 7-8c: the desktop starts Rust only, behind an off-by-default `next-host-only` file. It
           skips the host-service spawn ([host-service-coordinator.ts L1044](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1044)) and its health poll ([host-service-coordinator.ts L1105](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1105)); without an
           upstream Rust's `fallback` ([front_door.rs L1772](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L1772)) answers 503. First list the calls still sent to
@@ -645,7 +657,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           Node's memory ([front-door-bridge.ts L784](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L784)).
         - [ ] 7-13: the first agents of a workspace create, for agents Node runs ([front-door-bridge.ts L826](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L826)).
         - [ ] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
-        - [ ] 7-15: the auth-token quarantine that 6-5g left to Node, behind a new flag
+        - [x] 7-15: the auth-token quarantine that 6-5g left to Node, behind a new flag
           `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. With it the mint reads
           `auth-token.enc` as `loadToken` does: an unusable file (not a file, not decrypted or
           parsed) is renamed to `<file>.corrupt-<ms>-<uuid>`, a good one gets mode 0600, and after
@@ -653,7 +665,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           moves; an `expiresAt` that `parse_iso` refuses and `Date.parse` may take, or a decrypt
           failure with the fallback machine id, still goes to Node unmoved. Like `loadToken`, this
           takes no auth lock. It has its own flag because a wrong verdict would move the owner's login
-          aside instead of handing the call to Node. PR: [#529](https://github.com/viko-nexus/organon/pull/529).
+          aside instead of handing the call to Node. Done 2026-12-25, PR:
+          [#529](https://github.com/viko-nexus/organon/pull/529); switch in
+          [#526](https://github.com/viko-nexus/organon/pull/526).
         - Antigravity's chats still run in Node's chat-v3 (`/chat-v3/*`, `/front-door/chat-live`,
           `chat-release`, [app.ts L438](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L438)): their move is [phase 20](phase-20-rust-agent-runtime.md)'s
           (D-117), and 7-8d waits for it.
