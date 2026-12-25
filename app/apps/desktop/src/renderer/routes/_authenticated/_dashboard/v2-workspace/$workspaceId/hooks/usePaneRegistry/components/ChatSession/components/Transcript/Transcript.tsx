@@ -54,7 +54,7 @@ import { useScrollAnchorKey } from "./hooks/useScrollAnchorKey";
 import { useScrollbarGutter } from "./hooks/useScrollbarGutter";
 import { useTranscriptFind } from "./hooks/useTranscriptFind";
 import { useTranscriptWindow } from "./hooks/useTranscriptWindow";
-import { ChatImageGalleryProvider } from "./providers/ChatImageGalleryProvider";
+import { ChatImageGalleryProvider } from "@organon/chat-ui/Transcript/providers/ChatImageGalleryProvider";
 import { useNestedItems } from "./providers/NestedItemsProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
 

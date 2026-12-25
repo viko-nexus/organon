@@ -17,6 +17,7 @@ import type {
 	PromptInputDictation,
 	PromptInputLocalFiles,
 } from "../PromptInput";
+import type { GalleryImage } from "../Transcript/utils/galleryImages";
 import type { WebsitePreviewLoad } from "../WebsiteHoverCard/components/WebsitePreviewCard";
 
 /** The app's services the chat components use, which a package cannot import itself. */
@@ -49,6 +50,14 @@ export interface ChatHost {
 	useOpenInApp: () => (link: Exclude<OrganonAppLink, { kind: "task" }>) => void;
 	/** Text colour of a GitHub pull request or issue state. */
 	githubToneText: Record<GithubWorkItemTone, string>;
+	/** Transcript images: their bytes, and the overlay that steps through them. */
+	images: {
+		useSource: (
+			image: { path: string; mimeType: string } | null,
+			options: { full: boolean },
+		) => ChatImageSource;
+		GalleryOverlay: ComponentType<ChatImageGalleryOverlayProps>;
+	};
 	/** What a link's hover card shows. */
 	previews: {
 		useWebsitePreview: (
@@ -71,6 +80,24 @@ export interface ChatHost {
 			transport: ChatTransport | null;
 		};
 	};
+}
+
+export type ChatImageSource =
+	| { status: "loading" }
+	| { status: "error" }
+	| { status: "too-large" }
+	| { status: "ready"; src: string };
+
+export interface ChatImageGalleryOverlayProps {
+	image: GalleryImage;
+	previous: GalleryImage | undefined;
+	next: GalleryImage | undefined;
+	open: boolean;
+	position: { index: number; total: number };
+	onClose: () => void;
+	onPrevious: () => void;
+	onNext: () => void;
+	focusOnClose: () => HTMLElement | null | undefined;
 }
 
 const ChatHostContext = createContext<ChatHost | null>(null);

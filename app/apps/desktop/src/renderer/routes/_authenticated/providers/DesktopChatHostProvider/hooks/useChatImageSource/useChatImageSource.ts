@@ -1,3 +1,4 @@
+import type { ChatImageSource } from "@organon/chat-ui/ChatHost";
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import {
 	MAX_CHAT_IMAGE_BYTES,
@@ -9,12 +10,6 @@ const READ_OPTIONS = {
 	staleTime: Number.POSITIVE_INFINITY,
 	retry: false,
 } as const;
-
-export type ChatImageSource =
-	| { status: "loading" }
-	| { status: "error" }
-	| { status: "too-large" }
-	| { status: "ready"; src: string };
 
 /**
  * The bytes behind a transcript image as a data URL. The thumbnail read is

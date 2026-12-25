@@ -13,6 +13,8 @@ import {
 import { useAttachmentPreview } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useAttachmentPreview";
 import { useComposerDictation } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useComposerDictation";
 import { usePluginMentionProvider } from "renderer/routes/_authenticated/components/AgentComposer/hooks/usePluginMentionProvider";
+import { ChatImageGalleryOverlay } from "./components/ChatImageGalleryOverlay";
+import { useChatImageSource } from "./hooks/useChatImageSource";
 import { useChatSource } from "./hooks/useChatSource";
 import { useCodeTheme } from "./hooks/useCodeTheme";
 import { useGithubWorkItem } from "./hooks/useGithubWorkItem";
@@ -47,6 +49,10 @@ const DESKTOP_CHAT_HOST: ChatHost = {
 		open: PR_GREEN_TEXT_CLASS_NAME,
 		done: PR_STATE_INK_CLASS_NAME.merged,
 		closed: PR_RED_TEXT_CLASS_NAME,
+	},
+	images: {
+		useSource: useChatImageSource,
+		GalleryOverlay: ChatImageGalleryOverlay,
 	},
 	previews: {
 		useWebsitePreview,

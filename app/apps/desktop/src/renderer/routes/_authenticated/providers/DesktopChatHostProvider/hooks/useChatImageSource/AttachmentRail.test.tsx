@@ -10,7 +10,12 @@ const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { ChatPaneActionsProvider } = await import(
 	"@organon/chat-ui/ChatPaneActionsProvider"
 );
-const { AttachmentRail } = await import("./AttachmentRail");
+const { AttachmentRail } = await import(
+	"@organon/chat-ui/Transcript/components/AttachmentRail"
+);
+const { DesktopChatHostProvider } = await import(
+	"../../DesktopChatHostProvider"
+);
 
 afterEach(cleanup);
 afterAll(() => {
@@ -28,28 +33,30 @@ describe("AttachmentRail", () => {
 					client={workspaceTrpc.createClient({ links: [] })}
 					queryClient={new QueryClient()}
 				>
-					<ChatPaneActionsProvider workspaceId="ws">
-						<AttachmentRail
-							images={[
-								{
-									owner: "c1",
-									image: {
-										type: "image",
-										path: ".organon/attachments/a-1.png",
-										mimeType: "image/png",
+					<DesktopChatHostProvider>
+						<ChatPaneActionsProvider workspaceId="ws">
+							<AttachmentRail
+								images={[
+									{
+										owner: "c1",
+										image: {
+											type: "image",
+											path: ".organon/attachments/a-1.png",
+											mimeType: "image/png",
+										},
 									},
-								},
-								{
-									owner: "c1",
-									image: {
-										type: "image",
-										path: ".organon/attachments/b-2.png",
-										mimeType: "image/png",
+									{
+										owner: "c1",
+										image: {
+											type: "image",
+											path: ".organon/attachments/b-2.png",
+											mimeType: "image/png",
+										},
 									},
-								},
-							]}
-						/>
-					</ChatPaneActionsProvider>
+								]}
+							/>
+						</ChatPaneActionsProvider>
+					</DesktopChatHostProvider>
 				</workspaceTrpc.Provider>
 			</electronTrpc.Provider>,
 		);
@@ -72,14 +79,16 @@ describe("AttachmentRail", () => {
 					client={workspaceTrpc.createClient({ links: [] })}
 					queryClient={new QueryClient()}
 				>
-					<ChatPaneActionsProvider workspaceId="ws">
-						<AttachmentRail
-							images={[
-								{ owner: "c1", image },
-								{ owner: "c2", image: { ...image } },
-							]}
-						/>
-					</ChatPaneActionsProvider>
+					<DesktopChatHostProvider>
+						<ChatPaneActionsProvider workspaceId="ws">
+							<AttachmentRail
+								images={[
+									{ owner: "c1", image },
+									{ owner: "c2", image: { ...image } },
+								]}
+							/>
+						</ChatPaneActionsProvider>
+					</DesktopChatHostProvider>
 				</workspaceTrpc.Provider>
 			</electronTrpc.Provider>,
 		);
@@ -87,7 +96,9 @@ describe("AttachmentRail", () => {
 	});
 
 	test("renders nothing without images", () => {
-		const view = render(<AttachmentRail images={[]} />);
+		const view = render(<AttachmentRail images={[]} />, {
+			wrapper: DesktopChatHostProvider,
+		});
 		expect(view.container.innerHTML).toBe("");
 	});
 });

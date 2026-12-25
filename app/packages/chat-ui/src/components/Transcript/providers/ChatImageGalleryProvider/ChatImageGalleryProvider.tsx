@@ -9,7 +9,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { ChatImageGalleryOverlay } from "./components/ChatImageGalleryOverlay";
+import { useChatHost } from "../../../ChatHost";
 
 type ChatImageGallery = {
 	open: (id: string) => void;
@@ -33,6 +33,7 @@ export function ChatImageGalleryProvider({
 	images: readonly GalleryImage[];
 	children: ReactNode;
 }) {
+	const { GalleryOverlay } = useChatHost().images;
 	const [current, setCurrent] = useState<GalleryImage | null>(null);
 	const [isOpen, setIsOpen] = useState(false);
 	const openerId = useRef<string | null>(null);
@@ -83,7 +84,7 @@ export function ChatImageGalleryProvider({
 		<ChatImageGalleryContext.Provider value={value}>
 			{children}
 			{shown && (
-				<ChatImageGalleryOverlay
+				<GalleryOverlay
 					focusOnClose={focusOnClose}
 					image={shown}
 					next={neighbour(1)}

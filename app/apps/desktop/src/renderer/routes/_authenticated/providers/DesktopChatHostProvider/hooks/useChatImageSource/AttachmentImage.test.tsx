@@ -18,12 +18,17 @@ const { ChatPaneActionsProvider } = await import(
 	"@organon/chat-ui/ChatPaneActionsProvider"
 );
 const { ChatImageGalleryProvider } = await import(
-	"../../providers/ChatImageGalleryProvider"
+	"@organon/chat-ui/Transcript/providers/ChatImageGalleryProvider"
 );
 const { galleryImageId } = await import(
 	"@organon/chat-ui/Transcript/utils/galleryImages"
 );
-const { AttachmentImage } = await import("./AttachmentImage");
+const { AttachmentImage } = await import(
+	"@organon/chat-ui/Transcript/components/AttachmentImage"
+);
+const { DesktopChatHostProvider } = await import(
+	"../../DesktopChatHostProvider"
+);
 
 afterEach(cleanup);
 afterAll(() => {
@@ -77,11 +82,13 @@ function renderImage(
 					new QueryClient({ defaultOptions: { queries: { retry: false } } })
 				}
 			>
-				<ChatPaneActionsProvider workspaceId="ws">
-					<ChatImageGalleryProvider images={[image]}>
-						<AttachmentImage owner="m1" path={PATH} type="image/png" />
-					</ChatImageGalleryProvider>
-				</ChatPaneActionsProvider>
+				<DesktopChatHostProvider>
+					<ChatPaneActionsProvider workspaceId="ws">
+						<ChatImageGalleryProvider images={[image]}>
+							<AttachmentImage owner="m1" path={PATH} type="image/png" />
+						</ChatImageGalleryProvider>
+					</ChatPaneActionsProvider>
+				</DesktopChatHostProvider>
 			</workspaceTrpc.Provider>
 		</electronTrpc.Provider>,
 	);

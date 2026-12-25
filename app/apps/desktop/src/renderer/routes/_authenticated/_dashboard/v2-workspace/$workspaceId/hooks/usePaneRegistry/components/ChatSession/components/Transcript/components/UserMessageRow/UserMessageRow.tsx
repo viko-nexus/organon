@@ -24,7 +24,7 @@ import {
 	type MessageSegment,
 	splitByElements,
 } from "../../../../utils/messageElements";
-import { AttachmentImage } from "../AttachmentImage";
+import { AttachmentImage } from "@organon/chat-ui/Transcript/components/AttachmentImage";
 import { AttachmentPartImage } from "./components/AttachmentPartImage";
 import { PastedTextBlock } from "./components/PastedTextBlock";
 import { UserMessageEditor } from "./components/UserMessageEditor";
