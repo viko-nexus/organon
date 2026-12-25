@@ -1,1 +1,0 @@
-export { EmojiTypeahead } from "./EmojiTypeahead";
