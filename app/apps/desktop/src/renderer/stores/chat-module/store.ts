@@ -13,7 +13,7 @@ interface ChatModuleState {
 	/**
 	 * Each screen moves onto the shared chat module on its own (phase 23 steps 5 to 8): `pickers`
 	 * the Brain picker, `comments` the comment boxes, `transcripts` the mini transcripts,
-	 * `terminal` the terminal's rich input. All off until their switch.
+	 * `terminal` the terminal's rich input. All on since switch A; a part saved off stays off.
 	 */
 	parts: Record<ChatModulePart, boolean>;
 	setPart: (part: ChatModulePart, on: boolean) => void;
@@ -24,10 +24,10 @@ export const useChatModuleStore = create<ChatModuleState>()(
 		persist(
 			(set) => ({
 				parts: {
-					pickers: false,
-					comments: false,
-					transcripts: false,
-					terminal: false,
+					pickers: true,
+					comments: true,
+					transcripts: true,
+					terminal: true,
 				},
 				setPart: (part, on) =>
 					set((state) => ({ parts: { ...state.parts, [part]: on } })),
