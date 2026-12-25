@@ -2404,3 +2404,47 @@ Phase 23.
   repeat the same work (survey in the phase file).
 - **Limit:** the look follows the app's own theme and components; nothing is copied from the
   extension's code or assets.
+
+## D-121 · 2026-12-25 · An agent's start no longer calls `task.start`
+
+When an agent in a workspace with a linked task fires `Start`, host-service called
+`ctx.api.task.start` to move the task to In Progress
+([fan-out-agent-lifecycle.ts L28](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/trpc/router/notifications/fan-out-agent-lifecycle.ts#L28)).
+That call is removed instead of moved to the Rust host (phase 13 step 7-11c).
+
+- **Why:** `ctx.api` is the app's own local API, not a hosted service
+  ([app.ts L129](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/app.ts#L129),
+  [createApiClient.ts L63](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/api/createApiClient/createApiClient.ts#L63),
+  [host-service-coordinator.ts L1362](https://github.com/viko-nexus/organon/blob/b6937f4605/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1362),
+  [env.main.ts L21](https://github.com/viko-nexus/organon/blob/b6937f4605/app/apps/desktop/src/main/env.main.ts#L21): `http://127.0.0.1:4890`;
+  [app-identity.ts L30](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/shared/src/app-identity.ts#L30)). Its `/api/trpc`
+  ([server.ts L173](https://github.com/viko-nexus/organon/blob/b6937f4605/app/apps/desktop/src/main/lib/local-api/server.ts#L173)) has no `task.*`
+  procedure ([procedures.ts L69-L135](https://github.com/viko-nexus/organon/blob/b6937f4605/app/apps/desktop/src/main/lib/local-api/procedures.ts#L69-L135)),
+  so every call failed and only logged a warning. Nothing changes for the user.
+- **Not affected:** no call ever reached a Paradev or Superset service (hard rule 1).
+- **Left:** the other calls to `task.*` on the same local API are just as dead. Each goes
+  when its procedure or command moves or is removed:
+  - host-service: `task.start` in `workspace.update`
+    ([workspace.ts L207](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/host-service/src/trpc/router/workspace/workspace.ts#L207))
+    and in the workspace create
+    ([workspaces.ts L1392](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/host-service/src/trpc/router/workspaces/workspaces.ts#L1392)),
+    and `task.byId`, the linked task's branch lookup in the create
+    ([workspaces.ts L443](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/host-service/src/trpc/router/workspaces/workspaces.ts#L443));
+  - the CLI, whose `ORGANON_API_URL` defaults to the same `http://127.0.0.1:4890`
+    ([env.ts L18](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/lib/env.ts#L18),
+    [app-identity.ts L34](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/shared/src/app-identity.ts#L34)): the `tasks`
+    commands `create` ([L83](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/create/command.ts#L83)),
+    `delete` ([L31](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/delete/command.ts#L31)),
+    `list` ([L76](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/list/command.ts#L76)),
+    `update` ([L92](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/update/command.ts#L92)),
+    `statuses list` ([L43](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/statuses/list/command.ts#L43))
+    and [tracker.ts L46](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/tracker.ts#L46), and
+    `workspaces update`'s task lookup
+    ([updateCloudWorkspace.ts L130](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/workspaces/update/updateCloudWorkspace.ts#L130));
+  - the desktop renderer, whose client also calls `NEXT_PUBLIC_API_URL`
+    ([api-trpc-client.ts L14](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/lib/api-trpc-client.ts#L14)):
+    `task.update` and `task.delete`
+    ([useOptimisticActions.ts L245, L364](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/routes/_authenticated/hooks/useOptimisticActions/useOptimisticActions.ts#L245))
+    and `task.byId`
+    ([fetchers.ts L49](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/stores/new-workspace-prompt-context/fetchers.ts#L49)).
+- **Evidence:** the survey in [#538](https://github.com/viko-nexus/organon/pull/538).
