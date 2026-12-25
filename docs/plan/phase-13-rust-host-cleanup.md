@@ -550,11 +550,73 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           which has no cap, and after retirement it has nowhere to go. The owner chose, 2026-12-25:
           stop the agent of the oldest resting chat (the chat stays open), and refuse with a
           message when all eight are busy.
+          - [ ] Follow-up: fork and import evict at the cap too. Today they take a slot but stop no
+            chat, so an import at the cap has nowhere to go after retirement. A fork must never
+            stop its own source chat, whose agent it needs ([branch.rs L55](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/native_chat/branch.rs#L55)).
         - [ ] 7-5: Rust chats start side by side, behind a new flag `ORGANON_NEXT_PARALLEL_START=1`,
           off until its switch. The `creates` lock is held only for the receipt, a slot of the cap
           and the pool pick, not while the agent starts; a resume takes a slot the same way, which
           closes the race where a create and a resume both passed at seven. A slot goes once the
           chat is live or its start fails. PR: [#520](https://github.com/viko-nexus/organon/pull/520).
+        - Survey of 7-7 and 7-8, 2026-12-25, on main `57c67672e2`. Each box is behind its own flag,
+          off until its switch.
+        - [ ] 7-7a: Rust serves `/events` with no upstream, behind `ORGANON_NEXT_EVENTS_DIRECT=1`
+          (only with `ORGANON_NEXT_EVENTS` and `ORGANON_NEXT_FILE_EVENTS` on; else it proxies as
+          today). Node already sends no event itself: with the relay every broadcast goes to Rust
+          ([event-bus.ts L226](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/events/event-bus.ts#L226), [app.ts L211](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L211)), and Rust takes `git:*` and `fs:*` ([front_door.rs L1878](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L1878)). Node's
+          socket only checks the auth (Bearer or `?token=`, [app.ts L413](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L413)) and stays open. Rust checks
+          the same secret itself, keeps the takers and the broadcasts, and drops what no taker
+          takes. No replay: the client sends its watches again on each open
+          ([eventBus.ts L398](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/workspace-client/src/lib/eventBus.ts#L398)). Size S; risk low to
+          medium (auth on the public port, reconnects if close codes differ).
+        - [ ] 7-7b: the event producers still in Node move with their owners: `workspace:naming-failed`
+          and the naming rename (7-10), `agent:lifecycle` side effects (7-11),
+          `chat:sessions-changed` of Node chats ([app.ts L308](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L308)), `notifications.ts`, the project
+          backfill, and `git.ts`'s `git:changed` for refs the watcher cannot see. Size M; risk
+          medium (a missing event leaves the UI stale, no data loss).
+        - [ ] 7-7c: Node's own listeners of the bus: the PR runtime's first sync of a new workspace
+          ([app.ts L224](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L224)) and the terminal lifecycle listeners ([event-bus.ts L115](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/events/event-bus.ts#L115)). Not checked yet
+          whether Rust has both. Size S; risk low.
+        - [ ] 7-7d: delete Node's `EventBus` and the relay, with 7-8d.
+        - [ ] 7-8a: Rust stops waiting for Node, behind `ORGANON_NEXT_SELF_START=1`. The PR runtime
+          ([front_door.rs L151](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L151)), the terminals ([front_door.rs L166](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L166)), account provisioning, the project purge and
+          the delete reconcile wait for Node's `health.check` version
+          ([front_door.rs L227](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L227), [mod.rs L554](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/procedures/mod.rs#L554)); they wait for Rust's
+          own migrations instead ([main.rs L203](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/main.rs#L203)), and `health.check`
+          answers the version the desktop expects (not checked yet which). Size S to M; risk
+          medium (a wrong version makes the desktop restart the host).
+        - [ ] 7-8b: Node's boot work in Rust, or dropped by decision: the attachment sweep
+          (7-14, [app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362), no Rust match), the worktrees' Claude context backfill ([app.ts L401](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L401)), the
+          project backfill ([app.ts L372](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L372)), the pty-daemon bootstrap and reaper ([serve.ts L53](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L53),
+          [serve.ts L131](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L131)), the terminal base env ([serve.ts L39](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L39)). To drop: the vitals log, the cloud
+          relay tunnel ([serve.ts L135](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L135)) and the self-updater ([serve.ts L152](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L152)). Size M; risk low to
+          medium.
+        - [ ] 7-8c: the desktop starts Rust only, behind an off-by-default `next-host-only` file. It
+          skips the host-service spawn ([host-service-coordinator.ts L1044](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1044)) and its health poll ([host-service-coordinator.ts L1105](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1105)); without an
+          upstream Rust's `fallback` ([front_door.rs L1772](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L1772)) answers 503. First list the calls still sent to
+          Node with `/next/stats` ([front_door.rs L291](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L291)) on the installed app. Full dev-app E2E. Size M; risk
+          high (the app may not start; rollback is deleting the file).
+          **Owner decision at 7-8c:** after retirement `next-front-door-off` and
+          `next-terminals-off` ([next-front-door.ts L7](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L7), [next-front-door.ts L10](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L10)) have no Node to fall back to; the proposed
+          rollback is installing the previous bundle.
+        - [ ] 7-8d: switch on, then retire: host-service leaves the bundle with the off files'
+          fallbacks, the `EventBus` and the relay (7-7d); a failed migration stops the host and
+          shows the error, where today it is only logged. Size L, mostly deletion; risk high. The
+          Milestone B gate.
+        - [ ] 7-9: chat checkpoints of Rust chats (capture, turn start, turn end) run in Node's
+          `applyCheckpoint` ([front-door-bridge.ts L446](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L446), [front-door-bridge.ts L555](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L555)).
+        - [ ] 7-10: workspace AI naming jobs: `startNaming`, `cancelNaming`, `branchChosen`,
+          `nameChosen` ([front-door-bridge.ts L403](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L403), [front-door-bridge.ts L499](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L499)).
+        - [ ] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`
+          and the bindings and git status mirrors ([front-door-bridge.ts L465](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L465), [front-door-bridge.ts L430](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L430), [front-door-bridge.ts L390](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L390),
+          [front-door-bridge.ts L486](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L486)).
+        - [ ] 7-12: the workspace-destroy lock (claim, check, release, `closeChats`) lives in
+          Node's memory ([front-door-bridge.ts L784](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L784)).
+        - [ ] 7-13: the first agents of a workspace create, for agents Node runs ([front-door-bridge.ts L826](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L826)).
+        - [ ] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
+        - Antigravity's chats still run in Node's chat-v3 (`/chat-v3/*`, `/front-door/chat-live`,
+          `chat-release`, [app.ts L438](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L438)): their move is [phase 20](phase-20-rust-agent-runtime.md)'s
+          (D-117), and 7-8d waits for it.
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
         - Step 7 work found in the same survey, in order: delete the procedures with no caller
