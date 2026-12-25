@@ -179,7 +179,7 @@ rule: build it off, E2E in the dev app, then switch it on.
         tRPC clients and plugin mentions come through `ChatHost`. A chat component rendered
         outside `ChatHostProvider` throws by design, so a new screen that uses one mounts it
         inside the desktop's provider (the authenticated layout has it).
-  - [ ] **3c · Transcript rows.** The rows (`MarkdownView`, code blocks, links and hover cards,
+  - [x] **3c · Transcript rows.** Done 2026-12-25 (3c-1 to 3c-4). The rows (`MarkdownView`, code blocks, links and hover cards,
         tool call, reasoning and approval rows) move folder by folder, a few thousand lines per PR,
         with file icons, plugin icons and open actions from `ChatHost`.
     - Split on 2026-12-25 (main `32de546fe1`), bottom-up, so the desktop keeps working after each
@@ -213,7 +213,7 @@ rule: build it off, E2E in the dev app, then switch it on.
             (the desktop's batched resolver) and `images.useAttachmentRead`.
             `fileMentionMatches` and the icon parts of the linked context chips stay in the
             desktop; `LinkedIssue` and `LinkedPR` move with the parser.
-    - [ ] **3c-4 · Tool-call rows.** Split on 2026-12-25 (main `e1fa610cec`). `<Transcript>`
+    - [x] **3c-4 · Tool-call rows.** Done 2026-12-25. Split on 2026-12-25 (main `e1fa610cec`). `<Transcript>`
           itself moves in 3d.
       - [x] **3c-4a · Tool rows.** Done 2026-12-25 ([#576](https://github.com/viko-nexus/organon/pull/576)). The three Transcript providers, `ToolContentList`,
             `ToolCallRow`, `ApprovalRow`, `SubagentEventLine`, `NestedToolCallRow` and
@@ -224,17 +224,44 @@ rule: build it off, E2E in the dev app, then switch it on.
             `DiscardConfirmDialog`; `absolute-paths` moves to `@organon/shared`. `ChatHost` gains
             `PathActionsMenuItems`, `useGitChanged` and `useOpenProviderSettings` (the failure
             card's Providers button).
-      - [ ] **3c-4c · Transcript hooks.** The eight Transcript hooks, `useTranscriptFind`
+      - [x] **3c-4c · Transcript hooks.** Done 2026-12-25 ([#578](https://github.com/viko-nexus/organon/pull/578)). The eight Transcript hooks, `useTranscriptFind`
             included, and `carriedReaderPosition`; `useDebouncedValue` moves to
             `@organon/ui/hooks`. `ChatHost` gains `useFindHotkey`.
       - [ ] **Storybook for chat-ui stories.** The desktop Storybook scans only
             `apps/desktop/src/renderer`, so the stories that moved into chat-ui (`PromptInput`,
             `TurnFailureCard`) are not shown. Adding chat-ui's folder needs more than the glob:
             those components read `ChatHost`, so `preview.tsx` also needs a host decorator.
-            Open, not scheduled.
+            Open, not scheduled, and not part of 3c-4.
 - [ ] **3d · Session.** `<Transcript>`, the session view and `useChatSession(id)` move; the
-        session data stays in the app behind `ChatHost`. `<ProviderPicker>`, the provider tabs now
-        built in `AcpChatPane` from `agentChoices`, comes with it.
+        session data stays in the app behind `ChatHost`. `useChatSession` is already in
+        `@organon/chat/react`, and `SessionView` already takes the session client as a prop, so
+        `useSessionClient` stays in the app.
+  - `<ProviderPicker>`: amended on 2026-12-25. Only the `AgentChoice`, `AccountChoice` and
+    `AgentSwitcher` types move (in 3d-4). The provider tabs and the account list already moved
+    with `ModelPicker` in 3a; what `AcpChatPane` still builds from `agentChoices` (accounts, the
+    switch and the fallback) is app logic and stays in the desktop.
+  - Split on 2026-12-25 (main `3f363a5449`), bottom-up, each part a pure move with no flag:
+    - [ ] **3d-1a · Transcript.** `<Transcript>`, the chat column and gutter classes (now
+          `@organon/chat-ui/utils/chatColumnClasses`) and `omittedDescendantIds`. No new
+          `ChatHost` entry.
+    - [ ] **3d-1b · Leaf views.** `WorkDrawer`, `SessionHeader`, `SubagentView` and
+          `PendingPromptsView`. No new `ChatHost` entry.
+    - [ ] **3d-2 · Pure session parts.** The pure `SessionView` utils and hooks, the pure
+          `ChatSession` utils and `useDrawerEntry`; `useNow` and `useStableList` move to
+          `@organon/ui/hooks`. No new `ChatHost` entry.
+    - [ ] **3d-3 · Notices and app-bound hooks.** `CacheGuardNotice`, `ComposerChips`,
+          `UsageLimitNotice`, `useAgentSignIn`, `usePromptSuggestion`, `useSubagentNavigation`
+          and `useRestoreUnsentPrompts`, with `collectAgentWork` and `AgentWorkRow`. `ChatHost`
+          gains `usage`, `useOpenAgentSignIn`, `usePromptSuggestionQuery`, `subagents` (the crumb
+          store) and `drafts` (the draft store writes localStorage, so it stays in the app).
+    - [ ] **3d-4 · Session view.** `SessionView` itself, with the composer's props and handle
+          types and the agent switch types. `ChatHost` gains `SessionComposer` (the desktop
+          `Composer`, following the `FileIcon` and `GalleryOverlay` pattern, per D-120's one
+          composer everywhere), `useWorkspaceHostUrl`, `usePluginMentionOptions`, the prompt
+          suggestions preference, `useTurnSnapshotsEnabled`, the feature events and the worktree
+          path.
+    - [ ] **Follow-up: the desktop `Composer` moves into `chat-ui`.** After 3d; until then it
+          reaches `SessionView` through `ChatHost.SessionComposer`. Not scheduled.
 - [ ] **4 · The VS Code look.** The shared composer takes the look of the VS Code extension's
       chat (screenshot 4), behind a new off flag, so every screen that uses it changes at once:
   - context chips above the input (attached files, the current file or selection);

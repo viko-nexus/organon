@@ -132,7 +132,7 @@ None.
       Owner fixes in #498/#499 (drawer layout, Messages, re-opened projects); installed and verified 2026-12-24 as install-499.
       Step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)): chat pane keys under the drawer, sidebar toggle in the drawer; installed 2026-12-25 as install-503; the owner accepted phase 22 in the installed app that day.
 - [ ] 23 · [One shared chat module](phase-23-shared-chat-module.md) —
-      Approved 2026-12-25 (D-120): one composer, model picker and provider list on every screen, styled like the VS Code extension's chat. Not started.
+      Approved 2026-12-25 (D-120): one composer, model picker and provider list on every screen, styled like the VS Code extension's chat. In progress: steps 0, 2, 3a, 3b and 3c done; 1d-3 and 1d-4 open; 3d in progress.
 
 ## Phase 0 · Repository (done 2026-11-17)
 
