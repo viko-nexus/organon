@@ -469,6 +469,7 @@ export async function applyBridgeMessages(
 						fanOutAgentLifecycle(
 							chats.ctx,
 							message.event as Parameters<typeof fanOutAgentLifecycle>[1],
+							{ touch: !chats.rustActivity },
 						),
 					);
 				}
@@ -582,6 +583,8 @@ async function applyCheckpoint(
 interface BridgedChats {
 	ctx: HostServiceContext;
 	nodeChats: Pick<ChatAgentBridge, "rustChat">;
+	/** `ORGANON_NEXT_ACTIVITY=1`: the Rust host stamps the activity of its own agents (7-11a). */
+	rustActivity?: boolean;
 }
 
 type ShownTerminal = NonNullable<z.infer<typeof chatEventSchema>["terminal"]>;
@@ -632,13 +635,17 @@ function showChat(
 		queuedPrompts: chat.queuedPrompts,
 	});
 	if (lifecycle) {
-		fanOutAgentLifecycle(ctx, {
-			workspaceId,
-			terminalId,
-			agent: { agentId, sessionId: agentSessionId },
-			...lifecycle,
-			occurredAt: at,
-		});
+		fanOutAgentLifecycle(
+			ctx,
+			{
+				workspaceId,
+				terminalId,
+				agent: { agentId, sessionId: agentSessionId },
+				...lifecycle,
+				occurredAt: at,
+			},
+			{ touch: !chats.rustActivity },
+		);
 	} else {
 		changed();
 	}

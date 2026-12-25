@@ -742,7 +742,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           flag, off until its switch:
           - [ ] 7-11a: the activity touch (`touchLocalWorkspaceActivity`, 30 s throttle,
             `workspace:changed`) in Rust for Rust terminals and chats; Node's fan-out skips only
-            that part.
+            that part. Behind `ORGANON_NEXT_ACTIVITY=1`, off until its switch: the bridge stamps
+            `lastActivityAt` for each `agentLifecycle` message and each `chat` message with a
+            lifecycle event before it sends them, with the original's rules (a live workspace,
+            30 s throttle, the event's time), and adds the workspace's `updated` change right
+            after the event. Node's `fanOutAgentLifecycle` gets `{ touch: false }` for those two
+            paths only; Antigravity's chats in Node still touch there. The switch adds the flag
+            to `nextTerminalsEnv` and the coordinator's delete list.
+            PR: [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
           - [ ] 7-11b: a Rust chat's binding and ports go into the Rust layer directly, without
             the round trip through Node; a slim message keeps Node's copy for its readers.
           - [ ] 7-11c: `captureSessionAccount` in Rust, and `task.start` dropped by decision:

@@ -185,6 +185,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_DESTROY_LOCK=1` (7-12): the delete and restore guard is held here, and the
     /// original claims it at `/next/workspace-lock`.
     pub next_destroy_lock: bool,
+    /// `ORGANON_NEXT_ACTIVITY=1` (7-11a): a lifecycle event of a terminal or chat this host runs
+    /// stamps its workspace's `lastActivityAt` here, and the original's fan-out skips that part.
+    pub next_activity: bool,
     /// `ORGANON_NEXT_PARALLEL_START=1`: Rust chats start side by side, each holding a slot of the
     /// chat cap while its agent starts (7-5).
     pub next_parallel_start: bool,
@@ -278,6 +281,7 @@ impl Ctx {
             next_attachment_sweep: get("ORGANON_NEXT_ATTACHMENT_SWEEP").as_deref() == Some("1"),
             next_first_agents: get("ORGANON_NEXT_FIRST_AGENTS").as_deref() == Some("1"),
             next_destroy_lock: get("ORGANON_NEXT_DESTROY_LOCK").as_deref() == Some("1"),
+            next_activity: get("ORGANON_NEXT_ACTIVITY").as_deref() == Some("1"),
             next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
             next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
@@ -1664,9 +1668,17 @@ pub(crate) async fn write_db<T: Send + 'static>(
     ctx: &Ctx,
     write: impl FnOnce(&rusqlite::Transaction<'_>) -> rusqlite::Result<T> + Send + 'static,
 ) -> Option<T> {
+    write_db_at(ctx.db_path.clone(), write).await
+}
+
+/// [`write_db`] for a part of this host that holds the database's path, not a `Ctx`.
+pub(crate) async fn write_db_at<T: Send + 'static>(
+    path: Option<PathBuf>,
+    write: impl FnOnce(&rusqlite::Transaction<'_>) -> rusqlite::Result<T> + Send + 'static,
+) -> Option<T> {
     static WRITER: std::sync::Mutex<Option<(PathBuf, rusqlite::Connection)>> =
         std::sync::Mutex::new(None);
-    let path = ctx.db_path.clone()?;
+    let path = path?;
     tokio::task::spawn_blocking(move || {
         // A panic inside `write` rolls its transaction back while unwinding; the connection
         // is still sound, so a poisoned lock is taken as is.

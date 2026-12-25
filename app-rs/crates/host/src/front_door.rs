@@ -80,6 +80,9 @@ impl FrontDoor {
         if ctx.next_destroy_lock {
             bridge = bridge.with_workspace_lock();
         }
+        if ctx.next_activity {
+            bridge = bridge.with_activity(ctx.db_path.clone());
+        }
         ctx.bridge = Some(if ctx.next_events {
             bridge.with_events(events.clone(), ctx.db_path.clone())
         } else {
