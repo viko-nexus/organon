@@ -154,6 +154,8 @@ export type PromptInputDictation = {
 
 export type PromptInputHandle = {
 	isEmpty(): boolean;
+	/** Sends as the send button does: for a page that draws its own. */
+	submit(): void;
 	addFiles(files: File[]): void;
 	restoreDraft(draft: ComposerDraft): void;
 	insertChip(chip: ComposerChip): void;
@@ -191,6 +193,12 @@ export type PromptInputProps = {
 	) => false | void | Promise<void>;
 	onStop?: () => void;
 	stopOnEscape?: boolean;
+	/** "mod-enter": ⌘/Ctrl+Enter sends and Enter starts a new line, as a comment box does. */
+	submitKey?: "enter" | "mod-enter";
+	/** False leaves out the send and mic buttons, for a page that draws its own send. */
+	sendButton?: boolean;
+	/** False takes no files: paste and drop add nothing, and a long paste stays text. */
+	acceptFiles?: boolean;
 	allowEmptySubmit?: boolean;
 	disabled?: boolean;
 	pending?: boolean;

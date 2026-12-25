@@ -1,4 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { ChatComposer } from "@organon/chat-ui/ChatComposer";
+import {
+	type ComposerMentionProvider,
+	draftText,
+	type PromptInputHandle,
+} from "@organon/chat-ui/PromptInput";
 import { Button } from "@organon/ui/button";
 import { cn } from "@organon/ui/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -10,6 +16,7 @@ import {
 	type AgentTarget,
 	useAgentSessionTarget,
 } from "renderer/routes/_authenticated/_dashboard/components/AgentSessionPicker";
+import { useChatModule } from "renderer/stores/chat-module";
 
 export interface CommentComposerProps {
 	/** The workspace whose running sessions the picker offers; null offers only a new one. */
@@ -25,6 +32,13 @@ export interface CommentComposerProps {
 	className: string;
 	/** Shows ⌘↩ on the submit button. */
 	shortcutHint?: boolean;
+	/** `@` mentions in the shared composer (the `comments` part); the plugins come from the host. */
+	mentionProviders?: ComposerMentionProvider[];
+	/**
+	 * Writes pasted or dropped files where the agent can read them and returns the text that
+	 * points at them. Left out, the shared composer takes no files.
+	 */
+	attachFiles?: (files: File[]) => Promise<string>;
 	onCancel: () => void;
 	onSubmit: (input: {
 		comment: string;
@@ -45,6 +59,8 @@ export function CommentComposer({
 	submitLabel,
 	className,
 	shortcutHint = false,
+	mentionProviders,
+	attachFiles,
 	onCancel,
 	onSubmit,
 }: CommentComposerProps) {
@@ -77,9 +93,11 @@ export function CommentComposer({
 		preferredTerminalId,
 	});
 
+	const shared = useChatModule("comments");
 	const [comment, setComment] = useState("");
 	const [submitting, setSubmitting] = useState(false);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
+	const composerRef = useRef<PromptInputHandle>(null);
 
 	useEffect(() => {
 		const el = textareaRef.current;
@@ -92,11 +110,18 @@ export function CommentComposer({
 	const canSubmit =
 		comment.trim().length > 0 && !submitting && resolved != null;
 
-	const handleSubmit = async () => {
+	// The shared composer holds its own text; this mirrors it for the Comment button.
+	const handleSubmit = async (text = comment, files: File[] = []) => {
 		if (!canSubmit || !resolved) return;
 		setSubmitting(true);
 		try {
-			await onSubmit({ comment: comment.trim(), target: resolved });
+			// Files go into the worktree before the prompt that names them is sent.
+			const paths =
+				files.length > 0 && attachFiles ? await attachFiles(files) : "";
+			await onSubmit({
+				comment: [text.trim(), paths].filter(Boolean).join(" "),
+				target: resolved,
+			});
 		} catch (error) {
 			// User-facing errors are the caller's responsibility (each page toasts
 			// them). Catch here so a rejection doesn't leak as an unhandled
@@ -119,11 +144,17 @@ export function CommentComposer({
 				void handleSubmit();
 			}}
 			onKeyDown={(e) => {
-				if (e.key === "Escape") {
+				if (e.key === "Escape" && !e.defaultPrevented) {
 					e.stopPropagation();
 					onCancel();
 				}
-				if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canSubmit) {
+				// The shared composer sends on ⌘↩ itself.
+				if (
+					!shared &&
+					(e.metaKey || e.ctrlKey) &&
+					e.key === "Enter" &&
+					canSubmit
+				) {
 					e.preventDefault();
 					void handleSubmit();
 				}
@@ -139,18 +170,39 @@ export function CommentComposer({
 			</div>
 
 			<div className="px-3 pb-2">
-				<textarea
-					ref={textareaRef}
-					value={comment}
-					onChange={(e) => setComment(e.target.value)}
-					placeholder={resolvedPlaceholder}
-					rows={3}
-					className={cn(
-						"block w-full resize-none bg-transparent text-[13px] leading-snug text-foreground",
-						"placeholder:text-muted-foreground/60",
-						"focus:outline-none focus-visible:outline-none",
-					)}
-				/>
+				{shared ? (
+					<ChatComposer
+						ref={composerRef}
+						layout="inline"
+						submitKey="mod-enter"
+						sendButton={false}
+						dictation={null}
+						acceptFiles={attachFiles != null}
+						mentionProviders={mentionProviders}
+						placeholder={resolvedPlaceholder}
+						pending={submitting}
+						autoFocus
+						onDraftChange={(draft) => setComment(draftText(draft.segments))}
+						onSubmit={({ text, files }) => {
+							void handleSubmit(text, files);
+							// The page closes the composer once the comment is sent; a failure keeps the draft.
+							return false;
+						}}
+					/>
+				) : (
+					<textarea
+						ref={textareaRef}
+						value={comment}
+						onChange={(e) => setComment(e.target.value)}
+						placeholder={resolvedPlaceholder}
+						rows={3}
+						className={cn(
+							"block w-full resize-none bg-transparent text-[13px] leading-snug text-foreground",
+							"placeholder:text-muted-foreground/60",
+							"focus:outline-none focus-visible:outline-none",
+						)}
+					/>
+				)}
 			</div>
 
 			<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-muted/30 px-2.5 py-1.5">
@@ -173,7 +225,8 @@ export function CommentComposer({
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button
-						type="submit"
+						type={shared ? "button" : "submit"}
+						onClick={shared ? () => composerRef.current?.submit() : undefined}
 						size="xs"
 						disabled={!canSubmit}
 						className={cn(
