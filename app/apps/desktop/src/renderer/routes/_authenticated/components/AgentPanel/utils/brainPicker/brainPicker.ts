@@ -6,14 +6,14 @@ import {
 	getAgentModelSupport,
 } from "@organon/shared/agent-models";
 import { PROVIDER_KEY_ENV } from "@organon/shared/provider-key";
+import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import {
 	LAUNCH_EFFORT_OPTION_ID,
 	LAUNCH_MODEL_OPTION_ID,
 	type LaunchConfigLabels,
 	launchConfigOptions,
 	launchOptionValue,
-} from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/NewWorkspaceScreen/utils/launchConfigOptions";
-import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
+} from "renderer/routes/_authenticated/utils/launchConfigOptions";
 
 type Config = Pick<HostAgentConfig, "id" | "presetId" | "label" | "env">;
 type BrainPatch = Partial<
