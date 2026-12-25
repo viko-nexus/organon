@@ -333,6 +333,33 @@ async fn a_token_file_the_original_must_move_aside_is_its_answer() -> std::io::R
 }
 
 #[tokio::test]
+async fn a_token_file_moved_aside_here_mints_from_the_boot_token() -> std::io::Result<()> {
+    let fake = fake();
+    let home = tempfile::tempdir()?;
+    std::fs::create_dir(home.path().join("auth-token.enc"))?;
+    let dir = home.path().to_string_lossy().into_owned();
+    let ctx = host(
+        &local_api(fake.clone()).await?,
+        &[
+            ("ORGANON_HOME_DIR", &dir),
+            ("ORGANON_NEXT_AUTH_QUARANTINE", "1"),
+        ],
+    );
+    let info = value(super::info(ctx, call("host.info", None)).await);
+    assert_eq!(info["hostId"], "host-1");
+    assert!(asked(&fake)[0].starts_with("/api/auth/token Bearer session-secret"));
+    assert!(!home.path().join("auth-token.enc").exists());
+    let names: Vec<String> = std::fs::read_dir(home.path())?
+        .filter_map(|e| e.ok().map(|e| e.file_name().to_string_lossy().into_owned()))
+        .collect();
+    assert!(
+        names.len() == 1 && names[0].starts_with("auth-token.enc.corrupt-"),
+        "{names:?}"
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn update_status_is_idle_with_the_last_marker() -> std::io::Result<()> {
     let dir = tempfile::tempdir()?;
     let db = dir.path().join("host.db");
