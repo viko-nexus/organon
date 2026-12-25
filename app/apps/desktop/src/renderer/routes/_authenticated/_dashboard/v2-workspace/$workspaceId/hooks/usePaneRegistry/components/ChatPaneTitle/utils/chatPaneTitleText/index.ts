@@ -1,0 +1,1 @@
+export { chatPaneTitleText } from "./chatPaneTitleText";

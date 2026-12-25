@@ -33,6 +33,7 @@ import type {
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import { freshChatAgent } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/freshChatAgent";
 import type { AgentProfile } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
+import { useChatLook } from "renderer/stores/chat-look";
 import type { StoreApi } from "zustand/vanilla";
 import type { SurfaceForkSource } from "../../hooks/useSurfaceFork";
 import { useSurfaceForkSource } from "../../hooks/useSurfaceForkSource";
@@ -46,11 +47,13 @@ import { StopHeaderEvents } from "../StopHeaderEvents";
 import { UsageWarningDot } from "../UsageWarningDot";
 import { AgentChatMenuItems } from "./components/AgentChatMenuItems";
 import { AgentSettingsSheet } from "./components/AgentSettingsSheet";
+import { ChatHeaderActions } from "./components/ChatHeaderActions";
 import { ChatHistoryPicker } from "./components/ChatHistoryPicker";
 import { RecentChatsMenuItems } from "./components/RecentChatsMenuItems";
 import { SubagentBreadcrumb } from "./components/SubagentBreadcrumb";
 import { useForkChatIntoChat } from "./hooks/useForkChatIntoChat";
 import { agentChatPane } from "./utils/agentChatPane";
+import { chatPaneTitleText } from "./utils/chatPaneTitleText";
 
 const NO_PATH: readonly SubagentCrumb[] = [];
 
@@ -80,7 +83,13 @@ export function ChatPaneTitle({
 	const chatKey = data.terminalId;
 	const paneId = context.pane.id;
 	const chatName = context.pane.titleOverride ?? data.chatTitle;
-	const title = providerLabel ?? chatName ?? t({ message: "Chat" });
+	const chatLook = useChatLook("header");
+	const { text: title, tooltip } = chatPaneTitleText({
+		chatLook,
+		chatName,
+		fallback: t({ message: "Chat" }),
+		providerLabel,
+	});
 	const path = useChatSubagentStore((state) => state.paths[chatKey] ?? NO_PATH);
 	const openSubagent = useChatSubagentStore((state) => state.open);
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -151,7 +160,7 @@ export function ChatPaneTitle({
 		<DropdownMenuTrigger asChild>
 			<button
 				type="button"
-				title={title}
+				title={tooltip}
 				className={cn(
 					"flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-xs transition-colors hover:bg-muted hover:text-foreground",
 					path.length > 0 && "shrink-0",
@@ -286,6 +295,10 @@ export function ChatPaneTitle({
 					</StopHeaderEvents>
 				</DropdownMenu>
 			</ChatHistoryPicker>
+			<ChatHeaderActions
+				onNewChat={agentId ? newChat : undefined}
+				onOpenHistory={() => setHistoryOpen(true)}
+			/>
 			{data.agentProfileId && (
 				<StopHeaderEvents>
 					<AgentSettingsSheet
