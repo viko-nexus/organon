@@ -110,7 +110,7 @@ export function UserMessageRow({
 		imageParts.length === 0;
 	if (editing && editable) {
 		return (
-			<Message className="pt-1.5 pb-5 pl-10" from="user">
+			<Message className="pt-1.5 pb-5 pl-10 chat-messages:pl-0" from="user">
 				<UserMessageEditor
 					initialText={text}
 					onCancel={() => setEditing(false)}
@@ -124,18 +124,21 @@ export function UserMessageRow({
 	}
 	return (
 		<Message
-			className={cn("group/message pt-1.5 pl-10", copyable ? "pb-0" : "pb-5")}
+			className={cn(
+				"group/message pt-1.5 pl-10 chat-messages:pl-0",
+				copyable ? "pb-0" : "pb-5",
+			)}
 			from="user"
 		>
 			{sender && (
-				<span className="self-end font-sans text-foreground/45 text-xs">
+				<span className="self-end font-sans text-foreground/45 text-xs chat-messages:self-start">
 					{sender}
 				</span>
 			)}
 			{(images.length > 0 || imageParts.length > 0) && (
 				<div
 					className={cn(
-						"ml-auto flex max-w-[min(100%,36rem)] flex-wrap justify-end gap-2 transition-opacity",
+						"ml-auto flex max-w-[min(100%,36rem)] flex-wrap justify-end gap-2 transition-opacity chat-messages:ml-0 chat-messages:justify-start",
 						pending && !pending.failed && "opacity-60",
 					)}
 				>
@@ -156,7 +159,7 @@ export function UserMessageRow({
 			{files.length > 0 && (
 				<div
 					className={cn(
-						"ml-auto flex max-w-[min(100%,36rem)] flex-wrap justify-end gap-2 transition-opacity",
+						"ml-auto flex max-w-[min(100%,36rem)] flex-wrap justify-end gap-2 transition-opacity chat-messages:ml-0 chat-messages:justify-start",
 						pending && !pending.failed && "opacity-60",
 					)}
 				>
@@ -173,7 +176,7 @@ export function UserMessageRow({
 			{pastedTexts.length > 0 && (
 				<div
 					className={cn(
-						"ml-auto flex w-full flex-col items-end gap-1.5 transition-opacity",
+						"ml-auto flex w-full flex-col items-end gap-1.5 transition-opacity chat-messages:ml-0 chat-messages:items-start",
 						pending && !pending.failed && "opacity-60",
 					)}
 				>
@@ -187,6 +190,8 @@ export function UserMessageRow({
 				<MessageContent
 					className={cn(
 						"max-w-[min(100%,36rem)] font-sans transition-opacity group-[.is-user]:bg-foreground/10 group-[.is-user]:px-3 group-[.is-user]:py-2",
+						// The VS Code look: a bordered block across the column.
+						"chat-messages:max-w-full chat-messages:group-[.is-user]:ml-0 chat-messages:group-[.is-user]:w-full chat-messages:group-[.is-user]:rounded-md chat-messages:group-[.is-user]:border chat-messages:group-[.is-user]:border-border chat-messages:group-[.is-user]:bg-muted/40",
 						oneLine
 							? "group-[.is-user]:rounded-full"
 							: "group-[.is-user]:rounded-xl",
@@ -203,7 +208,7 @@ export function UserMessageRow({
 				</MessageContent>
 			)}
 			{copyable && (
-				<div className="-mt-1.5 flex items-center justify-end gap-2 text-muted-foreground/60 opacity-0 transition-opacity focus-within:opacity-100 group-hover/message:opacity-100">
+				<div className="-mt-1.5 flex items-center justify-end gap-2 text-muted-foreground/60 opacity-0 transition-opacity focus-within:opacity-100 group-hover/message:opacity-100 chat-messages:mt-0 chat-messages:justify-start">
 					<MessageTime atMs={item.startedAtMs} />
 					<Tooltip>
 						<TooltipTrigger asChild>
@@ -238,7 +243,7 @@ export function UserMessageRow({
 				</div>
 			)}
 			{pending?.failed && (
-				<div className="flex items-center gap-2 self-end">
+				<div className="flex items-center gap-2 self-end chat-messages:self-start">
 					<Badge variant="destructive">
 						<Trans>Failed to send</Trans>
 					</Badge>
