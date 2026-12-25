@@ -1,4 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { ChatComposer } from "@organon/chat-ui/ChatComposer";
+import { draftText } from "@organon/chat-ui/PromptInput";
 import { toast } from "@organon/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { workspaceTrpc } from "@organon/workspace-client";
@@ -13,6 +15,7 @@ import {
 	AgentSessionPicker,
 	useAgentSessionTarget,
 } from "renderer/routes/_authenticated/_dashboard/components/AgentSessionPicker";
+import { useChatModule } from "renderer/stores/chat-module";
 import type { DesignModePayload } from "shared/browser-design-mode";
 import {
 	buildDesignModePrompt,
@@ -82,6 +85,7 @@ export function DesignModePopover({
 		configs,
 	});
 
+	const shared = useChatModule("comments");
 	const [comment, setComment] = useState("");
 	const [submitting, setSubmitting] = useState(false);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -100,8 +104,9 @@ export function DesignModePopover({
 	const canSubmit =
 		comment.trim().length > 0 && !submitting && resolved != null;
 
-	const handleSubmit = async () => {
+	const handleSubmit = async (text = comment) => {
 		if (!canSubmit || !resolved) return;
+		const trimmed = text.trim();
 		setSubmitting(true);
 		try {
 			let prompt: string;
@@ -112,11 +117,11 @@ export function DesignModePopover({
 						workspaceId,
 						paneId,
 						payload,
-						comment: comment.trim(),
+						comment: trimmed,
 					});
 				prompt = buildDesignModePrompt({
 					payload,
-					comment: comment.trim(),
+					comment: trimmed,
 					contextPath,
 					screenshotPath,
 				});
@@ -185,12 +190,14 @@ export function DesignModePopover({
 					handleSubmit();
 				}}
 				onKeyDown={(e) => {
-					if (e.key === "Escape") {
+					if (e.key === "Escape" && !e.defaultPrevented) {
 						e.stopPropagation();
 						onDismiss();
 					}
 					// isComposing: Enter that commits an IME candidate must not send.
+					// The shared composer sends on Enter itself.
 					if (
+						!shared &&
 						e.key === "Enter" &&
 						!e.shiftKey &&
 						!e.nativeEvent.isComposing &&
@@ -208,19 +215,40 @@ export function DesignModePopover({
 							{shortDesignModeElementLabel(payload)}
 						</span>
 					</span>
-					<textarea
-						ref={textareaRef}
-						value={comment}
-						onChange={(e) => {
-							setComment(e.target.value);
-							autoGrow();
-						}}
-						placeholder={t({
-							message: "Describe the change…",
-						})}
-						rows={1}
-						className="block min-w-[140px] flex-1 resize-none bg-transparent text-[13px] leading-snug text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
-					/>
+					{shared ? (
+						<ChatComposer
+							layout="inline"
+							sendButton={false}
+							dictation={null}
+							acceptFiles={false}
+							placeholder={t({
+								message: "Describe the change…",
+							})}
+							pending={submitting}
+							autoFocus
+							className="min-w-[140px] flex-1"
+							onDraftChange={(draft) => setComment(draftText(draft.segments))}
+							onSubmit={({ text }) => {
+								void handleSubmit(text);
+								// The pane closes the popover once sent; a failure keeps the draft.
+								return false;
+							}}
+						/>
+					) : (
+						<textarea
+							ref={textareaRef}
+							value={comment}
+							onChange={(e) => {
+								setComment(e.target.value);
+								autoGrow();
+							}}
+							placeholder={t({
+								message: "Describe the change…",
+							})}
+							rows={1}
+							className="block min-w-[140px] flex-1 resize-none bg-transparent text-[13px] leading-snug text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+						/>
+					)}
 				</div>
 
 				<div className="flex items-center gap-1.5 px-2.5 pb-2 pt-1">

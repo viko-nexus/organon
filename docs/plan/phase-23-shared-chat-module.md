@@ -404,7 +404,9 @@ rule: build it off, E2E in the dev app, then switch it on.
         pane a long paste now becomes an attachment (a path) instead of inline text, as in the chat
         and the terminal; the textarea kept it inline. Esc in the composer's browse menu closes only
         the menu.
-  - [ ] **6c · DesignModePopover.**
+  - [x] **6c · DesignModePopover.** Done 2026-12-25 ([#595](https://github.com/viko-nexus/organon/pull/595)), off.
+        Behind `comments`: Enter sends and Shift+Enter is a new line, as before; Esc dismisses; no
+        mic and no files. A browse menu with nothing to list no longer takes Escape.
 - [ ] **7 · The separate pickers** (Brain, BackupModels, automation AgentPicker, AgentSelect) use
       the shared picker.
   - Flags for steps 5 to 8: one store, `chat-module`, with one persisted key and four flags, all

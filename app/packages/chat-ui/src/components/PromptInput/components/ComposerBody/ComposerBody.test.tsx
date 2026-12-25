@@ -357,3 +357,31 @@ test.each([
 	const text = editor.getEditorState().read(() => $getRoot().getTextContent());
 	expect(text.includes("line\nline")).toBe(!acceptFiles);
 });
+
+test("a browse menu with nothing to list leaves Escape to the page", async () => {
+	const { fireEvent } = await import("@testing-library/react");
+	const pageKeys: string[] = [];
+	const view = render(
+		// biome-ignore lint/a11y/noStaticElementInteractions: stands in for a page that closes on Escape
+		<div onKeyDown={(event) => pageKeys.push(event.key)}>
+			<PromptInput
+				commands={[]}
+				mentionProviders={[]}
+				acceptFiles={false}
+				onSubmit={() => false}
+			/>
+		</div>,
+	);
+	await act(async () => {
+		fireEvent.click(
+			view.getByRole("button", { name: /Add files, apps, and more/ }),
+		);
+	});
+	const editable = view.container.querySelector(
+		"[contenteditable]",
+	) as HTMLElement;
+	await act(async () => {
+		fireEvent.keyDown(editable, { key: "Escape" });
+	});
+	expect(pageKeys).toEqual(["Escape"]);
+});
