@@ -536,7 +536,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           store) and a close whose terminal runs no Node chat (`killSession`, then the Rust chat
           bound to it closes as the user's). A Node-owned chat, such as Antigravity's, and a close
           when Node's live chats cannot be read stay Node's. 2026-12-25, switched on in #519 (install-519). PR: [#518](https://github.com/viko-nexus/organon/pull/518).
-        - [ ] 7-3: Rust-chat calls that still enter host-service, behind a new flag
+        - [x] 7-3: Rust-chat calls that still enter host-service, behind a new flag
           `ORGANON_NEXT_CHAT_DIRECT=1`, off until its switch. Survey 2026-12-25: `sessions.get`,
           `read` and `skillLearning.save` are answered in Rust already; `sessions.create` always
           went to Node, which only resolves the agent and checks the input before it asks the front
@@ -562,20 +562,21 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - [ ] Follow-up: fork and import evict at the cap too. Today they take a slot but stop no
             chat, so an import at the cap has nowhere to go after retirement. A fork must never
             stop its own source chat, whose agent it needs ([branch.rs L55](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/native_chat/branch.rs#L55)).
-        - [ ] 7-5: Rust chats start side by side, behind a new flag `ORGANON_NEXT_PARALLEL_START=1`,
+        - [x] 7-5: Rust chats start side by side, behind a new flag `ORGANON_NEXT_PARALLEL_START=1`,
           off until its switch. The `creates` lock is held only for the receipt, a slot of the cap
           and the pool pick, not while the agent starts; a resume takes a slot the same way, which
           closes the race where a create and a resume both passed at seven. A slot goes once the
           chat is live or its start fails. PR: [#520](https://github.com/viko-nexus/organon/pull/520).
-        - [ ] 7-3 to 7-6 and 7-15 switch: the desktop's `nextTerminalsEnv` adds
+        - [x] 7-3 to 7-6 and 7-15 switch: the desktop's `nextTerminalsEnv` adds
           `ORGANON_NEXT_CHAT_DIRECT=1` (7-3), `ORGANON_NEXT_CHAT_EVICT=1` (7-4),
           `ORGANON_NEXT_PARALLEL_START=1` (7-5), `ORGANON_NEXT_BROWSER=1` (7-6) and
           `ORGANON_NEXT_AUTH_QUARANTINE=1` (7-15), and the coordinator deletes inherited values, so
           `next-terminals-off` turns them off with the rest. Switch in
           [#526](https://github.com/viko-nexus/organon/pull/526)
-          ([results](../app-rs/host-port-plan.md#7-3-to-7-6-and-7-15-switch-results)); dev-app
-          E2E, build and install open.
-        - [ ] 7-6: the browser. Survey 2026-12-25 at 57c67672e2: the 13 `browser.*` procedures
+          ([results](../app-rs/host-port-plan.md#7-3-to-7-6-and-7-15-switch-results)). 2026-12-25:
+          dev-app E2E 7/8 PASS (7-15's own Rust path not reachable from the app, unit tests only);
+          installed and verified as install-526 (11:59).
+        - [x] 7-6: the browser. Survey 2026-12-25 at 57c67672e2: the 13 `browser.*` procedures
           ([browser.ts L46-L141](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/trpc/router/browser/browser.ts#L46-L141)) are
           thin calls to the desktop's browser bridge
           ([browser-bridge-client.ts L32-L163](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/runtime/browser-bridge/browser-bridge-client.ts#L32-L163));
@@ -593,7 +594,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             the bridge's `/panes/:id/cdp?workspaceId&token`, up to 64 frames or 4 MiB buffered
             while it opens (then 1009), 1011 without a bridge or when it fails, 1008 without a
             `workspaceId`. Done 2026-12-25, PR: [#524](https://github.com/viko-nexus/organon/pull/524).
-          - [ ] 7-6c: switch on, with a dev-app E2E of `organon browser` and `organon browser cdp`.
+          - [x] 7-6c: switch on, with a dev-app E2E of `organon browser` and `organon browser cdp`.
             The switch is in [#526](https://github.com/viko-nexus/organon/pull/526); E2E open.
         - Survey of 7-7 and 7-8, 2026-12-25, on main `57c67672e2`. Each box is behind its own flag,
           off until its switch.

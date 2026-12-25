@@ -3883,7 +3883,37 @@ the eight-chat cap's eviction of the oldest unwatched chat (7-4,
 `ORGANON_NEXT_BROWSER=1` and `ORGANON_NEXT_AUTH_QUARANTINE=1`, and the coordinator deletes inherited values, so `next-terminals-off`
 turns them off with the rest. Only the Rust host reads these flags.
 
-Dev-app E2E: open.
+Dev-app E2E (2026-12-25, independent tester, fake ACP agent and a throwaway home, no quota):
+7 of 8 PASS, 1 partial.
+
+- **Create in Rust.** A new chat is created in Rust; `originalPaths` showed only
+  `sessions.closedMidTurn`.
+- **Side-by-side starts.** With a 1.5 s agent start, two chats at once took 1604 ms against
+  1575 ms for one.
+- **Same command id.** Sending the same command id twice gave one chat and one agent.
+- **Eviction at the cap.** The ninth and tenth chats stopped the oldest unshown resting agents.
+  Shown chats and chats with an open stream were kept. A stopped chat restarted on its next
+  message, under a new id that the old one follows.
+- **All eight busy.** The UI showed "Too many chats are open. Close one and try again."
+- **Browser.** `organon browser` list, open, navigate, screenshot, eval and console, plus
+  `organon browser cdp` (Runtime.evaluate, Page.navigate) against a local page. No browser call
+  reached Node.
+- **`next-terminals-off` round trip.** Passed.
+- **Partial: 7-15.** In the app, the desktop's own `loadToken` quarantines a corrupt file before
+  the Rust host reads it. So Rust's quarantine is covered by unit tests only.
+- **Found, not from #526:**
+  - After the desktop quarantines the file, host-service respawn reports "no config available"
+    until a good file returns.
+  - A create refusal is shown under the "no conversation to open yet" heading.
+
+  Both are queued as follow-ups.
+
+Evidence: `~/.organon/e2e-ui-followup-evidence/chat-browser-switch-2026-12-25/`.
+
+Installed 2026-12-25 11:59 as install-526 (main `b6937f4605`): signature, bundle hashes, local
+API, chat read and profile migration pass; host-service runs with the five new flags. Shortly
+after the restart the installed front door showed rustCalls 105, originalCalls 1
+(`sessions.closedMidTurn`), probeCalls 2. Installed UI not exercised.
 
 ### 6-3e-c results
 

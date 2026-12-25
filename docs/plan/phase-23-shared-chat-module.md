@@ -81,7 +81,7 @@ The counts come from a read-only survey on 2026-12-25. They are approximate.
 Each step is one PR, behind a flag where it changes what the user sees, following the owner's
 rule: build it off, E2E in the dev app, then switch it on.
 
-- [ ] **0 · Delete dead code.** Remove `MessageComposer` and the `ai-elements` files with no
+- [x] **0 · Delete dead code.** Done 2026-12-25, installed in install-526. Remove `MessageComposer` and the `ai-elements` files with no
       importer, after a fresh importer check. Nothing visible changes.
       [#532](https://github.com/viko-nexus/organon/pull/532) removes 56 files, 5,682 lines:
       `MessageComposer` (29 files, 1,703 lines) and 27 of the 38 `ai-elements` files (3,979

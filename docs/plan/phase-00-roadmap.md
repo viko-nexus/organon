@@ -23,7 +23,9 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       Step 6-5 (the last host calls on Node, [#507](https://github.com/viko-nexus/organon/pull/507)–[#513](https://github.com/viko-nexus/organon/pull/513))
       installed 2026-12-25 as install-512: only `sessions.closedMidTurn` and probes still reach Node.
       6-5h, 7-1 and 7-2 ([#515](https://github.com/viko-nexus/organon/pull/515)–[#519](https://github.com/viko-nexus/organon/pull/519))
-      installed 2026-12-25 as install-519. Next: step 7 (7-3 to 7-8).
+      installed 2026-12-25 as install-519. 7-3 to 7-6 and 7-15 (direct chat create, cap eviction,
+      side-by-side starts, browser, auth quarantine; [#520](https://github.com/viko-nexus/organon/pull/520)–[#529](https://github.com/viko-nexus/organon/pull/529), switch [#526](https://github.com/viko-nexus/organon/pull/526))
+      installed 2026-12-25 as install-526. Next: 7-7 to 7-14 and 7-8 (start without host-service).
       `/fwd`, page watchers and Pages were removed (D-114). Left: the drizzle folder move. Legacy
       Channels/Devs and Tasks were removed in [#250](https://github.com/viko-nexus/organon/pull/250)
       and [#251](https://github.com/viko-nexus/organon/pull/251). Milestone B and Node retirement
