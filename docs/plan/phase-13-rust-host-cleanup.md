@@ -559,6 +559,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           and move take a slot (7-5) but stop no other chat: fork and import at the cap are refused
           or left to Node as before, rewind and move keep their one over the cap. Tests with the
           fake agent only.
+          - [x] Race fix: a start at the cap no longer stops one resting chat too many, when two
+            starts pass the cap check at once. Merged 2026-12-25
+            ([#563](https://github.com/viko-nexus/organon/pull/563), merge
+            [4654e3938e](https://github.com/viko-nexus/organon/commit/4654e3938e)), in install-554.
           - [ ] Follow-up: fork and import evict at the cap too. Today they take a slot but stop no
             chat, so an import at the cap has nowhere to go after retirement. A fork must never
             stop its own source chat, whose agent it needs ([branch.rs L55](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/native_chat/branch.rs#L55)).
@@ -581,14 +585,33 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([results](../app-rs/host-port-plan.md#7-3-to-7-6-and-7-15-switch-results)). 2026-12-25:
           dev-app E2E 7/8 PASS (7-15's own Rust path not reachable from the app, unit tests only);
           installed and verified as install-526 (11:59).
-        - [ ] Switch 3: the desktop's `nextTerminalsEnv` adds `ORGANON_NEXT_EVENTS_DIRECT=1`
+        - [x] Switch 3: the desktop's `nextTerminalsEnv` adds `ORGANON_NEXT_EVENTS_DIRECT=1`
           (7-7a), `ORGANON_NEXT_PR_CREATED=1` (7-7c), `ORGANON_NEXT_ATTACHMENT_SWEEP=1` (7-14) and
           `ORGANON_NEXT_FIRST_AGENTS=1` (7-13, 7-13b), `ORGANON_NEXT_DESTROY_LOCK=1` (7-12),
           `ORGANON_NEXT_ACTIVITY=1` (7-11a) and `ORGANON_NEXT_CHAT_BINDINGS=1` (7-11b), and the
           coordinator deletes inherited values,
-          so `next-terminals-off` turns them off with the rest. Draft PR: [#554](https://github.com/viko-nexus/organon/pull/554)
-          ([results](../app-rs/host-port-plan.md#switch-3-results)). Dev-app E2E, build and install
-          open.
+          so `next-terminals-off` turns them off with the rest. Switch in [#554](https://github.com/viko-nexus/organon/pull/554)
+          (merge [b6c89ad120](https://github.com/viko-nexus/organon/commit/b6c89ad120),
+          [results](../app-rs/host-port-plan.md#switch-3-results)). 2026-12-25: dev-app E2E 7/8 PASS
+          (line 4 passes for a CLI-shaped create only; evidence on the laptop in
+          `~/.organon/e2e-ui-followup-evidence/switch-3-2026-12-25/`, not in the repo); installed and
+          verified as install-554 (14:03 WITA): signature, bundle hash, local API, chat sessions and
+          profile migration PASS, installed UI not verified; the installer asserted the seven flags
+          on host-service; `/next/stats` after the install: 114 Rust calls, 1 original call.
+          Rollback: `~/.organon/install-554/Organon-prev.app`. Open from the E2E:
+          - [ ] F1: a create from the UI (`workspaces.createLocalEnqueued` with agents) still goes to
+            Node, so 7-13 and 7-13b do not reach the UI yet: `object_with_records` walks a superjson
+            `undefined` path through an array (`agents.0.attachmentIds`) and gives up
+            ([input.rs L70](https://github.com/viko-nexus/organon/blob/b6c89ad120/app-rs/crates/host/src/procedures/input.rs#L70)).
+            Older than switch 3. Fix in progress (Dev B).
+          - [ ] O1: while a Node chat holds a terminal, a Rust chat's turn there overwrites the
+            binding in Rust's layer, where Node kept its newer chat shown (the shortcut noted at
+            `show_chat`, [bridge.rs L804](https://github.com/viko-nexus/organon/blob/b6c89ad120/app-rs/crates/host/src/bridge.rs#L804)).
+            Goes away with Antigravity's move to Rust.
+          - [ ] O2: the Pull requests page shows "Failed to inspect git repository" for a
+            plain-folder project.
+          - The first `workspaces.create` on a fresh database goes to Node (no `host_settings` row
+            yet); nit, left as is.
         - [x] 7-6: the browser. Survey 2026-12-25 at 57c67672e2: the 13 `browser.*` procedures
           ([browser.ts L46-L141](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/trpc/router/browser/browser.ts#L46-L141)) are
           thin calls to the desktop's browser bridge
@@ -628,7 +651,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `chat:sessions-changed` of Node chats ([app.ts L308](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L308)), `notifications.ts`, the project
           backfill, and `git.ts`'s `git:changed` for refs the watcher cannot see. Size M; risk
           medium (a missing event leaves the UI stale, no data loss).
-        - [ ] 7-7c: Node's own listeners of the bus: the PR runtime's first sync of a new workspace
+        - [x] 7-7c: Node's own listeners of the bus: the PR runtime's first sync of a new workspace
           ([app.ts L224](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L224)) and the terminal lifecycle listeners ([event-bus.ts L115](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/events/event-bus.ts#L115)). Not checked yet
           whether Rust has both. Size S; risk low. Checked 2026-12-25 on `7004b63de7`:
           - The PR runtime's listener only hands a `created` workspace to Rust's `created`
@@ -636,7 +659,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             [front_door.rs L977](https://github.com/viko-nexus/organon/blob/7004b63de7/app-rs/crates/host/src/front_door.rs#L977)), so Rust needs
             Node to hear the event first. With a new flag `ORGANON_NEXT_PR_CREATED=1` (and
             `ORGANON_NEXT_EVENTS`) Rust follows `workspace:changed` `created` in its own clients'
-            queue and Node stops subscribing. PR: [#542](https://github.com/viko-nexus/organon/pull/542).
+            queue and Node stops subscribing. PR: [#542](https://github.com/viko-nexus/organon/pull/542). On since 2026-12-25 with switch 3 ([#554](https://github.com/viko-nexus/organon/pull/554), install-554).
           - The terminal lifecycle listeners have no listener outside tests
             ([event-bus.ts L299](https://github.com/viko-nexus/organon/blob/7004b63de7/app/packages/host-service/src/events/event-bus.ts#L299) is the
             only `onTerminalLifecycle` outside `*.test.ts`): nothing to port; they go with 7-7d.
@@ -731,7 +754,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             issue's title and body ([naming-links.ts L56](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/naming-links.ts#L56)).
           Split, each behind `ORGANON_NEXT_NAMING=1`, off until its switch; with it this host answers
           `startNaming`, `cancelNaming`, `branchChosen` and `nameChosen` itself:
-          - [ ] 7-10a: the job: state, the queue with cancel and wait, the attempt policy, the model
+          - [x] 7-10a: the job: state, the queue with cancel and wait, the attempt policy, the model
             call with Node's per-preset table, the prompt title, the title write and
             `workspace:naming-failed` (7-7b). Added over Node: an agent with quota data that is
             `at_limit` is skipped, so naming never spends quota a limit has closed; it gets the
@@ -740,7 +763,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             `branchChosen` and `nameChosen` run here and still go to Node, whose own job may name
             a workspace Node created. A cancel stops the CLI run; a write that has begun finishes
             first, and `cancelNaming` waits for it. Until 7-10c the job only retitles. Tests use a
-            fake CLI on a scratch database only. PR: [#558](https://github.com/viko-nexus/organon/pull/558).
+            fake CLI on a scratch database only. PR: [#558](https://github.com/viko-nexus/organon/pull/558). Merged, off (in install-554).
           - [ ] 7-10b: the trigger from this host's own lifecycle events (`Start`, `Stop` with
             `preview`), so Node's `continueWorkspaceNaming` finds nothing for these workspaces.
           - [ ] 7-10c: the branch rename.
@@ -757,7 +780,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           runs for Rust terminals and Rust chats: the broadcast (Rust already sends it), the
           activity touch, the naming trigger (7-10) and `task.start`. Split, each behind its own
           flag, off until its switch:
-          - [ ] 7-11a: the activity touch (`touchLocalWorkspaceActivity`, 30 s throttle,
+          - [x] 7-11a: the activity touch (`touchLocalWorkspaceActivity`, 30 s throttle,
             `workspace:changed`) in Rust for Rust terminals and chats; Node's fan-out skips only
             that part. Behind `ORGANON_NEXT_ACTIVITY=1`, off until its switch: the bridge stamps
             `lastActivityAt` for each `agentLifecycle` message and each `chat` message with a
@@ -766,8 +789,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             after the event. Node's `fanOutAgentLifecycle` gets `{ touch: false }` for those two
             paths only; Antigravity's chats in Node still touch there. The switch adds the flag
             to `nextTerminalsEnv` and the coordinator's delete list.
-            PR: [#545](https://github.com/viko-nexus/organon/pull/545).
-          - [ ] 7-11b: a Rust chat's binding and ports go into the Rust layer directly, without
+            PR: [#545](https://github.com/viko-nexus/organon/pull/545). On since 2026-12-25 with switch 3 ([#554](https://github.com/viko-nexus/organon/pull/554), install-554).
+          - [x] 7-11b: a Rust chat's binding and ports go into the Rust layer directly, without
             the round trip through Node; a slim message keeps Node's copy for its readers.
             Behind `ORGANON_NEXT_CHAT_BINDINGS=1`, off until its switch: as the bridge sends a
             `chat` message, it writes what Node's `showChat` wrote through its terminal calls
@@ -779,7 +802,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             captures still goes to Rust (7-11c). Known gap: Node skips a Rust chat while one of
             its own (Antigravity) holds the terminal, and Rust does not know that, until
             Antigravity moves (phase 20). The switch adds the flag to `nextTerminalsEnv` and the
-            coordinator's delete list. PR: [#549](https://github.com/viko-nexus/organon/pull/549).
+            coordinator's delete list. PR: [#549](https://github.com/viko-nexus/organon/pull/549). On since 2026-12-25 with switch 3 ([#554](https://github.com/viko-nexus/organon/pull/554), install-554).
           - [ ] 7-11c: `captureSessionAccount` in Rust, and `task.start` dropped by decision:
             `ctx.api` is the app's own local API at `http://127.0.0.1:4890/api/trpc`
             ([createApiClient.ts L63](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/packages/host-service/src/api/createApiClient/createApiClient.ts#L63),
@@ -789,7 +812,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             `markLinkedTaskStarted` is removed (D-121, PR [#539](https://github.com/viko-nexus/organon/pull/539)); `captureSessionAccount`
             is the only part of 7-11c left. The same dead call in `workspace.update` and the
             workspace create goes when those move.
-            - [ ] 7-11c-2: a terminal agent's `Attached` hook captures its session's account in
+            - [x] 7-11c-2: a terminal agent's `Attached` hook captures its session's account in
               Rust behind `ORGANON_NEXT_SESSION_ACCOUNT=1`, off until its switch, instead of the
               call to Node's `/front-door/session-account`. It reuses the Usage page's reads
               (6-3a): the Claude profiles and Codex homes, the API billing marker and the login
@@ -798,16 +821,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               not model (a relative folder, a state file serde_json refuses, a home not in
               `path.join` form) still goes to Node. Left in Node: the account of a Rust chat,
               which `showChat` captures (moves with 7-11b), and Node's own chats and terminals,
-              which retire with Node. PR: [#559](https://github.com/viko-nexus/organon/pull/559).
-            - [ ] 7-11c-3: a Rust chat's account, which Node's `showChat` captured, is captured
+              which retire with Node. PR: [#559](https://github.com/viko-nexus/organon/pull/559). Merged, off (in install-554).
+            - [x] 7-11c-3: a Rust chat's account, which Node's `showChat` captured, is captured
               in Rust when the chat takes its terminal with a login, behind
               `ORGANON_NEXT_SESSION_ACCOUNT=1` with `ORGANON_NEXT_CHAT_BINDINGS=1`, off until their
               switch. Rust writes it into its layer and sends it as `terminal.account` (null for no
               login), and Node writes that into its copy instead of capturing. A login the port
-              leaves to Node has no `account`, and Node captures it as before. PR: [#560](https://github.com/viko-nexus/organon/pull/560).
+              leaves to Node has no `account`, and Node captures it as before. PR: [#560](https://github.com/viko-nexus/organon/pull/560). Merged, off (in install-554).
           - The mirrors for Node's own readers (`agentBindings`, `gitStatus`) go with 7-8d, when
             those readers go.
-        - [ ] 7-12: the workspace-destroy lock (claim, check, release, `closeChats`) lives in
+        - [x] 7-12: the workspace-destroy lock (claim, check, release, `closeChats`) lives in
           Node's memory ([front-door-bridge.ts L784](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L784)).
           Behind `ORGANON_NEXT_DESTROY_LOCK=1`, off until its switch: the Rust host holds the
           guard in its own memory (`WorkspaceLock` in `bridge.rs`, with Node's rules: one claim
@@ -821,15 +844,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           and a claim whose answer timed out is sent once more with the same id. The switch must
           add `ORGANON_NEXT_DESTROY_LOCK` together with `ORGANON_NEXT_WORKSPACE_CLEANUP` (already
           on) to `nextTerminalsEnv` and to the coordinator's delete list.
-          PR: [#535](https://github.com/viko-nexus/organon/pull/535).
-        - [ ] 7-13: the first agents of a workspace create, for agents Node runs ([front-door-bridge.ts L826](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L826)).
+          PR: [#535](https://github.com/viko-nexus/organon/pull/535). On since 2026-12-25 with switch 3 ([#554](https://github.com/viko-nexus/organon/pull/554), install-554).
+        - [x] 7-13: the first agents of a workspace create, for agents Node runs ([front-door-bridge.ts L826](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L826)).
           Behind `ORGANON_NEXT_FIRST_AGENTS=1`, off until its switch: `dispatchSugarAgents` is one
           `agents.run` per launch, so a create runs each launch through this host's own
           `agents.run` first and sends only the ones it hands back to Node, then puts the results
           back in order. Left for Node: chat launches (`surface: "chat"`, which Node's chat runtime
           hands to Rust for the agents Rust runs), launches into a session workspace, and launches
-          Rust's `agents.run` cannot build. PR: [#538](https://github.com/viko-nexus/organon/pull/538).
-        - [ ] 7-13b: a create's first chat launches (`surface: "chat"`) for agents this host runs
+          Rust's `agents.run` cannot build. PR: [#538](https://github.com/viko-nexus/organon/pull/538). On since 2026-12-25 with switch 3 ([#554](https://github.com/viko-nexus/organon/pull/554), install-554). A create from the UI still goes to Node until F1 (switch 3).
+        - [x] 7-13b: a create's first chat launches (`surface: "chat"`) for agents this host runs
           start in its own `sessions.create` (7-3), not through Node's `launchChatAgent`, so the
           host-side checks of a chat launch (phase 23 step 1d, `check_launches`) live in Rust.
           Behind `ORGANON_NEXT_FIRST_AGENTS=1` with `ORGANON_NEXT_CHAT_DIRECT=1`: the front door
@@ -837,8 +860,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `launchChatAgent`'s (the chat's terminal, `chatSessionId`, `chatAgentId`). Left for
           Node: chat launches for agents Node runs (Antigravity until phase 20), launches with
           attachments or a mode, session workspaces, and an empty agent table, as `sessions.create`
-          hands those back. PR: [#546](https://github.com/viko-nexus/organon/pull/546).
-        - [ ] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
+          hands those back. PR: [#546](https://github.com/viko-nexus/organon/pull/546). On since 2026-12-25 with switch 3 ([#554](https://github.com/viko-nexus/organon/pull/554), install-554). A create from the UI still goes to Node until F1 (switch 3).
+        - [x] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
           Behind `ORGANON_NEXT_ATTACHMENT_SWEEP=1`, off until its switch: Rust runs
           `sweepAttachmentStore` ([sweep.ts](https://github.com/viko-nexus/organon/blob/2325eb5b70/app/packages/host-service/src/trpc/router/attachments/sweep.ts))
           at start and every 24 hours, and host-service runs neither. Same rules: each entry of
@@ -849,7 +872,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           does. A hand-out that Node still makes (Antigravity's chat-v3, a call Rust hands back)
           is outside that lock, so the sweep reads the renamed entry again and puts it back when
           it was stamped in between; its file-id index entry goes only after that. Unlike Node,
-          an entry with a `lastUsedAt` that is not a number is left in place. PR: [#533](https://github.com/viko-nexus/organon/pull/533).
+          an entry with a `lastUsedAt` that is not a number is left in place. PR: [#533](https://github.com/viko-nexus/organon/pull/533). On since 2026-12-25 with switch 3 ([#554](https://github.com/viko-nexus/organon/pull/554), install-554).
         - [x] 7-15: the auth-token quarantine that 6-5g left to Node, behind a new flag
           `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. With it the mint reads
           `auth-token.enc` as `loadToken` does: an unusable file (not a file, not decrypted or

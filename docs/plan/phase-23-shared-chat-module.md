@@ -90,6 +90,8 @@ rule: build it off, E2E in the dev app, then switch it on.
       importers. It also drops the dependencies only those files used: `@lexical/selection`
       from `@organon/chat-ui`, and `@radix-ui/react-use-controllable-state`, `tokenlens` and
       `use-stick-to-bottom` from `@organon/ui`.
+      Follow-up: the catalog messages of the deleted code were pruned 2026-12-25
+      ([#565](https://github.com/viko-nexus/organon/pull/565)), in install-554.
 - [ ] **1 · One model source.**
   - The host keeps the last live `configOptions` per agent and login.
   - The new-workspace and draft pickers show those, and fall back to the catalog only before the
@@ -99,24 +101,24 @@ rule: build it off, E2E in the dev app, then switch it on.
     session state in `chat.db`, shaped by `shape_options` (`native_chat.rs`), at start and on each
     `config_option_update`. So no new store is needed: the host reads the newest chat on the same
     agent configuration. `chat_selections` keeps only the picks, not the lists.
-  - [ ] **1a · Read.** `providers.liveOptions({ agentConfigId, account? })` on the Rust host
+  - [x] **1a · Read.** Done 2026-12-25 ([#534](https://github.com/viko-nexus/organon/pull/534)), in install-554. `providers.liveOptions({ agentConfigId, account? })` on the Rust host
         returns the `configOptions` of the newest chat on that configuration (and that pinned
         login, when given), or `null`. It reads `chat.db` and starts no agent. host-service
         declares it for the typed client and answers `null`. Nothing visible changes.
-  - [ ] **1b · Pickers.** Behind the renderer setting `liveModelOptions` (store
+  - [x] **1b · Pickers.** Done 2026-12-25 ([#536](https://github.com/viko-nexus/organon/pull/536)), in install-554. Behind the renderer setting `liveModelOptions` (store
         `live-model-options`, off), the new-workspace picker of a chat launch shows the live model
         and effort names, and keeps to the catalog on `null` or an error. Only choices a launch
         accepts are shown: catalog ids, plus the agent's own default, which launches as no pick.
         So no launch, terminal or chat, gets a live-only value. The efforts show only while the
         model they were reported for is picked, and only then does a chat launch send the effort.
         The draft chat's picker is step 4f.
-  - [ ] **1c · Catalog names.** Align the catalog labels in `agent-models.ts` with the live ones.
+  - [x] **1c · Catalog names.** Done 2026-12-25 ([#537](https://github.com/viko-nexus/organon/pull/537)), in install-554. Align the catalog labels in `agent-models.ts` with the live ones.
   - [ ] **1d · Fast and live-only models.** Split on 2026-12-25:
-    - [ ] **1d-1 · Rust finds Fast by its id.** Rust looked for Fast by category `fast`; the
+    - [x] **1d-1 · Rust finds Fast by its id.** Done 2026-12-25 ([#544](https://github.com/viko-nexus/organon/pull/544)), in install-554. Rust looked for Fast by category `fast`; the
           translators name it by id (`fast`, Codex `fast-mode`), so a `fast` start pick was never
           applied on Rust chats. Rust now finds it as Node does
           ([#544](https://github.com/viko-nexus/organon/pull/544)).
-    - [ ] **1d-2 · Rust re-checks live picks.** Behind `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` (off),
+    - [x] **1d-2 · Rust re-checks live picks.** Done 2026-12-25 ([#548](https://github.com/viko-nexus/organon/pull/548)), in install-554. Behind `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` (off),
           the Rust create's catalog check lets a chat launch take a model, effort or `fast` value
           only if it is in `providers.liveOptions` for that configuration and login. The renderer
           is never trusted alone. A terminal launch still takes catalog ids only.
@@ -134,13 +136,13 @@ rule: build it off, E2E in the dev app, then switch it on.
     pane tabs, new chat, quota rings, backup models); `useV2AgentChoices` lists one per agent
     configuration (new workspace, new session, automations). A chat recorded its login only when
     pinned, so live options could not be told apart by login.
-  - [ ] **2a · Record the login.** Every chat start keeps the login it ran on in `login`, apart from
+  - [x] **2a · Record the login.** Done 2026-12-25 ([#551](https://github.com/viko-nexus/organon/pull/551)), in install-554. Every chat start keeps the login it ran on in `login`, apart from
         the `account` pin, which keeps its meaning. Behind `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS`,
         `providers.liveOptions` with `account` reads the chats that ran on that login; a chat from
         before the field counts only by its pin, and one with neither only without `account`.
-  - [ ] **2b · One source.** One function builds the agent choices from the configurations and
+  - [x] **2b · One source.** Done 2026-12-25 ([#555](https://github.com/viko-nexus/organon/pull/555)), in install-554. One function builds the agent choices from the configurations and
         the provider list; `useV2AgentChoices` is its one-line-per-configuration view.
-  - [ ] **2c · Logins in the new-workspace picker.** Behind `liveModelOptions`, the picker shows
+  - [x] **2c · Logins in the new-workspace picker.** Done 2026-12-25 ([#556](https://github.com/viko-nexus/organon/pull/556)), in install-554. Behind `liveModelOptions`, the picker shows
         a tab per login, and the live options are read for that login. Until 7-13b, a picked login
         is made the default first, as `useNewChatEntry` does; after 7-13b it becomes a field on the
         Rust launch.
@@ -169,11 +171,11 @@ rule: build it off, E2E in the dev app, then switch it on.
     services (host-service and tRPC calls, the composer, subagent and snapshot stores, opening a
     file, link or workspace, file and plugin icons, hotkeys) come through one `ChatHost` context
     that the desktop provides, so the package has no route dependency.
-  - [ ] **3a · Pickers.** `ModelPicker` (with `ModelPanel`, `EffortSliderCard`, favorites),
+  - [x] **3a · Pickers.** Done 2026-12-25 ([#557](https://github.com/viko-nexus/organon/pull/557)), in install-554. `ModelPicker` (with `ModelPanel`, `EffortSliderCard`, favorites),
         `ModePicker` and their helpers (`configOptionLabels`, `toggleOption`, `modeCopy`,
         `isUnrestrictedMode`, `useOptimisticSelections`, the picker classes) move to `chat-ui`.
         The theme comes as an `isDark` prop.
-  - [ ] **3b · Composer.** `AgentComposer` becomes `<ChatComposer>` in `chat-ui`; its draft store,
+  - [x] **3b · Composer.** Done 2026-12-25 ([#561](https://github.com/viko-nexus/organon/pull/561)), in install-554. `AgentComposer` becomes `<ChatComposer>` in `chat-ui`; its draft store,
         tRPC clients and plugin mentions come through `ChatHost`. A chat component rendered
         outside `ChatHostProvider` throws by design, so a new screen that uses one mounts it
         inside the desktop's provider (the authenticated layout has it).
@@ -183,17 +185,17 @@ rule: build it off, E2E in the dev app, then switch it on.
     - Split on 2026-12-25 (main `32de546fe1`), bottom-up, so the desktop keeps working after each
         part. The rows land in `chat-ui/src/components/Transcript` with their folder layout and are
         imported as `@organon/chat-ui/Transcript/...`:
-    - [ ] **3c-1 · Utils and leaf rows.** `Transcript/utils` (19 utils), `thoughtSummary`, and
+    - [x] **3c-1 · Utils and leaf rows.** Done 2026-12-25 ([#566](https://github.com/viko-nexus/organon/pull/566)), in install-554. `Transcript/utils` (19 utils), `thoughtSummary`, and
           `PlanRow`, `MessageTime`, `TruncateStart`, `UnknownItemRow`, `TranscriptFindBar`. No app
           dependency, so `ChatHost` does not change.
-    - [ ] **3c-2 · Markdown and links.** Split on 2026-12-25:
-      - [ ] **3c-2a · Links.** `ChatLink`, `LinkHoverCard`, the website, GitHub and chat hover
+    - [x] **3c-2 · Markdown and links.** Split on 2026-12-25:
+      - [x] **3c-2a · Links.** Done 2026-12-25 ([#568](https://github.com/viko-nexus/organon/pull/568)), merged after install-554. `ChatLink`, `LinkHoverCard`, the website, GitHub and chat hover
             cards, `LinkMenu`, `FileLinkMenu`, `CopyButton`, `ChatLinkProvider`,
             `ChatPaneActionsProvider` and the link utils. `ChatHost` gains `FileIcon`,
             `useIsDarkTheme`, `pluginIconUrl`, `webUrl`, `useOpenInApp`, `githubToneText` and
             `previews` (website, GitHub work item, Slack and chat previews); `useCopyToClipboard`
             moves to `chat-ui/hooks`.
-      - [ ] **3c-2b · Markdown.** `ChatCodeBlock` (with the code theme from `ChatHost`),
+      - [x] **3c-2b · Markdown.** Done 2026-12-25 ([#569](https://github.com/viko-nexus/organon/pull/569)), merged after install-554. `ChatCodeBlock` (with the code theme from `ChatHost`),
             `ChatInlineCode`, `MarkdownView` and `CHAT_MARKDOWN_COMPONENTS`.
     - [ ] **3c-3 · Message rows.** `UserMessageRow`, `AgentMessageRow`, `ReasoningRow`,
           `ReplyFooter`, the attachment rows, `NoticeRow` and the gallery providers.
@@ -225,7 +227,7 @@ rule: build it off, E2E in the dev app, then switch it on.
     `data-chat-look-<part>` on `<html>`, and Tailwind variants (`chat-header:` and so on) carry
     most of the change as classes. With a part off nothing changes; where a component branches on
     a switch, its tests cover both states.
-  - [ ] **4a · Switch and header.** The `chat-look` store, `ChatLookSync`, the variants, and the
+  - [x] **4a · Switch and header.** Done 2026-12-25 ([#564](https://github.com/viko-nexus/organon/pull/564)), in install-554. The `chat-look` store, `ChatLookSync`, the variants, and the
         header as one quiet line: the chat title, then its actions. Based on main; touches no
         picker or composer file.
   - [ ] **4b · Message rows.** The user message as a bordered block, the agent's text plain at
@@ -250,6 +252,15 @@ rule: build it off, E2E in the dev app, then switch it on.
 - [ ] **9 · Not in scope: a chat panel on every page.** The owner chose one module with the VS
       Code look on the existing screens (D-120). A panel that opens from any page stays out until
       the owner asks for it.
+
+## Notes
+
+- [ ] Open bug (2026-12-25): `brandRenameNotice.test.ts` fails on main. Its test "shows to an
+      existing install after the rename until dismissed" passes `name` and `formerName` both as
+      `"Organon"` and expects the notice, while `shouldShowBrandRenameNotice` shows it only when
+      they differ
+      ([brandRenameNotice.test.ts L21-L36](https://github.com/viko-nexus/organon/blob/2ce10dea6c/app/apps/desktop/src/renderer/hooks/useDesktopNotices/utils/brandRenameNotice/brandRenameNotice.test.ts#L21-L36),
+      [brandRenameNotice.ts L20](https://github.com/viko-nexus/organon/blob/2ce10dea6c/app/apps/desktop/src/renderer/hooks/useDesktopNotices/utils/brandRenameNotice/brandRenameNotice.ts#L20)).
 
 ## Risks
 
