@@ -776,6 +776,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             `markLinkedTaskStarted` is removed (D-121, PR [#539](https://github.com/viko-nexus/organon/pull/539)); `captureSessionAccount`
             is the only part of 7-11c left. The same dead call in `workspace.update` and the
             workspace create goes when those move.
+            - [ ] 7-11c-2: a terminal agent's `Attached` hook captures its session's account in
+              Rust behind `ORGANON_NEXT_SESSION_ACCOUNT=1`, off until its switch, instead of the
+              call to Node's `/front-door/session-account`. It reuses the Usage page's reads
+              (6-3a): the Claude profiles and Codex homes, the API billing marker and the login
+              files (`~/.claude.json` or the profile's `.claude.json`, a Codex home's
+              `auth.json`), and hashes the login as `readAccountIdentity` does. A case it does
+              not model (a relative folder, a state file serde_json refuses, a home not in
+              `path.join` form) still goes to Node. Left in Node: the account of a Rust chat,
+              which `showChat` captures (moves with 7-11b), and Node's own chats and terminals,
+              which retire with Node. PR: not opened yet.
           - The mirrors for Node's own readers (`agentBindings`, `gitStatus`) go with 7-8d, when
             those readers go.
         - [ ] 7-12: the workspace-destroy lock (claim, check, release, `closeChats`) lives in

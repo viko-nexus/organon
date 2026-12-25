@@ -546,3 +546,52 @@ async fn the_local_api_answers_what_host_service_functions_return() {
     assert!(handle(layer, "nope", json!({})).await.is_none());
     h.layer.stop().await;
 }
+
+/// `ORGANON_NEXT_SESSION_ACCOUNT=1` (7-11c): the hook's account comes from this host, and a case
+/// it does not model, or the flag off, still asks the original.
+#[tokio::test]
+async fn the_hook_captures_a_session_account_here_behind_its_flag() {
+    use crate::terminal_agents::hook::Effects;
+    struct Original;
+    impl Effects for Original {
+        fn capture_account(
+            &self,
+            _agent: Option<&str>,
+            _profile: &str,
+            _api_key: bool,
+        ) -> futures_util::future::BoxFuture<'static, Option<Value>> {
+            Box::pin(async { Some(json!("original")) })
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let home = dir.path().to_str().unwrap().to_owned();
+    std::fs::create_dir(dir.path().join(".claude")).unwrap();
+    std::fs::write(
+        dir.path().join(".claude.json"),
+        r#"{"oauthAccount":{"emailAddress":"default@example.com","accountUuid":"u-default"}}"#,
+    )
+    .unwrap();
+    let effects = |capture: bool| super::HookEffects {
+        layer: &Original,
+        capture: capture.then(|| (home.clone(), Default::default())),
+    };
+    let here = effects(true)
+        .capture_account(Some("claude"), "", false)
+        .await;
+    assert_eq!(
+        here.as_ref().and_then(|a| a.get("email")),
+        Some(&json!("default@example.com"))
+    );
+    assert_eq!(
+        effects(true)
+            .capture_account(Some("claude"), "relative", false)
+            .await,
+        Some(json!("original"))
+    );
+    assert_eq!(
+        effects(false)
+            .capture_account(Some("claude"), "", false)
+            .await,
+        Some(json!("original"))
+    );
+}
