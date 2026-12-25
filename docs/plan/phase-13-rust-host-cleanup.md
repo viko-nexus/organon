@@ -617,7 +617,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           medium (a missing event leaves the UI stale, no data loss).
         - [ ] 7-7c: Node's own listeners of the bus: the PR runtime's first sync of a new workspace
           ([app.ts L224](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L224)) and the terminal lifecycle listeners ([event-bus.ts L115](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/events/event-bus.ts#L115)). Not checked yet
-          whether Rust has both. Size S; risk low.
+          whether Rust has both. Size S; risk low. Checked 2026-12-25 on `7004b63de7`:
+          - The PR runtime's listener only hands a `created` workspace to Rust's `created`
+            ([pull-requests.ts L371-L390](https://github.com/viko-nexus/organon/blob/7004b63de7/app/packages/host-service/src/runtime/pull-requests/pull-requests.ts#L371-L390),
+            [front_door.rs L977](https://github.com/viko-nexus/organon/blob/7004b63de7/app-rs/crates/host/src/front_door.rs#L977)), so Rust needs
+            Node to hear the event first. With a new flag `ORGANON_NEXT_PR_CREATED=1` (and
+            `ORGANON_NEXT_EVENTS`) Rust follows `workspace:changed` `created` in its own clients'
+            queue and Node stops subscribing. PR: [#542](https://github.com/viko-nexus/organon/pull/542).
+          - The terminal lifecycle listeners have no listener outside tests
+            ([event-bus.ts L299](https://github.com/viko-nexus/organon/blob/7004b63de7/app/packages/host-service/src/events/event-bus.ts#L299) is the
+            only `onTerminalLifecycle` outside `*.test.ts`): nothing to port; they go with 7-7d.
         - [ ] 7-7d: delete Node's `EventBus` and the relay, with 7-8d.
         - [ ] 7-8a: Rust stops waiting for Node, behind `ORGANON_NEXT_SELF_START=1`. The PR runtime
           ([front_door.rs L151](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L151)), the terminals ([front_door.rs L166](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L166)), account provisioning, the project purge and

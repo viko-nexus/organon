@@ -154,6 +154,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_EVENTS_DIRECT=1`: with `next_events` and `next_file_events`, this host serves
     /// `/events` itself, without a socket to the original (phase 13 7-7a).
     pub next_events_direct: bool,
+    /// `ORGANON_NEXT_PR_CREATED=1`: with `next_events`, the pull request runtime syncs a new
+    /// workspace from the clients' queue itself, not when host-service tells it (phase 13 7-7c).
+    pub next_pr_created: bool,
     /// `ORGANON_NEXT_USAGE=1`: this host answers `usage.logins` and `usage.sessionAccount` (6-3a),
     /// and `usage.history` and `usage.leaderboardPayload` (6-3d).
     pub next_usage: bool,
@@ -260,6 +263,7 @@ impl Ctx {
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
             next_file_events: get("ORGANON_NEXT_FILE_EVENTS").as_deref() == Some("1"),
             next_events_direct: get("ORGANON_NEXT_EVENTS_DIRECT").as_deref() == Some("1"),
+            next_pr_created: get("ORGANON_NEXT_PR_CREATED").as_deref() == Some("1"),
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             next_host_rest: get("ORGANON_NEXT_HOST_REST").as_deref() == Some("1"),
             next_host_rest_2: get("ORGANON_NEXT_HOST_REST_2").as_deref() == Some("1"),
