@@ -122,13 +122,39 @@ rule: build it off, E2E in the dev app, then switch it on.
           the Rust create's catalog check lets a chat launch take a model, effort or `fast` value
           only if it is in `providers.liveOptions` for that configuration and login. The renderer
           is never trusted alone. A terminal launch still takes catalog ids only.
-    - [ ] **1d-3 · Chat first launches in Rust.** Node's launch check stays catalog-only (hard
-          rule 7): chat first launches for agents Rust runs move to Rust's own direct create (the
-          7-3 code), so the live check and `fast` stay in Rust. This is phase 13 step 7-13b, next
-          to [#538](https://github.com/viko-nexus/organon/pull/538). The Node fallback stays
-          catalog-only.
+    - [x] **1d-3 · Chat first launches in Rust.** Done by phase 13 step 7-13b
+          ([#546](https://github.com/viko-nexus/organon/pull/546), on since switch 3) and its fix
+          F1 ([#571](https://github.com/viko-nexus/organon/pull/571)). Node's launch check stays
+          catalog-only (hard rule 7): chat first launches for agents Rust runs go to Rust's own
+          direct create (the 7-3 code), after the create's
+          [`check_launches`](https://github.com/viko-nexus/organon/blob/5e313d567b/app-rs/crates/host/src/procedures/workspace_create/saga.rs#L906).
+          The Node fallback stays catalog-only.
     - [ ] **1d-4 · Pickers.** Behind `liveModelOptions`, the new-workspace picker of a chat launch
-          offers Fast and live-only models such as `opus[1m]`. Waits for 1d-3.
+          offers Fast and live-only models such as `opus[1m]`. Split on 2026-12-25. Survey (main
+          `5e313d567b`): even with the live launch flag on, Rust's chat create checked the model
+          against the catalog again and handed a live-only one to Node
+          ([sessions.rs L263](https://github.com/viko-nexus/organon/blob/5e313d567b/app-rs/crates/host/src/procedures/sessions.rs#L263)),
+          and it did not take `fast` ([L209](https://github.com/viko-nexus/organon/blob/5e313d567b/app-rs/crates/host/src/procedures/sessions.rs#L209)).
+          Node's launch schema has no `fast`, so zod drops it.
+      - [ ] **1d-4a · Rust takes the live picks, or refuses them up front.** Behind
+            `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` (off), the first chat launch's create takes the live
+            model, effort and Fast mode that `check_launches` let through. A launch that would go
+            to Node (attachments, a start mode, an agent Rust's chat create does not serve, a
+            session workspace, an empty agent table, the 7-13b switches off) is refused before
+            anything is made, in words that say what to change, and so is a create that goes to
+            Node before it makes anything (a hand-back, such as a project this host lacks). When
+            the whole create goes to Node mid-way, the enqueued create sends Node the body without
+            those picks and logs a warning.
+            - Known limit: after that mid-way hand-back, the chat starts on the agent's default
+              model, effort and Fast mode, and only the host's log says so.
+            - Known limit: with no pinned login, `read_live_options` takes the newest unpinned
+              chat's options, whatever login it ran on. After a change of the default login, a
+              model the new login lacks can pass the check; it then fails, visibly, when the chat
+              starts.
+      - [ ] **1d-4b · Picker.** Behind `liveModelOptions`, the picker offers them only where the
+            launch starts in Rust.
+      - [ ] **1d-4c · Switch.** `liveModelOptions` and `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` go on
+            together, after a dev-app E2E.
     - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.
 - [x] **2 · One provider list.** Done 2026-12-25 (2a to 2c). Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
@@ -338,8 +364,12 @@ rule: build it off, E2E in the dev app, then switch it on.
         in the editor.
   - [ ] **4e · Switch.** After QA and the owner check each part in the dev app, the parts default
         to on.
-- [ ] **4f · A picker in the draft chat.** (Was 4b; renumbered on 2026-12-25 when step 4 was
-      split.)
+- [x] **4f · A picker in the draft chat.** Closed 2026-12-25, covered. (Was 4b; renumbered on
+      2026-12-25 when step 4 was split.) The draft chat shows only while its agent starts: the pane
+      starts it as soon as it opens
+      ([AcpChatPane.tsx L376-L379](https://github.com/viko-nexus/organon/blob/5e313d567b/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/%24workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L376-L379)),
+      and once it runs, the chat's composer shows the shared `ModelPicker`. Holding the start
+      until the first message would change when the agent starts, which nobody asked for.
 - [ ] **5 · `TerminalRichInput` moves onto the shared composer.** Its Tiptap editor stays; its
       toolbar and attachments become the package's.
 - [ ] **6 · The three textarea composers** use a compact `<ChatComposer>` (no picker, the same

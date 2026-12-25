@@ -1327,13 +1327,19 @@ impl NativeChat {
     }
 
     /// `create` for a caller without a pane: with the terminal the chat is in, which a retried
-    /// create, or a chat that already ran, has from before. `None` leaves it to Node.
-    pub(crate) async fn create_for_host(self: Arc<Self>, input: &Value) -> Result<Option<Value>> {
+    /// create, or a chat that already ran, has from before. `fast` is a create's checked Fast mode
+    /// pick, behind the live launch flag. `None` leaves it to Node.
+    pub(crate) async fn create_for_host(
+        self: Arc<Self>,
+        input: &Value,
+        fast: Option<String>,
+    ) -> Result<Option<Value>> {
         let start = Start::parse(input)
             .filter(|start| self.serves(&input["harness"], start.resume.is_some()));
-        let (Some(start), Ok(id)) = (start, command_id(input)) else {
+        let (Some(mut start), Ok(id)) = (start, command_id(input)) else {
             return Ok(None);
         };
+        start.fast = fast;
         let Some(mut chat) = self.clone().create(id.to_owned(), start).await? else {
             return Ok(None);
         };
@@ -5709,6 +5715,16 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
 #[cfg(test)]
 mod fast_option_tests {
     use super::*;
+
+    #[test]
+    fn a_create_takes_fast_mode_only_from_a_checked_launch() {
+        // Only `create_for_host`'s own `fast` sets it; a `fastId` field leaves the create to Node.
+        let input = json!({"harness":"claude-acp","workspaceId":"w","commandId":"c"});
+        assert_eq!(Start::parse(&input).map(|start| start.fast), Some(None));
+        let mut with = input.clone();
+        with["fastId"] = json!("on");
+        assert!(Start::parse(&with).is_none());
+    }
 
     #[test]
     fn fast_mode_is_found_by_its_id_as_node_finds_it() {

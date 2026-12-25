@@ -159,6 +159,11 @@ fn read_launch(value: &Value) -> Result<Launch, ()> {
             raw.insert(key.into(), value);
         }
     }
+    let fast = input.get("fast").cloned();
+    // Only this host's chat create reads `fast`; the original's schema drops it.
+    if let Some(fast) = fast.as_ref().filter(|_| surface.as_deref() == Some("chat")) {
+        raw.insert("fast".into(), fast.clone());
+    }
     Ok(Launch {
         raw: Value::Object(raw),
         agent,
@@ -168,7 +173,7 @@ fn read_launch(value: &Value) -> Result<Launch, ()> {
         effort,
         mode,
         chat: surface.as_deref() == Some("chat"),
-        fast: input.get("fast").cloned(),
+        fast,
     })
 }
 
@@ -514,7 +519,13 @@ async fn run_here(
             workspace_id.to_owned(),
             launch.as_object()?.clone(),
         );
-        return answered(chat).await;
+        let ran = answered(chat).await;
+        if ran.is_none() && ctx.next_live_launch_options && launch.get("fast").is_some() {
+            eprintln!(
+                "[workspaces.create] warn: the original starts a chat launch, so it drops its Fast mode"
+            );
+        }
+        return ran;
     }
     let mut input = launch.as_object()?.clone();
     input.insert("workspaceId".into(), json!(workspace_id));
@@ -753,7 +764,37 @@ pub(in crate::procedures) async fn create(ctx: Ctx, call: Call, caller: Caller) 
     else {
         return Answer::Original;
     };
-    run(ctx, input, caller, path).await
+    // `run` checks them again; here only to know whether a hand-back would lose a live pick.
+    let here = chat_launches_here(&ctx, caller.native.as_ref());
+    let picks = match check_launches(&ctx, here, &input.agents, path).await {
+        Ok(picks) => picks,
+        Err(answer) => return answer,
+    };
+    let refuse = (!picks.is_empty()).then(|| handed_back(&picks, &input.agents, path));
+    match run(ctx, input, caller, path).await {
+        // The original keeps to the catalog and drops Fast mode, and it gets the body unchanged.
+        Answer::Original => refuse.unwrap_or(Answer::Original),
+        answer => answer,
+    }
+}
+
+/// The refusal for a create whose live picks were taken but that goes to the original before
+/// anything is made.
+fn handed_back(picks: &[LivePicks], launches: &[Launch], path: &str) -> Answer {
+    let place = Place {
+        attached: false,
+        mode: false,
+        runs_here: false,
+    };
+    let message = picks.first().and_then(|picks| {
+        let launch = launches.get(picks.launch)?;
+        refusal(picks, &launch.model, &launch.effort, place)
+    });
+    error(
+        "BAD_REQUEST",
+        message.as_deref().unwrap_or("This chat cannot start yet."),
+        path,
+    )
 }
 
 /// The original surely did not take the call: it was not reached, or it answered with an error.
@@ -802,10 +843,15 @@ pub(in crate::procedures) async fn create_enqueued(ctx: Ctx, call: Call, caller:
             path,
         );
     };
-    if let Err(answer) = check_launches(&ctx, &input.agents, path).await {
-        return answer;
-    }
+    let here = chat_launches_here(&ctx, caller.native.as_ref());
+    let strips = match check_launches(&ctx, here, &input.agents, path).await {
+        Ok(strips) => strips,
+        Err(answer) => return answer,
+    };
     if local_project(&ctx, &input).await.is_none() {
+        if !strips.is_empty() {
+            return handed_back(&strips, &input.agents, path);
+        }
         return Answer::Original;
     }
     let create = if local {
@@ -829,7 +875,12 @@ pub(in crate::procedures) async fn create_enqueued(ctx: Ctx, call: Call, caller:
         let event = match run(ctx, input, caller, create).await {
             Answer::Original => {
                 let (route, body) = original;
-                let body = body.unwrap_or_else(|| json!({}));
+                let mut body = body.unwrap_or_else(|| json!({}));
+                if strip_live_picks(&mut body, &strips) {
+                    eprintln!(
+                        "[workspaces.createEnqueued] warn: the original runs create {id}, so its chat launches start with no live-only model, effort or Fast mode"
+                    );
+                }
                 let headers: Vec<(&str, &str)> =
                     headers.iter().map(|(n, v)| (*n, v.as_str())).collect();
                 match bridge
@@ -901,9 +952,38 @@ fn failed_settle(id: &str, error: &str) -> Value {
     })
 }
 
+/// The chat launches a live pick changed: which of the launch's model, effort and Fast mode only
+/// this host's chat create takes.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct LivePicks {
+    launch: usize,
+    model: bool,
+    effort: bool,
+    fast: bool,
+}
+
+/// The chat create a create's first chat launches start on (7-13b), or `None` when every launch
+/// goes to the original.
+fn chat_launches_here(
+    ctx: &Ctx,
+    native: Option<&Arc<crate::native_chat::NativeChat>>,
+) -> Option<Arc<crate::native_chat::NativeChat>> {
+    let on = ctx.next_first_agents
+        && ctx.next_chat_direct
+        && super::super::agents::answers("agents.run", ctx);
+    native.filter(|_| on).cloned()
+}
+
 /// `validateAgentLaunchOptions` for each launch. Behind the live launch flag, a chat launch
-/// may also take what its agent last reported live (`live_picks`).
-async fn check_launches(ctx: &Ctx, launches: &[Launch], path: &str) -> Result<(), Answer> {
+/// may also take what its agent last reported live (`live_picks`), but only one that starts on
+/// `here`: the original keeps to the catalog and drops Fast mode, so a launch it would take is
+/// refused here, before anything is made. Answers the launches a live pick changed.
+async fn check_launches(
+    ctx: &Ctx,
+    here: Option<Arc<crate::native_chat::NativeChat>>,
+    launches: &[Launch],
+    path: &str,
+) -> Result<Vec<LivePicks>, Answer> {
     let mut live = Vec::with_capacity(launches.len());
     for launch in launches {
         live.push(live_options_of(ctx, launch).await);
@@ -920,12 +1000,16 @@ async fn check_launches(ctx: &Ctx, launches: &[Launch], path: &str) -> Result<()
                 l.chat,
                 l.fast.clone(),
                 live,
+                !l.attachments.is_empty(),
             )
         })
         .collect();
     let checked = read_db(ctx, move |conn| {
-        for (agent, model, effort, mode, chat, fast, live) in &options {
-            let (model, effort) = match live {
+        let mut changed = Vec::new();
+        for (index, (agent, model, effort, mode, chat, fast, live, attached)) in
+            options.iter().enumerate()
+        {
+            let (checked_model, checked_effort) = match live {
                 Some(live) => {
                     let catalog = model
                         .as_deref()
@@ -938,21 +1022,122 @@ async fn check_launches(ctx: &Ctx, launches: &[Launch], path: &str) -> Result<()
                 }
                 None => (model.as_deref(), effort.as_deref()),
             };
-            let opts = (model, effort, mode.as_deref());
+            let picks = LivePicks {
+                launch: index,
+                model: checked_model != model.as_deref(),
+                effort: checked_effort != effort.as_deref(),
+                fast: fast.is_some(),
+            };
+            // Before the catalog check, which hands a chat launch with a mode to the original.
+            if live.is_some() && (picks.model || picks.effort || picks.fast) {
+                let place = Place {
+                    attached: *attached,
+                    // Any `mode` key, even an empty one, leaves the chat create to the original.
+                    mode: mode.is_some(),
+                    runs_here: starts_here(conn, here.as_deref(), agent)?,
+                };
+                if let Some(message) = refusal(&picks, model, effort, place) {
+                    return Ok(Err(Refused::BadRequest(message)));
+                }
+                changed.push(picks);
+            }
+            let opts = (checked_model, checked_effort, mode.as_deref());
             if let Err(refused) = launch::validate_launch_options(conn, agent, opts, *chat) {
                 return Ok(Err(refused));
             }
         }
-        Ok(Ok(()))
+        Ok(Ok(changed))
     })
     .await;
     match checked {
-        Some(Ok(())) => Ok(()),
+        Some(Ok(changed)) => Ok(changed),
         Some(Err(Refused::NotFound(m))) => Err(error("NOT_FOUND", &m, path)),
         Some(Err(Refused::BadRequest(m))) => Err(error("BAD_REQUEST", &m, path)),
         Some(Err(Refused::Internal(m))) => Err(internal(m, path)),
         None | Some(Err(Refused::Original)) => Err(Answer::Original),
     }
+}
+
+/// What decides whether a chat launch starts on this host's chat create (`launch_chat`).
+#[derive(Clone, Copy)]
+struct Place {
+    attached: bool,
+    mode: bool,
+    runs_here: bool,
+}
+
+/// Whether `here` runs `agent`'s chats, as `sessions::created` decides it: a seeded agent table,
+/// a known agent, and a harness this host serves.
+fn starts_here(
+    conn: &rusqlite::Connection,
+    here: Option<&crate::native_chat::NativeChat>,
+    agent: &str,
+) -> rusqlite::Result<bool> {
+    let Some(here) = here else {
+        return Ok(false);
+    };
+    if !super::super::agent_configs::has_agents(conn)? {
+        return Ok(false);
+    }
+    let Some(config) = crate::terminal_agents::persistence::resolve_agent_config(conn, agent)?
+    else {
+        return Ok(false);
+    };
+    let preset = super::super::sessions::chat_preset(&config.preset_id, &config.command);
+    Ok(super::super::sessions::chat_harness(&preset)
+        .is_some_and(|harness| here.serves(&json!(harness), false)))
+}
+
+/// The refusal for live `picks` on a launch that would not start on this host, in words that
+/// say what to change.
+fn refusal(
+    picks: &LivePicks,
+    model: &Option<String>,
+    effort: &Option<String>,
+    place: Place,
+) -> Option<String> {
+    if place.runs_here && !place.attached && !place.mode {
+        return None;
+    }
+    let what = match (picks.model, picks.effort, model, effort) {
+        (true, _, Some(model), _) => format!("The model {model}"),
+        (_, true, _, Some(effort)) => format!("The effort {effort}"),
+        _ => "Fast mode".to_owned(),
+    };
+    let fix = "pick a model and effort from the list and turn Fast mode off";
+    Some(if place.attached {
+        format!(
+            "{what} cannot start a chat with attachments yet. Remove the attachments, or {fix}."
+        )
+    } else if place.runs_here {
+        format!("{what} cannot start a chat with a start mode yet. Clear the mode, or {fix}.")
+    } else {
+        format!("{what} cannot start this chat yet. Instead, {fix}.")
+    })
+}
+
+/// Takes the live `picks` out of a create's tRPC body for the original, which keeps to the
+/// catalog. Whether anything was taken.
+fn strip_live_picks(body: &mut Value, picks: &[LivePicks]) -> bool {
+    // `get_mut`, as indexing a missing key would add it as null.
+    let agents = body.get_mut("json").and_then(|json| json.get_mut("agents"));
+    let Some(agents) = agents.and_then(Value::as_array_mut) else {
+        return false;
+    };
+    let mut taken = false;
+    for picks in picks {
+        let Some(launch) = agents.get_mut(picks.launch).and_then(Value::as_object_mut) else {
+            continue;
+        };
+        for (key, live) in [
+            ("model", picks.model),
+            ("effort", picks.effort),
+            ("fast", picks.fast),
+        ] {
+            taken |= live && launch.remove(key).is_some();
+        }
+    }
+    taken
 }
 
 /// The options a chat launch's agent last reported live on its default login, behind the live
@@ -1010,7 +1195,12 @@ fn live_picks<'a>(
         let fast_option = option(&|o| o["id"] == "fast" || o["id"] == "fast-mode");
         match fast.as_str() {
             Some(value) if offers(fast_option, value) => {}
-            _ => return Err(format!("Fast mode {fast} is not one the agent offers.")),
+            _ => {
+                let fast = fast
+                    .as_str()
+                    .map_or_else(|| fast.to_string(), str::to_owned);
+                return Err(format!("Fast mode {fast} is not one the agent offers."));
+            }
         }
     }
     let live_only = !catalog && model.is_some_and(|m| offers(model_option, m));
@@ -1050,7 +1240,8 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
     };
 
     // `validateAgentLaunchOptions`, before anything else.
-    if let Err(answer) = check_launches(&ctx, &input.agents, path).await {
+    let here = chat_launches_here(&ctx, caller.native.as_ref());
+    if let Err(answer) = check_launches(&ctx, here, &input.agents, path).await {
         return answer;
     }
     let Some(project) = local_project(&ctx, &input).await else {
