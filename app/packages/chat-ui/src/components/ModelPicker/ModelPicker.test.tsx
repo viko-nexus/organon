@@ -1,9 +1,16 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterAll, afterEach, expect, test } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+
+const alreadyRegistered = GlobalRegistrator.isRegistered;
+if (!alreadyRegistered) GlobalRegistrator.register();
 
 const { act, cleanup, render, screen } = await import("@testing-library/react");
 const { ModelPicker } = await import("./ModelPicker");
 
 afterEach(cleanup);
+afterAll(async () => {
+	if (!alreadyRegistered) await GlobalRegistrator.unregister();
+});
 
 test("distinguishes the provider's Agent option from Organon profiles", async () => {
 	await act(async () => {

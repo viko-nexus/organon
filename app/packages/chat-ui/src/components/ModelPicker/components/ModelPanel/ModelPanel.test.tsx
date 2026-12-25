@@ -1,4 +1,8 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterAll, afterEach, describe, expect, mock, test } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+
+const alreadyRegistered = GlobalRegistrator.isRegistered;
+if (!alreadyRegistered) GlobalRegistrator.register();
 
 (
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -12,6 +16,9 @@ const { DropdownMenu, DropdownMenuContent } = await import(
 const { ModelPanel } = await import("./ModelPanel");
 type Switcher = import("../../types").AgentSwitcher;
 afterEach(cleanup);
+afterAll(async () => {
+	if (!alreadyRegistered) await GlobalRegistrator.unregister();
+});
 const agents = [
 	{ key: "claude:", presetId: "claude", label: "Claude · a", models: [] },
 	{ key: "claude:/team", presetId: "claude", label: "Claude · b", models: [] },

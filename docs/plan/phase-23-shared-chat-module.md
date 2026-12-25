@@ -174,7 +174,9 @@ rule: build it off, E2E in the dev app, then switch it on.
         `isUnrestrictedMode`, `useOptimisticSelections`, the picker classes) move to `chat-ui`.
         The theme comes as an `isDark` prop.
   - [ ] **3b · Composer.** `AgentComposer` becomes `<ChatComposer>` in `chat-ui`; its draft store,
-        tRPC clients and plugin mentions come through `ChatHost`.
+        tRPC clients and plugin mentions come through `ChatHost`. A chat component rendered
+        outside `ChatHostProvider` throws by design, so a new screen that uses one mounts it
+        inside the desktop's provider (the authenticated layout has it).
   - [ ] **3c · Transcript rows.** The rows (`MarkdownView`, code blocks, links and hover cards,
         tool call, reasoning and approval rows) move folder by folder, a few thousand lines per PR,
         with file icons, plugin icons and open actions from `ChatHost`.
