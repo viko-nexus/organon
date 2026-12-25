@@ -1,9 +1,9 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
+import { DiffStatText } from "@organon/chat-ui/DiffStatText";
 import { formatNumber } from "@organon/i18n/format";
 import { FileDiff } from "lucide-react";
-import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 import { useTurnChanges } from "../../../../../../hooks/useTurnChanges";
 import { reviewFilter, rootPlace } from "../../../../../../utils/filePlace";
 import { COMPOSER_CHIP_CLASSNAME } from "../../constants";

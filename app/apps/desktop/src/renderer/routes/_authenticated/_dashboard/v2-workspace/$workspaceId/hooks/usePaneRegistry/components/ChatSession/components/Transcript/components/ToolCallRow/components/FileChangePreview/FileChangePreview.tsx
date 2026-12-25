@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { ToolCall, ToolContent } from "@organon/chat/protocol";
+import { DiffStatText } from "@organon/chat-ui/DiffStatText";
 import { TruncateStart } from "@organon/chat-ui/Transcript/components/TruncateStart";
 import {
 	diffPreviewLines,
@@ -18,7 +19,6 @@ import {
 import { cn } from "@organon/ui/utils";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { FileIcon } from "renderer/lib/fileIcons";
-import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 
 const OPEN_DELAY_MS = 300;
 const CLOSE_DELAY_MS = 180;
