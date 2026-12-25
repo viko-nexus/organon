@@ -1,6 +1,12 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { countLines, firstLine, userMessageText } from "@organon/chat/core";
+import {
+	attachmentDisplayName,
+	countLines,
+	firstLine,
+	parseAttachmentTags,
+	userMessageText,
+} from "@organon/chat/core";
 import type { UserMessage } from "@organon/chat/protocol";
 import {
 	QueueItemAction,
@@ -21,10 +27,6 @@ import {
 	ListEnd,
 	Trash2,
 } from "lucide-react";
-import {
-	attachmentDisplayName,
-	parseAttachmentTags,
-} from "../../../../utils/attachmentTags";
 
 export function QueuedPromptRow({
 	rowKey,

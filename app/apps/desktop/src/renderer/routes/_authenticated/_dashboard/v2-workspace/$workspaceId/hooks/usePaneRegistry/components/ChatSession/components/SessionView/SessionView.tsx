@@ -26,12 +26,19 @@ import {
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
+import { SessionHeader } from "@organon/chat-ui/SessionHeader";
+import { SubagentView } from "@organon/chat-ui/SubagentView";
 import { Transcript, type TranscriptHandle } from "@organon/chat-ui/Transcript";
 import { useChildrenByParent } from "@organon/chat-ui/Transcript/hooks/useChildrenByParent";
 import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import { SessionModeProvider } from "@organon/chat-ui/Transcript/providers/SessionModeProvider";
 import { TranscriptPluginsProvider } from "@organon/chat-ui/Transcript/providers/TranscriptPluginsProvider";
 import { TurnFailureActionsProvider } from "@organon/chat-ui/Transcript/providers/TurnFailureActionsProvider";
+import {
+	type DrawerExit,
+	WorkDrawer,
+	type WorkDrawerHandle,
+} from "@organon/chat-ui/WorkDrawer";
 import { NEW_CHAT_HANDOFF_REQUEST } from "@organon/shared/session-handoff";
 import { ChatHistorySidebarScroller } from "@organon/ui/chat-history-sidebar";
 import { toast } from "@organon/ui/sonner";
@@ -73,13 +80,6 @@ import {
 	type ComposerHandle,
 	prependToDraft,
 } from "../Composer";
-import { SessionHeader } from "../SessionHeader";
-import { SubagentView } from "../SubagentView";
-import {
-	type DrawerExit,
-	WorkDrawer,
-	type WorkDrawerHandle,
-} from "../WorkDrawer";
 import { CacheGuardNotice } from "./components/CacheGuardNotice";
 import { ComposerChips } from "./components/ComposerChips";
 import {

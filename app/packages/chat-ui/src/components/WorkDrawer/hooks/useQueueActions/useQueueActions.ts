@@ -1,13 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
-import { userMessageText } from "@organon/chat/core";
+import {
+	formatAttachmentTag,
+	parseAttachmentTags,
+	userMessageText,
+} from "@organon/chat/core";
 import type { UserMessage } from "@organon/chat/protocol";
 import { errorMessage, rawErrorMessage } from "@organon/i18n/errors";
 import { toast } from "@organon/ui/sonner";
 import { useCallback } from "react";
-import {
-	formatAttachmentTag,
-	parseAttachmentTags,
-} from "../../../../utils/attachmentTags";
 import type { DrawerQueue } from "../../types";
 
 const ALREADY_GONE = /is not queued$/;
