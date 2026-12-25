@@ -178,6 +178,14 @@ pub struct AcpStdio {
 #[derive(Clone)]
 pub(crate) struct AcpCaller(Weak<Wire>);
 
+#[cfg(test)]
+impl AcpCaller {
+    /// A caller whose agent is gone.
+    pub(crate) fn closed() -> Self {
+        Self(Weak::new())
+    }
+}
+
 impl AcpCaller {
     pub(crate) async fn request(
         &self,

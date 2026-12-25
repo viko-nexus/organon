@@ -5216,6 +5216,260 @@ async fn host_service_creates_start_here() {
     assert_eq!(status, StatusCode::OK, "it stays on that account: {later}");
 }
 
+const EVICT_WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
+
+/// A host with the fake agent, and `ORGANON_NEXT_CHAT_EVICT` as given.
+async fn evict_host(evict: bool, parallel: bool) -> (tempfile::TempDir, String) {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    register_chat_workspace(&db, &cwd);
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(&format!(
+            "{AGENT_CONFIGS}
+             alter table workspaces add column archived_at integer;
+             update workspaces set id = '{EVICT_WORK}';"
+        ))
+        .unwrap();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/chat-live",
+                get(|| async { axum::Json(json!({})) }),
+            )
+            .fallback(|| async { StatusCode::IM_A_TEAPOT }),
+    )
+    .await;
+    let env = move |key: &str| match key {
+        "HOST_DB_PATH" => Some(db.display().to_string()),
+        "ORGANON_NEXT_CHAT_EVICT" if evict => Some("1".into()),
+        "ORGANON_NEXT_PARALLEL_START" if parallel => Some("1".into()),
+        _ => None,
+    };
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(env),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), RESUMABLE_AGENT.into()],
+        None,
+    ))
+    .await;
+    (dir, host)
+}
+
+async fn evict_post(host: &str, path: &str, input: Value) -> (StatusCode, Value) {
+    let response = reqwest::Client::new()
+        .post(format!("http://{host}{path}"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(input.to_string())
+        .send()
+        .await
+        .unwrap();
+    let status = response.status();
+    let body = response.text().await.unwrap();
+    (status, serde_json::from_str(&body).unwrap_or(json!(body)))
+}
+
+/// A new chat, on an agent session of its own.
+async fn evict_create(dir: &std::path::Path, host: &str, n: u32) -> (StatusCode, Value) {
+    std::fs::write(dir.join("work/new-id"), format!("native-{n}")).unwrap();
+    let input = json!({"harness":"agy-acp","workspaceId":EVICT_WORK,"terminalId":format!("t-{n}"),
+        "commandId":format!("{n:08}-1234-4234-8234-123456789abc")});
+    evict_post(host, "/next/chats/create", input).await
+}
+
+/// The chats whose agent runs.
+async fn evict_live(host: &str) -> std::collections::BTreeSet<String> {
+    let input = json!({"json":{"workspaceId":EVICT_WORK,"limit":50}});
+    let (status, answer) = evict_post(host, "/trpc/sessions.list", input).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let chats = answer["result"]["data"]["json"].as_array().unwrap().clone();
+    chats
+        .into_iter()
+        .filter(|chat| chat["live"] == true)
+        .map(|chat| chat["sessionId"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+/// Eight chats, the agent of each resting; their last activity is `ages`, in order.
+async fn eight_resting(dir: &std::path::Path, host: &str, ages: [i64; 8]) -> Vec<String> {
+    let mut ids = Vec::new();
+    for n in 1..=8 {
+        let (status, chat) = evict_create(dir, host, n).await;
+        assert_eq!(status, StatusCode::OK, "{chat}");
+        ids.push(chat["sessionId"].as_str().unwrap().to_owned());
+    }
+    let chat_db = rusqlite::Connection::open(dir.join("chat.db")).unwrap();
+    for (id, age) in ids.iter().zip(ages) {
+        chat_db
+            .execute(
+                "update chat_sessions_local set updated_at = ?1 where session_id = ?2",
+                rusqlite::params![age, id],
+            )
+            .unwrap();
+    }
+    ids
+}
+
+/// `ORGANON_NEXT_CHAT_EVICT=1` (7-4, D-119): a chat start at the cap stops the agent of the chat
+/// that rested longest, whose next message starts it again; with none resting it is refused.
+#[tokio::test]
+async fn chat_evict_stops_the_chat_that_rested_longest() {
+    let (dir, host) = evict_host(true, false).await;
+    let ids = eight_resting(dir.path(), &host, [11, 12, 1, 14, 15, 16, 17, 18]).await;
+    let all: std::collections::BTreeSet<String> = ids.iter().cloned().collect();
+    assert_eq!(evict_live(&host).await, all);
+
+    // The ninth stops the third, whose last activity is oldest.
+    let (status, ninth) = evict_create(dir.path(), &host, 9).await;
+    assert_eq!(status, StatusCode::OK, "{ninth}");
+    let ninth = ninth["sessionId"].as_str().unwrap().to_owned();
+    let live = evict_live(&host).await;
+    assert_eq!(live.len(), 8);
+    assert!(!live.contains(&ids[2]) && live.contains(&ninth), "{live:?}");
+
+    // Its next message starts it again on its agent session, which stops the next oldest.
+    let send = json!({"json":{"workspaceId":EVICT_WORK,"sessionId":ids[2],"prompt":"wake up"}});
+    let (status, sent) = evict_post(&host, "/trpc/sessions.send", send).await;
+    assert_eq!(status, StatusCode::OK, "{sent}");
+    let woken = sent["result"]["data"]["json"]["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(woken.starts_with("rust:") && woken != ids[2], "{sent}");
+    let live = evict_live(&host).await;
+    assert_eq!(live.len(), 8);
+    assert!(
+        live.contains(&woken) && !live.contains(&ids[0]),
+        "woken {woken}, ninth {ninth}, ids {ids:?}, live {live:?}"
+    );
+
+    // Two starts at once stop two different chats: the next two oldest.
+    let (a, b) = tokio::join!(
+        evict_create(dir.path(), &host, 10),
+        evict_create(dir.path(), &host, 11)
+    );
+    assert_eq!((a.0, b.0), (StatusCode::OK, StatusCode::OK), "{a:?} {b:?}");
+    assert_ne!(a.1["sessionId"], b.1["sessionId"]);
+    let live = evict_live(&host).await;
+    assert_eq!(live.len(), 8, "{live:?}");
+    assert!(
+        !live.contains(&ids[1]) && !live.contains(&ids[3]),
+        "{live:?}"
+    );
+
+    // With every agent in a turn, a start is refused, not sent to Node.
+    for (n, id) in live.iter().enumerate() {
+        let prompt = json!({"sessionId":id,"commandId":format!("{n:08}-9999-4999-8999-123456789abc"),
+            "clientId":"test","content":[{"type":"text","text":"hang"}]});
+        let (status, answer) = evict_post(&host, "/chat-v3/trpc/prompt", prompt).await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
+    }
+    let (status, refused) = evict_create(dir.path(), &host, 12).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+    assert_eq!(
+        refused["error"]["message"],
+        "Too many chats are open. Close one and try again."
+    );
+    let pane = json!({"harness":"agy-acp","workspaceId":EVICT_WORK,"terminalId":"t-13",
+        "commandId":"00000013-1234-4234-8234-123456789abc"});
+    let (_, refused) = evict_post(&host, "/chat-v3/trpc/createSession", pane).await;
+    assert!(
+        refused
+            .to_string()
+            .contains("Too many chats are open. Close one and try again."),
+        "{refused}"
+    );
+    assert!(refused.to_string().contains("CONFLICT"), "{refused}");
+    assert_eq!(evict_live(&host).await, live, "no agent was stopped");
+}
+
+/// A pane that shows a chat (a stream subscriber), the way `AcpChatPane` does.
+async fn evict_watch(
+    host: &str,
+    id: &str,
+) -> tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>> {
+    let url = format!("ws://{host}/chat-v3/sessions/{id}/stream?token=s3cret");
+    let (socket, _) = tokio_tungstenite::connect_async(url)
+        .await
+        .expect("watching");
+    // The subscription is made as the upgrade is answered; give it a moment.
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    socket
+}
+
+/// A chat a pane shows is never stopped for a start: its pane would start it again at once, and
+/// that start would stop the next one (D-119, amended 2026-12-25). With only shown chats resting,
+/// the start is refused.
+#[tokio::test]
+async fn chat_evict_never_stops_a_chat_a_pane_shows() {
+    let (dir, host) = evict_host(true, false).await;
+    let ids = eight_resting(dir.path(), &host, [1, 2, 13, 14, 15, 16, 17, 18]).await;
+    let _shown = evict_watch(&host, &ids[0]).await;
+
+    // The oldest is shown, so the next oldest stops.
+    let (status, ninth) = evict_create(dir.path(), &host, 9).await;
+    assert_eq!(status, StatusCode::OK, "{ninth}");
+    let live = evict_live(&host).await;
+    assert_eq!(live.len(), 8, "{live:?}");
+    assert!(
+        live.contains(&ids[0]) && !live.contains(&ids[1]),
+        "{live:?}"
+    );
+
+    // Every running chat shown: refused, and none stops.
+    let mut panes = Vec::new();
+    for id in live.iter().filter(|id| **id != ids[0]) {
+        panes.push(evict_watch(&host, id).await);
+    }
+    let (status, refused) = evict_create(dir.path(), &host, 10).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+    assert_eq!(
+        refused["error"]["message"],
+        "Too many chats are open. Close one and try again."
+    );
+    assert_eq!(evict_live(&host).await, live, "no agent was stopped");
+}
+
+/// With starts side by side (7-5), four starts at once stop the four that rested longest.
+#[tokio::test]
+async fn chat_evict_with_parallel_starts_stops_each_chat_once() {
+    let (dir, host) = evict_host(true, true).await;
+    let ids = eight_resting(dir.path(), &host, [11, 12, 1, 14, 15, 16, 17, 18]).await;
+    let starts = (20..24).map(|n| evict_create(dir.path(), &host, n));
+    let made = futures_util::future::join_all(starts).await;
+    assert!(
+        made.iter().all(|(status, _)| *status == StatusCode::OK),
+        "{made:?}"
+    );
+    let live = evict_live(&host).await;
+    assert_eq!(live.len(), 8, "{live:?}");
+    let kept: Vec<&String> = ids.iter().filter(|id| live.contains(*id)).collect();
+    assert_eq!(kept, [&ids[4], &ids[5], &ids[6], &ids[7]], "{live:?}");
+}
+
+#[tokio::test]
+async fn without_chat_evict_the_ninth_chat_goes_to_node() {
+    let (dir, host) = evict_host(false, false).await;
+    let ids = eight_resting(dir.path(), &host, [11, 12, 1, 14, 15, 16, 17, 18]).await;
+    assert_eq!(
+        evict_create(dir.path(), &host, 9).await,
+        (StatusCode::OK, Value::Null),
+        "left to Node"
+    );
+    assert_eq!(evict_live(&host).await, ids.into_iter().collect());
+}
+
 /// The CLI's `organon sessions resume`.
 #[tokio::test]
 async fn the_cli_opens_a_stopped_chat_again_here() {
