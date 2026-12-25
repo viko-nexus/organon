@@ -3,6 +3,7 @@ import type {
 	Reasoning as ReasoningItem,
 	ToolCall,
 } from "@organon/chat/protocol";
+import { ReasoningRow } from "@organon/chat-ui/Transcript/components/ReasoningRow";
 import { stepSummary } from "@organon/chat-ui/Transcript/utils/stepSummary";
 import { isNestedTool } from "@organon/chat-ui/Transcript/utils/subagentLines";
 import { toolKindIcon } from "@organon/chat-ui/Transcript/utils/toolKindIcon";
@@ -16,7 +17,6 @@ import { cn } from "@organon/ui/utils";
 import { ChevronRight } from "lucide-react";
 import { memo } from "react";
 import { NestedToolCallRow } from "../../../NestedToolCallRow";
-import { ReasoningRow } from "../../../ReasoningRow";
 import { ToolCallRow } from "../../../ToolCallRow";
 import { RailStep } from "../RailStep";
 import { dominantKind } from "./utils/dominantKind";

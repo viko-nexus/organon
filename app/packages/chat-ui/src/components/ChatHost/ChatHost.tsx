@@ -1,4 +1,5 @@
 import type { ChatTransport } from "@organon/chat/client";
+import type { LearnedSkill } from "@organon/chat/protocol";
 import type { DiffsThemeNames } from "@pierre/diffs/react";
 import {
 	type ComponentType,
@@ -58,6 +59,13 @@ export interface ChatHost {
 		) => ChatImageSource;
 		GalleryOverlay: ComponentType<ChatImageGalleryOverlayProps>;
 	};
+	/**
+	 * Saves the skill a chat notice offers, or `null` while the workspace's
+	 * host is not known yet.
+	 */
+	useSkillSave: (
+		workspaceId: string | null,
+	) => ((sessionId: string, itemId: string) => Promise<LearnedSkill>) | null;
 	/** What a link's hover card shows. */
 	previews: {
 		useWebsitePreview: (

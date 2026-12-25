@@ -11,8 +11,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { Check, Copy, Split } from "lucide-react";
 import { useCallback } from "react";
-import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
-import type { ChatForkTarget } from "../../../../types";
+import { useCopyToClipboard } from "../../../../hooks/useCopyToClipboard";
+
+/**
+ * Where a branched conversation continues. Lives with the chat views rather
+ * than with the hook that performs the fork: the views offer the choice, and
+ * only one of the two surfaces knows how to carry it out.
+ */
+export type ChatForkTarget = "workspace" | "worktree";
 
 const COPIED_MS = 1500;
 

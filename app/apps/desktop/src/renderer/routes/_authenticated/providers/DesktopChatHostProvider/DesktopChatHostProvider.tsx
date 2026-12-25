@@ -19,6 +19,7 @@ import { useChatSource } from "./hooks/useChatSource";
 import { useCodeTheme } from "./hooks/useCodeTheme";
 import { useGithubWorkItem } from "./hooks/useGithubWorkItem";
 import { useOpenInApp } from "./hooks/useOpenInApp";
+import { useSkillSave } from "./hooks/useSkillSave";
 import { useSlackLinkPreview } from "./hooks/useSlackLinkPreview";
 import { useWebsitePreview } from "./hooks/useWebsitePreview";
 
@@ -54,6 +55,7 @@ const DESKTOP_CHAT_HOST: ChatHost = {
 		useSource: useChatImageSource,
 		GalleryOverlay: ChatImageGalleryOverlay,
 	},
+	useSkillSave,
 	previews: {
 		useWebsitePreview,
 		useGithubWorkItem,

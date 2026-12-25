@@ -5,8 +5,7 @@ import { errorMessage } from "@organon/i18n/errors";
 import { Button } from "@organon/ui/button";
 import { toast } from "@organon/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
-import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
-import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { useChatHost } from "../../../../../ChatHost";
 
 /** A skill the review of this chat offered to the agent, or saved for it. */
 export function SkillNotice({
@@ -18,15 +17,12 @@ export function SkillNotice({
 }) {
 	const { t } = useLingui();
 	const { turnChanges, workspaceId } = useChatPaneActions();
-	const hostUrl = useWorkspaceHostUrl(workspaceId ?? null);
+	const saveSkill = useChatHost().useSkillSave(workspaceId ?? null);
 	const sessionId = turnChanges?.sessionId;
 	const save = useMutation({
 		mutationFn: () => {
-			if (!hostUrl || !sessionId) throw new Error("Host service unavailable");
-			return getHostServiceClientByUrl(hostUrl).skillLearning.save.mutate({
-				sessionId,
-				itemId,
-			});
+			if (!saveSkill || !sessionId) throw new Error("Host service unavailable");
+			return saveSkill(sessionId, itemId);
 		},
 		onError: (error) =>
 			toast.error(t({ message: "Couldn't save the skill" }), {
@@ -56,7 +52,7 @@ export function SkillNotice({
 				</p>
 				<p className="break-words">{skill.lesson}</p>
 			</div>
-			{skill.state === "suggested" && hostUrl && sessionId && (
+			{skill.state === "suggested" && saveSkill && sessionId && (
 				<Button
 					size="xs"
 					variant="outline"
