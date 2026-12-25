@@ -9,6 +9,9 @@ import type {
 	OpenDiff,
 	OpenLink,
 } from "@organon/chat-ui/ChatPaneActionsProvider";
+import type { AgentChoice } from "@organon/chat-ui/ModelPicker";
+import { SessionView } from "@organon/chat-ui/SessionView";
+import { carryReaderPosition } from "@organon/chat-ui/utils/carriedReaderPosition";
 import { isUnrestrictedMode } from "@organon/chat-ui/utils/isUnrestrictedMode";
 import { errorMessage } from "@organon/i18n/errors";
 import { getAgentModelSupport } from "@organon/shared/agent-models";
@@ -57,14 +60,11 @@ import {
 	freshStartMode,
 	readSavedChatMode,
 } from "../../../../utils/savedChatMode";
-import type { AgentChoice } from "../../../ChatSession/components/Composer";
-import { SessionView } from "../../../ChatSession/components/SessionView";
 import { useSessionClient } from "../../../ChatSession/hooks/useSessionClient";
 import type {
 	ChatEditRequest,
 	ChatForkTarget,
 } from "../../../ChatSession/types";
-import { carryReaderPosition } from "@organon/chat-ui/utils/carriedReaderPosition";
 import { useForkChat } from "../../hooks/useForkChat";
 import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";

@@ -256,7 +256,7 @@ rule: build it off, E2E in the dev app, then switch it on.
           `@organon/chat-ui/hooks`, not `@organon/ui`: its test needs a DOM and `@organon/ui` has
           no DOM test setup. The one `useSubagentTarget` test that reads the desktop draft store
           stays in the desktop. No new `ChatHost` entry.
-    - [ ] **3d-3 · Notices and app-bound hooks.** `CacheGuardNotice`, `ComposerChips`,
+    - [x] **3d-3 · Notices and app-bound hooks.** Done 2026-12-25 ([#582](https://github.com/viko-nexus/organon/pull/582)). `CacheGuardNotice`, `ComposerChips`,
           `UsageLimitNotice`, `useAgentSignIn`, `usePromptSuggestion`, `useSubagentNavigation`
           and `useRestoreUnsentPrompts`, with `collectAgentWork`, `AgentWorkRow` and
           `formatResetIn` (pure moves, each in its own commit). `ChatHost` gains `usage`
@@ -273,7 +273,11 @@ rule: build it off, E2E in the dev app, then switch it on.
           `Composer`, following the `FileIcon` and `GalleryOverlay` pattern, per D-120's one
           composer everywhere), `useWorkspaceHostUrl`, `usePluginMentionOptions`, the prompt
           suggestions preference, `useTurnSnapshotsEnabled`, the feature events and the worktree
-          path.
+          path. As built: `ComposerProps` and `ComposerHandle` move to `ChatComposer` and
+          `ChatEditRequest` to `SessionView`; the `OpenFile` type is the one
+          `ChatPaneActionsProvider` already has, and the session account reuses the
+          `SessionAccount` type of 3d-3. `drafts.prependToDraft` takes the `persisted` flag the
+          view passes. The desktop `Composer` index keeps only `Composer`.
     - [ ] **Follow-up: the desktop `Composer` moves into `chat-ui`.** After 3d; until then it
           reaches `SessionView` through `ChatHost.SessionComposer`. Not scheduled.
 - [ ] **4 · The VS Code look.** The shared composer takes the look of the VS Code extension's

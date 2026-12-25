@@ -17,20 +17,29 @@ import type {
 	UserContent,
 } from "@organon/chat/protocol";
 import { useApprovals, useChatSession, useTimeline } from "@organon/chat/react";
+import type { ComposerHandle } from "@organon/chat-ui/ChatComposer";
+import { useChatHost } from "@organon/chat-ui/ChatHost";
 import {
 	ChatPaneActionsProvider,
 	type OpenDiff,
+	type OpenFile,
 	type OpenLink,
 	type TurnChangesSource,
 } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { useStableList } from "@organon/chat-ui/hooks/useStableList";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
+import type {
+	AccountChoice,
+	AgentChoice,
+	AgentSwitcher,
+} from "@organon/chat-ui/ModelPicker";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { SessionHeader } from "@organon/chat-ui/SessionHeader";
 import { CacheGuardNotice } from "@organon/chat-ui/SessionView/components/CacheGuardNotice";
 import { ComposerChips } from "@organon/chat-ui/SessionView/components/ComposerChips";
 import {
+	type SessionAccount,
 	type SwitchAccount,
 	type SwitchableAgent,
 	UsageLimitNotice,
@@ -56,6 +65,7 @@ import { settledToolCalls } from "@organon/chat-ui/SessionView/utils/settledTool
 import { subagentsInTurn } from "@organon/chat-ui/SessionView/utils/subagentsInTurn";
 import { SubagentView } from "@organon/chat-ui/SubagentView";
 import { Transcript, type TranscriptHandle } from "@organon/chat-ui/Transcript";
+import type { ChatForkTarget } from "@organon/chat-ui/Transcript/components/ReplyFooter";
 import { useChildrenByParent } from "@organon/chat-ui/Transcript/hooks/useChildrenByParent";
 import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import { SessionModeProvider } from "@organon/chat-ui/Transcript/providers/SessionModeProvider";
@@ -87,28 +97,9 @@ import { NEW_CHAT_HANDOFF_REQUEST } from "@organon/shared/session-handoff";
 import { ChatHistorySidebarScroller } from "@organon/ui/chat-history-sidebar";
 import { useNow } from "@organon/ui/hooks/use-now";
 import { toast } from "@organon/ui/sonner";
-import { workspaceTrpc } from "@organon/workspace-client";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
-import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
-import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
-import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
-import {
-	recordFeatureEvent,
-	useRecordFeatureEventOnce,
-} from "renderer/lib/feature-events";
-import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
-import type { OpenFile } from "../../../../../../types";
-import type { ChatEditRequest, ChatForkTarget } from "../../types";
-import {
-	type AccountChoice,
-	type AgentChoice,
-	type AgentSwitcher,
-	Composer,
-	type ComposerHandle,
-	prependToDraft,
-} from "../Composer";
+import type { ChatEditRequest } from "./types";
 
 const HANDOFF_SEND_TIMEOUT_MS = 5 * 60_000;
 
@@ -177,7 +168,7 @@ export function SessionView({
 	/** The mode the user picked, so a resumed session can start in it again. */
 	onModeChange?: (modeId: string) => void;
 	onSwitchAccount?: SwitchAccount;
-	sessionAccount?: TerminalAgentBinding["account"];
+	sessionAccount?: SessionAccount;
 	/**
 	 * Absent when the agent cannot branch its own session. The transcript is
 	 * built here because only this view holds the timeline; a branch into
@@ -239,7 +230,10 @@ export function SessionView({
 	onContinueInNewChat?: (handoff: string) => void;
 }) {
 	const { t } = useLingui();
-	const snapshotWorktree = useChatTurnSnapshotsEnabled();
+	const host = useChatHost();
+	const { SessionComposer } = host;
+	const { prependToDraft } = host.drafts;
+	const snapshotWorktree = host.useTurnSnapshotsEnabled();
 	const session = useChatSession({
 		client,
 		sendEnabled: held === undefined,
@@ -260,7 +254,7 @@ export function SessionView({
 			composerRef.current?.restoreDraft(draft);
 			composerRef.current?.focus();
 		},
-		[draftKey],
+		[draftKey, prependToDraft],
 	);
 	const sentDrafts = useRef(new Map<string, ComposerDraft>());
 	const draftOf = useCallback(
@@ -324,9 +318,9 @@ export function SessionView({
 		() => findRunningTurnId(session.snapshot.turns),
 		[session.snapshot.turns],
 	);
-	const { preferences } = useV2UserPreferences();
+	const promptSuggestionsEnabled = host.useChatPromptSuggestionsEnabled();
 	const promptSuggestion = usePromptSuggestion({
-		enabled: preferences.chatPromptSuggestions,
+		enabled: promptSuggestionsEnabled,
 		agent: presetId,
 		items: session.snapshot.items,
 		turns: session.snapshot.turns,
@@ -364,9 +358,7 @@ export function SessionView({
 		}),
 		[client, workspaceId],
 	);
-	const worktreePath = workspaceTrpc.workspace.get.useQuery({
-		id: workspaceId,
-	}).data?.worktreePath;
+	const worktreePath = host.useWorktreePath(workspaceId);
 	const sessionUsage = useMemo(
 		() => latestSessionUsage(session.snapshot.turns),
 		[session.snapshot.turns],
@@ -686,7 +678,7 @@ export function SessionView({
 	openDraftKey.current = subagent.draftKey;
 
 	const onBackgroundSubagent = useMoveToBackground(client);
-	const plugins = usePluginMentionOptions();
+	const plugins = host.usePluginMentionOptions();
 	const childrenByParent = useChildrenByParent(shownSnapshot);
 	const nestedItems = useMemo(
 		() => ({
@@ -758,7 +750,7 @@ export function SessionView({
 
 	const limit = sessionState?.usageLimit;
 	const respondToUsageLimit = session.respondToUsageLimit;
-	const hostUrl = useWorkspaceHostUrl(workspaceId);
+	const hostUrl = host.useWorkspaceHostUrl(workspaceId);
 	const usageLimit = useMemo(() => {
 		if (!limit) return undefined;
 		const preset = harness ? presetForAnyHarness(harness) : undefined;
@@ -878,7 +870,7 @@ export function SessionView({
 	};
 
 	const showsUsageLimit = Boolean(usageLimit) && !held;
-	useRecordFeatureEventOnce(
+	host.useRecordFeatureEventOnce(
 		showsUsageLimit ? `${client.sessionId}:${limitKey}` : null,
 		"usage_limit_shown",
 		{
@@ -896,7 +888,7 @@ export function SessionView({
 		!held &&
 		handoffClientId === null &&
 		queuedPrompts.length === 0;
-	useRecordFeatureEventOnce(
+	host.useRecordFeatureEventOnce(
 		showsCacheGuard ? `${client.sessionId}:${idleSinceMs}` : null,
 		"cache_guard_shown",
 		{
@@ -906,7 +898,7 @@ export function SessionView({
 		},
 	);
 	const recordCacheGuardAction = (action: string) =>
-		recordFeatureEvent("cache_guard_action", {
+		host.recordFeatureEvent("cache_guard_action", {
 			action,
 			contextUsed: sessionUsage?.contextUsed ?? null,
 			sessionId: client.sessionId ?? null,
@@ -1063,7 +1055,7 @@ export function SessionView({
 								limit={usageLimit.limit}
 								modelLabel={usageLimit.modelLabel}
 								onRespond={(action) => {
-									recordFeatureEvent("usage_limit_action", {
+									host.recordFeatureEvent("usage_limit_action", {
 										action,
 										sessionId: client.sessionId ?? null,
 									});
@@ -1120,7 +1112,7 @@ export function SessionView({
 					queue={drawerQueue}
 					ref={drawerRef}
 				/>
-				<Composer
+				<SessionComposer
 					presetId={presetId}
 					sessionId={client.sessionId}
 					agentSwitcher={agentSwitcher}
