@@ -221,7 +221,13 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	// Post-construction wiring (pullRequestRuntime is built before the
 	// EventBus): newly created workspaces get their first branch/upstream sync
 	// + PR link immediately instead of waiting for the 5-min safety net.
-	pullRequestRuntime.subscribeToWorkspaceEvents(eventBus);
+	// With both flags the Rust host syncs new workspaces from its own event queue (7-7c).
+	const rustSyncsCreated =
+		config.frontDoor &&
+		process.env.ORGANON_NEXT_EVENTS === "1" &&
+		process.env.ORGANON_NEXT_PR_CREATED === "1";
+	if (!rustSyncsCreated)
+		pullRequestRuntime.subscribeToWorkspaceEvents(eventBus);
 
 	const terminalAgentPersistence = new SqliteTerminalAgentBindingPersistence(
 		db,

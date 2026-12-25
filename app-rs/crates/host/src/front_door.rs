@@ -157,11 +157,15 @@ impl FrontDoor {
             return;
         };
         let ctx = self.ctx.clone();
+        let events = self.events.clone();
         tokio::spawn(async move {
             while ctx.original_version().is_none() {
                 tokio::time::sleep(std::time::Duration::from_secs(1)).await;
             }
             runtime.start();
+            if ctx.next_pr_created && ctx.next_events {
+                follow_created(events.subscribe(), |id| runtime.created(id)).await;
+            }
         });
     }
 
@@ -1031,6 +1035,39 @@ async fn terminals_route(
 /// Node keeps a batch under 1 MB; a single larger event is sent alone.
 const EVENTS_BODY_LIMIT: axum::extract::DefaultBodyLimit =
     axum::extract::DefaultBodyLimit::max(8 << 20);
+
+/// Calls `created` with each new workspace in the clients' queue, until the queue closes. A new
+/// worktree is git-idle, so nothing else syncs it before the sweep (host-service's
+/// `subscribeToWorkspaceEvents`). Missed ones when it falls behind wait for that sweep.
+async fn follow_created(
+    mut events: tokio::sync::broadcast::Receiver<ws::Utf8Bytes>,
+    created: impl Fn(&str),
+) {
+    use tokio::sync::broadcast::error::RecvError;
+    loop {
+        match events.recv().await {
+            Ok(text) => {
+                if let Some(id) = created_workspace(&text) {
+                    created(&id);
+                }
+            }
+            Err(RecvError::Lagged(_)) => {}
+            Err(RecvError::Closed) => return,
+        }
+    }
+}
+
+/// The workspace a `workspace:changed` event with `eventType: "created"` names.
+fn created_workspace(text: &str) -> Option<String> {
+    if !text.contains("workspace:changed") {
+        return None;
+    }
+    let event: Value = serde_json::from_str(text).ok()?;
+    if event["type"] != "workspace:changed" || event["eventType"] != "created" {
+        return None;
+    }
+    event["workspaceId"].as_str().map(str::to_owned)
+}
 
 /// How many broadcasts a client may be behind before it is closed; it reconnects and refetches.
 const EVENTS_QUEUE: usize = 4096;
@@ -2250,5 +2287,29 @@ async fn pump(
     tokio::select! {
         () = to_upstream => {}
         () = to_client => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Only `workspace:changed` with `created` reaches `created`, and the loop ends with the queue.
+    #[tokio::test]
+    async fn new_workspaces_in_the_queue_are_synced() {
+        let (queue, events) = tokio::sync::broadcast::channel::<ws::Utf8Bytes>(8);
+        let seen = std::sync::Mutex::new(Vec::new());
+        for event in [
+            json!({"type":"workspace:changed","workspaceId":"w1","eventType":"created"}),
+            json!({"type":"workspace:changed","workspaceId":"w2","eventType":"updated"}),
+            json!({"type":"git:changed","workspaceId":"w3","eventType":"created"}),
+            json!({"type":"workspace:changed","eventType":"created"}),
+        ] {
+            queue.send(event.to_string().into()).unwrap();
+        }
+        queue.send("workspace:changed, not json".into()).unwrap();
+        drop(queue);
+        follow_created(events, |id| seen.lock().unwrap().push(id.to_owned())).await;
+        assert_eq!(*seen.lock().unwrap(), ["w1"]);
     }
 }
