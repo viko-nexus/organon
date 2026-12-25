@@ -17,6 +17,16 @@ export type SubagentTranscriptEntry = NonNullable<
 	>["transcript"]
 >["entries"][number];
 
+/** Raw tool output as a markdown code block, so its line breaks and symbols show as they came. */
+function asCodeBlock(text: string): string {
+	const longestRun = Math.max(
+		0,
+		...(text.match(/`+/g) ?? []).map((run) => run.length),
+	);
+	const fence = "`".repeat(Math.max(3, longestRun + 1));
+	return `${fence}\n${text}\n${fence}`;
+}
+
 /**
  * A subagent's transcript as a chat snapshot, so the chat's own transcript can draw it. Each
  * prompt starts a turn. A tool result joins its call only when both carry the same `callId`;
@@ -94,11 +104,17 @@ export function subagentTranscriptSnapshot(
 				}
 				case "tool_result": {
 					const call = entry.callId ? calls.get(entry.callId) : undefined;
-					const output = { type: "text" as const, text: entry.text };
+					const output = {
+						type: "text" as const,
+						text: asCodeBlock(entry.text),
+					};
+					const status = entry.isError
+						? ("failed" as const)
+						: ("completed" as const);
 					if (call) {
 						if (entry.callId) calls.delete(entry.callId);
 						// The call's event is not reduced yet, so its item still takes the result.
-						call.status = "completed";
+						call.status = status;
 						call.content = [output];
 						call.completedAtMs = at;
 						return null;
@@ -110,7 +126,7 @@ export function subagentTranscriptSnapshot(
 						title: resultTitle,
 						toolKind: "other" as const,
 						toolName: "",
-						status: "completed" as const,
+						status,
 						content: [output],
 					};
 				}

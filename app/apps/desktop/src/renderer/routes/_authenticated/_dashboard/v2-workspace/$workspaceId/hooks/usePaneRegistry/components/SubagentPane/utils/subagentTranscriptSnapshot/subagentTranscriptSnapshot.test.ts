@@ -23,7 +23,9 @@ const items = (
 				kind,
 				title: call.title,
 				status: call.status,
-				output: call.content.map((c) => ("text" in c ? c.text : "")),
+				output: call.content.map((c) =>
+					c.type === "text" ? c.text.replace(/^```\n|\n```$/g, "") : "",
+				),
 			};
 		}
 		return { id, kind };
@@ -146,4 +148,31 @@ test("a second result with a used callId shows unpaired, not over the first", ()
 		{ id: "r2", kind: "tool_result", text: "second", callId: "k" },
 	]);
 	expect(shown.map((item) => item.output)).toEqual([["first"], ["second"]]);
+});
+
+test("an error result fails its call, and its output keeps its line breaks", () => {
+	const snapshot = subagentTranscriptSnapshot(
+		[
+			{
+				id: "c",
+				kind: "tool_call",
+				toolName: "Bash",
+				text: "bun test",
+				callId: "k",
+			},
+			{
+				id: "r",
+				kind: "tool_result",
+				text: "1 test failed\nexit code 1 ```",
+				callId: "k",
+				isError: true,
+			},
+		],
+		{ running: false, resultTitle: "Output" },
+	);
+	const call = [...snapshot.items.values()][0]?.item as ToolCall;
+	expect(call.status).toBe("failed");
+	expect(call.content).toEqual([
+		{ type: "text", text: "````\n1 test failed\nexit code 1 ```\n````" },
+	]);
 });
