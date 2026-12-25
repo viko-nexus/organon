@@ -621,7 +621,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `host.info` give that package.json version (built in) once this host's migrations
           succeed, and a plain `health.check` is answered here, not proxied as a probe. The
           reconcile and the purge sweep also wait for these migrations. A first PR sync needs no
-          Node: `bridge.rs` calls the Rust runtime for each created workspace. Flag off until 7-8c.
+          Node: `bridge.rs` calls the Rust runtime for each created workspace. If this host's
+          migrations fail or cannot run, it logs one line, `/next/stats` gives
+          `migrationFailed: true`, and everything goes back to the original's version path, as
+          with the flag off. Flag off until 7-8c.
           PR: [#531](https://github.com/viko-nexus/organon/pull/531).
         - [ ] 7-8b: Node's boot work in Rust, or dropped by decision: the attachment sweep
           (7-14, [app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362), no Rust match), the worktrees' Claude context backfill ([app.ts L401](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L401)), the

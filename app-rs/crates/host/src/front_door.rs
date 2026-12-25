@@ -1253,6 +1253,7 @@ async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Respon
         "probeCalls": door.probe_calls.load(Ordering::Relaxed),
         "fallbackRate": if total == 0 { 0.0 } else { original as f64 / total as f64 },
         "originalPaths": door.original_paths.lock().map(|p| p.clone()).unwrap_or_default(),
+        "migrationFailed": door.ctx.migration_failed(),
     }))
     .into_response()
 }
@@ -1684,7 +1685,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     // A plain answer is not spliced from two hosts either. A plain `health.check` is the CLI and
     // the desktop asking whether the original itself still answers; with `next_self_start` this
     // host is the one asked about.
-    let probe = |path: &str| plain && path == "health.check" && !door.ctx.next_self_start;
+    let probe = |path: &str| plain && path == "health.check" && !door.ctx.self_starts();
     if (in_order || plain) && here < calls.len() as u64
         || calls.iter().any(|call| probe(&call.path))
     {

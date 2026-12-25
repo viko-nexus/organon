@@ -91,10 +91,14 @@ pub struct Ctx {
     /// The original host-service's version, read from it; `None` until known.
     original_version: Arc<RwLock<Option<String>>>,
     /// `ORGANON_NEXT_SELF_START=1` (7-8a): this host's parts wait for its own migrations, not
-    /// for the original to answer, and `health.check` gives this build's version.
+    /// for the original to answer, and `health.check` gives this build's version. A plain
+    /// `health.check` is then answered here even when the original hangs. If this host's
+    /// migrations fail, all of it goes back to the original's version, as with the flag off.
     pub next_self_start: bool,
     /// This host's own migrations of the host database succeeded.
     migrated: Arc<std::sync::atomic::AtomicBool>,
+    /// This host's own migrations of the host database failed or could not run.
+    migration_failed: Arc<std::sync::atomic::AtomicBool>,
     pub install_source: String,
     /// A relay host registers with the cloud; the original keeps that state.
     pub registers_with_cloud: bool,
@@ -211,6 +215,7 @@ impl Ctx {
             original_version: Arc::default(),
             next_self_start: get("ORGANON_NEXT_SELF_START").as_deref() == Some("1"),
             migrated: Arc::default(),
+            migration_failed: Arc::default(),
             install_source,
             registers_with_cloud: get("RELAY_URL").is_some(),
             organization_id: get("ORGANIZATION_ID"),
@@ -312,6 +317,23 @@ impl Ctx {
         }
     }
 
+    /// This host's migrations of the host database failed or could not run: with
+    /// `next_self_start`, the original's version path is taken again.
+    pub fn set_migration_failed(&self) {
+        self.migration_failed
+            .store(true, std::sync::atomic::Ordering::Release);
+    }
+
+    pub fn migration_failed(&self) -> bool {
+        self.migration_failed
+            .load(std::sync::atomic::Ordering::Acquire)
+    }
+
+    /// `next_self_start`, while this host's own migrations have not failed.
+    pub fn self_starts(&self) -> bool {
+        self.next_self_start && !self.migration_failed()
+    }
+
     /// This host's migrations of the host database succeeded.
     pub fn set_migrated(&self) {
         self.migrated
@@ -322,7 +344,7 @@ impl Ctx {
     /// original's while it is the one that migrates the database, else this build's
     /// (`HOST_SERVICE_VERSION`, host-service's package.json, which the bundle ships beside it).
     pub fn host_version(&self) -> Option<String> {
-        if !self.next_self_start {
+        if !self.self_starts() {
             return self.original_version();
         }
         self.migrated
@@ -1707,6 +1729,15 @@ mod tests {
         let version = health_check(&own).json_value()["version"].clone();
         assert_eq!(version.as_str(), Some(HOST_SERVICE_VERSION.as_str()));
         assert!(HOST_SERVICE_VERSION.split('.').count() >= 3);
+
+        // Failed migrations: the original's version again, as with the flag off.
+        let failed = ctx(&[("ORGANON_NEXT_SELF_START", "1")]);
+        failed.set_migration_failed();
+        assert!(lookup("health.check", &failed).is_none());
+        failed.set_original_version("1.0.0".into());
+        failed.database_ready().await;
+        let version = health_check(&failed).json_value()["version"].clone();
+        assert_eq!(version.as_str(), Some("1.0.0"));
 
         // Switched off, this host's migrations do not count.
         let original = ctx(&[]);

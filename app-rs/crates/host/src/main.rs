@@ -208,6 +208,7 @@ async fn migrate_host_db(ctx: procedures::Ctx) {
     let claude = ctx.claude_config_dir();
     let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("HOST_MIGRATIONS_FOLDER")) else {
         eprintln!("[front-door] HOST_DB_PATH or HOST_MIGRATIONS_FOLDER is unset; not migrating");
+        migration_failed(&ctx);
         return;
     };
     // Beside the database: each organization has its own.
@@ -230,12 +231,24 @@ async fn migrate_host_db(ctx: procedures::Ctx) {
     if matches!(run, Ok(Ok(_))) {
         // With `ORGANON_NEXT_SELF_START`, the parts that read the database start now.
         ctx.set_migrated();
+    } else {
+        migration_failed(&ctx);
     }
     match run {
         Ok(Ok(0)) => {}
         Ok(Ok(count)) => println!("[front-door] applied {count} host database migration(s)"),
         Ok(Err(error)) => eprintln!("[front-door] host database migration failed: {error:#}"),
         Err(error) => eprintln!("[front-door] host database migration stopped: {error}"),
+    }
+}
+
+/// The parts that read the database wait for the original again, as with the flag off.
+fn migration_failed(ctx: &procedures::Ctx) {
+    ctx.set_migration_failed();
+    if ctx.next_self_start {
+        eprintln!(
+            "[front-door] ORGANON_NEXT_SELF_START is on but this host did not migrate the database: waiting for the original's migrations instead"
+        );
     }
 }
 
