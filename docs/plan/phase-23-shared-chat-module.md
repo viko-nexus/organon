@@ -109,7 +109,7 @@ rule: build it off, E2E in the dev app, then switch it on.
         accepts are shown: catalog ids, plus the agent's own default, which launches as no pick.
         So no launch, terminal or chat, gets a live-only value. The efforts show only while the
         model they were reported for is picked, and only then does a chat launch send the effort.
-        The draft chat's picker is step 4b.
+        The draft chat's picker is step 4f.
   - [ ] **1c · Catalog names.** Align the catalog labels in `agent-models.ts` with the live ones.
   - [ ] **1d · Fast and live-only models.** Split on 2026-12-25:
     - [ ] **1d-1 · Rust finds Fast by its id.** Rust looked for Fast by category `fast`; the
@@ -157,7 +157,35 @@ rule: build it off, E2E in the dev app, then switch it on.
   - a quiet status line (model, mode, context use) instead of separate badges.
   - Exact spacing and colours follow the app's own theme; nothing is copied from the extension's
     code or assets.
-- [ ] **4b · A picker in the draft chat.**
+  - Survey (2026-12-25, main `89df061c20`), under the chat pane's `usePaneRegistry/components`:
+    the header is `SessionHeader` (86 lines, rendered by `SessionView`) and `ChatPaneTitle` (768);
+    the message rows are `UserMessageRow` (591), `AgentMessageRow` (55), `ReasoningRow` (65),
+    `MessageTime` (28) and `ReplyFooter` (127); the tool-call rows are `TurnGroupSection`
+    (2,161), `ToolCallRow` (603), `ApprovalRow` (749), `ToolContentList` (343),
+    `NestedToolCallRow`, `PlanRow`, `SubagentEventLine` and `NoticeRow`; the composer chrome is
+    `Composer` (2,066, with `ContextWindowRing`, `McpServerPicker` and the pickers around
+    `ChatComposer`) and `ComposerChips` in `SessionView`.
+  - The look is split into four parts, each behind its own switch in one renderer setting
+    `chat-look` (`{ header, messages, tools, composer }`, all off, in the persisted-key registry;
+    QA turns a part on through localStorage, as with `liveModelOptions`). `ChatLookSync` puts
+    `data-chat-look-<part>` on `<html>`, and Tailwind variants (`chat-header:` and so on) carry
+    most of the change as classes. With a part off nothing changes; where a component branches on
+    a switch, its tests cover both states.
+  - [ ] **4a · Switch and header.** The `chat-look` store, `ChatLookSync`, the variants, and the
+        header as one quiet line: the chat title, then its actions. Based on main; touches no
+        picker or composer file.
+  - [ ] **4b · Message rows.** The user message as a bordered block, the agent's text plain at
+        full width, the time and reply footer shown on hover, reasoning as a collapsed line. After
+        3c, on the moved rows.
+  - [ ] **4c · Tool-call rows.** One line per call (status, tool, target, running time) that opens
+        to its content; a file change opens to its preview; a turn's calls get a compact group
+        header; approvals and plans use the same line. After 3c.
+  - [ ] **4d · Composer chrome.** Context chips above the input, one compact control row under
+        it, and the context ring, model and mode as a quiet status line. After 3d.
+  - [ ] **4e · Switch.** After QA and the owner check each part in the dev app, the parts default
+        to on.
+- [ ] **4f · A picker in the draft chat.** (Was 4b; renumbered on 2026-12-25 when step 4 was
+      split.)
 - [ ] **5 · `TerminalRichInput` moves onto the shared composer.** Its Tiptap editor stays; its
       toolbar and attachments become the package's.
 - [ ] **6 · The three textarea composers** use a compact `<ChatComposer>` (no picker, the same
