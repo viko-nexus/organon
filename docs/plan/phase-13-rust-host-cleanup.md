@@ -716,7 +716,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `launchChatAgent`'s (the chat's terminal, `chatSessionId`, `chatAgentId`). Left for
           Node: chat launches for agents Node runs (Antigravity until phase 20), launches with
           attachments or a mode, session workspaces, and an empty agent table, as `sessions.create`
-          hands those back. PR: [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
+          hands those back. PR: [#546](https://github.com/viko-nexus/organon/pull/546).
         - [ ] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
           Behind `ORGANON_NEXT_ATTACHMENT_SWEEP=1`, off until its switch: Rust runs
           `sweepAttachmentStore` ([sweep.ts](https://github.com/viko-nexus/organon/blob/2325eb5b70/app/packages/host-service/src/trpc/router/attachments/sweep.ts))
