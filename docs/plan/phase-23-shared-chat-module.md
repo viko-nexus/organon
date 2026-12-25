@@ -130,6 +130,20 @@ rule: build it off, E2E in the dev app, then switch it on.
     - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.
 - [ ] **2 · One provider list.** Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
+  - Survey (2026-12-25, main `9ba70cf290`): `useProviderEntries` lists one line per login (chat
+    pane tabs, new chat, quota rings, backup models); `useV2AgentChoices` lists one per agent
+    configuration (new workspace, new session, automations). A chat recorded its login only when
+    pinned, so live options could not be told apart by login.
+  - [ ] **2a · Record the login.** Every chat start keeps the login it ran on in `login`, apart from
+        the `account` pin, which keeps its meaning. Behind `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS`,
+        `providers.liveOptions` with `account` reads the chats that ran on that login; a chat from
+        before the field counts only by its pin, and one with neither only without `account`.
+  - [ ] **2b · One source.** One function builds the agent choices from the configurations and
+        the provider list; `useV2AgentChoices` is its one-line-per-configuration view.
+  - [ ] **2c · Logins in the new-workspace picker.** Behind `liveModelOptions`, the picker shows
+        a tab per login, and the live options are read for that login. Until 7-13b, a picked login
+        is made the default first, as `useNewChatEntry` does; after 7-13b it becomes a field on the
+        Rust launch.
 - [ ] **3 · A chat package.**
   - `AgentComposer`, the pickers and the transcript move into one package with a small public API.
   - Proposed parts: `<ChatComposer>`, `<ModelPicker>`, `<ProviderPicker>`, `<Transcript>` and
