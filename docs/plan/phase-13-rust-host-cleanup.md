@@ -665,8 +665,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           stamped with now when it has none, and `.sweeping-` leftovers deleted. One lock in
           Rust covers the check and rename and Rust's own hand-outs, as Node's one event loop
           does. A hand-out that Node still makes (Antigravity's chat-v3, a call Rust hands back)
-          is outside that lock; it can only meet an entry already unused for 30 days. Unlike Node,
-          an entry with a `lastUsedAt` that is not a number is left in place. PR: [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
+          is outside that lock, so the sweep reads the renamed entry again and puts it back when
+          it was stamped in between; its file-id index entry goes only after that. Unlike Node,
+          an entry with a `lastUsedAt` that is not a number is left in place. PR: [#533](https://github.com/viko-nexus/organon/pull/533).
         - [x] 7-15: the auth-token quarantine that 6-5g left to Node, behind a new flag
           `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. With it the mint reads
           `auth-token.enc` as `loadToken` does: an unusable file (not a file, not decrypted or
