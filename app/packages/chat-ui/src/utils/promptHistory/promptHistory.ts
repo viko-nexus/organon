@@ -1,10 +1,10 @@
 import {
+	parseAttachmentTags,
 	readBookkeeping,
 	type TurnGroup,
 	userMessageText,
 } from "@organon/chat/core";
 import type { UserMessage } from "@organon/chat/protocol";
-import { parseAttachmentTags } from "../attachmentTags";
 
 export function promptHistory(
 	groups: TurnGroup[],

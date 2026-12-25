@@ -1,8 +1,8 @@
 import { Trans } from "@lingui/react/macro";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { cn } from "@organon/ui/utils";
 import { ChevronsUpDown } from "lucide-react";
 import type { ReactNode } from "react";
-import { useNow } from "renderer/hooks/useNow";
 import { usePullRequestActivityLayout } from "../../providers/PullRequestActivityLayoutProvider";
 import { describePullRequestTime } from "../../utils/describePullRequestTime";
 import {

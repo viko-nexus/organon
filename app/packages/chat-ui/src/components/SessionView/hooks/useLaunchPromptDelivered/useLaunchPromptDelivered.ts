@@ -1,6 +1,6 @@
 import type { StoredItem } from "@organon/chat/core";
+import { hasUserMessage } from "@organon/chat-ui/utils/hasUserMessage";
 import { useEffect, useMemo } from "react";
-import { hasUserMessage } from "../../../../utils/hasUserMessage";
 
 export function useLaunchPromptDelivered(
 	items: ReadonlyMap<string, StoredItem>,

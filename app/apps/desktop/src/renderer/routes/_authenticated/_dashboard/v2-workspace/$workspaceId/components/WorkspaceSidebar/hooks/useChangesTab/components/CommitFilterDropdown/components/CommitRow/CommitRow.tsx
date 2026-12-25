@@ -1,8 +1,8 @@
 import type { AppRouter } from "@organon/host-service";
 import { useFormat } from "@organon/i18n/react";
+import { useNow } from "@organon/ui/hooks/use-now";
 import type { inferRouterOutputs } from "@trpc/server";
 import { Check } from "lucide-react";
-import { useNow } from "renderer/hooks/useNow";
 
 type Commit =
 	inferRouterOutputs<AppRouter>["git"]["listCommits"]["commits"][number];

@@ -8,6 +8,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
+import { useNow } from "@organon/ui/hooks/use-now";
 import {
 	ChevronDown,
 	Copy as CopyIcon,
@@ -17,7 +18,6 @@ import {
 	SquarePlus,
 } from "lucide-react";
 import { LuArrowUpRight, LuCheck } from "react-icons/lu";
-import { useNow } from "renderer/hooks/useNow";
 import { getMarkdownPreviewText } from "renderer/utils/markdownPreview";
 import type { CommentPaneData, DiffFocusSide } from "../../../../types";
 import type { NormalizedComment } from "../../types";

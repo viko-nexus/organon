@@ -1,5 +1,5 @@
+import { useNow } from "@organon/ui/hooks/use-now";
 import { useRef } from "react";
-import { useNow } from "renderer/hooks/useNow";
 import { useSettings } from "renderer/stores/settings";
 import { hiddenPagesAsleep } from "./hiddenPagesAsleep";
 

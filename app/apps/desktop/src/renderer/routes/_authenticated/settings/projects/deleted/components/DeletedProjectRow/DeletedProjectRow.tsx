@@ -1,7 +1,7 @@
 import { Plural, Trans } from "@lingui/react/macro";
 import { formatRelativeTime } from "@organon/i18n/format";
 import { Button } from "@organon/ui/button";
-import { useNow } from "renderer/hooks/useNow";
+import { useNow } from "@organon/ui/hooks/use-now";
 import type { DeletedProject } from "../../../hooks/useDeletedProjects/useDeletedProjects.utils";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

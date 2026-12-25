@@ -1,6 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@organon/i18n/react";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { cn } from "@organon/ui/utils";
 import {
 	LuArrowUpRight,
@@ -9,7 +10,6 @@ import {
 	LuCircleX,
 	LuGitBranch,
 } from "react-icons/lu";
-import { useNow } from "renderer/hooks/useNow";
 import type { ChecksRollup } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/computeChecksStatus";
 import { PRIcon, type PRState } from "renderer/screens/main/components/PRIcon";
 import type { PullRequest } from "../../../../../../utils/getPRFlowState";

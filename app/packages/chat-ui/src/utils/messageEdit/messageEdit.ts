@@ -1,11 +1,11 @@
 import {
+	parseAttachmentTags,
 	readBookkeeping,
 	type SessionSnapshot,
 	type TurnGroup,
 	userMessageText,
 } from "@organon/chat/core";
 import type { UserMessage } from "@organon/chat/protocol";
-import { parseAttachmentTags } from "../attachmentTags";
 import { buildChatHandoffTranscript } from "../chatHandoffTranscript";
 
 export function editableMessageIds(

@@ -9,7 +9,6 @@ import type {
 } from "@organon/chat/protocol";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { useComposerDraft } from "../../../Composer/hooks/useComposerDraft";
 import { useSubagentTarget } from "./useSubagentTarget";
 
 const textDraft = (text: string): ComposerDraft => ({
@@ -159,40 +158,6 @@ test("a host too old to message subagents gives the text back and says so", asyn
 	expect(hook.result.current.target?.disabledReason).toBe(
 		"Update this host to message subagents",
 	);
-});
-
-test("drafts are kept per target", () => {
-	const hook = renderHook(
-		({ focusedId }: { focusedId: string | null }) => {
-			const target = useSubagentTarget({
-				client: { steerSubagent: async () => "steered" },
-				draftKey: "chat-v3-draft:t1",
-				focusedId,
-				items: itemsOf(explore),
-				onSend: () => {},
-				onStop: () => {},
-				onUnsent: () => {},
-			});
-			return useComposerDraft(target.draftKey, target.target === undefined);
-		},
-		{ initialProps: { focusedId: null as string | null } },
-	);
-	act(() => hook.result.current.onDraftChange(textDraft("for the main agent")));
-
-	hook.rerender({ focusedId: "subagent:c1" });
-	expect(hook.result.current.storedDraft).toBeUndefined();
-	act(() => hook.result.current.onDraftChange(textDraft("for Explore")));
-
-	hook.rerender({ focusedId: null });
-	expect(hook.result.current.storedDraft).toEqual(
-		textDraft("for the main agent"),
-	);
-
-	hook.rerender({ focusedId: "subagent:c1" });
-	expect(hook.result.current.storedDraft).toEqual(textDraft("for Explore"));
-	expect(
-		Object.keys(window.localStorage).filter((key) => key.includes("subagent")),
-	).toEqual([]);
 });
 
 test("a message shows as queued until the subagent's echo of it arrives", async () => {

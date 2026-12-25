@@ -1,5 +1,5 @@
+import { useStableList } from "@organon/chat-ui/hooks/useStableList";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
-import { useStableList } from "renderer/hooks/useStableList";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import type { TagFolderWorkspaceInput } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
 
