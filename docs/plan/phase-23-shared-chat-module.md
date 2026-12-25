@@ -111,10 +111,23 @@ rule: build it off, E2E in the dev app, then switch it on.
         model they were reported for is picked, and only then does a chat launch send the effort.
         The draft chat's picker is step 4b.
   - [ ] **1c · Catalog names.** Align the catalog labels in `agent-models.ts` with the live ones.
-  - [ ] **1d · Fast, Ultracode and live-only models.** Pass `fast` and the other live start picks
-        the host already reads through create, in Rust and in the Node fallback, behind the same
-        setting. The create's catalog check lets a chat launch take a value the agent reported
-        live, so live-only models such as `opus[1m]` can be picked too.
+  - [ ] **1d · Fast and live-only models.** Split on 2026-12-25:
+    - [ ] **1d-1 · Rust finds Fast by its id.** Rust looked for Fast by category `fast`; the
+          translators name it by id (`fast`, Codex `fast-mode`), so a `fast` start pick was never
+          applied on Rust chats. Rust now finds it as Node does
+          ([#544](https://github.com/viko-nexus/organon/pull/544)).
+    - [ ] **1d-2 · Rust re-checks live picks.** Behind `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` (off),
+          the Rust create's catalog check lets a chat launch take a model, effort or `fast` value
+          only if it is in `providers.liveOptions` for that configuration and login. The renderer
+          is never trusted alone. A terminal launch still takes catalog ids only.
+    - [ ] **1d-3 · Chat first launches in Rust.** Node's launch check stays catalog-only (hard
+          rule 7): chat first launches for agents Rust runs move to Rust's own direct create (the
+          7-3 code), so the live check and `fast` stay in Rust. This is phase 13 step 7-13b, next
+          to [#538](https://github.com/viko-nexus/organon/pull/538). The Node fallback stays
+          catalog-only.
+    - [ ] **1d-4 · Pickers.** Behind `liveModelOptions`, the new-workspace picker of a chat launch
+          offers Fast and live-only models such as `opus[1m]`. Waits for 1d-3.
+    - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.
 - [ ] **2 · One provider list.** Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
 - [ ] **3 · A chat package.**
