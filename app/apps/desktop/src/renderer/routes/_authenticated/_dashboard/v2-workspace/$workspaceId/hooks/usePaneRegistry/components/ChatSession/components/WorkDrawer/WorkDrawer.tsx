@@ -1,5 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import type { UserMessage } from "@organon/chat/protocol";
+import {
+	CHAT_COLUMN_CLASSNAME,
+	CHAT_GUTTER_CLASSNAME,
+} from "@organon/chat-ui/utils/chatColumnClasses";
 import { cn } from "@organon/ui/utils";
 import {
 	type FocusEvent,
@@ -12,7 +16,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { CHAT_COLUMN_CLASSNAME, CHAT_GUTTER_CLASSNAME } from "../../constants";
 import { DrawerSection } from "./components/DrawerSection";
 import { QueuedPromptRow } from "./components/QueuedPromptRow";
 import { QueuePausedBar } from "./components/QueuePausedBar";

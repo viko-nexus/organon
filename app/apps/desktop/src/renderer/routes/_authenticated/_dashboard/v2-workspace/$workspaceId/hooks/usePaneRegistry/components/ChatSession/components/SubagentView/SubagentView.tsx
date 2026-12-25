@@ -7,13 +7,13 @@ import { ChildItemsList } from "@organon/chat-ui/Transcript/components/ChildItem
 import { ToolContentList } from "@organon/chat-ui/Transcript/components/ToolContentList";
 import { UserMessageRow } from "@organon/chat-ui/Transcript/components/UserMessageRow";
 import { useNestedItems } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
-import { cn } from "@organon/ui/utils";
-import { useEffect } from "react";
 import {
 	CHAT_COLUMN_CLASSNAME,
 	CHAT_SCROLLER_GUTTER_CLASSNAME,
-} from "../../constants";
-import { omittedDescendantIds } from "../../utils/omittedDescendantIds";
+} from "@organon/chat-ui/utils/chatColumnClasses";
+import { omittedDescendantIds } from "@organon/chat-ui/utils/omittedDescendantIds";
+import { cn } from "@organon/ui/utils";
+import { useEffect } from "react";
 
 const RESUME_FOLLOW_PX = 24;
 

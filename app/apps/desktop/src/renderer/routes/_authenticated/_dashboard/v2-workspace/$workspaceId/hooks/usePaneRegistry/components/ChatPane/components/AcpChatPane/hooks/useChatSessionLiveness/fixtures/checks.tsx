@@ -61,7 +61,7 @@ const hosts = new Map<string, ReturnType<typeof makeHost>>();
 mock.module("renderer/lib/host-event-bus", () => ({
 	getHostEventBus: (url: string) => hosts.get(url),
 }));
-mock.module("../../../../../../ChatSession/constants", () => ({
+mock.module("@organon/chat-ui/utils/chatColumnClasses", () => ({
 	CHAT_COLUMN_CLASSNAME: "",
 	CHAT_GUTTER_CLASSNAME: "",
 }));

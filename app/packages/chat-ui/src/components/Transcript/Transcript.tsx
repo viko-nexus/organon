@@ -15,6 +15,7 @@ import {
 	useMessageScrollerScrollable,
 } from "@organon/chat-ui/MessageScroller";
 import { ScrollToBottomButton } from "@organon/chat-ui/ScrollToBottomButton";
+import type { ChatForkTarget } from "@organon/chat-ui/Transcript/components/ReplyFooter";
 import { TranscriptFindBar } from "@organon/chat-ui/Transcript/components/TranscriptFindBar";
 import { TranscriptRowItem } from "@organon/chat-ui/Transcript/components/TranscriptRowItem";
 import { useCarriedReaderPosition } from "@organon/chat-ui/Transcript/hooks/useCarriedReaderPosition";
@@ -36,6 +37,10 @@ import {
 	type TranscriptRow,
 	transcriptRows,
 } from "@organon/chat-ui/Transcript/utils/transcriptRows";
+import {
+	CHAT_COLUMN_CLASSNAME,
+	CHAT_SCROLLER_GUTTER_CLASSNAME,
+} from "@organon/chat-ui/utils/chatColumnClasses";
 import { Button } from "@organon/ui/button";
 import { Spinner } from "@organon/ui/spinner";
 import { cn } from "@organon/ui/utils";
@@ -52,11 +57,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import {
-	CHAT_COLUMN_CLASSNAME,
-	CHAT_SCROLLER_GUTTER_CLASSNAME,
-} from "../../constants";
-import type { ChatForkTarget } from "../../types";
 
 const REMEMBER_SIZE_CLASSNAME = "[contain-intrinsic-size:auto_240px]";
 const OFFSCREEN_CLASSNAME = "[content-visibility:auto]";

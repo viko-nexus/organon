@@ -1,11 +1,11 @@
 import type { BackgroundTask } from "@organon/chat/protocol";
-import { cn } from "@organon/ui/utils";
-import { useMemo } from "react";
-import { collectSessionWork } from "../../../../../../../../utils/collectAgentWork";
 import {
 	CHAT_COLUMN_CLASSNAME,
 	CHAT_GUTTER_CLASSNAME,
-} from "../../../../constants";
+} from "@organon/chat-ui/utils/chatColumnClasses";
+import { cn } from "@organon/ui/utils";
+import { useMemo } from "react";
+import { collectSessionWork } from "../../../../../../../../utils/collectAgentWork";
 import { LiveChangesPill } from "./components/LiveChangesPill";
 import { RunningTasksChip } from "./components/RunningTasksChip";
 
