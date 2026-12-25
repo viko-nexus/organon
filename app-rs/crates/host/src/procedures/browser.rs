@@ -63,7 +63,7 @@ struct Refused(&'static str, String);
 /// One bridge call: method, path and JSON body.
 struct Request(&'static str, String, Option<Value>);
 
-fn encode(value: &str) -> String {
+pub(crate) fn encode(value: &str) -> String {
     utf8_percent_encode(value, COMPONENT).to_string()
 }
 
