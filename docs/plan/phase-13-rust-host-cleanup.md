@@ -786,6 +786,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               `path.join` form) still goes to Node. Left in Node: the account of a Rust chat,
               which `showChat` captures (moves with 7-11b), and Node's own chats and terminals,
               which retire with Node. PR: [#559](https://github.com/viko-nexus/organon/pull/559).
+            - [ ] 7-11c-3: a Rust chat's account, which Node's `showChat` captured, is captured
+              in Rust when the chat takes its terminal with a login, behind
+              `ORGANON_NEXT_SESSION_ACCOUNT=1` with `ORGANON_NEXT_CHAT_BINDINGS=1`, off until their
+              switch. Rust writes it into its layer and sends it as `terminal.account` (null for no
+              login), and Node writes that into its copy instead of capturing. A login the port
+              leaves to Node has no `account`, and Node captures it as before. PR: [#560](https://github.com/viko-nexus/organon/pull/560).
           - The mirrors for Node's own readers (`agentBindings`, `gitStatus`) go with 7-8d, when
             those readers go.
         - [ ] 7-12: the workspace-destroy lock (claim, check, release, `closeChats`) lives in

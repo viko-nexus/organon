@@ -300,6 +300,9 @@ pub struct Bridge {
     /// With `ORGANON_NEXT_CHAT_BINDINGS=1`, a chat this host runs is written into its own
     /// terminal layer as it is sent, not copied back by the original (7-11b).
     chat_bindings: bool,
+    /// With `ORGANON_NEXT_SESSION_ACCOUNT=1` too, `os.homedir()` and the usage reads' environment,
+    /// with which a shown chat's account is captured here (7-11c-3).
+    accounts: Option<(String, crate::procedures::UsageEnv)>,
 }
 
 /// The secret stays out of logs and panics.
@@ -324,6 +327,7 @@ impl Bridge {
             lock: None,
             activity: None,
             chat_bindings: false,
+            accounts: None,
         }
     }
 
@@ -342,6 +346,17 @@ impl Bridge {
     /// this host's terminal layer here, and the original keeps only its own copy (7-11b).
     pub fn with_chat_bindings(mut self) -> Self {
         self.chat_bindings = true;
+        self
+    }
+
+    /// From now on a chat shown here gets the account of its login here, which the original then
+    /// takes from the message instead of capturing it (7-11c-3). Only with [`Self::with_chat_bindings`].
+    pub(crate) fn with_session_accounts(
+        mut self,
+        home: String,
+        env: crate::procedures::UsageEnv,
+    ) -> Self {
+        self.accounts = Some((home, env));
         self
     }
 
@@ -636,15 +651,15 @@ impl Bridge {
             }
             None => messages,
         };
-        if self.chat_bindings
-            && let Some(layer) = self.terminals()
-        {
-            for message in messages {
-                if let Message::Chat { event } = message {
-                    show_chat(&layer.store, &layer.ports, event);
-                }
+        let shown;
+        let messages = match self.terminals().filter(|_| self.chat_bindings) {
+            Some(layer) => {
+                shown =
+                    show_chats(&layer.store, &layer.ports, self.accounts.clone(), messages).await;
+                shown.as_slice()
             }
-        }
+            None => messages,
+        };
         // Chunked after the stamps, whose `updated` changes would push a full batch past the
         // bridge's limit, which refuses it whole.
         for batch in messages.chunks(MAX_MESSAGES) {
@@ -709,6 +724,65 @@ impl Bridge {
     }
 }
 
+/// [`show_chat`] for each chat in `messages`. With `accounts`, a chat that takes its terminal
+/// with a login gets its account here, and the message carries it as `terminal.account` (null for
+/// no login) so the original's `showChat` does not capture it again. A login the port does not
+/// model is left to the original, which captures it as before.
+async fn show_chats(
+    store: &crate::terminal_agents::Store,
+    ports: &crate::ports::Ports,
+    accounts: Option<(String, crate::procedures::UsageEnv)>,
+    messages: &[Message],
+) -> Vec<Message> {
+    let mut out = Vec::with_capacity(messages.len());
+    for message in messages {
+        let Message::Chat { event } = message else {
+            out.push(message.clone());
+            continue;
+        };
+        let account = match &accounts {
+            Some((home, env)) => chat_account(store, event, home, env).await,
+            None => None,
+        };
+        show_chat(store, ports, event, account.clone().flatten());
+        let mut event = event.clone();
+        if let Some(account) = account {
+            event["terminal"]["account"] = account.unwrap_or(serde_json::Value::Null);
+        }
+        out.push(Message::Chat { event });
+    }
+    out
+}
+
+/// `showChat`'s `captureSessionAccount`, for a chat that takes its terminal with a login.
+/// `None` when nothing is to be captured, or the port leaves it to the original.
+async fn chat_account(
+    store: &crate::terminal_agents::Store,
+    event: &serde_json::Value,
+    home: &str,
+    env: &crate::procedures::UsageEnv,
+) -> Option<Option<serde_json::Value>> {
+    let terminal = &event["terminal"];
+    let login = terminal["login"].as_object()?;
+    let session = terminal["chat"]["sessionId"].as_str()?;
+    let shown = store
+        .get_chat(terminal["id"].as_str()?)
+        .and_then(|b| b.chat_session_id);
+    if shown.as_deref() == Some(session) {
+        return None;
+    }
+    let agent = login.get("agent")?.as_str()?.to_owned();
+    let profile = login.get("profile")?.as_str()?.to_owned();
+    let api_key = login.get("apiKey")?.as_bool()?;
+    let (home, env) = (home.to_owned(), env.clone());
+    tokio::task::spawn_blocking(move || {
+        crate::procedures::capture_session_account(Some(&agent), &profile, api_key, &home, &env)
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
 /// The writes the original's `showChat` made into this host's layer through its terminal calls
 /// (`recordEvent`, `updateChat`, `endChat`, `portsChat`, `portsUpsert`, `portsUnregister`), for
 /// the chat a terminal now shows. shortcut: the original skips them while one of its own chats
@@ -718,6 +792,7 @@ fn show_chat(
     store: &crate::terminal_agents::Store,
     ports: &crate::ports::Ports,
     event: &serde_json::Value,
+    account: Option<serde_json::Value>,
 ) {
     let terminal = &event["terminal"];
     let (Some(workspace), Some(id)) = (event["workspaceId"].as_str(), terminal["id"].as_str())
@@ -739,7 +814,7 @@ fn show_chat(
     let text = |key: &str| chat[key].as_str().map(str::to_owned);
     let event = crate::terminal_agents::Event {
         launch_id: None,
-        account: None,
+        account,
         terminal_id: id.to_owned(),
         workspace_id: workspace.to_owned(),
         event_type: text("eventType").unwrap_or_default(),
@@ -1323,7 +1398,7 @@ mod tests {
             "sessionId": "rust:c1", "agentId": "claude", "agentSessionId": "native", "pid": null,
             "eventType": "Start", "at": 5, "queuedPrompts": 2, "backgroundTasks": [],
         });
-        show_chat(&store, &ports, &show(chat));
+        show_chat(&store, &ports, &show(chat), None);
         let shown = store.get_chat("t1").expect("shown");
         assert_eq!(shown.chat_session_id.as_deref(), Some("rust:c1"));
         assert_eq!(
@@ -1335,8 +1410,61 @@ mod tests {
             (Some(2), None)
         );
         assert!(ports.is_chat_terminal("t1"));
-        show_chat(&store, &ports, &show(serde_json::Value::Null));
+        show_chat(&store, &ports, &show(serde_json::Value::Null), None);
         assert!(store.get_chat("t1").is_none());
+    }
+
+    /// A chat that takes its terminal with a login gets its account here, and the message tells
+    /// the original so (7-11c-3); the same chat again, or a login the port leaves to the original,
+    /// adds nothing.
+    #[tokio::test]
+    async fn a_shown_chat_gets_its_account_here() {
+        let dir = tempfile::tempdir().expect("dir");
+        let home = dir.path().join("home");
+        std::fs::create_dir_all(home.join(".claude")).expect("home");
+        std::fs::write(
+            home.join(".claude.json"),
+            r#"{"oauthAccount":{"emailAddress":"default@example.com","accountUuid":"u-default"}}"#,
+        )
+        .expect("login");
+        let home = home.to_str().expect("utf-8").to_owned();
+        let path = dir.path().join("host.db");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../app/packages/host-service/drizzle");
+        crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
+        let store = crate::terminal_agents::Store::open(path, home.clone()).expect("store");
+        let ports = crate::ports::Ports::new(std::sync::Arc::new(crate::ports::system::Os));
+        let accounts = Some((home.clone(), crate::procedures::UsageEnv::default()));
+        let message = |session: &str, profile: &str| Message::Chat {
+            event: serde_json::json!({ "workspaceId": "w1", "listingChanged": false,
+                "terminal": { "id": "t1", "lifecycle": null,
+                    "login": { "agent": "claude", "profile": profile, "apiKey": false },
+                    "chat": { "sessionId": session, "agentId": "claude", "agentSessionId": "n",
+                        "pid": null, "eventType": "Start", "at": 5, "queuedPrompts": 0,
+                        "backgroundTasks": [] } } }),
+        };
+        let account = |messages: Vec<Message>| match &messages[0] {
+            Message::Chat { event } => event["terminal"].get("account").cloned(),
+            _ => unreachable!(),
+        };
+        let first = show_chats(&store, &ports, accounts.clone(), &[message("rust:c1", "")]).await;
+        assert_eq!(
+            account(first).and_then(|a| a.get("email").cloned()),
+            Some(serde_json::json!("default@example.com"))
+        );
+        let stored = store.get_chat("t1").and_then(|b| b.account);
+        assert_eq!(
+            stored.and_then(|a| a.get("directory").cloned()),
+            Some(serde_json::json!(home.clone() + "/.claude"))
+        );
+        let again = show_chats(&store, &ports, accounts.clone(), &[message("rust:c1", "")]).await;
+        assert_eq!(account(again), None, "the same chat keeps its account");
+        assert!(store.get_chat("t1").and_then(|b| b.account).is_some());
+        let unmodeled =
+            show_chats(&store, &ports, accounts, &[message("rust:c2", "relative")]).await;
+        assert_eq!(account(unmodeled), None, "the original captures it");
+        let off = show_chats(&store, &ports, None, &[message("rust:c3", "")]).await;
+        assert_eq!(account(off), None);
     }
 
     #[tokio::test]

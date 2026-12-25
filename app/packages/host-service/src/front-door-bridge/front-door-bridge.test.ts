@@ -316,6 +316,34 @@ describe("applyBridgeMessages", () => {
 			});
 		});
 
+		it("takes the account the Rust host captured instead of capturing it (7-11c-3)", async () => {
+			const { show, shown } = setup(true);
+			const login = { agent: "claude", profile: "/nowhere", apiKey: false };
+			const account = {
+				agent: "claude",
+				selection: null,
+				credentialKind: "subscription",
+				identity: "hash",
+				email: "rust@example.com",
+				directory: "/nowhere",
+			} as const;
+			await show({ agentId: "claude" }, { started: true, login, account });
+			expect(shown()?.account).toEqual(account);
+			await show(null);
+			// An API key this process would capture as an account: the Rust host's null wins.
+			const apiLogin = { ...login, apiKey: true };
+			await show(
+				{ agentId: "claude" },
+				{ started: true, login: apiLogin, account: null },
+			);
+			await tick();
+			expect(shown()?.account).toBeUndefined();
+			await show(null);
+			await show({ agentId: "claude" }, { started: true, login: apiLogin });
+			await tick();
+			expect(shown()?.account?.credentialKind).toBe("api_key");
+		});
+
 		it("gives the terminal to the newest chat of either host, and back when that one ends", async () => {
 			const { nodeChats, show, shown, startNodeChat } = setup();
 			startNodeChat();

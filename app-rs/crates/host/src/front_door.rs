@@ -85,6 +85,11 @@ impl FrontDoor {
         }
         if ctx.next_chat_bindings {
             bridge = bridge.with_chat_bindings();
+            if ctx.next_session_account
+                && let Some(home) = ctx.home.clone()
+            {
+                bridge = bridge.with_session_accounts(home, ctx.usage.clone());
+            }
         }
         ctx.bridge = Some(if ctx.next_events {
             bridge.with_events(events.clone(), ctx.db_path.clone())

@@ -52,6 +52,7 @@ pub(crate) mod snapshots;
 mod tag_folders;
 pub(crate) mod terminals;
 mod usage;
+pub(crate) use usage::{Env as UsageEnv, capture_session_account};
 mod workspace;
 mod workspace_cleanup;
 mod workspace_create;
