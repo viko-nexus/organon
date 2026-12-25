@@ -10,6 +10,8 @@ export interface SubagentTranscriptEntry {
 	kind: "user" | "assistant" | "thinking" | "tool_call" | "tool_result";
 	text: string;
 	toolName?: string;
+	/** The harness's own id that ties a tool call to its result, when the record has one. */
+	callId?: string;
 	timestamp?: number;
 }
 

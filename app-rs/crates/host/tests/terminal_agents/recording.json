@@ -295,6 +295,55 @@
   },
   {
    "entries": []
+  },
+  {
+   "entries": [
+    {
+     "id": "a9:0",
+     "kind": "tool_call",
+     "toolName": "Read",
+     "text": "/a.ts",
+     "callId": "toolu_9"
+    },
+    {
+     "id": "u9:0",
+     "kind": "tool_result",
+     "text": "done",
+     "callId": "toolu_9"
+    },
+    {
+     "id": "u9:1",
+     "kind": "tool_result",
+     "text": "no id"
+    }
+   ]
+  },
+  {
+   "entries": [
+    {
+     "id": "line-1",
+     "kind": "tool_call",
+     "toolName": "shell",
+     "text": "ls",
+     "callId": "call_9"
+    },
+    {
+     "id": "line-2",
+     "kind": "tool_result",
+     "text": "a.ts",
+     "callId": "call_9"
+    },
+    {
+     "id": "line-3",
+     "kind": "tool_result",
+     "text": "no id"
+    },
+    {
+     "id": "line-4",
+     "kind": "assistant",
+     "text": "after"
+    }
+   ]
   }
  ],
  "summaries": [

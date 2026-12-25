@@ -19,6 +19,7 @@ const claudeLines = [
 				{ type: "thinking", thinking: "Use find." },
 				{
 					type: "tool_use",
+					id: "toolu_1",
 					name: "Bash",
 					input: { command: "find packages/i18n -type f | wc -l" },
 				},
@@ -33,6 +34,7 @@ const claudeLines = [
 			content: [
 				{
 					type: "tool_result",
+					tool_use_id: "toolu_1",
 					content: [{ type: "text", text: "42\n" }],
 				},
 			],
@@ -64,6 +66,18 @@ describe("parseClaudeSubagentTranscript", () => {
 			["tool_call", "Bash", "find packages/i18n -type f | wc -l"],
 			["tool_result", "", "42"],
 			["assistant", "", "42 files."],
+		]);
+	});
+
+	it("ties a tool call to its result by the tool_use id", () => {
+		const text = claudeLines.map((line) => JSON.stringify(line)).join("\n");
+		expect(
+			parseClaudeSubagentTranscript(text)
+				.filter((e) => e.callId !== undefined)
+				.map((e) => [e.kind, e.callId]),
+		).toEqual([
+			["tool_call", "toolu_1"],
+			["tool_result", "toolu_1"],
 		]);
 	});
 
@@ -102,6 +116,7 @@ describe("parseCodexRolloutTranscript", () => {
 				payload: {
 					type: "function_call",
 					id: "f1",
+					call_id: "call_1",
 					name: "shell",
 					arguments: JSON.stringify({ command: ["cat", "notify.sh"] }),
 				},
@@ -111,6 +126,7 @@ describe("parseCodexRolloutTranscript", () => {
 				payload: {
 					type: "function_call_output",
 					id: "o1",
+					call_id: "call_1",
 					output: JSON.stringify({ output: "#!/bin/bash\n", metadata: {} }),
 				},
 			},
@@ -137,6 +153,14 @@ describe("parseCodexRolloutTranscript", () => {
 			["tool_call", "shell", "cat notify.sh"],
 			["tool_result", "", "#!/bin/bash"],
 			["assistant", "", "It is a bash hook."],
+		]);
+		expect(
+			parsed.entries
+				.filter((e) => e.callId !== undefined)
+				.map((e) => [e.kind, e.callId]),
+		).toEqual([
+			["tool_call", "call_1"],
+			["tool_result", "call_1"],
 		]);
 	});
 });
