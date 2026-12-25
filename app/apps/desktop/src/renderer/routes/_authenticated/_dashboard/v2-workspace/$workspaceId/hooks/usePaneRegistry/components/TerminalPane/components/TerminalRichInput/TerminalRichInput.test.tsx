@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import type { ChatHost } from "@organon/chat-ui/ChatHost";
+import { isDropHandled } from "@organon/chat-ui/utils/handledDrops";
 import type { AppRouter } from "@organon/host-service";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -222,6 +223,29 @@ test("on: a file is written first and named after the text; a failed upload keep
 	await waitFor(() => expect(sends).toHaveLength(1));
 	expect(uploads).toEqual([["my shot.png"], ["my shot.png"]]);
 	expect(sends[0]?.text).toBe("look '.organon/attachments/my shot.png'");
+});
+
+test("on: a dropped file is marked handled, so the terminal pane pastes nothing", async () => {
+	useChatModuleStore.getState().setPart("terminal", true);
+	const { view } = input("t1");
+	const root = lexical(view.container);
+	if (!root) throw new Error("no shared composer");
+	const handled: boolean[] = [];
+	const onDrop = (event: Event) => handled.push(isDropHandled(event));
+	document.addEventListener("drop", onDrop);
+	try {
+		await drop(root, new File(["x"], "a.txt"));
+	} finally {
+		document.removeEventListener("drop", onDrop);
+	}
+	expect(handled).toEqual([true]);
+});
+
+test("on: the hide hint sits in the footer, not over the text", () => {
+	useChatModuleStore.getState().setPart("terminal", true);
+	const { view } = input("t1");
+	const hint = view.getByText(/to hide$/);
+	expect(hint.closest("[data-composer-footer]")).toBeTruthy();
 });
 
 test("on: a long paste stays text in the terminal", async () => {

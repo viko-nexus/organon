@@ -200,11 +200,6 @@ export function TerminalChatInput({
 						}
 					}}
 				>
-					{hotkeyText !== "Unassigned" && (
-						<span className="pointer-events-none absolute top-5 right-3 z-10 text-xs text-muted-foreground/50">
-							<Trans>{hotkeyText} to hide</Trans>
-						</span>
-					)}
 					<ChatComposer
 						ref={composerRef}
 						dictation={null}
@@ -226,6 +221,13 @@ export function TerminalChatInput({
 									terminalId={terminalId}
 								/>
 							</span>
+						}
+						toolbarEnd={
+							hotkeyText !== "Unassigned" && (
+								<span className="pr-2 text-xs text-muted-foreground/50">
+									<Trans>{hotkeyText} to hide</Trans>
+								</span>
+							)
 						}
 						onSubmit={(payload) => {
 							if (sending) return false;
