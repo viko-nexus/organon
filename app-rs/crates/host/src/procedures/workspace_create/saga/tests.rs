@@ -1235,3 +1235,16 @@ fn first_agents_started_here_and_there_keep_their_order() {
     );
     assert!(super::in_order(Vec::new(), Vec::new()).is_empty());
 }
+
+#[tokio::test]
+async fn a_launch_that_panics_fails_only_itself() {
+    let failed = super::answered(async { panic!("launch broke") }).await;
+    assert_eq!(
+        failed,
+        Some(json!({
+            "ok": false,
+            "error": "Could not confirm that the agent started: the launch stopped",
+        }))
+    );
+    assert_eq!(super::answered(async { Answer::Original }).await, None);
+}

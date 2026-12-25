@@ -500,7 +500,16 @@ async fn run_here(ctx: &Ctx, workspace_id: &str, launch: &Value) -> Option<Value
         path: "agents.run".into(),
         input: Some(json!({ "json": input })),
     };
-    match super::super::agents::run(ctx.clone(), call).await {
+    answered(super::super::agents::run(ctx.clone(), call)).await
+}
+
+/// A launch's answer as the original's `dispatchSugarAgents` gives it; `None` when handed back.
+/// The launch runs as its own task, so a panic fails only that launch, not the create.
+async fn answered(run: impl Future<Output = Answer> + Send + 'static) -> Option<Value> {
+    let Ok(answer) = tokio::spawn(run).await else {
+        return unknown(&[Value::Null], "the launch stopped").pop();
+    };
+    match answer {
         Answer::Original => None,
         Answer::Value(output) => {
             let mut result = output.json_value();
