@@ -454,9 +454,67 @@ pub(in crate::procedures) async fn git_env(ctx: &Ctx, repo: &str) -> Env {
     env
 }
 
-/// `dispatchSugarAgents` in the original, sent once more with the same launch id when the
-/// answer is lost: the original then answers what it launched and starts nothing new.
-async fn launch_agents(bridge: &Bridge, workspace_id: &str, launches: &[Value]) -> Vec<Value> {
+/// `dispatchSugarAgents`: one `runAgentInWorkspace` (`agents.run`) per launch, at once. With
+/// `ORGANON_NEXT_FIRST_AGENTS=1` (7-13) this host's own `agents.run` starts each launch it
+/// answers, and only the rest go to the original. One result per launch, in order.
+async fn launch_agents(
+    ctx: &Ctx,
+    bridge: &Bridge,
+    workspace_id: &str,
+    launches: &[Value],
+) -> Vec<Value> {
+    if !ctx.next_first_agents || !super::super::agents::answers("agents.run", ctx) {
+        return launch_in_original(bridge, workspace_id, launches).await;
+    }
+    let here = futures_util::future::join_all(
+        launches
+            .iter()
+            .map(|launch| run_here(ctx, workspace_id, launch)),
+    )
+    .await;
+    let rest: Vec<Value> = launches
+        .iter()
+        .zip(&here)
+        .filter(|(_, ran)| ran.is_none())
+        .map(|(launch, _)| launch.clone())
+        .collect();
+    let there = launch_in_original(bridge, workspace_id, &rest).await;
+    in_order(here, there)
+}
+
+/// The results of the launches started here, with the original's in the places it started.
+fn in_order(here: Vec<Option<Value>>, there: Vec<Value>) -> Vec<Value> {
+    let mut there = there.into_iter();
+    here.into_iter()
+        .map(|ran| ran.unwrap_or_else(|| there.next().unwrap_or(Value::Null)))
+        .collect()
+}
+
+/// `runAgentInWorkspace` here, as `dispatchSugarAgents` reports it: `{ ok: true, ...result }` or
+/// `{ ok: false, error }`. `None` when the original is the one to start it (a chat, a session
+/// workspace, an agent this host cannot launch).
+async fn run_here(ctx: &Ctx, workspace_id: &str, launch: &Value) -> Option<Value> {
+    let mut input = launch.as_object()?.clone();
+    input.insert("workspaceId".into(), json!(workspace_id));
+    let call = crate::trpc::Call {
+        path: "agents.run".into(),
+        input: Some(json!({ "json": input })),
+    };
+    match super::super::agents::run(ctx.clone(), call).await {
+        Answer::Original => None,
+        Answer::Value(output) => {
+            let mut result = output.json_value();
+            let fields = result.as_object_mut()?;
+            fields.insert("ok".into(), json!(true));
+            Some(result)
+        }
+        Answer::Error(shape, _) => Some(json!({ "ok": false, "error": shape["message"] })),
+    }
+}
+
+/// The launches sent to the original once more with the same launch id when the answer is lost:
+/// the original then answers what it launched and starts nothing new.
+async fn launch_in_original(bridge: &Bridge, workspace_id: &str, launches: &[Value]) -> Vec<Value> {
     if launches.is_empty() {
         return Vec::new();
     }
@@ -1074,7 +1132,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
     };
     let chain = chain.filter(|_| !exists);
     let early = if chain.is_none() && !launches.is_empty() {
-        Some(launch_agents(&bridge, &workspace_id, &launches).await)
+        Some(launch_agents(&ctx, &bridge, &workspace_id, &launches).await)
     } else {
         None
     };
@@ -1119,7 +1177,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
         match early {
             Some(agents) => agents,
             None if chained.is_some() => Vec::new(),
-            None => launch_agents(&bridge, &workspace_id, &launches).await,
+            None => launch_agents(&ctx, &bridge, &workspace_id, &launches).await,
         }
     };
     let command = async {
