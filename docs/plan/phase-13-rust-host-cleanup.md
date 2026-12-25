@@ -700,9 +700,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             20 s timeout and no quota check. The memory review in Rust differs: `one_shot` names only
             claude (`haiku`, tools off), codex (`gpt-5.6-luna`, read-only), agy and opencode
             ([review.rs L276](https://github.com/viko-nexus/organon/blob/a0ea780536/app-rs/crates/host/src/memory/review.rs#L276)), and it skips an agent `at_limit`
-            (L147). Decided 2026-12-25 (not yet in the decision log): the port uses `one_shot` and `at_limit`, so naming
-            spends no quota a limit has closed; any other agent gets the prompt's title, as an
-            agent without a headless command does in Node today.
+            (L147). Decided 2026-12-25: parity, because a port must not narrow the feature. The
+            port keeps Node's table, `NAMING_SMALL_MODELS` and the presets with a headless command,
+            in its own per-preset table, with the same scratch folder, env stripping and 20 s
+            timeout. It reuses `one_shot`'s process plumbing (`review::run`).
           - Trigger: `fanOutAgentLifecycle` calls `continueWorkspaceNaming` on every lifecycle event
             ([fan-out-agent-lifecycle.ts L66](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/notifications/fan-out-agent-lifecycle.ts#L66)):
             a `Start` runs a first attempt that never ran, and a `Stop` retries with its `preview` as
@@ -714,8 +715,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           Split, each behind `ORGANON_NEXT_NAMING=1`, off until its switch; with it this host answers
           `startNaming`, `cancelNaming`, `branchChosen` and `nameChosen` itself:
           - [ ] 7-10a: the job: state, the queue with cancel and wait, the attempt policy, the model
-            call through `one_shot` and `at_limit`, the prompt title, the title write and
-            `workspace:naming-failed` (7-7b).
+            call with Node's per-preset table, the prompt title, the title write and
+            `workspace:naming-failed` (7-7b). Added over Node: an agent with quota data that is
+            `at_limit` is skipped, so naming never spends quota a limit has closed; it gets the
+            prompt's title.
           - [ ] 7-10b: the trigger from this host's own lifecycle events (`Start`, `Stop` with
             `preview`), so Node's `continueWorkspaceNaming` finds nothing for these workspaces.
           - [ ] 7-10c: the branch rename.
