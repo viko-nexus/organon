@@ -101,7 +101,7 @@ export const ToolRunRow = memo(function ToolRunRow({
 			onOpenChange={(open) => onToggle(rowKey, !open)}
 			open={!collapsed}
 		>
-			<CollapsibleTrigger className="group/phase flex w-full min-w-0 items-center gap-1.5 py-1 text-left font-sans text-sm">
+			<CollapsibleTrigger className="group/phase flex w-full min-w-0 items-center gap-1.5 py-1 text-left font-sans text-sm chat-tools:py-0.5 chat-tools:text-[13px]">
 				<span className="relative flex size-3.5 shrink-0 items-center justify-center">
 					<Icon className="size-3.5 text-foreground/45 transition-opacity group-hover/phase:opacity-0" />
 					<ChevronRight
