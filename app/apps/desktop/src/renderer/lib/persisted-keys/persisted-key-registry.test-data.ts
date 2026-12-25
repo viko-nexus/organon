@@ -81,6 +81,7 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["markdown-preferences"],
 	],
 	["src/renderer/stores/page-layer/store.ts", ["page-layer"]],
+	["src/renderer/stores/chat-look/store.ts", ["chat-look"]],
 	["src/renderer/stores/live-model-options/store.ts", ["live-model-options"]],
 	["src/renderer/stores/ports/store.ts", ["ports-store"]],
 	[
