@@ -1,5 +1,10 @@
 import { createContext, useContext } from "react";
-import type { PluginMentionOption } from "renderer/components/PluginMention";
+export interface PluginMentionOption {
+	/** Manifest name; doubles as the handle the agent receives (`@linear`). */
+	name: string;
+	displayName: string;
+	description: string;
+}
 
 const TranscriptPluginsContext = createContext<readonly PluginMentionOption[]>(
 	[],

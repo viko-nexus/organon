@@ -2,7 +2,7 @@ import { type ChatHost, ChatHostProvider } from "@organon/chat-ui/ChatHost";
 import { createCloudUrlResolver } from "@organon/chat-ui/utils/attachmentSource";
 import type { ReactNode } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
-import { getPluginIconUrl } from "renderer/components/PluginIcon";
+import { getPluginIconUrl, PluginIcon } from "renderer/components/PluginIcon";
 import { env } from "renderer/env.renderer";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { FileIcon, getFileIcon } from "renderer/lib/fileIcons";
@@ -44,6 +44,7 @@ export const DESKTOP_CHAT_HOST: ChatHost = {
 	useDictation: useComposerDictation,
 	useAttachmentPreview,
 	FileIcon,
+	PluginIcon,
 	useIsDarkTheme,
 	useCodeTheme,
 	pluginIconUrl: getPluginIconUrl,

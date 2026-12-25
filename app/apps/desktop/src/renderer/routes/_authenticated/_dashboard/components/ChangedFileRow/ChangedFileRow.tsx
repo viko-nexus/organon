@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
+import { DiffStatText } from "@organon/chat-ui/DiffStatText";
 import { cn } from "@organon/ui/utils";
 import type { ComponentProps } from "react";
 import { FileIcon } from "renderer/lib/fileIcons";
 import type { FileStatus } from "renderer/lib/pierreTree";
 import { splitPath } from "renderer/lib/splitPath";
-import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 import { StatusIndicator } from "renderer/routes/_authenticated/_dashboard/components/StatusIndicator";
 import { renameSourceLabel } from "./utils/renameSourceLabel";
 

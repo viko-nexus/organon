@@ -1,13 +1,13 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
+import { DiffStatText } from "@organon/chat-ui/DiffStatText";
 import type { TurnFileChange } from "@organon/chat-ui/Transcript/utils/turnChangedFiles";
 import { Button } from "@organon/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { ChevronDown, FileDiff, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 import { DiscardConfirmDialog } from "renderer/routes/_authenticated/_dashboard/components/DiscardConfirmDialog";
 import type { DiffPaneFilter } from "../../../../../../../../../../types";
 import { useTurnChanges } from "../../../../../../hooks/useTurnChanges";

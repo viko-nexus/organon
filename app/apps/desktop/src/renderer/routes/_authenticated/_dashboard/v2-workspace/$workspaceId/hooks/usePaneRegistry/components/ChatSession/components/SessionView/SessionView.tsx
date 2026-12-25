@@ -26,6 +26,9 @@ import {
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
+import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
+import { SessionModeProvider } from "@organon/chat-ui/Transcript/providers/SessionModeProvider";
+import { TranscriptPluginsProvider } from "@organon/chat-ui/Transcript/providers/TranscriptPluginsProvider";
 import { NEW_CHAT_HANDOFF_REQUEST } from "@organon/shared/session-handoff";
 import { ChatHistorySidebarScroller } from "@organon/ui/chat-history-sidebar";
 import { toast } from "@organon/ui/sonner";
@@ -72,9 +75,6 @@ import { SessionHeader } from "../SessionHeader";
 import { SubagentView } from "../SubagentView";
 import { Transcript, type TranscriptHandle } from "../Transcript";
 import { useChildrenByParent } from "../Transcript/hooks/useChildrenByParent";
-import { NestedItemsProvider } from "../Transcript/providers/NestedItemsProvider";
-import { SessionModeProvider } from "../Transcript/providers/SessionModeProvider";
-import { TranscriptPluginsProvider } from "../Transcript/providers/TranscriptPluginsProvider";
 import {
 	type DrawerExit,
 	WorkDrawer,

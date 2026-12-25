@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { DiffStatText } from "@organon/chat-ui/DiffStatText";
 import { errorMessage } from "@organon/i18n/errors";
 import {
 	Collapsible,
@@ -12,7 +13,6 @@ import { workspaceTrpc } from "@organon/workspace-client";
 import { ChevronRight, Minus, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { LuUndo2 } from "react-icons/lu";
-import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 import { DiscardConfirmDialog } from "renderer/routes/_authenticated/_dashboard/components/DiscardConfirmDialog";
 import {
 	useV2ChangesSectionsStore,

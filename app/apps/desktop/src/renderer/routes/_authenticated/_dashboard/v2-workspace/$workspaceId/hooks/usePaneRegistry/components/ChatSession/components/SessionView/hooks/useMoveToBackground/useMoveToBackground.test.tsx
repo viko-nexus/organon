@@ -2,6 +2,8 @@ import { afterEach, expect, mock, spyOn, test } from "bun:test";
 import type { BackgroundSubagentResult } from "@organon/chat/client";
 import type { SessionSnapshot } from "@organon/chat/core";
 import type { ToolCall } from "@organon/chat/protocol";
+import { SubagentEventLine } from "@organon/chat-ui/Transcript/components/SubagentEventLine";
+import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import { toast } from "@organon/ui/sonner";
 import {
 	act,
@@ -10,8 +12,6 @@ import {
 	render,
 	renderHook,
 } from "@testing-library/react";
-import { SubagentEventLine } from "../../../Transcript/components/SubagentEventLine";
-import { NestedItemsProvider } from "../../../Transcript/providers/NestedItemsProvider";
 import { useMoveToBackground } from "./useMoveToBackground";
 
 afterEach(cleanup);

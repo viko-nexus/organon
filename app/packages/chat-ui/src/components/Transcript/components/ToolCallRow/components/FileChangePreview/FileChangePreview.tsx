@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { ToolCall, ToolContent } from "@organon/chat/protocol";
+import { DiffStatText } from "@organon/chat-ui/DiffStatText";
 import { TruncateStart } from "@organon/chat-ui/Transcript/components/TruncateStart";
 import {
 	diffPreviewLines,
@@ -17,8 +18,7 @@ import {
 } from "@organon/ui/hover-card";
 import { cn } from "@organon/ui/utils";
 import { type ReactNode, useMemo, useRef, useState } from "react";
-import { FileIcon } from "renderer/lib/fileIcons";
-import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
+import { useChatHost } from "../../../../../ChatHost";
 
 const OPEN_DELAY_MS = 300;
 const CLOSE_DELAY_MS = 180;
@@ -109,6 +109,7 @@ export function FileChangePreview({
 	children: ReactNode;
 }) {
 	const { t } = useLingui();
+	const { FileIcon } = useChatHost();
 	const [open, setOpen] = useState(false);
 	const pointerDown = useRef(false);
 	const directory = directoryOf(change.path, change.name);

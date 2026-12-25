@@ -6,7 +6,7 @@ import { cn } from "@organon/ui/utils";
 import {
 	CHAT_MARKDOWN_COMPONENTS,
 	CHAT_REMARK_PLUGINS,
-} from "../../../../../../constants";
+} from "../../../../../MarkdownView";
 
 /**
  * ACP carries tool-result text as markdown — Zed renders it that way, and

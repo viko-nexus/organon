@@ -11,11 +11,11 @@ import type {
 	ToolCall,
 	UserMessage,
 } from "@organon/chat/protocol";
+import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
+import { TranscriptPluginsProvider } from "@organon/chat-ui/Transcript/providers/TranscriptPluginsProvider";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { DesktopChatHostProvider } from "renderer/routes/_authenticated/providers/DesktopChatHostProvider";
-import { NestedItemsProvider } from "../Transcript/providers/NestedItemsProvider";
-import { TranscriptPluginsProvider } from "../Transcript/providers/TranscriptPluginsProvider";
 import { SubagentView } from "./SubagentView";
 
 afterEach(cleanup);

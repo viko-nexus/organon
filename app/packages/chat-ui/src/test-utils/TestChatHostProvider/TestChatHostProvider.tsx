@@ -12,6 +12,9 @@ export const TEST_CHAT_HOST: ChatHost = {
 	FileIcon: ({ fileName, className }) => (
 		<img alt="" className={className} src={`file-icons/${fileName}`} />
 	),
+	PluginIcon: ({ pluginName, className }) => (
+		<img alt="" className={className} src={`plugin-icons/${pluginName}.svg`} />
+	),
 	useIsDarkTheme: () => false,
 	useCodeTheme: () => ({
 		viewerStyle: {},
