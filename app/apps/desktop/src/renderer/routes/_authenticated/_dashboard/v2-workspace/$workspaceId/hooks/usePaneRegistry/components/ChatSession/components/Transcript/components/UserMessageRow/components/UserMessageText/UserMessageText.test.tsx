@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
+import { copySourceText } from "@organon/chat-ui/Transcript/utils/copySourceText";
 import type { AppRouter } from "@organon/host-service/trpc";
 import {
 	ContextMenu,
@@ -32,7 +33,6 @@ import {
 	elementsForChips,
 	splitByElements,
 } from "../../../../../../utils/messageElements";
-import { copySourceText } from "../../../../utils/copySourceText";
 import { UserMessageText } from "./UserMessageText";
 
 afterEach(cleanup);

@@ -1,12 +1,12 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import { deriveTimeline, emptySnapshot, reduceMany } from "@organon/chat/core";
 import type { DurableEnvelope, DurableEvent } from "@organon/chat/protocol";
+import { transcriptRows } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import {
 	type TurnFailureActions,
 	TurnFailureActionsProvider,
 } from "../../../../../../providers/TurnFailureActionsProvider";
-import { transcriptRows } from "../../../../utils/transcriptRows";
 import { TurnStatusRow } from "./TurnStatusRow";
 
 afterEach(cleanup);

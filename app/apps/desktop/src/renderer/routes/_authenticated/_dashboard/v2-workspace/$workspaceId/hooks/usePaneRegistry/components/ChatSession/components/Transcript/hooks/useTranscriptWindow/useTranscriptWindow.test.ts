@@ -1,5 +1,5 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import type { TranscriptRow } from "../../utils/transcriptRows";
+import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import { rowHeightsFor } from "./utils/rowHeights";
 
 (

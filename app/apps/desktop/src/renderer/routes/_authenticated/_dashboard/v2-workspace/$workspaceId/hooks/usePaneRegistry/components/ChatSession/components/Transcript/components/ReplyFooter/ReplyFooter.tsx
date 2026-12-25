@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { AgentMessage } from "@organon/chat/protocol";
+import { MessageTime } from "@organon/chat-ui/Transcript/components/MessageTime";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -12,7 +13,6 @@ import { Check, Copy, Split } from "lucide-react";
 import { useCallback } from "react";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import type { ChatForkTarget } from "../../../../types";
-import { MessageTime } from "../MessageTime";
 
 const COPIED_MS = 1500;
 

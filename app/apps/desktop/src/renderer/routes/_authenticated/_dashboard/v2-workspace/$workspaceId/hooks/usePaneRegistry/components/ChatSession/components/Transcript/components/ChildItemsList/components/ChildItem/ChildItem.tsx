@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import { displayText, type SessionSnapshot } from "@organon/chat/core";
 import { type Item, isKnownItem } from "@organon/chat/protocol";
+import { PlanRow } from "@organon/chat-ui/Transcript/components/PlanRow";
 import { useNestedItems } from "../../../../providers/NestedItemsProvider";
 import { AgentMessageRow } from "../../../AgentMessageRow";
 import { ApprovalRow } from "../../../ApprovalRow";
 import { NestedToolCallRow } from "../../../NestedToolCallRow";
 import { NoticeRow } from "../../../NoticeRow";
-import { PlanRow } from "../../../PlanRow";
 import { ReasoningRow } from "../../../ReasoningRow";
 import { UserMessageRow } from "../../../UserMessageRow";
 import { parentAgentName } from "./utils/parentAgentName";

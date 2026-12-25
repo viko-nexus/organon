@@ -1,4 +1,9 @@
-import { afterEach, expect, mock, test } from "bun:test";
+import { afterAll, afterEach, expect, mock, test } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+
+const alreadyRegistered = GlobalRegistrator.isRegistered;
+if (!alreadyRegistered) GlobalRegistrator.register();
+
 import { createRef } from "react";
 
 (
@@ -34,6 +39,10 @@ function renderBar(overrides: Partial<Props> = {}) {
 	);
 	return { ...view, ...handlers };
 }
+
+afterAll(async () => {
+	if (!alreadyRegistered) await GlobalRegistrator.unregister();
+});
 
 test("shows the position and steps with Enter and Shift+Enter", () => {
 	const { getByRole, getByText, onNext, onPrevious } = renderBar();

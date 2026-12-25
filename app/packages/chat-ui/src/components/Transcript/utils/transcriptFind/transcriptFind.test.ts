@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { emptySnapshot, type SessionSnapshot } from "@organon/chat/core";
+import {
+	emptySnapshot,
+	formatAttachmentTag,
+	type SessionSnapshot,
+} from "@organon/chat/core";
 import type {
 	AgentMessage,
 	Item,
@@ -10,7 +14,6 @@ import type {
 	UserMessage,
 } from "@organon/chat/protocol";
 import { WORKSPACE_ATTACHMENTS_DIR } from "@organon/shared/workspace-attachments";
-import { formatAttachmentTag } from "../../../../utils/attachmentTags";
 import type { TranscriptRow } from "../transcriptRows";
 import {
 	countOccurrences,

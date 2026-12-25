@@ -1,3 +1,4 @@
+import type { GalleryImage } from "@organon/chat-ui/Transcript/utils/galleryImages";
 import {
 	createContext,
 	type ReactNode,
@@ -8,7 +9,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import type { GalleryImage } from "../../utils/galleryImages";
 import { ChatImageGalleryOverlay } from "./components/ChatImageGalleryOverlay";
 
 type ChatImageGallery = {

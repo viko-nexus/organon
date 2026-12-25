@@ -1,8 +1,8 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { TurnUndoResult } from "@organon/chat/client";
+import { fileName } from "@organon/chat-ui/Transcript/utils/fileChange";
 import { formatList } from "@organon/i18n/format";
-import { fileName } from "../../../../../../utils/fileChange";
 
 export type UndoOutcome = TurnUndoResult | "unsupported" | "failed";
 

@@ -10,11 +10,11 @@ import type {
 	Item,
 	ToolCall,
 } from "@organon/chat/protocol";
+import { replyFooters } from "@organon/chat-ui/Transcript/utils/replyFooters";
+import { subagentLines } from "@organon/chat-ui/Transcript/utils/subagentLines";
+import { transcriptRows } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { NestedItemsProvider } from "../../providers/NestedItemsProvider";
-import { replyFooters } from "../../utils/replyFooters";
-import { subagentLines } from "../../utils/subagentLines";
-import { transcriptRows } from "../../utils/transcriptRows";
 import { TurnGroupSection } from "./TurnGroupSection";
 
 afterEach(cleanup);

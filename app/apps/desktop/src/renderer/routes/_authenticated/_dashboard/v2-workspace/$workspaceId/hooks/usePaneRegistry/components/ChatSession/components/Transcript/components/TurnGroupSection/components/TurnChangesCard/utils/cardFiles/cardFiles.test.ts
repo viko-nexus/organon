@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { TurnChanges } from "@organon/chat/client";
-import type { TurnFileChange } from "../../../../../../utils/turnChangedFiles";
+import type { TurnFileChange } from "@organon/chat-ui/Transcript/utils/turnChangedFiles";
 import { cardFiles } from "./cardFiles";
 
 const ROOT = "/work/repo";

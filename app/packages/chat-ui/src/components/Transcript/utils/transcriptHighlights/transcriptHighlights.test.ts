@@ -1,4 +1,9 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, describe, expect, test } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+
+const alreadyRegistered = GlobalRegistrator.isRegistered;
+if (!alreadyRegistered) GlobalRegistrator.register();
+
 import { findMatches } from "../transcriptFind";
 import { collectHighlights, textRanges } from "./transcriptHighlights";
 
@@ -11,6 +16,10 @@ function mount(html: string): HTMLElement {
 
 afterEach(() => {
 	document.body.innerHTML = "";
+});
+
+afterAll(async () => {
+	if (!alreadyRegistered) await GlobalRegistrator.unregister();
 });
 
 describe("textRanges", () => {

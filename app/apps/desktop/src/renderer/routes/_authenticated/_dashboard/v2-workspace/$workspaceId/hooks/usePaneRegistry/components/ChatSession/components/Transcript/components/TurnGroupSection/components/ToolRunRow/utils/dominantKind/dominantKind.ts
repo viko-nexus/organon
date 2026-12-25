@@ -1,5 +1,5 @@
 import type { ToolCall, ToolKind } from "@organon/chat/protocol";
-import { effectiveToolKind } from "../../../../../../utils/shellIntent";
+import { effectiveToolKind } from "@organon/chat-ui/Transcript/utils/shellIntent";
 
 const TIE_ORDER: readonly ToolKind[] = [
 	"edit",

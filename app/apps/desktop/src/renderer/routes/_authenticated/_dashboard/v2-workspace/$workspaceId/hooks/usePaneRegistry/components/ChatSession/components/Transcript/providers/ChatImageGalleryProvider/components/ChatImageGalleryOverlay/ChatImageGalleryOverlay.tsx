@@ -1,9 +1,9 @@
 import { Trans } from "@lingui/react/macro";
+import type { GalleryImage } from "@organon/chat-ui/Transcript/utils/galleryImages";
 import { ImagePreviewOverlay } from "renderer/routes/_authenticated/components/ImagePreviewOverlay";
 import { useCopyImageToClipboard } from "renderer/routes/_authenticated/hooks/useCopyImageToClipboard";
 import { useSaveImageToDownloads } from "renderer/routes/_authenticated/hooks/useSaveImageToDownloads";
 import { useChatImageSource } from "../../../../hooks/useChatImageSource";
-import type { GalleryImage } from "../../../../utils/galleryImages";
 import { PrefetchChatImage } from "./components/PrefetchChatImage";
 
 export function ChatImageGalleryOverlay({

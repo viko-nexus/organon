@@ -1,11 +1,14 @@
 import { useLingui } from "@lingui/react/macro";
+import { TruncateStart } from "@organon/chat-ui/Transcript/components/TruncateStart";
+import type { DiffStats } from "@organon/chat-ui/Transcript/utils/diffStats";
+import {
+	directoryOf,
+	fileName,
+} from "@organon/chat-ui/Transcript/utils/fileChange";
 import { cn } from "@organon/ui/utils";
 import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 import { useChatPaneActions } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { CopyButton } from "../../../../../../../CopyButton";
-import type { DiffStats } from "../../../../../../utils/diffStats";
-import { directoryOf, fileName } from "../../../../../../utils/fileChange";
-import { TruncateStart } from "../../../../../TruncateStart";
 
 /**
  * The line that stays in view while the diff scrolls under it: the file by

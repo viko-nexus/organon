@@ -180,7 +180,22 @@ rule: build it off, E2E in the dev app, then switch it on.
   - [ ] **3c · Transcript rows.** The rows (`MarkdownView`, code blocks, links and hover cards,
         tool call, reasoning and approval rows) move folder by folder, a few thousand lines per PR,
         with file icons, plugin icons and open actions from `ChatHost`.
-  - [ ] **3d · Session.** `<Transcript>`, the session view and `useChatSession(id)` move; the
+    - Split on 2026-12-25 (main `32de546fe1`), bottom-up, so the desktop keeps working after each
+        part. The rows land in `chat-ui/src/components/Transcript` with their folder layout and are
+        imported as `@organon/chat-ui/Transcript/...`:
+    - [ ] **3c-1 · Utils and leaf rows.** `Transcript/utils` (19 utils), `thoughtSummary`, and
+          `PlanRow`, `MessageTime`, `TruncateStart`, `UnknownItemRow`, `TranscriptFindBar`. No app
+          dependency, so `ChatHost` does not change.
+    - [ ] **3c-2 · Markdown and links.** `MarkdownView`, the code blocks, inline code, links, link
+          menus and hover cards, `CopyButton`, `FileLinkMenu`, with `ChatPaneActionsProvider` and
+          `ChatLinkProvider`; file icons, the code theme, plugin icons, copying and the unfurl and
+          workspace calls come through `ChatHost`.
+    - [ ] **3c-3 · Message rows.** `UserMessageRow`, `AgentMessageRow`, `ReasoningRow`,
+          `ReplyFooter`, the attachment rows, `NoticeRow` and the gallery providers.
+    - [ ] **3c-4 · Tool-call rows.** `ToolCallRow`, `ToolContentList`, `ApprovalRow`,
+          `NestedToolCallRow`, `SubagentEventLine`, `ChildItemsList`, `TurnGroupSection`,
+          `TranscriptRowItem` and the Transcript hooks. `<Transcript>` itself moves in 3d.
+- [ ] **3d · Session.** `<Transcript>`, the session view and `useChatSession(id)` move; the
         session data stays in the app behind `ChatHost`. `<ProviderPicker>`, the provider tabs now
         built in `AcpChatPane` from `agentChoices`, comes with it.
 - [ ] **4 · The VS Code look.** The shared composer takes the look of the VS Code extension's

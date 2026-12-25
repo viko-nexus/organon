@@ -1,4 +1,9 @@
-import { transcriptItemKey, userMessageText } from "@organon/chat/core";
+import {
+	attachmentDisplayName,
+	parseAttachmentTags,
+	transcriptItemKey,
+	userMessageText,
+} from "@organon/chat/core";
 import type {
 	AgentMessage,
 	Item,
@@ -7,10 +12,6 @@ import type {
 	UserMessage,
 } from "@organon/chat/protocol";
 import { isImageAttachment } from "@organon/chat/protocol";
-import {
-	attachmentDisplayName,
-	parseAttachmentTags,
-} from "../../../../utils/attachmentTags";
 import type { TranscriptRow } from "../transcriptRows";
 
 export type GalleryImage = {

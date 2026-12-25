@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { TranscriptRow } from "../../../../utils/transcriptRows";
+import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import { readerPositionAt, restoreTarget } from "./readerAnchor";
 
 function userRow(key: string, text: string): TranscriptRow {

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import type { OutboxEntry } from "@organon/chat/core";
-import type { TranscriptRow } from "../../utils/transcriptRows";
+import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 
 (
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }

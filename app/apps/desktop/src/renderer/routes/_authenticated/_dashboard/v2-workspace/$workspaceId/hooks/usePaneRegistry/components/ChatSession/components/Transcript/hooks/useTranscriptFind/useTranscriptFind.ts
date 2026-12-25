@@ -2,6 +2,24 @@ import { useLingui } from "@lingui/react/macro";
 import { hasOmittedBody, type SessionSnapshot } from "@organon/chat/core";
 import type { ToolCall } from "@organon/chat/protocol";
 import type { useMessageScroller } from "@organon/chat-ui/MessageScroller";
+import { rowElement } from "@organon/chat-ui/Transcript/utils/rowElement";
+import { toolTitleText } from "@organon/chat-ui/Transcript/utils/toolTitle";
+import {
+	type FindMatch,
+	findMatches,
+	findNeedle,
+	findSegments,
+	sameMatch,
+} from "@organon/chat-ui/Transcript/utils/transcriptFind";
+import {
+	clearHighlights,
+	collectHighlights,
+	paintHighlights,
+} from "@organon/chat-ui/Transcript/utils/transcriptHighlights";
+import {
+	rowMessageId,
+	type TranscriptRow,
+} from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import {
 	type RefObject,
 	useCallback,
@@ -13,21 +31,6 @@ import {
 import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { useHotkey } from "renderer/hotkeys";
 import { usePaneHotkeyEnabled } from "renderer/routes/_authenticated/_dashboard/hooks/usePaneHotkeyEnabled";
-import { rowElement } from "../../utils/rowElement";
-import { toolTitleText } from "../../utils/toolTitle";
-import {
-	type FindMatch,
-	findMatches,
-	findNeedle,
-	findSegments,
-	sameMatch,
-} from "../../utils/transcriptFind";
-import {
-	clearHighlights,
-	collectHighlights,
-	paintHighlights,
-} from "../../utils/transcriptHighlights";
-import { rowMessageId, type TranscriptRow } from "../../utils/transcriptRows";
 import { useThrottledValue } from "./hooks/useThrottledValue";
 
 const DEBOUNCE_MS = 150;

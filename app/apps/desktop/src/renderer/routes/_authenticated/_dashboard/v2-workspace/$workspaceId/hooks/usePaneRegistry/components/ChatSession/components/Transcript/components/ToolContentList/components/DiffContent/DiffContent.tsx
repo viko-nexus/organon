@@ -1,4 +1,5 @@
 import type { ToolContent } from "@organon/chat/protocol";
+import { diffStats } from "@organon/chat-ui/Transcript/utils/diffStats";
 import { MultiFileDiff } from "@pierre/diffs/react";
 import { useMemo } from "react";
 import {
@@ -6,7 +7,6 @@ import {
 	getDiffViewerStyle,
 } from "renderer/screens/main/components/WorkspaceView/utils/code-theme";
 import { useResolvedTheme } from "renderer/stores/theme";
-import { diffStats } from "../../../../utils/diffStats";
 import { DetailScroll } from "../DetailScroll";
 import { DiffCardHeader } from "./components/DiffCardHeader";
 

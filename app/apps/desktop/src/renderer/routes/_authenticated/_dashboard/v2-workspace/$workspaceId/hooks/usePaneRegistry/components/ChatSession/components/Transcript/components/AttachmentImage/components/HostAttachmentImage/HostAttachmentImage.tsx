@@ -1,8 +1,8 @@
 import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
+import { galleryImageId } from "@organon/chat-ui/Transcript/utils/galleryImages";
 import { useCallback, useState } from "react";
 import { useChatImageSource } from "../../../../hooks/useChatImageSource";
 import { useChatImageGallery } from "../../../../providers/ChatImageGalleryProvider";
-import { galleryImageId } from "../../../../utils/galleryImages";
 import { LargeImageTile } from "../LargeImageTile";
 import { PreviewableImage } from "../PreviewableImage";
 

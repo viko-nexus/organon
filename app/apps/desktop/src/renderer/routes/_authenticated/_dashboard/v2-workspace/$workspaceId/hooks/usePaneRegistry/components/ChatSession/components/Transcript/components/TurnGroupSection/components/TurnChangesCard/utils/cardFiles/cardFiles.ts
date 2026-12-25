@@ -1,12 +1,12 @@
 import type { TurnChangedFile, TurnChanges } from "@organon/chat/client";
+import type { DiffStats } from "@organon/chat-ui/Transcript/utils/diffStats";
+import type { FileChangeKind } from "@organon/chat-ui/Transcript/utils/fileChange";
+import type { TurnFileChange } from "@organon/chat-ui/Transcript/utils/turnChangedFiles";
 import {
 	type FilePlace,
 	filePlace,
 	rootPlace,
 } from "../../../../../../../../utils/filePlace";
-import type { DiffStats } from "../../../../../../utils/diffStats";
-import type { FileChangeKind } from "../../../../../../utils/fileChange";
-import type { TurnFileChange } from "../../../../../../utils/turnChangedFiles";
 
 export type CardFile = {
 	place: FilePlace;
