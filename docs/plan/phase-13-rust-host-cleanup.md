@@ -623,7 +623,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             [front_door.rs L977](https://github.com/viko-nexus/organon/blob/7004b63de7/app-rs/crates/host/src/front_door.rs#L977)), so Rust needs
             Node to hear the event first. With a new flag `ORGANON_NEXT_PR_CREATED=1` (and
             `ORGANON_NEXT_EVENTS`) Rust follows `workspace:changed` `created` in its own clients'
-            queue and Node stops subscribing. PR: [#PR_7_7C](https://github.com/viko-nexus/organon/pull/PR_7_7C).
+            queue and Node stops subscribing. PR: [#542](https://github.com/viko-nexus/organon/pull/542).
           - The terminal lifecycle listeners have no listener outside tests
             ([event-bus.ts L299](https://github.com/viko-nexus/organon/blob/7004b63de7/app/packages/host-service/src/events/event-bus.ts#L299) is the
             only `onTerminalLifecycle` outside `*.test.ts`): nothing to port; they go with 7-7d.
