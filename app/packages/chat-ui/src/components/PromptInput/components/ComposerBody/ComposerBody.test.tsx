@@ -404,6 +404,36 @@ test.each([
 	expect(drafts.at(-1)?.attachments.length).toBe(pasted + 1);
 });
 
+test("the @ button appears when a list that loads late gains an entry", async () => {
+	const { waitFor } = await import("@testing-library/react");
+	const provider = (labels: string[]) => [
+		{
+			id: "plugins",
+			title: "Plugins",
+			priority: 0,
+			source: {
+				kind: "static" as const,
+				load: () =>
+					labels.map((label) => ({ id: label, label, select: () => {} })),
+			},
+		},
+	];
+	const ui = (labels: string[]) => (
+		<PromptInput
+			commands={[]}
+			mentionProviders={provider(labels)}
+			acceptFiles={false}
+		/>
+	);
+	const browse = () =>
+		view.queryAllByRole("button", { name: /Add files, apps, and more/ });
+	const view = render(ui([]));
+	await act(async () => {});
+	expect(browse()).toHaveLength(0);
+	view.rerender(ui(["Docs"]));
+	await waitFor(() => expect(browse()).toHaveLength(1));
+});
+
 test("clear() empties the text and the attachments, as a send does", async () => {
 	const { editor, ref, drafts, sent } = await composer();
 	await act(async () => {

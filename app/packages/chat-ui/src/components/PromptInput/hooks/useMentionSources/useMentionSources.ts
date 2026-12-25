@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
 	ComposerMentionEntry,
 	ComposerMentionProvider,
@@ -41,17 +41,18 @@ export function useMentionSources(
 	);
 
 	// Load static sources at mount, each time the menu opens, and whenever the
-	// providers change while it is open; cached entries stay visible while
-	// fresh ones load.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: staticEntries gates the initial mount load only
+	// providers change, open or closed: the @ button shows only when there is
+	// something to browse. Cached entries stay visible while fresh ones load.
+	const loadedProviders = useRef<ComposerMentionProvider[] | null>(null);
 	useEffect(() => {
-		if (!menuOpen && Object.keys(staticEntries).length > 0) return;
+		if (!menuOpen && loadedProviders.current === providers) return;
 		const controller = new AbortController();
 		for (const provider of providers) {
 			if (provider.source.kind !== "static") continue;
 			Promise.resolve(provider.source.load(controller.signal))
 				.then((entries) => {
 					if (controller.signal.aborted) return;
+					loadedProviders.current = providers;
 					setStaticEntries((previous) => ({
 						...previous,
 						[provider.id]: entries,
