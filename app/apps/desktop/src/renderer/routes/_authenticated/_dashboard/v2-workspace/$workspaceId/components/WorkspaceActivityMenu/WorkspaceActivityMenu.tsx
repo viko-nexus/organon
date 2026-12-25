@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { WorkspaceStore } from "@organon/panes";
+import { useDebouncedValue } from "@organon/ui/hooks/use-debounced-value";
 import { headerTabClassName } from "@organon/ui/lib/header-controls";
 import { Popover, PopoverAnchor, PopoverContent } from "@organon/ui/popover";
 import { toast } from "@organon/ui/sonner";
@@ -18,7 +19,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
-import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { usePullRequestLinkPolicy } from "renderer/lib/clickPolicy";
 import {

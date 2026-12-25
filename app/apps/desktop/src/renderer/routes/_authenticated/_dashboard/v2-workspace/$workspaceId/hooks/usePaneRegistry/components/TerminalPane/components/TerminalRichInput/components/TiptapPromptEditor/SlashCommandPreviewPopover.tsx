@@ -1,9 +1,9 @@
 import { Trans } from "@lingui/react/macro";
 import { usePromptInputController } from "@organon/ui/ai-elements/prompt-input";
+import { useDebouncedValue } from "@organon/ui/hooks/use-debounced-value";
 import { Popover, PopoverAnchor, PopoverContent } from "@organon/ui/popover";
 import type { Editor } from "@tiptap/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import {
 	normalizeSlashPreviewInput,
 	parseSlashInput,

@@ -20,6 +20,7 @@ import {
 	rowMessageId,
 	type TranscriptRow,
 } from "@organon/chat-ui/Transcript/utils/transcriptRows";
+import { useDebouncedValue } from "@organon/ui/hooks/use-debounced-value";
 import {
 	type RefObject,
 	useCallback,
@@ -28,7 +29,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { useHotkey } from "renderer/hotkeys";
 import { usePaneHotkeyEnabled } from "renderer/routes/_authenticated/_dashboard/hooks/usePaneHotkeyEnabled";
 import { useThrottledValue } from "./hooks/useThrottledValue";

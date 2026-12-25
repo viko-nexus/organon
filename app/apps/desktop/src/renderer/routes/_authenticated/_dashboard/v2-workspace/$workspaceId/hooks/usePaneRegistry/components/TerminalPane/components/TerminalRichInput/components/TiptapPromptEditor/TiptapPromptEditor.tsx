@@ -28,6 +28,7 @@ import Suggestion from "@tiptap/suggestion";
 const slashSuggestionKey = new PluginKey("slashCommandSuggestion");
 const mentionSuggestionKey = new PluginKey("fileMentionSuggestion");
 
+import { useDebouncedValue } from "@organon/ui/hooks/use-debounced-value";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PluginIcon } from "renderer/components/PluginIcon";
 import {
@@ -38,7 +39,6 @@ import {
 	pluginMentionText,
 	restorePluginMentions,
 } from "renderer/components/PluginMention";
-import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { resolveHotkeyFromEvent } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { SlashCommandMenu } from "./components/SlashCommandMenu";
