@@ -388,7 +388,8 @@ rule: build it off, E2E in the dev app, then switch it on.
 - [ ] **5 · `TerminalRichInput` moves onto the shared composer.** Its toolbar and attachments
       become the package's. Tiptap and the ai-elements prompt-input go in 5c, only after the
       switch has been on in an installed build.
-  - [ ] **5a · Terminal composer behind `terminal`.** `TerminalChatInput` on `<ChatComposer>`:
+  - [x] **5a · Terminal composer behind `terminal`.** Done 2026-12-25 ([#599](https://github.com/viko-nexus/organon/pull/599)).
+        `TerminalChatInput` on `<ChatComposer>`:
         Enter sends, Shift+Enter is a new line, Esc closes, no mic, one draft per terminal. Files
         are uploaded into the worktree before the text is sent; a failed upload or send keeps the
         draft. A long paste stays text (`pasteAsAttachment={false}`), since a path in its place is
