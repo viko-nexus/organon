@@ -22,6 +22,9 @@ pub struct Entry {
     /// The harness's own id that ties a tool call to its result, when the record has one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub call_id: Option<String>,
+    /// `Some(true)` when the harness marked a tool result as an error.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_error: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timestamp: Option<i64>,
 }
@@ -191,6 +194,7 @@ pub fn parse_claude(text: &str) -> Vec<Entry> {
             text,
             tool_name,
             call_id: None,
+            is_error: None,
             timestamp: at,
         };
         let call =
@@ -230,6 +234,10 @@ pub fn parse_claude(text: &str) -> Vec<Entry> {
                             let body = blocks_text(block.get("content"));
                             entries.push(Entry {
                                 call_id: call(block, "tool_use_id"),
+                                is_error: block
+                                    .get("is_error")
+                                    .and_then(Value::as_bool)
+                                    .filter(|e| *e),
                                 ..entry(id, "tool_result", clip(crate::js::trim(&body)), None)
                             });
                         }
@@ -287,6 +295,7 @@ pub fn parse_codex(text: &str) -> (Vec<Entry>, Option<String>) {
                 text,
                 tool_name,
                 call_id,
+                is_error: None,
                 timestamp: at,
             });
         };

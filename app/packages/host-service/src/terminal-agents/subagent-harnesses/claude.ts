@@ -98,6 +98,7 @@ export function parseClaudeSubagentTranscript(
 						...(typeof block.tool_use_id === "string"
 							? { callId: block.tool_use_id }
 							: {}),
+						...(block.is_error === true ? { isError: true as const } : {}),
 						timestamp,
 					});
 					return;

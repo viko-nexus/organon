@@ -344,6 +344,30 @@
      "text": "after"
     }
    ]
+  },
+  {
+   "entries": [
+    {
+     "id": "a10:0",
+     "kind": "tool_call",
+     "toolName": "Bash",
+     "text": "bun test",
+     "callId": "toolu_10"
+    },
+    {
+     "id": "u10:0",
+     "kind": "tool_result",
+     "text": "1 test failed\nexit code 1",
+     "callId": "toolu_10",
+     "isError": true
+    },
+    {
+     "id": "u10:1",
+     "kind": "tool_result",
+     "text": "ok",
+     "callId": "toolu_11"
+    }
+   ]
   }
  ],
  "summaries": [

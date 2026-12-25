@@ -37,6 +37,10 @@
   {
    "parser": "codex",
    "raw": "{\"type\": \"response_item\", \"payload\": {\"type\": \"function_call\", \"call_id\": \"call_9\", \"name\": \"shell\", \"arguments\": \"{\\\"command\\\":[\\\"ls\\\"]}\"}}\n{\"type\": \"response_item\", \"payload\": {\"type\": \"function_call_output\", \"call_id\": \"call_9\", \"output\": \"a.ts\"}}\n{\"type\": \"response_item\", \"payload\": {\"type\": \"custom_tool_call_output\", \"output\": \"no id\"}}\n{\"type\": \"response_item\", \"payload\": {\"type\": \"message\", \"role\": \"assistant\", \"call_id\": \"ignored\", \"content\": \"after\"}}"
+  },
+  {
+   "parser": "claude",
+   "raw": "{\"type\": \"assistant\", \"uuid\": \"a10\", \"message\": {\"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_10\", \"name\": \"Bash\", \"input\": {\"command\": \"bun test\"}}]}}\n{\"type\": \"user\", \"uuid\": \"u10\", \"message\": {\"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"toolu_10\", \"is_error\": true, \"content\": \"1 test failed\\nexit code 1\"}, {\"type\": \"tool_result\", \"tool_use_id\": \"toolu_11\", \"is_error\": false, \"content\": \"ok\"}]}}"
   }
  ],
  "summaries": [
