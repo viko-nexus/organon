@@ -546,10 +546,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           resumed chat, session workspace or empty agent table; those and every refusal stay
           Node's) and refuses that resume itself
           ([#521](https://github.com/viko-nexus/organon/pull/521)).
-        - [ ] 7-4: the eight-chat cap (`MAX_SESSIONS`): today the ninth new chat goes to Node,
-          which has no cap, and after retirement it has nowhere to go. The owner chose, 2026-12-25:
-          stop the agent of the oldest resting chat (the chat stays open), and refuse with a
-          message when all eight are busy.
+        - [x] 7-4: the eight-chat cap (`MAX_SESSIONS`) stays at 8 (D-119), behind a new flag
+          `ORGANON_NEXT_CHAT_EVICT=1`, off until its switch. 2026-12-25 (PR_LINK_7_4): a new or
+          resumed Rust chat at the cap stops the agent of the chat whose last activity is oldest
+          among those that rest (no turn, queue, limit, move or approval), even one a pane shows;
+          the chat stays open and its next message starts it again. With none resting the start
+          is refused ("Too many chats are open. Close one and try again.", `CONFLICT`) and not
+          sent to Node. A chat one start is stopping is not picked by another. Fork, import, rewind
+          and move take a slot (7-5) but stop no other chat: fork and import at the cap are refused
+          or left to Node as before, rewind and move keep their one over the cap. Tests with the
+          fake agent only.
           - [ ] Follow-up: fork and import evict at the cap too. Today they take a slot but stop no
             chat, so an import at the cap has nowhere to go after retirement. A fork must never
             stop its own source chat, whose agent it needs ([branch.rs L55](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/native_chat/branch.rs#L55)).

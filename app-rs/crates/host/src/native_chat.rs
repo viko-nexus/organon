@@ -73,6 +73,10 @@ pub(crate) struct NativeChat {
     /// With `parallel_start`: one create per command at a time, so that a retry sent meanwhile
     /// waits for the first one's receipt instead of finding it pending.
     commands: std::sync::Mutex<HashMap<String, std::sync::Weak<Mutex<()>>>>,
+    /// `ORGANON_NEXT_CHAT_EVICT=1`: a start at the cap stops the chat that rested longest.
+    pub(crate) evict: bool,
+    /// The chats a start is stopping for its room, which no other start may pick.
+    stopping: std::sync::Mutex<HashSet<String>>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
     resumes: Mutex<()>,
     sessions: Mutex<HashMap<String, Live>>,
@@ -733,6 +737,7 @@ fn client_capabilities() -> Value {
     })
 }
 pub(crate) const MAX_SESSIONS: usize = 8;
+pub(crate) const ROOM_FULL: &str = "Too many chats are open. Close one and try again.";
 
 /// A start's place under the cap, and on its login, until the chat is live or the start fails.
 struct Slot {
@@ -1155,6 +1160,8 @@ impl NativeChat {
             starting: Arc::default(),
             slots: Default::default(),
             commands: Default::default(),
+            evict: false,
+            stopping: std::sync::Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
             continued: Arc::default(),
@@ -1352,7 +1359,18 @@ impl NativeChat {
                 }
             };
         }
-        let launched = match self.take_room(&command_id, MAX_SESSIONS).await {
+        let room = match self.room_for(&command_id).await {
+            // Node has no cap, and goes when host-service retires (D-119).
+            Err(full) if self.evict => {
+                write(self.db.clone(), move |journal| {
+                    journal.drop_create(&command_id)
+                })
+                .await?;
+                return Err(full);
+            }
+            room => room,
+        };
+        let launched = match room {
             Ok(_) if self.leaves_to_node(&start).await => Err(anyhow!("Node runs this gateway")),
             Ok(slot) => {
                 let holder = slot.as_ref().map(Slot::holder);
@@ -1729,7 +1747,8 @@ impl NativeChat {
             start.home = state.get("home").cloned();
         }
         // Held until the chat is live, as a create's.
-        let (launched, _slot) = match self.take_room(command_id, MAX_SESSIONS).await {
+        let room = self.room_for(command_id).await;
+        let (launched, _slot) = match room {
             Ok(_) if from_node && self.leaves_to_node(&start).await => return Ok(None),
             Ok(slot) => (self.launch(&start, true).await, slot),
             Err(full) => (Err(full), None),
@@ -1837,11 +1856,66 @@ impl NativeChat {
             .filter(|s| !s.commands.is_closed())
             .count();
         let starting = lock_starting(&self.starting).len();
-        ensure!(
-            live + starting < limit,
-            "Too many chats are open. Close one and try again."
-        );
+        ensure!(live + starting < limit, ROOM_FULL);
         Ok(())
+    }
+
+    /// A place under the cap for a start: a slot with `parallel_start`. With `evict`, each time
+    /// the cap is reached the agent of the chat that rested longest stops for it (D-119).
+    async fn room_for(&self, command: &str) -> Result<Option<Slot>> {
+        for _ in 0..MAX_SESSIONS {
+            match self.take_room(command, MAX_SESSIONS).await {
+                // Another start may take the room it made; then it looks again.
+                Err(_) if self.evict && self.stop_longest_resting().await => {}
+                room => return room,
+            }
+        }
+        Err(anyhow!(ROOM_FULL))
+    }
+
+    /// Stops the agent of the running chat whose last activity is oldest among those that rest:
+    /// no turn, queue, limit, move or approval waits (`Work::Rest`). Even a chat a pane shows: it
+    /// stays open, and its next message or its pane starts the agent again. A chat one start is
+    /// stopping is not offered to another. Whether one stopped.
+    async fn stop_longest_resting(&self) -> bool {
+        let running: HashMap<String, mpsc::Sender<Work>> = {
+            let sessions = self.sessions.lock().await;
+            let stopping = lock_starting(&self.stopping);
+            sessions
+                .iter()
+                .filter(|(id, live)| !live.commands.is_closed() && !stopping.contains(*id))
+                .map(|(id, live)| (id.clone(), live.commands.clone()))
+                .collect()
+        };
+        let ids: Vec<String> = running.keys().cloned().collect();
+        let aged = write(self.db.clone(), move |journal| {
+            let mut aged = Vec::new();
+            for id in ids {
+                if let Some(session) = journal.session(&id)? {
+                    aged.push((journal.row(&session)?.updated_at, id));
+                }
+            }
+            Ok(aged)
+        })
+        .await;
+        let mut aged = aged.unwrap_or_default();
+        aged.sort();
+        for (_, id) in aged {
+            if !lock_starting(&self.stopping).insert(id.clone()) {
+                continue;
+            }
+            let (reply, rests) = oneshot::channel();
+            let asked = running[&id]
+                .try_send(Work::Rest { stop: true, reply })
+                .is_ok();
+            let stopped = asked && rests.await.unwrap_or(false);
+            lock_starting(&self.stopping).remove(&id);
+            if stopped {
+                println!("[native-chat] stopped the agent of {id} for a new chat");
+                return true;
+            }
+        }
+        false
     }
 
     /// [`Self::check_room`], and a slot taken in the same look, so that starts side by side never

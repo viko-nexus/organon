@@ -360,6 +360,7 @@ pub fn router_with_chats(
         door.ctx.next_usage.then(|| door.ctx.clone()),
     );
     native.parallel_start = door.ctx.next_parallel_start;
+    native.evict = door.ctx.next_chat_evict;
     let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());
     tokio::spawn(native.clone().stop_unwatched_agents());
@@ -483,7 +484,9 @@ async fn native_trpc(
             Ok(id) => match native.clone().create(id.to_owned(), start).await {
                 Ok(result) => result.map(Ok),
                 // The pane shows why its chat did not reopen.
-                Err(error) if resuming => Some(Err(error)),
+                Err(error) if resuming || error.to_string() == crate::native_chat::ROOM_FULL => {
+                    Some(Err(error))
+                }
                 Err(_) => Some(Err(anyhow::anyhow!(
                     "Native create ownership could not be confirmed"
                 ))),

@@ -2349,6 +2349,39 @@ retires (which D-82 said for the `pullRequests` and `github` ones). Phase 13 ste
 - **Limit:** a name sent from outside this repository, such as by a hand-written `curl`, would
   not show. The front door's `/next/stats` after install lists any path that still reaches Node.
 
+## D-119 · 2026-12-25 · At the chat cap, the chat that rested longest stops its agent
+
+The Rust host keeps its cap of 8 running chat agents (`MAX_SESSIONS`). When a new or resumed Rust
+chat finds no room, Rust stops the agent process of the running chat whose last activity is
+oldest among those that rest, even one a pane shows. The chat stays open, and its next message
+starts the agent again on the same agent session. When all 8 are busy (none rests), the start is
+refused with "Too many chats are open. Close one and try again." (`CONFLICT`). Phase 13 step 7-4,
+behind `ORGANON_NEXT_CHAT_EVICT=1` until its switch.
+
+- **Owner's choice:** 2026-12-25, option B ("Hentikan chat lama", stop the old chat) with A
+  (refuse) as its fallback, the cap kept at 8.
+- **Why:** today the ninth chat goes to Node, which has no cap
+  ([native_chat.rs L1309-L1323](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat.rs#L1309-L1323)).
+  After host-service retires, the ninth chat has nowhere to go. A resting agent holds memory and
+  does nothing, and the host already stops an agent no pane has shown for 10 minutes the same way
+  ([stopped.rs L74-L118](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat/stopped.rs#L74-L118)).
+- **Evidence:** the survey of `native_chat.rs` at 8a18651896:
+  - the cap check counts running agents against 8
+    ([L1774-L1781](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat.rs#L1774-L1781));
+  - a create at the cap goes to Node
+    ([L1309-L1323](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat.rs#L1309-L1323));
+  - a resume at the cap is refused
+    ([L1678-L1689](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat.rs#L1678-L1689));
+  - fork and move allow one over the cap
+    ([branch.rs L94](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat/branch.rs#L94),
+    [moves.rs L599](https://github.com/viko-nexus/organon/blob/8a18651896/app-rs/crates/host/src/native_chat/moves.rs#L599)).
+  - PR: PR_LINK_7_4.
+- **Limits:**
+  - "Last activity" is the chat row's `updated_at`, which the journal sets when the chat's
+    status changes.
+  - Fork and move keep their one over the cap.
+  - Node's own chats (Antigravity until its switch) do not count.
+
 ## D-120 · 2026-12-25 · One shared chat module with the VS Code look
 
 The AI chat becomes one module that every screen uses: one composer, one model picker, one
