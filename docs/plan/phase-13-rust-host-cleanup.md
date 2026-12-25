@@ -683,7 +683,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `agents.run` first and sends only the ones it hands back to Node, then puts the results
           back in order. Left for Node: chat launches (`surface: "chat"`, which Node's chat runtime
           hands to Rust for the agents Rust runs), launches into a session workspace, and launches
-          Rust's `agents.run` cannot build. PR: [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
+          Rust's `agents.run` cannot build. PR: [#538](https://github.com/viko-nexus/organon/pull/538).
         - [ ] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
           Behind `ORGANON_NEXT_ATTACHMENT_SWEEP=1`, off until its switch: Rust runs
           `sweepAttachmentStore` ([sweep.ts](https://github.com/viko-nexus/organon/blob/2325eb5b70/app/packages/host-service/src/trpc/router/attachments/sweep.ts))
