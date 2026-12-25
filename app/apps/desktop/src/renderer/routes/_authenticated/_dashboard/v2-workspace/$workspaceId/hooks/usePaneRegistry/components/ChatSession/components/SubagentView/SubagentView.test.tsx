@@ -13,6 +13,7 @@ import type {
 } from "@organon/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import { DesktopChatHostProvider } from "renderer/routes/_authenticated/providers/DesktopChatHostProvider";
 import { NestedItemsProvider } from "../Transcript/providers/NestedItemsProvider";
 import { TranscriptPluginsProvider } from "../Transcript/providers/TranscriptPluginsProvider";
 import { SubagentView } from "./SubagentView";
@@ -123,6 +124,7 @@ function renderView(
 				<SubagentView itemId={itemId} queued={queued} />
 			</NestedItemsProvider>
 		</TranscriptPluginsProvider>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 }
 

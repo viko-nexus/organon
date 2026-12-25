@@ -10,14 +10,17 @@ import {
 } from "react";
 import type { GithubWorkItemLink } from "../../utils/githubWorkItem";
 import type { GithubWorkItemTone } from "../../utils/githubWorkItemTone";
+import type { LinkedContextChipData } from "../../utils/linkedContext";
 import type { OrganonAppLink } from "../../utils/organonAppLink";
 import type { GithubWorkItemLoad } from "../GithubWorkItemHoverCard/components/GithubWorkItemCard";
 import type {
+	ComposerChip,
 	ComposerMentionProvider,
 	PromptInputAttachment,
 	PromptInputDictation,
 	PromptInputLocalFiles,
 } from "../PromptInput";
+import type { HostAttachmentRead } from "../Transcript/hooks/useAttachmentSource";
 import type { GalleryImage } from "../Transcript/utils/galleryImages";
 import type { WebsitePreviewLoad } from "../WebsiteHoverCard/components/WebsitePreviewCard";
 
@@ -45,6 +48,12 @@ export interface ChatHost {
 		themeType: "light" | "dark";
 	};
 	pluginIconUrl: (name: string, isDark: boolean) => string | undefined;
+	fileIconUrl: (fileName: string) => string;
+	/** A linked issue or pull request as a chip, with the app's state icon. */
+	linkedContextChip: (
+		data: LinkedContextChipData,
+		isDark: boolean,
+	) => ComposerChip;
 	/** The app's own web origin, whose links open inside the app. */
 	webUrl: string;
 	/** Opens a link to a page of the app itself. */
@@ -58,6 +67,10 @@ export interface ChatHost {
 			options: { full: boolean },
 		) => ChatImageSource;
 		GalleryOverlay: ComponentType<ChatImageGalleryOverlayProps>;
+		/** A signed URL for a cloud attachment, or null when it is gone. */
+		resolveCloudUrl: (fileId: string) => Promise<string | null>;
+		/** Reads a host attachment's bytes through the workspace's host. */
+		useAttachmentRead: () => HostAttachmentRead;
 	};
 	/**
 	 * Saves the skill a chat notice offers, or `null` while the workspace's

@@ -1,9 +1,11 @@
 import { type ChatHost, ChatHostProvider } from "@organon/chat-ui/ChatHost";
+import { createCloudUrlResolver } from "@organon/chat-ui/utils/attachmentSource";
 import type { ReactNode } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { getPluginIconUrl } from "renderer/components/PluginIcon";
 import { env } from "renderer/env.renderer";
-import { FileIcon } from "renderer/lib/fileIcons";
+import { apiTrpcClient } from "renderer/lib/api-trpc-client";
+import { FileIcon, getFileIcon } from "renderer/lib/fileIcons";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { PR_STATE_INK_CLASS_NAME } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestStateGlyph";
 import {
@@ -13,7 +15,9 @@ import {
 import { useAttachmentPreview } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useAttachmentPreview";
 import { useComposerDictation } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useComposerDictation";
 import { usePluginMentionProvider } from "renderer/routes/_authenticated/components/AgentComposer/hooks/usePluginMentionProvider";
+import { linkedContextChip } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import { ChatImageGalleryOverlay } from "./components/ChatImageGalleryOverlay";
+import { useAttachmentRead } from "./hooks/useAttachmentRead";
 import { useChatImageSource } from "./hooks/useChatImageSource";
 import { useChatSource } from "./hooks/useChatSource";
 import { useCodeTheme } from "./hooks/useCodeTheme";
@@ -23,7 +27,7 @@ import { useSkillSave } from "./hooks/useSkillSave";
 import { useSlackLinkPreview } from "./hooks/useSlackLinkPreview";
 import { useWebsitePreview } from "./hooks/useWebsitePreview";
 
-const DESKTOP_CHAT_HOST: ChatHost = {
+export const DESKTOP_CHAT_HOST: ChatHost = {
 	localFiles: {
 		pathOf: (file) => {
 			try {
@@ -43,6 +47,8 @@ const DESKTOP_CHAT_HOST: ChatHost = {
 	useIsDarkTheme,
 	useCodeTheme,
 	pluginIconUrl: getPluginIconUrl,
+	fileIconUrl: (fileName) => getFileIcon(fileName, false).src,
+	linkedContextChip,
 	webUrl: env.NEXT_PUBLIC_WEB_URL,
 	useOpenInApp,
 	githubToneText: {
@@ -54,6 +60,10 @@ const DESKTOP_CHAT_HOST: ChatHost = {
 	images: {
 		useSource: useChatImageSource,
 		GalleryOverlay: ChatImageGalleryOverlay,
+		resolveCloudUrl: createCloudUrlResolver((fileIds) =>
+			apiTrpcClient.attachment.resolveEach.mutate({ fileIds }),
+		),
+		useAttachmentRead,
 	},
 	useSkillSave,
 	previews: {

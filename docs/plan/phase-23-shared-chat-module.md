@@ -208,9 +208,11 @@ rule: build it off, E2E in the dev app, then switch it on.
       - [ ] **3c-3c · User rows and chips.** `UserMessageRow`, the chip utils (`linkChip`,
             `fileMentionChip`, `commandChip`, `mcpServerChips`), `messageElements`,
             `attachmentSource` and the `linkedContextData` parser. The chip utils take a required
-            `icons` argument (`fileIconUrl`, `pluginIconUrl`); `ChatHost` gains `fileIconUrl` and
-            `images.resolveAttachments`; `matchRecentFiles` and the icon parts of the linked
-            context chips stay in the desktop.
+            `icons` argument (`fileIconUrl`, `pluginIconUrl`). `ChatHost` gains `fileIconUrl`,
+            `linkedContextChip` (the state icons stay in the desktop), `images.resolveCloudUrl`
+            (the desktop's batched resolver) and `images.useAttachmentRead`.
+            `fileMentionMatches` and the icon parts of the linked context chips stay in the
+            desktop; `LinkedIssue` and `LinkedPR` move with the parser.
     - [ ] **3c-4 · Tool-call rows.** `ToolCallRow`, `ToolContentList`, `ApprovalRow`,
           `NestedToolCallRow`, `SubagentEventLine`, `ChildItemsList`, `TurnGroupSection`,
           `TranscriptRowItem` and the Transcript hooks. `<Transcript>` itself moves in 3d.

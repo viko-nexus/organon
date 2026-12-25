@@ -5,6 +5,10 @@ import { NoticeRow } from "@organon/chat-ui/Transcript/components/NoticeRow";
 import { PlanRow } from "@organon/chat-ui/Transcript/components/PlanRow";
 import { ReasoningRow } from "@organon/chat-ui/Transcript/components/ReasoningRow";
 import { UnknownItemRow } from "@organon/chat-ui/Transcript/components/UnknownItemRow";
+import {
+	type PendingPrompt,
+	UserMessageRow,
+} from "@organon/chat-ui/Transcript/components/UserMessageRow";
 import { rowKindForItem } from "@organon/chat-ui/Transcript/utils/rowKind";
 import {
 	isNestedTool,
@@ -15,7 +19,6 @@ import type { ChatForkTarget } from "../../../../../../types";
 import { ApprovalRow } from "../../../ApprovalRow";
 import { NestedToolCallRow } from "../../../NestedToolCallRow";
 import { ToolCallRow } from "../../../ToolCallRow";
-import { type PendingPrompt, UserMessageRow } from "../../../UserMessageRow";
 import { RailStep } from "../RailStep";
 
 export type ItemRowProps = {

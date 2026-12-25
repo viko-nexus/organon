@@ -3,6 +3,7 @@ import { subagentItem } from "@organon/chat/core";
 import { isKnownItem, type UserContent } from "@organon/chat/protocol";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import { ScrollToBottomButton } from "@organon/chat-ui/ScrollToBottomButton";
+import { UserMessageRow } from "@organon/chat-ui/Transcript/components/UserMessageRow";
 import { cn } from "@organon/ui/utils";
 import { useEffect } from "react";
 import {
@@ -12,7 +13,6 @@ import {
 import { omittedDescendantIds } from "../../utils/omittedDescendantIds";
 import { ChildItemsList } from "../Transcript/components/ChildItemsList";
 import { ToolContentList } from "../Transcript/components/ToolContentList";
-import { UserMessageRow } from "../Transcript/components/UserMessageRow";
 import { useNestedItems } from "../Transcript/providers/NestedItemsProvider";
 
 const RESUME_FOLLOW_PX = 24;

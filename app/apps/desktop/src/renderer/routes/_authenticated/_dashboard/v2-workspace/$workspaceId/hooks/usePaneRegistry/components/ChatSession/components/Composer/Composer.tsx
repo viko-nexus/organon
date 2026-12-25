@@ -6,6 +6,7 @@ import type {
 	UserContent,
 } from "@organon/chat/protocol";
 import { ChatComposer } from "@organon/chat-ui/ChatComposer";
+import { useChatHost } from "@organon/chat-ui/ChatHost";
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { type AgentSwitcher, ModelPicker } from "@organon/chat-ui/ModelPicker";
 import { ModePicker, type SessionMode } from "@organon/chat-ui/ModePicker";
@@ -19,6 +20,14 @@ import type {
 	PromptInputHandle,
 	PromptInputSubmitPayload,
 } from "@organon/chat-ui/PromptInput";
+import {
+	commandChip,
+	isSigilSkill,
+	LEADING_COMMAND,
+} from "@organon/chat-ui/utils/commandChip";
+import { fileMentionChip } from "@organon/chat-ui/utils/fileMentionChip";
+import { mcpContextLine } from "@organon/chat-ui/utils/mcpServerChips";
+import { elementsForChips } from "@organon/chat-ui/utils/messageElements";
 import { formatRelativeTime } from "@organon/i18n/format";
 import { usePaneFocus } from "@organon/panes";
 import { toast } from "@organon/ui/sonner";
@@ -50,14 +59,7 @@ import { CHAT_COLUMN_CLASSNAME, CHAT_GUTTER_CLASSNAME } from "../../constants";
 import { useChatWiring } from "../../hooks/useSessionClient";
 import type { ChatForkTarget } from "../../types";
 import { chatContextLine, chatReferenceChip } from "../../utils/chatReference";
-import {
-	commandChip,
-	isSigilSkill,
-	LEADING_COMMAND,
-} from "../../utils/commandChip";
-import { fileMentionChip, fileMentionMatches } from "../../utils/fileMentions";
-import { mcpContextLine } from "../../utils/mcpServerChips";
-import { elementsForChips } from "../../utils/messageElements";
+import { fileMentionMatches } from "../../utils/fileMentions";
 import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ContextWindowRing } from "./components/ContextWindowRing";
 import { FILE_SEARCH_LIMIT } from "./constants";
@@ -333,6 +335,7 @@ export const Composer = memo(function Composer({
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [isActive]);
 	const collections = useCollections();
+	const chatHost = useChatHost();
 	const { getOpenFilePaths } = useChatPaneActions();
 	const searchFiles = useCallback(
 		async (query: string) => {
@@ -360,11 +363,14 @@ export const Composer = memo(function Composer({
 					label: file.name,
 					description: file.relativePath,
 					icon: <FileIcon className="size-4" fileName={file.name} />,
-					select: (ctx) => ctx.insertChip(fileMentionChip(file.relativePath)),
+					select: (ctx) =>
+						ctx.insertChip(
+							fileMentionChip(file.relativePath, undefined, chatHost),
+						),
 				}),
 			);
 		},
-		[trpcUtils, workspaceId, collections, getOpenFilePaths],
+		[trpcUtils, workspaceId, collections, getOpenFilePaths, chatHost],
 	);
 
 	const { transport } = useChatWiring();

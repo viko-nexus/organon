@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import type { UserContent } from "@organon/chat/protocol";
+import type { AttachmentPart } from "@organon/chat-ui/utils/attachmentSource";
 import { i18n } from "@organon/i18n";
 import {
 	MAX_ATTACHMENT_BYTES,
@@ -15,7 +15,7 @@ import {
 } from "@organon/shared/workspace-attachments";
 import { fileToBase64 } from "renderer/lib/file-to-base64";
 
-export type AttachmentPart = Extract<UserContent, { type: "attachment" }>;
+export type { AttachmentPart };
 
 /**
  * Where a workspace's files go. `same-machine`: this desktop writes them

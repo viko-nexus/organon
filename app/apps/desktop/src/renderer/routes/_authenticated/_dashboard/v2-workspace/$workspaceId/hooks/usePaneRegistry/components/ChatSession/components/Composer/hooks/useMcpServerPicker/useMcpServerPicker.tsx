@@ -3,6 +3,7 @@ import type {
 	ComposerActionContext,
 	ComposerChip,
 } from "@organon/chat-ui/PromptInput";
+import { resolveMcpServerName } from "@organon/chat-ui/utils/mcpServerChips";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -16,7 +17,6 @@ import { ConnectConnectorDialog } from "renderer/components/ConnectorSection";
 import { PluginIcon } from "renderer/components/PluginIcon";
 import { useInstallAfterConnect } from "renderer/routes/_authenticated/_dashboard/hooks/useInstallAfterConnect";
 import { usePluginMutations } from "renderer/routes/_authenticated/_dashboard/hooks/usePluginMutations";
-import { resolveMcpServerName } from "../../../../utils/mcpServerChips";
 import { McpServerPicker } from "../../components/McpServerPicker";
 import type { McpPickerActionRow } from "../../components/McpServerPicker/utils/mcpPickerRows";
 

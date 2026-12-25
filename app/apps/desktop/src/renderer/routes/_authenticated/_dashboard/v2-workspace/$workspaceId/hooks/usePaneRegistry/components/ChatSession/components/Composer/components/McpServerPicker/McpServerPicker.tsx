@@ -1,5 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ComposerChip } from "@organon/chat-ui/PromptInput";
+import {
+	mcpServerChip,
+	mcpServerToken,
+} from "@organon/chat-ui/utils/mcpServerChips";
 import type {
 	McpServerEntry,
 	McpServerScope,
@@ -20,10 +24,6 @@ import {
 } from "renderer/assets/app-icons/preset-icons";
 import { PluginIcon } from "renderer/components/PluginIcon";
 import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
-import {
-	mcpServerChip,
-	mcpServerToken,
-} from "../../../../utils/mcpServerChips";
 import { mcpPickerPlugins } from "../../utils/mcpPickerPlugins";
 import { mcpServerIconUrl } from "../../utils/mcpServerIconUrl";
 import {

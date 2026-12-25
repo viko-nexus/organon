@@ -1,12 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
+import { useChatHost } from "@organon/chat-ui/ChatHost";
 import { LinkHoverCard } from "@organon/chat-ui/LinkHoverCard";
 import type { ComposerChip } from "@organon/chat-ui/PromptInput";
+import { chipLink, linkChip } from "@organon/chat-ui/utils/linkChip";
 import { type ReactNode, useCallback } from "react";
-import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
-import { env } from "renderer/env.renderer";
-import { chipLink, linkChip } from "../../../../utils/linkChip";
-
-const WEB_URL = env.NEXT_PUBLIC_WEB_URL;
 
 /**
  * Links in the composer: a pasted link becomes a named chip with its app's
@@ -14,12 +11,14 @@ const WEB_URL = env.NEXT_PUBLIC_WEB_URL;
  */
 export function useLinkChips() {
 	const { t } = useLingui();
-	const isDark = useIsDarkTheme();
+	const host = useChatHost();
+	const isDark = host.useIsDarkTheme();
 	const chatLabel = t({ message: "Chat" });
 
 	const chipForPaste = useCallback(
-		(text: string) => linkChip(text, { webUrl: WEB_URL, isDark, chatLabel }),
-		[isDark, chatLabel],
+		(text: string) =>
+			linkChip(text, { webUrl: host.webUrl, isDark, chatLabel }, host),
+		[host, isDark, chatLabel],
 	);
 
 	const renderChip = useCallback((chip: ComposerChip, rendered: ReactNode) => {
