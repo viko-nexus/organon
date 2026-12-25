@@ -386,6 +386,13 @@ rule: build it off, E2E in the dev app, then switch it on.
       toolbar and attachments become the package's.
 - [ ] **6 · The three textarea composers** use a compact `<ChatComposer>` (no picker, the same
       keys, mentions and attachments).
+  - Behind `comments`. The keys stay: ⌘/Ctrl+Enter sends in the diff pane and the pull request,
+    Enter in DesignMode. No mic. Attachments are written into the worktree before the send.
+  - [ ] **6a · One comment composer.** `CommentComposer` for the diff pane and the pull request's
+        Code tab, which were twins. No visible change: the same keys, markup and behaviour.
+  - [ ] **6b · On `ChatComposer`.** Inline, behind `comments`, with a `PromptInput` prop that keeps
+        ⌘↩. On the E2E list: Lexical inside the `@pierre/diffs` annotation slot.
+  - [ ] **6c · DesignModePopover.**
 - [ ] **7 · The separate pickers** (Brain, BackupModels, automation AgentPicker, AgentSelect) use
       the shared picker.
   - Flags for steps 5 to 8: one store, `chat-module`, with one persisted key and four flags, all
