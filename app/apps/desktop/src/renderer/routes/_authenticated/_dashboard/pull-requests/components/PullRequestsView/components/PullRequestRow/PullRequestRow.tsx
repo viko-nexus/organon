@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { cn } from "@organon/ui/utils";
 import { useEffect, useRef } from "react";
-import { useNow } from "renderer/hooks/useNow";
 import { formatRelativeTime } from "renderer/lib/formatRelativeTime";
 import { PullRequestChecksSummary } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestChecksSummary";
 import { PullRequestSkeleton as Skeleton } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestSkeleton";

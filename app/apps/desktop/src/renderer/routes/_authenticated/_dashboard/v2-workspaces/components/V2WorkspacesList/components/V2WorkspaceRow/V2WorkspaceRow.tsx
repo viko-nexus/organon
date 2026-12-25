@@ -1,6 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@organon/i18n/react";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
@@ -15,7 +16,6 @@ import {
 } from "react-icons/lu";
 import { WorkspaceNameMarquee } from "renderer/components/WorkspaceNameMarquee";
 import { useFocusVisible } from "renderer/hooks/useFocusVisible";
-import { useNow } from "renderer/hooks/useNow";
 import { pullRequestRefFromUrl } from "renderer/lib/github/pullRequestRef";
 import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import {

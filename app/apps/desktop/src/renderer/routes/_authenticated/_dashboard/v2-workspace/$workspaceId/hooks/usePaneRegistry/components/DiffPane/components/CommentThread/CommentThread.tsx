@@ -22,7 +22,7 @@ import {
 import { CommentMarkdown } from "renderer/components/CommentMarkdown";
 import { ReviewThreadReplyComposer } from "renderer/routes/_authenticated/_dashboard/components/ReviewThreadReplyComposer";
 import "./comment-thread.css";
-import { useNow } from "renderer/hooks/useNow";
+import { useNow } from "@organon/ui/hooks/use-now";
 
 interface Comment {
 	id: string;

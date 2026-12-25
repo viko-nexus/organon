@@ -42,13 +42,13 @@ import {
 } from "@organon/chat-ui/WorkDrawer";
 import { NEW_CHAT_HANDOFF_REQUEST } from "@organon/shared/session-handoff";
 import { ChatHistorySidebarScroller } from "@organon/ui/chat-history-sidebar";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { toast } from "@organon/ui/sonner";
 import { workspaceTrpc } from "@organon/workspace-client";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
-import { useNow } from "renderer/hooks/useNow";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import {

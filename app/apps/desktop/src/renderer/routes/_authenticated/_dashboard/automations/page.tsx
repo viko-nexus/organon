@@ -34,6 +34,7 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "@organon/ui/empty";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { Input } from "@organon/ui/input";
 import { Skeleton } from "@organon/ui/skeleton";
 import { toast } from "@organon/ui/sonner";
@@ -60,7 +61,6 @@ import {
 } from "react-icons/lu";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
-import { useNow } from "renderer/hooks/useNow";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

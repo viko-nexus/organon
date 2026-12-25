@@ -1,5 +1,5 @@
+import { useNow } from "@organon/ui/hooks/use-now";
 import { CircleCheck, CircleX, MessageSquare } from "lucide-react";
-import { useNow } from "renderer/hooks/useNow";
 import type { PullRequestDetailComment } from "../../../../hooks/usePullRequestDetail";
 import { usePullRequestActivityLayout } from "../../../../providers/PullRequestActivityLayoutProvider";
 import { describePullRequestTime } from "../../../../utils/describePullRequestTime";

@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { cn } from "@organon/ui/utils";
 import type { HostUpdateStage } from "renderer/hooks/host-service/useHostServiceUpdate";
-import { useNow } from "renderer/hooks/useNow";
 
 interface HostUpdateStepsProps {
 	stage: HostUpdateStage;

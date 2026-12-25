@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { formatAge, formatNumber } from "@organon/i18n/format";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { cn } from "@organon/ui/utils";
 import { Bot, SquareTerminal } from "lucide-react";
 import { useState } from "react";
-import { useNow } from "renderer/hooks/useNow";
 import { AgentWorkRow } from "../../../../../../../../../../components/AgentWorkRow";
 import type { AgentWork } from "../../../../../../../../../../utils/collectAgentWork";
 import { COMPOSER_CHIP_CLASSNAME } from "../../constants";

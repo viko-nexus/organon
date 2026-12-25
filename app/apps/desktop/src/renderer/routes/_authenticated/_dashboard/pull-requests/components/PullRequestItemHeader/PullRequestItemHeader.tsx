@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { formatDateTime, formatRelativeTime } from "@organon/i18n/format";
 import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { cn } from "@organon/ui/utils";
 import { ArrowRight } from "lucide-react";
-import { useNow } from "renderer/hooks/useNow";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";
 import type { PullRequestActionTarget } from "../../hooks/usePullRequestDraftMutation";
 import { PullRequestDraftStateMenu } from "../PullRequestDraftStateMenu";

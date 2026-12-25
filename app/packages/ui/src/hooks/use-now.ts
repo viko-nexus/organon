@@ -2,12 +2,21 @@
 
 import { useEffect, useState } from "react";
 
-export function useNow(intervalMs: number): Date {
-	const [now, setNow] = useState(() => new Date());
+/**
+ * A Date that re-renders on a cadence so `formatDistance`-style displays
+ * keep ticking. Defaults to 1s so fresh rows never show a stale delta.
+ */
+export function useNow(
+	intervalMs = 1000,
+	enabled = true,
+	read: () => number = Date.now,
+): Date {
+	const [now, setNow] = useState(() => new Date(read()));
 	useEffect(() => {
-		setNow(new Date());
-		const id = setInterval(() => setNow(new Date()), intervalMs);
+		if (!enabled) return;
+		setNow(new Date(read()));
+		const id = setInterval(() => setNow(new Date(read())), intervalMs);
 		return () => clearInterval(id);
-	}, [intervalMs]);
+	}, [intervalMs, enabled, read]);
 	return now;
 }

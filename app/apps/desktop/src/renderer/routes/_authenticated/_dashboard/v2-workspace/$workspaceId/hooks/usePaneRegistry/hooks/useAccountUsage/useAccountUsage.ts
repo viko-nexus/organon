@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { useQuery } from "@tanstack/react-query";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useTerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
-import { useNow } from "renderer/hooks/useNow";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getAccountUsageState } from "./utils/getAccountUsageState";
 

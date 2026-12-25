@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useNow } from "renderer/hooks/useNow";
+import { useNow } from "@organon/ui/hooks/use-now";
 import type {
 	PullRequestDetailCommit,
 	PullRequestDetailCommitAuthor,

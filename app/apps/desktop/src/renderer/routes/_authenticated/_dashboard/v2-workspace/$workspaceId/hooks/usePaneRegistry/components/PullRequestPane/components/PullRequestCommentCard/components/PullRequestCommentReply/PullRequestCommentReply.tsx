@@ -1,4 +1,4 @@
-import { useNow } from "renderer/hooks/useNow";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { PullRequestMarkdown } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestMarkdown";
 import { describePullRequestTime } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/describePullRequestTime";
 import type { NormalizedComment } from "../../../../../../../../components/CommentsSection/types";

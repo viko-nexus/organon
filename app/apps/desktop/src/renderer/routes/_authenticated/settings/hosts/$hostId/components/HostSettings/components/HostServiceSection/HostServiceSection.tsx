@@ -8,6 +8,7 @@ import {
 	parseHostInstallSource,
 } from "@organon/shared/host-version";
 import { Button } from "@organon/ui/button";
+import { useNow } from "@organon/ui/hooks/use-now";
 import { toast } from "@organon/ui/sonner";
 import { useEffect, useState } from "react";
 import { LuTriangleAlert } from "react-icons/lu";
@@ -17,7 +18,6 @@ import {
 	useAppVersion,
 	useHostVersionState,
 } from "renderer/hooks/host-version/useHostVersionState";
-import { useNow } from "renderer/hooks/useNow";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { HostUpdateSteps } from "renderer/routes/_authenticated/components/HostUpdateSteps";
 import { HostVersionBadge } from "renderer/routes/_authenticated/components/HostVersionBadge";
