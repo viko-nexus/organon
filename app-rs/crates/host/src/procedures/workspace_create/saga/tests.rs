@@ -1248,3 +1248,25 @@ async fn a_launch_that_panics_fails_only_itself() {
     );
     assert_eq!(super::answered(async { Answer::Original }).await, None);
 }
+
+/// 7-13b: a chat launch goes to this host's chat create only with its chats and
+/// `ORGANON_NEXT_CHAT_DIRECT`; otherwise it is the original's. Its answer is `launchChatAgent`'s.
+#[tokio::test]
+async fn a_first_chat_starts_here_only_with_this_hosts_chats() {
+    let launch = json!({ "agent": "claude", "prompt": "hi", "surface": "chat" });
+    let workspace = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
+    let direct = ctx(&[("ORGANON_NEXT_CHAT_DIRECT", "1")]);
+    assert_eq!(
+        super::run_here(&direct, None, workspace, &launch).await,
+        None
+    );
+    let chat =
+        json!({ "kind": "chat", "sessionId": "rust:c1", "terminalId": "t1", "label": "Work" });
+    assert_eq!(
+        super::super::super::sessions::launched_chat(&chat, "claude-acp"),
+        json!({
+            "kind": "terminal", "sessionId": "t1", "label": "Work",
+            "chatSessionId": "rust:c1", "chatAgentId": "claude",
+        })
+    );
+}

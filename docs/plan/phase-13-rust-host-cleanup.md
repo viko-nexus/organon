@@ -717,6 +717,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           back in order. Left for Node: chat launches (`surface: "chat"`, which Node's chat runtime
           hands to Rust for the agents Rust runs), launches into a session workspace, and launches
           Rust's `agents.run` cannot build. PR: [#538](https://github.com/viko-nexus/organon/pull/538).
+        - [ ] 7-13b: a create's first chat launches (`surface: "chat"`) for agents this host runs
+          start in its own `sessions.create` (7-3), not through Node's `launchChatAgent`, so the
+          host-side checks of a chat launch (phase 23 step 1d, `check_launches`) live in Rust.
+          Behind `ORGANON_NEXT_FIRST_AGENTS=1` with `ORGANON_NEXT_CHAT_DIRECT=1`: the front door
+          hands its chats to a `workspaces.create*` call, and the launch's answer is
+          `launchChatAgent`'s (the chat's terminal, `chatSessionId`, `chatAgentId`). Left for
+          Node: chat launches for agents Node runs (Antigravity until phase 20), launches with
+          attachments or a mode, session workspaces, and an empty agent table, as `sessions.create`
+          hands those back. PR: [#546](https://github.com/viko-nexus/organon/pull/546).
         - [ ] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
           Behind `ORGANON_NEXT_ATTACHMENT_SWEEP=1`, off until its switch: Rust runs
           `sweepAttachmentStore` ([sweep.ts](https://github.com/viko-nexus/organon/blob/2325eb5b70/app/packages/host-service/src/trpc/router/attachments/sweep.ts))

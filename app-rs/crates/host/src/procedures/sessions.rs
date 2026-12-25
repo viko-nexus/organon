@@ -147,10 +147,61 @@ async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
 /// (it trusts the folder), an empty agent table (it seeds it), an agent this host does not run,
 /// and every refusal, so their answers stay its own.
 pub(super) async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
-    settled(created(&ctx, &call, caller).await)
+    settled(created(&ctx, &call, caller).await.map(|(chat, _)| chat))
 }
 
-async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer> {
+/// `launchChatAgent` for a create's first chat launch (7-13b): the create above, with the
+/// launch's fields and a new command ID, answered as `runAgentInWorkspace` answers a chat. A
+/// launch with a field the create does not take (attachments, a mode) is the original's.
+pub(in crate::procedures) async fn launch_chat(
+    ctx: Ctx,
+    native: std::sync::Arc<crate::native_chat::NativeChat>,
+    workspace: String,
+    launch: serde_json::Map<String, Value>,
+) -> Answer {
+    let Some(command) = crate::js::random_uuid() else {
+        return Answer::Original;
+    };
+    let mut input: serde_json::Map<String, Value> = launch
+        .into_iter()
+        .filter(|(key, _)| key != "surface")
+        .collect();
+    input.insert("workspaceId".into(), json!(workspace));
+    input.insert("commandId".into(), json!(command));
+    let call = Call {
+        path: "sessions.create".into(),
+        input: Some(json!({ "json": input })),
+    };
+    let caller = Caller {
+        user_id: None,
+        client_machine_id: None,
+        chats: None,
+        native: Some(native),
+        gone: super::Gone::default(),
+        relayed: false,
+    };
+    match created(&ctx, &call, caller).await {
+        Ok((chat, harness)) => Answer::Value(Output::json(launched_chat(&chat, harness))),
+        Err(answer) => answer,
+    }
+}
+
+/// `launchChatAgent`'s answer for a created chat: the terminal it shows in, and the chat.
+pub(in crate::procedures) fn launched_chat(chat: &Value, harness: &str) -> Value {
+    let mut ran = json!({
+        "kind": "terminal",
+        "sessionId": chat["terminalId"],
+        "label": chat["label"],
+        "chatSessionId": chat["sessionId"],
+    });
+    if let Some(agent) = crate::native_chat::preset(harness) {
+        ran["chatAgentId"] = json!(agent);
+    }
+    ran
+}
+
+/// The created chat, and the harness it runs.
+async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<(Value, &'static str), Answer> {
     let input = object(call).ok_or(Answer::Original)?;
     let known = input.keys().all(|key| {
         matches!(
@@ -240,7 +291,8 @@ async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
         sent.map_err(|error| internal(error.to_string()))?;
     }
     let terminal = chat["terminalId"].as_str().unwrap_or(&id);
-    Ok(json!({"kind":"chat","sessionId":id,"terminalId":terminal,"label":config.label}))
+    let chat = json!({"kind":"chat","sessionId":id,"terminalId":terminal,"label":config.label});
+    Ok((chat, harness))
 }
 
 /// `chatLaunchPresetId`: a custom agent that runs `claude` or `codex` chats as that CLI.
