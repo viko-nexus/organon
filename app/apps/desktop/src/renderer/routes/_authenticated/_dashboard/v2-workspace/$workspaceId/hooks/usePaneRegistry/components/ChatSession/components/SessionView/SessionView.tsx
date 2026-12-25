@@ -29,6 +29,7 @@ import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import { SessionModeProvider } from "@organon/chat-ui/Transcript/providers/SessionModeProvider";
 import { TranscriptPluginsProvider } from "@organon/chat-ui/Transcript/providers/TranscriptPluginsProvider";
+import { TurnFailureActionsProvider } from "@organon/chat-ui/Transcript/providers/TurnFailureActionsProvider";
 import { NEW_CHAT_HANDOFF_REQUEST } from "@organon/shared/session-handoff";
 import { ChatHistorySidebarScroller } from "@organon/ui/chat-history-sidebar";
 import { toast } from "@organon/ui/sonner";
@@ -47,7 +48,6 @@ import {
 } from "renderer/lib/feature-events";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
-import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import type { ChatEditRequest, ChatForkTarget } from "../../types";
 import { buildChatHandoffTranscript } from "../../utils/chatHandoffTranscript";
 import { heldOutboxEntries } from "../../utils/heldOutboxEntries";

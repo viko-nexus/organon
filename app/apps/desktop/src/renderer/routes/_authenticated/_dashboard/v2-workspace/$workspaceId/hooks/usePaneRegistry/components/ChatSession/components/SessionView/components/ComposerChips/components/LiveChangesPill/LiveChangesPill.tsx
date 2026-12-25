@@ -2,10 +2,10 @@ import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { DiffStatText } from "@organon/chat-ui/DiffStatText";
+import { useTurnChanges } from "@organon/chat-ui/Transcript/hooks/useTurnChanges";
+import { reviewFilter, rootPlace } from "@organon/chat-ui/utils/filePlace";
 import { formatNumber } from "@organon/i18n/format";
 import { FileDiff } from "lucide-react";
-import { useTurnChanges } from "../../../../../../hooks/useTurnChanges";
-import { reviewFilter, rootPlace } from "../../../../../../utils/filePlace";
 import { COMPOSER_CHIP_CLASSNAME } from "../../constants";
 
 /**

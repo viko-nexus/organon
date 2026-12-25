@@ -12,6 +12,7 @@ import {
 	PR_GREEN_TEXT_CLASS_NAME,
 	PR_RED_TEXT_CLASS_NAME,
 } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/pull-request-colors";
+import { PathActionsMenuItems } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/PathActionsMenuItems";
 import { useAttachmentPreview } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useAttachmentPreview";
 import { useComposerDictation } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useComposerDictation";
 import { usePluginMentionProvider } from "renderer/routes/_authenticated/components/AgentComposer/hooks/usePluginMentionProvider";
@@ -21,8 +22,10 @@ import { useAttachmentRead } from "./hooks/useAttachmentRead";
 import { useChatImageSource } from "./hooks/useChatImageSource";
 import { useChatSource } from "./hooks/useChatSource";
 import { useCodeTheme } from "./hooks/useCodeTheme";
+import { useGitChanged } from "./hooks/useGitChanged";
 import { useGithubWorkItem } from "./hooks/useGithubWorkItem";
 import { useOpenInApp } from "./hooks/useOpenInApp";
+import { useOpenProviderSettings } from "./hooks/useOpenProviderSettings";
 import { useSkillSave } from "./hooks/useSkillSave";
 import { useSlackLinkPreview } from "./hooks/useSlackLinkPreview";
 import { useWebsitePreview } from "./hooks/useWebsitePreview";
@@ -45,6 +48,8 @@ export const DESKTOP_CHAT_HOST: ChatHost = {
 	useAttachmentPreview,
 	FileIcon,
 	PluginIcon,
+	PathActionsMenuItems,
+	useGitChanged,
 	useIsDarkTheme,
 	useCodeTheme,
 	pluginIconUrl: getPluginIconUrl,
@@ -52,6 +57,7 @@ export const DESKTOP_CHAT_HOST: ChatHost = {
 	linkedContextChip,
 	webUrl: env.NEXT_PUBLIC_WEB_URL,
 	useOpenInApp,
+	useOpenProviderSettings,
 	githubToneText: {
 		neutral: "text-muted-foreground",
 		open: PR_GREEN_TEXT_CLASS_NAME,

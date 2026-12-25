@@ -15,6 +15,8 @@ export const TEST_CHAT_HOST: ChatHost = {
 	PluginIcon: ({ pluginName, className }) => (
 		<img alt="" className={className} src={`plugin-icons/${pluginName}.svg`} />
 	),
+	PathActionsMenuItems: () => null,
+	useGitChanged: () => {},
 	useIsDarkTheme: () => false,
 	useCodeTheme: () => ({
 		viewerStyle: {},
@@ -29,6 +31,7 @@ export const TEST_CHAT_HOST: ChatHost = {
 			: { label: data.issue.slug, serialized: `@${data.issue.slug}` },
 	webUrl: "http://127.0.0.1:4890",
 	useOpenInApp: () => () => {},
+	useOpenProviderSettings: () => () => {},
 	githubToneText: {
 		neutral: "text-muted-foreground",
 		open: "text-green",
