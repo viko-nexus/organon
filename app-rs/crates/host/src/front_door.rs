@@ -118,6 +118,16 @@ impl FrontDoor {
         token.is_some_and(|t| self.matches_secret(t))
     }
 
+    /// `wsAuth`: the bearer header, or the secret as the `token` query parameter.
+    fn ws_authenticated(&self, path_and_query: &str, headers: &HeaderMap) -> bool {
+        let token = path_and_query
+            .parse::<axum::http::Uri>()
+            .ok()
+            .and_then(|uri| query_value(&uri, "token"));
+        self.authenticated(headers)
+            || token.is_some_and(|t| !t.is_empty() && self.matches_secret(&t))
+    }
+
     fn matches_secret(&self, token: &str) -> bool {
         let (a, b) = (self.secret.as_bytes(), token.as_bytes());
         a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
@@ -1078,7 +1088,7 @@ async fn terminal_route(State(door): State<Arc<FrontDoor>>, request: Request) ->
     if request.method() == Method::OPTIONS {
         return fallback(State(door), request).await;
     }
-    if !ws_authorized(&door, &request) {
+    if !door.ws_authenticated(&request.uri().to_string(), request.headers()) {
         return unauthorized();
     }
     door.rust_calls.fetch_add(1, Ordering::Relaxed);
@@ -1099,13 +1109,7 @@ fn query_value(uri: &axum::http::Uri, key: &str) -> Option<String> {
         .map(|(_, value)| value.into_owned())
 }
 
-/// host-service's `wsAuth`: the bearer secret, or the same secret as `?token=`.
-fn ws_authorized(door: &FrontDoor, request: &Request) -> bool {
-    door.authenticated(request.headers())
-        || query_value(request.uri(), "token")
-            .is_some_and(|t| !t.is_empty() && door.matches_secret(&t))
-}
-
+/// `wsAuth`'s refusal.
 fn unauthorized() -> Response {
     (
         StatusCode::UNAUTHORIZED,
@@ -1127,7 +1131,7 @@ async fn browser_cdp_route(
     {
         return fallback(State(door), request).await;
     }
-    if !ws_authorized(&door, &request) {
+    if !door.ws_authenticated(&request.uri().to_string(), request.headers()) {
         return unauthorized();
     }
     let workspace = query_value(request.uri(), "workspaceId").unwrap_or_default();
@@ -2016,6 +2020,21 @@ async fn proxy_ws(
     upgrade: WebSocketUpgrade,
 ) -> Response {
     let events = path_and_query.split('?').next() == Some("/events");
+    let ctx = &door.ctx;
+    if events && ctx.next_events_direct && ctx.next_events && ctx.next_file_events {
+        if !door.ws_authenticated(path_and_query, headers) {
+            return unauthorized();
+        }
+        let broadcasts = door.events.subscribe();
+        let takers = Takers {
+            git: Some(git_watcher::Client::new(door.git_watcher.clone())),
+            files: Some(crate::file_events::Client::new(
+                door.ctx.clone(),
+                door.file_watches.clone(),
+            )),
+        };
+        return upgrade.on_upgrade(move |client| pump(client, None, takers, Some(broadcasts)));
+    }
     // Before the original answers: what it broadcasts meanwhile is kept for this client.
     let broadcasts = (events && door.ctx.next_events).then(|| door.events.subscribe());
     match connect_ws(door, path_and_query, headers).await {
@@ -2086,7 +2105,7 @@ fn upgrade_ws(
                 return;
             }
         }
-        pump(client, upstream, takers, broadcasts).await;
+        pump(client, Some(upstream), takers, broadcasts).await;
     })
 }
 
@@ -2109,10 +2128,10 @@ type Upstream =
 /// Copies messages both ways, close frames with their code and reason included. When one side
 /// closes, the other is closed too. What `takers` take is not passed on, and their frames go to
 /// the client. `broadcasts` are sent to the client between the upstream's own messages; a client
-/// that falls behind them is closed.
+/// that falls behind them is closed. Without an upstream, what no taker takes is dropped.
 async fn pump(
     client: WebSocket,
-    upstream: Upstream,
+    upstream: Option<Upstream>,
     takers: Takers,
     mut broadcasts: Option<Broadcasts>,
 ) {
@@ -2121,7 +2140,7 @@ async fn pump(
     use tokio::sync::broadcast::error::RecvError;
     use tungstenite::protocol::CloseFrame as UpstreamClose;
     let (mut client_tx, mut client_rx) = client.split();
-    let (mut upstream_tx, mut upstream_rx) = upstream.split();
+    let (mut upstream_tx, mut upstream_rx) = upstream.map(StreamExt::split).unzip();
     let to_upstream = async {
         while let Some(Ok(message)) = client_rx.next().await {
             let (message, closing) = match message {
@@ -2143,11 +2162,17 @@ async fn pump(
                     true,
                 ),
             };
-            if upstream_tx.send(message).await.is_err() || closing {
+            let sent = match upstream_tx.as_mut() {
+                Some(upstream_tx) => upstream_tx.send(message).await.is_ok(),
+                None => true,
+            };
+            if !sent || closing {
                 break;
             }
         }
-        let _ = upstream_tx.close().await;
+        if let Some(mut upstream_tx) = upstream_tx {
+            let _ = upstream_tx.close().await;
+        }
     };
     let to_client = async {
         loop {
@@ -2163,9 +2188,15 @@ async fn pump(
                     None => std::future::pending().await,
                 }
             };
+            let upstream_message = async {
+                match upstream_rx.as_mut() {
+                    Some(upstream_rx) => upstream_rx.next().await,
+                    None => std::future::pending().await,
+                }
+            };
             let (message, closing) = tokio::select! {
                 Some(text) = file_frame => (ws::Message::Text(text), false),
-                message = upstream_rx.next() => match message {
+                message = upstream_message => match message {
                     Some(Ok(tungstenite::Message::Text(text))) => {
                         (ws::Message::Text(text.as_str().into()), false)
                     }
