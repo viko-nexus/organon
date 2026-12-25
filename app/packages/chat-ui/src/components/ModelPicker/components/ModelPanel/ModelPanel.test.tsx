@@ -39,6 +39,7 @@ async function panel(currentKey = "claude:/team") {
 			<DropdownMenu open>
 				<DropdownMenuContent>
 					<ModelPanel
+						isDark={false}
 						agentSwitcher={
 							{
 								currentPresetId: "claude",

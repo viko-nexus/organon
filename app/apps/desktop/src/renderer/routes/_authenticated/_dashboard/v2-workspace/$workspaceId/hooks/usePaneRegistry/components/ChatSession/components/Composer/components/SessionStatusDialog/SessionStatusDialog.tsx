@@ -1,5 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { SessionConfigOption, SessionUsage } from "@organon/chat/protocol";
+import type { SessionMode } from "@organon/chat-ui/ModePicker";
+import { configOptionLabels } from "@organon/chat-ui/utils/configOptionLabels";
+import { KNOWN_MODES } from "@organon/chat-ui/utils/modeCopy";
 import { AGENT_IDENTITY_LABELS } from "@organon/shared/agent-catalog";
 import {
 	Dialog,
@@ -7,9 +10,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@organon/ui/dialog";
-import type { SessionMode } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
-import { configOptionLabels } from "renderer/routes/_authenticated/components/AgentComposer/utils/configOptionLabels";
-import { KNOWN_MODES } from "renderer/routes/_authenticated/components/AgentComposer/utils/modeCopy";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useAccountUsage } from "../../../../../../hooks/useAccountUsage";
 import {

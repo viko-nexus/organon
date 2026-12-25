@@ -10,22 +10,19 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
+import { getPresetIcon } from "@organon/ui/icons/preset-icons";
 import { cn } from "@organon/ui/utils";
 import { Settings2 } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef } from "react";
 import { LuCheck, LuChevronDown } from "react-icons/lu";
-import {
-	getPresetIcon,
-	useIsDarkTheme,
-} from "renderer/assets/app-icons/preset-icons";
+import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
+import { currentLabel } from "../../utils/configOptionLabels";
 import {
 	MENU_PANEL_CLASS,
 	MENU_ROW_CLASS,
 	PILL_CHEVRON_CLASS,
 	PILL_TRIGGER_CLASS,
-} from "../../constants";
-import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
-import { currentLabel } from "../../utils/configOptionLabels";
+} from "../../utils/pickerClasses";
 import { fastOption } from "../../utils/toggleOption";
 import { EffortSliderCard } from "./components/EffortSliderCard";
 import { ModelPanel } from "./components/ModelPanel";
@@ -41,6 +38,8 @@ export type ModelPickerProps = {
 	hideModelLabel?: boolean;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	/** The app's theme, for the agents' icons. */
+	isDark: boolean;
 };
 
 const TRAIT_ROW_CLASS = cn(
@@ -56,10 +55,10 @@ export function ModelPicker({
 	onOpenChange,
 	onSelect,
 	open,
+	isDark,
 }: ModelPickerProps) {
 	const searchRef = useRef<HTMLInputElement>(null);
 	const settingsRef = useRef<HTMLDivElement>(null);
-	const isDark = useIsDarkTheme();
 	const settled = useMemo(
 		() =>
 			Object.fromEntries(
@@ -225,6 +224,7 @@ export function ModelPicker({
 							}
 						}
 						model={model}
+						isDark={isDark}
 						onLeave={settings.length > 0 ? leavePanel : undefined}
 						onPick={(modelId) => {
 							if (model) pick(model, modelId);

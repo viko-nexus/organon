@@ -9,6 +9,7 @@ test("distinguishes the provider's Agent option from Organon profiles", async ()
 	await act(async () => {
 		render(
 			<ModelPicker
+				isDark={false}
 				open
 				onOpenChange={() => {}}
 				onSelect={() => {}}

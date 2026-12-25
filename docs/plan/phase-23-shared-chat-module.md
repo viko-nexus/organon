@@ -149,6 +149,38 @@ rule: build it off, E2E in the dev app, then switch it on.
   - Proposed parts: `<ChatComposer>`, `<ModelPicker>`, `<ProviderPicker>`, `<Transcript>` and
     `useChatSession(id)`.
   - No visible change.
+  - Survey (2026-12-25, main `14aa93fb97`):
+    - Size: `ChatSession` (transcript, session view, composer wiring) is 32,879 lines in 600 files;
+      `AgentComposer` is 2,848 lines in 55 files, the pickers 1,200 of them. 15 files outside
+      each import it.
+    - `ChatSession` imports 30 modules of the route tree (`AgentComposer`, workspace and pane
+      providers, `CollectionsProvider`, `HostWorkspacesProvider`, dashboard hooks such as
+      `useCreateAutomation` and `usePluginMutations`), 12 more of `usePaneRegistry` and the
+      workspace route by relative path (attachment sending, subagent and composer stores,
+      account usage), and about 40 app modules (`renderer/lib` tRPC and host-service clients,
+      `renderer/stores`, `env.renderer`, hotkeys, file and plugin icons).
+    - A workspace package cannot import `renderer/*`: that alias is the desktop's own tsconfig
+      path. So everything above has to come in from the app.
+  - Location: extend `packages/chat-ui`. It is already the chat UI package (`PromptInput`,
+    `ChatMarkdown`, `MessageScroller`), the desktop depends on it, and Lingui reads it. No new
+    package. The persisted-key registry check now also reads `chat-ui`, so a localStorage writer
+    that moves there stays registered.
+  - Injection: a value used by one part comes as a prop (the theme for the pickers). The app's
+    services (host-service and tRPC calls, the composer, subagent and snapshot stores, opening a
+    file, link or workspace, file and plugin icons, hotkeys) come through one `ChatHost` context
+    that the desktop provides, so the package has no route dependency.
+  - [ ] **3a · Pickers.** `ModelPicker` (with `ModelPanel`, `EffortSliderCard`, favorites),
+        `ModePicker` and their helpers (`configOptionLabels`, `toggleOption`, `modeCopy`,
+        `isUnrestrictedMode`, `useOptimisticSelections`, the picker classes) move to `chat-ui`.
+        The theme comes as an `isDark` prop.
+  - [ ] **3b · Composer.** `AgentComposer` becomes `<ChatComposer>` in `chat-ui`; its draft store,
+        tRPC clients and plugin mentions come through `ChatHost`.
+  - [ ] **3c · Transcript rows.** The rows (`MarkdownView`, code blocks, links and hover cards,
+        tool call, reasoning and approval rows) move folder by folder, a few thousand lines per PR,
+        with file icons, plugin icons and open actions from `ChatHost`.
+  - [ ] **3d · Session.** `<Transcript>`, the session view and `useChatSession(id)` move; the
+        session data stays in the app behind `ChatHost`. `<ProviderPicker>`, the provider tabs now
+        built in `AcpChatPane` from `agentChoices`, comes with it.
 - [ ] **4 · The VS Code look.** The shared composer takes the look of the VS Code extension's
       chat (screenshot 4), behind a new off flag, so every screen that uses it changes at once:
   - context chips above the input (attached files, the current file or selection);
