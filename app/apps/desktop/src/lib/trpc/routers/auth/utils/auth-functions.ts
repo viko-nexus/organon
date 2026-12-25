@@ -224,8 +224,23 @@ function serializeAuthWrite<Result>(
  * - "token-saved": { token, expiresAt } - New token saved (OAuth callback)
  * - "organization-ids-saved": { token, organizationIds } - Membership cached
  * - "token-cleared": (no data) - Token deleted (sign-out)
+ * - "token-lost": (no data) - Stored token gone while host services keep
+ *   running on the last one (phase 13 7-16); the renderer shows sign-in
  */
 export const authEvents = new EventEmitter();
+
+/**
+ * Whether the stored token is really gone: missing, or unusable, so the next
+ * load moves it aside. A read that failed (EIO, EMFILE) says nothing about
+ * the file, so it counts as not gone.
+ */
+export async function isStoredTokenGone(): Promise<boolean> {
+	try {
+		return (await inspectTokenStorage(getTokenFile())).status !== "valid";
+	} catch {
+		return false;
+	}
+}
 
 /**
  * Load token from encrypted disk storage.

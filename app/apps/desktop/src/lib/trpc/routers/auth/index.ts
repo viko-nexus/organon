@@ -56,7 +56,7 @@ export const createAuthRouter = () => {
 		/**
 		 * Subscribe to auth events. Only fires for actual changes:
 		 * - New authentication (OAuth callback) -> { token, expiresAt }
-		 * - Sign out -> null
+		 * - Sign out, or the stored token lost while services keep running -> null
 		 *
 		 * Does NOT emit on subscribe - use getStoredToken for initial hydration.
 		 */
@@ -72,10 +72,12 @@ export const createAuthRouter = () => {
 
 				authEvents.on("token-saved", handleSaved);
 				authEvents.on("token-cleared", handleCleared);
+				authEvents.on("token-lost", handleCleared);
 
 				return () => {
 					authEvents.off("token-saved", handleSaved);
 					authEvents.off("token-cleared", handleCleared);
+					authEvents.off("token-lost", handleCleared);
 				};
 			});
 		}),
