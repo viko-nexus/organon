@@ -208,8 +208,16 @@ pub(crate) async fn read_live_options(
     })
     .await
     .flatten();
+    // Behind the flag, `account` is the login a chat ran on, pinned or not.
+    let by_login = ctx.next_live_launch_options;
     crate::chat_db::read_chat_db(ctx.db_path.as_deref(), move |conn| {
-        crate::chat_db::last_live_options(conn, &config, default_harness, account.as_deref())
+        crate::chat_db::last_live_options(
+            conn,
+            &config,
+            default_harness,
+            account.as_deref(),
+            by_login,
+        )
     })
     .await
     .flatten()

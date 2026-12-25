@@ -2465,6 +2465,9 @@ impl NativeChat {
             .then(|| moves::login_of(&key))
             .flatten();
         session["account"] = json!(start.account.clone().or(picked));
+        // The login it runs on, pinned or not, so a picker can show that login's options.
+        let ran_on = own_login.then(|| moves::login_of(&key)).flatten();
+        session["login"] = json!(start.account.clone().or(ran_on));
         session["pinned"] = json!(start.pinned);
         session["home"] = json!(start.home);
         // For a resume that comes without the pane.
