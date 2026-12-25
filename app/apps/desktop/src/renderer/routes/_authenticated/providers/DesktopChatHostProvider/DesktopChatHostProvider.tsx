@@ -29,6 +29,7 @@ import { useAttachmentPreview } from "renderer/routes/_authenticated/components/
 import { useComposerDictation } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useComposerDictation";
 import { usePluginMentionProvider } from "renderer/routes/_authenticated/components/AgentComposer/hooks/usePluginMentionProvider";
 import { linkedContextChip } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
+import { useChatLook } from "renderer/stores/chat-look";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import { ChatImageGalleryOverlay } from "./components/ChatImageGalleryOverlay";
 import { useAttachmentRead } from "./hooks/useAttachmentRead";
@@ -109,6 +110,7 @@ export const DESKTOP_CHAT_HOST: ChatHost = {
 	useChatPromptSuggestionsEnabled: () =>
 		useV2UserPreferences().preferences.chatPromptSuggestions,
 	useTurnSnapshotsEnabled: useChatTurnSnapshotsEnabled,
+	useChatLook,
 	useWorktreePath,
 	recordFeatureEvent,
 	useRecordFeatureEventOnce,

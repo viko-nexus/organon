@@ -25,14 +25,6 @@ import { StatusWord } from "./components/StatusWord";
 
 const TITLE_SWEEP_SECONDS = 1.6;
 
-/**
- * One line per call on a rail of steps: what the agent did, a command in
- * mono, a file as a chip that previews its edit, a shell command that only
- * read or searched as that read or search. A running call turns a
- * dashed ring and sweeps its title; a settled one recedes. The line opens
- * what the call produced: a button under the whole row toggles it, so the
- * chip can be a button of its own without one inside the other.
- */
 const STATUS_DOT: Record<ToolCall["status"], string> = {
 	running: "",
 	completed: "bg-success",
@@ -41,6 +33,14 @@ const STATUS_DOT: Record<ToolCall["status"], string> = {
 	canceled: "bg-muted-foreground/60",
 };
 
+/**
+ * One line per call on a rail of steps: what the agent did, a command in
+ * mono, a file as a chip that previews its edit, a shell command that only
+ * read or searched as that read or search. A running call turns a
+ * dashed ring and sweeps its title; a settled one recedes. The line opens
+ * what the call produced: a button under the whole row toggles it, so the
+ * chip can be a button of its own without one inside the other.
+ */
 export function ToolCallRow({ item }: { item: ToolCall }) {
 	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
