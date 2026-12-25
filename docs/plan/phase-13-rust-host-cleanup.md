@@ -622,7 +622,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           succeed, and a plain `health.check` is answered here, not proxied as a probe. The
           reconcile and the purge sweep also wait for these migrations. A first PR sync needs no
           Node: `bridge.rs` calls the Rust runtime for each created workspace. Flag off until 7-8c.
-          PR: [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
+          PR: [#531](https://github.com/viko-nexus/organon/pull/531).
         - [ ] 7-8b: Node's boot work in Rust, or dropped by decision: the attachment sweep
           (7-14, [app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362), no Rust match), the worktrees' Claude context backfill ([app.ts L401](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L401)), the
           project backfill ([app.ts L372](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L372)), the pty-daemon bootstrap and reaper ([serve.ts L53](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L53),
