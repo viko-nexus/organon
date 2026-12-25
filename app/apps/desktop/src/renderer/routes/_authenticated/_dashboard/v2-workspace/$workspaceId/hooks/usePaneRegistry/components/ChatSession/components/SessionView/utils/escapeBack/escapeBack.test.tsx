@@ -1,13 +1,13 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import type { UserMessage } from "@organon/chat/protocol";
 import { useDrawerEntry } from "@organon/chat-ui/hooks/useDrawerEntry";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { useRef } from "react";
 import {
 	type DrawerQueue,
 	WorkDrawer,
 	type WorkDrawerHandle,
-} from "../../../WorkDrawer";
+} from "@organon/chat-ui/WorkDrawer";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { useRef } from "react";
 import { escapeBack } from "./escapeBack";
 
 afterEach(cleanup);

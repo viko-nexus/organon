@@ -15,7 +15,7 @@ import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/Neste
 import { TranscriptPluginsProvider } from "@organon/chat-ui/Transcript/providers/TranscriptPluginsProvider";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { DesktopChatHostProvider } from "renderer/routes/_authenticated/providers/DesktopChatHostProvider";
+import { TestChatHostProvider } from "../../test-utils/TestChatHostProvider";
 import { SubagentView } from "./SubagentView";
 
 afterEach(cleanup);
@@ -124,7 +124,7 @@ function renderView(
 				<SubagentView itemId={itemId} queued={queued} />
 			</NestedItemsProvider>
 		</TranscriptPluginsProvider>,
-		{ wrapper: DesktopChatHostProvider },
+		{ wrapper: TestChatHostProvider },
 	);
 }
 
