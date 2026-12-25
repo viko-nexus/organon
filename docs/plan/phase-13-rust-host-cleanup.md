@@ -735,6 +735,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             fake CLI on a scratch database only. PR: [#558](https://github.com/viko-nexus/organon/pull/558).
           - [ ] 7-10b: the trigger from this host's own lifecycle events (`Start`, `Stop` with
             `preview`), so Node's `continueWorkspaceNaming` finds nothing for these workspaces.
+            The bridge's naming filter reads each `agentLifecycle` message and each `chat`
+            message with a lifecycle event (the ones 7-11a stamps) before it sends them on: a
+            `Start` runs a first attempt that never ran, and a `Stop` retries with its preview as
+            the agent's reply, queued behind a running attempt. An archive (`deleted`) drops
+            the naming owed. QA1's 7-10a nits: the started set is gone, and a job that ends for
+            good drops its workspace (a `startNaming` sent after that would start again; the
+            creates send it once per new row). Tests check that the provider keys are removed,
+            that the 20 s timeout stops the CLI and its child, and that a cancel during a blocked
+            write waits for it (scratch WAL database). PR: not opened yet.
           - [ ] 7-10c: the branch rename.
           - [ ] 7-10d: the prompt's GitHub links, through this host's GitHub calls.
           - [ ] 7-10e: the switch, after a dev-app E2E with a fake agent CLI.

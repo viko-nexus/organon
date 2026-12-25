@@ -2,10 +2,11 @@
 //! `ORGANON_NEXT_NAMING=1` with `ORGANON_NEXT_EVENTS=1` (phase 13 7-10a): this host answers the
 //! bridge's `startNaming`, `cancelNaming`, `branchChosen` and `nameChosen` itself. The launch
 //! agent's own headless CLI names the workspace with its small model, as `ai-workspace-names.ts`
-//! does, except that an agent at its usage limit is not asked. The branch rename (7-10c), the
-//! trigger from agent events (7-10b) and the prompt's GitHub links (7-10d) follow.
+//! does, except that an agent at its usage limit is not asked. The lifecycle events this host
+//! sends continue the job (7-10b). The branch rename (7-10c) and the prompt's GitHub links
+//! (7-10d) follow.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -298,9 +299,8 @@ fn parse_names(output: &str, naming: Option<&str>) -> Option<Names> {
 /// The jobs of every workspace, as `workspace-title-jobs.ts` keeps them per database.
 #[derive(Default)]
 struct Jobs {
+    /// The naming still owed; a job that ends for good removes its workspace.
     states: HashMap<String, State>,
-    /// A `startNaming` sent again starts nothing.
-    started: HashSet<String>,
     /// The job each workspace has queued or running, and how to stop its CLI.
     pending: HashMap<String, (u64, Arc<Notify>)>,
     /// A job asked for while one runs, latest wins: its agent reply.
@@ -317,6 +317,7 @@ pub(crate) struct Naming {
     commit: tokio::sync::Mutex<()>,
     /// The environment the CLI runs in; the login shell's when `None`.
     env: Option<Env>,
+    timeout: Duration,
 }
 
 impl Naming {
@@ -332,6 +333,7 @@ impl Naming {
             running: Semaphore::new(MAX_RUNNING),
             commit: tokio::sync::Mutex::const_new(()),
             env,
+            timeout: TIMEOUT,
         }
     }
 
@@ -377,7 +379,20 @@ impl Naming {
                     self.cancel(workspace_id);
                     self.jobs().states.remove(workspace_id);
                 }
-                _ => {}
+                Message::Workspace {
+                    workspace_id,
+                    change: WorkspaceChange::Deleted,
+                } => {
+                    self.cancel(workspace_id);
+                    self.jobs().states.remove(workspace_id);
+                }
+                _ => {
+                    if let Some((workspace_id, lifecycle)) =
+                        crate::bridge::lifecycle_event_of(message)
+                    {
+                        self.resume(workspace_id, lifecycle);
+                    }
+                }
             }
             rest.push(message.clone());
         }
@@ -390,12 +405,38 @@ impl Naming {
         }
         {
             let mut jobs = self.jobs();
-            if !jobs.started.insert(workspace_id.to_owned()) {
+            // shortcut: a `startNaming` sent after the job ended starts it again, where the
+            // original starts nothing; the creates send it once, for a row they just made.
+            if jobs.states.contains_key(workspace_id) {
                 return;
             }
             jobs.states.insert(workspace_id.to_owned(), state);
         }
         self.schedule(workspace_id, None);
+    }
+
+    /// `continueWorkspaceNaming`: a `Start` runs a first attempt that never ran (the queue was
+    /// full), and a `Stop` retries with its `preview` as the agent's reply.
+    fn resume(self: &Arc<Self>, workspace_id: &str, lifecycle: &Value) {
+        {
+            let jobs = self.jobs();
+            let Some(state) = jobs.states.get(workspace_id) else {
+                return;
+            };
+            match lifecycle["eventType"].as_str() {
+                Some("Start") if state.attempts > 0 || jobs.pending.contains_key(workspace_id) => {
+                    return;
+                }
+                Some("Start" | "Stop") => {}
+                _ => return,
+            }
+        }
+        // `!!agentReply`: an empty preview is no reply.
+        let reply = lifecycle["preview"]
+            .as_str()
+            .filter(|p| !p.is_empty())
+            .map(str::to_owned);
+        self.schedule(workspace_id, reply);
     }
 
     /// `cancelWorkspaceTitleJob`.
@@ -651,7 +692,7 @@ impl Naming {
             .envs(&env)
             // The agent must not pick up repository context or act on files.
             .current_dir(std::env::temp_dir());
-        let output = crate::memory::review::run(command, TIMEOUT).await;
+        let output = crate::memory::review::run(command, self.timeout).await;
         match output {
             Ok(output) => parse_names(&output, naming),
             Err(error) => {

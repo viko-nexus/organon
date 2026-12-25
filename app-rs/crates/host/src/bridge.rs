@@ -212,8 +212,7 @@ pub enum Message {
         bindings: Vec<serde_json::Value>,
     },
     /// What a create runs for a workspace it names by AI (`setWorkspaceNamingState`, then
-    /// `scheduleWorkspaceNaming`). Sent again, it starts nothing: the job may have named the
-    /// workspace already.
+    /// `scheduleWorkspaceNaming`). Sent again while its naming is still owed, it starts nothing.
     #[serde(rename = "startNaming")]
     StartNaming {
         #[serde(rename = "workspaceId")]
@@ -863,6 +862,16 @@ fn lifecycle_of(message: &Message) -> Option<(&str, i64)> {
         _ => return None,
     };
     Some((workspace.as_str()?, at.as_i64()?))
+}
+
+/// The workspace and lifecycle (`eventType`, `preview`) of the event [`lifecycle_of`] finds.
+pub(crate) fn lifecycle_event_of(message: &Message) -> Option<(&str, &serde_json::Value)> {
+    let (workspace, _) = lifecycle_of(message)?;
+    match message {
+        Message::AgentLifecycle { event } => Some((workspace, event)),
+        Message::Chat { event } => Some((workspace, &event["terminal"]["lifecycle"])),
+        _ => None,
+    }
 }
 
 /// `touchLocalWorkspaceActivity` for each lifecycle event in `messages`: a live workspace not
