@@ -176,3 +176,21 @@ test("an error result fails its call, and its output keeps its line breaks", () 
 		{ type: "text", text: "````\n1 test failed\nexit code 1 ```\n````" },
 	]);
 });
+
+test("an empty result has no code fence", () => {
+	const snapshot = subagentTranscriptSnapshot(
+		[
+			{
+				id: "c",
+				kind: "tool_call",
+				toolName: "Bash",
+				text: "true",
+				callId: "k",
+			},
+			{ id: "r", kind: "tool_result", text: "", callId: "k" },
+		],
+		{ running: false, resultTitle: "Output" },
+	);
+	const call = [...snapshot.items.values()][0]?.item as ToolCall;
+	expect(call.content).toEqual([{ type: "text", text: "" }]);
+});
