@@ -69,6 +69,7 @@ import { V2NotificationController } from "./components/V2NotificationController"
 import { WindowTitle } from "./components/WindowTitle";
 import { createPierreWorker } from "./lib/pierreWorker";
 import { CollectionsProvider } from "./providers/CollectionsProvider";
+import { DesktopChatHostProvider } from "./providers/DesktopChatHostProvider";
 import { HostWorkspacesProvider } from "./providers/HostWorkspacesProvider";
 import { LocalHostServiceProvider } from "./providers/LocalHostServiceProvider";
 import { TagFolderWorkspacesProvider } from "./providers/TagFolderWorkspacesProvider";
@@ -290,31 +291,35 @@ function AuthenticatedLayout() {
 								poolOptions={PIERRE_POOL_OPTIONS}
 								highlighterOptions={PIERRE_HIGHLIGHTER_OPTIONS}
 							>
-								<DiffThemeSync />
-								<AgentHooks />
-								<FileMenuListener />
-								<V2NotificationController />
-								<DockBadgeController />
-								<MessagesController />
-								<MailController />
-								<ServersController />
-								<LinkBrowserController />
-								<NineRouterController />
-								<StarNagObserver />
-								<LeaderboardAutoPublish />
-								<OrganizationPluginSync />
-								<RealtimeNudges />
-								<DaemonAutoUpdateFailureDialog />
-								<InterruptedChatsDialog />
-								<Outlet />
-								<V1ImportModal />
-								<V1MigrationContinuity />
-								<V2FlipWelcome organizationId={activeOrganizationId} />
-								<V1MigrationStatusCard organizationId={activeOrganizationId} />
-								<V1TerminalsNotice organizationId={activeOrganizationId} />
-								<V1AutoMigration />
-								<GitInitConfirmDialog />
-								<Paywall />
+								<DesktopChatHostProvider>
+									<DiffThemeSync />
+									<AgentHooks />
+									<FileMenuListener />
+									<V2NotificationController />
+									<DockBadgeController />
+									<MessagesController />
+									<MailController />
+									<ServersController />
+									<LinkBrowserController />
+									<NineRouterController />
+									<StarNagObserver />
+									<LeaderboardAutoPublish />
+									<OrganizationPluginSync />
+									<RealtimeNudges />
+									<DaemonAutoUpdateFailureDialog />
+									<InterruptedChatsDialog />
+									<Outlet />
+									<V1ImportModal />
+									<V1MigrationContinuity />
+									<V2FlipWelcome organizationId={activeOrganizationId} />
+									<V1MigrationStatusCard
+										organizationId={activeOrganizationId}
+									/>
+									<V1TerminalsNotice organizationId={activeOrganizationId} />
+									<V1AutoMigration />
+									<GitInitConfirmDialog />
+									<Paywall />
+								</DesktopChatHostProvider>
 							</WorkerPoolContextProvider>
 						</TagFolderWorkspacesProvider>
 					</HostWorkspacesProvider>

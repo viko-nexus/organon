@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset, acpStartModes } from "@organon/chat/core";
+import { ChatComposer } from "@organon/chat-ui/ChatComposer";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { type AgentSwitcher, ModelPicker } from "@organon/chat-ui/ModelPicker";
 import { ModePicker } from "@organon/chat-ui/ModePicker";
@@ -44,7 +45,6 @@ import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unava
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
 import { selectNewChatEntry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useNewChatEntry";
-import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
@@ -986,7 +986,7 @@ export function NewWorkspaceScreen({
 							</div>
 							{devicePicker}
 						</div>
-						<AgentComposer
+						<ChatComposer
 							layout="inline"
 							allowEmptySubmit
 							autoFocus
@@ -1075,7 +1075,7 @@ export function NewWorkspaceScreen({
 								</motion.div>
 							)}
 					</AnimatePresence>
-					<AgentComposer
+					<ChatComposer
 						allowEmptySubmit
 						autoFocus
 						draft={{
