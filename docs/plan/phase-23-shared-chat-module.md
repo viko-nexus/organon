@@ -1,6 +1,6 @@
 # Phase 23 · One shared chat module
 
-**Status: proposed 2026-12-25. Waits for the owner's answer on scope (below). Not started.**
+**Status: approved 2026-12-25 by the owner (D-120, scope below). Not started.**
 
 ## Request
 
@@ -95,7 +95,15 @@ rule: build it off, E2E in the dev app, then switch it on.
   - Proposed parts: `<ChatComposer>`, `<ModelPicker>`, `<ProviderPicker>`, `<Transcript>` and
     `useChatSession(id)`.
   - No visible change.
-- [ ] **4 · A picker in the draft chat.**
+- [ ] **4 · The VS Code look.** The shared composer takes the look of the VS Code extension's
+      chat (screenshot 4), behind a new off flag, so every screen that uses it changes at once:
+  - context chips above the input (attached files, the current file or selection);
+  - one compact row of controls under the input: attach, mention, `/` commands with skills and
+    plugins, mode, model and effort;
+  - a quiet status line (model, mode, context use) instead of separate badges.
+  - Exact spacing and colours follow the app's own theme; nothing is copied from the extension's
+    code or assets.
+- [ ] **4b · A picker in the draft chat.**
 - [ ] **5 · `TerminalRichInput` moves onto the shared composer.** Its Tiptap editor stays; its
       toolbar and attachments become the package's.
 - [ ] **6 · The three textarea composers** use a compact `<ChatComposer>` (no picker, the same
@@ -103,11 +111,9 @@ rule: build it off, E2E in the dev app, then switch it on.
 - [ ] **7 · The separate pickers** (Brain, BackupModels, automation AgentPicker, AgentSelect) use
       the shared picker.
 - [ ] **8 · The mini transcripts** use `<Transcript>` in a compact mode.
-- [ ] **9 · Owner's choice: a chat panel on every page.** This is like the VS Code extension
-      (screenshot 4).
-  - A chat panel opens from any page, with context chips (current file, PR, page), a status line,
-    and a list of skills and plugins.
-  - It needs a decision on which workspace and folder such a chat runs in when the page has none.
+- [ ] **9 · Not in scope: a chat panel on every page.** The owner chose one module with the VS
+      Code look on the existing screens (D-120). A panel that opens from any page stays out until
+      the owner asks for it.
 
 ## Risks
 
@@ -118,10 +124,8 @@ rule: build it off, E2E in the dev app, then switch it on.
 - This phase runs beside [phase 13](phase-13-rust-host-cleanup.md) step 7. Step 1's host part is
   written in `app-rs` (hard rule 7).
 
-## Owner decision needed
+## Owner decision
 
-Choose one:
-
-- **(A)** Steps 0 to 8: one shared module, the same pickers and composer on every existing screen.
-- **(B)** Steps 0 to 9: the same, plus a chat panel that opens from any page, like the VS Code
-  extension.
+2026-12-25, the owner: "satu modul chat dipakai sama di semua layar dan tampilan seperti VSCode"
+(one chat module used the same way on every screen, looking like VS Code). Recorded as D-120:
+steps 0 to 8 plus the VS Code look (step 4); step 9 is out of scope.

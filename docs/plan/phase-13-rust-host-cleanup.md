@@ -519,23 +519,23 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           defaults under the write lock; Node's last two unlocked seeds (`sessions.capabilities`
           and chat creation) now hold the lock too. Tests on scratch databases and local git
           remotes; not recorded against Node.
-        - [ ] 6-5h and 7-2 switch: the desktop's `nextTerminalsEnv` adds
+        - [x] 6-5h and 7-2 switch: the desktop's `nextTerminalsEnv` adds
           `ORGANON_NEXT_HOST_REST_2=1` and `ORGANON_NEXT_PANES_CHAT=1`, and the coordinator deletes
           inherited values, so `next-terminals-off` turns them off with the rest. Switch in
           [#519](https://github.com/viko-nexus/organon/pull/519)
-          ([results](../app-rs/host-port-plan.md#6-5h-and-7-2-switch-results)); dev-app E2E, build
-          and install open.
+          ([results](../app-rs/host-port-plan.md#6-5h-and-7-2-switch-results)). 2026-12-25: dev-app
+          E2E 8/8 PASS; installed and verified as install-519 (10:19).
         - [x] 7-1: remove the tRPC procedures that have no caller (D-82 and a new decision).
           2026-12-25 ([#516](https://github.com/viko-nexus/organon/pull/516), D-118): 40 removed, the
           11 `pullRequests` ones of D-82 included;
           `notifications.show` (CLI) and `sessions.capabilities` (automations) kept, they have
           callers.
-        - [ ] 7-2: `panes.newTab` with a `sessionId` and the `panes.close` that ends a terminal
+        - [x] 7-2: `panes.newTab` with a `sessionId` and the `panes.close` that ends a terminal
           (D-108), behind a new flag `ORGANON_NEXT_PANES_CHAT=1`, off until its switch. Rust
           answers a Rust chat's tab (`chatTabTarget` with the terminal from this layer's agent
           store) and a close whose terminal runs no Node chat (`killSession`, then the Rust chat
           bound to it closes as the user's). A Node-owned chat, such as Antigravity's, and a close
-          when Node's live chats cannot be read stay Node's. PR: [#518](https://github.com/viko-nexus/organon/pull/518).
+          when Node's live chats cannot be read stay Node's. 2026-12-25, switched on in #519 (install-519). PR: [#518](https://github.com/viko-nexus/organon/pull/518).
         - [ ] 7-3: Rust-chat calls that still enter host-service, behind a new flag
           `ORGANON_NEXT_CHAT_DIRECT=1`, off until its switch. Survey 2026-12-25: `sessions.get`,
           `read` and `skillLearning.save` are answered in Rust already; `sessions.create` always
