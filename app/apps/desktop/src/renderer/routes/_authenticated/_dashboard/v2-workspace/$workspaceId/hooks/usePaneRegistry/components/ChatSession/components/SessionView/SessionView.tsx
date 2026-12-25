@@ -28,12 +28,23 @@ import { useStableList } from "@organon/chat-ui/hooks/useStableList";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { SessionHeader } from "@organon/chat-ui/SessionHeader";
+import { CacheGuardNotice } from "@organon/chat-ui/SessionView/components/CacheGuardNotice";
+import { ComposerChips } from "@organon/chat-ui/SessionView/components/ComposerChips";
+import {
+	type SwitchAccount,
+	type SwitchableAgent,
+	UsageLimitNotice,
+} from "@organon/chat-ui/SessionView/components/UsageLimitNotice";
+import { useAgentSignIn } from "@organon/chat-ui/SessionView/hooks/useAgentSignIn";
 import { useFailureRecovery } from "@organon/chat-ui/SessionView/hooks/useFailureRecovery";
 import { useLaunchPromptDelivered } from "@organon/chat-ui/SessionView/hooks/useLaunchPromptDelivered";
 import { useMainSend } from "@organon/chat-ui/SessionView/hooks/useMainSend";
 import { useMoveToBackground } from "@organon/chat-ui/SessionView/hooks/useMoveToBackground";
 import { usePendingPrompts } from "@organon/chat-ui/SessionView/hooks/usePendingPrompts";
+import { usePromptSuggestion } from "@organon/chat-ui/SessionView/hooks/usePromptSuggestion";
+import { useRestoreUnsentPrompts } from "@organon/chat-ui/SessionView/hooks/useRestoreUnsentPrompts";
 import { useStoredHistory } from "@organon/chat-ui/SessionView/hooks/useStoredHistory";
+import { useSubagentNavigation } from "@organon/chat-ui/SessionView/hooks/useSubagentNavigation";
 import { useSubagentTarget } from "@organon/chat-ui/SessionView/hooks/useSubagentTarget";
 import { attemptFallbackSwitch } from "@organon/chat-ui/SessionView/utils/attemptFallbackSwitch";
 import {
@@ -98,17 +109,6 @@ import {
 	type ComposerHandle,
 	prependToDraft,
 } from "../Composer";
-import { CacheGuardNotice } from "./components/CacheGuardNotice";
-import { ComposerChips } from "./components/ComposerChips";
-import {
-	type SwitchAccount,
-	type SwitchableAgent,
-	UsageLimitNotice,
-} from "./components/UsageLimitNotice";
-import { useAgentSignIn } from "./hooks/useAgentSignIn";
-import { usePromptSuggestion } from "./hooks/usePromptSuggestion";
-import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
-import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 
 const HANDOFF_SEND_TIMEOUT_MS = 5 * 60_000;
 

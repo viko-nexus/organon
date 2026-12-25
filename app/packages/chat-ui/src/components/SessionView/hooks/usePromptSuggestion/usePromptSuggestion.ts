@@ -1,5 +1,5 @@
 import type { SessionSnapshot } from "@organon/chat/core";
-import { workspaceTrpc } from "@organon/workspace-client";
+import { useChatHost } from "@organon/chat-ui/ChatHost";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { lastExchange } from "./lastExchange";
 
@@ -26,7 +26,7 @@ export function usePromptSuggestion({
 	turnRunning: boolean;
 }): string | null {
 	const [openedAtMs] = useState(() => Date.now());
-	const { mutateAsync } = workspaceTrpc.promptSuggestions.next.useMutation();
+	const mutateAsync = useChatHost().usePromptSuggestionQuery();
 	const [result, setResult] = useState<{
 		key: string;
 		suggestion: string | null;

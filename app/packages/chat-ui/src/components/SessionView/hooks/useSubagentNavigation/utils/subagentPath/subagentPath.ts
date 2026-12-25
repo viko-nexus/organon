@@ -1,6 +1,6 @@
 import type { SessionSnapshot } from "@organon/chat/core";
 import { subagentAncestors } from "@organon/chat/core";
-import type { SubagentCrumb } from "../../../../../../../../stores/chatSubagentStore";
+import type { SubagentCrumb } from "@organon/chat-ui/ChatHost";
 
 export function subagentPath(
 	items: SessionSnapshot["items"],

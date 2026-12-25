@@ -15,11 +15,13 @@ import type { OrganonAppLink } from "../../utils/organonAppLink";
 import type { GithubWorkItemLoad } from "../GithubWorkItemHoverCard/components/GithubWorkItemCard";
 import type {
 	ComposerChip,
+	ComposerDraft,
 	ComposerMentionProvider,
 	PromptInputAttachment,
 	PromptInputDictation,
 	PromptInputLocalFiles,
 } from "../PromptInput";
+import type { UsageAccount } from "../SessionView/components/UsageLimitNotice";
 import type { HostAttachmentRead } from "../Transcript/hooks/useAttachmentSource";
 import type { GalleryImage } from "../Transcript/utils/galleryImages";
 import type { WebsitePreviewLoad } from "../WebsiteHoverCard/components/WebsitePreviewCard";
@@ -113,6 +115,41 @@ export interface ChatHost {
 	useSkillSave: (
 		workspaceId: string | null,
 	) => ((sessionId: string, itemId: string) => Promise<LearnedSkill>) | null;
+	/** The host's logins with their quota windows, and the default login for new chats. */
+	usage: {
+		useHostUsageQuota: (hostUrl: string | null) => {
+			data: readonly UsageAccount[] | undefined;
+		};
+		useSetDefaultUsageAccount: (hostUrl: string | null) => {
+			isPending: boolean;
+			mutateAsync: (input: {
+				agent: "claude" | "codex";
+				selection: string | null;
+			}) => Promise<unknown>;
+		};
+	};
+	/** Opens Settings › Agent accounts, where an agent signs in again. */
+	useOpenAgentSignIn: () => () => void;
+	/** Asks the workspace's host for a likely next prompt after a reply. */
+	usePromptSuggestionQuery: () => (input: {
+		agent: string;
+		userMessage: string;
+		agentMessage: string;
+	}) => Promise<{ suggestion: string | null }>;
+	/** Which subagent each chat shows, and the path to it for the pane title. */
+	subagents: {
+		useOpenedId: (chatKey: string) => string | null;
+		open: (chatKey: string, itemId: string | null) => void;
+		setPath: (chatKey: string, path: readonly SubagentCrumb[]) => void;
+	};
+	/** The app's saved composer drafts. */
+	drafts: {
+		/** Puts prompts that were never sent back in front of the draft. */
+		prependToDraft: (
+			draftKey: string,
+			drafts: readonly ComposerDraft[],
+		) => void;
+	};
 	/** What a link's hover card shows. */
 	previews: {
 		useWebsitePreview: (
@@ -136,6 +173,8 @@ export interface ChatHost {
 		};
 	};
 }
+
+export type SubagentCrumb = { id: string; title: string };
 
 export type ChatImageSource =
 	| { status: "loading" }

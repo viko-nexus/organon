@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { getPluginIconUrl, PluginIcon } from "renderer/components/PluginIcon";
 import { env } from "renderer/env.renderer";
+import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { FileIcon, getFileIcon } from "renderer/lib/fileIcons";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
@@ -12,7 +13,10 @@ import {
 	PR_GREEN_TEXT_CLASS_NAME,
 	PR_RED_TEXT_CLASS_NAME,
 } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/pull-request-colors";
+import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
 import { PathActionsMenuItems } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/PathActionsMenuItems";
+import { prependToDraft } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components/Composer/hooks/useComposerDraft";
+import { useChatSubagentStore } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/stores/chatSubagentStore";
 import { useAttachmentPreview } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useAttachmentPreview";
 import { useComposerDictation } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useComposerDictation";
 import { usePluginMentionProvider } from "renderer/routes/_authenticated/components/AgentComposer/hooks/usePluginMentionProvider";
@@ -25,8 +29,10 @@ import { useCodeTheme } from "./hooks/useCodeTheme";
 import { useFindHotkey } from "./hooks/useFindHotkey";
 import { useGitChanged } from "./hooks/useGitChanged";
 import { useGithubWorkItem } from "./hooks/useGithubWorkItem";
+import { useOpenAgentSignIn } from "./hooks/useOpenAgentSignIn";
 import { useOpenInApp } from "./hooks/useOpenInApp";
 import { useOpenProviderSettings } from "./hooks/useOpenProviderSettings";
+import { usePromptSuggestionQuery } from "./hooks/usePromptSuggestionQuery";
 import { useSkillSave } from "./hooks/useSkillSave";
 import { useSlackLinkPreview } from "./hooks/useSlackLinkPreview";
 import { useWebsitePreview } from "./hooks/useWebsitePreview";
@@ -75,6 +81,18 @@ export const DESKTOP_CHAT_HOST: ChatHost = {
 		useAttachmentRead,
 	},
 	useSkillSave,
+	usage: { useHostUsageQuota, useSetDefaultUsageAccount },
+	useOpenAgentSignIn,
+	usePromptSuggestionQuery,
+	subagents: {
+		useOpenedId: (chatKey) =>
+			useChatSubagentStore((state) => state.opened[chatKey] ?? null),
+		open: (chatKey, itemId) =>
+			useChatSubagentStore.getState().open(chatKey, itemId),
+		setPath: (chatKey, path) =>
+			useChatSubagentStore.getState().setPath(chatKey, path),
+	},
+	drafts: { prependToDraft },
 	previews: {
 		useWebsitePreview,
 		useGithubWorkItem,

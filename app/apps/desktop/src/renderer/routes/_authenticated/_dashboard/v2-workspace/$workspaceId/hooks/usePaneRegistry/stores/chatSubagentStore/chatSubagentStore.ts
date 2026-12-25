@@ -1,6 +1,7 @@
+import type { SubagentCrumb } from "@organon/chat-ui/ChatHost";
 import { create } from "zustand";
 
-export type SubagentCrumb = { id: string; title: string };
+export type { SubagentCrumb };
 
 interface ChatSubagentStore {
 	opened: Record<string, string>;

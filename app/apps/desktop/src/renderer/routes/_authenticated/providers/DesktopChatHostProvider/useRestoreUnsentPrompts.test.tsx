@@ -3,6 +3,7 @@ import type { SessionClient, StreamStatus } from "@organon/chat/client";
 import { type OutboxEntry, userMessageText } from "@organon/chat/core";
 import { type ChatSession, useChatSession } from "@organon/chat/react";
 import { type ComposerDraft, draftText } from "@organon/chat-ui/PromptInput";
+import { useRestoreUnsentPrompts } from "@organon/chat-ui/SessionView/hooks/useRestoreUnsentPrompts";
 import {
 	act,
 	cleanup,
@@ -10,8 +11,8 @@ import {
 	renderHook,
 	waitFor,
 } from "@testing-library/react";
-import { useComposerDraft } from "../../../Composer/hooks/useComposerDraft";
-import { useRestoreUnsentPrompts } from "./useRestoreUnsentPrompts";
+import { useComposerDraft } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components/Composer/hooks/useComposerDraft";
+import { DesktopChatHostProvider } from "./DesktopChatHostProvider";
 
 const DRAFT_KEY = "chat-v3-draft:stopped-outbox";
 const draftOf = (entry: OutboxEntry): ComposerDraft => ({
@@ -83,7 +84,9 @@ test("stopped-session replacement preserves unsent text without flushing on tran
 	});
 	const client = makeClient("old");
 	window.localStorage.setItem(DRAFT_KEY, "unfinished draft");
-	const view = render(<Probe key="old" client={client} sendEnabled />);
+	const view = render(<Probe key="old" client={client} sendEnabled />, {
+		wrapper: DesktopChatHostProvider,
+	});
 	await waitFor(() => expect(current.connection).toBe("open"));
 	act(() => {
 		connections.get("old")?.("closed");
@@ -100,7 +103,9 @@ test("stopped-session replacement preserves unsent text without flushing on tran
 		<Probe key="replacement" client={makeClient("replacement")} sendEnabled />,
 	);
 	await waitFor(() => expect(current.connection).toBe("open"));
-	const draft = renderHook(() => useComposerDraft(DRAFT_KEY));
+	const draft = renderHook(() => useComposerDraft(DRAFT_KEY), {
+		wrapper: DesktopChatHostProvider,
+	});
 	expect(draftText(draft.result.current.storedDraft?.segments ?? [])).toBe(
 		"unsent message\n\nunfinished draft",
 	);
@@ -123,7 +128,7 @@ test("replacement does not restore a prompt whose delivery is uncertain", () => 
 	const key = "chat-v3-draft:uncertain-outbox";
 	const hook = renderHook(
 		({ outbox }) => useRestoreUnsentPrompts(key, outbox, draftOf),
-		{ initialProps: { outbox: [entry] } },
+		{ wrapper: DesktopChatHostProvider, initialProps: { outbox: [entry] } },
 	);
 	hook.rerender({ outbox: [{ ...entry, state: "queued" }] });
 	hook.unmount();
