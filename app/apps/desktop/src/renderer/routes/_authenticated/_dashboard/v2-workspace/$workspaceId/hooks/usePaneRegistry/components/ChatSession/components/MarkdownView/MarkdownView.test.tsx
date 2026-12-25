@@ -12,7 +12,7 @@ const {
 } = await import("@tanstack/react-router");
 const { cleanup, render } = await import("@testing-library/react");
 const { ChatPaneActionsProvider } = await import(
-	"../../providers/ChatPaneActionsProvider"
+	"@organon/chat-ui/ChatPaneActionsProvider"
 );
 const { collectHighlights } = await import(
 	"@organon/chat-ui/Transcript/utils/transcriptHighlights"

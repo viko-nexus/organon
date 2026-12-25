@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { CopyButton } from "../../../../../../../../../CopyButton";
+import { CopyButton } from "@organon/chat-ui/CopyButton";
 
 export function SignInCommand({ command }: { command: string | undefined }) {
 	const { t } = useLingui();

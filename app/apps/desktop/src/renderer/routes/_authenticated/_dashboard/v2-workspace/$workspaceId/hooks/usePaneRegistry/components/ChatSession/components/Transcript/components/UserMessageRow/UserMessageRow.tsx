@@ -6,6 +6,8 @@ import {
 } from "@organon/chat/core";
 import type { AvailableCommand, UserMessage } from "@organon/chat/protocol";
 import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
+import { CopyButton } from "@organon/chat-ui/CopyButton";
 import { MessageTime } from "@organon/chat-ui/Transcript/components/MessageTime";
 import { Message, MessageContent } from "@organon/ui/ai-elements/message";
 import { Badge } from "@organon/ui/badge";
@@ -14,7 +16,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { Pencil } from "lucide-react";
 import { useRef, useState } from "react";
-import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import {
 	attachmentDisplayName,
 	parseAttachmentTags,
@@ -23,7 +24,6 @@ import {
 	type MessageSegment,
 	splitByElements,
 } from "../../../../utils/messageElements";
-import { CopyButton } from "../../../CopyButton";
 import { AttachmentImage } from "../AttachmentImage";
 import { AttachmentPartImage } from "./components/AttachmentPartImage";
 import { PastedTextBlock } from "./components/PastedTextBlock";

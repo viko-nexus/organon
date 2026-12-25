@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
 import { ChatMarkdown } from "@organon/chat-ui/ChatMarkdown";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import {
 	ChatPaneActionsProvider,
 	type OpenLink,
-} from "../../providers/ChatPaneActionsProvider";
+} from "@organon/chat-ui/ChatPaneActionsProvider";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { ChatCodeBlock } from "./ChatCodeBlock";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.

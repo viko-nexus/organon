@@ -1,4 +1,5 @@
 import type { UserContent } from "@organon/chat/protocol";
+import { ChatPaneActionsProvider } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { type ReactNode, useCallback, useMemo, useRef } from "react";
 import {
@@ -10,7 +11,6 @@ import {
 	WorkDrawer,
 	type WorkDrawerHandle,
 } from "../../../../../ChatSession/components/WorkDrawer";
-import { ChatPaneActionsProvider } from "../../../../../ChatSession/providers/ChatPaneActionsProvider";
 
 const NO_COMMANDS: never[] = [];
 

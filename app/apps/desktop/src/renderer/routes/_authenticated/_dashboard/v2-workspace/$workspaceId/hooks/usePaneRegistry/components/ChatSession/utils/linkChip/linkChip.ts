@@ -1,9 +1,9 @@
 import type { ComposerChip } from "@organon/chat-ui/PromptInput";
+import { parseGithubWorkItemUrl } from "@organon/chat-ui/utils/githubWorkItem";
+import { unfurlLink } from "@organon/chat-ui/utils/linkUnfurl";
+import { parseOrganonAppLink } from "@organon/chat-ui/utils/organonAppLink";
 import { getPluginIconUrl } from "renderer/components/PluginIcon";
 import { getFileIcon } from "renderer/lib/fileIcons";
-import { parseGithubWorkItemUrl } from "../githubWorkItem";
-import { unfurlLink } from "../linkUnfurl";
-import { parseOrganonAppLink } from "../organonAppLink";
 
 export type LinkChipData = { link: string };
 

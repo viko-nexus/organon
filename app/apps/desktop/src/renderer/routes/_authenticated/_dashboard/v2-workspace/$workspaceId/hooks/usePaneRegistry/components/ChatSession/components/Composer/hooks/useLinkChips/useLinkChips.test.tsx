@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { ChatPaneActionsProvider } from "@organon/chat-ui/ChatPaneActionsProvider";
 import {
 	type ComposerMentionProvider,
 	PromptInput,
@@ -11,7 +12,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import type { TRPCLink } from "@trpc/client";
 import { observable } from "@trpc/server/observable";
 import { linkedPrChip } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
-import { ChatPaneActionsProvider } from "../../../../providers/ChatPaneActionsProvider";
+import { DesktopChatHostProvider } from "renderer/routes/_authenticated/providers/DesktopChatHostProvider";
 import { useLinkChips } from "./useLinkChips";
 
 const noAnswers: TRPCLink<AppRouter> = () => () =>
@@ -64,6 +65,7 @@ async function setup() {
 				<Composer />
 			</ChatPaneActionsProvider>
 		</workspaceTrpc.Provider>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 	const editable = view.container.querySelector(
 		"[contenteditable]",

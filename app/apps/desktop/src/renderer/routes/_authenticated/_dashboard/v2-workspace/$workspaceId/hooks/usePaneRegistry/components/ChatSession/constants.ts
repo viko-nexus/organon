@@ -1,8 +1,8 @@
+import { ChatLink } from "@organon/chat-ui/ChatLink";
 import { ChatTable } from "@organon/chat-ui/ChatMarkdown";
+import { remarkLocalPathLinks } from "@organon/chat-ui/utils/remarkLocalPathLinks";
 import { ChatCodeBlock } from "./components/ChatCodeBlock";
 import { ChatInlineCode } from "./components/ChatInlineCode";
-import { ChatLink } from "./components/ChatLink";
-import { remarkLocalPathLinks } from "./utils/remarkLocalPathLinks";
 
 /** The transcript and the composer share one column so their edges line up. */
 export const CHAT_GUTTER_CLASSNAME = "px-6";

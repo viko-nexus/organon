@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
+import { LinkHoverCard } from "@organon/chat-ui/LinkHoverCard";
 import type { ComposerChip } from "@organon/chat-ui/PromptInput";
 import { type ReactNode, useCallback } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { env } from "renderer/env.renderer";
 import { chipLink, linkChip } from "../../../../utils/linkChip";
-import { LinkHoverCard } from "../../../LinkHoverCard";
 
 const WEB_URL = env.NEXT_PUBLIC_WEB_URL;
 

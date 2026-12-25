@@ -1,11 +1,11 @@
+import { useIsInsideChatLink } from "@organon/chat-ui/ChatLinkProvider";
 import { chatMarkdownComponents } from "@organon/chat-ui/ChatMarkdown";
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
+import { FileLinkMenu } from "@organon/chat-ui/FileLinkMenu";
+import { isLocalPathText, pathFileName } from "@organon/chat-ui/utils/pathText";
 import { cn } from "@organon/ui/utils";
 import type { ComponentProps, KeyboardEvent } from "react";
 import { FileIcon } from "renderer/lib/fileIcons";
-import { useIsInsideChatLink } from "../../providers/ChatLinkProvider";
-import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
-import { isLocalPathText, pathFileName } from "../../utils/pathText";
-import { FileLinkMenu } from "../FileLinkMenu";
 
 const PlainInlineCode = chatMarkdownComponents.inlineCode;
 const FILE_CHIP_CLASSNAME =

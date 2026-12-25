@@ -1,6 +1,6 @@
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { cn } from "@organon/ui/utils";
 import { FileIcon } from "renderer/lib/fileIcons";
-import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import { FENCE_LABEL_CLASSNAME } from "../../constants";
 import type { FenceFile } from "../../utils/fencedCode";
 

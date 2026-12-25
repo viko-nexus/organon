@@ -186,10 +186,15 @@ rule: build it off, E2E in the dev app, then switch it on.
     - [ ] **3c-1 · Utils and leaf rows.** `Transcript/utils` (19 utils), `thoughtSummary`, and
           `PlanRow`, `MessageTime`, `TruncateStart`, `UnknownItemRow`, `TranscriptFindBar`. No app
           dependency, so `ChatHost` does not change.
-    - [ ] **3c-2 · Markdown and links.** `MarkdownView`, the code blocks, inline code, links, link
-          menus and hover cards, `CopyButton`, `FileLinkMenu`, with `ChatPaneActionsProvider` and
-          `ChatLinkProvider`; file icons, the code theme, plugin icons, copying and the unfurl and
-          workspace calls come through `ChatHost`.
+    - [ ] **3c-2 · Markdown and links.** Split on 2026-12-25:
+      - [ ] **3c-2a · Links.** `ChatLink`, `LinkHoverCard`, the website, GitHub and chat hover
+            cards, `LinkMenu`, `FileLinkMenu`, `CopyButton`, `ChatLinkProvider`,
+            `ChatPaneActionsProvider` and the link utils. `ChatHost` gains `FileIcon`,
+            `useIsDarkTheme`, `pluginIconUrl`, `webUrl`, `useOpenInApp`, `githubToneText` and
+            `previews` (website, GitHub work item, Slack and chat previews); `useCopyToClipboard`
+            moves to `chat-ui/hooks`.
+      - [ ] **3c-2b · Markdown.** `ChatCodeBlock` (with the code theme from `ChatHost`),
+            `ChatInlineCode`, `MarkdownView` and `CHAT_MARKDOWN_COMPONENTS`.
     - [ ] **3c-3 · Message rows.** `UserMessageRow`, `AgentMessageRow`, `ReasoningRow`,
           `ReplyFooter`, the attachment rows, `NoticeRow` and the gallery providers.
     - [ ] **3c-4 · Tool-call rows.** `ToolCallRow`, `ToolContentList`, `ApprovalRow`,

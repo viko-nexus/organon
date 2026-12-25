@@ -1,8 +1,8 @@
 import type { TurnChanges } from "@organon/chat/client";
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
-import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 
 const LIVE_REFRESH_MS = 3_000;
 

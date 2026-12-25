@@ -1,9 +1,9 @@
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import {
 	MAX_CHAT_IMAGE_BYTES,
 	MAX_THUMBNAIL_BYTES,
 } from "@organon/shared/attachment-limits";
 import { workspaceTrpc } from "@organon/workspace-client";
-import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 
 const READ_OPTIONS = {
 	staleTime: Number.POSITIVE_INFINITY,

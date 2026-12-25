@@ -1,4 +1,8 @@
 import { afterEach, expect, mock, test } from "bun:test";
+import {
+	ChatPaneActionsProvider,
+	type OpenLink,
+} from "@organon/chat-ui/ChatPaneActionsProvider";
 import { copySourceText } from "@organon/chat-ui/Transcript/utils/copySourceText";
 import type { AppRouter } from "@organon/host-service/trpc";
 import {
@@ -24,10 +28,7 @@ import {
 	linkedPrChip,
 	linkedPrIconUrl,
 } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
-import {
-	ChatPaneActionsProvider,
-	type OpenLink,
-} from "../../../../../../providers/ChatPaneActionsProvider";
+import { DesktopChatHostProvider } from "renderer/routes/_authenticated/providers/DesktopChatHostProvider";
 import { linkChip } from "../../../../../../utils/linkChip";
 import {
 	elementsForChips,
@@ -99,6 +100,7 @@ async function renderText(
 				</ContextMenu>
 			</ChatPaneActionsProvider>
 		</workspaceTrpc.Provider>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 	const hover = async (host: string) => {
 		(view.getByText(host).closest("a") as HTMLElement).focus();
@@ -242,6 +244,7 @@ test("a pull request picked in the composer is drawn as the composer drew it", (
 				</div>
 			</ChatPaneActionsProvider>
 		</workspaceTrpc.Provider>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 	const shown = view.getByTestId("sent").querySelector(".prompt-input-chip");
 	expect(shown?.textContent).toBe(chip.label);
@@ -266,6 +269,7 @@ function renderSegments(
 				<UserMessageText segments={segments} />
 			</ChatPaneActionsProvider>
 		</workspaceTrpc.Provider>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 }
 

@@ -5,7 +5,8 @@
 	"type": "module",
 	"exports": {
 		"./*": "./src/components/*/index.ts",
-		"./utils/*": "./src/utils/*/index.ts"
+		"./utils/*": "./src/utils/*/index.ts",
+		"./hooks/*": "./src/hooks/*/index.ts"
 	},
 	"scripts": {
 		"clean": "git clean -xdf .cache .turbo dist node_modules",
@@ -29,6 +30,7 @@
 		"@organon/ui": "workspace:*",
 		"@pierre/diffs": "1.6.2",
 		"@shadcn/react": "0.2.1",
+		"@tanstack/react-query": "5.101.4",
 		"dompurify": "3.4.16",
 		"lexical": "0.41.0",
 		"lucide-react": "0.563.0",

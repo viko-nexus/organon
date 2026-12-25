@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { LearnedSkill } from "@organon/chat/protocol";
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { errorMessage } from "@organon/i18n/errors";
 import { Button } from "@organon/ui/button";
 import { toast } from "@organon/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
-import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
 
 /** A skill the review of this chat offered to the agent, or saved for it. */
 export function SkillNotice({

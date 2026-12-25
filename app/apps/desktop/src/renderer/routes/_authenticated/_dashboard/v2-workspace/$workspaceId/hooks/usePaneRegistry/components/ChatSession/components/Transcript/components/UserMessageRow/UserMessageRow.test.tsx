@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import type { UserMessage } from "@organon/chat/protocol";
+import { ChatPaneActionsProvider } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { copySourceText } from "@organon/chat-ui/Transcript/utils/copySourceText";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import { ChatPaneActionsProvider } from "../../../../providers/ChatPaneActionsProvider";
 import { UserMessageRow } from "./UserMessageRow";
 
 function legacyPastedMessage(
