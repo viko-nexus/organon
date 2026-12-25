@@ -1591,6 +1591,7 @@ impl NativeChat {
                 forks: launched.forks,
             },
         );
+        drop(sessions);
         let (ended, end) = oneshot::channel();
         let chat = run(
             self.db.clone(),
