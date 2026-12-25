@@ -3869,15 +3869,18 @@ API, chat read and profile migration pass; host-service runs with `ORGANON_NEXT_
 installed front door showed rustCalls 141, originalCalls 1 (`sessions.closedMidTurn`),
 probeCalls 2. Installed UI not exercised.
 
-### 7-3 and 7-5 switch results
+### 7-3 to 7-6 switch results
 
-Chats created without host-service (7-3, [#521](https://github.com/viko-nexus/organon/pull/521))
-and started side by side (7-5, [#520](https://github.com/viko-nexus/organon/pull/520)) switch on
-with the other next flags in [#526](https://github.com/viko-nexus/organon/pull/526): the desktop's `nextTerminalsEnv` adds
-`ORGANON_NEXT_CHAT_DIRECT=1` and `ORGANON_NEXT_PARALLEL_START=1`, and the coordinator deletes
-inherited values, so `next-terminals-off` turns them off with the rest. Only the Rust host reads
-either flag. `ORGANON_NEXT_CHAT_EVICT` (7-4) and `ORGANON_NEXT_BROWSER` (7-6) are added to this
-switch once they merge.
+Chats created without host-service (7-3, [#521](https://github.com/viko-nexus/organon/pull/521)),
+the eight-chat cap's eviction of the oldest unwatched chat (7-4,
+[#522](https://github.com/viko-nexus/organon/pull/522)), chats started side by side (7-5,
+[#520](https://github.com/viko-nexus/organon/pull/520)) and the browser calls and CDP relay (7-6,
+[#523](https://github.com/viko-nexus/organon/pull/523),
+[#524](https://github.com/viko-nexus/organon/pull/524)) switch on with the other next flags in
+[#526](https://github.com/viko-nexus/organon/pull/526): the desktop's `nextTerminalsEnv` adds
+`ORGANON_NEXT_CHAT_DIRECT=1`, `ORGANON_NEXT_CHAT_EVICT=1`, `ORGANON_NEXT_PARALLEL_START=1` and
+`ORGANON_NEXT_BROWSER=1`, and the coordinator deletes inherited values, so `next-terminals-off`
+turns them off with the rest. Only the Rust host reads these flags.
 
 Dev-app E2E: open.
 

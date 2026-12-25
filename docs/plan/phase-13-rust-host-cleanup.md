@@ -567,12 +567,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           and the pool pick, not while the agent starts; a resume takes a slot the same way, which
           closes the race where a create and a resume both passed at seven. A slot goes once the
           chat is live or its start fails. PR: [#520](https://github.com/viko-nexus/organon/pull/520).
-        - [ ] 7-3 and 7-5 switch: the desktop's `nextTerminalsEnv` adds
-          `ORGANON_NEXT_CHAT_DIRECT=1` and `ORGANON_NEXT_PARALLEL_START=1`, and the coordinator
-          deletes inherited values, so `next-terminals-off` turns them off with the rest.
-          `ORGANON_NEXT_CHAT_EVICT` (7-4) and `ORGANON_NEXT_BROWSER` (7-6) join this switch once
-          they merge. Draft switch in [#526](https://github.com/viko-nexus/organon/pull/526)
-          ([results](../app-rs/host-port-plan.md#7-3-and-7-5-switch-results)); dev-app E2E, build
+        - [ ] 7-3 to 7-6 switch: the desktop's `nextTerminalsEnv` adds
+          `ORGANON_NEXT_CHAT_DIRECT=1` (7-3), `ORGANON_NEXT_CHAT_EVICT=1` (7-4),
+          `ORGANON_NEXT_PARALLEL_START=1` (7-5) and `ORGANON_NEXT_BROWSER=1` (7-6), and the
+          coordinator deletes inherited values, so `next-terminals-off` turns them off with the
+          rest. Switch in [#526](https://github.com/viko-nexus/organon/pull/526)
+          ([results](../app-rs/host-port-plan.md#7-3-to-7-6-switch-results)); dev-app E2E, build
           and install open.
         - [ ] 7-6: the browser. Survey 2026-12-25 at 57c67672e2: the 13 `browser.*` procedures
           ([browser.ts L46-L141](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/trpc/router/browser/browser.ts#L46-L141)) are
@@ -586,13 +586,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           is a WebSocket relay to the bridge's `/panes/:id/cdp`, with a pending buffer (64 frames
           or 4 MiB) and its own close codes. Split, each behind `ORGANON_NEXT_BROWSER=1`, off
           until its switch:
-          - [ ] 7-6a: the `browser.*` procedures in Rust, with the bridge's error codes and
-            messages. PR: [#523](https://github.com/viko-nexus/organon/pull/523).
-          - [ ] 7-6b: the `/browser/:paneId/cdp` relay in Rust: `wsAuth` (bearer or `?token=`),
+          - [x] 7-6a: the `browser.*` procedures in Rust, with the bridge's error codes and
+            messages. Done 2026-12-25, PR: [#523](https://github.com/viko-nexus/organon/pull/523).
+          - [x] 7-6b: the `/browser/:paneId/cdp` relay in Rust: `wsAuth` (bearer or `?token=`),
             the bridge's `/panes/:id/cdp?workspaceId&token`, up to 64 frames or 4 MiB buffered
             while it opens (then 1009), 1011 without a bridge or when it fails, 1008 without a
-            `workspaceId`. PR: [#524](https://github.com/viko-nexus/organon/pull/524).
+            `workspaceId`. Done 2026-12-25, PR: [#524](https://github.com/viko-nexus/organon/pull/524).
           - [ ] 7-6c: switch on, with a dev-app E2E of `organon browser` and `organon browser cdp`.
+            The switch is in [#526](https://github.com/viko-nexus/organon/pull/526); E2E open.
         - Survey of 7-7 and 7-8, 2026-12-25, on main `57c67672e2`. Each box is behind its own flag,
           off until its switch.
         - [ ] 7-7a: Rust serves `/events` with no upstream, behind `ORGANON_NEXT_EVENTS_DIRECT=1`

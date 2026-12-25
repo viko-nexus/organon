@@ -1005,6 +1005,8 @@ export class HostServiceCoordinator extends EventEmitter {
 		delete childEnv.ORGANON_NEXT_PANES_CHAT;
 		delete childEnv.ORGANON_NEXT_CHAT_DIRECT;
 		delete childEnv.ORGANON_NEXT_PARALLEL_START;
+		delete childEnv.ORGANON_NEXT_CHAT_EVICT;
+		delete childEnv.ORGANON_NEXT_BROWSER;
 		if (frontDoor) {
 			childEnv.HOST_SERVICE_PUBLIC_ENDPOINT = `http://127.0.0.1:${port}`;
 		}
