@@ -5,7 +5,14 @@ import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { getPluginIconUrl, PluginIcon } from "renderer/components/PluginIcon";
 import { env } from "renderer/env.renderer";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
+import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
+import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
+import {
+	recordFeatureEvent,
+	useRecordFeatureEventOnce,
+} from "renderer/lib/feature-events";
 import { FileIcon, getFileIcon } from "renderer/lib/fileIcons";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { PR_STATE_INK_CLASS_NAME } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestStateGlyph";
@@ -15,12 +22,14 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/pull-request-colors";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
 import { PathActionsMenuItems } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/PathActionsMenuItems";
+import { Composer } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components/Composer";
 import { prependToDraft } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components/Composer/hooks/useComposerDraft";
 import { useChatSubagentStore } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/stores/chatSubagentStore";
 import { useAttachmentPreview } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useAttachmentPreview";
 import { useComposerDictation } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useComposerDictation";
 import { usePluginMentionProvider } from "renderer/routes/_authenticated/components/AgentComposer/hooks/usePluginMentionProvider";
 import { linkedContextChip } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
+import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import { ChatImageGalleryOverlay } from "./components/ChatImageGalleryOverlay";
 import { useAttachmentRead } from "./hooks/useAttachmentRead";
 import { useChatImageSource } from "./hooks/useChatImageSource";
@@ -36,6 +45,7 @@ import { usePromptSuggestionQuery } from "./hooks/usePromptSuggestionQuery";
 import { useSkillSave } from "./hooks/useSkillSave";
 import { useSlackLinkPreview } from "./hooks/useSlackLinkPreview";
 import { useWebsitePreview } from "./hooks/useWebsitePreview";
+import { useWorktreePath } from "./hooks/useWorktreePath";
 
 export const DESKTOP_CHAT_HOST: ChatHost = {
 	localFiles: {
@@ -93,6 +103,15 @@ export const DESKTOP_CHAT_HOST: ChatHost = {
 			useChatSubagentStore.getState().setPath(chatKey, path),
 	},
 	drafts: { prependToDraft },
+	SessionComposer: Composer,
+	useWorkspaceHostUrl,
+	usePluginMentionOptions,
+	useChatPromptSuggestionsEnabled: () =>
+		useV2UserPreferences().preferences.chatPromptSuggestions,
+	useTurnSnapshotsEnabled: useChatTurnSnapshotsEnabled,
+	useWorktreePath,
+	recordFeatureEvent,
+	useRecordFeatureEventOnce,
 	previews: {
 		useWebsitePreview,
 		useGithubWorkItem,

@@ -1,19 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type {
-	AvailableCommand,
-	SessionConfigOption,
-	SessionUsage,
-	UserContent,
-} from "@organon/chat/protocol";
+import type { AvailableCommand } from "@organon/chat/protocol";
 import {
 	ChatComposer,
-	type ComposerTarget,
+	type ComposerProps,
 } from "@organon/chat-ui/ChatComposer";
 import { useChatHost } from "@organon/chat-ui/ChatHost";
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { useDrawerEntry } from "@organon/chat-ui/hooks/useDrawerEntry";
-import { type AgentSwitcher, ModelPicker } from "@organon/chat-ui/ModelPicker";
-import { ModePicker, type SessionMode } from "@organon/chat-ui/ModePicker";
+import { ModelPicker } from "@organon/chat-ui/ModelPicker";
+import { ModePicker } from "@organon/chat-ui/ModePicker";
 import type {
 	ComposerActionContext,
 	ComposerChip,
@@ -43,7 +38,6 @@ import { cn } from "@organon/ui/utils";
 import { useWorkspaceClient, workspaceTrpc } from "@organon/workspace-client";
 import {
 	memo,
-	type Ref,
 	useCallback,
 	useEffect,
 	useId,
@@ -64,7 +58,6 @@ import { useCollections } from "renderer/routes/_authenticated/providers/Collect
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useChatComposerStore } from "../../../../stores/chatComposerStore";
 import { useChatWiring } from "../../hooks/useSessionClient";
-import type { ChatForkTarget } from "../../types";
 import { chatContextLine, chatReferenceChip } from "../../utils/chatReference";
 import { fileMentionMatches } from "../../utils/fileMentions";
 import { AccountLimitNotice } from "./components/AccountLimitNotice";
@@ -80,65 +73,6 @@ import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
 import { useUploadAttachments } from "./hooks/useUploadAttachments";
-
-export type ComposerHandle = Pick<
-	PromptInputHandle,
-	"restoreDraft" | "addFiles" | "focus"
-> & {
-	returnFocus: (recallHistory?: boolean) => void;
-	/** Opens the model picker on this agent's models only. */
-	openModelPicker: () => void;
-};
-
-export type ComposerProps = {
-	workspaceId: string;
-	/** This chat's own session, left out of the chats it can mention. */
-	sessionId?: string;
-	presetId?: string;
-	draftKey: string;
-	draftPersisted?: boolean;
-	inputRef?: Ref<ComposerHandle>;
-	availableCommands: AvailableCommand[];
-	configOptions?: SessionConfigOption[];
-	onSetConfigOption?: (configId: string, value: string) => unknown;
-	onModelPickerOpenChange?: (open: boolean) => void;
-	agentSwitcher?: AgentSwitcher;
-	modes?: SessionMode[];
-	currentModeId?: string;
-	onSetMode?: (modeId: string) => void;
-	onSend: (
-		content: UserContent[],
-		options: { steer: boolean; draft: ComposerDraft },
-	) => unknown;
-	/** Opens the pane header's chat history picker, as `/resume` does. */
-	onOpenHistory?: () => void;
-	onNewChat?: () => void;
-	onFork?: (target: ChatForkTarget) => void;
-	canForkToWorktree?: boolean;
-	onOpenFind?: () => void;
-	history?: string[];
-	/** A likely next prompt, greyed out while the composer is empty (D-71). */
-	promptSuggestion?: string | null;
-	isActive?: boolean;
-	placeholder?: string;
-	disabled?: boolean;
-	onCancelTurn?: (() => void) | null;
-	target?: ComposerTarget;
-	escapeGoesBack?: boolean;
-	onEnterDrawer?: (options: { actionableOnly: boolean }) => boolean;
-	sessionUsage?: SessionUsage | null;
-	turnRunning?: boolean;
-	/** Has the agent write a handoff, then opens a new chat from it. */
-	onContinueInNewChat?: () => void;
-	onContinueInNewChatLocally?: () => void;
-	/** A prompt is on its way: Stop shows, disabled until there is a turn to stop. */
-	promptPending?: boolean;
-	awaitingBackground?: boolean;
-	terminalId?: string;
-	agentLabel?: string;
-	/** A usage limit holds the chat; its notice sits above the composer. */
-	usageLimited?: boolean;
-};
 
 const HIDDEN_AGENT_COMMANDS = new Set(["rewind"]);
 

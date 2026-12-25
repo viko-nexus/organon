@@ -1,2 +1,2 @@
 export { ChatComposer, type ChatComposerProps } from "./ChatComposer";
-export type { ComposerTarget } from "./types";
+export type { ComposerHandle, ComposerProps, ComposerTarget } from "./types";

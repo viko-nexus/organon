@@ -1,5 +1,9 @@
 import type { ChatTransport } from "@organon/chat/client";
 import type { LearnedSkill } from "@organon/chat/protocol";
+import type {
+	FeatureEventData,
+	FeatureEventName,
+} from "@organon/shared/feature-events";
 import type { DiffsThemeNames } from "@pierre/diffs/react";
 import {
 	type ComponentType,
@@ -12,6 +16,7 @@ import type { GithubWorkItemLink } from "../../utils/githubWorkItem";
 import type { GithubWorkItemTone } from "../../utils/githubWorkItemTone";
 import type { LinkedContextChipData } from "../../utils/linkedContext";
 import type { OrganonAppLink } from "../../utils/organonAppLink";
+import type { ComposerProps } from "../ChatComposer";
 import type { GithubWorkItemLoad } from "../GithubWorkItemHoverCard/components/GithubWorkItemCard";
 import type {
 	ComposerChip,
@@ -23,6 +28,7 @@ import type {
 } from "../PromptInput";
 import type { UsageAccount } from "../SessionView/components/UsageLimitNotice";
 import type { HostAttachmentRead } from "../Transcript/hooks/useAttachmentSource";
+import type { PluginMentionOption } from "../Transcript/providers/TranscriptPluginsProvider";
 import type { GalleryImage } from "../Transcript/utils/galleryImages";
 import type { WebsitePreviewLoad } from "../WebsiteHoverCard/components/WebsitePreviewCard";
 
@@ -148,8 +154,32 @@ export interface ChatHost {
 		prependToDraft: (
 			draftKey: string,
 			drafts: readonly ComposerDraft[],
+			persisted?: boolean,
 		) => void;
 	};
+	/** The app's composer for a chat session, with its attachments, commands and pickers. */
+	SessionComposer: ComponentType<ComposerProps>;
+	/** The URL of the host that runs `workspaceId`, once it is known. */
+	useWorkspaceHostUrl: (workspaceId: string) => string | null;
+	/** The plugins a chat can mention, for the transcript's plugin chips. */
+	usePluginMentionOptions: () => PluginMentionOption[];
+	/** Whether the user turned on next-prompt suggestions. */
+	useChatPromptSuggestionsEnabled: () => boolean;
+	/** The app's setting for snapshotting the worktree on each chat turn. */
+	useTurnSnapshotsEnabled: () => boolean;
+	/** The checkout folder of `workspaceId`, once it is known. */
+	useWorktreePath: (workspaceId: string) => string | undefined;
+	/** Records a feature event for the app's own tracking. */
+	recordFeatureEvent: (
+		event: FeatureEventName,
+		data?: FeatureEventData,
+	) => void;
+	/** Records `event` once per distinct non-null `key` in this window. */
+	useRecordFeatureEventOnce: (
+		key: string | null,
+		event: FeatureEventName,
+		data: FeatureEventData,
+	) => void;
 	/** What a link's hover card shows. */
 	previews: {
 		useWebsitePreview: (

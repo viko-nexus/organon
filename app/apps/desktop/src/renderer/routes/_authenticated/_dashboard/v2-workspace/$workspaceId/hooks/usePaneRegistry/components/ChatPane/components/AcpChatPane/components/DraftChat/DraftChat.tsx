@@ -1,13 +1,11 @@
 import type { UserContent } from "@organon/chat/protocol";
+import type { ComposerHandle } from "@organon/chat-ui/ChatComposer";
 import { ChatPaneActionsProvider } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { PendingPromptsView } from "@organon/chat-ui/PendingPromptsView";
 import { WorkDrawer, type WorkDrawerHandle } from "@organon/chat-ui/WorkDrawer";
 import { type ReactNode, useCallback, useMemo, useRef } from "react";
-import {
-	Composer,
-	type ComposerHandle,
-} from "../../../../../ChatSession/components/Composer";
+import { Composer } from "../../../../../ChatSession/components/Composer";
 
 const NO_COMMANDS: never[] = [];
 
