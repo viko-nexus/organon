@@ -196,3 +196,63 @@ test.each([
 	});
 	expect(handled).toBe(taken);
 });
+
+const REVIEW_COMMAND = {
+	id: "code-review",
+	title: "/code-review",
+	inline: true,
+	onSelect: () => {},
+};
+
+test("the composer look's attach and / buttons stay hidden until the look is on", () => {
+	const view = render(
+		<PromptInput commands={[REVIEW_COMMAND]} mentionProviders={[]} />,
+	);
+	for (const name of ["Attach files", "Commands"]) {
+		const classes = view.getByRole("button", { name }).classList;
+		expect(classes.contains("hidden")).toBe(true);
+		expect(classes.contains("chat-composer:flex")).toBe(true);
+	}
+});
+
+test("the / button starts a command at the caret", async () => {
+	const view = render(
+		<PromptInput
+			commands={[REVIEW_COMMAND]}
+			draft={{ segments: [{ type: "text", text: "then" }], attachments: [] }}
+			mentionProviders={[]}
+		/>,
+	);
+	const editable = view.container.querySelector(
+		"[contenteditable]",
+	) as HTMLElement;
+	const editor = getNearestEditorFromDOMNode(editable);
+	if (!editor) throw new Error("composer has no Lexical editor");
+	await act(async () => {
+		editor.update(() => $getRoot().selectEnd());
+	});
+	await act(async () => {
+		view.getByRole("button", { name: "Commands" }).click();
+	});
+	expect(editor.getEditorState().read(() => $getRoot().getTextContent())).toBe(
+		"then /",
+	);
+});
+
+test("the / button is left out when the chat has no commands", () => {
+	const view = render(<PromptInput commands={[]} mentionProviders={[]} />);
+	expect(view.queryByRole("button", { name: "Commands" })).toBeNull();
+});
+
+test("the attach button opens the file picker", () => {
+	const view = render(<PromptInput commands={[]} mentionProviders={[]} />);
+	const input = view.container.querySelector(
+		'input[type="file"]',
+	) as HTMLInputElement;
+	let opened = 0;
+	input.click = () => {
+		opened += 1;
+	};
+	view.getByRole("button", { name: "Attach files" }).click();
+	expect(opened).toBe(1);
+});

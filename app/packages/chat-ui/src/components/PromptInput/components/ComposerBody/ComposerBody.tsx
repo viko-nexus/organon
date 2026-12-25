@@ -58,6 +58,7 @@ import {
 	MicIcon,
 	PaperclipIcon,
 	RefreshCcwIcon,
+	SlashIcon,
 	SquareIcon,
 	XIcon,
 } from "lucide-react";
@@ -163,6 +164,10 @@ const FOOTER_BUTTONS: Record<
 		"bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground",
 	),
 };
+
+// Shown only with the composer part of the chat look on (phase 23 step 4d).
+const LOOK_ONLY_BUTTON_CLASS =
+	"hidden size-[26px] cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-50 chat-composer:flex";
 
 const INLINE_CONTEXT_BUTTON_CLASS =
 	"size-7 rounded-full bg-secondary hover:bg-secondary/80 disabled:hover:bg-secondary";
@@ -986,28 +991,31 @@ export function ComposerBody({
 		setBrowseOpen((previous) => !previous);
 	};
 
+	const insertAtCaret = (text: string) => {
+		editor.focus();
+		editor.update(() => {
+			let selection = $getSelection();
+			if (!$isRangeSelection(selection)) {
+				$getRoot().selectEnd();
+				selection = $getSelection();
+			}
+			if (!$isRangeSelection(selection)) return;
+			const anchorNode = selection.anchor.getNode();
+			const offset = selection.anchor.offset;
+			const previousChar = $isTextNode(anchorNode)
+				? anchorNode.getTextContent()[offset - 1]
+				: undefined;
+			const needsSpace =
+				(previousChar != null && !/\s/.test(previousChar)) ||
+				(!$isTextNode(anchorNode) && offset > 0);
+			selection.insertText(needsSpace ? ` ${text}` : text);
+		});
+	};
+
 	const selectBrowseEntry = (entry: ComposerMentionEntry) => {
 		setBrowseOpen(false);
 		if (entry.completionQuery != null) {
-			const completion = entry.completionQuery;
-			editor.focus();
-			editor.update(() => {
-				let selection = $getSelection();
-				if (!$isRangeSelection(selection)) {
-					$getRoot().selectEnd();
-					selection = $getSelection();
-				}
-				if (!$isRangeSelection(selection)) return;
-				const anchorNode = selection.anchor.getNode();
-				const offset = selection.anchor.offset;
-				const previousChar = $isTextNode(anchorNode)
-					? anchorNode.getTextContent()[offset - 1]
-					: undefined;
-				const needsSpace =
-					(previousChar != null && !/\s/.test(previousChar)) ||
-					(!$isTextNode(anchorNode) && offset > 0);
-				selection.insertText(needsSpace ? ` @${completion}` : `@${completion}`);
-			});
+			insertAtCaret(`@${entry.completionQuery}`);
 			return;
 		}
 		void entry.select(actionContextRef.current);
@@ -1114,7 +1122,7 @@ export function ComposerBody({
 			className={cn(
 				inline
 					? "relative min-w-24 flex-1 py-[3px]"
-					: "relative px-4 pt-3.5 pb-1",
+					: "relative px-4 pt-3.5 pb-1 chat-composer:px-3 chat-composer:pt-2.5",
 				inline && dictating && "hidden",
 			)}
 		>
@@ -1134,7 +1142,7 @@ export function ComposerBody({
 							"pointer-events-none absolute text-sm leading-[1.625]",
 							inline
 								? "top-[3px] left-0 text-muted-foreground"
-								: "top-3.5 left-4 text-muted-foreground/70",
+								: "top-3.5 left-4 text-muted-foreground/70 chat-composer:top-2.5 chat-composer:left-3",
 						)}
 					>
 						{suggestion?.trim() ? (
@@ -1451,10 +1459,32 @@ export function ComposerBody({
 		<>
 			{editorBlock}
 			<div
-				className="flex min-h-12 items-center gap-2 px-3 pb-2.5"
+				className="flex min-h-12 items-center gap-2 px-3 pb-2.5 chat-composer:min-h-9 chat-composer:gap-0.5 chat-composer:px-1.5 chat-composer:pb-1.5"
 				data-composer-footer
 			>
 				<ContextButton onClick={toggleBrowseMenu} disabled={dictating} />
+				<button
+					type="button"
+					aria-label={t({ message: "Attach files" })}
+					title={t({ message: "Attach files" })}
+					disabled={dictating}
+					onClick={() => fileInputRef.current?.click()}
+					className={LOOK_ONLY_BUTTON_CLASS}
+				>
+					<PaperclipIcon className="size-4" />
+				</button>
+				{commands.length > 0 && (
+					<button
+						type="button"
+						aria-label={t({ message: "Commands" })}
+						title={t({ message: "Commands" })}
+						disabled={dictating}
+						onClick={() => insertAtCaret("/")}
+						className={LOOK_ONLY_BUTTON_CLASS}
+					>
+						<SlashIcon className="size-3.5" />
+					</button>
+				)}
 				{fileInput}
 				{dictationControls ?? (
 					<>
@@ -1474,7 +1504,7 @@ export function ComposerBody({
 				ref={rootRef}
 				className={cn(
 					"relative flex flex-col bg-card ring-1 ring-border transition-shadow focus-within:ring-ring/40",
-					inline ? "rounded-[22px]" : "rounded-2xl",
+					inline ? "rounded-[22px]" : "rounded-2xl chat-composer:rounded-lg",
 				)}
 				onDragOver={(event) => {
 					if (dropZone == null && event.dataTransfer.types.includes("Files")) {
@@ -1554,7 +1584,7 @@ export function ComposerBody({
 					aria-hidden={!dragging}
 					className={cn(
 						"pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-primary/10 transition-opacity duration-150 motion-reduce:transition-none",
-						inline ? "rounded-[22px]" : "rounded-2xl",
+						inline ? "rounded-[22px]" : "rounded-2xl chat-composer:rounded-lg",
 						dragging ? "opacity-100" : "opacity-0",
 					)}
 				>
