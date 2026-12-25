@@ -246,9 +246,10 @@ rule: build it off, E2E in the dev app, then switch it on.
           `@organon/chat-ui/utils/chatColumnClasses`) and `omittedDescendantIds`. No new
           `ChatHost` entry.
     - [ ] **3d-1b · Leaf views.** `WorkDrawer`, `SessionHeader`, `SubagentView` and
-          `PendingPromptsView`. No new `ChatHost` entry.
+          `PendingPromptsView`; `useDrawerEntry` moves to `@organon/chat-ui/hooks` with them
+          (the drawer's test uses it). No new `ChatHost` entry.
     - [ ] **3d-2 · Pure session parts.** The pure `SessionView` utils and hooks, the pure
-          `ChatSession` utils and `useDrawerEntry`; `useStableList` moves to `@organon/ui/hooks`.
+          `ChatSession` utils; `useStableList` moves to `@organon/ui/hooks`.
           `@organon/ui` already has `useNow(intervalMs)` and the desktop `useNow` also takes
           `enabled` and `read`, so 3d-2 merges the two into one API that serves both. No new
           `ChatHost` entry.
