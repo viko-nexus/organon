@@ -214,10 +214,10 @@ pub struct Ctx {
     /// `ORGANON_NEXT_BROWSER=1`: this host sends the `browser.*` procedures to the desktop's
     /// browser bridge itself (7-6a).
     pub next_browser: bool,
-    /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
     /// `ORGANON_LEGACY_WORKTREE_BASE_DIR`: the v1 worktree location the desktop hands a first-run
     /// host, which seeds the `host_settings` row.
     pub(crate) legacy_worktree_base_dir: Option<String>,
+    /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
     pub(crate) api_url: Option<String>,
     /// `AUTH_TOKEN`, the boot session token the JWT is minted from. A standalone host with a
     /// config file (`ORGANON_AUTH_CONFIG_PATH`) reads it from there instead, which only the

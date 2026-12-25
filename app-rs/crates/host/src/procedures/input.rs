@@ -177,6 +177,8 @@ mod tests {
         for path in [
             "agents.1.model",
             "agents.01.model",
+            "agents.00.model",
+            "agents.+0.model",
             "agents.-1.model",
             "agents.x.model",
         ] {
