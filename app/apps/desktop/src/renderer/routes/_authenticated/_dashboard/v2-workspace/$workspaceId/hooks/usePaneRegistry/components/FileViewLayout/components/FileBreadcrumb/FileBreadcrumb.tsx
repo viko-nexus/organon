@@ -1,3 +1,4 @@
+import { toRelativeWorkspacePath } from "@organon/shared/absolute-paths";
 import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { cn } from "@organon/ui/utils";
 import { workspaceTrpc } from "@organon/workspace-client";
@@ -10,7 +11,6 @@ import {
 } from "react";
 import { LuChevronRight } from "react-icons/lu";
 import { FileIcon } from "renderer/lib/fileIcons";
-import { toRelativeWorkspacePath } from "shared/absolute-paths";
 import { useSharedFileDocument } from "../../../../../../state/fileDocumentStore";
 import { BreadcrumbTree } from "./components/BreadcrumbTree";
 import { HiddenTrail } from "./components/HiddenTrail";

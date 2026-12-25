@@ -2,14 +2,14 @@ import {
 	directoryOf,
 	fileName,
 } from "@organon/chat-ui/Transcript/utils/fileChange";
-import type { DiffPaneFilter } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import {
 	isAbsoluteFilesystemPath,
 	isWithinWorkspacePath,
 	normalizeComparablePath,
 	toAbsoluteWorkspacePath,
 	toRelativeWorkspacePath,
-} from "shared/absolute-paths";
+} from "@organon/shared/absolute-paths";
+import type { DiffPaneFilter } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 
 export type FilePlace = {
 	absolutePath: string;

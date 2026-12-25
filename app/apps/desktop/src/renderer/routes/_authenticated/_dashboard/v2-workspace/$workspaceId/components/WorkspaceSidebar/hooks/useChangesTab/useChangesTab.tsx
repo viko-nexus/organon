@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { toAbsoluteWorkspacePath } from "@organon/shared/absolute-paths";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { useCallback, useMemo } from "react";
 import { LuGitCompareArrows } from "react-icons/lu";
@@ -7,7 +8,6 @@ import { useChangeset } from "renderer/routes/_authenticated/_dashboard/v2-works
 import { useChangesScope } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useChangesScope";
 import { useOpenInExternalEditor } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useOpenInExternalEditor";
 import { useSidebarDiffRef } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useSidebarDiffRef";
-import { toAbsoluteWorkspacePath } from "shared/absolute-paths";
 import type { SidebarTabDefinition } from "../../types";
 import { ChangesTabContent } from "./components/ChangesTabContent";
 

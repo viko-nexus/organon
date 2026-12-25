@@ -5,6 +5,7 @@ import {
 	useIsTabVisible,
 	type WorkspaceStore,
 } from "@organon/panes";
+import { toAbsoluteWorkspacePath } from "@organon/shared/absolute-paths";
 import { alert } from "@organon/ui/atoms/Alert";
 import { Button } from "@organon/ui/button";
 import { toast } from "@organon/ui/sonner";
@@ -43,7 +44,6 @@ import {
 import { DiffFileCollapseButton } from "renderer/screens/main/components/DiffFileCollapseButton";
 import { DiffFileHeaderName } from "renderer/screens/main/components/DiffFileHeaderName";
 import { MarkdownSearch } from "renderer/screens/main/components/WorkspaceView/ContentView/TabsContent/TabView/FileViewerPane/components/MarkdownSearch";
-import { toAbsoluteWorkspacePath } from "shared/absolute-paths";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
 import { useWorkspace } from "../../../../../providers/WorkspaceProvider";

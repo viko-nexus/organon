@@ -1,8 +1,8 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@organon/i18n";
 import type { ContextMenuActionConfig, RendererContext } from "@organon/panes";
+import { isWithinWorkspacePath } from "@organon/shared/absolute-paths";
 import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
-import { isWithinWorkspacePath } from "shared/absolute-paths";
 import { terminalContextMenuLinkStore } from "../../components/TerminalPane/contextMenuLinkStore";
 import {
 	runFileLinkAction,

@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { toAbsoluteWorkspacePath } from "@organon/shared/absolute-paths";
 import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
@@ -23,7 +24,6 @@ import {
 	type ChangesetFile,
 	getChangesetFileKey,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useChangeset";
-import { toAbsoluteWorkspacePath } from "shared/absolute-paths";
 
 interface FileRowContextMenuItemsProps {
 	file: ChangesetFile;

@@ -124,6 +124,10 @@
 			"types": "./src/cloud-environments.ts",
 			"default": "./src/cloud-environments.ts"
 		},
+		"./absolute-paths": {
+			"types": "./src/absolute-paths.ts",
+			"default": "./src/absolute-paths.ts"
+		},
 		"./attachment-limits": {
 			"types": "./src/attachment-limits.ts",
 			"default": "./src/attachment-limits.ts"

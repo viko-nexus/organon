@@ -1,3 +1,4 @@
+import { toRelativeWorkspacePath } from "@organon/shared/absolute-paths";
 import { memo } from "react";
 import { useChangesSidebarFilePolicy } from "renderer/lib/clickPolicy";
 import { ChangedFileFolderList } from "renderer/routes/_authenticated/_dashboard/components/ChangedFileFolderList";
@@ -6,7 +7,6 @@ import {
 	type ChangesetFile,
 	getChangesetFileKey,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useChangeset";
-import { toRelativeWorkspacePath } from "shared/absolute-paths";
 import { FileRow } from "../FileRow";
 
 interface ChangesFoldersViewProps {

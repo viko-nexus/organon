@@ -1,5 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@organon/i18n/errors";
+import {
+	toAbsoluteWorkspacePath,
+	toRelativeWorkspacePath,
+} from "@organon/shared/absolute-paths";
 import { toast } from "@organon/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { workspaceTrpc } from "@organon/workspace-client";
@@ -31,10 +35,6 @@ import {
 	type ChangesetFile,
 	getChangesetFileKey,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useChangeset";
-import {
-	toAbsoluteWorkspacePath,
-	toRelativeWorkspacePath,
-} from "shared/absolute-paths";
 import { useStagingMutations } from "../../hooks/useStagingMutations";
 import { StageToggleButton } from "../StageToggleButton";
 import { FileRowContextMenuItems } from "./components/FileRowContextMenuItems";

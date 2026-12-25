@@ -1,11 +1,11 @@
 import { Trans } from "@lingui/react/macro";
+import { toAbsoluteWorkspacePath } from "@organon/shared/absolute-paths";
 import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 } from "@organon/ui/dropdown-menu";
 import { ExternalLink } from "lucide-react";
 import { PathActionsMenuItems } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/PathActionsMenuItems";
-import { toAbsoluteWorkspacePath } from "shared/absolute-paths";
 
 interface FolderContextMenuItemsProps {
 	/** Folder path relative to the workspace root. */
