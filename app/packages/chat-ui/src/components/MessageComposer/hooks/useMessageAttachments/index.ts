@@ -1,1 +1,0 @@
-export { useMessageAttachments } from "./useMessageAttachments";

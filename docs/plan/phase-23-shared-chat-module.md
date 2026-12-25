@@ -83,6 +83,13 @@ rule: build it off, E2E in the dev app, then switch it on.
 
 - [ ] **0 · Delete dead code.** Remove `MessageComposer` and the `ai-elements` files with no
       importer, after a fresh importer check. Nothing visible changes.
+      [#532](https://github.com/viko-nexus/organon/pull/532) removes 56 files, 5,682 lines:
+      `MessageComposer` (29 files, 1,703 lines) and 27 of the 38 `ai-elements` files (3,979
+      lines). The 11 kept (`message`, `prompt-input`, `queue`, `shimmer`, `shimmer-label`,
+      `show-code`, `code-block`, `clickable-file-path`, two tests and a story) have live
+      importers. It also drops the dependencies only those files used: `@lexical/selection`
+      from `@organon/chat-ui`, and `@radix-ui/react-use-controllable-state`, `tokenlens` and
+      `use-stick-to-bottom` from `@organon/ui`.
 - [ ] **1 · One model source.**
   - The host keeps the last live `configOptions` per agent and login.
   - The new-workspace and draft pickers show those, and fall back to the catalog only before the
