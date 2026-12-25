@@ -10,7 +10,7 @@ const ICON_BY_STATUS = {
 
 export function PlanRow({ item }: { item: Plan }) {
 	return (
-		<div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/30 p-2">
+		<div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/30 p-2 chat-tools:rounded-md">
 			<span className="text-xs font-medium text-muted-foreground">
 				<Trans>Plan</Trans>
 			</span>

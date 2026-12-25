@@ -33,6 +33,14 @@ const TITLE_SWEEP_SECONDS = 1.6;
  * what the call produced: a button under the whole row toggles it, so the
  * chip can be a button of its own without one inside the other.
  */
+const STATUS_DOT: Record<ToolCall["status"], string> = {
+	running: "",
+	completed: "bg-success",
+	failed: "bg-destructive",
+	declined: "bg-destructive",
+	canceled: "bg-muted-foreground/60",
+};
+
 export function ToolCallRow({ item }: { item: ToolCall }) {
 	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
@@ -113,12 +121,21 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 							strokeWidth={1.75}
 						/>
 					) : (
-						plugin && (
-							<PluginIcon
-								className="size-3.5 rounded-sm"
-								pluginName={plugin.name}
+						<>
+							<span
+								aria-hidden
+								className={cn(
+									"hidden size-1.5 shrink-0 rounded-full chat-tools:block",
+									STATUS_DOT[item.status],
+								)}
 							/>
-						)
+							{plugin && (
+								<PluginIcon
+									className="size-3.5 rounded-sm"
+									pluginName={plugin.name}
+								/>
+							)}
+						</>
 					)}
 					<span
 						className="flex min-w-0 items-center gap-1.5"
@@ -140,7 +157,7 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 			</div>
 			{hasBody && (
 				<CollapsibleContent>
-					<div className="mt-1 mb-2 ml-[7px] flex flex-col gap-2 border-border/60 border-l pl-3">
+					<div className="mt-1 mb-2 ml-[7px] flex flex-col gap-2 border-border/60 border-l pl-3 chat-tools:ml-0 chat-tools:rounded-md chat-tools:border chat-tools:border-border chat-tools:bg-muted/30 chat-tools:p-2">
 						{intentCommand && (
 							<div className="whitespace-pre-wrap break-words font-mono text-muted-foreground text-xs">
 								$ {unwrapShellCommand(intentCommand)}
