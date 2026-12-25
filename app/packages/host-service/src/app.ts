@@ -494,6 +494,9 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			nodeChats: chatAgents,
 			rustActivity:
 				Boolean(config.frontDoor) && process.env.ORGANON_NEXT_ACTIVITY === "1",
+			rustChatBindings:
+				Boolean(config.frontDoor) &&
+				process.env.ORGANON_NEXT_CHAT_BINDINGS === "1",
 		},
 		checkpoints: chatV3.checkpoints,
 	});

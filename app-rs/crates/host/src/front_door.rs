@@ -83,6 +83,9 @@ impl FrontDoor {
         if ctx.next_activity {
             bridge = bridge.with_activity(ctx.db_path.clone());
         }
+        if ctx.next_chat_bindings {
+            bridge = bridge.with_chat_bindings();
+        }
         ctx.bridge = Some(if ctx.next_events {
             bridge.with_events(events.clone(), ctx.db_path.clone())
         } else {

@@ -14,7 +14,10 @@ import {
 } from "../projects/local-project-store";
 import type { HostAuthProvider } from "../providers/host-auth";
 import { broadcastTagFolderScope } from "../tag-folders";
-import type { TerminalAgentBinding } from "../terminal-agents";
+import {
+	type TerminalAgentBinding,
+	TerminalAgentStore,
+} from "../terminal-agents";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
 import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
 import {
@@ -585,6 +588,11 @@ interface BridgedChats {
 	nodeChats: Pick<ChatAgentBridge, "rustChat">;
 	/** `ORGANON_NEXT_ACTIVITY=1`: the Rust host stamps the activity of its own agents (7-11a). */
 	rustActivity?: boolean;
+	/**
+	 * `ORGANON_NEXT_CHAT_BINDINGS=1`: the Rust host writes its chats' bindings and ports into its
+	 * own layer (7-11b); this process keeps only its copy, for its readers.
+	 */
+	rustChatBindings?: boolean;
 }
 
 type ShownTerminal = NonNullable<z.infer<typeof chatEventSchema>["terminal"]>;
@@ -611,17 +619,28 @@ function showChat(
 			workspaceId,
 			occurredAt: Date.now(),
 		});
+	// `handTerminalsToRust` patches the instance to also write to the Rust host; the class's own
+	// methods write this process's copy only.
+	const copy = chats.rustChatBindings
+		? {
+				recordChatEvent:
+					TerminalAgentStore.prototype.recordChatEvent.bind(store),
+				updateChat: TerminalAgentStore.prototype.updateChat.bind(store),
+				endChat: TerminalAgentStore.prototype.endChat.bind(store),
+			}
+		: store;
 	if (!chat) {
 		chatPortTerminalIds.delete(terminalId);
-		portManager.unregisterSession(terminalId);
-		store.endChat(terminalId);
+		if (!chats.rustChatBindings) portManager.unregisterSession(terminalId);
+		copy.endChat(terminalId);
 		changed();
 		return;
 	}
 	const { agentId, agentSessionId, sessionId, at } = chat;
 	chatPortTerminalIds.add(terminalId);
-	portManager.upsertSession(terminalId, workspaceId, chat.pid);
-	store.recordChatEvent({
+	if (!chats.rustChatBindings)
+		portManager.upsertSession(terminalId, workspaceId, chat.pid);
+	copy.recordChatEvent({
 		terminalId,
 		workspaceId,
 		eventType: chat.eventType,
@@ -630,7 +649,7 @@ function showChat(
 		chatSessionId: sessionId,
 		occurredAt: at,
 	});
-	store.updateChat(terminalId, {
+	copy.updateChat(terminalId, {
 		backgroundTasks: chat.backgroundTasks,
 		queuedPrompts: chat.queuedPrompts,
 	});
