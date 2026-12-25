@@ -75,11 +75,31 @@ use serde_json::{Value, json};
 
 use crate::trpc::{Call, Output};
 
+/// host-service's `HOST_SERVICE_VERSION`: the version in its package.json, built from the same
+/// revision as this host.
+static HOST_SERVICE_VERSION: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    serde_json::from_str::<Value>(include_str!(
+        "../../../../../app/packages/host-service/package.json"
+    ))
+    .ok()
+    .and_then(|package| package["version"].as_str().map(str::to_owned))
+    .unwrap_or_default()
+});
+
 /// What the procedures read about this host.
 #[derive(Debug, Clone)]
 pub struct Ctx {
     /// The original host-service's version, read from it; `None` until known.
     original_version: Arc<RwLock<Option<String>>>,
+    /// `ORGANON_NEXT_SELF_START=1` (7-8a): this host's parts wait for its own migrations, not
+    /// for the original to answer, and `health.check` gives this build's version. A plain
+    /// `health.check` is then answered here even when the original hangs. If this host's
+    /// migrations fail, all of it goes back to the original's version, as with the flag off.
+    pub next_self_start: bool,
+    /// This host's own migrations of the host database succeeded.
+    migrated: Arc<std::sync::atomic::AtomicBool>,
+    /// This host's own migrations of the host database failed or could not run.
+    migration_failed: Arc<std::sync::atomic::AtomicBool>,
     pub install_source: String,
     /// A relay host registers with the cloud; the original keeps that state.
     pub registers_with_cloud: bool,
@@ -200,6 +220,9 @@ impl Ctx {
             .map(|dir| PathBuf::from(dir).join("auth-token.enc"));
         Self {
             original_version: Arc::default(),
+            next_self_start: get("ORGANON_NEXT_SELF_START").as_deref() == Some("1"),
+            migrated: Arc::default(),
+            migration_failed: Arc::default(),
             install_source,
             registers_with_cloud: get("RELAY_URL").is_some(),
             organization_id: get("ORGANIZATION_ID"),
@@ -300,6 +323,49 @@ impl Ctx {
     pub fn forget_original_version(&self) {
         if let Ok(mut slot) = self.original_version.write() {
             *slot = None;
+        }
+    }
+
+    /// This host's migrations of the host database failed or could not run: with
+    /// `next_self_start`, the original's version path is taken again.
+    pub fn set_migration_failed(&self) {
+        self.migration_failed
+            .store(true, std::sync::atomic::Ordering::Release);
+    }
+
+    pub fn migration_failed(&self) -> bool {
+        self.migration_failed
+            .load(std::sync::atomic::Ordering::Acquire)
+    }
+
+    /// `next_self_start`, while this host's own migrations have not failed.
+    pub fn self_starts(&self) -> bool {
+        self.next_self_start && !self.migration_failed()
+    }
+
+    /// This host's migrations of the host database succeeded.
+    pub fn set_migrated(&self) {
+        self.migrated
+            .store(true, std::sync::atomic::Ordering::Release);
+    }
+
+    /// The version `health.check` and `host.info` give, once the host database is ready: the
+    /// original's while it is the one that migrates the database, else this build's
+    /// (`HOST_SERVICE_VERSION`, host-service's package.json, which the bundle ships beside it).
+    pub fn host_version(&self) -> Option<String> {
+        if !self.self_starts() {
+            return self.original_version();
+        }
+        self.migrated
+            .load(std::sync::atomic::Ordering::Acquire)
+            .then(|| HOST_SERVICE_VERSION.clone())
+    }
+
+    /// Waits until the host database is migrated, by the original or with `next_self_start` by
+    /// this host, before a part that reads it starts.
+    pub async fn database_ready(&self) {
+        while self.host_version().is_none() {
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
         }
     }
 
@@ -579,7 +645,7 @@ pub(crate) fn pull_request_runtime(
 pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
     let with_db = ctx.db_path.is_some();
     match path {
-        "health.check" if !ctx.registers_with_cloud && ctx.original_version().is_some() => {
+        "health.check" if !ctx.registers_with_cloud && ctx.host_version().is_some() => {
             Some(Procedure {
                 protected: false,
                 timeout_ms: None,
@@ -1614,7 +1680,7 @@ fn health_check(ctx: &Ctx) -> Output {
     Output::json(json!({
         "status": "ok",
         "pid": std::process::id(),
-        "version": ctx.original_version(),
+        "version": ctx.host_version(),
         "installSource": ctx.install_source,
         "cloudRegistered": false,
         "registrationError": null,
@@ -1655,6 +1721,39 @@ mod tests {
         assert_eq!(health_check(&ctx).json_value()["version"], "2.0.9");
         ctx.forget_original_version();
         assert!(lookup("health.check", &ctx).is_none());
+    }
+
+    #[tokio::test]
+    async fn self_start_waits_for_this_hosts_migrations_and_gives_its_version() {
+        let own = ctx(&[("ORGANON_NEXT_SELF_START", "1")]);
+        // The original's version does not count: this host migrates the database.
+        own.set_original_version("1.0.0".into());
+        assert!(lookup("health.check", &own).is_none());
+        let wait =
+            tokio::time::timeout(std::time::Duration::from_millis(1500), own.database_ready());
+        assert!(wait.await.is_err());
+        own.set_migrated();
+        own.database_ready().await;
+        assert!(lookup("health.check", &own).is_some());
+        let version = health_check(&own).json_value()["version"].clone();
+        assert_eq!(version.as_str(), Some(HOST_SERVICE_VERSION.as_str()));
+        assert!(HOST_SERVICE_VERSION.split('.').count() >= 3);
+
+        // Failed migrations: the original's version again, as with the flag off.
+        let failed = ctx(&[("ORGANON_NEXT_SELF_START", "1")]);
+        failed.set_migration_failed();
+        assert!(lookup("health.check", &failed).is_none());
+        failed.set_original_version("1.0.0".into());
+        failed.database_ready().await;
+        let version = health_check(&failed).json_value()["version"].clone();
+        assert_eq!(version.as_str(), Some("1.0.0"));
+
+        // Switched off, this host's migrations do not count.
+        let original = ctx(&[]);
+        original.set_migrated();
+        assert!(lookup("health.check", &original).is_none());
+        original.set_original_version("2.0.9".into());
+        original.database_ready().await;
     }
 
     #[test]

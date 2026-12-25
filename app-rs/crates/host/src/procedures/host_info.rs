@@ -421,8 +421,7 @@ fn platform_and_arch() -> (&'static str, &'static str) {
 
 /// `host.info`.
 pub async fn info(ctx: Ctx, call: Call) -> Answer {
-    let (Some(version), Some(organization_id)) =
-        (ctx.original_version(), ctx.organization_id.clone())
+    let (Some(version), Some(organization_id)) = (ctx.host_version(), ctx.organization_id.clone())
     else {
         return Answer::Original;
     };
