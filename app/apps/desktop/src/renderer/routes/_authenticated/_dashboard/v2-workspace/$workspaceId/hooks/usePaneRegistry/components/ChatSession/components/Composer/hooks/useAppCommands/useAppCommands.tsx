@@ -9,12 +9,12 @@ import type {
 	PromptInputCommand,
 	PromptInputHandle,
 } from "@organon/chat-ui/PromptInput";
+import { fastOption } from "@organon/chat-ui/utils/toggleOption";
 import { COMPANY } from "@organon/shared/constants";
 import { toast } from "@organon/ui/sonner";
 import { type RefObject, useCallback, useMemo, useState } from "react";
 import { useCreateAutomation } from "renderer/routes/_authenticated/_dashboard/hooks/useCreateAutomation";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
-import { fastOption } from "renderer/routes/_authenticated/components/AgentComposer/utils/toggleOption";
 import type { ChatForkTarget } from "../../../../types";
 import { commandChip } from "../../../../utils/commandChip";
 import {

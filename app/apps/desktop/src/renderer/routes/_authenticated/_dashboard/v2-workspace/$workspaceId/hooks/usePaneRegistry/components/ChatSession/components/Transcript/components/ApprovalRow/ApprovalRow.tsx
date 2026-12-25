@@ -6,12 +6,12 @@ import type {
 	Item,
 	ToolCall,
 } from "@organon/chat/protocol";
+import { isUnrestrictedMode } from "@organon/chat-ui/utils/isUnrestrictedMode";
 import { i18n } from "@organon/i18n";
 import { Badge } from "@organon/ui/badge";
 import { Button } from "@organon/ui/button";
 import { cn } from "@organon/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
-import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { MarkdownView } from "../../../MarkdownView";
 import { useSessionMode } from "../../providers/SessionModeProvider";
 import { ToolContentList } from "../ToolContentList";

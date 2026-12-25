@@ -14,15 +14,15 @@ import {
 	SlidersHorizontal,
 } from "lucide-react";
 import { LuCheck, LuChevronDown } from "react-icons/lu";
-import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
+import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
+import { isUnrestrictedMode } from "../../utils/isUnrestrictedMode";
+import { KNOWN_MODES } from "../../utils/modeCopy";
 import {
 	MENU_DESCRIPTION_CLASS,
 	MENU_PANEL_CLASS,
 	PILL_CHEVRON_CLASS,
 	PILL_TRIGGER_CLASS,
-} from "../../constants";
-import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
-import { KNOWN_MODES } from "../../utils/modeCopy";
+} from "../../utils/pickerClasses";
 
 export type SessionMode = { id: string; label: string };
 

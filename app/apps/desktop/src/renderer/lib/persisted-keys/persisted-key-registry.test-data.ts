@@ -167,7 +167,7 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["leaderboard-auto-publish-v2"],
 	],
 	[
-		"src/renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker/hooks/useFavoriteModels/useFavoriteModels.ts",
+		"packages/chat-ui/src/components/ModelPicker/hooks/useFavoriteModels/useFavoriteModels.ts",
 		["chatFavoriteModels"],
 	],
 	[

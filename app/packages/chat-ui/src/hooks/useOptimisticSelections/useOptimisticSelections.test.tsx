@@ -1,9 +1,16 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterAll, afterEach, expect, test } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+
+const alreadyRegistered = GlobalRegistrator.isRegistered;
+if (!alreadyRegistered) GlobalRegistrator.register();
 
 const { act, cleanup, renderHook } = await import("@testing-library/react");
 const { useOptimisticSelections } = await import("./useOptimisticSelections");
 
 afterEach(cleanup);
+afterAll(async () => {
+	if (!alreadyRegistered) await GlobalRegistrator.unregister();
+});
 
 const settle = (ms: number) =>
 	new Promise((resolve) => setTimeout(resolve, ms));

@@ -1,6 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset, acpStartModes } from "@organon/chat/core";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
+import { type AgentSwitcher, ModelPicker } from "@organon/chat-ui/ModelPicker";
+import { ModePicker } from "@organon/chat-ui/ModePicker";
 import { draftText } from "@organon/chat-ui/PromptInput";
 import { errorMessage } from "@organon/i18n/errors";
 import {
@@ -18,6 +20,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { HistoryIcon, Settings2Icon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
+import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
@@ -42,11 +45,6 @@ import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
 import { selectNewChatEntry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useNewChatEntry";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
-import {
-	type AgentSwitcher,
-	ModelPicker,
-} from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker";
-import { ModePicker } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
@@ -515,6 +513,7 @@ export function NewWorkspaceScreen({
 		? getAgentModeSupport(selectedPresetId)
 		: undefined;
 	const acpChatEnabled = useAcpChatEnabled();
+	const isDark = useIsDarkTheme();
 	// A chat launch shows what the agent last reported live; a terminal launch keeps the catalog.
 	const opensAsChat =
 		acpChatEnabled &&
@@ -1019,6 +1018,7 @@ export function NewWorkspaceScreen({
 								{setupButton}
 								{agentSwitcher && (
 									<ModelPicker
+										isDark={isDark}
 										agentSwitcher={agentSwitcher}
 										configOptions={launchOptions}
 										onOpenChange={setModelPickerOpen}
@@ -1101,6 +1101,7 @@ export function NewWorkspaceScreen({
 						toolbarEnd={
 							agentSwitcher && (
 								<ModelPicker
+									isDark={isDark}
 									agentSwitcher={agentSwitcher}
 									configOptions={launchOptions}
 									onOpenChange={setModelPickerOpen}

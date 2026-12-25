@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionConfigOption } from "@organon/chat/protocol";
 import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
+import { getPresetIcon } from "@organon/ui/icons/preset-icons";
 import {
 	Select,
 	SelectContent,
@@ -17,11 +18,7 @@ import {
 	useState,
 } from "react";
 import { LuCheck, LuSearch, LuStar } from "react-icons/lu";
-import {
-	getPresetIcon,
-	useIsDarkTheme,
-} from "renderer/assets/app-icons/preset-icons";
-import { MENU_ROW_CLASS } from "../../../../constants";
+import { MENU_ROW_CLASS } from "../../../../utils/pickerClasses";
 import { useFavoriteModels } from "../../hooks/useFavoriteModels";
 import type { AgentSwitcher } from "../../types";
 import { agentChoiceKey } from "../../utils/agentChoiceKey";
@@ -54,6 +51,7 @@ export function ModelPanel({
 	onLeave,
 	onPick,
 	searchRef,
+	isDark,
 }: {
 	agentSwitcher?: AgentSwitcher;
 	model: SessionConfigOption | undefined;
@@ -61,9 +59,9 @@ export function ModelPanel({
 	onLeave?: (direction: 1 | -1) => void;
 	onPick: (modelId: string) => void;
 	searchRef: RefObject<HTMLInputElement | null>;
+	isDark: boolean;
 }) {
 	const { t } = useLingui();
-	const isDark = useIsDarkTheme();
 	// The tab the chat runs on; its rows are the session's own models.
 	const inUseKey = agentSwitcher
 		? (agentSwitcher.currentKey ??

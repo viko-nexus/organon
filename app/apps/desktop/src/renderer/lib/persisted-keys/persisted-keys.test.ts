@@ -98,6 +98,10 @@ describe("sweepDeadPersistedKeys", () => {
 // --- registry enforcement -------------------------------------------------
 
 const RENDERER_DIR = join(import.meta.dir, "..", "..");
+// Packages whose code runs in this renderer and writes its localStorage.
+const PACKAGE_DIRS = ["chat-ui"].map((name) =>
+	join(RENDERER_DIR, "..", "..", "..", "..", "packages", name, "src"),
+);
 
 function walk(dir: string): string[] {
 	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -210,12 +214,22 @@ describe("isPersistedKeyWriter", () => {
 
 describe("persisted-key registry", () => {
 	test("every localStorage writer is registered, and no entry is stale", () => {
-		const writers = walk(RENDERER_DIR)
-			.filter((path) => isPersistedKeyWriter(readFileSync(path, "utf8")))
-			.map(
-				(path) =>
-					`src/renderer/${relative(RENDERER_DIR, path).replaceAll("\\", "/")}`,
-			)
+		const label = (root: string, path: string) =>
+			relative(root, path).replaceAll("\\", "/");
+		const writers = [
+			...walk(RENDERER_DIR).map((path) => ({
+				path,
+				file: `src/renderer/${label(RENDERER_DIR, path)}`,
+			})),
+			...PACKAGE_DIRS.flatMap((dir) =>
+				walk(dir).map((path) => ({
+					path,
+					file: `packages/${label(join(dir, "..", ".."), path)}`,
+				})),
+			),
+		]
+			.filter(({ path }) => isPersistedKeyWriter(readFileSync(path, "utf8")))
+			.map(({ file }) => file)
 			.sort();
 		const registered = PERSISTED_KEY_REGISTRY.map(([file]) => file).sort();
 

@@ -5,6 +5,7 @@ import {
 	type ChatMovedTo,
 	type UserContent,
 } from "@organon/chat/protocol";
+import { isUnrestrictedMode } from "@organon/chat-ui/utils/isUnrestrictedMode";
 import { errorMessage } from "@organon/i18n/errors";
 import { getAgentModelSupport } from "@organon/shared/agent-models";
 import { hostRemembersChatSelections } from "@organon/shared/host-version";
@@ -34,7 +35,6 @@ import {
 	fallbackAccountKey,
 	switchableAccounts,
 } from "renderer/routes/_authenticated/utils/fallbackOrder";
-import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import {
 	CUSTOM_PROVIDER_KEY,
 	isCustomProviderKey,

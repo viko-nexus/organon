@@ -5,6 +5,8 @@ import type {
 	SessionUsage,
 	UserContent,
 } from "@organon/chat/protocol";
+import { type AgentSwitcher, ModelPicker } from "@organon/chat-ui/ModelPicker";
+import { ModePicker, type SessionMode } from "@organon/chat-ui/ModePicker";
 import type {
 	ComposerActionContext,
 	ComposerChip,
@@ -38,14 +40,6 @@ import { env } from "renderer/env.renderer";
 import { formatHotkeyDisplay, PLATFORM, useHotkey } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
-import {
-	type AgentSwitcher,
-	ModelPicker,
-} from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker";
-import {
-	ModePicker,
-	type SessionMode,
-} from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { useFooterTier } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useFooterTier";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -705,6 +699,7 @@ export const Composer = memo(function Composer({
 							)}
 							{configOptions && onSetConfigOption && (
 								<ModelPicker
+									isDark={isDark}
 									agentSwitcher={agentModelsOnly ? undefined : agentSwitcher}
 									configOptions={configOptions}
 									hideEffortLabel={footerTier >= 1}
