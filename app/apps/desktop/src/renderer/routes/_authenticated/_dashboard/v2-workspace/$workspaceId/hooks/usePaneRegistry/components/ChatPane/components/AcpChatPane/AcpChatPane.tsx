@@ -64,7 +64,7 @@ import type {
 	ChatEditRequest,
 	ChatForkTarget,
 } from "../../../ChatSession/types";
-import { carryReaderPosition } from "../../../ChatSession/utils/carriedReaderPosition";
+import { carryReaderPosition } from "@organon/chat-ui/utils/carriedReaderPosition";
 import { useForkChat } from "../../hooks/useForkChat";
 import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";

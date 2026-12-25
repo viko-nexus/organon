@@ -1,6 +1,6 @@
+import { useDebouncedValue } from "@organon/ui/hooks/use-debounced-value";
 import { hashKey, type QueryKey, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import type { ProjectQueryTarget } from "renderer/routes/_authenticated/_dashboard/hooks/useProjectQueryTargets";
 import { useWorkItemsList } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkItemsList";

@@ -20,6 +20,7 @@ import {
 	rowMessageId,
 	type TranscriptRow,
 } from "@organon/chat-ui/Transcript/utils/transcriptRows";
+import { useDebouncedValue } from "@organon/ui/hooks/use-debounced-value";
 import {
 	type RefObject,
 	useCallback,
@@ -28,9 +29,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
-import { useHotkey } from "renderer/hotkeys";
-import { usePaneHotkeyEnabled } from "renderer/routes/_authenticated/_dashboard/hooks/usePaneHotkeyEnabled";
+import { useChatHost } from "../../../ChatHost";
 import { useThrottledValue } from "./hooks/useThrottledValue";
 
 const DEBOUNCE_MS = 150;
@@ -238,10 +237,8 @@ export function useTranscriptFind({
 		inputRef.current?.select();
 	}, [isOpen]);
 
-	const findEnabled = usePaneHotkeyEnabled(isActive);
-	useHotkey("FIND_IN_CHAT", show, {
-		enabled: findEnabled,
-		preventDefault: true,
+	useChatHost().useFindHotkey(show, {
+		isActive,
 		ignoreEventWhen: insideForeignFindScope,
 	});
 

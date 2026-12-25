@@ -22,6 +22,7 @@ import { useAttachmentRead } from "./hooks/useAttachmentRead";
 import { useChatImageSource } from "./hooks/useChatImageSource";
 import { useChatSource } from "./hooks/useChatSource";
 import { useCodeTheme } from "./hooks/useCodeTheme";
+import { useFindHotkey } from "./hooks/useFindHotkey";
 import { useGitChanged } from "./hooks/useGitChanged";
 import { useGithubWorkItem } from "./hooks/useGithubWorkItem";
 import { useOpenInApp } from "./hooks/useOpenInApp";
@@ -58,6 +59,7 @@ export const DESKTOP_CHAT_HOST: ChatHost = {
 	webUrl: env.NEXT_PUBLIC_WEB_URL,
 	useOpenInApp,
 	useOpenProviderSettings,
+	useFindHotkey,
 	githubToneText: {
 		neutral: "text-muted-foreground",
 		open: PR_GREEN_TEXT_CLASS_NAME,

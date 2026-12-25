@@ -219,7 +219,7 @@ rule: build it off, E2E in the dev app, then switch it on.
             `ToolCallRow`, `ApprovalRow`, `SubagentEventLine`, `NestedToolCallRow` and
             `ChildItemsList`, with `DiffStatText` and the `PluginMentionOption` type. `ChatHost`
             gains `PluginIcon`; `FileIcon` takes `isDirectory`.
-      - [ ] **3c-4b · Turn sections.** `TurnGroupSection` with its cards, `TranscriptRowItem`,
+      - [x] **3c-4b · Turn sections.** Done 2026-12-25 ([#577](https://github.com/viko-nexus/organon/pull/577)). `TurnGroupSection` with its cards, `TranscriptRowItem`,
             `TurnFailureActionsProvider`, `filePlace`, `useTurnChanges` and
             `DiscardConfirmDialog`; `absolute-paths` moves to `@organon/shared`. `ChatHost` gains
             `PathActionsMenuItems`, `useGitChanged` and `useOpenProviderSettings` (the failure
@@ -227,6 +227,11 @@ rule: build it off, E2E in the dev app, then switch it on.
       - [ ] **3c-4c · Transcript hooks.** The eight Transcript hooks, `useTranscriptFind`
             included, and `carriedReaderPosition`; `useDebouncedValue` moves to
             `@organon/ui/hooks`. `ChatHost` gains `useFindHotkey`.
+      - [ ] **Storybook for chat-ui stories.** The desktop Storybook scans only
+            `apps/desktop/src/renderer`, so the stories that moved into chat-ui (`PromptInput`,
+            `TurnFailureCard`) are not shown. Adding chat-ui's folder needs more than the glob:
+            those components read `ChatHost`, so `preview.tsx` also needs a host decorator.
+            Open, not scheduled.
 - [ ] **3d · Session.** `<Transcript>`, the session view and `useChatSession(id)` move; the
         session data stays in the app behind `ChatHost`. `<ProviderPicker>`, the provider tabs now
         built in `AcpChatPane` from `agentChoices`, comes with it.
