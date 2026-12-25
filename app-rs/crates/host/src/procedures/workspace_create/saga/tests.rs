@@ -9,6 +9,7 @@ use std::time::Duration;
 use serde_json::{Value, json};
 
 use super::super::super::{Answer, Caller, lookup, settle, tests::ctx};
+use crate::native_chat::NativeChat;
 use crate::trpc::{Call, Output};
 
 type Seen = Arc<Mutex<Vec<(String, Value)>>>;
@@ -1389,20 +1390,28 @@ async fn a_chat_launch_takes_what_its_agent_reported_live_only_behind_the_flag()
         [&event, &agy_event],
     )
     .unwrap();
-    let check = |ctx: super::super::super::Ctx, launch: Value| async move {
+    let here = Some(native_chats(&["claude-acp", "agy-acp"]));
+    let check_on = |ctx: super::super::super::Ctx, here: Option<Arc<NativeChat>>, launch: Value| async move {
         let mut launch = launch;
         if launch.get("agent").is_none() {
             launch["agent"] = json!(config);
         }
         launch["prompt"] = json!("x");
         let launches = [super::read_launch(&launch).unwrap()];
-        match super::check_launches(&ctx, &launches, "workspaces.create").await {
-            Ok(()) => "ok".to_owned(),
-            Err(answer) => error_of(answer)["data"]["code"]
-                .as_str()
-                .unwrap()
-                .to_owned(),
+        match super::check_launches(&ctx, here, &launches, "workspaces.create").await {
+            Ok(_) => ("ok".to_owned(), String::new()),
+            Err(answer) => {
+                let error = error_of(answer);
+                (
+                    error["data"]["code"].as_str().unwrap().to_owned(),
+                    error["message"].as_str().unwrap_or_default().to_owned(),
+                )
+            }
         }
+    };
+    let check = |ctx: super::super::super::Ctx, launch: Value| {
+        let here = here.clone();
+        async move { check_on(ctx, here, launch).await.0 }
     };
     let mut on = host.ctx.clone();
     on.next_live_launch_options = true;
@@ -1468,4 +1477,90 @@ async fn a_chat_launch_takes_what_its_agent_reported_live_only_behind_the_flag()
             "{launch}"
         );
     }
+
+    // A live pick only for a chat this host starts: refused, with what to change, before the
+    // create makes anything; a catalog pick goes on as before.
+    let attachment = "00000000-0000-4000-8000-000000000001";
+    for (here, launch, says) in [
+        (
+            None,
+            json!({"surface":"chat","model":"opus[1m]"}),
+            "The model opus[1m] cannot start this chat yet. Instead, pick a model and effort from the list and turn Fast mode off.",
+        ),
+        (
+            here.clone(),
+            json!({"surface":"chat","fast":"on","attachmentIds":[attachment]}),
+            "Fast mode cannot start a chat with attachments yet. Remove the attachments, or pick a model and effort from the list and turn Fast mode off.",
+        ),
+        (
+            here.clone(),
+            json!({"surface":"chat","effort":"ludicrous","mode":"plan"}),
+            "The effort ludicrous cannot start a chat with a start mode yet. Clear the mode, or pick a model and effort from the list and turn Fast mode off.",
+        ),
+        // An agent the chat create does not serve.
+        (
+            Some(native_chats(&["claude-acp"])),
+            json!({"agent":"agy-cfg","surface":"chat","model":"gemini-live"}),
+            "The model gemini-live cannot start this chat yet. Instead, pick a model and effort from the list and turn Fast mode off.",
+        ),
+    ] {
+        let (code, message) = check_on(on.clone(), here, launch.clone()).await;
+        assert_eq!(
+            (code.as_str(), message.as_str()),
+            ("BAD_REQUEST", says),
+            "{launch}"
+        );
+    }
+    let catalog = json!({"agent":"agy-cfg","surface":"chat","model":"gemini-3.8-flash","attachmentIds":[attachment]});
+    assert_eq!(check_on(on.clone(), None, catalog).await.0, "ok");
+}
+
+fn native_chats(harnesses: &[&str]) -> Arc<NativeChat> {
+    let agents = harnesses
+        .iter()
+        .map(|harness| crate::native_chat::NativeAgent {
+            harness: (*harness).into(),
+            gateways: false,
+            command: "agent".into(),
+            args: vec![],
+            translator: None,
+        })
+        .collect();
+    let (native, _leaving) =
+        NativeChat::new("".into(), agents, vec![], None, None, None, None, None);
+    Arc::new(native)
+}
+
+#[test]
+fn the_original_gets_a_create_without_its_live_picks() {
+    let mut body = json!({"json":{"projectId":"p","agents":[
+        {"agent":"claude","prompt":"x","surface":"chat","model":"opus[1m]","effort":"max","fast":"on"},
+        {"agent":"codex","prompt":"y","surface":"chat","model":"gpt-5","effort":"live"}
+    ]}});
+    let picks = [
+        super::LivePicks {
+            launch: 0,
+            model: true,
+            effort: false,
+            fast: true,
+        },
+        super::LivePicks {
+            launch: 1,
+            model: false,
+            effort: true,
+            fast: false,
+        },
+    ];
+    assert!(super::strip_live_picks(&mut body, &picks));
+    assert_eq!(
+        body["json"]["agents"],
+        json!([
+            {"agent":"claude","prompt":"x","surface":"chat","effort":"max"},
+            {"agent":"codex","prompt":"y","surface":"chat","model":"gpt-5"}
+        ])
+    );
+    assert!(!super::strip_live_picks(&mut body, &picks));
+    let mut none = json!({"json":{"projectId":"p"}});
+    assert!(!super::strip_live_picks(&mut none, &picks));
+    assert_eq!(none, json!({"json":{"projectId":"p"}}));
 }

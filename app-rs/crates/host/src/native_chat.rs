@@ -1037,6 +1037,7 @@ impl Start {
                     | "terminalId"
                     | "modelId"
                     | "effortId"
+                    | "fastId"
                     | "modeId"
                     | "rememberSelections"
                     | "resume"
@@ -1067,7 +1068,7 @@ impl Start {
             terminal_id: text("terminalId")?,
             model: text("modelId")?,
             effort: text("effortId")?,
-            fast: None,
+            fast: text("fastId")?,
             mode: text("modeId")?,
             remember: fields.get("rememberSelections") == Some(&Value::Bool(true)),
             resume: match fields.get("resume") {
@@ -5709,6 +5710,21 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
 #[cfg(test)]
 mod fast_option_tests {
     use super::*;
+
+    #[test]
+    fn a_create_takes_its_fast_mode_pick() {
+        let start = |extra: Value| {
+            let mut input = json!({"harness":"claude-acp","workspaceId":"w","commandId":"c"});
+            input
+                .as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            Start::parse(&input).map(|start| start.fast)
+        };
+        assert_eq!(start(json!({"fastId":"on"})), Some(Some("on".to_owned())));
+        assert_eq!(start(json!({})), Some(None));
+        assert_eq!(start(json!({"fastId":""})), None);
+    }
 
     #[test]
     fn fast_mode_is_found_by_its_id_as_node_finds_it() {

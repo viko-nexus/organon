@@ -147,12 +147,18 @@ async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
 /// (it trusts the folder), an empty agent table (it seeds it), an agent this host does not run,
 /// and every refusal, so their answers stay its own.
 pub(super) async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
-    settled(created(&ctx, &call, caller).await.map(|(chat, _)| chat))
+    settled(
+        created(&ctx, &call, caller, false)
+            .await
+            .map(|(chat, _)| chat),
+    )
 }
 
 /// `launchChatAgent` for a create's first chat launch (7-13b): the create above, with the
 /// launch's fields and a new command ID, answered as `runAgentInWorkspace` answers a chat. A
-/// launch with a field the create does not take (attachments, a mode) is the original's.
+/// launch with a field the create does not take (attachments, a mode) is the original's. Behind
+/// the live launch flag it also takes the live model, effort and Fast mode the create's
+/// `check_launches` let through.
 pub(in crate::procedures) async fn launch_chat(
     ctx: Ctx,
     native: std::sync::Arc<crate::native_chat::NativeChat>,
@@ -180,7 +186,7 @@ pub(in crate::procedures) async fn launch_chat(
         gone: super::Gone::default(),
         relayed: false,
     };
-    match created(&ctx, &call, caller).await {
+    match created(&ctx, &call, caller, true).await {
         Ok((chat, harness)) => Answer::Value(Output::json(launched_chat(&chat, harness))),
         Err(answer) => answer,
     }
@@ -200,14 +206,21 @@ pub(in crate::procedures) fn launched_chat(chat: &Value, harness: &str) -> Value
     ran
 }
 
-/// The created chat, and the harness it runs.
-async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<(Value, &'static str), Answer> {
+/// The created chat, and the harness it runs. `launched` for a create's first chat launch, whose
+/// picks the create checked, live ones too behind the live launch flag.
+async fn created(
+    ctx: &Ctx,
+    call: &Call,
+    caller: Caller,
+    launched: bool,
+) -> Result<(Value, &'static str), Answer> {
+    let live = launched && ctx.next_live_launch_options;
     let input = object(call).ok_or(Answer::Original)?;
     let known = input.keys().all(|key| {
         matches!(
             key.as_str(),
             "workspaceId" | "agent" | "prompt" | "model" | "effort" | "commandId"
-        )
+        ) || launched && key == "fast"
     });
     let text = |key: &str| match input.get(key) {
         None => Some(None),
@@ -219,11 +232,13 @@ async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<(Value, &'sta
         Some(Value::String(prompt)) => prompt.clone(),
         Some(_) => return Err(Answer::Original),
     };
-    let (true, Some(Some(agent)), Some(model), Some(effort), Some(Some(command))) = (
+    let (true, Some(Some(agent)), Some(model), Some(effort), Some(fast), Some(Some(command))) = (
         known,
         text("agent"),
         text("model"),
         text("effort"),
+        // Without the flag the create's check let `fast` through unread, as zod drops it.
+        if live { text("fast") } else { Some(None) },
         text("commandId"),
     ) else {
         return Err(Answer::Original);
@@ -260,8 +275,11 @@ async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<(Value, &'sta
     .ok_or(Answer::Original)?;
     let preset = chat_preset(&config.preset_id, &config.command);
     let harness = chat_harness(&preset).ok_or(Answer::Original)?;
-    crate::terminal_agents::launch::validate_model(&preset, &config.label, model.as_deref())
-        .map_err(|_| Answer::Original)?;
+    // A live model the catalog lacks was checked against the agent's own list already.
+    if !live {
+        crate::terminal_agents::launch::validate_model(&preset, &config.label, model.as_deref())
+            .map_err(|_| Answer::Original)?;
+    }
     let mut start = json!({
         "commandId":command,"workspaceId":workspace,"harness":harness,
         "agentConfigId":config.id,"terminalId":terminal,
@@ -271,6 +289,9 @@ async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<(Value, &'sta
     }
     if let Some(effort) = effort {
         start["effortId"] = json!(effort);
+    }
+    if let Some(fast) = fast {
+        start["fastId"] = json!(fast);
     }
     // As host-service words the front door's refusals (`/next/chats/create`, then `prompt`).
     let internal = |message: String| refused("INTERNAL_SERVER_ERROR", &message, call);
@@ -307,7 +328,7 @@ pub(super) fn chat_harness(preset: &str) -> Option<&'static str> {
     }
 }
 
-fn chat_preset(preset: &str, command: &str) -> String {
+pub(super) fn chat_preset(preset: &str, command: &str) -> String {
     let launch = crate::terminal_agents::launch::launch_preset_id(preset, command);
     let program = crate::js::trim(command)
         .split(crate::js::is_space)

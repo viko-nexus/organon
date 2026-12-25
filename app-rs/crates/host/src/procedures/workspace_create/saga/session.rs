@@ -130,7 +130,8 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
         return Answer::Original;
     };
 
-    if let Err(answer) = check_launches(&ctx, &input.agents, path).await {
+    // A session workspace's chats are the original's (`sessions::created`).
+    if let Err(answer) = check_launches(&ctx, None, &input.agents, path).await {
         return answer;
     }
     // A retry with the same id answers the row it made.
