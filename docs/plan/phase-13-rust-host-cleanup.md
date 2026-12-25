@@ -743,7 +743,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             good drops its workspace (a `startNaming` sent after that would start again; the
             creates send it once per new row). Tests check that the provider keys are removed,
             that the 20 s timeout stops the CLI and its child, and that a cancel during a blocked
-            write waits for it (scratch WAL database). PR: not opened yet.
+            write waits for it (scratch WAL database). PR: [#567](https://github.com/viko-nexus/organon/pull/567).
           - [ ] 7-10c: the branch rename.
           - [ ] 7-10d: the prompt's GitHub links, through this host's GitHub calls.
           - [ ] 7-10e: the switch, after a dev-app E2E with a fake agent CLI.
