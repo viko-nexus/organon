@@ -18,6 +18,8 @@ import { LuCheck, LuChevronDown } from "react-icons/lu";
 import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
 import { currentLabel } from "../../utils/configOptionLabels";
 import {
+	COMPOSER_CHEVRON_LOOK_CLASS,
+	COMPOSER_PILL_LOOK_CLASS,
 	MENU_PANEL_CLASS,
 	MENU_ROW_CLASS,
 	PILL_CHEVRON_CLASS,
@@ -169,7 +171,7 @@ export function ModelPicker({
 		<DropdownMenu onOpenChange={onOpenChange} open={open}>
 			<DropdownMenuTrigger asChild>
 				<button
-					className={cn(PILL_TRIGGER_CLASS, "group")}
+					className={cn(PILL_TRIGGER_CLASS, COMPOSER_PILL_LOOK_CLASS, "group")}
 					title={hiddenLabels || undefined}
 					type="button"
 					data-footer-label
@@ -201,7 +203,9 @@ export function ModelPicker({
 							{effortLabel}
 						</span>
 					) : null}
-					<LuChevronDown className={PILL_CHEVRON_CLASS} />
+					<LuChevronDown
+						className={cn(PILL_CHEVRON_CLASS, COMPOSER_CHEVRON_LOOK_CLASS)}
+					/>
 				</button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent

@@ -73,7 +73,7 @@ for (const toolsLook of [false, true]) {
 			command,
 			{ toolsLook },
 		);
-		expect(view.container.textContent).toContain("Denied");
+		expect(view.getByTitle("Denied")).toBeTruthy();
 		expect(view.queryByRole("button")).toBeNull();
 	});
 }

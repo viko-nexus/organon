@@ -2,7 +2,7 @@
 
 import { useLingui } from "@lingui/react/macro";
 import { cn } from "@organon/ui/utils";
-import { PlusIcon } from "lucide-react";
+import { AtSignIcon, PlusIcon } from "lucide-react";
 
 export type ContextButtonProps = {
 	onClick: () => void;
@@ -33,7 +33,8 @@ export function ContextButton({
 				className,
 			)}
 		>
-			<PlusIcon className="size-4" />
+			<PlusIcon className="size-4 chat-composer:hidden" />
+			<AtSignIcon className="hidden size-4 chat-composer:block" />
 		</button>
 	);
 }

@@ -18,6 +18,8 @@ import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
 import { isUnrestrictedMode } from "../../utils/isUnrestrictedMode";
 import { KNOWN_MODES } from "../../utils/modeCopy";
 import {
+	COMPOSER_CHEVRON_LOOK_CLASS,
+	COMPOSER_PILL_LOOK_CLASS,
 	MENU_DESCRIPTION_CLASS,
 	MENU_PANEL_CLASS,
 	PILL_CHEVRON_CLASS,
@@ -89,7 +91,7 @@ export function ModePicker({
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<button
-					className={cn(PILL_TRIGGER_CLASS, "group")}
+					className={cn(PILL_TRIGGER_CLASS, COMPOSER_PILL_LOOK_CLASS, "group")}
 					title={iconOnly ? currentCopy.title : undefined}
 					type="button"
 					data-footer-label
@@ -106,7 +108,9 @@ export function ModePicker({
 					>
 						{currentCopy.title}
 					</span>
-					<LuChevronDown className={PILL_CHEVRON_CLASS} />
+					<LuChevronDown
+						className={cn(PILL_CHEVRON_CLASS, COMPOSER_CHEVRON_LOOK_CLASS)}
+					/>
 				</button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent

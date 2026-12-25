@@ -26,7 +26,7 @@ export function AttachmentPills({
 }: AttachmentPillsProps) {
 	if (attachments.length === 0) return null;
 	return (
-		<div className="flex flex-wrap items-center gap-2 px-3 pt-3">
+		<div className="flex flex-wrap items-center gap-2 px-3 pt-3 chat-composer:gap-1.5 chat-composer:px-2 chat-composer:pt-2">
 			{attachments.map((attachment) => {
 				if (attachment.pastedText) {
 					return (
