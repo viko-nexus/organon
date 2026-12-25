@@ -189,23 +189,23 @@ rule: build it off, E2E in the dev app, then switch it on.
           `PlanRow`, `MessageTime`, `TruncateStart`, `UnknownItemRow`, `TranscriptFindBar`. No app
           dependency, so `ChatHost` does not change.
     - [x] **3c-2 · Markdown and links.** Split on 2026-12-25:
-      - [x] **3c-2a · Links.** Done 2026-12-25 ([#568](https://github.com/viko-nexus/organon/pull/568)), merged after install-554. `ChatLink`, `LinkHoverCard`, the website, GitHub and chat hover
+      - [x] **3c-2a · Links.** Done 2026-12-25 ([#568](https://github.com/viko-nexus/organon/pull/568)), in install-574. `ChatLink`, `LinkHoverCard`, the website, GitHub and chat hover
             cards, `LinkMenu`, `FileLinkMenu`, `CopyButton`, `ChatLinkProvider`,
             `ChatPaneActionsProvider` and the link utils. `ChatHost` gains `FileIcon`,
             `useIsDarkTheme`, `pluginIconUrl`, `webUrl`, `useOpenInApp`, `githubToneText` and
             `previews` (website, GitHub work item, Slack and chat previews); `useCopyToClipboard`
             moves to `chat-ui/hooks`.
-      - [x] **3c-2b · Markdown.** Done 2026-12-25 ([#569](https://github.com/viko-nexus/organon/pull/569)), merged after install-554. `ChatCodeBlock` (with the code theme from `ChatHost`),
+      - [x] **3c-2b · Markdown.** Done 2026-12-25 ([#569](https://github.com/viko-nexus/organon/pull/569)), in install-574. `ChatCodeBlock` (with the code theme from `ChatHost`),
             `ChatInlineCode`, `MarkdownView` and `CHAT_MARKDOWN_COMPONENTS`.
     - [x] **3c-3 · Message rows.** Split on 2026-12-25 (main `2ce10dea6c`); QA1 smoke on the dev app passed on main `f904dfb87c`:
-      - [x] **3c-3a · Attachments and gallery.** Done 2026-12-25 ([#572](https://github.com/viko-nexus/organon/pull/572)). `AttachmentImage`, `AttachmentRail` and
+      - [x] **3c-3a · Attachments and gallery.** Done 2026-12-25 ([#572](https://github.com/viko-nexus/organon/pull/572)), in install-574. `AttachmentImage`, `AttachmentRail` and
             `ChatImageGalleryProvider`. `ChatHost` gains `images` (`useSource` for the bytes,
             `GalleryOverlay`); the image source hook and the gallery overlay stay in the desktop
             behind it, with their tRPC tests.
-      - [x] **3c-3b · Agent rows.** Done 2026-12-25 ([#573](https://github.com/viko-nexus/organon/pull/573)). `AgentMessageRow`, `ReasoningRow`, `ReplyFooter` (with
+      - [x] **3c-3b · Agent rows.** Done 2026-12-25 ([#573](https://github.com/viko-nexus/organon/pull/573)), in install-574. `AgentMessageRow`, `ReasoningRow`, `ReplyFooter` (with
             `ChatForkTarget`) and `NoticeRow`. `ChatHost` gains `useSkillSave(workspaceId)` for
             the skill notice's Save button.
-      - [x] **3c-3c · User rows and chips.** Done 2026-12-25 ([#574](https://github.com/viko-nexus/organon/pull/574)). `UserMessageRow`, the chip utils (`linkChip`,
+      - [x] **3c-3c · User rows and chips.** Done 2026-12-25 ([#574](https://github.com/viko-nexus/organon/pull/574)), in install-574. `UserMessageRow`, the chip utils (`linkChip`,
             `fileMentionChip`, `commandChip`, `mcpServerChips`), `messageElements`,
             `attachmentSource` and the `linkedContextData` parser. The chip utils take a required
             `icons` argument (`fileIconUrl`, `pluginIconUrl`). `ChatHost` gains `fileIconUrl`,
@@ -215,16 +215,16 @@ rule: build it off, E2E in the dev app, then switch it on.
             desktop; `LinkedIssue` and `LinkedPR` move with the parser.
     - [x] **3c-4 · Tool-call rows.** Done 2026-12-25. Split on 2026-12-25 (main `e1fa610cec`). `<Transcript>`
           itself moves in 3d.
-      - [x] **3c-4a · Tool rows.** Done 2026-12-25 ([#576](https://github.com/viko-nexus/organon/pull/576)). The three Transcript providers, `ToolContentList`,
+      - [x] **3c-4a · Tool rows.** Done 2026-12-25 ([#576](https://github.com/viko-nexus/organon/pull/576)), in install-583. The three Transcript providers, `ToolContentList`,
             `ToolCallRow`, `ApprovalRow`, `SubagentEventLine`, `NestedToolCallRow` and
             `ChildItemsList`, with `DiffStatText` and the `PluginMentionOption` type. `ChatHost`
             gains `PluginIcon`; `FileIcon` takes `isDirectory`.
-      - [x] **3c-4b · Turn sections.** Done 2026-12-25 ([#577](https://github.com/viko-nexus/organon/pull/577)). `TurnGroupSection` with its cards, `TranscriptRowItem`,
+      - [x] **3c-4b · Turn sections.** Done 2026-12-25 ([#577](https://github.com/viko-nexus/organon/pull/577)), in install-583. `TurnGroupSection` with its cards, `TranscriptRowItem`,
             `TurnFailureActionsProvider`, `filePlace`, `useTurnChanges` and
             `DiscardConfirmDialog`; `absolute-paths` moves to `@organon/shared`. `ChatHost` gains
             `PathActionsMenuItems`, `useGitChanged` and `useOpenProviderSettings` (the failure
             card's Providers button).
-      - [x] **3c-4c · Transcript hooks.** Done 2026-12-25 ([#578](https://github.com/viko-nexus/organon/pull/578)). The eight Transcript hooks, `useTranscriptFind`
+      - [x] **3c-4c · Transcript hooks.** Done 2026-12-25 ([#578](https://github.com/viko-nexus/organon/pull/578)), in install-583. The eight Transcript hooks, `useTranscriptFind`
             included, and `carriedReaderPosition`; `useDebouncedValue` moves to
             `@organon/ui/hooks`. `ChatHost` gains `useFindHotkey`.
       - [ ] **Storybook for chat-ui stories.** The desktop Storybook scans only
@@ -232,7 +232,7 @@ rule: build it off, E2E in the dev app, then switch it on.
             `TurnFailureCard`) are not shown. Adding chat-ui's folder needs more than the glob:
             those components read `ChatHost`, so `preview.tsx` also needs a host decorator.
             Open, not scheduled, and not part of 3c-4.
-- [ ] **3d · Session.** `<Transcript>`, the session view and `useChatSession(id)` move; the
+- [x] **3d · Session.** Done 2026-12-25, in install-583; dev-app E2E 6/6 PASS on main `9ca6a003eb` (chat pane, find, draft restore, queue, console; evidence on the laptop in `~/.organon/e2e-ui-followup-evidence/phase-23-3d-2026-12-25/`, not in the repo). `<Transcript>`, the session view and `useChatSession(id)` move; the
         session data stays in the app behind `ChatHost`. `useChatSession` is already in
         `@organon/chat/react`, and `SessionView` already takes the session client as a prop, so
         `useSessionClient` stays in the app.
@@ -242,13 +242,13 @@ rule: build it off, E2E in the dev app, then switch it on.
     `ModelPicker` in 3a; what `AcpChatPane` still builds from `agentChoices` (accounts, the
     switch and the fallback) is app logic and stays in the desktop.
   - Split on 2026-12-25 (main `3f363a5449`), bottom-up, each part a pure move with no flag:
-    - [x] **3d-1a · Transcript.** Done 2026-12-25 ([#579](https://github.com/viko-nexus/organon/pull/579)). `<Transcript>`, the chat column and gutter classes (now
+    - [x] **3d-1a · Transcript.** Done 2026-12-25 ([#579](https://github.com/viko-nexus/organon/pull/579)), in install-583. `<Transcript>`, the chat column and gutter classes (now
           `@organon/chat-ui/utils/chatColumnClasses`) and `omittedDescendantIds`. No new
           `ChatHost` entry.
-    - [x] **3d-1b · Leaf views.** Done 2026-12-25 ([#580](https://github.com/viko-nexus/organon/pull/580)). `WorkDrawer`, `SessionHeader`, `SubagentView` and
+    - [x] **3d-1b · Leaf views.** Done 2026-12-25 ([#580](https://github.com/viko-nexus/organon/pull/580)), in install-583. `WorkDrawer`, `SessionHeader`, `SubagentView` and
           `PendingPromptsView`; `useDrawerEntry` moves to `@organon/chat-ui/hooks` with them
           (the drawer's test uses it). No new `ChatHost` entry.
-    - [x] **3d-2 · Pure session parts.** Done 2026-12-25 ([#581](https://github.com/viko-nexus/organon/pull/581)). The pure `SessionView` utils and hooks (now
+    - [x] **3d-2 · Pure session parts.** Done 2026-12-25 ([#581](https://github.com/viko-nexus/organon/pull/581)), in install-583. The pure `SessionView` utils and hooks (now
           `@organon/chat-ui/SessionView/...`) and the pure `ChatSession` utils, with
           `ComposerTarget` in `ChatComposer`. `@organon/ui` already has `useNow(intervalMs)` and
           the desktop `useNow` also takes `enabled` and `read`, so 3d-2 merges the two into one
@@ -256,7 +256,7 @@ rule: build it off, E2E in the dev app, then switch it on.
           `@organon/chat-ui/hooks`, not `@organon/ui`: its test needs a DOM and `@organon/ui` has
           no DOM test setup. The one `useSubagentTarget` test that reads the desktop draft store
           stays in the desktop. No new `ChatHost` entry.
-    - [x] **3d-3 · Notices and app-bound hooks.** Done 2026-12-25 ([#582](https://github.com/viko-nexus/organon/pull/582)). `CacheGuardNotice`, `ComposerChips`,
+    - [x] **3d-3 · Notices and app-bound hooks.** Done 2026-12-25 ([#582](https://github.com/viko-nexus/organon/pull/582)), in install-583. `CacheGuardNotice`, `ComposerChips`,
           `UsageLimitNotice`, `useAgentSignIn`, `usePromptSuggestion`, `useSubagentNavigation`
           and `useRestoreUnsentPrompts`, with `collectAgentWork`, `AgentWorkRow` and
           `formatResetIn` (pure moves, each in its own commit). `ChatHost` gains `usage`
@@ -267,7 +267,7 @@ rule: build it off, E2E in the dev app, then switch it on.
           `useOpenProviderSettings`, which opens the same page the same way, so no separate
           usage settings entry is needed. The tests that need the desktop's query client, draft
           store or breadcrumb run next to `DesktopChatHostProvider`.
-    - [ ] **3d-4 · Session view.** `SessionView` itself, with the composer's props and handle
+    - [x] **3d-4 · Session view.** Done 2026-12-25 ([#583](https://github.com/viko-nexus/organon/pull/583)), in install-583. `SessionView` itself, with the composer's props and handle
           types; the desktop `Composer` re-export of the agent switch types is dropped.
           `ChatHost` gains `SessionComposer` (the desktop
           `Composer`, following the `FileIcon` and `GalleryOverlay` pattern, per D-120's one

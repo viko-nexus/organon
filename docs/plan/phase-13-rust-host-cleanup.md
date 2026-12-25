@@ -599,17 +599,32 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           profile migration PASS, installed UI not verified; the installer asserted the seven flags
           on host-service; `/next/stats` after the install: 114 Rust calls, 1 original call.
           Rollback: `~/.organon/install-554/Organon-prev.app`. Open from the E2E:
-          - [ ] F1: a create from the UI (`workspaces.createLocalEnqueued` with agents) still goes to
+          - [x] F1: a create from the UI (`workspaces.createLocalEnqueued` with agents) still goes to
             Node, so 7-13 and 7-13b do not reach the UI yet: `object_with_records` walks a superjson
             `undefined` path through an array (`agents.0.attachmentIds`) and gives up
             ([input.rs L70](https://github.com/viko-nexus/organon/blob/b6c89ad120/app-rs/crates/host/src/procedures/input.rs#L70)).
-            Older than switch 3. Fix in progress (Dev B).
+            Older than switch 3. Fixed 2026-12-25 in [#571](https://github.com/viko-nexus/organon/pull/571)
+            (with F2, the first create seeding `host_settings`); dev-app E2E PASS on main
+            `f904dfb87c`; installed as install-574 (20:40 WITA, 107 Rust calls, 1 original call).
           - [ ] O1: while a Node chat holds a terminal, a Rust chat's turn there overwrites the
             binding in Rust's layer, where Node kept its newer chat shown (the shortcut noted at
             `show_chat`, [bridge.rs L804](https://github.com/viko-nexus/organon/blob/b6c89ad120/app-rs/crates/host/src/bridge.rs#L804)).
             Goes away with Antigravity's move to Rust.
-          - [ ] O2: the Pull requests page shows "Failed to inspect git repository" for a
-            plain-folder project.
+          - [x] O2: the Pull requests page shows "Failed to inspect git repository" for a
+            plain-folder project. Fixed 2026-12-25 in [#575](https://github.com/viko-nexus/organon/pull/575):
+            both hosts mark only "not a git repository" as a calm state; other git failures stay
+            red. Dev-app E2E PASS on main `9ca6a003eb`; installed as install-583 (21:02 WITA,
+            123 Rust calls, 1 original call). Rollback: `~/.organon/install-583/Organon-prev.app`.
+          - [ ] O3: on a fresh data directory, the first chat started from the new-workspace form
+            makes the workspace but starts no chat and shows no error; the front door logged
+            "could not open …/chat.db for writing" before `chat.db` existed. Seen twice in dev-app
+            E2E (2026-12-25); the second create works. Cause not proven.
+          - [ ] O4: after a reload the Right pane comes back on its Terminal tab, not the last
+            selected chat tab. Not compared with older builds.
+          - [ ] O5: after a reload, a workspace with no chat and an unused Claude pane shows a red
+            dot in the sidebar. Cause unknown.
+          - [ ] O6: right after a create opens the workspace, focus is on the page body, not the
+            composer. Not compared with older builds.
           - The first `workspaces.create` on a fresh database goes to Node (no `host_settings` row
             yet); nit, left as is.
         - [x] 7-6: the browser. Survey 2026-12-25 at 57c67672e2: the 13 `browser.*` procedures
