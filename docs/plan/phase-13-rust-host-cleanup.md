@@ -785,7 +785,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               not model (a relative folder, a state file serde_json refuses, a home not in
               `path.join` form) still goes to Node. Left in Node: the account of a Rust chat,
               which `showChat` captures (moves with 7-11b), and Node's own chats and terminals,
-              which retire with Node. PR: not opened yet.
+              which retire with Node. PR: [#559](https://github.com/viko-nexus/organon/pull/559).
           - The mirrors for Node's own readers (`agentBindings`, `gitStatus`) go with 7-8d, when
             those readers go.
         - [ ] 7-12: the workspace-destroy lock (claim, check, release, `closeChats`) lives in
