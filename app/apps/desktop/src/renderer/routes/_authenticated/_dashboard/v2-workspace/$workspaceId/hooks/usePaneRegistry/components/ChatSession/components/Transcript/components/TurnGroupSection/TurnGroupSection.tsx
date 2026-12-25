@@ -10,10 +10,13 @@ import type {
 	UserMessage,
 } from "@organon/chat/protocol";
 import { isImageAttachment } from "@organon/chat/protocol";
+import {
+	AttachmentRail,
+	type RailImage,
+} from "@organon/chat-ui/Transcript/components/AttachmentRail";
 import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import type { ReactNode } from "react";
 import type { ChatForkTarget } from "../../../../types";
-import { AttachmentRail, type RailImage } from "../AttachmentRail";
 import { ReplyFooter } from "../ReplyFooter";
 import { ItemRow } from "./components/ItemRow";
 import { ToolRunRow } from "./components/ToolRunRow";

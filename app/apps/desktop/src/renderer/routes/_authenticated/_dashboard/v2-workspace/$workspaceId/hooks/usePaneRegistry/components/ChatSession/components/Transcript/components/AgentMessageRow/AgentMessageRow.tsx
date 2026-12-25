@@ -1,8 +1,8 @@
 import type { AgentMessage } from "@organon/chat/protocol";
 import { isImageAttachment } from "@organon/chat/protocol";
 import { MarkdownView } from "@organon/chat-ui/MarkdownView";
+import { AttachmentRail } from "@organon/chat-ui/Transcript/components/AttachmentRail";
 import type { ChatForkTarget } from "../../../../types";
-import { AttachmentRail } from "../AttachmentRail";
 import { ReplyFooter } from "../ReplyFooter";
 import { useBlockFading } from "./hooks/useBlockFading";
 import { usePacedText } from "./hooks/usePacedText";

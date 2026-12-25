@@ -15,11 +15,18 @@ const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { ChatPaneActionsProvider } = await import(
 	"@organon/chat-ui/ChatPaneActionsProvider"
 );
-const { AttachmentImage } = await import("../../components/AttachmentImage");
+const { AttachmentImage } = await import(
+	"@organon/chat-ui/Transcript/components/AttachmentImage"
+);
 const { galleryImageId } = await import(
 	"@organon/chat-ui/Transcript/utils/galleryImages"
 );
-const { ChatImageGalleryProvider } = await import("./ChatImageGalleryProvider");
+const { ChatImageGalleryProvider } = await import(
+	"@organon/chat-ui/Transcript/providers/ChatImageGalleryProvider"
+);
+const { DesktopChatHostProvider } = await import(
+	"../../DesktopChatHostProvider"
+);
 
 afterEach(cleanup);
 afterAll(() => {
@@ -67,18 +74,20 @@ function renderGallery(thumbnails: number) {
 				client={workspaceTrpc.createClient({ links: [link] })}
 				queryClient={new QueryClient()}
 			>
-				<ChatPaneActionsProvider workspaceId="ws">
-					<ChatImageGalleryProvider images={images}>
-						{images.slice(0, thumbnails).map((image) => (
-							<AttachmentImage
-								key={image.id}
-								owner={image.id.includes("m-a") ? "m-a" : "m-b"}
-								path={image.path}
-								type={image.mimeType}
-							/>
-						))}
-					</ChatImageGalleryProvider>
-				</ChatPaneActionsProvider>
+				<DesktopChatHostProvider>
+					<ChatPaneActionsProvider workspaceId="ws">
+						<ChatImageGalleryProvider images={images}>
+							{images.slice(0, thumbnails).map((image) => (
+								<AttachmentImage
+									key={image.id}
+									owner={image.id.includes("m-a") ? "m-a" : "m-b"}
+									path={image.path}
+									type={image.mimeType}
+								/>
+							))}
+						</ChatImageGalleryProvider>
+					</ChatPaneActionsProvider>
+				</DesktopChatHostProvider>
 			</workspaceTrpc.Provider>
 		</electronTrpc.Provider>,
 	);

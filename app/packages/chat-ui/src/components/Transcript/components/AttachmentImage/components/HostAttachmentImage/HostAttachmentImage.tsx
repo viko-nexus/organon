@@ -1,7 +1,7 @@
 import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
 import { galleryImageId } from "@organon/chat-ui/Transcript/utils/galleryImages";
 import { useCallback, useState } from "react";
-import { useChatImageSource } from "../../../../hooks/useChatImageSource";
+import { useChatHost } from "../../../../../ChatHost";
 import { useChatImageGallery } from "../../../../providers/ChatImageGalleryProvider";
 import { LargeImageTile } from "../LargeImageTile";
 import { PreviewableImage } from "../PreviewableImage";
@@ -23,7 +23,10 @@ export function HostAttachmentImage({
 	const { open, registerThumbnail } = useChatImageGallery();
 	const id = galleryImageId(owner, path);
 	const name = attachedName || (path.split("/").pop() ?? path);
-	const source = useChatImageSource({ path, mimeType: type }, { full: false });
+	const source = useChatHost().images.useSource(
+		{ path, mimeType: type },
+		{ full: false },
+	);
 	const [unrenderable, setUnrenderable] = useState(false);
 	const register = useCallback(
 		(element: HTMLElement | null) => {

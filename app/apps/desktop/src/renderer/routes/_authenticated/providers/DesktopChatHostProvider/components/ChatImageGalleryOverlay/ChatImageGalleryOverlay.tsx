@@ -1,9 +1,9 @@
 import { Trans } from "@lingui/react/macro";
-import type { GalleryImage } from "@organon/chat-ui/Transcript/utils/galleryImages";
+import type { ChatImageGalleryOverlayProps } from "@organon/chat-ui/ChatHost";
 import { ImagePreviewOverlay } from "renderer/routes/_authenticated/components/ImagePreviewOverlay";
 import { useCopyImageToClipboard } from "renderer/routes/_authenticated/hooks/useCopyImageToClipboard";
 import { useSaveImageToDownloads } from "renderer/routes/_authenticated/hooks/useSaveImageToDownloads";
-import { useChatImageSource } from "../../../../hooks/useChatImageSource";
+import { useChatImageSource } from "../../hooks/useChatImageSource";
 import { PrefetchChatImage } from "./components/PrefetchChatImage";
 
 export function ChatImageGalleryOverlay({
@@ -16,17 +16,7 @@ export function ChatImageGalleryOverlay({
 	open,
 	position,
 	previous,
-}: {
-	image: GalleryImage;
-	previous: GalleryImage | undefined;
-	next: GalleryImage | undefined;
-	open: boolean;
-	position: { index: number; total: number };
-	onClose: () => void;
-	onPrevious: () => void;
-	onNext: () => void;
-	focusOnClose: () => HTMLElement | null | undefined;
-}) {
+}: ChatImageGalleryOverlayProps) {
 	const saveImageToDownloads = useSaveImageToDownloads();
 	const copyImage = useCopyImageToClipboard();
 	const source = useChatImageSource(image, { full: true });
