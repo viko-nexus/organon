@@ -10,11 +10,12 @@ import type {
 	Item,
 	ToolCall,
 } from "@organon/chat/protocol";
+import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import { replyFooters } from "@organon/chat-ui/Transcript/utils/replyFooters";
 import { subagentLines } from "@organon/chat-ui/Transcript/utils/subagentLines";
 import { transcriptRows } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { NestedItemsProvider } from "../../providers/NestedItemsProvider";
+import { DesktopChatHostProvider } from "renderer/routes/_authenticated/providers/DesktopChatHostProvider";
 import { TurnGroupSection } from "./TurnGroupSection";
 
 afterEach(cleanup);
@@ -109,6 +110,7 @@ function renderTranscript(
 				/>
 			))}
 		</NestedItemsProvider>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 	return { rows, view };
 }

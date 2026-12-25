@@ -39,7 +39,13 @@ export interface ChatHost {
 		) => void;
 		overlay: ReactNode;
 	};
-	FileIcon: ComponentType<{ fileName: string; className?: string }>;
+	FileIcon: ComponentType<{
+		fileName: string;
+		className?: string;
+		isDirectory?: boolean;
+	}>;
+	/** A plugin's icon, with the app's own fallback when its image fails. */
+	PluginIcon: ComponentType<{ pluginName: string; className?: string }>;
 	useIsDarkTheme: () => boolean;
 	/** The app's code highlighter theme, as the diff card and file viewer use it. */
 	useCodeTheme: (fontSize: number) => {

@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
 import type { ToolCall } from "@organon/chat/protocol";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { TestChatHostProvider } from "../../../../../../test-utils/TestChatHostProvider";
 import { FileChangePreview } from "./FileChangePreview";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.
@@ -43,6 +44,7 @@ function renderChip(
 		>
 			app.ts
 		</FileChangePreview>,
+		{ wrapper: TestChatHostProvider },
 	);
 	return { onClick, chip: view.getByRole("button", { name: "app.ts" }) };
 }

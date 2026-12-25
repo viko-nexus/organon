@@ -6,6 +6,7 @@ import {
 } from "@organon/chat-ui/Transcript/utils/toolTitle";
 import { collectHighlights } from "@organon/chat-ui/Transcript/utils/transcriptHighlights";
 import { cleanup, render } from "@testing-library/react";
+import { TestChatHostProvider } from "../../../../../../test-utils/TestChatHostProvider";
 import { FileChangeTitle } from "./FileChangeTitle";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.
@@ -46,6 +47,7 @@ test("find highlights the indexed title and skips the diff stats", () => {
 				verb={label}
 			/>
 		</span>,
+		{ wrapper: TestChatHostProvider },
 	);
 	expect(view.container.textContent).toContain("+1");
 	const indexed = toolTitleText(item).toLowerCase();

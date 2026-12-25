@@ -8,7 +8,7 @@ import {
 import { isLocalPathText } from "@organon/chat-ui/utils/pathText";
 import { ShimmerLabel } from "@organon/ui/ai-elements/shimmer-label";
 import { cn } from "@organon/ui/utils";
-import { FileIcon } from "renderer/lib/fileIcons";
+import { useChatHost } from "../../../../../ChatHost";
 
 const CHIP_CLASSNAME =
 	"flex min-w-0 max-w-full items-center gap-1 rounded bg-foreground/[0.06] px-1 py-0.5 text-left font-mono text-[13px] text-foreground/70";
@@ -86,6 +86,7 @@ function PathChip({
 	path: string;
 }) {
 	const { openLink } = useChatPaneActions();
+	const { FileIcon } = useChatHost();
 	const target = line === undefined ? location : `${location}:${line}`;
 	const typed = line === undefined ? path : `${path}:${line}`;
 	// An absolute path is mostly the checkout's own prefix; the name is what

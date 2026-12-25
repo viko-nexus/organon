@@ -4,6 +4,7 @@ import {
 	type OpenLink,
 } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { cleanup, fireEvent, render } from "@testing-library/react";
+import { TestChatHostProvider } from "../../../../../../test-utils/TestChatHostProvider";
 import { ShellIntentTitle } from "./ShellIntentTitle";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.
@@ -24,6 +25,7 @@ test("a read is a verb and a file chip that opens the file at its line", () => {
 				running={false}
 			/>
 		</ChatPaneActionsProvider>,
+		{ wrapper: TestChatHostProvider },
 	);
 	expect(view.container.textContent).toBe("Readsrc/app.ts:120");
 	const chip = view.getByRole("button");
@@ -44,6 +46,7 @@ test("an absolute path shows its name and opens in full", () => {
 				running={false}
 			/>
 		</ChatPaneActionsProvider>,
+		{ wrapper: TestChatHostProvider },
 	);
 	const chip = view.getByRole("button");
 	expect(chip.textContent).toBe("app.ts");
@@ -59,6 +62,7 @@ test("a search shows its query plain and where it looked", () => {
 			verb="Searched"
 			running={false}
 		/>,
+		{ wrapper: TestChatHostProvider },
 	);
 	expect(view.container.textContent).toBe("SearcheduseQueuein src");
 	expect(view.queryByRole("button")).toBeNull();
@@ -72,6 +76,7 @@ test("without a pane to open into, the chip is plain", () => {
 			verb="Listing"
 			running={true}
 		/>,
+		{ wrapper: TestChatHostProvider },
 	);
 	expect(view.container.textContent).toBe("Listingapps");
 	expect(view.queryByRole("button")).toBeNull();
@@ -87,6 +92,7 @@ test("a path typed in another directory shows as typed and opens where it ran", 
 				running={false}
 			/>
 		</ChatPaneActionsProvider>,
+		{ wrapper: TestChatHostProvider },
 	);
 	const chip = view.getByRole("button");
 	expect(chip.textContent).toBe("index.ts");

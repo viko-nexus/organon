@@ -1,9 +1,12 @@
 import type { AvailableCommand, Decision, Item } from "@organon/chat/protocol";
 import { isKnownItem } from "@organon/chat/protocol";
 import { AgentMessageRow } from "@organon/chat-ui/Transcript/components/AgentMessageRow";
+import { ApprovalRow } from "@organon/chat-ui/Transcript/components/ApprovalRow";
+import { NestedToolCallRow } from "@organon/chat-ui/Transcript/components/NestedToolCallRow";
 import { NoticeRow } from "@organon/chat-ui/Transcript/components/NoticeRow";
 import { PlanRow } from "@organon/chat-ui/Transcript/components/PlanRow";
 import { ReasoningRow } from "@organon/chat-ui/Transcript/components/ReasoningRow";
+import { ToolCallRow } from "@organon/chat-ui/Transcript/components/ToolCallRow";
 import { UnknownItemRow } from "@organon/chat-ui/Transcript/components/UnknownItemRow";
 import {
 	type PendingPrompt,
@@ -16,9 +19,6 @@ import {
 } from "@organon/chat-ui/Transcript/utils/subagentLines";
 import { memo } from "react";
 import type { ChatForkTarget } from "../../../../../../types";
-import { ApprovalRow } from "../../../ApprovalRow";
-import { NestedToolCallRow } from "../../../NestedToolCallRow";
-import { ToolCallRow } from "../../../ToolCallRow";
 import { RailStep } from "../RailStep";
 
 export type ItemRowProps = {

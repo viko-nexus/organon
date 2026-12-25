@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import type { ToolCall } from "@organon/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
+import { TestChatHostProvider } from "../../../../test-utils/TestChatHostProvider";
 import { ToolCallRow } from "./ToolCallRow";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.
@@ -30,7 +31,9 @@ function shellCall(
 
 test("a shell read shown as a read keeps its command in the body, even with no output", () => {
 	const command = "/bin/zsh -lc 'cat package.json'";
-	const view = render(<ToolCallRow item={shellCall(command)} />);
+	const view = render(<ToolCallRow item={shellCall(command)} />, {
+		wrapper: TestChatHostProvider,
+	});
 	expect(view.container.textContent).not.toContain("$ cat package.json");
 	fireEvent.click(view.getByRole("button", { name: command }));
 	expect(view.container.textContent).toContain("$ cat package.json");
@@ -43,6 +46,7 @@ test("a terminal block that prints the command is not repeated", () => {
 				{ type: "terminal", command: "cat package.json", output: "{}" },
 			])}
 		/>,
+		{ wrapper: TestChatHostProvider },
 	);
 	fireEvent.click(view.getByRole("button", { name: "cat package.json" }));
 	expect(

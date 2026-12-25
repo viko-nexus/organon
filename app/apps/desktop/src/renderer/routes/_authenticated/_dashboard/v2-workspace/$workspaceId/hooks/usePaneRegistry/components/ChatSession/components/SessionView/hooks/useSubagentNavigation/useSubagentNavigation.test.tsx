@@ -4,6 +4,8 @@ import {
 	type SessionSnapshot,
 } from "@organon/chat/core";
 import type { ApprovalRequest, Item, ToolCall } from "@organon/chat/protocol";
+import { NestedToolCallRow } from "@organon/chat-ui/Transcript/components/NestedToolCallRow";
+import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import {
 	act,
 	cleanup,
@@ -18,8 +20,6 @@ import {
 } from "../../../../../../stores/chatSubagentStore";
 import { SubagentBreadcrumb } from "../../../../../ChatPaneTitle/components/SubagentBreadcrumb";
 import { SubagentView } from "../../../SubagentView";
-import { NestedToolCallRow } from "../../../Transcript/components/NestedToolCallRow";
-import { NestedItemsProvider } from "../../../Transcript/providers/NestedItemsProvider";
 import { useSubagentNavigation } from "./useSubagentNavigation";
 
 afterEach(cleanup);

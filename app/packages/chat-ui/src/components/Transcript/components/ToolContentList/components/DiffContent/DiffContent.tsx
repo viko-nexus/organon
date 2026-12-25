@@ -2,11 +2,7 @@ import type { ToolContent } from "@organon/chat/protocol";
 import { diffStats } from "@organon/chat-ui/Transcript/utils/diffStats";
 import { MultiFileDiff } from "@pierre/diffs/react";
 import { useMemo } from "react";
-import {
-	getDiffsTheme,
-	getDiffViewerStyle,
-} from "renderer/screens/main/components/WorkspaceView/utils/code-theme";
-import { useResolvedTheme } from "renderer/stores/theme";
+import { useChatHost } from "../../../../../ChatHost";
 import { DetailScroll } from "../DetailScroll";
 import { DiffCardHeader } from "./components/DiffCardHeader";
 
@@ -29,7 +25,8 @@ export function DiffContent({
 	content: DiffToolContent;
 	streaming?: boolean;
 }) {
-	const activeTheme = useResolvedTheme();
+	const { viewerStyle, theme, themeType } =
+		useChatHost().useCodeTheme(CHAT_DIFF_FONT_SIZE);
 	const stats = useMemo(() => diffStats(content), [content]);
 	const contentKey = [
 		content.path,
@@ -50,15 +47,13 @@ export function DiffContent({
 				options={{
 					diffStyle: "unified",
 					expandUnchanged: false,
-					theme: getDiffsTheme(activeTheme),
-					themeType: activeTheme.type,
+					theme,
+					themeType,
 					overflow: "wrap",
 					disableFileHeader: true,
 					unsafeCSS: SELECTABLE_CSS,
 				}}
-				style={getDiffViewerStyle(activeTheme, {
-					fontSize: CHAT_DIFF_FONT_SIZE,
-				})}
+				style={viewerStyle}
 			/>
 		</DetailScroll>
 	);

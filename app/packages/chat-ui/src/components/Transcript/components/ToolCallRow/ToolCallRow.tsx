@@ -15,7 +15,7 @@ import { cn } from "@organon/ui/utils";
 import { ChevronRight, CircleDashed } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { PluginIcon } from "renderer/components/PluginIcon";
+import { useChatHost } from "../../../ChatHost";
 import { useTranscriptPlugins } from "../../providers/TranscriptPluginsProvider";
 import { ToolContentList } from "../ToolContentList";
 import { FileChangeTitle } from "./components/FileChangeTitle";
@@ -38,6 +38,7 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 	const [open, setOpen] = useState(false);
 	const running = item.status === "running";
 	const installedPlugins = useTranscriptPlugins();
+	const { PluginIcon } = useChatHost();
 	const mcpServer = item.mcpServer;
 	const plugin = mcpServer
 		? installedPlugins.find((candidate) => candidate.name === mcpServer.name)
