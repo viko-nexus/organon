@@ -264,7 +264,7 @@ pub(super) async fn run(ctx: Ctx, call: Call, caller: Caller) -> Answer {
             answer(apply(&ctx, &workspace, op).await, &path)
         }
         Step::Chat(session, area, focus) => {
-            chat_tab(&ctx, &call, &workspace, session, area, focus).await
+            chat_tab(&ctx, &call, &caller, &workspace, session, area, focus).await
         }
         Step::Close(pane, keep) => close(&ctx, &caller, &workspace, pane, keep, &path).await,
         Step::Open {
@@ -344,11 +344,13 @@ fn answer(result: Result<Value, Refused>, path: &str) -> Answer {
     }
 }
 
-/// `newTab` with `chatTabTarget`, for a chat this host runs: Node's own `terminalOfChat` is this
-/// layer's store, which host-service mirrors its chat events to.
+/// `newTab` with `chatTabTarget`, for a chat this host runs. Its terminal is the one this host
+/// runs it in, the same one its status report gives host-service's `terminalOfChat`; then this
+/// layer's store, which host-service mirrors that to, later.
 async fn chat_tab(
     ctx: &Ctx,
     call: &Call,
+    caller: &Caller,
     workspace: &str,
     session: String,
     area: Option<String>,
@@ -361,8 +363,14 @@ async fn chat_tab(
     let (Some(agent), Some(layer)) = (crate::native_chat::preset(&chat.harness), layer(ctx)) else {
         return Answer::Original;
     };
+    let running = match &caller.native {
+        Some(native) => native.live_terminals().await,
+        None => Vec::new(),
+    };
+    let running = running.into_iter().find(|(id, _)| *id == session);
+    let terminal = running.and_then(|(_, terminal)| terminal);
+    let terminal = terminal.or_else(|| layer.store.terminal_of_chat(&session));
     // The front door refuses other calls that name a Rust chat's ID, as a terminal too.
-    let terminal = layer.store.terminal_of_chat(&session);
     let Some(terminal) = terminal.or_else(crate::js::random_uuid) else {
         return Answer::Original;
     };
@@ -378,14 +386,9 @@ async fn chat_tab(
     answer(apply(ctx, workspace, op).await, &call.path)
 }
 
-/// What ending `terminal` needs: the Rust chat bound to it, if any. `None` when Node runs a chat
-/// on it, or this host cannot tell, so the original ends it.
-fn ends_here(
-    ctx: &Ctx,
-    caller: &Caller,
-    workspace: &str,
-    terminal: &str,
-) -> Option<Option<String>> {
+/// What ending `terminal` needs: the Rust chats on it. `None` when Node runs a chat on it, or this
+/// host cannot tell, so the original ends it.
+fn ends_here(ctx: &Ctx, caller: &Caller, workspace: &str, terminal: &str) -> Option<Vec<String>> {
     if !ctx.next_panes_chat {
         return None;
     }
@@ -407,18 +410,31 @@ fn ending(
     native: bool,
     workspace: &str,
     terminal: &str,
-) -> Option<Option<String>> {
-    let node_runs = live?.iter().any(|(id, on)| {
-        !crate::chat_journal::rust_owned(id) && on.as_deref().unwrap_or(id) == terminal
-    });
+) -> Option<Vec<String>> {
+    let live = live?;
+    let rust = |id: &str| crate::chat_journal::rust_owned(id);
+    let node_runs = live
+        .iter()
+        .any(|(id, on)| !rust(id) && on.as_deref().unwrap_or(id) == terminal);
     if node_runs {
         return None;
     }
-    let chat = bound
-        .filter(|b| b.workspace_id == workspace)
-        .and_then(|b| b.chat_session_id)
-        .filter(|id| crate::chat_journal::rust_owned(id));
-    (chat.is_none() || native).then_some(chat)
+    // This host's own record first: the store's copy of it comes later.
+    let mut chats: Vec<String> = live
+        .iter()
+        .filter(|(id, on)| rust(id) && on.as_deref() == Some(terminal))
+        .map(|(id, _)| id.clone())
+        .collect();
+    if chats.is_empty() {
+        let bound = bound
+            .filter(|b| b.workspace_id == workspace)
+            .and_then(|b| b.chat_session_id)
+            .filter(|id| rust(id))
+            // A binding left from before: that chat runs on another terminal now.
+            .filter(|id| !matches!(live.get(id), Some(Some(on)) if on != terminal));
+        chats.extend(bound);
+    }
+    (chats.is_empty() || native).then_some(chats)
 }
 
 async fn close(
@@ -441,7 +457,7 @@ async fn close(
     let ending = match terminal.as_deref().filter(|_| !keep) {
         // Ending the terminal closes its chats, which the chat runtime holds.
         Some(ended) => match ends_here(ctx, caller, workspace, ended) {
-            Some(chat) => Some((ended.to_owned(), chat)),
+            Some(chats) => Some((ended.to_owned(), chats)),
             None => return Answer::Original,
         },
         None => None,
@@ -457,9 +473,9 @@ async fn close(
     .await;
     match closed {
         Ok(Value::Object(mut result)) => {
-            if let Some((ended, chat)) = ending
+            if let Some((ended, chats)) = ending
                 && let Some(refused) =
-                    end_terminal(ctx, caller, workspace, &ended, chat, path).await
+                    end_terminal(ctx, caller, workspace, &ended, chats, path).await
             {
                 return refused;
             }
@@ -481,7 +497,7 @@ async fn end_terminal(
     caller: &Caller,
     workspace: &str,
     terminal: &str,
-    chat: Option<String>,
+    chats: Vec<String>,
     path: &str,
 ) -> Option<Answer> {
     let kill = Call {
@@ -490,6 +506,7 @@ async fn end_terminal(
     };
     match super::terminals::kill_session(ctx.clone(), kill).await {
         Answer::Value(_) => {}
+        // Only without the terminal layer, which `answers` already requires for every `panes` call.
         Answer::Original => {
             return Some(error(
                 "INTERNAL_SERVER_ERROR",
@@ -499,14 +516,15 @@ async fn end_terminal(
         }
         refused => return Some(refused),
     }
-    let (Some(chat), Some(native)) = (chat, &caller.native) else {
-        return None;
-    };
-    let input = json!({ "sessionId": chat, "userClosed": true });
-    let closed = native.command(&chat, "closeSession", &input).await;
-    closed
-        .err()
-        .map(|e| error("INTERNAL_SERVER_ERROR", &e.to_string(), path))
+    let native = caller.native.as_ref()?;
+    let mut failed = None;
+    for chat in chats {
+        let input = json!({ "sessionId": chat, "userClosed": true });
+        if let Err(e) = native.command(&chat, "closeSession", &input).await {
+            failed.get_or_insert_with(|| error("INTERNAL_SERVER_ERROR", &e.to_string(), path));
+        }
+    }
+    failed
 }
 
 /// `allLayoutTabs`: the main area's tabs, then the sidebar's.
@@ -817,34 +835,47 @@ mod tests {
             chat_session_id: Some(chat.into()),
             ..Default::default()
         };
+        const OTHER: &str = "rust:1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
         let none = live(&[]);
+        let nothing: Option<Vec<String>> = Some(vec![]);
+        let chats = |ids: &[&str]| Some(ids.iter().map(|id| id.to_string()).collect::<Vec<_>>());
         assert_eq!(
             ending(None, None, true, "w", "t"),
             None,
             "Node's chats unknown"
         );
-        assert_eq!(ending(Some(&none), None, false, "w", "t"), Some(None));
+        assert_eq!(ending(Some(&none), None, false, "w", "t"), nothing);
         // A Node chat on the terminal, by its terminal or, without one, by its own ID.
         let on_it = live(&[("node", Some("t"))]);
         assert_eq!(ending(Some(&on_it), None, true, "w", "t"), None);
         let is_it = live(&[("t", None)]);
         assert_eq!(ending(Some(&is_it), None, true, "w", "t"), None);
-        let elsewhere = live(&[("node", Some("u")), (RUST, Some("t"))]);
-        assert_eq!(ending(Some(&elsewhere), None, true, "w", "t"), Some(None));
+        // A Rust chat that runs on the terminal ends with it, though the store has no copy yet.
+        let rust_on_it = live(&[("node", Some("u")), (RUST, Some("t"))]);
+        assert_eq!(
+            ending(Some(&rust_on_it), None, true, "w", "t"),
+            chats(&[RUST])
+        );
         let rust = Some(bound("w", RUST));
         assert_eq!(
             ending(Some(&none), rust.clone(), true, "w", "t"),
-            Some(Some(RUST.into()))
+            chats(&[RUST])
         );
         assert_eq!(
-            ending(Some(&none), rust, false, "w", "t"),
+            ending(Some(&none), rust.clone(), false, "w", "t"),
             None,
             "no chat host here"
         );
+        // A binding left from before: its chat runs on another terminal now and is not closed.
+        let moved = live(&[(RUST, Some("u"))]);
+        assert_eq!(ending(Some(&moved), rust.clone(), true, "w", "t"), nothing);
+        // The chat that runs on the terminal wins over the binding.
+        let newer = live(&[(OTHER, Some("t")), (RUST, Some("u"))]);
+        assert_eq!(ending(Some(&newer), rust, true, "w", "t"), chats(&[OTHER]));
         let other = Some(bound("w2", RUST));
-        assert_eq!(ending(Some(&none), other, false, "w", "t"), Some(None));
+        assert_eq!(ending(Some(&none), other, false, "w", "t"), nothing);
         let node = Some(bound("w", "node"));
-        assert_eq!(ending(Some(&none), node, false, "w", "t"), Some(None));
+        assert_eq!(ending(Some(&none), node, false, "w", "t"), nothing);
     }
 
     #[test]

@@ -8424,6 +8424,226 @@ async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
     );
 }
 
+/// Rust chats a pane runs, end to end: a close ends the chat this host runs on the terminal, with
+/// or without the store's copy of it, never a chat a binding left from before names; a chat tab
+/// shows the terminal the chat runs in (7-2).
+#[tokio::test]
+async fn panes_end_and_show_the_rust_chats_this_host_runs() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c33";
+    let dir = chat_fixture();
+    let tmp = tempfile::Builder::new()
+        .prefix("n")
+        .tempdir_in("/tmp")
+        .unwrap();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/host-service/drizzle");
+    organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+    let host = || rusqlite::Connection::open(&db).unwrap();
+    {
+        let conn = host();
+        conn.execute_batch("pragma foreign_keys = off").unwrap();
+        conn.execute(
+            "insert into projects (id, repo_path, created_at) values ('p', ?1, 1)",
+            [cwd.to_str().unwrap()],
+        )
+        .unwrap();
+        conn.execute(
+            "insert into workspaces (id, project_id, worktree_path, branch, created_at, updated_at)
+             values (?1, 'p', ?2, 'main', 1, 1)",
+            [WS, cwd.to_str().unwrap()],
+        )
+        .unwrap();
+        conn.execute(
+            "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
+             values ('t-own', ?1, 'active', 1)",
+            [WS],
+        )
+        .unwrap();
+    }
+    let desktop = spawn(Router::new().route("/pane-layout", any(fake_desktop))).await;
+    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc)).route(
+        "/front-door/chat-live",
+        get(|| async { axum::Json(json!({})) }),
+    ))
+    .await;
+    let db_text = db.display().to_string();
+    let ctx = Ctx::from_env(move |key| match key {
+        "HOST_DB_PATH" => Some(db_text.clone()),
+        "BROWSER_BRIDGE_URL" => Some(format!("http://{desktop}")),
+        "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
+        "ORGANON_NEXT_PANES" | "ORGANON_NEXT_PANES_CHAT" => Some("1".into()),
+        _ => None,
+    });
+    ctx.set_original_version("9.9.9".into());
+    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    let home = dir.path().join("home");
+    std::fs::create_dir_all(&home).unwrap();
+    door.start_terminals(organon_next_host::terminal_layer::Config {
+        db_path: db.clone(),
+        namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+            "org-test",
+            Some(home.to_str().unwrap()),
+            "/nonexistent",
+            None,
+            tmp.path(),
+        ),
+        node: "node".into(),
+        node_args: Vec::new(),
+        script: dir.path().join("missing.js"),
+        app_home: Some(home.clone()),
+        home: dir.path().display().to_string(),
+        hook_url: String::new(),
+        development: false,
+        plain_shell: true,
+        host_trustd: Some(false),
+        bridge: None,
+    });
+    let script = r#"
+reply() { id=$(printf '%s' "$1" | sed 's/.*"id":\([0-9]*\).*/\1/'); printf '{"jsonrpc":"2.0","id":%s,"result":%s}\n' "$id" "$2"; }
+read -r init; reply "$init" '{"protocolVersion":1}'
+read -r new; reply "$new" '{"sessionId":"oc"}'
+while read -r _; do :; done
+"#;
+    let agents = vec![NativeAgent {
+        harness: "opencode-acp".into(),
+        gateways: false,
+        command: "/bin/sh".into(),
+        args: vec!["-c".into(), script.into(), "opencode".into(), "acp".into()],
+        translator: None,
+    }];
+    let addr = spawn(router_with_native_agents(door, agents, None)).await;
+    let client = reqwest::Client::new();
+    let mut commands = 0u8;
+    let mut create = |terminal: Option<&str>| {
+        commands += 1;
+        let mut input = json!({"harness":"opencode-acp","workspaceId":WS,
+            "commandId":format!("{commands:02}345678-1234-4234-8234-123456789abc")});
+        if let Some(terminal) = terminal {
+            input["terminalId"] = json!(terminal);
+        }
+        let request = client
+            .post(format!("http://{addr}/chat-v3/trpc/createSession"))
+            .bearer_auth("s3cret")
+            .header("content-type", "application/json")
+            .body(input.to_string());
+        async move {
+            let response = request.send().await.unwrap();
+            let body = response.text().await.unwrap();
+            let id = serde_json::from_str::<Value>(&body).unwrap()["result"]["data"]["sessionId"]
+                .as_str()
+                .unwrap_or_else(|| panic!("{body}"))
+                .to_owned();
+            assert!(id.starts_with("rust:"), "{body}");
+            id
+        }
+    };
+    let bind = |terminal: &'static str, chat: String| {
+        let client = client.clone();
+        let url = format!("http://{addr}/next/terminals/recordEvent");
+        let body = json!({"terminalId": terminal, "workspaceId": WS, "eventType": "Attached",
+            "agentId": "opencode", "occurredAt": 5, "chatSessionId": chat})
+        .to_string();
+        async move {
+            for _ in 0..100 {
+                let sent = client.post(&url).bearer_auth("s3cret").body(body.clone());
+                if sent.send().await.unwrap().status() == StatusCode::OK {
+                    return;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            }
+            panic!("the terminal API did not record the binding");
+        }
+    };
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    let closed = |id: &str| -> (bool, bool) {
+        chat.query_row(
+            "select closed_at is not null, coalesce(closed_by_user, 0) = 1
+               from chat_sessions_local where session_id = ?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap()
+    };
+    let disposed = || -> bool {
+        host()
+            .query_row(
+                "select dispose_requested_at is not null from terminal_sessions where id = 't-own'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap()
+    };
+    let undispose = || {
+        host()
+            .execute(
+                "update terminal_sessions set dispose_requested_at = null, status = 'active' where id = 't-own'",
+                [],
+            )
+            .unwrap();
+    };
+    let input = |v: Value| json!({ "0": { "json": v } });
+    let close_p1 =
+        |keep: bool| input(json!({ "workspaceId": WS, "paneId": "p1", "keepTerminal": keep }));
+
+    // A Rust chat on the pane's terminal, with the store's binding: both end.
+    let a = create(Some("t-own")).await;
+    bind("t-own", a.clone()).await;
+    let ended = batch(&addr, "panes.close", close_p1(false)).await;
+    assert_eq!(json_of(&ended[0])["terminalId"], "t-own");
+    assert_eq!(closed(&a), (true, true), "closed as the user's");
+    assert!(disposed());
+
+    // The next chat there has no binding yet; its tab still shows its terminal.
+    undispose();
+    let b = create(Some("t-own")).await;
+    let tab = batch(
+        &addr,
+        "panes.newTab",
+        input(json!({ "workspaceId": WS, "sessionId": b })),
+    )
+    .await;
+    assert_eq!(json_of(&tab[0])["tabId"]["chat"]["terminalId"], "t-own");
+    // Kept in the background: neither the terminal nor the chat ends.
+    let kept = batch(&addr, "panes.close", close_p1(true)).await;
+    assert_eq!(json_of(&kept[0])["terminalId"], "t-own");
+    assert_eq!((closed(&b), disposed()), ((false, false), false));
+    let ended = batch(&addr, "panes.close", close_p1(false)).await;
+    assert_eq!(json_of(&ended[0])["terminalId"], "t-own");
+    assert_eq!(closed(&b), (true, true), "ended without the store's copy");
+    assert!(disposed());
+
+    // A binding from before names a chat that runs on another terminal now: it goes on.
+    undispose();
+    let c = create(Some("t-else")).await;
+    bind("t-own", c.clone()).await;
+    batch(&addr, "panes.close", close_p1(false)).await;
+    assert_eq!(closed(&c), (false, false));
+    assert!(disposed());
+
+    // A chat with no terminal of its own: its tab shows the one the store binds it to.
+    let e = create(None).await;
+    bind("t-bound", e.clone()).await;
+    let tab = batch(
+        &addr,
+        "panes.newTab",
+        input(json!({ "workspaceId": WS, "sessionId": e })),
+    )
+    .await;
+    assert_eq!(json_of(&tab[0])["tabId"]["chat"]["terminalId"], "t-bound");
+
+    let empty = batch(
+        &addr,
+        "panes.close",
+        input(json!({ "workspaceId": WS, "paneId": "p2" })),
+    )
+    .await;
+    assert_eq!(json_of(&empty[0])["terminalId"], Value::Null);
+}
+
 #[tokio::test]
 async fn panes_open_rust_chats_and_end_terminals_here_when_switched_on() {
     const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c22";
