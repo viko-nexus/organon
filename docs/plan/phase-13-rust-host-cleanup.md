@@ -584,7 +584,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - [ ] 7-6b: the `/browser/:paneId/cdp` relay in Rust: `wsAuth` (bearer or `?token=`),
             the bridge's `/panes/:id/cdp?workspaceId&token`, up to 64 frames or 4 MiB buffered
             while it opens (then 1009), 1011 without a bridge or when it fails, 1008 without a
-            `workspaceId`. PR: PR_LINK.
+            `workspaceId`. PR: [#524](https://github.com/viko-nexus/organon/pull/524).
           - [ ] 7-6c: switch on, with a dev-app E2E of `organon browser` and `organon browser cdp`.
         - Survey of 7-7 and 7-8, 2026-12-25, on main `57c67672e2`. Each box is behind its own flag,
           off until its switch.
