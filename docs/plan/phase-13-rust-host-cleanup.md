@@ -657,6 +657,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           Node's memory ([front-door-bridge.ts L784](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L784)).
         - [ ] 7-13: the first agents of a workspace create, for agents Node runs ([front-door-bridge.ts L826](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L826)).
         - [ ] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
+          Behind `ORGANON_NEXT_ATTACHMENT_SWEEP=1`, off until its switch: Rust runs
+          `sweepAttachmentStore` ([sweep.ts](https://github.com/viko-nexus/organon/blob/2325eb5b70/app/packages/host-service/src/trpc/router/attachments/sweep.ts))
+          at start and every 24 hours, and host-service runs neither. Same rules: each entry of
+          the store root except `.by-file-id`, removed when its `lastUsedAt` is over 30 days old
+          (its file-id index entry first, then renamed to `.sweeping-<id>` and deleted),
+          stamped with now when it has none, and `.sweeping-` leftovers deleted. One lock in
+          Rust covers the check and rename and Rust's own hand-outs, as Node's one event loop
+          does. A hand-out that Node still makes (Antigravity's chat-v3, a call Rust hands back)
+          is outside that lock; it can only meet an entry already unused for 30 days. Unlike Node,
+          an entry with a `lastUsedAt` that is not a number is left in place. PR: [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
         - [x] 7-15: the auth-token quarantine that 6-5g left to Node, behind a new flag
           `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. With it the mint reads
           `auth-token.enc` as `loadToken` does: an unusable file (not a file, not decrypted or

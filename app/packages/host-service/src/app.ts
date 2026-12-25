@@ -362,11 +362,17 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		sweepAttachmentStore().catch((err) => {
 			console.warn("[host-service] attachment sweep failed:", err);
 		});
-	const attachmentSweepTimer = setInterval(
-		() => void runAttachmentSweep(),
-		ATTACHMENT_SWEEP_INTERVAL_MS,
-	);
-	attachmentSweepTimer.unref?.();
+	// With the switch on, the Rust host sweeps the store (phase 13 step 7-14).
+	const rustAttachmentSweep =
+		Boolean(config.frontDoor) &&
+		process.env.ORGANON_NEXT_ATTACHMENT_SWEEP === "1";
+	const attachmentSweepTimer = rustAttachmentSweep
+		? undefined
+		: setInterval(
+				() => void runAttachmentSweep(),
+				ATTACHMENT_SWEEP_INTERVAL_MS,
+			);
+	attachmentSweepTimer?.unref?.();
 
 	void (async () => {
 		await runProjectBackfill({
@@ -397,7 +403,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				);
 			});
 		if (!rustWorkspaceCleanup) await runProjectPurge();
-		await runAttachmentSweep();
+		if (!rustAttachmentSweep) await runAttachmentSweep();
 		await shareClaudeContextForWorktrees(db).catch((err) => {
 			console.warn("[host-service] Claude context backfill failed:", err);
 		});
