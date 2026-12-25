@@ -52,6 +52,17 @@ import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProv
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { fallbackAccountKey } from "renderer/routes/_authenticated/utils/fallbackOrder";
+import {
+	AGENT_DEFAULT_OPTION_ID,
+	LAUNCH_EFFORT_OPTION_ID,
+	LAUNCH_FAST_OPTION_ID,
+	LAUNCH_MODEL_OPTION_ID,
+	launchConfigOptions,
+	launchFastPick,
+	launchOptionValue,
+	launchPick,
+	liveLaunchConfigOptions,
+} from "renderer/routes/_authenticated/utils/launchConfigOptions";
 import { useLiveModelOptionsEnabled } from "renderer/stores/live-model-options";
 import { useNewWorkspacePromptContext } from "renderer/stores/new-workspace-prompt-context";
 import { useV2WorkspaceCreateDefaultsStore } from "renderer/stores/v2-workspace-create-defaults";
@@ -81,17 +92,6 @@ import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useLiveModelOptions } from "./hooks/useLiveModelOptions";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
-import {
-	AGENT_DEFAULT_OPTION_ID,
-	LAUNCH_EFFORT_OPTION_ID,
-	LAUNCH_FAST_OPTION_ID,
-	LAUNCH_MODEL_OPTION_ID,
-	launchConfigOptions,
-	launchFastPick,
-	launchOptionValue,
-	launchPick,
-	liveLaunchConfigOptions,
-} from "./utils/launchConfigOptions";
 import { resolveLaunchHost } from "./utils/resolveLaunchHost";
 import {
 	type LaunchProjectPick,

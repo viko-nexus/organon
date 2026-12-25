@@ -1,6 +1,9 @@
 /**
  * The presets whose first chat launch starts in Rust's chat create (phase 13 step 7-13b). Not
  * Gemini CLI or Pi, which run only in a terminal (D-107), nor Antigravity while Node runs it.
+ * It mirrors `~/.organon/rust-chat-on`, which the host reads at runtime: for an agent taken off
+ * that switch, Rust refuses its live picks up front with a clear error, so none is dropped
+ * unseen.
  */
 const RUST_CHAT_PRESETS: ReadonlySet<string> = new Set([
 	"claude",
