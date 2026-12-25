@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { CopyButton } from "@organon/chat-ui/CopyButton";
 import { Button } from "@organon/ui/button";
 import {
 	Dialog,
@@ -12,7 +13,6 @@ import { Input } from "@organon/ui/input";
 import { Spinner } from "@organon/ui/spinner";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { CopyButton } from "../../../../../../../../../../components/CopyButton";
 import type {
 	AgentSignIn,
 	DeviceCode,

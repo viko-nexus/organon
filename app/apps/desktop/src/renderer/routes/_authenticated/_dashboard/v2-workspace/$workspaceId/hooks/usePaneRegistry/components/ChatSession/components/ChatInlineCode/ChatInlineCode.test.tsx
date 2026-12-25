@@ -1,12 +1,13 @@
 import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
+import { ChatLink } from "@organon/chat-ui/ChatLink";
 import { ChatMarkdown } from "@organon/chat-ui/ChatMarkdown";
-import { cleanup, fireEvent, render } from "@testing-library/react";
 import {
 	ChatPaneActionsProvider,
 	type OpenLink,
-} from "../../providers/ChatPaneActionsProvider";
-import { remarkLocalPathLinks } from "../../utils/remarkLocalPathLinks";
-import { ChatLink } from "../ChatLink";
+} from "@organon/chat-ui/ChatPaneActionsProvider";
+import { remarkLocalPathLinks } from "@organon/chat-ui/utils/remarkLocalPathLinks";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { DesktopChatHostProvider } from "renderer/routes/_authenticated/providers/DesktopChatHostProvider";
 import { ChatInlineCode } from "./ChatInlineCode";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.
@@ -27,6 +28,7 @@ function renderProse(markdown: string, openLink?: OpenLink) {
 				{markdown}
 			</ChatMarkdown>
 		</ChatPaneActionsProvider>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 }
 

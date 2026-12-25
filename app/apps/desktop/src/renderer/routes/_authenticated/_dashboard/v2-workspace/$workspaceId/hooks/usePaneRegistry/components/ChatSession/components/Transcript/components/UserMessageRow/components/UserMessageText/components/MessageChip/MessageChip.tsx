@@ -1,9 +1,9 @@
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { Chip } from "@organon/chat-ui/Chip";
+import { LinkHoverCard } from "@organon/chat-ui/LinkHoverCard";
+import { LinkMenu } from "@organon/chat-ui/LinkMenu";
 import type { ComposerChip } from "@organon/chat-ui/PromptInput";
-import { useChatPaneActions } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { chipLink } from "../../../../../../../../utils/linkChip";
-import { LinkHoverCard } from "../../../../../../../LinkHoverCard";
-import { LinkMenu } from "../../../../../../../LinkMenu";
 
 export function MessageChip({
 	chip,

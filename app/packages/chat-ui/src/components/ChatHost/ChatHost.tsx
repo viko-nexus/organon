@@ -1,10 +1,21 @@
-import { createContext, type ReactNode, useContext } from "react";
+import type { ChatTransport } from "@organon/chat/client";
+import {
+	type ComponentType,
+	createContext,
+	type ReactNode,
+	useContext,
+} from "react";
+import type { GithubWorkItemLink } from "../../utils/githubWorkItem";
+import type { GithubWorkItemTone } from "../../utils/githubWorkItemTone";
+import type { OrganonAppLink } from "../../utils/organonAppLink";
+import type { GithubWorkItemLoad } from "../GithubWorkItemHoverCard/components/GithubWorkItemCard";
 import type {
 	ComposerMentionProvider,
 	PromptInputAttachment,
 	PromptInputDictation,
 	PromptInputLocalFiles,
 } from "../PromptInput";
+import type { WebsitePreviewLoad } from "../WebsiteHoverCard/components/WebsitePreviewCard";
 
 /** The app's services the chat components use, which a package cannot import itself. */
 export interface ChatHost {
@@ -20,6 +31,37 @@ export interface ChatHost {
 			attachments: readonly PromptInputAttachment[],
 		) => void;
 		overlay: ReactNode;
+	};
+	FileIcon: ComponentType<{ fileName: string; className?: string }>;
+	useIsDarkTheme: () => boolean;
+	pluginIconUrl: (name: string, isDark: boolean) => string | undefined;
+	/** The app's own web origin, whose links open inside the app. */
+	webUrl: string;
+	/** Opens a link to a page of the app itself. */
+	useOpenInApp: () => (link: Exclude<OrganonAppLink, { kind: "task" }>) => void;
+	/** Text colour of a GitHub pull request or issue state. */
+	githubToneText: Record<GithubWorkItemTone, string>;
+	/** What a link's hover card shows. */
+	previews: {
+		useWebsitePreview: (
+			url: string,
+			options: { active: boolean; workspaceId: string | undefined },
+		) => WebsitePreviewLoad;
+		/** The host asks GitHub, so the card usually opens already filled. */
+		useGithubWorkItem: (
+			link: GithubWorkItemLink,
+			options: { enabled: boolean },
+		) => GithubWorkItemLoad;
+		useSlackLinkPreview: (
+			url: string,
+			options: { enabled: boolean },
+		) => WebsitePreviewLoad;
+		/** The chat API of the host that has `workspaceId`, once it is known. */
+		useChatSource: (workspaceId: string) => {
+			status: "loading" | "not-found" | "local-starting" | "ready";
+			hostUrl: string | null;
+			transport: ChatTransport | null;
+		};
 	};
 }
 

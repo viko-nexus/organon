@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { AvailableCommand } from "@organon/chat/protocol";
+import { ChatLink } from "@organon/chat-ui/ChatLink";
 import {
 	ChatMarkdown,
 	chatMarkdownFirstBlock,
@@ -21,7 +22,6 @@ import { commandChip } from "../../../../../../utils/commandChip";
 import { fileMentionChip } from "../../../../../../utils/fileMentions";
 import { linkChip } from "../../../../../../utils/linkChip";
 import type { MessageSegment } from "../../../../../../utils/messageElements";
-import { ChatLink } from "../../../../../ChatLink";
 import { MessageChip } from "./components/MessageChip";
 import { remarkLineBreaks } from "./utils/remarkLineBreaks";
 import { remarkTypedMarkers } from "./utils/remarkTypedMarkers";

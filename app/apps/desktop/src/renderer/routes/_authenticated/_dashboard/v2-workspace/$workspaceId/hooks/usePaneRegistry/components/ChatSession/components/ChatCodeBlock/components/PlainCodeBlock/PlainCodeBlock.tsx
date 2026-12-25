@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
+import { CopyButton } from "@organon/chat-ui/CopyButton";
 import { cn } from "@organon/ui/utils";
 import { useState } from "react";
-import { CopyButton } from "../../../CopyButton";
 import { CODE_CARD_CLASSNAME, FENCE_BUTTON_CLASSNAME } from "../../constants";
 import type { Fence } from "../../utils/fencedCode";
 import { FenceCode } from "../FenceCode";

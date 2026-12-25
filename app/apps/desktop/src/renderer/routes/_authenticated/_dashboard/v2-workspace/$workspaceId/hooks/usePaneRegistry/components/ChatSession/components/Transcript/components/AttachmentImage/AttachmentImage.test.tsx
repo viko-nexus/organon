@@ -15,7 +15,7 @@ const { observable } = await import("@trpc/server/observable");
 const { workspaceTrpc } = await import("@organon/workspace-client");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { ChatPaneActionsProvider } = await import(
-	"../../../../providers/ChatPaneActionsProvider"
+	"@organon/chat-ui/ChatPaneActionsProvider"
 );
 const { ChatImageGalleryProvider } = await import(
 	"../../providers/ChatImageGalleryProvider"

@@ -1,5 +1,5 @@
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import type { AttachmentPart } from "../../../../../../../../utils/sendAttachmentsToWorkspace";
-import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
 import { AttachmentThumbnail } from "./components/AttachmentThumbnail";
 import { HostAttachmentPartImage } from "./components/HostAttachmentPartImage";
 

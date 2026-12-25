@@ -1,12 +1,12 @@
 import type { ComposerChip } from "@organon/chat-ui/PromptInput";
-import { BRAND } from "@organon/shared/brand";
-import { getPluginIconUrl } from "renderer/components/PluginIcon";
-import { linkOfChip } from "../linkChip";
 import {
 	chatReferenceUrl,
 	isPlainId,
 	parseOrganonAppLink,
-} from "../organonAppLink";
+} from "@organon/chat-ui/utils/organonAppLink";
+import { BRAND } from "@organon/shared/brand";
+import { getPluginIconUrl } from "renderer/components/PluginIcon";
+import { linkOfChip } from "../linkChip";
 
 const MAX_LABEL_LENGTH = 48;
 const MAX_AGENT_TITLE_LENGTH = 80;

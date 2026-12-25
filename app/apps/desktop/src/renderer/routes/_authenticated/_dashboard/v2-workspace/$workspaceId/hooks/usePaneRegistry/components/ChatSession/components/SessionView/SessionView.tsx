@@ -17,6 +17,12 @@ import type {
 	UserContent,
 } from "@organon/chat/protocol";
 import { useApprovals, useChatSession, useTimeline } from "@organon/chat/react";
+import {
+	ChatPaneActionsProvider,
+	type OpenDiff,
+	type OpenLink,
+	type TurnChangesSource,
+} from "@organon/chat-ui/ChatPaneActionsProvider";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
@@ -38,12 +44,6 @@ import {
 } from "renderer/lib/feature-events";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
-import {
-	ChatPaneActionsProvider,
-	type OpenDiff,
-	type OpenLink,
-	type TurnChangesSource,
-} from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import type { ChatEditRequest, ChatForkTarget } from "../../types";
 import { buildChatHandoffTranscript } from "../../utils/chatHandoffTranscript";

@@ -6,6 +6,7 @@ import type {
 	UserContent,
 } from "@organon/chat/protocol";
 import { ChatComposer } from "@organon/chat-ui/ChatComposer";
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { type AgentSwitcher, ModelPicker } from "@organon/chat-ui/ModelPicker";
 import { ModePicker, type SessionMode } from "@organon/chat-ui/ModePicker";
 import type {
@@ -47,7 +48,6 @@ import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/Host
 import { useChatComposerStore } from "../../../../stores/chatComposerStore";
 import { CHAT_COLUMN_CLASSNAME, CHAT_GUTTER_CLASSNAME } from "../../constants";
 import { useChatWiring } from "../../hooks/useSessionClient";
-import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 import type { ChatForkTarget } from "../../types";
 import { chatContextLine, chatReferenceChip } from "../../utils/chatReference";
 import {

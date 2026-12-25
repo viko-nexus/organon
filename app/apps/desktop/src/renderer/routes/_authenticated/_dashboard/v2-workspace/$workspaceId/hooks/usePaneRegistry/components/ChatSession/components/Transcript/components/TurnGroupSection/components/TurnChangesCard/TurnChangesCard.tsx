@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import type { TurnFileChange } from "@organon/chat-ui/Transcript/utils/turnChangedFiles";
 import { Button } from "@organon/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
@@ -10,7 +11,6 @@ import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/componen
 import { DiscardConfirmDialog } from "renderer/routes/_authenticated/_dashboard/components/DiscardConfirmDialog";
 import type { DiffPaneFilter } from "../../../../../../../../../../types";
 import { useTurnChanges } from "../../../../../../hooks/useTurnChanges";
-import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
 import { reviewFilter } from "../../../../../../utils/filePlace";
 import { ChangedFileRow } from "./components/ChangedFileRow";
 import {

@@ -13,7 +13,7 @@ const { observable } = await import("@trpc/server/observable");
 const { workspaceTrpc } = await import("@organon/workspace-client");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { ChatPaneActionsProvider } = await import(
-	"../../../../providers/ChatPaneActionsProvider"
+	"@organon/chat-ui/ChatPaneActionsProvider"
 );
 const { AttachmentImage } = await import("../../components/AttachmentImage");
 const { galleryImageId } = await import(

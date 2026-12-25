@@ -1,9 +1,9 @@
 import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
-import { cleanup, fireEvent, render } from "@testing-library/react";
 import {
 	ChatPaneActionsProvider,
 	type OpenLink,
-} from "../../../../../../providers/ChatPaneActionsProvider";
+} from "@organon/chat-ui/ChatPaneActionsProvider";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { ShellIntentTitle } from "./ShellIntentTitle";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.

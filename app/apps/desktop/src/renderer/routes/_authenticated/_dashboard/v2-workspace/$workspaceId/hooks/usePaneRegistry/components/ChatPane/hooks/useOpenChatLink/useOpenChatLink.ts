@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import type { OpenLink } from "@organon/chat-ui/ChatPaneActionsProvider";
 import type { RendererContext } from "@organon/panes";
 import { toast } from "@organon/ui/sonner";
 import { workspaceTrpc } from "@organon/workspace-client";
@@ -24,7 +25,6 @@ import {
 	runUrlLinkAction,
 	type TerminalLinkActionDeps,
 } from "../../../../utils/runTerminalLinkAction";
-import type { OpenLink } from "../../../ChatSession/providers/ChatPaneActionsProvider";
 import { type LocatedPath, locatePath } from "./utils/locatePath";
 import { parseFileHref } from "./utils/parseFileHref";
 

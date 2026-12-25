@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import type { OpenDiff } from "@organon/chat-ui/ChatPaneActionsProvider";
 import type { RendererContext } from "@organon/panes";
 import { useCallback, useMemo, useRef } from "react";
 import { LinkHoverHint } from "renderer/lib/clickPolicy";
@@ -15,7 +16,6 @@ import type { ProviderLaunch } from "renderer/routes/_authenticated/utils/provid
 import { useLinkClickHint } from "../../hooks/useLinkClickHint";
 import { openChatHistory } from "../../utils/chatHistoryOpen";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
-import type { OpenDiff } from "../ChatSession/providers/ChatPaneActionsProvider";
 import { AcpChatPane } from "./components/AcpChatPane";
 import { EarlierChats } from "./components/AcpChatPane/components/EarlierChats";
 import { AgentChatPane } from "./components/AgentChatPane";

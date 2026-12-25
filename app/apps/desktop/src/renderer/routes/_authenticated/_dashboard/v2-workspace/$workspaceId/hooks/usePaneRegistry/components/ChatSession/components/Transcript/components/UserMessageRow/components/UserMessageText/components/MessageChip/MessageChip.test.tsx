@@ -1,4 +1,8 @@
 import { afterEach, expect, mock, test } from "bun:test";
+import {
+	ChatPaneActionsProvider,
+	type OpenLink,
+} from "@organon/chat-ui/ChatPaneActionsProvider";
 import type { AppRouter } from "@organon/host-service/trpc";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { QueryClient } from "@tanstack/react-query";
@@ -13,10 +17,7 @@ import {
 import type { TRPCLink } from "@trpc/client";
 import { TRPCClientError } from "@trpc/client";
 import { observable } from "@trpc/server/observable";
-import {
-	ChatPaneActionsProvider,
-	type OpenLink,
-} from "../../../../../../../../providers/ChatPaneActionsProvider";
+import { DesktopChatHostProvider } from "renderer/routes/_authenticated/providers/DesktopChatHostProvider";
 import { linkChip } from "../../../../../../../../utils/linkChip";
 import { MessageChip } from "./MessageChip";
 
@@ -73,6 +74,7 @@ function renderChip(
 				<MessageChip chip={chip} link={url} />
 			</ChatPaneActionsProvider>
 		</workspaceTrpc.Provider>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 	return { asked, view, chip: view.getByRole("link") };
 }

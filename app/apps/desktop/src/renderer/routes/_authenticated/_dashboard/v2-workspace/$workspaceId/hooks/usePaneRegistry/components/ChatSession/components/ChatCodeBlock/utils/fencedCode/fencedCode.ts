@@ -1,10 +1,10 @@
-import { type FileDiffMetadata, parsePatchFiles } from "@pierre/diffs";
-import type { ReactNode } from "react";
 import {
 	isLocalPathText,
 	pathFileName,
 	stripLocation,
-} from "../../../../utils/pathText";
+} from "@organon/chat-ui/utils/pathText";
+import { type FileDiffMetadata, parsePatchFiles } from "@pierre/diffs";
+import type { ReactNode } from "react";
 
 const LANGUAGE_CLASS = /(?:^|\s)language-([^\s]+)/;
 const LINE_RANGE_PATH = /^(\d+):\d+:(.+)$/;

@@ -1,14 +1,14 @@
 import { Trans } from "@lingui/react/macro";
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { fileName } from "@organon/chat-ui/Transcript/utils/fileChange";
 import {
 	intentLocation,
 	type ShellIntent,
 } from "@organon/chat-ui/Transcript/utils/shellIntent";
+import { isLocalPathText } from "@organon/chat-ui/utils/pathText";
 import { ShimmerLabel } from "@organon/ui/ai-elements/shimmer-label";
 import { cn } from "@organon/ui/utils";
 import { FileIcon } from "renderer/lib/fileIcons";
-import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
-import { isLocalPathText } from "../../../../../../utils/pathText";
 
 const CHIP_CLASSNAME =
 	"flex min-w-0 max-w-full items-center gap-1 rounded bg-foreground/[0.06] px-1 py-0.5 text-left font-mono text-[13px] text-foreground/70";

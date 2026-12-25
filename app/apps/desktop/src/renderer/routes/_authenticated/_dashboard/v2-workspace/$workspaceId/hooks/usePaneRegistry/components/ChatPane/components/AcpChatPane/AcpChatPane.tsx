@@ -5,6 +5,10 @@ import {
 	type ChatMovedTo,
 	type UserContent,
 } from "@organon/chat/protocol";
+import type {
+	OpenDiff,
+	OpenLink,
+} from "@organon/chat-ui/ChatPaneActionsProvider";
 import { isUnrestrictedMode } from "@organon/chat-ui/utils/isUnrestrictedMode";
 import { errorMessage } from "@organon/i18n/errors";
 import { getAgentModelSupport } from "@organon/shared/agent-models";
@@ -56,10 +60,6 @@ import {
 import type { AgentChoice } from "../../../ChatSession/components/Composer";
 import { SessionView } from "../../../ChatSession/components/SessionView";
 import { useSessionClient } from "../../../ChatSession/hooks/useSessionClient";
-import type {
-	OpenDiff,
-	OpenLink,
-} from "../../../ChatSession/providers/ChatPaneActionsProvider";
 import type {
 	ChatEditRequest,
 	ChatForkTarget,

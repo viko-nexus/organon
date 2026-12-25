@@ -1,10 +1,10 @@
 import { createAgentSessionClient } from "@organon/chat/client";
 import type { UserContent } from "@organon/chat/protocol";
+import type { OpenLink } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { useEffect, useMemo } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import type { OpenFile } from "../../../../../../types";
 import { SessionView } from "../../../ChatSession/components/SessionView";
-import type { OpenLink } from "../../../ChatSession/providers/ChatPaneActionsProvider";
 
 /** A Organon agent's session on this workspace, in the same chat view as any other chat. */
 export function AgentChatPane({

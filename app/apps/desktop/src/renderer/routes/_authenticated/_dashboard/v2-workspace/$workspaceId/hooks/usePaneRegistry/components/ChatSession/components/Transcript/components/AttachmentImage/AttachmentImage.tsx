@@ -1,6 +1,6 @@
 import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
+import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import type { ComponentProps } from "react";
-import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import { HostAttachmentImage } from "./components/HostAttachmentImage";
 
 export function AttachmentImage(

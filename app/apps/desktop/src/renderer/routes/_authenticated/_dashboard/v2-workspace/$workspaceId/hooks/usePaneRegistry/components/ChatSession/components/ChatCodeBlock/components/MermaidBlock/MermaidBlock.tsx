@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { CopyButton } from "@organon/chat-ui/CopyButton";
 import {
 	DiagramLightbox,
 	MermaidDiagram,
@@ -9,7 +10,6 @@ import { cn } from "@organon/ui/utils";
 import { CodeXml, Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { useIsCodeFenceIncomplete } from "streamdown";
-import { CopyButton } from "../../../CopyButton";
 import { CODE_CARD_CLASSNAME, FENCE_BUTTON_CLASSNAME } from "../../constants";
 import type { Fence } from "../../utils/fencedCode";
 import { FenceButton } from "../FenceButton";

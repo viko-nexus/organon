@@ -1,0 +1,118 @@
+import { useLingui } from "@lingui/react/macro";
+import { chatMarkdownComponents } from "@organon/chat-ui/ChatMarkdown";
+import { cn } from "@organon/ui/utils";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
+import { parseGithubWorkItemUrl } from "../../utils/githubWorkItem";
+import { unfurlLink } from "../../utils/linkUnfurl";
+import { parseOrganonAppLink } from "../../utils/organonAppLink";
+import { LOCAL_PATH_PREFIX } from "../../utils/remarkLocalPathLinks";
+import { useChatHost } from "../ChatHost";
+import { ChatLinkProvider } from "../ChatLinkProvider";
+import { useChatPaneActions } from "../ChatPaneActionsProvider";
+import { ChatPreviewHoverCard } from "../ChatPreviewHoverCard";
+import { FileLinkMenu } from "../FileLinkMenu";
+import { GithubWorkItemHoverCard } from "../GithubWorkItemHoverCard";
+import { LinkMenu } from "../LinkMenu";
+import { WebsiteHoverCard } from "../WebsiteHoverCard";
+import { LinkUnfurlIcon } from "./components/LinkUnfurlIcon";
+
+const MarkdownLink = chatMarkdownComponents.a;
+const UNFURLED_LINK_CLASSNAME =
+	"rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-foreground no-underline box-decoration-clone transition-colors hover:bg-foreground/[0.12] hover:text-foreground hover:no-underline";
+
+function isWebLink(href: string): boolean {
+	try {
+		const url = new URL(href);
+		return /^https?:$/.test(url.protocol) && !url.username && !url.password;
+	} catch {
+		return false;
+	}
+}
+
+function withModifier(event: MouseEvent): boolean {
+	return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+}
+
+export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
+	const { t } = useLingui();
+	const { openLink, workspaceId } = useChatPaneActions();
+	const { useOpenInApp, webUrl } = useChatHost();
+	const openInApp = useOpenInApp();
+	const isLocalPath = props.href?.startsWith(LOCAL_PATH_PREFIX) ?? false;
+	const href = isLocalPath
+		? decodeURIComponent(props.href?.slice(LOCAL_PATH_PREFIX.length) ?? "")
+		: props.href;
+
+	if (!href) return <MarkdownLink {...props} />;
+
+	const appLink = isLocalPath ? null : parseOrganonAppLink(href, webUrl);
+	// Tasks were removed with the cloud (D-80); an old task link shows as text.
+	if (appLink?.kind === "task") return <>{props.children}</>;
+	const unfurl = unfurlLink(href, isLocalPath, webUrl);
+	const workItem = isLocalPath ? null : parseGithubWorkItemUrl(href);
+	const websitePreview = !isLocalPath && !appLink && isWebLink(href);
+	const bare =
+		typeof props.children === "string" &&
+		(props.children === props.href || props.children === href);
+	const bareLabel: ReactNode =
+		appLink?.kind === "chat" ? t({ message: "Chat" }) : unfurl?.label;
+	const children = unfurl ? (
+		<>
+			<LinkUnfurlIcon icon={unfurl.icon} />
+			{bare && bareLabel ? bareLabel : props.children}
+		</>
+	) : (
+		props.children
+	);
+
+	const anchor = (
+		<MarkdownLink
+			{...props}
+			title={
+				workspaceId && (workItem || websitePreview || appLink?.kind === "chat")
+					? undefined
+					: href
+			}
+			data-source-text={isLocalPath || (bare && bareLabel) ? href : undefined}
+			className={cn(
+				typeof props.className === "string" && props.className,
+				unfurl && UNFURLED_LINK_CLASSNAME,
+			)}
+			onClick={(event) => {
+				if (appLink && !withModifier(event)) {
+					event.preventDefault();
+					openInApp(appLink);
+					return;
+				}
+				if (openLink?.(href, event) || isLocalPath) event.preventDefault();
+			}}
+		>
+			<ChatLinkProvider>{children}</ChatLinkProvider>
+		</MarkdownLink>
+	);
+	if (isLocalPath) {
+		return <FileLinkMenu reference={href}>{anchor}</FileLinkMenu>;
+	}
+	const link = <LinkMenu href={href}>{anchor}</LinkMenu>;
+	if (appLink?.kind === "chat") {
+		return (
+			<ChatPreviewHoverCard
+				sessionId={appLink.sessionId}
+				workspaceId={appLink.workspaceId}
+			>
+				{link}
+			</ChatPreviewHoverCard>
+		);
+	}
+	if (workItem) {
+		return (
+			<GithubWorkItemHoverCard link={workItem} url={href}>
+				{link}
+			</GithubWorkItemHoverCard>
+		);
+	}
+	if (websitePreview) {
+		return <WebsiteHoverCard url={href}>{link}</WebsiteHoverCard>;
+	}
+	return link;
+}
