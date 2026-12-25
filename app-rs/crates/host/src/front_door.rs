@@ -377,6 +377,7 @@ pub fn router_with_chats(
     );
     native.parallel_start = door.ctx.next_parallel_start;
     native.evict = door.ctx.next_chat_evict;
+    native.fork_import_evict = door.ctx.next_fork_import_evict;
     let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());
     tokio::spawn(native.clone().stop_unwatched_agents());

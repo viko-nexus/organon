@@ -188,6 +188,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_CHAT_EVICT=1`: a Rust chat start at the cap stops the agent of the chat that
     /// rested longest, or is refused when none rests, instead of going to Node (7-4, D-119).
     pub next_chat_evict: bool,
+    /// `ORGANON_NEXT_FORK_IMPORT_EVICT=1`: with `next_chat_evict`, a fork or an import at the cap
+    /// stops a resting chat too, never the fork's own source (7-4 follow-up).
+    pub next_fork_import_evict: bool,
     /// `ORGANON_NEXT_BROWSER=1`: this host sends the `browser.*` procedures to the desktop's
     /// browser bridge itself (7-6a).
     pub next_browser: bool,
@@ -273,6 +276,7 @@ impl Ctx {
             next_first_agents: get("ORGANON_NEXT_FIRST_AGENTS").as_deref() == Some("1"),
             next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
+            next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
             next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),
             api_url: get("ORGANON_API_URL").filter(|v| !v.is_empty()),
             auth_token: get("AUTH_TOKEN")

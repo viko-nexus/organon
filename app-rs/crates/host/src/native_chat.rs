@@ -75,6 +75,8 @@ pub(crate) struct NativeChat {
     commands: std::sync::Mutex<HashMap<String, std::sync::Weak<Mutex<()>>>>,
     /// `ORGANON_NEXT_CHAT_EVICT=1`: a start at the cap stops the chat that rested longest.
     pub(crate) evict: bool,
+    /// `ORGANON_NEXT_FORK_IMPORT_EVICT=1`: with `evict`, forks and imports stop one too.
+    pub(crate) fork_import_evict: bool,
     /// The chats a start is stopping for its room, which no other start may pick.
     stopping: std::sync::Mutex<HashSet<String>>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
@@ -1179,6 +1181,7 @@ impl NativeChat {
             slots: Default::default(),
             commands: Default::default(),
             evict: false,
+            fork_import_evict: false,
             stopping: std::sync::Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
@@ -1882,10 +1885,26 @@ impl NativeChat {
     /// each time the cap is reached the agent of an unwatched chat that rested longest stops for
     /// it (D-119).
     async fn room_for(&self, command: &str) -> Result<Option<Slot>> {
+        self.room_stopping(command, self.evict, None).await
+    }
+
+    /// [`Self::room_for`] for a fork or an import, which stop a chat only with
+    /// `fork_import_evict`; a fork spares its source, whose agent makes its copy.
+    async fn branch_room(&self, command: &str, source: Option<&str>) -> Result<Option<Slot>> {
+        let evict = self.evict && self.fork_import_evict;
+        self.room_stopping(command, evict, source).await
+    }
+
+    async fn room_stopping(
+        &self,
+        command: &str,
+        evict: bool,
+        spare: Option<&str>,
+    ) -> Result<Option<Slot>> {
         for _ in 0..MAX_SESSIONS {
             match self.take_room(command, MAX_SESSIONS).await {
                 // Another start may take the room it made; then it looks again.
-                Err(_) if self.evict && self.stop_longest_resting().await => {}
+                Err(_) if evict && self.stop_longest_resting(spare).await => {}
                 room => return room,
             }
         }
@@ -1897,8 +1916,8 @@ impl NativeChat {
     /// limit, move or approval waits (`Work::Rest`). A chat a pane shows is never stopped: its
     /// pane would start it again at once, and that start would stop the next (D-119). The chat
     /// stays open, and its next message starts the agent again. A chat one start is stopping is
-    /// not offered to another, nor to the unwatched reaper. Whether one stopped.
-    async fn stop_longest_resting(&self) -> bool {
+    /// not offered to another, nor to the unwatched reaper; nor is `spare`. Whether one stopped.
+    async fn stop_longest_resting(&self, spare: Option<&str>) -> bool {
         // The report to host-service listens too, as in `stop_unwatched`.
         let own = usize::from(self.bridge.is_some());
         let running: HashMap<String, Live> = {
@@ -1909,6 +1928,7 @@ impl NativeChat {
                 .filter(|(id, live)| {
                     !live.commands.is_closed()
                         && !stopping.contains(*id)
+                        && spare != Some(id.as_str())
                         && live.events.receiver_count() <= own
                 })
                 .map(|(id, live)| (id.clone(), live.clone()))

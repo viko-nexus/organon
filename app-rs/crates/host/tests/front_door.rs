@@ -5220,6 +5220,16 @@ const EVICT_WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
 
 /// A host with the fake agent, and `ORGANON_NEXT_CHAT_EVICT` as given.
 async fn evict_host(evict: bool, parallel: bool) -> (tempfile::TempDir, String) {
+    evict_host_with(evict, parallel, false, RESUMABLE_AGENT.into()).await
+}
+
+/// [`evict_host`] with `ORGANON_NEXT_FORK_IMPORT_EVICT` as given and its own agent script.
+async fn evict_host_with(
+    evict: bool,
+    parallel: bool,
+    fork_import: bool,
+    agent: String,
+) -> (tempfile::TempDir, String) {
     use organon_next_host::front_door::router_with_native_chat;
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
@@ -5248,6 +5258,7 @@ async fn evict_host(evict: bool, parallel: bool) -> (tempfile::TempDir, String) 
         "HOST_DB_PATH" => Some(db.display().to_string()),
         "ORGANON_NEXT_CHAT_EVICT" if evict => Some("1".into()),
         "ORGANON_NEXT_PARALLEL_START" if parallel => Some("1".into()),
+        "ORGANON_NEXT_FORK_IMPORT_EVICT" if fork_import => Some("1".into()),
         _ => None,
     };
     let door = FrontDoor::new(
@@ -5259,7 +5270,7 @@ async fn evict_host(evict: bool, parallel: bool) -> (tempfile::TempDir, String) 
     let host = spawn(router_with_native_chat(
         door,
         "/bin/sh".into(),
-        vec!["-c".into(), RESUMABLE_AGENT.into()],
+        vec!["-c".into(), agent],
         None,
     ))
     .await;
@@ -5439,6 +5450,39 @@ async fn chat_evict_never_stops_a_chat_a_pane_shows() {
         "Too many chats are open. Close one and try again."
     );
     assert_eq!(evict_live(&host).await, live, "no agent was stopped");
+}
+
+/// `ORGANON_NEXT_FORK_IMPORT_EVICT=1` (7-4 follow-up): a fork at the cap stops the chat that
+/// rested longest, but never its own source, whose agent makes the copy.
+#[tokio::test]
+async fn fork_evict_never_stops_its_source() {
+    let agent = RESUMABLE_AGENT
+        .replace(
+            r#""loadSession":true,"#,
+            r#""loadSession":true,"sessionCapabilities":{"fork":{}},"#,
+        )
+        .replace(
+            r#"    *hang*) ;;"#,
+            r#"    *'"method":"session/fork"'*) reply "{\"sessionId\":\"copy-$id\"}" ;;
+    *hang*) ;;"#,
+        );
+    let (dir, host) = evict_host_with(true, false, true, agent).await;
+    // The source is the oldest; the second oldest stops for its copy.
+    let ids = eight_resting(dir.path(), &host, [1, 2, 13, 14, 15, 16, 17, 18]).await;
+    let fork = json!({"sessionId":ids[0],"workspaceId":EVICT_WORK,
+        "commandId":"00000031-1234-4234-8234-123456789abc"});
+    let (status, forked) = evict_post(&host, "/chat-v3/trpc/forkSession", fork).await;
+    assert_eq!(status, StatusCode::OK, "{forked}");
+    let forked = forked["result"]["data"]["sessionId"]
+        .as_str()
+        .unwrap_or_else(|| panic!("{forked}"))
+        .to_owned();
+    let live = evict_live(&host).await;
+    assert_eq!(live.len(), 8, "{live:?}");
+    assert!(
+        live.contains(&ids[0]) && live.contains(&forked) && !live.contains(&ids[1]),
+        "{live:?}"
+    );
 }
 
 /// With starts side by side (7-5), four starts at once stop the four that rested longest.
