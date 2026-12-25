@@ -167,6 +167,11 @@ rule: build it off, E2E in the dev app, then switch it on.
             `liveModelOptions` must never go on before `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS`: with
             the setting on and the flag off, a Fast pick is dropped without a word, as Rust lets
             `fast` through unread.
+            The renderer default turns `live-model-options` on; a value saved off stays off. The
+            Rust flag takes the form the other front-door switches take: the desktop sets
+            `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS=1` with them in `nextTerminalsEnv`, so the front
+            door's off file and `next-terminals-off` turn it off with the rest. A test pins the
+            two defaults together. Waits for the dev-app E2E with fake agents.
     - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.
 - [x] **2 · One provider list.** Done 2026-12-25 (2a to 2c). Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
