@@ -19,7 +19,8 @@ const DIRECTIONS: [&str; 4] = ["right", "left", "down", "up"];
 const AREAS: [&str; 2] = ["main", "sidebar"];
 const SIDEBAR_TOOLS: [&str; 4] = ["changes", "file", "files", "browser"];
 
-/// The desktop's bridge: `BROWSER_BRIDGE_URL` and `BROWSER_BRIDGE_SECRET`, both set.
+/// The desktop's bridge: `BROWSER_BRIDGE_URL` and `BROWSER_BRIDGE_SECRET`, both set, the URL one
+/// that parses (host-service's `z.string().url()`).
 #[derive(Debug, Clone)]
 pub struct DesktopBridge {
     pub url: String,
@@ -28,7 +29,7 @@ pub struct DesktopBridge {
 
 impl DesktopBridge {
     pub fn from_env(get: &impl Fn(&str) -> Option<String>) -> Option<Self> {
-        let url = get("BROWSER_BRIDGE_URL").filter(|v| !v.is_empty())?;
+        let url = get("BROWSER_BRIDGE_URL").filter(|v| reqwest::Url::parse(v).is_ok())?;
         let secret = get("BROWSER_BRIDGE_SECRET").filter(|v| !v.is_empty())?;
         Some(Self { url, secret })
     }
