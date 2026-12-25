@@ -412,8 +412,12 @@ rule: build it off, E2E in the dev app, then switch it on.
         `liveModelOptions` and the Rust flag are switch B (1d-4c), later. Open follow-ups:
     - [ ] **B** · One file dropped on the Diff comment box gives two chips and two uploads.
           Not reproduced: one drop counts once in the composer alone, in a React portal and in a
-          portal into a shadow-DOM slot like the diff's. QA1's drop was a CDP synthetic one; it
-          waits for a real drag or the exact CDP call.
+          portal into a shadow-DOM slot like the diff's. QA1's drop was one CDP
+          `Input.dispatchDragEvent` sequence (dragEnter, dragOver, drop with one file path) on the
+          inline editor; the same script on the terminal composer gave one chip. Ruled out: the
+          "Drop to attach" overlay has no drop handler and lets the pointer through; Lexical's
+          `DROP_COMMAND` and React's `onDrop` mark and check the same native event; React
+          dispatches a portal's event once. Unproven; it waits for a real drag from Finder.
     - [x] **A** · Fixed 2026-12-26 ([#601](https://github.com/viko-nexus/organon/pull/601)). A file dropped on the terminal composer is also pasted into the PTY, and focus
           moves to xterm. The old input does the same.
     - [x] **M1** · Fixed 2026-12-26 ([#601](https://github.com/viko-nexus/organon/pull/601)); the hint moved to the footer. The "⌘I to hide" hint overlaps the first line of a long draft.
