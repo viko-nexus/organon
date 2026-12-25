@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { isDropHandled } from "@organon/chat-ui/utils/handledDrops";
 import { type RendererContext, usePaneFocus } from "@organon/panes";
 import { toast } from "@organon/ui/sonner";
 import { cn } from "@organon/ui/utils";
@@ -600,7 +601,9 @@ export function TerminalPane({
 		event.preventDefault();
 		dragCounterRef.current = 0;
 		setIsDropActive(false);
-		if (connectionState === "closed") return;
+		// The shared composer took the files as attachments; the PTY gets nothing.
+		if (connectionState === "closed" || isDropHandled(event.nativeEvent))
+			return;
 
 		// Dropped OS paths are local paths — meaningless on the machine a
 		// remote workspace's PTY runs on. When every dropped entry is a plain

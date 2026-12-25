@@ -200,10 +200,12 @@ test("shared composer: Esc in the browse menu closes the menu, not the popover",
 	useChatModuleStore.getState().setPart("comments", true);
 	const { view, onDismiss } = popover();
 	const root = view.container.querySelector("[contenteditable]") as LexicalRoot;
+	// The @ button shows once the plugin list has loaded.
+	const browse = await view.findByRole("button", {
+		name: /Add files, apps, and more/,
+	});
 	await act(async () => {
-		fireEvent.click(
-			view.getByRole("button", { name: /Add files, apps, and more/ }),
-		);
+		fireEvent.click(browse);
 	});
 	const menu = () => view.container.querySelector("form [role=listbox]");
 	await waitFor(() => expect(menu()).toBeTruthy());

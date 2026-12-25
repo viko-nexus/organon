@@ -358,32 +358,20 @@ test.each([
 	expect(text.includes("line\nline")).toBe(!acceptFiles);
 });
 
-test("a browse menu with nothing to list leaves Escape to the page", async () => {
-	const { fireEvent } = await import("@testing-library/react");
-	const pageKeys: string[] = [];
+test.each([
+	[true, 1],
+	[false, 0],
+])("the @ button shows only when there is something to browse (files: %p)", (acceptFiles, count) => {
 	const view = render(
-		// biome-ignore lint/a11y/noStaticElementInteractions: stands in for a page that closes on Escape
-		<div onKeyDown={(event) => pageKeys.push(event.key)}>
-			<PromptInput
-				commands={[]}
-				mentionProviders={[]}
-				acceptFiles={false}
-				onSubmit={() => false}
-			/>
-		</div>,
+		<PromptInput
+			commands={[]}
+			mentionProviders={[]}
+			acceptFiles={acceptFiles}
+		/>,
 	);
-	await act(async () => {
-		fireEvent.click(
-			view.getByRole("button", { name: /Add files, apps, and more/ }),
-		);
-	});
-	const editable = view.container.querySelector(
-		"[contenteditable]",
-	) as HTMLElement;
-	await act(async () => {
-		fireEvent.keyDown(editable, { key: "Escape" });
-	});
-	expect(pageKeys).toEqual(["Escape"]);
+	expect(
+		view.queryAllByRole("button", { name: /Add files, apps, and more/ }),
+	).toHaveLength(count);
 });
 
 test.each([
@@ -414,6 +402,36 @@ test.each([
 		]);
 	});
 	expect(drafts.at(-1)?.attachments.length).toBe(pasted + 1);
+});
+
+test("the @ button appears when a list that loads late gains an entry", async () => {
+	const { waitFor } = await import("@testing-library/react");
+	const provider = (labels: string[]) => [
+		{
+			id: "plugins",
+			title: "Plugins",
+			priority: 0,
+			source: {
+				kind: "static" as const,
+				load: () =>
+					labels.map((label) => ({ id: label, label, select: () => {} })),
+			},
+		},
+	];
+	const ui = (labels: string[]) => (
+		<PromptInput
+			commands={[]}
+			mentionProviders={provider(labels)}
+			acceptFiles={false}
+		/>
+	);
+	const browse = () =>
+		view.queryAllByRole("button", { name: /Add files, apps, and more/ });
+	const view = render(ui([]));
+	await act(async () => {});
+	expect(browse()).toHaveLength(0);
+	view.rerender(ui(["Docs"]));
+	await waitFor(() => expect(browse()).toHaveLength(1));
 });
 
 test("clear() empties the text and the attachments, as a send does", async () => {
