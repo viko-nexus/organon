@@ -3874,12 +3874,16 @@ probeCalls 2. Installed UI not exercised.
 `/events` served without host-service (7-7a, [#530](https://github.com/viko-nexus/organon/pull/530)), a new workspace's pull request
 sync from Rust's own event queue (7-7c, [#542](https://github.com/viko-nexus/organon/pull/542)), the attachment sweep (7-14,
 [#533](https://github.com/viko-nexus/organon/pull/533)) and a create's first agents (7-13, [#538](https://github.com/viko-nexus/organon/pull/538)) and first chats (7-13b,
-[#546](https://github.com/viko-nexus/organon/pull/546)) switch on with the other next flags: the desktop's `nextTerminalsEnv` adds
-`ORGANON_NEXT_EVENTS_DIRECT=1`, `ORGANON_NEXT_PR_CREATED=1`, `ORGANON_NEXT_ATTACHMENT_SWEEP=1`
-and `ORGANON_NEXT_FIRST_AGENTS=1`, and the coordinator deletes inherited values, so
+[#546](https://github.com/viko-nexus/organon/pull/546)), the workspace delete and restore guard (7-12, [#535](https://github.com/viko-nexus/organon/pull/535)) and the
+workspace activity stamp (7-11a, [#545](https://github.com/viko-nexus/organon/pull/545)) switch on with the other next flags: the
+desktop's `nextTerminalsEnv` adds `ORGANON_NEXT_EVENTS_DIRECT=1`, `ORGANON_NEXT_PR_CREATED=1`,
+`ORGANON_NEXT_ATTACHMENT_SWEEP=1`, `ORGANON_NEXT_FIRST_AGENTS=1`, `ORGANON_NEXT_DESTROY_LOCK=1`
+and `ORGANON_NEXT_ACTIVITY=1`, and the coordinator deletes inherited values, so
 `next-terminals-off` turns them off with the rest. host-service also reads
-`ORGANON_NEXT_PR_CREATED` ([app.ts L228](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/app.ts#L228))
-and `ORGANON_NEXT_ATTACHMENT_SWEEP` ([app.ts L374](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/app.ts#L374)),
+`ORGANON_NEXT_PR_CREATED` ([app.ts L232](https://github.com/viko-nexus/organon/blob/14aa93fb97/app/packages/host-service/src/app.ts#L232)),
+`ORGANON_NEXT_DESTROY_LOCK` ([app.ts L366](https://github.com/viko-nexus/organon/blob/14aa93fb97/app/packages/host-service/src/app.ts#L366)),
+`ORGANON_NEXT_ATTACHMENT_SWEEP` ([app.ts L385](https://github.com/viko-nexus/organon/blob/14aa93fb97/app/packages/host-service/src/app.ts#L385)) and
+`ORGANON_NEXT_ACTIVITY` ([app.ts L496](https://github.com/viko-nexus/organon/blob/14aa93fb97/app/packages/host-service/src/app.ts#L496)),
 to leave that work to Rust. It gets the same values: `nextTerminalsEnv` goes into host-service's
 env, and the front door's env is a copy of it.
 

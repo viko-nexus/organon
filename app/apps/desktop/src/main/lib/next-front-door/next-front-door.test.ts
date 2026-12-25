@@ -97,6 +97,8 @@ describe("nextTerminalsEnv", () => {
 			ORGANON_NEXT_PR_CREATED: "1",
 			ORGANON_NEXT_ATTACHMENT_SWEEP: "1",
 			ORGANON_NEXT_FIRST_AGENTS: "1",
+			ORGANON_NEXT_DESTROY_LOCK: "1",
+			ORGANON_NEXT_ACTIVITY: "1",
 			ORGANON_PTY_DAEMON_SCRIPT_PATH: "/app.asar/dist/main/pty-daemon.js",
 		});
 	});
