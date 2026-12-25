@@ -18,8 +18,9 @@ export const NEXT_TERMINALS_OFF_FILE = "next-terminals-off";
  * usage accounts and quota (6-3), the last host reads (6-5), a Rust chat's
  * pane tab and the close that ends its terminal (7-2), chats created without
  * host-service (7-3), the eight-chat cap's eviction (7-4), chats started side
- * by side (7-5) and the browser calls (7-6): the switches, and the pty
- * daemon's script, which sits next to host-service's. Empty
+ * by side (7-5), the browser calls (7-6) and the auth-token quarantine
+ * (7-15): the switches, and the pty daemon's script, which sits next to
+ * host-service's. Empty
  * without the front door or with the off file, so host-service runs them as
  * before.
  */
@@ -56,6 +57,7 @@ export function nextTerminalsEnv({
 		ORGANON_NEXT_PARALLEL_START: "1",
 		ORGANON_NEXT_CHAT_EVICT: "1",
 		ORGANON_NEXT_BROWSER: "1",
+		ORGANON_NEXT_AUTH_QUARANTINE: "1",
 		ORGANON_PTY_DAEMON_SCRIPT_PATH: path.join(
 			path.dirname(hostScript),
 			"pty-daemon.js",
