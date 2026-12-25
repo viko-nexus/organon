@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { TEST_CHAT_HOST } from "../../test-utils/TestChatHostProvider";
 import type { ChatHost } from "../ChatHost";
 
 const alreadyRegistered = GlobalRegistrator.isRegistered;
@@ -14,6 +15,7 @@ const { ChatComposer } = await import("./ChatComposer");
 
 const used: string[] = [];
 const host: ChatHost = {
+	...TEST_CHAT_HOST,
 	localFiles: { pathOf: () => undefined, reveal: () => {} },
 	usePluginMentionProvider: () => {
 		used.push("plugins");

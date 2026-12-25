@@ -4,8 +4,8 @@ import {
 } from "@organon/chat-ui/ChatMarkdown";
 import { cn } from "@organon/ui/utils";
 import { memo, type ReactNode, useMemo } from "react";
-import { CHAT_MARKDOWN_COMPONENTS, CHAT_REMARK_PLUGINS } from "../../constants";
 import { CODE_CARD_CLASSNAME } from "../ChatCodeBlock";
+import { CHAT_MARKDOWN_COMPONENTS, CHAT_REMARK_PLUGINS } from "./constants";
 import { planMarkdown } from "./utils/planMarkdown";
 
 const MarkdownBlock = memo(function MarkdownBlock({

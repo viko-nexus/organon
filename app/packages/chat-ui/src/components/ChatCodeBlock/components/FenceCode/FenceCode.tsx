@@ -1,11 +1,7 @@
 import { File, FileDiff } from "@pierre/diffs/react";
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
-import {
-	getDiffsTheme,
-	getDiffViewerStyle,
-} from "renderer/screens/main/components/WorkspaceView/utils/code-theme";
-import { useResolvedTheme } from "renderer/stores/theme";
+import { useChatHost } from "../../../ChatHost";
 import {
 	type Fence,
 	isDiffLanguage,
@@ -42,22 +38,22 @@ export function FenceCode({
 	text: string;
 	wrap: boolean;
 }) {
-	const activeTheme = useResolvedTheme();
+	const codeTheme = useChatHost().useCodeTheme(CHAT_CODE_FONT_SIZE);
 	const { language, file } = fence;
 	const patchFiles = useMemo(
 		() => (isDiffLanguage(language) ? parsePatchFileDiffs(text) : []),
 		[language, text],
 	);
 	const style = {
-		...getDiffViewerStyle(activeTheme, { fontSize: CHAT_CODE_FONT_SIZE }),
+		...codeTheme.viewerStyle,
 		"--diffs-line-height": CHAT_CODE_LINE_HEIGHT,
 		"--diffs-bg": "transparent",
 		"--diffs-bg-context-override": "transparent",
 		backgroundColor: "transparent",
 	} as CSSProperties;
 	const options = {
-		theme: getDiffsTheme(activeTheme),
-		themeType: activeTheme.type,
+		theme: codeTheme.theme,
+		themeType: codeTheme.themeType,
 		overflow: wrap ? ("wrap" as const) : ("scroll" as const),
 		disableFileHeader: true,
 		unsafeCSS: BLOCK_CSS,

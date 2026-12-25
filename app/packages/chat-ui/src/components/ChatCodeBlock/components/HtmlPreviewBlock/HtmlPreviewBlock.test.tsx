@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { ChatMarkdown } from "@organon/chat-ui/ChatMarkdown";
 import { cleanup, fireEvent, render } from "@testing-library/react";
+import { TestChatHostProvider } from "../../../../test-utils/TestChatHostProvider";
 import { ChatCodeBlock } from "../../ChatCodeBlock";
 
 // File icons resolve against the page URL, and the test DOM starts on
@@ -29,6 +30,7 @@ const renderHtml = (markdown: string) =>
 		<ChatMarkdown components={{ code: ChatCodeBlock }}>
 			{markdown}
 		</ChatMarkdown>,
+		{ wrapper: TestChatHostProvider },
 	);
 
 test("shows a closed fence in a sandboxed frame served from the preview scheme", () => {

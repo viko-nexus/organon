@@ -1,12 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
 import { cn } from "@organon/ui/utils";
 import { CodeXml } from "lucide-react";
-import { FileIcon } from "renderer/lib/fileIcons";
+import { useChatHost } from "../../../ChatHost";
 import { FENCE_LABEL_CLASSNAME } from "../../constants";
 import { languageDisplay } from "../../utils/languageDisplay";
 
 export function FenceLanguage({ language }: { language: string | null }) {
 	const { t } = useLingui();
+	const { FileIcon } = useChatHost();
 	const { label, iconFileName } = languageDisplay(language);
 	return (
 		<div className="flex min-w-0 items-center gap-1.5">
