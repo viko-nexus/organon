@@ -3889,7 +3889,17 @@ desktop's `nextTerminalsEnv` adds `ORGANON_NEXT_EVENTS_DIRECT=1`, `ORGANON_NEXT_
 to leave that work to Rust. It gets the same values: `nextTerminalsEnv` goes into host-service's
 env, and the front door's env is a copy of it.
 
-Dev-app E2E: open.
+Dev-app E2E, 2026-12-25 on the PR head `20ca99b091`: 7 of 8 lines PASS. `/events` is served with no
+upstream socket and reconnects after a front-door restart; the PR runtime syncs a new workspace with
+no call from host-service; the sweep removes only the 31-day fixture; deletes and restores claim the
+guard in Rust (a second delete and a restore during a delete get `CONFLICT`); activity is stamped
+once per 30 s from Rust; a Rust chat's binding, ports and queue are in Rust's layer, also after a
+Node chat on its terminal stops; `next-terminals-off` round trip. Line 4 (first agents) passes for a
+CLI-shaped create only: a create from the UI still goes to Node (F1 in
+[phase 13](../plan/phase-13-rust-host-cleanup.md)). Evidence on the laptop:
+`~/.organon/e2e-ui-followup-evidence/switch-3-2026-12-25/` (not in the repo). Merged as
+[b6c89ad120](https://github.com/viko-nexus/organon/commit/b6c89ad120) and installed as install-554
+(2026-12-25 14:03 WITA).
 
 ### 7-3 to 7-6 and 7-15 switch results
 
