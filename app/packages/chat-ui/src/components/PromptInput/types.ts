@@ -156,6 +156,8 @@ export type PromptInputHandle = {
 	isEmpty(): boolean;
 	/** Sends as the send button does: for a page that draws its own. */
 	submit(): void;
+	/** Empties the text and the attachments, as a send does: for an onSubmit that returned false. */
+	clear(): void;
 	addFiles(files: File[]): void;
 	restoreDraft(draft: ComposerDraft): void;
 	insertChip(chip: ComposerChip): void;
@@ -199,6 +201,8 @@ export type PromptInputProps = {
 	sendButton?: boolean;
 	/** False takes no files: paste and drop add nothing, and a long paste stays text. */
 	acceptFiles?: boolean;
+	/** False keeps a long paste as text, for a terminal where a path in its place is wrong. */
+	pasteAsAttachment?: boolean;
 	allowEmptySubmit?: boolean;
 	disabled?: boolean;
 	pending?: boolean;

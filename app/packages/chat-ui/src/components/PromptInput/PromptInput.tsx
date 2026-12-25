@@ -57,6 +57,7 @@ export function PromptInput({
 	submitKey = "enter",
 	sendButton = true,
 	acceptFiles = true,
+	pasteAsAttachment = true,
 	allowEmptySubmit = false,
 	disabled = false,
 	pending = false,
@@ -101,6 +102,7 @@ export function PromptInput({
 						submitKey={submitKey}
 						sendButton={sendButton}
 						acceptFiles={acceptFiles}
+						pasteAsAttachment={pasteAsAttachment}
 						allowEmptySubmit={allowEmptySubmit}
 						disabled={disabled}
 						pending={pending}

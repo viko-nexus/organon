@@ -205,6 +205,7 @@ export type ComposerBodyProps = Required<
 		| "submitKey"
 		| "sendButton"
 		| "acceptFiles"
+		| "pasteAsAttachment"
 		| "onAttachmentClick"
 		| "chipForPaste"
 		| "localFiles"
@@ -272,6 +273,7 @@ export function ComposerBody({
 	submitKey = "enter",
 	sendButton = true,
 	acceptFiles = true,
+	pasteAsAttachment = true,
 	onAttachmentClick,
 	chipForPaste,
 	localFiles,
@@ -353,6 +355,9 @@ export function ComposerBody({
 			submit() {
 				submitRef.current();
 			},
+			clear() {
+				clearRef.current();
+			},
 			isEmpty() {
 				return (
 					editor
@@ -413,6 +418,7 @@ export function ComposerBody({
 		attachments,
 		submitKey,
 		acceptFiles,
+		pasteAsAttachment,
 		onStop,
 		stopOnEscape,
 		onSubmit,
@@ -426,6 +432,7 @@ export function ComposerBody({
 		attachments,
 		submitKey,
 		acceptFiles,
+		pasteAsAttachment,
 		onStop,
 		stopOnEscape,
 		onSubmit,
@@ -718,6 +725,9 @@ export function ComposerBody({
 			}) === false
 		)
 			return;
+		clear();
+	};
+	const clear = () => {
 		historyNavigationRef.current?.reset();
 		usedDictationRef.current = false;
 		editor.update(() => $getRoot().clear());
@@ -729,6 +739,8 @@ export function ComposerBody({
 	};
 	const submitRef = useRef(submit);
 	submitRef.current = submit;
+	const clearRef = useRef(clear);
+	clearRef.current = clear;
 
 	const isFocusUnclaimed = useCallback(() => {
 		const active = document.activeElement;
@@ -888,7 +900,11 @@ export function ComposerBody({
 					return true;
 				}
 				const text = normalizePastedText(raw);
-				if (stateRef.current.acceptFiles && isLargePaste(text)) {
+				if (
+					stateRef.current.acceptFiles &&
+					stateRef.current.pasteAsAttachment &&
+					isLargePaste(text)
+				) {
 					event.preventDefault();
 					addPastedTextRef.current(text);
 					return true;
