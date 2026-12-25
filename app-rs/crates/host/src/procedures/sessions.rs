@@ -180,6 +180,11 @@ async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
     if !is_uuid(&command) {
         return Err(Answer::Original);
     }
+    // As `native_trpc` refuses it: receipts take lower case, so Node would create with none.
+    if command.bytes().any(|b| b.is_ascii_uppercase()) {
+        let message = "A create command ID must be a lower-case UUID";
+        return Err(refused("CONFLICT", message, call));
+    }
     let workspace = require_workspace(ctx, call).await?;
     let (native, Some(terminal)) = (
         caller.native.ok_or(Answer::Original)?,

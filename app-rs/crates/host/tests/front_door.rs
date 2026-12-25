@@ -5370,6 +5370,108 @@ async fn chat_direct_creates_a_chat_of_an_agent_it_runs_here() {
     );
 }
 
+/// What `sessions.create` refuses itself, and what it leaves to Node, with the flag on.
+#[tokio::test]
+async fn chat_direct_refuses_and_hands_back_as_node_would() {
+    let (dir, host, asked) = chat_direct_host(true).await;
+    let db = rusqlite::Connection::open(dir.path().join("host.db")).unwrap();
+    let create = |n: u32, more: Value| {
+        let mut input = json!({"workspaceId":CHAT_DIRECT_WORK,"agent":"agy-work",
+            "commandId":format!("{n:08}-2222-4333-8444-555555555555")});
+        for (key, value) in more.as_object().unwrap() {
+            input[key] = value.clone();
+        }
+        chat_direct_post(&host, "/trpc/sessions.create", input)
+    };
+    let node_asks = || asked.lock().unwrap().len();
+
+    let gone = "9c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
+    let (status, body) = create(1, json!({"workspaceId":gone})).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
+    assert!(
+        body.contains(&format!(
+            "Workspace {gone} not found on this host — it may have been deleted."
+        )),
+        "{body}"
+    );
+    let upper = json!({"commandId":"ABCDEF00-2222-4333-8444-555555555555"});
+    let (status, body) = create(2, upper).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert!(
+        body.contains("A create command ID must be a lower-case UUID"),
+        "{body}"
+    );
+    assert_eq!(node_asks(), 0);
+
+    // A model it does not offer, a session workspace and an empty agent table are Node's.
+    let (_, body) = create(3, json!({"model":"not-offered"})).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    db.execute("update workspaces set project_id = null", [])
+        .unwrap();
+    let (_, body) = create(4, json!({})).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    db.execute("update workspaces set project_id = 'project'", [])
+        .unwrap();
+    let saved =
+        "create table kept as select * from host_agent_configs; delete from host_agent_configs";
+    db.execute_batch(saved).unwrap();
+    let (_, body) = create(5, json!({})).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    db.execute_batch("insert into host_agent_configs select * from kept")
+        .unwrap();
+    assert_eq!(node_asks(), 3);
+
+    // The chat is made before its prompt fails, as Node's create does.
+    let long = "x".repeat(1024 * 1024 + 1);
+    let (status, body) = create(6, json!({"prompt":long})).await;
+    assert_eq!(
+        status,
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "{}",
+        &body[..body.len().min(200)]
+    );
+    assert!(
+        body.contains("Prompt text is too long"),
+        "{}",
+        &body[..body.len().min(200)]
+    );
+    assert_eq!(node_asks(), 3);
+
+    // At the cap Rust hands a claimed create back; Node's own ask with that command gets `null`,
+    // so it starts the chat once, there.
+    for n in 7..14 {
+        let (status, body) = create(n, json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+    let starts = || {
+        let log = std::fs::read_to_string(dir.path().join("work/child-log")).unwrap();
+        log.matches("\"initialize\"").count()
+    };
+    let before = starts();
+    let (_, body) = create(14, json!({})).await;
+    assert!(body.contains("host-service answered 418"), "{body}");
+    let command = "00000014-2222-4333-8444-555555555555";
+    {
+        let asked = asked.lock().unwrap();
+        let (path, input) = asked.last().unwrap();
+        assert_eq!(path, "sessions.create");
+        assert_eq!(input["0"]["json"]["commandId"], command, "{input}");
+    }
+    let retry = json!({"harness":"agy-acp","workspaceId":CHAT_DIRECT_WORK,"terminalId":"t-14",
+        "agentConfigId":"agy-work","commandId":command});
+    let answer = reqwest::Client::new()
+        .post(format!("http://{host}/next/chats/create"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .body(retry.to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(answer.status(), StatusCode::OK);
+    assert_eq!(answer.text().await.unwrap(), "null");
+    assert_eq!(starts(), before, "no agent started here for it");
+}
+
 #[tokio::test]
 async fn without_chat_direct_node_creates_and_resumes() {
     let (_dir, host, asked) = chat_direct_host(false).await;
