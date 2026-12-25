@@ -732,7 +732,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             `branchChosen` and `nameChosen` run here and still go to Node, whose own job may name
             a workspace Node created. A cancel stops the CLI run; a write that has begun finishes
             first, and `cancelNaming` waits for it. Until 7-10c the job only retitles. Tests use a
-            fake CLI on a scratch database only.
+            fake CLI on a scratch database only. PR: [#558](https://github.com/viko-nexus/organon/pull/558).
           - [ ] 7-10b: the trigger from this host's own lifecycle events (`Start`, `Stop` with
             `preview`), so Node's `continueWorkspaceNaming` finds nothing for these workspaces.
           - [ ] 7-10c: the branch rename.
