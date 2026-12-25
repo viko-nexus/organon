@@ -6,20 +6,23 @@ import { useLiveModelOptionsEnabled } from "renderer/stores/live-model-options";
 /**
  * The options `agentConfigId` last reported in a live chat on this host, read without starting
  * an agent (phase 23 step 1). `null` while the setting is off, before any live start, while
- * loading, or when the host cannot answer: the picker then keeps to the catalog.
+ * loading, or when the host cannot answer: the picker then keeps to the catalog. `account`
+ * names a provider entry's login; without it, only chats on no pinned login count.
  */
 export function useLiveModelOptions(
 	hostUrl: string | null,
 	agentConfigId: string | null,
+	account?: string,
 ): SessionConfigOption[] | null {
 	const enabled = useLiveModelOptionsEnabled();
 	const query = useQuery({
-		queryKey: ["provider-live-options", hostUrl, agentConfigId],
+		queryKey: ["provider-live-options", hostUrl, agentConfigId, account],
 		enabled: enabled && !!hostUrl && !!agentConfigId,
 		queryFn: () => {
 			if (!hostUrl || !agentConfigId) return null;
 			return getHostServiceClientByUrl(hostUrl).providers.liveOptions.query({
 				agentConfigId,
+				...(account ? { account } : {}),
 			});
 		},
 		staleTime: 30_000,

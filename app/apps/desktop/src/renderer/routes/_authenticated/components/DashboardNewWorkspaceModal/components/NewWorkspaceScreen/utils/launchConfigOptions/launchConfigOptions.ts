@@ -125,6 +125,15 @@ export function liveLaunchConfigOptions(input: {
 	return options;
 }
 
+/** What a launch sends for the picker option `id`: the value it shows, or no pick for its default. */
+export function launchPick(
+	options: readonly SessionConfigOption[],
+	id: string,
+): string | null {
+	const shown = options.find((option) => option.id === id)?.currentValue;
+	return shown ? launchOptionValue(shown) : null;
+}
+
 export function launchOptionValue(value: string): string | null {
 	return value === AGENT_DEFAULT_OPTION_ID ? null : value;
 }

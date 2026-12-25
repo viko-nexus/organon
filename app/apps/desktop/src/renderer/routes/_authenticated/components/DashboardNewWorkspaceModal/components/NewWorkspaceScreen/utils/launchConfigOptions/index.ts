@@ -5,5 +5,6 @@ export {
 	type LaunchConfigLabels,
 	launchConfigOptions,
 	launchOptionValue,
+	launchPick,
 	liveLaunchConfigOptions,
 } from "./launchConfigOptions";

@@ -77,6 +77,7 @@ import {
 	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
 	launchOptionValue,
+	launchPick,
 	liveLaunchConfigOptions,
 } from "./utils/launchConfigOptions";
 import { resolveLaunchHost } from "./utils/resolveLaunchHost";
@@ -508,7 +509,7 @@ export function NewWorkspaceScreen({
 		validModeIds,
 	);
 	const modeForLaunch = pickerModes ? selectedMode : null;
-	const { launchOptions, liveEffort } = useMemo(() => {
+	const { launchOptions, livePicks } = useMemo(() => {
 		const labels = {
 			model: t({ message: "Model" }),
 			defaultModel: t({ message: "Default model" }),
@@ -535,10 +536,14 @@ export function NewWorkspaceScreen({
 					selectedEffort,
 					labels,
 				}),
-			// A chat takes the effort only when the picker shows the live one.
-			liveEffort: Boolean(
-				live?.some((option) => option.id === LAUNCH_EFFORT_OPTION_ID),
-			),
+			// With the live picker, a launch sends only what it shows: a stored pick the live list
+			// lacks shows as the default and launches as no pick.
+			livePicks: live
+				? {
+						model: launchPick(live, LAUNCH_MODEL_OPTION_ID),
+						effort: launchPick(live, LAUNCH_EFFORT_OPTION_ID),
+					}
+				: null,
 		};
 	}, [
 		effortOptions,
@@ -636,9 +641,10 @@ export function NewWorkspaceScreen({
 		projectId,
 		selectedAgent,
 		selectedPresetId,
-		modelSupport ? selectedModel : null,
-		effortForLaunch,
-		liveEffort ? effortForLaunch : null,
+		livePicks ? livePicks.model : modelSupport ? selectedModel : null,
+		livePicks ? livePicks.effort : effortForLaunch,
+		// A chat takes an effort only from the live picker.
+		livePicks ? livePicks.effort : null,
 		modeForLaunch,
 		uploadAttachments,
 		promptContext,

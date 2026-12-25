@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
 	AGENT_DEFAULT_OPTION_ID,
+	LAUNCH_EFFORT_OPTION_ID,
+	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
 	launchOptionValue,
+	launchPick,
 	liveLaunchConfigOptions,
 } from "./launchConfigOptions";
 
@@ -142,6 +145,20 @@ describe("liveLaunchConfigOptions", () => {
 		expect(pick("sonnet", "high")?.map((option) => option.category)).toEqual([
 			"model",
 		]);
+	});
+
+	test("a launch sends only what the picker shows, never a stored pick the live list lacks", () => {
+		// "haiku" and "max" are catalog ids this live list does not offer.
+		const options = pick("haiku", "max") ?? [];
+		expect(options[0]?.currentValue).toBe(AGENT_DEFAULT_OPTION_ID);
+		expect(launchPick(options, LAUNCH_MODEL_OPTION_ID)).toBeNull();
+		expect(launchPick(options, LAUNCH_EFFORT_OPTION_ID)).toBeNull();
+		const shown = pick(null, "high") ?? [];
+		expect(launchPick(shown, LAUNCH_MODEL_OPTION_ID)).toBeNull();
+		expect(launchPick(shown, LAUNCH_EFFORT_OPTION_ID)).toBe("high");
+		expect(launchPick(pick("opus", null) ?? [], LAUNCH_MODEL_OPTION_ID)).toBe(
+			"opus",
+		);
 	});
 
 	test("keeps to the catalog when nothing live is launchable", () => {
