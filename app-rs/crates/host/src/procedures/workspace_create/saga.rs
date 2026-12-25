@@ -457,8 +457,10 @@ pub(in crate::procedures) async fn git_env(ctx: &Ctx, repo: &str) -> Env {
 /// `dispatchSugarAgents`: one `runAgentInWorkspace` (`agents.run`) per launch, at once. With
 /// `ORGANON_NEXT_FIRST_AGENTS=1` (7-13) this host's own `agents.run` starts each launch it
 /// answers, and only the rest go to the original. One result per launch, in order.
+/// A chat launch goes to this host's own chat create when it runs that agent (7-13b).
 async fn launch_agents(
     ctx: &Ctx,
+    native: Option<&Arc<crate::native_chat::NativeChat>>,
     bridge: &Bridge,
     workspace_id: &str,
     launches: &[Value],
@@ -469,7 +471,7 @@ async fn launch_agents(
     let here = futures_util::future::join_all(
         launches
             .iter()
-            .map(|launch| run_here(ctx, workspace_id, launch)),
+            .map(|launch| run_here(ctx, native, workspace_id, launch)),
     )
     .await;
     let rest: Vec<Value> = launches
@@ -493,7 +495,23 @@ fn in_order(here: Vec<Option<Value>>, there: Vec<Value>) -> Vec<Value> {
 /// `runAgentInWorkspace` here, as `dispatchSugarAgents` reports it: `{ ok: true, ...result }` or
 /// `{ ok: false, error }`. `None` when the original is the one to start it (a chat, a session
 /// workspace, an agent this host cannot launch).
-async fn run_here(ctx: &Ctx, workspace_id: &str, launch: &Value) -> Option<Value> {
+async fn run_here(
+    ctx: &Ctx,
+    native: Option<&Arc<crate::native_chat::NativeChat>>,
+    workspace_id: &str,
+    launch: &Value,
+) -> Option<Value> {
+    if launch["surface"] == "chat" {
+        // `sessions.create` here, with `ORGANON_NEXT_CHAT_DIRECT` (7-3).
+        let native = native.filter(|_| ctx.next_chat_direct)?.clone();
+        let chat = super::super::sessions::launch_chat(
+            ctx.clone(),
+            native,
+            workspace_id.to_owned(),
+            launch.as_object()?.clone(),
+        );
+        return answered(chat).await;
+    }
     let mut input = launch.as_object()?.clone();
     input.insert("workspaceId".into(), json!(workspace_id));
     let call = crate::trpc::Call {
@@ -1141,7 +1159,16 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
     };
     let chain = chain.filter(|_| !exists);
     let early = if chain.is_none() && !launches.is_empty() {
-        Some(launch_agents(&ctx, &bridge, &workspace_id, &launches).await)
+        Some(
+            launch_agents(
+                &ctx,
+                caller.native.as_ref(),
+                &bridge,
+                &workspace_id,
+                &launches,
+            )
+            .await,
+        )
     } else {
         None
     };
@@ -1186,7 +1213,16 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
         match early {
             Some(agents) => agents,
             None if chained.is_some() => Vec::new(),
-            None => launch_agents(&ctx, &bridge, &workspace_id, &launches).await,
+            None => {
+                launch_agents(
+                    &ctx,
+                    caller.native.as_ref(),
+                    &bridge,
+                    &workspace_id,
+                    &launches,
+                )
+                .await
+            }
         }
     };
     let command = async {

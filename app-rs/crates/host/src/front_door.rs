@@ -1728,6 +1728,14 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
             chats.extend(native.live_terminals().await);
         }
     }
+    // A create's first chats start in this host's chats (7-13b).
+    let creates = calls
+        .iter()
+        .zip(&answered_here)
+        .any(|(call, here)| here.is_some() && call.path.starts_with("workspaces.create"));
+    if creates && door.ctx.next_first_agents {
+        caller.native = door.native.get().cloned();
+    }
     if plain {
         // For a call Rust hands back to the original.
         let stream = HeaderValue::from_static("application/jsonl");

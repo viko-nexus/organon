@@ -263,7 +263,8 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
     }
 
     let launches: Vec<Value> = input.agents.iter().map(|l| l.raw.clone()).collect();
-    let agents = launch_agents(&ctx, &bridge, &new_id, &launches);
+    // A session workspace has no project: its chats are the original's.
+    let agents = launch_agents(&ctx, None, &bridge, &new_id, &launches);
     let command = async {
         let (Some(command), Some(layer)) = (&input.command, &layer) else {
             return None;
