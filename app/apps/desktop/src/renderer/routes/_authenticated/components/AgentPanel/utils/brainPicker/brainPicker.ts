@@ -31,13 +31,23 @@ export type BrainPickerLabels = LaunchConfigLabels & {
 	unavailable: (id: string) => string;
 };
 
-/** A stored value the list lacks stays shown and picked, as the Brain dropdowns show it. */
+/**
+ * A stored value the list lacks stays shown and picked, as the Brain dropdowns show it: also
+ * with no list, such as a model on a custom provider.
+ */
 function keepStored(
-	option: SessionConfigOption | undefined,
+	options: SessionConfigOption[],
+	base: Pick<SessionConfigOption, "id" | "label" | "category">,
 	stored: string | null,
 	labels: BrainPickerLabels,
 ) {
-	if (!option || !stored || option.options.some((o) => o.id === stored)) return;
+	if (!stored) return;
+	let option = options.find((o) => o.id === base.id);
+	if (!option) {
+		option = { ...base, currentValue: stored, options: [] };
+		options.push(option);
+	}
+	if (option.options.some((o) => o.id === stored)) return;
 	option.options.push({ id: stored, label: labels.unavailable(stored) });
 	option.currentValue = stored;
 }
@@ -105,9 +115,20 @@ export function brainPicker(input: {
 		selectedEffort: input.effort,
 		labels,
 	});
-	const option = (id: string) => configOptions.find((o) => o.id === id);
-	keepStored(option(LAUNCH_MODEL_OPTION_ID), input.model, labels);
-	keepStored(option(LAUNCH_EFFORT_OPTION_ID), input.effort, labels);
+	const model = { id: LAUNCH_MODEL_OPTION_ID, label: labels.model } as const;
+	const effort = { id: LAUNCH_EFFORT_OPTION_ID, label: labels.effort } as const;
+	keepStored(
+		configOptions,
+		{ ...model, category: "model" },
+		input.model,
+		labels,
+	);
+	keepStored(
+		configOptions,
+		{ ...effort, category: "thought_level" },
+		input.effort,
+		labels,
+	);
 	return {
 		agents,
 		currentKey: input.provider ?? BRAIN_DEFAULT_PROVIDER,

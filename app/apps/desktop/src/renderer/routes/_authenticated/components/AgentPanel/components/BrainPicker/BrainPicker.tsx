@@ -62,6 +62,8 @@ export function BrainPicker({
 				</span>
 			) : (
 				<ModelPicker
+					// Its rows are not chat models, so none joins the chat picker's favorites.
+					favorites={false}
 					isDark={isDark}
 					open={open}
 					onOpenChange={setOpen}

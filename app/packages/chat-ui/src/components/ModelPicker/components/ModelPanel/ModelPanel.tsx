@@ -52,6 +52,7 @@ export function ModelPanel({
 	onPick,
 	searchRef,
 	isDark,
+	favorites: favoritesOn = true,
 }: {
 	agentSwitcher?: AgentSwitcher;
 	model: SessionConfigOption | undefined;
@@ -60,6 +61,8 @@ export function ModelPanel({
 	onPick: (modelId: string) => void;
 	searchRef: RefObject<HTMLInputElement | null>;
 	isDark: boolean;
+	/** False hides the stars and the Favorites tab, for a picker whose rows are not chat models. */
+	favorites?: boolean;
 }) {
 	const { t } = useLingui();
 	// The tab the chat runs on; its rows are the session's own models.
@@ -75,7 +78,9 @@ export function ModelPanel({
 	useEffect(() => {
 		setTab((current) => (current === FAVORITES_TAB ? current : inUseKey));
 	}, [inUseKey]);
-	const { favorites, toggle } = useFavoriteModels();
+	const stored = useFavoriteModels();
+	const favorites = favoritesOn ? stored.favorites : [];
+	const { toggle } = stored;
 	const listRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -221,37 +226,39 @@ export function ModelPanel({
 				<span className="grid size-5 shrink-0 place-items-center">
 					{selected ? <LuCheck className="size-3.5" /> : null}
 				</span>
-				<button
-					aria-label={
-						favorited
-							? t({ message: "Remove from favorites" })
-							: t({ message: "Add to favorites" })
-					}
-					aria-pressed={favorited}
-					className={cn(
-						"grid size-5 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground/50 hover:text-foreground",
-						favorited && "text-amber-400 hover:text-amber-300",
-					)}
-					onClick={(event) => {
-						event.preventDefault();
-						event.stopPropagation();
-						if (row.id) {
-							toggle({
-								presetId: row.presetId,
-								...(row.configId ? { configId: row.configId } : {}),
-								id: row.id,
-								label: row.label,
-							});
+				{favoritesOn && (
+					<button
+						aria-label={
+							favorited
+								? t({ message: "Remove from favorites" })
+								: t({ message: "Add to favorites" })
 						}
-						searchRef.current?.focus();
-					}}
-					onPointerDown={(event) => event.stopPropagation()}
-					onPointerUp={(event) => event.stopPropagation()}
-					tabIndex={-1}
-					type="button"
-				>
-					<LuStar className={cn("size-3", favorited && "fill-current")} />
-				</button>
+						aria-pressed={favorited}
+						className={cn(
+							"grid size-5 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground/50 hover:text-foreground",
+							favorited && "text-amber-400 hover:text-amber-300",
+						)}
+						onClick={(event) => {
+							event.preventDefault();
+							event.stopPropagation();
+							if (row.id) {
+								toggle({
+									presetId: row.presetId,
+									...(row.configId ? { configId: row.configId } : {}),
+									id: row.id,
+									label: row.label,
+								});
+							}
+							searchRef.current?.focus();
+						}}
+						onPointerDown={(event) => event.stopPropagation()}
+						onPointerUp={(event) => event.stopPropagation()}
+						tabIndex={-1}
+						type="button"
+					>
+						<LuStar className={cn("size-3", favorited && "fill-current")} />
+					</button>
+				)}
 			</DropdownMenuItem>
 		);
 	};
@@ -307,20 +314,24 @@ export function ModelPanel({
 							})}
 						</SelectContent>
 					</Select>
-					<button
-						type="button"
-						aria-label={t({ message: "Favorites" })}
-						aria-pressed={onFavoritesTab}
-						className={cn(
-							"grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent",
-							onFavoritesTab && "text-amber-400",
-						)}
-						onClick={() => selectTab(onFavoritesTab ? inUseKey : FAVORITES_TAB)}
-					>
-						<LuStar
-							className={cn("size-3.5", onFavoritesTab && "fill-current")}
-						/>
-					</button>
+					{favoritesOn && (
+						<button
+							type="button"
+							aria-label={t({ message: "Favorites" })}
+							aria-pressed={onFavoritesTab}
+							className={cn(
+								"grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent",
+								onFavoritesTab && "text-amber-400",
+							)}
+							onClick={() =>
+								selectTab(onFavoritesTab ? inUseKey : FAVORITES_TAB)
+							}
+						>
+							<LuStar
+								className={cn("size-3.5", onFavoritesTab && "fill-current")}
+							/>
+						</button>
+					)}
 				</div>
 			) : null}
 			{accounts.length > 1 ? (

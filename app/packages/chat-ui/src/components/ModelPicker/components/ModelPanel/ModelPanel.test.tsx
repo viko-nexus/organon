@@ -37,7 +37,7 @@ const agents = [
 		models: [],
 	},
 ];
-async function panel(currentKey = "claude:/team") {
+async function panel(currentKey = "claude:/team", favorites?: boolean) {
 	const onSwitch = mock(() => {}),
 		onPick = mock(() => {});
 	let view!: ReturnType<typeof render>;
@@ -58,6 +58,7 @@ async function panel(currentKey = "claude:/team") {
 						model={undefined}
 						onPick={onPick}
 						searchRef={{ current: null }}
+						favorites={favorites}
 					/>
 				</DropdownMenuContent>
 			</DropdownMenu>,
@@ -128,4 +129,18 @@ describe("ModelPanel provider dropdown", () => {
 			window.localStorage.removeItem("chatFavoriteModels");
 		}
 	});
+});
+
+test("favorites off: no stars and no Favorites tab", async () => {
+	const on = await panel("9router:codex");
+	expect(on.ui.queryByRole("button", { name: "Favorites" })).not.toBeNull();
+	expect(
+		on.ui.queryAllByRole("button", { name: "Add to favorites" }).length,
+	).toBe(1);
+	cleanup();
+	const off = await panel("9router:codex", false);
+	expect(off.ui.queryByRole("button", { name: "Favorites" })).toBeNull();
+	expect(off.ui.queryAllByRole("button", { name: "Add to favorites" })).toEqual(
+		[],
+	);
 });

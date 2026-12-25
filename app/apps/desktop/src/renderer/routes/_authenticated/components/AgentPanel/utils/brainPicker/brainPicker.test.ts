@@ -71,6 +71,15 @@ describe("brainPicker", () => {
 			id: "gone-model",
 			label: "gone-model (not available)",
 		});
+		// With no list: a model on a custom provider, an effort the catalog has none of.
+		const custom = pick("custom-1", "my-model", "turbo").configOptions;
+		expect(custom.map((option) => [option.id, option.currentValue])).toEqual([
+			["model", "my-model"],
+			["effort", "turbo"],
+		]);
+		expect(custom[0]?.options).toEqual([
+			{ id: "my-model", label: "my-model (not available)" },
+		]);
 		const gone = pick("deleted-1");
 		expect(gone.currentKey).toBe("deleted-1");
 		expect(gone.agents.at(-1)?.label).toBe("deleted-1 (not available)");
