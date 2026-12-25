@@ -18,9 +18,14 @@ export const NEXT_TERMINALS_OFF_FILE = "next-terminals-off";
  * usage accounts and quota (6-3), the last host reads (6-5), a Rust chat's
  * pane tab and the close that ends its terminal (7-2), chats created without
  * host-service (7-3), the eight-chat cap's eviction (7-4), chats started side
- * by side (7-5), the browser calls (7-6) and the auth-token quarantine
- * (7-15): the switches, and the pty daemon's script, which sits next to
- * host-service's. Empty
+ * by side (7-5), the browser calls (7-6), the auth-token quarantine
+ * (7-15), `/events` without host-service (7-7a), a new workspace's pull
+ * request sync (7-7c), the attachment sweep (7-14), a create's first
+ * agents and chats (7-13, 7-13b), the workspace delete and restore guard
+ * (7-12), the workspace activity stamp (7-11a) and a Rust chat's binding
+ * and ports written in Rust (7-11b): the switches, and the pty daemon's
+ * script, which sits next to host-service's. Both read the same switches,
+ * so a flag that host-service also reads is on or off on both sides. Empty
  * without the front door or with the off file, so host-service runs them as
  * before.
  */
@@ -58,6 +63,13 @@ export function nextTerminalsEnv({
 		ORGANON_NEXT_CHAT_EVICT: "1",
 		ORGANON_NEXT_BROWSER: "1",
 		ORGANON_NEXT_AUTH_QUARANTINE: "1",
+		ORGANON_NEXT_EVENTS_DIRECT: "1",
+		ORGANON_NEXT_PR_CREATED: "1",
+		ORGANON_NEXT_ATTACHMENT_SWEEP: "1",
+		ORGANON_NEXT_FIRST_AGENTS: "1",
+		ORGANON_NEXT_DESTROY_LOCK: "1",
+		ORGANON_NEXT_ACTIVITY: "1",
+		ORGANON_NEXT_CHAT_BINDINGS: "1",
 		ORGANON_PTY_DAEMON_SCRIPT_PATH: path.join(
 			path.dirname(hostScript),
 			"pty-daemon.js",
