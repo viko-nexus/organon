@@ -580,7 +580,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           or 4 MiB) and its own close codes. Split, each behind `ORGANON_NEXT_BROWSER=1`, off
           until its switch:
           - [ ] 7-6a: the `browser.*` procedures in Rust, with the bridge's error codes and
-            messages. PR: not opened yet.
+            messages. PR: [#523](https://github.com/viko-nexus/organon/pull/523).
           - [ ] 7-6b: the `/browser/:paneId/cdp` relay in Rust.
           - [ ] 7-6c: switch on, with a dev-app E2E of `organon browser` and `organon browser cdp`.
         - Survey of 7-7 and 7-8, 2026-12-25, on main `57c67672e2`. Each box is behind its own flag,
