@@ -1,8 +1,8 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import type { UserContent, UserMessage } from "@organon/chat/protocol";
+import { useDrawerEntry } from "@organon/chat-ui/hooks/useDrawerEntry";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { type ComponentProps, useRef } from "react";
-import { useDrawerEntry } from "../Composer/hooks/useDrawerEntry";
 import type { DrawerQueue, WorkDrawerHandle } from "./types";
 import { WorkDrawer } from "./WorkDrawer";
 

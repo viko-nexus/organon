@@ -8,6 +8,7 @@ import type {
 import { ChatComposer } from "@organon/chat-ui/ChatComposer";
 import { useChatHost } from "@organon/chat-ui/ChatHost";
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
+import { useDrawerEntry } from "@organon/chat-ui/hooks/useDrawerEntry";
 import { type AgentSwitcher, ModelPicker } from "@organon/chat-ui/ModelPicker";
 import { ModePicker, type SessionMode } from "@organon/chat-ui/ModePicker";
 import type {
@@ -72,7 +73,6 @@ import {
 	takeRecoveredDraft,
 	useComposerDraft,
 } from "./hooks/useComposerDraft";
-import { useDrawerEntry } from "./hooks/useDrawerEntry";
 import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
