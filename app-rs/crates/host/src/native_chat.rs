@@ -2698,10 +2698,34 @@ fn select_option<'a>(response: &'a Value, category: &str) -> Option<&'a Value> {
         .as_array()?
         .iter()
         .filter(|option| {
-            option["category"] == category && option.get("type").is_none_or(|kind| kind == "select")
+            selection_category(option) == Some(category)
+                && option.get("type").is_none_or(|kind| kind == "select")
         });
     let first = modes.next()?;
     modes.next().is_none().then_some(first)
+}
+
+/// Node's `selectionCategoryOf` (chat core `sessionSelections.ts`): Fast mode is the option an
+/// agent names `fast` (Claude, category `model_config`) or `fast-mode` (Codex) with an `on` and an
+/// `off` value; any other option counts by its category. Reads an agent's answer (`value`) and a
+/// chat's shaped state (`id`) alike.
+fn selection_category(option: &Value) -> Option<&str> {
+    let values: Vec<&str> = option["options"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry["value"].as_str().or_else(|| entry["id"].as_str()))
+        .collect();
+    let fast = matches!(config_id(option), Some("fast" | "fast-mode"))
+        && values.len() == 2
+        && values.contains(&"on")
+        && values.contains(&"off");
+    if fast {
+        return Some("fast");
+    }
+    option["category"]
+        .as_str()
+        .filter(|category| matches!(*category, "model" | "thought_level" | "mode"))
 }
 
 async fn confirm_start_mode(
@@ -3047,7 +3071,10 @@ async fn apply_config(
                     START,
                 )
                 .await?;
-            let category = target["category"].as_str().unwrap_or_default().to_owned();
+            let category = selection_category(&target)
+                .or_else(|| target["category"].as_str())
+                .unwrap_or_default()
+                .to_owned();
             let answered = accepted["configOptions"]
                 .as_array()
                 .map(|new| shape_options(new));
@@ -5634,6 +5661,42 @@ printf '{{"jsonrpc":"2.0","id":%s,"error":{{"code":-32000,"message":"Authenticat
             ]
             .into_iter()
             .collect()
+        );
+    }
+}
+
+#[cfg(test)]
+mod fast_option_tests {
+    use super::*;
+
+    #[test]
+    fn fast_mode_is_found_by_its_id_as_node_finds_it() {
+        // claude-agent-acp 0.107 `createFastModeConfigOption`, for a client without booleans.
+        let claude = json!({"id":"fast","name":"Fast mode","category":"model_config","type":"select",
+            "currentValue":"off","options":[{"value":"on","name":"On"},{"value":"off","name":"Off"}]});
+        let codex = json!({"id":"fast-mode","type":"select","currentValue":"on",
+            "options":[{"value":"on","name":"On"},{"value":"off","name":"Off"}]});
+        let effort = json!({"id":"effort","category":"thought_level","type":"select",
+            "options":[{"value":"high","name":"High"}]});
+        let odd = json!({"id":"fast","category":"model_config","options":[{"value":"turbo"}]});
+        assert_eq!(selection_category(&claude), Some("fast"));
+        assert_eq!(selection_category(&codex), Some("fast"));
+        assert_eq!(selection_category(&effort), Some("thought_level"));
+        assert_eq!(selection_category(&odd), None);
+        let answer = json!({"configOptions":[effort, claude]});
+        assert_eq!(select_option(&answer, "fast").unwrap()["id"], "fast");
+        // A chat's own state, as `shape_options` keeps it.
+        let state = session_config(
+            &shape_options(answer["configOptions"].as_array().unwrap()),
+            false,
+        );
+        assert_eq!(
+            select_option(&state, "fast").unwrap()["currentValue"],
+            "off"
+        );
+        assert_eq!(
+            select_option(&state, "thought_level").unwrap()["id"],
+            "effort"
         );
     }
 }
