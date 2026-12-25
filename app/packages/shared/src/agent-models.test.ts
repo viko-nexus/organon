@@ -759,3 +759,17 @@ describe("September 2026 model launches", () => {
 		}
 	});
 });
+
+describe("chat agents' effort labels", () => {
+	// claude-agent-acp 0.107 (`effortLevelName`) and codex-acp 2.1 (`capitalize`) name a level
+	// by its id with a capital first letter, so the catalog reads as the chat's live picker.
+	it("match what the ACP translators show", () => {
+		for (const presetId of ["claude", "codex"]) {
+			for (const effort of getAgentEffortSupport(presetId)?.efforts ?? []) {
+				expect(effort.label).toBe(
+					effort.id.charAt(0).toUpperCase() + effort.id.slice(1),
+				);
+			}
+		}
+	});
+});

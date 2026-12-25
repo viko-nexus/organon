@@ -602,11 +602,12 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 	{
 		presetId: "claude",
 		effortFlag: "--effort",
+		// Labels as claude-agent-acp names the levels in a chat (`effortLevelName`).
 		efforts: [
 			{ id: "low", label: "Low" },
 			{ id: "medium", label: "Medium" },
 			{ id: "high", label: "High" },
-			{ id: "xhigh", label: "xHigh" },
+			{ id: "xhigh", label: "Xhigh" },
 			{ id: "max", label: "Max" },
 		],
 	},
@@ -627,11 +628,12 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 		presetId: "codex",
 		effortFlag: "-c",
 		effortValuePrefix: "model_reasoning_effort=",
+		// Labels as codex-acp names the levels in a chat (`capitalize`).
 		efforts: [
 			{ id: "low", label: "Low" },
 			{ id: "medium", label: "Medium" },
 			{ id: "high", label: "High" },
-			{ id: "xhigh", label: "xHigh" },
+			{ id: "xhigh", label: "Xhigh" },
 			{ id: "max", label: "Max" },
 			// The Luna models stop at `max` (Codex's live model catalog).
 			{
