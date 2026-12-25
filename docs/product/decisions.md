@@ -2422,9 +2422,29 @@ That call is removed instead of moved to the Rust host (phase 13 step 7-11c).
   procedure ([procedures.ts L69-L135](https://github.com/viko-nexus/organon/blob/b6937f4605/app/apps/desktop/src/main/lib/local-api/procedures.ts#L69-L135)),
   so every call failed and only logged a warning. Nothing changes for the user.
 - **Not affected:** no call ever reached a Paradev or Superset service (hard rule 1).
-- **Left:** the same dead call in `workspace.update`
-  ([workspace.ts L207](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/trpc/router/workspace/workspace.ts#L207)) and
-  the workspace create
-  ([workspaces.ts L1392](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/trpc/router/workspaces/workspaces.ts#L1392))
-  goes when those procedures move or retire.
+- **Left:** the other calls to `task.*` on the same local API are just as dead. Each goes
+  when its procedure or command moves or is removed:
+  - host-service: `task.start` in `workspace.update`
+    ([workspace.ts L207](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/host-service/src/trpc/router/workspace/workspace.ts#L207))
+    and in the workspace create
+    ([workspaces.ts L1392](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/host-service/src/trpc/router/workspaces/workspaces.ts#L1392)),
+    and `task.byId`, the linked task's branch lookup in the create
+    ([workspaces.ts L443](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/host-service/src/trpc/router/workspaces/workspaces.ts#L443));
+  - the CLI, whose `ORGANON_API_URL` defaults to the same `http://127.0.0.1:4890`
+    ([env.ts L18](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/lib/env.ts#L18),
+    [app-identity.ts L34](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/shared/src/app-identity.ts#L34)): the `tasks`
+    commands `create` ([L83](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/create/command.ts#L83)),
+    `delete` ([L31](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/delete/command.ts#L31)),
+    `list` ([L76](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/list/command.ts#L76)),
+    `update` ([L92](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/update/command.ts#L92)),
+    `statuses list` ([L43](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/statuses/list/command.ts#L43))
+    and [tracker.ts L46](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/tasks/tracker.ts#L46), and
+    `workspaces update`'s task lookup
+    ([updateCloudWorkspace.ts L130](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/workspaces/update/updateCloudWorkspace.ts#L130));
+  - the desktop renderer, whose client also calls `NEXT_PUBLIC_API_URL`
+    ([api-trpc-client.ts L14](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/lib/api-trpc-client.ts#L14)):
+    `task.update` and `task.delete`
+    ([useOptimisticActions.ts L245, L364](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/routes/_authenticated/hooks/useOptimisticActions/useOptimisticActions.ts#L245))
+    and `task.byId`
+    ([fetchers.ts L49](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/stores/new-workspace-prompt-context/fetchers.ts#L49)).
 - **Evidence:** the survey in [#538](https://github.com/viko-nexus/organon/pull/538).
