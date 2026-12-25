@@ -272,6 +272,67 @@ pub fn read_session_row(
     .optional()
 }
 
+/// How many of a configuration's newest chats `last_live_options` looks through.
+const LIVE_OPTIONS_CHATS: usize = 20;
+
+/// The select options an agent last reported in a chat on this configuration, as the chat's
+/// session state keeps them (phase 23 step 1): a picker shows them before any agent starts. With
+/// `account`, only chats pinned to that login count; without it, only chats on no pinned login,
+/// since another login's plan can offer other models. `default_harness` is set when the
+/// configuration is its preset's default: chats on it that named no configuration (NULL) count.
+/// `None` before the first live start.
+pub fn last_live_options(
+    conn: &Connection,
+    agent_config_id: &str,
+    default_harness: Option<&str>,
+    account: Option<&str>,
+) -> rusqlite::Result<Option<Value>> {
+    let mut statement = conn.prepare(
+        "select s.updated_at,
+                (select j.event_json from chat_journal j
+                  where j.session_id = s.session_id and j.epoch = s.epoch
+                    and json_extract(j.event_json, '$.type') = 'session'
+                  order by j.seq desc limit 1)
+           from chat_sessions_local s
+          where s.agent_config_id = ?1
+             or (?2 is not null and s.agent_config_id is null and s.harness = ?2)
+          order by s.updated_at desc
+          limit ?3",
+    )?;
+    let mut rows = statement.query(params![
+        agent_config_id,
+        default_harness,
+        LIVE_OPTIONS_CHATS as i64
+    ])?;
+    while let Some(row) = rows.next()? {
+        let Some(text) = row.get::<_, Option<String>>(1)? else {
+            continue;
+        };
+        let Ok(mut event) = serde_json::from_str::<Value>(&text) else {
+            continue;
+        };
+        let session = &mut event["session"];
+        let pinned = session["pinned"] == true || session["account"].is_string();
+        let fits = match account {
+            Some(login) => session["account"].as_str() == Some(login),
+            None => !pinned,
+        };
+        if !fits {
+            continue;
+        }
+        if session["configOptions"]
+            .as_array()
+            .is_some_and(|options| !options.is_empty())
+        {
+            return Ok(Some(json!({
+                "configOptions": session["configOptions"].take(),
+                "updatedAt": row.get::<_, Option<i64>>(0)?,
+            })));
+        }
+    }
+    Ok(None)
+}
+
 pub fn list_sessions(
     conn: &Connection,
     scope_id: Option<&str>,
@@ -817,6 +878,89 @@ mod profile_tests {
 #[cfg(test)]
 mod journal_tests {
     use super::*;
+
+    #[test]
+    fn a_configuration_shows_the_options_its_newest_chat_reported() -> rusqlite::Result<()> {
+        let conn = Connection::open_in_memory()?;
+        conn.execute_batch(
+            "create table chat_journal (session_id text, epoch text, seq integer, ts integer, event_json text);
+             create table chat_sessions_local (session_id text, scope_id text, harness text, harness_session_id text, agent_config_id text, epoch text, status text, title text, queued_count integer, updated_at integer, closed_at integer, closed_by_user integer);
+             insert into chat_sessions_local values
+               ('old','w','claude-acp',null,'cfg','e','idle',null,0,1,null,0),
+               ('pinned','w','claude-acp',null,'cfg','e','idle',null,0,2,null,0),
+               ('bare','w','claude-acp',null,'cfg','e','idle',null,0,3,null,0),
+               ('other','w','claude-acp',null,'cfg-2','e','idle',null,0,4,null,0),
+               ('nameless','w','claude-acp',null,null,'e','idle',null,0,5,null,0),
+               ('codex','w','codex-acp',null,null,'e','idle',null,0,6,null,0)",
+        )?;
+        let model = |label: &str| json!([{"id":"model","label":"Model","category":"model","options":[{"id":"default","label":label}]}]);
+        let session = |state: Value| json!({"type":"session","session":state});
+        let events = [
+            ("old", 1, session(json!({"configOptions":model("Older")}))),
+            ("old", 2, json!({"type":"item","item":{}})),
+            (
+                "pinned",
+                1,
+                session(json!({"configOptions":model("Stale")})),
+            ),
+            (
+                "pinned",
+                2,
+                session(json!({"account":"login-b","pinned":true,"configOptions":model("Pinned")})),
+            ),
+            // A chat that never reported options is passed over.
+            ("bare", 1, session(json!({"status":"idle"}))),
+            ("other", 1, session(json!({"configOptions":model("Other")}))),
+            // Chats on a default configuration, which store no configuration id.
+            (
+                "nameless",
+                1,
+                session(json!({"configOptions":model("Default")})),
+            ),
+            ("codex", 1, session(json!({"configOptions":model("Codex")}))),
+        ];
+        for (chat, seq, event) in events {
+            conn.execute(
+                "insert into chat_journal values (?1, 'e', ?2, 1, ?3)",
+                params![chat, seq, event.to_string()],
+            )?;
+        }
+        let label = |found: Option<Value>| {
+            found.map(|found| found["configOptions"][0]["options"][0]["label"].clone())
+        };
+        // Without a login, a chat pinned to one is passed over: its plan can offer other models.
+        let newest = last_live_options(&conn, "cfg", None, None)?;
+        assert_eq!(newest.as_ref().unwrap()["updatedAt"], 1);
+        assert_eq!(label(newest), Some(json!("Older")));
+        assert_eq!(
+            label(last_live_options(&conn, "cfg", None, Some("login-b"))?),
+            Some(json!("Pinned"))
+        );
+        assert_eq!(
+            last_live_options(&conn, "cfg", None, Some("login-c"))?,
+            None
+        );
+        assert_eq!(
+            label(last_live_options(&conn, "cfg-2", None, None)?),
+            Some(json!("Other"))
+        );
+        // The default configuration also finds the chats that named none, of its own harness.
+        assert_eq!(
+            label(last_live_options(&conn, "cfg-2", Some("claude-acp"), None)?),
+            Some(json!("Default"))
+        );
+        assert_eq!(
+            label(last_live_options(
+                &conn,
+                "codex-default",
+                Some("codex-acp"),
+                None
+            )?),
+            Some(json!("Codex"))
+        );
+        assert_eq!(last_live_options(&conn, "none", None, None)?, None);
+        Ok(())
+    }
 
     #[test]
     fn a_journal_past_the_replay_cap_still_reduces_to_its_session() -> rusqlite::Result<()> {

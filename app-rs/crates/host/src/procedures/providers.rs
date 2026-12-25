@@ -1,6 +1,7 @@
 //! `providers.diagnostics`: is a provider's CLI on the login shell's `PATH`, which version is it,
 //! and does chat accept it (phase 19 step 7, after OpenBot's Runtime and Diagnostics card). Only
-//! this host answers it; host-service declares it for the typed client.
+//! this host answers it; host-service declares it for the typed client. `providers.liveOptions`:
+//! the options an agent last reported on a configuration (phase 23 step 1).
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -8,7 +9,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use super::Answer;
+use super::{Answer, Ctx};
 use crate::git_env::Env;
 use crate::trpc::{Call, Output};
 
@@ -186,6 +187,48 @@ pub async fn diagnostics(call: Call) -> Answer {
     )))
 }
 
+/// `providers.liveOptions`: the select options (model, effort, Fast and so on) an agent last
+/// reported in a chat on `agentConfigId`, optionally on one pinned `account`; `null` before its
+/// first live start, so the picker keeps to the catalog. It starts no agent.
+pub async fn live_options(ctx: Ctx, call: Call) -> Answer {
+    let Some(input) = super::input::object(&call) else {
+        return Answer::Original;
+    };
+    let config = input
+        .get("agentConfigId")
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned);
+    let account = match input.get("account") {
+        None => None,
+        Some(Value::String(login)) => Some(login.clone()),
+        Some(_) => return Answer::Original,
+    };
+    let known = input
+        .keys()
+        .all(|key| key == "agentConfigId" || key == "account");
+    let (true, Some(config)) = (known, config) else {
+        return Answer::Original;
+    };
+    // A chat on the default configuration stores none, so that configuration also reads them.
+    let id = config.clone();
+    let default_harness = super::read_db(&ctx, move |conn| {
+        let Some(preset) = super::agent_configs::preset_of(conn, &id)? else {
+            return Ok(None);
+        };
+        let default = super::agent_configs::default_chat_config(conn, &preset)?;
+        Ok(super::sessions::chat_harness(&preset).filter(|_| default.as_deref() == Some(&id)))
+    })
+    .await
+    .flatten();
+    let found = crate::chat_db::read_chat_db(ctx.db_path.as_deref(), move |conn| {
+        crate::chat_db::last_live_options(conn, &config, default_harness, account.as_deref())
+    })
+    .await
+    .flatten();
+    Answer::Value(Output::json(found.unwrap_or(Value::Null)))
+}
+
 #[cfg(test)]
 mod tests {
 
@@ -225,6 +268,51 @@ mod tests {
     }
 
     use super::*;
+
+    #[tokio::test]
+    async fn live_options_read_chat_db_and_leave_odd_input_to_the_original() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = dir.path().join("host.db");
+        let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+        chat.execute_batch(
+            "create table chat_journal (session_id text, epoch text, seq integer, ts integer, event_json text);
+             create table chat_sessions_local (session_id text, scope_id text, harness text, harness_session_id text, agent_config_id text, epoch text, status text, title text, queued_count integer, updated_at integer, closed_at integer, closed_by_user integer);
+             insert into chat_sessions_local values ('s','w','claude-acp',null,'cfg','e','idle',null,0,7,null,0);
+             insert into chat_journal values ('s','e',1,1,'{\"type\":\"session\",\"session\":{\"configOptions\":[{\"id\":\"model\",\"options\":[]}]}}');",
+        )
+        .unwrap();
+        let ctx = super::super::tests::ctx(&[("HOST_DB_PATH", host.to_str().unwrap())]);
+        let ask = |input: Value| {
+            let call = Call {
+                path: "providers.liveOptions".into(),
+                input: Some(json!({ "json": input })),
+            };
+            live_options(ctx.clone(), call)
+        };
+        let value = |answer: Answer| match answer {
+            Answer::Value(out) => Some(out.json_value()),
+            _ => None,
+        };
+        let found = value(ask(json!({"agentConfigId":"cfg"})).await).unwrap();
+        assert_eq!(found["configOptions"][0]["id"], "model");
+        assert_eq!(found["updatedAt"], 7);
+        assert_eq!(
+            value(ask(json!({"agentConfigId":"new"})).await),
+            Some(Value::Null)
+        );
+        assert_eq!(
+            value(ask(json!({"agentConfigId":"cfg","account":"login-a"})).await),
+            Some(Value::Null)
+        );
+        for odd in [
+            json!({}),
+            json!({"agentConfigId":""}),
+            json!({"agentConfigId":"cfg","account":5}),
+            json!({"agentConfigId":"cfg","extra":true}),
+        ] {
+            assert!(matches!(ask(odd).await, Answer::Original));
+        }
+    }
 
     #[test]
     fn parses_the_first_version() {

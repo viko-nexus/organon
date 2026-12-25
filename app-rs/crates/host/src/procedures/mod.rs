@@ -1113,6 +1113,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |_, call, _| Box::pin(providers::diagnostics(call)),
         }),
+        "providers.liveOptions" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(providers::live_options(ctx, call)),
+        }),
         "settings.branchPrefix.get" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,

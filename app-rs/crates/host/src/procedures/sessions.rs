@@ -208,13 +208,7 @@ async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
     .flatten()
     .ok_or(Answer::Original)?;
     let preset = chat_preset(&config.preset_id, &config.command);
-    let harness = match preset.as_str() {
-        "claude" => "claude-acp",
-        "codex" => "codex-acp",
-        "opencode" => "opencode-acp",
-        "agy" => "agy-acp",
-        _ => return Err(Answer::Original),
-    };
+    let harness = chat_harness(&preset).ok_or(Answer::Original)?;
     crate::terminal_agents::launch::validate_model(&preset, &config.label, model.as_deref())
         .map_err(|_| Answer::Original)?;
     let mut start = json!({
@@ -250,6 +244,17 @@ async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
 }
 
 /// `chatLaunchPresetId`: a custom agent that runs `claude` or `codex` chats as that CLI.
+/// The ACP harness a chat with `preset` runs on.
+pub(super) fn chat_harness(preset: &str) -> Option<&'static str> {
+    match preset {
+        "claude" => Some("claude-acp"),
+        "codex" => Some("codex-acp"),
+        "opencode" => Some("opencode-acp"),
+        "agy" => Some("agy-acp"),
+        _ => None,
+    }
+}
+
 fn chat_preset(preset: &str, command: &str) -> String {
     let launch = crate::terminal_agents::launch::launch_preset_id(preset, command);
     let program = crate::js::trim(command)

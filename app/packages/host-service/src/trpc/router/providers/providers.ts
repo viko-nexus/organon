@@ -1,3 +1,4 @@
+import type { SessionConfigOption } from "@organon/chat/protocol";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
@@ -13,6 +14,13 @@ export interface ProviderDiagnostics {
 	upgrade: string | null;
 	/** Found, and at or past minVersion. */
 	supported: boolean;
+}
+
+/** The options an agent last reported on a configuration (phase 23 step 1). */
+export interface LiveOptions {
+	configOptions: SessionConfigOption[];
+	/** When that chat last changed, in ms. */
+	updatedAt: number | null;
 }
 
 function needsRustHost(): never {
@@ -47,6 +55,16 @@ export const providersRouter = router({
 					"Provider diagnostics come from the Rust host, which did not take this call.",
 			});
 		}),
+	// The Rust host reads them from chat.db (app-rs chat_db.rs `last_live_options`). Here they
+	// are unknown, so the picker keeps to the catalog.
+	liveOptions: queryProcedure
+		.input(
+			z.object({
+				agentConfigId: z.string().min(1),
+				account: z.string().optional(),
+			}),
+		)
+		.query((): LiveOptions | null => null),
 	saveKey: protectedProcedure
 		.input(z.object({ configId, key: apiKey }))
 		.mutation((): { ok: true } => needsRustHost()),

@@ -95,6 +95,17 @@ rule: build it off, E2E in the dev app, then switch it on.
   - The new-workspace and draft pickers show those, and fall back to the catalog only before the
     first live start.
   - The catalog names are aligned with the live labels.
+  - Survey (2026-12-25, main `21bd08fbd7`): every chat already keeps the agent's options in its
+    session state in `chat.db`, shaped by `shape_options` (`native_chat.rs`), at start and on each
+    `config_option_update`. So no new store is needed: the host reads the newest chat on the same
+    agent configuration. `chat_selections` keeps only the picks, not the lists.
+  - [ ] **1a · Read.** `providers.liveOptions({ agentConfigId, account? })` on the Rust host
+        returns the `configOptions` of the newest chat on that configuration (and that pinned
+        login, when given), or `null`. It reads `chat.db` and starts no agent. host-service
+        declares it for the typed client and answers `null`. Nothing visible changes.
+  - [ ] **1b · Pickers.** Behind a new off flag, the new-workspace and draft pickers show the
+        live options and fall back to the catalog on `null`.
+  - [ ] **1c · Catalog names.** Align the catalog labels in `agent-models.ts` with the live ones.
 - [ ] **2 · One provider list.** Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
 - [ ] **3 · A chat package.**
