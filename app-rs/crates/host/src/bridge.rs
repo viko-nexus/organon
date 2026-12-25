@@ -724,11 +724,6 @@ impl Bridge {
     }
 }
 
-/// The writes the original's `showChat` made into this host's layer through its terminal calls
-/// (`recordEvent`, `updateChat`, `endChat`, `portsChat`, `portsUpsert`, `portsUnregister`), for
-/// the chat a terminal now shows. shortcut: the original skips them while one of its own chats
-/// holds the terminal (`rustChat`); this host does not know its chats, so its copy can show the
-/// Rust chat there first. Goes away with Antigravity's move to this host (phase 20).
 /// [`show_chat`] for each chat in `messages`. With `accounts`, a chat that takes its terminal
 /// with a login gets its account here, and the message carries it as `terminal.account` (null for
 /// no login) so the original's `showChat` does not capture it again. A login the port does not
@@ -788,6 +783,11 @@ async fn chat_account(
     .flatten()
 }
 
+/// The writes the original's `showChat` made into this host's layer through its terminal calls
+/// (`recordEvent`, `updateChat`, `endChat`, `portsChat`, `portsUpsert`, `portsUnregister`), for
+/// the chat a terminal now shows. shortcut: the original skips them while one of its own chats
+/// holds the terminal (`rustChat`); this host does not know its chats, so its copy can show the
+/// Rust chat there first. Goes away with Antigravity's move to this host (phase 20).
 fn show_chat(
     store: &crate::terminal_agents::Store,
     ports: &crate::ports::Ports,
