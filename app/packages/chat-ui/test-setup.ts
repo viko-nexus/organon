@@ -1,4 +1,8 @@
 import { mock } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+
+// Every DOM test gets a document, as in the desktop, so none passes only by test order.
+if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register();
 
 type MessageDescriptor = {
 	id?: string;

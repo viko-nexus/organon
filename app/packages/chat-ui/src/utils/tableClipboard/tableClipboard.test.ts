@@ -1,9 +1,14 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register();
 
 const { serializeTable, tableClipboardText } = await import("./tableClipboard");
+
+// The table below goes straight into the body, where a later file's queries would find it.
+afterEach(() => {
+	document.body.innerHTML = "";
+});
 
 describe("serializeTable", () => {
 	const data = {
