@@ -76,7 +76,10 @@ impl FrontDoor {
             .build()
             .unwrap_or_default();
         let events = tokio::sync::broadcast::channel(EVENTS_QUEUE).0;
-        let bridge = crate::bridge::Bridge::new(&upstream, secret.clone(), client.clone());
+        let mut bridge = crate::bridge::Bridge::new(&upstream, secret.clone(), client.clone());
+        if ctx.next_destroy_lock {
+            bridge = bridge.with_workspace_lock();
+        }
         ctx.bridge = Some(if ctx.next_events {
             bridge.with_events(events.clone(), ctx.db_path.clone())
         } else {
@@ -306,6 +309,7 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
         .route("/next/terminals/{action}", post(terminals_route))
+        .route("/next/workspace-lock", post(workspace_lock_route))
         .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/browser/{pane}/cdp", any(browser_cdp_route))
@@ -390,6 +394,7 @@ pub fn router_with_chats(
         .route("/next/stats", get(stats))
         .route("/next/pull-requests/{action}", post(pull_requests_route))
         .route("/next/terminals/{action}", post(terminals_route))
+        .route("/next/workspace-lock", post(workspace_lock_route))
         .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/browser/{pane}/cdp", any(browser_cdp_route))
@@ -996,6 +1001,54 @@ async fn pull_requests_route(
         _ => return StatusCode::BAD_REQUEST.into_response(),
     }
     axum::Json(json!({ "ok": true })).into_response()
+}
+
+/// `/next/workspace-lock`: the delete and restore guard for the original's own deletes and
+/// restores, when this host holds it (7-12). The body and answer are those of the original's
+/// `/front-door/workspace-delete` claim, check and release.
+async fn workspace_lock_route(
+    State(door): State<Arc<FrontDoor>>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    use crate::bridge::WorkspaceBusy;
+    if !door.authenticated(&headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let Some(lock) = door.ctx.bridge.as_ref().and_then(|b| b.workspace_lock()) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let input: Value = serde_json::from_slice(&body).unwrap_or_default();
+    let text = |key: &str| {
+        input
+            .get(key)
+            .and_then(Value::as_str)
+            .filter(|v| !v.is_empty())
+    };
+    let (Some(action), Some(workspace_id), Some(claim)) =
+        (text("action"), text("workspaceId"), text("claim"))
+    else {
+        return StatusCode::BAD_REQUEST.into_response();
+    };
+    let data = match action {
+        "claim" => {
+            let kind = match input.get("kind") {
+                None => WorkspaceBusy::Delete,
+                Some(kind) => match serde_json::from_value(kind.clone()) {
+                    Ok(kind) => kind,
+                    Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+                },
+            };
+            match lock.claim(workspace_id, claim, kind) {
+                Ok(()) => json!({ "claimed": true }),
+                Err(busy) => json!({ "claimed": false, "busy": busy }),
+            }
+        }
+        "check" => json!({ "held": lock.holds(workspace_id, claim) }),
+        "release" => json!({ "released": lock.release(workspace_id, claim) }),
+        _ => return StatusCode::BAD_REQUEST.into_response(),
+    };
+    axum::Json(json!({ "result": { "data": data } })).into_response()
 }
 
 /// `/next/terminals/{action}`: the terminal layer for the original's own callers (6-4d-4b-2).

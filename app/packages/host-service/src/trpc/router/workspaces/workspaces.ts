@@ -508,7 +508,7 @@ async function restoreArchivedWorkspace(
 		});
 	}
 	if (row.archivedAt == null) return toCloudShape(row, ctx.organizationId);
-	const release = claimWorkspaceRestore(workspaceId);
+	const release = await claimWorkspaceRestore(workspaceId);
 	if (!release) {
 		throw new TRPCError({
 			code: "CONFLICT",

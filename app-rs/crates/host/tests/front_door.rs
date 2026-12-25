@@ -13265,3 +13265,56 @@ async fn the_host_starts_on_its_own_migrations_when_switched_on() {
         assert_eq!(answered["status"], "ok");
     }
 }
+
+/// With `ORGANON_NEXT_DESTROY_LOCK`, the delete and restore guard is held here and the original
+/// claims, checks and releases it at `/next/workspace-lock`, as at its own
+/// `/front-door/workspace-delete` (7-12). Without it the route is not here.
+#[tokio::test]
+async fn the_workspace_lock_is_held_here_when_switched_on() {
+    for switched in [true, false] {
+        let ctx = Ctx::from_env(move |key| match key {
+            "ORGANON_NEXT_DESTROY_LOCK" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        let door = FrontDoor::new("http://127.0.0.1:9".into(), "s3cret".into(), ctx, vec![]);
+        let addr = spawn(router(door)).await;
+        let client = reqwest::Client::new();
+        let call = |body: Value, secret: &str| {
+            client
+                .post(format!("http://{addr}/next/workspace-lock"))
+                .bearer_auth(secret)
+                .body(body.to_string())
+                .send()
+        };
+        let claim = json!({ "action": "claim", "workspaceId": "w1", "claim": "c1" });
+        let answer = call(claim.clone(), "s3cret").await.unwrap();
+        if !switched {
+            assert_eq!(answer.status(), StatusCode::NOT_FOUND);
+            continue;
+        }
+        let data = |v: Value| v["result"]["data"].clone();
+        let read = |r: reqwest::Response| async move {
+            serde_json::from_str::<Value>(&r.text().await.unwrap()).unwrap()
+        };
+        assert_eq!(data(read(answer).await), json!({ "claimed": true }));
+        let other =
+            json!({ "action": "claim", "workspaceId": "w1", "claim": "r1", "kind": "restore" });
+        let busy = read(call(other, "s3cret").await.unwrap()).await;
+        assert_eq!(data(busy), json!({ "claimed": false, "busy": "delete" }));
+        let check = json!({ "action": "check", "workspaceId": "w1", "claim": "c1" });
+        let held = read(call(check, "s3cret").await.unwrap()).await;
+        assert_eq!(data(held), json!({ "held": true }));
+        let release = json!({ "action": "release", "workspaceId": "w1", "claim": "c1" });
+        let released = read(call(release, "s3cret").await.unwrap()).await;
+        assert_eq!(data(released), json!({ "released": true }));
+        let odd = json!({ "action": "claim", "workspaceId": "w1", "claim": "c1", "kind": "x" });
+        assert_eq!(
+            call(odd, "s3cret").await.unwrap().status(),
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            call(claim, "wrong").await.unwrap().status(),
+            StatusCode::UNAUTHORIZED
+        );
+    }
+}

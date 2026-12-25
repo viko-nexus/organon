@@ -182,6 +182,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_FIRST_AGENTS=1` (7-13): a create starts the first agents this host's
     /// `agents.run` answers itself, and sends only the rest to the original.
     pub next_first_agents: bool,
+    /// `ORGANON_NEXT_DESTROY_LOCK=1` (7-12): the delete and restore guard is held here, and the
+    /// original claims it at `/next/workspace-lock`.
+    pub next_destroy_lock: bool,
     /// `ORGANON_NEXT_PARALLEL_START=1`: Rust chats start side by side, each holding a slot of the
     /// chat cap while its agent starts (7-5).
     pub next_parallel_start: bool,
@@ -274,6 +277,7 @@ impl Ctx {
             next_auth_quarantine: get("ORGANON_NEXT_AUTH_QUARANTINE").as_deref() == Some("1"),
             next_attachment_sweep: get("ORGANON_NEXT_ATTACHMENT_SWEEP").as_deref() == Some("1"),
             next_first_agents: get("ORGANON_NEXT_FIRST_AGENTS").as_deref() == Some("1"),
+            next_destroy_lock: get("ORGANON_NEXT_DESTROY_LOCK").as_deref() == Some("1"),
             next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
             next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
