@@ -35,6 +35,26 @@ test("with the look on, its buttons act without reaching the pane header", () =>
 	expect(onHeaderClick).not.toHaveBeenCalled();
 });
 
+test("a middle-click on its buttons does not reach the pane header", () => {
+	act(() => useChatLookStore.getState().setPart("header", true));
+	const onHeaderAuxClick = mock(() => {});
+	const view = render(
+		<div onAuxClick={onHeaderAuxClick}>
+			<ChatHeaderActions onNewChat={() => {}} onOpenHistory={() => {}} />
+		</div>,
+	);
+
+	fireEvent(
+		view.getByLabelText("New chat"),
+		new MouseEvent("auxclick", { bubbles: true, button: 1 }),
+	);
+	fireEvent(
+		view.getByLabelText("Search all chats…"),
+		new MouseEvent("auxclick", { bubbles: true, button: 1 }),
+	);
+	expect(onHeaderAuxClick).not.toHaveBeenCalled();
+});
+
 test("without a new-chat action, only the history button shows", () => {
 	act(() => useChatLookStore.getState().setPart("header", true));
 	const view = render(<ChatHeaderActions onOpenHistory={() => {}} />);
