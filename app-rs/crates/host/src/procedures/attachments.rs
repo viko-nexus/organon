@@ -9,7 +9,7 @@
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::sync::LazyLock;
 
 use base64::Engine;
@@ -106,7 +106,6 @@ fn write_private(path: &str, bytes: &[u8]) -> std::io::Result<()> {
 /// would. A symlink or a file with other links is written through by the original, so it is
 /// handed back.
 fn replace_file(path: &str, bytes: &[u8]) -> Option<()> {
-    use std::os::unix::fs::MetadataExt;
     let meta = std::fs::symlink_metadata(path).ok()?;
     if !meta.file_type().is_file() || meta.nlink() != 1 {
         return None;
@@ -377,8 +376,10 @@ pub(crate) fn hand_out_path(root: &str, id: &str) -> Option<PathHandOut> {
 
 /// `handOutAttachment` and the read after it: the metadata stamped with `lastUsedAt`, then the
 /// bytes as base64. Each check that ends in the original's error comes before the stamp.
+/// [`CLAIM`] is held from the metadata read to the stamp only; once stamped, a sweep leaves the
+/// entry alone, so the bytes are read after it is let go.
 fn hand_out(root: &str, id: &str) -> Option<Value> {
-    let _claim = claim();
+    let claimed = claim();
     let Stored::Found(Value::Object(metadata)) = read_metadata(root, id)? else {
         return None;
     };
@@ -393,13 +394,16 @@ fn hand_out(root: &str, id: &str) -> Option<Value> {
         return None;
     }
     // `existsSync`, then bytes Rust can hand out: a regular file within the limit. A device or a
-    // larger file is the original's to read or refuse. The bytes are read before the stamp, so a
-    // failure leaves nothing changed.
+    // larger file is the original's to read or refuse. A read that fails after the stamp is
+    // handed back too; the original stamps again and reads, as it always does.
     let file = node_path::join(&[root, id, &format!("{id}.{ext}")]);
     let found = std::fs::metadata(&file).ok()?;
     if !found.is_file() || found.len() > MAX_INLINE_BYTES {
         return None;
     }
+    let path = node_path::join(&[root, id, "metadata.json"]);
+    replace_file(&path, stamp(metadata, now_ms()).as_bytes())?;
+    drop(claimed);
     let mut bytes = Vec::new();
     std::fs::File::open(&file)
         .ok()?
@@ -409,8 +413,6 @@ fn hand_out(root: &str, id: &str) -> Option<Value> {
     if bytes.len() as u64 > MAX_INLINE_BYTES {
         return None;
     }
-    let path = node_path::join(&[root, id, "metadata.json"]);
-    replace_file(&path, stamp(metadata, now_ms()).as_bytes())?;
     Some(json!({
         "mediaType": media_type,
         "data": base64::engine::general_purpose::STANDARD.encode(bytes),
@@ -454,16 +456,18 @@ fn unindex(root: &str, metadata: &Value) -> Option<()> {
             let file_id = file_id.as_str()?;
             // `readFileSync(_, "utf-8") === metadata.attachmentId`: the id the metadata
             // names, not the one asked for (a folder reached through a symlink names its
-            // target). Missing, it equals nothing; `null` would equal a failed read.
-            let named = match metadata.get("attachmentId") {
-                None => None,
-                Some(Value::String(named)) => Some(named.as_str()),
-                Some(_) => return None,
-            };
+            // target). Missing or another value, it equals no string; `null` equals a failed
+            // read, and the unlink after it throws.
             let index = node_path::join(&[root, FILE_ID_INDEX_DIR, file_id]);
-            if let Some(named) = named
-                && std::fs::read(&index).is_ok_and(|b| String::from_utf8_lossy(&b) == named)
-            {
+            let read = std::fs::read(&index);
+            let matches = match metadata.get("attachmentId") {
+                Some(Value::String(named)) => {
+                    read.is_ok_and(|b| String::from_utf8_lossy(&b) == *named)
+                }
+                Some(Value::Null) => read.is_err(),
+                _ => false,
+            };
+            if matches {
                 std::fs::remove_file(&index).ok()?;
             }
         }
@@ -525,8 +529,14 @@ fn claim_if_unused(root: &str, id: &str, cutoff: u64, now: u64) -> Result<Option
             if metadata.get("attachmentId").and_then(Value::as_str) != Some(id) {
                 return Ok(None);
             }
+            // A failed write ends the round, as the original's throw does; a symlink or a file
+            // with other links, which the original writes through, is left for a later round.
             let path = node_path::join(&[root, id, "metadata.json"]);
-            let _ = replace_file(&path, stamp(metadata, now).as_bytes());
+            if !std::fs::symlink_metadata(&path).is_ok_and(|m| m.is_file() && m.nlink() == 1) {
+                return Ok(None);
+            }
+            replace_file(&path, stamp(metadata, now).as_bytes())
+                .ok_or_else(|| format!("stamp {id}"))?;
             return Ok(None);
         }
         Some(Value::Number(used)) if used.as_f64().is_some_and(|t| t >= cutoff as f64) => {
@@ -537,11 +547,42 @@ fn claim_if_unused(root: &str, id: &str, cutoff: u64, now: u64) -> Result<Option
         // since only a hand-edited file holds one.
         Some(_) => return Ok(None),
     }
-    unindex(root, &Value::Object(metadata)).ok_or_else(|| format!("unindex {id}"))?;
+    // A file id the original cannot join into a path throws before its rename.
+    if metadata
+        .get("fileId")
+        .is_some_and(|f| truthy(f) && !f.is_string())
+    {
+        return Err(format!("unindex {id}"));
+    }
     let doomed = node_path::join(&[root, &format!("{SWEEPING_PREFIX}{id}")]);
     std::fs::rename(node_path::join(&[root, id]), &doomed)
         .map_err(|e| format!("rename {id}: {e}"))?;
-    Ok(Some(doomed))
+    settle(root, id, doomed, cutoff)
+}
+
+/// The original's own hand-outs do not take [`CLAIM`]: one may have stamped the entry between
+/// the sweep's read and its rename. The moved copy decides: still unused, its index entry goes
+/// and it is removed; used since, it is put back. The index entry goes only after that check.
+fn settle(root: &str, id: &str, doomed: String, cutoff: u64) -> Result<Option<String>, String> {
+    match read_doomed(&doomed, cutoff) {
+        Some(metadata) => {
+            unindex(root, &metadata).ok_or_else(|| format!("unindex {id}"))?;
+            Ok(Some(doomed))
+        }
+        None => {
+            std::fs::rename(&doomed, node_path::join(&[root, id]))
+                .map_err(|e| format!("put back {id}: {e}"))?;
+            Ok(None)
+        }
+    }
+}
+
+/// The metadata of an entry moved out of reach, if it is still unused since `cutoff`.
+fn read_doomed(doomed: &str, cutoff: u64) -> Option<Value> {
+    let text = std::fs::read(node_path::join(&[doomed, "metadata.json"])).ok()?;
+    let metadata: Value = serde_json::from_slice(&text).ok()?;
+    let used = metadata.get("lastUsedAt")?.as_f64()?;
+    (used < cutoff as f64).then_some(metadata)
 }
 
 /// The sweep host-service runs at start and every day after (`ATTACHMENT_SWEEP_INTERVAL_MS`),
@@ -734,6 +775,77 @@ mod tests {
         assert_eq!(stamped["lastUsedAt"], json!(now));
         // A missing store is an empty one.
         assert!(sweep(&format!("{root}/none"), now, 30)?.is_empty());
+
+        // An attachment id that is not a string skips the index entry, as the original's
+        // comparison does, and the round goes on.
+        seed("named", &format!(r#","lastUsedAt":1,"fileId":"{file_id}""#))?;
+        let named = format!("{root}/named/metadata.json");
+        let text = std::fs::read_to_string(&named).map_err(|e| e.to_string())?;
+        std::fs::write(
+            &named,
+            text.replace(r#""attachmentId":"named""#, r#""attachmentId":7"#),
+        )
+        .map_err(|e| e.to_string())?;
+        std::fs::write(format!("{root}/{FILE_ID_INDEX_DIR}/{file_id}"), "named")
+            .map_err(|e| e.to_string())?;
+        seed("after", r#","lastUsedAt":1"#)?;
+        let mut removed = sweep(&root, now, 30)?;
+        removed.sort();
+        assert_eq!(removed, vec!["after".to_owned(), "named".to_owned()]);
+        assert!(exists(&format!("{FILE_ID_INDEX_DIR}/{file_id}")));
+        Ok(())
+    }
+
+    /// The original's hand-out does not take the claim: an entry it stamped between the
+    /// sweep's read and its rename is put back, with its index entry.
+    #[test]
+    fn an_entry_stamped_during_the_claim_is_put_back() -> Result<(), String> {
+        let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let root = dir.path().to_string_lossy().into_owned();
+        let file_id = "0c4bdf5e-7d0c-4d0e-9b8a-2f3c4d5e6f70";
+        let index = format!("{root}/{FILE_ID_INDEX_DIR}/{file_id}");
+        std::fs::create_dir(format!("{root}/{FILE_ID_INDEX_DIR}")).map_err(|e| e.to_string())?;
+        std::fs::write(&index, "used").map_err(|e| e.to_string())?;
+        let doomed = format!("{root}/{SWEEPING_PREFIX}used");
+        std::fs::create_dir(&doomed).map_err(|e| e.to_string())?;
+        let stamped = format!(r#"{{"attachmentId":"used","fileId":"{file_id}","lastUsedAt":50}}"#);
+        std::fs::write(format!("{doomed}/metadata.json"), stamped).map_err(|e| e.to_string())?;
+        assert_eq!(settle(&root, "used", doomed.clone(), 50)?, None);
+        assert!(std::path::Path::new(&format!("{root}/used/metadata.json")).exists());
+        assert!(!std::path::Path::new(&doomed).exists());
+        assert!(std::path::Path::new(&index).exists());
+        assert!(read_doomed(&format!("{root}/used"), 51).is_some());
+
+        // Through the claim: stale when read, so the rename happens; the moved copy is what
+        // decides. Here it is still stale, so it goes.
+        let folder = format!("{root}/stale");
+        std::fs::create_dir(&folder).map_err(|e| e.to_string())?;
+        std::fs::write(format!("{folder}/metadata.json"), r#"{"lastUsedAt":1}"#)
+            .map_err(|e| e.to_string())?;
+        let gone = claim_if_unused(&root, "stale", 10, 100)?;
+        assert_eq!(gone, Some(format!("{root}/{SWEEPING_PREFIX}stale")));
+        Ok(())
+    }
+
+    /// A stamp that cannot be written ends the round, as the original's throw does.
+    #[test]
+    fn a_failed_stamp_ends_the_round() -> Result<(), String> {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let root = dir.path().to_string_lossy().into_owned();
+        let folder = format!("{root}/old");
+        std::fs::create_dir(&folder).map_err(|e| e.to_string())?;
+        std::fs::write(
+            format!("{folder}/metadata.json"),
+            r#"{"attachmentId":"old"}"#,
+        )
+        .map_err(|e| e.to_string())?;
+        std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o500))
+            .map_err(|e| e.to_string())?;
+        let round = sweep(&root, 100, 30);
+        std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700))
+            .map_err(|e| e.to_string())?;
+        assert_eq!(round, Err("stamp old".to_owned()));
         Ok(())
     }
 }
