@@ -33,31 +33,116 @@ pub(super) fn machine_id() -> &'static str {
     ID.get_or_init(super::super::machine_id)
 }
 
+/// `inspectTokenStorage`'s verdict.
+enum Inspected {
+    Missing,
+    Valid(Secret),
+    /// What `quarantineInvalidTokenStorage` moves aside, with its reason.
+    Invalid(&'static str),
+    /// `lstat` or `readFile` failed: `loadToken` gives no token, and the file stays.
+    Failed,
+    /// Only the original can tell: an `expiresAt` `parse_iso` refuses that `Date.parse` may take,
+    /// or contents that did not decrypt with the fallback machine id this host may have read
+    /// differently. Nothing is moved.
+    Undecided,
+}
+
+/// The id `getMachineId()` uses when the platform UUID cannot be read.
+const FALLBACK_MACHINE_ID: &str = "-organon-fallback";
+
 /// `inspectTokenStorage` and `parseStoredAuth` for one read of the token file.
-pub(super) fn read(file: &Path, machine_id: fn() -> &'static str) -> Stored {
+fn inspect(file: &Path, machine_id: fn() -> &'static str) -> Inspected {
     match std::fs::symlink_metadata(file) {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Stored::Missing,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Inspected::Missing,
+        Err(_) => return Inspected::Failed,
         Ok(meta) if meta.is_file() => {}
-        _ => return Stored::Original,
+        Ok(meta) if meta.is_dir() => return Inspected::Invalid("path is a directory"),
+        Ok(meta) if meta.is_symlink() => return Inspected::Invalid("path is a symbolic link"),
+        Ok(_) => return Inspected::Invalid("path is a special file"),
     }
     let Ok(data) = std::fs::read(file) else {
-        return Stored::Original;
+        return Inspected::Failed;
     };
-    let Some(plain) = decrypt(&data, machine_id()) else {
-        return Stored::Original;
+    const UNUSABLE: &str = "contents could not be decrypted or parsed";
+    let id = machine_id();
+    let Some(plain) = decrypt(&data, id) else {
+        if id.ends_with(FALLBACK_MACHINE_ID) {
+            return Inspected::Undecided;
+        }
+        return Inspected::Invalid(UNUSABLE);
     };
     let Ok(serde_json::Value::Object(stored)) = serde_json::from_slice(plain.as_slice()) else {
-        return Stored::Original;
+        return Inspected::Invalid(UNUSABLE);
     };
     let token = stored.get("token").and_then(|v| v.as_str());
     let expires_at = stored.get("expiresAt").and_then(|v| v.as_str());
     match (token, expires_at) {
-        // shortcut: `Date.parse` takes forms `parse_iso` does not; those go to the original.
-        (Some(token), Some(at)) if !token.is_empty() && crate::js::parse_iso(at).is_some() => {
-            Stored::Token(Secret(token.to_owned()))
+        (Some(token), Some(at)) if !token.is_empty() && !at.is_empty() => {
+            match crate::js::parse_iso(at) {
+                Some(_) => Inspected::Valid(Secret(token.to_owned())),
+                // shortcut: `Date.parse` takes forms `parse_iso` does not; those go to the original.
+                None => Inspected::Undecided,
+            }
         }
-        _ => Stored::Original,
+        _ => Inspected::Invalid(UNUSABLE),
     }
+}
+
+/// One read of the token file that leaves an unusable one to the original.
+pub(super) fn read(file: &Path, machine_id: fn() -> &'static str) -> Stored {
+    match inspect(file, machine_id) {
+        Inspected::Missing => Stored::Missing,
+        Inspected::Valid(token) => Stored::Token(token),
+        Inspected::Invalid(_) | Inspected::Failed | Inspected::Undecided => Stored::Original,
+    }
+}
+
+/// `loadToken` (`ORGANON_NEXT_AUTH_QUARANTINE=1`): an unusable file is renamed to
+/// `<file>.corrupt-<ms>-<uuid>` and, as after any failure, there is no stored token, so the host
+/// mints from its boot `AUTH_TOKEN`. What only the original can tell goes to it, unmoved.
+// Like `loadToken`, this takes no auth lock: a `saveToken` that writes a new file between this
+// read and the rename would have that new file moved aside. Node's host-service has the same race.
+pub(super) fn load(file: &Path, machine_id: fn() -> &'static str) -> Stored {
+    use std::os::unix::fs::PermissionsExt;
+    match inspect(file, machine_id) {
+        Inspected::Missing => Stored::Missing,
+        Inspected::Valid(token) => {
+            let mode = std::fs::Permissions::from_mode(0o600);
+            if let Err(error) = std::fs::set_permissions(file, mode) {
+                eprintln!("[auth] Failed to repair auth token permissions: {error}");
+            }
+            Stored::Token(token)
+        }
+        Inspected::Invalid(reason) => {
+            if let Err(error) = quarantine(file, reason) {
+                eprintln!("[auth] Failed to inspect auth token storage: {error}");
+            }
+            Stored::Missing
+        }
+        Inspected::Failed => {
+            eprintln!("[auth] Failed to inspect auth token storage");
+            Stored::Missing
+        }
+        Inspected::Undecided => Stored::Original,
+    }
+}
+
+/// `quarantineInvalidTokenStorage`.
+fn quarantine(file: &Path, reason: &str) -> std::io::Result<()> {
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis());
+    let uuid = crate::js::random_uuid().ok_or_else(|| std::io::Error::other("no randomness"))?;
+    let mut name = file.as_os_str().to_owned();
+    name.push(format!(".corrupt-{ms}-{uuid}"));
+    let quarantined = std::path::PathBuf::from(name);
+    std::fs::rename(file, &quarantined)?;
+    let shown = quarantined
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy();
+    eprintln!("[auth] Quarantined invalid auth token storage ({reason}) as {shown}");
+    Ok(())
 }
 
 /// `decrypt`: salt (16), iv (12), auth tag (16), then the ciphertext, under an AES-256-GCM key
@@ -123,6 +208,136 @@ mod tests {
 
     fn is_original(stored: &Stored) -> bool {
         matches!(stored, Stored::Original)
+    }
+
+    /// The names in `dir` besides `auth-token.enc`, which `load` moved aside.
+    fn moved_aside(dir: &Path) -> std::io::Result<Vec<String>> {
+        let mut names = Vec::new();
+        for entry in std::fs::read_dir(dir)? {
+            let name = entry?.file_name().to_string_lossy().into_owned();
+            if let Some(rest) = name.strip_prefix("auth-token.enc.corrupt-") {
+                let (ms, uuid) = rest.split_once('-').unwrap_or_default();
+                assert!(
+                    ms.len() >= 13 && ms.bytes().all(|b| b.is_ascii_digit()),
+                    "{name}"
+                );
+                assert_eq!(uuid.len(), 36, "{name}");
+                names.push(name);
+            }
+        }
+        Ok(names)
+    }
+
+    /// `encrypt` (auth-token-crypto.ts) for test payloads: salt, iv, tag, then the ciphertext.
+    fn encrypt(plain: &str, machine_id: &str) -> Vec<u8> {
+        let (salt, iv) = ([7u8; SALT_LENGTH], [9u8; IV_LENGTH]);
+        let params = scrypt::Params::new(14, 8, 1).unwrap();
+        let mut key = [0u8; KEY_LENGTH];
+        scrypt::scrypt(machine_id.as_bytes(), &salt, &params, &mut key).unwrap();
+        let cipher = Aes256Gcm::new_from_slice(&key).unwrap();
+        let sealed = cipher
+            .encrypt(&Nonce::try_from(&iv[..]).unwrap(), plain.as_bytes())
+            .unwrap();
+        let (ciphertext, tag) = sealed.split_at(sealed.len() - AUTH_TAG_LENGTH);
+        [&salt[..], &iv[..], tag, ciphertext].concat()
+    }
+
+    #[test]
+    fn load_leaves_what_only_the_original_can_tell_in_place() -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let file = dir.path().join("auth-token.enc");
+        // The helper writes what `read` opens, so the cases below test the verdict, not it.
+        std::fs::write(
+            &file,
+            encrypt(
+                r#"{"token":"t","expiresAt":"2027-01-01T00:00:00.000Z"}"#,
+                fake_machine_id(),
+            ),
+        )?;
+        assert!(token_is(load(&file, fake_machine_id), "t"));
+        // `Date.parse` takes an ISO form without an offset and RFC 2822; `parse_iso` does not.
+        for at in [
+            "2027-01-01T00:00:00",
+            "Fri, 01 Jan 2027 00:00:00 GMT",
+            "not a date",
+        ] {
+            let payload = serde_json::json!({ "token": "t", "expiresAt": at }).to_string();
+            std::fs::write(&file, encrypt(&payload, fake_machine_id()))?;
+            assert!(is_original(&load(&file, fake_machine_id)), "{at}");
+            assert!(file.exists() && moved_aside(dir.path())?.is_empty(), "{at}");
+        }
+        // Not decrypted with the fallback id: this host may have read another id than Node.
+        std::fs::write(&file, bytes(VALID))?;
+        assert!(is_original(&load(&file, || "host-/home-organon-fallback")));
+        assert!(file.exists() && moved_aside(dir.path())?.is_empty());
+        // Where both agree it is unusable, it moves: an empty or missing `expiresAt`.
+        for payload in [
+            r#"{"token":"t","expiresAt":""}"#,
+            r#"{"token":"t"}"#,
+            r#"{"token":"","expiresAt":"2027-01-01T00:00:00.000Z"}"#,
+            "[]",
+        ] {
+            std::fs::write(&file, encrypt(payload, fake_machine_id()))?;
+            assert!(
+                matches!(load(&file, fake_machine_id), Stored::Missing),
+                "{payload}"
+            );
+            assert!(!file.exists(), "{payload}");
+        }
+        assert_eq!(moved_aside(dir.path())?.len(), 4);
+        Ok(())
+    }
+
+    #[test]
+    fn load_moves_an_unusable_file_aside_as_load_token_does() -> std::io::Result<()> {
+        use std::os::unix::fs::PermissionsExt;
+        // Not decrypted: renamed with its bytes, and no stored token.
+        let (dir, file) = write(VALID)?;
+        let mut corrupt = bytes(VALID);
+        corrupt[0] ^= 1;
+        std::fs::write(&file, &corrupt)?;
+        assert!(matches!(load(&file, fake_machine_id), Stored::Missing));
+        assert!(!file.exists());
+        let aside = moved_aside(dir.path())?;
+        assert_eq!(aside.len(), 1);
+        assert_eq!(std::fs::read(dir.path().join(&aside[0]))?, corrupt);
+
+        // A payload `parseStoredAuth` refuses, a folder, and a link (moved, its target kept).
+        let (dir, file) = write(EMPTY_TOKEN)?;
+        assert!(matches!(load(&file, fake_machine_id), Stored::Missing));
+        std::fs::create_dir(&file)?;
+        assert!(matches!(load(&file, fake_machine_id), Stored::Missing));
+        let target = dir.path().join("elsewhere.enc");
+        std::fs::write(&target, bytes(VALID))?;
+        std::os::unix::fs::symlink(&target, &file)?;
+        assert!(matches!(load(&file, fake_machine_id), Stored::Missing));
+        assert_eq!(moved_aside(dir.path())?.len(), 3);
+        assert_eq!(std::fs::read(&target)?, bytes(VALID));
+
+        // A good file is read and its mode repaired; a missing one stays missing.
+        let (dir, file) = write(VALID)?;
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644))?;
+        assert!(token_is(
+            load(&file, fake_machine_id),
+            "fake-session-token-0001"
+        ));
+        assert_eq!(
+            std::fs::metadata(&file)?.permissions().mode() & 0o777,
+            0o600
+        );
+        std::fs::remove_file(&file)?;
+        assert!(matches!(load(&file, fake_machine_id), Stored::Missing));
+        assert!(moved_aside(dir.path())?.is_empty());
+
+        // A rename that fails leaves the file, and still no stored token.
+        let (dir, file) = write(VALID)?;
+        std::fs::write(&file, b"too short")?;
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o500))?;
+        let loaded = load(&file, fake_machine_id);
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700))?;
+        assert!(matches!(loaded, Stored::Missing));
+        assert!(file.exists());
+        Ok(())
     }
 
     fn write(hex: &str) -> std::io::Result<(tempfile::TempDir, std::path::PathBuf)> {

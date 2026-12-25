@@ -145,6 +145,10 @@ pub struct Ctx {
     /// `ORGANON_NEXT_CHAT_DIRECT=1`: this host answers `sessions.create` for an agent it runs, and
     /// refuses a resume of its own chat that has no agent session, without host-service (7-3).
     pub next_chat_direct: bool,
+    /// `ORGANON_NEXT_AUTH_QUARANTINE=1`: an unusable `auth-token.enc` is moved aside here, as
+    /// `loadToken` does, and the mint takes the boot `AUTH_TOKEN`, instead of the call going to
+    /// the original (7, after 6-5g).
+    pub next_auth_quarantine: bool,
     /// `ORGANON_NEXT_PARALLEL_START=1`: Rust chats start side by side, each holding a slot of the
     /// chat cap while its agent starts (7-5).
     pub next_parallel_start: bool,
@@ -226,6 +230,7 @@ impl Ctx {
             next_host_rest: get("ORGANON_NEXT_HOST_REST").as_deref() == Some("1"),
             next_host_rest_2: get("ORGANON_NEXT_HOST_REST_2").as_deref() == Some("1"),
             next_chat_direct: get("ORGANON_NEXT_CHAT_DIRECT").as_deref() == Some("1"),
+            next_auth_quarantine: get("ORGANON_NEXT_AUTH_QUARANTINE").as_deref() == Some("1"),
             next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
             next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),

@@ -642,6 +642,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           Node's memory ([front-door-bridge.ts L784](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L784)).
         - [ ] 7-13: the first agents of a workspace create, for agents Node runs ([front-door-bridge.ts L826](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L826)).
         - [ ] 7-14: the attachment store sweep ([app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362)); with 7-8b.
+        - [ ] 7-15: the auth-token quarantine that 6-5g left to Node, behind a new flag
+          `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. With it the mint reads
+          `auth-token.enc` as `loadToken` does: an unusable file (not a file, not decrypted or
+          parsed) is renamed to `<file>.corrupt-<ms>-<uuid>`, a good one gets mode 0600, and after
+          any failure the host mints from its boot `AUTH_TOKEN`. Only what both hosts call unusable
+          moves; an `expiresAt` that `parse_iso` refuses and `Date.parse` may take, or a decrypt
+          failure with the fallback machine id, still goes to Node unmoved. Like `loadToken`, this
+          takes no auth lock. It has its own flag because a wrong verdict would move the owner's login
+          aside instead of handing the call to Node. PR: [#529](https://github.com/viko-nexus/organon/pull/529).
         - Antigravity's chats still run in Node's chat-v3 (`/chat-v3/*`, `/front-door/chat-live`,
           `chat-release`, [app.ts L438](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L438)): their move is [phase 20](phase-20-rust-agent-runtime.md)'s
           (D-117), and 7-8d waits for it.
@@ -653,8 +662,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           limit); concurrent chat starts; `browser.*` and `/browser/*`; the `/events` bus; start
           without host-service (migrations in Rust, the desktop starts Rust); once host-service
           retires, Rust quarantines a corrupt `auth-token.enc` as `loadToken` does (renamed to
-          `<file>.corrupt-<ms>-<uuid>`, then the boot `AUTH_TOKEN`, under the desktop's auth lock),
-          which 6-5g leaves to Node.
+          `<file>.corrupt-<ms>-<uuid>`, then the boot `AUTH_TOKEN`; `loadToken` takes no auth lock),
+          which 6-5g leaves to Node (7-15).
 
 ## Risks
 
