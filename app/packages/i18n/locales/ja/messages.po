@@ -12886,6 +12886,9 @@ msgstr "この操作は元に戻せません。"
 msgid "This channel is archived"
 msgstr "このチャンネルはアーカイブされています"
 
+msgid "This chat could not be started."
+msgstr "このチャットを開始できませんでした。"
+
 msgid "This chat is empty."
 msgstr "このチャットは空です。"
 

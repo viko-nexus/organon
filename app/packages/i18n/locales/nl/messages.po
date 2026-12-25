@@ -12886,6 +12886,9 @@ msgstr "Dit kan niet ongedaan worden gemaakt."
 msgid "This channel is archived"
 msgstr "Dit kanaal is gearchiveerd"
 
+msgid "This chat could not be started."
+msgstr "Deze chat kon niet worden gestart."
+
 msgid "This chat is empty."
 msgstr "Deze chat is leeg."
 

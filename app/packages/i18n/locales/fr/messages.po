@@ -12886,6 +12886,9 @@ msgstr "Cette action est irréversible."
 msgid "This channel is archived"
 msgstr "Ce canal est archivé"
 
+msgid "This chat could not be started."
+msgstr "Impossible de démarrer ce chat."
+
 msgid "This chat is empty."
 msgstr "Cette discussion est vide."
 

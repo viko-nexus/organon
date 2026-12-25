@@ -12886,6 +12886,9 @@ msgstr "L'operazione non può essere annullata."
 msgid "This channel is archived"
 msgstr "Questo canale è archiviato"
 
+msgid "This chat could not be started."
+msgstr "Impossibile avviare questa chat."
+
 msgid "This chat is empty."
 msgstr "Questa chat è vuota."
 

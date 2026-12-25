@@ -2,8 +2,8 @@ import { Trans } from "@lingui/react/macro";
 import { Button } from "@organon/ui/button";
 
 /**
- * Shown when the chat cannot be used: the agent session had no transcript to
- * resume, or its process is gone (a host restart outlives the stored session,
+ * Shown when the chat cannot be used: it could not be started, the agent
+ * session had no transcript to resume, or its process is gone (a host restart outlives the stored session,
  * which still reads "idle"). Both leave a pane that looks fine and fails on
  * send, so say what happened and offer the way out.
  *
@@ -16,7 +16,7 @@ export function AcpRecovery({
 	onStartNew,
 	reason,
 }: {
-	reason: "no-transcript" | "stopped" | "in-terminal";
+	reason: "no-transcript" | "not-started" | "stopped" | "in-terminal";
 	detail?: string | undefined;
 	onResume?: () => void;
 	onStartNew: () => void;
@@ -30,6 +30,8 @@ export function AcpRecovery({
 					<Trans>
 						This chat stopped because the conversation continued in a terminal.
 					</Trans>
+				) : reason === "not-started" ? (
+					<Trans>This chat could not be started.</Trans>
 				) : reason === "no-transcript" ? (
 					<Trans>
 						That agent session has no conversation to open yet. It was started

@@ -12886,6 +12886,9 @@ msgstr "Không thể hoàn tác."
 msgid "This channel is archived"
 msgstr "Kênh này đã được lưu trữ"
 
+msgid "This chat could not be started."
+msgstr "Không thể bắt đầu cuộc trò chuyện này."
+
 msgid "This chat is empty."
 msgstr "Cuộc trò chuyện này trống."
 

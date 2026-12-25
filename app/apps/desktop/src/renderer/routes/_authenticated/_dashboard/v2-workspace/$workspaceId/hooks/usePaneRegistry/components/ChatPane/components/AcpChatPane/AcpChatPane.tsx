@@ -212,6 +212,7 @@ export function AcpChatPane({
 	)?.label;
 	const harness = acpHarnessForPreset(agent?.id);
 	const [failure, setFailure] = useState<string | null>(null);
+	const [failedResume, setFailedResume] = useState(false);
 	const [switchingAccount, setSwitchingAccount] = useState(false);
 	const [transferredFrom, setTransferredFrom] = useState<string | null>(null);
 	const {
@@ -344,6 +345,7 @@ export function AcpChatPane({
 			} catch (error) {
 				attaching.current = false;
 				if (replacing) recoveryInFlight.current = false;
+				setFailedResume(Boolean(resume));
 				setFailure(error instanceof Error ? error.message : String(error));
 				return false;
 			}
@@ -1243,7 +1245,7 @@ export function AcpChatPane({
 				<AcpRecovery
 					detail={failure}
 					onStartNew={startFresh}
-					reason="no-transcript"
+					reason={failedResume ? "no-transcript" : "not-started"}
 				/>
 			);
 		}

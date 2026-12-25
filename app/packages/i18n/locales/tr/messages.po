@@ -12886,6 +12886,9 @@ msgstr "Bu geri alınamaz."
 msgid "This channel is archived"
 msgstr "Bu kanal arşivlendi"
 
+msgid "This chat could not be started."
+msgstr "Bu sohbet başlatılamadı."
+
 msgid "This chat is empty."
 msgstr "Bu sohbet boş."
 

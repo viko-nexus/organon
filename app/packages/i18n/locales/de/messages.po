@@ -12886,6 +12886,9 @@ msgstr "Das lässt sich nicht rückgängig machen."
 msgid "This channel is archived"
 msgstr "Dieser Kanal ist archiviert"
 
+msgid "This chat could not be started."
+msgstr "Dieser Chat konnte nicht gestartet werden."
+
 msgid "This chat is empty."
 msgstr "Dieser Chat ist leer."
 

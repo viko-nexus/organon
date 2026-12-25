@@ -12886,6 +12886,9 @@ msgstr "Ini tidak bisa dibatalkan."
 msgid "This channel is archived"
 msgstr "Kanal ini diarsipkan"
 
+msgid "This chat could not be started."
+msgstr "Chat ini tidak dapat dimulai."
+
 msgid "This chat is empty."
 msgstr "Obrolan ini kosong."
 

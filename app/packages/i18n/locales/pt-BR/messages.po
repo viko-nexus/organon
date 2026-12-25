@@ -12886,6 +12886,9 @@ msgstr "Não dá para desfazer."
 msgid "This channel is archived"
 msgstr "Este canal está arquivado"
 
+msgid "This chat could not be started."
+msgstr "Não foi possível iniciar este chat."
+
 msgid "This chat is empty."
 msgstr "Este chat está vazio."
 
