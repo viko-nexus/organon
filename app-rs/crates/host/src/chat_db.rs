@@ -280,12 +280,14 @@ const LIVE_OPTIONS_CHATS: usize = 20;
 /// `account`, only chats pinned to that login count; without it, only chats on no pinned login,
 /// since another login's plan can offer other models. `default_harness` is set when the
 /// configuration is its preset's default: chats on it that named no configuration (NULL) count.
-/// `None` before the first live start.
+/// With `by_login`, `account` matches the login a chat ran on, pinned or not; a chat that
+/// recorded none matches only by its pin. `None` before the first live start.
 pub fn last_live_options(
     conn: &Connection,
     agent_config_id: &str,
     default_harness: Option<&str>,
     account: Option<&str>,
+    by_login: bool,
 ) -> rusqlite::Result<Option<Value>> {
     let mut statement = conn.prepare(
         "select s.updated_at,
@@ -314,6 +316,10 @@ pub fn last_live_options(
         let session = &mut event["session"];
         let pinned = session["pinned"] == true || session["account"].is_string();
         let fits = match account {
+            Some(login) if by_login => match session["login"].as_str() {
+                Some(ran_on) => ran_on == login,
+                None => session["account"].as_str() == Some(login),
+            },
             Some(login) => session["account"].as_str() == Some(login),
             None => !pinned,
         };
@@ -929,24 +935,36 @@ mod journal_tests {
             found.map(|found| found["configOptions"][0]["options"][0]["label"].clone())
         };
         // Without a login, a chat pinned to one is passed over: its plan can offer other models.
-        let newest = last_live_options(&conn, "cfg", None, None)?;
+        let newest = last_live_options(&conn, "cfg", None, None, false)?;
         assert_eq!(newest.as_ref().unwrap()["updatedAt"], 1);
         assert_eq!(label(newest), Some(json!("Older")));
         assert_eq!(
-            label(last_live_options(&conn, "cfg", None, Some("login-b"))?),
+            label(last_live_options(
+                &conn,
+                "cfg",
+                None,
+                Some("login-b"),
+                false
+            )?),
             Some(json!("Pinned"))
         );
         assert_eq!(
-            last_live_options(&conn, "cfg", None, Some("login-c"))?,
+            last_live_options(&conn, "cfg", None, Some("login-c"), false)?,
             None
         );
         assert_eq!(
-            label(last_live_options(&conn, "cfg-2", None, None)?),
+            label(last_live_options(&conn, "cfg-2", None, None, false)?),
             Some(json!("Other"))
         );
         // The default configuration also finds the chats that named none, of its own harness.
         assert_eq!(
-            label(last_live_options(&conn, "cfg-2", Some("claude-acp"), None)?),
+            label(last_live_options(
+                &conn,
+                "cfg-2",
+                Some("claude-acp"),
+                None,
+                false
+            )?),
             Some(json!("Default"))
         );
         assert_eq!(
@@ -954,11 +972,56 @@ mod journal_tests {
                 &conn,
                 "codex-default",
                 Some("codex-acp"),
-                None
+                None,
+                false
             )?),
             Some(json!("Codex"))
         );
-        assert_eq!(last_live_options(&conn, "none", None, None)?, None);
+        assert_eq!(last_live_options(&conn, "none", None, None, false)?, None);
+        Ok(())
+    }
+
+    #[test]
+    fn by_login_a_chat_counts_for_the_login_it_ran_on() -> rusqlite::Result<()> {
+        let conn = Connection::open_in_memory()?;
+        conn.execute_batch(
+            "create table chat_journal (session_id text, epoch text, seq integer, ts integer, event_json text);
+             create table chat_sessions_local (session_id text, scope_id text, harness text, harness_session_id text, agent_config_id text, epoch text, status text, title text, queued_count integer, updated_at integer, closed_at integer, closed_by_user integer);
+             insert into chat_sessions_local values
+               ('unknown','w','claude-acp',null,'cfg','e','idle',null,0,1,null,0),
+               ('old-pin','w','claude-acp',null,'cfg','e','idle',null,0,2,null,0),
+               ('ran-on-a','w','claude-acp',null,'cfg','e','idle',null,0,3,null,0)",
+        )?;
+        let model = |label: &str| json!([{"id":"model","category":"model","options":[{"id":"default","label":label}]}]);
+        for (chat, state) in [
+            ("unknown", json!({"configOptions":model("Unknown")})),
+            (
+                "old-pin",
+                json!({"account":"login-b","pinned":true,"configOptions":model("B")}),
+            ),
+            (
+                "ran-on-a",
+                json!({"login":"login-a","account":null,"pinned":false,"configOptions":model("A")}),
+            ),
+        ] {
+            conn.execute(
+                "insert into chat_journal values (?1, 'e', 1, 1, ?2)",
+                params![chat, json!({"type":"session","session":state}).to_string()],
+            )?;
+        }
+        let label = |account: Option<&str>, by_login: bool| {
+            last_live_options(&conn, "cfg", None, account, by_login).map(|found| {
+                found.map(|found| found["configOptions"][0]["options"][0]["label"].clone())
+            })
+        };
+        assert_eq!(label(Some("login-a"), true)?, Some(json!("A")));
+        // A chat from before the login was recorded still counts by its pin.
+        assert_eq!(label(Some("login-b"), true)?, Some(json!("B")));
+        // A chat with no login recorded counts only when no login is asked for.
+        assert_eq!(label(Some("login-c"), true)?, None);
+        assert_eq!(label(None, true)?, Some(json!("A")));
+        // Without the flag, only the pin counts, as before.
+        assert_eq!(label(Some("login-a"), false)?, None);
         Ok(())
     }
 
