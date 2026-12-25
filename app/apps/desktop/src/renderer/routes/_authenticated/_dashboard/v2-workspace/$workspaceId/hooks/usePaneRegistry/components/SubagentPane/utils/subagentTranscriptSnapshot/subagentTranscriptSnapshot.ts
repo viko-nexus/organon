@@ -19,7 +19,7 @@ export type SubagentTranscriptEntry = NonNullable<
 
 /** Raw tool output as a markdown code block, so its line breaks and symbols show as they came. */
 function asCodeBlock(text: string): string {
-	if (!text) return "";
+	if (!text.trim()) return "";
 	const longestRun = Math.max(
 		0,
 		...(text.match(/`+/g) ?? []).map((run) => run.length),

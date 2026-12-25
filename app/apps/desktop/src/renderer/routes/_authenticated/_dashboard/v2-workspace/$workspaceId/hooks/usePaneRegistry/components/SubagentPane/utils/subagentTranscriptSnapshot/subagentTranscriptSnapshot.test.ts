@@ -177,7 +177,10 @@ test("an error result fails its call, and its output keeps its line breaks", () 
 	]);
 });
 
-test("an empty result has no code fence", () => {
+test.each([
+	"",
+	" \n ",
+])("an empty or blank result has no code fence (%j)", (text) => {
 	const snapshot = subagentTranscriptSnapshot(
 		[
 			{
@@ -187,7 +190,7 @@ test("an empty result has no code fence", () => {
 				text: "true",
 				callId: "k",
 			},
-			{ id: "r", kind: "tool_result", text: "", callId: "k" },
+			{ id: "r", kind: "tool_result", text, callId: "k" },
 		],
 		{ running: false, resultTitle: "Output" },
 	);
