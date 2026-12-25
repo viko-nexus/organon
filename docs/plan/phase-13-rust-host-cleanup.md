@@ -749,7 +749,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             after the event. Node's `fanOutAgentLifecycle` gets `{ touch: false }` for those two
             paths only; Antigravity's chats in Node still touch there. The switch adds the flag
             to `nextTerminalsEnv` and the coordinator's delete list.
-            PR: [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
+            PR: [#545](https://github.com/viko-nexus/organon/pull/545).
           - [ ] 7-11b: a Rust chat's binding and ports go into the Rust layer directly, without
             the round trip through Node; a slim message keeps Node's copy for its readers.
           - [ ] 7-11c: `captureSessionAccount` in Rust, and `task.start` dropped by decision:
