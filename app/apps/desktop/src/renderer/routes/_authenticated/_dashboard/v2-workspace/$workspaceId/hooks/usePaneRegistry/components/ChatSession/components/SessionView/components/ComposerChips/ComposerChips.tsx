@@ -3,9 +3,9 @@ import {
 	CHAT_COLUMN_CLASSNAME,
 	CHAT_GUTTER_CLASSNAME,
 } from "@organon/chat-ui/utils/chatColumnClasses";
+import { collectSessionWork } from "@organon/chat-ui/utils/collectAgentWork";
 import { cn } from "@organon/ui/utils";
 import { useMemo } from "react";
-import { collectSessionWork } from "../../../../../../../../utils/collectAgentWork";
 import { LiveChangesPill } from "./components/LiveChangesPill";
 import { RunningTasksChip } from "./components/RunningTasksChip";
 

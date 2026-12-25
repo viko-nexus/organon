@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef } from "react";
-import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import {
 	type AgentBinding,
 	type AgentWork,
 	collectAgentWork,
-} from "../../../../utils/collectAgentWork";
+} from "@organon/chat-ui/utils/collectAgentWork";
+import { useEffect, useMemo, useRef } from "react";
+import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import {
 	useActivityPanelStore,
 	useFinishedSubagents,

@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { createSessionClient, type SessionClient } from "@organon/chat/client";
+import type { AgentWork } from "@organon/chat-ui/utils/collectAgentWork";
 import type { WorkspaceStore } from "@organon/panes";
 import { toast } from "@organon/ui/sonner";
 import { useMemo } from "react";
@@ -7,7 +8,6 @@ import type { StoreApi } from "zustand/vanilla";
 import { useChatWiring } from "../../../../hooks/usePaneRegistry/components/ChatSession/hooks/useSessionClient";
 import { useChatSubagentStore } from "../../../../hooks/usePaneRegistry/stores/chatSubagentStore";
 import type { PaneViewerData } from "../../../../types";
-import type { AgentWork } from "../../../../utils/collectAgentWork";
 import { focusTerminalPane } from "../../../../utils/focusTerminalPane";
 import { useActivityPanelStore } from "../../stores/activityPanelStore";
 
