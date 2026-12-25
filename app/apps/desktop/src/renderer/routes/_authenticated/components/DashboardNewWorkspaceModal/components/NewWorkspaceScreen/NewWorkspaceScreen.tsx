@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { acpStartModes } from "@organon/chat/core";
+import { acpHarnessForPreset, acpStartModes } from "@organon/chat/core";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { draftText } from "@organon/chat-ui/PromptInput";
 import {
@@ -68,6 +68,7 @@ import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
+import { useLiveModelOptions } from "./hooks/useLiveModelOptions";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
 import {
@@ -76,6 +77,7 @@ import {
 	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
 	launchOptionValue,
+	liveLaunchConfigOptions,
 } from "./utils/launchConfigOptions";
 import { resolveLaunchHost } from "./utils/resolveLaunchHost";
 import {
@@ -470,6 +472,15 @@ export function NewWorkspaceScreen({
 		? getAgentModeSupport(selectedPresetId)
 		: undefined;
 	const acpChatEnabled = useAcpChatEnabled();
+	// A chat launch shows what the agent last reported live; a terminal launch keeps the catalog.
+	const opensAsChat =
+		acpChatEnabled &&
+		selectedPresetId !== null &&
+		Boolean(acpHarnessForPreset(selectedPresetId));
+	const liveOptions = useLiveModelOptions(
+		launchHostUrl,
+		opensAsChat && selectedAgent !== "none" ? selectedAgent : null,
+	);
 	const startModes = acpChatEnabled
 		? acpStartModes(selectedPresetId)
 		: undefined;
@@ -497,22 +508,47 @@ export function NewWorkspaceScreen({
 		validModeIds,
 	);
 	const modeForLaunch = pickerModes ? selectedMode : null;
-	const launchOptions = useMemo(
-		() =>
-			launchConfigOptions({
-				modelSupport,
-				selectedModel,
-				efforts: effortOptions,
-				selectedEffort,
-				labels: {
-					model: t({ message: "Model" }),
-					defaultModel: t({ message: "Default model" }),
-					effort: t({ message: "Effort" }),
-					defaultEffort: t({ message: "Default" }),
-				},
-			}),
-		[effortOptions, modelSupport, selectedEffort, selectedModel, t],
-	);
+	const { launchOptions, liveEffort } = useMemo(() => {
+		const labels = {
+			model: t({ message: "Model" }),
+			defaultModel: t({ message: "Default model" }),
+			effort: t({ message: "Effort" }),
+			defaultEffort: t({ message: "Default" }),
+		};
+		const live =
+			liveOptions && selectedPresetId
+				? liveLaunchConfigOptions({
+						live: liveOptions,
+						presetId: selectedPresetId,
+						selectedModel,
+						selectedEffort,
+						labels,
+					})
+				: null;
+		return {
+			launchOptions:
+				live ??
+				launchConfigOptions({
+					modelSupport,
+					selectedModel,
+					efforts: effortOptions,
+					selectedEffort,
+					labels,
+				}),
+			// A chat takes the effort only when the picker shows the live one.
+			liveEffort: Boolean(
+				live?.some((option) => option.id === LAUNCH_EFFORT_OPTION_ID),
+			),
+		};
+	}, [
+		effortOptions,
+		liveOptions,
+		modelSupport,
+		selectedEffort,
+		selectedModel,
+		selectedPresetId,
+		t,
+	]);
 	const [modelPickerOpen, setModelPickerOpen] = useState(false);
 	const selectLaunchOption = useCallback(
 		(configId: string, value: string) => {
@@ -602,6 +638,7 @@ export function NewWorkspaceScreen({
 		selectedPresetId,
 		modelSupport ? selectedModel : null,
 		effortForLaunch,
+		liveEffort ? effortForLaunch : null,
 		modeForLaunch,
 		uploadAttachments,
 		promptContext,

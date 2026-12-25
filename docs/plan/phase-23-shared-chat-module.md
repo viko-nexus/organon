@@ -103,9 +103,18 @@ rule: build it off, E2E in the dev app, then switch it on.
         returns the `configOptions` of the newest chat on that configuration (and that pinned
         login, when given), or `null`. It reads `chat.db` and starts no agent. host-service
         declares it for the typed client and answers `null`. Nothing visible changes.
-  - [ ] **1b · Pickers.** Behind a new off flag, the new-workspace and draft pickers show the
-        live options and fall back to the catalog on `null`.
+  - [ ] **1b · Pickers.** Behind the renderer setting `liveModelOptions` (store
+        `live-model-options`, off), the new-workspace picker of a chat launch shows the live model
+        and effort names, and keeps to the catalog on `null` or an error. Only choices a launch
+        accepts are shown: catalog ids, plus the agent's own default, which launches as no pick.
+        So no launch, terminal or chat, gets a live-only value. The efforts show only while the
+        model they were reported for is picked, and only then does a chat launch send the effort.
+        The draft chat's picker is step 4b.
   - [ ] **1c · Catalog names.** Align the catalog labels in `agent-models.ts` with the live ones.
+  - [ ] **1d · Fast, Ultracode and live-only models.** Pass `fast` and the other live start picks
+        the host already reads through create, in Rust and in the Node fallback, behind the same
+        setting. The create's catalog check lets a chat launch take a value the agent reported
+        live, so live-only models such as `opus[1m]` can be picked too.
 - [ ] **2 · One provider list.** Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
 - [ ] **3 · A chat package.**

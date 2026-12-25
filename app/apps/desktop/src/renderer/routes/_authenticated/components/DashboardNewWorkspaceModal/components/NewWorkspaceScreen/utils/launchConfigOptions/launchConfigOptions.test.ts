@@ -3,6 +3,7 @@ import {
 	AGENT_DEFAULT_OPTION_ID,
 	launchConfigOptions,
 	launchOptionValue,
+	liveLaunchConfigOptions,
 } from "./launchConfigOptions";
 
 const labels = {
@@ -66,5 +67,108 @@ describe("launchConfigOptions", () => {
 	test("the default option reads back as null", () => {
 		expect(launchOptionValue(AGENT_DEFAULT_OPTION_ID)).toBeNull();
 		expect(launchOptionValue("opus")).toBe("opus");
+	});
+});
+
+describe("liveLaunchConfigOptions", () => {
+	// What Claude Code reported in a chat that ran its default model.
+	const live = [
+		{
+			id: "model",
+			label: "Model",
+			category: "model",
+			currentValue: "default",
+			options: [
+				{ id: "default", label: "Default (recommended)" },
+				{ id: "opus", label: "Opus 5.5" },
+				{ id: "opus[1m]", label: "Opus 5.5 (1M context)" },
+				{ id: "sonnet", label: "Sonnet 5.5" },
+			],
+		},
+		{
+			id: "effort",
+			label: "Thinking",
+			category: "thought_level",
+			currentValue: "high",
+			options: [
+				{ id: "low", label: "Low" },
+				{ id: "high", label: "High" },
+				{ id: "ultra", label: "Ultra" },
+			],
+		},
+		{ id: "fast", label: "Fast", category: "fast", options: [] },
+	];
+	const pick = (selectedModel: string | null, selectedEffort: string | null) =>
+		liveLaunchConfigOptions({
+			live,
+			presetId: "claude",
+			selectedModel,
+			selectedEffort,
+			labels,
+		});
+
+	test("shows the live names, with the agent's default first", () => {
+		const [model] = pick("opus", null) ?? [];
+		expect(model?.label).toBe("Model");
+		expect(model?.currentValue).toBe("opus");
+		expect(model?.options).toEqual([
+			{ id: AGENT_DEFAULT_OPTION_ID, label: "Default (recommended)" },
+			{ id: "opus", label: "Opus 5.5" },
+			{ id: "sonnet", label: "Sonnet 5.5" },
+		]);
+	});
+
+	test("never offers a value outside the catalog, so no launch gets a live-only one", () => {
+		for (const option of pick(null, null) ?? []) {
+			for (const choice of option.options) {
+				expect(["opus[1m]", "ultra", "default"]).not.toContain(choice.id);
+			}
+		}
+	});
+
+	test("shows the reported efforts only while their model is picked", () => {
+		const options = pick(null, "high") ?? [];
+		expect(options.map((option) => option.category)).toEqual([
+			"model",
+			"thought_level",
+		]);
+		expect(options[1]?.label).toBe("Thinking");
+		expect(options[1]?.currentValue).toBe("high");
+		expect(options[1]?.options.map((choice) => choice.id)).toEqual([
+			AGENT_DEFAULT_OPTION_ID,
+			"low",
+			"high",
+		]);
+		expect(pick("sonnet", "high")?.map((option) => option.category)).toEqual([
+			"model",
+		]);
+	});
+
+	test("keeps to the catalog when nothing live is launchable", () => {
+		expect(
+			liveLaunchConfigOptions({
+				live: [],
+				presetId: "claude",
+				selectedModel: null,
+				selectedEffort: null,
+				labels,
+			}),
+		).toBeNull();
+		expect(
+			liveLaunchConfigOptions({
+				live: [
+					{
+						id: "model",
+						label: "Model",
+						category: "model",
+						options: [{ id: "opus[1m]", label: "Opus (1M)" }],
+					},
+				],
+				presetId: "claude",
+				selectedModel: null,
+				selectedEffort: null,
+				labels,
+			}),
+		).toBeNull();
 	});
 });
