@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import type { SessionSnapshot } from "@organon/chat/core";
+import type { ToolCall } from "@organon/chat/protocol";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
+import { useSubagentTarget } from "@organon/chat-ui/SessionView/hooks/useSubagentTarget";
 
 const { act, cleanup, renderHook } = await import("@testing-library/react");
 const { prependToDraft, takeRecoveredDraft, useComposerDraft } = await import(
@@ -163,4 +166,54 @@ test("a recovered draft remembers that dictation wrote part of it", () => {
 	expect(takeRecoveredDraft("chat-v3-draft:dictated")?.usedDictation).toBe(
 		true,
 	);
+});
+
+const explore: ToolCall = {
+	id: "subagent:c1",
+	kind: "tool_call",
+	title: "Explore",
+	toolKind: "think",
+	toolName: "subagent",
+	status: "running",
+	content: [],
+	startedAtMs: 1,
+	subagent: true,
+	subagentStatus: "running",
+	canSteer: true,
+	canStop: true,
+	canBackground: false,
+};
+const itemsOf = (item: ToolCall): SessionSnapshot["items"] =>
+	new Map([[item.id, { item, turnId: "t1" }]]);
+
+test("drafts are kept per target", () => {
+	const hook = renderHook(
+		({ focusedId }: { focusedId: string | null }) => {
+			const target = useSubagentTarget({
+				client: { steerSubagent: async () => "steered" },
+				draftKey: "chat-v3-draft:t1",
+				focusedId,
+				items: itemsOf(explore),
+				onSend: () => {},
+				onStop: () => {},
+				onUnsent: () => {},
+			});
+			return useComposerDraft(target.draftKey, target.target === undefined);
+		},
+		{ initialProps: { focusedId: null as string | null } },
+	);
+	act(() => hook.result.current.onDraftChange(text("for the main agent")));
+
+	hook.rerender({ focusedId: "subagent:c1" });
+	expect(hook.result.current.storedDraft).toBeUndefined();
+	act(() => hook.result.current.onDraftChange(text("for Explore")));
+
+	hook.rerender({ focusedId: null });
+	expect(hook.result.current.storedDraft).toEqual(text("for the main agent"));
+
+	hook.rerender({ focusedId: "subagent:c1" });
+	expect(hook.result.current.storedDraft).toEqual(text("for Explore"));
+	expect(
+		Object.keys(window.localStorage).filter((key) => key.includes("subagent")),
+	).toEqual([]);
 });

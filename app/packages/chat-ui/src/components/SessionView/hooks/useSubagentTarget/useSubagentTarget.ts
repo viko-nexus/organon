@@ -7,10 +7,10 @@ import {
 	userMessageText,
 } from "@organon/chat/core";
 import type { Item, UserContent, UserMessage } from "@organon/chat/protocol";
+import type { ComposerTarget } from "@organon/chat-ui/ChatComposer";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { toast } from "@organon/ui/sonner";
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { ComposerTarget } from "../../../Composer";
 
 type Send = (
 	content: UserContent[],

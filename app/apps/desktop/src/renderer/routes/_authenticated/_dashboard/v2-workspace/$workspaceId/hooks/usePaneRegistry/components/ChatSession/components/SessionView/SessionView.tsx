@@ -28,6 +28,21 @@ import { useStableList } from "@organon/chat-ui/hooks/useStableList";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { SessionHeader } from "@organon/chat-ui/SessionHeader";
+import { useFailureRecovery } from "@organon/chat-ui/SessionView/hooks/useFailureRecovery";
+import { useLaunchPromptDelivered } from "@organon/chat-ui/SessionView/hooks/useLaunchPromptDelivered";
+import { useMainSend } from "@organon/chat-ui/SessionView/hooks/useMainSend";
+import { useMoveToBackground } from "@organon/chat-ui/SessionView/hooks/useMoveToBackground";
+import { usePendingPrompts } from "@organon/chat-ui/SessionView/hooks/usePendingPrompts";
+import { useStoredHistory } from "@organon/chat-ui/SessionView/hooks/useStoredHistory";
+import { useSubagentTarget } from "@organon/chat-ui/SessionView/hooks/useSubagentTarget";
+import { attemptFallbackSwitch } from "@organon/chat-ui/SessionView/utils/attemptFallbackSwitch";
+import {
+	cacheGuard,
+	MIN_CONTEXT_TOKENS,
+} from "@organon/chat-ui/SessionView/utils/cacheGuard";
+import { escapeBack } from "@organon/chat-ui/SessionView/utils/escapeBack";
+import { settledToolCalls } from "@organon/chat-ui/SessionView/utils/settledToolCalls";
+import { subagentsInTurn } from "@organon/chat-ui/SessionView/utils/subagentsInTurn";
 import { SubagentView } from "@organon/chat-ui/SubagentView";
 import { Transcript, type TranscriptHandle } from "@organon/chat-ui/Transcript";
 import { useChildrenByParent } from "@organon/chat-ui/Transcript/hooks/useChildrenByParent";
@@ -35,6 +50,23 @@ import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/Neste
 import { SessionModeProvider } from "@organon/chat-ui/Transcript/providers/SessionModeProvider";
 import { TranscriptPluginsProvider } from "@organon/chat-ui/Transcript/providers/TranscriptPluginsProvider";
 import { TurnFailureActionsProvider } from "@organon/chat-ui/Transcript/providers/TurnFailureActionsProvider";
+import { buildChatHandoffTranscript } from "@organon/chat-ui/utils/chatHandoffTranscript";
+import { heldOutboxEntries } from "@organon/chat-ui/utils/heldOutboxEntries";
+import {
+	editableMessageIds,
+	rewindTranscript,
+} from "@organon/chat-ui/utils/messageEdit";
+import { modelDisplayName } from "@organon/chat-ui/utils/modelDisplayName";
+import {
+	forgetNewChatHandoff,
+	newChatHandoff,
+	pendingNewChatHandoff,
+	rememberNewChatHandoff,
+} from "@organon/chat-ui/utils/newChatHandoff";
+import { promptHistory } from "@organon/chat-ui/utils/promptHistory";
+import { railMessages } from "@organon/chat-ui/utils/railMessages";
+import { splitOutbox } from "@organon/chat-ui/utils/splitOutbox";
+import { unrunPrompt } from "@organon/chat-ui/utils/unrunPrompt";
 import {
 	type DrawerExit,
 	WorkDrawer,
@@ -58,20 +90,6 @@ import {
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
 import type { ChatEditRequest, ChatForkTarget } from "../../types";
-import { buildChatHandoffTranscript } from "../../utils/chatHandoffTranscript";
-import { heldOutboxEntries } from "../../utils/heldOutboxEntries";
-import { editableMessageIds, rewindTranscript } from "../../utils/messageEdit";
-import { modelDisplayName } from "../../utils/modelDisplayName";
-import {
-	forgetNewChatHandoff,
-	newChatHandoff,
-	pendingNewChatHandoff,
-	rememberNewChatHandoff,
-} from "../../utils/newChatHandoff";
-import { promptHistory } from "../../utils/promptHistory";
-import { railMessages } from "../../utils/railMessages";
-import { splitOutbox } from "../../utils/splitOutbox";
-import { unrunPrompt } from "../../utils/unrunPrompt";
 import {
 	type AccountChoice,
 	type AgentChoice,
@@ -88,21 +106,9 @@ import {
 	UsageLimitNotice,
 } from "./components/UsageLimitNotice";
 import { useAgentSignIn } from "./hooks/useAgentSignIn";
-import { useFailureRecovery } from "./hooks/useFailureRecovery";
-import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
-import { useMainSend } from "./hooks/useMainSend";
-import { useMoveToBackground } from "./hooks/useMoveToBackground";
-import { usePendingPrompts } from "./hooks/usePendingPrompts";
 import { usePromptSuggestion } from "./hooks/usePromptSuggestion";
 import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
-import { useStoredHistory } from "./hooks/useStoredHistory";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
-import { useSubagentTarget } from "./hooks/useSubagentTarget";
-import { attemptFallbackSwitch } from "./utils/attemptFallbackSwitch";
-import { cacheGuard, MIN_CONTEXT_TOKENS } from "./utils/cacheGuard";
-import { escapeBack } from "./utils/escapeBack";
-import { settledToolCalls } from "./utils/settledToolCalls";
-import { subagentsInTurn } from "./utils/subagentsInTurn";
 
 const HANDOFF_SEND_TIMEOUT_MS = 5 * 60_000;
 

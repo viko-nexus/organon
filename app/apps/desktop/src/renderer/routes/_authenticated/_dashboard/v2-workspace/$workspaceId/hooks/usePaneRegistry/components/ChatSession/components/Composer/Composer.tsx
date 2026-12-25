@@ -5,7 +5,10 @@ import type {
 	SessionUsage,
 	UserContent,
 } from "@organon/chat/protocol";
-import { ChatComposer } from "@organon/chat-ui/ChatComposer";
+import {
+	ChatComposer,
+	type ComposerTarget,
+} from "@organon/chat-ui/ChatComposer";
 import { useChatHost } from "@organon/chat-ui/ChatHost";
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { useDrawerEntry } from "@organon/chat-ui/hooks/useDrawerEntry";
@@ -77,12 +80,6 @@ import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
 import { useUploadAttachments } from "./hooks/useUploadAttachments";
-
-export type ComposerTarget = {
-	name: string;
-	disabledReason?: string;
-	onStop?: () => void;
-};
 
 export type ComposerHandle = Pick<
 	PromptInputHandle,
