@@ -24,6 +24,7 @@ import {
 	type TurnChangesSource,
 } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
+import { useStableList } from "@organon/chat-ui/hooks/useStableList";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { SessionHeader } from "@organon/chat-ui/SessionHeader";
@@ -49,7 +50,6 @@ import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTermin
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useNow } from "renderer/hooks/useNow";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
-import { useStableList } from "renderer/hooks/useStableList";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import {
 	recordFeatureEvent,
