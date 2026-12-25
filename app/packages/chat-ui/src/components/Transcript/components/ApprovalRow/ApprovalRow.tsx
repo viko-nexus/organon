@@ -13,6 +13,7 @@ import { Badge } from "@organon/ui/badge";
 import { Button } from "@organon/ui/button";
 import { cn } from "@organon/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
+import { useChatHost } from "../../../ChatHost";
 import { useSessionMode } from "../../providers/SessionModeProvider";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
@@ -79,28 +80,74 @@ export function ApprovalRow({
 }) {
 	const pending = item.status === "pending";
 	const unrestricted = isUnrestrictedMode(useSessionMode());
+	const line = useChatHost().useChatLook("tools");
 	const options = item.options ?? [];
 	const command =
 		target?.kind === "tool_call" && (target as ToolCall).toolKind === "execute";
 	const asked = pending && !item.detail ? askedText(target) : "";
 	const Icon = command ? SquareTerminal : ShieldQuestion;
+	const buttons =
+		pending &&
+		(options.length > 0 ? (
+			<OptionButtons item={{ ...item, options }} onRespond={onRespond} />
+		) : (
+			<div className="flex items-center justify-end gap-2">
+				<Button
+					onClick={() => onRespond(item.id, { type: "decline" })}
+					size="sm"
+					variant="outline"
+				>
+					<Trans>Deny</Trans>
+				</Button>
+				<Button
+					onClick={() => onRespond(item.id, { type: "accept_for_session" })}
+					size="sm"
+					variant="outline"
+				>
+					<Trans>Allow for session</Trans>
+				</Button>
+				<Button
+					onClick={() => onRespond(item.id, { type: "accept" })}
+					size="sm"
+				>
+					<Trans>Allow</Trans>
+				</Button>
+			</div>
+		));
+	const outcome =
+		item.status === "stale" ? (
+			<Trans>Expired</Trans>
+		) : item.status === "answered" ? (
+			decisionLabel(item.decision, options)
+		) : null;
 	const card = item.form ? (
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
 	) : (
 		<div
 			className={cn(
 				"flex flex-col gap-2.5",
-				pending
-					? "rounded-xl border border-warning/30 bg-warning/[0.04] p-3"
-					: afterTarget
-						? "px-1 py-0.5"
-						: "rounded-xl border border-border/60 bg-muted/20 px-3 py-2",
+				line
+					? pending
+						? "gap-2 rounded-md border border-warning/30 bg-warning/[0.04] px-2 py-1.5"
+						: "py-1"
+					: pending
+						? "rounded-xl border border-warning/30 bg-warning/[0.04] p-3"
+						: afterTarget
+							? "px-1 py-0.5"
+							: "rounded-xl border border-border/60 bg-muted/20 px-3 py-2",
 			)}
 		>
-			<div className="flex min-w-0 items-center gap-2 text-sm">
+			<div
+				className={cn(
+					"flex min-w-0 items-center text-sm",
+					line ? "gap-1.5" : "gap-2",
+					line && !pending && "font-sans text-foreground/50",
+				)}
+			>
 				<Icon
 					className={cn(
-						"size-4 shrink-0",
+						"shrink-0",
+						line ? "size-3.5" : "size-4",
 						pending ? "text-warning" : "text-muted-foreground",
 					)}
 				/>
@@ -119,12 +166,23 @@ export function ApprovalRow({
 						</span>
 					)
 				)}
-				{item.status === "stale" && (
+				{line && pending && <div className="ml-auto min-w-0">{buttons}</div>}
+				{line && outcome && (
+					<span
+						className={cn(
+							"min-w-0 shrink truncate font-mono text-[11px] lowercase",
+							!afterTarget && "ml-auto",
+						)}
+					>
+						{outcome}
+					</span>
+				)}
+				{!line && item.status === "stale" && (
 					<Badge className={cn(!afterTarget && "ml-auto")} variant="outline">
 						<Trans>Expired</Trans>
 					</Badge>
 				)}
-				{item.status === "answered" && (
+				{!line && item.status === "answered" && (
 					<Badge
 						className={cn(
 							"min-w-0 max-w-[50%] shrink",
@@ -158,33 +216,7 @@ export function ApprovalRow({
 			{pending && item.detail && (
 				<ToolContentList itemId={item.id} items={item.detail} />
 			)}
-			{pending &&
-				(options.length > 0 ? (
-					<OptionButtons item={{ ...item, options }} onRespond={onRespond} />
-				) : (
-					<div className="flex items-center justify-end gap-2">
-						<Button
-							onClick={() => onRespond(item.id, { type: "decline" })}
-							size="sm"
-							variant="outline"
-						>
-							<Trans>Deny</Trans>
-						</Button>
-						<Button
-							onClick={() => onRespond(item.id, { type: "accept_for_session" })}
-							size="sm"
-							variant="outline"
-						>
-							<Trans>Allow for session</Trans>
-						</Button>
-						<Button
-							onClick={() => onRespond(item.id, { type: "accept" })}
-							size="sm"
-						>
-							<Trans>Allow</Trans>
-						</Button>
-					</div>
-				))}
+			{!line && buttons}
 		</div>
 	);
 	if (!asker) return card;

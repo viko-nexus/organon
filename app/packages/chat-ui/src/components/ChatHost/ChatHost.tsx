@@ -167,6 +167,8 @@ export interface ChatHost {
 	useChatPromptSuggestionsEnabled: () => boolean;
 	/** The app's setting for snapshotting the worktree on each chat turn. */
 	useTurnSnapshotsEnabled: () => boolean;
+	/** Whether `part` of the chat has the VS Code look turned on (phase 23 step 4). */
+	useChatLook: (part: "header" | "messages" | "tools" | "composer") => boolean;
 	/** The checkout folder of `workspaceId`, once it is known. */
 	useWorktreePath: (workspaceId: string) => string | undefined;
 	/** Records a feature event for the app's own tracking. */

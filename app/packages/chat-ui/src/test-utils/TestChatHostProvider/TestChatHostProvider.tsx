@@ -68,6 +68,7 @@ export const TEST_CHAT_HOST: ChatHost = {
 	usePluginMentionOptions: () => [],
 	useChatPromptSuggestionsEnabled: () => false,
 	useTurnSnapshotsEnabled: () => false,
+	useChatLook: () => false,
 	useWorktreePath: () => undefined,
 	recordFeatureEvent: () => {},
 	useRecordFeatureEventOnce: () => {},
