@@ -674,6 +674,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           fallbacks, the `EventBus` and the relay (7-7d); a failed migration stops the host and
           shows the error, where today it is only logged. Size L, mostly deletion; risk high. The
           Milestone B gate.
+          To decide before retirement (QA of [#552](https://github.com/viko-nexus/organon/pull/552), 2026-12-25): an import at the
+          cap with no resting chat to stop still goes to Node, past the cap
+          ([import.rs L57-L59](https://github.com/viko-nexus/organon/blob/a0ea780536/app-rs/crates/host/src/native_chat/import.rs#L57-L59));
+          once Node is gone it needs a refusal of its own.
         - [ ] 7-9: chat checkpoints of Rust chats (capture, turn start, turn end) run in Node's
           `applyCheckpoint` ([front-door-bridge.ts L446](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L446), [front-door-bridge.ts L555](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L555)).
           Survey 2026-12-25 on `b6937f4605`: nothing to port. Rust takes its own chats' snapshots
@@ -805,7 +809,11 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `stop` and `stopAll` (sign-out and a new token go through `stopAll`), reuses it when the
           provider returns null, and sends `auth-lost`; main turns that into the auth event
           `token-lost`, which the renderer's `onTokenChanged` gets as null, so the app shows
-          sign-in while the services keep running. PR: [#550](https://github.com/viko-nexus/organon/pull/550).
+          sign-in while the services keep running. A read can fail for a moment (EIO, EMFILE), and
+          `loadToken` then returns no token as well: the respawn reads again, and only when the
+          file is really gone (missing or unusable) does it send `auth-lost`; otherwise it reuses
+          the last config without asking. The flag covers respawns only: the first start still
+          needs a stored token. PR: [#550](https://github.com/viko-nexus/organon/pull/550).
         - Antigravity's chats still run in Node's chat-v3 (`/chat-v3/*`, `/front-door/chat-live`,
           `chat-release`, [app.ts L438](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L438)): their move is [phase 20](phase-20-rust-agent-runtime.md)'s
           (D-117), and 7-8d waits for it.

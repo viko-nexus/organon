@@ -1150,16 +1150,66 @@ describe("HostServiceCoordinator respawn after a crash", () => {
 		).lastConfigs;
 		const authLost = mock(() => {});
 		coordinator.on("auth-lost", authLost);
-		coordinator.setConfigProvider(async () => null, { reuseLastConfig: true });
+		coordinator.setConfigProvider(async () => null, {
+			reuseLastConfig: true,
+			isTokenGone: async () => true,
+		});
 		lastConfigs.set("org-1", spawnConfig);
 		trackRunning(8890);
 
 		internals.handleChildExit("org-1", 8890, null, "SIGKILL");
 		await flushRespawn();
+		await Promise.resolve();
 
 		expect(startMock).toHaveBeenCalledTimes(1);
 		expect(startMock.mock.calls[0]?.[1]).toEqual(spawnConfig);
 		expect(authLost).toHaveBeenCalledWith({ organizationId: "org-1" });
+	});
+
+	test("a read that fails for a moment reuses the last config without sign-in (7-16)", async () => {
+		const lastConfigs = (
+			coordinator as unknown as { lastConfigs: Map<string, unknown> }
+		).lastConfigs;
+		const authLost = mock(() => {});
+		coordinator.on("auth-lost", authLost);
+		coordinator.setConfigProvider(async () => null, {
+			reuseLastConfig: true,
+			isTokenGone: async () => false,
+		});
+		lastConfigs.set("org-1", spawnConfig);
+		trackRunning(8892);
+
+		internals.handleChildExit("org-1", 8892, null, "SIGKILL");
+		await flushRespawn();
+		await Promise.resolve();
+
+		expect(startMock).toHaveBeenCalledTimes(1);
+		expect(startMock.mock.calls[0]?.[1]).toEqual(spawnConfig);
+		expect(authLost).not.toHaveBeenCalled();
+	});
+
+	test("a second read that finds the token uses it (7-16)", async () => {
+		const lastConfigs = (
+			coordinator as unknown as { lastConfigs: Map<string, unknown> }
+		).lastConfigs;
+		const authLost = mock(() => {});
+		coordinator.on("auth-lost", authLost);
+		const fresh = { ...spawnConfig, authToken: "fresh-token" };
+		const reads = [null, fresh];
+		coordinator.setConfigProvider(async () => reads.shift() ?? null, {
+			reuseLastConfig: true,
+			isTokenGone: async () => true,
+		});
+		lastConfigs.set("org-1", spawnConfig);
+		trackRunning(8893);
+
+		internals.handleChildExit("org-1", 8893, null, "SIGKILL");
+		await flushRespawn();
+		await Promise.resolve();
+
+		expect(startMock).toHaveBeenCalledTimes(1);
+		expect(startMock.mock.calls[0]?.[1]).toEqual(fresh);
+		expect(authLost).not.toHaveBeenCalled();
 	});
 
 	test("keeps retrying without the flag even with a last config (7-16)", async () => {

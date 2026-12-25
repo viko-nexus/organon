@@ -8,6 +8,7 @@ import {
 	test,
 } from "bun:test";
 import fs from "node:fs";
+import fsPromises from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -22,6 +23,7 @@ const {
 	authEvents,
 	clearToken,
 	handleAuthCallback,
+	isStoredTokenGone,
 	loadToken,
 	parseAuthDeepLink,
 	saveOrganizationIds,
@@ -115,6 +117,23 @@ describe("auth token storage", () => {
 		expect(fs.readFileSync(path.join(quarantinedPath, "keep-me"), "utf8")).toBe(
 			"important",
 		);
+	});
+
+	test("tells a lost token from one a read failed on (7-16)", async () => {
+		// No file: a failed read still says nothing about it.
+		const lstat = spyOn(fsPromises, "lstat").mockRejectedValueOnce(
+			Object.assign(new Error("i/o error"), { code: "EIO" }),
+		);
+		try {
+			expect(await isStoredTokenGone()).toBe(false);
+		} finally {
+			lstat.mockRestore();
+		}
+		expect(await isStoredTokenGone()).toBe(true);
+		await saveToken({ token: "token", expiresAt: "2099-01-01" });
+		expect(await isStoredTokenGone()).toBe(false);
+		fs.writeFileSync(tokenFile, "not valid auth JSON");
+		expect(await isStoredTokenGone()).toBe(true);
 	});
 
 	test("quarantines corrupt token contents during load", async () => {

@@ -230,6 +230,19 @@ function serializeAuthWrite<Result>(
 export const authEvents = new EventEmitter();
 
 /**
+ * Whether the stored token is really gone: missing, or unusable, so the next
+ * load moves it aside. A read that failed (EIO, EMFILE) says nothing about
+ * the file, so it counts as not gone.
+ */
+export async function isStoredTokenGone(): Promise<boolean> {
+	try {
+		return (await inspectTokenStorage(getTokenFile())).status !== "valid";
+	} catch {
+		return false;
+	}
+}
+
+/**
  * Load token from encrypted disk storage.
  */
 export async function loadToken(): Promise<LoadedAuth> {

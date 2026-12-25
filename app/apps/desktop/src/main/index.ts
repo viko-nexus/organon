@@ -29,6 +29,7 @@ import { makeAppSetup } from "lib/electron-app/factories/app/setup";
 import {
 	authEvents,
 	handleAuthCallback,
+	isStoredTokenGone,
 	loadToken,
 	parseAuthDeepLink,
 } from "lib/trpc/routers/auth/utils/auth-functions";
@@ -665,7 +666,10 @@ if (!gotTheLock) {
 				return { authToken: token, cloudApiUrl: mainEnv.NEXT_PUBLIC_API_URL };
 			},
 			// Phase 13 7-16: off until its switch.
-			{ reuseLastConfig: process.env.ORGANON_NEXT_AUTH_RESPAWN === "1" },
+			{
+				reuseLastConfig: process.env.ORGANON_NEXT_AUTH_RESPAWN === "1",
+				isTokenGone: isStoredTokenGone,
+			},
 		);
 		// A respawn that had to reuse the last token: the stored one is gone, so
 		// the app shows sign-in without stopping the running services.
