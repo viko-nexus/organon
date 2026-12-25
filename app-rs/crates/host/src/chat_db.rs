@@ -277,10 +277,14 @@ const LIVE_OPTIONS_CHATS: usize = 20;
 
 /// The select options an agent last reported in a chat on this configuration, as the chat's
 /// session state keeps them (phase 23 step 1): a picker shows them before any agent starts. With
-/// `account`, only chats pinned to that login count. `None` before the first live start.
+/// `account`, only chats pinned to that login count; without it, only chats on no pinned login,
+/// since another login's plan can offer other models. `default_harness` is set when the
+/// configuration is its preset's default: chats on it that named no configuration (NULL) count.
+/// `None` before the first live start.
 pub fn last_live_options(
     conn: &Connection,
     agent_config_id: &str,
+    default_harness: Option<&str>,
     account: Option<&str>,
 ) -> rusqlite::Result<Option<Value>> {
     let mut statement = conn.prepare(
@@ -291,10 +295,15 @@ pub fn last_live_options(
                   order by j.seq desc limit 1)
            from chat_sessions_local s
           where s.agent_config_id = ?1
+             or (?2 is not null and s.agent_config_id is null and s.harness = ?2)
           order by s.updated_at desc
-          limit ?2",
+          limit ?3",
     )?;
-    let mut rows = statement.query(params![agent_config_id, LIVE_OPTIONS_CHATS as i64])?;
+    let mut rows = statement.query(params![
+        agent_config_id,
+        default_harness,
+        LIVE_OPTIONS_CHATS as i64
+    ])?;
     while let Some(row) = rows.next()? {
         let Some(text) = row.get::<_, Option<String>>(1)? else {
             continue;
@@ -303,7 +312,12 @@ pub fn last_live_options(
             continue;
         };
         let session = &mut event["session"];
-        if account.is_some_and(|login| session["account"].as_str() != Some(login)) {
+        let pinned = session["pinned"] == true || session["account"].is_string();
+        let fits = match account {
+            Some(login) => session["account"].as_str() == Some(login),
+            None => !pinned,
+        };
+        if !fits {
             continue;
         }
         if session["configOptions"]
@@ -875,60 +889,76 @@ mod journal_tests {
                ('old','w','claude-acp',null,'cfg','e','idle',null,0,1,null,0),
                ('pinned','w','claude-acp',null,'cfg','e','idle',null,0,2,null,0),
                ('bare','w','claude-acp',null,'cfg','e','idle',null,0,3,null,0),
-               ('other','w','claude-acp',null,'cfg-2','e','idle',null,0,4,null,0)",
+               ('other','w','claude-acp',null,'cfg-2','e','idle',null,0,4,null,0),
+               ('nameless','w','claude-acp',null,null,'e','idle',null,0,5,null,0),
+               ('codex','w','codex-acp',null,null,'e','idle',null,0,6,null,0)",
         )?;
         let model = |label: &str| json!([{"id":"model","label":"Model","category":"model","options":[{"id":"default","label":label}]}]);
+        let session = |state: Value| json!({"type":"session","session":state});
         let events = [
-            (
-                "old",
-                1,
-                json!({"type":"session","session":{"configOptions":model("Older")}}),
-            ),
+            ("old", 1, session(json!({"configOptions":model("Older")}))),
             ("old", 2, json!({"type":"item","item":{}})),
             (
                 "pinned",
                 1,
-                json!({"type":"session","session":{"configOptions":model("Stale")}}),
+                session(json!({"configOptions":model("Stale")})),
             ),
             (
                 "pinned",
                 2,
-                json!({"type":"session","session":{"account":"login-b","configOptions":model("Pinned")}}),
+                session(json!({"account":"login-b","pinned":true,"configOptions":model("Pinned")})),
             ),
             // A chat that never reported options is passed over.
+            ("bare", 1, session(json!({"status":"idle"}))),
+            ("other", 1, session(json!({"configOptions":model("Other")}))),
+            // Chats on a default configuration, which store no configuration id.
             (
-                "bare",
+                "nameless",
                 1,
-                json!({"type":"session","session":{"status":"idle"}}),
+                session(json!({"configOptions":model("Default")})),
             ),
-            (
-                "other",
-                1,
-                json!({"type":"session","session":{"configOptions":model("Other")}}),
-            ),
+            ("codex", 1, session(json!({"configOptions":model("Codex")}))),
         ];
-        for (session, seq, event) in events {
+        for (chat, seq, event) in events {
             conn.execute(
                 "insert into chat_journal values (?1, 'e', ?2, 1, ?3)",
-                params![session, seq, event.to_string()],
+                params![chat, seq, event.to_string()],
             )?;
         }
         let label = |found: Option<Value>| {
             found.map(|found| found["configOptions"][0]["options"][0]["label"].clone())
         };
-        let newest = last_live_options(&conn, "cfg", None)?;
-        assert_eq!(newest.as_ref().unwrap()["updatedAt"], 2);
-        assert_eq!(label(newest), Some(json!("Pinned")));
+        // Without a login, a chat pinned to one is passed over: its plan can offer other models.
+        let newest = last_live_options(&conn, "cfg", None, None)?;
+        assert_eq!(newest.as_ref().unwrap()["updatedAt"], 1);
+        assert_eq!(label(newest), Some(json!("Older")));
         assert_eq!(
-            label(last_live_options(&conn, "cfg", Some("login-b"))?),
+            label(last_live_options(&conn, "cfg", None, Some("login-b"))?),
             Some(json!("Pinned"))
         );
-        assert_eq!(last_live_options(&conn, "cfg", Some("login-c"))?, None);
         assert_eq!(
-            label(last_live_options(&conn, "cfg-2", None)?),
+            last_live_options(&conn, "cfg", None, Some("login-c"))?,
+            None
+        );
+        assert_eq!(
+            label(last_live_options(&conn, "cfg-2", None, None)?),
             Some(json!("Other"))
         );
-        assert_eq!(last_live_options(&conn, "none", None)?, None);
+        // The default configuration also finds the chats that named none, of its own harness.
+        assert_eq!(
+            label(last_live_options(&conn, "cfg-2", Some("claude-acp"), None)?),
+            Some(json!("Default"))
+        );
+        assert_eq!(
+            label(last_live_options(
+                &conn,
+                "codex-default",
+                Some("codex-acp"),
+                None
+            )?),
+            Some(json!("Codex"))
+        );
+        assert_eq!(last_live_options(&conn, "none", None, None)?, None);
         Ok(())
     }
 

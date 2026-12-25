@@ -239,6 +239,26 @@ pub(super) fn reopened(
     Ok(None)
 }
 
+/// The configuration a chat with `preset` runs under when it names none (agent_config_id NULL):
+/// the first in order of that preset without a provider key, as [`reopened`] picks it.
+pub(crate) fn default_chat_config(
+    conn: &Connection,
+    preset: &str,
+) -> rusqlite::Result<Option<String>> {
+    for row in list_ordered(conn)? {
+        let env = parse_env(&row.env_json).map_err(|_| unheld())?;
+        if row.preset_id == preset && env.get(KEY_ENV).is_none_or(|key| key == "") {
+            return Ok(runs(&row, preset).then_some(row.id));
+        }
+    }
+    Ok(None)
+}
+
+/// The preset of a saved configuration, if there is one with `id`.
+pub(crate) fn preset_of(conn: &Connection, id: &str) -> rusqlite::Result<Option<String>> {
+    Ok(get_row(conn, id)?.map(|row| row.preset_id))
+}
+
 /// `configEnv`: the env a saved configuration adds to a chat with the agent of `preset`.
 pub(crate) fn chat_env(conn: &Connection, id: &str, preset: &str) -> anyhow::Result<ChatEnv> {
     let config = get_row(conn, id)?.filter(|row| runs(row, preset));
@@ -936,6 +956,38 @@ mod tests {
             panic!("not answered");
         };
         assert_eq!(again, first);
+    }
+
+    #[test]
+    fn the_default_chat_configuration_is_the_first_without_a_provider_key() {
+        let (_dir, ctx) = agents_db(&[]);
+        let conn = Connection::open(ctx.db_path.clone().unwrap()).unwrap();
+        for (id, preset, env, order) in [
+            ("keyed", "claude", format!(r#"{{"{KEY_ENV}":"acct-1"}}"#), 0),
+            ("main", "claude", "{}".to_owned(), 1),
+            ("second", "claude", "{}".to_owned(), 2),
+            ("codex", "codex", "{}".to_owned(), 3),
+        ] {
+            conn.execute(
+                "insert into host_agent_configs (id, preset_id, label, command, prompt_transport, env_json, display_order, created_at, updated_at) values (?1, ?2, ?1, ?2, 'argv', ?3, ?4, 1, 1)",
+                rusqlite::params![id, preset, env, order],
+            )
+            .unwrap();
+        }
+        assert_eq!(
+            default_chat_config(&conn, "claude").unwrap().as_deref(),
+            Some("main")
+        );
+        assert_eq!(
+            default_chat_config(&conn, "codex").unwrap().as_deref(),
+            Some("codex")
+        );
+        assert_eq!(default_chat_config(&conn, "agy").unwrap(), None);
+        assert_eq!(
+            preset_of(&conn, "second").unwrap().as_deref(),
+            Some("claude")
+        );
+        assert_eq!(preset_of(&conn, "gone").unwrap(), None);
     }
 
     #[test]
