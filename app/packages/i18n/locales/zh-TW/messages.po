@@ -866,6 +866,12 @@ msgstr "磁碟佔用 {totalSize}，其中快取 {cacheSize}"
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {#個工作區} other {#個工作區}}"
 
+msgid "{unavailableProjectName} has no GitHub remote. Pull requests appear here once it has one."
+msgstr "{unavailableProjectName} 沒有 GitHub 遠端儲存庫。新增後，拉取請求會顯示在這裡。"
+
+msgid "{unavailableProjectName} is a plain folder, not a git repository. Pull requests appear here once it has a GitHub remote."
+msgstr "{unavailableProjectName} 是一般資料夾，不是 git 儲存庫。新增 GitHub 遠端儲存庫後，拉取請求會顯示在這裡。"
+
 msgid "{uncommittedCount, plural, one {# file changed} other {# files changed}}"
 msgstr "{uncommittedCount, plural, one {#個檔案已更改} other {#個檔案已更改}}"
 

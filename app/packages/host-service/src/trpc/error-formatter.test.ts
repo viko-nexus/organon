@@ -1,9 +1,16 @@
 import { describe, expect, test } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { TRPCError } from "@trpc/server";
+import { projects } from "../db/schema";
 import type { HostServiceContext } from "../types";
 import { createCallerFactory, publicProcedure, router } from "./index";
 import { rethrowEnvironmentalGitError } from "./router/git/utils/classify-git-error";
+import { createTestDb } from "./router/pull-requests/shared/test-db";
 import { requireProjectRepoPath } from "./router/workspace-creation/shared/local-project";
+import { resolveGithubRepo } from "./router/workspace-creation/shared/project-helpers";
 
 const missingRepoPath = "/nonexistent/organon-test/acme-web";
 
@@ -82,6 +89,60 @@ describe("tRPC error formatter", () => {
 		expect(shape.data.gitEnvironment).toEqual({
 			kind: "GIT_ENVIRONMENT",
 			reason: "COMMAND_LINE_TOOLS_MISSING",
+		});
+	});
+
+	test("sends a project without a GitHub repository as data.githubRepoUnavailable", async () => {
+		const scratch = mkdtempSync(join(tmpdir(), "organon-no-github-"));
+		const plain = join(scratch, "plain");
+		const repo = join(scratch, "repo");
+		execFileSync("mkdir", ["-p", plain, repo]);
+		execFileSync("git", ["init", "-q"], { cwd: repo });
+		const db = createTestDb();
+		for (const [id, repoPath] of [
+			["plain", plain],
+			["repo", repo],
+		]) {
+			db.insert(projects).values({ id, name: id, repoPath }).run();
+		}
+		const ctx = { db } as unknown as HostServiceContext;
+		const repoRouter = router({
+			resolve: publicProcedure
+				.input((value) => value as string)
+				.query(({ input }) => resolveGithubRepo(ctx, input)),
+		});
+		const caller = createCallerFactory(repoRouter)(ctx);
+		const shapeOf = async (projectId: string) => {
+			const error = await caller.resolve(projectId).then(
+				() => {
+					throw new Error("expected the call to fail");
+				},
+				(err: TRPCError) => err,
+			);
+			return repoRouter._def._config.errorFormatter({
+				shape: {
+					message: error.message,
+					code: -32600,
+					data: { code: "BAD_REQUEST", httpStatus: 400, path: "resolve" },
+				},
+				error,
+				type: "query",
+				path: "resolve",
+				input: projectId,
+				ctx: undefined,
+			});
+		};
+		const plainShape = await shapeOf("plain");
+		expect(plainShape.message).toStartWith(
+			"Failed to inspect git repository at",
+		);
+		expect(plainShape.data.githubRepoUnavailable).toEqual({
+			kind: "NOT_A_GIT_REPOSITORY",
+			projectId: "plain",
+		});
+		expect((await shapeOf("repo")).data.githubRepoUnavailable).toEqual({
+			kind: "NO_GITHUB_REMOTE",
+			projectId: "repo",
 		});
 	});
 });

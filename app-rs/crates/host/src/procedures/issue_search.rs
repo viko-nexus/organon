@@ -335,9 +335,9 @@ pub(super) enum Unresolved {
     /// `projectNotSetupError`.
     NotSetup(String),
     /// `readGitToplevel` failed, in the project's folder.
-    Inspect(String),
+    Inspect { folder: String, project_id: String },
     /// No GitHub remote in the repository's top folder.
-    NoRemote(String),
+    NoRemote { root: String, project_id: String },
 }
 
 impl Unresolved {
@@ -347,22 +347,33 @@ impl Unresolved {
                 "PRECONDITION_FAILED",
                 "Project is not set up on this host".into(),
             ),
-            Self::Inspect(folder) => (
+            Self::Inspect { folder, .. } => (
                 "BAD_REQUEST",
                 format!("Failed to inspect git repository at {folder}"),
             ),
-            Self::NoRemote(root) => (
+            Self::NoRemote { root, .. } => (
                 "BAD_REQUEST",
                 format!("Repository at {root} has no GitHub remote."),
             ),
         };
         let (mut shape, mut meta) = crate::trpc::procedure_error(code, &message, path);
-        if let Self::NotSetup(project_id) = self {
-            // The errorFormatter copies a `PROJECT_NOT_SETUP` cause into the shape.
-            shape["data"]["projectNotSetup"] =
-                json!({ "kind": "PROJECT_NOT_SETUP", "projectId": project_id });
-            meta.remove("data.projectNotSetup");
-        }
+        // The errorFormatter copies these causes into the shape.
+        let (field, cause) = match self {
+            Self::NotSetup(project_id) => (
+                "projectNotSetup",
+                json!({ "kind": "PROJECT_NOT_SETUP", "projectId": project_id }),
+            ),
+            Self::Inspect { project_id, .. } => (
+                "githubRepoUnavailable",
+                json!({ "kind": "NOT_A_GIT_REPOSITORY", "projectId": project_id }),
+            ),
+            Self::NoRemote { project_id, .. } => (
+                "githubRepoUnavailable",
+                json!({ "kind": "NO_GITHUB_REMOTE", "projectId": project_id }),
+            ),
+        };
+        shape["data"][field] = cause;
+        meta.remove(&format!("data.{field}"));
         Answer::Error(shape, meta)
     }
 }
@@ -388,7 +399,10 @@ async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Result<Target, Unresolve
         Ok(None) => {
             // Only a refusal Rust words needs to know which: the original words it otherwise.
             if !ctx.next_host_rest_2 {
-                return Some(Err(Unresolved::Inspect(path)));
+                return Some(Err(Unresolved::Inspect {
+                    folder: path,
+                    project_id: project_id.to_owned(),
+                }));
             }
             // simple-git refuses a folder that is not there before it runs git.
             let top = if std::path::Path::new(&path).is_dir() {
@@ -397,10 +411,18 @@ async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Result<Target, Unresolve
                 Err(String::new())
             };
             match top {
-                Err(_) => Some(Err(Unresolved::Inspect(path))),
+                Err(_) => Some(Err(Unresolved::Inspect {
+                    folder: path,
+                    project_id: project_id.to_owned(),
+                })),
                 Ok(root) => {
                     let root = root.strip_suffix('\n').unwrap_or(&root);
-                    (!root.is_empty()).then(|| Err(Unresolved::NoRemote(root.to_owned())))
+                    (!root.is_empty()).then(|| {
+                        Err(Unresolved::NoRemote {
+                            root: root.to_owned(),
+                            project_id: project_id.to_owned(),
+                        })
+                    })
                 }
             }
         }

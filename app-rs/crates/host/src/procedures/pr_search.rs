@@ -585,6 +585,28 @@ mod tests {
                 json!(format!("Repository at {repo_root} has no GitHub remote."))
             )
         );
+        // Which of the two, for the page's empty state: the formatter copies the cause.
+        let unavailable = |answer| {
+            let r = refusal(answer);
+            (
+                r["shape"]["data"]["githubRepoUnavailable"].clone(),
+                r["meta"].get("data.githubRepoUnavailable").cloned(),
+            )
+        };
+        assert_eq!(
+            unavailable(search_pull_requests(on.clone(), ask("plain", None)).await),
+            (
+                json!({ "kind": "NOT_A_GIT_REPOSITORY", "projectId": "plain" }),
+                None
+            )
+        );
+        assert_eq!(
+            unavailable(search_pull_requests(on.clone(), ask("repo", None)).await),
+            (
+                json!({ "kind": "NO_GITHUB_REMOTE", "projectId": "repo" }),
+                None
+            )
+        );
         // A batch where nothing resolves throws its first failure, in the order asked.
         assert_eq!(
             refused(search_pull_requests(on.clone(), ask("repo", Some(&["repo", "plain"]))).await),
@@ -610,6 +632,10 @@ mod tests {
         assert!(not_setup["meta"].get("data.projectNotSetup").is_none());
         assert_eq!(
             not_setup["meta"]["data.teardownFailure"],
+            json!(["undefined"])
+        );
+        assert_eq!(
+            not_setup["meta"]["data.githubRepoUnavailable"],
             json!(["undefined"])
         );
         // The issue search keeps every refusal the original's.

@@ -10,8 +10,10 @@ import type { HostServiceContext } from "../types";
 import {
 	type DeleteInProgressCause,
 	type GitEnvironmentReason,
+	type GithubRepoUnavailableCause,
 	isDeleteInProgressCause,
 	isGitEnvironmentCause,
+	isGithubRepoUnavailableCause,
 	isProjectDirMissingCause,
 	isProjectNotSetupCause,
 	isTeardownFailureCause,
@@ -71,6 +73,10 @@ const t = initTRPC
 				| undefined = isGitEnvironmentCause(error.cause)
 				? { kind: "GIT_ENVIRONMENT", reason: error.cause.reason ?? null }
 				: undefined;
+			const githubRepoUnavailable: GithubRepoUnavailableCause | undefined =
+				isGithubRepoUnavailableCause(error.cause)
+					? { kind: error.cause.kind, projectId: error.cause.projectId }
+					: undefined;
 			const i18nCause = isI18nErrorCause(error.cause) ? error.cause : null;
 			return {
 				...shape,
@@ -81,6 +87,7 @@ const t = initTRPC
 					projectDirMissing,
 					deleteInProgress,
 					gitEnvironment,
+					githubRepoUnavailable,
 					i18nKey: i18nCause?.i18nKey ?? null,
 					i18nParams: i18nCause?.i18nParams ?? null,
 				},

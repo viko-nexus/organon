@@ -2,7 +2,10 @@ import { TRPCError } from "@trpc/server";
 import { getLocalProject } from "../../../../projects/local-project-store";
 import { createUserSimpleGit } from "../../../../runtime/git/simple-git";
 import type { HostServiceContext } from "../../../../types";
-import type { ProjectNotSetupCause } from "../../../error-types";
+import type {
+	GithubRepoUnavailableCause,
+	ProjectNotSetupCause,
+} from "../../../error-types";
 import { getGitHubRemotes } from "../../project/utils/git-remote";
 import { readGitToplevel } from "../../project/utils/resolve-repo";
 
@@ -52,7 +55,11 @@ export async function resolveGithubRepo(
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message: `Failed to inspect git repository at ${local.repoPath}`,
-			cause: err,
+			cause: {
+				kind: "NOT_A_GIT_REPOSITORY",
+				projectId,
+				error: err,
+			} satisfies GithubRepoUnavailableCause & { error: unknown },
 		});
 	}
 
@@ -66,6 +73,10 @@ export async function resolveGithubRepo(
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message: `Repository at ${gitRoot} has no GitHub remote.`,
+			cause: {
+				kind: "NO_GITHUB_REMOTE",
+				projectId,
+			} satisfies GithubRepoUnavailableCause,
 		});
 	}
 
