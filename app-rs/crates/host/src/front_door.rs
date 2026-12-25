@@ -199,6 +199,11 @@ impl FrontDoor {
         tokio::spawn(crate::procedures::purge_deleted_projects(self.ctx.clone()));
     }
 
+    /// The attachment store's daily sweep, with `next_attachment_sweep`.
+    pub fn start_attachment_sweep(self: &Arc<Self>) {
+        tokio::spawn(crate::procedures::sweep_attachment_store(self.ctx.clone()));
+    }
+
     /// Finishes the deletes the previous run was interrupted in, once, when this host answers
     /// `workspaceCleanup.destroy`.
     pub fn start_workspace_reconcile(self: &Arc<Self>) -> tokio::task::JoinHandle<()> {

@@ -59,6 +59,7 @@ mod workspace_creation;
 mod workspace_restore;
 mod workspace_update;
 
+pub(crate) use attachments::sweep_daily as sweep_attachment_store;
 pub(crate) use pull_request_rows::iso_millis;
 pub(crate) use usage::provision_selected_accounts;
 pub(crate) use usage::quota_accounts;
@@ -152,6 +153,9 @@ pub struct Ctx {
     /// `loadToken` does, and the mint takes the boot `AUTH_TOKEN`, instead of the call going to
     /// the original (7, after 6-5g).
     pub next_auth_quarantine: bool,
+    /// `ORGANON_NEXT_ATTACHMENT_SWEEP=1` (7-14): the attachment store's daily sweep runs here,
+    /// not in the original.
+    pub next_attachment_sweep: bool,
     /// `ORGANON_NEXT_PARALLEL_START=1`: Rust chats start side by side, each holding a slot of the
     /// chat cap while its agent starts (7-5).
     pub next_parallel_start: bool,
@@ -235,6 +239,7 @@ impl Ctx {
             next_host_rest_2: get("ORGANON_NEXT_HOST_REST_2").as_deref() == Some("1"),
             next_chat_direct: get("ORGANON_NEXT_CHAT_DIRECT").as_deref() == Some("1"),
             next_auth_quarantine: get("ORGANON_NEXT_AUTH_QUARANTINE").as_deref() == Some("1"),
+            next_attachment_sweep: get("ORGANON_NEXT_ATTACHMENT_SWEEP").as_deref() == Some("1"),
             next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
             next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),
