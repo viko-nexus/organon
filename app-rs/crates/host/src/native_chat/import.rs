@@ -2,9 +2,7 @@
 //! opens it, and the replay becomes the history of a new chat.
 
 use super::background::{child_item, child_status, end_state, name};
-use super::{
-    Connected, LIST, MAX_SESSIONS, NativeChat, Start, TurnStream, now, session_patch, write,
-};
+use super::{Connected, LIST, NativeChat, Start, TurnStream, now, session_patch, write};
 use crate::chat_journal::Session;
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Map, Value, json};
@@ -56,7 +54,7 @@ impl NativeChat {
         if !known.is_empty() || !self.node_lets_go(&start).await {
             return Ok(None);
         }
-        let Ok(_slot) = self.take_room(command, MAX_SESSIONS).await else {
+        let Ok(_slot) = self.branch_room(command, None).await else {
             return Ok(None);
         };
         if self.leaves_to_node(&start).await {

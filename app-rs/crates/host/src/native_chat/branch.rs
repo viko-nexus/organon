@@ -56,7 +56,7 @@ impl NativeChat {
             self.live_ids().await.iter().any(|live| live == id),
             "This chat's agent is not running"
         );
-        let _slot = self.take_room(command, MAX_SESSIONS).await?;
+        let _slot = self.branch_room(command, Some(id)).await?;
         // Read first: what is said while the agent makes its copy is not in that copy.
         let history = self.transcript(id, None).await?.events;
         let Some(native_id) = self.copy_agent_session(id, None).await? else {

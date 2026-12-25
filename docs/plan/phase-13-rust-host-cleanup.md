@@ -562,6 +562,11 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - [ ] Follow-up: fork and import evict at the cap too. Today they take a slot but stop no
             chat, so an import at the cap has nowhere to go after retirement. A fork must never
             stop its own source chat, whose agent it needs ([branch.rs L55](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/native_chat/branch.rs#L55)).
+            Behind a new flag `ORGANON_NEXT_FORK_IMPORT_EVICT=1`, off until its switch, because
+            `ORGANON_NEXT_CHAT_EVICT` is already on in the installed app: with both, a fork or an
+            import at the cap stops a resting chat as a new chat does, and a fork never picks its
+            own source. Without a resting chat a fork is still refused and an import still goes to
+            Node. Rewind and move are unchanged.
         - [x] 7-5: Rust chats start side by side, behind a new flag `ORGANON_NEXT_PARALLEL_START=1`,
           off until its switch. The `creates` lock is held only for the receipt, a slot of the cap
           and the pool pick, not while the agent starts; a resume takes a slot the same way, which
