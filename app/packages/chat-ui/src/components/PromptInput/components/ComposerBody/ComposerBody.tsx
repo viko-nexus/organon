@@ -1485,11 +1485,13 @@ export function ComposerBody({
 			className="flex items-end gap-3 px-[7px] py-[7px]"
 			data-composer-footer
 		>
-			<ContextButton
-				className={INLINE_CONTEXT_BUTTON_CLASS}
-				onClick={toggleBrowseMenu}
-				disabled={dictating}
-			/>
+			{browseSections.length > 0 && (
+				<ContextButton
+					className={INLINE_CONTEXT_BUTTON_CLASS}
+					onClick={toggleBrowseMenu}
+					disabled={dictating}
+				/>
+			)}
 			{fileInput}
 			{editorBlock}
 			{dictationControls ?? (
@@ -1503,7 +1505,9 @@ export function ComposerBody({
 				className="flex min-h-12 items-center gap-2 px-3 pb-2.5 chat-composer:min-h-9 chat-composer:gap-0.5 chat-composer:px-1.5 chat-composer:pb-1.5"
 				data-composer-footer
 			>
-				<ContextButton onClick={toggleBrowseMenu} disabled={dictating} />
+				{browseSections.length > 0 && (
+					<ContextButton onClick={toggleBrowseMenu} disabled={dictating} />
+				)}
 				{acceptFiles && (
 					<button
 						type="button"
