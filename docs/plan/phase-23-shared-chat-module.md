@@ -103,9 +103,31 @@ rule: build it off, E2E in the dev app, then switch it on.
         returns the `configOptions` of the newest chat on that configuration (and that pinned
         login, when given), or `null`. It reads `chat.db` and starts no agent. host-service
         declares it for the typed client and answers `null`. Nothing visible changes.
-  - [ ] **1b · Pickers.** Behind a new off flag, the new-workspace and draft pickers show the
-        live options and fall back to the catalog on `null`.
+  - [ ] **1b · Pickers.** Behind the renderer setting `liveModelOptions` (store
+        `live-model-options`, off), the new-workspace picker of a chat launch shows the live model
+        and effort names, and keeps to the catalog on `null` or an error. Only choices a launch
+        accepts are shown: catalog ids, plus the agent's own default, which launches as no pick.
+        So no launch, terminal or chat, gets a live-only value. The efforts show only while the
+        model they were reported for is picked, and only then does a chat launch send the effort.
+        The draft chat's picker is step 4b.
   - [ ] **1c · Catalog names.** Align the catalog labels in `agent-models.ts` with the live ones.
+  - [ ] **1d · Fast and live-only models.** Split on 2026-12-25:
+    - [ ] **1d-1 · Rust finds Fast by its id.** Rust looked for Fast by category `fast`; the
+          translators name it by id (`fast`, Codex `fast-mode`), so a `fast` start pick was never
+          applied on Rust chats. Rust now finds it as Node does
+          ([#544](https://github.com/viko-nexus/organon/pull/544)).
+    - [ ] **1d-2 · Rust re-checks live picks.** Behind `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` (off),
+          the Rust create's catalog check lets a chat launch take a model, effort or `fast` value
+          only if it is in `providers.liveOptions` for that configuration and login. The renderer
+          is never trusted alone. A terminal launch still takes catalog ids only.
+    - [ ] **1d-3 · Chat first launches in Rust.** Node's launch check stays catalog-only (hard
+          rule 7): chat first launches for agents Rust runs move to Rust's own direct create (the
+          7-3 code), so the live check and `fast` stay in Rust. This is phase 13 step 7-13b, next
+          to [#538](https://github.com/viko-nexus/organon/pull/538). The Node fallback stays
+          catalog-only.
+    - [ ] **1d-4 · Pickers.** Behind `liveModelOptions`, the new-workspace picker of a chat launch
+          offers Fast and live-only models such as `opus[1m]`. Waits for 1d-3.
+    - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.
 - [ ] **2 · One provider list.** Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
 - [ ] **3 · A chat package.**
