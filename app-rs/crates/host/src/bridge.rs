@@ -212,8 +212,7 @@ pub enum Message {
         bindings: Vec<serde_json::Value>,
     },
     /// What a create runs for a workspace it names by AI (`setWorkspaceNamingState`, then
-    /// `scheduleWorkspaceNaming`). Sent again, it starts nothing: the job may have named the
-    /// workspace already.
+    /// `scheduleWorkspaceNaming`). Sent again while its naming is still owed, it starts nothing.
     #[serde(rename = "startNaming")]
     StartNaming {
         #[serde(rename = "workspaceId")]

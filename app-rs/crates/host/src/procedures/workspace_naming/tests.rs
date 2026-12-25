@@ -91,10 +91,23 @@ fn titles_and_branches_are_cleaned_as_the_original_cleans_them() {
 const WORKSPACE: &str = "w1";
 
 /// A scratch host database with one workspace, and a fake `claude` that answers with `answer`
-/// after `delay` seconds and keeps its arguments.
+/// after `delay` seconds, keeps its arguments and counts its runs.
 fn fixture(
     answer: &str,
     delay: u32,
+) -> (
+    tempfile::TempDir,
+    Arc<Naming>,
+    broadcast::Receiver<Utf8Bytes>,
+) {
+    fixture_with(&format!(
+        "printf '%s\\n' \"$@\" > args\necho run >> runs\nsleep {delay}\nprintf '%s\\n' '{answer}'"
+    ))
+}
+
+/// [`fixture`] with the fake `claude`'s own script, run in the scratch folder.
+fn fixture_with(
+    script: &str,
 ) -> (
     tempfile::TempDir,
     Arc<Naming>,
@@ -111,19 +124,16 @@ fn fixture(
              create table host_agent_configs (id text primary key, preset_id text, parent_id text);
              insert into projects values ('p1', null);
              insert into host_agent_configs values ('cfg-1', 'claude', null);
-             insert into workspaces values ('{WORKSPACE}', 'fix the login', 'p1', null, 0);"
+             insert into workspaces values ('{WORKSPACE}', 'fix the login', 'p1', null, 0);
+             pragma journal_mode = wal;"
         ))
         .unwrap();
     let bin = dir.path().join("bin");
     std::fs::create_dir(&bin).unwrap();
-    let args = dir.path().join("args");
     let cli = bin.join("claude");
     std::fs::write(
         &cli,
-        format!(
-            "#!/bin/sh\nprintf '%s\\n' \"$@\" > '{}'\nsleep {delay}\nprintf '%s\\n' '{answer}'\n",
-            args.display()
-        ),
+        format!("#!/bin/sh\ncd '{}'\n{script}\n", dir.path().display()),
     )
     .unwrap();
     std::fs::set_permissions(&cli, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
@@ -135,6 +145,7 @@ fn fixture(
         format!("{}:/bin:/usr/bin", bin.display()),
     )]);
     let naming = Arc::new(Naming::with_env(ctx, events.0, Some(env)));
+    naming.listen();
     (dir, naming, events.1)
 }
 
@@ -147,6 +158,12 @@ fn name(dir: &Path) -> String {
             |r| r.get(0),
         )
         .unwrap()
+}
+
+fn runs(dir: &Path) -> usize {
+    std::fs::read_to_string(dir.join("runs"))
+        .map(|runs| runs.lines().count())
+        .unwrap_or(0)
 }
 
 fn start(agent: &str) -> Message {
@@ -169,16 +186,17 @@ async fn settled(naming: &Naming) {
 }
 
 /// A `startNaming` runs here, not in the original, and names the workspace with the agent's CLI
-/// and its small model; sent again it starts nothing.
+/// and its small model; sent again while its job runs, it starts nothing.
 #[tokio::test]
 async fn a_started_workspace_is_named_by_its_agents_cli() {
     let (dir, naming, _events) = fixture(
         r#"{"title":"Fix the login flow","branchName":"fix-login"}"#,
         0,
     );
-    let rest = naming.apply(&[start("cfg-1")]).await;
+    let rest = naming.apply(&[start("cfg-1"), start("cfg-1")]).await;
     assert!(rest.is_empty(), "{rest:?}");
     settled(&naming).await;
+    assert_eq!(runs(dir.path()), 1);
     assert_eq!(name(dir.path()), "Fix the login flow");
     let args = std::fs::read_to_string(dir.path().join("args")).unwrap();
     assert!(
@@ -190,14 +208,6 @@ async fn a_started_workspace_is_named_by_its_agents_cli() {
         "{args}"
     );
     assert!(naming.state(WORKSPACE).is_none(), "named for good");
-
-    rusqlite::Connection::open(dir.path().join("host.db"))
-        .unwrap()
-        .execute("update workspaces set name = 'kept'", [])
-        .unwrap();
-    naming.apply(&[start("cfg-1")]).await;
-    settled(&naming).await;
-    assert_eq!(name(dir.path()), "kept");
 }
 
 /// The last attempt of an agent that names nothing sends `workspace:naming-failed`.
@@ -253,4 +263,203 @@ async fn an_agent_without_a_headless_command_keeps_the_prompt_title() {
     settled(&naming).await;
     assert_eq!(name(dir.path()), "fix the login");
     assert!(!dir.path().join("args").exists());
+}
+
+fn owed(attempts: u32) -> State {
+    State {
+        prompt: "fix the login".into(),
+        attempts,
+        branch: None,
+        agent: Some("claude".into()),
+    }
+}
+
+/// The `agent:lifecycle` event of a hook, as the clients get it.
+fn hook(kind: &str, preview: Option<&str>) -> Utf8Bytes {
+    let mut event = json!({
+        "type": "agent:lifecycle", "workspaceId": WORKSPACE, "eventType": kind,
+        "terminalId": "t1", "occurredAt": 1,
+    });
+    if let Some(preview) = preview {
+        event["preview"] = preview.into();
+    }
+    event.to_string().into()
+}
+
+/// Waits until the listener took every event sent; it acts on each before it waits again.
+async fn drained(naming: &Naming) {
+    for _ in 0..250 {
+        if naming.events.is_empty() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the events were not taken");
+}
+
+/// Waits until the job owed is done for good.
+async fn named(naming: &Naming) {
+    for _ in 0..250 {
+        if naming.state(WORKSPACE).is_none() {
+            return settled(naming).await;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the job is still owed");
+}
+
+/// Every `agent:lifecycle` event the clients get continues the job, the ones the original
+/// relays for the agents it runs as well (`continueWorkspaceNaming`): a `Stop` retries with its
+/// preview as the agent's reply, and a `Start` runs only a first attempt that never ran.
+#[tokio::test]
+async fn lifecycle_events_continue_the_job() {
+    let (dir, naming, _events) = fixture(
+        r#"{"title":"Fix the login form","branchName":"fix-login"}"#,
+        0,
+    );
+    naming.jobs().states.insert(WORKSPACE.into(), owed(1));
+    // An attempt ran already: the Start and the PermissionRequest start nothing.
+    naming.events.send(hook("Start", None)).unwrap();
+    naming.events.send(hook("PermissionRequest", None)).unwrap();
+    naming
+        .events
+        .send(hook("Stop", Some("I fixed the form")))
+        .unwrap();
+    named(&naming).await;
+    assert_eq!(runs(dir.path()), 1);
+    let args = std::fs::read_to_string(dir.path().join("args")).unwrap();
+    assert!(
+        args.contains("<agent-reply>\nI fixed the form\n</agent-reply>"),
+        "{args}"
+    );
+    assert_eq!(name(dir.path()), "Fix the login form");
+
+    naming.jobs().states.insert(WORKSPACE.into(), owed(0));
+    naming.events.send(hook("Start", None)).unwrap();
+    named(&naming).await;
+    assert_eq!(runs(dir.path()), 2);
+    let args = std::fs::read_to_string(dir.path().join("args")).unwrap();
+    assert!(!args.contains("<agent-reply>\n"), "{args}");
+}
+
+/// A `Stop` with an empty preview retries with no agent reply (`!!agentReply`).
+#[tokio::test]
+async fn an_empty_preview_is_no_reply() {
+    let (dir, naming, _events) = fixture(r#"{"title":"Help","branchName":"help","vague":true}"#, 0);
+    naming.jobs().states.insert(WORKSPACE.into(), owed(1));
+    naming.events.send(hook("Stop", Some(""))).unwrap();
+    for _ in 0..250 {
+        if runs(dir.path()) == 1 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    settled(&naming).await;
+    let args = std::fs::read_to_string(dir.path().join("args")).unwrap();
+    assert!(!args.contains("<agent-reply>\n"), "{args}");
+    // A vague guess with no reply waits for one.
+    assert_eq!(naming.state(WORKSPACE).map(|s| s.attempts), Some(2));
+}
+
+/// An archived workspace drops the naming it was owed.
+#[tokio::test]
+async fn an_archived_workspace_is_named_no_more() {
+    // No receiver of the test's own, which would hold the events.
+    let (dir, naming, _) = fixture(r#"{"title":"Late","branchName":"late"}"#, 0);
+    naming.jobs().states.insert(WORKSPACE.into(), owed(1));
+    let archived = Message::Workspace {
+        workspace_id: WORKSPACE.into(),
+        change: WorkspaceChange::Deleted,
+    };
+    naming.apply(&[archived]).await;
+    assert!(naming.state(WORKSPACE).is_none());
+    naming.events.send(hook("Stop", None)).unwrap();
+    drained(&naming).await;
+    settled(&naming).await;
+    assert_eq!(runs(dir.path()), 0);
+}
+
+/// The provider keys of the environment do not reach the CLI, which signs in with its own login.
+#[tokio::test]
+async fn provider_keys_stay_out_of_the_cli() {
+    let (_dir, naming, _events) = fixture_with(
+        r#"if [ -n "$ANTHROPIC_API_KEY$OPENAI_API_KEY" ]; then t=Leaked; else t=Clean; fi
+printf '{"title":"%s","branchName":"x"}\n' "$t""#,
+    );
+    let mut naming = Arc::into_inner(naming).unwrap();
+    let env = naming.env.as_mut().unwrap();
+    env.insert("ANTHROPIC_API_KEY".into(), "fake-anthropic".into());
+    env.insert("OPENAI_API_KEY".into(), "fake-openai".into());
+    let names = naming.generate("claude", "fix the login", None, None).await;
+    assert_eq!(names.map(|n| n.title).as_deref(), Some("Clean"));
+}
+
+/// A CLI past its timeout is stopped with the processes it started, which held its output open.
+#[tokio::test]
+async fn a_cli_past_its_timeout_is_stopped_with_its_children() {
+    let (dir, naming, _events) = fixture_with("sleep 30 &\necho $! > child\nwait");
+    let mut naming = Arc::into_inner(naming).unwrap();
+    // Long enough for the shell to start its child, even on a busy machine.
+    naming.timeout = Duration::from_millis(1_500);
+    let began = std::time::Instant::now();
+    assert_eq!(
+        naming.generate("claude", "fix the login", None, None).await,
+        None
+    );
+    assert!(
+        began.elapsed() < Duration::from_secs(5),
+        "{:?}",
+        began.elapsed()
+    );
+    let child = std::fs::read_to_string(dir.path().join("child")).unwrap();
+    let alive = || {
+        std::process::Command::new("kill")
+            .args(["-0", child.trim()])
+            .stderr(std::process::Stdio::null())
+            .status()
+            .unwrap()
+            .success()
+    };
+    for _ in 0..100 {
+        if !alive() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the CLI's child {} still runs", child.trim());
+}
+
+/// A cancel that comes while the job's write waits for the database lock waits for that write,
+/// which finishes: once `cancelNaming` answers, nothing more is written.
+#[tokio::test]
+async fn a_cancel_waits_for_a_blocked_write() {
+    let (dir, naming, _events) = fixture(
+        r#"{"title":"Fix the login flow","branchName":"fix-login"}"#,
+        0,
+    );
+    let holder = rusqlite::Connection::open(dir.path().join("host.db")).unwrap();
+    holder.execute_batch("begin immediate").unwrap();
+    naming.apply(&[start("cfg-1")]).await;
+    // The job holds `commit` while it writes.
+    for _ in 0..250 {
+        if naming.commit.try_lock().is_err() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(naming.commit.try_lock().is_err(), "the job did not write");
+    let cancel = tokio::spawn({
+        let naming = naming.clone();
+        async move {
+            let cancel = Message::CancelNaming {
+                workspace_id: WORKSPACE.into(),
+            };
+            naming.apply(&[cancel]).await
+        }
+    });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(!cancel.is_finished(), "the cancel waits for the write");
+    holder.execute_batch("commit").unwrap();
+    cancel.await.unwrap();
+    assert_eq!(name(dir.path()), "Fix the login flow");
 }
