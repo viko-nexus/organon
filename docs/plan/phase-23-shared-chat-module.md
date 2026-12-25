@@ -314,7 +314,16 @@ rule: build it off, E2E in the dev app, then switch it on.
         `chat-messages:` class, so no component branches on the switch.
   - [ ] **4c · Tool-call rows.** One line per call (status, tool, target, running time) that opens
         to its content; a file change opens to its preview; a turn's calls get a compact group
-        header; approvals and plans use the same line. After 3c.
+        header; approvals and plans use the same line. After 3c. Split on 2026-12-25:
+    - [x] **4c-1 · Classes.** Done 2026-12-25 ([#586](https://github.com/viko-nexus/organon/pull/586)). The one-line call, its running time
+          and the file change that opens to its diff were already there. With `tools` on, a
+          finished call starts with a status dot in the theme's success or destructive colour,
+          its content opens in a bordered box instead of the left rule, the group header is
+          tighter, and the plan card takes the same corner. Every change is a `chat-tools:`
+          class, so no component branches on the switch.
+    - [ ] **4c-2 · Approval on one line.** The approval row reads `ChatHost.useChatLook(part)`
+          (desktop: the `chat-look` store; the test host returns false), with tests in both
+          states.
   - [ ] **4d · Composer chrome.** Context chips above the input, one compact control row under
         it, and the context ring, model and mode as a quiet status line. After 3d.
   - [ ] **4e · Switch.** After QA and the owner check each part in the dev app, the parts default
