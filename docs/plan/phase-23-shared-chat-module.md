@@ -327,8 +327,15 @@ rule: build it off, E2E in the dev app, then switch it on.
           buttons on the question's line and keeps the full command or action text under it; an
           answered or expired one is a plain line with its decision as a quiet word. `PlanRow`
           needed no branch.
-  - [ ] **4d · Composer chrome.** Context chips above the input, one compact control row under
-        it, and the context ring, model and mode as a quiet status line. After 3d.
+  - [x] **4d · Composer chrome.** Done 2026-12-25 ([#588](https://github.com/viko-nexus/organon/pull/588)). Context chips above the input, one compact control row under
+        it, and the context ring, model and mode as a quiet status line. After 3d. As built:
+        the change is in chat-ui's `ComposerBody`, so the chat pane, the draft chat and the
+        new-workspace form get it at once. With `composer` on, the attachment strip and editor
+        are tighter, the frame corner is smaller, and the row under the input reads `@`, attach,
+        `/` (only when the chat has commands), mode, context ring, model and effort, with the
+        pickers as quiet pills without chevrons. Every change is a `chat-composer:` class; the
+        attach and `/` buttons are hidden until the part is on. `@` mentions stay inline chips
+        in the editor.
   - [ ] **4e · Switch.** After QA and the owner check each part in the dev app, the parts default
         to on.
 - [ ] **4f · A picker in the draft chat.** (Was 4b; renumbered on 2026-12-25 when step 4 was
