@@ -4,7 +4,9 @@ import { cn } from "@organon/ui/utils";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { useEffect, useRef } from "react";
 import { LuCornerLeftUp } from "react-icons/lu";
+import { useChatModule } from "renderer/stores/chat-module";
 import type { SubagentPaneData } from "../../../../types";
+import { SubagentTimeline } from "./components/SubagentTimeline";
 import { SubagentTranscriptRow } from "./components/SubagentTranscriptRow";
 
 interface SubagentPaneProps {
@@ -25,6 +27,7 @@ const LIVE_POLL_MS = 1_000;
  */
 export function SubagentPane({ data, onOpenParent }: SubagentPaneProps) {
 	const { t } = useLingui();
+	const shared = useChatModule("transcripts");
 	const parentLabel = AGENT_IDENTITY_LABELS[data.agentId] ?? data.agentId;
 	const query = workspaceTrpc.terminalAgents.subagentTranscript.useQuery(
 		{ terminalId: data.terminalId, subagentId: data.subagentId },
@@ -96,36 +99,44 @@ export function SubagentPane({ data, onOpenParent }: SubagentPaneProps) {
 					)}
 				</span>
 			</div>
-			<div
-				ref={scrollRef}
-				onScroll={(event) => {
-					const el = event.currentTarget;
-					stickToBottomRef.current =
-						el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-				}}
-				className="min-h-0 flex-1 overflow-y-auto px-3 py-2 select-text"
-			>
-				{query.data === null ? (
-					<p className="text-xs text-muted-foreground">
-						<Trans>
-							This subagent is no longer tracked by the host. Its transcript
-							stays on disk under the agent's session directory.
-						</Trans>
-					</p>
-				) : entries.length === 0 ? (
-					<p className="text-xs text-muted-foreground">
-						{query.isLoading ? null : (
-							<Trans>Waiting for the subagent's first message…</Trans>
-						)}
-					</p>
-				) : (
-					<div className="flex flex-col gap-2">
-						{entries.map((entry) => (
-							<SubagentTranscriptRow key={entry.id} entry={entry} />
-						))}
-					</div>
-				)}
-			</div>
+			{shared && query.data && entries.length > 0 ? (
+				<SubagentTimeline
+					subagentId={data.subagentId}
+					entries={entries}
+					running={running}
+				/>
+			) : (
+				<div
+					ref={scrollRef}
+					onScroll={(event) => {
+						const el = event.currentTarget;
+						stickToBottomRef.current =
+							el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+					}}
+					className="min-h-0 flex-1 overflow-y-auto px-3 py-2 select-text"
+				>
+					{query.data === null ? (
+						<p className="text-xs text-muted-foreground">
+							<Trans>
+								This subagent is no longer tracked by the host. Its transcript
+								stays on disk under the agent's session directory.
+							</Trans>
+						</p>
+					) : entries.length === 0 ? (
+						<p className="text-xs text-muted-foreground">
+							{query.isLoading ? null : (
+								<Trans>Waiting for the subagent's first message…</Trans>
+							)}
+						</p>
+					) : (
+						<div className="flex flex-col gap-2">
+							{entries.map((entry) => (
+								<SubagentTranscriptRow key={entry.id} entry={entry} />
+							))}
+						</div>
+					)}
+				</div>
+			)}
 		</div>
 	);
 }
