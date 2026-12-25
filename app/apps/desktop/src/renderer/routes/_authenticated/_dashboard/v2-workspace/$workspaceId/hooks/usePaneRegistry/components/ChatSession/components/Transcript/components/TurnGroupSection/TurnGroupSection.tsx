@@ -14,10 +14,10 @@ import {
 	AttachmentRail,
 	type RailImage,
 } from "@organon/chat-ui/Transcript/components/AttachmentRail";
+import { ReplyFooter } from "@organon/chat-ui/Transcript/components/ReplyFooter";
 import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcriptRows";
 import type { ReactNode } from "react";
 import type { ChatForkTarget } from "../../../../types";
-import { ReplyFooter } from "../ReplyFooter";
 import { ItemRow } from "./components/ItemRow";
 import { ToolRunRow } from "./components/ToolRunRow";
 import { TurnChangesCard } from "./components/TurnChangesCard";

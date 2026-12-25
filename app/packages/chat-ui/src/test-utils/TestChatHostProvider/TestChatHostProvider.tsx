@@ -28,6 +28,7 @@ export const TEST_CHAT_HOST: ChatHost = {
 		closed: "text-red",
 	},
 	images: { useSource: () => LOADING, GalleryOverlay: () => null },
+	useSkillSave: () => null,
 	previews: {
 		useWebsitePreview: () => LOADING,
 		useGithubWorkItem: () => LOADING,
