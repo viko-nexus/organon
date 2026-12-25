@@ -126,6 +126,8 @@ None.
       the selected sidebar folder; Settings → Projects follows the sidebar.
       Owner fixes in #498/#499 (drawer layout, Messages, re-opened projects); installed and verified 2026-12-24 as install-499.
       Step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)): chat pane keys under the drawer, sidebar toggle in the drawer; installed 2026-12-25 as install-503; the owner accepted phase 22 in the installed app that day.
+- [ ] 23 · [One shared chat module](phase-23-shared-chat-module.md) —
+      Proposed 2026-12-25: one composer, model picker and provider list on every screen; waits for the owner's scope answer (A: shared parts, B: plus a chat panel on every page).
 
 ## Phase 0 · Repository (done 2026-11-17)
 
