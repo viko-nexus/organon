@@ -93,32 +93,39 @@ async function claimHere(
 		const claim = randomUUID();
 		const held = await lock.claim(workspaceId, claim, kind);
 		if (!held.claimed) return held.busy;
+		// One renew at a time, and the release after the last: a renew answered after the
+		// release would hold the guard again for nobody.
+		let pending: Promise<unknown> = Promise.resolve();
 		const renew = setInterval(() => {
-			lock
-				.claim(workspaceId, claim, kind)
-				.then((again) => {
-					if (!again.claimed) {
+			pending = pending.then(() =>
+				lock
+					.claim(workspaceId, claim, kind)
+					.then((again) => {
+						if (!again.claimed) {
+							console.warn(
+								`[workspace-cleanup] the guard on ${workspaceId} lapsed and is held by a ${again.busy}`,
+							);
+						}
+					})
+					.catch((err) => {
 						console.warn(
-							`[workspace-cleanup] the guard on ${workspaceId} lapsed and is held by a ${again.busy}`,
+							`[workspace-cleanup] the guard on ${workspaceId} was not renewed:`,
+							err,
 						);
-					}
-				})
-				.catch((err) => {
-					console.warn(
-						`[workspace-cleanup] the guard on ${workspaceId} was not renewed:`,
-						err,
-					);
-				});
+					}),
+			);
 		}, rustLockTiming.renewMs);
 		renew.unref?.();
 		return () => {
 			clearInterval(renew);
-			lock.release(workspaceId, claim).catch((err) => {
-				console.warn(
-					`[workspace-cleanup] the guard on ${workspaceId} was not released, it lapses:`,
-					err,
-				);
-			});
+			void pending.finally(() =>
+				lock.release(workspaceId, claim).catch((err) => {
+					console.warn(
+						`[workspace-cleanup] the guard on ${workspaceId} was not released, it lapses:`,
+						err,
+					);
+				}),
+			);
 		};
 	}
 	const busy = workspaceBusyWith(workspaceId);

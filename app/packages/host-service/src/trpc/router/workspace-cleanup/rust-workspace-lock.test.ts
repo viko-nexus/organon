@@ -69,6 +69,42 @@ describe("createRustWorkspaceLock", () => {
 });
 
 describe("setRustWorkspaceLock", () => {
+	it("sends the release after a renew that is still on its way", async () => {
+		const before = rustLockTiming.renewMs;
+		rustLockTiming.renewMs = 5;
+		const calls: string[] = [];
+		let answerRenew = () => {};
+		let claims = 0;
+		setRustWorkspaceLock({
+			claim: async () => {
+				claims++;
+				if (claims === 1) return { claimed: true };
+				calls.push("renew sent");
+				await new Promise<void>((resolve) => {
+					answerRenew = resolve;
+				});
+				calls.push("renew answered");
+				return { claimed: true };
+			},
+			release: async () => {
+				calls.push("release");
+				return true;
+			},
+		});
+		try {
+			const release = await claimWorkspaceRestore("w-slow");
+			while (claims < 2) await new Promise((resolve) => setTimeout(resolve, 2));
+			release?.();
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(calls).toEqual(["renew sent"]);
+			answerRenew();
+			await new Promise((resolve) => setTimeout(resolve, 5));
+			expect(calls).toEqual(["renew sent", "renew answered", "release"]);
+		} finally {
+			rustLockTiming.renewMs = before;
+		}
+	});
+
 	it("claims a held guard again with its own id until it is released", async () => {
 		const before = rustLockTiming.renewMs;
 		rustLockTiming.renewMs = 5;
@@ -110,6 +146,7 @@ describe("setRustWorkspaceLock", () => {
 		const release = await claimWorkspaceRestore("w-rust");
 		expect(release).not.toBeNull();
 		release?.();
+		await Promise.resolve();
 		busy = "delete";
 		expect(await claimWorkspaceRestore("w-rust")).toBeNull();
 		await expect(
