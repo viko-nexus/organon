@@ -1195,10 +1195,8 @@ pub(crate) async fn provision_selected_accounts(ctx: Ctx) {
     if !ctx.next_usage || ctx.db_path.is_none() {
         return;
     }
-    // The original has migrated the database once it answers.
-    while ctx.original_version().is_none() {
-        tokio::time::sleep(Duration::from_secs(1)).await;
-    }
+    // The original has migrated the database once it answers, or with `next_self_start` this host.
+    ctx.database_ready().await;
     let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
     let (Some(app_home), Some(home)) = (app_home, home(&ctx)) else {
         eprintln!("[host-service] account provisioning failed: no absolute home folder");

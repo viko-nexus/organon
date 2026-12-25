@@ -7,7 +7,7 @@
 
 use std::collections::HashSet;
 use std::path::Path;
-use std::time::{Duration, UNIX_EPOCH};
+use std::time::UNIX_EPOCH;
 
 use rusqlite::OptionalExtension;
 
@@ -183,9 +183,7 @@ pub(crate) async fn run(ctx: Ctx) {
     if ctx.bridge.is_none() || !ctx.next_workspace_cleanup || ctx.db_path.is_none() {
         return;
     }
-    while ctx.original_version().is_none() {
-        tokio::time::sleep(Duration::from_secs(1)).await;
-    }
+    ctx.database_ready().await;
     match resume_interrupted(&ctx).await {
         Some(0) => {}
         Some(resumed) => {

@@ -151,7 +151,7 @@ async fn serve() -> Result<()> {
         .iter()
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
     // In the background: the desktop waits only 10 s for the front door to answer.
-    tokio::spawn(migrate_host_db(ctx.claude_config_dir()));
+    tokio::spawn(migrate_host_db(ctx.clone()));
     // The original reads its login shell once at start; with 6-5b's calls this host does too.
     if ctx.next_host_rest {
         tokio::spawn(organon_next_host::git_env::tool_environment_once());
@@ -204,7 +204,8 @@ async fn serve() -> Result<()> {
 /// serving: host-service runs the same migrations at the same start and stops on its own
 /// failure, so this adds no new way for the host not to start.
 /// The role agents of earlier versions become agents after it.
-async fn migrate_host_db(claude: Option<String>) {
+async fn migrate_host_db(ctx: procedures::Ctx) {
+    let claude = ctx.claude_config_dir();
     let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("HOST_MIGRATIONS_FOLDER")) else {
         eprintln!("[front-door] HOST_DB_PATH or HOST_MIGRATIONS_FOLDER is unset; not migrating");
         return;
@@ -226,6 +227,10 @@ async fn migrate_host_db(claude: Option<String>) {
         anyhow::Ok(count)
     })
     .await;
+    if matches!(run, Ok(Ok(_))) {
+        // With `ORGANON_NEXT_SELF_START`, the parts that read the database start now.
+        ctx.set_migrated();
+    }
     match run {
         Ok(Ok(0)) => {}
         Ok(Ok(count)) => println!("[front-door] applied {count} host database migration(s)"),

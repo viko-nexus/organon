@@ -384,9 +384,7 @@ pub(crate) async fn sweep(ctx: Ctx) {
     if !ctx.next_workspace_cleanup || ctx.db_path.is_none() {
         return;
     }
-    while ctx.original_version().is_none() {
-        tokio::time::sleep(Duration::from_secs(1)).await;
-    }
+    ctx.database_ready().await;
     tokio::time::sleep(FIRST_SWEEP_DELAY).await;
     loop {
         let (round_ctx, round_bridge) = (ctx.clone(), bridge.clone());

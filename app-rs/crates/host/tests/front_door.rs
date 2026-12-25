@@ -13108,3 +13108,116 @@ async fn browser_cdp_is_relayed_to_the_bridge_when_switched_on() {
         .unwrap();
     assert_eq!(next_text(&mut socket).await, "node");
 }
+
+/// With `ORGANON_NEXT_SELF_START`, the parts that read the host database start on this host's
+/// own migrations and `health.check` answers this build's version, whether the original is absent
+/// or never answers (7-8a). Without it, they still wait for the original.
+#[tokio::test]
+async fn the_host_starts_on_its_own_migrations_when_switched_on() {
+    let package: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../../app/packages/host-service/package.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let version = package["version"].as_str().unwrap().to_owned();
+    // Accepts a call and never answers it.
+    let slow = spawn(Router::new().fallback(|| async {
+        tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+        "late"
+    }))
+    .await;
+    for (upstream, switched) in [
+        ("127.0.0.1:9".to_owned(), true),
+        (slow.clone(), true),
+        ("127.0.0.1:9".to_owned(), false),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let tmp = tempfile::Builder::new()
+            .prefix("p")
+            .tempdir_in("/tmp")
+            .unwrap();
+        let db = dir.path().join("host.db");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../app/packages/host-service/drizzle");
+        organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
+        let home = dir.path().join("app");
+        std::fs::create_dir(&home).unwrap();
+        let db_text = db.display().to_string();
+        let ctx = Ctx::from_env(move |key| match key {
+            "HOST_DB_PATH" => Some(db_text.clone()),
+            "ORGANON_NEXT_SELF_START" => switched.then(|| "1".into()),
+            _ => None,
+        });
+        let host = ctx.clone();
+        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        door.start_terminals(organon_next_host::terminal_layer::Config {
+            db_path: db,
+            namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
+                "org-test",
+                Some(home.to_str().unwrap()),
+                "/nonexistent",
+                None,
+                tmp.path(),
+            ),
+            node: "node".into(),
+            node_args: Vec::new(),
+            script: dir.path().join("missing.js"),
+            app_home: Some(home),
+            home: dir.path().display().to_string(),
+            hook_url: String::new(),
+            development: false,
+            plain_shell: true,
+            host_trustd: Some(false),
+            bridge: None,
+        });
+        let addr = spawn(router(door)).await;
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_millis(500))
+            .build()
+            .unwrap();
+        let sessions = format!("http://{addr}/terminal/sessions");
+        let health = format!("http://{addr}/trpc/health.check");
+        let ok = |url: String| {
+            let request = client.get(url).bearer_auth("s3cret");
+            async move {
+                request
+                    .send()
+                    .await
+                    .is_ok_and(|r| r.status() == StatusCode::OK)
+            }
+        };
+        // Not migrated yet: nothing starts, and `health.check` is the original's.
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        assert!(!ok(sessions.clone()).await, "{upstream}");
+        assert!(!ok(health.clone()).await, "{upstream}");
+
+        host.set_migrated();
+        if !switched {
+            // Past `database_ready`'s one-second poll: still nothing without the original.
+            tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+            assert!(!ok(sessions.clone()).await);
+            assert!(!ok(health.clone()).await);
+            continue;
+        }
+        let mut started = false;
+        for _ in 0..60 {
+            if ok(sessions.clone()).await {
+                started = true;
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        assert!(started, "{upstream}");
+        // The desktop's own poll: a plain GET, answered here without the original.
+        let started = std::time::Instant::now();
+        assert!(ok(health.clone()).await, "{upstream}");
+        assert!(started.elapsed() < std::time::Duration::from_secs(2));
+        let answered = batch(&addr, "health.check", json!({})).await;
+        let answered = json_of(&answered[0]);
+        assert_eq!(answered["version"], version.as_str());
+        assert_eq!(answered["status"], "ok");
+    }
+}

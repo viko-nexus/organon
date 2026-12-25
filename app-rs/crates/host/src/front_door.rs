@@ -141,31 +141,27 @@ impl FrontDoor {
         }
     }
 
-    /// Starts the pull request runtime once the original answers: it has migrated the database.
+    /// Starts the pull request runtime once the database is migrated ([`Ctx::database_ready`]).
     pub fn start_pull_requests(self: &Arc<Self>) {
         let Some(runtime) = self.pull_requests.clone() else {
             return;
         };
         let ctx = self.ctx.clone();
         tokio::spawn(async move {
-            while ctx.original_version().is_none() {
-                tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-            }
+            ctx.database_ready().await;
             runtime.start();
         });
     }
 
-    /// Starts the terminal layer from `config` once the original answers: it has migrated the
-    /// database the agent store loads. Until then every terminal call goes to the original.
+    /// Starts the terminal layer from `config` once the database the agent store loads is migrated
+    /// ([`Ctx::database_ready`]). Until then every terminal call goes to the original.
     pub fn start_terminals(self: &Arc<Self>, config: crate::terminal_layer::Config) {
         let door = self.clone();
         if let Some(bridge) = &self.ctx.bridge {
             bridge.expect_terminals(true);
         }
         tokio::spawn(async move {
-            while door.ctx.original_version().is_none() {
-                tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-            }
+            door.ctx.database_ready().await;
             match crate::terminal_layer::TerminalLayer::open(config) {
                 Ok(layer) => {
                     layer.start();
@@ -1686,15 +1682,17 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     // batch goes to the original whole; one Rust answers runs its calls one after another.
     let in_order = calls.len() > 1 && calls.iter().any(|c| procedures::is_mutation(&c.path));
     // A plain answer is not spliced from two hosts either. A plain `health.check` is the CLI and
-    // the desktop asking whether the original itself still answers.
+    // the desktop asking whether the original itself still answers; with `next_self_start` this
+    // host is the one asked about.
+    let probe = |path: &str| plain && path == "health.check" && !door.ctx.next_self_start;
     if (in_order || plain) && here < calls.len() as u64
-        || plain && calls.iter().any(|call| call.path == "health.check")
+        || calls.iter().any(|call| probe(&call.path))
     {
         here = 0;
     }
     door.rust_calls.fetch_add(here, Ordering::Relaxed);
     for (call, procedure) in calls.iter().zip(&answered_here) {
-        if plain && call.path == "health.check" {
+        if probe(&call.path) {
             door.probe_calls.fetch_add(1, Ordering::Relaxed);
         } else if here == 0 || procedure.is_none() {
             door.count_original(&call.path);

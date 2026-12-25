@@ -613,6 +613,16 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           own migrations instead ([main.rs L203](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/main.rs#L203)), and `health.check`
           answers the version the desktop expects (not checked yet which). Size S to M; risk
           medium (a wrong version makes the desktop restart the host).
+          Checked 2026-12-25 at `2325eb5b70`: the desktop's main process only checks `res.ok` of a
+          plain GET `/trpc/health.check` ([host-service-utils.ts L70-L98](https://github.com/viko-nexus/organon/blob/2325eb5b70/app/apps/desktop/src/main/lib/host-service-utils.ts#L70-L98)),
+          and the renderer compares `health.version` with the app's version
+          ([useHostServiceUpdate.utils.ts L17](https://github.com/viko-nexus/organon/blob/2325eb5b70/app/apps/desktop/src/renderer/hooks/host-service/useHostServiceUpdate/useHostServiceUpdate.utils.ts#L17)),
+          which is host-service's package.json version. So with the flag, `health.check` and
+          `host.info` give that package.json version (built in) once this host's migrations
+          succeed, and a plain `health.check` is answered here, not proxied as a probe. The
+          reconcile and the purge sweep also wait for these migrations. A first PR sync needs no
+          Node: `bridge.rs` calls the Rust runtime for each created workspace. Flag off until 7-8c.
+          PR: [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
         - [ ] 7-8b: Node's boot work in Rust, or dropped by decision: the attachment sweep
           (7-14, [app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362), no Rust match), the worktrees' Claude context backfill ([app.ts L401](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L401)), the
           project backfill ([app.ts L372](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L372)), the pty-daemon bootstrap and reaper ([serve.ts L53](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L53),
