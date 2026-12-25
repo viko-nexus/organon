@@ -586,7 +586,7 @@ impl NativeChat {
         mut target: Target,
         logins: &[Login],
     ) -> Result<bool> {
-        let mut _slot = None;
+        let mut slot = None;
         let launched = if target.node {
             let preset = profile(&target.start.harness)
                 .context("Unknown agent")?
@@ -598,7 +598,7 @@ impl NativeChat {
         } else {
             // The chat it goes on from closes, so it may go one over.
             let key = format!("move:{}", leaving.session);
-            _slot = self.take_room(&key, MAX_SESSIONS + 1).await?;
+            slot = self.take_room(&key, MAX_SESSIONS + 1).await?;
             if provider_of(&target.backup.key) == provider_of(&leaving.key) {
                 // Every login reads the same conversations (`session-share.ts`). A gateway's are
                 // not Claude's to open: the models behind it sign their thinking differently.
@@ -669,7 +669,8 @@ impl NativeChat {
             to["configId"] = json!(config);
         }
         let id = match launched {
-            Some(launched) => {
+            Some(mut launched) => {
+                launched.2.slot = slot.take();
                 self.open_here(launched, history, target.start, title.clone(), prompts)
                     .await?
             }

@@ -54,7 +54,7 @@ impl NativeChat {
         if !known.is_empty() || !self.node_lets_go(&start).await {
             return Ok(None);
         }
-        let Ok(_slot) = self.branch_room(command, None).await else {
+        let Ok(slot) = self.branch_room(command, None).await else {
             return Ok(None);
         };
         if self.leaves_to_node(&start).await {
@@ -78,6 +78,8 @@ impl NativeChat {
         if !self.node_lets_go(&start).await {
             return Ok(None);
         }
+        let mut ready = ready;
+        ready.2.slot = slot;
         self.open_chat(ready, history, command, start, title)
             .await
             .map(Some)

@@ -56,7 +56,7 @@ impl NativeChat {
             self.live_ids().await.iter().any(|live| live == id),
             "This chat's agent is not running"
         );
-        let _slot = self.branch_room(command, Some(id)).await?;
+        let slot = self.branch_room(command, Some(id)).await?;
         // Read first: what is said while the agent makes its copy is not in that copy.
         let history = self.transcript(id, None).await?.events;
         let Some(native_id) = self.copy_agent_session(id, None).await? else {
@@ -71,7 +71,7 @@ impl NativeChat {
             default_account: false,
         });
         let (chat, _) = self
-            .open_branch(history, command, start, title, true)
+            .open_branch(history, command, start, title, true, slot)
             .await?;
         Ok(Some(chat))
     }
@@ -91,7 +91,7 @@ impl NativeChat {
         user_content(&json!([prompt]))?;
         user_content(&json!(handoff.iter().chain([&prompt]).collect::<Vec<_>>()))?;
         // The desktop closes the chat this one replaces, so it may go one over.
-        let _slot = self.take_room(command, MAX_SESSIONS + 1).await?;
+        let slot = self.take_room(command, MAX_SESSIONS + 1).await?;
         let (mut start, title) = self.start_like(id).await?;
         start.model = text("modelId")?.or(start.model);
         start.effort = text("effortId")?.or(start.effort);
@@ -113,7 +113,7 @@ impl NativeChat {
             default_account: false,
         });
         let (chat, remembers) = self
-            .open_branch(before.events, command, start, title, false)
+            .open_branch(before.events, command, start, title, false, slot)
             .await?;
 
         let mut content = Vec::with_capacity(2);
@@ -218,9 +218,11 @@ impl NativeChat {
         start: Start,
         title: Option<String>,
         must_remember: bool,
+        slot: Option<super::Slot>,
     ) -> Result<(Value, bool)> {
         let resuming = start.resume.is_some();
-        let (acp, agent_id, launched) = self.launch(&start, resuming).await?;
+        let (acp, agent_id, mut launched) = self.launch(&start, resuming).await?;
+        launched.slot = slot;
         let remembers = resuming && !launched.lost;
         ensure!(
             remembers || !must_remember,

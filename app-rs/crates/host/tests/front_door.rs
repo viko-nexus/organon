@@ -5220,7 +5220,7 @@ const EVICT_WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
 
 /// A host with the fake agent, and `ORGANON_NEXT_CHAT_EVICT` as given.
 async fn evict_host(evict: bool, parallel: bool) -> (tempfile::TempDir, String) {
-    evict_host_with(evict, parallel, false, RESUMABLE_AGENT.into()).await
+    evict_host_with(evict, parallel, false, RESUMABLE_AGENT.into(), None).await
 }
 
 /// [`evict_host`] with `ORGANON_NEXT_FORK_IMPORT_EVICT` as given and its own agent script.
@@ -5229,6 +5229,7 @@ async fn evict_host_with(
     parallel: bool,
     fork_import: bool,
     agent: String,
+    gate: Option<std::sync::Arc<ReportGate>>,
 ) -> (tempfile::TempDir, String) {
     use organon_next_host::front_door::router_with_native_chat;
     let dir = chat_fixture();
@@ -5250,6 +5251,22 @@ async fn evict_host_with(
             .route(
                 "/front-door/chat-live",
                 get(|| async { axum::Json(json!({})) }),
+            )
+            .route(
+                "/front-door/bridge",
+                post(move |body: String| {
+                    let gate = gate.clone();
+                    async move {
+                        if let Some(gate) = gate
+                            && body.contains(&format!("\"{}\"", gate.terminal))
+                            && body.contains("\"started\":true")
+                        {
+                            gate.reached.notify_one();
+                            let _ = gate.release.acquire().await;
+                        }
+                        StatusCode::IM_A_TEAPOT
+                    }
+                }),
             )
             .fallback(|| async { StatusCode::IM_A_TEAPOT }),
     )
@@ -5466,7 +5483,7 @@ async fn fork_evict_never_stops_its_source() {
             r#"    *'"method":"session/fork"'*) reply "{\"sessionId\":\"copy-$id\"}" ;;
     *hang*) ;;"#,
         );
-    let (dir, host) = evict_host_with(true, false, true, agent).await;
+    let (dir, host) = evict_host_with(true, false, true, agent, None).await;
     // The source is the oldest; the second oldest stops for its copy.
     let ids = eight_resting(dir.path(), &host, [1, 2, 13, 14, 15, 16, 17, 18]).await;
     let fork = json!({"sessionId":ids[0],"workspaceId":EVICT_WORK,
@@ -5483,6 +5500,50 @@ async fn fork_evict_never_stops_its_source() {
         live.contains(&ids[0]) && live.contains(&forked) && !live.contains(&ids[1]),
         "{live:?}"
     );
+}
+
+/// Holds the bridge's report that the chat on `terminal` started, which a create waits for after
+/// its chat is live: a start in that time sees the chat among the sessions.
+struct ReportGate {
+    terminal: String,
+    reached: tokio::sync::Notify,
+    /// No permits until the test lets every held report go.
+    release: tokio::sync::Semaphore,
+}
+
+/// A chat that has just gone live counts once at the cap, not also by the slot its start held, so
+/// a start beside it stops one resting chat, not two (D-119; CI run 51725757257).
+#[tokio::test]
+async fn chat_evict_counts_a_chat_once_as_it_goes_live() {
+    let gate = std::sync::Arc::new(ReportGate {
+        terminal: "t-20".into(),
+        reached: tokio::sync::Notify::new(),
+        release: tokio::sync::Semaphore::new(0),
+    });
+    let (dir, host) = evict_host_with(
+        true,
+        true,
+        false,
+        RESUMABLE_AGENT.into(),
+        Some(gate.clone()),
+    )
+    .await;
+    let ids = eight_resting(dir.path(), &host, [11, 12, 1, 14, 15, 16, 17, 18]).await;
+    let first = {
+        let (path, host) = (dir.path().to_owned(), host.clone());
+        tokio::spawn(async move { evict_create(&path, &host, 20).await })
+    };
+    // The twentieth is live and its start has not ended: the window the second start falls in.
+    gate.reached.notified().await;
+    let (status, second) = evict_create(dir.path(), &host, 21).await;
+    assert_eq!(status, StatusCode::OK, "{second}");
+    gate.release.add_permits(64);
+    let (status, first) = first.await.unwrap();
+    assert_eq!(status, StatusCode::OK, "{first}");
+    let live = evict_live(&host).await;
+    assert_eq!(live.len(), 8, "{live:?}");
+    let stopped: Vec<&String> = ids.iter().filter(|id| !live.contains(*id)).collect();
+    assert_eq!(stopped, [&ids[0], &ids[2]], "{live:?}");
 }
 
 /// With starts side by side (7-5), four starts at once stop the four that rested longest.

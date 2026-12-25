@@ -767,6 +767,12 @@ struct Slot {
 }
 
 impl Slot {
+    /// The chat is live: it counts among the sessions from now on, so its place under the cap
+    /// goes. The login stays held until the slot is dropped.
+    fn live(&self) {
+        lock_starting(&self.starting).remove(&self.command);
+    }
+
     /// Who sits on the login meanwhile: not a session ID, which a start does not have yet.
     fn holder(&self) -> String {
         format!("starting:{}", self.command)
@@ -1120,6 +1126,8 @@ struct Connected<'a> {
 /// What a launch settled besides the process: where its picks are remembered, and the mode,
 /// model and options the chat starts with, for its first session event.
 pub(crate) struct Launched {
+    /// The start's place under the cap, let go in the same look that makes the chat live.
+    slot: Option<Slot>,
     /// The agent whose login this is, its profile folder, and whether a key is used instead.
     account: Option<(&'static str, String, bool)>,
     terminal: Option<String>,
@@ -1406,13 +1414,14 @@ impl NativeChat {
             Err(full) => Err(full),
         };
         // The slot is let go once the chat is live, or as the start fails.
-        let Ok(((acp, agent_id, launched), _slot)) = launched else {
+        let Ok(((acp, agent_id, mut launched), slot)) = launched else {
             write(self.db.clone(), move |journal| {
                 journal.send_create_to_node(&command_id)
             })
             .await?;
             return Ok(None);
         };
+        launched.slot = slot;
         let live_in = start.workspace.clone();
         let id = agent_id.clone();
         let (session, launched) = write(self.db.clone(), move |journal| {
@@ -1565,7 +1574,13 @@ impl NativeChat {
             .account
             .as_ref()
             .map(|(agent, profile, key)| json!({"agent":agent,"profile":profile,"apiKey":key}));
-        self.sessions.lock().await.insert(
+        let mut sessions = self.sessions.lock().await;
+        // `room` counts the sessions and the slots under this lock, so the chat is never
+        // counted twice, which made a start at the cap stop one resting chat too many.
+        if let Some(slot) = &launched.slot {
+            slot.live();
+        }
+        sessions.insert(
             session.id.clone(),
             Live {
                 commands: send,
@@ -1576,6 +1591,7 @@ impl NativeChat {
                 forks: launched.forks,
             },
         );
+        drop(sessions);
         let (ended, end) = oneshot::channel();
         let chat = run(
             self.db.clone(),
@@ -1769,12 +1785,12 @@ impl NativeChat {
         }
         // Held until the chat is live, as a create's.
         let room = self.room_for(command_id).await;
-        let (launched, _slot) = match room {
+        let (launched, slot) = match room {
             Ok(_) if from_node && self.leaves_to_node(&start).await => return Ok(None),
             Ok(slot) => (self.launch(&start, true).await, slot),
             Err(full) => (Err(full), None),
         };
-        let (acp, agent_id, launched) = match launched {
+        let (acp, agent_id, mut launched) = match launched {
             // Nothing is written yet, so the chat is still Node's, which can open it as before.
             Err(error) if from_node => {
                 eprintln!("[native-chat] Node keeps a chat of its own: {error:#}");
@@ -1782,6 +1798,7 @@ impl NativeChat {
             }
             launched => launched?,
         };
+        launched.slot = slot;
         // Node may still find a lost conversation; here the chat would go on without it. And the
         // agent took a while to open, in which a message may have started Node's.
         if from_node && (launched.lost || !self.node_lets_go(&start).await) {
@@ -2473,6 +2490,7 @@ impl NativeChat {
         // For a resume that comes without the pane.
         session["terminalId"] = json!(start.terminal_id);
         let launched = Launched {
+            slot: None,
             account,
             terminal: start.terminal_id.clone(),
             updates: startup_updates,
