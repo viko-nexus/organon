@@ -2404,3 +2404,27 @@ Phase 23.
   repeat the same work (survey in the phase file).
 - **Limit:** the look follows the app's own theme and components; nothing is copied from the
   extension's code or assets.
+
+## D-121 · 2026-12-25 · An agent's start no longer calls `task.start`
+
+When an agent in a workspace with a linked task fires `Start`, host-service called
+`ctx.api.task.start` to move the task to In Progress
+([fan-out-agent-lifecycle.ts L28](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/trpc/router/notifications/fan-out-agent-lifecycle.ts#L28)).
+That call is removed instead of moved to the Rust host (phase 13 step 7-11c).
+
+- **Why:** `ctx.api` is the app's own local API, not a hosted service
+  ([app.ts L129](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/app.ts#L129),
+  [createApiClient.ts L63](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/api/createApiClient/createApiClient.ts#L63),
+  [host-service-coordinator.ts L1362](https://github.com/viko-nexus/organon/blob/b6937f4605/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1362),
+  [env.main.ts L21](https://github.com/viko-nexus/organon/blob/b6937f4605/app/apps/desktop/src/main/env.main.ts#L21): `http://127.0.0.1:4890`;
+  [app-identity.ts L30](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/shared/src/app-identity.ts#L30)). Its `/api/trpc`
+  ([server.ts L173](https://github.com/viko-nexus/organon/blob/b6937f4605/app/apps/desktop/src/main/lib/local-api/server.ts#L173)) has no `task.*`
+  procedure ([procedures.ts L69-L135](https://github.com/viko-nexus/organon/blob/b6937f4605/app/apps/desktop/src/main/lib/local-api/procedures.ts#L69-L135)),
+  so every call failed and only logged a warning. Nothing changes for the user.
+- **Not affected:** no call ever reached a Paradev or Superset service (hard rule 1).
+- **Left:** the same dead call in `workspace.update`
+  ([workspace.ts L207](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/trpc/router/workspace/workspace.ts#L207)) and
+  the workspace create
+  ([workspaces.ts L1392](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/trpc/router/workspaces/workspaces.ts#L1392))
+  goes when those procedures move or retire.
+- **Evidence:** the survey in [#538](https://github.com/viko-nexus/organon/pull/538).

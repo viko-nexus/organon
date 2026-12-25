@@ -696,7 +696,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             ([createApiClient.ts L63](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/packages/host-service/src/api/createApiClient/createApiClient.ts#L63),
             [env.main.ts L21](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/apps/desktop/src/main/env.main.ts#L21)), which has no `task.*`
             procedure ([local-api/procedures.ts L69-L132](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/apps/desktop/src/main/lib/local-api/procedures.ts#L69-L132)),
-            so the call never reaches a hosted service and always fails.
+            so the call never reaches a hosted service and always fails. The fan-out's
+            `markLinkedTaskStarted` is removed (D-121, PR [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM)); `captureSessionAccount`
+            is the only part of 7-11c left. The same dead call in `workspace.update` and the
+            workspace create goes when those move.
           - The mirrors for Node's own readers (`agentBindings`, `gitStatus`) go with 7-8d, when
             those readers go.
         - [ ] 7-12: the workspace-destroy lock (claim, check, release, `closeChats`) lives in
