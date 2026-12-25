@@ -294,6 +294,9 @@ pub struct Bridge {
     /// With `ORGANON_NEXT_DESTROY_LOCK=1`, the delete and restore guard is held here, not in the
     /// original (7-12).
     lock: Option<Arc<WorkspaceLock>>,
+    /// With `ORGANON_NEXT_ACTIVITY=1`, the database where a lifecycle event sent from here
+    /// stamps its workspace's activity, before the original hears of it (7-11a).
+    activity: Option<std::path::PathBuf>,
 }
 
 /// The secret stays out of logs and panics.
@@ -316,6 +319,7 @@ impl Bridge {
             events: None,
             db_path: None,
             lock: None,
+            activity: None,
         }
     }
 
@@ -328,6 +332,13 @@ impl Bridge {
     /// The guard, when this host holds it.
     pub(crate) fn workspace_lock(&self) -> Option<&Arc<WorkspaceLock>> {
         self.lock.as_ref()
+    }
+
+    /// From now on a lifecycle event sent from here stamps its workspace's `lastActivityAt`
+    /// first, as `touchLocalWorkspaceActivity` does, and the original's fan-out skips it (7-11a).
+    pub fn with_activity(mut self, db_path: Option<std::path::PathBuf>) -> Self {
+        self.activity = db_path;
+        self
     }
 
     /// From now on this host tells the `/events` clients itself of what it sends (6-4e-5b).
@@ -419,10 +430,7 @@ impl Bridge {
     /// once more, since a lost event leaves the UI showing the old state; a refusal (4xx) is
     /// not, as it would be refused again.
     pub async fn publish(&self, messages: &[Message]) -> Result<()> {
-        for batch in messages.chunks(MAX_MESSAGES) {
-            self.send(batch, TIMEOUT, 2).await?;
-        }
-        Ok(())
+        self.send(messages, TIMEOUT, 2).await
     }
 
     /// One try, with `timeout`: for a message the original may take long to answer, where a
@@ -609,6 +617,28 @@ impl Bridge {
         if messages.is_empty() {
             return Ok(());
         }
+        let touched;
+        let messages = match &self.activity {
+            Some(db) => {
+                touched = touch_activity(db.clone(), messages).await;
+                touched.as_slice()
+            }
+            None => messages,
+        };
+        // Chunked after the stamps, whose `updated` changes would push a full batch past the
+        // bridge's limit, which refuses it whole.
+        for batch in messages.chunks(MAX_MESSAGES) {
+            self.post(batch, timeout, tries).await?;
+        }
+        Ok(())
+    }
+
+    async fn post(
+        &self,
+        messages: &[Message],
+        timeout: std::time::Duration,
+        tries: usize,
+    ) -> Result<()> {
         self.tell_pull_requests(messages);
         // Before anyone is told: who asks next must not get the old status from this host. The git
         // watcher records what it sees itself.
@@ -656,6 +686,92 @@ impl Bridge {
             }
         }
         Err(last)
+    }
+}
+
+/// `WORKSPACE_ACTIVITY_THROTTLE_MS`: one stamp per burst of hooks.
+const ACTIVITY_THROTTLE_MS: i64 = 30_000;
+
+/// The workspace and time of a lifecycle event in `message`, the ones the original's
+/// `fanOutAgentLifecycle` runs for: a terminal agent's hook, or a chat whose terminal shows it
+/// with a lifecycle event (`showChat`).
+fn lifecycle_of(message: &Message) -> Option<(&str, i64)> {
+    let (workspace, at) = match message {
+        Message::AgentLifecycle { event } => (&event["workspaceId"], &event["occurredAt"]),
+        Message::Chat { event } => {
+            let terminal = &event["terminal"];
+            if !terminal["lifecycle"].is_object() || !terminal["chat"].is_object() {
+                return None;
+            }
+            (&event["workspaceId"], &terminal["chat"]["at"])
+        }
+        _ => return None,
+    };
+    Some((workspace.as_str()?, at.as_i64()?))
+}
+
+/// `touchLocalWorkspaceActivity` for each lifecycle event in `messages`: a live workspace not
+/// stamped in the last 30 seconds gets `lastActivityAt` set to the event's time, and an
+/// `updated` change right after the event, as the original broadcasts the row after its write.
+/// Best effort: a failed write leaves the messages as they are, as the original only logs it.
+async fn touch_activity(db: std::path::PathBuf, messages: &[Message]) -> Vec<Message> {
+    let wanted: Vec<(String, i64)> = messages
+        .iter()
+        .filter_map(lifecycle_of)
+        .map(|(w, at)| (w.to_owned(), at))
+        .collect();
+    if wanted.is_empty() {
+        return messages.to_vec();
+    }
+    let stamped = crate::procedures::write_db_at(Some(db), move |tx| {
+        wanted
+            .iter()
+            .map(|(workspace, at)| stamp_activity(tx, workspace, *at))
+            .collect::<rusqlite::Result<Vec<bool>>>()
+    })
+    .await;
+    let Some(mut stamped) = stamped.map(Vec::into_iter) else {
+        eprintln!("[agent-lifecycle] failed to record activity");
+        return messages.to_vec();
+    };
+    let mut out = Vec::with_capacity(messages.len() + 1);
+    for message in messages {
+        out.push(message.clone());
+        if let Some((workspace, _)) = lifecycle_of(message)
+            && stamped.next() == Some(true)
+        {
+            out.push(Message::Workspace {
+                workspace_id: workspace.to_owned(),
+                change: WorkspaceChange::Updated,
+            });
+        }
+    }
+    out
+}
+
+/// One stamp: whether it wrote.
+fn stamp_activity(
+    tx: &rusqlite::Transaction<'_>,
+    workspace: &str,
+    at: i64,
+) -> rusqlite::Result<bool> {
+    use rusqlite::OptionalExtension;
+    let row: Option<(Option<i64>, Option<i64>)> = tx
+        .query_row(
+            "SELECT archived_at, last_activity_at FROM workspaces WHERE id = ?1",
+            [workspace],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    match row {
+        Some((None, last)) if last.is_none_or(|last| at - last >= ACTIVITY_THROTTLE_MS) => {
+            tx.execute(
+                "UPDATE workspaces SET last_activity_at = ?1 WHERE id = ?2",
+                rusqlite::params![at, workspace],
+            )?;
+            Ok(true)
+        }
+        _ => Ok(false),
     }
 }
 
@@ -977,6 +1093,43 @@ mod tests {
         assert_eq!(sizes, [100, 100, 50]);
     }
 
+    /// The `updated` changes the stamps add are counted in the bridge's limit (7-11a).
+    #[tokio::test]
+    async fn stamps_do_not_push_a_full_batch_past_the_limit() {
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("host.db");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../app/packages/host-service/drizzle");
+        crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
+        rusqlite::Connection::open(&path)
+            .expect("open")
+            .execute_batch(
+                "insert into projects (id, repo_path, created_at) values ('p', '/r', 1);
+                 insert into workspaces (id, project_id, worktree_path, branch, created_at)
+                 values ('live', 'p', '/a', 'a', 1);",
+            )
+            .expect("seed");
+        let (base, seen) = server(StatusCode::OK).await;
+        let bridge =
+            Bridge::new(&base, "s".into(), reqwest::Client::new()).with_activity(Some(path));
+        let mut messages: Vec<Message> = (0..99)
+            .map(|i| Message::GitStatus {
+                workspace_id: format!("w{i}"),
+            })
+            .collect();
+        messages.push(Message::AgentLifecycle {
+            event: serde_json::json!({ "workspaceId": "live", "eventType": "Stop", "occurredAt": 60_000 }),
+        });
+        bridge.publish(&messages).await.expect("published");
+        let sizes: Vec<usize> = seen
+            .lock()
+            .expect("seen")
+            .iter()
+            .map(|(_, body)| body["messages"].as_array().map_or(0, Vec::len))
+            .collect();
+        assert_eq!(sizes, [100, 1]);
+    }
+
     #[tokio::test]
     async fn a_single_try_is_not_repeated() {
         let (base, seen) = server(StatusCode::INTERNAL_SERVER_ERROR).await;
@@ -1010,6 +1163,80 @@ mod tests {
         };
         assert!(bridge.publish(&[message]).await.is_err());
         assert_eq!(seen.lock().expect("seen").len(), 1);
+    }
+
+    /// `touchLocalWorkspaceActivity`'s rules for the lifecycle events this host sends (7-11a):
+    /// a live workspace past the 30-second throttle is stamped, and its `updated` change follows
+    /// the event; a throttled, archived or unknown one and a chat without a lifecycle event are
+    /// not.
+    #[tokio::test]
+    async fn a_lifecycle_event_stamps_its_workspace_activity() {
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("host.db");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../app/packages/host-service/drizzle");
+        crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
+        let conn = rusqlite::Connection::open(&path).expect("open");
+        conn.execute_batch(
+            "insert into projects (id, repo_path, created_at) values ('p', '/r', 1);
+             insert into workspaces
+               (id, project_id, worktree_path, branch, created_at, last_activity_at, archived_at)
+             values ('live', 'p', '/a', 'a', 1, 1000, null), ('quiet', 'p', '/b', 'b', 1, 50000, null),
+                    ('gone', 'p', '/c', 'c', 1, 1, 5);",
+        )
+        .expect("seed");
+        let hook = |workspace: &str, at: i64| Message::AgentLifecycle {
+            event: serde_json::json!({ "workspaceId": workspace, "eventType": "Stop", "occurredAt": at }),
+        };
+        let chat = |lifecycle: serde_json::Value| Message::Chat {
+            event: serde_json::json!({
+                "workspaceId": "live", "listingChanged": false,
+                "terminal": { "id": "t", "chat": { "at": 99_000 }, "lifecycle": lifecycle },
+            }),
+        };
+        let updated = |workspace: &str| Message::Workspace {
+            workspace_id: workspace.into(),
+            change: WorkspaceChange::Updated,
+        };
+        let sent = vec![
+            hook("live", 31_000),
+            hook("quiet", 60_000),
+            hook("gone", 99_000),
+            hook("none", 99_000),
+            chat(serde_json::Value::Null),
+            chat(serde_json::json!({ "eventType": "Stop" })),
+        ];
+        let out = touch_activity(path.clone(), &sent).await;
+        assert_eq!(
+            out,
+            vec![
+                sent[0].clone(),
+                updated("live"),
+                sent[1].clone(),
+                sent[2].clone(),
+                sent[3].clone(),
+                sent[4].clone(),
+                sent[5].clone(),
+                updated("live"),
+            ]
+        );
+        let at = |id: &str| -> Option<i64> {
+            conn.query_row(
+                "select last_activity_at from workspaces where id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .expect("row")
+        };
+        assert_eq!(
+            (at("live"), at("quiet"), at("gone")),
+            (Some(99_000), Some(50_000), Some(1))
+        );
+        // Nothing to stamp: the messages go as they are.
+        let plain = vec![Message::GitStatus {
+            workspace_id: "live".into(),
+        }];
+        assert_eq!(touch_activity(path, &plain).await, plain);
     }
 
     #[tokio::test]

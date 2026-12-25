@@ -489,7 +489,12 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		eventBus,
 		gitWatcher,
 		hostAuth: providers.hostAuth,
-		chats: { ctx: chatAgentContext, nodeChats: chatAgents },
+		chats: {
+			ctx: chatAgentContext,
+			nodeChats: chatAgents,
+			rustActivity:
+				Boolean(config.frontDoor) && process.env.ORGANON_NEXT_ACTIVITY === "1",
+		},
 		checkpoints: chatV3.checkpoints,
 	});
 

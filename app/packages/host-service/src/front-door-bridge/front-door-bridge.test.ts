@@ -470,6 +470,57 @@ describe("applyBridgeMessages", () => {
 		expect(notSent.heard).toEqual(sent.heard);
 	});
 
+	it("leaves the activity of the Rust host's own agents to it when it stamps them (7-11a)", async () => {
+		const db = createTestDb();
+		seed(db);
+		const before = db
+			.select({ at: workspaces.lastActivityAt })
+			.from(workspaces)
+			.where(eq(workspaces.id, "w1"))
+			.get()?.at;
+		const relayed: string[] = [];
+		const eventBus = new EventBus({
+			db,
+			filesystem: {
+				resolveWorkspaceRoot: () => "/tmp/missing-workspace",
+			} as unknown as WorkspaceFilesystemManager,
+			gitWatcher: { onChanged: () => () => {} } as unknown as GitWatcher,
+			relay: (message) => relayed.push(message.type),
+		});
+		eventBus.start();
+		await applyBridgeMessages(
+			{
+				db,
+				eventBus,
+				chats: {
+					ctx: { db, eventBus } as unknown as HostServiceContext,
+					nodeChats: {} as never,
+					rustActivity: true,
+				},
+			},
+			[
+				{
+					kind: "agentLifecycle",
+					event: {
+						workspaceId: "w1",
+						eventType: "Stop",
+						terminalId: "t1",
+						occurredAt: Date.now() + 3_600_000,
+					},
+				},
+			] as BridgeMessage[],
+			false,
+		);
+		const after = db
+			.select({ at: workspaces.lastActivityAt })
+			.from(workspaces)
+			.where(eq(workspaces.id, "w1"))
+			.get()?.at;
+		eventBus.close();
+		expect(after).toBe(before);
+		expect(relayed).toEqual(["agent:lifecycle"]);
+	});
+
 	it("takes every message the Rust host tells clients of and broadcasts what it does", async () => {
 		const fixture = JSON.parse(
 			readFileSync(
