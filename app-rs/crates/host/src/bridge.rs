@@ -297,6 +297,9 @@ pub struct Bridge {
     /// With `ORGANON_NEXT_ACTIVITY=1`, the database where a lifecycle event sent from here
     /// stamps its workspace's activity, before the original hears of it (7-11a).
     activity: Option<std::path::PathBuf>,
+    /// With `ORGANON_NEXT_CHAT_BINDINGS=1`, a chat this host runs is written into its own
+    /// terminal layer as it is sent, not copied back by the original (7-11b).
+    chat_bindings: bool,
 }
 
 /// The secret stays out of logs and panics.
@@ -320,6 +323,7 @@ impl Bridge {
             db_path: None,
             lock: None,
             activity: None,
+            chat_bindings: false,
         }
     }
 
@@ -332,6 +336,13 @@ impl Bridge {
     /// The guard, when this host holds it.
     pub(crate) fn workspace_lock(&self) -> Option<&Arc<WorkspaceLock>> {
         self.lock.as_ref()
+    }
+
+    /// From now on what the original's `showChat` writes for a chat this host runs goes into
+    /// this host's terminal layer here, and the original keeps only its own copy (7-11b).
+    pub fn with_chat_bindings(mut self) -> Self {
+        self.chat_bindings = true;
+        self
     }
 
     /// From now on a lifecycle event sent from here stamps its workspace's `lastActivityAt`
@@ -625,6 +636,15 @@ impl Bridge {
             }
             None => messages,
         };
+        if self.chat_bindings
+            && let Some(layer) = self.terminals()
+        {
+            for message in messages {
+                if let Message::Chat { event } = message {
+                    show_chat(&layer.store, &layer.ports, event);
+                }
+            }
+        }
         // Chunked after the stamps, whose `updated` changes would push a full batch past the
         // bridge's limit, which refuses it whole.
         for batch in messages.chunks(MAX_MESSAGES) {
@@ -687,6 +707,50 @@ impl Bridge {
         }
         Err(last)
     }
+}
+
+/// The writes the original's `showChat` made into this host's layer through its terminal calls
+/// (`recordEvent`, `updateChat`, `endChat`, `portsChat`, `portsUpsert`, `portsUnregister`), for
+/// the chat a terminal now shows. shortcut: the original skips them while one of its own chats
+/// holds the terminal (`rustChat`); this host does not know its chats, so its copy can show the
+/// Rust chat there first. Goes away with Antigravity's move to this host (phase 20).
+fn show_chat(
+    store: &crate::terminal_agents::Store,
+    ports: &crate::ports::Ports,
+    event: &serde_json::Value,
+) {
+    let terminal = &event["terminal"];
+    let (Some(workspace), Some(id)) = (event["workspaceId"].as_str(), terminal["id"].as_str())
+    else {
+        return;
+    };
+    let chat = &terminal["chat"];
+    if !chat.is_object() {
+        ports.unregister_session(id);
+        store.end_chat(id);
+        return;
+    }
+    ports.set_chat_terminal(id, true);
+    let pid = chat["pid"].as_i64().and_then(|pid| i32::try_from(pid).ok());
+    ports.upsert_session(id, workspace, pid);
+    let (Some(session), Some(at)) = (chat["sessionId"].as_str(), chat["at"].as_i64()) else {
+        return;
+    };
+    let text = |key: &str| chat[key].as_str().map(str::to_owned);
+    let event = crate::terminal_agents::Event {
+        launch_id: None,
+        account: None,
+        terminal_id: id.to_owned(),
+        workspace_id: workspace.to_owned(),
+        event_type: text("eventType").unwrap_or_default(),
+        agent_id: text("agentId"),
+        agent_session_id: text("agentSessionId"),
+        definition_id: None,
+        occurred_at: at,
+    };
+    store.record_chat_event(event, session);
+    let tasks = chat["backgroundTasks"].as_array().cloned();
+    store.update_chat(id, None, tasks, chat["queuedPrompts"].as_i64());
 }
 
 /// `WORKSPACE_ACTIVITY_THROTTLE_MS`: one stamp per burst of hooks.
@@ -1237,6 +1301,42 @@ mod tests {
             workspace_id: "live".into(),
         }];
         assert_eq!(touch_activity(path, &plain).await, plain);
+    }
+
+    /// What `showChat` wrote through the terminal calls, written here (7-11b): a shown chat's
+    /// binding, its queue and its ports; none shown ends it.
+    #[tokio::test]
+    async fn a_shown_chat_is_written_into_this_hosts_layer() {
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("host.db");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../app/packages/host-service/drizzle");
+        crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
+        let store = crate::terminal_agents::Store::open(path, dir.path().display().to_string())
+            .expect("store");
+        let ports = crate::ports::Ports::new(std::sync::Arc::new(crate::ports::system::Os));
+        let show = |chat: serde_json::Value| {
+            serde_json::json!({ "workspaceId": "w1", "listingChanged": false,
+                "terminal": { "id": "t1", "chat": chat, "login": null, "lifecycle": null } })
+        };
+        let chat = serde_json::json!({
+            "sessionId": "rust:c1", "agentId": "claude", "agentSessionId": "native", "pid": null,
+            "eventType": "Start", "at": 5, "queuedPrompts": 2, "backgroundTasks": [],
+        });
+        show_chat(&store, &ports, &show(chat));
+        let shown = store.get_chat("t1").expect("shown");
+        assert_eq!(shown.chat_session_id.as_deref(), Some("rust:c1"));
+        assert_eq!(
+            (shown.last_event_type.as_str(), shown.last_event_at),
+            ("Start", 5)
+        );
+        assert_eq!(
+            (shown.queued_prompts, shown.background_tasks),
+            (Some(2), None)
+        );
+        assert!(ports.is_chat_terminal("t1"));
+        show_chat(&store, &ports, &show(serde_json::Value::Null));
+        assert!(store.get_chat("t1").is_none());
     }
 
     #[tokio::test]

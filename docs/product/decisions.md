@@ -2443,8 +2443,8 @@ That call is removed instead of moved to the Rust host (phase 13 step 7-11c).
     ([updateCloudWorkspace.ts L130](https://github.com/viko-nexus/organon/blob/30c476951c/app/packages/cli/src/commands/workspaces/update/updateCloudWorkspace.ts#L130));
   - the desktop renderer, whose client also calls `NEXT_PUBLIC_API_URL`
     ([api-trpc-client.ts L14](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/lib/api-trpc-client.ts#L14)):
-    `task.update` and `task.delete`
-    ([useOptimisticActions.ts L245, L364](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/routes/_authenticated/hooks/useOptimisticActions/useOptimisticActions.ts#L245))
+    `task.update` ([useOptimisticActions.ts L245](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/routes/_authenticated/hooks/useOptimisticActions/useOptimisticActions.ts#L245)) and `task.delete`
+    ([useOptimisticActions.ts L364](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/routes/_authenticated/hooks/useOptimisticActions/useOptimisticActions.ts#L364))
     and `task.byId`
     ([fetchers.ts L49](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/stores/new-workspace-prompt-context/fetchers.ts#L49)).
 - **Evidence:** the survey in [#538](https://github.com/viko-nexus/organon/pull/538).

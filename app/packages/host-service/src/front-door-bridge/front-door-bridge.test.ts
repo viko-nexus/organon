@@ -18,6 +18,7 @@ import type { HostDb } from "../db";
 import * as schema from "../db/schema";
 import { projects, tagFolderSettings, workspaces } from "../db/schema";
 import { EventBus, type GitWatcher } from "../events";
+import { portManager } from "../ports/port-manager";
 import { emitProjectChanged } from "../projects/local-project-store";
 import type { WorkspaceFilesystemManager } from "../runtime/filesystem";
 import { broadcastTagFolderScope } from "../tag-folders";
@@ -136,7 +137,7 @@ describe("applyBridgeMessages", () => {
 			parentId: "b",
 		};
 
-		function setup() {
+		function setup(rustChatBindings = false) {
 			const db = createTestDb();
 			seed(db);
 			const { bus, sent } = recordingBus();
@@ -153,7 +154,7 @@ describe("applyBridgeMessages", () => {
 				db,
 				eventBus: bus,
 				hostAuth: { validate: async () => true } as never,
-				chats: { ctx, nodeChats },
+				chats: { ctx, nodeChats, rustChatBindings },
 			});
 			/** A message as `chat_report.rs` sends it. Returns what it broadcasts. */
 			const show = async (chat: object | null, more: object = {}) => {
@@ -192,8 +193,78 @@ describe("applyBridgeMessages", () => {
 					terminalId: "t1",
 				});
 			const shown = () => store.getChat("t1");
-			return { nodeChats, sent, show, shown, startNodeChat };
+			return { nodeChats, sent, show, shown, startNodeChat, store };
 		}
+
+		it("keeps only this process's copy when the Rust host writes its own (7-11b)", async () => {
+			const { show, shown, store } = setup(true);
+			// As `handTerminalsToRust` patches the store and the port manager.
+			const forwarded: string[] = [];
+			store.recordChatEvent = () => forwarded.push("recordChatEvent");
+			store.updateChat = () => forwarded.push("updateChat");
+			store.endChat = () => forwarded.push("endChat");
+			const { upsertSession, unregisterSession } = portManager;
+			portManager.upsertSession = () => forwarded.push("portsUpsert");
+			portManager.unregisterSession = () => forwarded.push("portsUnregister");
+			try {
+				await show({ queuedPrompts: 2 }, { started: true });
+				expect(shown()).toMatchObject({
+					chatSessionId: RUST_CHAT,
+					lastEventType: "Start",
+					queuedPrompts: 2,
+				});
+				await show(null);
+				expect(shown()).toBeUndefined();
+				expect(forwarded).toEqual([]);
+			} finally {
+				portManager.upsertSession = upsertSession;
+				portManager.unregisterSession = unregisterSession;
+			}
+		});
+
+		it("writes the Rust host's copy again when a chat of this process gives the terminal back (7-11b)", async () => {
+			const { nodeChats, show, shown, startNodeChat, store } = setup(true);
+			// As `handTerminalsToRust` patches them: this process's copy, then the Rust host's.
+			const forwarded: string[] = [];
+			for (const name of [
+				"recordChatEvent",
+				"updateChat",
+				"endChat",
+			] as const) {
+				const own = TerminalAgentStore.prototype[name].bind(store) as (
+					...args: unknown[]
+				) => void;
+				store[name] = ((...args: unknown[]) => {
+					forwarded.push(name);
+					own(...args);
+				}) as never;
+			}
+			const { upsertSession, unregisterSession } = portManager;
+			portManager.upsertSession = () => forwarded.push("portsUpsert");
+			portManager.unregisterSession = () => forwarded.push("portsUnregister");
+			try {
+				await show({}, { started: true });
+				startNodeChat();
+				await show({ queuedPrompts: 1 });
+				expect(shown()?.chatSessionId).toBe("node-chat");
+				forwarded.length = 0;
+				nodeChats.stopped("node-chat");
+				expect(shown()?.chatSessionId).toBe(RUST_CHAT);
+				expect(forwarded).toEqual(
+					expect.arrayContaining([
+						"portsUpsert",
+						"recordChatEvent",
+						"updateChat",
+					]),
+				);
+				expect(forwarded.lastIndexOf("endChat")).toBeLessThan(
+					forwarded.indexOf("recordChatEvent"),
+				);
+			} finally {
+				portManager.upsertSession = upsertSession;
+				portManager.unregisterSession = unregisterSession;
+			}
+		});
 
 		it("is listed in its terminal, with the notification it asks for", async () => {
 			const { sent, show, shown } = setup();

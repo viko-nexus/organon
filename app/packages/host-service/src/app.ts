@@ -494,6 +494,11 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			nodeChats: chatAgents,
 			rustActivity:
 				Boolean(config.frontDoor) && process.env.ORGANON_NEXT_ACTIVITY === "1",
+			// Rust writes into its terminal layer, which runs only with its terminals.
+			rustChatBindings:
+				Boolean(config.frontDoor) &&
+				process.env.ORGANON_NEXT_TERMINALS === "1" &&
+				process.env.ORGANON_NEXT_CHAT_BINDINGS === "1",
 		},
 		checkpoints: chatV3.checkpoints,
 	});

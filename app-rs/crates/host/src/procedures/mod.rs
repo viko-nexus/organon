@@ -191,6 +191,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_ACTIVITY=1` (7-11a): a lifecycle event of a terminal or chat this host runs
     /// stamps its workspace's `lastActivityAt` here, and the original's fan-out skips that part.
     pub next_activity: bool,
+    /// `ORGANON_NEXT_CHAT_BINDINGS=1` (7-11b): a Rust chat's binding and ports are written into
+    /// this host's terminal layer directly, and the original keeps only its own copy.
+    pub next_chat_bindings: bool,
     /// `ORGANON_NEXT_PARALLEL_START=1`: Rust chats start side by side, each holding a slot of the
     /// chat cap while its agent starts (7-5).
     pub next_parallel_start: bool,
@@ -287,6 +290,7 @@ impl Ctx {
             next_first_agents: get("ORGANON_NEXT_FIRST_AGENTS").as_deref() == Some("1"),
             next_destroy_lock: get("ORGANON_NEXT_DESTROY_LOCK").as_deref() == Some("1"),
             next_activity: get("ORGANON_NEXT_ACTIVITY").as_deref() == Some("1"),
+            next_chat_bindings: get("ORGANON_NEXT_CHAT_BINDINGS").as_deref() == Some("1"),
             next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
             next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
