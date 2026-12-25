@@ -1088,7 +1088,9 @@ export function ComposerBody({
 				return;
 			}
 			if (event.key === "Escape") {
+				// Closes only the menu: a page that closes on Escape must not see it.
 				event.preventDefault();
+				event.stopImmediatePropagation();
 				setBrowseOpen(false);
 			}
 		};

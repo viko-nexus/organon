@@ -144,7 +144,7 @@ export function CommentComposer({
 				void handleSubmit();
 			}}
 			onKeyDown={(e) => {
-				if (e.key === "Escape") {
+				if (e.key === "Escape" && !e.defaultPrevented) {
 					e.stopPropagation();
 					onCancel();
 				}

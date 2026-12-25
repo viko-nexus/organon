@@ -310,3 +310,28 @@ test("the pull request, shared composer: a dropped file adds nothing", async () 
 	expect(attached).toEqual([]);
 	expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ comment: "look" });
 });
+
+test("shared composer: Esc in the browse menu closes the menu, not the comment", async () => {
+	useChatModuleStore.getState().setPart("comments", true);
+	const onCancel = mock(() => {});
+	const view = callers[0]?.render(() => {}, onCancel);
+	if (!view) throw new Error("no diff pane caller");
+	const { root, type } = editorIn(view.container);
+	await type("keep me");
+	await act(async () => {
+		fireEvent.click(
+			view.getByRole("button", { name: /Add files, apps, and more/ }),
+		);
+	});
+	const menu = () => view.container.querySelector("form [role=listbox]");
+	expect(menu()).toBeTruthy();
+	await act(async () => {
+		fireEvent.keyDown(root, { key: "Escape" });
+	});
+	expect(menu()).toBeNull();
+	expect(onCancel).not.toHaveBeenCalled();
+	expect(root.textContent).toContain("keep me");
+	// With the menu closed, Esc closes the comment as before.
+	fireEvent.keyDown(root, { key: "Escape" });
+	expect(onCancel).toHaveBeenCalledTimes(1);
+});

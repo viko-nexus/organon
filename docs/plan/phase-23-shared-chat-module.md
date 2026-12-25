@@ -395,9 +395,12 @@ rule: build it off, E2E in the dev app, then switch it on.
         in class order.
   - [x] **6b · On `ChatComposer`.** Done 2026-12-25 ([#593](https://github.com/viko-nexus/organon/pull/593)), off.
         Inline, behind `comments`, with a `PromptInput` prop that keeps
-        ⌘↩. On the E2E list: Lexical inside the `@pierre/diffs` annotation slot. The diff pane has
-        file mentions and attachments, written into the worktree before the send; the pull request
-        page has neither, since it has no workspace.
+        ⌘↩. On the E2E list: Lexical inside the `@pierre/diffs` annotation slot, and a long paste in
+        the diff pane. The diff pane has file mentions and attachments, written into the worktree
+        before the send; the pull request page has neither, since it has no workspace. In the diff
+        pane a long paste now becomes an attachment (a path) instead of inline text, as in the chat
+        and the terminal; the textarea kept it inline. Esc in the composer's browse menu closes only
+        the menu.
   - [ ] **6c · DesignModePopover.**
 - [ ] **7 · The separate pickers** (Brain, BackupModels, automation AgentPicker, AgentSelect) use
       the shared picker.
