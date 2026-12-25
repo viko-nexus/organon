@@ -12,7 +12,7 @@ export type ChatLookPart = (typeof CHAT_LOOK_PARTS)[number];
 interface ChatLookState {
 	/**
 	 * Each part of the chat takes the VS Code look on its own (phase 23 step 4).
-	 * All off until the switch step 4e.
+	 * All on since the switch step 4e (D-122); a part saved off stays off.
 	 */
 	parts: Record<ChatLookPart, boolean>;
 	setPart: (part: ChatLookPart, on: boolean) => void;
@@ -23,10 +23,10 @@ export const useChatLookStore = create<ChatLookState>()(
 		persist(
 			(set) => ({
 				parts: {
-					header: false,
-					messages: false,
-					tools: false,
-					composer: false,
+					header: true,
+					messages: true,
+					tools: true,
+					composer: true,
 				},
 				setPart: (part, on) =>
 					set((state) => ({ parts: { ...state.parts, [part]: on } })),

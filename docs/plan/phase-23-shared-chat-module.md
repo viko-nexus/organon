@@ -374,8 +374,11 @@ rule: build it off, E2E in the dev app, then switch it on.
         pickers as quiet pills without chevrons. Every change is a `chat-composer:` class; the
         attach and `/` buttons are hidden until the part is on. `@` mentions stay inline chips
         in the editor.
-  - [ ] **4e · Switch.** After QA and the owner check each part in the dev app, the parts default
-        to on.
+  - [x] **4e · Switch.** After QA and the owner check each part in the dev app, the parts default
+        to on. Done 2026-12-25: dev-app E2E 5/5 PASS on main `56c736e649` (all parts off, all on,
+        a 376 px pane, light and dark; evidence on the laptop in
+        `~/.organon/e2e-ui-followup-evidence/phase-23-look-2026-12-25/`, not in the repo); the owner
+        chose "all on" after the screenshots (D-122). A part someone saved off stays off.
 - [x] **4f · A picker in the draft chat.** Closed 2026-12-25, covered. (Was 4b; renumbered on
       2026-12-25 when step 4 was split.) The draft chat shows only while its agent starts: the pane
       starts it as soon as it opens

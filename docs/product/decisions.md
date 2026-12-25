@@ -2448,3 +2448,16 @@ That call is removed instead of moved to the Rust host (phase 13 step 7-11c).
     and `task.byId`
     ([fetchers.ts L49](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/renderer/stores/new-workspace-prompt-context/fetchers.ts#L49)).
 - **Evidence:** the survey in [#538](https://github.com/viko-nexus/organon/pull/538).
+
+## D-122 · 2026-12-25 · The VS Code chat look is on for every chat
+
+All four parts of the phase 23 look (header, messages, tool rows, composer) default to on
+([phase 23](../plan/phase-23-shared-chat-module.md) step 4e).
+
+- **Owner's words:** "pilih opsi 1" (turn all parts on), after the screenshots of the look off,
+  on, in a narrow pane and in light and dark.
+- **Evidence:** dev-app E2E 5/5 PASS on main `56c736e649`; reviews of
+  [#564](https://github.com/viko-nexus/organon/pull/564),
+  [#585](https://github.com/viko-nexus/organon/pull/585)–[#588](https://github.com/viko-nexus/organon/pull/588).
+- **Undo:** one PR that sets the defaults back to off; a part saved in the `chat-look` key keeps
+  its saved value.
