@@ -297,9 +297,14 @@ const DIRECT: [&str; 3] = [
     "ORGANON_NEXT_EVENTS_DIRECT",
 ];
 
-async fn refused(url: String) -> u16 {
+/// The upgrade is refused as `wsAuth` refuses it.
+async fn refused(url: String) {
     match tokio_tungstenite::connect_async(url).await {
-        Err(tungstenite::Error::Http(response)) => response.status().as_u16(),
+        Err(tungstenite::Error::Http(response)) => {
+            assert_eq!(response.status().as_u16(), 401);
+            let body: Value = serde_json::from_slice(response.body().as_deref().unwrap()).unwrap();
+            assert_eq!(body, json!({ "error": "Unauthorized" }));
+        }
         other => panic!("not refused: {:?}", other.map(|_| ())),
     }
 }
@@ -310,12 +315,9 @@ async fn refused(url: String) -> u16 {
 async fn events_direct_serves_events_without_an_original() {
     let (dir, root) = scratch();
     let addr = door_with(dir.path(), &[("w", &root)], &DIRECT, false).await;
-    assert_eq!(refused(format!("ws://{addr}/events")).await, 401);
-    assert_eq!(
-        refused(format!("ws://{addr}/events?token=wrong!")).await,
-        401
-    );
-    assert_eq!(refused(format!("ws://{addr}/events?token=")).await, 401);
+    refused(format!("ws://{addr}/events")).await;
+    refused(format!("ws://{addr}/events?token=wrong!")).await;
+    refused(format!("ws://{addr}/events?token=")).await;
 
     let (mut client, _) =
         tokio_tungstenite::connect_async(format!("ws://{addr}/events?token=s3cret"))
@@ -368,4 +370,41 @@ async fn events_direct_needs_file_events() {
     let addr = door_with(dir.path(), &[("w", &root)], &flags, true).await;
     let mut client = connect(&addr).await;
     nothing_before(&mut client, "the original echoes").await;
+}
+
+/// With no original, a `git:watch` over the limit gets the original's refusal, addressed to its
+/// workspace, so the client drops the watch and asks again later.
+#[tokio::test]
+async fn events_direct_refuses_a_git_watch_over_the_limit() {
+    let (dir, root) = scratch();
+    let addr = door_with(dir.path(), &[("w", &root)], &DIRECT, false).await;
+    let (mut client, _) =
+        tokio_tungstenite::connect_async(format!("ws://{addr}/events?token=s3cret"))
+            .await
+            .expect("connected");
+    for n in 0..2000 {
+        send(
+            &mut client,
+            json!({ "type": "git:watch", "workspaceId": format!("g{n}") }),
+        )
+        .await;
+    }
+    // A watch held already is no refusal.
+    send(
+        &mut client,
+        json!({ "type": "git:watch", "workspaceId": "g0" }),
+    )
+    .await;
+    send(
+        &mut client,
+        json!({ "type": "git:watch", "workspaceId": "over" }),
+    )
+    .await;
+    let refusal = json!({
+        "type": "error",
+        "code": "git-watch-cap",
+        "workspaceId": "over",
+        "message": "Too many git watches for this client",
+    });
+    assert_eq!(next_text(&mut client).await, refusal.to_string());
 }

@@ -1245,7 +1245,7 @@ async fn cdp_relay(
             return;
         }
     }
-    pump(client, upstream, Takers::default(), None).await;
+    pump(client, Some(upstream), Takers::default(), None).await;
 }
 
 async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Response {
@@ -2025,6 +2025,7 @@ async fn proxy_ws(
         if !door.ws_authenticated(path_and_query, headers) {
             return unauthorized();
         }
+        door.rust_calls.fetch_add(1, Ordering::Relaxed);
         let broadcasts = door.events.subscribe();
         let takers = Takers {
             git: Some(git_watcher::Client::new(door.git_watcher.clone())),
@@ -2140,7 +2141,10 @@ async fn pump(
     use tokio::sync::broadcast::error::RecvError;
     use tungstenite::protocol::CloseFrame as UpstreamClose;
     let (mut client_tx, mut client_rx) = client.split();
+    let direct = upstream.is_none();
     let (mut upstream_tx, mut upstream_rx) = upstream.map(StreamExt::split).unzip();
+    // What this host answers itself when there is no original to answer.
+    let (refusals, mut refused) = tokio::sync::mpsc::unbounded_channel::<String>();
     let to_upstream = async {
         while let Some(Ok(message)) = client_rx.next().await {
             let (message, closing) = match message {
@@ -2148,6 +2152,12 @@ async fn pump(
                     if git.as_mut().is_some_and(|git| git.takes(&text))
                         || files.as_mut().is_some_and(|files| files.takes(&text)) =>
                 {
+                    continue;
+                }
+                ws::Message::Text(text) if direct => {
+                    if let Some(refusal) = git.as_ref().and_then(|git| git.refusal(&text)) {
+                        let _ = refusals.send(refusal);
+                    }
                     continue;
                 }
                 ws::Message::Text(text) => (tungstenite::Message::text(text.as_str()), false),
@@ -2196,6 +2206,7 @@ async fn pump(
             };
             let (message, closing) = tokio::select! {
                 Some(text) = file_frame => (ws::Message::Text(text), false),
+                Some(text) = refused.recv() => (ws::Message::Text(text.into()), false),
                 message = upstream_message => match message {
                     Some(Ok(tungstenite::Message::Text(text))) => {
                         (ws::Message::Text(text.as_str().into()), false)
