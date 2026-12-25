@@ -496,13 +496,21 @@ impl Accounts {
         self.pick(provider, &asking).is_some_and(|pick| pick != key)
     }
 
-    /// The profile folder a new chat starts on, when its provider has a pool.
-    pub(super) async fn for_new_chat(self: &Arc<Self>, provider: &str) -> Option<String> {
+    /// The profile folder a new chat starts on, when its provider has a pool. `holder` sits on the
+    /// login meanwhile, so that a chat starting beside it counts this one.
+    pub(super) async fn for_new_chat(
+        self: &Arc<Self>,
+        provider: &str,
+        holder: Option<&str>,
+    ) -> Option<String> {
         if !self.pools(provider) {
             return None;
         }
         self.refreshed().await;
         let key = self.in_use(provider)?;
+        if let Some(holder) = holder {
+            self.sits(holder, &key);
+        }
         if let Err(error) = self.prepare(&key).await {
             eprintln!("[native-chat] a new chat does not start on {key}: {error:#}");
             return None;
@@ -695,6 +703,19 @@ mod tests {
         assert_eq!(pick(&pools, "claude:/b").as_deref(), Some("claude:/b"));
         pools.leaves("one");
         assert_eq!(pick(&pools, "claude:/b").as_deref(), Some("claude:"));
+    }
+
+    #[tokio::test]
+    async fn starts_side_by_side_spread_over_the_logins() {
+        let same = |folder| account(folder, &[("seven_day", 20, 100)]);
+        let (_home, pools) = pool(true, &[same(""), same("/b")]);
+        let first = pools.for_new_chat("claude", Some("starting:a")).await;
+        let second = pools.for_new_chat("claude", Some("starting:b")).await;
+        assert_ne!(first, second, "the second start counts the first");
+        pools.leaves("starting:a");
+        pools.leaves("starting:b");
+        let alone = pools.for_new_chat("claude", None).await;
+        assert_eq!(alone, pools.for_new_chat("claude", None).await);
     }
 
     #[test]

@@ -144,6 +144,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_CHAT_DIRECT=1`: this host answers `sessions.create` for an agent it runs, and
     /// refuses a resume of its own chat that has no agent session, without host-service (7-3).
     pub next_chat_direct: bool,
+    /// `ORGANON_NEXT_PARALLEL_START=1`: Rust chats start side by side, each holding a slot of the
+    /// chat cap while its agent starts (7-5).
+    pub next_parallel_start: bool,
     /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
     pub(crate) api_url: Option<String>,
     /// `AUTH_TOKEN`, the boot session token the JWT is minted from. A standalone host with a
@@ -216,6 +219,7 @@ impl Ctx {
             next_host_rest: get("ORGANON_NEXT_HOST_REST").as_deref() == Some("1"),
             next_host_rest_2: get("ORGANON_NEXT_HOST_REST_2").as_deref() == Some("1"),
             next_chat_direct: get("ORGANON_NEXT_CHAT_DIRECT").as_deref() == Some("1"),
+            next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             api_url: get("ORGANON_API_URL").filter(|v| !v.is_empty()),
             auth_token: get("AUTH_TOKEN")
                 .filter(|v| {

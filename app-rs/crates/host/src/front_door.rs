@@ -347,7 +347,7 @@ pub fn router_with_chats(
     {
         eprintln!("[chat-journal] could not settle stopped Rust chats: {error:#}");
     }
-    let (native, leaving) = crate::native_chat::NativeChat::new(
+    let (mut native, leaving) = crate::native_chat::NativeChat::new(
         db,
         agents,
         resume_only,
@@ -359,6 +359,7 @@ pub fn router_with_chats(
         // quota cache, which also answers `usage.quota`; otherwise they ask the original.
         door.ctx.next_usage.then(|| door.ctx.clone()),
     );
+    native.parallel_start = door.ctx.next_parallel_start;
     let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());
     tokio::spawn(native.clone().stop_unwatched_agents());

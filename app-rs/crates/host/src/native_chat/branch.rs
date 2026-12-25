@@ -56,7 +56,7 @@ impl NativeChat {
             self.live_ids().await.iter().any(|live| live == id),
             "This chat's agent is not running"
         );
-        self.check_room(MAX_SESSIONS).await?;
+        let _slot = self.take_room(command, MAX_SESSIONS).await?;
         // Read first: what is said while the agent makes its copy is not in that copy.
         let history = self.transcript(id, None).await?.events;
         let Some(native_id) = self.copy_agent_session(id, None).await? else {
@@ -91,7 +91,7 @@ impl NativeChat {
         user_content(&json!([prompt]))?;
         user_content(&json!(handoff.iter().chain([&prompt]).collect::<Vec<_>>()))?;
         // The desktop closes the chat this one replaces, so it may go one over.
-        self.check_room(MAX_SESSIONS + 1).await?;
+        let _slot = self.take_room(command, MAX_SESSIONS + 1).await?;
         let (mut start, title) = self.start_like(id).await?;
         start.model = text("modelId")?.or(start.model);
         start.effort = text("effortId")?.or(start.effort);
