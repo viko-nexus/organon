@@ -136,7 +136,8 @@ rule: build it off, E2E in the dev app, then switch it on.
           ([sessions.rs L263](https://github.com/viko-nexus/organon/blob/5e313d567b/app-rs/crates/host/src/procedures/sessions.rs#L263)),
           and it did not take `fast` ([L209](https://github.com/viko-nexus/organon/blob/5e313d567b/app-rs/crates/host/src/procedures/sessions.rs#L209)).
           Node's launch schema has no `fast`, so zod drops it.
-      - [ ] **1d-4a · Rust takes the live picks, or refuses them up front.** Behind
+      - [x] **1d-4a · Rust takes the live picks, or refuses them up front.** Done 2026-12-25
+            ([#589](https://github.com/viko-nexus/organon/pull/589)), off. Behind
             `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` (off), the first chat launch's create takes the live
             model, effort and Fast mode that `check_launches` let through. A launch that would go
             to Node (attachments, a start mode, an agent Rust's chat create does not serve, a
@@ -151,8 +152,16 @@ rule: build it off, E2E in the dev app, then switch it on.
               chat's options, whatever login it ran on. After a change of the default login, a
               model the new login lacks can pass the check; it then fails, visibly, when the chat
               starts.
-      - [ ] **1d-4b · Picker.** Behind `liveModelOptions`, the picker offers them only where the
-            launch starts in Rust.
+            - Known difference with the flag off: `check_launches` now runs before the hand-backs
+              for a missing bridge, app home or organization. The installed app always has all
+              three.
+      - [x] **1d-4b · Picker.** Done 2026-12-25
+            ([#590](https://github.com/viko-nexus/organon/pull/590)), off. Behind
+            `liveModelOptions`, the picker offers the live-only models, efforts and Fast mode only
+            where the launch surely starts in Rust: a chat launch of Claude, Codex or OpenCode,
+            with no attachments and no start mode. An attachment or a mode added later sends those
+            picks as no pick, as in 1b. Every renderer chat launch carries `surface: "chat"`
+            (`useSubmitWorkspace` adds it whenever the launch opens as a chat).
       - [ ] **1d-4c · Switch.** `liveModelOptions` and `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` go on
             together, after a dev-app E2E.
     - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.

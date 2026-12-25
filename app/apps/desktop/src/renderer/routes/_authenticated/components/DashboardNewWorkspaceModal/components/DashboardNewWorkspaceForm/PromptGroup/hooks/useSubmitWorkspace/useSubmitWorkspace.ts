@@ -31,6 +31,8 @@ export function useSubmitWorkspace(
 	selectedEffort: string | null,
 	/** The effort a chat launch takes: only one the agent reported live (phase 23 step 1b). */
 	chatEffort: string | null,
+	/** The Fast mode a chat launch takes: only on a launch that starts in Rust (step 1d-4). */
+	chatFast: string | null,
 	selectedMode: string | null,
 	uploadAttachments: UseUploadAttachmentsApi,
 	promptContext: NewWorkspacePromptContextApi,
@@ -149,6 +151,7 @@ export function useSubmitWorkspace(
 						effort: (openAsChat ? chatEffort : selectedEffort) ?? undefined,
 						mode: selectedMode ?? undefined,
 						...(openAsChat ? { surface: "chat" as const } : {}),
+						...(openAsChat && chatFast ? { fast: chatFast } : {}),
 					},
 				]
 			: undefined;
@@ -278,6 +281,7 @@ export function useSubmitWorkspace(
 		selectedModel,
 		selectedEffort,
 		chatEffort,
+		chatFast,
 		selectedMode,
 		submit,
 		t,
