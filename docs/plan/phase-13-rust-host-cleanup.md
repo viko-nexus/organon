@@ -703,7 +703,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - Model: the launch agent's own headless CLI (`nonInteractiveCommand`) with a small model
             from `NAMING_SMALL_MODELS` ([ai-workspace-names.ts L189-L230](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/ai-workspace-names.ts#L189-L230)):
             claude `haiku`, codex `gpt-5.6-luna`, gemini `gemini-2.5-flash`, vibe `devstral-small`;
-            the other presets with a headless command (19 in all) run on their default model. It
+            the other presets with a headless command (18 built-in presets in all) run on their default model. It
             runs in a login shell in a scratch folder without `ANTHROPIC_API_KEY` or
             `OPENAI_API_KEY` ([headless-agent.ts L38-L43](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/headless-agent.ts#L38-L43)), with a
             20 s timeout and no quota check. The memory review in Rust differs: `one_shot` names only
