@@ -215,6 +215,9 @@ pub struct Ctx {
     /// browser bridge itself (7-6a).
     pub next_browser: bool,
     /// `ORGANON_API_URL`: the desktop's local API, which mints this host's JWT.
+    /// `ORGANON_LEGACY_WORKTREE_BASE_DIR`: the v1 worktree location the desktop hands a first-run
+    /// host, which seeds the `host_settings` row.
+    pub(crate) legacy_worktree_base_dir: Option<String>,
     pub(crate) api_url: Option<String>,
     /// `AUTH_TOKEN`, the boot session token the JWT is minted from. A standalone host with a
     /// config file (`ORGANON_AUTH_CONFIG_PATH`) reads it from there instead, which only the
@@ -305,6 +308,7 @@ impl Ctx {
             next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
             next_naming: get("ORGANON_NEXT_NAMING").as_deref() == Some("1"),
             next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),
+            legacy_worktree_base_dir: get("ORGANON_LEGACY_WORKTREE_BASE_DIR"),
             api_url: get("ORGANON_API_URL").filter(|v| !v.is_empty()),
             auth_token: get("AUTH_TOKEN")
                 .filter(|v| {

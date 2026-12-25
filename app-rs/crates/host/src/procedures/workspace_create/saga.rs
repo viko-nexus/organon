@@ -22,6 +22,7 @@ use super::super::terminals::{error, internal, layer};
 use super::super::workspace::find_workspace;
 use super::super::workspace_cleanup::ops::{
     ProjectRoot, host_worktree_base_dir, is_inside_project_worktrees_root,
+    seed_host_worktree_base_dir,
 };
 use super::super::workspace_creation::normalize;
 use super::super::workspace_update::{tags_input, to_cloud_shape};
@@ -1120,12 +1121,28 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
     }
 
     // `localProject.worktreeBaseDir ?? getHostWorktreeBaseDir(ctx)`: with no settings row the
-    // original inserts one first.
+    // original inserts one first, from the v1 setting.
     let base_dir = match project.worktree_base_dir.clone() {
         Some(dir) => Some(dir),
         None => match read_db(&ctx, host_worktree_base_dir).await {
             Some(Some(dir)) => dir,
-            _ => return Answer::Original,
+            Some(None) => {
+                let Some(home) = ctx.home.clone() else {
+                    return Answer::Original;
+                };
+                // A value that does not normalize is no legacy setting, as there.
+                let legacy = super::super::settings::normalize_worktree_base_dir(
+                    ctx.legacy_worktree_base_dir.as_deref(),
+                    &home,
+                )
+                .ok()
+                .flatten();
+                match write_db(&ctx, move |tx| seed_host_worktree_base_dir(tx, legacy)).await {
+                    Some(dir) => dir,
+                    None => return Answer::Original,
+                }
+            }
+            None => return Answer::Original,
         },
     };
     let Some(sparse) = super::super::project::sparse_checkout_paths(

@@ -180,6 +180,22 @@ pub(in crate::procedures) fn host_worktree_base_dir(
     .optional()
 }
 
+/// `getHostWorktreeBaseDir`'s first run, under the write lock: the row another process may
+/// have written meanwhile, else a new row with `legacy`, the normalized v1 setting.
+pub(in crate::procedures) fn seed_host_worktree_base_dir(
+    tx: &rusqlite::Transaction<'_>,
+    legacy: Option<String>,
+) -> rusqlite::Result<Option<String>> {
+    if let Some(stored) = host_worktree_base_dir(tx)? {
+        return Ok(stored);
+    }
+    tx.execute(
+        "insert into host_settings (id, worktree_base_dir) values (1, ?1)",
+        [&legacy],
+    )?;
+    Ok(legacy)
+}
+
 /// What `git worktree remove` left: `gitWorktreeRemoveTask`'s result.
 #[derive(Debug, PartialEq)]
 pub(super) struct Removed {
