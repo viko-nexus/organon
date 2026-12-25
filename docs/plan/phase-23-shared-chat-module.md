@@ -242,17 +242,20 @@ rule: build it off, E2E in the dev app, then switch it on.
     `ModelPicker` in 3a; what `AcpChatPane` still builds from `agentChoices` (accounts, the
     switch and the fallback) is app logic and stays in the desktop.
   - Split on 2026-12-25 (main `3f363a5449`), bottom-up, each part a pure move with no flag:
-    - [ ] **3d-1a · Transcript.** `<Transcript>`, the chat column and gutter classes (now
+    - [x] **3d-1a · Transcript.** Done 2026-12-25 ([#579](https://github.com/viko-nexus/organon/pull/579)). `<Transcript>`, the chat column and gutter classes (now
           `@organon/chat-ui/utils/chatColumnClasses`) and `omittedDescendantIds`. No new
           `ChatHost` entry.
-    - [ ] **3d-1b · Leaf views.** `WorkDrawer`, `SessionHeader`, `SubagentView` and
+    - [x] **3d-1b · Leaf views.** Done 2026-12-25 ([#580](https://github.com/viko-nexus/organon/pull/580)). `WorkDrawer`, `SessionHeader`, `SubagentView` and
           `PendingPromptsView`; `useDrawerEntry` moves to `@organon/chat-ui/hooks` with them
           (the drawer's test uses it). No new `ChatHost` entry.
-    - [ ] **3d-2 · Pure session parts.** The pure `SessionView` utils and hooks, the pure
-          `ChatSession` utils; `useStableList` moves to `@organon/ui/hooks`.
-          `@organon/ui` already has `useNow(intervalMs)` and the desktop `useNow` also takes
-          `enabled` and `read`, so 3d-2 merges the two into one API that serves both. No new
-          `ChatHost` entry.
+    - [ ] **3d-2 · Pure session parts.** The pure `SessionView` utils and hooks (now
+          `@organon/chat-ui/SessionView/...`) and the pure `ChatSession` utils, with
+          `ComposerTarget` in `ChatComposer`. `@organon/ui` already has `useNow(intervalMs)` and
+          the desktop `useNow` also takes `enabled` and `read`, so 3d-2 merges the two into one
+          API that serves both, with the desktop defaults. `useStableList` moves to
+          `@organon/chat-ui/hooks`, not `@organon/ui`: its test needs a DOM and `@organon/ui` has
+          no DOM test setup. The one `useSubagentTarget` test that reads the desktop draft store
+          stays in the desktop. No new `ChatHost` entry.
     - [ ] **3d-3 · Notices and app-bound hooks.** `CacheGuardNotice`, `ComposerChips`,
           `UsageLimitNotice`, `useAgentSignIn`, `usePromptSuggestion`, `useSubagentNavigation`
           and `useRestoreUnsentPrompts`, with `collectAgentWork` and `AgentWorkRow`. `ChatHost`
