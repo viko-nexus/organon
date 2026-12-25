@@ -62,6 +62,8 @@ struct Launch {
     effort: Option<String>,
     mode: Option<String>,
     chat: bool,
+    /// Not in `agentLaunchSchema`, so zod drops it; checked only behind the live launch flag.
+    fast: Option<Value>,
 }
 
 /// `createInputSchema`, for the cases this host runs.
@@ -165,6 +167,7 @@ fn read_launch(value: &Value) -> Result<Launch, ()> {
         effort,
         mode,
         chat: surface.as_deref() == Some("chat"),
+        fast: input.get("fast").cloned(),
     })
 }
 
@@ -897,23 +900,44 @@ fn failed_settle(id: &str, error: &str) -> Value {
     })
 }
 
-/// `validateAgentLaunchOptions` for each launch.
+/// `validateAgentLaunchOptions` for each launch. Behind the live launch flag, a chat launch
+/// may also take what its agent last reported live (`live_picks`).
 async fn check_launches(ctx: &Ctx, launches: &[Launch], path: &str) -> Result<(), Answer> {
+    let mut live = Vec::with_capacity(launches.len());
+    for launch in launches {
+        live.push(live_options_of(ctx, launch).await);
+    }
     let options: Vec<_> = launches
         .iter()
-        .map(|l| {
+        .zip(live)
+        .map(|(l, live)| {
             (
                 l.agent.clone(),
                 l.model.clone(),
                 l.effort.clone(),
                 l.mode.clone(),
                 l.chat,
+                l.fast.clone(),
+                live,
             )
         })
         .collect();
     let checked = read_db(ctx, move |conn| {
-        for (agent, model, effort, mode, chat) in &options {
-            let opts = (model.as_deref(), effort.as_deref(), mode.as_deref());
+        for (agent, model, effort, mode, chat, fast, live) in &options {
+            let (model, effort) = match live {
+                Some(live) => {
+                    let catalog = model
+                        .as_deref()
+                        .is_some_and(|m| catalog_model(conn, agent, m));
+                    let picks = (model.as_deref(), effort.as_deref(), fast.as_ref());
+                    match live_picks(live, picks, catalog) {
+                        Ok(picks) => picks,
+                        Err(m) => return Ok(Err(Refused::BadRequest(m))),
+                    }
+                }
+                None => (model.as_deref(), effort.as_deref()),
+            };
+            let opts = (model, effort, mode.as_deref());
             if let Err(refused) = launch::validate_launch_options(conn, agent, opts, *chat) {
                 return Ok(Err(refused));
             }
@@ -928,6 +952,79 @@ async fn check_launches(ctx: &Ctx, launches: &[Launch], path: &str) -> Result<()
         Some(Err(Refused::Internal(m))) => Err(internal(m, path)),
         None | Some(Err(Refused::Original)) => Err(Answer::Original),
     }
+}
+
+/// The options a chat launch's agent last reported live on its default login, behind the live
+/// launch flag; `None` for a terminal launch, a launch with no pick, or the flag off. An
+/// unknown agent reads none, so the catalog check names it.
+async fn live_options_of(ctx: &Ctx, launch: &Launch) -> Option<Vec<Value>> {
+    let picks = launch.model.is_some() || launch.effort.is_some() || launch.fast.is_some();
+    if !ctx.next_live_launch_options || !launch.chat || !picks {
+        return None;
+    }
+    let agent = launch.agent.clone();
+    let config = read_db(ctx, move |conn| {
+        Ok(crate::terminal_agents::persistence::resolve_agent_config(conn, &agent)?.map(|c| c.id))
+    })
+    .await
+    .flatten()?;
+    // A first launch runs on the default login, so only chats on no pinned login count.
+    let found = super::super::providers::read_live_options(ctx, config, None).await;
+    let options = found.and_then(|f| f["configOptions"].as_array().cloned());
+    Some(options.unwrap_or_default())
+}
+
+/// Whether the catalog offers `model` for `agent`'s preset.
+fn catalog_model(conn: &rusqlite::Connection, agent: &str, model: &str) -> bool {
+    let Ok(Some(config)) = crate::terminal_agents::persistence::resolve_agent_config(conn, agent)
+    else {
+        return false;
+    };
+    let preset = launch::launch_preset_id(&config.preset_id, &config.command);
+    launch::validate_model(&preset, &config.label, Some(model)).is_ok()
+}
+
+/// The model and effort left for the catalog check once `live` is known. A live model drops out
+/// only when the catalog lacks it (`catalog` false); a catalog one stays, so the effort is still
+/// checked next to it. An effort the agent reported next to the launched model drops out (no
+/// model is the agent's `default`, as the picker reads it); next to a live-only model, any other
+/// effort is refused. `fast` must be a value the agent reported for its Fast option (`fast`,
+/// Codex's `fast-mode`).
+fn live_picks<'a>(
+    live: &[Value],
+    (model, effort, fast): (Option<&'a str>, Option<&'a str>, Option<&Value>),
+    catalog: bool,
+) -> Result<(Option<&'a str>, Option<&'a str>), String> {
+    let option = |found: &dyn Fn(&Value) -> bool| live.iter().find(|o| found(o));
+    let offers = |option: Option<&Value>, value: &str| {
+        option.is_some_and(|o| {
+            o["options"]
+                .as_array()
+                .is_some_and(|c| c.iter().any(|c| c["id"] == value))
+        })
+    };
+    let model_option = option(&|o| o["category"] == "model");
+    let effort_option = option(&|o| o["category"] == "thought_level");
+    if let Some(fast) = fast {
+        let fast_option = option(&|o| o["id"] == "fast" || o["id"] == "fast-mode");
+        match fast.as_str() {
+            Some(value) if offers(fast_option, value) => {}
+            _ => return Err(format!("Fast mode {fast} is not one the agent offers.")),
+        }
+    }
+    let live_only = !catalog && model.is_some_and(|m| offers(model_option, m));
+    let reported_for = model_option.and_then(|o| o["currentValue"].as_str());
+    let live_effort = effort.is_some_and(|e| offers(effort_option, e))
+        && reported_for == Some(model.unwrap_or("default"));
+    if let (true, Some(model), Some(effort), false) = (live_only, model, effort, live_effort) {
+        return Err(format!(
+            "Effort \"{effort}\" is not one the agent offers next to model \"{model}\"."
+        ));
+    }
+    Ok((
+        model.filter(|_| !live_only),
+        effort.filter(|_| !live_effort),
+    ))
 }
 
 /// `requireProjectRepoPath(requireLocalProject(...))`. `None` for the original: a project that
