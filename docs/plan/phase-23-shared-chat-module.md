@@ -130,7 +130,7 @@ rule: build it off, E2E in the dev app, then switch it on.
     - [ ] **1d-4 · Pickers.** Behind `liveModelOptions`, the new-workspace picker of a chat launch
           offers Fast and live-only models such as `opus[1m]`. Waits for 1d-3.
     - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.
-- [ ] **2 · One provider list.** Per-login entries everywhere; `useV2AgentChoices` becomes a view
+- [x] **2 · One provider list.** Done 2026-12-25 (2a to 2c). Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
   - Survey (2026-12-25, main `9ba70cf290`): `useProviderEntries` lists one line per login (chat
     pane tabs, new chat, quota rings, backup models); `useV2AgentChoices` lists one per agent
@@ -236,9 +236,10 @@ rule: build it off, E2E in the dev app, then switch it on.
         session data stays in the app behind `ChatHost`. `useChatSession` is already in
         `@organon/chat/react`, and `SessionView` already takes the session client as a prop, so
         `useSessionClient` stays in the app.
-  - `<ProviderPicker>`: amended on 2026-12-25. Only the `AgentChoice`, `AccountChoice` and
-    `AgentSwitcher` types move (in 3d-4). The provider tabs and the account list already moved
-    with `ModelPicker` in 3a; what `AcpChatPane` still builds from `agentChoices` (accounts, the
+  - `<ProviderPicker>`: amended on 2026-12-25. The `AgentChoice`, `AccountChoice` and
+    `AgentSwitcher` types already live in `@organon/chat-ui/ModelPicker`; 3d-4 only drops the
+    desktop `Composer` re-export. The provider tabs and the account list already moved with
+    `ModelPicker` in 3a; what `AcpChatPane` still builds from `agentChoices` (accounts, the
     switch and the fallback) is app logic and stays in the desktop.
   - Split on 2026-12-25 (main `3f363a5449`), bottom-up, each part a pure move with no flag:
     - [ ] **3d-1a · Transcript.** `<Transcript>`, the chat column and gutter classes (now
@@ -247,15 +248,17 @@ rule: build it off, E2E in the dev app, then switch it on.
     - [ ] **3d-1b · Leaf views.** `WorkDrawer`, `SessionHeader`, `SubagentView` and
           `PendingPromptsView`. No new `ChatHost` entry.
     - [ ] **3d-2 · Pure session parts.** The pure `SessionView` utils and hooks, the pure
-          `ChatSession` utils and `useDrawerEntry`; `useNow` and `useStableList` move to
-          `@organon/ui/hooks`. No new `ChatHost` entry.
+          `ChatSession` utils and `useDrawerEntry`; `useStableList` moves to `@organon/ui/hooks`.
+          `@organon/ui` already has `useNow(intervalMs)` and the desktop `useNow` also takes
+          `enabled` and `read`, so 3d-2 merges the two into one API that serves both. No new
+          `ChatHost` entry.
     - [ ] **3d-3 · Notices and app-bound hooks.** `CacheGuardNotice`, `ComposerChips`,
           `UsageLimitNotice`, `useAgentSignIn`, `usePromptSuggestion`, `useSubagentNavigation`
           and `useRestoreUnsentPrompts`, with `collectAgentWork` and `AgentWorkRow`. `ChatHost`
           gains `usage`, `useOpenAgentSignIn`, `usePromptSuggestionQuery`, `subagents` (the crumb
           store) and `drafts` (the draft store writes localStorage, so it stays in the app).
     - [ ] **3d-4 · Session view.** `SessionView` itself, with the composer's props and handle
-          types and the agent switch types. `ChatHost` gains `SessionComposer` (the desktop
+          types; the desktop `Composer` re-export of the agent switch types is dropped. `ChatHost` gains `SessionComposer` (the desktop
           `Composer`, following the `FileIcon` and `GalleryOverlay` pattern, per D-120's one
           composer everywhere), `useWorkspaceHostUrl`, `usePluginMentionOptions`, the prompt
           suggestions preference, `useTurnSnapshotsEnabled`, the feature events and the worktree
