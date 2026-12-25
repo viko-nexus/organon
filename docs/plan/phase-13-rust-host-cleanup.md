@@ -805,7 +805,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `stop` and `stopAll` (sign-out and a new token go through `stopAll`), reuses it when the
           provider returns null, and sends `auth-lost`; main turns that into the auth event
           `token-lost`, which the renderer's `onTokenChanged` gets as null, so the app shows
-          sign-in while the services keep running.
+          sign-in while the services keep running. PR: [#550](https://github.com/viko-nexus/organon/pull/550).
         - Antigravity's chats still run in Node's chat-v3 (`/chat-v3/*`, `/front-door/chat-live`,
           `chat-release`, [app.ts L438](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L438)): their move is [phase 20](phase-20-rust-agent-runtime.md)'s
           (D-117), and 7-8d waits for it.
