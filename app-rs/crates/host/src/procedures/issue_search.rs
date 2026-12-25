@@ -334,10 +334,13 @@ pub(super) async fn run(args: &[&str], env: &Env, cwd: &str) -> Option<Vec<u8>> 
 pub(super) enum Unresolved {
     /// `projectNotSetupError`.
     NotSetup(String),
-    /// `readGitToplevel` failed, in the project's folder.
+    /// `readGitToplevel` failed, in the project's folder, for another reason than the folder
+    /// not being in a repository: a real error, unmarked.
     Inspect(String),
+    /// `tryRevParseGitRoot` read the project's folder as not in a repository.
+    NotARepository { folder: String, project_id: String },
     /// No GitHub remote in the repository's top folder.
-    NoRemote(String),
+    NoRemote { root: String, project_id: String },
 }
 
 impl Unresolved {
@@ -347,22 +350,34 @@ impl Unresolved {
                 "PRECONDITION_FAILED",
                 "Project is not set up on this host".into(),
             ),
-            Self::Inspect(folder) => (
+            Self::Inspect(folder) | Self::NotARepository { folder, .. } => (
                 "BAD_REQUEST",
                 format!("Failed to inspect git repository at {folder}"),
             ),
-            Self::NoRemote(root) => (
+            Self::NoRemote { root, .. } => (
                 "BAD_REQUEST",
                 format!("Repository at {root} has no GitHub remote."),
             ),
         };
         let (mut shape, mut meta) = crate::trpc::procedure_error(code, &message, path);
-        if let Self::NotSetup(project_id) = self {
-            // The errorFormatter copies a `PROJECT_NOT_SETUP` cause into the shape.
-            shape["data"]["projectNotSetup"] =
-                json!({ "kind": "PROJECT_NOT_SETUP", "projectId": project_id });
-            meta.remove("data.projectNotSetup");
-        }
+        // The errorFormatter copies these causes into the shape.
+        let (field, cause) = match self {
+            Self::Inspect(_) => return Answer::Error(shape, meta),
+            Self::NotSetup(project_id) => (
+                "projectNotSetup",
+                json!({ "kind": "PROJECT_NOT_SETUP", "projectId": project_id }),
+            ),
+            Self::NotARepository { project_id, .. } => (
+                "githubRepoUnavailable",
+                json!({ "kind": "NOT_A_GIT_REPOSITORY", "projectId": project_id }),
+            ),
+            Self::NoRemote { project_id, .. } => (
+                "githubRepoUnavailable",
+                json!({ "kind": "NO_GITHUB_REMOTE", "projectId": project_id }),
+            ),
+        };
+        shape["data"][field] = cause;
+        meta.remove(&format!("data.{field}"));
         Answer::Error(shape, meta)
     }
 }
@@ -390,18 +405,18 @@ async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Result<Target, Unresolve
             if !ctx.next_host_rest_2 {
                 return Some(Err(Unresolved::Inspect(path)));
             }
-            // simple-git refuses a folder that is not there before it runs git.
-            let top = if std::path::Path::new(&path).is_dir() {
-                super::project_create::run(&path, &["rev-parse", "--show-toplevel"]).await
-            } else {
-                Err(String::new())
-            };
-            match top {
-                Err(_) => Some(Err(Unresolved::Inspect(path))),
-                Ok(root) => {
-                    let root = root.strip_suffix('\n').unwrap_or(&root);
-                    (!root.is_empty()).then(|| Err(Unresolved::NoRemote(root.to_owned())))
-                }
+            // As the original's `tryRevParseGitRoot`: missing git, a refused permission, a
+            // skipped `.git` above or a gone folder stay real errors.
+            match super::project_create::toplevel(&path).await {
+                Err(()) => Some(Err(Unresolved::Inspect(path))),
+                Ok(None) => Some(Err(Unresolved::NotARepository {
+                    folder: path,
+                    project_id: project_id.to_owned(),
+                })),
+                Ok(Some(root)) => Some(Err(Unresolved::NoRemote {
+                    root,
+                    project_id: project_id.to_owned(),
+                })),
             }
         }
         Err(()) => None,

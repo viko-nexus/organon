@@ -50,6 +50,8 @@ interface UseWorkItemsListResult<TRow> {
 	isFetchingNextPage: boolean;
 	hasNextPage: boolean;
 	error: Error | null;
+	/** Every failed query's error, in target order. */
+	errors: Error[];
 	refetch: () => Promise<unknown[]>;
 	scrollRef: RefObject<HTMLDivElement | null>;
 	sentinelRef: RefObject<HTMLDivElement | null>;
@@ -88,6 +90,7 @@ export function useWorkItemsList<
 		isFetchingNextPage,
 		hasNextPage,
 		error,
+		errors,
 		refetch,
 		scrollRef,
 		sentinelRef,
@@ -143,6 +146,7 @@ export function useWorkItemsList<
 		isFetchingNextPage,
 		hasNextPage,
 		error,
+		errors,
 		refetch,
 		scrollRef,
 		sentinelRef,

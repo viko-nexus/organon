@@ -860,6 +860,12 @@ msgstr "{totalSize} на диску, з них {cacheSize} кеш"
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# робочий простір} few {# робочі простори} many {# робочих просторів} other {# робочого простору}}"
 
+msgid "{unavailableProjectName} has no GitHub remote. Pull requests appear here once it has one."
+msgstr "У {unavailableProjectName} немає віддаленого репозиторію GitHub. Пул-реквести з’являться тут, щойно його буде додано."
+
+msgid "{unavailableProjectName} is not a git repository. Pull requests appear here once it has a GitHub remote."
+msgstr "{unavailableProjectName} не є git-репозиторієм. Пул-реквести з’являться тут, щойно в нього буде віддалений репозиторій GitHub."
+
 msgid "{uncommittedCount, plural, one {# file changed} other {# files changed}}"
 msgstr "{uncommittedCount, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"
 

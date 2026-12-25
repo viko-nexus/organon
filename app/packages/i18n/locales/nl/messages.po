@@ -866,6 +866,12 @@ msgstr "{totalSize} op schijf, waarvan {cacheSize} cache"
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# werkruimte} other {# werkruimtes}}"
 
+msgid "{unavailableProjectName} has no GitHub remote. Pull requests appear here once it has one."
+msgstr "{unavailableProjectName} heeft geen GitHub-remote. Pull requests verschijnen hier zodra het er een heeft."
+
+msgid "{unavailableProjectName} is not a git repository. Pull requests appear here once it has a GitHub remote."
+msgstr "{unavailableProjectName} is geen git-repository. Pull requests verschijnen hier zodra het een GitHub-remote heeft."
+
 msgid "{uncommittedCount, plural, one {# file changed} other {# files changed}}"
 msgstr "{uncommittedCount, plural, one {# bestand gewijzigd} other {# bestanden gewijzigd}}"
 

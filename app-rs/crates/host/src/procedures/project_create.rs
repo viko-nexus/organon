@@ -10,8 +10,6 @@
 //! `createUserSimpleGit(path)` without an `env` runs it; the branch `initializeGit` reads runs
 //! with git's resolved environment (`ctx.git`).
 
-use std::path::Path;
-
 use rusqlite::{OptionalExtension, Transaction, params};
 use serde_json::{Map, Value, json};
 
@@ -73,7 +71,8 @@ pub(super) fn readable_directory(path: &str) -> bool {
 
 /// `tryRevParseGitRoot`: the repository's top folder, `None` for a folder git says is not in
 /// one. `Err` for what the original refuses or reads its own way: git that cannot run, a
-/// refused permission, a `.git` entry above that git skipped, a folder that is gone.
+/// refused permission (git's own, or a folder it cannot even start in), a `.git` entry above
+/// that git skipped, a folder that is gone.
 pub(super) async fn toplevel(path: &str) -> Result<Option<String>, ()> {
     match run(path, &["rev-parse", "--show-toplevel"]).await {
         Ok(out) => {
@@ -88,7 +87,7 @@ pub(super) async fn toplevel(path: &str) -> Result<Option<String>, ()> {
             if text.contains("xcode-select:")
                 || says_permission_denied(&text)
                 || git_entry_above(path)
-                || !Path::new(path).is_dir()
+                || !readable_directory(path)
             {
                 Err(())
             } else {
@@ -710,7 +709,7 @@ pub(super) mod tests {
             .await
             .ok_or_else(|| anyhow::anyhow!("not made"))?;
         assert_eq!(made.repo_path, format!("{parent}/app"));
-        assert!(!Path::new(&format!("{parent}/app/.git")).exists());
+        assert!(!std::path::Path::new(&format!("{parent}/app/.git")).exists());
         // The folder is there now: never taken.
         assert!(create_empty(&parent, "app", true).await.is_none());
         assert!(claim_new_dir("relative/dir", "x").is_none());

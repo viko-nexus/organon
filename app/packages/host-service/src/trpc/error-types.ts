@@ -49,6 +49,26 @@ export interface NotAGitRepositoryCause {
 	worktreePath: string;
 }
 
+/**
+ * Thrown when a project has no GitHub repository to query: its folder is not a
+ * git repository (a plain folder, D-77), or the repository has no GitHub remote.
+ */
+export interface GithubRepoUnavailableCause {
+	kind: "NOT_A_GIT_REPOSITORY" | "NO_GITHUB_REMOTE";
+	projectId: string;
+}
+
+export function isGithubRepoUnavailableCause(
+	value: unknown,
+): value is GithubRepoUnavailableCause {
+	if (!value || typeof value !== "object") return false;
+	const { kind, projectId } = value as { kind?: unknown; projectId?: unknown };
+	return (
+		(kind === "NOT_A_GIT_REPOSITORY" || kind === "NO_GITHUB_REMOTE") &&
+		typeof projectId === "string"
+	);
+}
+
 /** Thrown when a project's folder is no longer a directory on this host. */
 export interface ProjectDirMissingCause {
 	kind: "PROJECT_DIR_MISSING";

@@ -218,12 +218,13 @@ pub fn procedure_error(code: &str, message: &str, path: &str) -> (Value, BTreeMa
         "SERVICE_UNAVAILABLE" => (-32603, 503),
         _ => (-32603, 500),
     };
-    const UNDEFINED: [&str; 5] = [
+    const UNDEFINED: [&str; 6] = [
         "teardownFailure",
         "projectNotSetup",
         "projectDirMissing",
         "deleteInProgress",
         "gitEnvironment",
+        "githubRepoUnavailable",
     ];
     let mut data = Map::new();
     data.insert("code".into(), json!(code));

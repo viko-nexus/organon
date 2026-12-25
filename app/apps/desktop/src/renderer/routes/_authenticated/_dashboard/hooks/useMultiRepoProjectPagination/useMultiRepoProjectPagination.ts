@@ -43,6 +43,8 @@ interface MultiRepoProjectPaginationResult<
 	isFetchingNextPage: boolean;
 	hasNextPage: boolean;
 	error: Error | null;
+	/** Every failed query's error, in target order. */
+	errors: Error[];
 	refetch: () => Promise<unknown[]>;
 	scrollRef: RefObject<HTMLDivElement | null>;
 	sentinelRef: RefObject<HTMLDivElement | null>;
@@ -106,7 +108,8 @@ export function useMultiRepoProjectPagination<
 		combine: combineQueryResults,
 	});
 	const isFetching = queries.some((query) => query.isFetching);
-	const error = queries.find((query) => query.error)?.error ?? null;
+	const errors = queries.flatMap((query) => (query.error ? [query.error] : []));
+	const error = errors[0] ?? null;
 	const latestTargetQueries = targets.map((target) => {
 		const page = pageCountByTarget[target.key] ?? 1;
 		const index = queryTargets.findIndex(
@@ -165,6 +168,7 @@ export function useMultiRepoProjectPagination<
 		isFetchingNextPage,
 		hasNextPage,
 		error,
+		errors,
 		refetch: () => Promise.all(queries.map((query) => query.refetch())),
 		scrollRef,
 		sentinelRef,
