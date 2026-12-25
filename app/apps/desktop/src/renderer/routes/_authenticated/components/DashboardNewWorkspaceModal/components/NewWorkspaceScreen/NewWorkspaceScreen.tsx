@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset, acpStartModes } from "@organon/chat/core";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { draftText } from "@organon/chat-ui/PromptInput";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	getAgentEffortSupport,
 	getAgentEfforts,
@@ -21,6 +22,7 @@ import type { AgentSelectAgent } from "renderer/components/AgentSelect";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
+import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useAgentEffortPreference } from "renderer/hooks/useAgentEffortPreference";
@@ -30,9 +32,15 @@ import { useAgentModePreference } from "renderer/hooks/useAgentModePreference";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
-import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
+import {
+	agentChoices,
+	useV2AgentChoices,
+} from "renderer/hooks/useV2AgentChoices";
+import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
+import { selectNewChatEntry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useNewChatEntry";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import {
 	type AgentSwitcher,
@@ -41,8 +49,11 @@ import {
 import { ModePicker } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
+import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { fallbackAccountKey } from "renderer/routes/_authenticated/utils/fallbackOrder";
+import { useLiveModelOptionsEnabled } from "renderer/stores/live-model-options";
 import { useNewWorkspacePromptContext } from "renderer/stores/new-workspace-prompt-context";
 import { useV2WorkspaceCreateDefaultsStore } from "renderer/stores/v2-workspace-create-defaults";
 import { useDashboardNewWorkspaceDraft } from "../../DashboardNewWorkspaceDraftContext";
@@ -434,6 +445,37 @@ export function NewWorkspaceScreen({
 			agentsReady: v2AgentsFetched,
 		});
 
+	// With the live picker on, an agent with more than one login shows a tab per login.
+	const liveModelOptions = useLiveModelOptionsEnabled();
+	const loginHostUrl = liveModelOptions ? launchHostUrl : null;
+	const { entries: providerList } = useProviderEntries(loginHostUrl);
+	const { data: usageAccounts } = useHostUsageQuota(loginHostUrl);
+	const { data: agentConfigs } = useV2AgentConfigs(launchHostUrl);
+	const setDefaultAccount =
+		useSetDefaultUsageAccount(launchHostUrl).mutateAsync;
+	const loginLines = useMemo(
+		() =>
+			liveModelOptions
+				? agentChoices(agentConfigs ?? [], providerList).filter(
+						(line) => line.account !== undefined,
+					)
+				: [],
+		[liveModelOptions, agentConfigs, providerList],
+	);
+	const [pickedLoginKey, setPickedLoginKey] = useState<string | null>(null);
+	const pickedLogin = loginLines.find(
+		(line) => line.key === pickedLoginKey && line.id === selectedAgent,
+	);
+	const defaultLogin = usageAccounts?.find((account) => account.isDefault);
+	const shownLogin =
+		pickedLogin ??
+		loginLines.find(
+			(line) =>
+				line.id === selectedAgent &&
+				defaultLogin !== undefined &&
+				line.account === fallbackAccountKey(defaultLogin),
+		);
+
 	const selectedPresetId = useMemo(() => {
 		const agent = v2Agents.find((candidate) => candidate.id === selectedAgent);
 		return agent ? launchPresetIdOf(agent) : null;
@@ -481,6 +523,7 @@ export function NewWorkspaceScreen({
 	const liveOptions = useLiveModelOptions(
 		launchHostUrl,
 		opensAsChat && selectedAgent !== "none" ? selectedAgent : null,
+		shownLogin?.account?.slice(shownLogin.account.indexOf(":") + 1),
 	);
 	const startModes = acpChatEnabled
 		? acpStartModes(selectedPresetId)
@@ -577,22 +620,33 @@ export function NewWorkspaceScreen({
 		if (selectedAgent === "none") return undefined;
 		return {
 			currentPresetId: selectedAgent,
-			agents: v2Agents.map((agent) => ({
-				presetId: agent.id,
-				iconId: agent.iconId ?? agent.presetId,
-				label: agent.label,
-				models: (
-					getAgentModelSupport(launchPresetIdOf(agent))?.models ?? []
-				).map(({ id, label }) => ({ id, label })),
-			})),
-			onSwitch: (agentId, model) => {
+			...(shownLogin ? { currentKey: shownLogin.key } : {}),
+			agents: v2Agents.flatMap((agent) => {
+				const choice = {
+					presetId: agent.id,
+					iconId: agent.iconId ?? agent.presetId,
+					label: agent.label,
+					models: (
+						getAgentModelSupport(launchPresetIdOf(agent))?.models ?? []
+					).map(({ id, label }) => ({ id, label })),
+				};
+				const logins = loginLines.filter((line) => line.id === agent.id);
+				if (logins.length === 0) return [choice];
+				return logins.map((line) => ({
+					...choice,
+					key: line.key,
+					...(line.tabLabel ? { tabLabel: line.tabLabel } : {}),
+				}));
+			}),
+			onSwitch: (agentId, model, _configId, key) => {
 				pendingSwitchModel.current = model
 					? { agent: agentId, model: model.id }
 					: null;
+				setPickedLoginKey(key ?? null);
 				setSelectedAgent(agentId);
 			},
 		};
-	}, [selectedAgent, setSelectedAgent, v2Agents]);
+	}, [selectedAgent, setSelectedAgent, v2Agents, loginLines, shownLogin]);
 
 	const { otherHosts, hostsSettled } = useWorkspaceHostOptions();
 	const selectedRemoteHostPresence = useMemo(
@@ -726,10 +780,30 @@ export function NewWorkspaceScreen({
 			}
 			return;
 		}
-		void createWorkspace();
+		// Until the Rust launch takes a login (step 7-13b), the picked one is made the default first.
+		const entry = providerList.find((item) => item.key === pickedLogin?.key);
+		void (async () => {
+			if (entry) {
+				try {
+					await selectNewChatEntry(
+						entry,
+						usageAccounts ?? [],
+						setDefaultAccount,
+					);
+				} catch (error) {
+					toast.error(errorMessage(error));
+					return;
+				}
+			}
+			await createWorkspace();
+		})();
 	}, [
 		activeHostUrl,
 		createWorkspace,
+		providerList,
+		pickedLogin,
+		usageAccounts,
+		setDefaultAccount,
 		isStarting,
 		hostId,
 		handleGoToSetup,
