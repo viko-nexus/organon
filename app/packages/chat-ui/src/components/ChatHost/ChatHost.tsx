@@ -77,6 +77,17 @@ export interface ChatHost {
 	) => ComposerChip;
 	/** The app's own web origin, whose links open inside the app. */
 	webUrl: string;
+	/**
+	 * Binds the app's find-in-chat shortcut to `show` while the pane is
+	 * active, unless `ignoreEventWhen` says the key belongs to another find.
+	 */
+	useFindHotkey: (
+		show: () => void,
+		options: {
+			isActive: boolean;
+			ignoreEventWhen: (event: KeyboardEvent) => boolean;
+		},
+	) => void;
 	/** Opens Settings › Providers, where usage limits are managed. */
 	useOpenProviderSettings: () => () => void;
 	/** Opens a link to a page of the app itself. */

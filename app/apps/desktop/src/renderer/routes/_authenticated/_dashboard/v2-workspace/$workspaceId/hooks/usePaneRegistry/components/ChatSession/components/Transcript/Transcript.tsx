@@ -17,6 +17,13 @@ import {
 import { ScrollToBottomButton } from "@organon/chat-ui/ScrollToBottomButton";
 import { TranscriptFindBar } from "@organon/chat-ui/Transcript/components/TranscriptFindBar";
 import { TranscriptRowItem } from "@organon/chat-ui/Transcript/components/TranscriptRowItem";
+import { useCarriedReaderPosition } from "@organon/chat-ui/Transcript/hooks/useCarriedReaderPosition";
+import { useLoadOlderOnReach } from "@organon/chat-ui/Transcript/hooks/useLoadOlderOnReach";
+import { useNearRows } from "@organon/chat-ui/Transcript/hooks/useNearRows";
+import { useScrollAnchorKey } from "@organon/chat-ui/Transcript/hooks/useScrollAnchorKey";
+import { useScrollbarGutter } from "@organon/chat-ui/Transcript/hooks/useScrollbarGutter";
+import { useTranscriptFind } from "@organon/chat-ui/Transcript/hooks/useTranscriptFind";
+import { useTranscriptWindow } from "@organon/chat-ui/Transcript/hooks/useTranscriptWindow";
 import { ChatImageGalleryProvider } from "@organon/chat-ui/Transcript/providers/ChatImageGalleryProvider";
 import { useNestedItems } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import { useTranscriptPlugins } from "@organon/chat-ui/Transcript/providers/TranscriptPluginsProvider";
@@ -50,13 +57,6 @@ import {
 	CHAT_SCROLLER_GUTTER_CLASSNAME,
 } from "../../constants";
 import type { ChatForkTarget } from "../../types";
-import { useCarriedReaderPosition } from "./hooks/useCarriedReaderPosition";
-import { useLoadOlderOnReach } from "./hooks/useLoadOlderOnReach";
-import { useNearRows } from "./hooks/useNearRows";
-import { useScrollAnchorKey } from "./hooks/useScrollAnchorKey";
-import { useScrollbarGutter } from "./hooks/useScrollbarGutter";
-import { useTranscriptFind } from "./hooks/useTranscriptFind";
-import { useTranscriptWindow } from "./hooks/useTranscriptWindow";
 
 const REMEMBER_SIZE_CLASSNAME = "[contain-intrinsic-size:auto_240px]";
 const OFFSCREEN_CLASSNAME = "[content-visibility:auto]";

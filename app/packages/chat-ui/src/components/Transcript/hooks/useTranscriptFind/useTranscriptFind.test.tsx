@@ -20,6 +20,9 @@ import type { TranscriptRow } from "@organon/chat-ui/Transcript/utils/transcript
 
 const { act, cleanup, renderHook } = await import("@testing-library/react");
 const { useTranscriptFind } = await import("./useTranscriptFind");
+const { TestChatHostProvider } = await import(
+	"../../../../test-utils/TestChatHostProvider"
+);
 type Options = import("./useTranscriptFind").UseTranscriptFindOptions;
 
 afterEach(cleanup);
@@ -82,6 +85,7 @@ function renderFind(overrides: Partial<Options> = {}) {
 	};
 	const view = renderHook((options: Options) => useTranscriptFind(options), {
 		initialProps: initial,
+		wrapper: TestChatHostProvider,
 	});
 	return {
 		...view,

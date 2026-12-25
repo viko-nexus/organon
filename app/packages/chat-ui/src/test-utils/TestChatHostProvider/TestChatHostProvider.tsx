@@ -32,6 +32,7 @@ export const TEST_CHAT_HOST: ChatHost = {
 	webUrl: "http://127.0.0.1:4890",
 	useOpenInApp: () => () => {},
 	useOpenProviderSettings: () => () => {},
+	useFindHotkey: () => {},
 	githubToneText: {
 		neutral: "text-muted-foreground",
 		open: "text-green",

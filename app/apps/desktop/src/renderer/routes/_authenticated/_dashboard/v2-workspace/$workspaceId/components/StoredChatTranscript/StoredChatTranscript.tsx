@@ -6,7 +6,7 @@ import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
 import { useMemo } from "react";
 import { Transcript } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript";
-import { useChildrenByParent } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript/hooks/useChildrenByParent";
+import { useChildrenByParent } from "@organon/chat-ui/Transcript/hooks/useChildrenByParent";
 import { isTruncatedStoredChat } from "../../utils/loadStoredChatSnapshot";
 
 const ignore = () => {};
