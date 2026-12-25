@@ -864,16 +864,6 @@ fn lifecycle_of(message: &Message) -> Option<(&str, i64)> {
     Some((workspace.as_str()?, at.as_i64()?))
 }
 
-/// The workspace and lifecycle (`eventType`, `preview`) of the event [`lifecycle_of`] finds.
-pub(crate) fn lifecycle_event_of(message: &Message) -> Option<(&str, &serde_json::Value)> {
-    let (workspace, _) = lifecycle_of(message)?;
-    match message {
-        Message::AgentLifecycle { event } => Some((workspace, event)),
-        Message::Chat { event } => Some((workspace, &event["terminal"]["lifecycle"])),
-        _ => None,
-    }
-}
-
 /// `touchLocalWorkspaceActivity` for each lifecycle event in `messages`: a live workspace not
 /// stamped in the last 30 seconds gets `lastActivityAt` set to the event's time, and an
 /// `updated` change right after the event, as the original broadcasts the row after its write.

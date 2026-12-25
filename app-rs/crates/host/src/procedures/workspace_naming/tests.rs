@@ -145,6 +145,7 @@ fn fixture_with(
         format!("{}:/bin:/usr/bin", bin.display()),
     )]);
     let naming = Arc::new(Naming::with_env(ctx, events.0, Some(env)));
+    naming.listen();
     (dir, naming, events.1)
 }
 
@@ -273,56 +274,98 @@ fn owed(attempts: u32) -> State {
     }
 }
 
-/// The lifecycle events this host sends continue the job and still go to the original
-/// (`continueWorkspaceNaming`): a `Stop` retries with its preview as the agent's reply, and a
-/// `Start` runs only a first attempt that never ran.
+/// The `agent:lifecycle` event of a hook, as the clients get it.
+fn hook(kind: &str, preview: Option<&str>) -> Utf8Bytes {
+    let mut event = json!({
+        "type": "agent:lifecycle", "workspaceId": WORKSPACE, "eventType": kind,
+        "terminalId": "t1", "occurredAt": 1,
+    });
+    if let Some(preview) = preview {
+        event["preview"] = preview.into();
+    }
+    event.to_string().into()
+}
+
+/// Waits until the listener took every event sent; it acts on each before it waits again.
+async fn drained(naming: &Naming) {
+    for _ in 0..250 {
+        if naming.events.is_empty() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the events were not taken");
+}
+
+/// Waits until the job owed is done for good.
+async fn named(naming: &Naming) {
+    for _ in 0..250 {
+        if naming.state(WORKSPACE).is_none() {
+            return settled(naming).await;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the job is still owed");
+}
+
+/// Every `agent:lifecycle` event the clients get continues the job, the ones the original
+/// relays for the agents it runs as well (`continueWorkspaceNaming`): a `Stop` retries with its
+/// preview as the agent's reply, and a `Start` runs only a first attempt that never ran.
 #[tokio::test]
 async fn lifecycle_events_continue_the_job() {
     let (dir, naming, _events) = fixture(
         r#"{"title":"Fix the login form","branchName":"fix-login"}"#,
         0,
     );
-    let hook = |kind: &str| Message::AgentLifecycle {
-        event: json!({
-            "workspaceId": WORKSPACE, "eventType": kind, "preview": "I fixed the form",
-            "occurredAt": 1,
-        }),
-    };
     naming.jobs().states.insert(WORKSPACE.into(), owed(1));
-    let sent = [hook("Start"), hook("PermissionRequest")];
-    assert_eq!(naming.apply(&sent).await, sent);
-    settled(&naming).await;
-    assert_eq!(runs(dir.path()), 0, "an attempt ran already");
-
-    naming.apply(&[hook("Stop")]).await;
-    settled(&naming).await;
+    // An attempt ran already: the Start and the PermissionRequest start nothing.
+    naming.events.send(hook("Start", None)).unwrap();
+    naming.events.send(hook("PermissionRequest", None)).unwrap();
+    naming
+        .events
+        .send(hook("Stop", Some("I fixed the form")))
+        .unwrap();
+    named(&naming).await;
+    assert_eq!(runs(dir.path()), 1);
     let args = std::fs::read_to_string(dir.path().join("args")).unwrap();
     assert!(
         args.contains("<agent-reply>\nI fixed the form\n</agent-reply>"),
         "{args}"
     );
     assert_eq!(name(dir.path()), "Fix the login form");
-    assert!(naming.state(WORKSPACE).is_none());
 
-    // A chat's lifecycle event, as its terminal shows it.
     naming.jobs().states.insert(WORKSPACE.into(), owed(0));
-    let chat = Message::Chat {
-        event: json!({
-            "workspaceId": WORKSPACE,
-            "terminal": { "chat": { "at": 2 }, "lifecycle": { "eventType": "Start" } },
-        }),
-    };
-    naming.apply(&[chat]).await;
-    settled(&naming).await;
+    naming.events.send(hook("Start", None)).unwrap();
+    named(&naming).await;
     assert_eq!(runs(dir.path()), 2);
     let args = std::fs::read_to_string(dir.path().join("args")).unwrap();
     assert!(!args.contains("<agent-reply>\n"), "{args}");
 }
 
+/// A `Stop` with an empty preview retries with no agent reply (`!!agentReply`).
+#[tokio::test]
+async fn an_empty_preview_is_no_reply() {
+    let (dir, naming, _events) = fixture(r#"{"title":"Help","branchName":"help","vague":true}"#, 0);
+    naming.jobs().states.insert(WORKSPACE.into(), owed(1));
+    naming.events.send(hook("Stop", Some(""))).unwrap();
+    for _ in 0..250 {
+        if runs(dir.path()) == 1 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    settled(&naming).await;
+    let args = std::fs::read_to_string(dir.path().join("args")).unwrap();
+    assert!(!args.contains("<agent-reply>\n"), "{args}");
+    // A vague guess with no reply waits for one.
+    assert_eq!(naming.state(WORKSPACE).map(|s| s.attempts), Some(2));
+}
+
 /// An archived workspace drops the naming it was owed.
 #[tokio::test]
 async fn an_archived_workspace_is_named_no_more() {
-    let (dir, naming, _events) = fixture(r#"{"title":"Late","branchName":"late"}"#, 0);
+    // No receiver of the test's own, which would hold the events.
+    let (dir, naming, _) = fixture(r#"{"title":"Late","branchName":"late"}"#, 0);
     naming.jobs().states.insert(WORKSPACE.into(), owed(1));
     let archived = Message::Workspace {
         workspace_id: WORKSPACE.into(),
@@ -330,10 +373,8 @@ async fn an_archived_workspace_is_named_no_more() {
     };
     naming.apply(&[archived]).await;
     assert!(naming.state(WORKSPACE).is_none());
-    let stop = Message::AgentLifecycle {
-        event: json!({ "workspaceId": WORKSPACE, "eventType": "Stop", "occurredAt": 1 }),
-    };
-    naming.apply(&[stop]).await;
+    naming.events.send(hook("Stop", None)).unwrap();
+    drained(&naming).await;
     settled(&naming).await;
     assert_eq!(runs(dir.path()), 0);
 }

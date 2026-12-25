@@ -735,10 +735,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             fake CLI on a scratch database only. PR: [#558](https://github.com/viko-nexus/organon/pull/558).
           - [ ] 7-10b: the trigger from this host's own lifecycle events (`Start`, `Stop` with
             `preview`), so Node's `continueWorkspaceNaming` finds nothing for these workspaces.
-            The bridge's naming filter reads each `agentLifecycle` message and each `chat`
-            message with a lifecycle event (the ones 7-11a stamps) before it sends them on: a
-            `Start` runs a first attempt that never ran, and a `Stop` retries with its preview as
-            the agent's reply, queued behind a running attempt. An archive (`deleted`) drops
+            The job listens to the client event stream (`door.events`) for `agent:lifecycle`.
+            Each event is there once: this host sends its terminals' hooks itself, and the
+            original relays the rest to `/next/events`, its own agents' and the Rust chats' that
+            `showChat` fans out. So an agent the original runs (Antigravity) continues a
+            workspace this host created. A `Start` runs a first attempt that never ran, and a
+            `Stop` retries with its preview as the agent's reply (an empty preview is none),
+            queued behind a running attempt. A listener that falls behind the stream's 4096
+            events loses the ones it missed. An archive (`deleted`) drops
             the naming owed. QA1's 7-10a nits: the started set is gone, and a job that ends for
             good drops its workspace (a `startNaming` sent after that would start again; the
             creates send it once per new row). Tests check that the provider keys are removed,

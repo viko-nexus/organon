@@ -2,9 +2,9 @@
 //! `ORGANON_NEXT_NAMING=1` with `ORGANON_NEXT_EVENTS=1` (phase 13 7-10a): this host answers the
 //! bridge's `startNaming`, `cancelNaming`, `branchChosen` and `nameChosen` itself. The launch
 //! agent's own headless CLI names the workspace with its small model, as `ai-workspace-names.ts`
-//! does, except that an agent at its usage limit is not asked. The lifecycle events this host
-//! sends continue the job (7-10b). The branch rename (7-10c) and the prompt's GitHub links
-//! (7-10d) follow.
+//! does, except that an agent at its usage limit is not asked. Every `agent:lifecycle` event the
+//! clients get continues the job (7-10b). The branch rename (7-10c) and the prompt's GitHub
+//! links (7-10d) follow.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -322,7 +322,39 @@ pub(crate) struct Naming {
 
 impl Naming {
     pub(crate) fn new(ctx: Ctx, events: broadcast::Sender<Utf8Bytes>) -> Arc<Self> {
-        Arc::new(Self::with_env(ctx, events, None))
+        let naming = Arc::new(Self::with_env(ctx, events, None));
+        naming.listen();
+        naming
+    }
+
+    /// `fanOutAgentLifecycle`'s `continueWorkspaceNaming`, from the client events: each
+    /// `agent:lifecycle` goes there once, whether this host sent it or the original relayed it
+    /// (`/next/events`), so the agents the original runs continue the job too.
+    fn listen(self: &Arc<Self>) {
+        let mut events = self.events.subscribe();
+        let naming = Arc::downgrade(self);
+        tokio::spawn(async move {
+            loop {
+                let text = match events.recv().await {
+                    Ok(text) => text,
+                    // shortcut: events missed while behind are lost; the next Stop retries.
+                    Err(broadcast::error::RecvError::Lagged(_)) => continue,
+                    Err(broadcast::error::RecvError::Closed) => return,
+                };
+                if !text.contains("\"agent:lifecycle\"") {
+                    continue;
+                }
+                let Some(naming) = naming.upgrade() else {
+                    return;
+                };
+                if let Ok(event) = serde_json::from_str::<Value>(text.as_str())
+                    && event["type"] == "agent:lifecycle"
+                    && let Some(workspace_id) = event["workspaceId"].as_str()
+                {
+                    naming.resume(workspace_id, &event);
+                }
+            }
+        });
     }
 
     fn with_env(ctx: Ctx, events: broadcast::Sender<Utf8Bytes>, env: Option<Env>) -> Self {
@@ -386,13 +418,7 @@ impl Naming {
                     self.cancel(workspace_id);
                     self.jobs().states.remove(workspace_id);
                 }
-                _ => {
-                    if let Some((workspace_id, lifecycle)) =
-                        crate::bridge::lifecycle_event_of(message)
-                    {
-                        self.resume(workspace_id, lifecycle);
-                    }
-                }
+                _ => {}
             }
             rest.push(message.clone());
         }
