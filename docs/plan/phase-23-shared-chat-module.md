@@ -393,7 +393,7 @@ rule: build it off, E2E in the dev app, then switch it on.
   - Survey (2026-12-25, main `56c736e649`): the shared picker is `ModelPicker`, with a provider
     list, then models, effort and Fast; an agent with no models shows one "Default" row
     ([ModelPanel L104-L106](https://github.com/viko-nexus/organon/blob/56c736e649/app/packages/chat-ui/src/components/ModelPicker/components/ModelPanel/ModelPanel.tsx#L104-L106)).
-  - [ ] **7a · Brain.** Behind `pickers`, the Brain group's provider, model and effort dropdowns
+  - [x] **7a · Brain.** Done 2026-12-25 ([#591](https://github.com/viko-nexus/organon/pull/591)), off. Behind `pickers`, the Brain group's provider, model and effort dropdowns
         ([AgentPanel.tsx L208-L237](https://github.com/viko-nexus/organon/blob/56c736e649/app/apps/desktop/src/renderer/routes/_authenticated/components/AgentPanel/AgentPanel.tsx#L208-L237))
         become one `ModelPicker`, with the new-workspace picker's catalog names. Catalog only: the
         stored model feeds every launch of the agent, Node's too. The save rules stay: another
