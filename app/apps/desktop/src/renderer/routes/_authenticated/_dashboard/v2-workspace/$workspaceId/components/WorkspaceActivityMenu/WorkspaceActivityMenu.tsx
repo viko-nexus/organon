@@ -1,4 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { AgentWorkRow } from "@organon/chat-ui/AgentWorkRow";
+import type { AgentWork } from "@organon/chat-ui/utils/collectAgentWork";
 import type { WorkspaceStore } from "@organon/panes";
 import { useDebouncedValue } from "@organon/ui/hooks/use-debounced-value";
 import { headerTabClassName } from "@organon/ui/lib/header-controls";
@@ -52,11 +54,9 @@ import {
 	getTabbedTerminalIds,
 } from "../../utils/backgroundTerminals";
 import { changesPillStats } from "../../utils/changesPillStats";
-import type { AgentWork } from "../../utils/collectAgentWork";
 import { computeChecksRollup } from "../../utils/computeChecksStatus";
 import { focusOrAddTerminalPane } from "../../utils/focusTerminalPane";
 import { getShipMenuActions } from "../../utils/getShipMenuActions";
-import { AgentWorkRow } from "../AgentWorkRow";
 import { ChangesStats } from "../ChangesStats";
 import { CommitForm } from "../CommitForm";
 import { CreatePrForm } from "../CreatePrForm";

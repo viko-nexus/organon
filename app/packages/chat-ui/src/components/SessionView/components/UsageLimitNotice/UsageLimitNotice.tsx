@@ -1,6 +1,14 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { UsageLimit, UsageLimitAction } from "@organon/chat/protocol";
+import { useChatHost } from "@organon/chat-ui/ChatHost";
+import { formatResetLabel } from "@organon/chat-ui/utils/formatResetIn";
+import {
+	MENU_PANEL_CLASS,
+	MENU_ROW_CLASS,
+	PILL_CHEVRON_CLASS,
+	PILL_TRIGGER_CLASS,
+} from "@organon/chat-ui/utils/pickerClasses";
 import { formatPercent } from "@organon/i18n/format";
 import {
 	DropdownMenu,
@@ -11,7 +19,6 @@ import {
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
 import { cn } from "@organon/ui/utils";
-import { useRouter } from "@tanstack/react-router";
 import {
 	ArrowRightLeft,
 	ArrowUpRight,
@@ -24,19 +31,6 @@ import {
 	X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-	type UsageAccount,
-	useHostUsageQuota,
-} from "renderer/hooks/host-service/useHostUsageQuota";
-import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
-import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
-import {
-	MENU_PANEL_CLASS,
-	MENU_ROW_CLASS,
-	PILL_CHEVRON_CLASS,
-	PILL_TRIGGER_CLASS,
-} from "renderer/routes/_authenticated/components/AgentComposer/constants";
-import { formatResetLabel } from "renderer/utils/usage/formatResetIn";
 
 const TICK_MS = 30_000;
 const CLOSE_TICK_MS = 5_000;
@@ -53,6 +47,26 @@ const TITLES: Record<string, ReturnType<typeof msg>> = {
 	seven_day_sonnet: msg({ message: "Weekly Sonnet limit reached" }),
 	seven_day_overage_included: msg({ message: "Extra usage limit reached" }),
 	overage: msg({ message: "Extra usage limit reached" }),
+};
+
+/** A login the host knows, as far as this notice reads it. */
+export type UsageAccount = {
+	accountKey: string;
+	agent: string;
+	selection: string | null;
+	credentialKind: string;
+	email: string | null;
+	sourceLabel: string;
+	plan: string | null;
+	windows: readonly { label: string; usedPercent: number }[];
+};
+
+/** The login a chat runs on. */
+export type SessionAccount = {
+	agent: string;
+	selection: string | null;
+	credentialKind: string;
+	email?: string;
 };
 
 export type SwitchableAgent = "claude" | "codex";
@@ -78,7 +92,7 @@ export function UsageLimitNotice({
 }: {
 	/** An agent that asks before switching: the backup to move to, offered here. */
 	switchOffer?: { label: string; onSwitch: () => void } | undefined;
-	sessionAccount?: TerminalAgentBinding["account"];
+	sessionAccount?: SessionAccount | undefined;
 	limit: UsageLimit;
 	onRespond: (action: UsageLimitAction) => void;
 	/** The model's name as the agent lists it; the id when it does not. */
@@ -109,7 +123,9 @@ export function UsageLimitNotice({
 			? Math.ceil((resumesAtMs - now) / 1000)
 			: 0;
 
-	const quota = useHostUsageQuota(agent && hostUrl ? hostUrl : null);
+	const quota = useChatHost().usage.useHostUsageQuota(
+		agent && hostUrl ? hostUrl : null,
+	);
 	const accounts = (quota.data ?? []).filter(
 		(account) => account.agent === agent,
 	);
@@ -243,7 +259,7 @@ function AccountMenu({
 	hostUrl,
 	onSwitch,
 }: {
-	accounts: UsageAccount[];
+	accounts: readonly UsageAccount[];
 	agent: SwitchableAgent;
 	current: UsageAccount | undefined;
 	email: string | undefined;
@@ -251,10 +267,9 @@ function AccountMenu({
 	onSwitch: SwitchAccount | undefined;
 }) {
 	const { t } = useLingui();
-	const router = useRouter({ warn: false });
-	const setDefault = useSetDefaultUsageAccount(hostUrl);
-	const openProviders = () =>
-		void router?.navigate({ to: "/settings/providers" });
+	const host = useChatHost();
+	const setDefault = host.usage.useSetDefaultUsageAccount(hostUrl);
+	const openProviders = host.useOpenProviderSettings();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>

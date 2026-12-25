@@ -248,7 +248,7 @@ rule: build it off, E2E in the dev app, then switch it on.
     - [x] **3d-1b · Leaf views.** Done 2026-12-25 ([#580](https://github.com/viko-nexus/organon/pull/580)). `WorkDrawer`, `SessionHeader`, `SubagentView` and
           `PendingPromptsView`; `useDrawerEntry` moves to `@organon/chat-ui/hooks` with them
           (the drawer's test uses it). No new `ChatHost` entry.
-    - [ ] **3d-2 · Pure session parts.** The pure `SessionView` utils and hooks (now
+    - [x] **3d-2 · Pure session parts.** Done 2026-12-25 ([#581](https://github.com/viko-nexus/organon/pull/581)). The pure `SessionView` utils and hooks (now
           `@organon/chat-ui/SessionView/...`) and the pure `ChatSession` utils, with
           `ComposerTarget` in `ChatComposer`. `@organon/ui` already has `useNow(intervalMs)` and
           the desktop `useNow` also takes `enabled` and `read`, so 3d-2 merges the two into one
@@ -258,11 +258,18 @@ rule: build it off, E2E in the dev app, then switch it on.
           stays in the desktop. No new `ChatHost` entry.
     - [ ] **3d-3 · Notices and app-bound hooks.** `CacheGuardNotice`, `ComposerChips`,
           `UsageLimitNotice`, `useAgentSignIn`, `usePromptSuggestion`, `useSubagentNavigation`
-          and `useRestoreUnsentPrompts`, with `collectAgentWork` and `AgentWorkRow`. `ChatHost`
-          gains `usage`, `useOpenAgentSignIn`, `usePromptSuggestionQuery`, `subagents` (the crumb
-          store) and `drafts` (the draft store writes localStorage, so it stays in the app).
+          and `useRestoreUnsentPrompts`, with `collectAgentWork`, `AgentWorkRow` and
+          `formatResetIn` (pure moves, each in its own commit). `ChatHost` gains `usage`
+          (`useHostUsageQuota` and `useSetDefaultUsageAccount`), `useOpenAgentSignIn`,
+          `usePromptSuggestionQuery`, `subagents` (the crumb store; `SubagentCrumb` now lives in
+          `ChatHost`) and `drafts.prependToDraft` (the draft store writes localStorage, so it
+          stays in the app). The account menu's Providers item uses the existing
+          `useOpenProviderSettings`, which opens the same page the same way, so no separate
+          usage settings entry is needed. The tests that need the desktop's query client, draft
+          store or breadcrumb run next to `DesktopChatHostProvider`.
     - [ ] **3d-4 · Session view.** `SessionView` itself, with the composer's props and handle
-          types; the desktop `Composer` re-export of the agent switch types is dropped. `ChatHost` gains `SessionComposer` (the desktop
+          types; the desktop `Composer` re-export of the agent switch types is dropped.
+          `ChatHost` gains `SessionComposer` (the desktop
           `Composer`, following the `FileIcon` and `GalleryOverlay` pattern, per D-120's one
           composer everywhere), `useWorkspaceHostUrl`, `usePluginMentionOptions`, the prompt
           suggestions preference, `useTurnSnapshotsEnabled`, the feature events and the worktree

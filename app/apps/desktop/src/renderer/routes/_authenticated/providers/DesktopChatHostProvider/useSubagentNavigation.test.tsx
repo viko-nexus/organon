@@ -4,6 +4,7 @@ import {
 	type SessionSnapshot,
 } from "@organon/chat/core";
 import type { ApprovalRequest, Item, ToolCall } from "@organon/chat/protocol";
+import { useSubagentNavigation } from "@organon/chat-ui/SessionView/hooks/useSubagentNavigation";
 import { SubagentView } from "@organon/chat-ui/SubagentView";
 import { NestedToolCallRow } from "@organon/chat-ui/Transcript/components/NestedToolCallRow";
 import { NestedItemsProvider } from "@organon/chat-ui/Transcript/providers/NestedItemsProvider";
@@ -15,12 +16,12 @@ import {
 	renderHook,
 } from "@testing-library/react";
 import { useState } from "react";
+import { SubagentBreadcrumb } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPaneTitle/components/SubagentBreadcrumb";
 import {
 	type SubagentCrumb,
 	useChatSubagentStore,
-} from "../../../../../../stores/chatSubagentStore";
-import { SubagentBreadcrumb } from "../../../../../ChatPaneTitle/components/SubagentBreadcrumb";
-import { useSubagentNavigation } from "./useSubagentNavigation";
+} from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/stores/chatSubagentStore";
+import { DesktopChatHostProvider } from "./DesktopChatHostProvider";
 
 afterEach(cleanup);
 
@@ -127,6 +128,7 @@ test("clicking a line opens the subagent with a header breadcrumb", () => {
 			chatKey="chat-open"
 			snapshot={snapshotOf([task, readme])}
 		/>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 	expect(view.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
 	expect(view.queryByText("task")).toBeNull();
@@ -148,7 +150,10 @@ test("the open subagent survives a remount", () => {
 	const hook = renderHook(
 		({ items }: { items: SessionSnapshot["items"] }) =>
 			useSubagentNavigation({ chatKey: "chat-approval", items }),
-		{ initialProps: { items: itemsOf([task, readme, approval]) } },
+		{
+			wrapper: DesktopChatHostProvider,
+			initialProps: { items: itemsOf([task, readme, approval]) },
+		},
 	);
 	act(() => hook.result.current.openSubagent("subagent:c1"));
 	expect(hook.result.current.focusedId).toBe("subagent:c1");
@@ -157,7 +162,7 @@ test("the open subagent survives a remount", () => {
 	const remounted = renderHook(
 		({ items }: { items: SessionSnapshot["items"] }) =>
 			useSubagentNavigation({ chatKey: "chat-approval", items }),
-		{ initialProps: { items: itemsOf([]) } },
+		{ wrapper: DesktopChatHostProvider, initialProps: { items: itemsOf([]) } },
 	);
 	remounted.rerender({
 		items: itemsOf([task, readme, { ...approval, status: "answered" }]),
@@ -169,7 +174,10 @@ test("a subagent that leaves the transcript stops being focused", () => {
 	const hook = renderHook(
 		({ items }: { items: SessionSnapshot["items"] }) =>
 			useSubagentNavigation({ chatKey: "chat-stale", items }),
-		{ initialProps: { items: itemsOf([task, readme]) } },
+		{
+			wrapper: DesktopChatHostProvider,
+			initialProps: { items: itemsOf([task, readme]) },
+		},
 	);
 	act(() => hook.result.current.openSubagent("subagent:c1"));
 	hook.rerender({ items: itemsOf([task]) });
@@ -215,7 +223,9 @@ function ChatWithApproval() {
 }
 
 test("answering an approval keeps the subagent open", () => {
-	const view = render(<ChatWithApproval />);
+	const view = render(<ChatWithApproval />, {
+		wrapper: DesktopChatHostProvider,
+	});
 	fireEvent.click(
 		view.getByRole("button", { name: "Readme and wait started working" }),
 	);
@@ -232,11 +242,13 @@ test("going back opens the parent subagent, then the main chat", () => {
 		parentItemId: "subagent:c1",
 		title: "Nested",
 	};
-	const hook = renderHook(() =>
-		useSubagentNavigation({
-			chatKey: "chat-back",
-			items: itemsOf([task, readme, nested]),
-		}),
+	const hook = renderHook(
+		() =>
+			useSubagentNavigation({
+				chatKey: "chat-back",
+				items: itemsOf([task, readme, nested]),
+			}),
+		{ wrapper: DesktopChatHostProvider },
 	);
 	act(() => hook.result.current.openSubagent("subagent:c2"));
 	act(() => hook.result.current.goBack());

@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import { useNow } from "@organon/ui/hooks/use-now";
-import { cn } from "@organon/ui/utils";
-import type { UsageQuotaWindow } from "renderer/hooks/host-service/useHostUsageQuota";
 import {
 	formatResetIn,
 	formatResetLabel,
-} from "renderer/utils/usage/formatResetIn";
+} from "@organon/chat-ui/utils/formatResetIn";
+import { useNow } from "@organon/ui/hooks/use-now";
+import { cn } from "@organon/ui/utils";
+import type { UsageQuotaWindow } from "renderer/hooks/host-service/useHostUsageQuota";
 import {
 	formatQuotaPercent,
 	QUOTA_LEFT_FILL_CLASS,

@@ -1,5 +1,6 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import type { UsageLimitAction } from "@organon/chat/protocol";
+import { UsageLimitNotice } from "@organon/chat-ui/SessionView/components/UsageLimitNotice";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
@@ -7,7 +8,8 @@ import {
 	HOST_USAGE_QUOTA_QUERY_KEY,
 	type UsageAccount,
 } from "renderer/hooks/host-service/useHostUsageQuota";
-import { UsageLimitNotice } from "./UsageLimitNotice";
+import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
+import { DesktopChatHostProvider } from "./DesktopChatHostProvider";
 
 afterEach(cleanup);
 
@@ -23,6 +25,7 @@ function renderNotice(
 		<QueryClientProvider client={client}>
 			<UsageLimitNotice {...props} />
 		</QueryClientProvider>,
+		{ wrapper: DesktopChatHostProvider },
 	);
 }
 
@@ -133,19 +136,21 @@ function account(selection: string | null, isDefault: boolean): UsageAccount {
 test("the account menu identifies the session's captured login even after the host default changes", async () => {
 	const current = account(null, false);
 	const next = account("/profiles/next", true);
+	// The account as the desktop's binding carries it, with its extra fields.
+	const binding: TerminalAgentBinding["account"] = {
+		agent: "claude",
+		selection: null,
+		credentialKind: "subscription",
+		identity: "captured",
+		email: "running@example.com",
+	};
 	const view = renderNotice(
 		{
 			limit: { hitAtMs: 1 },
 			onRespond: () => undefined,
 			agent: "claude",
 			hostUrl: null,
-			sessionAccount: {
-				agent: "claude",
-				selection: null,
-				credentialKind: "subscription",
-				identity: "captured",
-				email: "running@example.com",
-			},
+			sessionAccount: binding,
 			onSwitchAccount: async () => undefined,
 		},
 		[current, next],

@@ -1,11 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionSnapshot } from "@organon/chat/core";
 import { subagentItem } from "@organon/chat/core";
+import { type SubagentCrumb, useChatHost } from "@organon/chat-ui/ChatHost";
 import { useCallback, useEffect, useMemo } from "react";
-import {
-	type SubagentCrumb,
-	useChatSubagentStore,
-} from "../../../../../../stores/chatSubagentStore";
 import { subagentPath } from "./utils/subagentPath";
 
 const NO_PATH: readonly SubagentCrumb[] = [];
@@ -22,11 +19,9 @@ export function useSubagentNavigation({
 	goBack: () => void;
 } {
 	const { t } = useLingui();
-	const openedId = useChatSubagentStore(
-		(state) => state.opened[chatKey] ?? null,
-	);
-	const open = useChatSubagentStore((state) => state.open);
-	const setPath = useChatSubagentStore((state) => state.setPath);
+	const { subagents } = useChatHost();
+	const openedId = subagents.useOpenedId(chatKey);
+	const { open, setPath } = subagents;
 	const focusedId = subagentItem(items, openedId)?.id ?? null;
 	const loaded = items.size > 0;
 

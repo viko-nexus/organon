@@ -48,6 +48,21 @@ export const TEST_CHAT_HOST: ChatHost = {
 		},
 	},
 	useSkillSave: () => null,
+	usage: {
+		useHostUsageQuota: () => ({ data: undefined }),
+		useSetDefaultUsageAccount: () => ({
+			isPending: false,
+			mutateAsync: async () => {},
+		}),
+	},
+	useOpenAgentSignIn: () => () => {},
+	usePromptSuggestionQuery: () => async () => ({ suggestion: null }),
+	subagents: {
+		useOpenedId: () => null,
+		open: () => {},
+		setPath: () => {},
+	},
+	drafts: { prependToDraft: () => {} },
 	previews: {
 		useWebsitePreview: () => LOADING,
 		useGithubWorkItem: () => LOADING,

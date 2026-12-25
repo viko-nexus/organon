@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { PILL_TRIGGER_CLASS } from "@organon/chat-ui/utils/pickerClasses";
 import { formatCompactNumber } from "@organon/i18n/format";
 import { cn } from "@organon/ui/utils";
 import { Clock, X } from "lucide-react";
-import { PILL_TRIGGER_CLASS } from "renderer/routes/_authenticated/components/AgentComposer/constants";
 
 /**
  * A large chat left idle near the end of its prompt cache: after it expires,
