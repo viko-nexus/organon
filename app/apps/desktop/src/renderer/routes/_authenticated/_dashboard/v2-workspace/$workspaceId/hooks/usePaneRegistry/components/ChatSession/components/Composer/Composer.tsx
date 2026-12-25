@@ -21,6 +21,10 @@ import type {
 	PromptInputSubmitPayload,
 } from "@organon/chat-ui/PromptInput";
 import {
+	CHAT_COLUMN_CLASSNAME,
+	CHAT_GUTTER_CLASSNAME,
+} from "@organon/chat-ui/utils/chatColumnClasses";
+import {
 	commandChip,
 	isSigilSkill,
 	LEADING_COMMAND,
@@ -55,7 +59,6 @@ import { useGitHubMentionProviders } from "renderer/routes/_authenticated/compon
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useChatComposerStore } from "../../../../stores/chatComposerStore";
-import { CHAT_COLUMN_CLASSNAME, CHAT_GUTTER_CLASSNAME } from "../../constants";
 import { useChatWiring } from "../../hooks/useSessionClient";
 import type { ChatForkTarget } from "../../types";
 import { chatContextLine, chatReferenceChip } from "../../utils/chatReference";

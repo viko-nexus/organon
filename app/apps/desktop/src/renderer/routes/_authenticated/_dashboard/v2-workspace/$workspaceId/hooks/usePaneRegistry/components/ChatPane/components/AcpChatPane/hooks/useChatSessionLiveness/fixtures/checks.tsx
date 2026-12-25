@@ -61,10 +61,6 @@ const hosts = new Map<string, ReturnType<typeof makeHost>>();
 mock.module("renderer/lib/host-event-bus", () => ({
 	getHostEventBus: (url: string) => hosts.get(url),
 }));
-mock.module("../../../../../../ChatSession/constants", () => ({
-	CHAT_COLUMN_CLASSNAME: "",
-	CHAT_GUTTER_CLASSNAME: "",
-}));
 if (!registered) {
 	mock.module("@lingui/core/macro", () => ({
 		msg: ({ message }: { message: string }) => ({ id: message, message }),
