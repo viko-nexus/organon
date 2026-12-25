@@ -3873,7 +3873,7 @@ probeCalls 2. Installed UI not exercised.
 
 Chats created without host-service (7-3, [#521](https://github.com/viko-nexus/organon/pull/521))
 and started side by side (7-5, [#520](https://github.com/viko-nexus/organon/pull/520)) switch on
-with the other next flags in PR_LINK: the desktop's `nextTerminalsEnv` adds
+with the other next flags in [#526](https://github.com/viko-nexus/organon/pull/526): the desktop's `nextTerminalsEnv` adds
 `ORGANON_NEXT_CHAT_DIRECT=1` and `ORGANON_NEXT_PARALLEL_START=1`, and the coordinator deletes
 inherited values, so `next-terminals-off` turns them off with the rest. Only the Rust host reads
 either flag. `ORGANON_NEXT_CHAT_EVICT` (7-4) and `ORGANON_NEXT_BROWSER` (7-6) are added to this
