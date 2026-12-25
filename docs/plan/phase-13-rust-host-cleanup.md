@@ -703,7 +703,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - Model: the launch agent's own headless CLI (`nonInteractiveCommand`) with a small model
             from `NAMING_SMALL_MODELS` ([ai-workspace-names.ts L189-L230](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/ai-workspace-names.ts#L189-L230)):
             claude `haiku`, codex `gpt-5.6-luna`, gemini `gemini-2.5-flash`, vibe `devstral-small`;
-            the other presets with a headless command (19 in all) run on their default model. It
+            the other presets with a headless command (18 built-in presets in all) run on their default model. It
             runs in a login shell in a scratch folder without `ANTHROPIC_API_KEY` or
             `OPENAI_API_KEY` ([headless-agent.ts L38-L43](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/headless-agent.ts#L38-L43)), with a
             20 s timeout and no quota check. The memory review in Rust differs: `one_shot` names only
@@ -727,7 +727,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             call with Node's per-preset table, the prompt title, the title write and
             `workspace:naming-failed` (7-7b). Added over Node: an agent with quota data that is
             `at_limit` is skipped, so naming never spends quota a limit has closed; it gets the
-            prompt's title.
+            prompt's title. Runs with `ORGANON_NEXT_NAMING=1` and `ORGANON_NEXT_EVENTS=1`
+            (`procedures/workspace_naming.rs`): `startNaming` stays here, and `cancelNaming`,
+            `branchChosen` and `nameChosen` run here and still go to Node, whose own job may name
+            a workspace Node created. A cancel stops the CLI run; a write that has begun finishes
+            first, and `cancelNaming` waits for it. Until 7-10c the job only retitles. Tests use a
+            fake CLI on a scratch database only. PR: [#558](https://github.com/viko-nexus/organon/pull/558).
           - [ ] 7-10b: the trigger from this host's own lifecycle events (`Start`, `Stop` with
             `preview`), so Node's `continueWorkspaceNaming` finds nothing for these workspaces.
           - [ ] 7-10c: the branch rename.

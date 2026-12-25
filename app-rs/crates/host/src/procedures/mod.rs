@@ -57,6 +57,7 @@ mod workspace;
 mod workspace_cleanup;
 mod workspace_create;
 mod workspace_creation;
+pub(crate) mod workspace_naming;
 mod workspace_restore;
 mod workspace_update;
 
@@ -207,6 +208,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_FORK_IMPORT_EVICT=1`: with `next_chat_evict`, a fork or an import at the cap
     /// stops a resting chat too, never the fork's own source (7-4 follow-up).
     pub next_fork_import_evict: bool,
+    /// `ORGANON_NEXT_NAMING=1`: with `next_events`, the workspace AI naming job runs here, and
+    /// this host answers the bridge's naming messages itself (7-10a).
+    pub next_naming: bool,
     /// `ORGANON_NEXT_BROWSER=1`: this host sends the `browser.*` procedures to the desktop's
     /// browser bridge itself (7-6a).
     pub next_browser: bool,
@@ -299,6 +303,7 @@ impl Ctx {
             next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
             next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
+            next_naming: get("ORGANON_NEXT_NAMING").as_deref() == Some("1"),
             next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),
             api_url: get("ORGANON_API_URL").filter(|v| !v.is_empty()),
             auth_token: get("AUTH_TOKEN")

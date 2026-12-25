@@ -34,6 +34,8 @@ pub struct FrontDoor {
     file_watches: Arc<crate::file_watch::Watches>,
     /// The pull request runtime, which host-service does not start behind this host.
     pull_requests: Option<Arc<crate::pull_request_runtime::Runtime>>,
+    /// The workspace naming job (`ORGANON_NEXT_NAMING=1` with `ORGANON_NEXT_EVENTS=1`, 7-10a).
+    _naming: Option<Arc<crate::procedures::workspace_naming::Naming>>,
     /// The terminal layer, once started (`ORGANON_NEXT_TERMINALS=1`, 6-4d-4).
     terminals: std::sync::OnceLock<Arc<crate::terminal_layer::TerminalLayer>>,
     /// What the original broadcasts to every `/events` client, in order (`ORGANON_NEXT_EVENTS=1`).
@@ -103,6 +105,11 @@ impl FrontDoor {
         if let (Some(runtime), Some(bridge)) = (&pull_requests, &ctx.bridge) {
             bridge.hand_pull_requests_to(runtime);
         }
+        let naming = (ctx.next_naming && ctx.next_events)
+            .then(|| crate::procedures::workspace_naming::Naming::new(ctx.clone(), events.clone()));
+        if let (Some(naming), Some(bridge)) = (&naming, &ctx.bridge) {
+            bridge.hand_naming_to(naming);
+        }
         let git_watcher = GitWatcher::new(ctx.clone());
         Arc::new(Self {
             upstream: upstream.trim_end_matches('/').to_owned(),
@@ -114,6 +121,7 @@ impl FrontDoor {
             git_watcher,
             file_watches: crate::file_watch::Watches::new(),
             pull_requests,
+            _naming: naming,
             terminals: std::sync::OnceLock::new(),
             events,
             events_seen: Mutex::default(),

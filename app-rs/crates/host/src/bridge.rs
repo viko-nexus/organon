@@ -303,6 +303,8 @@ pub struct Bridge {
     /// With `ORGANON_NEXT_SESSION_ACCOUNT=1` too, `os.homedir()` and the usage reads' environment,
     /// with which a shown chat's account is captured here (7-11c-3).
     accounts: Option<(String, crate::procedures::UsageEnv)>,
+    /// The naming job, when this host runs it (`ORGANON_NEXT_NAMING`, 7-10a).
+    naming: Arc<OnceLock<Weak<crate::procedures::workspace_naming::Naming>>>,
 }
 
 /// The secret stays out of logs and panics.
@@ -328,7 +330,13 @@ impl Bridge {
             activity: None,
             chat_bindings: false,
             accounts: None,
+            naming: Arc::default(),
         }
+    }
+
+    /// From now on the naming messages are run by `naming`.
+    pub(crate) fn hand_naming_to(&self, naming: &Arc<crate::procedures::workspace_naming::Naming>) {
+        let _ = self.naming.set(Arc::downgrade(naming));
     }
 
     /// From now on the delete and restore guard is held here (7-12).
@@ -640,6 +648,14 @@ impl Bridge {
         timeout: std::time::Duration,
         tries: usize,
     ) -> Result<()> {
+        let named;
+        let messages = match self.naming.get().and_then(Weak::upgrade) {
+            Some(naming) => {
+                named = naming.apply(messages).await;
+                named.as_slice()
+            }
+            None => messages,
+        };
         if messages.is_empty() {
             return Ok(());
         }
