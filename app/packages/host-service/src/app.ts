@@ -62,6 +62,10 @@ import {
 } from "./trpc/router/attachments/sweep";
 import { gitStatusStore } from "./trpc/router/git/utils/git-status-store";
 import { provisionSelectedAccounts } from "./trpc/router/usage/account-provisioning";
+import {
+	createRustWorkspaceLock,
+	setRustWorkspaceLock,
+} from "./trpc/router/workspace-cleanup";
 import { shareClaudeContextForWorktrees } from "./trpc/router/workspace-creation/shared/share-claude-context";
 import {
 	execGh as defaultExecGh,
@@ -350,6 +354,13 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	const rustWorkspaceCleanup =
 		Boolean(config.frontDoor) &&
 		process.env.ORGANON_NEXT_WORKSPACE_CLEANUP === "1";
+	// With the switch on, the Rust host holds the delete and restore guard, and
+	// this process's own deletes and restores claim it there (phase 13 step 7-12).
+	setRustWorkspaceLock(
+		config.frontDoor && process.env.ORGANON_NEXT_DESTROY_LOCK === "1"
+			? createRustWorkspaceLock(config.frontDoor)
+			: null,
+	);
 	// With the switch on, the Rust host provisions the selected accounts at
 	// start (phase 13 step 6-3e-b).
 	const rustUsage =

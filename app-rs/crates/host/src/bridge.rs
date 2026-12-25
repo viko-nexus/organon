@@ -32,8 +32,8 @@ pub enum WorkspaceChange {
     Deleted,
 }
 
-/// What holds a workspace that a destroy could not claim.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+/// What holds a workspace that a destroy could not claim, and what a claim is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum WorkspaceBusy {
     Delete,
@@ -47,6 +47,79 @@ impl WorkspaceBusy {
             Self::Delete => "Deletion already in progress for this workspace",
             Self::Restore => "This workspace is being restored",
         }
+    }
+}
+
+/// `RUST_DESTROY_CLAIM_MS` (workspace-cleanup.ts): a claim never released lapses then.
+const DESTROY_CLAIM_HOLD: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+
+/// The original's delete and restore guard (`claimWorkspaceDestroy`, `holdsWorkspaceDestroy`,
+/// `releaseWorkspaceDestroy`), held in this host's memory with `ORGANON_NEXT_DESTROY_LOCK=1`
+/// (phase 13 step 7-12). One claim per workspace; the same claim id and kind claimed again
+/// starts its lapse over.
+#[derive(Debug)]
+pub(crate) struct WorkspaceLock {
+    held: std::sync::Mutex<std::collections::HashMap<String, Held>>,
+    hold: std::time::Duration,
+}
+
+#[derive(Debug)]
+struct Held {
+    claim: String,
+    kind: WorkspaceBusy,
+    until: std::time::Instant,
+}
+
+impl WorkspaceLock {
+    pub(crate) fn new(hold: std::time::Duration) -> Self {
+        Self {
+            held: std::sync::Mutex::default(),
+            hold,
+        }
+    }
+
+    /// The claims that have not lapsed.
+    fn live(&self) -> std::sync::MutexGuard<'_, std::collections::HashMap<String, Held>> {
+        let mut held = self
+            .held
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let now = std::time::Instant::now();
+        held.retain(|_, h| h.until > now);
+        held
+    }
+
+    pub(crate) fn claim(
+        &self,
+        workspace_id: &str,
+        claim: &str,
+        kind: WorkspaceBusy,
+    ) -> std::result::Result<(), WorkspaceBusy> {
+        let mut held = self.live();
+        if let Some(h) = held.get(workspace_id)
+            && (h.claim != claim || h.kind != kind)
+        {
+            return Err(h.kind);
+        }
+        let until = std::time::Instant::now() + self.hold;
+        let claim = claim.to_owned();
+        held.insert(workspace_id.to_owned(), Held { claim, kind, until });
+        Ok(())
+    }
+
+    pub(crate) fn holds(&self, workspace_id: &str, claim: &str) -> bool {
+        self.live()
+            .get(workspace_id)
+            .is_some_and(|h| h.claim == claim)
+    }
+
+    pub(crate) fn release(&self, workspace_id: &str, claim: &str) -> bool {
+        let mut held = self.live();
+        if held.get(workspace_id).is_none_or(|h| h.claim != claim) {
+            return false;
+        }
+        held.remove(workspace_id);
+        true
     }
 }
 
@@ -218,6 +291,9 @@ pub struct Bridge {
     events: Option<tokio::sync::broadcast::Sender<axum::extract::ws::Utf8Bytes>>,
     /// The database the snapshots for those clients are read from (6-4e-5c).
     db_path: Option<std::path::PathBuf>,
+    /// With `ORGANON_NEXT_DESTROY_LOCK=1`, the delete and restore guard is held here, not in the
+    /// original (7-12).
+    lock: Option<Arc<WorkspaceLock>>,
 }
 
 /// The secret stays out of logs and panics.
@@ -239,7 +315,19 @@ impl Bridge {
             native_chat: Arc::default(),
             events: None,
             db_path: None,
+            lock: None,
         }
+    }
+
+    /// From now on the delete and restore guard is held here (7-12).
+    pub fn with_workspace_lock(mut self) -> Self {
+        self.lock = Some(Arc::new(WorkspaceLock::new(DESTROY_CLAIM_HOLD)));
+        self
+    }
+
+    /// The guard, when this host holds it.
+    pub(crate) fn workspace_lock(&self) -> Option<&Arc<WorkspaceLock>> {
+        self.lock.as_ref()
     }
 
     /// From now on this host tells the `/events` clients itself of what it sends (6-4e-5b).
@@ -411,6 +499,9 @@ impl Bridge {
         workspace_id: &str,
         claim: &str,
     ) -> Result<std::result::Result<(), WorkspaceBusy>> {
+        if let Some(lock) = &self.lock {
+            return Ok(lock.claim(workspace_id, claim, WorkspaceBusy::Delete));
+        }
         let input = serde_json::json!({
             "action": "claim", "workspaceId": workspace_id, "claim": claim,
         });
@@ -425,6 +516,9 @@ impl Bridge {
         workspace_id: &str,
         claim: &str,
     ) -> Result<std::result::Result<(), WorkspaceBusy>> {
+        if let Some(lock) = &self.lock {
+            return Ok(lock.claim(workspace_id, claim, WorkspaceBusy::Restore));
+        }
         let input = serde_json::json!({
             "action": "claim", "workspaceId": workspace_id, "claim": claim, "kind": "restore",
         });
@@ -444,6 +538,9 @@ impl Bridge {
 
     /// Whether `claim` still holds the workspace: checked before each step that cannot be undone.
     pub(crate) async fn check_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
+        if let Some(lock) = &self.lock {
+            return Ok(lock.holds(workspace_id, claim));
+        }
         let input = serde_json::json!({
             "action": "check", "workspaceId": workspace_id, "claim": claim,
         });
@@ -453,6 +550,9 @@ impl Bridge {
 
     /// Releases a claim from `claim_destroy`. False when it had lapsed or the original restarted.
     pub(crate) async fn release_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
+        if let Some(lock) = &self.lock {
+            return Ok(lock.release(workspace_id, claim));
+        }
         let input = serde_json::json!({
             "action": "release", "workspaceId": workspace_id, "claim": claim,
         });
@@ -1025,6 +1125,48 @@ mod tests {
             WorkspaceBusy::Restore.message(),
             "This workspace is being restored"
         );
+    }
+
+    #[test]
+    fn the_lock_holds_one_claim_per_workspace_until_it_is_released_or_lapses() {
+        use WorkspaceBusy::{Delete, Restore};
+        let lock = WorkspaceLock::new(std::time::Duration::from_secs(600));
+        assert_eq!(lock.claim("w1", "c1", Delete), Ok(()));
+        // The same claim again renews it; another claim or kind finds it busy.
+        assert_eq!(lock.claim("w1", "c1", Delete), Ok(()));
+        assert_eq!(lock.claim("w1", "c2", Delete), Err(Delete));
+        assert_eq!(lock.claim("w1", "c1", Restore), Err(Delete));
+        assert_eq!(lock.claim("w2", "r1", Restore), Ok(()));
+        assert_eq!(lock.claim("w2", "c3", Delete), Err(Restore));
+        assert!(lock.holds("w1", "c1") && !lock.holds("w1", "c2"));
+        assert!(!lock.release("w1", "c2"));
+        assert!(lock.release("w1", "c1"));
+        assert!(!lock.holds("w1", "c1") && !lock.release("w1", "c1"));
+        assert_eq!(lock.claim("w1", "c2", Delete), Ok(()));
+
+        let lapsing = WorkspaceLock::new(std::time::Duration::ZERO);
+        assert_eq!(lapsing.claim("w1", "c1", Delete), Ok(()));
+        assert!(!lapsing.holds("w1", "c1") && !lapsing.release("w1", "c1"));
+        assert_eq!(lapsing.claim("w1", "c2", Restore), Ok(()));
+    }
+
+    #[tokio::test]
+    async fn the_guard_is_held_here_without_asking_the_original() {
+        // An original that is not there: every call would fail.
+        let bridge = Bridge::new("http://127.0.0.1:9", "s".into(), reqwest::Client::new())
+            .with_workspace_lock();
+        assert_eq!(
+            bridge.claim_destroy("w1", "c1").await.expect("here"),
+            Ok(())
+        );
+        assert_eq!(
+            bridge.claim_restore("w1", "r1").await.expect("here"),
+            Err(WorkspaceBusy::Delete)
+        );
+        assert!(bridge.check_destroy("w1", "c1").await.expect("here"));
+        assert!(bridge.release_destroy("w1", "c1").await.expect("here"));
+        assert!(!bridge.check_destroy("w1", "c1").await.expect("here"));
+        assert!(bridge.close_chats("w1").await.is_err());
     }
 
     #[tokio::test]

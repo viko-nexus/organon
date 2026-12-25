@@ -1242,7 +1242,7 @@ describe("POST /front-door/workspace-delete", () => {
 		const call = setup();
 		const claim = { action: "claim", workspaceId: "w-auth", claim: "c" };
 		expect((await call(claim, "Bearer wrong")).status).toBe(401);
-		expect(claimWorkspaceRestore("w-auth")).not.toBeNull();
+		expect(await claimWorkspaceRestore("w-auth")).not.toBeNull();
 		expect((await call({ action: "drop", workspaceId: "w" })).status).toBe(400);
 	});
 
@@ -1262,7 +1262,7 @@ describe("POST /front-door/workspace-delete", () => {
 		expect((await call({ ...check, claim: "c2" })).body.result.data).toEqual({
 			held: false,
 		});
-		expect(claimWorkspaceRestore("w-lock")).toBeNull();
+		expect(await claimWorkspaceRestore("w-lock")).toBeNull();
 		await expect(
 			destroyWorkspace({} as HostServiceContext, {
 				workspaceId: "w-lock",
@@ -1281,14 +1281,14 @@ describe("POST /front-door/workspace-delete", () => {
 		).toEqual({ released: false });
 		expect((await call(release)).body.result.data).toEqual({ released: true });
 		expect((await call(check)).body.result.data).toEqual({ held: false });
-		const restore = claimWorkspaceRestore("w-lock");
+		const restore = await claimWorkspaceRestore("w-lock");
 		expect(restore).not.toBeNull();
 		restore?.();
 	});
 
 	it("is refused while a restore runs here", async () => {
 		const call = setup();
-		const release = claimWorkspaceRestore("w-restore");
+		const release = await claimWorkspaceRestore("w-restore");
 		const claim = { action: "claim", workspaceId: "w-restore", claim: "c" };
 		expect((await call(claim)).body).toEqual({
 			result: { data: { claimed: false, busy: "restore" } },
@@ -1311,7 +1311,7 @@ describe("POST /front-door/workspace-delete", () => {
 		expect(
 			(await call({ ...claim, claim: "d", kind: "delete" })).body.result.data,
 		).toEqual({ claimed: false, busy: "restore" });
-		expect(claimWorkspaceRestore("w-rust-restore")).toBeNull();
+		expect(await claimWorkspaceRestore("w-rust-restore")).toBeNull();
 		await expect(
 			destroyWorkspace({} as HostServiceContext, {
 				workspaceId: "w-rust-restore",
@@ -1325,17 +1325,17 @@ describe("POST /front-door/workspace-delete", () => {
 		});
 		const release = { ...claim, action: "release" };
 		expect((await call(release)).body.result.data).toEqual({ released: true });
-		const restore = claimWorkspaceRestore("w-rust-restore");
+		const restore = await claimWorkspaceRestore("w-rust-restore");
 		expect(restore).not.toBeNull();
 		restore?.();
 	});
 
 	it("lets a claim that is never released lapse, and only that claim", async () => {
 		expect(claimWorkspaceDestroy("w-lapse", "a", 1)).toEqual({ claimed: true });
-		expect(claimWorkspaceRestore("w-lapse")).toBeNull();
+		expect(await claimWorkspaceRestore("w-lapse")).toBeNull();
 		await new Promise((resolve) => setTimeout(resolve, 10));
 		expect(releaseWorkspaceDestroy("w-lapse", "a")).toBe(false);
-		const restore = claimWorkspaceRestore("w-lapse");
+		const restore = await claimWorkspaceRestore("w-lapse");
 		expect(restore).not.toBeNull();
 		restore?.();
 
@@ -1344,7 +1344,7 @@ describe("POST /front-door/workspace-delete", () => {
 		expect(claimWorkspaceDestroy("w-old", "b")).toEqual({ claimed: true });
 		await new Promise((resolve) => setTimeout(resolve, 15));
 		expect(holdsWorkspaceDestroy("w-old", "b")).toBe(true);
-		expect(claimWorkspaceRestore("w-old")).toBeNull();
+		expect(await claimWorkspaceRestore("w-old")).toBeNull();
 		expect(releaseWorkspaceDestroy("w-old", "b")).toBe(true);
 	});
 

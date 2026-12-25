@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { sanitizePromptForPty } from "@organon/shared/agent-prompt-launch";
 import { TRPCError } from "@trpc/server";
@@ -53,17 +54,64 @@ export const cleanupTeardownOps = { runTeardown };
 
 const restoresInFlight = new Set<string>();
 
+/** The guard as the Rust host holds it (`/next/workspace-lock`, phase 13 step 7-12). */
+export interface RustWorkspaceLock {
+	claim(
+		workspaceId: string,
+		claim: string,
+		kind: "delete" | "restore",
+	): Promise<
+		{ claimed: true } | { claimed: false; busy: "delete" | "restore" }
+	>;
+	release(workspaceId: string, claim: string): Promise<boolean>;
+}
+
+let rustLock: RustWorkspaceLock | null = null;
+
+/**
+ * With `ORGANON_NEXT_DESTROY_LOCK=1` the Rust host holds the guard, and this
+ * process's own deletes and restores claim it there. `null` holds it here again.
+ */
+export function setRustWorkspaceLock(lock: RustWorkspaceLock | null): void {
+	rustLock = lock;
+}
+
+/** Claims the guard for a delete or restore run here: its release, or what holds it. */
+async function claimHere(
+	workspaceId: string,
+	kind: "delete" | "restore",
+): Promise<(() => void) | "delete" | "restore"> {
+	const lock = rustLock;
+	if (lock) {
+		const claim = randomUUID();
+		const held = await lock.claim(workspaceId, claim, kind);
+		if (!held.claimed) return held.busy;
+		return () => {
+			lock.release(workspaceId, claim).catch((err) => {
+				console.warn(
+					`[workspace-cleanup] the guard on ${workspaceId} was not released, it lapses:`,
+					err,
+				);
+			});
+		};
+	}
+	const busy = workspaceBusyWith(workspaceId);
+	if (busy) return busy;
+	const inFlight = kind === "delete" ? destroysInFlight : restoresInFlight;
+	inFlight.add(workspaceId);
+	return () => inFlight.delete(workspaceId);
+}
+
 /**
  * Claim a workspace for a restore. Returns the release function, or null
  * while a destroy or another restore of it is running. Destroy refuses to
  * start while the claim is held.
  */
-export function claimWorkspaceRestore(
+export async function claimWorkspaceRestore(
 	workspaceId: string,
-): (() => void) | null {
-	if (workspaceBusyWith(workspaceId)) return null;
-	restoresInFlight.add(workspaceId);
-	return () => restoresInFlight.delete(workspaceId);
+): Promise<(() => void) | null> {
+	const held = await claimHere(workspaceId, "restore");
+	return typeof held === "function" ? held : null;
 }
 
 function workspaceBusyWith(workspaceId: string): "delete" | "restore" | null {
@@ -325,8 +373,9 @@ export async function destroyWorkspace(
 	ctx: HostServiceContext,
 	input: DestroyWorkspaceInput,
 ) {
-	const busy = workspaceBusyWith(input.workspaceId);
-	if (busy) {
+	const held = await claimHere(input.workspaceId, "delete");
+	if (typeof held !== "function") {
+		const busy = held;
 		throw new TRPCError({
 			code: "CONFLICT",
 			message:
@@ -336,11 +385,10 @@ export async function destroyWorkspace(
 			cause: { kind: "DELETE_IN_PROGRESS" } satisfies DeleteInProgressCause,
 		});
 	}
-	destroysInFlight.add(input.workspaceId);
 	try {
 		return await runDestroy(ctx, input);
 	} finally {
-		destroysInFlight.delete(input.workspaceId);
+		held();
 	}
 }
 
