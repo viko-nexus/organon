@@ -8,6 +8,7 @@ import type { AvailableCommand, UserMessage } from "@organon/chat/protocol";
 import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
 import { useChatPaneActions } from "@organon/chat-ui/ChatPaneActionsProvider";
 import { CopyButton } from "@organon/chat-ui/CopyButton";
+import { AttachmentImage } from "@organon/chat-ui/Transcript/components/AttachmentImage";
 import { MessageTime } from "@organon/chat-ui/Transcript/components/MessageTime";
 import { Message, MessageContent } from "@organon/ui/ai-elements/message";
 import { Badge } from "@organon/ui/badge";
@@ -24,7 +25,6 @@ import {
 	type MessageSegment,
 	splitByElements,
 } from "../../../../utils/messageElements";
-import { AttachmentImage } from "@organon/chat-ui/Transcript/components/AttachmentImage";
 import { AttachmentPartImage } from "./components/AttachmentPartImage";
 import { PastedTextBlock } from "./components/PastedTextBlock";
 import { UserMessageEditor } from "./components/UserMessageEditor";

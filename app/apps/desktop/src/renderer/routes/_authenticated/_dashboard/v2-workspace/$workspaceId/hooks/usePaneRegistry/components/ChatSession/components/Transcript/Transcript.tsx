@@ -16,6 +16,7 @@ import {
 } from "@organon/chat-ui/MessageScroller";
 import { ScrollToBottomButton } from "@organon/chat-ui/ScrollToBottomButton";
 import { TranscriptFindBar } from "@organon/chat-ui/Transcript/components/TranscriptFindBar";
+import { ChatImageGalleryProvider } from "@organon/chat-ui/Transcript/providers/ChatImageGalleryProvider";
 import { copySourceText } from "@organon/chat-ui/Transcript/utils/copySourceText";
 import { galleryImages } from "@organon/chat-ui/Transcript/utils/galleryImages";
 import { replyFooters } from "@organon/chat-ui/Transcript/utils/replyFooters";
@@ -54,7 +55,6 @@ import { useScrollAnchorKey } from "./hooks/useScrollAnchorKey";
 import { useScrollbarGutter } from "./hooks/useScrollbarGutter";
 import { useTranscriptFind } from "./hooks/useTranscriptFind";
 import { useTranscriptWindow } from "./hooks/useTranscriptWindow";
-import { ChatImageGalleryProvider } from "@organon/chat-ui/Transcript/providers/ChatImageGalleryProvider";
 import { useNestedItems } from "./providers/NestedItemsProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
 
