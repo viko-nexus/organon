@@ -256,3 +256,104 @@ test("the attach button opens the file picker", () => {
 	view.getByRole("button", { name: "Attach files" }).click();
 	expect(opened).toBe(1);
 });
+
+async function composer(props: Record<string, unknown> = {}) {
+	const { createRef } = await import("react");
+	const ref = createRef<import("../../types").PromptInputHandle>();
+	const sent: string[] = [];
+	const drafts: import("../../types").ComposerDraft[] = [];
+	const view = render(
+		<PromptInput
+			ref={ref}
+			commands={[]}
+			mentionProviders={[]}
+			draft={{ segments: [{ type: "text", text: "fix it" }], attachments: [] }}
+			onSubmit={(payload) => {
+				sent.push(payload.text);
+				return false;
+			}}
+			onDraftChange={(draft) => drafts.push(draft)}
+			{...props}
+		/>,
+	);
+	const editable = view.container.querySelector(
+		"[contenteditable]",
+	) as HTMLElement;
+	const editor = getNearestEditorFromDOMNode(editable);
+	if (!editor) throw new Error("composer has no Lexical editor");
+	await act(async () => {
+		editor.update(() => $getRoot().selectEnd());
+	});
+	const enter = async (init: KeyboardEventInit = {}) => {
+		const { KEY_ENTER_COMMAND } = await import("lexical");
+		const event = new KeyboardEvent("keydown", {
+			key: "Enter",
+			cancelable: true,
+			...init,
+		});
+		let handled = false;
+		await act(async () => {
+			handled = editor.dispatchCommand(KEY_ENTER_COMMAND, event);
+		});
+		return handled;
+	};
+	return { view, editor, ref, sent, drafts, enter };
+}
+
+test("with submitKey mod-enter, ⌘/Ctrl+Enter sends and Enter is left to make a new line", async () => {
+	const { sent, enter, editor } = await composer({ submitKey: "mod-enter" });
+	await enter();
+	expect(sent).toEqual([]);
+	expect(editor.getEditorState().read(() => $getRoot().getChildrenSize())).toBe(
+		2,
+	);
+	await enter(IS_APPLE ? { metaKey: true } : { ctrlKey: true });
+	expect(sent).toEqual(["fix it"]);
+});
+
+test("by default Enter sends", async () => {
+	const { sent, enter } = await composer();
+	expect(await enter()).toBe(true);
+	expect(sent).toEqual(["fix it"]);
+});
+
+test("without its send button, the page sends through the handle", async () => {
+	const { view, ref, sent } = await composer({
+		sendButton: false,
+		dictation: { transcribe: () => "" },
+	});
+	expect(view.queryByRole("button", { name: "Send message" })).toBeNull();
+	expect(view.queryByRole("button", { name: "Dictate" })).toBeNull();
+	await act(async () => ref.current?.submit());
+	expect(sent).toEqual(["fix it"]);
+});
+
+test.each([
+	[true, 2],
+	[false, 0],
+])("acceptFiles %p: a file and a long paste make %p attachments", async (acceptFiles, count) => {
+	const { PASTE_COMMAND } = await import("lexical");
+	const { view, editor, ref, drafts } = await composer({ acceptFiles });
+	expect(Boolean(view.queryByRole("button", { name: "Attach files" }))).toBe(
+		acceptFiles,
+	);
+	await act(async () => {
+		ref.current?.addFiles([new File(["x"], "shot.png", { type: "image/png" })]);
+	});
+	const long = "line\n".repeat(1200);
+	const paste = new ClipboardEvent("paste", { cancelable: true });
+	Object.defineProperty(paste, "clipboardData", {
+		value: {
+			getData: (type: string) => (type === "text/plain" ? long : ""),
+			types: ["text/plain"],
+			files: [],
+			items: [],
+		},
+	});
+	await act(async () => {
+		editor.dispatchCommand(PASTE_COMMAND, paste);
+	});
+	expect(drafts.at(-1)?.attachments.length).toBe(count);
+	const text = editor.getEditorState().read(() => $getRoot().getTextContent());
+	expect(text.includes("line\nline")).toBe(!acceptFiles);
+});

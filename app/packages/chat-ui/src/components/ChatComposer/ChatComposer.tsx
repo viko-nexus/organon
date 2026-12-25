@@ -12,10 +12,16 @@ const NO_PROVIDERS: ComposerMentionProvider[] = [];
 
 export type ChatComposerProps = Omit<
 	PromptInputProps,
-	"mentionProviders" | "commands" | "onAttachmentClick" | "localFiles"
+	| "mentionProviders"
+	| "commands"
+	| "onAttachmentClick"
+	| "localFiles"
+	| "dictation"
 > & {
 	mentionProviders?: ComposerMentionProvider[];
 	commands?: PromptInputCommand[];
+	/** The host's dictation when left out; null for no mic. */
+	dictation?: PromptInputProps["dictation"] | null;
 };
 
 export function ChatComposer({
@@ -39,7 +45,9 @@ export function ChatComposer({
 				{...props}
 				onSubmit={onSubmit}
 				commands={commands}
-				dictation={dictation ?? composerDictation}
+				dictation={
+					dictation === null ? undefined : (dictation ?? composerDictation)
+				}
 				mentionProviders={providers}
 				onAttachmentClick={attachmentPreview.onAttachmentClick}
 				localFiles={host.localFiles}

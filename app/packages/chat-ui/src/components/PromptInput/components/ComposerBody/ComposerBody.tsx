@@ -202,6 +202,9 @@ export type ComposerBodyProps = Required<
 		| "onSubmit"
 		| "onStop"
 		| "stopOnEscape"
+		| "submitKey"
+		| "sendButton"
+		| "acceptFiles"
 		| "onAttachmentClick"
 		| "chipForPaste"
 		| "localFiles"
@@ -266,6 +269,9 @@ export function ComposerBody({
 	onSubmit,
 	onStop,
 	stopOnEscape = true,
+	submitKey = "enter",
+	sendButton = true,
+	acceptFiles = true,
 	onAttachmentClick,
 	chipForPaste,
 	localFiles,
@@ -344,6 +350,9 @@ export function ComposerBody({
 				if (restored.usedDictation) usedDictationRef.current = true;
 				editor.focus();
 			},
+			submit() {
+				submitRef.current();
+			},
 			isEmpty() {
 				return (
 					editor
@@ -402,6 +411,8 @@ export function ComposerBody({
 	// Lexical command listeners register once; this ref bridges them to live React state.
 	const stateRef = useRef({
 		attachments,
+		submitKey,
+		acceptFiles,
 		onStop,
 		stopOnEscape,
 		onSubmit,
@@ -413,6 +424,8 @@ export function ComposerBody({
 	});
 	stateRef.current = {
 		attachments,
+		submitKey,
+		acceptFiles,
 		onStop,
 		stopOnEscape,
 		onSubmit,
@@ -462,6 +475,7 @@ export function ComposerBody({
 	}, [attachments, editor]);
 
 	const addFiles = (files: FileList | File[]) => {
+		if (!acceptFiles) return;
 		const incoming = Array.from(files);
 		if (incoming.length === 0) return;
 		addAttachments(
@@ -537,7 +551,7 @@ export function ComposerBody({
 	);
 	const browseSections = useMemo<MentionSection[]>(
 		() => [
-			...(activeTrigger === DEFAULT_TRIGGER
+			...(activeTrigger === DEFAULT_TRIGGER && acceptFiles
 				? [
 						{
 							providerId: "add",
@@ -569,7 +583,7 @@ export function ComposerBody({
 					section.entries.length > 0 && !links.browsed.has(section.providerId),
 			),
 		],
-		[activeTrigger, links, sections, t],
+		[acceptFiles, activeTrigger, links, sections, t],
 	);
 	const browseEntries = useMemo(
 		() => browseSections.flatMap((section) => section.entries),
@@ -758,9 +772,16 @@ export function ComposerBody({
 					editor.dispatchCommand(INSERT_PARAGRAPH_COMMAND, undefined);
 					return true;
 				}
-				const steer = Boolean(event?.metaKey || event?.ctrlKey);
+				const mod = Boolean(event?.metaKey || event?.ctrlKey);
+				// A comment box: Enter is a new line, as Lexical makes it.
+				if (stateRef.current.submitKey === "mod-enter") {
+					if (!mod) return false;
+					event?.preventDefault();
+					submitRef.current();
+					return true;
+				}
 				event?.preventDefault();
-				submitRef.current({ steer });
+				submitRef.current({ steer: mod });
 				return true;
 			},
 			COMMAND_PRIORITY_LOW,
@@ -865,7 +886,7 @@ export function ComposerBody({
 					return true;
 				}
 				const text = normalizePastedText(raw);
-				if (isLargePaste(text)) {
+				if (stateRef.current.acceptFiles && isLargePaste(text)) {
 					event.preventDefault();
 					addPastedTextRef.current(text);
 					return true;
@@ -1373,7 +1394,7 @@ export function ComposerBody({
 				</button>
 			</>
 		) : null;
-	const sendControls = (
+	const sendControls = sendButton ? (
 		<>
 			{dictation && (
 				<button
@@ -1438,7 +1459,7 @@ export function ComposerBody({
 				</button>
 			)}
 		</>
-	);
+	) : null;
 	const composerBody = inline ? (
 		<div
 			className="flex items-end gap-3 px-[7px] py-[7px]"
@@ -1463,16 +1484,18 @@ export function ComposerBody({
 				data-composer-footer
 			>
 				<ContextButton onClick={toggleBrowseMenu} disabled={dictating} />
-				<button
-					type="button"
-					aria-label={t({ message: "Attach files" })}
-					title={t({ message: "Attach files" })}
-					disabled={dictating}
-					onClick={() => fileInputRef.current?.click()}
-					className={LOOK_ONLY_BUTTON_CLASS}
-				>
-					<PaperclipIcon className="size-4" />
-				</button>
+				{acceptFiles && (
+					<button
+						type="button"
+						aria-label={t({ message: "Attach files" })}
+						title={t({ message: "Attach files" })}
+						disabled={dictating}
+						onClick={() => fileInputRef.current?.click()}
+						className={LOOK_ONLY_BUTTON_CLASS}
+					>
+						<PaperclipIcon className="size-4" />
+					</button>
+				)}
 				{commands.length > 0 && (
 					<button
 						type="button"

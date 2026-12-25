@@ -54,6 +54,9 @@ export function PromptInput({
 	onSubmit,
 	onStop,
 	stopOnEscape = true,
+	submitKey = "enter",
+	sendButton = true,
+	acceptFiles = true,
 	allowEmptySubmit = false,
 	disabled = false,
 	pending = false,
@@ -95,6 +98,9 @@ export function PromptInput({
 						onSubmit={onSubmit}
 						onStop={onStop}
 						stopOnEscape={stopOnEscape}
+						submitKey={submitKey}
+						sendButton={sendButton}
+						acceptFiles={acceptFiles}
 						allowEmptySubmit={allowEmptySubmit}
 						disabled={disabled}
 						pending={pending}
