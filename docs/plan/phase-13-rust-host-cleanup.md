@@ -519,6 +519,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           defaults under the write lock; Node's last two unlocked seeds (`sessions.capabilities`
           and chat creation) now hold the lock too. Tests on scratch databases and local git
           remotes; not recorded against Node.
+        - [ ] 6-5h and 7-2 switch: the desktop's `nextTerminalsEnv` adds
+          `ORGANON_NEXT_HOST_REST_2=1` and `ORGANON_NEXT_PANES_CHAT=1`, and the coordinator deletes
+          inherited values, so `next-terminals-off` turns them off with the rest. Switch in
+          [#519](https://github.com/viko-nexus/organon/pull/519)
+          ([results](../app-rs/host-port-plan.md#6-5h-and-7-2-switch-results)); dev-app E2E, build
+          and install open.
         - [x] 7-1: remove the tRPC procedures that have no caller (D-82 and a new decision).
           2026-12-25 ([#516](https://github.com/viko-nexus/organon/pull/516), D-118): 40 removed, the
           11 `pullRequests` ones of D-82 included;
