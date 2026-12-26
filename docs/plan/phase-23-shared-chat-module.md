@@ -162,7 +162,7 @@ rule: build it off, E2E in the dev app, then switch it on.
             with no attachments and no start mode. An attachment or a mode added later sends those
             picks as no pick, as in 1b. Every renderer chat launch carries `surface: "chat"`
             (`useSubmitWorkspace` adds it whenever the launch opens as a chat).
-      - [x] **1d-4c · Switch.** Done 2026-12-26 (PR-B). `liveModelOptions` and `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` go on
+      - [x] **1d-4c · Switch.** Done 2026-12-26 ([#603](https://github.com/viko-nexus/organon/pull/603)). `liveModelOptions` and `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` go on
             together, after a dev-app E2E.
             Dev-app E2E on 7c0a16dc72 with fake agents, together with the #601 and #602 fixes:
             12 of 13 PASS. C-2 failed (a blank tool result still opened an empty box) and was
