@@ -214,9 +214,10 @@ async fn session_token(ctx: &Ctx) -> Result<String, Fail> {
             .host_rest
             .machine_id
             .unwrap_or(session_token::machine_id);
-        let load = match ctx.next_auth_quarantine {
-            true => session_token::load,
-            false => session_token::read,
+        let load = match (ctx.next_auth_quarantine, ctx.next_auth_undecided) {
+            (true, true) => session_token::load_undecided_as_none,
+            (true, false) => session_token::load,
+            (false, _) => session_token::read,
         };
         let stored = tokio::task::spawn_blocking(move || load(&file, machine_id))
             .await
