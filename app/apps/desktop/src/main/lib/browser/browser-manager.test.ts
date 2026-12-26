@@ -10,8 +10,12 @@ import {
 } from "bun:test";
 import { runInThisContext } from "node:vm";
 import { webContents } from "electron";
+import {
+	type PaneLayoutRendererRequest,
+	paneLayoutRequests,
+} from "main/lib/pane-layout/pane-layout-requests";
 import { PROTOCOL_SCHEME } from "shared/constants";
-import { browserManager } from "./browser-manager";
+import { browserManager, CdpBusyError } from "./browser-manager";
 
 const wcById = new Map<number, FakeWebContents>();
 
@@ -20,6 +24,8 @@ const preloadFromId = fromIdMock.getMockImplementation();
 
 beforeAll(() => {
 	fromIdMock.mockImplementation((id: number) => wcById.get(id) ?? null);
+	// Never stat the real home dir for the phase 24 flag file.
+	browserManager.tabsEnabled = () => false;
 });
 
 afterAll(() => {
@@ -1058,5 +1064,487 @@ describe("evaluateJS on pages that replace Promise", () => {
 			),
 		).rejects.toThrow("missingName is not defined");
 		expect(g.evalRuns).toBe(1);
+	});
+});
+
+describe("browser tabs over CDP (phase 24)", () => {
+	// A stand-in for the window's pane layout handler. It does what the real
+	// one leads to: a tab opens (the test registers its pane on new-window),
+	// and a closed pane unregisters.
+	const RENDERER_ID = 9_999;
+	const renderer = {
+		ops: [] as PaneLayoutRendererRequest["op"][],
+		fail: null as string | null,
+		unregisterOnClose: true,
+	};
+	const onLayoutRequest = (req: PaneLayoutRendererRequest) => {
+		renderer.ops.push(req.op);
+		if (renderer.fail) {
+			paneLayoutRequests.respond(
+				{ requestId: req.requestId, error: { message: renderer.fail } },
+				req.targetWebContentsId,
+			);
+			return;
+		}
+		paneLayoutRequests.respond(
+			{
+				requestId: req.requestId,
+				result: { paneId: null, tabId: null, layout: {} as never },
+			},
+			req.targetWebContentsId,
+		);
+		const { op } = req;
+		if (op.type === "openBrowserTab") {
+			browserManager.emit(`new-window:${op.openerPaneId}`, op.url, {
+				background: op.background,
+				paneId: op.paneId,
+			});
+		} else if (op.type === "close") {
+			browserManager.emit(`close-pane:${op.paneId}`);
+			if (renderer.unregisterOnClose) browserManager.unregister(op.paneId);
+		}
+	};
+	beforeEach(() => {
+		browserManager.tabsEnabled = () => true;
+		renderer.ops = [];
+		renderer.fail = null;
+		renderer.unregisterOnClose = true;
+		paneLayoutRequests.addSubscriber(RENDERER_ID);
+		paneLayoutRequests.on("request", onLayoutRequest);
+	});
+	afterEach(() => {
+		browserManager.tabsEnabled = () => false;
+		paneLayoutRequests.removeSubscriber(RENDERER_ID);
+		paneLayoutRequests.off("request", onLayoutRequest);
+	});
+
+	const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+	const tabDetails = (
+		overrides: Partial<Electron.HandlerDetails>,
+	): Electron.HandlerDetails =>
+		({
+			url: "https://example.com/child",
+			frameName: "",
+			features: "",
+			disposition: "foreground-tab",
+			referrer: { url: "", policy: "default" },
+			...overrides,
+		}) as Electron.HandlerDetails;
+
+	function withDebugger(wc: FakeWebContents) {
+		const listeners = new Map<string, WcListener>();
+		wc.debugger.on = ((event: string, listener: WcListener) => {
+			listeners.set(event, listener);
+		}) as () => void;
+		const attach = mock(() => {});
+		wc.debugger.attach = attach;
+		return {
+			emit: (...args: unknown[]) => listeners.get("message")?.(...args),
+			attach,
+		};
+	}
+
+	type Message = {
+		id?: number;
+		method?: string;
+		params?: Record<string, unknown>;
+		result?: Record<string, unknown>;
+		error?: { message: string };
+		sessionId?: string;
+	};
+
+	test("a tab the page opens joins the session as its own target", async () => {
+		const root = register("pane-tabs-root");
+		withDebugger(root);
+		const opened: Array<{ url: string; options: Record<string, unknown> }> = [];
+		browserManager.on("new-window:pane-tabs-root", (url: string, options) =>
+			opened.push({ url, options }),
+		);
+		const messages: Message[] = [];
+		const session = browserManager.attachCdp(
+			"pane-tabs-root",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		session.send(
+			JSON.stringify({
+				id: 1,
+				method: "Target.setAutoAttach",
+				params: { autoAttach: true, flatten: true },
+			}),
+		);
+		await flush();
+
+		root.windowOpen?.(tabDetails({}));
+		const childId = opened[0]?.options.paneId as string;
+		expect(childId).toMatch(/^pane-[0-9a-f-]{36}$/);
+
+		const { wc: child, id: childWcId } = makeWc();
+		const childDebugger = withDebugger(child);
+		browserManager.register(childId, childWcId, "ws-1");
+		registered.push(childId);
+		const attachedEvents = messages.filter(
+			(m) => m.method === "Target.attachedToTarget",
+		);
+		expect(attachedEvents.map((m) => m.params?.sessionId)).toEqual([
+			"pane-session-pane-tabs-root",
+			`pane-session-${childId}`,
+		]);
+		expect(attachedEvents[1]?.params?.targetInfo).toMatchObject({
+			openerId: "pane-pane-tabs-root",
+			browserContextId: "pane-context-pane-tabs-root",
+		});
+		expect(childDebugger.attach).toHaveBeenCalledTimes(1);
+		expect(() =>
+			browserManager.attachCdp(
+				childId,
+				"ws-1",
+				() => {},
+				() => {},
+			),
+		).toThrow(CdpBusyError);
+
+		const childSend = mock(async () => ({ value: 2 }));
+		child.debugger.sendCommand = childSend;
+		const rootSend = mock(async () => ({}));
+		root.debugger.sendCommand = rootSend;
+		session.send(
+			JSON.stringify({
+				id: 2,
+				method: "Runtime.evaluate",
+				params: { expression: "1+1" },
+				sessionId: `pane-session-${childId}`,
+			}),
+		);
+		await flush();
+		expect(childSend).toHaveBeenCalledWith(
+			"Runtime.evaluate",
+			{ expression: "1+1" },
+			undefined,
+		);
+		expect(rootSend).not.toHaveBeenCalled();
+		expect(messages.find((m) => m.id === 2)).toMatchObject({
+			result: { value: 2 },
+			sessionId: `pane-session-${childId}`,
+		});
+
+		childDebugger.emit({}, "Page.loadEventFired", { timestamp: 1 });
+		expect(messages.at(-1)).toMatchObject({
+			method: "Page.loadEventFired",
+			sessionId: `pane-session-${childId}`,
+		});
+
+		browserManager.unregister(childId);
+		expect(messages.at(-1)).toMatchObject({
+			method: "Target.detachedFromTarget",
+			params: { sessionId: `pane-session-${childId}` },
+		});
+		session.detach();
+		browserManager.removeAllListeners("new-window:pane-tabs-root");
+	});
+
+	test("createTarget opens a pane and answers once it registered; only such tabs close", async () => {
+		register("pane-create-root");
+		let childId = "";
+		browserManager.on(
+			"new-window:pane-create-root",
+			(_url: string, options) => {
+				childId = options.paneId;
+				queueMicrotask(() => register(childId));
+			},
+		);
+		const closes: string[] = [];
+		const messages: Message[] = [];
+		const session = browserManager.attachCdp(
+			"pane-create-root",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		session.send(
+			JSON.stringify({
+				id: 1,
+				method: "Target.createTarget",
+				params: { url: "https://example.com/new" },
+			}),
+		);
+		await flush();
+		expect(messages.find((m) => m.id === 1)?.result).toEqual({
+			targetId: `pane-${childId}`,
+		});
+
+		browserManager.on(`close-pane:${childId}`, () => closes.push(childId));
+		session.send(
+			JSON.stringify({
+				id: 2,
+				method: "Target.closeTarget",
+				params: { targetId: `pane-${childId}` },
+			}),
+		);
+		await flush();
+		expect(closes).toEqual([childId]);
+
+		session.send(
+			JSON.stringify({
+				id: 3,
+				method: "Target.createTarget",
+				params: { url: "file:///etc/passwd" },
+			}),
+		);
+		await flush();
+		expect(messages.find((m) => m.id === 3)?.error?.message).toContain(
+			"not allowed",
+		);
+		session.detach();
+		browserManager.removeAllListeners("new-window:pane-create-root");
+		browserManager.removeAllListeners(`close-pane:${childId}`);
+	});
+
+	test("createTarget gives up when the tab never registers", async () => {
+		register("pane-create-timeout");
+		browserManager.createTargetTimeoutMs = 5;
+		const messages: Message[] = [];
+		const session = browserManager.attachCdp(
+			"pane-create-timeout",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		session.send(
+			JSON.stringify({ id: 1, method: "Target.createTarget", params: {} }),
+		);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		browserManager.createTargetTimeoutMs = 10_000;
+		expect(messages.find((m) => m.id === 1)?.error?.message).toBe(
+			"Timed out waiting for the new tab",
+		);
+		session.detach();
+	});
+
+	test("window.open with a known name reuses that tab instead of opening another", () => {
+		const root = register("pane-named-root");
+		const ids: string[] = [];
+		browserManager.on("new-window:pane-named-root", (_url: string, options) =>
+			ids.push(options.paneId),
+		);
+		root.windowOpen?.(tabDetails({ frameName: "report" }));
+		const child = register(ids[0] as string) as FakeWebContents & {
+			loadURL?: ReturnType<typeof mock>;
+		};
+		child.loadURL = mock(async () => {});
+
+		root.windowOpen?.(
+			tabDetails({ frameName: "report", url: "https://example.com/v2" }),
+		);
+		expect(ids).toHaveLength(1);
+		expect(child.loadURL).toHaveBeenCalledWith("https://example.com/v2");
+
+		root.windowOpen?.(tabDetails({ frameName: "_blank" }));
+		expect(ids).toHaveLength(2);
+
+		browserManager.unregister(ids[0] as string);
+		root.windowOpen?.(tabDetails({ frameName: "report" }));
+		expect(ids).toHaveLength(3);
+		browserManager.removeAllListeners("new-window:pane-named-root");
+	});
+
+	test("the opener map forgets panes as they close", () => {
+		const root = register("pane-leak-root");
+		const ids: string[] = [];
+		browserManager.on("new-window:pane-leak-root", (_url: string, options) =>
+			ids.push(options.paneId),
+		);
+		const openers = (
+			browserManager as unknown as { tabOpeners: { size: number } }
+		).tabOpeners;
+		const before = openers.size;
+		root.windowOpen?.(tabDetails({}));
+		register(ids[0] as string);
+		expect(openers.size).toBe(before + 1);
+		browserManager.unregister(ids[0] as string);
+		expect(openers.size).toBe(before);
+		browserManager.removeAllListeners("new-window:pane-leak-root");
+	});
+
+	test("a later session cannot close a tab an earlier session created", async () => {
+		register("pane-two-root");
+		let childId = "";
+		browserManager.on("new-window:pane-two-root", (_url: string, options) => {
+			childId = options.paneId;
+			queueMicrotask(() => register(childId));
+		});
+		const first = browserManager.attachCdp(
+			"pane-two-root",
+			"ws-1",
+			() => {},
+			() => {},
+		);
+		first.send(
+			JSON.stringify({ id: 1, method: "Target.createTarget", params: {} }),
+		);
+		await flush();
+		first.detach();
+
+		const closes: string[] = [];
+		browserManager.on(`close-pane:${childId}`, () => closes.push(childId));
+		const messages: Message[] = [];
+		const second = browserManager.attachCdp(
+			"pane-two-root",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		second.send(
+			JSON.stringify({
+				id: 2,
+				method: "Target.closeTarget",
+				params: { targetId: `pane-${childId}` },
+			}),
+		);
+		await flush();
+		expect(messages.find((m) => m.id === 2)?.error).toBeDefined();
+		expect(closes).toEqual([]);
+		second.detach();
+		browserManager.removeAllListeners("new-window:pane-two-root");
+		browserManager.removeAllListeners(`close-pane:${childId}`);
+	});
+
+	test("an unrelated pane and another workspace's pane are never targets", async () => {
+		const root = register("pane-scope-root");
+		register("pane-scope-unrelated");
+		const ids: string[] = [];
+		browserManager.on("new-window:pane-scope-root", (_url: string, options) =>
+			ids.push(options.paneId),
+		);
+		root.windowOpen?.(tabDetails({}));
+		const { id: otherWcId } = makeWc();
+		browserManager.register(ids[0] as string, otherWcId, "ws-2");
+		registered.push(ids[0] as string);
+
+		const messages: Message[] = [];
+		const session = browserManager.attachCdp(
+			"pane-scope-root",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		session.send(JSON.stringify({ id: 1, method: "Target.getTargets" }));
+		let id = 2;
+		for (const pane of ["pane-scope-unrelated", ids[0] as string]) {
+			for (const method of ["Target.attachToTarget", "Target.closeTarget"]) {
+				session.send(
+					JSON.stringify({
+						id: id++,
+						method,
+						params: { targetId: `pane-${pane}` },
+					}),
+				);
+			}
+		}
+		await flush();
+		const infos = messages.find((m) => m.id === 1)?.result?.targetInfos as {
+			targetId: string;
+		}[];
+		expect(infos.map((i) => i.targetId)).toEqual(["pane-pane-scope-root"]);
+		for (let i = 2; i < id; i++) {
+			expect(messages.find((m) => m.id === i)?.error?.message).toBe(
+				"No target with given id found",
+			);
+		}
+		session.detach();
+		browserManager.removeAllListeners("new-window:pane-scope-root");
+	});
+
+	test("tabs open and close through the pane layout channel, not the opener's own subscription", async () => {
+		const root = register("pane-channel-root");
+		const ids: string[] = [];
+		browserManager.on("new-window:pane-channel-root", (_url: string, options) =>
+			ids.push(options.paneId),
+		);
+		root.windowOpen?.(tabDetails({ disposition: "background-tab" }));
+		await flush();
+		expect(renderer.ops).toEqual([
+			{
+				type: "openBrowserTab",
+				openerPaneId: "pane-channel-root",
+				url: "https://example.com/child",
+				background: true,
+				paneId: ids[0] as string,
+			},
+		]);
+		browserManager.removeAllListeners("new-window:pane-channel-root");
+	});
+
+	test("createTarget reports a tab the window could not open", async () => {
+		register("pane-open-fails");
+		renderer.fail = "No pane pane-open-fails in this workspace";
+		const messages: Message[] = [];
+		const session = browserManager.attachCdp(
+			"pane-open-fails",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		session.send(
+			JSON.stringify({ id: 1, method: "Target.createTarget", params: {} }),
+		);
+		await flush();
+		expect(messages.find((m) => m.id === 1)?.error?.message).toBe(
+			"No pane pane-open-fails in this workspace",
+		);
+		session.detach();
+	});
+
+	test("closeTarget fails when the pane does not really close", async () => {
+		register("pane-close-stuck");
+		let childId = "";
+		browserManager.on(
+			"new-window:pane-close-stuck",
+			(_url: string, options) => {
+				childId = options.paneId;
+				register(childId);
+			},
+		);
+		browserManager.closeTargetTimeoutMs = 5;
+		const messages: Message[] = [];
+		const session = browserManager.attachCdp(
+			"pane-close-stuck",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		session.send(
+			JSON.stringify({ id: 1, method: "Target.createTarget", params: {} }),
+		);
+		await flush();
+		renderer.unregisterOnClose = false;
+		session.send(
+			JSON.stringify({
+				id: 2,
+				method: "Target.closeTarget",
+				params: { targetId: `pane-${childId}` },
+			}),
+		);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		browserManager.closeTargetTimeoutMs = 5_000;
+		expect(messages.find((m) => m.id === 2)?.error?.message).toBe(
+			"The tab did not close in time",
+		);
+		session.detach();
+		browserManager.removeAllListeners("new-window:pane-close-stuck");
+	});
+
+	test("with the flag off the new-window payload carries no pane id", () => {
+		browserManager.tabsEnabled = () => false;
+		const root = register("pane-flag-off");
+		const payloads: unknown[] = [];
+		browserManager.on("new-window:pane-flag-off", (_url: string, options) =>
+			payloads.push(options),
+		);
+		root.windowOpen?.(tabDetails({ frameName: "report" }));
+		expect(payloads).toEqual([{ background: false }]);
+		browserManager.removeAllListeners("new-window:pane-flag-off");
 	});
 });

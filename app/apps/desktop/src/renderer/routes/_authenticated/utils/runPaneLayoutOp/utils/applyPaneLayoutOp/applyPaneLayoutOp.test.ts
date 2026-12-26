@@ -570,3 +570,57 @@ describe("applyPaneLayoutOp", () => {
 		});
 	});
 });
+
+describe("openBrowserTab", () => {
+	const withBrowser = (): PaneAreas => {
+		const areas = fixture();
+		areas.main.tabs[1] = {
+			id: "tab-2",
+			createdAt: 2,
+			activePaneId: "web",
+			layout: leaf("web"),
+			panes: {
+				web: {
+					id: "web",
+					kind: "browser",
+					data: { url: "https://example.com", incognito: true },
+				} as never,
+			},
+		};
+		return areas;
+	};
+
+	test("opens a tab with main's pane id after the opener's tab, even when it is hidden", () => {
+		const out = applyPaneLayoutOp(withBrowser(), {
+			type: "openBrowserTab",
+			openerPaneId: "web",
+			url: "https://example.com/new",
+			background: true,
+			paneId: "pane-new",
+		});
+		expect(out.areas.main.tabs.map((tab) => Object.keys(tab.panes))).toEqual([
+			["a", "b"],
+			["web"],
+			["pane-new"],
+		]);
+		expect(out.areas.main.tabs[2]?.panes["pane-new"]?.data).toEqual({
+			url: "https://example.com/new",
+			incognito: true,
+		});
+		expect(out.areas.main.activeTabId).toBe("tab-1");
+		expect(out.paneId).toBe("pane-new");
+		expect(out.tabId).toBe(out.areas.main.tabs[2]?.id ?? null);
+	});
+
+	test("fails for an opener that is not in the layout", () => {
+		expect(() =>
+			applyPaneLayoutOp(withBrowser(), {
+				type: "openBrowserTab",
+				openerPaneId: "missing",
+				url: "https://example.com/new",
+				background: false,
+				paneId: "pane-new",
+			}),
+		).toThrow(PaneLayoutOpError);
+	});
+});

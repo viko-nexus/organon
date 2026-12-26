@@ -16,6 +16,7 @@ import type {
 	PaneSplitDirection,
 } from "@organon/shared/pane-layout-ops";
 import { DEFAULT_BROWSER_URL } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/constants";
+import { openLinkInNewTab } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/utils/openLinkInNewTab";
 import { preserveLocalPaneSelection } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/utils/preserveLocalPaneSelection";
 import type {
 	BrowserPaneData,
@@ -52,6 +53,17 @@ export interface PaneLayoutOpOutcome {
 	/** The op asks for the sidebar to be shown. */
 	showSidebar: boolean;
 }
+
+/** Sent by main only (phase 24), never by the CLI. */
+export interface OpenBrowserTabOp {
+	type: "openBrowserTab";
+	openerPaneId: string;
+	url: string;
+	background: boolean;
+	paneId: string;
+}
+
+export type LayoutOp = PaneLayoutOp | OpenBrowserTabOp;
 
 type OpenOp = Extract<PaneLayoutOp, { type: "open" }>;
 type NewTabOp = Extract<PaneLayoutOp, { type: "newTab" }>;
@@ -324,7 +336,7 @@ function toolPane(
  */
 export function applyPaneLayoutOp(
 	areas: PaneAreas,
-	op: PaneLayoutOp,
+	op: LayoutOp,
 	createPaneId: () => string = () => `pane-${crypto.randomUUID()}`,
 ): PaneLayoutOpOutcome {
 	const done = (
@@ -342,6 +354,24 @@ export function applyPaneLayoutOp(
 		case "list":
 		case "sidebar":
 			return done(areas, null, null);
+
+		case "openBrowserTab": {
+			// Like a link click in the opener: the new tab shows unless it is a background tab.
+			const { area, tab, pane } = locatePane(areas, op.openerPaneId);
+			const store = createWorkspaceStore<PaneViewerData>({
+				initialState: areas[area],
+			});
+			openLinkInNewTab({
+				store,
+				tabId: tab.id,
+				url: op.url,
+				background: op.background,
+				incognito: (pane.data as BrowserPaneData).incognito === true,
+				paneId: op.paneId,
+			});
+			const next = { ...areas, [area]: snapshot(store.getState()) };
+			return done(next, op.paneId, tabIdOf(next, op.paneId));
+		}
 
 		case "split": {
 			const { area, tab } = locatePane(areas, op.paneId);

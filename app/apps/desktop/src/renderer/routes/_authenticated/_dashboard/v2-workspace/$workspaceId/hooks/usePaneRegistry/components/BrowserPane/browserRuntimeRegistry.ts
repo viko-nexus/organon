@@ -822,6 +822,10 @@ export class BrowserRuntimeRegistryImpl {
 		}
 	}
 
+	isIncognito(paneId: string): boolean {
+		return this.entries.get(paneId)?.incognito === true;
+	}
+
 	getWorkspaceId(paneId: string): string | null {
 		return this.entries.get(paneId)?.workspaceId ?? null;
 	}

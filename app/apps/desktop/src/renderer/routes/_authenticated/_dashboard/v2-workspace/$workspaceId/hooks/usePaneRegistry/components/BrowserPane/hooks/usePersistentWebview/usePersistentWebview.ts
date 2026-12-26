@@ -86,13 +86,14 @@ export function usePersistentWebview({
 		const newWindowSub = electronTrpcClient.browser.onNewWindow.subscribe(
 			{ paneId },
 			{
-				onData: ({ url, background }) => {
+				onData: ({ url, background, paneId: newPaneId }) => {
 					const ctx = ctxRef.current;
 					openLinkInNewTab({
 						store: ctx.store,
 						tabId: ctx.tab.id,
 						url,
 						background,
+						paneId: newPaneId,
 						incognito: (ctx.pane.data as BrowserPaneData).incognito === true,
 					});
 				},

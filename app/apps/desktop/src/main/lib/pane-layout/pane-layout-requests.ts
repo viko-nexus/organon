@@ -19,7 +19,17 @@ const STATUS_BY_CODE: Record<PaneLayoutErrorCode, number> = {
 /** Ops main sends itself are not in the shared schema, so the CLI cannot send them. */
 export type RendererPaneLayoutOp =
 	| PaneLayoutOp
-	| { type: "wakeBrowser"; paneId: string };
+	| { type: "wakeBrowser"; paneId: string }
+	| OpenBrowserTabOp;
+
+/** Phase 24: open a browser tab after its opener's tab, mounted or not. */
+export interface OpenBrowserTabOp {
+	type: "openBrowserTab";
+	openerPaneId: string;
+	url: string;
+	background: boolean;
+	paneId: string;
+}
 
 export interface PaneLayoutRendererRequest {
 	requestId: string;
