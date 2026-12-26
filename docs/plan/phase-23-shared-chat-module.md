@@ -162,8 +162,18 @@ rule: build it off, E2E in the dev app, then switch it on.
             with no attachments and no start mode. An attachment or a mode added later sends those
             picks as no pick, as in 1b. Every renderer chat launch carries `surface: "chat"`
             (`useSubmitWorkspace` adds it whenever the launch opens as a chat).
-      - [ ] **1d-4c · Switch.** `liveModelOptions` and `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` go on
+      - [x] **1d-4c · Switch.** Done 2026-12-26 (PR-B). `liveModelOptions` and `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` go on
             together, after a dev-app E2E.
+            Dev-app E2E on 7c0a16dc72 with fake agents, together with the #601 and #602 fixes:
+            12 of 13 PASS. C-2 failed (a blank tool result still opened an empty box) and was
+            fixed after it. Skipped: the login tabs (not faked), the plugin catalog (it comes from
+            the cloud) and the pull request's comment box (no reachable PR). B was not
+            reproduced (one chip from the same CDP drop), so it is closed as a CDP artefact unless
+            the owner sees it with a real drag. Evidence is local only
+            (`~/.organon/e2e-ui-followup-evidence/phase-23-switch-b-2026-12-26/`).
+            - Open: a refused live pick's "Unsupported model" message lists only the catalog ids,
+              not the models the agent reported live. The message is shared with the Node
+              launch vectors, so it is not a one-line change.
             `liveModelOptions` must never go on before `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS`: with
             the setting on and the flag off, a Fast pick is dropped without a word, as Rust lets
             `fast` through unread.
@@ -418,7 +428,7 @@ rule: build it off, E2E in the dev app, then switch it on.
         tab was skipped because GitHub was unreachable. The evidence is local only
         (`~/.organon/e2e-ui-followup-evidence/phase-23-switch-a-2026-12-25/`).
         `liveModelOptions` and the Rust flag are switch B (1d-4c), later. Open follow-ups:
-    - [ ] **B** · One file dropped on the Diff comment box gives two chips and two uploads.
+    - [x] **B** · Closed 2026-12-26 as a CDP artefact: not reproduced in the switch B E2E. One file dropped on the Diff comment box gives two chips and two uploads.
           Not reproduced: one drop counts once in the composer alone, in a React portal and in a
           portal into a shadow-DOM slot like the diff's. QA1's drop was one CDP
           `Input.dispatchDragEvent` sequence (dragEnter, dragOver, drop with one file path) on the
