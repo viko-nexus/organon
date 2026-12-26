@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import type { Tab, WorkspaceState } from "@organon/panes";
 import type { PaneViewerData } from "../../../../types";
 import {
+	removedIncognitoPaneIds,
 	withoutIncognitoPanes,
 	withoutRetiredPanes,
 } from "./withoutIncognitoPanes";
@@ -106,5 +107,37 @@ describe("withoutRetiredPanes", () => {
 			activeTabId: "t1",
 		};
 		expect(withoutRetiredPanes(state)).toBe(state);
+	});
+});
+
+describe("removedIncognitoPaneIds", () => {
+	const state = (
+		...tabs: Tab<PaneViewerData>[]
+	): WorkspaceState<PaneViewerData> => ({
+		version: 1,
+		tabs,
+		activeTabId: tabs[0]?.id ?? null,
+	});
+
+	it("names an incognito pane that left the layout, and no other pane", () => {
+		const before = state(
+			tab("t1", [browser("plain", "https://a.example")]),
+			tab("t2", [browser("secret", "https://b.example", true)]),
+			tab("t3", [browser("kept", "https://c.example", true)]),
+		);
+		const after = state(
+			tab("t3", [browser("kept", "https://c.example", true)]),
+		);
+		expect(removedIncognitoPaneIds(before, after)).toEqual(["secret"]);
+	});
+
+	it("does not name an incognito pane that only moved to another tab", () => {
+		const before = state(
+			tab("t1", [browser("secret", "https://b.example", true)]),
+		);
+		const after = state(
+			tab("t2", [browser("secret", "https://b.example", true)]),
+		);
+		expect(removedIncognitoPaneIds(before, after)).toEqual([]);
 	});
 });

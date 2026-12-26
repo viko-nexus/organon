@@ -212,6 +212,28 @@ Gotchas that keep CDP flows reliable:
   forms silently don't submit.
 - `Page.navigate` obeys the same scheme allowlist as the CLI.
 
+### Playwright and tabs
+
+Playwright's `chromium.connectOverCDP(url)` works against the pane endpoint and
+sees real tabs:
+
+- `context.newPage()` opens a new tab next to the pane, and
+  `page.waitForEvent("popup")` fires for a `target="_blank"` link or a
+  `window.open` in the page. Every tab the pane opened, directly or through
+  another tab, shows up in `context.pages()`; tabs of other workspaces never do.
+- `page.close()` closes a tab this connection opened. A tab that was open
+  before you connected, and the pane the endpoint belongs to, stay open: the
+  close is refused and the page only detaches from your connection.
+- Disconnecting closes nothing.
+
+Not supported:
+
+- `window.opener` across tabs: each tab is its own page, so an opener-based
+  hand-off (other than sign-in popups, which stay real popups) does not work.
+- `browser.newBrowserCDPSession()`: it breaks the connection.
+- `window.open(url, name)` with a name already in use loads the URL in that tab
+  but does not bring the tab to the front.
+
 ## Verify
 
 Confirm outcomes from the page itself, not from the fact a command returned:

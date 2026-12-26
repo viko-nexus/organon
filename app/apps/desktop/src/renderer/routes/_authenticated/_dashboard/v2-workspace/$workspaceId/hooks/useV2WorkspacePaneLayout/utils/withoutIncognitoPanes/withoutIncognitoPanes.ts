@@ -77,6 +77,23 @@ export function withoutIncognitoPanes(
 }
 
 /**
+ * Incognito panes in `previous` that `next` no longer has. They never reach
+ * the saved layout, so the browser lifecycle, which watches only saved
+ * layouts, cannot see them close.
+ */
+export function removedIncognitoPaneIds(
+	previous: WorkspaceState<PaneViewerData>,
+	next: WorkspaceState<PaneViewerData>,
+): string[] {
+	const kept = new Set(next.tabs.flatMap((tab) => Object.keys(tab.panes)));
+	return previous.tabs.flatMap((tab) =>
+		Object.values(tab.panes)
+			.filter((pane) => isIncognito(pane) && !kept.has(pane.id))
+			.map((pane) => pane.id),
+	);
+}
+
+/**
  * The layout as it is loaded: panes of a removed kind are dropped, so an old
  * layout opens without "Unknown pane" tabs.
  */
