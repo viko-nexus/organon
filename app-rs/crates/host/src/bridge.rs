@@ -487,6 +487,10 @@ impl Bridge {
 
     /// The chats the original runs. `None` when it does not say.
     pub(crate) async fn live_chats(&self) -> Option<crate::chat_reads::LiveSessions> {
+        // With no original, none of its chats runs: a row it left running is stale.
+        if self.host_only {
+            return Some(crate::chat_reads::LiveSessions::new());
+        }
         let upstream = self.url.trim_end_matches("/front-door/bridge");
         live_chats(&self.client, upstream, &self.secret).await
     }
@@ -1056,9 +1060,10 @@ fn client_event(
 /// A message whose event carries rows the original reads after the write.
 /// The kind of a message that only the original acts on, which is lost with no original
 /// (7-8c-2). Naming messages are run here when this host names workspaces.
+/// A `checkpoint` is not one: this host takes and settles its turns' snapshots itself, and tells
+/// the original only so that its own chats see the overlap; with no original none runs (7-8c-0).
 fn original_only(message: &Message, naming_here: bool) -> Option<&'static str> {
     Some(match message {
-        Message::Checkpoint { .. } => "checkpoint",
         Message::AgentBindings { .. } => "agentBindings",
         Message::AgentLifecycle { .. } => "agentLifecycle",
         Message::Chat { event } if event.get("terminal").is_some() => "chat",
@@ -1278,14 +1283,6 @@ mod tests {
         let id = || "w".to_string();
         let cases = [
             (
-                Message::Checkpoint {
-                    session_id: "c".into(),
-                    workspace_id: id(),
-                    checkpoint: serde_json::json!({}),
-                },
-                "checkpoint",
-            ),
-            (
                 Message::AgentBindings {
                     workspace_id: id(),
                     bindings: vec![],
@@ -1328,9 +1325,16 @@ mod tests {
             );
         }
         // This host runs the naming messages when it names workspaces itself.
-        for (message, kind) in &cases[4..] {
+        for (message, kind) in &cases[3..] {
             assert_eq!(original_only(message, true), None, "{kind}");
         }
+        // A checkpoint is for the original's own chats, and none runs.
+        let checkpoint = Message::Checkpoint {
+            session_id: "c".into(),
+            workspace_id: id(),
+            checkpoint: serde_json::json!({"step":"turnStarted","turnId":"t","before":null}),
+        };
+        only.publish(&[checkpoint]).await.expect("nothing to tell");
         let mut told = events.subscribe();
         let settled = Message::CreateSettled {
             event: serde_json::json!({ "workspaceId": "w", "ok": true, "occurredAt": 7 }),
