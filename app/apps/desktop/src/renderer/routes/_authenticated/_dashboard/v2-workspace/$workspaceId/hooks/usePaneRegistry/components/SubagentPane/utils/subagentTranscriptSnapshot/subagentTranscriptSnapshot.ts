@@ -19,7 +19,6 @@ export type SubagentTranscriptEntry = NonNullable<
 
 /** Raw tool output as a markdown code block, so its line breaks and symbols show as they came. */
 function asCodeBlock(text: string): string {
-	if (!text) return "";
 	const longestRun = Math.max(
 		0,
 		...(text.match(/`+/g) ?? []).map((run) => run.length),
@@ -105,10 +104,10 @@ export function subagentTranscriptSnapshot(
 				}
 				case "tool_result": {
 					const call = entry.callId ? calls.get(entry.callId) : undefined;
-					const output = {
-						type: "text" as const,
-						text: asCodeBlock(entry.text),
-					};
+					// A blank output has no body, so its row opens nothing, as a call without one.
+					const content = entry.text.trim()
+						? [{ type: "text" as const, text: asCodeBlock(entry.text) }]
+						: [];
 					const status = entry.isError
 						? ("failed" as const)
 						: ("completed" as const);
@@ -116,7 +115,7 @@ export function subagentTranscriptSnapshot(
 						if (entry.callId) calls.delete(entry.callId);
 						// The call's event is not reduced yet, so its item still takes the result.
 						call.status = status;
-						call.content = [output];
+						call.content = content;
 						call.completedAtMs = at;
 						return null;
 					}
@@ -128,7 +127,7 @@ export function subagentTranscriptSnapshot(
 						toolKind: "other" as const,
 						toolName: "",
 						status,
-						content: [output],
+						content,
 					};
 				}
 				default:

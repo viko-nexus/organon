@@ -177,7 +177,11 @@ test("an error result fails its call, and its output keeps its line breaks", () 
 	]);
 });
 
-test("an empty result has no code fence", () => {
+test.each([
+	"",
+	" \n ",
+	"   \n  \n",
+])("an empty or blank result gives its call no output to open (%j)", (text) => {
 	const snapshot = subagentTranscriptSnapshot(
 		[
 			{
@@ -187,10 +191,10 @@ test("an empty result has no code fence", () => {
 				text: "true",
 				callId: "k",
 			},
-			{ id: "r", kind: "tool_result", text: "", callId: "k" },
+			{ id: "r", kind: "tool_result", text, callId: "k" },
 		],
 		{ running: false, resultTitle: "Output" },
 	);
 	const call = [...snapshot.items.values()][0]?.item as ToolCall;
-	expect(call.content).toEqual([{ type: "text", text: "" }]);
+	expect(call.content).toEqual([]);
 });
