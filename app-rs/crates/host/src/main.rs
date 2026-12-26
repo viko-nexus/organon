@@ -186,6 +186,11 @@ async fn serve() -> Result<()> {
         );
     }
     let app = front_door::router_with_chats(door.clone(), new_chats, resume_only, None);
+    let app = if host_only {
+        front_door::host_only_cors(app, door.clone())
+    } else {
+        app
+    };
     let (stop, stopping) = tokio::sync::oneshot::channel();
     let chats = tokio::spawn(async move {
         stopped().await;

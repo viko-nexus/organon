@@ -378,6 +378,49 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
         .with_state(door)
 }
 
+/// `allowHeaders` of host-service's `cors()` (app.ts), and Hono's default `allowMethods`.
+const CORS_ALLOW_HEADERS: &str =
+    "Content-Type,Authorization,trpc-accept,x-organon-client-machine-id,x-organon-user-id";
+const CORS_ALLOW_METHODS: &str = "GET,HEAD,PUT,POST,DELETE,PATCH,QUERY";
+
+/// With no original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-4), host-service's `cors()` here: every
+/// preflight answered 204 before any route, and every answer told its allowed origin.
+pub fn host_only_cors(app: Router, door: Arc<FrontDoor>) -> Router {
+    app.layer(axum::middleware::from_fn_with_state(door, cors_here))
+}
+
+async fn cors_here(
+    State(door): State<Arc<FrontDoor>>,
+    request: Request,
+    next: axum::middleware::Next,
+) -> Response {
+    let headers = request.headers().clone();
+    let preflight = request.method() == Method::OPTIONS;
+    let mut response = if preflight {
+        StatusCode::NO_CONTENT.into_response()
+    } else {
+        next.run(request).await
+    };
+    door.cors_headers(&headers, response.headers_mut());
+    let out = response.headers_mut();
+    out.append(header::VARY, HeaderValue::from_static("Origin"));
+    if preflight {
+        out.insert(
+            header::ACCESS_CONTROL_ALLOW_METHODS,
+            HeaderValue::from_static(CORS_ALLOW_METHODS),
+        );
+        out.insert(
+            header::ACCESS_CONTROL_ALLOW_HEADERS,
+            HeaderValue::from_static(CORS_ALLOW_HEADERS),
+        );
+        out.append(
+            header::VARY,
+            HeaderValue::from_static("Access-Control-Request-Headers"),
+        );
+    }
+    response
+}
+
 /// Antigravity alone, from the given command (tests). An explicit test key goes only to the ACP
 /// child, never through the chat API.
 pub fn router_with_native_chat(

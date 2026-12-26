@@ -13390,16 +13390,62 @@ async fn host_only_answers_503_for_what_only_the_original_answers() {
     let ctx = Ctx::from_env(|key| (key == "ORGANON_NEXT_HOST_ONLY").then(|| "1".to_owned()));
     // Stands for the version this host gives itself once it has migrated (self start).
     ctx.set_original_version("9.9.9".into());
-    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx, vec![]);
-    let addr = spawn(router(door)).await;
+    let renderer = "http://localhost:5173";
+    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx, vec![renderer.into()]);
+    let addr = spawn(organon_next_host::front_door::host_only_cors(
+        router(door.clone()),
+        door,
+    ))
+    .await;
     let client = reqwest::Client::new();
     let plain = client
         .get(format!("http://{addr}/some/original/route"))
+        .header("origin", renderer)
         .bearer_auth("s3cret")
         .send()
         .await
         .expect("send");
     assert_eq!(plain.status(), StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(plain.headers()["access-control-allow-origin"], renderer);
+    assert_eq!(plain.headers()["vary"], "Origin");
+    // Hono's `cors()` as host-service's app.ts configures it, for every route and before auth.
+    let preflight = |origin: &'static str, path: &'static str| {
+        client
+            .request(reqwest::Method::OPTIONS, format!("http://{addr}{path}"))
+            .header("origin", origin)
+            .header("access-control-request-method", "POST")
+            .header("access-control-request-headers", "content-type,trpc-accept")
+            .send()
+    };
+    for path in [
+        "/trpc/health.check?batch=1",
+        "/terminal/x",
+        "/browser/p/cdp",
+        "/nope",
+    ] {
+        let answer = preflight(renderer, path).await.expect("send");
+        assert_eq!(answer.status(), StatusCode::NO_CONTENT, "{path}");
+        let headers = answer.headers();
+        assert_eq!(headers["access-control-allow-origin"], renderer, "{path}");
+        assert_eq!(
+            headers["access-control-allow-methods"],
+            "GET,HEAD,PUT,POST,DELETE,PATCH,QUERY"
+        );
+        assert_eq!(
+            headers["access-control-allow-headers"],
+            "Content-Type,Authorization,trpc-accept,x-organon-client-machine-id,x-organon-user-id"
+        );
+        let vary: Vec<_> = headers.get_all("vary").iter().collect();
+        assert_eq!(vary, ["Origin", "Access-Control-Request-Headers"], "{path}");
+        assert!(headers.get("access-control-max-age").is_none());
+        assert!(headers.get("access-control-allow-credentials").is_none());
+    }
+    // An origin not in the list gets the same answer without an allowed origin.
+    let other = preflight("http://evil.example", "/trpc/health.check?batch=1")
+        .await
+        .expect("send");
+    assert_eq!(other.status(), StatusCode::NO_CONTENT);
+    assert!(other.headers().get("access-control-allow-origin").is_none());
     // A batch only the original answers is refused whole, one with a call answered here gets
     // an error line for the rest.
     let whole = client
