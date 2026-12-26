@@ -1857,12 +1857,18 @@ mod tests {
         assert!(paths.iter().all(|path| lookup(path, &both).is_none()));
         let only = ctx(&[("ORGANON_NEXT_HOST_ONLY", "1")]);
         assert!(paths.iter().all(|path| lookup(path, &only).is_some()));
-        let call = crate::trpc::Call {
-            path: "sessions.closedMidTurn".into(),
-            input: None,
-        };
-        let answer = sessions::cut_off(only, call, Caller::default()).await;
-        assert!(matches!(answer, Answer::Original), "no chats run here");
+        let answers = [json!([]), json!({"resumed":0}), json!({"ok":true})];
+        for (path, expected) in paths.iter().zip(answers) {
+            let call = crate::trpc::Call {
+                path: (*path).into(),
+                input: None,
+            };
+            let answer = sessions::cut_off(only.clone(), call, Caller::default()).await;
+            let Answer::Value(crate::trpc::Output::Value { json, .. }) = answer else {
+                panic!("{path}: no chats run here, so none was cut off");
+            };
+            assert_eq!(json, expected, "{path}");
+        }
     }
 
     #[test]

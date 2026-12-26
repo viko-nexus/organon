@@ -22,8 +22,14 @@ pub(super) async fn resume(ctx: Ctx, call: Call, caller: Caller) -> Answer {
 /// original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-3): only this host's chats a restart cut off, which
 /// the original lists after its own.
 pub(super) async fn cut_off(_ctx: Ctx, call: Call, caller: Caller) -> Answer {
+    // With no original and no chats run here, none was cut off.
     let Some(native) = caller.native else {
-        return Answer::Original;
+        let none = match call.path.as_str() {
+            "sessions.closedMidTurn" => json!([]),
+            "sessions.resumeClosedMidTurn" => json!({"resumed":0}),
+            _ => json!({"ok":true}),
+        };
+        return Answer::Value(Output::json(none));
     };
     let result = match call.path.as_str() {
         "sessions.closedMidTurn" => native.cut_off().await.map(crate::native_chat::offered),
