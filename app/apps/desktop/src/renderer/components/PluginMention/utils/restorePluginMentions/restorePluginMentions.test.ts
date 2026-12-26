@@ -6,7 +6,7 @@ const { default: Text } = await import("@tiptap/extension-text");
 const { default: Code } = await import("@tiptap/extension-code");
 const { default: CodeBlock } = await import("@tiptap/extension-code-block");
 const { FileMentionNode } = await import(
-	"renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/TerminalPane/components/TerminalRichInput/components/TiptapPromptEditor/FileMentionNode"
+	"renderer/components/MarkdownEditor/components/FileMention"
 );
 const { PluginMentionNode } = await import("../../PluginMentionNode");
 const { restorePluginMentions } = await import("./restorePluginMentions");
@@ -96,29 +96,18 @@ describe("restorePluginMentions", () => {
 		editor.destroy();
 	});
 
-	it("swaps a file chip restored from text for the plugin, but keeps a picked file", () => {
+	it("keeps a file chip whose path is a plugin name", () => {
 		const editor = editorWith({
 			type: "doc",
 			content: [
 				{
 					type: "paragraph",
-					content: [
-						{ type: "file-mention", attrs: { path: "linear", fromText: true } },
-						{ type: "text", text: " vs " },
-						{
-							type: "file-mention",
-							attrs: { path: "linear", fromText: false },
-						},
-					],
+					content: [{ type: "file-mention", attrs: { path: "linear" } }],
 				},
 			],
 		});
-		expect(restorePluginMentions(editor, resolve)).toBe(true);
-		expect(nodeNames(editor)).toEqual([
-			"plugin-mention",
-			"text: vs ",
-			"file-mention",
-		]);
+		expect(restorePluginMentions(editor, resolve)).toBe(false);
+		expect(nodeNames(editor)).toEqual(["file-mention"]);
 		editor.destroy();
 	});
 });

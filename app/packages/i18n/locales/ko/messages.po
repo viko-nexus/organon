@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {이 워크스페이스에서 변경된 파일 #
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {파일 #개 편집} other {파일 #개 편집}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "포커스하려면 {focusShortcutText}"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel}은(는) git 저장소가 아니지만 저장소를 포함하고 있습니다. 선택한 각 저장소는 별도의 프로젝트가 됩니다."
 
@@ -1267,9 +1264,6 @@ msgstr "사람 추가"
 msgid "Add people or teams by name or email"
 msgstr "이름 또는 이메일로 사람이나 팀 추가"
 
-msgid "Add photos or files"
-msgstr "사진 또는 파일 추가"
-
 msgid "Add project"
 msgstr "프로젝트 추가"
 
@@ -1454,10 +1448,6 @@ msgstr "에이전트가 {0}의 도구에 접근할 수 없습니다"
 msgid "Agents could not be loaded."
 msgstr "에이전트를 불러올 수 없습니다."
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "별칭: {0}"
-
 msgid "Alive"
 msgstr "실행 중"
 
@@ -1487,9 +1477,6 @@ msgstr "모든 커밋"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "멤버 {0}명 전원의 모든 데이터가 영구적으로 삭제되며, 되돌릴 수 없습니다."
-
-msgid "All files exceed the maximum size."
-msgstr "모든 파일이 최대 크기를 초과합니다."
 
 msgid "All in a new tab (split panes)"
 msgstr "모두 새 탭에서 (분할 패널)"
@@ -1844,9 +1831,6 @@ msgstr "AI에게 질문…"
 msgid "Ask to make changes"
 msgstr "변경을 요청하세요"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "변경을 요청하고, @로 파일을 멘션하고, /명령을 실행하세요"
-
 msgid "Asks before edits and commands"
 msgstr "편집과 명령 전에 확인"
 
@@ -1873,9 +1857,6 @@ msgstr "첨부 파일"
 
 msgid "Attachment not found"
 msgstr "첨부 파일을 찾을 수 없습니다"
-
-msgid "attachment preview"
-msgstr "첨부 파일 미리보기"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "방문 기록"
 
 msgid "Bug"
 msgstr "버그"
-
-msgid "builtin"
-msgstr "기본 제공"
 
 msgid "Bullet list"
 msgstr "글머리 기호 목록"
@@ -7915,9 +7893,6 @@ msgstr "즐겨찾는 모델이 없습니다"
 msgid "No files found"
 msgstr "파일을 찾을 수 없음"
 
-msgid "No files match the accepted types."
-msgstr "허용된 형식과 일치하는 파일이 없습니다."
-
 msgid "No files match your search"
 msgstr "검색과 일치하는 파일이 없습니다"
 
@@ -7986,9 +7961,6 @@ msgstr "메일이 없습니다."
 
 msgid "No mail matches."
 msgstr "일치하는 메일이 없습니다."
-
-msgid "No match"
-msgstr "일치 항목 없음"
 
 msgid "No matches"
 msgstr "일치 항목 없음"
@@ -9579,9 +9551,6 @@ msgstr "프롬프트 기록"
 msgid "Prompt history for {automationName}"
 msgstr "{automationName}의 프롬프트 기록"
 
-msgid "Prompt preview"
-msgstr "프롬프트 미리보기"
-
 msgid "Prompt restored"
 msgstr "프롬프트를 복원했습니다"
 
@@ -10971,9 +10940,6 @@ msgstr "모델 검색"
 msgid "Search plugins"
 msgstr "플러그인 검색"
 
-msgid "Search plugins or files..."
-msgstr "플러그인 또는 파일 검색..."
-
 msgid "Search previous prompts..."
 msgstr "이전 프롬프트 검색..."
 
@@ -11708,12 +11674,6 @@ msgstr "각 채팅 턴 전후로 worktree 스냅샷을 만들어, 카드에 셸 
 
 msgid "Some chat history could not be loaded."
 msgstr "일부 채팅 기록을 불러오지 못했습니다."
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "일부 파일이 허용되지 않는 형식이라 추가되지 않았습니다."
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "일부 파일이 최대 크기를 초과해 추가되지 않았습니다."
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "받아쓰기 요청이 너무 많습니다. 나중에 다시 시도하�
 msgid "Too many feedback submissions. Try again later."
 msgstr "피드백 제출이 너무 많습니다. 나중에 다시 시도하세요."
 
-msgid "Too many files. Some were not added."
-msgstr "파일이 너무 많습니다. 일부는 추가되지 않았습니다."
-
 msgid "Too many machines publishing for this account."
 msgstr "이 계정에서 게시 중인 컴퓨터가 너무 많습니다."
 
@@ -13606,9 +13563,6 @@ msgstr "{planName}(으)로 업그레이드"
 msgid "Upgrade to Pro"
 msgstr "Pro로 업그레이드"
 
-msgid "Upload files"
-msgstr "파일 업로드"
-
 msgid "Upload image…"
 msgstr "이미지 업로드…"
 
@@ -13988,9 +13942,6 @@ msgstr "모든 채팅을 시작할 때 이 에이전트에게 전달되는 내�
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "작업에 맞을 때 이 에이전트가 찾아보는 내용입니다. 현재는 Claude와 9Router 채팅만 스킬을 사용합니다. 변경 사항은 다음에 채팅을 시작할 때 적용됩니다."
-
-msgid "What would you like to know?"
-msgstr "무엇을 알고 싶으신가요?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "계정이 깨어날 때 캐시가 이보다 크면 먼저 캐시를 지웁니다. 로그인과 채팅은 그대로 유지됩니다."

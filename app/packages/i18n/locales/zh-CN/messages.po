@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {此工作区中有 # 个文件更改} other {�
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {编辑了 # 个文件} other {编辑了 # 个文件}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "{focusShortcutText}聚焦"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} 不是 git 仓库，但其中包含仓库。你选择的每个仓库都会成为单独的项目。"
 
@@ -1267,9 +1264,6 @@ msgstr "添加人员"
 msgid "Add people or teams by name or email"
 msgstr "按名称或邮箱添加人员或团队"
 
-msgid "Add photos or files"
-msgstr "添加照片或文件"
-
 msgid "Add project"
 msgstr "添加项目"
 
@@ -1454,10 +1448,6 @@ msgstr "智能体无法访问 {0} 的工具"
 msgid "Agents could not be loaded."
 msgstr "无法加载智能体。"
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "别名：{0}"
-
 msgid "Alive"
 msgstr "运行中"
 
@@ -1487,9 +1477,6 @@ msgstr "所有提交"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "全部{0}名成员的所有数据都将被永久删除。此操作无法撤销。"
-
-msgid "All files exceed the maximum size."
-msgstr "所有文件都超过了大小上限。"
 
 msgid "All in a new tab (split panes)"
 msgstr "全部在新标签页（分屏窗格）"
@@ -1844,9 +1831,6 @@ msgstr "问问AI…"
 msgid "Ask to make changes"
 msgstr "请求进行修改"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "说明要做的修改，用@提及文件，用/运行命令"
-
 msgid "Asks before edits and commands"
 msgstr "编辑和运行命令前询问"
 
@@ -1873,9 +1857,6 @@ msgstr "附件"
 
 msgid "Attachment not found"
 msgstr "未找到附件"
-
-msgid "attachment preview"
-msgstr "附件预览"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "浏览历史"
 
 msgid "Bug"
 msgstr "虫子"
-
-msgid "builtin"
-msgstr "内置"
 
 msgid "Bullet list"
 msgstr "项目符号列表"
@@ -7915,9 +7893,6 @@ msgstr "没有收藏的模型"
 msgid "No files found"
 msgstr "未找到文件"
 
-msgid "No files match the accepted types."
-msgstr "没有文件符合允许的类型。"
-
 msgid "No files match your search"
 msgstr "没有与搜索匹配的文件"
 
@@ -7986,9 +7961,6 @@ msgstr "这里没有邮件。"
 
 msgid "No mail matches."
 msgstr "没有匹配的邮件。"
-
-msgid "No match"
-msgstr "无匹配项"
 
 msgid "No matches"
 msgstr "没有匹配项"
@@ -9579,9 +9551,6 @@ msgstr "提示词历史"
 msgid "Prompt history for {automationName}"
 msgstr "{automationName}的提示词历史"
 
-msgid "Prompt preview"
-msgstr "提示词预览"
-
 msgid "Prompt restored"
 msgstr "提示词已恢复"
 
@@ -10971,9 +10940,6 @@ msgstr "搜索模型"
 msgid "Search plugins"
 msgstr "搜索插件"
 
-msgid "Search plugins or files..."
-msgstr "搜索插件或文件..."
-
 msgid "Search previous prompts..."
 msgstr "搜索历史提示词..."
 
@@ -11708,12 +11674,6 @@ msgstr "在每轮聊天前后为 worktree 创建快照，使该轮的卡片列�
 
 msgid "Some chat history could not be loaded."
 msgstr "部分聊天历史无法加载。"
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "部分文件的类型不被允许，未添加。"
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "部分文件超过大小上限，未添加。"
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "语音输入次数过多，请稍后再试。"
 msgid "Too many feedback submissions. Try again later."
 msgstr "反馈提交次数过多。请稍后重试。"
 
-msgid "Too many files. Some were not added."
-msgstr "文件过多。部分文件未添加。"
-
 msgid "Too many machines publishing for this account."
 msgstr "此账户发布数据的机器过多。"
 
@@ -13606,9 +13563,6 @@ msgstr "升级到 {planName}"
 msgid "Upgrade to Pro"
 msgstr "升级到 Pro"
 
-msgid "Upload files"
-msgstr "上传文件"
-
 msgid "Upload image…"
 msgstr "上传图片…"
 
@@ -13988,9 +13942,6 @@ msgstr "每次聊天开始时告知此智能体的内容。更改会在下次启
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "任务匹配时此智能体会查阅的内容。目前只有 Claude 和 9Router 聊天使用技能。更改会在下次启动聊天时生效。"
-
-msgid "What would you like to know?"
-msgstr "你想了解什么？"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "账号唤醒时如果缓存超过此值，会先清理缓存。登录和聊天记录保持不变。"

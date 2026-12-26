@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {В этой рабочей области из�
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Изменён # файл} few {Изменено # файла} many {Изменено # файлов} other {Изменено # файла}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "{focusShortcutText} — фокус"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} не является git-репозиторием, но содержит репозитории. Каждый выбранный станет отдельным проектом."
 
@@ -1267,9 +1264,6 @@ msgstr "Добавить людей"
 msgid "Add people or teams by name or email"
 msgstr "Добавьте людей или команды по имени или email"
 
-msgid "Add photos or files"
-msgstr "Добавить фото или файлы"
-
 msgid "Add project"
 msgstr "Добавить проект"
 
@@ -1454,10 +1448,6 @@ msgstr "Агенты не могут получить доступ к инстр
 msgid "Agents could not be loaded."
 msgstr "Не удалось загрузить агентов."
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "псевдонимы: {0}"
-
 msgid "Alive"
 msgstr "Работает"
 
@@ -1487,9 +1477,6 @@ msgstr "Все коммиты"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Все данные будут безвозвратно удалены у всех {0} участников. Это нельзя отменить."
-
-msgid "All files exceed the maximum size."
-msgstr "Все файлы превышают максимальный размер."
 
 msgid "All in a new tab (split panes)"
 msgstr "Все в новой вкладке (разделённые панели)"
@@ -1844,9 +1831,6 @@ msgstr "Спросите AI…"
 msgid "Ask to make changes"
 msgstr "Попросите внести изменения"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "Попросите внести изменения, упоминайте файлы через @, запускайте /команды"
-
 msgid "Asks before edits and commands"
 msgstr "Спрашивает перед правками и командами"
 
@@ -1873,9 +1857,6 @@ msgstr "Вложение"
 
 msgid "Attachment not found"
 msgstr "Вложение не найдено"
-
-msgid "attachment preview"
-msgstr "предпросмотр вложения"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "История просмотров"
 
 msgid "Bug"
 msgstr "Жук"
-
-msgid "builtin"
-msgstr "встроенная"
 
 msgid "Bullet list"
 msgstr "Маркированный список"
@@ -7915,9 +7893,6 @@ msgstr "Нет избранных моделей"
 msgid "No files found"
 msgstr "Файлы не найдены"
 
-msgid "No files match the accepted types."
-msgstr "Ни один файл не подходит по типу."
-
 msgid "No files match your search"
 msgstr "Нет файлов, соответствующих поиску"
 
@@ -7986,9 +7961,6 @@ msgstr "Писем нет."
 
 msgid "No mail matches."
 msgstr "Подходящих писем нет."
-
-msgid "No match"
-msgstr "Нет совпадений"
 
 msgid "No matches"
 msgstr "Нет совпадений"
@@ -9579,9 +9551,6 @@ msgstr "История промптов"
 msgid "Prompt history for {automationName}"
 msgstr "История промптов для {automationName}"
 
-msgid "Prompt preview"
-msgstr "Предпросмотр промпта"
-
 msgid "Prompt restored"
 msgstr "Промпт восстановлен"
 
@@ -10971,9 +10940,6 @@ msgstr "Поиск моделей"
 msgid "Search plugins"
 msgstr "Поиск плагинов"
 
-msgid "Search plugins or files..."
-msgstr "Поиск плагинов или файлов..."
-
 msgid "Search previous prompts..."
 msgstr "Поиск по прошлым промптам..."
 
@@ -11708,12 +11674,6 @@ msgstr "Делать снимок worktree до и после каждого х�
 
 msgid "Some chat history could not be loaded."
 msgstr "Не удалось загрузить часть истории чатов."
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "Некоторые файлы не подходят по типу и не были добавлены."
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "Некоторые файлы превышают максимальный размер и не были добавлены."
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "Слишком много диктовок. Повторите попы�
 msgid "Too many feedback submissions. Try again later."
 msgstr "Слишком много отзывов. Попробуйте позже."
 
-msgid "Too many files. Some were not added."
-msgstr "Слишком много файлов. Часть не добавлена."
-
 msgid "Too many machines publishing for this account."
 msgstr "Слишком много машин публикуют данные для этого аккаунта."
 
@@ -13606,9 +13563,6 @@ msgstr "Перейти на {planName}"
 msgid "Upgrade to Pro"
 msgstr "Перейти на Pro"
 
-msgid "Upload files"
-msgstr "Загрузить файлы"
-
 msgid "Upload image…"
 msgstr "Загрузить изображение…"
 
@@ -13988,9 +13942,6 @@ msgstr "Что сообщается этому агенту в начале ка
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "К чему этот агент обращается, когда задача подходит. Пока навыки используют только чаты Claude и 9Router. Изменение действует со следующего запуска чата."
-
-msgid "What would you like to know?"
-msgstr "Что вы хотите узнать?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Если при пробуждении у аккаунта кеша больше этого, сначала очищается кеш. Вход и чаты сохраняются."

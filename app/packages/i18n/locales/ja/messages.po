@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {このワークスペースで変更された�
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {#件のファイルを編集} other {#件のファイルを編集}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "{focusShortcutText}でフォーカス"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} は git リポジトリではありませんが、リポジトリを含んでいます。選択した各リポジトリがそれぞれ独立したプロジェクトになります。"
 
@@ -1267,9 +1264,6 @@ msgstr "ユーザーを追加"
 msgid "Add people or teams by name or email"
 msgstr "名前またはメールアドレスでユーザーやチームを追加"
 
-msgid "Add photos or files"
-msgstr "写真やファイルを追加"
-
 msgid "Add project"
 msgstr "プロジェクトを追加"
 
@@ -1454,10 +1448,6 @@ msgstr "エージェントは {0} のツールにアクセスできません"
 msgid "Agents could not be loaded."
 msgstr "エージェントを読み込めませんでした。"
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "エイリアス: {0}"
-
 msgid "Alive"
 msgstr "稼働中"
 
@@ -1487,9 +1477,6 @@ msgstr "すべてのコミット"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "{0}人のメンバー全員のデータが完全に削除されます。この操作は元に戻せません。"
-
-msgid "All files exceed the maximum size."
-msgstr "すべてのファイルが最大サイズを超えています。"
 
 msgid "All in a new tab (split panes)"
 msgstr "すべて新しいタブで(ペイン分割)"
@@ -1844,9 +1831,6 @@ msgstr "AIに質問…"
 msgid "Ask to make changes"
 msgstr "変更を依頼"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "変更を依頼、@でファイルをメンション、/でコマンドを実行"
-
 msgid "Asks before edits and commands"
 msgstr "編集とコマンドの前に確認"
 
@@ -1873,9 +1857,6 @@ msgstr "添付ファイル"
 
 msgid "Attachment not found"
 msgstr "添付ファイルが見つかりません"
-
-msgid "attachment preview"
-msgstr "添付ファイルのプレビュー"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "閲覧履歴"
 
 msgid "Bug"
 msgstr "バグ"
-
-msgid "builtin"
-msgstr "ビルトイン"
 
 msgid "Bullet list"
 msgstr "箇条書きリスト"
@@ -7915,9 +7893,6 @@ msgstr "お気に入りのモデルはありません"
 msgid "No files found"
 msgstr "ファイルが見つかりません"
 
-msgid "No files match the accepted types."
-msgstr "対応している形式のファイルがありません。"
-
 msgid "No files match your search"
 msgstr "検索に一致するファイルがありません"
 
@@ -7986,9 +7961,6 @@ msgstr "メールはありません。"
 
 msgid "No mail matches."
 msgstr "一致するメールはありません。"
-
-msgid "No match"
-msgstr "一致なし"
 
 msgid "No matches"
 msgstr "一致なし"
@@ -9579,9 +9551,6 @@ msgstr "プロンプト履歴"
 msgid "Prompt history for {automationName}"
 msgstr "{automationName}のプロンプト履歴"
 
-msgid "Prompt preview"
-msgstr "プロンプトプレビュー"
-
 msgid "Prompt restored"
 msgstr "プロンプトを復元しました"
 
@@ -10971,9 +10940,6 @@ msgstr "モデルを検索"
 msgid "Search plugins"
 msgstr "プラグインを検索"
 
-msgid "Search plugins or files..."
-msgstr "プラグインまたはファイルを検索..."
-
 msgid "Search previous prompts..."
 msgstr "以前のプロンプトを検索..."
 
@@ -11708,12 +11674,6 @@ msgstr "チャットの各ターンの前後でワークツリーのスナップ
 
 msgid "Some chat history could not be loaded."
 msgstr "一部のチャット履歴を読み込めませんでした。"
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "一部のファイルは対応していない形式のため追加されませんでした。"
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "一部のファイルは最大サイズを超えているため追加されませんでした。"
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "音声入力の回数が多すぎます。しばらくしてからもう
 msgid "Too many feedback submissions. Try again later."
 msgstr "フィードバックの送信が多すぎます。しばらくしてからお試しください。"
 
-msgid "Too many files. Some were not added."
-msgstr "ファイルが多すぎます。一部は追加されませんでした。"
-
 msgid "Too many machines publishing for this account."
 msgstr "このアカウントで公開しているマシンが多すぎます。"
 
@@ -13606,9 +13563,6 @@ msgstr "{planName} にアップグレード"
 msgid "Upgrade to Pro"
 msgstr "Pro にアップグレード"
 
-msgid "Upload files"
-msgstr "ファイルをアップロード"
-
 msgid "Upload image…"
 msgstr "画像をアップロード…"
 
@@ -13988,9 +13942,6 @@ msgstr "各チャットの開始時にこのエージェントへ伝える内容
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "タスクに合うときにこのエージェントが参照する内容です。現在スキルを使うのは Claude と 9Router のチャットだけです。変更は次にチャットを開始したときから適用されます。"
-
-msgid "What would you like to know?"
-msgstr "何を知りたいですか?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "アカウントの起動時にキャッシュがこれを超えていると、先にキャッシュを消去します。ログインとチャットはそのままです。"

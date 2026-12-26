@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {# bestand gewijzigd in deze werkruimte} other {
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {# bestand bewerkt} other {# bestanden bewerkt}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "{focusShortcutText} om te focussen"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} is geen git-repository, maar bevat wel repositories. Elke repository die je kiest, wordt een eigen project."
 
@@ -1267,9 +1264,6 @@ msgstr "Personen toevoegen"
 msgid "Add people or teams by name or email"
 msgstr "Voeg personen of teams toe op naam of e-mail"
 
-msgid "Add photos or files"
-msgstr "Foto's of bestanden toevoegen"
-
 msgid "Add project"
 msgstr "Project toevoegen"
 
@@ -1454,10 +1448,6 @@ msgstr "Agents kunnen de tools van {0} niet bereiken"
 msgid "Agents could not be loaded."
 msgstr "Agents konden niet worden geladen."
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "aliassen: {0}"
-
 msgid "Alive"
 msgstr "Actief"
 
@@ -1487,9 +1477,6 @@ msgstr "Alle commits"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Alle gegevens worden definitief verwijderd voor alle {0} leden. Dit kan niet ongedaan worden gemaakt."
-
-msgid "All files exceed the maximum size."
-msgstr "Alle bestanden zijn groter dan de maximale grootte."
 
 msgid "All in a new tab (split panes)"
 msgstr "Alles in een nieuw tabblad (gesplitste panelen)"
@@ -1844,9 +1831,6 @@ msgstr "Vraag het de AI…"
 msgid "Ask to make changes"
 msgstr "Vraag om wijzigingen"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "Vraag om wijzigingen, @vermeld bestanden, voer /commands uit"
-
 msgid "Asks before edits and commands"
 msgstr "Vraagt voor bewerkingen en opdrachten"
 
@@ -1873,9 +1857,6 @@ msgstr "Bijlage"
 
 msgid "Attachment not found"
 msgstr "Bijlage niet gevonden"
-
-msgid "attachment preview"
-msgstr "voorbeeld van bijlage"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "Browsegeschiedenis"
 
 msgid "Bug"
 msgstr "Bug"
-
-msgid "builtin"
-msgstr "ingebouwd"
 
 msgid "Bullet list"
 msgstr "Opsommingslijst"
@@ -7915,9 +7893,6 @@ msgstr "Geen favoriete modellen"
 msgid "No files found"
 msgstr "Geen bestanden gevonden"
 
-msgid "No files match the accepted types."
-msgstr "Geen bestanden komen overeen met de toegestane typen."
-
 msgid "No files match your search"
 msgstr "Geen bestanden komen overeen met je zoekopdracht"
 
@@ -7986,9 +7961,6 @@ msgstr "Geen mail hier."
 
 msgid "No mail matches."
 msgstr "Geen mail gevonden."
-
-msgid "No match"
-msgstr "Geen overeenkomst"
 
 msgid "No matches"
 msgstr "Geen overeenkomsten"
@@ -9579,9 +9551,6 @@ msgstr "Promptgeschiedenis"
 msgid "Prompt history for {automationName}"
 msgstr "Promptgeschiedenis van {automationName}"
 
-msgid "Prompt preview"
-msgstr "Promptvoorbeeld"
-
 msgid "Prompt restored"
 msgstr "Prompt hersteld"
 
@@ -10971,9 +10940,6 @@ msgstr "Modellen zoeken"
 msgid "Search plugins"
 msgstr "Plugins zoeken"
 
-msgid "Search plugins or files..."
-msgstr "Plugins of bestanden zoeken..."
-
 msgid "Search previous prompts..."
 msgstr "Eerdere prompts zoeken..."
 
@@ -11708,12 +11674,6 @@ msgstr "Maak voor en na elke chatbeurt een snapshot van de worktree, zodat de ka
 
 msgid "Some chat history could not be loaded."
 msgstr "Een deel van de chatgeschiedenis kon niet worden geladen."
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "Sommige bestanden hebben geen toegestaan type en zijn niet toegevoegd."
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "Sommige bestanden zijn groter dan de maximale grootte en zijn niet toegevoegd."
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "Te veel dicteeropdrachten. Probeer het later opnieuw."
 msgid "Too many feedback submissions. Try again later."
 msgstr "Te veel feedbackinzendingen. Probeer het later opnieuw."
 
-msgid "Too many files. Some were not added."
-msgstr "Te veel bestanden. Sommige zijn niet toegevoegd."
-
 msgid "Too many machines publishing for this account."
 msgstr "Te veel machines publiceren voor dit account."
 
@@ -13606,9 +13563,6 @@ msgstr "Upgraden naar {planName}"
 msgid "Upgrade to Pro"
 msgstr "Upgraden naar Pro"
 
-msgid "Upload files"
-msgstr "Bestanden uploaden"
-
 msgid "Upload image…"
 msgstr "Afbeelding uploaden…"
 
@@ -13988,9 +13942,6 @@ msgstr "Wat deze agent aan het begin van elke chat te horen krijgt. Een wijzigin
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "Wat deze agent opzoekt als een taak erbij past. Voorlopig gebruiken alleen chats met Claude en 9Router skills. Een wijziging geldt vanaf de volgende keer dat een chat start."
-
-msgid "What would you like to know?"
-msgstr "Wat wil je weten?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Als een account wakker wordt met meer cache dan dit, wordt de cache eerst gewist. Aanmelding en chats blijven."

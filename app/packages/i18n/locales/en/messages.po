@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {# file changed in this workspace} other {# file
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "{focusShortcutText} to focus"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 
@@ -1267,9 +1264,6 @@ msgstr "Add people"
 msgid "Add people or teams by name or email"
 msgstr "Add people or teams by name or email"
 
-msgid "Add photos or files"
-msgstr "Add photos or files"
-
 msgid "Add project"
 msgstr "Add project"
 
@@ -1454,10 +1448,6 @@ msgstr "Agents cannot reach {0}'s tools"
 msgid "Agents could not be loaded."
 msgstr "Agents could not be loaded."
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "aliases: {0}"
-
 msgid "Alive"
 msgstr "Alive"
 
@@ -1487,9 +1477,6 @@ msgstr "All commits"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "All data will be permanently deleted for all {0} members. This cannot be undone."
-
-msgid "All files exceed the maximum size."
-msgstr "All files exceed the maximum size."
 
 msgid "All in a new tab (split panes)"
 msgstr "All in a new tab (split panes)"
@@ -1844,9 +1831,6 @@ msgstr "Ask the AI…"
 msgid "Ask to make changes"
 msgstr "Ask to make changes"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "Ask to make changes, @mention files, run /commands"
-
 msgid "Asks before edits and commands"
 msgstr "Asks before edits and commands"
 
@@ -1873,9 +1857,6 @@ msgstr "Attachment"
 
 msgid "Attachment not found"
 msgstr "Attachment not found"
-
-msgid "attachment preview"
-msgstr "attachment preview"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "Browsing history"
 
 msgid "Bug"
 msgstr "Bug"
-
-msgid "builtin"
-msgstr "builtin"
 
 msgid "Bullet list"
 msgstr "Bullet list"
@@ -7915,9 +7893,6 @@ msgstr "No favorite models"
 msgid "No files found"
 msgstr "No files found"
 
-msgid "No files match the accepted types."
-msgstr "No files match the accepted types."
-
 msgid "No files match your search"
 msgstr "No files match your search"
 
@@ -7986,9 +7961,6 @@ msgstr "No mail here."
 
 msgid "No mail matches."
 msgstr "No mail matches."
-
-msgid "No match"
-msgstr "No match"
 
 msgid "No matches"
 msgstr "No matches"
@@ -9579,9 +9551,6 @@ msgstr "Prompt history"
 msgid "Prompt history for {automationName}"
 msgstr "Prompt history for {automationName}"
 
-msgid "Prompt preview"
-msgstr "Prompt preview"
-
 msgid "Prompt restored"
 msgstr "Prompt restored"
 
@@ -10971,9 +10940,6 @@ msgstr "Search models"
 msgid "Search plugins"
 msgstr "Search plugins"
 
-msgid "Search plugins or files..."
-msgstr "Search plugins or files..."
-
 msgid "Search previous prompts..."
 msgstr "Search previous prompts..."
 
@@ -11708,12 +11674,6 @@ msgstr "Snapshot the worktree before and after each chat turn, so its card lists
 
 msgid "Some chat history could not be loaded."
 msgstr "Some chat history could not be loaded."
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "Some files are not an accepted type and were not added."
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "Some files exceed the maximum size and were not added."
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "Too many dictations. Try again later."
 msgid "Too many feedback submissions. Try again later."
 msgstr "Too many feedback submissions. Try again later."
 
-msgid "Too many files. Some were not added."
-msgstr "Too many files. Some were not added."
-
 msgid "Too many machines publishing for this account."
 msgstr "Too many machines publishing for this account."
 
@@ -13606,9 +13563,6 @@ msgstr "Upgrade to {planName}"
 msgid "Upgrade to Pro"
 msgstr "Upgrade to Pro"
 
-msgid "Upload files"
-msgstr "Upload files"
-
 msgid "Upload image…"
 msgstr "Upload image…"
 
@@ -13988,9 +13942,6 @@ msgstr "What this agent is told at the start of every chat. A change applies the
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
-
-msgid "What would you like to know?"
-msgstr "What would you like to know?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."

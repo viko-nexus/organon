@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {Bu çalışma alanında # dosya değişti} othe
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {# dosya düzenlendi} other {# dosya düzenlendi}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "Odaklanmak için {focusShortcutText}"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} bir git deposu değil, ancak depolar içeriyor. Seçtiğiniz her depo kendi projesi olur."
 
@@ -1267,9 +1264,6 @@ msgstr "Kişi ekle"
 msgid "Add people or teams by name or email"
 msgstr "Ad veya e-posta ile kişi ya da takım ekleyin"
 
-msgid "Add photos or files"
-msgstr "Fotoğraf veya dosya ekle"
-
 msgid "Add project"
 msgstr "Proje ekle"
 
@@ -1454,10 +1448,6 @@ msgstr "Ajanlar {0} araçlarına erişemiyor"
 msgid "Agents could not be loaded."
 msgstr "Ajanlar yüklenemedi."
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "takma adlar: {0}"
-
 msgid "Alive"
 msgstr "Çalışıyor"
 
@@ -1487,9 +1477,6 @@ msgstr "Tüm commit'ler"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Tüm veriler {0} üyenin tamamı için kalıcı olarak silinecek. Bu geri alınamaz."
-
-msgid "All files exceed the maximum size."
-msgstr "Tüm dosyalar en büyük boyutu aşıyor."
 
 msgid "All in a new tab (split panes)"
 msgstr "Tümü yeni bir sekmede (bölünmüş bölmeler)"
@@ -1844,9 +1831,6 @@ msgstr "AI'a sorun…"
 msgid "Ask to make changes"
 msgstr "Değişiklik isteyin"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "Değişiklik isteyin, dosyaları @ ile anın, /komut çalıştırın"
-
 msgid "Asks before edits and commands"
 msgstr "Düzenleme ve komutlardan önce sorar"
 
@@ -1873,9 +1857,6 @@ msgstr "Ek"
 
 msgid "Attachment not found"
 msgstr "Ek bulunamadı"
-
-msgid "attachment preview"
-msgstr "ek önizlemesi"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "Tarama geçmişi"
 
 msgid "Bug"
 msgstr "Böcek"
-
-msgid "builtin"
-msgstr "yerleşik"
 
 msgid "Bullet list"
 msgstr "Madde işaretli liste"
@@ -7915,9 +7893,6 @@ msgstr "Favori model yok"
 msgid "No files found"
 msgstr "Dosya bulunamadı"
 
-msgid "No files match the accepted types."
-msgstr "Hiçbir dosya kabul edilen türlerle eşleşmiyor."
-
 msgid "No files match your search"
 msgstr "Aramanızla eşleşen dosya yok"
 
@@ -7986,9 +7961,6 @@ msgstr "Burada posta yok."
 
 msgid "No mail matches."
 msgstr "Eşleşen posta yok."
-
-msgid "No match"
-msgstr "Eşleşme yok"
 
 msgid "No matches"
 msgstr "Eşleşme yok"
@@ -9579,9 +9551,6 @@ msgstr "İstem geçmişi"
 msgid "Prompt history for {automationName}"
 msgstr "{automationName} için istem geçmişi"
 
-msgid "Prompt preview"
-msgstr "İstem önizlemesi"
-
 msgid "Prompt restored"
 msgstr "İstem geri yüklendi"
 
@@ -10971,9 +10940,6 @@ msgstr "Model ara"
 msgid "Search plugins"
 msgstr "Eklentilerde ara"
 
-msgid "Search plugins or files..."
-msgstr "Eklenti veya dosya ara..."
-
 msgid "Search previous prompts..."
 msgstr "Önceki istemlerde ara..."
 
@@ -11708,12 +11674,6 @@ msgstr "Her sohbet turundan önce ve sonra worktree'nin anlık görüntüsünü 
 
 msgid "Some chat history could not be loaded."
 msgstr "Sohbet geçmişinin bir kısmı yüklenemedi."
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "Bazı dosyalar kabul edilen türde değil ve eklenmedi."
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "Bazı dosyalar en büyük boyutu aşıyor ve eklenmedi."
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "Çok fazla sesle yazma isteği. Daha sonra yeniden deneyin."
 msgid "Too many feedback submissions. Try again later."
 msgstr "Çok fazla geri bildirim gönderimi. Daha sonra yeniden deneyin."
 
-msgid "Too many files. Some were not added."
-msgstr "Çok fazla dosya. Bazıları eklenmedi."
-
 msgid "Too many machines publishing for this account."
 msgstr "Bu hesap için çok fazla makine yayın yapıyor."
 
@@ -13606,9 +13563,6 @@ msgstr "{planName} planına yükselt"
 msgid "Upgrade to Pro"
 msgstr "Pro'ya yükselt"
 
-msgid "Upload files"
-msgstr "Dosya yükle"
-
 msgid "Upload image…"
 msgstr "Görsel yükle…"
 
@@ -13988,9 +13942,6 @@ msgstr "Her sohbetin başında bu ajana söylenenler. Değişiklik, bir sohbetin
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "Bir görev uyduğunda bu ajanın başvurduğu bilgiler. Şimdilik becerileri yalnızca Claude ve 9Router sohbetleri kullanır. Değişiklik, bir sohbetin sonraki başlatılışında geçerli olur."
-
-msgid "What would you like to know?"
-msgstr "Ne öğrenmek istersiniz?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Bir hesap bundan fazla önbellekle uyandığında önce önbelleği temizlenir. Oturum ve sohbetler kalır."
