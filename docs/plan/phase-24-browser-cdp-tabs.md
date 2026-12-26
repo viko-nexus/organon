@@ -78,13 +78,16 @@ workspace).
   the pane registered and, with auto-attach on, after its `attachedToTarget`. It fails after 10 s
   if the pane never registers.
 - **closeTarget (option A).** A child opened during this CDP session, by P's page or by
-  `createTarget`, may be closed. P itself and panes that existed before the session never are. A
+  `createTarget`, may be closed. A tab an earlier session created is not: the user may be using it. P itself and panes that existed before the session never are. A
   popup the user clicks open in P while a session is active also counts as opened during the
   session; this is accepted. On client disconnect nothing is closed.
 - **Named tabs.** `window.open(url, name)` with a valid name (not empty, not starting with `_`)
   that a live pane opened from the same pane already has loads the URL in that pane instead of
   opening another. The name is cleared when the pane closes. `window.opener` across panes is not
-  supported: each pane is its own webContents.
+  supported: each pane is its own webContents. Reusing a named tab does not bring it to the front.
+- **Known limit.** A hidden background tab that no session has attached can be evicted by the
+  renderer. When it comes back it is a plain pane: it is no longer listed as a target and its name
+  is not reused.
 - [ ] 24-3: dev-app E2E with Playwright `connectOverCDP` against a pane: `context.newPage()`,
   `page.waitForEvent("popup")` on a `target="_blank"` click and on `window.open`, a named
   `window.open` twice reuses one tab, `page.close()` on a CDP-made tab closes only that pane,

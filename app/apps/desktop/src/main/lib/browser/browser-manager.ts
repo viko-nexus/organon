@@ -546,20 +546,17 @@ class BrowserManager extends EventEmitter {
 	): { ready: Promise<Electron.WebContents | null>; cancel: () => void } {
 		let cancel = () => {};
 		const ready = new Promise<Electron.WebContents | null>((resolve) => {
-			const check = () => {
-				const wc = this.getWebContents(paneId, workspaceId);
-				if (!wc) return;
-				cancel();
-				resolve(wc);
-			};
-			const timer = setTimeout(() => {
-				cancel();
-				resolve(null);
-			}, timeoutMs);
-			cancel = () => {
+			const settle = (wc: Electron.WebContents | null) => {
 				clearTimeout(timer);
 				this.off("pane-registered", check);
+				resolve(wc);
 			};
+			const check = () => {
+				const wc = this.getWebContents(paneId, workspaceId);
+				if (wc) settle(wc);
+			};
+			const timer = setTimeout(() => settle(null), timeoutMs);
+			cancel = () => settle(null);
 			this.on("pane-registered", check);
 			check();
 		});
@@ -955,7 +952,7 @@ class BrowserManager extends EventEmitter {
 		rootInfo: () => { url: string; title: string },
 		onMessage: (payload: string) => void,
 	) {
-		const startedAt = Date.now();
+		const startedAfter = this.tabOpeners.lastOrder;
 		const attached = new Map<
 			string,
 			{
@@ -1102,7 +1099,8 @@ class BrowserManager extends EventEmitter {
 			});
 			session.add(child, {
 				openerPaneId: entry.viaCdp ? undefined : entry.opener,
-				closable: entry.viaCdp || entry.openedAt >= startedAt,
+				// Only tabs opened during this session; an earlier session's tab may be in use.
+				closable: entry.order > startedAfter,
 			});
 		};
 

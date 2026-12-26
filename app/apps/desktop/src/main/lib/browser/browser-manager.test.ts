@@ -1321,6 +1321,95 @@ describe("browser tabs over CDP (phase 24)", () => {
 		browserManager.removeAllListeners("new-window:pane-leak-root");
 	});
 
+	test("a later session cannot close a tab an earlier session created", async () => {
+		register("pane-two-root");
+		let childId = "";
+		browserManager.on("new-window:pane-two-root", (_url: string, options) => {
+			childId = options.paneId;
+			queueMicrotask(() => register(childId));
+		});
+		const first = browserManager.attachCdp(
+			"pane-two-root",
+			"ws-1",
+			() => {},
+			() => {},
+		);
+		first.send(
+			JSON.stringify({ id: 1, method: "Target.createTarget", params: {} }),
+		);
+		await flush();
+		first.detach();
+
+		const closes: string[] = [];
+		browserManager.on(`close-pane:${childId}`, () => closes.push(childId));
+		const messages: Message[] = [];
+		const second = browserManager.attachCdp(
+			"pane-two-root",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		second.send(
+			JSON.stringify({
+				id: 2,
+				method: "Target.closeTarget",
+				params: { targetId: `pane-${childId}` },
+			}),
+		);
+		await flush();
+		expect(messages.find((m) => m.id === 2)?.error).toBeDefined();
+		expect(closes).toEqual([]);
+		second.detach();
+		browserManager.removeAllListeners("new-window:pane-two-root");
+		browserManager.removeAllListeners(`close-pane:${childId}`);
+	});
+
+	test("an unrelated pane and another workspace's pane are never targets", async () => {
+		const root = register("pane-scope-root");
+		register("pane-scope-unrelated");
+		const ids: string[] = [];
+		browserManager.on("new-window:pane-scope-root", (_url: string, options) =>
+			ids.push(options.paneId),
+		);
+		root.windowOpen?.(tabDetails({}));
+		const { id: otherWcId } = makeWc();
+		browserManager.register(ids[0] as string, otherWcId, "ws-2");
+		registered.push(ids[0] as string);
+
+		const messages: Message[] = [];
+		const session = browserManager.attachCdp(
+			"pane-scope-root",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		session.send(JSON.stringify({ id: 1, method: "Target.getTargets" }));
+		let id = 2;
+		for (const pane of ["pane-scope-unrelated", ids[0] as string]) {
+			for (const method of ["Target.attachToTarget", "Target.closeTarget"]) {
+				session.send(
+					JSON.stringify({
+						id: id++,
+						method,
+						params: { targetId: `pane-${pane}` },
+					}),
+				);
+			}
+		}
+		await flush();
+		const infos = messages.find((m) => m.id === 1)?.result?.targetInfos as {
+			targetId: string;
+		}[];
+		expect(infos.map((i) => i.targetId)).toEqual(["pane-pane-scope-root"]);
+		for (let i = 2; i < id; i++) {
+			expect(messages.find((m) => m.id === i)?.error?.message).toBe(
+				"No target with given id found",
+			);
+		}
+		session.detach();
+		browserManager.removeAllListeners("new-window:pane-scope-root");
+	});
+
 	test("with the flag off the new-window payload carries no pane id", () => {
 		browserManager.tabsEnabled = () => false;
 		const root = register("pane-flag-off");

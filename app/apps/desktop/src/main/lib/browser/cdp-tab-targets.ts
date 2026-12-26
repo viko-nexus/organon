@@ -28,18 +28,17 @@ export function isTabName(name: string | undefined): name is string {
 export interface TabOpener {
 	opener: string;
 	viaCdp: boolean;
-	openedAt: number;
+	/** Grows with each recorded pane, so a session can tell what opened after it started. */
+	order: number;
 	name?: string;
 }
 
 interface Timers {
-	now: () => number;
 	setTimeout: (fn: () => void, ms: number) => unknown;
 	clearTimeout: (timer: unknown) => void;
 }
 
 const realTimers: Timers = {
-	now: () => Date.now(),
 	setTimeout: (fn, ms) => setTimeout(fn, ms),
 	clearTimeout: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
 };
@@ -55,14 +54,16 @@ export const PENDING_TAB_TTL_MS = 60_000;
 export class TabOpeners {
 	private entries = new Map<string, TabOpener>();
 	private pending = new Map<string, unknown>();
+	private recorded = 0;
 
 	constructor(
 		private timers: Timers = realTimers,
 		private pendingTtlMs = PENDING_TAB_TTL_MS,
 	) {}
 
-	record(child: string, entry: Omit<TabOpener, "openedAt">): void {
-		this.entries.set(child, { ...entry, openedAt: this.timers.now() });
+	record(child: string, entry: Omit<TabOpener, "order">): void {
+		this.recorded += 1;
+		this.entries.set(child, { ...entry, order: this.recorded });
 		this.pending.set(
 			child,
 			this.timers.setTimeout(() => this.removed(child), this.pendingTtlMs),
@@ -125,6 +126,10 @@ export class TabOpeners {
 		return undefined;
 	}
 
+	get lastOrder(): number {
+		return this.recorded;
+	}
+
 	get size(): number {
 		return this.entries.size;
 	}
@@ -156,6 +161,12 @@ export type TabCommandResult =
 	| { error: string };
 
 type CdpEvent = Record<string, unknown>;
+
+const TARGETED_METHODS = new Set([
+	"Target.attachToTarget",
+	"Target.closeTarget",
+	"Target.getTargetInfo",
+]);
 
 interface TargetParams {
 	targetId?: unknown;
@@ -271,6 +282,14 @@ export class TabTargetSession {
 		const browserLevel = sessionId === undefined;
 		const target =
 			typeof p.targetId === "string" ? this.byTarget(p.targetId) : undefined;
+		if (
+			TARGETED_METHODS.has(method) &&
+			typeof p.targetId === "string" &&
+			!target &&
+			p.targetId !== this.root.ids.targetId
+		) {
+			return { error: "No target with given id found" };
+		}
 
 		switch (method) {
 			case "Target.getTargets": {

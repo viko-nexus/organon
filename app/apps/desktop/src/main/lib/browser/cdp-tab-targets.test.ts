@@ -9,12 +9,10 @@ import {
 import { shimIds } from "./cdp-target-shim";
 
 function fakeTimers() {
-	let now = 1000;
 	const timers = new Map<number, () => void>();
 	let next = 1;
 	return {
 		timers: {
-			now: () => now,
 			setTimeout: (fn: () => void) => {
 				const id = next++;
 				timers.set(id, fn);
@@ -23,9 +21,6 @@ function fakeTimers() {
 			clearTimeout: (id: unknown) => {
 				timers.delete(id as number);
 			},
-		},
-		advance: (ms: number) => {
-			now += ms;
 		},
 		fireAll: () => {
 			for (const [id, fn] of [...timers]) {
@@ -295,6 +290,21 @@ describe("TabTargetSession", () => {
 				undefined,
 			),
 		).toEqual({ error: "Timed out waiting for the new tab" });
+	});
+
+	it("refuses a target id that is neither the root nor a child", async () => {
+		const { session, port } = setup();
+		for (const method of [
+			"Target.attachToTarget",
+			"Target.closeTarget",
+			"Target.getTargetInfo",
+		]) {
+			expect(
+				await session.handle(method, { targetId: "pane-elsewhere" }, undefined),
+			).toEqual({ error: "No target with given id found" });
+		}
+		expect(session.rootSessionId).toBeNull();
+		expect(port.closed).toEqual([]);
 	});
 
 	it("closeTarget closes only a closable child and keeps the root", async () => {
