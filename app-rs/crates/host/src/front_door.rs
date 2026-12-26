@@ -1736,8 +1736,9 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                     let id = input["sessionId"].as_str();
                     id.is_some_and(crate::chat_journal::rust_owned)
                 };
-                native.is_some()
-                    && (path == "discoverSessions" || path == "getTurnChanges" && of_rust())
+                // With no original, a harness not run here cannot list its history.
+                (path == "discoverSessions" && (native.is_some() || door.ctx.next_host_only))
+                    || (path == "getTurnChanges" && native.is_some() && of_rust())
             });
         if (here.is_empty() && asked.is_empty()) || (!elsewhere.is_empty() && !only_here) {
             return None;
@@ -1759,12 +1760,17 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
             }
         }
         // Last, since each list starts an agent. A chat opens with the changes of all its turns.
+        let host_only = door.ctx.next_host_only;
         let asked = asked.into_iter().map(|call| {
             let native = native.as_ref();
             async move {
                 let answer = match call.1.as_str() {
                     "getTurnChanges" => native?.turn_changes(&call.2).await,
-                    _ => native?.discover(&call.2).await,
+                    _ => match native {
+                        Some(native) => native.discover(&call.2).await,
+                        None => None,
+                    }
+                    .or_else(|| host_only.then(|| json!({"supported":false,"sessions":[]}))),
                 };
                 Some((call, answer))
             }

@@ -13470,3 +13470,58 @@ async fn host_only_answers_503_for_what_only_the_original_answers() {
     };
     assert_eq!(shape["message"], "no original host-service runs");
 }
+
+/// With no original `chat.db` is made here, so its chats are listed here on a host that never ran
+/// host-service (7-8c-4).
+#[tokio::test]
+async fn host_only_makes_chat_db_and_lists_its_chats() {
+    let dir = tempfile::tempdir().unwrap();
+    let host_db = dir.path().join("host.db");
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/chat-runtime/src/db/drizzle");
+    let migrate = organon_next_host::migrate::migrate_chat_db;
+    assert!(migrate(&host_db, &folder).unwrap() >= 7);
+    assert_eq!(migrate(&host_db, &folder).unwrap(), 0, "once");
+    let path = host_db.display().to_string();
+    let ctx = Ctx::from_env(|key| match key {
+        "ORGANON_NEXT_HOST_ONLY" => Some("1".into()),
+        "HOST_DB_PATH" => Some(path.clone()),
+        _ => None,
+    });
+    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx, vec![]);
+    let addr = spawn(router(door)).await;
+    let mut url = reqwest::Url::parse(&format!("http://{addr}/chat-v3/trpc/listSessions")).unwrap();
+    url.query_pairs_mut()
+        .append_pair("batch", "1")
+        .append_pair("input", r#"{"0":{"limit":50}}"#);
+    let response = reqwest::Client::new()
+        .get(url)
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let output: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+    assert_eq!(output, json!([{ "result": { "data": [] } }]));
+    // A harness not run here answers that it cannot list, as Node's does for one with no list.
+    let mut url = reqwest::Url::parse(&format!(
+        "http://{addr}/chat-v3/trpc/listSessions,discoverSessions"
+    ))
+    .unwrap();
+    url.query_pairs_mut().append_pair("batch", "1").append_pair(
+        "input",
+        r#"{"0":{"limit":50},"1":{"harness":"agy-acp","workspaceId":"w"}}"#,
+    );
+    let response = reqwest::Client::new()
+        .get(url)
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let output: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+    assert_eq!(
+        output[1],
+        json!({ "result": { "data": { "supported": false, "sessions": [] } } })
+    );
+}
