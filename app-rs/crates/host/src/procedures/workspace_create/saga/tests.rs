@@ -1324,6 +1324,47 @@ async fn a_launch_that_panics_fails_only_itself() {
     assert_eq!(super::answered(async { Answer::Original }).await, None);
 }
 
+/// 7-8c-5: with no original, a launch this host does not start surely failed, and says so; the
+/// client may start that chat again. A failure that may have left an agent running does not.
+#[tokio::test]
+async fn with_no_original_a_launch_not_started_here_surely_failed() {
+    let only = ctx(&[("ORGANON_NEXT_HOST_ONLY", "1")]);
+    let bridge = crate::bridge::Bridge::new(
+        "http://127.0.0.1:9/front-door/bridge",
+        "s".into(),
+        reqwest::Client::new(),
+    )
+    .host_only();
+    let launches = [
+        json!({ "agent": "agy", "prompt": "hi", "surface": "chat" }),
+        json!({ "agent": "aider", "prompt": "hi" }),
+    ];
+    let workspace = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
+    assert_eq!(
+        super::launch_agents(&only, None, &bridge, workspace, &launches).await,
+        [
+            json!({
+                "ok": false, "notStarted": true,
+                "error": "This agent's chats cannot start in this host",
+            }),
+            json!({
+                "ok": false, "notStarted": true,
+                "error": "This agent cannot start in this host",
+            }),
+        ]
+    );
+    let shape = json!({ "message": "spawn failed" });
+    let failed = || Answer::Error(shape.clone(), Default::default());
+    assert_eq!(
+        super::result_of(failed(), true),
+        Some(json!({ "ok": false, "error": "spawn failed", "notStarted": true }))
+    );
+    assert_eq!(
+        super::result_of(failed(), false),
+        Some(json!({ "ok": false, "error": "spawn failed" }))
+    );
+}
+
 /// 7-13b: a chat launch goes to this host's chat create only with its chats and
 /// `ORGANON_NEXT_CHAT_DIRECT`; otherwise it is the original's. Its answer is `launchChatAgent`'s.
 #[tokio::test]

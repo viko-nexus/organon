@@ -513,6 +513,9 @@ impl Bridge {
         timeout: std::time::Duration,
         headers: &[(&str, &str)],
     ) -> Result<serde_json::Value> {
+        if self.host_only {
+            return Err(anyhow!(crate::front_door::NO_ORIGINAL));
+        }
         let upstream = self.url.trim_end_matches("/front-door/bridge");
         let mut request = self
             .client
@@ -1337,6 +1340,12 @@ mod tests {
                 .await
                 .is_err()
         );
+        assert!(seen.lock().unwrap().is_empty());
+        // Nor is one of its calls posted (7-8c-5): it fails at once.
+        let input = serde_json::json!({});
+        let call = silent.call("/trpc/x", &input, std::time::Duration::from_secs(5));
+        let error = call.await.expect_err("no original");
+        assert_eq!(error.to_string(), crate::front_door::NO_ORIGINAL);
         assert!(seen.lock().unwrap().is_empty());
         // Without the flag the original still hears it.
         let both = Bridge::new(&base, "s".into(), reqwest::Client::new()).with_events(events, None);

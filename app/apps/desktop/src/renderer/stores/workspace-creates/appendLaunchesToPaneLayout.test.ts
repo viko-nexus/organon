@@ -18,6 +18,26 @@ describe("appendLaunchesToPaneLayout", () => {
 		expect(state.activeTabId).toBe(state.tabs[0].id);
 	});
 
+	it("opens a chat to start again in front of the setup terminal", () => {
+		const chat = {
+			terminalId: "chat-1",
+			sessionId: null,
+			agent: { id: "agy" },
+			pendingPrompt: "Fix the build",
+		};
+		const state = appendLaunchesToPaneLayout({
+			existing: undefined,
+			terminals: [{ terminalId: "term-1", label: "Workspace Setup" }],
+			agents: [{ ok: false, error: "cannot start here", notStarted: true }],
+			chats: [chat],
+		});
+
+		const [first] = state.tabs;
+		expect(state.tabs).toHaveLength(2);
+		expect(Object.values(first.panes).map((pane) => pane.data)).toEqual([chat]);
+		expect(state.activeTabId).toBe(first.id);
+	});
+
 	it("dedupes a chained agent that reuses the setup terminal to one tab", () => {
 		const state = appendLaunchesToPaneLayout({
 			existing: undefined,

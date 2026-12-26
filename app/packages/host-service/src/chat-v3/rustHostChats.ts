@@ -63,6 +63,9 @@ const refusalSchema = z.object({
 	]),
 });
 
+/** The Rust host answered the call with an error: it refused it. */
+export class RustHostRefusal extends Error {}
+
 export function createRustHostChats(
 	{ endpoint, secret }: FrontDoorConfig,
 	fetchImpl: typeof fetch = fetch,
@@ -86,7 +89,7 @@ export function createRustHostChats(
 		// The front door has no such route until it runs chats, and hands it on to this host.
 		if (response.status === 404 && path.startsWith("/next/")) return null;
 		const refusal = refusalSchema.safeParse(answer);
-		throw new Error(
+		throw new RustHostRefusal(
 			refusal.success
 				? refusal.data.error.message
 				: `The Rust host answered ${response.status}`,

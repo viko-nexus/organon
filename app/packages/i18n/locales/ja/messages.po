@@ -3331,6 +3331,9 @@ msgstr "パスをコピー"
 msgid "Copy Path"
 msgstr "パスをコピー"
 
+msgid "Copy prompt"
+msgstr "プロンプトをコピー"
+
 msgid "Copy Relative Path"
 msgstr "相対パスをコピー"
 
@@ -3393,6 +3396,9 @@ msgstr "プランを確認できませんでした。接続を確認してもう
 
 msgid "Could not clear browsing data"
 msgstr "閲覧データを消去できませんでした"
+
+msgid "Could not confirm that the chat started"
+msgstr "チャットの開始を確認できませんでした"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} に接続できませんでした。もう一度お試しください。"
@@ -12423,6 +12429,9 @@ msgstr "このオートメーションの所有者は、この組織でクラウ
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "変更はすぐに適用されます。期間の残りについて差額のみをお支払いいただきます。"
+
+msgid "The chat could not start"
+msgstr "チャットを開始できませんでした"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "チャットはそのまま残ります。このターンの後に誰かが編集したファイルはそのままにし、一覧に表示します。"

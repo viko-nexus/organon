@@ -3331,6 +3331,9 @@ msgstr "复制路径"
 msgid "Copy Path"
 msgstr "复制路径"
 
+msgid "Copy prompt"
+msgstr "复制提示词"
+
 msgid "Copy Relative Path"
 msgstr "复制相对路径"
 
@@ -3393,6 +3396,9 @@ msgstr "无法检查您的套餐。请检查网络连接后重试。"
 
 msgid "Could not clear browsing data"
 msgstr "无法清除浏览数据"
+
+msgid "Could not confirm that the chat started"
+msgstr "无法确认聊天已开始"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "无法连接 {plugin}。请重试。"
@@ -12423,6 +12429,9 @@ msgstr "该自动化的所有者已无法在此组织中使用云端工作区。
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "变更立即生效。您只需支付本期剩余时间的差价。"
+
+msgid "The chat could not start"
+msgstr "无法开始聊天"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "聊天保持不变。自本轮以来被任何人编辑过的文件将保持不动并列出。"

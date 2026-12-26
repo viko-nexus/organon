@@ -3331,6 +3331,9 @@ msgstr "Скопировать путь"
 msgid "Copy Path"
 msgstr "Скопировать путь"
 
+msgid "Copy prompt"
+msgstr "Копировать промпт"
+
 msgid "Copy Relative Path"
 msgstr "Скопировать относительный путь"
 
@@ -3393,6 +3396,9 @@ msgstr "Не удалось проверить ваш тарифный план.
 
 msgid "Could not clear browsing data"
 msgstr "Не удалось очистить данные браузера"
+
+msgid "Could not confirm that the chat started"
+msgstr "Не удалось подтвердить запуск чата"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Не удалось подключить {plugin}. Попробуйте ещё раз."
@@ -12423,6 +12429,9 @@ msgstr "Владелец автоматизации больше не может
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Изменение вступает в силу сразу. Вы платите только разницу за остаток периода."
+
+msgid "The chat could not start"
+msgstr "Не удалось запустить чат"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Чат остаётся как есть. Файлы, которые кто-либо изменил после этого хода, не трогаются и перечисляются."

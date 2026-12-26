@@ -3331,6 +3331,9 @@ msgstr "複製路徑"
 msgid "Copy Path"
 msgstr "複製路徑"
 
+msgid "Copy prompt"
+msgstr "複製提示詞"
+
 msgid "Copy Relative Path"
 msgstr "複製相對路徑"
 
@@ -3393,6 +3396,9 @@ msgstr "無法檢查您的方案。請檢查網路連線後再試一次。"
 
 msgid "Could not clear browsing data"
 msgstr "無法清除瀏覽資料"
+
+msgid "Could not confirm that the chat started"
+msgstr "無法確認聊天已開始"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "無法連線 {plugin}。請重試。"
@@ -12423,6 +12429,9 @@ msgstr "此自動化的擁有者已無法在此組織中使用雲端工作區。
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "變更立即生效。您只需支付本期剩餘時間的差額。"
+
+msgid "The chat could not start"
+msgstr "無法開始聊天"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "聊天保持不變。自本輪以來被任何人編輯過的檔案將保持不動並列出。"

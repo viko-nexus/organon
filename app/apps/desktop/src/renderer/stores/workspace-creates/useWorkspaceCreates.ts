@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@organon/i18n";
 import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
+import { toast } from "@organon/ui/sonner";
 import type { WorkspaceCreateSettledPayload } from "@organon/workspace-client";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback } from "react";
@@ -23,6 +24,10 @@ import type {
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import {
+	type FailedChatLaunches,
+	failedChatLaunches,
+} from "./failedChatLaunches";
 import { queueWorkspaceCreationPresets } from "./queueWorkspaceCreationPresets";
 import { recoverAgentLaunches } from "./recoverAgentLaunches";
 import { resolveChatAgentIds } from "./resolveChatAgentIds";
@@ -48,6 +53,31 @@ interface UseWorkspaceCreatesApi {
 	submit: (args: SubmitArgs) => SubmitHandle;
 }
 
+function showFailedChatLaunch({
+	prompt,
+	error,
+	confirmed,
+}: FailedChatLaunches["notices"][number]): void {
+	toast.error(
+		confirmed
+			? i18n._(msg({ message: "The chat could not start" }))
+			: i18n._(msg({ message: "Could not confirm that the chat started" })),
+		{
+			description: error,
+			...(prompt
+				? {
+						action: {
+							label: i18n._(msg({ message: "Copy prompt" })),
+							onClick: () => {
+								void navigator.clipboard.writeText(prompt);
+							},
+						},
+					}
+				: {}),
+		},
+	);
+}
+
 /** Sessions create a folder + git init — quick. A wedged transport must not
  * hold the pending-create UI forever. */
 const SESSION_CREATE_TIMEOUT_MS = 30_000;
@@ -70,7 +100,7 @@ interface CreateOutcome {
 				chatSessionId?: string;
 				chatAgentId?: string;
 		  }
-		| { ok: false; error: string }
+		| { ok: false; error: string; notStarted?: true }
 	>;
 	/**
 	 * Whether this create resolved to a pre-existing row rather than a new
@@ -398,11 +428,26 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 
 			const completed = createPromise
 				.then<SubmitOutcome>(async (result) => {
+					const client = getHostServiceClientByUrl(hostUrl);
 					const agents = await resolveChatAgentIds(
-						getHostServiceClientByUrl(hostUrl),
+						client,
 						result.workspace.id,
 						result.agents,
 					);
+					// The host answers one result per launch, in the launches' order.
+					const launches = snapshot.agents ?? [];
+					const failed = failedChatLaunches({
+						launches,
+						results: result.agents,
+						configs: result.agents.some(
+							(entry, index) =>
+								!entry.ok &&
+								entry.notStarted &&
+								launches[index]?.surface === "chat",
+						)
+							? await client.settings.agentConfigs.list.query().catch(() => [])
+							: [],
+					});
 					writeWorkspacePaneLayout(
 						collections,
 						{
@@ -411,7 +456,9 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 						},
 						result.terminals,
 						agents,
+						failed.retry,
 					);
+					for (const notice of failed.notices) showFailedChatLaunch(notice);
 					if (result.workspace.id !== workspaceId) {
 						deleteWorkspaceLocalState(workspaceId);
 						hostWorkspacesCache.removeWorkspace(args.hostId, workspaceId);

@@ -1,6 +1,9 @@
 import type { PromptInput } from "@organon/chat/protocol";
 import { type ChatRuntime, isRustSession } from "@organon/chat-runtime";
-import type { RustHostChats } from "../../../chat-v3/rustHostChats";
+import {
+	type RustHostChats,
+	RustHostRefusal,
+} from "../../../chat-v3/rustHostChats";
 import type { ChatLaunchAttachment } from "../agents/agents";
 import type {
 	ChatSessionResult,
@@ -27,6 +30,20 @@ async function promptChat(
 	chat.commands.prompt(input);
 }
 
+const failedBeforeStart = new WeakSet<object>();
+
+/** Whether `error` failed a chat create before any agent started, so it may be started again. */
+export function startedNoChat(error: unknown): boolean {
+	return (
+		typeof error === "object" && error !== null && failedBeforeStart.has(error)
+	);
+}
+
+function startedNothing(error: unknown): never {
+	if (typeof error === "object" && error !== null) failedBeforeStart.add(error);
+	throw error;
+}
+
 /** Starts a chat in the Rust host when that runs its agent, else in this one. */
 export async function createChatSession(
 	chat: ChatRuntime,
@@ -51,17 +68,25 @@ export async function createChatSession(
 			? { resume: { harnessSessionId: input.resumeSessionId } }
 			: {}),
 	};
-	const there = await rustChats?.create({
-		...start,
-		workspaceId: input.workspaceId,
-	});
-	const { sessionId } =
-		there ??
-		chat.commands.createSession({
-			...start,
-			scopeId: input.workspaceId,
-			cwd,
+	// A lost answer from the Rust host may leave a chat running there; its refusal does not.
+	const there = await rustChats
+		?.create({ ...start, workspaceId: input.workspaceId })
+		.catch((error: unknown) => {
+			if (error instanceof RustHostRefusal) startedNothing(error);
+			throw error;
 		});
+	let sessionId: string;
+	try {
+		({ sessionId } =
+			there ??
+			chat.commands.createSession({
+				...start,
+				scopeId: input.workspaceId,
+				cwd,
+			}));
+	} catch (error) {
+		startedNothing(error);
+	}
 	const content = [
 		...(input.prompt?.trim()
 			? [{ type: "text" as const, text: input.prompt }]

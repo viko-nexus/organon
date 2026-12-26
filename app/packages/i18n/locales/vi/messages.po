@@ -3331,6 +3331,9 @@ msgstr "Sao chép đường dẫn"
 msgid "Copy Path"
 msgstr "Sao chép đường dẫn"
 
+msgid "Copy prompt"
+msgstr "Sao chép prompt"
+
 msgid "Copy Relative Path"
 msgstr "Sao chép đường dẫn tương đối"
 
@@ -3393,6 +3396,9 @@ msgstr "Không thể kiểm tra gói của bạn. Hãy kiểm tra kết nối v�
 
 msgid "Could not clear browsing data"
 msgstr "Không thể xóa dữ liệu duyệt web"
+
+msgid "Could not confirm that the chat started"
+msgstr "Không thể xác nhận cuộc trò chuyện đã bắt đầu"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Không thể kết nối {plugin}. Vui lòng thử lại."
@@ -12423,6 +12429,9 @@ msgstr "Chủ sở hữu của tự động hóa không còn dùng được work
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Thay đổi có hiệu lực ngay. Bạn chỉ trả phần chênh lệch cho thời gian còn lại của kỳ này."
+
+msgid "The chat could not start"
+msgstr "Không thể bắt đầu cuộc trò chuyện"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Chat vẫn giữ nguyên. Các tệp đã được bất kỳ ai sửa kể từ lượt này sẽ được giữ nguyên và liệt kê."

@@ -10,7 +10,7 @@ type AgentLaunch =
 			chatSessionId?: string;
 			chatAgentId?: string;
 	  }
-	| { ok: false; error: string };
+	| { ok: false; error: string; notStarted?: true };
 
 /** Hosts older than `chatAgentId` only return the chat session id, so read its agent from the session. */
 export async function resolveChatAgentIds<T extends AgentLaunch>(

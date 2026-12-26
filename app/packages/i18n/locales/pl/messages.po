@@ -3331,6 +3331,9 @@ msgstr "Kopiuj ścieżkę"
 msgid "Copy Path"
 msgstr "Kopiuj ścieżkę"
 
+msgid "Copy prompt"
+msgstr "Kopiuj prompt"
+
 msgid "Copy Relative Path"
 msgstr "Kopiuj ścieżkę względną"
 
@@ -3393,6 +3396,9 @@ msgstr "Nie udało się sprawdzić Twojego planu. Sprawdź połączenie i sprób
 
 msgid "Could not clear browsing data"
 msgstr "Nie udało się wyczyścić danych przeglądania"
+
+msgid "Could not confirm that the chat started"
+msgstr "Nie można potwierdzić, że czat się rozpoczął"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Nie udało się połączyć {plugin}. Spróbuj ponownie."
@@ -12423,6 +12429,9 @@ msgstr "Właściciel automatyzacji nie może już używać obszarów roboczych w
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Zmiana działa od razu. Płacisz tylko różnicę za resztę okresu."
+
+msgid "The chat could not start"
+msgstr "Nie można uruchomić czatu"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Czat zostaje bez zmian. Pliki edytowane od tej tury przez kogokolwiek pozostają nietknięte i są wymienione."

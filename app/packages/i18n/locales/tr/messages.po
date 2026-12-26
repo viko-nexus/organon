@@ -3331,6 +3331,9 @@ msgstr "Yolu kopyala"
 msgid "Copy Path"
 msgstr "Yolu kopyala"
 
+msgid "Copy prompt"
+msgstr "İstemi kopyala"
+
 msgid "Copy Relative Path"
 msgstr "Göreli yolu kopyala"
 
@@ -3393,6 +3396,9 @@ msgstr "Planınız kontrol edilemedi. Bağlantınızı kontrol edip tekrar deney
 
 msgid "Could not clear browsing data"
 msgstr "Tarama verileri temizlenemedi"
+
+msgid "Could not confirm that the chat started"
+msgstr "Sohbetin başladığı doğrulanamadı"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} bağlanamadı. Yeniden deneyin."
@@ -12423,6 +12429,9 @@ msgstr "Otomasyonun sahibi artık bu kuruluşta bulut çalışma alanlarını ku
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Değişiklik hemen başlar. Dönemin kalanı için yalnızca farkı ödersiniz."
+
+msgid "The chat could not start"
+msgstr "Sohbet başlatılamadı"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Sohbet olduğu gibi kalır. Bu turdan sonra herhangi biri tarafından düzenlenen dosyalara dokunulmaz ve listelenir."

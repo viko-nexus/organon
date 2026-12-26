@@ -24,12 +24,14 @@ type AgentLaunchResult =
 			chatSessionId?: string;
 			chatAgentId?: string;
 	  }
-	| { ok: false; error: string };
+	| { ok: false; error: string; notStarted?: true };
 
 interface AppendArgs {
 	existing: WorkspaceState<PaneViewerData> | undefined;
 	terminals: Array<{ terminalId: string; label?: string }>;
 	agents: AgentLaunchResult[];
+	/** Chats to open with no session yet, which start themselves. */
+	chats?: ChatPaneData[];
 }
 
 interface PaneLaunch {
@@ -53,6 +55,7 @@ export function appendLaunchesToPaneLayout({
 	existing,
 	terminals,
 	agents,
+	chats = [],
 }: AppendArgs): WorkspaceState<PaneViewerData> {
 	const terminalLabels = new Map(
 		terminals.map((entry) => [entry.terminalId, entry.label]),
@@ -98,6 +101,12 @@ export function appendLaunchesToPaneLayout({
 	);
 	const launches = [
 		...agentLaunches,
+		...chats.map(
+			(data): PaneLaunch => ({
+				sessionId: data.terminalId,
+				pane: { kind: "chat-v3", data },
+			}),
+		),
 		...terminals.map((entry) => terminalLaunch(entry.terminalId, entry.label)),
 	].filter((launch) => {
 		if (seen.has(launch.sessionId)) return false;

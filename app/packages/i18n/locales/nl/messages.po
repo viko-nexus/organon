@@ -3331,6 +3331,9 @@ msgstr "Pad kopiëren"
 msgid "Copy Path"
 msgstr "Pad kopiëren"
 
+msgid "Copy prompt"
+msgstr "Prompt kopiëren"
+
 msgid "Copy Relative Path"
 msgstr "Relatief pad kopiëren"
 
@@ -3393,6 +3396,9 @@ msgstr "Je abonnement kon niet worden gecontroleerd. Controleer je verbinding en
 
 msgid "Could not clear browsing data"
 msgstr "Kan browsegegevens niet wissen"
+
+msgid "Could not confirm that the chat started"
+msgstr "Kan niet bevestigen dat de chat is gestart"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Kan {plugin} niet verbinden. Probeer het opnieuw."
@@ -12423,6 +12429,9 @@ msgstr "De eigenaar van de automatisering kan in deze organisatie geen cloudwerk
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "De wijziging gaat nu in. Je betaalt alleen het verschil voor de rest van deze periode."
+
+msgid "The chat could not start"
+msgstr "De chat kon niet starten"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "De chat blijft zoals hij is. Bestanden die sinds deze beurt door wie dan ook zijn bewerkt, blijven ongemoeid en worden vermeld."

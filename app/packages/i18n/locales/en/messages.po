@@ -3331,6 +3331,9 @@ msgstr "Copy path"
 msgid "Copy Path"
 msgstr "Copy Path"
 
+msgid "Copy prompt"
+msgstr "Copy prompt"
+
 msgid "Copy Relative Path"
 msgstr "Copy Relative Path"
 
@@ -3393,6 +3396,9 @@ msgstr "Could not check your plan. Check your connection and try again."
 
 msgid "Could not clear browsing data"
 msgstr "Could not clear browsing data"
+
+msgid "Could not confirm that the chat started"
+msgstr "Could not confirm that the chat started"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Could not connect {plugin}. Try again."
@@ -12423,6 +12429,9 @@ msgstr "The automation's owner can't use cloud workspaces in this organization a
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "The change starts now. You pay only the difference for the rest of this period."
+
+msgid "The chat could not start"
+msgstr "The chat could not start"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
