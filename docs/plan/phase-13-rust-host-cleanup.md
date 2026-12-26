@@ -759,8 +759,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             switch. Node skips both when the flag is set. They run once after `database_ready()`.
             A named row sends `project:changed` `updated` through the bridge. Each worktree uses
             the create's `share_claude_context`. PR: [#611](https://github.com/viko-nexus/organon/pull/611).
-          - [ ] 7-8b-2: the auth mint's `Undecided` cases count as no stored token, so the app
-            shows sign-in as in 7-16's respawn path. Behind `ORGANON_NEXT_AUTH_UNDECIDED=1`, off.
+          - [x] 7-8b-2 (2026-12-26, off): the auth mint's `Undecided` cases count as no stored
+            token, as after a failed read: the file stays in place, the host mints with its boot
+            token, and the desktop's own read leads to sign-in as in 7-16's respawn path
+            (`session_token::load_undecided_as_none`). Behind `ORGANON_NEXT_AUTH_UNDECIDED=1`
+            with `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. PR: [#612](https://github.com/viko-nexus/organon/pull/612).
+          - [ ] 7-8b switch: `ORGANON_NEXT_BOOT_BACKFILL=1` and `ORGANON_NEXT_AUTH_UNDECIDED=1`
+            go into `nextTerminalsEnv` and the coordinator's delete list together, after a
+            dev-app E2E.
         - [ ] 7-8c: the desktop starts Rust only, behind an off-by-default `next-host-only` file. It
           skips the host-service spawn ([host-service-coordinator.ts L1044](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1044)) and its health poll ([host-service-coordinator.ts L1105](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1105)); without an
           upstream Rust's `fallback` ([front_door.rs L1772](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L1772)) answers 503. First list the calls still sent to
@@ -801,7 +807,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             ([host-service-coordinator.ts L919-L958](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L919-L958),
             [host-service-coordinator.ts L637-L652](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L637-L652)).
             The yield rule applies too: a live, healthy holder keeps the manifest
-            (`shouldYieldManifest`).
+            (`shouldYieldManifest`). Exact rules (QA of #611):
+            - the desktop's `readManifest` refuses the file unless `pid` and `startedAt` are
+              numbers and `endpoint`, `authToken` and `organizationId` are strings;
+            - `endpoint` has an explicit port, since `Number(new URL(endpoint).port)` must be
+              a valid port;
+            - the folder is made with mode 0700;
+            - today the endpoint written is `HOST_SERVICE_PUBLIC_ENDPOINT`, the front door,
+              next to Node's pid
+              ([index.ts L146-L153](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L146-L153)).
         - [ ] 7-8d: switch on, then retire: host-service leaves the bundle with the off files'
           fallbacks, the `EventBus` and the relay (7-7d); a failed migration stops the host and
           shows the error, where today it is only logged. Size L, mostly deletion; risk high. The

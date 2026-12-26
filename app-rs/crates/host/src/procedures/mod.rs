@@ -183,6 +183,9 @@ pub struct Ctx {
     /// `loadToken` does, and the mint takes the boot `AUTH_TOKEN`, instead of the call going to
     /// the original (7, after 6-5g).
     pub next_auth_quarantine: bool,
+    /// `ORGANON_NEXT_AUTH_UNDECIDED=1` (7-8b), with `next_auth_quarantine`: a token file only the
+    /// original could judge counts as no stored token, as no original is left to ask.
+    pub next_auth_undecided: bool,
     /// `ORGANON_NEXT_ATTACHMENT_SWEEP=1` (7-14): the attachment store's daily sweep runs here,
     /// not in the original.
     pub next_attachment_sweep: bool,
@@ -302,6 +305,7 @@ impl Ctx {
             next_host_rest_2: get("ORGANON_NEXT_HOST_REST_2").as_deref() == Some("1"),
             next_chat_direct: get("ORGANON_NEXT_CHAT_DIRECT").as_deref() == Some("1"),
             next_auth_quarantine: get("ORGANON_NEXT_AUTH_QUARANTINE").as_deref() == Some("1"),
+            next_auth_undecided: get("ORGANON_NEXT_AUTH_UNDECIDED").as_deref() == Some("1"),
             next_attachment_sweep: get("ORGANON_NEXT_ATTACHMENT_SWEEP").as_deref() == Some("1"),
             next_boot_backfill: get("ORGANON_NEXT_BOOT_BACKFILL").as_deref() == Some("1"),
             next_first_agents: get("ORGANON_NEXT_FIRST_AGENTS").as_deref() == Some("1"),

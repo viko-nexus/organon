@@ -127,6 +127,16 @@ pub(super) fn load(file: &Path, machine_id: fn() -> &'static str) -> Stored {
     }
 }
 
+/// [`load`] where no original is left to ask (`ORGANON_NEXT_AUTH_UNDECIDED=1`, 7-8b): what only
+/// it could tell counts as no stored token, as after a failed read. The file stays in place; the
+/// host mints with its boot token, and the desktop's own read leads to sign-in (7-16).
+pub(super) fn load_undecided_as_none(file: &Path, machine_id: fn() -> &'static str) -> Stored {
+    match load(file, machine_id) {
+        Stored::Original => Stored::Missing,
+        stored => stored,
+    }
+}
+
 /// `quarantineInvalidTokenStorage`.
 fn quarantine(file: &Path, reason: &str) -> std::io::Result<()> {
     let ms = std::time::SystemTime::now()
@@ -285,6 +295,29 @@ mod tests {
             assert!(!file.exists(), "{payload}");
         }
         assert_eq!(moved_aside(dir.path())?.len(), 4);
+        Ok(())
+    }
+
+    #[test]
+    fn undecided_counts_as_no_token_and_stays_in_place() -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let file = dir.path().join("auth-token.enc");
+        let payload = r#"{"token":"t","expiresAt":"2027-01-01T00:00:00"}"#;
+        std::fs::write(&file, encrypt(payload, fake_machine_id()))?;
+        assert!(matches!(
+            load_undecided_as_none(&file, fake_machine_id),
+            Stored::Missing
+        ));
+        std::fs::write(&file, bytes(VALID))?;
+        assert!(matches!(
+            load_undecided_as_none(&file, || "host-/home-organon-fallback"),
+            Stored::Missing
+        ));
+        assert!(file.exists() && moved_aside(dir.path())?.is_empty());
+        assert!(token_is(
+            load_undecided_as_none(&file, fake_machine_id),
+            "fake-session-token-0001"
+        ));
         Ok(())
     }
 
