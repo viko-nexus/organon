@@ -900,7 +900,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               native start leaves it to Node: a gateway agent, the resume of a Node chat, a
               harness it does not run such as Antigravity) was forwarded to no original and got
               503 "no original host-service runs"; the renderer retried it 15 times, the pane
-              stayed "running" and Stop did not end it. Fixed (PR not opened yet): such a create
+              stayed "running" and Stop did not end it. Fixed ([#622](https://github.com/viko-nexus/organon/pull/622)): such a create
               is answered as Node's router answers a failed start, an `INTERNAL_SERVER_ERROR`
               with tRPC data, which the pane shows without retrying (`createWhenReachable` stops
               on a `TRPCClientError` with data), in the native router and without one. Needs
