@@ -68,6 +68,7 @@ import type {
 import { useForkChat } from "../../hooks/useForkChat";
 import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";
+import { useAutoStartChat } from "./hooks/useAutoStartChat";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useReplacementSession } from "./hooks/useReplacementSession";
 import { acceptedProviderMove } from "./utils/acceptedProviderMove/acceptedProviderMove";
@@ -373,10 +374,14 @@ export function AcpChatPane({
 		agent?.sessionId ?? stored?.session?.harnessSessionId ?? undefined;
 	// Resuming when there is a session to resume, and a plain new one when the
 	// pane was opened straight onto the chat and no agent has run yet.
-	useEffect(() => {
-		if (sessionId || attaching.current || !harness) return;
-		void start(harness, agentSessionId);
-	}, [sessionId, harness, agentSessionId, start]);
+	useAutoStartChat({
+		sessionId,
+		harness,
+		agentSessionId,
+		attaching,
+		failure,
+		start,
+	});
 
 	// The agent copies the session whole — `session/fork` takes no truncation
 	// point — so where it was clicked from makes no difference to the branch.

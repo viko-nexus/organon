@@ -905,6 +905,18 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               with tRPC data, which the pane shows without retrying (`createWhenReachable` stops
               on a `TRPCClientError` with data), in the native router and without one. Needs
               the E2E rerun.
+            - [ ] N1-b (found in the 7-8c-5 rerun, also in normal mode): after #622 a create
+              this host does not start still went out again every ~5 s with a new command id.
+              The pane's auto-start effect checked no failure
+              ([AcpChatPane.tsx L376-L379](https://github.com/viko-nexus/organon/blob/95258d7442/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L376-L379)),
+              and its `start` is new on each render of the chat pane, whose `onSessionCreated`
+              is an inline function
+              ([ChatPane.tsx L281](https://github.com/viko-nexus/organon/blob/95258d7442/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/ChatPane.tsx#L281)),
+              so every failed create in any mode was sent again on the next render and its
+              error screen was cleared. Fix (PR not opened yet): `useAutoStartChat` starts a
+              pane once per harness and agent session to resume; after a failure it waits for
+              the user (Start new) or a new agent session. Not host-only; ships in the next
+              install after its E2E.
           - [x] 7-8c-3 (2026-12-26, off): `sessions.closedMidTurn` and its two answers are Node's: Node lists its own
             cut-off chats and adds this host's from `/next/chats/cut-off`
             ([sessions.ts L30-L37](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/sessions/sessions.ts#L30-L37),
