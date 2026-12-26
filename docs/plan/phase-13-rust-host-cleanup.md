@@ -800,7 +800,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               and with no answer counted a row Node left running as running, so every turn beside
               it was shared and its Undo refused. With `ORGANON_NEXT_HOST_ONLY` the bridge
               answers that none of the original's chats runs.
-            - [x] `chat` with a terminal (2026-12-26, off; PR not opened yet): Node's `showChat` and its account capture
+            - [x] `chat` with a terminal (2026-12-26, off; [#621](https://github.com/viko-nexus/organon/pull/621)): Node's `showChat` and its account capture
               ([front-door-bridge.ts L447-L454](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L447-L454)).
               With `ORGANON_NEXT_CHAT_BINDINGS` this host writes the binding and ports itself
               (`show_chat`). What was Node's alone are the client events of `showChat`
@@ -818,11 +818,11 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               Node reads the same files, so it most likely finds no account either. Not a
               blocker for host only outside E2E: no data is lost and only the usage label is
               wrong.
-            - [x] `agentBindings` (2026-12-26, off; PR not opened yet): Node's `terminalAgentStore`
+            - [x] `agentBindings` (2026-12-26, off; [#621](https://github.com/viko-nexus/organon/pull/621)): Node's `terminalAgentStore`
               ([front-door-bridge.ts L504-L510](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L504-L510)).
               Nothing to port: the message is this host's bindings copied for Node's own readers
               of its store. With no original no reader runs, so it is not failed.
-            - [x] `agentLifecycle` (2026-12-26, off; PR not opened yet): Node's `fanOutAgentLifecycle` (activity, naming, the linked
+            - [x] `agentLifecycle` (2026-12-26, off; [#621](https://github.com/viko-nexus/organon/pull/621)): Node's `fanOutAgentLifecycle` (activity, naming, the linked
               task's start; [front-door-bridge.ts L482-L494](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L482-L494)).
               `fanOutAgentLifecycle`
               ([fan-out-agent-lifecycle.ts L7-L46](https://github.com/viko-nexus/organon/blob/0b0db44902/app/packages/host-service/src/trpc/router/notifications/fan-out-agent-lifecycle.ts#L7-L46))
