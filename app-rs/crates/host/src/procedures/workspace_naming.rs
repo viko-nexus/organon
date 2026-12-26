@@ -4,7 +4,8 @@
 //! agent's own headless CLI names the workspace with its small model, as `ai-workspace-names.ts`
 //! does, except that an agent at its usage limit is not asked. Every `agent:lifecycle` event the
 //! clients get continues the job (7-10b). The branch rename (7-10c) and the prompt's GitHub
-//! links (7-10d) follow.
+//! links (7-10d) follow. A workspace whose branch is still the one its create made gets the
+//! names' branch too (7-10c).
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -296,6 +297,15 @@ fn parse_names(output: &str, naming: Option<&str>) -> Option<Names> {
     })
 }
 
+/// What a naming attempt reads of its workspace.
+struct Row {
+    name: String,
+    project: Option<String>,
+    branch: Option<String>,
+    worktree: Option<String>,
+    repo: Option<String>,
+}
+
 /// The jobs of every workspace, as `workspace-title-jobs.ts` keeps them per database.
 #[derive(Default)]
 struct Jobs {
@@ -533,19 +543,37 @@ impl Naming {
         self.jobs().states.get(workspace_id).cloned()
     }
 
-    /// The live row's name and project.
-    async fn row(&self, workspace_id: &str) -> Option<(String, Option<String>)> {
+    /// The live row, with its project's repository even when the project is deleted.
+    async fn row(&self, workspace_id: &str) -> Option<Row> {
         let id = workspace_id.to_owned();
         super::read_db(&self.ctx, move |conn| {
             conn.query_row(
-                "select name, project_id from workspaces where id = ?1 and archived_at is null",
+                "select w.name, w.project_id, w.branch, w.worktree_path, p.repo_path
+                 from workspaces w left join projects p on p.id = w.project_id
+                 where w.id = ?1 and w.archived_at is null",
                 [&id],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| {
+                    Ok(Row {
+                        name: row.get(0)?,
+                        project: row.get(1)?,
+                        branch: row.get(2)?,
+                        worktree: row.get(3)?,
+                        repo: row.get(4)?,
+                    })
+                },
             )
             .optional()
         })
         .await
         .flatten()
+    }
+
+    /// The git environment of `worktree`; the test's own when one is set.
+    async fn git_env(&self, worktree: &str) -> Env {
+        match &self.env {
+            Some(env) => env.clone(),
+            None => crate::git_env::for_repo(worktree).await,
+        }
     }
 
     /// `resolveHostAgentConfig(...)?.presetId ?? agent`, and the project's naming instructions.
@@ -586,13 +614,12 @@ impl Naming {
 
     /// One attempt. A cancel ends its CLI run; a write it has begun finishes under `commit`.
     async fn attempt(&self, workspace_id: &str, id: u64, reply: Option<&str>, stop: &Notify) {
-        let (Some(state), Some((_, project))) =
-            (self.state(workspace_id), self.row(workspace_id).await)
+        let (Some(state), Some(row)) = (self.state(workspace_id), self.row(workspace_id).await)
         else {
             return;
         };
         let (preset, naming) = self
-            .preset_and_instructions(state.agent.clone(), project)
+            .preset_and_instructions(state.agent.clone(), row.project)
             .await;
         // An agent with no headless command names nothing; its workspace keeps the prompt title.
         let agent = state
@@ -606,16 +633,31 @@ impl Naming {
             },
             _ => None,
         };
-        let (Some(current), Some((name, _))) =
-            (self.state(workspace_id), self.row(workspace_id).await)
+        let (Some(current), Some(row)) = (self.state(workspace_id), self.row(workspace_id).await)
         else {
             return;
         };
-        if !self.is_current(workspace_id, id) {
+        // The branch the create made, still the row's: `branchStillAutomatic`.
+        let automatic = match (&current.branch, &row.worktree, &row.repo) {
+            (Some(old), Some(worktree), Some(repo)) if row.branch.as_ref() == Some(old) => {
+                Some((old.clone(), worktree.clone(), repo.clone()))
+            }
+            _ => None,
+        };
+        let env = match &automatic {
+            Some((_, worktree, _)) => Some(self.git_env(worktree).await),
+            None => None,
+        };
+        // A failed probe says nothing about the branch: the attempt counts as failed.
+        let can_rename_branch = match (&automatic, &env, &names) {
+            (Some((old, worktree, _)), Some(env), Some(names)) if !names.branch_name.is_empty() => {
+                branch::can_rename(env, worktree, old).await
+            }
+            _ => Some(false),
+        };
+        if !self.is_current(workspace_id, id) || self.state(workspace_id).is_none() {
             return;
         }
-        // 7-10c renames the branch; until then naming only retitles.
-        let can_rename_branch = Some(false);
         let attempt = current.attempts + 1;
         let decision = decide(
             names.as_ref(),
@@ -634,11 +676,25 @@ impl Naming {
         if decision.gave_up && agent.is_some() {
             let event = json!({
                 "type": "workspace:naming-failed", "workspaceId": workspace_id,
-                "name": decision.title.clone().unwrap_or(name),
+                "name": decision.title.clone().unwrap_or(row.name),
                 "occurredAt": crate::terminal::now(),
             });
             let _ = self.events.send(event.to_string().into());
         }
+        // `renameAutomaticBranch`: the target is picked before the commit, from the branches
+        // the repository has then.
+        let rename = match (&decision.branch_name, &decision.title, automatic, env) {
+            (Some(branch_name), Some(_), Some((old, worktree, repo)), Some(env)) => {
+                let branches =
+                    super::workspace_create::worktree::list_branch_names(&env, &repo).await;
+                if !self.is_current(workspace_id, id) {
+                    return;
+                }
+                let target = branch::target_branch(&old, branch_name, workspace_id, &branches);
+                Some((old, target, worktree, env))
+            }
+            _ => None,
+        };
         let _commit = self.commit.lock().await;
         if !self.is_current(workspace_id, id) || self.state(workspace_id).is_none() {
             return;
@@ -650,27 +706,42 @@ impl Naming {
                 None => jobs.states.remove(workspace_id),
             };
         }
-        let (write_id, title) = (workspace_id.to_owned(), decision.title);
+        let mut renamed = None;
+        if let Some((old, target, worktree, env)) = rename {
+            match branch::rename(&env, &worktree, &old, &target).await {
+                Ok(()) => renamed = Some(target),
+                // The title is still written, as the original's `catch` goes on to it.
+                Err(error) => {
+                    eprintln!("[workspace-naming] {workspace_id}'s branch stays: {error}")
+                }
+            }
+        }
+        let (write_id, title, branch) = (workspace_id.to_owned(), decision.title, renamed.clone());
         let now = super::agent_configs::now_ms();
-        let written = super::write_db(&self.ctx, move |tx| match title {
-            Some(title) => tx.execute(
-                "update workspaces set name = ?1, updated_at = ?2 where id = ?3",
-                rusqlite::params![title, now, write_id],
-            ),
-            None => tx.execute(
-                "update workspaces set updated_at = ?1 where id = ?2",
-                rusqlite::params![now, write_id],
-            ),
+        let written = super::write_db(&self.ctx, move |tx| {
+            tx.execute(
+                "update workspaces set name = coalesce(?1, name), branch = coalesce(?2, branch),
+                   updated_at = ?3 where id = ?4",
+                rusqlite::params![title, branch, now, write_id],
+            )
         })
         .await;
-        if written.is_some_and(|rows| rows > 0)
-            && let Some(bridge) = &self.ctx.bridge
-        {
-            let updated = Message::Workspace {
-                workspace_id: workspace_id.to_owned(),
-                change: WorkspaceChange::Updated,
-            };
-            if let Err(error) = bridge.publish(&[updated]).await {
+        if let Some(bridge) = &self.ctx.bridge {
+            let mut messages = Vec::new();
+            if renamed.is_some() {
+                messages.push(Message::GitStatus {
+                    workspace_id: workspace_id.to_owned(),
+                });
+            }
+            if written.is_some_and(|rows| rows > 0) {
+                messages.push(Message::Workspace {
+                    workspace_id: workspace_id.to_owned(),
+                    change: WorkspaceChange::Updated,
+                });
+            }
+            if !messages.is_empty()
+                && let Err(error) = bridge.publish(&messages).await
+            {
                 eprintln!("[workspace-naming] {workspace_id} was not announced: {error:#}");
             }
         }
@@ -729,5 +800,6 @@ impl Naming {
     }
 }
 
+mod branch;
 #[cfg(test)]
 mod tests;
