@@ -723,12 +723,23 @@ impl Bridge {
             body["published"] = serde_json::Value::Bool(true);
         }
         if self.host_only {
-            let naming_here = self.naming.get().and_then(Weak::upgrade).is_some();
+            let here = RunHere {
+                naming: self.naming.get().and_then(Weak::upgrade).is_some(),
+                activity: self.activity.is_some(),
+                chats: self.chat_bindings && self.terminals().is_some(),
+            };
             if let Some(kind) = messages
                 .iter()
-                .find_map(|message| original_only(message, naming_here))
+                .find_map(|message| original_only(message, here))
             {
                 return Err(anyhow!("no original to run the {kind} message"));
+            }
+            if body["published"] == serde_json::Value::Bool(true)
+                && let Some(events) = &self.events
+            {
+                for event in messages.iter().flat_map(shown_chat_events) {
+                    let _ = events.send(event.to_string().into());
+                }
             }
             return match body["published"] {
                 serde_json::Value::Bool(true) => Ok(()),
@@ -1057,24 +1068,86 @@ fn client_event(
     }
 }
 
-/// A message whose event carries rows the original reads after the write.
+/// What this host runs itself of what the original runs for a bridge message.
+#[derive(Clone, Copy)]
+struct RunHere {
+    /// The naming job (`ORGANON_NEXT_NAMING`).
+    naming: bool,
+    /// The workspace activity stamp (`ORGANON_NEXT_ACTIVITY`).
+    activity: bool,
+    /// The chat a terminal shows, in its own layer (`ORGANON_NEXT_CHAT_BINDINGS`).
+    chats: bool,
+}
+
 /// The kind of a message that only the original acts on, which is lost with no original
-/// (7-8c-2). Naming messages are run here when this host names workspaces.
-/// A `checkpoint` is not one: this host takes and settles its turns' snapshots itself, and tells
-/// the original only so that its own chats see the overlap; with no original none runs (7-8c-0).
-fn original_only(message: &Message, naming_here: bool) -> Option<&'static str> {
+/// (7-8c-2, 7-8c-0). Not one: a `checkpoint`, since this host takes and settles its turns'
+/// snapshots itself and tells the original only so that its own chats see the overlap, and
+/// `agentBindings`, the copy of this host's bindings for the original's own readers. With no
+/// original neither has anyone to serve.
+fn original_only(message: &Message, here: RunHere) -> Option<&'static str> {
     Some(match message {
-        Message::AgentBindings { .. } => "agentBindings",
-        Message::AgentLifecycle { .. } => "agentLifecycle",
-        Message::Chat { event } if event.get("terminal").is_some() => "chat",
-        Message::CancelNaming { .. } if !naming_here => "cancelNaming",
-        Message::BranchChosen { .. } if !naming_here => "branchChosen",
-        Message::NameChosen { .. } if !naming_here => "nameChosen",
-        Message::StartNaming { .. } if !naming_here => "startNaming",
+        // `fanOutAgentLifecycle`: the client event is told here, the activity stamped and the
+        // naming job continued from it.
+        Message::AgentLifecycle { .. } if !(here.naming && here.activity) => "agentLifecycle",
+        Message::Chat { event } if event.get("terminal").is_some() && !here.chats => "chat",
+        Message::CancelNaming { .. } if !here.naming => "cancelNaming",
+        Message::BranchChosen { .. } if !here.naming => "branchChosen",
+        Message::NameChosen { .. } if !here.naming => "nameChosen",
+        Message::StartNaming { .. } if !here.naming => "startNaming",
         _ => return None,
     })
 }
 
+/// What the original's `showChat` tells the clients for a chat a terminal shows: the chat's
+/// lifecycle as `agent:lifecycle` (`fanOutAgentLifecycle`) or else `agent:bindings-changed`, and
+/// `agent:bindings-changed` again for an account this host captured. Told here only with no
+/// original, which tells them itself otherwise.
+fn shown_chat_events(message: &Message) -> Vec<serde_json::Value> {
+    use serde_json::json;
+    let Message::Chat { event } = message else {
+        return Vec::new();
+    };
+    let terminal = &event["terminal"];
+    let (Some(workspace), true) = (event["workspaceId"].as_str(), terminal.is_object()) else {
+        return Vec::new();
+    };
+    let changed = || {
+        json!({
+            "type": "agent:bindings-changed", "workspaceId": workspace,
+            "occurredAt": crate::terminal::now(),
+        })
+    };
+    let chat = &terminal["chat"];
+    if !chat.is_object() {
+        return vec![changed()];
+    }
+    let mut told = Vec::new();
+    match terminal["lifecycle"].as_object() {
+        Some(lifecycle) => {
+            let mut agent = serde_json::Map::new();
+            for (key, from) in [("agentId", "agentId"), ("sessionId", "agentSessionId")] {
+                if let Some(value) = chat.get(from).filter(|v| !v.is_null()) {
+                    agent.insert(key.into(), value.clone());
+                }
+            }
+            let mut fields = json!({
+                "workspaceId": workspace, "terminalId": terminal["id"], "agent": agent,
+            });
+            for (key, value) in lifecycle {
+                fields[key] = value.clone();
+            }
+            fields["occurredAt"] = chat["at"].clone();
+            told.extend(plain_event(&Message::AgentLifecycle { event: fields }));
+        }
+        None => told.push(changed()),
+    }
+    if terminal["login"].is_object() && terminal["account"].is_object() {
+        told.push(changed());
+    }
+    told
+}
+
+/// A message whose event carries rows the original reads after the write.
 fn reads_rows(message: &Message) -> bool {
     matches!(
         message,
@@ -1283,13 +1356,6 @@ mod tests {
         let id = || "w".to_string();
         let cases = [
             (
-                Message::AgentBindings {
-                    workspace_id: id(),
-                    bindings: vec![],
-                },
-                "agentBindings",
-            ),
-            (
                 Message::AgentLifecycle {
                     event: serde_json::json!({ "workspaceId": "w", "eventType": "Start" }),
                 },
@@ -1324,10 +1390,64 @@ mod tests {
                 format!("no original to run the {kind} message")
             );
         }
-        // This host runs the naming messages when it names workspaces itself.
-        for (message, kind) in &cases[3..] {
-            assert_eq!(original_only(message, true), None, "{kind}");
+        // What this host runs itself is not lost: all of it with naming, activity and chats here.
+        let all = RunHere {
+            naming: true,
+            activity: true,
+            chats: true,
+        };
+        for (message, kind) in &cases {
+            assert_eq!(original_only(message, all), None, "{kind}");
         }
+        // An agent's lifecycle needs both the naming job and the activity stamp here.
+        let lifecycle = &cases[0].0;
+        for here in [
+            RunHere {
+                naming: false,
+                ..all
+            },
+            RunHere {
+                activity: false,
+                ..all
+            },
+        ] {
+            assert_eq!(original_only(lifecycle, here), Some("agentLifecycle"));
+        }
+        // A chat with a terminal needs the chat bindings here; the naming messages only naming.
+        let none = RunHere {
+            naming: false,
+            activity: false,
+            chats: false,
+        };
+        assert_eq!(
+            original_only(
+                &cases[1].0,
+                RunHere {
+                    chats: true,
+                    ..none
+                }
+            ),
+            None
+        );
+        for (message, kind) in &cases[2..] {
+            assert_eq!(
+                original_only(
+                    message,
+                    RunHere {
+                        naming: true,
+                        ..none
+                    }
+                ),
+                None,
+                "{kind}"
+            );
+        }
+        // The copy of the bindings is for the original's own readers, and none runs.
+        let bindings = Message::AgentBindings {
+            workspace_id: id(),
+            bindings: vec![],
+        };
+        only.publish(&[bindings]).await.expect("nothing to tell");
         // A checkpoint is for the original's own chats, and none runs.
         let checkpoint = Message::Checkpoint {
             session_id: "c".into(),
@@ -1349,6 +1469,64 @@ mod tests {
             })
         );
         assert!(seen.lock().unwrap().is_empty(), "nothing posted");
+    }
+
+    /// `showChat`'s client events, told here with no original (7-8c-0).
+    #[test]
+    fn a_shown_chat_tells_its_lifecycle_or_its_binding() {
+        use serde_json::json;
+        let shown = |terminal: serde_json::Value| {
+            let events = shown_chat_events(&Message::Chat {
+                event: json!({ "workspaceId": "w", "terminal": terminal }),
+            });
+            events
+                .into_iter()
+                .map(|mut event| {
+                    if event["type"] == "agent:bindings-changed" {
+                        event["occurredAt"] = json!(0);
+                    }
+                    event
+                })
+                .collect::<Vec<_>>()
+        };
+        let changed =
+            json!({ "type": "agent:bindings-changed", "workspaceId": "w", "occurredAt": 0 });
+        let chat = json!({ "sessionId": "c", "agentId": "claude", "agentSessionId": "a", "at": 9 });
+        assert_eq!(
+            shown(
+                json!({ "id": "t", "chat": chat, "lifecycle": { "eventType": "Stop", "preview": "done" } })
+            ),
+            [json!({
+                "type": "agent:lifecycle", "workspaceId": "w", "eventType": "Stop", "terminalId": "t",
+                "agent": { "agentId": "claude", "sessionId": "a" }, "preview": "done", "occurredAt": 9,
+            })]
+        );
+        assert_eq!(
+            shown(json!({ "id": "t", "chat": chat, "lifecycle": null })),
+            std::slice::from_ref(&changed)
+        );
+        assert_eq!(
+            shown(json!({ "id": "t", "chat": null })),
+            std::slice::from_ref(&changed)
+        );
+        // A captured account is told again; one this host found nothing for is not.
+        let login = json!({ "agent": "claude", "profile": "", "apiKey": false });
+        assert_eq!(
+            shown(
+                json!({ "id": "t", "chat": chat, "login": login, "account": { "agent": "claude" } })
+            ),
+            [changed.clone(), changed.clone()]
+        );
+        assert_eq!(
+            shown(json!({ "id": "t", "chat": chat, "login": login, "account": null })),
+            [changed]
+        );
+        assert!(
+            shown_chat_events(&Message::Chat {
+                event: json!({ "workspaceId": "w" })
+            })
+            .is_empty()
+        );
     }
 
     #[tokio::test]

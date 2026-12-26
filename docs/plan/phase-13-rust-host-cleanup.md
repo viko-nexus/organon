@@ -800,12 +800,38 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               and with no answer counted a row Node left running as running, so every turn beside
               it was shared and its Undo refused. With `ORGANON_NEXT_HOST_ONLY` the bridge
               answers that none of the original's chats runs.
-            - [ ] `chat` with a terminal: Node's `showChat` and its account capture
+            - [x] `chat` with a terminal (2026-12-26, off; [#621](https://github.com/viko-nexus/organon/pull/621)): Node's `showChat` and its account capture
               ([front-door-bridge.ts L447-L454](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L447-L454)).
-            - [ ] `agentBindings`: Node's `terminalAgentStore`
+              With `ORGANON_NEXT_CHAT_BINDINGS` this host writes the binding and ports itself
+              (`show_chat`). What was Node's alone are the client events of `showChat`
+              ([front-door-bridge.ts L641-L711](https://github.com/viko-nexus/organon/blob/0b0db44902/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L641-L711)): the chat's
+              lifecycle as `agent:lifecycle`, or else `agent:bindings-changed`, and
+              `agent:bindings-changed` again for a captured account. With host only they are told
+              here (`shown_chat_events`), and the `agent:lifecycle` continues the naming job here.
+              Without the chat bindings the message still fails by its kind.
+              **What is lost:** when `chat_account` finds no account (a home path it does not
+              take, a profile list or directory it cannot read, a login file it cannot parse),
+              the original captured it instead. With host only the binding has no account, so
+              that chat's usage shows "Login unverified" (`getAccountUsageState`,
+              [getAccountUsageState.ts L56-L57](https://github.com/viko-nexus/organon/blob/0b0db44902/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/%24workspaceId/hooks/usePaneRegistry/hooks/useAccountUsage/utils/getAccountUsageState/getAccountUsageState.ts#L56-L57)) in its status
+              dot, limit notice and session status, and its limit warning cannot match a quota.
+              Node reads the same files, so it most likely finds no account either. Not a
+              blocker for host only outside E2E: no data is lost and only the usage label is
+              wrong.
+            - [x] `agentBindings` (2026-12-26, off; [#621](https://github.com/viko-nexus/organon/pull/621)): Node's `terminalAgentStore`
               ([front-door-bridge.ts L504-L510](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L504-L510)).
-            - [ ] `agentLifecycle`: Node's `fanOutAgentLifecycle` (activity, naming, the linked
+              Nothing to port: the message is this host's bindings copied for Node's own readers
+              of its store. With no original no reader runs, so it is not failed.
+            - [x] `agentLifecycle` (2026-12-26, off; [#621](https://github.com/viko-nexus/organon/pull/621)): Node's `fanOutAgentLifecycle` (activity, naming, the linked
               task's start; [front-door-bridge.ts L482-L494](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L482-L494)).
+              `fanOutAgentLifecycle`
+              ([fan-out-agent-lifecycle.ts L7-L46](https://github.com/viko-nexus/organon/blob/0b0db44902/app/packages/host-service/src/trpc/router/notifications/fan-out-agent-lifecycle.ts#L7-L46))
+              broadcasts the event (told here), stamps the activity (here with
+              `ORGANON_NEXT_ACTIVITY`) and continues the naming job (here with
+              `ORGANON_NEXT_NAMING`, whose job listens to the `agent:lifecycle` events,
+              [workspace_naming.rs L352-L380](https://github.com/viko-nexus/organon/blob/0b0db44902/app-rs/crates/host/src/procedures/workspace_naming.rs#L352-L380)).
+              No task start is in it. With host only the message fails by its kind only while
+              Rust naming or activity is off.
             - [ ] The naming messages when Rust naming is off: `cancelNaming`, `branchChosen`,
               `nameChosen` and `startNaming`
               ([front-door-bridge.ts L420-L433](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L420-L433),
