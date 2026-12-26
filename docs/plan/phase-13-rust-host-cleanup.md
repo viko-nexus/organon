@@ -913,7 +913,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               is an inline function
               ([ChatPane.tsx L281](https://github.com/viko-nexus/organon/blob/95258d7442/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/ChatPane.tsx#L281)),
               so every failed create in any mode was sent again on the next render and its
-              error screen was cleared. Fix (PR not opened yet): `useAutoStartChat` starts a
+              error screen was cleared. Fix ([#623](https://github.com/viko-nexus/organon/pull/623)): `useAutoStartChat` starts a
               pane once per harness and agent session to resume; after a failure it waits for
               the user (Start new) or a new agent session. Not host-only; ships in the next
               install after its E2E.
