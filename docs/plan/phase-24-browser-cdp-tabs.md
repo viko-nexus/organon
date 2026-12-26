@@ -112,8 +112,12 @@ workspace).
   resolved (B1, older than this phase) and that a hidden pane could not open or close tabs (F2,
   F3); all three were fixed in [#629](https://github.com/viko-nexus/organon/pull/629). Run 2 on
   the fixed head passed checks 1 to 11 and found F4 to F6, handled in 24-4 below.
-- [ ] 24-4: switch PR, browser skill and docs, build and install. Switch, F5 and F6 fix, skill and
-  docs in [#630](https://github.com/viko-nexus/organon/pull/630), 2026-12-26; build and install open.
+- [x] 24-4: switch PR, browser skill and docs, build and install. Switch, F5 and F6 fix, skill and
+  docs in [#630](https://github.com/viko-nexus/organon/pull/630), 2026-12-26. Run 3 on the dev app
+  with real Playwright passed the default-on and off-file checks, F5, F6, moving an incognito tab
+  and closing a normal tab; it found F7 below. Installed and verified 2026-12-26 as install-630
+  (merge 14e24e8e5c; signature, bundle hash, local API, chat sessions and profile migration
+  pass; `/next/stats` 122 Rust, 1 original). The installed UI was not exercised.
 
 ### 24-4: switch and run 2 findings
 
@@ -132,6 +136,12 @@ workspace).
 - **F4, `browser.newBrowserCDPSession()` is not supported** (older than this phase):
   `Target.attachToBrowserTarget` answers without a session id, which breaks the connection.
   Recorded in the browser skill.
+
+- **F7, an open incognito tab is lost when the window switches workspace and back (open
+  follow-up, likely older than this phase, not checked on main).** The tab leaves the UI, but its
+  pane stays registered and its page stays live until a restart. An incognito pane is left out of
+  the saved layout, and the workspace view is rebuilt from that layout; the 500 ms destroy from
+  F6 does not cover this case.
 
 ## Risks
 
