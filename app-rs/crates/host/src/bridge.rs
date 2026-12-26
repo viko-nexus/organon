@@ -1342,11 +1342,8 @@ mod tests {
         );
         assert!(seen.lock().unwrap().is_empty());
         // Nor is one of its calls posted (7-8c-5): it fails at once.
-        let call = silent.call(
-            "/trpc/x",
-            &serde_json::json!({}),
-            std::time::Duration::from_secs(5),
-        );
+        let input = serde_json::json!({});
+        let call = silent.call("/trpc/x", &input, std::time::Duration::from_secs(5));
         let error = call.await.expect_err("no original");
         assert_eq!(error.to_string(), crate::front_door::NO_ORIGINAL);
         assert!(seen.lock().unwrap().is_empty());
