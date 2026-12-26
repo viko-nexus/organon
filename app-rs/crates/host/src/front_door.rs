@@ -301,6 +301,9 @@ impl FrontDoor {
     /// Keeps `health.check`'s version the original's: the desktop waits for it to equal the
     /// version it installed. Every 30 s, or every second while it is unknown.
     pub fn track_original_version(self: &Arc<Self>) {
+        if self.upstream.is_empty() {
+            return;
+        }
         let door = self.clone();
         tokio::spawn(async move {
             loop {
@@ -1509,6 +1512,25 @@ impl Turn {
     }
 }
 
+/// With no original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-4), what only it answers.
+const NO_ORIGINAL: &str = "no original host-service runs";
+
+fn no_original() -> Response {
+    (StatusCode::SERVICE_UNAVAILABLE, NO_ORIGINAL).into_response()
+}
+
+/// The original's address: none with `host_only`, which refuses one, else the one given.
+pub fn upstream_for(host_only: bool, upstream: Option<String>) -> anyhow::Result<String> {
+    match (host_only, upstream) {
+        (true, Some(_)) => anyhow::bail!(
+            "ORGANON_NEXT_HOST_ONLY is set together with ORGANON_NEXT_UPSTREAM: not starting"
+        ),
+        (true, None) => Ok(String::new()),
+        (false, Some(upstream)) => Ok(upstream),
+        (false, None) => anyhow::bail!("ORGANON_NEXT_UPSTREAM is required"),
+    }
+}
+
 async fn proxy_http(
     door: &FrontDoor,
     method: Method,
@@ -1516,6 +1538,9 @@ async fn proxy_http(
     headers: &HeaderMap,
     body: impl Into<reqwest::Body>,
 ) -> Response {
+    if door.upstream.is_empty() {
+        return no_original();
+    }
     let url = format!("{}{}", door.upstream, path_and_query);
     let mut request = door.client.request(method, url).body(body);
     for (name, value) in headers.iter().filter(|(n, _)| forwardable(n)) {
@@ -1998,6 +2023,17 @@ async fn forward_calls(
         .enumerate()
         .filter_map(|(i, (_, c))| c.input.clone().map(|input| (i.to_string(), input)))
         .collect();
+    if door.upstream.is_empty() {
+        for (index, call) in &calls {
+            let error = trpc::internal_error(&call.path, NO_ORIGINAL);
+            let _ = tx.send(Bytes::from(trpc::error_line(
+                *index,
+                &error,
+                &BTreeMap::new(),
+            )));
+        }
+        return;
+    }
     let url = format!("{}/trpc/{}?batch=1", door.upstream, paths.join(","));
     let mut request = door.client.post(url).body(Value::Object(body).to_string());
     for (name, value) in headers.iter().filter(|(n, _)| forwardable(n)) {
@@ -2222,6 +2258,13 @@ async fn connect_ws(
     path_and_query: &str,
     headers: &HeaderMap,
 ) -> Result<(Upstream, Option<String>), tungstenite::Error> {
+    if door.upstream.is_empty() {
+        let refused = tungstenite::http::Response::builder()
+            .status(StatusCode::SERVICE_UNAVAILABLE.as_u16())
+            .body(None)
+            .map_err(tungstenite::Error::HttpFormat)?;
+        return Err(tungstenite::Error::Http(Box::new(refused)));
+    }
     let url = format!(
         "{}{}",
         door.upstream.replacen("http", "ws", 1),

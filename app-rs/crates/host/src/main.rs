@@ -127,7 +127,8 @@ fn allow_many_watches() {
 /// The front door. The original host-service runs at `ORGANON_NEXT_UPSTREAM` with the same secret.
 async fn serve() -> Result<()> {
     allow_many_watches();
-    let upstream = env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
+    let host_only = env("ORGANON_NEXT_HOST_ONLY").as_deref() == Some("1");
+    let upstream = front_door::upstream_for(host_only, env("ORGANON_NEXT_UPSTREAM"))?;
     let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
     let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
     let origins = env("DESKTOP_VITE_PORT")

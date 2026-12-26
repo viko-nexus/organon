@@ -43,6 +43,8 @@ import { localDb } from "./local-db";
 import {
 	FRONT_DOOR_HEALTH_TIMEOUT_MS,
 	frontDoorEnv,
+	hostOnlyEnv,
+	hostOnlyOn,
 	nextTerminalsEnv,
 	resolveFrontDoor,
 } from "./next-front-door";
@@ -298,6 +300,8 @@ export interface HostServiceCoordinatorDeps {
 	) => Promise<Electron.MessageBoxReturnValue>;
 	/** The front door binary to start in front of host-service, or null for none. */
 	frontDoorBinary: () => string | null;
+	/** Whether the front door binary runs alone, with no host-service (7-8c-4). */
+	hostOnly: () => boolean;
 }
 
 const defaultDeps: HostServiceCoordinatorDeps = {
@@ -318,6 +322,8 @@ const defaultDeps: HostServiceCoordinatorDeps = {
 			homeDir: ORGANON_HOME_DIR,
 			exists: fs.existsSync,
 		}),
+	hostOnly: () =>
+		hostOnlyOn({ homeDir: ORGANON_HOME_DIR, exists: fs.existsSync }),
 };
 
 /**
@@ -343,6 +349,8 @@ export class HostServiceCoordinator extends EventEmitter {
 	 * the chats it runs.
 	 */
 	private frontDoorFailed = new Set<string>();
+	/** Orgs whose Rust host failed to start alone: host-service runs for the session. */
+	private hostOnlyFailed = new Set<string>();
 	private desiredOrganizationIds = new Set<string>();
 	/**
 	 * SIGKILL escalations pending for SIGTERMed children, by pid. Cancelled by
@@ -1041,6 +1049,9 @@ export class HostServiceCoordinator extends EventEmitter {
 		delete childEnv.ORGANON_NEXT_SESSION_ACCOUNT;
 		delete childEnv.ORGANON_NEXT_BOOT_BACKFILL;
 		delete childEnv.ORGANON_NEXT_AUTH_UNDECIDED;
+		delete childEnv.ORGANON_NEXT_HOST_ONLY;
+		delete childEnv.ORGANON_NEXT_HOST_MANIFEST;
+		delete childEnv.ORGANON_NEXT_SELF_START;
 		if (frontDoor) {
 			childEnv.HOST_SERVICE_PUBLIC_ENDPOINT = `http://127.0.0.1:${port}`;
 		}
@@ -1058,6 +1069,33 @@ export class HostServiceCoordinator extends EventEmitter {
 				this.instances.delete(organizationId);
 			}
 			throw new Error("Host service start cancelled");
+		}
+		if (
+			frontDoor &&
+			!this.hostOnlyFailed.has(organizationId) &&
+			this.deps.hostOnly()
+		) {
+			const started = await this.startHostOnly(organizationId, instance, {
+				binary: frontDoor,
+				env: hostOnlyEnv(childEnv, {
+					publicPort: port,
+					nodePath: process.execPath,
+					appPath: app.getAppPath(),
+				}),
+				secret,
+				isStartAllowed,
+			});
+			if (started) return { port, secret, machineId: this.machineId };
+			if (
+				!isStartAllowed() ||
+				this.instances.get(organizationId) !== instance ||
+				instance.status === "stopped"
+			) {
+				throw new Error("Host service start cancelled");
+			}
+			this.instances.delete(organizationId);
+			this.hostOnlyFailed.add(organizationId);
+			return this.spawn(organizationId, config, [port], isStartAllowed);
 		}
 		const logFd = this.deps.openRotatingLogFd(
 			path.join(this.deps.manifestDir(organizationId), "host-service.log"),
@@ -1218,6 +1256,104 @@ export class HostServiceCoordinator extends EventEmitter {
 		);
 		this.emitStatus(organizationId, "running", "starting");
 		return { port, secret, machineId: this.machineId };
+	}
+
+	/**
+	 * Starts the Rust host alone on the public port (7-8c-4) and waits for it
+	 * to answer. Its pid is the instance's, so a crash respawns it and stop and
+	 * reset signal it. False when it does not answer: it is killed and its
+	 * manifest removed, and the caller starts host-service with the front door.
+	 */
+	private async startHostOnly(
+		organizationId: string,
+		instance: HostServiceProcess,
+		{
+			binary,
+			env,
+			secret,
+			isStartAllowed,
+		}: {
+			binary: string;
+			env: Record<string, string>;
+			secret: string;
+			isStartAllowed: () => boolean;
+		},
+	): Promise<boolean> {
+		const logFd = this.deps.openRotatingLogFd(
+			path.join(this.deps.manifestDir(organizationId), "front-door.log"),
+			MAX_HOST_LOG_BYTES,
+		);
+		let host: ReturnType<typeof childProcess.spawn>;
+		try {
+			host = childProcess.spawn(binary, ["serve"], {
+				detached: false,
+				stdio: [
+					"ignore",
+					logFd >= 0 ? logFd : "ignore",
+					logFd >= 0 ? logFd : "ignore",
+				],
+				env,
+			});
+			host.on("error", (error) => {
+				log.error(
+					`[host-service:${organizationId}] failed to launch the Rust host`,
+					error,
+				);
+			});
+		} catch (error) {
+			log.error(
+				`[host-service:${organizationId}] failed to launch the Rust host`,
+				error,
+			);
+			return false;
+		} finally {
+			if (logFd >= 0) {
+				try {
+					fs.closeSync(logFd);
+				} catch {}
+			}
+		}
+		const hostPid = host.pid;
+		if (!hostPid) return false;
+		instance.pid = hostPid;
+		let exited = false;
+		let running = false;
+		host.on("exit", (code, signal) => {
+			exited = true;
+			// Before it answered, the caller cleans up and falls back.
+			if (running) this.handleChildExit(organizationId, hostPid, code, signal);
+			else this.cancelKillEscalation(hostPid);
+		});
+		host.unref();
+
+		const healthy = await this.deps.pollHealthCheck(
+			`http://127.0.0.1:${instance.port}`,
+			secret,
+			FRONT_DOOR_HEALTH_TIMEOUT_MS,
+			() => exited || !isStartAllowed(),
+		);
+		if (healthy && isStartAllowed()) {
+			running = true;
+			instance.status = "running";
+			log.info(
+				`[host-service:${organizationId}] listening on port ${instance.port} (Rust host only, pid=${hostPid})`,
+			);
+			this.emitStatus(organizationId, "running", "starting");
+			return true;
+		}
+		if (!exited) {
+			try {
+				this.deps.killProcess(hostPid, "SIGTERM");
+				this.scheduleKillEscalation(organizationId, hostPid);
+			} catch {}
+		}
+		this.removeManifestIfHeldBy(organizationId, hostPid);
+		if (isStartAllowed()) {
+			log.error(
+				`[host-service:${organizationId}] Rust host only did not answer${exited ? " (it exited)" : ""}; host-service with the front door runs for this session`,
+			);
+		}
+		return false;
 	}
 
 	/** A free port that is not `taken`: host-service's own, behind the front door. */

@@ -13379,3 +13379,48 @@ async fn the_workspace_lock_is_held_here_when_switched_on() {
         );
     }
 }
+
+/// With no original (7-8c-4), what only it answers gets 503 at once, and nothing leaves this host.
+#[tokio::test]
+async fn host_only_answers_503_for_what_only_the_original_answers() {
+    use organon_next_host::front_door::upstream_for;
+    assert!(upstream_for(true, Some("http://127.0.0.1:1".into())).is_err());
+    assert!(upstream_for(false, None).is_err());
+    assert_eq!(upstream_for(true, None).unwrap(), "");
+    let ctx = Ctx::from_env(|key| (key == "ORGANON_NEXT_HOST_ONLY").then(|| "1".to_owned()));
+    // Stands for the version this host gives itself once it has migrated (self start).
+    ctx.set_original_version("9.9.9".into());
+    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx, vec![]);
+    let addr = spawn(router(door)).await;
+    let client = reqwest::Client::new();
+    let plain = client
+        .get(format!("http://{addr}/some/original/route"))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .expect("send");
+    assert_eq!(plain.status(), StatusCode::SERVICE_UNAVAILABLE);
+    // A batch only the original answers is refused whole, one with a call answered here gets
+    // an error line for the rest.
+    let whole = client
+        .post(format!("http://{addr}/trpc/nope.missing?batch=1"))
+        .header("trpc-accept", "application/jsonl")
+        .header("content-type", "application/json")
+        .bearer_auth("s3cret")
+        .body("{}")
+        .send()
+        .await
+        .expect("send");
+    assert_eq!(whole.status(), StatusCode::SERVICE_UNAVAILABLE);
+    let outcomes = batch(&addr, "health.check,nope.missing", json!({})).await;
+    assert_eq!(outcomes.len(), 2);
+    assert!(
+        matches!(outcomes[0], Outcome::Result(_)),
+        "{:?}",
+        outcomes[0]
+    );
+    let Outcome::Error(shape, _) = &outcomes[1] else {
+        panic!("an error is expected");
+    };
+    assert_eq!(shape["message"], "no original host-service runs");
+}
