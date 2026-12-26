@@ -180,7 +180,8 @@ test("an error result fails its call, and its output keeps its line breaks", () 
 test.each([
 	"",
 	" \n ",
-])("an empty or blank result has no code fence (%j)", (text) => {
+	"   \n  \n",
+])("an empty or blank result gives its call no output to open (%j)", (text) => {
 	const snapshot = subagentTranscriptSnapshot(
 		[
 			{
@@ -195,5 +196,5 @@ test.each([
 		{ running: false, resultTitle: "Output" },
 	);
 	const call = [...snapshot.items.values()][0]?.item as ToolCall;
-	expect(call.content).toEqual([{ type: "text", text: "" }]);
+	expect(call.content).toEqual([]);
 });
