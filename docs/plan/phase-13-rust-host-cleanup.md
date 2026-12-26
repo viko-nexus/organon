@@ -833,7 +833,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             `queryProcedure`) and both answers from its own cut-off chats
             (`sessions::cut_off`). With the same flag the chats the original runs count as none,
             instead of an ask that fails and hands every `sessions.*` call back to no original.
-            PR: not opened yet.
+            PR: [#618](https://github.com/viko-nexus/organon/pull/618).
           - [x] 7-8c-1 (2026-12-26, off; `host_manifest.rs` behind `ORGANON_NEXT_HOST_MANIFEST=1`, and Node's entry skips its claim with the flag; [#615](https://github.com/viko-nexus/organon/pull/615)): the Rust host writes and claims the host manifest itself, with its own
             pid and port, before the desktop starts Rust only. Today only Node's desktop entry
             writes it, after its port answers, and claims it again every 15 s
