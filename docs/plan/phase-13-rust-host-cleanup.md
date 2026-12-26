@@ -825,7 +825,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             With Rust's pid there while Node runs, adopt would take Rust for host-service and
             reset would kill Rust, leaving Node orphaned.
             The file may be built, but is not used outside E2E until 7-8c-0 is done.
-            Built 2026-12-26, waiting for QA1's dev-app E2E before the merge (PR not opened yet):
+            Built 2026-12-26 ([#619](https://github.com/viko-nexus/organon/pull/619)), waiting for QA1's dev-app E2E before the merge:
             `ORGANON_NEXT_SELF_START=1` is set with the other two, the Rust host takes no upstream
             with `ORGANON_NEXT_HOST_ONLY` and refuses to start with one, and with no upstream it
             answers 503 for what only Node answers, with no network call. If it does not answer
