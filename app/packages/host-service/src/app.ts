@@ -390,14 +390,19 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				ATTACHMENT_SWEEP_INTERVAL_MS,
 			);
 	attachmentSweepTimer?.unref?.();
+	// With the switch on, the Rust host runs the project name and Claude context
+	// backfills (phase 13 step 7-8b).
+	const rustBootBackfill =
+		Boolean(config.frontDoor) && process.env.ORGANON_NEXT_BOOT_BACKFILL === "1";
 
 	void (async () => {
-		await runProjectBackfill({
-			db,
-			eventBus,
-		}).catch((err) => {
-			console.warn("[host-service] project backfill failed:", err);
-		});
+		if (!rustBootBackfill)
+			await runProjectBackfill({
+				db,
+				eventBus,
+			}).catch((err) => {
+				console.warn("[host-service] project backfill failed:", err);
+			});
 		// Finish any delete the previous process crashed out of (archived row
 		// whose worktree still exists).
 		if (!rustWorkspaceCleanup)
@@ -421,9 +426,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			});
 		if (!rustWorkspaceCleanup) await runProjectPurge();
 		if (!rustAttachmentSweep) await runAttachmentSweep();
-		await shareClaudeContextForWorktrees(db).catch((err) => {
-			console.warn("[host-service] Claude context backfill failed:", err);
-		});
+		if (!rustBootBackfill)
+			await shareClaudeContextForWorktrees(db).catch((err) => {
+				console.warn("[host-service] Claude context backfill failed:", err);
+			});
 		// Re-share the default account's Claude/Codex config into the selected
 		// provider profiles. Last: it touches no host state the sweeps above
 		// repair, and a slow filesystem must not delay them.

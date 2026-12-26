@@ -699,6 +699,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `migrationFailed: true`, and everything goes back to the original's version path, as
           with the flag off. Flag off until 7-8c.
           PR: [#531](https://github.com/viko-nexus/organon/pull/531).
+          Re-checked 2026-12-26 on `bdd106cb80`: no wait on the original's `health.check` was added
+          after #531. Every start part that reads the database waits in `database_ready()`, which
+          follows the flag ([mod.rs L410](https://github.com/viko-nexus/organon/blob/bdd106cb80/app-rs/crates/host/src/procedures/mod.rs#L410)):
+          the PR runtime, the terminals, the reconcile, the purge sweep and the account
+          provisioning. The attachment sweep and the naming job do not wait for the original.
+          `main.rs` has not changed since #531.
         - [ ] 7-8b: Node's boot work in Rust, or dropped by decision: the attachment sweep
           (7-14, [app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362), no Rust match), the worktrees' Claude context backfill ([app.ts L401](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L401)), the
           project backfill ([app.ts L372](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L372)), the pty-daemon bootstrap and reaper ([serve.ts L53](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L53),
@@ -708,6 +714,29 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `parse_iso` refuses, or a decrypt failure with the fallback machine id) have no Node to
           go to: they need a real `Date.parse` equivalent in Rust, or a decision on how to treat
           them.
+          Surveyed 2026-12-26 on `bdd106cb80`: the desktop runs its own entry,
+          [host-service/index.ts](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts), not
+          `serve.ts`.
+          - Already in Rust since 6-4c: the pty-daemon bootstrap and the reaper
+            ([terminal_layer.rs L447](https://github.com/viko-nexus/organon/blob/bdd106cb80/app-rs/crates/host/src/terminal_layer.rs#L447),
+            [reaper.rs L16](https://github.com/viko-nexus/organon/blob/bdd106cb80/app-rs/crates/host/src/terminal/reaper.rs#L16)) and the terminal base
+            env ([launch.rs L174](https://github.com/viko-nexus/organon/blob/bdd106cb80/app-rs/crates/host/src/terminal/launch.rs#L174)), which in Node
+            are [index.ts L90](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L90) and
+            [index.ts L142](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L142).
+          - Dropped by decision (D-123): the vitals log
+            ([index.ts L143](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L143)), the cloud relay tunnel
+            ([index.ts L170](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L170)) and the self-updater,
+            which only the standalone `serve.ts` has
+            ([serve.ts L152](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/packages/host-service/src/serve.ts#L152)).
+          - [x] 7-8b-1 (2026-12-26, off): the project name backfill and the worktrees' Claude context backfill
+            ([app.ts L395](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/packages/host-service/src/app.ts#L395),
+            [app.ts L424](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/packages/host-service/src/app.ts#L424)) run in Rust
+            (`procedures/boot_backfill.rs`) behind `ORGANON_NEXT_BOOT_BACKFILL=1`, off until its
+            switch. Node skips both when the flag is set. They run once after `database_ready()`.
+            A named row sends `project:changed` `updated` through the bridge. Each worktree uses
+            the create's `share_claude_context`. PR: [#611](https://github.com/viko-nexus/organon/pull/611).
+          - [ ] 7-8b-2: the auth mint's `Undecided` cases count as no stored token, so the app
+            shows sign-in as in 7-16's respawn path. Behind `ORGANON_NEXT_AUTH_UNDECIDED=1`, off.
         - [ ] 7-8c: the desktop starts Rust only, behind an off-by-default `next-host-only` file. It
           skips the host-service spawn ([host-service-coordinator.ts L1044](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1044)) and its health poll ([host-service-coordinator.ts L1105](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1105)); without an
           upstream Rust's `fallback` ([front_door.rs L1772](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L1772)) answers 503. First list the calls still sent to
@@ -716,6 +745,24 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           **Owner decision at 7-8c:** after retirement `next-front-door-off` and
           `next-terminals-off` ([next-front-door.ts L7](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L7), [next-front-door.ts L10](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L10)) have no Node to fall back to; the proposed
           rollback is installing the previous bundle.
+          Decided 2026-12-26 (D-124): rollback after retirement is installing the previous bundle.
+          - [ ] 7-8c-1: the Rust host writes and claims the host manifest itself, with its own
+            pid and port, before the desktop starts Rust only. Today only Node's desktop entry
+            writes it, after its port answers, and claims it again every 15 s
+            ([index.ts L154](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L154),
+            [index.ts L164](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L164),
+            [index.ts L228](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L228)). The format must stay
+            the same for the desktop and the CLI: `<home>/host/<organizationId>/manifest.json`, mode
+            0600, written to a temp file and renamed, with `pid`, `endpoint`, `authToken`,
+            `startedAt` and `organizationId`
+            ([host-service-manifest.ts L28-L68](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/lib/host-service-manifest.ts#L28-L68),
+            CLI [manifest.ts L45-L61](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/packages/cli/src/lib/host/manifest.ts#L45-L61)). The
+            coordinator's adopt logic reads the port from `endpoint` and checks health with
+            `authToken`; on a reset it SIGKILLs the manifest's `pid`
+            ([host-service-coordinator.ts L919-L958](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L919-L958),
+            [host-service-coordinator.ts L637-L652](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L637-L652)).
+            The yield rule applies too: a live, healthy holder keeps the manifest
+            (`shouldYieldManifest`).
         - [ ] 7-8d: switch on, then retire: host-service leaves the bundle with the off files'
           fallbacks, the `EventBus` and the relay (7-7d); a failed migration stops the host and
           shows the error, where today it is only logged. Size L, mostly deletion; risk high. The

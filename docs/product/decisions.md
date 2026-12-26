@@ -2461,3 +2461,31 @@ All four parts of the phase 23 look (header, messages, tool rows, composer) defa
   [#585](https://github.com/viko-nexus/organon/pull/585)–[#588](https://github.com/viko-nexus/organon/pull/588).
 - **Undo:** one PR that sets the defaults back to off; a part saved in the `chat-look` key keeps
   its saved value.
+
+## D-123 · 2026-12-26 · Node's vitals log, cloud relay tunnel and self-updater are not ported
+
+When host-service retires ([phase 13](../plan/phase-13-rust-host-cleanup.md) step 7-8b), three
+pieces of its start work leave with it and get no Rust version:
+- the vitals log ([index.ts L143](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L143));
+- the cloud relay tunnel ([index.ts L170](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L170),
+  [serve.ts L135](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/packages/host-service/src/serve.ts#L135));
+- the self-updater ([serve.ts L152](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/packages/host-service/src/serve.ts#L152)).
+
+- **Reason:** Organon has no cloud (hard rule 1), so the relay has nothing to connect to. The app
+  ships as our own signed bundle through our own installer, so a host that updates itself has
+  no job. The vitals log is debug output that nothing reads.
+- **Decided by:** the coordinator for the owner's package P2, 2026-12-26.
+- **Evidence:** the 7-8b survey in the phase 13 plan.
+- **Undo:** port the piece in its own PR.
+
+## D-124 · 2026-12-26 · After Node retires, rollback is the previous bundle
+
+Once host-service has left the bundle (phase 13 step 7-8d), the `next-front-door-off` and
+`next-terminals-off` files have no Node host to fall back to. Rollback is then installing the
+previous bundle, which the installer keeps.
+
+- **Owner's words:** "setuju, rollback cukup install bundle sebelumnya".
+- **Evidence:** the owner decision at
+  [phase 13 step 7-8c](../plan/phase-13-rust-host-cleanup.md) and
+  [next-front-door.ts L7-L10](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L7-L10).
+- **Undo:** keep host-service in the bundle with its off files, as before 7-8d.
