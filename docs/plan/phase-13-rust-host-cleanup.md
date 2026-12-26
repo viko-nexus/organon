@@ -785,7 +785,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             calls from its own list behind `next-host-only`. Antigravity's chats run in Node's
             chat-v3, so they do not run at all with host only until phase 20 moves them; the
             `next-host-only` file is for E2E until then.
-          - [ ] 7-8c-1: the Rust host writes and claims the host manifest itself, with its own
+          - [x] 7-8c-1 (2026-12-26, off; `host_manifest.rs` behind `ORGANON_NEXT_HOST_MANIFEST=1`, and Node's entry skips its claim with the flag): the Rust host writes and claims the host manifest itself, with its own
             pid and port, before the desktop starts Rust only. Today only Node's desktop entry
             writes it, after its port answers, and claims it again every 15 s
             ([index.ts L154](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L154),

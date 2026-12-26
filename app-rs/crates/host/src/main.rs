@@ -171,6 +171,7 @@ async fn serve() -> Result<()> {
     watch_parent(env("HOST_PARENT_PID").as_deref(), door.clone());
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);
+    door.start_host_manifest(listener.local_addr()?.port());
     if !new_chats.is_empty() {
         let harnesses: Vec<&str> = new_chats
             .iter()

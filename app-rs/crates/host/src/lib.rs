@@ -24,6 +24,7 @@ pub mod git_binary;
 pub mod git_env;
 mod git_watcher;
 pub mod github_remote;
+pub mod host_manifest;
 pub mod js;
 mod memory;
 pub mod migrate;

@@ -186,6 +186,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_ATTACHMENT_SWEEP=1` (7-14): the attachment store's daily sweep runs here,
     /// not in the original.
     pub next_attachment_sweep: bool,
+    /// `ORGANON_NEXT_HOST_MANIFEST=1` (7-8c-1): this host writes and claims the host manifest
+    /// with its own pid and port, as the original's desktop entry does.
+    pub next_host_manifest: bool,
     /// `ORGANON_NEXT_BOOT_BACKFILL=1` (7-8b): the project name backfill and the worktrees' Claude
     /// context backfill run here at start, not in the original.
     pub next_boot_backfill: bool,
@@ -303,6 +306,7 @@ impl Ctx {
             next_chat_direct: get("ORGANON_NEXT_CHAT_DIRECT").as_deref() == Some("1"),
             next_auth_quarantine: get("ORGANON_NEXT_AUTH_QUARANTINE").as_deref() == Some("1"),
             next_attachment_sweep: get("ORGANON_NEXT_ATTACHMENT_SWEEP").as_deref() == Some("1"),
+            next_host_manifest: get("ORGANON_NEXT_HOST_MANIFEST").as_deref() == Some("1"),
             next_boot_backfill: get("ORGANON_NEXT_BOOT_BACKFILL").as_deref() == Some("1"),
             next_first_agents: get("ORGANON_NEXT_FIRST_AGENTS").as_deref() == Some("1"),
             next_destroy_lock: get("ORGANON_NEXT_DESTROY_LOCK").as_deref() == Some("1"),
