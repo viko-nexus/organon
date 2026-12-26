@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
+	authRespawnOn,
 	frontDoorEnv,
 	nextTerminalsEnv,
 	resolveFrontDoor,
@@ -101,6 +102,8 @@ describe("nextTerminalsEnv", () => {
 			ORGANON_NEXT_ACTIVITY: "1",
 			ORGANON_NEXT_CHAT_BINDINGS: "1",
 			ORGANON_NEXT_LIVE_LAUNCH_OPTIONS: "1",
+			ORGANON_NEXT_NAMING: "1",
+			ORGANON_NEXT_SESSION_ACCOUNT: "1",
 			ORGANON_PTY_DAEMON_SCRIPT_PATH: "/app.asar/dist/main/pty-daemon.js",
 		});
 	});
@@ -114,5 +117,22 @@ describe("nextTerminalsEnv", () => {
 				exists: (file) => file === "/home/.organon/next-terminals-off",
 			}),
 		).toEqual({});
+	});
+});
+
+describe("authRespawnOn", () => {
+	const homeDir = "/home/.organon";
+	const off = (file: string) => file === "/home/.organon/next-terminals-off";
+
+	it("reuses the last token on a respawn unless the off file is there", () => {
+		expect(authRespawnOn({ homeDir, exists: () => false, env: {} })).toBe(true);
+		expect(authRespawnOn({ homeDir, exists: off, env: {} })).toBe(false);
+		expect(
+			authRespawnOn({
+				homeDir,
+				exists: off,
+				env: { ORGANON_NEXT_AUTH_RESPAWN: "1" },
+			}),
+		).toBe(true);
 	});
 });

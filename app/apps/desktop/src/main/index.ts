@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { msg } from "@lingui/core/macro";
@@ -37,6 +37,7 @@ import { applyShellEnvToProcess } from "lib/trpc/routers/utils/shell-env";
 import { env as mainEnv } from "main/env.main";
 import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import { startLocalApi } from "main/lib/local-api";
+import { authRespawnOn } from "main/lib/next-front-door";
 import {
 	APP_PARTITION,
 	BROWSER_PARTITION,
@@ -665,9 +666,11 @@ if (!gotTheLock) {
 				if (!token) return null;
 				return { authToken: token, cloudApiUrl: mainEnv.NEXT_PUBLIC_API_URL };
 			},
-			// Phase 13 7-16: off until its switch.
 			{
-				reuseLastConfig: process.env.ORGANON_NEXT_AUTH_RESPAWN === "1",
+				reuseLastConfig: authRespawnOn({
+					homeDir: ORGANON_HOME_DIR,
+					exists: existsSync,
+				}),
 				isTokenGone: isStoredTokenGone,
 			},
 		);

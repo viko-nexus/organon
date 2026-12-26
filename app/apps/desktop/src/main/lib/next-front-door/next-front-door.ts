@@ -23,8 +23,9 @@ export const NEXT_TERMINALS_OFF_FILE = "next-terminals-off";
  * request sync (7-7c), the attachment sweep (7-14), a create's first
  * agents and chats (7-13, 7-13b), the workspace delete and restore guard
  * (7-12), the workspace activity stamp (7-11a) and a Rust chat's binding
- * and ports written in Rust (7-11b), and a chat launch's live model, effort
- * and Fast picks (phase 23 step 1d-4c, with the renderer's `live-model-options`):
+ * and ports written in Rust (7-11b), a chat launch's live model, effort
+ * and Fast picks (phase 23 step 1d-4c, with the renderer's `live-model-options`),
+ * the workspace AI naming job (7-10) and a shown chat's account (7-11c):
  * the switches, and the pty daemon's
  * script, which sits next to host-service's. Both read the same switches,
  * so a flag that host-service also reads is on or off on both sides. Empty
@@ -73,11 +74,34 @@ export function nextTerminalsEnv({
 		ORGANON_NEXT_ACTIVITY: "1",
 		ORGANON_NEXT_CHAT_BINDINGS: "1",
 		ORGANON_NEXT_LIVE_LAUNCH_OPTIONS: "1",
+		ORGANON_NEXT_NAMING: "1",
+		ORGANON_NEXT_SESSION_ACCOUNT: "1",
 		ORGANON_PTY_DAEMON_SCRIPT_PATH: path.join(
 			path.dirname(hostScript),
 			"pty-daemon.js",
 		),
 	};
+}
+
+/**
+ * Whether a host-service respawn with no token to read reuses the last one
+ * it started with (phase 13 7-16). The desktop runs it, with or without the
+ * front door; the same off file turns it off, and `ORGANON_NEXT_AUTH_RESPAWN=1`
+ * turns it on despite the file.
+ */
+export function authRespawnOn({
+	homeDir,
+	exists,
+	env = process.env,
+}: {
+	homeDir: string;
+	exists: (file: string) => boolean;
+	env?: NodeJS.ProcessEnv;
+}): boolean {
+	return (
+		env.ORGANON_NEXT_AUTH_RESPAWN === "1" ||
+		!exists(path.join(homeDir, NEXT_TERMINALS_OFF_FILE))
+	);
 }
 
 /**
