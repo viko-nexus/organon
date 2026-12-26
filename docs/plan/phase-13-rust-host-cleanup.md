@@ -620,7 +620,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             "could not open …/chat.db for writing" before `chat.db` existed. Seen twice in dev-app
             E2E (2026-12-25); the second create works. Cause found 2026-12-26 (7-8c-5 N3): in
             normal mode only host-service made `chat.db`, on its first chat, so the Rust host's
-            first create had no journal to own it in. Fixed with N3 (PR not opened yet).
+            first create had no journal to own it in. Fixed with N3 ([#626](https://github.com/viko-nexus/organon/pull/626)).
           - [ ] O4: after a reload the Right pane comes back on its Terminal tab, not the last
             selected chat tab. Not compared with older builds.
           - [ ] O5: after a reload, a workspace with no chat and an unused Claude pane shows a red
@@ -922,7 +922,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             - [ ] N3 (found in the N2 E2E, normal mode, also O3): on a fresh data folder the
               first chat failed with 409 "Native create ownership could not be confirmed", and the
               front door logged "could not open …/chat.db for writing" at start. 7-8c-4 made the
-              Rust host create `chat.db` only with host only. Fix (PR not opened yet): the Rust
+              Rust host create `chat.db` only with host only. Fix ([#626](https://github.com/viko-nexus/organon/pull/626)): the Rust
               host creates and migrates `chat.db` at start in every mode. With host-service at the
               same time:
               - Rust takes the write lock (`BEGIN IMMEDIATE`) before it reads the applied set, so
