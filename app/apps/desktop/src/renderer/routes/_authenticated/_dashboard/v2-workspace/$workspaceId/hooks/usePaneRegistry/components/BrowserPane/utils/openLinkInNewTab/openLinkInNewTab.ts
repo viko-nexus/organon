@@ -20,12 +20,15 @@ export function openLinkInNewTab({
 	url,
 	background,
 	incognito = false,
+	paneId,
 }: {
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
 	tabId: string;
 	url: string;
 	background: boolean;
 	incognito?: boolean;
+	/** Main names the pane when browser tabs over CDP are on (phase 24). */
+	paneId?: string;
 }): void {
 	const { tabs } = store.getState();
 	const previous = lastOpenedFrom.get(tabId);
@@ -39,6 +42,7 @@ export function openLinkInNewTab({
 		id,
 		panes: [
 			{
+				...(paneId ? { id: paneId } : {}),
 				kind: "browser",
 				data: (incognito ? { url, incognito } : { url }) as BrowserPaneData,
 			},

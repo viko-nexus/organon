@@ -49,6 +49,22 @@ describe("openLinkInNewTab", () => {
 		expect(Object.values(active?.panes ?? {})[0]?.kind).toBe("browser");
 	});
 
+	it("uses the pane id main named for the new tab", () => {
+		const store = storeWithTabs();
+
+		openLinkInNewTab({
+			store,
+			tabId: "t1",
+			url: "https://example.com/link",
+			background: false,
+			paneId: "pane-from-main",
+		});
+
+		const opened = store.getState().tabs[1];
+		expect(Object.keys(opened?.panes ?? {})).toEqual(["pane-from-main"]);
+		expect(opened?.activePaneId).toBe("pane-from-main");
+	});
+
 	it("a background link leaves the current tab in front", () => {
 		const store = storeWithTabs();
 

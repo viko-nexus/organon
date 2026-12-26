@@ -50,9 +50,41 @@ workspace).
 
 ## Steps
 
-- [ ] 24-1: multi-target shim behind the flag: child panes as targets, per-target sessions, routing,
+- [x] 24-1: multi-target shim behind the flag: child panes as targets, per-target sessions, routing,
   `createTarget` opens a pane, `closeTarget` for CDP-created panes. Unit tests for the shim.
-- [ ] 24-2: named tabs reuse their pane, behind the same flag. Unit tests.
+  Done 2026-12-26, PR link below (24-1 and 24-2 in one PR, not merged yet).
+- [x] 24-2: named tabs reuse their pane, behind the same flag. Unit tests. Done 2026-12-26, same PR.
+
+### How 24-1 and 24-2 are built
+
+- **Flag.** On only while the file `next-browser-tabs` exists in `ORGANON_HOME_DIR`
+  (`browserTabsOn` in `cdp-tab-targets.ts`). With the file absent, nothing changes: the new-window
+  payload has no pane id and the single-pane shim answers `Target.*` as before. The switch PR
+  (24-4) turns it on by default with a `next-browser-tabs-off` file.
+- **Who opened what.** With the flag on, main names each new pane (`pane-<uuid>`) when it asks the
+  renderer for a tab, and records its opener. The renderer uses that id for the new pane. An entry
+  is dropped when its pane unregisters; a pane that never registers is dropped after 60 s. When a
+  pane closes, its children move to its own opener.
+- **Targets.** A CDP session of pane P lists every pane that P opened, directly or through another
+  child, in P's workspace, as a further `page` target in P's browser context. A tab opened by the
+  page has `openerId`, so Playwright's `popup` event fires; a tab from `Target.createTarget` has
+  none. Each child gets its own flatten session (`pane-session-<pane>`), mapped to that pane's own
+  debugger; its events come back tagged with that session. `Target.*` on a child session never
+  reaches its debugger.
+- **One debugger per pane.** A child pane that has its own CDP session is listed with
+  `attached: true` and is not attached; `attachToTarget` on it fails. While a session holds a child
+  pane's debugger, a CDP session on that pane itself is refused as busy.
+- **createTarget** opens a pane next to P (scheme allowlist applies) and answers its target id once
+  the pane registered and, with auto-attach on, after its `attachedToTarget`. It fails after 10 s
+  if the pane never registers.
+- **closeTarget (option A).** A child opened during this CDP session, by P's page or by
+  `createTarget`, may be closed. P itself and panes that existed before the session never are. A
+  popup the user clicks open in P while a session is active also counts as opened during the
+  session; this is accepted. On client disconnect nothing is closed.
+- **Named tabs.** `window.open(url, name)` with a valid name (not empty, not starting with `_`)
+  that a live pane opened from the same pane already has loads the URL in that pane instead of
+  opening another. The name is cleared when the pane closes. `window.opener` across panes is not
+  supported: each pane is its own webContents.
 - [ ] 24-3: dev-app E2E with Playwright `connectOverCDP` against a pane: `context.newPage()`,
   `page.waitForEvent("popup")` on a `target="_blank"` click and on `window.open`, a named
   `window.open` twice reuses one tab, `page.close()` on a CDP-made tab closes only that pane,

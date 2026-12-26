@@ -1,7 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
+import { existsSync } from "node:fs";
 import { totalmem } from "node:os";
 import { PROTOCOL_SCHEMES } from "@organon/shared/constants";
 import { app, BrowserWindow, Menu, webContents } from "electron";
+import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import { writeClipboardImage } from "main/lib/clipboard-image";
 import type {
 	DesignModeRect,
@@ -13,8 +16,15 @@ import { chordFromInput, type ForwardedKey } from "shared/hotkey-chord";
 import { cookieRefusal, redactCookies } from "./cdp-cookie-guard";
 import { createExtensionWorldFilter } from "./cdp-extension-worlds";
 import {
+	browserTabsOn,
+	isTabName,
+	TabOpeners,
+	TabTargetSession,
+} from "./cdp-tab-targets";
+import {
 	forwardSessionFor,
 	handleTargetCommand,
+	type ShimIds,
 	shimIds,
 	tagEventSession,
 } from "./cdp-target-shim";
@@ -306,6 +316,13 @@ class BrowserManager extends EventEmitter {
 	// renderer to replay. Kept override/layout-aware by the renderer.
 	private forwardableChords = new Set<string>();
 	private designMode = new DesignModeController();
+	// Phase 24: panes opened from a pane, and panes whose debugger a CDP
+	// session of another pane holds as a child tab.
+	private tabOpeners = new TabOpeners();
+	private tabDebuggers = new Set<string>();
+	tabsEnabled: () => boolean = () =>
+		browserTabsOn({ homeDir: ORGANON_HOME_DIR, exists: existsSync });
+	createTargetTimeoutMs = 10_000;
 
 	setForwardableChords(chords: string[]): void {
 		this.forwardableChords = new Set(chords);
@@ -332,6 +349,7 @@ class BrowserManager extends EventEmitter {
 				}
 			}
 		}
+		this.tabOpeners.registered(paneId);
 		this.panes.set(paneId, {
 			webContentsId,
 			workspaceId: workspaceId ?? prev?.workspaceId ?? null,
@@ -378,6 +396,7 @@ class BrowserManager extends EventEmitter {
 		this.cdpDetachers.get(paneId)?.();
 		this.designMode.cancel(paneId, "destroyed");
 		this.panes.delete(paneId);
+		this.tabOpeners.removed(paneId);
 		this.consoleLogs.delete(paneId);
 		// Tell subscribers when a live wake dies with the pane, so the renderer
 		// doesn't keep a stale pane id in its exemption set.
@@ -549,14 +568,27 @@ class BrowserManager extends EventEmitter {
 
 	/**
 	 * Open `url` in a new tab next to `paneId`'s, as a `target="_blank"` link in
-	 * it does. A background tab leaves the current tab active.
+	 * it does. A background tab leaves the current tab active. With browser tabs
+	 * on, main names the new pane and returns its id, so a CDP session of
+	 * `paneId` can find it once it registers.
 	 */
 	openInNewPane(
 		paneId: string,
 		url: string,
-		{ background = false }: { background?: boolean } = {},
-	): void {
-		this.emit(`new-window:${paneId}`, url, { background });
+		{
+			background = false,
+			viaCdp = false,
+			name,
+		}: { background?: boolean; viaCdp?: boolean; name?: string } = {},
+	): string | undefined {
+		if (!this.tabsEnabled()) {
+			this.emit(`new-window:${paneId}`, url, { background });
+			return undefined;
+		}
+		const child = `pane-${randomUUID()}`;
+		this.tabOpeners.record(child, { opener: paneId, viaCdp, name });
+		this.emit(`new-window:${paneId}`, url, { background, paneId: child });
+		return child;
 	}
 
 	/** Close the pane, as Cmd+W in it does. */
@@ -577,7 +609,7 @@ class BrowserManager extends EventEmitter {
 	): CdpSession {
 		const wc = this.getWebContents(paneId, workspaceId);
 		if (!wc) throw new Error(`No webContents for pane ${paneId}`);
-		if (this.cdpDetachers.has(paneId)) {
+		if (this.cdpDetachers.has(paneId) || this.tabDebuggers.has(paneId)) {
 			throw new CdpBusyError(
 				`A CDP session is already attached to pane ${paneId}`,
 			);
@@ -606,6 +638,10 @@ class BrowserManager extends EventEmitter {
 
 		const extensionWorlds = createExtensionWorldFilter();
 		let closed = false;
+		const tabs = this.tabsEnabled()
+			? this.startTabTargets(paneId, workspaceId, ids, paneUrlTitle, onMessage)
+			: null;
+		const rootFlat = () => (tabs ? tabs.session.rootSessionId : flatSessionId);
 		const handleMessage = (
 			_event: Electron.Event,
 			method: string,
@@ -613,7 +649,7 @@ class BrowserManager extends EventEmitter {
 			sessionId?: string,
 		) => {
 			if (!extensionWorlds.shows(method, params)) return;
-			const outSessionId = tagEventSession(sessionId, flatSessionId);
+			const outSessionId = tagEventSession(sessionId, rootFlat());
 			onMessage(
 				JSON.stringify({
 					method,
@@ -637,6 +673,7 @@ class BrowserManager extends EventEmitter {
 				wc.debugger.off("detach", handleDetach);
 			}
 			this.cdpDetachers.delete(paneId);
+			tabs?.stop();
 			releaseWake();
 		};
 		wc.debugger.on("message", handleMessage);
@@ -690,6 +727,23 @@ class BrowserManager extends EventEmitter {
 					return;
 				}
 				const { id, method, params, sessionId } = parsed;
+				const childPaneId = tabs?.session.childForSession(sessionId);
+				const child = childPaneId ? tabs?.child(childPaneId) : undefined;
+				const targetWc = child?.wc ?? wc;
+				const targetPaneId = childPaneId ?? paneId;
+				const fail = (message: string) => {
+					onMessage(
+						JSON.stringify({
+							id,
+							error: { code: -32000, message },
+							...(sessionId ? { sessionId } : {}),
+						}),
+					);
+				};
+				if (childPaneId && (!child || child.wc.isDestroyed())) {
+					fail("Target closed");
+					return;
+				}
 				if (typeof method !== "string") {
 					onMessage(
 						JSON.stringify({
@@ -702,7 +756,7 @@ class BrowserManager extends EventEmitter {
 				}
 				const refusal =
 					cookieRefusal(method, params) ??
-					extensionWorlds.refusal(method, params);
+					(child?.worlds ?? extensionWorlds).refusal(method, params);
 				if (refusal) {
 					onMessage(
 						JSON.stringify({
@@ -722,6 +776,14 @@ class BrowserManager extends EventEmitter {
 						}),
 					);
 				};
+				if (tabs && method.startsWith("Target.")) {
+					void tabs.session.handle(method, params, sessionId).then((res) => {
+						if (closed) return;
+						if ("error" in res) fail(res.error);
+						else reply(res.result);
+					});
+					return;
+				}
 				// Present this pane as a single `page` target to a browser-level
 				// client, instead of the guest debugger's process-wide list.
 				const { url, title } = paneUrlTitle();
@@ -778,7 +840,7 @@ class BrowserManager extends EventEmitter {
 					(format == null || format === "png" || format === "jpeg")
 				) {
 					const quality = shotParams?.quality;
-					this.capturePageImage(paneId)
+					this.capturePageImage(targetPaneId)
 						.then((image) => {
 							if (closed) return;
 							const data =
@@ -829,7 +891,7 @@ class BrowserManager extends EventEmitter {
 				if (
 					(method === "Emulation.setDeviceMetricsOverride" ||
 						method === "Emulation.setVisibleSize") &&
-					wc.isCrashed()
+					targetWc.isCrashed()
 				) {
 					onMessage(
 						JSON.stringify({
@@ -846,8 +908,11 @@ class BrowserManager extends EventEmitter {
 				// The synthetic flatten session maps to the debugger's root
 				// channel, so strip it before forwarding; the response still
 				// echoes the client's original sessionId above.
-				const forwardSessionId = forwardSessionFor(sessionId, flatSessionId);
-				wc.debugger
+				// A child tab's flatten session maps to that pane's root channel.
+				const forwardSessionId = child
+					? undefined
+					: forwardSessionFor(sessionId, rootFlat());
+				targetWc.debugger
 					.sendCommand(method, params, forwardSessionId)
 					.then((result) => {
 						if (closed) return;
@@ -874,6 +939,206 @@ class BrowserManager extends EventEmitter {
 					});
 			},
 			detach,
+		};
+	}
+
+	/**
+	 * Phase 24: the child tabs of `paneId`'s CDP session. A pane that `paneId`
+	 * opened (directly or through another child) in the same workspace becomes
+	 * a further `page` target; its debugger is attached only while the client
+	 * auto-attaches or attaches to it. On client disconnect nothing is closed.
+	 */
+	private startTabTargets(
+		paneId: string,
+		workspaceId: string,
+		ids: ShimIds,
+		rootInfo: () => { url: string; title: string },
+		onMessage: (payload: string) => void,
+	) {
+		const startedAt = Date.now();
+		const attached = new Map<
+			string,
+			{
+				wc: Electron.WebContents;
+				worlds: ReturnType<typeof createExtensionWorldFilter>;
+				forget: () => void;
+			}
+		>();
+		const watched = new Map<
+			string,
+			{ wc: Electron.WebContents; unwatch: () => void }
+		>();
+		const pendingOpens = new Set<() => void>();
+
+		const attachChild = (child: string): boolean => {
+			const cwc = this.getWebContents(child, workspaceId);
+			if (
+				!cwc ||
+				this.cdpDetachers.has(child) ||
+				this.tabDebuggers.has(child)
+			) {
+				return false;
+			}
+			try {
+				cwc.debugger.attach("1.3");
+			} catch {
+				return false;
+			}
+			const worlds = createExtensionWorldFilter();
+			const childSessionId = shimIds(child).sessionId;
+			const onChildMessage = (
+				_event: Electron.Event,
+				method: string,
+				params: unknown,
+				nested?: string,
+			) => {
+				// Target.* on a child never reaches its debugger, so a nested
+				// session has no route back; drop its events.
+				if (nested || !worlds.shows(method, params)) return;
+				onMessage(
+					JSON.stringify({
+						method,
+						params: redactCookies(method, params),
+						sessionId: childSessionId,
+					}),
+				);
+			};
+			const onChildDetach = () => {
+				forget();
+				session.childDetached(child);
+			};
+			const release = this.acquireAgentWake(child);
+			const forget = () => {
+				if (!attached.has(child)) return;
+				attached.delete(child);
+				this.tabDebuggers.delete(child);
+				if (!cwc.isDestroyed()) {
+					cwc.debugger.off("message", onChildMessage);
+					cwc.debugger.off("detach", onChildDetach);
+				}
+				release();
+			};
+			cwc.debugger.on("message", onChildMessage);
+			cwc.debugger.on("detach", onChildDetach);
+			attached.set(child, { wc: cwc, worlds, forget });
+			this.tabDebuggers.add(child);
+			return true;
+		};
+
+		const detachChild = (child: string) => {
+			const entry = attached.get(child);
+			if (!entry) return;
+			entry.forget();
+			if (entry.wc.isDestroyed()) return;
+			try {
+				entry.wc.debugger.detach();
+			} catch {
+				// debugger may already be detached
+			}
+		};
+
+		const openChild = async (url: string, background: boolean) => {
+			if (!isAllowedGuestUrl(url)) {
+				throw new Error(`Navigation to ${url} is not allowed`);
+			}
+			const child = this.openInNewPane(paneId, url, {
+				background,
+				viaCdp: true,
+			});
+			if (!child) throw new Error("Browser tabs are off");
+			const wait = this.whenRegistered(
+				child,
+				workspaceId,
+				this.createTargetTimeoutMs,
+			);
+			pendingOpens.add(wait.cancel);
+			const registered = await wait.ready;
+			pendingOpens.delete(wait.cancel);
+			if (!registered) throw new Error("Timed out waiting for the new tab");
+			addChild(child);
+			return child;
+		};
+
+		const session = new TabTargetSession(
+			{ ids, info: rootInfo },
+			{
+				info: (child) => {
+					const cwc = this.getWebContents(child, workspaceId);
+					if (!cwc) return null;
+					try {
+						return { url: cwc.getURL(), title: cwc.getTitle() };
+					} catch {
+						return null;
+					}
+				},
+				attach: attachChild,
+				detach: detachChild,
+				open: openChild,
+				close: (child) => this.requestClose(child),
+			},
+			(event) => onMessage(JSON.stringify(event)),
+		);
+
+		const addChild = (child: string) => {
+			if (child === paneId || session.has(child)) return;
+			const entry = this.tabOpeners.get(child);
+			if (!entry || !this.tabOpeners.reaches(child, paneId)) return;
+			const cwc = this.getWebContents(child, workspaceId);
+			if (!cwc) return;
+			const onChange = () => session.changed(child);
+			const events = [
+				"did-navigate",
+				"did-navigate-in-page",
+				"page-title-updated",
+			];
+			for (const event of events) cwc.on(event as "did-navigate", onChange);
+			watched.set(child, {
+				wc: cwc,
+				unwatch: () => {
+					if (cwc.isDestroyed()) return;
+					for (const event of events)
+						cwc.off(event as "did-navigate", onChange);
+				},
+			});
+			session.add(child, {
+				openerPaneId: entry.viaCdp ? undefined : entry.opener,
+				closable: entry.viaCdp || entry.openedAt >= startedAt,
+			});
+		};
+
+		const removeChild = (child: string) => {
+			watched.get(child)?.unwatch();
+			watched.delete(child);
+			session.remove(child);
+		};
+
+		const onRegistered = ({ paneId: pane }: { paneId: string }) => {
+			const current = watched.get(pane);
+			if (current) {
+				if (current.wc === this.getWebContents(pane, workspaceId)) return;
+				removeChild(pane);
+			}
+			addChild(pane);
+		};
+		const onUnregistered = ({ paneId: pane }: { paneId: string }) => {
+			if (session.has(pane)) removeChild(pane);
+		};
+		this.on("pane-registered", onRegistered);
+		this.on("pane-unregistered", onUnregistered);
+		for (const pane of this.listPanes(workspaceId)) addChild(pane.paneId);
+
+		return {
+			session,
+			child: (pane: string) => attached.get(pane),
+			stop: () => {
+				this.off("pane-registered", onRegistered);
+				this.off("pane-unregistered", onUnregistered);
+				for (const cancel of pendingOpens) cancel();
+				pendingOpens.clear();
+				for (const { unwatch } of watched.values()) unwatch();
+				watched.clear();
+				session.dispose();
+			},
 		};
 	}
 
@@ -1206,8 +1471,27 @@ class BrowserManager extends EventEmitter {
 				overrideBrowserWindowOptions: popupWindowOptions(),
 			};
 		}
+		const name =
+			isTabName(details.frameName) && this.tabsEnabled()
+				? details.frameName
+				: undefined;
+		if (name) {
+			const named = this.tabOpeners.findNamed(
+				paneId,
+				name,
+				(pane) => this.getWebContents(pane) !== null,
+			);
+			const namedWc = named ? this.getWebContents(named) : null;
+			if (namedWc) {
+				namedWc.loadURL(details.url).catch(() => {
+					// the named tab may be closing; the load is best-effort
+				});
+				return { action: "deny" };
+			}
+		}
 		this.openInNewPane(paneId, details.url, {
 			background: details.disposition === "background-tab",
+			name,
 		});
 		return { action: "deny" };
 	}
