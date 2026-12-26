@@ -1174,6 +1174,13 @@ describe("what a create the Rust host runs asks for", () => {
 		]);
 		await settle(8);
 		expect(sent).toHaveLength(2);
+		// The Rust host told the clients itself.
+		await applyBridgeMessages(
+			{ db: createTestDb(), eventBus: bus },
+			[{ kind: "createSettled", event: { ...event, occurredAt: 9 } }],
+			true,
+		);
+		expect(sent).toHaveLength(2);
 	});
 });
 

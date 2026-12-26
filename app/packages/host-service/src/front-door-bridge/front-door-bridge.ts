@@ -540,7 +540,7 @@ export async function applyBridgeMessages(
 				const { event } = message;
 				const key = `${event.workspaceId}:${event.occurredAt}`;
 				if (!settled.has(key)) {
-					ctx.eventBus.broadcastWorkspaceCreateSettled(event);
+					if (!published) ctx.eventBus.broadcastWorkspaceCreateSettled(event);
 					settled.add(key);
 				}
 				applied++;

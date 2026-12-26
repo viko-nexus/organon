@@ -719,6 +719,13 @@ impl Bridge {
             body["published"] = serde_json::Value::Bool(true);
         }
         if self.host_only {
+            let naming_here = self.naming.get().and_then(Weak::upgrade).is_some();
+            if let Some(kind) = messages
+                .iter()
+                .find_map(|message| original_only(message, naming_here))
+            {
+                return Err(anyhow!("no original to run the {kind} message"));
+            }
             return match body["published"] {
                 serde_json::Value::Bool(true) => Ok(()),
                 _ => Err(anyhow!(
@@ -1047,6 +1054,22 @@ fn client_event(
 }
 
 /// A message whose event carries rows the original reads after the write.
+/// The kind of a message that only the original acts on, which is lost with no original
+/// (7-8c-2). Naming messages are run here when this host names workspaces.
+fn original_only(message: &Message, naming_here: bool) -> Option<&'static str> {
+    Some(match message {
+        Message::Checkpoint { .. } => "checkpoint",
+        Message::AgentBindings { .. } => "agentBindings",
+        Message::AgentLifecycle { .. } => "agentLifecycle",
+        Message::Chat { event } if event.get("terminal").is_some() => "chat",
+        Message::CancelNaming { .. } if !naming_here => "cancelNaming",
+        Message::BranchChosen { .. } if !naming_here => "branchChosen",
+        Message::NameChosen { .. } if !naming_here => "nameChosen",
+        Message::StartNaming { .. } if !naming_here => "startNaming",
+        _ => return None,
+    })
+}
+
 fn reads_rows(message: &Message) -> bool {
     matches!(
         message,
@@ -1133,6 +1156,9 @@ fn plain_event(message: &Message) -> Option<serde_json::Value> {
             "label": if event_type == "add" { label.as_deref() } else { None },
             "occurredAt": crate::terminal::now(),
         }),
+        Message::CreateSettled { event } => {
+            typed("workspace:create-settled", event.as_object()?.clone())
+        }
         Message::Chat { event } if event.get("listingChanged") == Some(&json!(true)) => json!({
             "type": "chat:sessions-changed",
             "workspaceId": event.get("workspaceId")?,
@@ -1238,6 +1264,87 @@ mod tests {
         let both = Bridge::new(&base, "s".into(), reqwest::Client::new()).with_events(events, None);
         both.publish(&[message]).await.expect("posted");
         assert_eq!(seen.lock().unwrap().len(), 1);
+    }
+
+    /// With no original, what only it acts on fails by its kind instead of vanishing, and a
+    /// settled create is told here (7-8c-2).
+    #[tokio::test]
+    async fn host_only_fails_what_only_the_original_runs() {
+        let (base, seen) = server(StatusCode::OK).await;
+        let events = tokio::sync::broadcast::channel(8).0;
+        let only = Bridge::new(&base, "s".into(), reqwest::Client::new())
+            .with_events(events.clone(), None)
+            .host_only();
+        let id = || "w".to_string();
+        let cases = [
+            (
+                Message::Checkpoint {
+                    session_id: "c".into(),
+                    workspace_id: id(),
+                    checkpoint: serde_json::json!({}),
+                },
+                "checkpoint",
+            ),
+            (
+                Message::AgentBindings {
+                    workspace_id: id(),
+                    bindings: vec![],
+                },
+                "agentBindings",
+            ),
+            (
+                Message::AgentLifecycle {
+                    event: serde_json::json!({ "workspaceId": "w", "eventType": "Start" }),
+                },
+                "agentLifecycle",
+            ),
+            (
+                Message::Chat {
+                    event: serde_json::json!({ "workspaceId": "w", "terminal": {} }),
+                },
+                "chat",
+            ),
+            (Message::CancelNaming { workspace_id: id() }, "cancelNaming"),
+            (Message::BranchChosen { workspace_id: id() }, "branchChosen"),
+            (Message::NameChosen { workspace_id: id() }, "nameChosen"),
+            (
+                Message::StartNaming {
+                    workspace_id: id(),
+                    prompt: "p".into(),
+                    branch: None,
+                    agent: None,
+                },
+                "startNaming",
+            ),
+        ];
+        for (message, kind) in &cases {
+            let error = only
+                .publish(std::slice::from_ref(message))
+                .await
+                .expect_err(kind);
+            assert_eq!(
+                error.to_string(),
+                format!("no original to run the {kind} message")
+            );
+        }
+        // This host runs the naming messages when it names workspaces itself.
+        for (message, kind) in &cases[4..] {
+            assert_eq!(original_only(message, true), None, "{kind}");
+        }
+        let mut told = events.subscribe();
+        let settled = Message::CreateSettled {
+            event: serde_json::json!({ "workspaceId": "w", "ok": true, "occurredAt": 7 }),
+        };
+        only.publish(&[settled]).await.expect("told");
+        let event: serde_json::Value =
+            serde_json::from_str(&told.try_recv().expect("an event")).expect("json");
+        assert_eq!(
+            event,
+            serde_json::json!({
+                "type": "workspace:create-settled", "workspaceId": "w", "ok": true, "occurredAt": 7,
+            })
+        );
+        assert!(seen.lock().unwrap().is_empty(), "nothing posted");
     }
 
     #[tokio::test]
