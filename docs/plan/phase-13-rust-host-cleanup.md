@@ -765,9 +765,15 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             respawn path
             (`session_token::load_undecided_as_none`). Behind `ORGANON_NEXT_AUTH_UNDECIDED=1`
             with `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. PR: [#612](https://github.com/viko-nexus/organon/pull/612).
-          - [ ] 7-8b switch: `ORGANON_NEXT_BOOT_BACKFILL=1` and `ORGANON_NEXT_AUTH_UNDECIDED=1`
+          - [x] 7-8b switch (2026-12-26, [#614](https://github.com/viko-nexus/organon/pull/614)): `ORGANON_NEXT_BOOT_BACKFILL=1` and `ORGANON_NEXT_AUTH_UNDECIDED=1`
             go into `nextTerminalsEnv` and the coordinator's delete list together, after a
-            dev-app E2E.
+            dev-app E2E. Dev-app E2E 3/3 PASS: a blanked project name is backfilled by Rust and
+            reaches the sidebar without reload, Node skips its own; a token file with an
+            `expiresAt` only `Date.parse` takes stays in place and the app stays signed in;
+            chat and terminal smoke, 175 Rust calls and 0 to Node. Not exercised: sign-in when
+            the desktop's own read fails too (local mode signs in again at start). Installed and
+            verified as install-614 (signature, bundle hash, local API, chat sessions and profile
+            migration PASS; installed UI not checked; `/next/stats` 115 Rust, 1 original).
         - [ ] 7-8c: the desktop starts Rust only, behind an off-by-default `next-host-only` file. It
           skips the host-service spawn ([host-service-coordinator.ts L1044](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1044)) and its health poll ([host-service-coordinator.ts L1105](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1105)); without an
           upstream Rust's `fallback` ([front_door.rs L1772](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L1772)) answers 503. First list the calls still sent to
