@@ -925,7 +925,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               came back `{ ok: false, error: "Could not confirm that the agent started" }`; the
               renderer drops every failed launch, in any mode
               ([appendLaunchesToPaneLayout.ts L63](https://github.com/viko-nexus/organon/blob/95258d7442/app/apps/desktop/src/renderer/stores/workspace-creates/appendLaunchesToPaneLayout.ts#L63)).
-              Fix (PR not opened yet):
+              Fix ([#624](https://github.com/viko-nexus/organon/pull/624)):
               - With host only, the bridge posts no call, and a launch this host does not start
                 answers `{ ok: false, error, notStarted: true }`.
               - The new optional `notStarted` marks a failure that surely started nothing. Rust
