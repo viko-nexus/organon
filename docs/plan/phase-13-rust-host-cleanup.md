@@ -734,7 +734,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             (`procedures/boot_backfill.rs`) behind `ORGANON_NEXT_BOOT_BACKFILL=1`, off until its
             switch. Node skips both when the flag is set. They run once after `database_ready()`.
             A named row sends `project:changed` `updated` through the bridge. Each worktree uses
-            the create's `share_claude_context`.
+            the create's `share_claude_context`. PR: [#611](https://github.com/viko-nexus/organon/pull/611).
           - [ ] 7-8b-2: the auth mint's `Undecided` cases count as no stored token, so the app
             shows sign-in as in 7-16's respawn path. Behind `ORGANON_NEXT_AUTH_UNDECIDED=1`, off.
         - [ ] 7-8c: the desktop starts Rust only, behind an off-by-default `next-host-only` file. It
