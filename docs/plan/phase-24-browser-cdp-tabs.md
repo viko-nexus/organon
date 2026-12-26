@@ -1,0 +1,66 @@
+# Phase 24 · Browser tabs over CDP
+
+**Status: approved 2026-12-26 by the owner (D-125). In progress.**
+
+## Request
+
+On 2026-12-26 the owner sent a screenshot of an agent that had to leave Organon's browser pane:
+"Panel browser Organon tidak bisa membuka tab pop-up, jadi saya pindah ke Chromium milik
+Playwright." The owner wrote: "organon belum support open tab browser ketika agent menjalankan
+playwright". The screenshot is not stored in the repo.
+
+Agents are told to run browser tests in Organon's own browser (`organon browser open` and
+`organon browser cdp`, then Playwright's `chromium.connectOverCDP`). When a test opens a second tab,
+that rule breaks, and the agent falls back to its own Chromium.
+
+## How it works today (main `b5b1401167`)
+
+- A pane's CDP endpoint shows the pane as a single `page` target on purpose
+  ([cdp-target-shim.ts L1-L15](https://github.com/viko-nexus/organon/blob/b5b1401167/app/apps/desktop/src/main/lib/browser/cdp-target-shim.ts#L1-L15)).
+- `Target.createTarget`, which Playwright's `context.newPage()` sends, does not make a tab. It hands
+  back the same pane and navigates it
+  ([cdp-target-shim.ts L124-L134](https://github.com/viko-nexus/organon/blob/b5b1401167/app/apps/desktop/src/main/lib/browser/cdp-target-shim.ts#L124-L134)).
+- A page's `window.open` or `target="_blank"` link opens a new pane next to it
+  ([browser-manager.ts L1191-L1213](https://github.com/viko-nexus/organon/blob/b5b1401167/app/apps/desktop/src/main/lib/browser/browser-manager.ts#L1191-L1213)).
+  That pane has its own webContents and its own CDP endpoint. The CDP session that is already
+  connected is not told about it, so Playwright's `popup` event never fires and the test cannot
+  reach the new tab.
+- A named `window.open(url, name)` opens a new pane each time instead of reusing the tab with that
+  name. Only OAuth sign-in and `about:` URLs open as real popup windows, which keep `window.opener`
+  ([popup-window.ts L95-L108](https://github.com/viko-nexus/organon/blob/b5b1401167/app/apps/desktop/src/main/lib/browser/popup-window.ts#L95-L108)).
+
+## Scope (D-125)
+
+1. Panes opened from a pane, by its page or by CDP, show up as more `page` targets on the same CDP
+   endpoint: `Target.targetCreated`, `Target.attachedToTarget` with their own session when
+   auto-attach is on, `Target.getTargets` lists them, and the session's messages go to that pane's
+   debugger. Playwright's `popup` event and `context.pages()` work.
+2. `Target.createTarget` opens a new pane (a new tab) and answers its target id, so
+   `context.newPage()` gives a new tab. `Target.closeTarget` closes only a pane that CDP created;
+   the pane the endpoint belongs to and panes the user opened stay.
+3. Named tabs: `window.open(url, name)` with a name that a pane opened from the same pane already
+   has navigates that pane instead of opening another, as browsers do. `window.opener` across panes
+   is not supported: each pane is its own webContents. This is stated in the browser skill.
+4. Behind an off flag until a dev-app E2E with Playwright `connectOverCDP` passes; then a switch
+   PR turns it on.
+
+Not in scope: real popup windows for named tabs (they would keep `window.opener` but change the
+pane layout the owner uses); CDP access across workspaces (each endpoint stays scoped to its
+workspace).
+
+## Steps
+
+- [ ] 24-1: multi-target shim behind the flag: child panes as targets, per-target sessions, routing,
+  `createTarget` opens a pane, `closeTarget` for CDP-created panes. Unit tests for the shim.
+- [ ] 24-2: named tabs reuse their pane, behind the same flag. Unit tests.
+- [ ] 24-3: dev-app E2E with Playwright `connectOverCDP` against a pane: `context.newPage()`,
+  `page.waitForEvent("popup")` on a `target="_blank"` click and on `window.open`, a named
+  `window.open` twice reuses one tab, `page.close()` on a CDP-made tab closes only that pane,
+  the user's pane survives a client disconnect, and a second workspace's panes are never listed.
+- [ ] 24-4: switch PR, browser skill and docs, build and install.
+
+## Risks
+
+- A target list that names the wrong webContents would let a client drive a pane it should not.
+  Every child target must belong to the same workspace as the endpoint's pane.
+- Closing panes from CDP must never close the user's own pane or one the user opened.
