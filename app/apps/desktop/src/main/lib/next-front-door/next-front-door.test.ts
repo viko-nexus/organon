@@ -104,6 +104,8 @@ describe("nextTerminalsEnv", () => {
 			ORGANON_NEXT_LIVE_LAUNCH_OPTIONS: "1",
 			ORGANON_NEXT_NAMING: "1",
 			ORGANON_NEXT_SESSION_ACCOUNT: "1",
+			ORGANON_NEXT_BOOT_BACKFILL: "1",
+			ORGANON_NEXT_AUTH_UNDECIDED: "1",
 			ORGANON_PTY_DAEMON_SCRIPT_PATH: "/app.asar/dist/main/pty-daemon.js",
 		});
 	});

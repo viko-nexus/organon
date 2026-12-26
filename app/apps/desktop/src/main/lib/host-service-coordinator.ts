@@ -1039,6 +1039,8 @@ export class HostServiceCoordinator extends EventEmitter {
 		delete childEnv.ORGANON_NEXT_LIVE_LAUNCH_OPTIONS;
 		delete childEnv.ORGANON_NEXT_NAMING;
 		delete childEnv.ORGANON_NEXT_SESSION_ACCOUNT;
+		delete childEnv.ORGANON_NEXT_BOOT_BACKFILL;
+		delete childEnv.ORGANON_NEXT_AUTH_UNDECIDED;
 		if (frontDoor) {
 			childEnv.HOST_SERVICE_PUBLIC_ENDPOINT = `http://127.0.0.1:${port}`;
 		}

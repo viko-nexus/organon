@@ -761,7 +761,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             the create's `share_claude_context`. PR: [#611](https://github.com/viko-nexus/organon/pull/611).
           - [x] 7-8b-2 (2026-12-26, off): the auth mint's `Undecided` cases count as no stored
             token, as after a failed read: the file stays in place, the host mints with its boot
-            token, and the desktop's own read leads to sign-in as in 7-16's respawn path
+            token, and only when the desktop's own read fails too does it show sign-in, as in 7-16's
+            respawn path
             (`session_token::load_undecided_as_none`). Behind `ORGANON_NEXT_AUTH_UNDECIDED=1`
             with `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. PR: [#612](https://github.com/viko-nexus/organon/pull/612).
           - [ ] 7-8b switch: `ORGANON_NEXT_BOOT_BACKFILL=1` and `ORGANON_NEXT_AUTH_UNDECIDED=1`
