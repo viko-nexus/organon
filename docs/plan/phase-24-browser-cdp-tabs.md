@@ -113,7 +113,7 @@ workspace).
   F3); all three were fixed in [#629](https://github.com/viko-nexus/organon/pull/629). Run 2 on
   the fixed head passed checks 1 to 11 and found F4 to F6, handled in 24-4 below.
 - [ ] 24-4: switch PR, browser skill and docs, build and install. Switch, F5 and F6 fix, skill and
-  docs in a PR opened 2026-12-26 (link in the roadmap once merged); build and install open.
+  docs in [#630](https://github.com/viko-nexus/organon/pull/630), 2026-12-26; build and install open.
 
 ### 24-4: switch and run 2 findings
 
