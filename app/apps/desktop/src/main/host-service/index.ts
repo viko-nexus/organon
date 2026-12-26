@@ -142,7 +142,9 @@ async function main(): Promise<void> {
 			startTerminalReaper(db);
 			startVitalsLog();
 
-			if (env.ORGANIZATION_ID) {
+			// With the switch on, the Rust host claims the manifest (phase 13 step 7-8c-1).
+			const rustManifest = process.env.ORGANON_NEXT_HOST_MANIFEST === "1";
+			if (env.ORGANIZATION_ID && !rustManifest) {
 				const manifest: HostServiceManifest = {
 					pid: process.pid,
 					endpoint:

@@ -231,6 +231,31 @@ impl FrontDoor {
         tokio::spawn(crate::procedures::boot_backfill(self.ctx.clone()));
     }
 
+    /// Writes and keeps the host manifest for this host's `port`, with `next_host_manifest`, once
+    /// its `health.check` answers (the database is ready).
+    pub fn start_host_manifest(self: &Arc<Self>, port: u16) {
+        let ctx = &self.ctx;
+        let (true, Some(dir), Some(organization_id)) = (
+            ctx.next_host_manifest,
+            ctx.host_manifest_dir(),
+            ctx.organization_id.clone(),
+        ) else {
+            return;
+        };
+        let manifest = crate::host_manifest::Manifest {
+            pid: std::process::id(),
+            endpoint: format!("http://127.0.0.1:{port}"),
+            auth_token: self.secret.clone(),
+            started_at: crate::effects::now_ms() as i64,
+            organization_id,
+        };
+        let (ctx, client) = (ctx.clone(), self.client.clone());
+        tokio::spawn(async move {
+            ctx.database_ready().await;
+            crate::host_manifest::keep_claimed(dir.into(), manifest, client).await;
+        });
+    }
+
     /// Finishes the deletes the previous run was interrupted in, once, when this host answers
     /// `workspaceCleanup.destroy`.
     pub fn start_workspace_reconcile(self: &Arc<Self>) -> tokio::task::JoinHandle<()> {
