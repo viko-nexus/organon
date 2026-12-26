@@ -2,9 +2,11 @@ import { createWorkspaceStore, type WorkspaceState } from "@organon/panes";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useEffect, useMemo, useRef } from "react";
+import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import {
+	isPaneInMountedLayouts,
 	type PaneLayoutSlot,
 	registerV2PaneLayoutStore,
 } from "renderer/stores/v2-pane-layout-stores";
@@ -20,9 +22,13 @@ import {
 	preserveLocalPaneSelection,
 } from "./utils/preserveLocalPaneSelection";
 import {
+	removedIncognitoPaneIds,
 	withoutIncognitoPanes,
 	withoutRetiredPanes,
 } from "./utils/withoutIncognitoPanes";
+
+/** Matches the browser lifecycle's grace for a pane that moves between layouts. */
+const INCOGNITO_DESTROY_DELAY_MS = 500;
 
 const EMPTY_STATE: WorkspaceState<PaneViewerData> = {
 	version: 1,
@@ -139,12 +145,22 @@ export function useV2WorkspacePaneLayout({
 	);
 
 	useEffect(() => {
-		const unsubscribe = store.subscribe((nextStore) => {
+		const unsubscribe = store.subscribe((nextStore, previousStore) => {
 			const nextWorkspaceState: WorkspaceState<PaneViewerData> = {
 				version: nextStore.version,
 				tabs: nextStore.tabs,
 				activeTabId: nextStore.activeTabId,
 			};
+			for (const paneId of removedIncognitoPaneIds(
+				previousStore,
+				nextWorkspaceState,
+			)) {
+				setTimeout(() => {
+					if (!isPaneInMountedLayouts(paneId)) {
+						browserRuntimeRegistry.destroy(paneId);
+					}
+				}, INCOGNITO_DESTROY_DELAY_MS);
+			}
 			rememberV2PaneSelection(selectionKey, nextWorkspaceState);
 			const savedState = withoutIncognitoPanes(nextWorkspaceState);
 			const nextSnapshot = getSnapshot(savedState);

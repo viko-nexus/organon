@@ -1,6 +1,6 @@
 # Phase 24 · Browser tabs over CDP
 
-**Status: approved 2026-12-26 by the owner (D-125). In progress.**
+**Status: approved 2026-12-26 by the owner (D-125). In progress: 24-1 to 24-3 done, 24-4 (switch) in review.**
 
 ## Request
 
@@ -57,10 +57,10 @@ workspace).
 
 ### How 24-1 and 24-2 are built
 
-- **Flag.** On only while the file `next-browser-tabs` exists in `ORGANON_HOME_DIR`
-  (`browserTabsOn` in `cdp-tab-targets.ts`). With the file absent, nothing changes: the new-window
-  payload has no pane id and the single-pane shim answers `Target.*` as before. The switch PR
-  (24-4) turns it on by default with a `next-browser-tabs-off` file.
+- **Flag.** Built behind the file `next-browser-tabs` in `ORGANON_HOME_DIR`. Since the switch
+  (24-4) it is on by default, and the file `next-browser-tabs-off` turns it off
+  (`browserTabsOn` in `cdp-tab-targets.ts`). With it off nothing changes: the new-window payload
+  has no pane id and the single-pane shim answers `Target.*` as before.
 - **Who opened what.** With the flag on, main names each new pane (`pane-<uuid>`) when it asks the
   renderer for a tab, and records its opener. The renderer uses that id for the new pane. An entry
   is dropped when its pane unregisters; a pane that never registers is dropped after 60 s. When a
@@ -104,11 +104,34 @@ workspace).
 - **Known limit.** A hidden background tab that no session has attached can be evicted by the
   renderer. When it comes back it is a plain pane: it is no longer listed as a target and its name
   is not reused.
-- [ ] 24-3: dev-app E2E with Playwright `connectOverCDP` against a pane: `context.newPage()`,
+- [x] 24-3: dev-app E2E with Playwright `connectOverCDP` against a pane: `context.newPage()`,
   `page.waitForEvent("popup")` on a `target="_blank"` click and on `window.open`, a named
   `window.open` twice reuses one tab, `page.close()` on a CDP-made tab closes only that pane,
   the user's pane survives a client disconnect, and a second workspace's panes are never listed.
-- [ ] 24-4: switch PR, browser skill and docs, build and install.
+  Done 2026-12-26 on the dev app with real Playwright. Run 1 found that `connectOverCDP` never
+  resolved (B1, older than this phase) and that a hidden pane could not open or close tabs (F2,
+  F3); all three were fixed in [#629](https://github.com/viko-nexus/organon/pull/629). Run 2 on
+  the fixed head passed checks 1 to 11 and found F4 to F6, handled in 24-4 below.
+- [ ] 24-4: switch PR, browser skill and docs, build and install. Switch, F5 and F6 fix, skill and
+  docs in [#630](https://github.com/viko-nexus/organon/pull/630), 2026-12-26; build and install open.
+
+### 24-4: switch and run 2 findings
+
+- **F6, closing an incognito tab left its pane registered (older than this phase).** The browser
+  lifecycle destroys a pane's guest only when the pane leaves a saved layout
+  ([useGlobalBrowserLifecycle.ts L36-L39](https://github.com/viko-nexus/organon/blob/2276529b06/app/apps/desktop/src/renderer/routes/_authenticated/components/GlobalBrowserLifecycle/hooks/useGlobalBrowserLifecycle/useGlobalBrowserLifecycle.ts#L36-L39)),
+  but an incognito pane is never saved
+  ([useV2WorkspacePaneLayout.ts L149](https://github.com/viko-nexus/organon/blob/2276529b06/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L149)).
+  So its guest lived on after the tab closed, it stayed in `organon browser list`, and
+  `closeTarget` waited 5 s for an unregister that never came. Now the live layout destroys an
+  incognito pane's guest 500 ms after the pane leaves it, unless another mounted layout holds it.
+- **F5, `page.close()` on a tab the session did not open hung.** Playwright ignores a
+  `closeTarget` error and waits for the target to detach. A refused close now also detaches that
+  target from the session, so `page.close()` returns and the tab stays open. This also holds for
+  the endpoint's own pane.
+- **F4, `browser.newBrowserCDPSession()` is not supported** (older than this phase):
+  `Target.attachToBrowserTarget` answers without a session id, which breaks the connection.
+  Recorded in the browser skill.
 
 ## Risks
 

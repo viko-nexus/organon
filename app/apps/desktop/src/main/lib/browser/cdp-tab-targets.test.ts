@@ -33,17 +33,17 @@ function fakeTimers() {
 }
 
 describe("browserTabsOn", () => {
-	it("is on only when the flag file exists in the home dir", () => {
+	it("is on unless the off file exists in the home dir", () => {
 		const seen: string[] = [];
 		const exists = (p: string) => {
 			seen.push(p);
-			return p === "/home/x/next-browser-tabs";
+			return p === "/home/x/next-browser-tabs-off";
 		};
-		expect(browserTabsOn({ homeDir: "/home/x", exists })).toBe(true);
-		expect(browserTabsOn({ homeDir: "/home/y", exists })).toBe(false);
+		expect(browserTabsOn({ homeDir: "/home/x", exists })).toBe(false);
+		expect(browserTabsOn({ homeDir: "/home/y", exists })).toBe(true);
 		expect(seen).toEqual([
-			"/home/x/next-browser-tabs",
-			"/home/y/next-browser-tabs",
+			"/home/x/next-browser-tabs-off",
+			"/home/y/next-browser-tabs-off",
 		]);
 	});
 });
@@ -321,9 +321,15 @@ describe("TabTargetSession", () => {
 	});
 
 	it("closeTarget closes only a closable child and keeps the root", async () => {
-		const { session, port } = setup();
+		const { session, port, events } = setup();
 		session.add("old", { closable: false });
 		session.add("new", { closable: true });
+		await session.handle(
+			"Target.setAutoAttach",
+			{ autoAttach: true },
+			undefined,
+		);
+		events.length = 0;
 
 		expect(
 			await session.handle(
@@ -345,8 +351,15 @@ describe("TabTargetSession", () => {
 				{ targetId: "pane-root" },
 				undefined,
 			),
-		).toEqual({ result: { success: true } });
+		).toHaveProperty("error");
 		expect(port.closed).toEqual(["new"]);
+		// A refused close still detaches, so a waiting client sees the page go.
+		expect(
+			events
+				.filter((e) => e.method === "Target.detachedFromTarget")
+				.map((e) => e.params.sessionId),
+		).toEqual(["pane-session-old", "pane-session-root"]);
+		expect(session.has("old")).toBe(true);
 	});
 
 	it("a removed child detaches and, with discovery on, is destroyed", async () => {

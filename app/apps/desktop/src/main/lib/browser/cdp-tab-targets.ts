@@ -8,8 +8,9 @@
 import path from "node:path";
 import { handleTargetCommand, type ShimIds, shimIds } from "./cdp-target-shim";
 
-export const NEXT_BROWSER_TABS_FILE = "next-browser-tabs";
+export const NEXT_BROWSER_TABS_OFF_FILE = "next-browser-tabs-off";
 
+/** On by default; the `next-browser-tabs-off` file turns it off. */
 export function browserTabsOn({
 	homeDir,
 	exists,
@@ -17,7 +18,7 @@ export function browserTabsOn({
 	homeDir: string;
 	exists: (filePath: string) => boolean;
 }): boolean {
-	return exists(path.join(homeDir, NEXT_BROWSER_TABS_FILE));
+	return !exists(path.join(homeDir, NEXT_BROWSER_TABS_OFF_FILE));
 }
 
 /** HTML reserves names that start with `_` (`_blank`, `_self`, …). */
@@ -363,8 +364,18 @@ export class TabTargetSession {
 				break;
 			}
 			case "Target.closeTarget":
+				// A refused close still detaches the target: a client such as
+				// Playwright ignores the error and waits for the detach.
+				if (p.targetId === this.root.ids.targetId) {
+					this.rootCommand("Target.detachFromTarget", {});
+					return {
+						error:
+							"Organon does not close the pane this CDP endpoint belongs to",
+					};
+				}
 				if (target) {
 					if (!target.closable) {
+						this.detach(target);
 						return {
 							error:
 								"Organon does not close a tab that was open before this CDP session",

@@ -24,6 +24,14 @@ export function registerV2PaneLayoutStore(
 	};
 }
 
+/** True while any mounted pane layout in this renderer holds the pane. */
+export function isPaneInMountedLayouts(paneId: string): boolean {
+	for (const store of stores.values()) {
+		if (store.getState().tabs.some((tab) => tab.panes[paneId])) return true;
+	}
+	return false;
+}
+
 export function getV2PaneLayoutStore(
 	workspaceId: string,
 	slot: PaneLayoutSlot,
