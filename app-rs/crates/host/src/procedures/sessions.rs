@@ -18,6 +18,33 @@ pub(super) async fn resume(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     settled(resumed(&ctx, &call, caller).await)
 }
 
+/// `sessions.closedMidTurn`, `resumeClosedMidTurn` and `keepClosedMidTurnPaused` with no
+/// original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-3): only this host's chats a restart cut off, which
+/// the original lists after its own.
+pub(super) async fn cut_off(_ctx: Ctx, call: Call, caller: Caller) -> Answer {
+    let Some(native) = caller.native else {
+        return Answer::Original;
+    };
+    let result = match call.path.as_str() {
+        "sessions.closedMidTurn" => native.cut_off().await.map(crate::native_chat::offered),
+        "sessions.resumeClosedMidTurn" => native
+            .resume_cut_off()
+            .await
+            .map(|resumed| json!({"resumed":resumed})),
+        _ => native
+            .keep_cut_off_paused()
+            .await
+            .map(|()| json!({"ok":true})),
+    };
+    match result {
+        Ok(value) => Answer::Value(Output::json(value)),
+        Err(error) => {
+            eprintln!("[sessions] {}: {error:#}", call.path);
+            refused("INTERNAL_SERVER_ERROR", "Internal server error", &call)
+        }
+    }
+}
+
 fn settled(result: Result<Value, Answer>) -> Answer {
     result.map_or_else(
         |refused| refused,
