@@ -10,6 +10,7 @@ pub(crate) mod agent_profiles;
 pub(crate) mod agent_skills;
 mod agents;
 pub(crate) mod attachments;
+mod boot_backfill;
 pub(crate) mod browser;
 mod config;
 mod contributors;
@@ -62,6 +63,7 @@ mod workspace_restore;
 mod workspace_update;
 
 pub(crate) use attachments::sweep_daily as sweep_attachment_store;
+pub(crate) use boot_backfill::run as boot_backfill;
 pub(crate) use pull_request_rows::iso_millis;
 pub(crate) use usage::provision_selected_accounts;
 pub(crate) use usage::quota_accounts;
@@ -184,6 +186,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_ATTACHMENT_SWEEP=1` (7-14): the attachment store's daily sweep runs here,
     /// not in the original.
     pub next_attachment_sweep: bool,
+    /// `ORGANON_NEXT_BOOT_BACKFILL=1` (7-8b): the project name backfill and the worktrees' Claude
+    /// context backfill run here at start, not in the original.
+    pub next_boot_backfill: bool,
     /// `ORGANON_NEXT_FIRST_AGENTS=1` (7-13): a create starts the first agents this host's
     /// `agents.run` answers itself, and sends only the rest to the original.
     pub next_first_agents: bool,
@@ -298,6 +303,7 @@ impl Ctx {
             next_chat_direct: get("ORGANON_NEXT_CHAT_DIRECT").as_deref() == Some("1"),
             next_auth_quarantine: get("ORGANON_NEXT_AUTH_QUARANTINE").as_deref() == Some("1"),
             next_attachment_sweep: get("ORGANON_NEXT_ATTACHMENT_SWEEP").as_deref() == Some("1"),
+            next_boot_backfill: get("ORGANON_NEXT_BOOT_BACKFILL").as_deref() == Some("1"),
             next_first_agents: get("ORGANON_NEXT_FIRST_AGENTS").as_deref() == Some("1"),
             next_destroy_lock: get("ORGANON_NEXT_DESTROY_LOCK").as_deref() == Some("1"),
             next_activity: get("ORGANON_NEXT_ACTIVITY").as_deref() == Some("1"),

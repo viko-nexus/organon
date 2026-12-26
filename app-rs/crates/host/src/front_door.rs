@@ -226,6 +226,11 @@ impl FrontDoor {
         tokio::spawn(crate::procedures::sweep_attachment_store(self.ctx.clone()));
     }
 
+    /// The project name and Claude context backfills, once, with `next_boot_backfill`.
+    pub fn start_boot_backfill(self: &Arc<Self>) {
+        tokio::spawn(crate::procedures::boot_backfill(self.ctx.clone()));
+    }
+
     /// Finishes the deletes the previous run was interrupted in, once, when this host answers
     /// `workspaceCleanup.destroy`.
     pub fn start_workspace_reconcile(self: &Arc<Self>) -> tokio::task::JoinHandle<()> {
