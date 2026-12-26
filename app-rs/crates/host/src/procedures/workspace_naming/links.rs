@@ -1,6 +1,7 @@
 //! The prompt's GitHub links as naming context (7-10d, `naming-links.ts`): the title and body of
 //! at most two issues or pull requests the prompt links, through this host's GitHub calls.
 
+use std::future::Future;
 use std::sync::LazyLock;
 use std::time::Duration;
 
@@ -59,6 +60,13 @@ fn bare_numbers(prompt: &str) -> Vec<(&str, &str)> {
 pub(super) fn find_references(prompt: &str, repo: Option<(&str, &str)>) -> Vec<Reference> {
     let mut found: Vec<Reference> = Vec::new();
     let mut set = |reference: Reference| {
+        // `.` and `..` would make the API path another one, which the token is sent to.
+        if [&reference.owner, &reference.repo]
+            .iter()
+            .any(|part| *part == "." || *part == "..")
+        {
+            return;
+        }
         let same = |r: &&mut Reference| {
             (r.owner.as_str(), r.repo.as_str(), r.number)
                 == (
@@ -102,20 +110,22 @@ pub(super) fn find_references(prompt: &str, repo: Option<(&str, &str)>) -> Vec<R
 }
 
 /// `resolveNamingLinks`: each lookup that answers within `timeout`, as `<label>: <title>` and
-/// its body; `None` when none does. Naming never waits on GitHub longer.
+/// its body; `None` when none does. The token read counts in that time, as the original reads
+/// it inside each lookup's race: naming never waits on GitHub longer.
 pub(super) async fn resolve(
     ctx: &Ctx,
-    token: Option<String>,
+    token: impl Future<Output = Option<String>>,
     references: &[Reference],
     timeout: Duration,
 ) -> Option<String> {
     if references.is_empty() {
         return None;
     }
-    let token = match token {
-        Some(token) => token,
-        None => crate::git_env::github_token().await?,
-    };
+    let deadline = tokio::time::Instant::now() + timeout;
+    let token = tokio::time::timeout_at(deadline, token)
+        .await
+        .ok()
+        .flatten()?;
     let lookups = references.iter().map(|reference| {
         let token = token.as_str();
         async move {
@@ -126,7 +136,10 @@ pub(super) async fn resolve(
                 &reference.repo,
                 reference.number,
             );
-            let data = tokio::time::timeout(timeout, lookup).await.ok().flatten()?;
+            let data = tokio::time::timeout_at(deadline, lookup)
+                .await
+                .ok()
+                .flatten()?;
             let title = data.get("title")?.as_str()?;
             let body = data
                 .get("body")
@@ -195,5 +208,39 @@ mod tests {
             ]
         );
         assert_eq!(labels("https://github.com/é/x/pull/1", repo), []);
+        // A path part GitHub forbids would ask another API path with the token.
+        assert_eq!(
+            labels(
+                "https://github.com/../x/pull/1 https://github.com/a/./pull/2 https://github.com/a/.github/issues/3",
+                None
+            ),
+            [(
+                "a/.github".into(),
+                3,
+                "https://github.com/a/.github/issues/3".into()
+            )]
+        );
+        assert_eq!(labels("#4", Some(("..", "x"))), []);
+    }
+
+    /// A token read past the budget skips the links, and nothing is asked of GitHub.
+    #[tokio::test]
+    async fn a_slow_token_read_skips_the_links() {
+        let ctx = Ctx::from_env(|key| {
+            (key == "ORGANON_GITHUB_API_URL").then(|| "http://127.0.0.1:9".to_owned())
+        });
+        let slow = async {
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            Some("fake-token".to_owned())
+        };
+        let references = find_references("#7", Some(("acme", "app")));
+        let began = std::time::Instant::now();
+        let links = resolve(&ctx, slow, &references, Duration::from_millis(100)).await;
+        assert_eq!(links, None);
+        assert!(
+            began.elapsed() < Duration::from_secs(1),
+            "{:?}",
+            began.elapsed()
+        );
     }
 }

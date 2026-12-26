@@ -818,7 +818,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             within 3 s. Each answer adds the issue's title (300) and body (1,200) to the prompt
             as `<linked-issues>`, before the agent's reply. A failed or late lookup is left out.
             Tests use a GitHub stand-in on 127.0.0.1 and a fake token. PR: [#608](https://github.com/viko-nexus/organon/pull/608), which replaces #607.
-          - [ ] 7-10e: the switch, after a dev-app E2E with a fake agent CLI.
+          - [x] 7-10e (2026-12-26): the switch. `ORGANON_NEXT_NAMING=1` goes into
+            `nextTerminalsEnv` with switch 4, beside `ORGANON_NEXT_EVENTS`, and into the
+            coordinator's delete list. Dev-app E2E 2026-12-26 on b109422cd6 with a fake agent CLI
+            and a fake GitHub: PASS (title and branch rename, prefix, vague-guess retry on Stop, a
+            chosen or pushed branch kept, an issue link in the prompt, a `..` link never asked),
+            local evidence `~/.organon/e2e-ui-followup-evidence/phase-13-switch-4-2026-12-26/` (not in git).
         - [ ] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`
           and the bindings and git status mirrors ([front-door-bridge.ts L465](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L465), [front-door-bridge.ts L430](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L430), [front-door-bridge.ts L390](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L390),
           [front-door-bridge.ts L486](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L486)).
@@ -853,7 +858,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             its own (Antigravity) holds the terminal, and Rust does not know that, until
             Antigravity moves (phase 20). The switch adds the flag to `nextTerminalsEnv` and the
             coordinator's delete list. PR: [#549](https://github.com/viko-nexus/organon/pull/549). On since 2026-12-25 with switch 3 ([#554](https://github.com/viko-nexus/organon/pull/554), install-554).
-          - [ ] 7-11c: `captureSessionAccount` in Rust, and `task.start` dropped by decision:
+          - [x] 7-11c (2026-12-26): `captureSessionAccount` in Rust, and `task.start` dropped by decision:
             `ctx.api` is the app's own local API at `http://127.0.0.1:4890/api/trpc`
             ([createApiClient.ts L63](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/packages/host-service/src/api/createApiClient/createApiClient.ts#L63),
             [env.main.ts L21](https://github.com/viko-nexus/organon/blob/21bd08fbd7/app/apps/desktop/src/main/env.main.ts#L21)), which has no `task.*`
@@ -878,6 +883,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               switch. Rust writes it into its layer and sends it as `terminal.account` (null for no
               login), and Node writes that into its copy instead of capturing. A login the port
               leaves to Node has no `account`, and Node captures it as before. PR: [#560](https://github.com/viko-nexus/organon/pull/560). Merged, off (in install-554).
+            - Switch 4 puts `ORGANON_NEXT_SESSION_ACCOUNT=1` into `nextTerminalsEnv` beside
+              `ORGANON_NEXT_CHAT_BINDINGS` and into the coordinator's delete list. Dev-app E2E
+              2026-12-26 with a fake login file: a Rust terminal agent's `Attached` hook gives the
+              fake account through `usage.sessionAccount`, PASS, local evidence `~/.organon/e2e-ui-followup-evidence/phase-13-switch-4-2026-12-26/` (not in git). Skipped: a
+              Rust chat's account, since only a Claude or Codex chat has a login and that needs
+              the real ACP translator.
           - The mirrors for Node's own readers (`agentBindings`, `gitStatus`) go with 7-8d, when
             those readers go.
         - [x] 7-12: the workspace-destroy lock (claim, check, release, `closeChats`) lives in
@@ -934,7 +945,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           aside instead of handing the call to Node. Done 2026-12-25, PR:
           [#529](https://github.com/viko-nexus/organon/pull/529); switch in
           [#526](https://github.com/viko-nexus/organon/pull/526).
-        - [ ] 7-16: the respawn loop after a quarantine. Found in #526's E2E on 2026-12-25: once
+        - [x] 7-16 (2026-12-26): the respawn loop after a quarantine. Found in #526's E2E on 2026-12-25: once
           `loadToken` moves a corrupt `auth-token.enc` aside, the coordinator's config provider
           returns null ([index.ts L661-L664](https://github.com/viko-nexus/organon/blob/30c476951c/app/apps/desktop/src/main/index.ts#L661-L664))
           and a crashed host-service retries "no config available" forever
@@ -949,7 +960,23 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `loadToken` then returns no token as well: the respawn reads again, and only when the
           file is really gone (missing or unusable) does it send `auth-lost`; otherwise it reuses
           the last config without asking. The flag covers respawns only: the first start still
-          needs a stored token. PR: [#550](https://github.com/viko-nexus/organon/pull/550).
+          needs a stored token. PR: [#550](https://github.com/viko-nexus/organon/pull/550). Switch 4 turns it on by
+          default: main reads `authRespawnOn` (`next-front-door.ts`), which is true unless the
+          `next-terminals-off` file is in the app home, the same rollback as the other flags;
+          `ORGANON_NEXT_AUTH_RESPAWN=1` still turns it on despite the file. It is not in
+          `nextTerminalsEnv`, since only the desktop reads it and it holds with or without the
+          front door. Dev-app E2E 2026-12-26 with a corrupt `auth-token.enc` in a throwaway home:
+          the token is quarantined, host-service respawns on attempt 1 with the last config, the
+          app shows sign-in, and "no config available" never appears: PASS, local evidence `~/.organon/e2e-ui-followup-evidence/phase-13-switch-4-2026-12-26/` (not in git).
+          The rollback run with `next-terminals-off` was skipped when the memory-pressure stop
+          fired; the unit tests cover it (`nextTerminalsEnv` returns `{}` and `authRespawnOn`
+          false with the off file).
+          - [ ] 7-16a: after a quarantine and respawn, the dev "Sign in as Local Admin" answers
+            Unauthorized, because the local identity token was quarantined too. Recovery likely
+            needs an app restart (not verified). Still better than the old endless "no config
+            available" loop. Found in switch 4's E2E.
+          - [ ] 7-16b: a SIGTERM to host-service also ended the pty daemon's terminals. A graceful
+            stop, not a crash; not compared with the old behaviour yet. Found in switch 4's E2E.
         - Antigravity's chats still run in Node's chat-v3 (`/chat-v3/*`, `/front-door/chat-live`,
           `chat-release`, [app.ts L438](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L438)): their move is [phase 20](phase-20-rust-agent-runtime.md)'s
           (D-117), and 7-8d waits for it.
