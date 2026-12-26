@@ -787,7 +787,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             a bridge message must be run by this host itself. Under `ORGANON_NEXT_HOST_ONLY=1`
             the bridge fails such a message by its kind (`original_only` in `bridge.rs`) instead
             of dropping it. In this order, checkpoint first because losing one loses data:
-            - [x] `checkpoint` (2026-12-26, off; PR not opened yet): Node's `applyCheckpoint`
+            - [x] `checkpoint` (2026-12-26, off; [#620](https://github.com/viko-nexus/organon/pull/620)): Node's `applyCheckpoint`
               ([front-door-bridge.ts L463-L480](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L463-L480)).
               Nothing to port: this host takes and settles its own turns' snapshots, and tells
               Node of a turn with `before: null`
