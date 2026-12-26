@@ -4,7 +4,7 @@
 //! agent's own headless CLI names the workspace with its small model, as `ai-workspace-names.ts`
 //! does, except that an agent at its usage limit is not asked. Every `agent:lifecycle` event the
 //! clients get continues the job (7-10b). The branch rename (7-10c) and the prompt's GitHub
-//! links (7-10d) follow. A workspace whose branch is still the one its create made gets the
+//! links (7-10d) are its context. A workspace whose branch is still the one its create made gets the
 //! names' branch too (7-10c).
 
 use std::collections::HashMap;
@@ -249,7 +249,15 @@ fn instructions(naming: Option<&str>) -> String {
     lines.join("\n")
 }
 
-fn naming_prompt(prompt: &str, naming: Option<&str>, reply: Option<&str>) -> String {
+fn naming_prompt(
+    prompt: &str,
+    naming: Option<&str>,
+    reply: Option<&str>,
+    links: Option<&str>,
+) -> String {
+    let links = links
+        .map(|l| format!("\n\n<linked-issues>\n{l}\n</linked-issues>"))
+        .unwrap_or_default();
     let reply = reply
         .map(|r| {
             format!(
@@ -259,7 +267,7 @@ fn naming_prompt(prompt: &str, naming: Option<&str>, reply: Option<&str>) -> Str
         })
         .unwrap_or_default();
     format!(
-        "{}\n\n<user-prompt>\n{prompt}\n</user-prompt>{reply}",
+        "{}\n\n<user-prompt>\n{prompt}\n</user-prompt>{links}{reply}",
         instructions(naming)
     )
 }
@@ -328,6 +336,9 @@ pub(crate) struct Naming {
     /// The environment the CLI runs in; the login shell's when `None`.
     env: Option<Env>,
     timeout: Duration,
+    /// The GitHub token the links are read with; `credentials.getToken` when `None`.
+    github_token: Option<String>,
+    links_timeout: Duration,
 }
 
 impl Naming {
@@ -376,6 +387,8 @@ impl Naming {
             commit: tokio::sync::Mutex::const_new(()),
             env,
             timeout: TIMEOUT,
+            github_token: None,
+            links_timeout: links::LOOKUP_TIMEOUT,
         }
     }
 
@@ -619,7 +632,7 @@ impl Naming {
             return;
         };
         let (preset, naming) = self
-            .preset_and_instructions(state.agent.clone(), row.project)
+            .preset_and_instructions(state.agent.clone(), row.project.clone())
             .await;
         // An agent with no headless command names nothing; its workspace keeps the prompt title.
         let agent = state
@@ -628,7 +641,11 @@ impl Naming {
             .filter(|_| preset.as_deref().and_then(command).is_some());
         let names = match (&agent, &preset) {
             (Some(_), Some(preset)) => tokio::select! {
-                names = self.generate(preset, &state.prompt, naming.as_deref(), reply) => names,
+                names = async {
+                    let links = self.links(&state.prompt, row.project.clone()).await;
+                    self.generate(preset, &state.prompt, naming.as_deref(), reply, links.as_deref())
+                        .await
+                } => names,
                 () = stop.notified() => return,
             },
             _ => None,
@@ -747,6 +764,27 @@ impl Naming {
         }
     }
 
+    /// `resolveNamingLinks(findGitHubReferences(prompt, projectGithubRepo(project)))`.
+    async fn links(&self, prompt: &str, project: Option<String>) -> Option<String> {
+        // Only a bare `#123` needs the project's repository.
+        let repo = match project.filter(|_| prompt.contains('#')) {
+            Some(project) => match super::pull_requests::live_project(&self.ctx, project).await {
+                Some(Some((path, remote))) if !path.is_empty() => {
+                    super::pull_requests::github_repo(&path, remote.as_deref())
+                        .await
+                        .ok()
+                        .flatten()
+                }
+                _ => None,
+            },
+            None => None,
+        };
+        let repo = repo.as_ref().map(|r| (r.owner.as_str(), r.name.as_str()));
+        let references = links::find_references(prompt, repo);
+        let token = self.github_token.clone();
+        links::resolve(&self.ctx, token, &references, self.links_timeout).await
+    }
+
     /// `generateWorkspaceNamesFromPrompt` through the agent's CLI, with no prompt fallback.
     async fn generate(
         &self,
@@ -754,6 +792,7 @@ impl Naming {
         prompt: &str,
         naming: Option<&str>,
         reply: Option<&str>,
+        links: Option<&str>,
     ) -> Option<Names> {
         let prompt = js::trim(prompt);
         let (_, overlay, binary, args) = command(preset)?;
@@ -784,7 +823,7 @@ impl Naming {
         let mut command = tokio::process::Command::new(binary);
         command
             .args(*args)
-            .arg(naming_prompt(prompt, naming, reply))
+            .arg(naming_prompt(prompt, naming, reply, links))
             .env_clear()
             .envs(&env)
             // The agent must not pick up repository context or act on files.
@@ -801,5 +840,6 @@ impl Naming {
 }
 
 mod branch;
+mod links;
 #[cfg(test)]
 mod tests;
