@@ -380,6 +380,25 @@ pub(super) async fn job_logs(ctx: &Ctx, owner: &str, repo: &str, job: u64) -> Op
     Some(String::from_utf8_lossy(body).into_owned())
 }
 
+/// `octokit.rest.issues.get`'s data, for a caller that words no error of its own.
+pub(super) async fn issue(
+    ctx: &Ctx,
+    token: &str,
+    owner: &str,
+    repo: &str,
+    number: u64,
+) -> Option<Map<String, Value>> {
+    let (owner, repo) = (
+        utf8_percent_encode(owner, PATH_VALUE),
+        utf8_percent_encode(repo, PATH_VALUE),
+    );
+    let path = format!("/repos/{owner}/{repo}/issues/{number}");
+    match fetch(ctx, bare_token(token), &path).await {
+        Fetched::Data(data) => Some(data),
+        _ => None,
+    }
+}
+
 /// `octokit.pulls.get` or `octokit.issues.get`: a JSON object on success, or GitHub's 404.
 async fn fetch(ctx: &Ctx, token: &str, path: &str) -> Fetched {
     let Some(client) = CLIENT.as_ref() else {

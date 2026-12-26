@@ -806,7 +806,13 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               row's name and branch, a `gitStatus` mark and `updated` happen in the commit lock.
               A failed rename still writes the title. Tests use a scratch repo, a bare remote on
               disk, a fake CLI, a scratch database and a bridge stand-in. PR: [#606](https://github.com/viko-nexus/organon/pull/606).
-          - [ ] 7-10d: the prompt's GitHub links, through this host's GitHub calls.
+          - [x] 7-10d: the prompt's GitHub links, through this host's GitHub calls
+            (`procedures/workspace_naming/links.rs`). At most two references: full github.com
+            issue and pull request URLs, and a bare `#123` when the project's live remote is on
+            GitHub. Each is looked up with `issues.get` through `github.rs`'s client and token,
+            within 3 s. Each answer adds the issue's title (300) and body (1,200) to the prompt
+            as `<linked-issues>`, before the agent's reply. A failed or late lookup is left out.
+            Tests use a GitHub stand-in on 127.0.0.1 and a fake token. PR: not opened yet.
           - [ ] 7-10e: the switch, after a dev-app E2E with a fake agent CLI.
         - [ ] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`
           and the bindings and git status mirrors ([front-door-bridge.ts L465](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L465), [front-door-bridge.ts L430](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L430), [front-door-bridge.ts L390](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L390),
