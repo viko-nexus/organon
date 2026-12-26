@@ -52,8 +52,8 @@ workspace).
 
 - [x] 24-1: multi-target shim behind the flag: child panes as targets, per-target sessions, routing,
   `createTarget` opens a pane, `closeTarget` for CDP-created panes. Unit tests for the shim.
-  Done 2026-12-26, PR link below (24-1 and 24-2 in one PR, not merged yet).
-- [x] 24-2: named tabs reuse their pane, behind the same flag. Unit tests. Done 2026-12-26, same PR.
+  Done 2026-12-26 in [#629](https://github.com/viko-nexus/organon/pull/629) (24-1 and 24-2 in one PR).
+- [x] 24-2: named tabs reuse their pane, behind the same flag. Unit tests. Done 2026-12-26 in [#629](https://github.com/viko-nexus/organon/pull/629).
 
 ### How 24-1 and 24-2 are built
 
