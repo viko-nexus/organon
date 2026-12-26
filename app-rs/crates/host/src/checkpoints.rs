@@ -377,6 +377,19 @@ mod tests {
 
     const CHAT: &str = "rust:00000000-1234-4234-8234-123456789abc";
 
+    /// With no original a chat it left running runs nowhere, so a turn beside it is not shared
+    /// and Undo is not refused for it (7-8c-0).
+    #[tokio::test]
+    async fn host_only_counts_no_chat_of_the_original_as_running() {
+        let original = ["node-chat".to_string()];
+        let alone = Bridge::new("http://127.0.0.1:9", "s".into(), reqwest::Client::new());
+        assert!(!any_runs(&original, Some(&alone.clone().host_only())).await);
+        // Its own chats still count.
+        assert!(any_runs(&[CHAT.to_string()], Some(&alone.clone().host_only())).await);
+        // With an original that does not answer, what cannot be read counts as running.
+        assert!(any_runs(&original, Some(&alone)).await);
+    }
+
     #[tokio::test]
     async fn a_turn_ends_without_waiting_for_the_worktree_and_its_card_comes_after() {
         let dir = tempfile::tempdir().unwrap();

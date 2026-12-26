@@ -787,8 +787,19 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             a bridge message must be run by this host itself. Under `ORGANON_NEXT_HOST_ONLY=1`
             the bridge fails such a message by its kind (`original_only` in `bridge.rs`) instead
             of dropping it. In this order, checkpoint first because losing one loses data:
-            - [ ] `checkpoint`: Node's `applyCheckpoint`
+            - [x] `checkpoint` (2026-12-26, off; [#620](https://github.com/viko-nexus/organon/pull/620)): Node's `applyCheckpoint`
               ([front-door-bridge.ts L463-L480](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L463-L480)).
+              Nothing to port: this host takes and settles its own turns' snapshots, and tells
+              Node of a turn with `before: null`
+              ([checkpoints.rs L217](https://github.com/viko-nexus/organon/blob/0b0db44902/app-rs/crates/host/src/checkpoints.rs#L217)), so Node
+              only records the turn's span to see an overlap with its own chats
+              ([gitCheckpoints.ts L146-L160](https://github.com/viko-nexus/organon/blob/0b0db44902/app/packages/host-service/src/chat-v3/gitCheckpoints.ts#L146-L160)).
+              With no original no chat of its runs, so the message is not failed. The gap was the
+              other way: `any_runs` asked Node which of its chats run
+              ([checkpoints.rs L110-L121](https://github.com/viko-nexus/organon/blob/0b0db44902/app-rs/crates/host/src/checkpoints.rs#L110-L121)),
+              and with no answer counted a row Node left running as running, so every turn beside
+              it was shared and its Undo refused. With `ORGANON_NEXT_HOST_ONLY` the bridge
+              answers that none of the original's chats runs.
             - [ ] `chat` with a terminal: Node's `showChat` and its account capture
               ([front-door-bridge.ts L447-L454](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L447-L454)).
             - [ ] `agentBindings`: Node's `terminalAgentStore`
