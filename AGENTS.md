@@ -8,14 +8,16 @@ for our own use only and is never sold or distributed. The source repository is 
 
 This file is the working procedure for every coding agent and for people. `CLAUDE.md` imports it.
 
-**Current status (2026-12-24).** The installed Organon app runs the Rust front door in place.
+**Current status (2026-12-26).** The installed Organon app runs the Rust front door in place.
 [Phase 20](docs/plan/phase-20-rust-agent-runtime.md): the Rust host can run Antigravity, OpenCode,
 Claude and Codex chats, but only for agents named in `~/.organon/rust-chat-on` (D-102). That file
 names `claude`, `9router`, `opencode` and, since 2026-12-24, `codex` (D-117), so their chats run in
 Rust, also older ones once they are opened again (D-105). Node runs Antigravity until its live check,
 which waits for its weekly quota (0 until 2026-12-29 21:23 WITA); Pi and Gemini CLI run only in a
 terminal (D-107). [Phase 22](docs/plan/phase-22-overlay-pages-layout.md) is done: sidebar pages open
-as a layer (D-115). Next: the live Antigravity check, then Antigravity goes on the switch.
+as a layer (D-115). [Phase 23](docs/plan/phase-23-shared-chat-module.md) is done: one shared chat
+module with the VS Code look on every screen, installed as install-603. Next: the live Antigravity
+check, then Antigravity goes on the switch.
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
 Agents page and chat panel. The five [terminal roles](roles/README.md) became agents, with
