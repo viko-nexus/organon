@@ -283,7 +283,7 @@ async fn created(
     let prompt = match input.get("prompt") {
         None => String::new(),
         Some(Value::String(prompt)) => prompt.clone(),
-        Some(_) => return Err(Answer::Original),
+        Some(_) => return Err(Answer::Original.into()),
     };
     let (true, Some(Some(agent)), Some(model), Some(effort), Some(fast), Some(Some(command))) = (
         known,
