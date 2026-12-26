@@ -661,11 +661,35 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([#530](https://github.com/viko-nexus/organon/pull/530)), off until its switch: the front
           door checks the secret, `pump` runs with no upstream, and the takers and broadcasts are
           as before. Tested with no original listening; no E2E yet.
-        - [ ] 7-7b: the event producers still in Node move with their owners: `workspace:naming-failed`
+        - [x] 7-7b (2026-12-26, survey; no code left): the event producers still in Node move with their owners: `workspace:naming-failed`
           and the naming rename (7-10), `agent:lifecycle` side effects (7-11),
           `chat:sessions-changed` of Node chats ([app.ts L308](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L308)), `notifications.ts`, the project
           backfill, and `git.ts`'s `git:changed` for refs the watcher cannot see. Size M; risk
           medium (a missing event leaves the UI stale, no data loss).
+          Checked 2026-12-26 on `7d19e31880`. Each one has a Rust producer already, or serves only
+          Node's own chats:
+          - `workspace:naming-failed` and the naming rename: moved with 7-10 (on since switch 4).
+          - `agent:lifecycle` side effects: 7-11.
+          - `chat:sessions-changed` ([app.ts L318](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/app.ts#L318))
+            fires for chat-v3's chats only, which are Antigravity's now (D-117). It stays in Node
+            until Antigravity moves in [phase 20](phase-20-rust-agent-runtime.md). A Rust chat's
+            listing change is told by this host already
+            ([bridge.rs L1119](https://github.com/viko-nexus/organon/blob/7d19e31880/app-rs/crates/host/src/bridge.rs#L1119)).
+          - `notifications.ts`'s `agent:bindings-changed` for a subagent's hook
+            ([notifications.ts L137](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/notifications/notifications.ts#L137)):
+            `notifications.hook` runs in Rust with the terminals (6-4d-3c), and sends the same event
+            ([hook.rs L127](https://github.com/viko-nexus/organon/blob/7d19e31880/app-rs/crates/host/src/terminal_agents/hook.rs#L127)).
+          - The project backfill's `project:changed`: in Rust with 7-8b-1
+            ([boot_backfill.rs L24](https://github.com/viko-nexus/organon/blob/7d19e31880/app-rs/crates/host/src/procedures/boot_backfill.rs#L24)).
+          - `git.ts`'s `git:changed` after a base-ref fetch moved a ref the watcher cannot see
+            ([git.ts L211](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/git/git.ts#L211)): Rust's
+            `git.getStatus` fetches the base ref and sends the same event
+            ([git_status.rs L657](https://github.com/viko-nexus/organon/blob/7d19e31880/app-rs/crates/host/src/procedures/git_status.rs#L657)). Node's
+            runs only for a call handed back to it.
+          - The other producers (`local-workspace-store.ts`, `local-project-store.ts`,
+            `tag-folder-store.ts`, `project-deletion.ts`, `workspaces.ts`' create-settled,
+            `terminal-agents.ts`) fire only inside Node's own procedures. These run only for a
+            call that is handed back, and `/next/stats` showed none of those on install-609.
         - [x] 7-7c: Node's own listeners of the bus: the PR runtime's first sync of a new workspace
           ([app.ts L224](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L224)) and the terminal lifecycle listeners ([event-bus.ts L115](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/events/event-bus.ts#L115)). Not checked yet
           whether Rust has both. Size S; risk low. Checked 2026-12-25 on `7004b63de7`:
@@ -746,6 +770,21 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `next-terminals-off` ([next-front-door.ts L7](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L7), [next-front-door.ts L10](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L10)) have no Node to fall back to; the proposed
           rollback is installing the previous bundle.
           Decided 2026-12-26 (D-124): rollback after retirement is installing the previous bundle.
+          - [ ] 7-8c-2: with no original, the bridge still posts every batch to it after this host
+            has told the clients
+            ([bridge.rs L703](https://github.com/viko-nexus/organon/blob/7d19e31880/app-rs/crates/host/src/bridge.rs#L703)), so each publish waits for
+            two failed tries and logs that it was not sent. Behind `next-host-only` the post is
+            skipped once the events are told here. Found in the 7-7b survey.
+          - [ ] 7-8c-3: `sessions.closedMidTurn` and its two answers are Node's: Node lists its own
+            cut-off chats and adds this host's from `/next/chats/cut-off`
+            ([sessions.ts L30-L37](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/sessions/sessions.ts#L30-L37),
+            [front_door.rs L886](https://github.com/viko-nexus/organon/blob/7d19e31880/app-rs/crates/host/src/front_door.rs#L886)). With host only the
+            call gets 503, and the renderer reads an error as no cut-off chats
+            ([InterruptedChatsPrompt.tsx L17](https://github.com/viko-nexus/organon/blob/7d19e31880/app/apps/desktop/src/renderer/routes/_authenticated/components/InterruptedChatsDialog/components/InterruptedChatsPrompt/InterruptedChatsPrompt.tsx#L17)),
+            so a Rust chat cut off by a restart is not offered again. This host answers the three
+            calls from its own list behind `next-host-only`. Antigravity's chats run in Node's
+            chat-v3, so they do not run at all with host only until phase 20 moves them; the
+            `next-host-only` file is for E2E until then.
           - [ ] 7-8c-1: the Rust host writes and claims the host manifest itself, with its own
             pid and port, before the desktop starts Rust only. Today only Node's desktop entry
             writes it, after its port answers, and claims it again every 15 s
