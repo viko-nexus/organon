@@ -181,6 +181,11 @@ describe("cdp-target-shim", () => {
 			"pane-session-paneA",
 		);
 		expect(tagEventSession(undefined, null)).toBe(undefined);
+		// Electron sends root-session events with an empty sessionId.
+		expect(tagEventSession("", "pane-session-paneA")).toBe(
+			"pane-session-paneA",
+		);
+		expect(tagEventSession("", null)).toBe(undefined);
 		expect(tagEventSession("child-42", "pane-session-paneA")).toBe("child-42");
 	});
 });

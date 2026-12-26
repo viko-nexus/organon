@@ -1,7 +1,6 @@
 import type { WorkspaceState } from "@organon/panes";
 import type {
 	PaneArea,
-	PaneLayoutOp,
 	PaneLayoutOpResult,
 } from "@organon/shared/pane-layout-ops";
 import { markTerminalForBackground } from "renderer/lib/terminal/terminal-background-intents";
@@ -26,6 +25,7 @@ import {
 } from "renderer/stores/v2-pane-selection";
 import {
 	applyPaneLayoutOp,
+	type LayoutOp,
 	type PaneAreas,
 	PaneLayoutOpError,
 } from "./utils/applyPaneLayoutOp";
@@ -51,7 +51,7 @@ const selectionKey = (workspaceId: string, area: PaneArea) =>
 function backgroundClosedTerminal(
 	areas: PaneAreas,
 	workspaceId: string,
-	op: PaneLayoutOp,
+	op: LayoutOp,
 ): void {
 	if (op.type !== "close" || !op.keepTerminal) return;
 	for (const tab of [...areas.main.tabs, ...areas.sidebar.tabs]) {
@@ -68,7 +68,7 @@ function backgroundClosedTerminal(
 function forgetClosedChat(
 	areas: PaneAreas,
 	workspaceId: string,
-	op: PaneLayoutOp,
+	op: LayoutOp,
 ): void {
 	if (op.type !== "close") return;
 	for (const tab of [...areas.main.tabs, ...areas.sidebar.tabs]) {
@@ -124,7 +124,7 @@ function setSidebarView(
 export function runPaneLayoutOp(
 	collections: Pick<AppCollections, "v2WorkspaceLocalState">,
 	workspaceId: string,
-	op: PaneLayoutOp,
+	op: LayoutOp,
 ): PaneLayoutOpResult {
 	const row = collections.v2WorkspaceLocalState.get(workspaceId);
 	const isMounted = getV2PaneLayoutStore(workspaceId, "paneLayout") != null;

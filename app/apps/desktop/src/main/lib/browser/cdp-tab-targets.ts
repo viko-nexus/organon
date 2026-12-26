@@ -143,7 +143,8 @@ export interface TabChildPort {
 	detach: (paneId: string) => void;
 	/** Open a new tab next to the endpoint's pane; resolves its pane id once it registered. */
 	open: (url: string, background: boolean) => Promise<string>;
-	close: (paneId: string) => void;
+	/** Resolves once the pane really closed. */
+	close: (paneId: string) => Promise<void>;
 }
 
 type ChildState = "detached" | "attached" | "busy";
@@ -369,7 +370,11 @@ export class TabTargetSession {
 								"Organon does not close a tab that was open before this CDP session",
 						};
 					}
-					this.port.close(target.paneId);
+					try {
+						await this.port.close(target.paneId);
+					} catch (err) {
+						return { error: err instanceof Error ? err.message : String(err) };
+					}
 					return { result: { success: true } };
 				}
 				break;

@@ -85,6 +85,22 @@ workspace).
   that a live pane opened from the same pane already has loads the URL in that pane instead of
   opening another. The name is cleared when the pane closes. `window.opener` across panes is not
   supported: each pane is its own webContents. Reusing a named tab does not bring it to the front.
+- **Opening and closing a tab whose opener is hidden (24-3 findings F2, F3).** Before, main asked
+  for a new tab with a `new-window:<pane>` event and for a close with `close-pane:<pane>`. Only the
+  opener pane's own component listened
+  ([usePersistentWebview.ts L86](https://github.com/viko-nexus/organon/blob/cd8edb6e8a/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/hooks/usePersistentWebview/usePersistentWebview.ts#L86),
+  [L122-L129](https://github.com/viko-nexus/organon/blob/cd8edb6e8a/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/hooks/usePersistentWebview/usePersistentWebview.ts#L122-L129)), and a pane in a hidden tab is not mounted
+  ([Workspace.tsx L74-L83](https://github.com/viko-nexus/organon/blob/cd8edb6e8a/app/packages/panes/src/react/components/Workspace/Workspace.tsx#L74-L83)).
+  So a hidden pane opened nothing, `createTarget` timed out, and `closeTarget` answered
+  `success: true` while the pane stayed. With the flag on, main now sends both through the pane
+  layout channel, which the window handles whether or not the pane is mounted: a new op
+  `openBrowserTab` adds the tab after its opener's and starts its guest at once, and `close` is
+  the existing op. `closeTarget` answers success only after the pane unregistered (5 s limit).
+- **Root-session events (24-3 finding B1, older than this phase).** Electron tags root-session
+  events with `sessionId: ""`. The shim kept the `""`
+  ([cdp-target-shim.ts L189](https://github.com/viko-nexus/organon/blob/cd8edb6e8a/app/apps/desktop/src/main/lib/browser/cdp-target-shim.ts#L189)), so root page
+  events reached the client with no session and Playwright's `connectOverCDP` never resolved.
+  It now treats `""` as no session, with the flag on or off.
 - **Known limit.** A hidden background tab that no session has attached can be evicted by the
   renderer. When it comes back it is a plain pane: it is no longer listed as a target and its name
   is not reused.

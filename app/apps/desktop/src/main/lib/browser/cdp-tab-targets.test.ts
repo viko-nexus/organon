@@ -136,7 +136,8 @@ function setup() {
 			port.opened.push({ url, background });
 			return port.openResult();
 		},
-		close: (pane) => {
+		close: async (pane) => {
+			if (pane === "stuck") throw new Error("The tab did not close in time");
 			port.closed.push(pane);
 		},
 	};
@@ -305,6 +306,18 @@ describe("TabTargetSession", () => {
 		}
 		expect(session.rootSessionId).toBeNull();
 		expect(port.closed).toEqual([]);
+	});
+
+	it("closeTarget answers success only once the tab really closed", async () => {
+		const { session } = setup();
+		session.add("stuck", { closable: true });
+		expect(
+			await session.handle(
+				"Target.closeTarget",
+				{ targetId: "pane-stuck" },
+				undefined,
+			),
+		).toEqual({ error: "The tab did not close in time" });
 	});
 
 	it("closeTarget closes only a closable child and keeps the root", async () => {

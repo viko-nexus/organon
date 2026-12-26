@@ -10,6 +10,10 @@ import {
 } from "bun:test";
 import { runInThisContext } from "node:vm";
 import { webContents } from "electron";
+import {
+	type PaneLayoutRendererRequest,
+	paneLayoutRequests,
+} from "main/lib/pane-layout/pane-layout-requests";
 import { PROTOCOL_SCHEME } from "shared/constants";
 import { browserManager, CdpBusyError } from "./browser-manager";
 
@@ -1064,11 +1068,54 @@ describe("evaluateJS on pages that replace Promise", () => {
 });
 
 describe("browser tabs over CDP (phase 24)", () => {
+	// A stand-in for the window's pane layout handler. It does what the real
+	// one leads to: a tab opens (the test registers its pane on new-window),
+	// and a closed pane unregisters.
+	const RENDERER_ID = 9_999;
+	const renderer = {
+		ops: [] as PaneLayoutRendererRequest["op"][],
+		fail: null as string | null,
+		unregisterOnClose: true,
+	};
+	const onLayoutRequest = (req: PaneLayoutRendererRequest) => {
+		renderer.ops.push(req.op);
+		if (renderer.fail) {
+			paneLayoutRequests.respond(
+				{ requestId: req.requestId, error: { message: renderer.fail } },
+				req.targetWebContentsId,
+			);
+			return;
+		}
+		paneLayoutRequests.respond(
+			{
+				requestId: req.requestId,
+				result: { paneId: null, tabId: null, layout: {} as never },
+			},
+			req.targetWebContentsId,
+		);
+		const { op } = req;
+		if (op.type === "openBrowserTab") {
+			browserManager.emit(`new-window:${op.openerPaneId}`, op.url, {
+				background: op.background,
+				paneId: op.paneId,
+			});
+		} else if (op.type === "close") {
+			browserManager.emit(`close-pane:${op.paneId}`);
+			if (renderer.unregisterOnClose) browserManager.unregister(op.paneId);
+		}
+	};
 	beforeEach(() => {
 		browserManager.tabsEnabled = () => true;
+		renderer.ops = [];
+		renderer.fail = null;
+		renderer.unregisterOnClose = true;
+		paneLayoutRequests.addSubscriber(RENDERER_ID);
+		paneLayoutRequests.on("request", onLayoutRequest);
 	});
 	afterEach(() => {
 		browserManager.tabsEnabled = () => false;
+		paneLayoutRequests.removeSubscriber(RENDERER_ID);
+		paneLayoutRequests.off("request", onLayoutRequest);
 	});
 
 	const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -1408,6 +1455,85 @@ describe("browser tabs over CDP (phase 24)", () => {
 		}
 		session.detach();
 		browserManager.removeAllListeners("new-window:pane-scope-root");
+	});
+
+	test("tabs open and close through the pane layout channel, not the opener's own subscription", async () => {
+		const root = register("pane-channel-root");
+		const ids: string[] = [];
+		browserManager.on("new-window:pane-channel-root", (_url: string, options) =>
+			ids.push(options.paneId),
+		);
+		root.windowOpen?.(tabDetails({ disposition: "background-tab" }));
+		await flush();
+		expect(renderer.ops).toEqual([
+			{
+				type: "openBrowserTab",
+				openerPaneId: "pane-channel-root",
+				url: "https://example.com/child",
+				background: true,
+				paneId: ids[0] as string,
+			},
+		]);
+		browserManager.removeAllListeners("new-window:pane-channel-root");
+	});
+
+	test("createTarget reports a tab the window could not open", async () => {
+		register("pane-open-fails");
+		renderer.fail = "No pane pane-open-fails in this workspace";
+		const messages: Message[] = [];
+		const session = browserManager.attachCdp(
+			"pane-open-fails",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		session.send(
+			JSON.stringify({ id: 1, method: "Target.createTarget", params: {} }),
+		);
+		await flush();
+		expect(messages.find((m) => m.id === 1)?.error?.message).toBe(
+			"No pane pane-open-fails in this workspace",
+		);
+		session.detach();
+	});
+
+	test("closeTarget fails when the pane does not really close", async () => {
+		register("pane-close-stuck");
+		let childId = "";
+		browserManager.on(
+			"new-window:pane-close-stuck",
+			(_url: string, options) => {
+				childId = options.paneId;
+				register(childId);
+			},
+		);
+		browserManager.closeTargetTimeoutMs = 5;
+		const messages: Message[] = [];
+		const session = browserManager.attachCdp(
+			"pane-close-stuck",
+			"ws-1",
+			(raw) => messages.push(JSON.parse(raw)),
+			() => {},
+		);
+		session.send(
+			JSON.stringify({ id: 1, method: "Target.createTarget", params: {} }),
+		);
+		await flush();
+		renderer.unregisterOnClose = false;
+		session.send(
+			JSON.stringify({
+				id: 2,
+				method: "Target.closeTarget",
+				params: { targetId: `pane-${childId}` },
+			}),
+		);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		browserManager.closeTargetTimeoutMs = 5_000;
+		expect(messages.find((m) => m.id === 2)?.error?.message).toBe(
+			"The tab did not close in time",
+		);
+		session.detach();
+		browserManager.removeAllListeners("new-window:pane-close-stuck");
 	});
 
 	test("with the flag off the new-window payload carries no pane id", () => {

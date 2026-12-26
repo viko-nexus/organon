@@ -186,5 +186,6 @@ export function tagEventSession(
 	sessionId: string | undefined,
 	flatSessionId: string | null,
 ): string | undefined {
-	return sessionId ?? flatSessionId ?? undefined;
+	// Electron tags root-session events with "", not undefined.
+	return sessionId || flatSessionId || undefined;
 }

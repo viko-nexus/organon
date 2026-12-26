@@ -13,6 +13,7 @@ import {
 	runPaneLayoutOp,
 } from "renderer/routes/_authenticated/utils/runPaneLayoutOp";
 import { runGuardedPaneLayoutOp } from "renderer/routes/_authenticated/utils/runPaneLayoutOp/runGuardedPaneLayoutOp";
+import type { OpenBrowserTabOp } from "renderer/routes/_authenticated/utils/runPaneLayoutOp/utils/applyPaneLayoutOp/applyPaneLayoutOp";
 
 function wakeBrowser(
 	collections: Pick<AppCollections, "v2WorkspaceLocalState">,
@@ -39,6 +40,27 @@ function wakeBrowser(
 	return { ...listed, paneId, tabId: tab.id };
 }
 
+/**
+ * A tab the opener's page or a CDP client asked for (phase 24). Routed here,
+ * not through the opener pane's own subscription, so it opens while the
+ * opener's tab is hidden; the guest starts at once so the pane registers.
+ */
+function openBrowserTab(
+	collections: Pick<AppCollections, "v2WorkspaceLocalState">,
+	workspaceId: string,
+	op: OpenBrowserTabOp,
+): PaneLayoutOpResult {
+	const result = runPaneLayoutOp(collections, workspaceId, op);
+	browserRuntimeRegistry.openBackground(
+		op.paneId,
+		op.url,
+		workspaceId,
+		persistBrowserPaneState(collections, workspaceId, op.paneId),
+		{ incognito: browserRuntimeRegistry.isIncognito(op.openerPaneId) },
+	);
+	return result;
+}
+
 /** Applies pane layout ops sent by the CLI and replies with the result. */
 export function usePaneLayoutRequests() {
 	const collections = useCollections();
@@ -55,12 +77,14 @@ export function usePaneLayoutRequests() {
 						const { paneId, tabId, layout } =
 							op.type === "wakeBrowser"
 								? wakeBrowser(collections, workspaceId, op.paneId)
-								: await runGuardedPaneLayoutOp(
-										collections,
-										workspaceId,
-										op,
-										() => Date.now() < deadline,
-									);
+								: op.type === "openBrowserTab"
+									? openBrowserTab(collections, workspaceId, op)
+									: await runGuardedPaneLayoutOp(
+											collections,
+											workspaceId,
+											op,
+											() => Date.now() < deadline,
+										);
 						reply = { requestId, result: { paneId, tabId, layout } };
 					} catch (error) {
 						reply = {

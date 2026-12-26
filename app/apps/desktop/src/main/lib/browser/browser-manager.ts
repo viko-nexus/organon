@@ -6,6 +6,7 @@ import { PROTOCOL_SCHEMES } from "@organon/shared/constants";
 import { app, BrowserWindow, Menu, webContents } from "electron";
 import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import { writeClipboardImage } from "main/lib/clipboard-image";
+import { paneLayoutRequests } from "main/lib/pane-layout/pane-layout-requests";
 import type {
 	DesignModeRect,
 	DesignModeScreenshot,
@@ -323,6 +324,7 @@ class BrowserManager extends EventEmitter {
 	tabsEnabled: () => boolean = () =>
 		browserTabsOn({ homeDir: ORGANON_HOME_DIR, exists: existsSync });
 	createTargetTimeoutMs = 10_000;
+	closeTargetTimeoutMs = 5_000;
 
 	setForwardableChords(chords: string[]): void {
 		this.forwardableChords = new Set(chords);
@@ -582,10 +584,67 @@ class BrowserManager extends EventEmitter {
 			this.emit(`new-window:${paneId}`, url, { background });
 			return undefined;
 		}
+		return this.requestTab(paneId, url, { background, viaCdp, name }).paneId;
+	}
+
+	/**
+	 * Phase 24: name the new pane and ask the window for its tab through the
+	 * pane layout channel, which works while the opener's tab is hidden. A pane
+	 * with no workspace (v1 surfaces) keeps the opener's own subscription.
+	 */
+	private requestTab(
+		paneId: string,
+		url: string,
+		opts: { background: boolean; viaCdp: boolean; name?: string },
+	): { paneId: string; opened: Promise<unknown> } {
 		const child = `pane-${randomUUID()}`;
-		this.tabOpeners.record(child, { opener: paneId, viaCdp, name });
-		this.emit(`new-window:${paneId}`, url, { background, paneId: child });
-		return child;
+		this.tabOpeners.record(child, {
+			opener: paneId,
+			viaCdp: opts.viaCdp,
+			name: opts.name,
+		});
+		const workspaceId = this.panes.get(paneId)?.workspaceId;
+		if (!workspaceId) {
+			this.emit(`new-window:${paneId}`, url, {
+				background: opts.background,
+				paneId: child,
+			});
+			return { paneId: child, opened: Promise.resolve() };
+		}
+		const opened = paneLayoutRequests.request(workspaceId, {
+			type: "openBrowserTab",
+			openerPaneId: paneId,
+			url,
+			background: opts.background,
+			paneId: child,
+		});
+		opened.catch((err: unknown) => {
+			console.warn("[browser-manager] new tab failed:", err);
+		});
+		return { paneId: child, opened };
+	}
+
+	/**
+	 * Phase 24: close a pane through the pane layout channel, which works while
+	 * its tab is hidden, and settle only once the pane really unregistered.
+	 */
+	private async closeTab(paneId: string, workspaceId: string): Promise<void> {
+		if (!this.panes.has(paneId)) return;
+		const gone = new Promise<boolean>((resolve) => {
+			const onGone = ({ paneId: pane }: { paneId: string }) => {
+				if (pane !== paneId) return;
+				clearTimeout(timer);
+				this.off("pane-unregistered", onGone);
+				resolve(true);
+			};
+			const timer = setTimeout(() => {
+				this.off("pane-unregistered", onGone);
+				resolve(false);
+			}, this.closeTargetTimeoutMs);
+			this.on("pane-unregistered", onGone);
+		});
+		await paneLayoutRequests.request(workspaceId, { type: "close", paneId });
+		if (!(await gone)) throw new Error("The tab did not close in time");
 	}
 
 	/** Close the pane, as Cmd+W in it does. */
@@ -1038,19 +1097,24 @@ class BrowserManager extends EventEmitter {
 			if (!isAllowedGuestUrl(url)) {
 				throw new Error(`Navigation to ${url} is not allowed`);
 			}
-			const child = this.openInNewPane(paneId, url, {
+			const { paneId: child, opened } = this.requestTab(paneId, url, {
 				background,
 				viaCdp: true,
 			});
-			if (!child) throw new Error("Browser tabs are off");
 			const wait = this.whenRegistered(
 				child,
 				workspaceId,
 				this.createTargetTimeoutMs,
 			);
+			let openError: unknown = null;
+			opened.catch((err: unknown) => {
+				openError = err;
+				wait.cancel();
+			});
 			pendingOpens.add(wait.cancel);
 			const registered = await wait.ready;
 			pendingOpens.delete(wait.cancel);
+			if (openError) throw openError;
 			if (!registered) throw new Error("Timed out waiting for the new tab");
 			addChild(child);
 			return child;
@@ -1071,7 +1135,7 @@ class BrowserManager extends EventEmitter {
 				attach: attachChild,
 				detach: detachChild,
 				open: openChild,
-				close: (child) => this.requestClose(child),
+				close: (child) => this.closeTab(child, workspaceId),
 			},
 			(event) => onMessage(JSON.stringify(event)),
 		);
