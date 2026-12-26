@@ -8,6 +8,7 @@
 //! names' branch too (7-10c).
 
 use std::collections::HashMap;
+use std::future::Future;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -781,7 +782,11 @@ impl Naming {
         };
         let repo = repo.as_ref().map(|r| (r.owner.as_str(), r.name.as_str()));
         let references = links::find_references(prompt, repo);
-        let token = self.github_token.clone();
+        let token: std::pin::Pin<Box<dyn Future<Output = Option<String>> + Send>> =
+            match self.github_token.clone() {
+                Some(token) => Box::pin(async move { Some(token) }),
+                None => crate::git_env::github_token(),
+            };
         links::resolve(&self.ctx, token, &references, self.links_timeout).await
     }
 
