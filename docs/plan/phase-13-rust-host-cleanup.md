@@ -739,7 +739,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             token, as after a failed read: the file stays in place, the host mints with its boot
             token, and the desktop's own read leads to sign-in as in 7-16's respawn path
             (`session_token::load_undecided_as_none`). Behind `ORGANON_NEXT_AUTH_UNDECIDED=1`
-            with `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. PR: not opened yet.
+            with `ORGANON_NEXT_AUTH_QUARANTINE=1`, off until its switch. PR: [#612](https://github.com/viko-nexus/organon/pull/612).
           - [ ] 7-8b switch: `ORGANON_NEXT_BOOT_BACKFILL=1` and `ORGANON_NEXT_AUTH_UNDECIDED=1`
             go into `nextTerminalsEnv` and the coordinator's delete list together, after a
             dev-app E2E.
