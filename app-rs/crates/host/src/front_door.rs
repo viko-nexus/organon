@@ -667,7 +667,10 @@ async fn native_trpc(
             })),
         }
         return native_answers(&door, &parts.headers, batch, &procedures, results);
-    } else if creates.is_empty() || native.reserve_node_creates(create_ids()).await.is_ok() {
+    } else if creates.is_empty()
+        || door.ctx.next_host_only
+        || native.reserve_node_creates(create_ids()).await.is_ok()
+    {
         None
     } else {
         Some(Err(anyhow::anyhow!(
@@ -678,6 +681,11 @@ async fn native_trpc(
         Some(result) => result,
         None if creates.is_empty() => {
             return chat_trpc(State(door), Request::from_parts(parts, Body::from(body))).await;
+        }
+        // With no original, a chat this host does not start has nowhere to start: a failed start
+        // as Node answers it, which the pane shows instead of retrying.
+        None if door.ctx.next_host_only => {
+            return no_chat_here(&door, &parts.headers, &name, batch);
         }
         None => match native.node_create_answers(create_ids()).await {
             Ok(answers) => match answers.into_iter().flatten().next() {
@@ -702,6 +710,22 @@ async fn native_trpc(
 
 /// tRPC answers for calls this host ran: a batch answers each call in order, and its status is
 /// the calls' shared status, or 207 when they differ, as tRPC's fetch adapter answers.
+/// A create that only the original could have started, with no original: a failed start as
+/// Node's router answers it (INTERNAL_SERVER_ERROR), which the pane shows instead of retrying.
+fn no_chat_here(door: &FrontDoor, headers: &HeaderMap, name: &str, batch: bool) -> Response {
+    let mut answers = name
+        .split(',')
+        .map(|path| json!({ "error": trpc::internal_error(path, NO_CHAT_HERE) }));
+    let body = if batch {
+        Value::Array(answers.collect())
+    } else {
+        answers.next().unwrap_or(Value::Null)
+    };
+    let mut response = (StatusCode::INTERNAL_SERVER_ERROR, axum::Json(body)).into_response();
+    door.cors_headers(headers, response.headers_mut());
+    response
+}
+
 fn native_answers(
     door: &FrontDoor,
     headers: &HeaderMap,
@@ -1557,6 +1581,8 @@ impl Turn {
 
 /// With no original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-4), what only it answers.
 const NO_ORIGINAL: &str = "no original host-service runs";
+/// A create with no original that this host does not start (7-8c-5).
+const NO_CHAT_HERE: &str = "This agent's chats cannot start in this host";
 
 fn no_original() -> Response {
     (StatusCode::SERVICE_UNAVAILABLE, NO_ORIGINAL).into_response()
@@ -1683,6 +1709,18 @@ async fn node_chat_answers(
 }
 
 async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
+    let path = request.uri().path();
+    if door.ctx.next_host_only
+        && request.method() == Method::POST
+        && door.authenticated(request.headers())
+        && let Some(name) = path.strip_prefix("/chat-v3/trpc/")
+        && name
+            .split(',')
+            .any(|procedure| procedure == "createSession")
+    {
+        let batch = trpc::is_batch(request.uri().query());
+        return no_chat_here(&door, request.headers(), name, batch);
+    }
     if request.method() != Method::GET
         || is_websocket(request.headers())
         || !door.authenticated(request.headers())

@@ -783,7 +783,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `next-terminals-off` ([next-front-door.ts L7](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L7), [next-front-door.ts L10](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L10)) have no Node to fall back to; the proposed
           rollback is installing the previous bundle.
           Decided 2026-12-26 (D-124): rollback after retirement is installing the previous bundle.
-          - [ ] 7-8c-0 (precondition for `next-host-only` outside E2E): what only Node runs for
+          - [x] 7-8c-0 (2026-12-26; [#620](https://github.com/viko-nexus/organon/pull/620), [#621](https://github.com/viko-nexus/organon/pull/621); precondition for `next-host-only` outside E2E): what only Node runs for
             a bridge message must be run by this host itself. Under `ORGANON_NEXT_HOST_ONLY=1`
             the bridge fails such a message by its kind (`original_only` in `bridge.rs`) instead
             of dropping it. In this order, checkpoint first because losing one loses data:
@@ -832,7 +832,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               [workspace_naming.rs L352-L380](https://github.com/viko-nexus/organon/blob/0b0db44902/app-rs/crates/host/src/procedures/workspace_naming.rs#L352-L380)).
               No task start is in it. With host only the message fails by its kind only while
               Rust naming or activity is off.
-            - [ ] The naming messages when Rust naming is off: `cancelNaming`, `branchChosen`,
+            - [x] The naming messages when Rust naming is off (2026-12-26, met while `ORGANON_NEXT_NAMING` is on, which `nextTerminalsEnv` sets): `cancelNaming`, `branchChosen`,
               `nameChosen` and `startNaming`
               ([front-door-bridge.ts L420-L433](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L420-L433),
               [front-door-bridge.ts L517-L538](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L517-L538)). With Rust naming on they are run
@@ -847,7 +847,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             no original. A message only the original runs fails by its kind (7-8c-0), and
             `workspace:create-settled` is now told here too (Node skips its copy when published).
             PR: [#617](https://github.com/viko-nexus/organon/pull/617).
-          - [ ] 7-8c-4: the desktop starts Rust only when the `next-host-only` file is in the app
+          - [x] 7-8c-4 (2026-12-26, off; [#619](https://github.com/viko-nexus/organon/pull/619)): the desktop starts Rust only when the `next-host-only` file is in the app
             home (off by default). It then sets `ORGANON_NEXT_HOST_ONLY=1` and
             `ORGANON_NEXT_HOST_MANIFEST=1` together for the Rust host, never in
             `nextTerminalsEnv`'s default set, and the coordinator deletes both from inherited env
@@ -861,8 +861,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             ([host-service-coordinator.ts L637-L652](https://github.com/viko-nexus/organon/blob/22c3ed5e3a/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L637-L652)).
             With Rust's pid there while Node runs, adopt would take Rust for host-service and
             reset would kill Rust, leaving Node orphaned.
-            The file may be built, but is not used outside E2E until 7-8c-0 is done.
-            Built 2026-12-26 ([#619](https://github.com/viko-nexus/organon/pull/619)), waiting for QA1's dev-app E2E before the merge:
+            The file is not used outside E2E until 7-8c-5 and phase 20 are done.
+            Merged 2026-12-26 ([#619](https://github.com/viko-nexus/organon/pull/619)) after QA1's dev-app E2E: checks 1 (start
+            host only, with its chat part after the fixes), 3 (fallback), 4 (restart with the file),
+            5 (file removed) and 6 (a default-flag create settles once) pass; the E2E found the
+            CORS preflight and the missing `chat.db`, both fixed in #619. Checks 2, 7 and 8 were
+            not run and move to 7-8c-5.
             `ORGANON_NEXT_SELF_START=1` is set with the other two, the Rust host takes no upstream
             with `ORGANON_NEXT_HOST_ONLY` and refuses to start with one, and with no upstream it
             answers 503 for what only Node answers, with no network call. It also answers
@@ -885,6 +889,22 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             chat-v3. The E2E also runs a create from the new-workspace screen with the default
             flags (host only off) and sees the pending create settle at once, since
             `workspace:create-settled` is now told by the Rust host (#617).
+          - [ ] 7-8c-5: what QA1's 7-8c-4 E2E left open. The `next-host-only` file stays for E2E
+            only until this item and phase 20 (Antigravity's chats) are done.
+            - [ ] E2E check 2: chats a restart cut off are offered again with host only (7-8c-3).
+            - [ ] E2E check 7: an Antigravity chat with host only fails visibly instead of
+              hanging (it has no runner until phase 20).
+            - [ ] E2E check 8: back to normal mode on the `chat.db` this host made; host-service
+              opens it and its migrations are already applied.
+            - [ ] N1 (found in check 1): with host only, a create this host does not start (its
+              native start leaves it to Node: a gateway agent, the resume of a Node chat, a
+              harness it does not run such as Antigravity) was forwarded to no original and got
+              503 "no original host-service runs"; the renderer retried it 15 times, the pane
+              stayed "running" and Stop did not end it. Fixed (PR not opened yet): such a create
+              is answered as Node's router answers a failed start, an `INTERNAL_SERVER_ERROR`
+              with tRPC data, which the pane shows without retrying (`createWhenReachable` stops
+              on a `TRPCClientError` with data), in the native router and without one. Needs
+              the E2E rerun.
           - [x] 7-8c-3 (2026-12-26, off): `sessions.closedMidTurn` and its two answers are Node's: Node lists its own
             cut-off chats and adds this host's from `/next/chats/cut-off`
             ([sessions.ts L30-L37](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/sessions/sessions.ts#L30-L37),

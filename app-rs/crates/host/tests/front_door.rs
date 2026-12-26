@@ -13525,3 +13525,61 @@ async fn host_only_makes_chat_db_and_lists_its_chats() {
         json!({ "result": { "data": { "supported": false, "sessions": [] } } })
     );
 }
+
+/// With no original, a create this host does not start fails as Node's router answers a failed
+/// start, so the pane shows it instead of retrying a 503 (7-8c-5).
+#[tokio::test]
+async fn host_only_answers_a_create_it_does_not_start_as_a_failed_start() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    let dir = tempfile::tempdir().unwrap();
+    let host_db = dir.path().join("host.db");
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/chat-runtime/src/db/drizzle");
+    organon_next_host::migrate::migrate_chat_db(&host_db, &folder).unwrap();
+    let path = host_db.display().to_string();
+    let ctx = || {
+        Ctx::from_env(|key| match key {
+            "ORGANON_NEXT_HOST_ONLY" => Some("1".into()),
+            "HOST_DB_PATH" => Some(path.clone()),
+            _ => None,
+        })
+    };
+    let opencode = NativeAgent {
+        harness: "opencode-acp".into(),
+        gateways: false,
+        command: "/fixture/bin/opencode".into(),
+        args: vec![],
+        translator: None,
+    };
+    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx(), vec![]);
+    let native = spawn(router_with_native_agents(door, vec![opencode], None)).await;
+    let plain = spawn(router(FrontDoor::new(
+        String::new(),
+        "s3cret".into(),
+        ctx(),
+        vec![],
+    )))
+    .await;
+    for addr in [native, plain] {
+        let create = json!({ "0": {
+            "commandId": "6f1c7e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+            "workspaceId": "w", "harness": "agy-acp",
+        }});
+        let response = reqwest::Client::new()
+            .post(format!("http://{addr}/chat-v3/trpc/createSession?batch=1"))
+            .header("content-type", "application/json")
+            .bearer_auth("s3cret")
+            .body(create.to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        let output: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+        assert_eq!(output[0]["error"]["data"]["code"], "INTERNAL_SERVER_ERROR");
+        assert_eq!(output[0]["error"]["data"]["path"], "createSession");
+        assert_eq!(
+            output[0]["error"]["message"],
+            "This agent's chats cannot start in this host"
+        );
+    }
+}
