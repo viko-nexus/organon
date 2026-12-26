@@ -794,19 +794,30 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             creates send it once per new row). Tests check that the provider keys are removed,
             that the 20 s timeout stops the CLI and its child, and that a cancel during a blocked
             write waits for it (scratch WAL database). PR: [#567](https://github.com/viko-nexus/organon/pull/567). Merged, off.
-          - [x] 7-10c: the branch rename, in two parts, one PR:
-            - [x] 7-10c-1: the git parts (`procedures/workspace_naming/branch.rs`). The probe
+          - [x] 7-10c: the branch rename, in two parts, one PR (2026-12-26):
+            - [x] 7-10c-1 (2026-12-26): the git parts (`procedures/workspace_naming/branch.rs`). The probe
               checks that the worktree is on the branch, which tracks nothing and has no
               namesake on any remote; a failed git says nothing, so the attempt counts as
               failed. The target is `<name>-<id8>` under the old branch's prefix, unused by the
               repository's other branches. `git branch -m` does the rename. Each git gets the
               worker pool's 10 s limit, which `git_write::run` lacks.
-            - [x] 7-10c-2: the attempt calls them. The probe runs only while the row's branch is
+            - [x] 7-10c-2 (2026-12-26): the attempt calls them. The probe runs only while the row's branch is
               still the one the create made (a branch the user chose clears it). The rename, the
               row's name and branch, a `gitStatus` mark and `updated` happen in the commit lock.
               A failed rename still writes the title. Tests use a scratch repo, a bare remote on
-              disk, a fake CLI, a scratch database and a bridge stand-in. PR: [#606](https://github.com/viko-nexus/organon/pull/606).
-          - [ ] 7-10d: the prompt's GitHub links, through this host's GitHub calls.
+              disk, a fake CLI, a scratch database and a bridge stand-in. Known limit, as in Node:
+              a rename git takes whose row write then fails leaves the row on the old branch
+              until the pull request runtime's next sync of that workspace, which writes the
+              row's branch from HEAD ([mod.rs L792](https://github.com/viko-nexus/organon/blob/b29d701980/app-rs/crates/host/src/pull_request_runtime/mod.rs#L792)):
+              on the git watcher's change, or the 5-minute sweep ([mod.rs L35](https://github.com/viko-nexus/organon/blob/b29d701980/app-rs/crates/host/src/pull_request_runtime/mod.rs#L35)).
+              PR: [#606](https://github.com/viko-nexus/organon/pull/606). Merged, off.
+          - [x] 7-10d (2026-12-26): the prompt's GitHub links, through this host's GitHub calls
+            (`procedures/workspace_naming/links.rs`). At most two references: full github.com
+            issue and pull request URLs, and a bare `#123` when the project's live remote is on
+            GitHub. Each is looked up with `issues.get` through `github.rs`'s client and token,
+            within 3 s. Each answer adds the issue's title (300) and body (1,200) to the prompt
+            as `<linked-issues>`, before the agent's reply. A failed or late lookup is left out.
+            Tests use a GitHub stand-in on 127.0.0.1 and a fake token. PR: [#608](https://github.com/viko-nexus/organon/pull/608), which replaces #607.
           - [ ] 7-10e: the switch, after a dev-app E2E with a fake agent CLI.
         - [ ] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`
           and the bindings and git status mirrors ([front-door-bridge.ts L465](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L465), [front-door-bridge.ts L430](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L430), [front-door-bridge.ts L390](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L390),

@@ -83,7 +83,7 @@ fn titles_and_branches_are_cleaned_as_the_original_cleans_them() {
         Some(names("T", "team/ab-1", false))
     );
     assert!(
-        naming_prompt("p", Some(" rule "), Some("r"))
+        naming_prompt("p", Some(" rule "), Some("r"), None)
             .contains("<naming-instructions>\nrule\n</naming-instructions>")
     );
 }
@@ -120,9 +120,10 @@ fn fixture_with(
         .execute_batch(&format!(
             "create table workspaces (id text primary key, name text not null, project_id text,
                archived_at integer, updated_at integer, branch text, worktree_path text);
-             create table projects (id text primary key, naming_instructions text, repo_path text);
+             create table projects (id text primary key, naming_instructions text, repo_path text,
+               remote_name text, deleted_at integer);
              create table host_agent_configs (id text primary key, preset_id text, parent_id text);
-             insert into projects values ('p1', null, null);
+             insert into projects values ('p1', null, null, null, null);
              insert into host_agent_configs values ('cfg-1', 'claude', null);
              insert into workspaces values ('{WORKSPACE}', 'fix the login', 'p1', null, 0, null, null);
              pragma journal_mode = wal;"
@@ -394,7 +395,9 @@ printf '{"title":"%s","branchName":"x"}\n' "$t""#,
     let env = naming.env.as_mut().unwrap();
     env.insert("ANTHROPIC_API_KEY".into(), "fake-anthropic".into());
     env.insert("OPENAI_API_KEY".into(), "fake-openai".into());
-    let names = naming.generate("claude", "fix the login", None, None).await;
+    let names = naming
+        .generate("claude", "fix the login", None, None, None)
+        .await;
     assert_eq!(names.map(|n| n.title).as_deref(), Some("Clean"));
 }
 
@@ -407,7 +410,9 @@ async fn a_cli_past_its_timeout_is_stopped_with_its_children() {
     naming.timeout = Duration::from_millis(1_500);
     let began = std::time::Instant::now();
     assert_eq!(
-        naming.generate("claude", "fix the login", None, None).await,
+        naming
+            .generate("claude", "fix the login", None, None, None)
+            .await,
         None
     );
     assert!(
@@ -616,4 +621,96 @@ async fn a_failed_rename_still_writes_the_title() {
     assert_eq!(git(&root, &["branch", "--show-current"]), "organon/old");
     assert_eq!(row_branch(dir.path()), "organon/old");
     assert_eq!(name(dir.path()), "Fix the login flow");
+}
+
+/// A stand-in for GitHub's API: `#7` answers, `#9` answers too late, the rest are not found.
+async fn github() -> (String, Arc<std::sync::Mutex<Vec<String>>>) {
+    use axum::http::{HeaderMap, StatusCode, Uri};
+    let asked: Arc<std::sync::Mutex<Vec<String>>> = Arc::default();
+    let seen = asked.clone();
+    let app = axum::Router::new().fallback(move |uri: Uri, headers: HeaderMap| {
+        let seen = seen.clone();
+        async move {
+            let auth = headers
+                .get("authorization")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or_default()
+                .to_owned();
+            seen.lock().unwrap().push(format!("{} {auth}", uri.path()));
+            match uri.path() {
+                "/repos/acme/app/issues/7" => (
+                    StatusCode::OK,
+                    axum::Json(
+                        json!({ "title": "Login fails on Safari", "body": "Steps to reproduce" }),
+                    ),
+                ),
+                "/repos/other/x/issues/9" => {
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                    (StatusCode::OK, axum::Json(json!({ "title": "Too late" })))
+                }
+                _ => (
+                    StatusCode::NOT_FOUND,
+                    axum::Json(json!({ "message": "Not Found" })),
+                ),
+            }
+        }
+    });
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+        .await
+        .unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, app).await });
+    (base, asked)
+}
+
+/// The issues the prompt links, at most two, reach the model as `<linked-issues>`: a bare `#7`
+/// through the project's GitHub remote, and a lookup past its budget is left out.
+#[tokio::test]
+async fn the_prompts_github_links_are_naming_context() {
+    let (dir, naming, _events) = fixture(
+        r#"{"title":"Fix Safari login","branchName":"fix-safari-login"}"#,
+        0,
+    );
+    let (_repo, root) = crate::procedures::git_write::tests::repo().unwrap();
+    git(
+        &root,
+        &["remote", "add", "origin", "https://github.com/acme/app.git"],
+    );
+    rusqlite::Connection::open(dir.path().join("host.db"))
+        .unwrap()
+        .execute("update projects set repo_path = ?1", [&root])
+        .unwrap();
+    let (base, asked) = github().await;
+    let mut naming = Arc::into_inner(naming).unwrap();
+    naming.ctx.github_api_url = base;
+    naming.github_token = Some("fake-token".into());
+    naming.links_timeout = Duration::from_millis(300);
+    let naming = Arc::new(naming);
+    naming.jobs().states.insert(
+        WORKSPACE.into(),
+        State {
+            prompt: "see https://github.com/other/x/issues/9 and fix #7, also #8".into(),
+            ..owed(0)
+        },
+    );
+    naming.schedule(WORKSPACE, None);
+    named(&naming).await;
+    let args = std::fs::read_to_string(dir.path().join("args")).unwrap();
+    assert!(
+        args.contains(
+            "</user-prompt>\n\n<linked-issues>\n#7: Login fails on Safari\nSteps to reproduce\n</linked-issues>\n"
+        ),
+        "{args}"
+    );
+    assert!(!args.contains("Too late"), "{args}");
+    let mut asked = asked.lock().unwrap().clone();
+    asked.sort();
+    assert_eq!(
+        asked,
+        [
+            "/repos/acme/app/issues/7 token fake-token",
+            "/repos/other/x/issues/9 token fake-token",
+        ]
+    );
+    assert_eq!(name(dir.path()), "Fix Safari login");
 }
