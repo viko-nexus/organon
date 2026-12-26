@@ -31,11 +31,17 @@ export function createChatDb(options: ChatDbOptions) {
 
 	const db = drizzle(sqlite, { schema });
 
+	const migrationsFolder =
+		options.migrationsFolder ?? DEFAULT_MIGRATIONS_FOLDER;
 	// Let a failed migration throw — never serve a half-migrated DB.
 	try {
-		migrate(db, {
-			migrationsFolder: options.migrationsFolder ?? DEFAULT_MIGRATIONS_FOLDER,
-		});
+		try {
+			migrate(db, { migrationsFolder });
+		} catch {
+			// drizzle reads the last applied migration before its transaction, so one the Rust
+			// host committed meanwhile is run again and fails; a second run reads it.
+			migrate(db, { migrationsFolder });
+		}
 	} catch (error) {
 		sqlite.close();
 		throw error;
