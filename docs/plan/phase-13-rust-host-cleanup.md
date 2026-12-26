@@ -779,7 +779,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             a workspace Node created. A cancel stops the CLI run; a write that has begun finishes
             first, and `cancelNaming` waits for it. Until 7-10c the job only retitles. Tests use a
             fake CLI on a scratch database only. PR: [#558](https://github.com/viko-nexus/organon/pull/558). Merged, off (in install-554).
-          - [ ] 7-10b: the trigger from this host's own lifecycle events (`Start`, `Stop` with
+          - [x] 7-10b: the trigger from this host's own lifecycle events (`Start`, `Stop` with
             `preview`), so Node's `continueWorkspaceNaming` finds nothing for these workspaces.
             The job listens to the client event stream (`door.events`) for `agent:lifecycle`.
             Each event is there once: this host sends its terminals' hooks itself, and the
@@ -793,8 +793,19 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             good drops its workspace (a `startNaming` sent after that would start again; the
             creates send it once per new row). Tests check that the provider keys are removed,
             that the 20 s timeout stops the CLI and its child, and that a cancel during a blocked
-            write waits for it (scratch WAL database). PR: [#567](https://github.com/viko-nexus/organon/pull/567).
-          - [ ] 7-10c: the branch rename.
+            write waits for it (scratch WAL database). PR: [#567](https://github.com/viko-nexus/organon/pull/567). Merged, off.
+          - [x] 7-10c: the branch rename, in two parts, one PR:
+            - [x] 7-10c-1: the git parts (`procedures/workspace_naming/branch.rs`). The probe
+              checks that the worktree is on the branch, which tracks nothing and has no
+              namesake on any remote; a failed git says nothing, so the attempt counts as
+              failed. The target is `<name>-<id8>` under the old branch's prefix, unused by the
+              repository's other branches. `git branch -m` does the rename. Each git gets the
+              worker pool's 10 s limit, which `git_write::run` lacks.
+            - [x] 7-10c-2: the attempt calls them. The probe runs only while the row's branch is
+              still the one the create made (a branch the user chose clears it). The rename, the
+              row's name and branch, a `gitStatus` mark and `updated` happen in the commit lock.
+              A failed rename still writes the title. Tests use a scratch repo, a bare remote on
+              disk, a fake CLI, a scratch database and a bridge stand-in. PR: [#606](https://github.com/viko-nexus/organon/pull/606).
           - [ ] 7-10d: the prompt's GitHub links, through this host's GitHub calls.
           - [ ] 7-10e: the switch, after a dev-app E2E with a fake agent CLI.
         - [ ] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`

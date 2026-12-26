@@ -119,12 +119,12 @@ fn fixture_with(
         .unwrap()
         .execute_batch(&format!(
             "create table workspaces (id text primary key, name text not null, project_id text,
-               archived_at integer, updated_at integer);
-             create table projects (id text primary key, naming_instructions text);
+               archived_at integer, updated_at integer, branch text, worktree_path text);
+             create table projects (id text primary key, naming_instructions text, repo_path text);
              create table host_agent_configs (id text primary key, preset_id text, parent_id text);
-             insert into projects values ('p1', null);
+             insert into projects values ('p1', null, null);
              insert into host_agent_configs values ('cfg-1', 'claude', null);
-             insert into workspaces values ('{WORKSPACE}', 'fix the login', 'p1', null, 0);
+             insert into workspaces values ('{WORKSPACE}', 'fix the login', 'p1', null, 0, null, null);
              pragma journal_mode = wal;"
         ))
         .unwrap();
@@ -140,10 +140,14 @@ fn fixture_with(
     let path = db.display().to_string();
     let ctx = Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| path.clone()));
     let events = broadcast::channel(8);
-    let env = Env::from([(
-        "PATH".to_owned(),
-        format!("{}:/bin:/usr/bin", bin.display()),
-    )]);
+    let env = Env::from([
+        (
+            "PATH".to_owned(),
+            format!("{}:/bin:/usr/bin", bin.display()),
+        ),
+        ("GIT_CONFIG_GLOBAL".to_owned(), "/dev/null".to_owned()),
+        ("GIT_CONFIG_NOSYSTEM".to_owned(), "1".to_owned()),
+    ]);
     let naming = Arc::new(Naming::with_env(ctx, events.0, Some(env)));
     naming.listen();
     (dir, naming, events.1)
@@ -461,5 +465,155 @@ async fn a_cancel_waits_for_a_blocked_write() {
     assert!(!cancel.is_finished(), "the cancel waits for the write");
     holder.execute_batch("commit").unwrap();
     cancel.await.unwrap();
+    assert_eq!(name(dir.path()), "Fix the login flow");
+}
+
+/// A workspace on `branch` in a scratch repository, which the create made with that branch, and
+/// a bridge stand-in that keeps what it is sent.
+async fn on_branch(
+    dir: &Path,
+    naming: Arc<Naming>,
+    branch: &str,
+) -> (
+    tempfile::TempDir,
+    String,
+    Arc<Naming>,
+    crate::bridge::testing::Seen,
+) {
+    let (repo, root) = crate::procedures::git_write::tests::repo().unwrap();
+    git(&root, &["switch", "-q", "-c", branch]);
+    rusqlite::Connection::open(dir.join("host.db"))
+        .unwrap()
+        .execute_batch(&format!(
+            "update workspaces set branch = '{branch}', worktree_path = '{root}';
+             update projects set repo_path = '{root}';"
+        ))
+        .unwrap();
+    let mut naming = Arc::into_inner(naming).unwrap();
+    let (base, seen) = crate::bridge::testing::server(axum::http::StatusCode::OK).await;
+    naming.ctx.bridge = Some(crate::bridge::Bridge::new(
+        &base,
+        "s".into(),
+        reqwest::Client::new(),
+    ));
+    let naming = Arc::new(naming);
+    naming.jobs().states.insert(
+        WORKSPACE.into(),
+        State {
+            branch: Some(branch.into()),
+            ..owed(0)
+        },
+    );
+    (repo, root, naming, seen)
+}
+
+fn git(root: &str, args: &[&str]) -> String {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "git {args:?}: {out:?}");
+    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+}
+
+fn row_branch(dir: &Path) -> String {
+    rusqlite::Connection::open(dir.join("host.db"))
+        .unwrap()
+        .query_row("select branch from workspaces", [], |r| r.get(0))
+        .unwrap()
+}
+
+/// The branch the create made is renamed to the names' branch, under its prefix and with the
+/// workspace id, then the row's name and branch are written and both are announced.
+#[tokio::test]
+async fn an_automatic_branch_is_renamed() {
+    let (dir, naming, _events) = fixture(
+        r#"{"title":"Fix the login flow","branchName":"fix-login"}"#,
+        0,
+    );
+    let (_repo, root, naming, seen) = on_branch(dir.path(), naming, "organon/fix-the-login").await;
+    // Taken by another branch: the name gets a suffix.
+    git(&root, &["branch", "organon/fix-login-w1"]);
+    naming.schedule(WORKSPACE, None);
+    named(&naming).await;
+    assert_eq!(
+        git(&root, &["branch", "--show-current"]),
+        "organon/fix-login-w1-2"
+    );
+    assert_eq!(row_branch(dir.path()), "organon/fix-login-w1-2");
+    assert_eq!(name(dir.path()), "Fix the login flow");
+    let sent: Vec<Value> = seen
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|(_, body)| body["messages"].clone())
+        .collect();
+    assert_eq!(
+        sent.last().unwrap(),
+        &json!([
+            { "kind": "gitStatus", "workspaceId": WORKSPACE },
+            { "kind": "workspace", "workspaceId": WORKSPACE, "change": "updated" },
+        ])
+    );
+}
+
+/// A branch the user chose, or one that went to a remote, keeps its name; the title is still
+/// written.
+#[tokio::test]
+async fn a_chosen_or_pushed_branch_keeps_its_name() {
+    let (dir, naming, _events) = fixture(
+        r#"{"title":"Fix the login flow","branchName":"fix-login"}"#,
+        0,
+    );
+    let (_repo, root, naming, _seen) = on_branch(dir.path(), naming, "organon/old").await;
+    naming
+        .apply(&[Message::BranchChosen {
+            workspace_id: WORKSPACE.into(),
+        }])
+        .await;
+    naming.schedule(WORKSPACE, None);
+    named(&naming).await;
+    assert_eq!(git(&root, &["branch", "--show-current"]), "organon/old");
+    assert_eq!(name(dir.path()), "Fix the login flow");
+
+    let (dir, naming, _events) = fixture(
+        r#"{"title":"Fix the login flow","branchName":"fix-login"}"#,
+        0,
+    );
+    let (_repo, root, naming, _seen) = on_branch(dir.path(), naming, "organon/old").await;
+    let remote = tempfile::tempdir().unwrap();
+    let remote_path = remote.path().to_str().unwrap();
+    git(remote_path, &["init", "-q", "--bare"]);
+    git(&root, &["remote", "add", "origin", remote_path]);
+    git(&root, &["push", "-q", "origin", "organon/old"]);
+    naming.schedule(WORKSPACE, None);
+    named(&naming).await;
+    assert_eq!(git(&root, &["branch", "--show-current"]), "organon/old");
+    assert_eq!(row_branch(dir.path()), "organon/old");
+    assert_eq!(name(dir.path()), "Fix the login flow");
+}
+
+/// A rename git refuses leaves the branch and still writes the title.
+#[tokio::test]
+async fn a_failed_rename_still_writes_the_title() {
+    let (dir, naming, _events) = fixture(
+        r#"{"title":"Fix the login flow","branchName":"fix-login"}"#,
+        0,
+    );
+    let (_repo, root, naming, _seen) = on_branch(dir.path(), naming, "organon/old").await;
+    // A ref lock git cannot take.
+    std::fs::create_dir_all(format!("{root}/.git/refs/heads/organon")).unwrap();
+    std::fs::write(
+        format!("{root}/.git/refs/heads/organon/fix-login-w1.lock"),
+        "",
+    )
+    .unwrap();
+    naming.schedule(WORKSPACE, None);
+    named(&naming).await;
+    assert_eq!(git(&root, &["branch", "--show-current"]), "organon/old");
+    assert_eq!(row_branch(dir.path()), "organon/old");
     assert_eq!(name(dir.path()), "Fix the login flow");
 }
