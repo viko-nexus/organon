@@ -10,9 +10,8 @@ interface Replacement {
 }
 
 /**
- * Swaps handles that were read before the catalog loaded for chips: bare
- * `@name` text, and file chips restored from text whose path is a plugin
- * name. Each swap replaces exactly that range, so nothing else moves.
+ * Swaps bare `@name` text that was read before the catalog loaded for chips.
+ * Each swap replaces exactly that range, so nothing else moves.
  */
 export function restorePluginMentions(
 	editor: Editor,
@@ -24,20 +23,6 @@ export function restorePluginMentions(
 
 	editor.state.doc.descendants((node, pos) => {
 		if (node.type.spec.code) return false;
-		if (node.type.name === "file-mention") {
-			const plugin =
-				node.attrs.fromText === true
-					? resolvePlugin(String(node.attrs.path))
-					: null;
-			if (plugin) {
-				replacements.push({
-					from: pos,
-					to: pos + node.nodeSize,
-					attrs: { name: plugin.name, label: plugin.displayName },
-				});
-			}
-			return false;
-		}
 		if (!node.isText || !node.text) return;
 		if (node.marks.some((mark) => mark.type.name === "code")) return;
 		for (const match of findPluginMentions(node.text, resolvePlugin)) {

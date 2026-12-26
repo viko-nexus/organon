@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {V tomto pracovním prostoru se změnil # soubor
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Upraven # soubor} few {Upraveny # soubory} many {Upraveno # souboru} other {Upraveno # souborů}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "{focusShortcutText} pro zaměření"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} není repozitář git, ale obsahuje repozitáře. Každý, který vyberete, se stane samostatným projektem."
 
@@ -1267,9 +1264,6 @@ msgstr "Přidat lidi"
 msgid "Add people or teams by name or email"
 msgstr "Přidejte lidi nebo týmy podle jména nebo e-mailu"
 
-msgid "Add photos or files"
-msgstr "Přidat fotky nebo soubory"
-
 msgid "Add project"
 msgstr "Přidat projekt"
 
@@ -1454,10 +1448,6 @@ msgstr "Agenti nemají přístup k nástrojům {0}"
 msgid "Agents could not be loaded."
 msgstr "Agenty nelze načíst."
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "aliasy: {0}"
-
 msgid "Alive"
 msgstr "Běží"
 
@@ -1487,9 +1477,6 @@ msgstr "Všechny commity"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Všechna data budou trvale smazána pro všechny členy ({0}). Nelze vrátit zpět."
-
-msgid "All files exceed the maximum size."
-msgstr "Všechny soubory překračují maximální velikost."
 
 msgid "All in a new tab (split panes)"
 msgstr "Vše v nové kartě (rozdělené panely)"
@@ -1844,9 +1831,6 @@ msgstr "Zeptejte se AI…"
 msgid "Ask to make changes"
 msgstr "Napište, co změnit"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "Požádejte o změny, zmiňte soubory přes @, spouštějte /commands"
-
 msgid "Asks before edits and commands"
 msgstr "Ptá se před úpravami a příkazy"
 
@@ -1873,9 +1857,6 @@ msgstr "Příloha"
 
 msgid "Attachment not found"
 msgstr "Příloha nenalezena"
-
-msgid "attachment preview"
-msgstr "náhled přílohy"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "Historie prohlížení"
 
 msgid "Bug"
 msgstr "Brouk"
-
-msgid "builtin"
-msgstr "vestavěný"
 
 msgid "Bullet list"
 msgstr "Odrážkový seznam"
@@ -7915,9 +7893,6 @@ msgstr "Žádné oblíbené modely"
 msgid "No files found"
 msgstr "Nenalezeny žádné soubory"
 
-msgid "No files match the accepted types."
-msgstr "Žádný soubor neodpovídá povoleným typům."
-
 msgid "No files match your search"
 msgstr "Žádné soubory neodpovídají hledání"
 
@@ -7986,9 +7961,6 @@ msgstr "Žádná pošta."
 
 msgid "No mail matches."
 msgstr "Žádná pošta neodpovídá."
-
-msgid "No match"
-msgstr "Žádná shoda"
 
 msgid "No matches"
 msgstr "Žádné shody"
@@ -9579,9 +9551,6 @@ msgstr "Historie promptů"
 msgid "Prompt history for {automationName}"
 msgstr "Historie promptů pro {automationName}"
 
-msgid "Prompt preview"
-msgstr "Náhled promptu"
-
 msgid "Prompt restored"
 msgstr "Prompt obnoven"
 
@@ -10971,9 +10940,6 @@ msgstr "Hledat modely"
 msgid "Search plugins"
 msgstr "Hledat pluginy"
 
-msgid "Search plugins or files..."
-msgstr "Hledat pluginy nebo soubory..."
-
 msgid "Search previous prompts..."
 msgstr "Hledat v předchozích promptech..."
 
@@ -11708,12 +11674,6 @@ msgstr "Pořizovat snímek worktree před každým tahem chatu a po něm, aby je
 
 msgid "Some chat history could not be loaded."
 msgstr "Část historie chatů se nepodařilo načíst."
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "Některé soubory nemají povolený typ a nebyly přidány."
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "Některé soubory překračují maximální velikost a nebyly přidány."
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "Příliš mnoho diktování. Zkuste to později."
 msgid "Too many feedback submissions. Try again later."
 msgstr "Příliš mnoho odeslaných zpětných vazeb. Zkuste to později."
 
-msgid "Too many files. Some were not added."
-msgstr "Příliš mnoho souborů. Některé nebyly přidány."
-
 msgid "Too many machines publishing for this account."
 msgstr "Pro tento účet zveřejňuje příliš mnoho počítačů."
 
@@ -13606,9 +13563,6 @@ msgstr "Přejít na {planName}"
 msgid "Upgrade to Pro"
 msgstr "Přejít na Pro"
 
-msgid "Upload files"
-msgstr "Nahrát soubory"
-
 msgid "Upload image…"
 msgstr "Nahrát obrázek…"
 
@@ -13988,9 +13942,6 @@ msgstr "Co se tomuto agentovi řekne na začátku každého chatu. Změna platí
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "Co si tento agent vyhledá, když se úkol hodí. Skills zatím používají jen chaty Claude a 9Router. Změna platí od příštího spuštění chatu."
-
-msgid "What would you like to know?"
-msgstr "Co byste chtěli vědět?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Když se účet probudí s větší mezipamětí, nejdřív se vyčistí. Přihlášení a chaty zůstanou."

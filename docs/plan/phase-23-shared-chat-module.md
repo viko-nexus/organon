@@ -1,6 +1,6 @@
 # Phase 23 · One shared chat module
 
-**Status: approved 2026-12-25 by the owner (D-120, scope below). Done 2026-12-26: every step is on in install-603 (merge `bd7a9200e1`). Open follow-ups: 5c (remove Tiptap), the desktop `Composer` move into `chat-ui`, Storybook, Ultracode, and the "Unsupported model" message listing live models.**
+**Status: approved 2026-12-25 by the owner (D-120, scope below). Done 2026-12-26: every step is on in install-603 (merge `bd7a9200e1`). Open follow-ups: the desktop `Composer` move into `chat-ui`, Storybook, Ultracode, and the "Unsupported model" message listing live models.**
 
 ## Request
 
@@ -403,9 +403,8 @@ rule: build it off, E2E in the dev app, then switch it on.
       ([AcpChatPane.tsx L376-L379](https://github.com/viko-nexus/organon/blob/5e313d567b/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/%24workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L376-L379)),
       and once it runs, the chat's composer shows the shared `ModelPicker`. Holding the start
       until the first message would change when the agent starts, which nobody asked for.
-- [x] **5 · `TerminalRichInput` moves onto the shared composer.** Done 2026-12-26 (5a, 5b), on in install-603; 5c stays open below. Its toolbar and attachments
-      become the package's. Tiptap and the ai-elements prompt-input go in 5c, only after the
-      switch has been on in an installed build.
+- [x] **5 · `TerminalRichInput` moves onto the shared composer.** Done 2026-12-26 (5a, 5b, 5c), on in install-603. Its toolbar and attachments
+      became the package's; the old Tiptap input and the ai-elements prompt-input were removed in 5c.
   - [x] **5a · Terminal composer behind `terminal`.** Done 2026-12-25 ([#599](https://github.com/viko-nexus/organon/pull/599)).
         `TerminalChatInput` on `<ChatComposer>`:
         Enter sends, Shift+Enter is a new line, Esc closes, no mic, one draft per terminal. Files
@@ -445,7 +444,11 @@ rule: build it off, E2E in the dev app, then switch it on.
           list.
     - [x] **C** · Fixed 2026-12-26 ([#602](https://github.com/viko-nexus/organon/pull/602)): Claude's `is_error` marks the row failed; Codex has no flag we could check. Output shows in a code block. A subagent tool result with `is_error: true` shows a success dot, and its line
           breaks show as spaces.
-  - [ ] **5c · Remove Tiptap** (follow-up; 5b is in install-603 since 2026-12-26, remove once the owner has used it) and the ai-elements prompt-input, once 5b is in an installed build.
+  - [x] **5c · Remove the old terminal input.** Done 2026-12-26 ([#605](https://github.com/viko-nexus/organon/pull/605)), after the owner confirmed
+        install-603. Deleted `TiptapPromptEditor`, the ai-elements prompt-input and the code only
+        they used; the `terminal` part left the chat-module store, and a saved `terminal` value is
+        dropped. The `@tiptap/*` packages stay: MarkdownEditor, the mail editor and the Markdown
+        renderer still use them.
 - [x] **6 · The three textarea composers** (done 2026-12-26, 6a-6c, on in install-603) use a compact `<ChatComposer>` (no picker, the same
       keys, mentions and attachments).
   - Behind `comments`. The keys stay: ⌘/Ctrl+Enter sends in the diff pane and the pull request,

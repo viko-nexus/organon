@@ -13,7 +13,6 @@ import {
 } from "@testing-library/react";
 import type { TRPCLink } from "@trpc/client";
 import { observable } from "@trpc/server/observable";
-import { useChatModuleStore } from "renderer/stores/chat-module";
 
 const sends: { terminalId: string; text: string; submit: boolean }[] = [];
 let failUpload = false;
@@ -58,7 +57,6 @@ beforeEach(() => {
 	failUpload = false;
 	heldSend = undefined;
 	window.localStorage.clear();
-	useChatModuleStore.getState().setPart("terminal", false);
 });
 afterEach(cleanup);
 
@@ -153,14 +151,7 @@ async function drop(root: HTMLElement, file: File) {
 	});
 }
 
-test("off: the terminal keeps its own rich input", () => {
-	const { view } = input("t1");
-	expect(lexical(view.container)).toBeNull();
-	expect(view.container.querySelector("[contenteditable]")).toBeTruthy();
-});
-
-test("on: Enter sends the sanitized prompt into the terminal and clears the composer", async () => {
-	useChatModuleStore.getState().setPart("terminal", true);
+test("Enter sends the sanitized prompt into the terminal and clears the composer", async () => {
 	const { view } = input("t1");
 	const root = lexical(view.container);
 	if (!root) throw new Error("no shared composer");
@@ -182,8 +173,7 @@ test("on: Enter sends the sanitized prompt into the terminal and clears the comp
 	await waitFor(() => expect(root.textContent).toBe(""));
 });
 
-test("on: text typed while the send runs is kept", async () => {
-	useChatModuleStore.getState().setPart("terminal", true);
+test("text typed while the send runs is kept", async () => {
 	let release = () => {};
 	heldSend = new Promise((resolve) => {
 		release = resolve;
@@ -201,8 +191,7 @@ test("on: text typed while the send runs is kept", async () => {
 	expect(root.textContent).toBe("second");
 });
 
-test("on: a file is written first and named after the text; a failed upload keeps the draft", async () => {
-	useChatModuleStore.getState().setPart("terminal", true);
+test("a file is written first and named after the text; a failed upload keeps the draft", async () => {
 	const { view } = input("t1");
 	const root = lexical(view.container);
 	if (!root) throw new Error("no shared composer");
@@ -225,8 +214,7 @@ test("on: a file is written first and named after the text; a failed upload keep
 	expect(sends[0]?.text).toBe("look '.organon/attachments/my shot.png'");
 });
 
-test("on: a dropped file is marked handled, so the terminal pane pastes nothing", async () => {
-	useChatModuleStore.getState().setPart("terminal", true);
+test("a dropped file is marked handled, so the terminal pane pastes nothing", async () => {
 	const { view } = input("t1");
 	const root = lexical(view.container);
 	if (!root) throw new Error("no shared composer");
@@ -241,15 +229,13 @@ test("on: a dropped file is marked handled, so the terminal pane pastes nothing"
 	expect(handled).toEqual([true]);
 });
 
-test("on: the hide hint sits in the footer, not over the text", () => {
-	useChatModuleStore.getState().setPart("terminal", true);
+test("the hide hint sits in the footer, not over the text", () => {
 	const { view } = input("t1");
 	const hint = view.getByText(/to hide$/);
 	expect(hint.closest("[data-composer-footer]")).toBeTruthy();
 });
 
-test("on: a long paste stays text in the terminal", async () => {
-	useChatModuleStore.getState().setPart("terminal", true);
+test("a long paste stays text in the terminal", async () => {
 	const { view } = input("t1");
 	const root = lexical(view.container);
 	if (!root) throw new Error("no shared composer");
@@ -279,8 +265,7 @@ test("on: a long paste stays text in the terminal", async () => {
 	expect(sends[0]?.text.startsWith("line\nline")).toBe(true);
 });
 
-test("on: Esc closes; each terminal keeps its own draft", async () => {
-	useChatModuleStore.getState().setPart("terminal", true);
+test("Esc closes; each terminal keeps its own draft", async () => {
 	const onClose = mock(() => {});
 	const { view, switchTo } = input("t1", onClose);
 	let root = lexical(view.container);

@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {# tệp đã thay đổi trong workspace này} 
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Đã sửa # tệp} other {Đã sửa # tệp}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "{focusShortcutText} để focus"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} không phải là kho git, nhưng chứa các kho. Mỗi kho bạn chọn sẽ trở thành một dự án riêng."
 
@@ -1267,9 +1264,6 @@ msgstr "Thêm người"
 msgid "Add people or teams by name or email"
 msgstr "Thêm người hoặc nhóm theo tên hoặc email"
 
-msgid "Add photos or files"
-msgstr "Thêm ảnh hoặc tệp"
-
 msgid "Add project"
 msgstr "Thêm dự án"
 
@@ -1454,10 +1448,6 @@ msgstr "Agent không thể truy cập các công cụ của {0}"
 msgid "Agents could not be loaded."
 msgstr "Không thể tải các tác nhân."
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "bí danh: {0}"
-
 msgid "Alive"
 msgstr "Đang chạy"
 
@@ -1487,9 +1477,6 @@ msgstr "Tất cả commit"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Toàn bộ dữ liệu sẽ bị xóa vĩnh viễn với cả {0} thành viên. Không thể hoàn tác."
-
-msgid "All files exceed the maximum size."
-msgstr "Mọi tệp đều vượt quá kích thước tối đa."
 
 msgid "All in a new tab (split panes)"
 msgstr "Tất cả trong một tab mới (chia khung)"
@@ -1844,9 +1831,6 @@ msgstr "Hỏi AI…"
 msgid "Ask to make changes"
 msgstr "Yêu cầu thay đổi"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "Yêu cầu thay đổi, @nhắc đến tệp, chạy /commands"
-
 msgid "Asks before edits and commands"
 msgstr "Hỏi trước khi sửa và chạy lệnh"
 
@@ -1873,9 +1857,6 @@ msgstr "Tệp đính kèm"
 
 msgid "Attachment not found"
 msgstr "Không tìm thấy tệp đính kèm"
-
-msgid "attachment preview"
-msgstr "xem trước tệp đính kèm"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "Lịch sử duyệt web"
 
 msgid "Bug"
 msgstr "Bug"
-
-msgid "builtin"
-msgstr "tích hợp sẵn"
 
 msgid "Bullet list"
 msgstr "Danh sách dấu đầu dòng"
@@ -7915,9 +7893,6 @@ msgstr "Không có mô hình yêu thích"
 msgid "No files found"
 msgstr "Không tìm thấy tệp nào"
 
-msgid "No files match the accepted types."
-msgstr "Không có tệp nào thuộc loại được chấp nhận."
-
 msgid "No files match your search"
 msgstr "Không có tệp nào khớp với tìm kiếm của bạn"
 
@@ -7986,9 +7961,6 @@ msgstr "Không có thư nào."
 
 msgid "No mail matches."
 msgstr "Không có thư phù hợp."
-
-msgid "No match"
-msgstr "Không khớp"
 
 msgid "No matches"
 msgstr "Không có kết quả khớp"
@@ -9579,9 +9551,6 @@ msgstr "Lịch sử prompt"
 msgid "Prompt history for {automationName}"
 msgstr "Lịch sử prompt của {automationName}"
 
-msgid "Prompt preview"
-msgstr "Xem trước prompt"
-
 msgid "Prompt restored"
 msgstr "Đã khôi phục prompt"
 
@@ -10971,9 +10940,6 @@ msgstr "Tìm mô hình"
 msgid "Search plugins"
 msgstr "Tìm plugin"
 
-msgid "Search plugins or files..."
-msgstr "Tìm plugin hoặc tệp..."
-
 msgid "Search previous prompts..."
 msgstr "Tìm prompt trước đó..."
 
@@ -11708,12 +11674,6 @@ msgstr "Chụp ảnh worktree trước và sau mỗi lượt chat, để thẻ c
 
 msgid "Some chat history could not be loaded."
 msgstr "Không thể tải một phần lịch sử trò chuyện."
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "Một số tệp không thuộc loại được chấp nhận nên không được thêm."
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "Một số tệp vượt quá kích thước tối đa nên không được thêm."
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "Quá nhiều lượt đọc chính tả. Hãy thử lại sau."
 msgid "Too many feedback submissions. Try again later."
 msgstr "Quá nhiều lượt gửi góp ý. Hãy thử lại sau."
 
-msgid "Too many files. Some were not added."
-msgstr "Quá nhiều tệp. Một số tệp không được thêm."
-
 msgid "Too many machines publishing for this account."
 msgstr "Quá nhiều máy đang đăng dữ liệu cho tài khoản này."
 
@@ -13606,9 +13563,6 @@ msgstr "Nâng cấp lên {planName}"
 msgid "Upgrade to Pro"
 msgstr "Nâng cấp lên Pro"
 
-msgid "Upload files"
-msgstr "Tải tệp lên"
-
 msgid "Upload image…"
 msgstr "Tải ảnh lên…"
 
@@ -13988,9 +13942,6 @@ msgstr "Những gì tác nhân này được cho biết khi bắt đầu mỗi c
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "Những gì tác nhân này tra cứu khi có tác vụ phù hợp. Hiện chỉ các cuộc trò chuyện Claude và 9Router dùng skill. Thay đổi có hiệu lực từ lần bắt đầu cuộc trò chuyện tiếp theo."
-
-msgid "What would you like to know?"
-msgstr "Bạn muốn biết điều gì?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Khi một tài khoản thức dậy với bộ nhớ đệm lớn hơn mức này, bộ nhớ đệm sẽ được dọn trước. Đăng nhập và trò chuyện vẫn giữ nguyên."

@@ -596,9 +596,6 @@ msgstr "{fileCount, plural, one {У цьому робочому просторі
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "{focusShortcutText}, щоб сфокусувати"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} не є git-репозиторієм, але містить репозиторії. Кожен вибраний стане окремим проєктом."
 
@@ -1261,9 +1258,6 @@ msgstr "Додати людей"
 msgid "Add people or teams by name or email"
 msgstr "Додайте людей або команди за ім'ям чи електронною адресою"
 
-msgid "Add photos or files"
-msgstr "Додати фото або файли"
-
 msgid "Add project"
 msgstr "Додати проєкт"
 
@@ -1448,10 +1442,6 @@ msgstr "Агенти не мають доступу до інструменті�
 msgid "Agents could not be loaded."
 msgstr "Не вдалося завантажити агентів."
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "псевдоніми: {0}"
-
 msgid "Alive"
 msgstr "Працює"
 
@@ -1481,9 +1471,6 @@ msgstr "Усі коміти"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Усі дані всіх учасників ({0}) буде остаточно видалено. Це не можна скасувати."
-
-msgid "All files exceed the maximum size."
-msgstr "Усі файли перевищують максимальний розмір."
 
 msgid "All in a new tab (split panes)"
 msgstr "Усе в новій вкладці (розділені панелі)"
@@ -1838,9 +1825,6 @@ msgstr "Запитайте ШІ…"
 msgid "Ask to make changes"
 msgstr "Попросіть внести зміни"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "Попросіть внести зміни, @згадайте файли, запускайте /команди"
-
 msgid "Asks before edits and commands"
 msgstr "Запитує перед змінами й командами"
 
@@ -1867,9 +1851,6 @@ msgstr "Вкладення"
 
 msgid "Attachment not found"
 msgstr "Вкладення не знайдено"
-
-msgid "attachment preview"
-msgstr "попередній перегляд вкладення"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2209,9 +2190,6 @@ msgstr "Історія перегляду"
 
 msgid "Bug"
 msgstr "Баг"
-
-msgid "builtin"
-msgstr "вбудований"
 
 msgid "Bullet list"
 msgstr "Маркований список"
@@ -7909,9 +7887,6 @@ msgstr "Немає улюблених моделей"
 msgid "No files found"
 msgstr "Файлів не знайдено"
 
-msgid "No files match the accepted types."
-msgstr "Немає файлів допустимих типів."
-
 msgid "No files match your search"
 msgstr "Немає файлів, що відповідають пошуку"
 
@@ -7980,9 +7955,6 @@ msgstr "Листів немає."
 
 msgid "No mail matches."
 msgstr "Відповідних листів немає."
-
-msgid "No match"
-msgstr "Немає збігу"
 
 msgid "No matches"
 msgstr "Немає збігів"
@@ -9573,9 +9545,6 @@ msgstr "Історія промптів"
 msgid "Prompt history for {automationName}"
 msgstr "Історія промптів для {automationName}"
 
-msgid "Prompt preview"
-msgstr "Попередній перегляд промпту"
-
 msgid "Prompt restored"
 msgstr "Промпт відновлено"
 
@@ -10965,9 +10934,6 @@ msgstr "Пошук моделей"
 msgid "Search plugins"
 msgstr "Пошук плагінів"
 
-msgid "Search plugins or files..."
-msgstr "Пошук плагінів або файлів..."
-
 msgid "Search previous prompts..."
 msgstr "Пошук попередніх промптів..."
 
@@ -11702,12 +11668,6 @@ msgstr "Робити знімок worktree до і після кожного х�
 
 msgid "Some chat history could not be loaded."
 msgstr "Не вдалося завантажити частину історії чату."
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "Деякі файли мають непідтримуваний тип і не були додані."
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "Деякі файли перевищують максимальний розмір і не були додані."
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13157,9 +13117,6 @@ msgstr "Забагато диктувань. Спробуйте пізніше."
 msgid "Too many feedback submissions. Try again later."
 msgstr "Забагато надісланих відгуків. Спробуйте пізніше."
 
-msgid "Too many files. Some were not added."
-msgstr "Забагато файлів. Деякі не додано."
-
 msgid "Too many machines publishing for this account."
 msgstr "Забагато машин публікують для цього облікового запису."
 
@@ -13600,9 +13557,6 @@ msgstr "Перейти на {planName}"
 msgid "Upgrade to Pro"
 msgstr "Перейти на Pro"
 
-msgid "Upload files"
-msgstr "Завантажити файли"
-
 msgid "Upload image…"
 msgstr "Завантажити зображення…"
 
@@ -13982,9 +13936,6 @@ msgstr "Що повідомляється цьому агенту на поча�
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "До чого цей агент звертається, коли завдання підходить. Наразі навички використовують лише чати Claude і 9Router. Зміна діє з наступного запуску чату."
-
-msgid "What would you like to know?"
-msgstr "Що ви хочете дізнатися?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Якщо під час пробудження в облікового запису більше кешу, спочатку очищується кеш. Вхід і чати зберігаються."

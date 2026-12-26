@@ -602,9 +602,6 @@ msgstr "{fileCount, plural, one {# Datei in diesem Arbeitsbereich geändert} oth
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {# Datei bearbeitet} other {# Dateien bearbeitet}}"
 
-msgid "{focusShortcutText} to focus"
-msgstr "{focusShortcutText} zum Fokussieren"
-
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} ist kein Git-Repository, enthält aber Repositories. Jedes, das du auswählst, wird ein eigenes Projekt."
 
@@ -1267,9 +1264,6 @@ msgstr "Personen hinzufügen"
 msgid "Add people or teams by name or email"
 msgstr "Personen oder Teams per Name oder E-Mail hinzufügen"
 
-msgid "Add photos or files"
-msgstr "Fotos oder Dateien hinzufügen"
-
 msgid "Add project"
 msgstr "Projekt hinzufügen"
 
@@ -1454,10 +1448,6 @@ msgstr "Agenten können die Tools von {0} nicht erreichen"
 msgid "Agents could not be loaded."
 msgstr "Agenten konnten nicht geladen werden."
 
-#. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
-msgid "aliases: {0}"
-msgstr "Aliase: {0}"
-
 msgid "Alive"
 msgstr "Aktiv"
 
@@ -1487,9 +1477,6 @@ msgstr "Alle Commits"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Alle Daten werden für alle {0} Mitglieder endgültig gelöscht. Das lässt sich nicht rückgängig machen."
-
-msgid "All files exceed the maximum size."
-msgstr "Alle Dateien überschreiten die maximale Größe."
 
 msgid "All in a new tab (split panes)"
 msgstr "Alle in einem neuen Tab (geteilte Bereiche)"
@@ -1844,9 +1831,6 @@ msgstr "Frag die KI…"
 msgid "Ask to make changes"
 msgstr "Bitte um Änderungen"
 
-msgid "Ask to make changes, @mention files, run /commands"
-msgstr "Bitte um Änderungen, erwähne Dateien mit @, führe /commands aus"
-
 msgid "Asks before edits and commands"
 msgstr "Fragt vor Änderungen und Befehlen"
 
@@ -1873,9 +1857,6 @@ msgstr "Anhang"
 
 msgid "Attachment not found"
 msgstr "Anhang nicht gefunden"
-
-msgid "attachment preview"
-msgstr "Anhangsvorschau"
 
 #. placeholder {0}: first.filename
 #. placeholder {1}: first.message
@@ -2215,9 +2196,6 @@ msgstr "Browserverlauf"
 
 msgid "Bug"
 msgstr "Bug"
-
-msgid "builtin"
-msgstr "integriert"
 
 msgid "Bullet list"
 msgstr "Aufzählung"
@@ -7915,9 +7893,6 @@ msgstr "Keine Favoritenmodelle"
 msgid "No files found"
 msgstr "Keine Dateien gefunden"
 
-msgid "No files match the accepted types."
-msgstr "Keine Datei entspricht den zulässigen Typen."
-
 msgid "No files match your search"
 msgstr "Keine Dateien entsprechen deiner Suche"
 
@@ -7986,9 +7961,6 @@ msgstr "Keine Mail hier."
 
 msgid "No mail matches."
 msgstr "Keine passende Mail."
-
-msgid "No match"
-msgstr "Kein Treffer"
 
 msgid "No matches"
 msgstr "Keine Treffer"
@@ -9579,9 +9551,6 @@ msgstr "Prompt-Verlauf"
 msgid "Prompt history for {automationName}"
 msgstr "Prompt-Verlauf für {automationName}"
 
-msgid "Prompt preview"
-msgstr "Prompt-Vorschau"
-
 msgid "Prompt restored"
 msgstr "Prompt wiederhergestellt"
 
@@ -10971,9 +10940,6 @@ msgstr "Modelle suchen"
 msgid "Search plugins"
 msgstr "Plugins durchsuchen"
 
-msgid "Search plugins or files..."
-msgstr "Plugins oder Dateien suchen..."
-
 msgid "Search previous prompts..."
 msgstr "Frühere Prompts durchsuchen..."
 
@@ -11708,12 +11674,6 @@ msgstr "Vor und nach jedem Chat-Durchlauf einen Snapshot des Worktrees erstellen
 
 msgid "Some chat history could not be loaded."
 msgstr "Ein Teil des Chatverlaufs konnte nicht geladen werden."
-
-msgid "Some files are not an accepted type and were not added."
-msgstr "Einige Dateien haben keinen zulässigen Typ und wurden nicht hinzugefügt."
-
-msgid "Some files exceed the maximum size and were not added."
-msgstr "Einige Dateien überschreiten die maximale Größe und wurden nicht hinzugefügt."
 
 #. placeholder {0}: error.message
 msgid "Some repositories could not be loaded: {0}"
@@ -13163,9 +13123,6 @@ msgstr "Zu viele Diktate. Versuche es später erneut."
 msgid "Too many feedback submissions. Try again later."
 msgstr "Zu viele Feedback-Einsendungen. Versuche es später erneut."
 
-msgid "Too many files. Some were not added."
-msgstr "Zu viele Dateien. Einige wurden nicht hinzugefügt."
-
 msgid "Too many machines publishing for this account."
 msgstr "Zu viele Rechner veröffentlichen für dieses Konto."
 
@@ -13606,9 +13563,6 @@ msgstr "Auf {planName} upgraden"
 msgid "Upgrade to Pro"
 msgstr "Auf Pro upgraden"
 
-msgid "Upload files"
-msgstr "Dateien hochladen"
-
 msgid "Upload image…"
 msgstr "Bild hochladen…"
 
@@ -13988,9 +13942,6 @@ msgstr "Was diesem Agenten zu Beginn jedes Chats gesagt wird. Eine Änderung gil
 
 msgid "What this agent looks up when a task matches. Only Claude and 9Router chats use skills for now. A change applies the next time a chat starts."
 msgstr "Was dieser Agent nachschlägt, wenn eine Aufgabe passt. Nur Chats mit Claude und 9Router nutzen derzeit Skills. Eine Änderung gilt ab dem nächsten Start eines Chats."
-
-msgid "What would you like to know?"
-msgstr "Was möchtest du wissen?"
 
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Wenn ein Konto mit mehr Cache aufwacht, wird sein Cache zuerst geleert. Anmeldung und Chats bleiben."
