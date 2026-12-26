@@ -160,6 +160,10 @@ impl FrontDoor {
 
     // Node owns startup migrations and recovery of interrupted turns.
     async fn chat_live(&self) -> Option<crate::chat_reads::LiveSessions> {
+        // With no original it runs no chats (7-8c-3).
+        if self.ctx.next_host_only {
+            return Some(crate::chat_reads::LiveSessions::new());
+        }
         crate::bridge::live_chats(&self.client, &self.upstream, &self.secret).await
     }
 

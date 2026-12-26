@@ -825,7 +825,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             With Rust's pid there while Node runs, adopt would take Rust for host-service and
             reset would kill Rust, leaving Node orphaned.
             The file may be built, but is not used outside E2E until 7-8c-0 is done.
-          - [ ] 7-8c-3: `sessions.closedMidTurn` and its two answers are Node's: Node lists its own
+          - [x] 7-8c-3 (2026-12-26, off): `sessions.closedMidTurn` and its two answers are Node's: Node lists its own
             cut-off chats and adds this host's from `/next/chats/cut-off`
             ([sessions.ts L30-L37](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/sessions/sessions.ts#L30-L37),
             [front_door.rs L886](https://github.com/viko-nexus/organon/blob/7d19e31880/app-rs/crates/host/src/front_door.rs#L886)). With host only the
@@ -835,6 +835,11 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             calls from its own list behind `next-host-only`. Antigravity's chats run in Node's
             chat-v3, so they do not run at all with host only until phase 20 moves them; the
             `next-host-only` file is for E2E until then.
+            Done behind `ORGANON_NEXT_HOST_ONLY=1`: this host answers the list (5 s, as
+            `queryProcedure`) and both answers from its own cut-off chats
+            (`sessions::cut_off`). With the same flag the chats the original runs count as none,
+            instead of an ask that fails and hands every `sessions.*` call back to no original.
+            PR: [#618](https://github.com/viko-nexus/organon/pull/618).
           - [x] 7-8c-1 (2026-12-26, off; `host_manifest.rs` behind `ORGANON_NEXT_HOST_MANIFEST=1`, and Node's entry skips its claim with the flag; [#615](https://github.com/viko-nexus/organon/pull/615)): the Rust host writes and claims the host manifest itself, with its own
             pid and port, before the desktop starts Rust only. Today only Node's desktop entry
             writes it, after its port answers, and claims it again every 15 s

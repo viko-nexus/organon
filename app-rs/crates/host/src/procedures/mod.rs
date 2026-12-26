@@ -1050,6 +1050,21 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(sessions::create(ctx, call, caller)),
         }),
+        // `queryProcedure` (5 s) for the list, `protectedProcedure` for its two answers.
+        "sessions.closedMidTurn" if ctx.next_host_only => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, call, caller| Box::pin(sessions::cut_off(ctx, call, caller)),
+        }),
+        "sessions.resumeClosedMidTurn" | "sessions.keepClosedMidTurnPaused"
+            if ctx.next_host_only =>
+        {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, caller| Box::pin(sessions::cut_off(ctx, call, caller)),
+            })
+        }
         "sessions.resume" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
@@ -1828,6 +1843,32 @@ mod tests {
         assert!(lookup("health.check", &original).is_none());
         original.set_original_version("2.0.9".into());
         original.database_ready().await;
+    }
+
+    /// Only with no original does this host answer its chats cut off by a restart (7-8c-3).
+    #[tokio::test]
+    async fn cut_off_chats_are_answered_here_only_when_host_only() {
+        let paths = [
+            "sessions.closedMidTurn",
+            "sessions.resumeClosedMidTurn",
+            "sessions.keepClosedMidTurnPaused",
+        ];
+        let both = ctx(&[]);
+        assert!(paths.iter().all(|path| lookup(path, &both).is_none()));
+        let only = ctx(&[("ORGANON_NEXT_HOST_ONLY", "1")]);
+        assert!(paths.iter().all(|path| lookup(path, &only).is_some()));
+        let answers = [json!([]), json!({"resumed":0}), json!({"ok":true})];
+        for (path, expected) in paths.iter().zip(answers) {
+            let call = crate::trpc::Call {
+                path: (*path).into(),
+                input: None,
+            };
+            let answer = sessions::cut_off(only.clone(), call, Caller::default()).await;
+            let Answer::Value(crate::trpc::Output::Value { json, .. }) = answer else {
+                panic!("{path}: no chats run here, so none was cut off");
+            };
+            assert_eq!(json, expected, "{path}");
+        }
     }
 
     #[test]
