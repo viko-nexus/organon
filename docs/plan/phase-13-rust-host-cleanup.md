@@ -777,11 +777,27 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `next-terminals-off` ([next-front-door.ts L7](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L7), [next-front-door.ts L10](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L10)) have no Node to fall back to; the proposed
           rollback is installing the previous bundle.
           Decided 2026-12-26 (D-124): rollback after retirement is installing the previous bundle.
-          - [ ] 7-8c-2: with no original, the bridge still posts every batch to it after this host
+          - [x] 7-8c-2 (2026-12-26, off): with no original, the bridge still posts every batch to it after this host
             has told the clients
             ([bridge.rs L703](https://github.com/viko-nexus/organon/blob/7d19e31880/app-rs/crates/host/src/bridge.rs#L703)), so each publish waits for
             two failed tries and logs that it was not sent. Behind `next-host-only` the post is
-            skipped once the events are told here. Found in the 7-7b survey.
+            skipped once the events are told here. Found in the 7-7b survey. Done behind the host
+            flag `ORGANON_NEXT_HOST_ONLY=1` (`Bridge::host_only`): the clients are told here and
+            nothing is posted; a batch this host cannot tell fails at once instead of waiting on
+            no original. PR: not opened yet.
+          - [ ] 7-8c-4: the desktop starts Rust only when the `next-host-only` file is in the app
+            home (off by default). It then sets `ORGANON_NEXT_HOST_ONLY=1` and
+            `ORGANON_NEXT_HOST_MANIFEST=1` together for the Rust host, never in
+            `nextTerminalsEnv`'s default set, and the coordinator deletes both from inherited env
+            like the other flags. It skips the host-service spawn and its health poll, and the
+            coordinator's adopt and reset track Rust's pid.
+            **Condition:** `ORGANON_NEXT_HOST_MANIFEST=1` is never set alone while Node runs. The
+            coordinator's adopt reads the manifest's pid at the next desktop start, and its stop
+            and reset remove the manifest and kill that pid
+            ([host-service-coordinator.ts L569-L572]({B}/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L569-L572),
+            [host-service-coordinator.ts L637-L652]({B}/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L637-L652)).
+            With Rust's pid there while Node runs, it would adopt or stop Rust as if it were
+            host-service and leave Node orphaned.
           - [ ] 7-8c-3: `sessions.closedMidTurn` and its two answers are Node's: Node lists its own
             cut-off chats and adds this host's from `/next/chats/cut-off`
             ([sessions.ts L30-L37](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/sessions/sessions.ts#L30-L37),

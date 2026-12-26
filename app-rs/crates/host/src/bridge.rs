@@ -304,6 +304,8 @@ pub struct Bridge {
     accounts: Option<(String, crate::procedures::UsageEnv)>,
     /// The naming job, when this host runs it (`ORGANON_NEXT_NAMING`, 7-10a).
     naming: Arc<OnceLock<Weak<crate::procedures::workspace_naming::Naming>>>,
+    /// With `ORGANON_NEXT_HOST_ONLY=1` no original runs: nothing is posted to it (7-8c-2).
+    host_only: bool,
 }
 
 /// The secret stays out of logs and panics.
@@ -330,7 +332,14 @@ impl Bridge {
             chat_bindings: false,
             accounts: None,
             naming: Arc::default(),
+            host_only: false,
         }
+    }
+
+    /// No original runs (7-8c-2): the clients are told here, and nothing is posted to it.
+    pub fn host_only(mut self) -> Self {
+        self.host_only = true;
+        self
     }
 
     /// From now on the naming messages are run by `naming`.
@@ -708,6 +717,14 @@ impl Bridge {
                 let _ = events.send(event.to_string().into());
             }
             body["published"] = serde_json::Value::Bool(true);
+        }
+        if self.host_only {
+            return match body["published"] {
+                serde_json::Value::Bool(true) => Ok(()),
+                _ => Err(anyhow!(
+                    "no original to tell, and the clients were not told here"
+                )),
+            };
         }
         let body = serde_json::to_vec(&body)?;
         let mut last = anyhow!("the bridge was not reached");
@@ -1186,6 +1203,42 @@ mod tests {
     use super::testing::server;
     use super::*;
     use axum::http::StatusCode;
+
+    /// With no original, the clients hear the message here and nothing is posted (7-8c-2).
+    #[tokio::test]
+    async fn host_only_tells_the_clients_and_posts_nothing() {
+        let (base, seen) = server(StatusCode::OK).await;
+        let events = tokio::sync::broadcast::channel(8).0;
+        let mut told = events.subscribe();
+        let message = Message::AgentBindingsChanged {
+            workspace_id: "w".into(),
+            occurred_at: 1,
+        };
+        let only = Bridge::new(&base, "s".into(), reqwest::Client::new())
+            .with_events(events.clone(), None)
+            .host_only();
+        only.publish(std::slice::from_ref(&message))
+            .await
+            .expect("told");
+        assert!(
+            told.try_recv()
+                .is_ok_and(|event| event.contains("agent:bindings-changed"))
+        );
+        assert!(seen.lock().unwrap().is_empty(), "nothing posted");
+        // Without events to tell them, it fails at once instead of waiting on no original.
+        let silent = Bridge::new(&base, "s".into(), reqwest::Client::new()).host_only();
+        assert!(
+            silent
+                .publish(std::slice::from_ref(&message))
+                .await
+                .is_err()
+        );
+        assert!(seen.lock().unwrap().is_empty());
+        // Without the flag the original still hears it.
+        let both = Bridge::new(&base, "s".into(), reqwest::Client::new()).with_events(events, None);
+        both.publish(&[message]).await.expect("posted");
+        assert_eq!(seen.lock().unwrap().len(), 1);
+    }
 
     #[tokio::test]
     async fn sends_the_messages_with_the_host_secret() {
