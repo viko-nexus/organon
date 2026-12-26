@@ -618,7 +618,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - [ ] O3: on a fresh data directory, the first chat started from the new-workspace form
             makes the workspace but starts no chat and shows no error; the front door logged
             "could not open …/chat.db for writing" before `chat.db` existed. Seen twice in dev-app
-            E2E (2026-12-25); the second create works. Cause not proven.
+            E2E (2026-12-25); the second create works. Cause found 2026-12-26 (7-8c-5 N3): in
+            normal mode only host-service made `chat.db`, on its first chat, so the Rust host's
+            first create had no journal to own it in. Fixed with N3 ([#626](https://github.com/viko-nexus/organon/pull/626)).
           - [ ] O4: after a reload the Right pane comes back on its Terminal tab, not the last
             selected chat tab. Not compared with older builds.
           - [ ] O5: after a reload, a workspace with no chat and an unused Claude pane shows a red
@@ -917,6 +919,27 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               pane once per harness and agent session to resume; after a failure it waits for
               the user (Start new) or a new agent session. Not host-only; ships in the next
               install after its E2E.
+            - [ ] N3 (found in the N2 E2E, normal mode, also O3): on a fresh data folder the
+              first chat failed with 409 "Native create ownership could not be confirmed", and the
+              front door logged "could not open …/chat.db for writing" at start. 7-8c-4 made the
+              Rust host create `chat.db` only with host only. Fix ([#626](https://github.com/viko-nexus/organon/pull/626)): the Rust
+              host creates and migrates `chat.db` at start in every mode. With host-service at the
+              same time:
+              - Rust takes the write lock (`BEGIN IMMEDIATE`) before it reads the applied set, so
+                it never applies a migration host-service applied.
+              - host-service's drizzle migrator reads its last migration before its own
+                transaction, so a migration Rust committed in between runs again and fails
+                ("already exists") and rolls back. `createChatDb` now runs the migrator once more,
+                which reads the new last migration and applies nothing.
+              - The chat migrations' `when` values are in order, so drizzle's last-migration rule
+                and Rust's applied set agree on every database.
+              Fresh-folder run of the debug host in normal mode: "applied 7 chat database
+              migration(s)", 7 rows in `__drizzle_migrations`, no `chat.db` error in the log.
+            - Check 1 of the N2 E2E (4 Claude creates in 8 s) is the pane's recovery as designed,
+              not a loop: the create succeeded, the agent exited with code 1 (dead), and the pane
+              restarts a dead chat up to `MAX_RECOVERIES` (3) times with back-off
+              ([AcpChatPane.tsx L1109-L1123](https://github.com/viko-nexus/organon/blob/9e347f3768/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L1109-L1123)),
+              then shows "This chat was stopped." with Resume. 1 + 3 = 4 creates.
           - [x] 7-8c-3 (2026-12-26, off): `sessions.closedMidTurn` and its two answers are Node's: Node lists its own
             cut-off chats and adds this host's from `/next/chats/cut-off`
             ([sessions.ts L30-L37](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/sessions/sessions.ts#L30-L37),

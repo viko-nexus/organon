@@ -157,10 +157,9 @@ async fn serve() -> Result<()> {
     if ctx.next_host_rest {
         tokio::spawn(organon_next_host::git_env::tool_environment_once());
     }
-    // Before the chats start: they settle and purge `chat.db`, which host-service made.
-    if host_only {
-        migrate_chat_db().await;
-    }
+    // Before the chats start: they settle and purge `chat.db`, which host-service makes only on
+    // its first chat, so a fresh data folder would have none yet (7-8c-5 N3).
+    migrate_chat_db().await;
     let (new_chats, resume_only) = native_agents(&ctx);
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
@@ -213,8 +212,10 @@ async fn serve() -> Result<()> {
     std::process::exit(0)
 }
 
-/// With no original, `chat.db` is created and migrated here (7-8c-4). A failure is logged: the
-/// chats then fail as before, and the rest of the host serves.
+/// `chat.db` is created and migrated here (7-8c-4, in normal mode too since 7-8c-5). A failure is
+/// logged: the chats then fail as before, and the rest of the host serves. Host-service's own
+/// `createChatDb` runs the same migrations; this run takes the write lock before it reads what is
+/// applied, so the two never apply one twice.
 async fn migrate_chat_db() {
     let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("ORGANON_CHAT_V3_MIGRATIONS")) else {
         eprintln!("[front-door] HOST_DB_PATH or ORGANON_CHAT_V3_MIGRATIONS is unset; no chat.db");
