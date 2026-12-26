@@ -3331,6 +3331,9 @@ msgstr "Copia il percorso"
 msgid "Copy Path"
 msgstr "Copia il percorso"
 
+msgid "Copy prompt"
+msgstr "Copia prompt"
+
 msgid "Copy Relative Path"
 msgstr "Copia il percorso relativo"
 
@@ -3393,6 +3396,9 @@ msgstr "Impossibile verificare il tuo piano. Controlla la connessione e riprova.
 
 msgid "Could not clear browsing data"
 msgstr "Impossibile cancellare i dati di navigazione"
+
+msgid "Could not confirm that the chat started"
+msgstr "Impossibile confermare l’avvio della chat"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Impossibile connettere {plugin}. Riprova."
@@ -12423,6 +12429,9 @@ msgstr "Il proprietario dell'automazione non può più usare i workspace cloud i
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Il cambio inizia subito. Paghi solo la differenza per il resto del periodo."
+
+msgid "The chat could not start"
+msgstr "Impossibile avviare la chat"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "La chat resta com'è. I file modificati dopo questo turno, da chiunque, non vengono toccati e sono elencati."

@@ -208,7 +208,8 @@ export type WorkspaceCreateAgentLaunch =
 			label: string;
 			chatSessionId?: string;
 	  }
-	| { ok: false; error: string };
+	/** `notStarted`: surely no agent started, so the client may start it again. */
+	| { ok: false; error: string; notStarted?: true };
 
 /**
  * Terminal event for an enqueued `workspaces.createEnqueued` call. The HTTP

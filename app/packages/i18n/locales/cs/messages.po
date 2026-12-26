@@ -3331,6 +3331,9 @@ msgstr "Kopírovat cestu"
 msgid "Copy Path"
 msgstr "Kopírovat cestu"
 
+msgid "Copy prompt"
+msgstr "Kopírovat prompt"
+
 msgid "Copy Relative Path"
 msgstr "Kopírovat relativní cestu"
 
@@ -3393,6 +3396,9 @@ msgstr "Nepodařilo se ověřit váš plán. Zkontrolujte připojení a zkuste t
 
 msgid "Could not clear browsing data"
 msgstr "Data prohlížení se nepodařilo vymazat"
+
+msgid "Could not confirm that the chat started"
+msgstr "Nelze potvrdit, že se chat spustil"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Nepodařilo se připojit {plugin}. Zkuste to znovu."
@@ -12423,6 +12429,9 @@ msgstr "Vlastník automatizace už v této organizaci nemůže používat cloudo
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Změna platí hned. Platíte jen rozdíl za zbytek období."
+
+msgid "The chat could not start"
+msgstr "Chat se nepodařilo spustit"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Chat zůstane, jak je. Soubory, které kdokoli upravil od tohoto tahu, zůstanou beze změny a budou vypsány."

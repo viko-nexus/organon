@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { HostServiceContext } from "../../../../types";
 import { type AgentRunResult, runAgentInWorkspace } from "../../agents";
+import { startedNoChat } from "../../sessions/create-chat-session";
 
 export const agentLaunchSchema = z
 	.object({
@@ -20,7 +21,16 @@ export const agentLaunchSchema = z
 
 export type AgentLaunchResult =
 	| ({ ok: true } & AgentRunResult)
-	| { ok: false; error: string };
+	/** `notStarted`: surely no agent started, so the client may start it again. */
+	| { ok: false; error: string; notStarted?: true };
+
+export function failedLaunch(err: unknown): AgentLaunchResult {
+	return {
+		ok: false,
+		error: err instanceof Error ? err.message : String(err),
+		...(startedNoChat(err) ? { notStarted: true as const } : {}),
+	};
+}
 
 export async function dispatchSugarAgents(
 	ctx: HostServiceContext,
@@ -43,10 +53,7 @@ export async function dispatchSugarAgents(
 				});
 				return { ok: true as const, ...result };
 			} catch (err) {
-				return {
-					ok: false as const,
-					error: err instanceof Error ? err.message : String(err),
-				};
+				return failedLaunch(err);
 			}
 		}),
 	);

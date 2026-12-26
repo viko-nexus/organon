@@ -3331,6 +3331,9 @@ msgstr "Salin path"
 msgid "Copy Path"
 msgstr "Salin Path"
 
+msgid "Copy prompt"
+msgstr "Salin prompt"
+
 msgid "Copy Relative Path"
 msgstr "Salin Path Relatif"
 
@@ -3393,6 +3396,9 @@ msgstr "Tidak dapat memeriksa paket Anda. Periksa koneksi Anda dan coba lagi."
 
 msgid "Could not clear browsing data"
 msgstr "Tidak bisa membersihkan data penjelajahan"
+
+msgid "Could not confirm that the chat started"
+msgstr "Tidak dapat memastikan chat sudah dimulai"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Tidak dapat menghubungkan {plugin}. Coba lagi."
@@ -12423,6 +12429,9 @@ msgstr "Pemilik otomatisasi ini tidak bisa lagi menggunakan workspace cloud di o
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Perubahan berlaku sekarang. Anda hanya membayar selisih untuk sisa periode ini."
+
+msgid "The chat could not start"
+msgstr "Chat tidak dapat dimulai"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Chat tetap seperti adanya. File yang diedit sejak giliran ini, oleh siapa pun, dibiarkan dan dicantumkan."

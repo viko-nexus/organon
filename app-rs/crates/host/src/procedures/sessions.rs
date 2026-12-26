@@ -183,23 +183,39 @@ pub(super) async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     settled(
         created(&ctx, &call, caller, false)
             .await
-            .map(|(chat, _)| chat),
+            .map(|(chat, _)| chat)
+            .map_err(|failed| failed.answer),
     )
+}
+
+/// A create that failed, and whether its chat runs: only its prompt failed after the start.
+pub(in crate::procedures) struct Failed {
+    pub answer: Answer,
+    pub started: bool,
+}
+
+impl From<Answer> for Failed {
+    fn from(answer: Answer) -> Self {
+        Self {
+            answer,
+            started: false,
+        }
+    }
 }
 
 /// `launchChatAgent` for a create's first chat launch (7-13b): the create above, with the
 /// launch's fields and a new command ID, answered as `runAgentInWorkspace` answers a chat. A
 /// launch with a field the create does not take (attachments, a mode) is the original's. Behind
 /// the live launch flag it also takes the live model, effort and Fast mode the create's
-/// `check_launches` let through.
+/// `check_launches` let through. `Err` when it failed here.
 pub(in crate::procedures) async fn launch_chat(
     ctx: Ctx,
     native: std::sync::Arc<crate::native_chat::NativeChat>,
     workspace: String,
     launch: serde_json::Map<String, Value>,
-) -> Answer {
+) -> Result<Answer, Failed> {
     let Some(command) = crate::js::random_uuid() else {
-        return Answer::Original;
+        return Ok(Answer::Original);
     };
     let mut input: serde_json::Map<String, Value> = launch
         .into_iter()
@@ -220,8 +236,12 @@ pub(in crate::procedures) async fn launch_chat(
         relayed: false,
     };
     match created(&ctx, &call, caller, true).await {
-        Ok((chat, harness)) => Answer::Value(Output::json(launched_chat(&chat, harness))),
-        Err(answer) => answer,
+        Ok((chat, harness)) => Ok(Answer::Value(Output::json(launched_chat(&chat, harness)))),
+        Err(Failed {
+            answer: Answer::Original,
+            ..
+        }) => Ok(Answer::Original),
+        Err(failed) => Err(failed),
     }
 }
 
@@ -246,7 +266,7 @@ async fn created(
     call: &Call,
     caller: Caller,
     launched: bool,
-) -> Result<(Value, &'static str), Answer> {
+) -> Result<(Value, &'static str), Failed> {
     let live = launched && ctx.next_live_launch_options;
     let input = object(call).ok_or(Answer::Original)?;
     let known = input.keys().all(|key| {
@@ -274,22 +294,22 @@ async fn created(
         if live { text("fast") } else { Some(None) },
         text("commandId"),
     ) else {
-        return Err(Answer::Original);
+        return Err(Answer::Original.into());
     };
     if !is_uuid(&command) {
-        return Err(Answer::Original);
+        return Err(Answer::Original.into());
     }
     // As `native_trpc` refuses it: receipts take lower case, so Node would create with none.
     if command.bytes().any(|b| b.is_ascii_uppercase()) {
         let message = "A create command ID must be a lower-case UUID";
-        return Err(refused("CONFLICT", message, call));
+        return Err(refused("CONFLICT", message, call).into());
     }
     let workspace = require_workspace(ctx, call).await?;
     let (native, Some(terminal)) = (
         caller.native.ok_or(Answer::Original)?,
         crate::js::random_uuid(),
     ) else {
-        return Err(Answer::Original);
+        return Err(Answer::Original.into());
     };
     let place = workspace.clone();
     let config = read_db(ctx, move |conn| {
@@ -339,7 +359,10 @@ async fn created(
             "content":[{"type":"text","text":prompt}],
         });
         let sent = native.command(&id, "prompt", &message).await;
-        sent.map_err(|error| internal(error.to_string()))?;
+        sent.map_err(|error| Failed {
+            answer: internal(error.to_string()),
+            started: true,
+        })?;
     }
     let terminal = chat["terminalId"].as_str().unwrap_or(&id);
     let chat = json!({"kind":"chat","sessionId":id,"terminalId":terminal,"label":config.label});

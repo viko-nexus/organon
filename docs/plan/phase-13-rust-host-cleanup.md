@@ -919,6 +919,23 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               pane once per harness and agent session to resume; after a failure it waits for
               the user (Start new) or a new agent session. Not host-only; ships in the next
               install after its E2E.
+            - [ ] N2 (found in the 7-8c-5 rerun, check 7): a workspace create with an
+              Antigravity chat and a prompt opened no pane and showed no error. With host only,
+              the chat launch this host does not start went to `launchAgents` on no original and
+              came back `{ ok: false, error: "Could not confirm that the agent started" }`; the
+              renderer drops every failed launch, in any mode
+              ([appendLaunchesToPaneLayout.ts L63](https://github.com/viko-nexus/organon/blob/95258d7442/app/apps/desktop/src/renderer/stores/workspace-creates/appendLaunchesToPaneLayout.ts#L63)).
+              Fix (PR not opened yet):
+              - With host only, the bridge posts no call, and a launch this host does not start
+                answers `{ ok: false, error, notStarted: true }`.
+              - The new optional `notStarted` marks a failure that surely started nothing. Rust
+                and Node set it for a refused or failed start, not for a lost answer or a prompt
+                that failed after the start. A result without it counts as unknown.
+              - The renderer opens such a chat launch as a chat with no session, its agent and its
+                prompt kept as the pending prompt: one start, then the error screen; Start new
+                sends the prompt.
+              - An unknown outcome starts nothing and shows one toast that says the start could
+                not be confirmed, with Copy prompt. Failed terminal launches stay as before.
             - [ ] N3 (found in the N2 E2E, normal mode, also O3): on a fresh data folder the
               first chat failed with 409 "Native create ownership could not be confirmed", and the
               front door logged "could not open …/chat.db for writing" at start. 7-8c-4 made the

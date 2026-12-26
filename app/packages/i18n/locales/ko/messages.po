@@ -3331,6 +3331,9 @@ msgstr "경로 복사"
 msgid "Copy Path"
 msgstr "경로 복사"
 
+msgid "Copy prompt"
+msgstr "프롬프트 복사"
+
 msgid "Copy Relative Path"
 msgstr "상대 경로 복사"
 
@@ -3393,6 +3396,9 @@ msgstr "플랜을 확인할 수 없습니다. 연결 상태를 확인한 후 다
 
 msgid "Could not clear browsing data"
 msgstr "인터넷 사용 기록을 삭제하지 못했습니다"
+
+msgid "Could not confirm that the chat started"
+msgstr "채팅이 시작되었는지 확인할 수 없습니다"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin}을(를) 연결하지 못했습니다. 다시 시도하세요."
@@ -12423,6 +12429,9 @@ msgstr "자동화 소유자가 더 이상 이 조직에서 클라우드 워크�
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "변경은 바로 적용됩니다. 남은 기간에 대한 차액만 결제합니다."
+
+msgid "The chat could not start"
+msgstr "채팅을 시작할 수 없습니다"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "채팅은 그대로 유지됩니다. 이 턴 이후 누군가 편집한 파일은 그대로 두고 목록에 표시합니다."

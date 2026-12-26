@@ -3331,6 +3331,9 @@ msgstr "Copiar ruta"
 msgid "Copy Path"
 msgstr "Copiar ruta"
 
+msgid "Copy prompt"
+msgstr "Copiar prompt"
+
 msgid "Copy Relative Path"
 msgstr "Copiar la ruta relativa"
 
@@ -3393,6 +3396,9 @@ msgstr "No se pudo comprobar tu plan. Revisa tu conexión e inténtalo de nuevo.
 
 msgid "Could not clear browsing data"
 msgstr "No se pudieron borrar los datos de navegación"
+
+msgid "Could not confirm that the chat started"
+msgstr "No se pudo confirmar que el chat se iniciara"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "No se pudo conectar {plugin}. Inténtalo de nuevo."
@@ -12423,6 +12429,9 @@ msgstr "El propietario de la automatización ya no puede usar espacios de trabaj
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "El cambio empieza ahora. Solo pagas la diferencia por el resto de este período."
+
+msgid "The chat could not start"
+msgstr "No se pudo iniciar el chat"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "El chat queda como está. Los archivos editados desde este turno, por quien sea, no se tocan y se listan."

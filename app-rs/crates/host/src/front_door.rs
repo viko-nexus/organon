@@ -1580,9 +1580,9 @@ impl Turn {
 }
 
 /// With no original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-4), what only it answers.
-const NO_ORIGINAL: &str = "no original host-service runs";
+pub(crate) const NO_ORIGINAL: &str = "no original host-service runs";
 /// A create with no original that this host does not start (7-8c-5).
-const NO_CHAT_HERE: &str = "This agent's chats cannot start in this host";
+pub(crate) const NO_CHAT_HERE: &str = "This agent's chats cannot start in this host";
 
 fn no_original() -> Response {
     (StatusCode::SERVICE_UNAVAILABLE, NO_ORIGINAL).into_response()

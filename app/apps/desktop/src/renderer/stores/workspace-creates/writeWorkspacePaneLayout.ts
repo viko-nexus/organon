@@ -1,5 +1,8 @@
 import type { WorkspaceState } from "@organon/panes";
-import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
+import type {
+	ChatPaneData,
+	PaneViewerData,
+} from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import type {
 	AppCollections,
 	WorkspaceCreateMutationMetadata,
@@ -26,6 +29,7 @@ export function writeWorkspacePaneLayout(
 	workspace: { id: string; projectId: string | null },
 	terminals: HostWorkspacesCreateResult["terminals"],
 	agents: HostWorkspacesCreateResult["agents"],
+	chats: ChatPaneData[] = [],
 ): void {
 	const existing = collections.v2WorkspaceLocalState.get(workspace.id);
 	const paneLayout = appendLaunchesToPaneLayout({
@@ -34,6 +38,7 @@ export function writeWorkspacePaneLayout(
 			| undefined,
 		terminals,
 		agents,
+		chats,
 	});
 
 	if (existing) {

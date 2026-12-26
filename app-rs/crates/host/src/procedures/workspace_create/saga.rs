@@ -474,23 +474,38 @@ async fn launch_agents(
     workspace_id: &str,
     launches: &[Value],
 ) -> Vec<Value> {
-    if !ctx.next_first_agents || !super::super::agents::answers("agents.run", ctx) {
-        return launch_in_original(bridge, workspace_id, launches).await;
-    }
-    let here = futures_util::future::join_all(
-        launches
-            .iter()
-            .map(|launch| run_here(ctx, native, workspace_id, launch)),
-    )
-    .await;
+    let here = if ctx.next_first_agents && super::super::agents::answers("agents.run", ctx) {
+        futures_util::future::join_all(
+            launches
+                .iter()
+                .map(|launch| run_here(ctx, native, workspace_id, launch)),
+        )
+        .await
+    } else {
+        vec![None; launches.len()]
+    };
     let rest: Vec<Value> = launches
         .iter()
         .zip(&here)
         .filter(|(_, ran)| ran.is_none())
         .map(|(launch, _)| launch.clone())
         .collect();
-    let there = launch_in_original(bridge, workspace_id, &rest).await;
+    let there = if ctx.next_host_only {
+        rest.iter().map(not_started_here).collect()
+    } else {
+        launch_in_original(bridge, workspace_id, &rest).await
+    };
     in_order(here, there)
+}
+
+/// With no original (7-8c-5), a launch this host does not start: surely not started.
+fn not_started_here(launch: &Value) -> Value {
+    let error = if launch["surface"] == "chat" {
+        crate::front_door::NO_CHAT_HERE
+    } else {
+        "This agent cannot start in this host"
+    };
+    json!({ "ok": false, "error": error, "notStarted": true })
 }
 
 /// The results of the launches started here, with the original's in the places it started.
@@ -519,7 +534,11 @@ async fn run_here(
             workspace_id.to_owned(),
             launch.as_object()?.clone(),
         );
-        let ran = answered(chat).await;
+        let ran = match tokio::spawn(chat).await {
+            Ok(Ok(answer)) => result_of(answer, false),
+            Ok(Err(failed)) => result_of(failed.answer, !failed.started),
+            Err(_) => unknown(&[Value::Null], "the launch stopped").pop(),
+        };
         if ran.is_none() && ctx.next_live_launch_options && launch.get("fast").is_some() {
             eprintln!(
                 "[workspaces.create] warn: the original starts a chat launch, so it drops its Fast mode"
@@ -542,6 +561,12 @@ async fn answered(run: impl Future<Output = Answer> + Send + 'static) -> Option<
     let Ok(answer) = tokio::spawn(run).await else {
         return unknown(&[Value::Null], "the launch stopped").pop();
     };
+    result_of(answer, false)
+}
+
+/// `answered` for an answer in hand. `not_started` marks a failure that surely started nothing,
+/// which the client may start again; without it a failure may have left an agent running.
+fn result_of(answer: Answer, not_started: bool) -> Option<Value> {
     match answer {
         Answer::Original => None,
         Answer::Value(output) => {
@@ -550,6 +575,9 @@ async fn answered(run: impl Future<Output = Answer> + Send + 'static) -> Option<
             fields.insert("ok".into(), json!(true));
             Some(result)
         }
+        Answer::Error(shape, _) if not_started => Some(json!({
+            "ok": false, "error": shape["message"], "notStarted": true,
+        })),
         Answer::Error(shape, _) => Some(json!({ "ok": false, "error": shape["message"] })),
     }
 }
