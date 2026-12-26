@@ -783,11 +783,48 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `next-terminals-off` ([next-front-door.ts L7](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L7), [next-front-door.ts L10](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L10)) have no Node to fall back to; the proposed
           rollback is installing the previous bundle.
           Decided 2026-12-26 (D-124): rollback after retirement is installing the previous bundle.
-          - [ ] 7-8c-2: with no original, the bridge still posts every batch to it after this host
+          - [ ] 7-8c-0 (precondition for `next-host-only` outside E2E): what only Node runs for
+            a bridge message must be run by this host itself. Under `ORGANON_NEXT_HOST_ONLY=1`
+            the bridge fails such a message by its kind (`original_only` in `bridge.rs`) instead
+            of dropping it. In this order, checkpoint first because losing one loses data:
+            - [ ] `checkpoint`: Node's `applyCheckpoint`
+              ([front-door-bridge.ts L463-L480](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L463-L480)).
+            - [ ] `chat` with a terminal: Node's `showChat` and its account capture
+              ([front-door-bridge.ts L447-L454](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L447-L454)).
+            - [ ] `agentBindings`: Node's `terminalAgentStore`
+              ([front-door-bridge.ts L504-L510](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L504-L510)).
+            - [ ] `agentLifecycle`: Node's `fanOutAgentLifecycle` (activity, naming, the linked
+              task's start; [front-door-bridge.ts L482-L494](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L482-L494)).
+            - [ ] The naming messages when Rust naming is off: `cancelNaming`, `branchChosen`,
+              `nameChosen` and `startNaming`
+              ([front-door-bridge.ts L420-L433](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L420-L433),
+              [front-door-bridge.ts L517-L538](https://github.com/viko-nexus/organon/blob/2ce7ad72ae/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L517-L538)). With Rust naming on they are run
+              here already.
+          - [x] 7-8c-2 (2026-12-26, off): with no original, the bridge still posts every batch to it after this host
             has told the clients
             ([bridge.rs L703](https://github.com/viko-nexus/organon/blob/7d19e31880/app-rs/crates/host/src/bridge.rs#L703)), so each publish waits for
             two failed tries and logs that it was not sent. Behind `next-host-only` the post is
-            skipped once the events are told here. Found in the 7-7b survey.
+            skipped once the events are told here. Found in the 7-7b survey. Done behind the host
+            flag `ORGANON_NEXT_HOST_ONLY=1` (`Bridge::host_only`): the clients are told here and
+            nothing is posted; a batch this host cannot tell fails at once instead of waiting on
+            no original. A message only the original runs fails by its kind (7-8c-0), and
+            `workspace:create-settled` is now told here too (Node skips its copy when published).
+            PR: [#617](https://github.com/viko-nexus/organon/pull/617).
+          - [ ] 7-8c-4: the desktop starts Rust only when the `next-host-only` file is in the app
+            home (off by default). It then sets `ORGANON_NEXT_HOST_ONLY=1` and
+            `ORGANON_NEXT_HOST_MANIFEST=1` together for the Rust host, never in
+            `nextTerminalsEnv`'s default set, and the coordinator deletes both from inherited env
+            like the other flags. It skips the host-service spawn and its health poll, and the
+            coordinator's adopt and reset track Rust's pid.
+            **Condition:** `ORGANON_NEXT_HOST_MANIFEST=1` is never set alone while Node runs. The
+            coordinator's adopt reads the manifest's pid at the next desktop start. Its
+            `removeManifestIfHeldBy` removes the manifest only when its own child's pid holds it
+            ([host-service-coordinator.ts L569-L572](https://github.com/viko-nexus/organon/blob/22c3ed5e3a/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L569-L572)),
+            and only `reset` kills the manifest's pid
+            ([host-service-coordinator.ts L637-L652](https://github.com/viko-nexus/organon/blob/22c3ed5e3a/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L637-L652)).
+            With Rust's pid there while Node runs, adopt would take Rust for host-service and
+            reset would kill Rust, leaving Node orphaned.
+            The file may be built, but is not used outside E2E until 7-8c-0 is done.
           - [ ] 7-8c-3: `sessions.closedMidTurn` and its two answers are Node's: Node lists its own
             cut-off chats and adds this host's from `/next/chats/cut-off`
             ([sessions.ts L30-L37](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/sessions/sessions.ts#L30-L37),

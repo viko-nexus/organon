@@ -93,6 +93,9 @@ impl FrontDoor {
                 bridge = bridge.with_session_accounts(home, ctx.usage.clone());
             }
         }
+        if ctx.next_host_only {
+            bridge = bridge.host_only();
+        }
         ctx.bridge = Some(if ctx.next_events {
             bridge.with_events(events.clone(), ctx.db_path.clone())
         } else {

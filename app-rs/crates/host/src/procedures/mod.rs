@@ -156,6 +156,9 @@ pub struct Ctx {
     pub next_workspace_restore: bool,
     /// `ORGANON_NEXT_EVENTS=1`: `/events` broadcasts come from this host's queue (6-4e-5a).
     pub next_events: bool,
+    /// `ORGANON_NEXT_HOST_ONLY=1` (7-8c): the desktop starts no original, from its
+    /// `next-host-only` file. Nothing is posted to the original's bridge (7-8c-2).
+    pub next_host_only: bool,
     /// `ORGANON_NEXT_FILE_EVENTS=1`: this host answers the `fs:` watches on `/events` (6-4f).
     pub next_file_events: bool,
     /// `ORGANON_NEXT_EVENTS_DIRECT=1`: with `next_events` and `next_file_events`, this host serves
@@ -300,6 +303,7 @@ impl Ctx {
             next_workspace_session: get("ORGANON_NEXT_WORKSPACE_SESSION").as_deref() == Some("1"),
             next_workspace_restore: get("ORGANON_NEXT_WORKSPACE_RESTORE").as_deref() == Some("1"),
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
+            next_host_only: get("ORGANON_NEXT_HOST_ONLY").as_deref() == Some("1"),
             next_file_events: get("ORGANON_NEXT_FILE_EVENTS").as_deref() == Some("1"),
             next_events_direct: get("ORGANON_NEXT_EVENTS_DIRECT").as_deref() == Some("1"),
             next_pr_created: get("ORGANON_NEXT_PR_CREATED").as_deref() == Some("1"),
