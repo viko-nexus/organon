@@ -2489,3 +2489,17 @@ previous bundle, which the installer keeps.
   [phase 13 step 7-8c](../plan/phase-13-rust-host-cleanup.md) and
   [next-front-door.ts L7-L10](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L7-L10).
 - **Undo:** keep host-service in the bundle with its off files, as before 7-8d.
+
+## D-125 · 2026-12-26 · Browser panes give CDP clients real tabs
+
+A browser pane's CDP endpoint shows the panes opened from it as more `page` targets, a CDP
+`createTarget` opens a new pane, and a named `window.open` reuses the pane with that name. Agents'
+Playwright tests then stay in Organon's browser instead of falling back to their own Chromium.
+`window.opener` across panes stays unsupported. Built behind a flag and switched on after a dev-app
+E2E ([phase 24](../plan/phase-24-browser-cdp-tabs.md)).
+
+- **Owner's words:** "organon belum support open tab browser ketika agent menjalankan playwright",
+  then "kamu bisa lanjut fase 24".
+- **Evidence:** [cdp-target-shim.ts L124-L134](https://github.com/viko-nexus/organon/blob/b5b1401167/app/apps/desktop/src/main/lib/browser/cdp-target-shim.ts#L124-L134),
+  [browser-manager.ts L1191-L1213](https://github.com/viko-nexus/organon/blob/b5b1401167/app/apps/desktop/src/main/lib/browser/browser-manager.ts#L1191-L1213).
+- **Undo:** turn the flag off; the endpoint is a single-pane target again.

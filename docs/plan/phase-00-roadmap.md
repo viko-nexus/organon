@@ -133,6 +133,8 @@ None.
       Step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)): chat pane keys under the drawer, sidebar toggle in the drawer; installed 2026-12-25 as install-503; the owner accepted phase 22 in the installed app that day.
 - [x] 23 · [One shared chat module](phase-23-shared-chat-module.md) —
       Approved 2026-12-25 (D-120): one composer, model picker and provider list on every screen, styled like the VS Code extension's chat. Done 2026-12-26: [#585](https://github.com/viko-nexus/organon/pull/585)–[#603](https://github.com/viko-nexus/organon/pull/603) installed and verified as install-603 (merge `bd7a9200e1`): the VS Code look on every chat (D-122), the shared composer in the terminal, comment boxes and Design mode, the Brain picker, compact transcripts, and live model picks. 5c removed the old terminal input ([#605](https://github.com/viko-nexus/organon/pull/605)). Follow-ups: the desktop `Composer` move into `chat-ui`, Storybook, Ultracode.
+- [ ] 24 · [Browser tabs over CDP](phase-24-browser-cdp-tabs.md) —
+      Approved 2026-12-26 (D-125): a pane's CDP endpoint shows the tabs opened from it, `context.newPage()` opens a new pane, named tabs reuse their pane, so agents' Playwright tests stay in Organon's browser. Behind a flag until a dev-app E2E.
 
 ## Phase 0 · Repository (done 2026-11-17)
 
