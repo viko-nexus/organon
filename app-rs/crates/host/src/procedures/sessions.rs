@@ -346,7 +346,11 @@ async fn created(
     // As host-service words the front door's refusals (`/next/chats/create`, then `prompt`).
     let internal = |message: String| refused("INTERNAL_SERVER_ERROR", &message, call);
     let chat = native.clone().create_for_host(&start, fast).await;
-    let chat = chat.map_err(|error| internal(format!("{error:#}")))?;
+    let chat = chat.map_err(|error| Failed {
+        // A create that panicked may have committed its chat first.
+        started: error.downcast_ref::<tokio::task::JoinError>().is_some(),
+        answer: internal(format!("{error:#}")),
+    })?;
     let chat = chat.ok_or(Answer::Original)?;
     let id = chat["sessionId"]
         .as_str()

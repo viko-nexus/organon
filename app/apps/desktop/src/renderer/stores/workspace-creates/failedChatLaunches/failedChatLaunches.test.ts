@@ -45,23 +45,26 @@ describe("failedChatLaunches", () => {
 		]);
 	});
 
-	test("started chats, terminal launches and chats this app cannot open are left alone", () => {
+	test("started chats, terminal launches, chats with attachments and chats this app cannot open are not opened again", () => {
 		const failed = failedChatLaunches({
 			launches: [
 				chat,
 				{ agent: "aider", prompt: "x" },
 				{ agent: "aider", prompt: "y", surface: "chat" },
+				{ ...chat, prompt: "", attachmentIds: ["a1"] },
 			],
 			results: [
 				{ ok: true },
 				{ ok: false, error: "no shell", notStarted: true },
 				{ ok: false, error: "no chat", notStarted: true },
+				{ ok: false, error: "cannot start here", notStarted: true },
 			],
 			configs,
 		});
 		expect(failed.retry).toEqual([]);
 		expect(failed.notices).toEqual([
 			{ prompt: "y", error: "no chat", confirmed: true },
+			{ prompt: "", error: "cannot start here", confirmed: true },
 		]);
 	});
 });

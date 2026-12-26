@@ -434,6 +434,7 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 						result.workspace.id,
 						result.agents,
 					);
+					// The host answers one result per launch, in the launches' order.
 					const launches = snapshot.agents ?? [];
 					const failed = failedChatLaunches({
 						launches,

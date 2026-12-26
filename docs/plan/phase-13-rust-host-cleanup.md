@@ -936,6 +936,11 @@ calendar time. The estimate is redone after wave 3 with its real duration.
                 sends the prompt.
               - An unknown outcome starts nothing and shows one toast that says the start could
                 not be confirmed, with Copy prompt. Failed terminal launches stay as before.
+              - A launch with attachments is not opened again (the pane keeps only the prompt);
+                it gets the toast. A create here that panicked counts as unknown, since it may
+                have committed its chat.
+              - Accepted gap (QA2 review): a launch whose chat row was never written because the
+                journal write failed after the agent started may still read as not started.
             - [ ] N3 (found in the N2 E2E, normal mode, also O3): on a fresh data folder the
               first chat failed with 409 "Native create ownership could not be confirmed", and the
               front door logged "could not open …/chat.db for writing" at start. 7-8c-4 made the

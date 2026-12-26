@@ -4,6 +4,7 @@ import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/v2-
 interface Launch {
 	agent: string;
 	prompt: string;
+	attachmentIds?: string[];
 	model?: string;
 	effort?: string;
 	mode?: string;
@@ -17,7 +18,7 @@ type LaunchResult =
 export interface FailedChatLaunches {
 	/** Surely not started: opened as chats that start themselves, the prompt kept. */
 	retry: ChatPaneData[];
-	/** Maybe running, or not a chat this app opens: nothing starts again. */
+	/** Maybe running, with attachments, or not a chat this app opens: nothing starts again. */
 	notices: Array<{ prompt: string; error: string; confirmed: boolean }>;
 }
 
@@ -39,7 +40,12 @@ export function failedChatLaunches({
 		const agent = config
 			? { id: config.presetId, configId: config.id }
 			: { id: launch.agent };
-		if (!result.notStarted || !acpHarnessForPreset(agent.id)) {
+		// A pane keeps only the prompt, not the attachments.
+		const retryable =
+			result.notStarted &&
+			!launch.attachmentIds?.length &&
+			acpHarnessForPreset(agent.id);
+		if (!retryable) {
 			failed.notices.push({
 				prompt: launch.prompt,
 				error: result.error,
