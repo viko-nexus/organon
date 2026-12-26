@@ -661,7 +661,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([#530](https://github.com/viko-nexus/organon/pull/530)), off until its switch: the front
           door checks the secret, `pump` runs with no upstream, and the takers and broadcasts are
           as before. Tested with no original listening; no E2E yet.
-        - [x] 7-7b (2026-12-26, survey; no code left): the event producers still in Node move with their owners: `workspace:naming-failed`
+        - [x] 7-7b (2026-12-26, survey; no code left, [#613](https://github.com/viko-nexus/organon/pull/613)): the event producers still in Node move with their owners: `workspace:naming-failed`
           and the naming rename (7-10), `agent:lifecycle` side effects (7-11),
           `chat:sessions-changed` of Node chats ([app.ts L308](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L308)), `notifications.ts`, the project
           backfill, and `git.ts`'s `git:changed` for refs the watcher cannot see. Size M; risk
