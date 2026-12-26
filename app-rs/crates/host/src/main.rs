@@ -127,7 +127,8 @@ fn allow_many_watches() {
 /// The front door. The original host-service runs at `ORGANON_NEXT_UPSTREAM` with the same secret.
 async fn serve() -> Result<()> {
     allow_many_watches();
-    let upstream = env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
+    let host_only = env("ORGANON_NEXT_HOST_ONLY").as_deref() == Some("1");
+    let upstream = front_door::upstream_for(host_only, env("ORGANON_NEXT_UPSTREAM"))?;
     let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
     let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
     let origins = env("DESKTOP_VITE_PORT")
@@ -155,6 +156,10 @@ async fn serve() -> Result<()> {
     // The original reads its login shell once at start; with 6-5b's calls this host does too.
     if ctx.next_host_rest {
         tokio::spawn(organon_next_host::git_env::tool_environment_once());
+    }
+    // Before the chats start: they settle and purge `chat.db`, which host-service made.
+    if host_only {
+        migrate_chat_db().await;
     }
     let (new_chats, resume_only) = native_agents(&ctx);
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
@@ -185,6 +190,11 @@ async fn serve() -> Result<()> {
         );
     }
     let app = front_door::router_with_chats(door.clone(), new_chats, resume_only, None);
+    let app = if host_only {
+        front_door::host_only_cors(app, door.clone())
+    } else {
+        app
+    };
     let (stop, stopping) = tokio::sync::oneshot::channel();
     let chats = tokio::spawn(async move {
         stopped().await;
@@ -201,6 +211,25 @@ async fn serve() -> Result<()> {
     // Dropping the runtime would wait for any blocking file work still running, with no limit;
     // nothing is left to finish once the server has stopped.
     std::process::exit(0)
+}
+
+/// With no original, `chat.db` is created and migrated here (7-8c-4). A failure is logged: the
+/// chats then fail as before, and the rest of the host serves.
+async fn migrate_chat_db() {
+    let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("ORGANON_CHAT_V3_MIGRATIONS")) else {
+        eprintln!("[front-door] HOST_DB_PATH or ORGANON_CHAT_V3_MIGRATIONS is unset; no chat.db");
+        return;
+    };
+    let run = tokio::task::spawn_blocking(move || {
+        migrate::migrate_chat_db(Path::new(&db), Path::new(&folder))
+    })
+    .await;
+    match run {
+        Ok(Ok(0)) => {}
+        Ok(Ok(count)) => println!("[front-door] applied {count} chat database migration(s)"),
+        Ok(Err(error)) => eprintln!("[front-door] chat database migration failed: {error:#}"),
+        Err(error) => eprintln!("[front-door] chat database migration stopped: {error}"),
+    }
 }
 
 /// The host database's migrations (phase 13). A failure is logged and the front door keeps

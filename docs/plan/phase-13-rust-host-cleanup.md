@@ -862,6 +862,29 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             With Rust's pid there while Node runs, adopt would take Rust for host-service and
             reset would kill Rust, leaving Node orphaned.
             The file may be built, but is not used outside E2E until 7-8c-0 is done.
+            Built 2026-12-26 ([#619](https://github.com/viko-nexus/organon/pull/619)), waiting for QA1's dev-app E2E before the merge:
+            `ORGANON_NEXT_SELF_START=1` is set with the other two, the Rust host takes no upstream
+            with `ORGANON_NEXT_HOST_ONLY` and refuses to start with one, and with no upstream it
+            answers 503 for what only Node answers, with no network call. It also answers
+            host-service's `cors()` itself (`host_only_cors`): every preflight 204 with the same
+            origins, methods and headers, and every answer its allowed origin; QA1's first E2E
+            found every renderer call blocked by a 503 preflight without it. Its rerun found
+            `chat.db` never made on a host that ran host only: host-service makes it on its first
+            chat (`createChatDb`), so with no host-service the chats could not be written, a
+            create was refused ("Native create ownership could not be confirmed") and
+            `listSessions` got 503. With host only this host now creates and migrates `chat.db`
+            from `ORGANON_CHAT_V3_MIGRATIONS` before its chats start (`migrate_chat_db`), and
+            `discoverSessions` for a harness it does not run answers
+            `{supported: false, sessions: []}`. If it does not answer
+            in time, the coordinator kills it, removes the manifest only when Rust's pid holds
+            it, logs one line, and starts host-service with the front door, without trying host
+            only again in that session. Rust's pid is the instance's, so a crash after it ran
+            goes through the same respawn as host-service (7-16 `AUTH_RESPAWN` included), with
+            Rust as the only child; the E2E checks that path.
+            With host only, Antigravity chats cannot run until phase 20 moves them out of Node's
+            chat-v3. The E2E also runs a create from the new-workspace screen with the default
+            flags (host only off) and sees the pending create settle at once, since
+            `workspace:create-settled` is now told by the Rust host (#617).
           - [x] 7-8c-3 (2026-12-26, off): `sessions.closedMidTurn` and its two answers are Node's: Node lists its own
             cut-off chats and adds this host's from `/next/chats/cut-off`
             ([sessions.ts L30-L37](https://github.com/viko-nexus/organon/blob/7d19e31880/app/packages/host-service/src/trpc/router/sessions/sessions.ts#L30-L37),

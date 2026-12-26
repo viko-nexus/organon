@@ -5,6 +5,7 @@ import {
 	beforeEach,
 	describe,
 	expect,
+	it,
 	mock,
 	spyOn,
 	test,
@@ -172,6 +173,108 @@ test.each([
 		internals.instances.clear();
 		coordinator.stopAll();
 	}
+});
+
+describe("HostServiceCoordinator with the Rust host only (7-8c-4)", () => {
+	const RUST = "/bin/organon-next-host";
+	const run = async (healthy: boolean[], manifestPid?: number) => {
+		resetMocks();
+		if (manifestPid) manifestStore.current = baseManifest(manifestPid);
+		testManifestRoot = fs.mkdtempSync(path.join(os.tmpdir(), "hsc-host-only-"));
+		const coordinator = new HostServiceCoordinator({
+			readManifest: readManifestMock,
+			removeManifest: removeManifestMock,
+			isProcessAlive: isProcessAliveMock,
+			killProcess: killProcessMock,
+			manifestDir: (orgId) => path.join(testManifestRoot, orgId),
+			findFreePort: (() => {
+				let next = 40000;
+				return async () => next++;
+			})(),
+			openRotatingLogFd: () => -1,
+			pollHealthCheck: pollHealthCheckMock,
+			getHostId: () => "host-1",
+			showMessageBox: showAlertMock,
+			frontDoorBinary: () => RUST,
+			hostOnly: () => true,
+		});
+		const internals = coordinator as unknown as {
+			buildEnv: () => Promise<Record<string, string>>;
+			spawn: (org: string, config: typeof spawnConfig) => Promise<unknown>;
+			instances: Map<string, { pid: number; status: string }>;
+			hostOnlyFailed: Set<string>;
+		};
+		internals.buildEnv = async () => ({
+			ORGANON_NEXT_HOST_ONLY: "inherited",
+			ORGANON_NEXT_SELF_START: "inherited",
+		});
+		pollHealthCheckMock.mockImplementation(() =>
+			Promise.resolve(healthy.shift() ?? true),
+		);
+		const started: Array<{
+			command: string;
+			pid: number;
+			env: Record<string, string>;
+		}> = [];
+		const spawn = spyOn(childProcess, "spawn").mockImplementation(((
+			command: string,
+			_args: string[],
+			options: { env: Record<string, string> },
+		) => {
+			const pid = 700 + started.length;
+			started.push({ command, pid, env: options.env });
+			return Object.assign(new EventEmitter(), {
+				pid,
+				stdout: null,
+				stderr: null,
+				unref: () => {},
+				kill: () => true,
+			});
+		}) as unknown as typeof childProcess.spawn);
+		try {
+			await internals.spawn("org-1", spawnConfig);
+			const instance = { ...internals.instances.get("org-1") };
+			return { started, internals, instance };
+		} finally {
+			spawn.mockRestore();
+			coordinator.stopAll();
+			fs.rmSync(testManifestRoot, { recursive: true, force: true });
+			testManifestRoot = "";
+		}
+	};
+
+	it("starts only the Rust host, with no upstream, as the instance's pid", async () => {
+		const { started, instance } = await run([true]);
+		expect(instance).toMatchObject({ pid: 700, status: "running" });
+		expect(started.map((s) => s.command)).toEqual([RUST]);
+		expect(started[0]?.env.ORGANON_NEXT_HOST_ONLY).toBe("1");
+		expect(started[0]?.env.ORGANON_NEXT_HOST_MANIFEST).toBe("1");
+		expect(started[0]?.env.ORGANON_NEXT_SELF_START).toBe("1");
+		expect(started[0]?.env.ORGANON_NEXT_UPSTREAM).toBeUndefined();
+		expect(started[0]?.env.ORGANON_NEXT_HOST_PORT).toBe("40000");
+	});
+
+	it("falls back to host-service with the front door when it does not answer, once", async () => {
+		const { started, internals, instance } = await run([false], 700);
+		// Rust killed and its manifest removed before host-service and the front door start.
+		expect(killedPids[0]).toEqual({ pid: 700, signal: "SIGTERM" });
+		expect(removeManifestMock).toHaveBeenCalled();
+		// Rust alone, then host-service and the front door in front of it.
+		expect(started.map((s) => s.command === RUST)).toEqual([true, false, true]);
+		expect(started[1]?.env.ORGANON_NEXT_HOST_ONLY).toBeUndefined();
+		expect(started[1]?.env.ORGANON_NEXT_SELF_START).toBeUndefined();
+		expect(started[2]?.env.ORGANON_NEXT_HOST_ONLY).toBeUndefined();
+		expect(started[2]?.env.ORGANON_NEXT_UPSTREAM).toMatch(
+			/^http:\/\/127\.0\.0\.1:\d+$/,
+		);
+		expect(internals.hostOnlyFailed.has("org-1")).toBe(true);
+		expect(instance).toMatchObject({ pid: 701, status: "running" });
+	});
+
+	it("leaves a manifest another pid holds when Rust does not answer", async () => {
+		await run([false], 999);
+		expect(removeManifestMock).not.toHaveBeenCalled();
+	});
 });
 
 interface HostServiceCoordinatorInternals {

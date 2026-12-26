@@ -13379,3 +13379,149 @@ async fn the_workspace_lock_is_held_here_when_switched_on() {
         );
     }
 }
+
+/// With no original (7-8c-4), what only it answers gets 503 at once, and nothing leaves this host.
+#[tokio::test]
+async fn host_only_answers_503_for_what_only_the_original_answers() {
+    use organon_next_host::front_door::upstream_for;
+    assert!(upstream_for(true, Some("http://127.0.0.1:1".into())).is_err());
+    assert!(upstream_for(false, None).is_err());
+    assert_eq!(upstream_for(true, None).unwrap(), "");
+    let ctx = Ctx::from_env(|key| (key == "ORGANON_NEXT_HOST_ONLY").then(|| "1".to_owned()));
+    // Stands for the version this host gives itself once it has migrated (self start).
+    ctx.set_original_version("9.9.9".into());
+    let renderer = "http://localhost:5173";
+    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx, vec![renderer.into()]);
+    let addr = spawn(organon_next_host::front_door::host_only_cors(
+        router(door.clone()),
+        door,
+    ))
+    .await;
+    let client = reqwest::Client::new();
+    let plain = client
+        .get(format!("http://{addr}/some/original/route"))
+        .header("origin", renderer)
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .expect("send");
+    assert_eq!(plain.status(), StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(plain.headers()["access-control-allow-origin"], renderer);
+    assert_eq!(plain.headers()["vary"], "Origin");
+    // Hono's `cors()` as host-service's app.ts configures it, for every route and before auth.
+    let preflight = |origin: &'static str, path: &'static str| {
+        client
+            .request(reqwest::Method::OPTIONS, format!("http://{addr}{path}"))
+            .header("origin", origin)
+            .header("access-control-request-method", "POST")
+            .header("access-control-request-headers", "content-type,trpc-accept")
+            .send()
+    };
+    for path in [
+        "/trpc/health.check?batch=1",
+        "/terminal/x",
+        "/browser/p/cdp",
+        "/nope",
+    ] {
+        let answer = preflight(renderer, path).await.expect("send");
+        assert_eq!(answer.status(), StatusCode::NO_CONTENT, "{path}");
+        let headers = answer.headers();
+        assert_eq!(headers["access-control-allow-origin"], renderer, "{path}");
+        assert_eq!(
+            headers["access-control-allow-methods"],
+            "GET,HEAD,PUT,POST,DELETE,PATCH,QUERY"
+        );
+        assert_eq!(
+            headers["access-control-allow-headers"],
+            "Content-Type,Authorization,trpc-accept,x-organon-client-machine-id,x-organon-user-id"
+        );
+        let vary: Vec<_> = headers.get_all("vary").iter().collect();
+        assert_eq!(vary, ["Origin", "Access-Control-Request-Headers"], "{path}");
+        assert!(headers.get("access-control-max-age").is_none());
+        assert!(headers.get("access-control-allow-credentials").is_none());
+    }
+    // An origin not in the list gets the same answer without an allowed origin.
+    let other = preflight("http://evil.example", "/trpc/health.check?batch=1")
+        .await
+        .expect("send");
+    assert_eq!(other.status(), StatusCode::NO_CONTENT);
+    assert!(other.headers().get("access-control-allow-origin").is_none());
+    // A batch only the original answers is refused whole, one with a call answered here gets
+    // an error line for the rest.
+    let whole = client
+        .post(format!("http://{addr}/trpc/nope.missing?batch=1"))
+        .header("trpc-accept", "application/jsonl")
+        .header("content-type", "application/json")
+        .bearer_auth("s3cret")
+        .body("{}")
+        .send()
+        .await
+        .expect("send");
+    assert_eq!(whole.status(), StatusCode::SERVICE_UNAVAILABLE);
+    let outcomes = batch(&addr, "health.check,nope.missing", json!({})).await;
+    assert_eq!(outcomes.len(), 2);
+    assert!(
+        matches!(outcomes[0], Outcome::Result(_)),
+        "{:?}",
+        outcomes[0]
+    );
+    let Outcome::Error(shape, _) = &outcomes[1] else {
+        panic!("an error is expected");
+    };
+    assert_eq!(shape["message"], "no original host-service runs");
+}
+
+/// With no original `chat.db` is made here, so its chats are listed here on a host that never ran
+/// host-service (7-8c-4).
+#[tokio::test]
+async fn host_only_makes_chat_db_and_lists_its_chats() {
+    let dir = tempfile::tempdir().unwrap();
+    let host_db = dir.path().join("host.db");
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/packages/chat-runtime/src/db/drizzle");
+    let migrate = organon_next_host::migrate::migrate_chat_db;
+    assert!(migrate(&host_db, &folder).unwrap() >= 7);
+    assert_eq!(migrate(&host_db, &folder).unwrap(), 0, "once");
+    let path = host_db.display().to_string();
+    let ctx = Ctx::from_env(|key| match key {
+        "ORGANON_NEXT_HOST_ONLY" => Some("1".into()),
+        "HOST_DB_PATH" => Some(path.clone()),
+        _ => None,
+    });
+    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx, vec![]);
+    let addr = spawn(router(door)).await;
+    let mut url = reqwest::Url::parse(&format!("http://{addr}/chat-v3/trpc/listSessions")).unwrap();
+    url.query_pairs_mut()
+        .append_pair("batch", "1")
+        .append_pair("input", r#"{"0":{"limit":50}}"#);
+    let response = reqwest::Client::new()
+        .get(url)
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let output: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+    assert_eq!(output, json!([{ "result": { "data": [] } }]));
+    // A harness not run here answers that it cannot list, as Node's does for one with no list.
+    let mut url = reqwest::Url::parse(&format!(
+        "http://{addr}/chat-v3/trpc/listSessions,discoverSessions"
+    ))
+    .unwrap();
+    url.query_pairs_mut().append_pair("batch", "1").append_pair(
+        "input",
+        r#"{"0":{"limit":50},"1":{"harness":"agy-acp","workspaceId":"w"}}"#,
+    );
+    let response = reqwest::Client::new()
+        .get(url)
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let output: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+    assert_eq!(
+        output[1],
+        json!({ "result": { "data": { "supported": false, "sessions": [] } } })
+    );
+}

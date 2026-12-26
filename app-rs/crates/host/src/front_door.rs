@@ -301,6 +301,9 @@ impl FrontDoor {
     /// Keeps `health.check`'s version the original's: the desktop waits for it to equal the
     /// version it installed. Every 30 s, or every second while it is unknown.
     pub fn track_original_version(self: &Arc<Self>) {
+        if self.upstream.is_empty() {
+            return;
+        }
         let door = self.clone();
         tokio::spawn(async move {
             loop {
@@ -373,6 +376,49 @@ pub fn router(door: Arc<FrontDoor>) -> Router {
         .route("/trpc/{*paths}", any(trpc_route))
         .fallback(any(fallback))
         .with_state(door)
+}
+
+/// `allowHeaders` of host-service's `cors()` (app.ts), and Hono's default `allowMethods`.
+const CORS_ALLOW_HEADERS: &str =
+    "Content-Type,Authorization,trpc-accept,x-organon-client-machine-id,x-organon-user-id";
+const CORS_ALLOW_METHODS: &str = "GET,HEAD,PUT,POST,DELETE,PATCH,QUERY";
+
+/// With no original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-4), host-service's `cors()` here: every
+/// preflight answered 204 before any route, and every answer told its allowed origin.
+pub fn host_only_cors(app: Router, door: Arc<FrontDoor>) -> Router {
+    app.layer(axum::middleware::from_fn_with_state(door, cors_here))
+}
+
+async fn cors_here(
+    State(door): State<Arc<FrontDoor>>,
+    request: Request,
+    next: axum::middleware::Next,
+) -> Response {
+    let headers = request.headers().clone();
+    let preflight = request.method() == Method::OPTIONS;
+    let mut response = if preflight {
+        StatusCode::NO_CONTENT.into_response()
+    } else {
+        next.run(request).await
+    };
+    door.cors_headers(&headers, response.headers_mut());
+    let out = response.headers_mut();
+    out.append(header::VARY, HeaderValue::from_static("Origin"));
+    if preflight {
+        out.insert(
+            header::ACCESS_CONTROL_ALLOW_METHODS,
+            HeaderValue::from_static(CORS_ALLOW_METHODS),
+        );
+        out.insert(
+            header::ACCESS_CONTROL_ALLOW_HEADERS,
+            HeaderValue::from_static(CORS_ALLOW_HEADERS),
+        );
+        out.append(
+            header::VARY,
+            HeaderValue::from_static("Access-Control-Request-Headers"),
+        );
+    }
+    response
 }
 
 /// Antigravity alone, from the given command (tests). An explicit test key goes only to the ACP
@@ -1509,6 +1555,25 @@ impl Turn {
     }
 }
 
+/// With no original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-4), what only it answers.
+const NO_ORIGINAL: &str = "no original host-service runs";
+
+fn no_original() -> Response {
+    (StatusCode::SERVICE_UNAVAILABLE, NO_ORIGINAL).into_response()
+}
+
+/// The original's address: none with `host_only`, which refuses one, else the one given.
+pub fn upstream_for(host_only: bool, upstream: Option<String>) -> anyhow::Result<String> {
+    match (host_only, upstream) {
+        (true, Some(_)) => anyhow::bail!(
+            "ORGANON_NEXT_HOST_ONLY is set together with ORGANON_NEXT_UPSTREAM: not starting"
+        ),
+        (true, None) => Ok(String::new()),
+        (false, Some(upstream)) => Ok(upstream),
+        (false, None) => anyhow::bail!("ORGANON_NEXT_UPSTREAM is required"),
+    }
+}
+
 async fn proxy_http(
     door: &FrontDoor,
     method: Method,
@@ -1516,6 +1581,9 @@ async fn proxy_http(
     headers: &HeaderMap,
     body: impl Into<reqwest::Body>,
 ) -> Response {
+    if door.upstream.is_empty() {
+        return no_original();
+    }
     let url = format!("{}{}", door.upstream, path_and_query);
     let mut request = door.client.request(method, url).body(body);
     for (name, value) in headers.iter().filter(|(n, _)| forwardable(n)) {
@@ -1668,8 +1736,9 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                     let id = input["sessionId"].as_str();
                     id.is_some_and(crate::chat_journal::rust_owned)
                 };
-                native.is_some()
-                    && (path == "discoverSessions" || path == "getTurnChanges" && of_rust())
+                // With no original, a harness not run here cannot list its history.
+                (path == "discoverSessions" && (native.is_some() || door.ctx.next_host_only))
+                    || (path == "getTurnChanges" && native.is_some() && of_rust())
             });
         if (here.is_empty() && asked.is_empty()) || (!elsewhere.is_empty() && !only_here) {
             return None;
@@ -1691,12 +1760,17 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
             }
         }
         // Last, since each list starts an agent. A chat opens with the changes of all its turns.
+        let host_only = door.ctx.next_host_only;
         let asked = asked.into_iter().map(|call| {
             let native = native.as_ref();
             async move {
                 let answer = match call.1.as_str() {
                     "getTurnChanges" => native?.turn_changes(&call.2).await,
-                    _ => native?.discover(&call.2).await,
+                    _ => match native {
+                        Some(native) => native.discover(&call.2).await,
+                        None => None,
+                    }
+                    .or_else(|| host_only.then(|| json!({"supported":false,"sessions":[]}))),
                 };
                 Some((call, answer))
             }
@@ -1998,6 +2072,17 @@ async fn forward_calls(
         .enumerate()
         .filter_map(|(i, (_, c))| c.input.clone().map(|input| (i.to_string(), input)))
         .collect();
+    if door.upstream.is_empty() {
+        for (index, call) in &calls {
+            let error = trpc::internal_error(&call.path, NO_ORIGINAL);
+            let _ = tx.send(Bytes::from(trpc::error_line(
+                *index,
+                &error,
+                &BTreeMap::new(),
+            )));
+        }
+        return;
+    }
     let url = format!("{}/trpc/{}?batch=1", door.upstream, paths.join(","));
     let mut request = door.client.post(url).body(Value::Object(body).to_string());
     for (name, value) in headers.iter().filter(|(n, _)| forwardable(n)) {
@@ -2222,6 +2307,13 @@ async fn connect_ws(
     path_and_query: &str,
     headers: &HeaderMap,
 ) -> Result<(Upstream, Option<String>), tungstenite::Error> {
+    if door.upstream.is_empty() {
+        let refused = tungstenite::http::Response::builder()
+            .status(StatusCode::SERVICE_UNAVAILABLE.as_u16())
+            .body(None)
+            .map_err(tungstenite::Error::HttpFormat)?;
+        return Err(tungstenite::Error::Http(Box::new(refused)));
+    }
     let url = format!(
         "{}{}",
         door.upstream.replacen("http", "ws", 1),

@@ -188,6 +188,14 @@ pub fn migrate(
     }
 }
 
+/// `createChatDb` with no original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-4): `chat.db` beside the host
+/// database, created and migrated here. host-service does so on its first chat, and with no
+/// host-service nothing else would. Not backed up, as host-service does not back it up either.
+pub fn migrate_chat_db(host_db: &Path, folder: &Path) -> Result<usize> {
+    let path = crate::chat_db::chat_db_path(host_db).context("the host database has no folder")?;
+    migrate(&path, folder, None, 0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

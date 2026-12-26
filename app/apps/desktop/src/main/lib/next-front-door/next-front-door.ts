@@ -10,6 +10,13 @@ export const FRONT_DOOR_OFF_FILE = "next-front-door-off";
 export const NEXT_TERMINALS_OFF_FILE = "next-terminals-off";
 
 /**
+ * Creating this file in the app home starts the Rust host alone, with no
+ * host-service behind it, at the next start (phase 13 7-8c-4). For E2E only
+ * until 7-8c-0 is done.
+ */
+export const NEXT_HOST_ONLY_FILE = "next-host-only";
+
+/**
  * What host-service and the front door get so the Rust host runs the
  * terminals (phase 13, 6-4d-4c), the pane layout ops (6-4e-1), which need
  * its terminals, the `/events` broadcasts (6-4e-5d), which its terminals
@@ -166,4 +173,37 @@ export function frontDoorEnv(
 	};
 	delete env.ELECTRON_RUN_AS_NODE;
 	return env;
+}
+
+/**
+ * Whether the Rust host is to run alone (7-8c-4). The coordinator does so
+ * only when it has a front door binary to run.
+ */
+export function hostOnlyOn({
+	homeDir,
+	exists,
+}: {
+	homeDir: string;
+	exists: (file: string) => boolean;
+}): boolean {
+	return exists(path.join(homeDir, NEXT_HOST_ONLY_FILE));
+}
+
+/**
+ * `frontDoorEnv` for the Rust host alone: no upstream, which it refuses
+ * together with `ORGANON_NEXT_HOST_ONLY`, and it writes the manifest and
+ * migrates the database itself.
+ */
+export function hostOnlyEnv(
+	hostEnv: Record<string, string>,
+	options: { publicPort: number; nodePath: string; appPath: string },
+): Record<string, string> {
+	const env = frontDoorEnv(hostEnv, { ...options, hostPort: 0 });
+	delete env.ORGANON_NEXT_UPSTREAM;
+	return {
+		...env,
+		ORGANON_NEXT_HOST_ONLY: "1",
+		ORGANON_NEXT_HOST_MANIFEST: "1",
+		ORGANON_NEXT_SELF_START: "1",
+	};
 }

@@ -2,6 +2,8 @@ import { describe, expect, it } from "bun:test";
 import {
 	authRespawnOn,
 	frontDoorEnv,
+	hostOnlyEnv,
+	hostOnlyOn,
 	nextTerminalsEnv,
 	resolveFrontDoor,
 } from "./next-front-door";
@@ -136,5 +138,48 @@ describe("authRespawnOn", () => {
 				env: { ORGANON_NEXT_AUTH_RESPAWN: "1" },
 			}),
 		).toBe(true);
+	});
+});
+
+describe("hostOnlyOn and hostOnlyEnv (7-8c-4)", () => {
+	it("runs the Rust host alone only with the file in the app home", () => {
+		const exists = (files: string[]) => (file: string) => files.includes(file);
+		const homeDir = "/home/.organon";
+		expect(hostOnlyOn({ homeDir, exists: exists([]) })).toBe(false);
+		expect(
+			hostOnlyOn({
+				homeDir,
+				exists: exists(["/home/.organon/next-host-only"]),
+			}),
+		).toBe(true);
+	});
+
+	it("gives no upstream and the three host-only flags", () => {
+		const env = hostOnlyEnv(
+			{ ELECTRON_RUN_AS_NODE: "1", HOME: "/Users/me" },
+			{ publicPort: 4890, nodePath: "/App/node", appPath: "/App/app.asar" },
+		);
+		expect(env.ORGANON_NEXT_UPSTREAM).toBeUndefined();
+		expect(env.ELECTRON_RUN_AS_NODE).toBeUndefined();
+		expect(env).toMatchObject({
+			HOME: "/Users/me",
+			ORGANON_NEXT_HOST_PORT: "4890",
+			ORGANON_NEXT_HOST_ONLY: "1",
+			ORGANON_NEXT_HOST_MANIFEST: "1",
+			ORGANON_NEXT_SELF_START: "1",
+		});
+		const terminals = nextTerminalsEnv({
+			frontDoor: true,
+			homeDir: "/home/.organon",
+			hostScript: "/App/host-service.js",
+			exists: () => false,
+		});
+		for (const flag of [
+			"ORGANON_NEXT_HOST_ONLY",
+			"ORGANON_NEXT_HOST_MANIFEST",
+			"ORGANON_NEXT_SELF_START",
+		]) {
+			expect(terminals[flag]).toBeUndefined();
+		}
 	});
 });
