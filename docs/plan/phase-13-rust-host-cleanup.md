@@ -784,7 +784,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             skipped once the events are told here. Found in the 7-7b survey. Done behind the host
             flag `ORGANON_NEXT_HOST_ONLY=1` (`Bridge::host_only`): the clients are told here and
             nothing is posted; a batch this host cannot tell fails at once instead of waiting on
-            no original. PR: not opened yet.
+            no original. PR: [#617](https://github.com/viko-nexus/organon/pull/617).
           - [ ] 7-8c-4: the desktop starts Rust only when the `next-host-only` file is in the app
             home (off by default). It then sets `ORGANON_NEXT_HOST_ONLY=1` and
             `ORGANON_NEXT_HOST_MANIFEST=1` together for the Rust host, never in
