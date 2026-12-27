@@ -36,7 +36,7 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
 - [x] 26-4 · **An open incognito tab is lost when the window switches workspace and back** (F7,
   from [phase 24](phase-24-browser-cdp-tabs.md)). Its pane stays registered and its page live
   until a restart.
-  2026-12-27, fixed, PR link pending; dev-app E2E pending. Root cause: a switch makes the pane
+  2026-12-27, fixed in [#641](https://github.com/viko-nexus/organon/pull/641); dev-app E2E pending. Root cause: a switch makes the pane
   store again from the saved layout ([useV2WorkspacePaneLayout.ts L63-L82](https://github.com/viko-nexus/organon/blob/87f14bd9d7/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L63-L82)), which
   leaves incognito panes out ([L165](https://github.com/viko-nexus/organon/blob/87f14bd9d7/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L165)), and the old store's page destroy runs only on
   that store's own changes ([L150-L163](https://github.com/viko-nexus/organon/blob/87f14bd9d7/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L150-L163)). The renderer now holds each layout's
