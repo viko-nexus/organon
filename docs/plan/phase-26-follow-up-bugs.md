@@ -34,5 +34,9 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
   ([provider_keys.rs L20](https://github.com/viko-nexus/organon/blob/a471482af2/app-rs/crates/host/src/procedures/provider_keys.rs#L20)) and in Node
   ([agentEnv.ts L136](https://github.com/viko-nexus/organon/blob/a471482af2/app/packages/host-service/src/chat-v3/agentEnv.ts#L136)), so a test's fake
   is bypassed. Tests must be able to replace it.
-- [ ] 26-5b · **5 tests in `browser-bridge.test.ts` fail on main** (found in phase 24). CI runs no
+- [x] 26-5b · **5 tests in `browser-bridge.test.ts` fail on main** (found in phase 24). CI runs no
   desktop tests, so nothing caught it.
+  Done 2026-12-27 in [#639](https://github.com/viko-nexus/organon/pull/639).
+  Root cause: a stale test fake, not a product bug: since e2d6418540 `evaluateJS` sends an async
+  wrapper first ([browser-manager.ts L1034](https://github.com/viko-nexus/organon/blob/e2d6418540/app/apps/desktop/src/main/lib/browser/browser-manager.ts#L1034)),
+  and the fake answered only the bare expression, so the eval never settled.
