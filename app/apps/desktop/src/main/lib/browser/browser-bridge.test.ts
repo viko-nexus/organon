@@ -34,9 +34,10 @@ function fakePane(id: number, partition: string) {
 		getURL: () => `https://example.com/${partition}`,
 		getTitle: () => partition,
 		isLoading: () => false,
-		// Other scripts (the focus-forward mousedown wait) never settle, as in a page nobody clicks.
+		// evaluateJS sends an agent's expression inside an async wrapper first. Other scripts (the
+		// focus-forward mousedown wait) never settle, as in a page nobody clicks.
 		executeJavaScript: (code: string) =>
-			code === "document.title"
+			code === "(async () => await (document.title\n))()"
 				? Promise.resolve("page data")
 				: new Promise(() => {}),
 		setBackgroundThrottling: () => {},
