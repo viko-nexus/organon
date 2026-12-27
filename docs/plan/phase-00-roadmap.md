@@ -137,6 +137,8 @@ None.
       Approved 2026-12-26 (D-125): a pane's CDP endpoint shows the tabs opened from it, `context.newPage()` opens a new pane, named tabs reuse their pane, so agents' Playwright tests stay in Organon's browser. 24-1 to 24-3 done 2026-12-26 ([#629](https://github.com/viko-nexus/organon/pull/629), dev-app E2E with real Playwright passed checks 1 to 11). 24-4: the switch turns it on by default (`next-browser-tabs-off` turns it off), with the incognito close fix F6 ([#630](https://github.com/viko-nexus/organon/pull/630)). Done 2026-12-26: installed and verified as install-630. Open follow-up F7: an incognito tab is lost on a workspace switch.
 - [x] 25 · [New Workspace uses the chat panel's provider list](phase-25-new-workspace-provider-list.md) —
       Approved 2026-12-27 (D-126): the New Workspace picker shows the chat panel's rows (providers, logins, 9Router upstreams, custom providers); terminal-only agents leave it. 25-1 to 25-3 done 2026-12-27 ([#633](https://github.com/viko-nexus/organon/pull/633), behind a flag; the dev-app E2E passed on its second run after the F1 fix). 25-4: the switch turns it on by default, with the G1/G2 fix: a created chat opens on its config ([#634](https://github.com/viko-nexus/organon/pull/634)). Done 2026-12-27: installed and verified as install-634.
+- [ ] 26 · [Follow-up bugs from phases 13, 24 and 25](phase-26-follow-up-bugs.md) —
+      Approved 2026-12-27: the launch prompt on a fresh restart, Stop and automatic recoveries, a create stuck when the host dies, the lost incognito tab (F7), a test seam for the Keychain tool, and 5 failing browser-bridge tests. Not started.
 
 ## Phase 0 · Repository (done 2026-11-17)
 
