@@ -3,6 +3,7 @@ import path from "node:path";
 import {
 	PROVIDER_KEY_ENV,
 	PROVIDER_KEYCHAIN_SERVICE,
+	providerKeySecurityBin,
 } from "@organon/shared/provider-key";
 import {
 	buildDefaultAccountResolver,
@@ -12,6 +13,7 @@ import {
 	isLegacyArtifactGuardCommand,
 	isManagedNotifyCommand,
 	removeOwnedFileIfMarked,
+	shellQuote,
 	writeFileIfChanged,
 } from "./agent-wrappers-common";
 import { getTemplatePath } from "./config";
@@ -306,7 +308,7 @@ export function getOpenCodeTuiPluginContent(notifyPath: string): string {
  * stops, because Claude Code would otherwise send its own login to the provider.
  */
 export function buildProviderKeyResolver(
-	security = "/usr/bin/security",
+	security = providerKeySecurityBin(),
 ): string {
 	return `if [ -n "$${PROVIDER_KEY_ENV}" ]; then
   case "$ANTHROPIC_BASE_URL" in
@@ -317,7 +319,7 @@ export function buildProviderKeyResolver(
       ;;
   esac
   unset ANTHROPIC_API_KEY
-  organon_provider_key="$(${security} find-generic-password -s '${PROVIDER_KEYCHAIN_SERVICE}' -a "$${PROVIDER_KEY_ENV}" -w 2>/dev/null)"
+  organon_provider_key="$(${shellQuote(security)} find-generic-password -s '${PROVIDER_KEYCHAIN_SERVICE}' -a "$${PROVIDER_KEY_ENV}" -w 2>/dev/null)"
   if [ -z "$organon_provider_key" ]; then
     printf '%s\\n' 'Organon: this provider has no API key in the Keychain. Add the provider again in Settings, Providers.' >&2
     exit 1
