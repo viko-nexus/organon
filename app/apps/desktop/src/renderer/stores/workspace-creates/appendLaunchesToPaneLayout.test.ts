@@ -1,5 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { appendLaunchesToPaneLayout } from "./appendLaunchesToPaneLayout";
+import {
+	appendLaunchesToPaneLayout,
+	withLaunchConfigs,
+} from "./appendLaunchesToPaneLayout";
 
 describe("appendLaunchesToPaneLayout", () => {
 	it("puts an independent agent before the setup terminal and selects it", () => {
@@ -120,5 +123,41 @@ describe("appendLaunchesToPaneLayout", () => {
 		});
 
 		expect(again.tabs).toHaveLength(1);
+	});
+
+	it("opens a chat launched on 9Router on its config, as a chat panel switch does", () => {
+		const agents = withLaunchConfigs(
+			[
+				{
+					ok: true as const,
+					kind: "terminal" as const,
+					sessionId: "term-9",
+					label: "9Router",
+					chatSessionId: "chat-9",
+					chatAgentId: "claude",
+				},
+				{ ok: false as const, error: "boom" },
+				{
+					ok: true as const,
+					kind: "terminal" as const,
+					sessionId: "term-c",
+					label: "Claude",
+					chatSessionId: "chat-c",
+					chatAgentId: "claude",
+				},
+			],
+			[{ agent: "cfg-9router" }, { agent: "cfg-x" }, { agent: "claude" }],
+		);
+		const state = appendLaunchesToPaneLayout({
+			existing: undefined,
+			terminals: [],
+			agents,
+		});
+		expect(
+			state.tabs.map(
+				(tab) =>
+					(Object.values(tab.panes)[0]?.data as { agent?: unknown }).agent,
+			),
+		).toEqual([{ id: "claude", configId: "cfg-9router" }, { id: "claude" }]);
 	});
 });

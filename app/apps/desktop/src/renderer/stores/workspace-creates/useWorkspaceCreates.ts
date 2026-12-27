@@ -24,6 +24,7 @@ import type {
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { withLaunchConfigs } from "./appendLaunchesToPaneLayout";
 import {
 	type FailedChatLaunches,
 	failedChatLaunches,
@@ -455,7 +456,7 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 							projectId: result.workspace.projectId,
 						},
 						result.terminals,
-						agents,
+						withLaunchConfigs(agents, launches),
 						failed.retry,
 					);
 					for (const notice of failed.notices) showFailedChatLaunch(notice);
