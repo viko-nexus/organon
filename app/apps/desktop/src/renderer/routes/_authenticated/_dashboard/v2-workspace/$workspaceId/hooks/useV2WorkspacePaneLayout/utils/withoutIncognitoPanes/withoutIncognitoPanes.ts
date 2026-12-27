@@ -93,6 +93,79 @@ export function removedIncognitoPaneIds(
 	);
 }
 
+function tabSnapshot(tab: Tab<PaneViewerData>): string {
+	return JSON.stringify({ ...tab, activePaneId: null });
+}
+
+/**
+ * The saved layout with the incognito panes `inMemory` holds put back: a tab of only incognito
+ * panes after the tab it followed, and a tab with some in place, while the rest of that tab is
+ * as saved. Any other incognito pane is left out, and goes as a closed one does.
+ */
+export function withIncognitoPanes(
+	saved: WorkspaceState<PaneViewerData>,
+	inMemory: WorkspaceState<PaneViewerData>,
+): WorkspaceState<PaneViewerData> {
+	const held = new Map(inMemory.tabs.map((tab) => [tab.id, tab]));
+	const tabs = saved.tabs.map((tab) => {
+		const kept = held.get(tab.id);
+		if (!kept || !Object.values(kept.panes).some(isIncognito)) return tab;
+		const rest = withoutPanesInTab(kept, isIncognito);
+		return rest && tabSnapshot(rest) === tabSnapshot(tab) ? kept : tab;
+	});
+	let after: string | null = null;
+	for (const tab of inMemory.tabs) {
+		if (tabs.some((entry) => entry.id === tab.id)) {
+			after = tab.id;
+			continue;
+		}
+		if (!Object.values(tab.panes).every(isIncognito)) continue;
+		tabs.splice(
+			after ? tabs.findIndex((entry) => entry.id === after) + 1 : 0,
+			0,
+			tab,
+		);
+		after = tab.id;
+	}
+	return tabs.length === saved.tabs.length &&
+		tabs.every((tab, index) => tab === saved.tabs[index])
+		? saved
+		: { ...saved, tabs };
+}
+
+/** The last layout of each mounted pane store that held incognito panes, by `workspaceId:slot`. */
+const heldIncognito = new Map<string, WorkspaceState<PaneViewerData>>();
+
+/**
+ * Keeps a pane store's incognito panes in this renderer, so a store made again for the same
+ * workspace, as after a switch away and back, starts with them.
+ */
+export function holdIncognitoPanes(
+	key: string,
+	state: WorkspaceState<PaneViewerData>,
+): void {
+	if (state.tabs.some((tab) => Object.values(tab.panes).some(isIncognito))) {
+		heldIncognito.set(key, state);
+	} else heldIncognito.delete(key);
+}
+
+export function heldIncognitoPanes(
+	key: string,
+): WorkspaceState<PaneViewerData> | undefined {
+	return heldIncognito.get(key);
+}
+
+/** Drops a deleted workspace's held incognito panes; their ids, for their pages to go. */
+export function releaseIncognitoPanes(workspaceId: string): string[] {
+	const released: string[] = [];
+	for (const [key, state] of heldIncognito) {
+		if (!key.startsWith(`${workspaceId}:`)) continue;
+		heldIncognito.delete(key);
+		released.push(...removedIncognitoPaneIds(state, { ...state, tabs: [] }));
+	}
+	return released;
+}
+
 /**
  * The layout as it is loaded: panes of a removed kind are dropped, so an old
  * layout opens without "Unknown pane" tabs.

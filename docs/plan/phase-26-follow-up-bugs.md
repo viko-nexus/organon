@@ -33,9 +33,15 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
   ([AcpChatPane.tsx L1109-L1123](https://github.com/viko-nexus/organon/blob/9e347f3768/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L1109-L1123)).
 - [ ] 26-3 · **A workspace create stays on "Creating workspace" when the host dies mid-create**
   (from phase 13).
-- [ ] 26-4 · **An open incognito tab is lost when the window switches workspace and back** (F7,
+- [x] 26-4 · **An open incognito tab is lost when the window switches workspace and back** (F7,
   from [phase 24](phase-24-browser-cdp-tabs.md)). Its pane stays registered and its page live
   until a restart.
+  2026-12-27, fixed, PR link pending; dev-app E2E pending. Root cause: a switch makes the pane
+  store again from the saved layout ([useV2WorkspacePaneLayout.ts L63-L82](https://github.com/viko-nexus/organon/blob/87f14bd9d7/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L63-L82)), which
+  leaves incognito panes out ([L165](https://github.com/viko-nexus/organon/blob/87f14bd9d7/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L165)), and the old store's page destroy runs only on
+  that store's own changes ([L150-L163](https://github.com/viko-nexus/organon/blob/87f14bd9d7/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L150-L163)). The renderer now holds each layout's
+  incognito panes and puts them back, also after an outside edit of the saved layout; a deleted
+  workspace's held panes are destroyed.
 - [ ] 26-5a · **Tests reach the real Keychain through a custom provider.** The Keychain tool's path
   is fixed in the Rust host
   ([provider_keys.rs L20](https://github.com/viko-nexus/organon/blob/a471482af2/app-rs/crates/host/src/procedures/provider_keys.rs#L20)) and in Node
