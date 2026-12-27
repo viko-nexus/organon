@@ -1,6 +1,6 @@
 # Phase 26 · Follow-up bugs from phases 13, 24 and 25
 
-**Status: approved 2026-12-27 by the owner. Not started.**
+**Status: done 2026-12-27. Installed and verified as install-641.**
 
 ## Request
 
@@ -28,11 +28,20 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
   [L949](https://github.com/viko-nexus/organon/blob/d533fa053d/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L949)).
   The pane now keeps the prompt until the agent has a session; the transcript cannot tell, since
   the host writes the prompt there when it takes it.
-- [ ] 26-2 · **Stop does not cut a failed chat's automatic recoveries** (from phase 13). The pane
+- [x] 26-2 · **Stop does not cut a failed chat's automatic recoveries** (from phase 13). The pane
   restarts a dead chat up to `MAX_RECOVERIES` (3) times
   ([AcpChatPane.tsx L1109-L1123](https://github.com/viko-nexus/organon/blob/9e347f3768/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L1109-L1123)).
-- [ ] 26-3 · **A workspace create stays on "Creating workspace" when the host dies mid-create**
-  (from phase 13).
+  Closed 2026-12-27, not reproduced, no code change. Code trace: the composer offers no Stop while
+  the pane recovers, closing the tab unmounts the pane and clears its timer, and `sessions close`
+  marks the chat closed by the user so it is not recovered. Dev-app E2E on
+  [#640](https://github.com/viko-nexus/organon/pull/640) head 58b9ffe079: closing the tab during the 2nd recovery and `organon sessions close`
+  each gave 0 agent starts and 0 creates in the next 40 s.
+- [x] 26-3 · **A workspace create stays on "Creating workspace" when the host dies mid-create**
+  (from phase 13). Closed 2026-12-27, not reproduced, no code change. Dev-app E2E in three
+  variants: Rust host killed mid-create (both hosts back in about 7 s, workspace and chat shown by
+  20 s, prompt delivered once); Node host-service killed (back in about 2 s, chat recovered by
+  40 s); Rust host killed while the create request was in flight (a steady "Couldn't create
+  workspace · Failed to fetch · Try again", and Try again worked after the respawn).
 - [x] 26-4 · **An open incognito tab is lost when the window switches workspace and back** (F7,
   from [phase 24](phase-24-browser-cdp-tabs.md)). Its pane stays registered and its page live
   until a restart.
@@ -57,3 +66,18 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
   Root cause: a stale test fake, not a product bug: since e2d6418540 `evaluateJS` sends an async
   wrapper first ([browser-manager.ts L1034](https://github.com/viko-nexus/organon/blob/e2d6418540/app/apps/desktop/src/main/lib/browser/browser-manager.ts#L1034)),
   and the fake answered only the bare expression, so the eval never settled.
+
+## New findings (not fixed in this phase)
+
+- After a create, the URL is the new workspace but the main area still shows the New Workspace
+  screen until the workspace is clicked (seen once, about 30 s, during the 26-1 E2E).
+- After `organon sessions close`, chat.db still lists that session as `starting`.
+- Incognito tabs held in renderer memory stay until a reload when their workspace is deleted
+  from another window, the CLI or the host (review note N1 on #641; it leaked the same way
+  before).
+
+## Install
+
+install-641, merge [6c5a6dd812](https://github.com/viko-nexus/organon/commit/6c5a6dd8128e2bb31a02580f691a70801850394a), installed 2026-12-27 18:05 WITA: signature, bundle
+hash, local API, chat sessions and profile migration PASS; installed UI not checked by hand.
+Host stats after start: 104 Rust calls, 1 original (`sessions.closedMidTurn`).
