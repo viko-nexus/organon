@@ -1,6 +1,7 @@
 # Phase 25 · New Workspace uses the chat panel's provider list
 
-**Status: approved 2026-12-27 by the owner (D-126). Not started.**
+**Status: approved 2026-12-27 by the owner (D-126). Steps 25-1 and 25-2 done in
+[#633](https://github.com/viko-nexus/organon/pull/633), behind an off flag; 25-3 next.**
 
 ## Request
 
@@ -38,11 +39,24 @@ each one hands it:
 
 ## Steps
 
-- [ ] 25-1: one shared builder for the provider rows, used by the chat panel with no change in
-  what it shows. Unit tests.
-- [ ] 25-2: the New Workspace picker uses that builder behind an off flag. Picking a row carries
+- [x] 25-1: one shared builder for the provider rows, used by the chat panel with no change in
+  what it shows. Unit tests. Done 2026-12-27 in [#633](https://github.com/viko-nexus/organon/pull/633):
+  [chatProviderRows.ts L38](https://github.com/viko-nexus/organon/blob/d0c0c6a5bc/app/apps/desktop/src/renderer/routes/_authenticated/utils/chatProviderRows/chatProviderRows.ts#L38),
+  called by the chat panel at
+  [AcpChatPane.tsx L606](https://github.com/viko-nexus/organon/blob/d0c0c6a5bc/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L606).
+- [x] 25-2: the New Workspace picker uses that builder behind an off flag. Picking a row carries
   its preset, config, model and login into the launch. Terminal-only agents are left out. Unit
-  tests.
+  tests. Done 2026-12-27 in [#633](https://github.com/viko-nexus/organon/pull/633). The flag is the
+  renderer store `new-workspace-providers`, off by default
+  ([store.ts L18](https://github.com/viko-nexus/organon/blob/d0c0c6a5bc/app/apps/desktop/src/renderer/stores/new-workspace-providers/store.ts#L18)), read at
+  [NewWorkspaceScreen.tsx L464](https://github.com/viko-nexus/organon/blob/d0c0c6a5bc/app/apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/NewWorkspaceScreen/NewWorkspaceScreen.tsx#L464).
+  A row maps to its agent config, provider entry and fixed model in
+  [providerRowLaunch.ts L16](https://github.com/viko-nexus/organon/blob/d0c0c6a5bc/app/apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/NewWorkspaceScreen/utils/providerRowLaunch/providerRowLaunch.ts#L16).
+  The launch has no login field, so the row's login is made the default before the create
+  ([L952](https://github.com/viko-nexus/organon/blob/d0c0c6a5bc/app/apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/NewWorkspaceScreen/NewWorkspaceScreen.tsx#L952)).
+  The screen had no "no agent" row, so none was added. To turn it on in a dev app, set the
+  `localStorage` key `new-workspace-providers` to `{"state":{"enabled":true},"version":0}`
+  and reload.
 - [ ] 25-3: dev-app E2E. The picker matches the chat panel row for row, and each kind of row
   starts the right chat: a login, a 9Router upstream, a custom provider, and Codex. A workspace
   without an agent still works if offered. With the flag off, the screen is unchanged.
