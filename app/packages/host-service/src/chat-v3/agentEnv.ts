@@ -5,6 +5,7 @@ import { getBinDir } from "@organon/agent-setup";
 import {
 	PROVIDER_KEY_ENV,
 	PROVIDER_KEYCHAIN_SERVICE,
+	providerKeySecurityBin,
 } from "@organon/shared/provider-key";
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../db";
@@ -133,7 +134,7 @@ function sendsKeySafely(base: string): boolean {
 async function readKeychainKey(account: string): Promise<string | undefined> {
 	try {
 		const { stdout } = await execFileAsync(
-			"/usr/bin/security",
+			providerKeySecurityBin(),
 			[
 				"find-generic-password",
 				"-s",

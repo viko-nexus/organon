@@ -36,17 +36,21 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
 - [x] 26-4 · **An open incognito tab is lost when the window switches workspace and back** (F7,
   from [phase 24](phase-24-browser-cdp-tabs.md)). Its pane stays registered and its page live
   until a restart.
-  2026-12-27, fixed in [#641](https://github.com/viko-nexus/organon/pull/641); dev-app E2E pending. Root cause: a switch makes the pane
+  2026-12-27, fixed in [#641](https://github.com/viko-nexus/organon/pull/641); dev-app E2E PASS 6/6. Root cause: a switch makes the pane
   store again from the saved layout ([useV2WorkspacePaneLayout.ts L63-L82](https://github.com/viko-nexus/organon/blob/87f14bd9d7/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L63-L82)), which
   leaves incognito panes out ([L165](https://github.com/viko-nexus/organon/blob/87f14bd9d7/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L165)), and the old store's page destroy runs only on
   that store's own changes ([L150-L163](https://github.com/viko-nexus/organon/blob/87f14bd9d7/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/useV2WorkspacePaneLayout.ts#L150-L163)). The renderer now holds each layout's
   incognito panes and puts them back, also after an outside edit of the saved layout; a deleted
   workspace's held panes are destroyed.
-- [ ] 26-5a · **Tests reach the real Keychain through a custom provider.** The Keychain tool's path
+- [x] 26-5a · **Tests reach the real Keychain through a custom provider.** The Keychain tool's path
   is fixed in the Rust host
   ([provider_keys.rs L20](https://github.com/viko-nexus/organon/blob/a471482af2/app-rs/crates/host/src/procedures/provider_keys.rs#L20)) and in Node
   ([agentEnv.ts L136](https://github.com/viko-nexus/organon/blob/a471482af2/app/packages/host-service/src/chat-v3/agentEnv.ts#L136)), so a test's fake
   is bypassed. Tests must be able to replace it.
+  Done 2026-12-27 in [#638](https://github.com/viko-nexus/organon/pull/638).
+  Root cause: `/usr/bin/security` was fixed with no override in Rust, Node and the claude wrapper's
+  generator ([agent-wrappers-claude-codex-opencode.ts L309](https://github.com/viko-nexus/organon/blob/a471482af2/app/packages/agent-setup/src/agent-wrappers-claude-codex-opencode.ts#L309));
+  `ORGANON_SECURITY_BIN` now names a fake in debug Rust builds and dev or test Node runs only.
 - [x] 26-5b · **5 tests in `browser-bridge.test.ts` fail on main** (found in phase 24). CI runs no
   desktop tests, so nothing caught it.
   Done 2026-12-27 in [#639](https://github.com/viko-nexus/organon/pull/639).
