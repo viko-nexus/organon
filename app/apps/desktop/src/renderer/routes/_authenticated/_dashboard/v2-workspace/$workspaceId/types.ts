@@ -118,6 +118,7 @@ export interface ChatPaneData {
 		mimeType: string;
 	}>;
 	queuedPrompts?: UserContent[][];
+	/** A create's first prompt, which the host gave the chat; kept until its agent has a session. */
 	launchPrompt?: string;
 	/** The selected provider-list entry, independent of model changes. */
 	providerEntryKey?: string;

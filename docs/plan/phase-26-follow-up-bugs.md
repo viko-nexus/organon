@@ -18,9 +18,16 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
 
 ## Bugs
 
-- [ ] 26-1 · **A chat that a workspace create starts does not get its launch prompt again when it
+- [x] 26-1 · **A chat that a workspace create starts does not get its launch prompt again when it
   dies and starts fresh** (from phase 25). Its pane keeps no prompt
   ([appendLaunchesToPaneLayout.ts L80-L88](https://github.com/viko-nexus/organon/blob/a471482af2/app/apps/desktop/src/renderer/stores/workspace-creates/appendLaunchesToPaneLayout.ts#L80-L88)).
+  2026-12-27, [#640](https://github.com/viko-nexus/organon/pull/640). Root cause: the create's chat pane gets no prompt
+  ([appendLaunchesToPaneLayout.ts L111-L121](https://github.com/viko-nexus/organon/blob/d533fa053d/app/apps/desktop/src/renderer/stores/workspace-creates/appendLaunchesToPaneLayout.ts#L111-L121)),
+  and a chat whose agent died before it had a session restarts with no resume and no prompt
+  ([AcpChatPane.tsx L338](https://github.com/viko-nexus/organon/blob/d533fa053d/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L338),
+  [L949](https://github.com/viko-nexus/organon/blob/d533fa053d/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L949)).
+  The pane now keeps the prompt until the agent has a session; the transcript cannot tell, since
+  the host writes the prompt there when it takes it.
 - [ ] 26-2 · **Stop does not cut a failed chat's automatic recoveries** (from phase 13). The pane
   restarts a dead chat up to `MAX_RECOVERIES` (3) times
   ([AcpChatPane.tsx L1109-L1123](https://github.com/viko-nexus/organon/blob/9e347f3768/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L1109-L1123)).

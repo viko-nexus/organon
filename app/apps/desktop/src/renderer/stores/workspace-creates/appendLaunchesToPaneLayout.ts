@@ -27,6 +27,8 @@ type AgentLaunchResult =
 			chatConfigId?: string;
 			chatModelId?: string;
 			chatEffortId?: string;
+			/** The prompt the launch gave the chat, for a fresh start of a chat whose agent never ran. */
+			chatPrompt?: string;
 	  }
 	| { ok: false; error: string; notStarted?: true };
 
@@ -56,14 +58,21 @@ function terminalLaunch(terminalId: string, label?: string): PaneLaunch {
 }
 
 /**
- * Each chat result with the agent config, model and effort its launch named (results come in the
- * launches' order), so its pane shows that provider and starts again on it, as after a chat
- * panel switch.
+ * Each chat result with the agent config, model, effort and prompt its launch named (results come
+ * in the launches' order), so its pane shows that provider and starts again on it, as after a
+ * chat panel switch.
  */
 export function withLaunchConfigs<T extends AgentLaunchResult>(
 	results: readonly T[],
 	launches: ReadonlyArray<
-		{ agent: string; model?: string; effort?: string } | undefined
+		| {
+				agent: string;
+				model?: string;
+				effort?: string;
+				prompt?: string;
+				attachmentIds?: string[];
+		  }
+		| undefined
 	>,
 ): T[] {
 	return results.map((entry, index) => {
@@ -76,6 +85,10 @@ export function withLaunchConfigs<T extends AgentLaunchResult>(
 				: {}),
 			...(launch.model ? { chatModelId: launch.model } : {}),
 			...(launch.effort ? { chatEffortId: launch.effort } : {}),
+			// A pane keeps only the prompt, not the attachments, so it never sends half a launch.
+			...(launch.prompt?.trim() && !launch.attachmentIds?.length
+				? { chatPrompt: launch.prompt }
+				: {}),
 		};
 	});
 }
@@ -118,6 +131,7 @@ export function appendLaunchesToPaneLayout({
 						},
 						...(entry.chatModelId ? { chatModelId: entry.chatModelId } : {}),
 						...(entry.chatEffortId ? { chatEffortId: entry.chatEffortId } : {}),
+						...(entry.chatPrompt ? { launchPrompt: entry.chatPrompt } : {}),
 					} satisfies ChatPaneData,
 				},
 			},

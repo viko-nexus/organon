@@ -180,4 +180,34 @@ describe("appendLaunchesToPaneLayout", () => {
 			{ agent: { id: "claude" }, chatModelId: "opus", chatEffortId: "high" },
 		]);
 	});
+
+	it("keeps a created chat's prompt for a fresh start, but not half of one with attachments", () => {
+		const created = (id: string) => ({
+			ok: true as const,
+			kind: "terminal" as const,
+			sessionId: `term-${id}`,
+			label: "Antigravity",
+			chatSessionId: `chat-${id}`,
+			chatAgentId: "agy",
+		});
+		const state = appendLaunchesToPaneLayout({
+			existing: undefined,
+			terminals: [],
+			agents: withLaunchConfigs(
+				[created("a"), created("b"), created("c")],
+				[
+					{ agent: "agy", prompt: "Fix the build" },
+					{ agent: "agy", prompt: "Read this", attachmentIds: ["att-1"] },
+					{ agent: "agy", prompt: "  " },
+				],
+			),
+		});
+		expect(
+			state.tabs.map(
+				(tab) =>
+					(Object.values(tab.panes)[0]?.data as { launchPrompt?: string })
+						.launchPrompt,
+			),
+		).toEqual(["Fix the build", undefined, undefined]);
+	});
 });
