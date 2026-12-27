@@ -330,7 +330,7 @@ async fn created(
     let harness = chat_harness(&preset).ok_or(Answer::Original)?;
     // A live model the catalog lacks was checked against the agent's own list already.
     if !live {
-        crate::terminal_agents::launch::validate_model(&preset, &config.label, model.as_deref())
+        crate::terminal_agents::launch::validate_config_model(&config, &preset, model.as_deref())
             .map_err(|_| Answer::Original)?;
     }
     let mut start = json!({
