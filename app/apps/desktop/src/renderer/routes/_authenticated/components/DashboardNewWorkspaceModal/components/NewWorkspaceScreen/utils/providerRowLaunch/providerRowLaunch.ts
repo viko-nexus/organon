@@ -1,7 +1,13 @@
 import type { SessionConfigOption } from "@organon/chat/protocol";
+import { selectNewChatEntry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useNewChatEntry";
 import { isCustomProvider } from "renderer/routes/_authenticated/settings/providers/components/ProviderList/utils/customProviders";
 import type { ChatProviderRow } from "renderer/routes/_authenticated/utils/chatProviderRows";
-import { LAUNCH_MODEL_OPTION_ID } from "renderer/routes/_authenticated/utils/launchConfigOptions";
+import {
+	LAUNCH_EFFORT_OPTION_ID,
+	LAUNCH_FAST_OPTION_ID,
+	LAUNCH_MODEL_OPTION_ID,
+	launchOptionValue,
+} from "renderer/routes/_authenticated/utils/launchConfigOptions";
 import {
 	isCustomProviderKey,
 	isNineRouterConfig,
@@ -55,4 +61,77 @@ export function fixedModelOptions(
 				},
 			]
 		: [];
+}
+
+/** Why a launch from the provider rows cannot start yet: their inputs are loading, or no row exists. */
+export function providerRowsBlocker(input: {
+	ready: boolean;
+	rowCount: number;
+}): "loading" | "empty" | null {
+	if (!input.ready) return "loading";
+	return input.rowCount === 0 ? "empty" : null;
+}
+
+/** The model a switch to `row` saves for its agent; a row's own model is not saved. */
+export function switchModelPick(
+	row: ChatProviderRow,
+	entries: readonly ProviderEntry[],
+	configs: Parameters<typeof providerRowLaunch>[2],
+	model: { id: string } | null,
+): { agent: string; model: string } | null {
+	if (!model || providerRowLaunch(row, entries, configs).fixedModels)
+		return null;
+	return { agent: row.key, model: model.id };
+}
+
+/** What a picker change saves; nothing on a row that serves only its own models. */
+export function launchOptionPick(
+	configId: string,
+	value: string,
+	fixedRow: boolean,
+):
+	| { kind: "model" | "effort"; value: string | null }
+	| { kind: "fast"; value: string }
+	| null {
+	if (fixedRow) return null;
+	if (configId === LAUNCH_MODEL_OPTION_ID)
+		return { kind: "model", value: launchOptionValue(value) };
+	if (configId === LAUNCH_EFFORT_OPTION_ID)
+		return { kind: "effort", value: launchOptionValue(value) };
+	if (configId === LAUNCH_FAST_OPTION_ID) return { kind: "fast", value };
+	return null;
+}
+
+/**
+ * Makes the entry's login the default, then creates. One submit at a time: a second Enter while
+ * the login is set does nothing. A failed login change creates nothing.
+ */
+export async function submitOnEntry(input: {
+	latch: { current: boolean };
+	entry: ProviderEntry | undefined;
+	accounts: Parameters<typeof selectNewChatEntry>[1];
+	setDefaultAccount: Parameters<typeof selectNewChatEntry>[2];
+	create: () => Promise<unknown>;
+	onError: (error: unknown) => void;
+}): Promise<boolean> {
+	if (input.latch.current) return false;
+	input.latch.current = true;
+	try {
+		if (input.entry) {
+			try {
+				await selectNewChatEntry(
+					input.entry,
+					input.accounts,
+					input.setDefaultAccount,
+				);
+			} catch (error) {
+				input.onError(error);
+				return false;
+			}
+		}
+		await input.create();
+		return true;
+	} finally {
+		input.latch.current = false;
+	}
 }

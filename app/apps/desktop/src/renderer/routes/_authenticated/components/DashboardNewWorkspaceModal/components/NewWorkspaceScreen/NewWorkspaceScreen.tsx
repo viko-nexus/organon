@@ -47,7 +47,6 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
-import { selectNewChatEntry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useNewChatEntry";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import { useAgentProfiles } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
@@ -60,11 +59,9 @@ import { fallbackAccountKey } from "renderer/routes/_authenticated/utils/fallbac
 import {
 	AGENT_DEFAULT_OPTION_ID,
 	LAUNCH_EFFORT_OPTION_ID,
-	LAUNCH_FAST_OPTION_ID,
 	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
 	launchFastPick,
-	launchOptionValue,
 	launchPick,
 	liveLaunchConfigOptions,
 } from "renderer/routes/_authenticated/utils/launchConfigOptions";
@@ -101,7 +98,11 @@ import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
 import {
 	fixedModelOptions,
+	launchOptionPick,
 	providerRowLaunch,
+	providerRowsBlocker,
+	submitOnEntry,
+	switchModelPick,
 } from "./utils/providerRowLaunch";
 import { resolveLaunchHost } from "./utils/resolveLaunchHost";
 import {
@@ -465,16 +466,15 @@ export function NewWorkspaceScreen({
 	const loginHostUrl =
 		liveModelOptions || providerRowsOn ? launchHostUrl : null;
 	const rowsHostUrl = providerRowsOn ? launchHostUrl : null;
-	const chatAgents = useAgentProfiles(rowsHostUrl).list.data?.agents;
+	const { data: chatProfiles, isFetched: chatProfilesFetched } =
+		useAgentProfiles(rowsHostUrl).list;
+	const chatAgents = chatProfiles?.agents;
 	const chatOrder = useMemo(
 		() => (rowsHostUrl ? chatBackups(chatAgents, undefined).base : undefined),
 		[rowsHostUrl, chatAgents],
 	);
-	const { entries: providerList } = useProviderEntries(
-		loginHostUrl,
-		null,
-		chatOrder,
-	);
+	const { entries: providerList, isReady: providerListReady } =
+		useProviderEntries(loginHostUrl, null, chatOrder);
 	const { data: usageAccounts } = useHostUsageQuota(loginHostUrl);
 	const { data: agentConfigs } = useV2AgentConfigs(launchHostUrl);
 	const { data: installedPresetIds, isFetched: installedFetched } = useQuery({
@@ -507,6 +507,12 @@ export function NewWorkspaceScreen({
 			usageAccounts,
 		],
 	);
+	// A saved login or 9Router row is found only once every input has answered.
+	const rowsReady =
+		v2AgentsFetched &&
+		installedFetched &&
+		providerListReady &&
+		chatProfilesFetched;
 	const rowKeys = useMemo(
 		() => providerRows?.rows.map((row) => row.key) ?? [],
 		[providerRows],
@@ -517,7 +523,7 @@ export function NewWorkspaceScreen({
 			defaultAgent: rowKeys[0] ?? "none",
 			fallbackAgent: rowKeys[0] ?? "none",
 			validAgents: rowKeys,
-			agentsReady: v2AgentsFetched && installedFetched,
+			agentsReady: rowsReady,
 		});
 	const pickedRow = providerRows?.rows.find(
 		(row) => row.key === selectedRowKey,
@@ -722,13 +728,11 @@ export function NewWorkspaceScreen({
 	const [modelPickerOpen, setModelPickerOpen] = useState(false);
 	const selectLaunchOption = useCallback(
 		(configId: string, value: string) => {
-			const picked = launchOptionValue(value);
-			// A row's own model is not saved as its agent's pick.
-			if (fixedModels) return;
-			if (configId === LAUNCH_MODEL_OPTION_ID) setSelectedModel(picked);
-			else if (configId === LAUNCH_EFFORT_OPTION_ID) setSelectedEffort(picked);
-			else if (configId === LAUNCH_FAST_OPTION_ID)
-				setFastPick({ agent: selectedAgent, value });
+			const pick = launchOptionPick(configId, value, fixedModels !== null);
+			if (pick?.kind === "model") setSelectedModel(pick.value);
+			else if (pick?.kind === "effort") setSelectedEffort(pick.value);
+			else if (pick?.kind === "fast")
+				setFastPick({ agent: selectedAgent, value: pick.value });
 		},
 		[fixedModels, selectedAgent, setSelectedEffort, setSelectedModel],
 	);
@@ -755,14 +759,12 @@ export function NewWorkspaceScreen({
 				onSwitch: (_presetId, model, _configId, key) => {
 					const row = providerRows.rows.find((entry) => entry.key === key);
 					if (!row) return;
-					// A row's own model is not saved as its agent's pick.
-					const fixed = providerRowLaunch(
+					pendingSwitchModel.current = switchModelPick(
 						row,
 						providerRows.entries,
 						agentConfigs ?? [],
-					).fixedModels;
-					pendingSwitchModel.current =
-						model && !fixed ? { agent: row.key, model: model.id } : null;
+						model,
+					);
 					setSelectedRowKey(row.key);
 				},
 			};
@@ -893,8 +895,18 @@ export function NewWorkspaceScreen({
 				message: "Host service is not running",
 			});
 		}
+		// With the provider rows, a launch never falls back to no agent.
+		const rows = providerRowsOn
+			? providerRowsBlocker({ ready: rowsReady, rowCount: rowKeys.length })
+			: null;
+		if (rows === "loading") return t({ message: "Loading" });
+		if (rows === "empty")
+			return t({ message: "No installed agent can be opened as a chat" });
 		return null;
 	}, [
+		providerRowsOn,
+		rowsReady,
+		rowKeys.length,
 		isProjectPending,
 		selectedProject,
 		isSession,
@@ -932,6 +944,7 @@ export function NewWorkspaceScreen({
 	}, [closeModal, hostId, navigate, selectedProject?.id]);
 
 	const isStarting = isCreating;
+	const submitInFlight = useRef(false);
 	const handleSubmit = useCallback(() => {
 		if (isStarting) return;
 		if (needsSetup) {
@@ -952,21 +965,14 @@ export function NewWorkspaceScreen({
 		const entry = providerRowsOn
 			? rowLaunch?.entry
 			: providerList.find((item) => item.key === pickedLogin?.key);
-		void (async () => {
-			if (entry) {
-				try {
-					await selectNewChatEntry(
-						entry,
-						usageAccounts ?? [],
-						setDefaultAccount,
-					);
-				} catch (error) {
-					toast.error(errorMessage(error));
-					return;
-				}
-			}
-			await createWorkspace();
-		})();
+		void submitOnEntry({
+			latch: submitInFlight,
+			entry,
+			accounts: usageAccounts ?? [],
+			setDefaultAccount,
+			create: createWorkspace,
+			onError: (error) => toast.error(errorMessage(error)),
+		});
 	}, [
 		activeHostUrl,
 		createWorkspace,
