@@ -22,7 +22,10 @@ import {
 	preserveLocalPaneSelection,
 } from "./utils/preserveLocalPaneSelection";
 import {
+	heldIncognitoPanes,
+	holdIncognitoPanes,
 	removedIncognitoPaneIds,
+	withIncognitoPanes,
 	withoutIncognitoPanes,
 	withoutRetiredPanes,
 } from "./utils/withoutIncognitoPanes";
@@ -40,6 +43,15 @@ function getSnapshot(state: WorkspaceState<PaneViewerData>): string {
 	return getSharedPaneLayoutSnapshot(state);
 }
 
+/** Destroys an incognito pane's page unless a mounted layout took the pane. */
+function destroyIncognitoLater(paneId: string): void {
+	setTimeout(() => {
+		if (!isPaneInMountedLayouts(paneId)) {
+			browserRuntimeRegistry.destroy(paneId);
+		}
+	}, INCOGNITO_DESTROY_DELAY_MS);
+}
+
 export function useV2WorkspacePaneLayout({
 	slot = "paneLayout",
 }: {
@@ -49,6 +61,7 @@ export function useV2WorkspacePaneLayout({
 	const workspaceId = workspace.id;
 	const selectionKey =
 		slot === "paneLayout" ? workspaceId : `${workspaceId}:${slot}`;
+	const incognitoKey = `${workspaceId}:${slot}`;
 	const collections = useCollections();
 	// Keep the volatile pane store scoped to the route workspace. During fast
 	// workspace switches, live queries can briefly return stale rows; sharing
@@ -66,20 +79,26 @@ export function useV2WorkspacePaneLayout({
 				| WorkspaceState<PaneViewerData>
 				| undefined) ?? EMPTY_STATE,
 		);
+		// Incognito panes are never saved, so a store made again after a switch takes them from
+		// the last store of this workspace.
+		const held = heldIncognitoPanes(incognitoKey);
 		const seededLayout = applyRememberedV2PaneSelection(
 			selectionKey,
-			persistedLayout,
+			held ? withIncognitoPanes(persistedLayout, held) : persistedLayout,
 		);
 		return {
 			workspaceId,
-			seededSnapshot: getSnapshot(seededLayout),
+			incognitoKey,
+			dropped: held ? removedIncognitoPaneIds(held, seededLayout) : [],
+			seededLayout,
+			seededSnapshot: getSnapshot(persistedLayout),
 			store: createWorkspaceStore<PaneViewerData>({
 				initialState: seededLayout,
 				getPaneKey,
 				...(slot === "rightPaneLayout" ? { placePane: placeInTabs } : {}),
 			}),
 		};
-	}, [collections, workspaceId, slot, selectionKey]);
+	}, [collections, workspaceId, slot, selectionKey, incognitoKey]);
 	const { store } = workspaceRuntime;
 	const syncStateRef = useRef({
 		workspaceId,
@@ -116,6 +135,12 @@ export function useV2WorkspacePaneLayout({
 			workspaceId: workspaceRuntime.workspaceId,
 			lastSyncedSnapshot: workspaceRuntime.seededSnapshot,
 		};
+		holdIncognitoPanes(
+			workspaceRuntime.incognitoKey,
+			workspaceRuntime.seededLayout,
+		);
+		for (const paneId of workspaceRuntime.dropped)
+			destroyIncognitoLater(paneId);
 	}, [workspaceRuntime]);
 
 	useEffect(() => {
@@ -135,7 +160,10 @@ export function useV2WorkspacePaneLayout({
 		store
 			.getState()
 			.replaceState((current) =>
-				preserveLocalPaneSelection(current, persistedPaneLayout),
+				preserveLocalPaneSelection(
+					current,
+					withIncognitoPanes(persistedPaneLayout, current),
+				),
 			);
 	}, [persistedPaneLayout, store, isLayoutReady]);
 
@@ -155,12 +183,9 @@ export function useV2WorkspacePaneLayout({
 				previousStore,
 				nextWorkspaceState,
 			)) {
-				setTimeout(() => {
-					if (!isPaneInMountedLayouts(paneId)) {
-						browserRuntimeRegistry.destroy(paneId);
-					}
-				}, INCOGNITO_DESTROY_DELAY_MS);
+				destroyIncognitoLater(paneId);
 			}
+			holdIncognitoPanes(incognitoKey, nextWorkspaceState);
 			rememberV2PaneSelection(selectionKey, nextWorkspaceState);
 			const savedState = withoutIncognitoPanes(nextWorkspaceState);
 			const nextSnapshot = getSnapshot(savedState);
@@ -181,7 +206,7 @@ export function useV2WorkspacePaneLayout({
 		return () => {
 			unsubscribe();
 		};
-	}, [collections, store, workspaceId, slot, selectionKey]);
+	}, [collections, store, workspaceId, slot, selectionKey, incognitoKey]);
 
 	return { store, isLayoutReady, hasRow: localWorkspaceState != null };
 }

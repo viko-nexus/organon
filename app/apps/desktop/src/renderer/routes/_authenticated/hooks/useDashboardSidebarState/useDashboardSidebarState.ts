@@ -12,6 +12,7 @@ import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
 import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
+import { releaseIncognitoPanes } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/utils/withoutIncognitoPanes";
 import {
 	extractPaneIds,
 	type PaneLifecycleRow,
@@ -286,6 +287,13 @@ function cleanupWorkspacePaneRuntimes(rows: PaneLifecycleRow[]): void {
 	}
 	for (const browserId of extractPaneIds(rows, getBrowserRuntimeId)) {
 		browserRuntimeRegistry.destroy(browserId);
+	}
+	// Incognito panes live only in this renderer, never in the saved rows.
+	for (const row of rows) {
+		if (typeof row.workspaceId !== "string") continue;
+		for (const browserId of releaseIncognitoPanes(row.workspaceId)) {
+			browserRuntimeRegistry.destroy(browserId);
+		}
 	}
 }
 
