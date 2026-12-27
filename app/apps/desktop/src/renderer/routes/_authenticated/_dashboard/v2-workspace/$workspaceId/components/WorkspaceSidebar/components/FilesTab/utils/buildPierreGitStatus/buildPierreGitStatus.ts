@@ -10,6 +10,11 @@ import {
  * directory rows (its canonical directory path form); tinting the folder row
  * text uses the same `--trees-status-*` color as files. Ignored paths have no
  * per-file status of their own, so they're tagged `ignored` directly.
+ *
+ * The hosts strip git's trailing slash from ignored folders, so an ignored path
+ * may be a file or a folder. Each one is sent in both forms: the `dir/` form is
+ * what Pierre matches against a folder row and what its children inherit the
+ * ignored look from. A path is never both, so the unused form matches no row.
  */
 export function buildPierreGitStatus(
 	fileStatusByPath: Map<string, FileStatus>,
@@ -24,7 +29,10 @@ export function buildPierreGitStatus(
 		entries.push({ path: `${path}/`, status: FILE_STATUS_TO_PIERRE[status] });
 	}
 	for (const path of ignoredPaths) {
-		entries.push({ path, status: "ignored" });
+		entries.push(
+			{ path, status: "ignored" },
+			{ path: `${path}/`, status: "ignored" },
+		);
 	}
 	return entries;
 }
