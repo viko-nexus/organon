@@ -1,8 +1,8 @@
 # Phase 25 · New Workspace uses the chat panel's provider list
 
-**Status: approved 2026-12-27 by the owner (D-126). Steps 25-1 to 25-3 done in
-[#633](https://github.com/viko-nexus/organon/pull/633); the switch, 25-4, is
-[#634](https://github.com/viko-nexus/organon/pull/634).**
+**Status: done 2026-12-27 (D-126). Steps 25-1 to 25-3 in
+[#633](https://github.com/viko-nexus/organon/pull/633), the switch 25-4 in
+[#634](https://github.com/viko-nexus/organon/pull/634); installed and verified as install-634.**
 
 ## Request
 
@@ -71,9 +71,19 @@ each one hands it:
     Claude login as its current row. G2: when it started again, it lost 9Router's address and
     token. Both are fixed in [#634](https://github.com/viko-nexus/organon/pull/634): the created
     chat's pane now gets the config it launched on.
-- [ ] 25-4: switch PR, docs, build and install.
+- [x] 25-4: switch PR, docs, build and install.
   [#634](https://github.com/viko-nexus/organon/pull/634) turns `new-workspace-providers` on by
-  default. A value saved off stays off. Build and install are still open.
+  default. A value saved off stays off. It also stores the launch's config, model and effort on
+  the pane of a chat a workspace create starts, so its label and a fresh restart are right (G1,
+  G2). Dev-app E2E rounds 3 and 4 passed on the final head. Installed and verified 2026-12-27 as
+  install-634 (merge 873a5185bd; signature, bundle hash, local API, chat sessions and profile
+  migration pass; `/next/stats` 163 Rust, 1 original). The installed UI was not exercised.
+- Open follow-up, older than this phase: a chat a workspace create starts does not get its launch
+  prompt again when it dies and starts fresh, because its pane keeps no prompt
+  ([appendLaunchesToPaneLayout.ts L80-L88](https://github.com/viko-nexus/organon/blob/096f17d170/app/apps/desktop/src/renderer/stores/workspace-creates/appendLaunchesToPaneLayout.ts#L80-L88)).
+- Open follow-up for E2E: starting a custom-provider chat runs the real `/usr/bin/security`
+  against the login Keychain (a hard-coded path, so a test's fake on `PATH` is bypassed). E2E runs
+  do not start custom-provider chats until that path can be replaced in tests.
 
 ## Risks
 
