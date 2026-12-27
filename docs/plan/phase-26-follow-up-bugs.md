@@ -29,11 +29,15 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
 - [ ] 26-4 · **An open incognito tab is lost when the window switches workspace and back** (F7,
   from [phase 24](phase-24-browser-cdp-tabs.md)). Its pane stays registered and its page live
   until a restart.
-- [ ] 26-5a · **Tests reach the real Keychain through a custom provider.** The Keychain tool's path
+- [x] 26-5a · **Tests reach the real Keychain through a custom provider.** The Keychain tool's path
   is fixed in the Rust host
   ([provider_keys.rs L20](https://github.com/viko-nexus/organon/blob/a471482af2/app-rs/crates/host/src/procedures/provider_keys.rs#L20)) and in Node
   ([agentEnv.ts L136](https://github.com/viko-nexus/organon/blob/a471482af2/app/packages/host-service/src/chat-v3/agentEnv.ts#L136)), so a test's fake
   is bypassed. Tests must be able to replace it.
+  Done 2026-12-27 in [#638](https://github.com/viko-nexus/organon/pull/638).
+  Root cause: `/usr/bin/security` was fixed with no override in Rust, Node and the claude wrapper's
+  generator ([agent-wrappers-claude-codex-opencode.ts L309](https://github.com/viko-nexus/organon/blob/a471482af2/app/packages/agent-setup/src/agent-wrappers-claude-codex-opencode.ts#L309));
+  `ORGANON_SECURITY_BIN` now names a fake in debug Rust builds and dev or test Node runs only.
 - [x] 26-5b · **5 tests in `browser-bridge.test.ts` fail on main** (found in phase 24). CI runs no
   desktop tests, so nothing caught it.
   Done 2026-12-27 in [#639](https://github.com/viko-nexus/organon/pull/639).
