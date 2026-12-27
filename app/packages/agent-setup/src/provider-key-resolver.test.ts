@@ -5,7 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildProviderKeyResolver } from "./agent-wrappers-claude-codex-opencode";
 
-function run(env: Record<string, string>, storedKey: string | null) {
+function run(
+	env: Record<string, string>,
+	storedKey: string | null,
+	viaEnv = false,
+) {
 	const dir = mkdtempSync(join(tmpdir(), "provider-key-"));
 	try {
 		const security = join(dir, "security");
@@ -16,7 +20,14 @@ function run(env: Record<string, string>, storedKey: string | null) {
 				: `#!/bin/sh\n[ "$5" = "$EXPECTED" ] && printf '%s\\n' '${storedKey}'\n`,
 		);
 		chmodSync(security, 0o755);
-		const script = `${buildProviderKeyResolver(security)}printf '%s|%s|%s' "$ANTHROPIC_AUTH_TOKEN" "$ORGANON_PROVIDER_KEY" "$ANTHROPIC_API_KEY"`;
+		const saved = process.env.ORGANON_SECURITY_BIN;
+		process.env.ORGANON_SECURITY_BIN = security;
+		const resolver = viaEnv
+			? buildProviderKeyResolver()
+			: buildProviderKeyResolver(security);
+		if (saved === undefined) delete process.env.ORGANON_SECURITY_BIN;
+		else process.env.ORGANON_SECURITY_BIN = saved;
+		const script = `${resolver}printf '%s|%s|%s' "$ANTHROPIC_AUTH_TOKEN" "$ORGANON_PROVIDER_KEY" "$ANTHROPIC_API_KEY"`;
 		return spawnSync("/bin/bash", ["-c", script], {
 			env: {
 				PATH: "/usr/bin:/bin",
@@ -42,6 +53,12 @@ describe("buildProviderKeyResolver", () => {
 		);
 		expect(out.status).toBe(0);
 		expect(out.stdout).toBe("sk-real||");
+	});
+
+	test("runs the fake security that ORGANON_SECURITY_BIN names by default", () => {
+		const out = run({ ORGANON_PROVIDER_KEY: "acct-1" }, "sk-fake", true);
+		expect(out.status).toBe(0);
+		expect(out.stdout).toBe("sk-fake||");
 	});
 
 	test("stops the launch when the key is missing", () => {

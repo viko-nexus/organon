@@ -3,6 +3,7 @@ import path from "node:path";
 import {
 	PROVIDER_KEY_ENV,
 	PROVIDER_KEYCHAIN_SERVICE,
+	providerKeySecurityBin,
 } from "@organon/shared/provider-key";
 import {
 	buildDefaultAccountResolver,
@@ -306,7 +307,7 @@ export function getOpenCodeTuiPluginContent(notifyPath: string): string {
  * stops, because Claude Code would otherwise send its own login to the provider.
  */
 export function buildProviderKeyResolver(
-	security = "/usr/bin/security",
+	security = providerKeySecurityBin(),
 ): string {
 	return `if [ -n "$${PROVIDER_KEY_ENV}" ]; then
   case "$ANTHROPIC_BASE_URL" in

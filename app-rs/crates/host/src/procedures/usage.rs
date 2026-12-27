@@ -189,9 +189,7 @@ impl Env {
             codex_home: trimmed("CODEX_HOME"),
             organon_codex_home: trimmed("ORGANON_DEFAULT_CODEX_HOME"),
             ambient_codex_home: trimmed("ORGANON_AMBIENT_CODEX_HOME"),
-            security: get("ORGANON_SECURITY_BIN")
-                .filter(|v| cfg!(debug_assertions) && !v.is_empty())
-                .unwrap_or_else(|| "/usr/bin/security".into()),
+            security: super::provider_keys::security_bin(get),
             xdg_data_home: trimmed("XDG_DATA_HOME"),
             xdg_config_home: trimmed("XDG_CONFIG_HOME"),
             grok_home: trimmed("GROK_HOME"),

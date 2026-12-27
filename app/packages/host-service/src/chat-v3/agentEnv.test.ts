@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
@@ -172,6 +172,30 @@ describe("gatewayModelConfig", () => {
 		expect(calls).toEqual([
 			{ url: "https://custom.test/v1/models", auth: "Bearer sk-real" },
 		]);
+	});
+
+	it("reads the key with the fake security that ORGANON_SECURITY_BIN names", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "fake-security-"));
+		const fake = join(dir, "security");
+		writeFileSync(fake, `#!/bin/sh\n[ "$5" = acct-fake ] && echo sk-fake\n`);
+		chmodSync(fake, 0o755);
+		const saved = process.env.ORGANON_SECURITY_BIN;
+		process.env.ORGANON_SECURITY_BIN = fake;
+		try {
+			const { calls, fetchModels } = answering({ data: [{ id: "m-1" }] });
+			await gatewayModelConfig(
+				{
+					ANTHROPIC_BASE_URL: "https://fake-security.test",
+					ORGANON_PROVIDER_KEY: "acct-fake",
+				},
+				fetchModels,
+			);
+			expect(calls[0]?.auth).toBe("Bearer sk-fake");
+		} finally {
+			if (saved === undefined) delete process.env.ORGANON_SECURITY_BIN;
+			else process.env.ORGANON_SECURITY_BIN = saved;
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 
 	it("never reads a provider key for a plain-http gateway off this Mac", async () => {

@@ -17,7 +17,6 @@ use crate::trpc::{Call, Output, procedure_error};
 pub(crate) const KEY_ENV: &str = "ORGANON_PROVIDER_KEY";
 /// The keychain service every provider key is saved under; the account is the config id.
 pub(super) const SERVICE: &str = "Organon provider";
-const SECURITY: &str = "/usr/bin/security";
 const TIMEOUT: Duration = Duration::from_secs(10);
 /// `security delete-generic-password`'s exit code when there is no such item.
 const NOT_FOUND: i32 = 44;
@@ -51,8 +50,17 @@ fn add_command(account: &str, key: &str) -> String {
     format!("add-generic-password -U -s \"{SERVICE}\" -a {account} -w {key}\n")
 }
 
+/// `/usr/bin/security`, by absolute path so nothing on `PATH` stands in for it. Tests and dev E2E
+/// set `ORGANON_SECURITY_BIN` to a fake so they never reach the real Keychain; only a debug build
+/// reads it, so a release build never runs anything else with the owner's keys.
+pub(crate) fn security_bin(get: impl Fn(&str) -> Option<String>) -> String {
+    get("ORGANON_SECURITY_BIN")
+        .filter(|v| cfg!(debug_assertions) && !v.is_empty())
+        .unwrap_or_else(|| "/usr/bin/security".into())
+}
+
 async fn security(args: &[&str], stdin: Option<String>) -> Option<std::process::Output> {
-    let mut command = tokio::process::Command::new(SECURITY);
+    let mut command = tokio::process::Command::new(security_bin(|k| std::env::var(k).ok()));
     command
         .args(args)
         .stdin(if stdin.is_some() {
@@ -135,6 +143,17 @@ mod tests {
         assert!(!is_key("-w") && is_key("a-w"));
         assert!(is_account("3f2c9a1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f"));
         assert!(!is_account("x y") && !is_account("") && !is_account("-s\"x") && !is_account("-a"));
+    }
+
+    #[test]
+    fn a_debug_build_runs_the_fake_security_and_falls_back_to_the_real_path() {
+        let fake = |v: &'static str| move |k: &str| (k == "ORGANON_SECURITY_BIN").then(|| v.into());
+        assert_eq!(
+            security_bin(fake("/tmp/fake-security")),
+            "/tmp/fake-security"
+        );
+        assert_eq!(security_bin(fake("")), "/usr/bin/security");
+        assert_eq!(security_bin(|_: &str| None), "/usr/bin/security");
     }
 
     #[test]
