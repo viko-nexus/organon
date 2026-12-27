@@ -159,7 +159,7 @@ export function AcpChatPane({
 	isActive: boolean;
 	sessionId: string | null;
 	pendingPrompts: UserContent[][];
-	/** A cloud launch's first prompt, which the agent got before this pane. */
+	/** A create's first prompt, which the host gave the chat before this pane. */
 	launchPrompt?: string;
 	onPendingPromptsSent: () => void;
 	onLaunchPromptDelivered?: () => void;
@@ -334,8 +334,13 @@ export function AcpChatPane({
 					forgetSavedChatMode(agent.id);
 				}
 				if (!mounted.current) return false;
-				if (replacing) holdReplacement(createdId);
-				else onSessionCreated(createdId);
+				// An agent that never had a session never got the create's prompt: a fresh start
+				// sends it. Once it has one, the prompt is dropped, so a restart never sends it twice.
+				const launch = resume ? undefined : launchPrompt;
+				if (replacing) {
+					if (launch) continueAfterRestart.current ??= launch;
+					holdReplacement(createdId);
+				} else onSessionCreated(createdId, launch);
 				return true;
 			} catch (error) {
 				attaching.current = false;
@@ -359,6 +364,7 @@ export function AcpChatPane({
 			agent,
 			sessionId,
 			hostInfo.data?.version,
+			launchPrompt,
 		],
 	);
 
@@ -366,6 +372,11 @@ export function AcpChatPane({
 	// session, so recovery takes it from the host's row instead.
 	const agentSessionId =
 		agent?.sessionId ?? stored?.session?.harnessSessionId ?? undefined;
+	// The transcript shows the prompt once the host takes it, even when the agent then dies
+	// before it starts; only the agent's own session tells that it got it.
+	useEffect(() => {
+		if (launchPrompt && agentSessionId) onLaunchPromptDelivered?.();
+	}, [launchPrompt, agentSessionId, onLaunchPromptDelivered]);
 	// Resuming when there is a session to resume, and a plain new one when the
 	// pane was opened straight onto the chat and no agent has run yet.
 	useAutoStartChat({
@@ -1202,9 +1213,6 @@ export function AcpChatPane({
 				: {})}
 			key={sessionId}
 			onPendingPromptsSent={onPendingPromptsSent}
-			onLaunchPromptDelivered={
-				launchPrompt ? onLaunchPromptDelivered : undefined
-			}
 			agentLabel={agentLabel}
 			agentSwitch={agentSwitch}
 			onModeChange={onModeChange}
