@@ -21,7 +21,7 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
 - [x] 26-1 · **A chat that a workspace create starts does not get its launch prompt again when it
   dies and starts fresh** (from phase 25). Its pane keeps no prompt
   ([appendLaunchesToPaneLayout.ts L80-L88](https://github.com/viko-nexus/organon/blob/a471482af2/app/apps/desktop/src/renderer/stores/workspace-creates/appendLaunchesToPaneLayout.ts#L80-L88)).
-  2026-12-27, PR link pending. Root cause: the create's chat pane gets no prompt
+  2026-12-27, [#640](https://github.com/viko-nexus/organon/pull/640). Root cause: the create's chat pane gets no prompt
   ([appendLaunchesToPaneLayout.ts L111-L121](https://github.com/viko-nexus/organon/blob/d533fa053d/app/apps/desktop/src/renderer/stores/workspace-creates/appendLaunchesToPaneLayout.ts#L111-L121)),
   and a chat whose agent died before it had a session restarts with no resume and no prompt
   ([AcpChatPane.tsx L338](https://github.com/viko-nexus/organon/blob/d533fa053d/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L338),
