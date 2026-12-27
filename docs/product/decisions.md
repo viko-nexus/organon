@@ -2503,3 +2503,19 @@ E2E ([phase 24](../plan/phase-24-browser-cdp-tabs.md)).
 - **Evidence:** [cdp-target-shim.ts L124-L134](https://github.com/viko-nexus/organon/blob/b5b1401167/app/apps/desktop/src/main/lib/browser/cdp-target-shim.ts#L124-L134),
   [browser-manager.ts L1191-L1213](https://github.com/viko-nexus/organon/blob/b5b1401167/app/apps/desktop/src/main/lib/browser/browser-manager.ts#L1191-L1213).
 - **Undo:** turn the flag off; the endpoint is a single-pane target again.
+
+## D-126 · 2026-12-27 · New Workspace shows the chat panel's provider list
+
+The New Workspace screen's agent picker shows the same rows as the chat panel's picker: each chat
+provider, its logins, 9Router upstreams and custom providers. Agents that run only in a terminal
+leave the New Workspace picker and stay reachable from the terminal. Built behind a flag and
+switched on after a dev-app E2E ([phase 25](../plan/phase-25-new-workspace-provider-list.md)).
+
+- **Owner's words:** "harusnya sama dgn side panel kanan", then, on terminal-only agents, "Hapus
+  dari New Workspace".
+- **Evidence:** [NewWorkspaceScreen.tsx L643-L676](https://github.com/viko-nexus/organon/blob/c65eaea933/app/apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/NewWorkspaceScreen/NewWorkspaceScreen.tsx#L643-L676)
+  lists every terminal agent config;
+  [AcpChatPane.tsx L603-L929](https://github.com/viko-nexus/organon/blob/c65eaea933/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L603-L929)
+  lists the provider entries.
+- **Undo:** turn the flag off; the New Workspace picker lists every agent config again.
+
