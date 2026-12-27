@@ -180,8 +180,8 @@ function getMissingBinaryMessage(name: string): string {
 		: `Organon: ${name} not found in PATH. Install it and ensure it is on PATH, then retry.`;
 }
 
-/** Single-quoted for the shell, so the text is printed and never run. */
-function shellQuote(text: string): string {
+/** Single-quoted for the shell, so the text is printed or run as one word, never expanded. */
+export function shellQuote(text: string): string {
 	return `'${text.replaceAll("'", `'\\''`)}'`;
 }
 

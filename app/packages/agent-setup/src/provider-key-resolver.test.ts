@@ -10,7 +10,8 @@ function run(
 	storedKey: string | null,
 	viaEnv = false,
 ) {
-	const dir = mkdtempSync(join(tmpdir(), "provider-key-"));
+	// A space and a quote in the path: the resolver must quote it for the shell.
+	const dir = mkdtempSync(join(tmpdir(), "provider key's "));
 	try {
 		const security = join(dir, "security");
 		writeFileSync(

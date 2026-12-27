@@ -33,12 +33,17 @@ await import("./src/main/env.main");
 
 const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "organon.localhost";
 
-export default defineConfig({
+// A built app always runs as production, whatever NODE_ENV the build shell or .env holds: the
+// main and preload bundles honour test-only seams (ORGANON_SECURITY_BIN) outside production.
+export default defineConfig(({ command }) => ({
 	main: {
 		plugins: [linguiMacroPlugin(), copyResourcesPlugin()],
 
 		define: {
-			"process.env.NODE_ENV": defineEnv(process.env.NODE_ENV, "production"),
+			"process.env.NODE_ENV": defineEnv(
+				command === "build" ? "production" : process.env.NODE_ENV,
+				"production",
+			),
 			"process.env.SKIP_ENV_VALIDATION": defineEnv(
 				process.env.SKIP_ENV_VALIDATION,
 				"",
@@ -125,7 +130,10 @@ export default defineConfig({
 		resolve: { tsconfigPaths: true },
 
 		define: {
-			"process.env.NODE_ENV": defineEnv(process.env.NODE_ENV, "production"),
+			"process.env.NODE_ENV": defineEnv(
+				command === "build" ? "production" : process.env.NODE_ENV,
+				"production",
+			),
 			"process.env.SKIP_ENV_VALIDATION": defineEnv(
 				process.env.SKIP_ENV_VALIDATION,
 				"",
@@ -248,4 +256,4 @@ export default defineConfig({
 			},
 		},
 	},
-});
+}));
