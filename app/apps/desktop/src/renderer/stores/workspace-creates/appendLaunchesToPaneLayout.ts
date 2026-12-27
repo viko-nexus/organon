@@ -23,6 +23,10 @@ type AgentLaunchResult =
 			label: string;
 			chatSessionId?: string;
 			chatAgentId?: string;
+			/** The agent config, model and effort the chat was launched with, such as 9Router's. */
+			chatConfigId?: string;
+			chatModelId?: string;
+			chatEffortId?: string;
 	  }
 	| { ok: false; error: string; notStarted?: true };
 
@@ -49,6 +53,31 @@ function terminalLaunch(terminalId: string, label?: string): PaneLaunch {
 			data: { terminalId } satisfies TerminalPaneData,
 		},
 	};
+}
+
+/**
+ * Each chat result with the agent config, model and effort its launch named (results come in the
+ * launches' order), so its pane shows that provider and starts again on it, as after a chat
+ * panel switch.
+ */
+export function withLaunchConfigs<T extends AgentLaunchResult>(
+	results: readonly T[],
+	launches: ReadonlyArray<
+		{ agent: string; model?: string; effort?: string } | undefined
+	>,
+): T[] {
+	return results.map((entry, index) => {
+		const launch = launches[index];
+		if (!entry.ok || !entry.chatSessionId || !launch) return entry;
+		return {
+			...entry,
+			...(launch.agent !== entry.chatAgentId
+				? { chatConfigId: launch.agent }
+				: {}),
+			...(launch.model ? { chatModelId: launch.model } : {}),
+			...(launch.effort ? { chatEffortId: launch.effort } : {}),
+		};
+	});
 }
 
 export function appendLaunchesToPaneLayout({
@@ -83,7 +112,12 @@ export function appendLaunchesToPaneLayout({
 					data: {
 						terminalId: entry.sessionId,
 						sessionId: entry.chatSessionId,
-						agent: { id: entry.chatAgentId },
+						agent: {
+							id: entry.chatAgentId,
+							...(entry.chatConfigId ? { configId: entry.chatConfigId } : {}),
+						},
+						...(entry.chatModelId ? { chatModelId: entry.chatModelId } : {}),
+						...(entry.chatEffortId ? { chatEffortId: entry.chatEffortId } : {}),
 					} satisfies ChatPaneData,
 				},
 			},

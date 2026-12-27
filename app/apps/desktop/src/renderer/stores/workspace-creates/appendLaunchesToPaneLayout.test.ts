@@ -1,5 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { appendLaunchesToPaneLayout } from "./appendLaunchesToPaneLayout";
+import {
+	appendLaunchesToPaneLayout,
+	withLaunchConfigs,
+} from "./appendLaunchesToPaneLayout";
 
 describe("appendLaunchesToPaneLayout", () => {
 	it("puts an independent agent before the setup terminal and selects it", () => {
@@ -120,5 +123,61 @@ describe("appendLaunchesToPaneLayout", () => {
 		});
 
 		expect(again.tabs).toHaveLength(1);
+	});
+
+	it("opens a created chat on its launch config, model and effort, as a chat panel switch does", () => {
+		const agents = withLaunchConfigs(
+			[
+				{
+					ok: true as const,
+					kind: "terminal" as const,
+					sessionId: "term-9",
+					label: "9Router",
+					chatSessionId: "chat-9",
+					chatAgentId: "claude",
+				},
+				{ ok: false as const, error: "boom" },
+				{
+					ok: true as const,
+					kind: "terminal" as const,
+					sessionId: "term-c",
+					label: "Claude",
+					chatSessionId: "chat-c",
+					chatAgentId: "claude",
+				},
+			],
+			[
+				{ agent: "cfg-9router", model: "antigravity" },
+				{ agent: "cfg-x" },
+				{ agent: "claude", model: "opus", effort: "high" },
+			],
+		);
+		const state = appendLaunchesToPaneLayout({
+			existing: undefined,
+			terminals: [],
+			agents,
+		});
+		const panes = state.tabs.map(
+			(tab) =>
+				Object.values(tab.panes)[0]?.data as {
+					agent?: unknown;
+					chatModelId?: string;
+					chatEffortId?: string;
+				},
+		);
+		expect(
+			panes.map(({ agent, chatModelId, chatEffortId }) => ({
+				agent,
+				chatModelId,
+				chatEffortId,
+			})),
+		).toEqual([
+			{
+				agent: { id: "claude", configId: "cfg-9router" },
+				chatModelId: "antigravity",
+				chatEffortId: undefined,
+			},
+			{ agent: { id: "claude" }, chatModelId: "opus", chatEffortId: "high" },
+		]);
 	});
 });

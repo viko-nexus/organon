@@ -4,7 +4,7 @@ import { devtools, persist } from "zustand/middleware";
 interface NewWorkspaceProvidersState {
 	/**
 	 * The New Workspace picker shows the chat panel's provider rows, and no agent that opens only
-	 * in a terminal (phase 25, D-126). Off until its switch.
+	 * in a terminal (phase 25, D-126). On since its switch (step 25-4); a value saved off stays off.
 	 */
 	enabled: boolean;
 	setEnabled: (enabled: boolean) => void;
@@ -15,7 +15,7 @@ export const useNewWorkspaceProvidersStore =
 		devtools(
 			persist(
 				(set) => ({
-					enabled: false,
+					enabled: true,
 					setEnabled: (enabled) => set({ enabled }),
 				}),
 				{
