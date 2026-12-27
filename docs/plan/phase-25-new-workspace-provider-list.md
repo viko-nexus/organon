@@ -1,7 +1,8 @@
 # Phase 25 · New Workspace uses the chat panel's provider list
 
-**Status: approved 2026-12-27 by the owner (D-126). Steps 25-1 and 25-2 done in
-[#633](https://github.com/viko-nexus/organon/pull/633), behind an off flag; 25-3 next.**
+**Status: approved 2026-12-27 by the owner (D-126). Steps 25-1 to 25-3 done in
+[#633](https://github.com/viko-nexus/organon/pull/633); the switch, 25-4, is
+[#634](https://github.com/viko-nexus/organon/pull/634).**
 
 ## Request
 
@@ -57,10 +58,22 @@ each one hands it:
   The screen had no "no agent" row, so none was added. To turn it on in a dev app, set the
   `localStorage` key `new-workspace-providers` to `{"state":{"enabled":true},"version":0}`
   and reload.
-- [ ] 25-3: dev-app E2E. The picker matches the chat panel row for row, and each kind of row
+- [x] 25-3: dev-app E2E. The picker matches the chat panel row for row, and each kind of row
   starts the right chat: a login, a 9Router upstream, a custom provider, and Codex. A workspace
   without an agent still works if offered. With the flag off, the screen is unchanged.
+  Done 2026-12-27 in two runs.
+  - Run 1, on `7899bd3664`: 5 of 6 checks passed. F1 failed: the host refused a 9Router upstream
+    or a custom provider's own model at launch. F1 was fixed in
+    [#633](https://github.com/viko-nexus/organon/pull/633), together with the review fixes S1, N1
+    and N2.
+  - Run 2, on `a64a12437a`: all 5 checks passed, including F1 and the S1, N1 and N2 blockers.
+  - Run 2 also found two issues outside its checks. G1: a created 9Router chat marked the default
+    Claude login as its current row. G2: when it started again, it lost 9Router's address and
+    token. Both are fixed in [#634](https://github.com/viko-nexus/organon/pull/634): the created
+    chat's pane now gets the config it launched on.
 - [ ] 25-4: switch PR, docs, build and install.
+  [#634](https://github.com/viko-nexus/organon/pull/634) turns `new-workspace-providers` on by
+  default. A value saved off stays off. Build and install are still open.
 
 ## Risks
 
