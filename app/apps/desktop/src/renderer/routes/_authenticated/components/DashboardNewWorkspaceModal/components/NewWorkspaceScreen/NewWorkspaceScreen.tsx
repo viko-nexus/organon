@@ -17,6 +17,7 @@ import { Button } from "@organon/ui/button";
 import { isEnterSubmit } from "@organon/ui/lib/keyboard";
 import { toast } from "@organon/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { HistoryIcon, Settings2Icon } from "lucide-react";
@@ -42,15 +43,19 @@ import {
 	useV2AgentChoices,
 } from "renderer/hooks/useV2AgentChoices";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
 import { selectNewChatEntry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useNewChatEntry";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
+import { useAgentProfiles } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { chatBackups } from "renderer/routes/_authenticated/utils/agentBackupOrder";
+import { chatProviderRows } from "renderer/routes/_authenticated/utils/chatProviderRows";
 import { fallbackAccountKey } from "renderer/routes/_authenticated/utils/fallbackOrder";
 import {
 	AGENT_DEFAULT_OPTION_ID,
@@ -65,6 +70,7 @@ import {
 } from "renderer/routes/_authenticated/utils/launchConfigOptions";
 import { useLiveModelOptionsEnabled } from "renderer/stores/live-model-options";
 import { useNewWorkspacePromptContext } from "renderer/stores/new-workspace-prompt-context";
+import { useNewWorkspaceProvidersEnabled } from "renderer/stores/new-workspace-providers";
 import { useV2WorkspaceCreateDefaultsStore } from "renderer/stores/v2-workspace-create-defaults";
 import { useDashboardNewWorkspaceDraft } from "../../DashboardNewWorkspaceDraftContext";
 import { resolveRemoteHostPresence } from "../../utils/resolveRemoteHostPresence";
@@ -82,6 +88,7 @@ import {
 	EFFORT_STORAGE_KEY,
 	MODE_STORAGE_KEY,
 	MODEL_STORAGE_KEY,
+	PROVIDER_ROW_STORAGE_KEY,
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
 import { OrganonIcon } from "./components/OrganonIcon";
@@ -92,6 +99,10 @@ import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useLiveModelOptions } from "./hooks/useLiveModelOptions";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
+import {
+	fixedModelOptions,
+	providerRowLaunch,
+} from "./utils/providerRowLaunch";
 import { resolveLaunchHost } from "./utils/resolveLaunchHost";
 import {
 	type LaunchProjectPick,
@@ -438,7 +449,7 @@ export function NewWorkspaceScreen({
 		() => v2Agents.map((agent) => agent.id),
 		[v2Agents],
 	);
-	const { selectedAgent, setSelectedAgent } =
+	const { selectedAgent: pickedAgent, setSelectedAgent } =
 		useAgentLaunchPreferences<WorkspaceCreateAgent>({
 			agentStorageKey: AGENT_STORAGE_KEY,
 			defaultAgent: selectableAgentIds[0] ?? "none",
@@ -449,20 +460,89 @@ export function NewWorkspaceScreen({
 
 	// With the live picker on, an agent with more than one login shows a tab per login.
 	const liveModelOptions = useLiveModelOptionsEnabled();
-	const loginHostUrl = liveModelOptions ? launchHostUrl : null;
-	const { entries: providerList } = useProviderEntries(loginHostUrl);
+	// Phase 25: the picker lists the chat panel's provider rows, and no terminal-only agent.
+	const providerRowsOn = useNewWorkspaceProvidersEnabled();
+	const loginHostUrl =
+		liveModelOptions || providerRowsOn ? launchHostUrl : null;
+	const rowsHostUrl = providerRowsOn ? launchHostUrl : null;
+	const chatAgents = useAgentProfiles(rowsHostUrl).list.data?.agents;
+	const chatOrder = useMemo(
+		() => (rowsHostUrl ? chatBackups(chatAgents, undefined).base : undefined),
+		[rowsHostUrl, chatAgents],
+	);
+	const { entries: providerList } = useProviderEntries(
+		loginHostUrl,
+		null,
+		chatOrder,
+	);
 	const { data: usageAccounts } = useHostUsageQuota(loginHostUrl);
 	const { data: agentConfigs } = useV2AgentConfigs(launchHostUrl);
+	const { data: installedPresetIds, isFetched: installedFetched } = useQuery({
+		queryKey: ["chat-installed-agents", rowsHostUrl],
+		queryFn: async () =>
+			(
+				await getHostServiceClientByUrl(
+					rowsHostUrl as string,
+				).sessions.installedAgents.query()
+			).presetIds,
+		enabled: !!rowsHostUrl,
+		staleTime: 60_000,
+		retry: false,
+	});
+	const providerRows = useMemo(
+		() =>
+			rowsHostUrl
+				? chatProviderRows({
+						configs: agentConfigs ?? [],
+						installedPresetIds,
+						providerList,
+						usageQuota: usageAccounts ?? [],
+					})
+				: null,
+		[
+			rowsHostUrl,
+			agentConfigs,
+			installedPresetIds,
+			providerList,
+			usageAccounts,
+		],
+	);
+	const rowKeys = useMemo(
+		() => providerRows?.rows.map((row) => row.key) ?? [],
+		[providerRows],
+	);
+	const { selectedAgent: selectedRowKey, setSelectedAgent: setSelectedRowKey } =
+		useAgentLaunchPreferences<string>({
+			agentStorageKey: PROVIDER_ROW_STORAGE_KEY,
+			defaultAgent: rowKeys[0] ?? "none",
+			fallbackAgent: rowKeys[0] ?? "none",
+			validAgents: rowKeys,
+			agentsReady: v2AgentsFetched && installedFetched,
+		});
+	const pickedRow = providerRows?.rows.find(
+		(row) => row.key === selectedRowKey,
+	);
+	const rowLaunch = useMemo(
+		() =>
+			pickedRow && providerRows
+				? providerRowLaunch(pickedRow, providerRows.entries, agentConfigs ?? [])
+				: null,
+		[pickedRow, providerRows, agentConfigs],
+	);
+	const selectedAgent: WorkspaceCreateAgent = providerRowsOn
+		? (rowLaunch?.configId ?? "none")
+		: pickedAgent;
+	const fixedModels = rowLaunch?.fixedModels ?? null;
 	const setDefaultAccount =
 		useSetDefaultUsageAccount(launchHostUrl).mutateAsync;
 	const loginLines = useMemo(
 		() =>
-			liveModelOptions
+			liveModelOptions && !providerRowsOn
 				? agentChoices(agentConfigs ?? [], providerList).filter(
 						(line) => line.account !== undefined,
 					)
 				: [],
-		[liveModelOptions, agentConfigs, providerList],
+		[liveModelOptions, providerRowsOn, agentConfigs, providerList],
 	);
 	const [pickedLoginKey, setPickedLoginKey] = useState<string | null>(null);
 	const pickedLogin = loginLines.find(
@@ -523,10 +603,15 @@ export function NewWorkspaceScreen({
 		acpChatEnabled &&
 		selectedPresetId !== null &&
 		Boolean(acpHarnessForPreset(selectedPresetId));
+	const liveAccount = providerRowsOn
+		? rowLaunch?.entry?.launch?.account
+		: shownLogin?.account;
 	const liveOptions = useLiveModelOptions(
 		launchHostUrl,
-		opensAsChat && selectedAgent !== "none" ? selectedAgent : null,
-		shownLogin?.account?.slice(shownLogin.account.indexOf(":") + 1),
+		opensAsChat && selectedAgent !== "none" && !fixedModels
+			? selectedAgent
+			: null,
+		liveAccount?.slice(liveAccount.indexOf(":") + 1),
 	);
 	const startModes = acpChatEnabled
 		? acpStartModes(selectedPresetId)
@@ -619,28 +704,69 @@ export function NewWorkspaceScreen({
 		selectedPresetId,
 		t,
 	]);
+	// A 9Router upstream or a custom provider launches on its own model, as the chat panel offers.
+	const pickerOptions = useMemo(
+		() =>
+			fixedModels
+				? fixedModelOptions(fixedModels, t({ message: "Model" }))
+				: launchOptions,
+		[fixedModels, launchOptions, t],
+	);
+	const picks = fixedModels
+		? {
+				model: rowLaunch?.entry?.launch?.model ?? null,
+				effort: null,
+				fast: null,
+			}
+		: livePicks;
 	const [modelPickerOpen, setModelPickerOpen] = useState(false);
 	const selectLaunchOption = useCallback(
 		(configId: string, value: string) => {
 			const picked = launchOptionValue(value);
+			// A row's own model is not saved as its agent's pick.
+			if (fixedModels) return;
 			if (configId === LAUNCH_MODEL_OPTION_ID) setSelectedModel(picked);
 			else if (configId === LAUNCH_EFFORT_OPTION_ID) setSelectedEffort(picked);
 			else if (configId === LAUNCH_FAST_OPTION_ID)
 				setFastPick({ agent: selectedAgent, value });
 		},
-		[selectedAgent, setSelectedEffort, setSelectedModel],
+		[fixedModels, selectedAgent, setSelectedEffort, setSelectedModel],
 	);
 	const pendingSwitchModel = useRef<{
 		agent: WorkspaceCreateAgent;
 		model: string;
 	} | null>(null);
+	const switchKey = providerRowsOn ? selectedRowKey : selectedAgent;
 	useEffect(() => {
 		const pending = pendingSwitchModel.current;
-		if (!pending || pending.agent !== selectedAgent) return;
+		if (!pending || pending.agent !== switchKey) return;
 		pendingSwitchModel.current = null;
 		setSelectedModel(pending.model);
-	}, [selectedAgent, setSelectedModel]);
+	}, [switchKey, setSelectedModel]);
 	const agentSwitcher = useMemo<AgentSwitcher | undefined>(() => {
+		if (providerRowsOn) {
+			if (!pickedRow || !providerRows || selectedAgent === "none")
+				return undefined;
+			return {
+				currentPresetId: pickedRow.presetId,
+				...(pickedRow.configId ? { currentConfigId: pickedRow.configId } : {}),
+				currentKey: pickedRow.key,
+				agents: providerRows.rows,
+				onSwitch: (_presetId, model, _configId, key) => {
+					const row = providerRows.rows.find((entry) => entry.key === key);
+					if (!row) return;
+					// A row's own model is not saved as its agent's pick.
+					const fixed = providerRowLaunch(
+						row,
+						providerRows.entries,
+						agentConfigs ?? [],
+					).fixedModels;
+					pendingSwitchModel.current =
+						model && !fixed ? { agent: row.key, model: model.id } : null;
+					setSelectedRowKey(row.key);
+				},
+			};
+		}
 		if (selectedAgent === "none") return undefined;
 		return {
 			currentPresetId: selectedAgent,
@@ -670,7 +796,18 @@ export function NewWorkspaceScreen({
 				setSelectedAgent(agentId);
 			},
 		};
-	}, [selectedAgent, setSelectedAgent, v2Agents, loginLines, shownLogin]);
+	}, [
+		providerRowsOn,
+		pickedRow,
+		providerRows,
+		agentConfigs,
+		setSelectedRowKey,
+		selectedAgent,
+		setSelectedAgent,
+		v2Agents,
+		loginLines,
+		shownLogin,
+	]);
 
 	const { otherHosts, hostsSettled } = useWorkspaceHostOptions();
 	const selectedRemoteHostPresence = useMemo(
@@ -719,17 +856,17 @@ export function NewWorkspaceScreen({
 		projectId,
 		selectedAgent,
 		selectedPresetId,
-		livePicks
-			? livePicks.model
+		picks
+			? picks.model
 			: selectedPresetId &&
 					selectedModel &&
 					isCuratedAgentModel(selectedPresetId, selectedModel)
 				? selectedModel
 				: null,
-		livePicks ? livePicks.effort : effortForLaunch,
+		picks ? picks.effort : effortForLaunch,
 		// A chat takes an effort only from the live picker.
-		livePicks ? livePicks.effort : null,
-		livePicks?.fast ?? null,
+		picks ? picks.effort : null,
+		picks?.fast ?? null,
 		modeForLaunch,
 		uploadAttachments,
 		promptContext,
@@ -812,7 +949,9 @@ export function NewWorkspaceScreen({
 			return;
 		}
 		// Until the Rust launch takes a login (step 7-13b), the picked one is made the default first.
-		const entry = providerList.find((item) => item.key === pickedLogin?.key);
+		const entry = providerRowsOn
+			? rowLaunch?.entry
+			: providerList.find((item) => item.key === pickedLogin?.key);
 		void (async () => {
 			if (entry) {
 				try {
@@ -832,6 +971,8 @@ export function NewWorkspaceScreen({
 		activeHostUrl,
 		createWorkspace,
 		providerList,
+		providerRowsOn,
+		rowLaunch,
 		pickedLogin,
 		usageAccounts,
 		setDefaultAccount,
@@ -1052,7 +1193,7 @@ export function NewWorkspaceScreen({
 									<ModelPicker
 										isDark={isDark}
 										agentSwitcher={agentSwitcher}
-										configOptions={launchOptions}
+										configOptions={pickerOptions}
 										onOpenChange={setModelPickerOpen}
 										onSelect={selectLaunchOption}
 										open={modelPickerOpen}
@@ -1135,7 +1276,7 @@ export function NewWorkspaceScreen({
 								<ModelPicker
 									isDark={isDark}
 									agentSwitcher={agentSwitcher}
-									configOptions={launchOptions}
+									configOptions={pickerOptions}
 									onOpenChange={setModelPickerOpen}
 									onSelect={selectLaunchOption}
 									open={modelPickerOpen}

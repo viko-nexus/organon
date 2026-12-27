@@ -11,7 +11,12 @@ const login = (selection: string | null, email: string) => ({
 	sourceLabel: "Keychain",
 	windows: [{ usedPercent: 10 }],
 });
-const CONFIGS = [
+const CONFIGS: {
+	id: string;
+	presetId: string;
+	label: string;
+	env: Record<string, string>;
+}[] = [
 	{ id: "c-claude", presetId: "claude", label: "Claude", env: {} },
 	{ id: "c-9", presetId: "claude", label: "9Router", env: {} },
 	{ id: "c-codex", presetId: "codex", label: "Codex", env: {} },

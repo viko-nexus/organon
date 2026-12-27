@@ -84,6 +84,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	["src/renderer/stores/chat-look/store.ts", ["chat-look"]],
 	["src/renderer/stores/chat-module/store.ts", ["chat-module"]],
 	["src/renderer/stores/live-model-options/store.ts", ["live-model-options"]],
+	[
+		"src/renderer/stores/new-workspace-providers/store.ts",
+		["new-workspace-providers"],
+	],
 	["src/renderer/stores/ports/store.ts", ["ports-store"]],
 	[
 		"src/renderer/stores/workspace-sidebar-state.ts",
@@ -197,6 +201,7 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		"src/renderer/hooks/useAgentLaunchPreferences/useAgentLaunchPreferences.ts",
 		[
 			"lastSelectedV2WorkspaceCreateAgent",
+			"lastSelectedV2WorkspaceCreateProviderRow",
 			"lastOpenedInProjectId",
 			"lastSelectedAgent",
 			"agentAutoRun",
