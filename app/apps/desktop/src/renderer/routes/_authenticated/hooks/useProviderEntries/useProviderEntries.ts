@@ -24,16 +24,20 @@ export function useProviderEntries(
 ) {
 	const saved = useV2UserPreferences().preferences.chatProviderFallback;
 	const fallback = base ?? saved;
-	const { data: accounts } = useHostUsageQuota(hostUrl);
-	const { data: configs } = useV2AgentConfigs(hostUrl);
+	const { data: accounts, isFetched: accountsFetched } =
+		useHostUsageQuota(hostUrl);
+	const { data: configs, isFetched: configsFetched } =
+		useV2AgentConfigs(hostUrl);
+	const nineRouterOn = (configs ?? []).some(isNineRouterConfig);
 	// Same input as the quota rings, so both read one cached result.
-	const { data: nineRouter } = electronTrpc.nineRouter.usage.useQuery(
-		{ agentUrl: nineRouterAgentServerUrl(configs ?? []) },
-		{
-			enabled: (configs ?? []).some(isNineRouterConfig),
-			staleTime: NINE_ROUTER_STALE_MS,
-		},
-	);
+	const { data: nineRouter, isFetched: nineRouterFetched } =
+		electronTrpc.nineRouter.usage.useQuery(
+			{ agentUrl: nineRouterAgentServerUrl(configs ?? []) },
+			{
+				enabled: nineRouterOn,
+				staleTime: NINE_ROUTER_STALE_MS,
+			},
+		);
 	const entries = useMemo(
 		() =>
 			providerEntries({
@@ -45,5 +49,11 @@ export function useProviderEntries(
 			}),
 		[agentOrder, fallback.order, accounts, nineRouter, configs],
 	);
-	return { enabled: agentOrder ? true : fallback.enabled, entries };
+	return {
+		enabled: agentOrder ? true : fallback.enabled,
+		entries,
+		/** Every input has answered once, so a saved login or upstream key can be found. */
+		isReady:
+			accountsFetched && configsFetched && (!nineRouterOn || nineRouterFetched),
+	};
 }

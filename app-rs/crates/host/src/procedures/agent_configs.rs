@@ -134,15 +134,20 @@ fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
 /// `isNineRouterConfig`: the configuration that runs Claude Code against a 9Router server. A
 /// custom provider (with a Keychain key) is never 9Router, whatever its name.
 fn is_nine_router(row: &Row) -> bool {
-    static NINE_ROUTER: LazyLock<Option<regex::Regex>> =
-        LazyLock::new(|| regex::Regex::new(r"(?i)9\s*router").ok());
     row.preset_id == "claude"
-        && NINE_ROUTER.as_ref().is_some_and(|r| r.is_match(&row.label))
+        && nine_router_label(&row.label)
         && parse_env(&row.env_json).is_ok_and(|env| {
             env.get(KEY_ENV)
                 .and_then(Value::as_str)
                 .is_none_or(str::is_empty)
         })
+}
+
+/// Whether a configuration's name says 9Router (`isNineRouterConfig`).
+pub(crate) fn nine_router_label(label: &str) -> bool {
+    static NINE_ROUTER: LazyLock<Option<regex::Regex>> =
+        LazyLock::new(|| regex::Regex::new(r"(?i)9\s*router").ok());
+    NINE_ROUTER.as_ref().is_some_and(|r| r.is_match(label))
 }
 
 /// The agents set up here, as a backup order names them, with their config: each preset, and

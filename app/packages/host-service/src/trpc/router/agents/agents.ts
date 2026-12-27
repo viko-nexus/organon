@@ -21,6 +21,7 @@ import {
 	envOverlayPrefix,
 	sanitizePromptForPty,
 } from "@organon/shared/agent-prompt-launch";
+import { PROVIDER_KEY_ENV } from "@organon/shared/provider-key";
 import {
 	type TerminalColors,
 	terminalColorsSchema,
@@ -206,6 +207,32 @@ export function validateAgentModelSelection(
 }
 
 /**
+ * A model the configuration itself serves, outside the catalog: a custom provider's own
+ * `ANTHROPIC_MODEL`, or any name on 9Router, which routes its upstream names.
+ * shortcut: 9Router's names are not checked against its own list, which only a network call
+ * reads; check them here once the host keeps that list.
+ */
+export function configServesModel(
+	config: Pick<ResolvedHostAgentConfig, "presetId" | "label" | "env">,
+	presetId: string,
+	model: string,
+): boolean {
+	if (presetId !== "claude" || config.presetId !== "claude") return false;
+	if (config.env[PROVIDER_KEY_ENV]) return config.env.ANTHROPIC_MODEL === model;
+	return /9\s*router/i.test(config.label);
+}
+
+/** `validateAgentModelSelection`, plus the models the configuration serves. */
+export function validateConfigModelSelection(
+	config: Pick<ResolvedHostAgentConfig, "presetId" | "label" | "env">,
+	presetId: string,
+	model: string | undefined,
+): void {
+	if (model && configServesModel(config, presetId, model)) return;
+	validateAgentModelSelection(presetId, config.label, model);
+}
+
+/**
  * Validate an explicit effort override before launch. Omitting effort always
  * delegates to the underlying agent's own default.
  */
@@ -382,7 +409,7 @@ export function validateAgentLaunchOptions(
 		config.presetId,
 		config.command,
 	);
-	validateAgentModelSelection(launchPresetId, config.label, input.model);
+	validateConfigModelSelection(config, launchPresetId, input.model);
 	validateAgentEffortSelection(
 		launchPresetId,
 		config.label,
@@ -421,7 +448,7 @@ export function buildTerminalAgentLaunch(
 		config.presetId,
 		config.command,
 	);
-	validateAgentModelSelection(launchPresetId, config.label, input.model);
+	validateConfigModelSelection(config, launchPresetId, input.model);
 	validateAgentEffortSelection(
 		launchPresetId,
 		config.label,
@@ -705,7 +732,7 @@ export function chatLaunchTarget(
 	const launchPresetId = chatLaunchPresetId(config);
 	const harness = acpHarnessForPreset(launchPresetId);
 	if (!harness) return null;
-	validateAgentModelSelection(launchPresetId, config.label, input.model);
+	validateConfigModelSelection(config, launchPresetId, input.model);
 	validateAgentModeSelection(launchPresetId, config.label, input.mode, "chat");
 	return {
 		harness,

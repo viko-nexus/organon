@@ -33,6 +33,7 @@ import {
 	validateAgentModelSelection,
 	validateAgentModeSelection,
 	validateAgentResumeSelection,
+	validateConfigModelSelection,
 } from "./agents";
 
 const argvConfig = {
@@ -707,6 +708,58 @@ describe("buildTerminalAgentLaunch default account env", () => {
 			prompt: "hi",
 		});
 		expect(launch.fullCommand).toBe("claude hi");
+	});
+});
+
+describe("validateConfigModelSelection", () => {
+	const config = (label: string, env: Record<string, string> = {}) => ({
+		presetId: "claude",
+		label,
+		env,
+	});
+
+	it("takes a 9Router upstream name, which 9Router routes itself", () => {
+		expect(() =>
+			validateConfigModelSelection(
+				config("9Router", { ANTHROPIC_BASE_URL: "http://127.0.0.1:1" }),
+				"claude",
+				"antigravity",
+			),
+		).not.toThrow();
+	});
+
+	it("takes a custom provider's own model and no other", () => {
+		const custom = config("QA Custom", {
+			ORGANON_PROVIDER_KEY: "acct",
+			ANTHROPIC_MODEL: "qa-model",
+		});
+		expect(() =>
+			validateConfigModelSelection(custom, "claude", "qa-model"),
+		).not.toThrow();
+		expect(() =>
+			validateConfigModelSelection(custom, "claude", "other"),
+		).toThrow('Unsupported model "other" for QA Custom.');
+		// A custom provider is never 9Router, whatever its name.
+		expect(() =>
+			validateConfigModelSelection(
+				config("My 9Router", { ORGANON_PROVIDER_KEY: "acct" }),
+				"claude",
+				"antigravity",
+			),
+		).toThrow('Unsupported model "antigravity"');
+	});
+
+	it("stays strict for a plain configuration", () => {
+		expect(() =>
+			validateConfigModelSelection(config("Claude"), "claude", "antigravity"),
+		).toThrow('Unsupported model "antigravity" for Claude.');
+		expect(() =>
+			validateConfigModelSelection(
+				config("Claude"),
+				"claude",
+				"claude-opus-4-8",
+			),
+		).not.toThrow();
 	});
 });
 

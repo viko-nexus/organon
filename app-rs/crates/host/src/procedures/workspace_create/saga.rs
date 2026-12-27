@@ -1188,14 +1188,14 @@ async fn live_options_of(ctx: &Ctx, launch: &Launch) -> Option<Vec<Value>> {
     Some(options.unwrap_or_default())
 }
 
-/// Whether the catalog offers `model` for `agent`'s preset.
+/// Whether the catalog, or the configuration itself (9Router, a custom provider), offers `model`.
 fn catalog_model(conn: &rusqlite::Connection, agent: &str, model: &str) -> bool {
     let Ok(Some(config)) = crate::terminal_agents::persistence::resolve_agent_config(conn, agent)
     else {
         return false;
     };
     let preset = launch::launch_preset_id(&config.preset_id, &config.command);
-    launch::validate_model(&preset, &config.label, Some(model)).is_ok()
+    launch::validate_config_model(&config, &preset, Some(model)).is_ok()
 }
 
 /// The model and effort left for the catalog check once `live` is known. A live model drops out

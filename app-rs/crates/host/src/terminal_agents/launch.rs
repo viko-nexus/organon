@@ -251,6 +251,33 @@ pub(crate) fn validate_model(preset: &str, label: &str, model: Option<&str>) -> 
     Ok(())
 }
 
+/// A model the configuration itself serves, outside the catalog (`configServesModel`): a custom
+/// provider's own `ANTHROPIC_MODEL`, or any name on 9Router, which routes its upstream names.
+/// shortcut: 9Router's names are not checked against its own list, which only a network call
+/// reads; check them here once the host keeps that list.
+fn config_serves_model(config: &AgentConfig, preset: &str, model: &str) -> bool {
+    if preset != "claude" || config.preset_id != "claude" {
+        return false;
+    }
+    let env = |key: &str| config.env_value(key).filter(|v| !v.is_empty());
+    if env(crate::procedures::provider_keys::KEY_ENV).is_some() {
+        return env("ANTHROPIC_MODEL") == Some(model);
+    }
+    crate::procedures::agent_configs::nine_router_label(&config.label)
+}
+
+/// `validateConfigModelSelection`: `validate_model`, plus the models the configuration serves.
+pub(crate) fn validate_config_model(
+    config: &AgentConfig,
+    preset: &str,
+    model: Option<&str>,
+) -> Result<(), String> {
+    if given(model).is_some_and(|model| config_serves_model(config, preset, model)) {
+        return Ok(());
+    }
+    validate_model(preset, &config.label, model)
+}
+
 /// `validateAgentEffortSelection`.
 fn validate_effort(
     preset: &str,
@@ -761,7 +788,7 @@ pub fn validate_launch_options(
         })?;
     let preset = launch_preset_id(&config.preset_id, &config.command);
     let label = config.label.as_str();
-    validate_model(&preset, label, model).map_err(Refused::BadRequest)?;
+    validate_config_model(&config, &preset, model).map_err(Refused::BadRequest)?;
     validate_effort(&preset, label, effort, model).map_err(Refused::BadRequest)?;
     validate_mode(&preset, label, mode).map_err(Refused::BadRequest)
 }
@@ -782,7 +809,7 @@ pub fn terminal_launch(
     };
     let preset = launch_preset_id(&config.preset_id, &config.command);
     let label = config.label.as_str();
-    validate_model(&preset, label, input.model).map_err(Refused::BadRequest)?;
+    validate_config_model(&config, &preset, input.model).map_err(Refused::BadRequest)?;
     validate_effort(&preset, label, input.effort, input.model).map_err(Refused::BadRequest)?;
     validate_mode(&preset, label, input.mode).map_err(Refused::BadRequest)?;
     if given(input.resume_session_id).is_some() && given(input.fork_session_id).is_some() {

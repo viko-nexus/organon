@@ -9,7 +9,6 @@ import type {
 	OpenDiff,
 	OpenLink,
 } from "@organon/chat-ui/ChatPaneActionsProvider";
-import type { AgentChoice } from "@organon/chat-ui/ModelPicker";
 import { SessionView } from "@organon/chat-ui/SessionView";
 import { carryReaderPosition } from "@organon/chat-ui/utils/carriedReaderPosition";
 import { isUnrestrictedMode } from "@organon/chat-ui/utils/isUnrestrictedMode";
@@ -36,16 +35,12 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/_dashboard/usage/hooks/useSetDefaultUsageAccount";
 import { useAgentProfiles } from "renderer/routes/_authenticated/hooks/useAgentProfiles";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
-import { isCustomProvider } from "renderer/routes/_authenticated/settings/providers/components/ProviderList/utils/customProviders";
 import { chatBackups } from "renderer/routes/_authenticated/utils/agentBackupOrder";
-import {
-	fallbackAccountKey,
-	switchableAccounts,
-} from "renderer/routes/_authenticated/utils/fallbackOrder";
+import { chatProviderRows } from "renderer/routes/_authenticated/utils/chatProviderRows";
+import { fallbackAccountKey } from "renderer/routes/_authenticated/utils/fallbackOrder";
 import {
 	CUSTOM_PROVIDER_KEY,
 	isCustomProviderKey,
-	isNineRouterConfig,
 	NINE_ROUTER_KEY,
 	type ProviderLaunch,
 } from "renderer/routes/_authenticated/utils/providerEntries";
@@ -92,7 +87,6 @@ import {
 	sharedChatCreate,
 	watchChatCreate,
 } from "./utils/sharedChatCreate";
-import { switchableChatPresets } from "./utils/switchableChatPresets";
 import { preflightProviderSwitch } from "./utils/switchableChatPresets/preflightProviderSwitch";
 import { warmTranscript } from "./utils/warmTranscript";
 
@@ -602,17 +596,21 @@ export function AcpChatPane({
 	// biome-ignore lint/correctness/useExhaustiveDependencies: leftVersion reruns the memo when the left-key map changes
 	const agentSwitch = useMemo(() => {
 		if (!agent || !onSwitchAgent) return undefined;
-		const presetIds = switchableChatPresets(
-			[
-				...new Set((agentConfigs ?? []).map((config) => config.presetId)),
-			].filter((presetId) => acpHarnessForPreset(presetId)),
+		const {
+			presetIds,
+			nineRouter,
+			accounts,
+			entries,
+			rows: tabs,
+			labelOf,
+		} = chatProviderRows({
+			configs: agentConfigs ?? [],
 			installedPresetIds,
-			agent.id,
-		);
+			currentPresetId: agent.id,
+			providerList,
+			usageQuota: usageQuota ?? [],
+		});
 		if (!presetIds.includes(agent.id)) return undefined;
-		const nineRouter = presetIds.includes("claude")
-			? agentConfigs?.find(isNineRouterConfig)
-			: undefined;
 		const onNineRouter =
 			nineRouter !== undefined && agent.configId === nineRouter.id;
 		const customKey = agent.configId
@@ -621,21 +619,6 @@ export function AcpChatPane({
 		const onCustom =
 			customKey !== undefined &&
 			providerList.some((entry) => entry.key === customKey);
-		const labelOf = (presetId: string) =>
-			agentConfigs?.find(
-				(config) =>
-					config.presetId === presetId &&
-					config.id !== nineRouter?.id &&
-					!isCustomProvider(config),
-			)?.label ?? presetId;
-		const modelsOf = (presetId: string) =>
-			(getAgentModelSupport(presetId)?.models ?? []).map(({ id, label }) => ({
-				id,
-				label,
-			}));
-		const accounts = switchableAccounts(usageQuota ?? []).filter((account) =>
-			presetIds.includes(account.agent),
-		);
 		// A config with its own env runs outside the host's default login.
 		const ownAccounts = viaConfig
 			? []
@@ -648,16 +631,6 @@ export function AcpChatPane({
 		);
 		const accountName = (account: (typeof accounts)[number]) =>
 			account.email ?? account.sourceLabel;
-		// An entry this chat cannot run keeps its place, so the chat still knows where it stands.
-		const entries = providerList.map((entry) =>
-			entry.launch &&
-			presetIds.includes(entry.launch.presetId) &&
-			(!entry.launch.configId ||
-				entry.launch.configId === nineRouter?.id ||
-				isCustomProviderKey(entry.key))
-				? entry
-				: { ...entry, launch: null },
-		);
 		const keys = entries.map((entry) => entry.key);
 		const currentKey = currentFallbackKey(
 			keys,
@@ -686,58 +659,6 @@ export function AcpChatPane({
 					agentOrder !== null,
 				)
 			: null;
-		// The tabs are the provider list's entries, in its order.
-		const tabs: (AgentChoice & { key: string })[] = entries.flatMap(
-			({ key, label, iconId, launch }) => {
-				if (!launch) return [];
-				const login = accounts.find(
-					(account) => fallbackAccountKey(account) === launch.account,
-				);
-				const tabLabel = launch.configId
-					? launch.configId === nineRouter?.id
-						? nineRouter?.label
-						: undefined
-					: login
-						? (login.email?.split("@")[0] ?? login.sourceLabel)
-						: undefined;
-				return [
-					{
-						key,
-						presetId: launch.presetId,
-						...(launch.configId ? { configId: launch.configId } : {}),
-						iconId,
-						label,
-						...(tabLabel ? { tabLabel } : {}),
-						// A custom endpoint serves its own models, never Claude's.
-						models: launch.model
-							? [{ id: launch.model, label: launch.model }]
-							: isCustomProviderKey(key)
-								? []
-								: modelsOf(launch.presetId),
-					},
-				];
-			},
-		);
-		// Agents the list does not name keep a tab, after it.
-		for (const presetId of presetIds) {
-			if (!tabs.some((tab) => tab.presetId === presetId && !tab.configId)) {
-				tabs.push({
-					key: presetId,
-					presetId,
-					label: labelOf(presetId),
-					models: modelsOf(presetId),
-				});
-			}
-		}
-		if (nineRouter && !tabs.some((tab) => tab.configId === nineRouter.id)) {
-			tabs.push({
-				key: NINE_ROUTER_KEY,
-				presetId: "claude",
-				configId: nineRouter.id,
-				label: nineRouter.label,
-				models: modelsOf("claude"),
-			});
-		}
 		const moveToLogin = (
 			account: (typeof accounts)[number],
 			reason?: "usage_limit",

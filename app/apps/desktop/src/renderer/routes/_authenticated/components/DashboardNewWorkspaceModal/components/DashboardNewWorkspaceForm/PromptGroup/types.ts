@@ -4,6 +4,10 @@ export type WorkspaceCreateAgent = string;
 // New key — old one held preset slugs that no longer match agent UUIDs.
 export const AGENT_STORAGE_KEY = "lastSelectedV2WorkspaceCreateAgent";
 
+// The picked provider row (phase 25): a provider list key, not a config id.
+export const PROVIDER_ROW_STORAGE_KEY =
+	"lastSelectedV2WorkspaceCreateProviderRow";
+
 // JSON map of presetId → model id; keyed by preset (not config UUID) so the
 // preference survives host switches.
 export const MODEL_STORAGE_KEY = "lastSelectedV2WorkspaceCreateModelByPreset";

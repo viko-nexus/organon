@@ -86,3 +86,17 @@ test("ignores empty native-select events during host option changes", () => {
 	rerender(options);
 	expect(result.current.selectedAgent).toBe("cursor");
 });
+
+test("a saved provider row that is gone falls back to the first row", () => {
+	window.localStorage.setItem("test-row", "claude:/gone");
+	const { result } = renderHook(() =>
+		useAgentLaunchPreferences({
+			agentStorageKey: "test-row",
+			defaultAgent: "claude:",
+			fallbackAgent: "claude:",
+			validAgents: ["claude:", "9router:glm", "codex"],
+			agentsReady: true,
+		}),
+	);
+	expect(result.current.selectedAgent).toBe("claude:");
+});

@@ -449,3 +449,55 @@ fn a_fork_of_a_session_the_agent_no_longer_has_is_refused() {
         )
     );
 }
+
+fn gateway_config(label: &str, env: &[(&str, &str)]) -> AgentConfig {
+    AgentConfig {
+        id: "c-1".into(),
+        preset_id: "claude".into(),
+        label: label.into(),
+        command: "claude".into(),
+        args: Vec::new(),
+        prompt_transport: "argv".into(),
+        prompt_args: Vec::new(),
+        resume_args: Vec::new(),
+        fork_args: Vec::new(),
+        env: env
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+            .collect(),
+    }
+}
+
+#[test]
+fn a_gateway_configuration_takes_the_models_it_serves() {
+    let router = gateway_config("9Router", &[("ANTHROPIC_BASE_URL", "http://127.0.0.1:1")]);
+    assert_eq!(
+        validate_config_model(&router, "claude", Some("antigravity")),
+        Ok(())
+    );
+    let custom = gateway_config(
+        "QA Custom",
+        &[
+            ("ORGANON_PROVIDER_KEY", "acct"),
+            ("ANTHROPIC_MODEL", "qa-model"),
+        ],
+    );
+    assert_eq!(
+        validate_config_model(&custom, "claude", Some("qa-model")),
+        Ok(())
+    );
+    assert!(validate_config_model(&custom, "claude", Some("other")).is_err());
+    // A custom provider is never 9Router, whatever its name.
+    let named = gateway_config("My 9Router", &[("ORGANON_PROVIDER_KEY", "acct")]);
+    assert!(validate_config_model(&named, "claude", Some("antigravity")).is_err());
+    let plain = gateway_config("Claude", &[]);
+    assert_eq!(
+        validate_config_model(&plain, "claude", Some("antigravity")),
+        validate_model("claude", "Claude", Some("antigravity"))
+    );
+    assert!(validate_config_model(&plain, "claude", Some("antigravity")).is_err());
+    assert_eq!(
+        validate_config_model(&plain, "claude", Some("opus")),
+        Ok(())
+    );
+}
