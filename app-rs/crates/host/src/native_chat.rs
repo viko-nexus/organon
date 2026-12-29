@@ -1420,12 +1420,19 @@ impl NativeChat {
             Err(full) => Err(full),
         };
         // The slot is let go once the chat is live, or as the start fails.
-        let Ok(((acp, agent_id, mut launched), slot)) = launched else {
-            write(self.db.clone(), move |journal| {
-                journal.send_create_to_node(&command_id)
-            })
-            .await?;
-            return Ok(None);
+        let ((acp, agent_id, mut launched), slot) = match launched {
+            Ok(launched) => launched,
+            Err(error) => {
+                eprintln!(
+                    "[native-chat] {} create goes to Node: {error:#}",
+                    start.harness
+                );
+                write(self.db.clone(), move |journal| {
+                    journal.send_create_to_node(&command_id)
+                })
+                .await?;
+                return Ok(None);
+            }
         };
         launched.slot = slot;
         let live_in = start.workspace.clone();
