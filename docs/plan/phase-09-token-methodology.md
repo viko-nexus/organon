@@ -85,3 +85,25 @@ Baseline, 7 days to 2026-11-25, from step 1 run read-only on this Mac:
 | app-inventaset | 390K | 43 | 19% |
 | akun-pajak | 395K | 20 | 24% |
 | My KPI | 428K | 18 | 34% |
+
+### Re-measure 2026-12-29
+
+7 days to 2026-12-29, read-only from the installed host's `usage.history` (`days: 7`), no code
+change. Context per step is `contextTokens / steps`; steps per prompt is `promptSteps / prompts`.
+Of the four baseline workspaces only organon had use in this window.
+
+| Workspace | Context per step | Steps per prompt | Cache writes, share of priced cost |
+|---|---|---|---|
+| organon, all sessions | 224K | 218 | 27% |
+| organon, owner-typed sessions only | 226K | 24 | n/a |
+
+- **Context per step fell from 430K to about 225K**, below the ~490K target line, in both views.
+- **Steps per prompt is not comparable as it is counted today.** 15,473 of organon's 17,408 steps
+  came from 11 sub-agent sessions, which have no typed prompts, so the all-sessions figure divides
+  their steps by the owner's 80 prompts. Counting only sessions with typed prompts gives 24
+  against the baseline's 26. The baseline did not split sub-agents out, so its share of them is not
+  known.
+- **Cache-write share rose from 17% to 27%.** Not explained yet; a likely cause is the sub-agents,
+  each of which writes its own context to the cache from the start (not verified).
+- All workspaces: 7,235M tokens, 97.7% of them read from cache (baseline 98.7%).
+
