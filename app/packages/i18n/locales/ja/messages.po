@@ -11995,6 +11995,9 @@ msgstr "ストレージ: {storageTotal} 中 {storageUsed} 使用中"
 msgid "Strikethrough"
 msgstr "取り消し線"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "サブエージェント: {subagentSteps} ステップ ({subagentPercent}%)"
+
 msgid "Subagent"
 msgstr "サブエージェント"
 

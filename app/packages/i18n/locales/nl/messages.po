@@ -11995,6 +11995,9 @@ msgstr "Opslag: {storageUsed} van {storageTotal} in gebruik"
 msgid "Strikethrough"
 msgstr "Doorhalen"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "Subagents: {subagentSteps} stappen ({subagentPercent}%)"
+
 msgid "Subagent"
 msgstr "Subagent"
 

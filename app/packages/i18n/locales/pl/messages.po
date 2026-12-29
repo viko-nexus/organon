@@ -11995,6 +11995,9 @@ msgstr "Pamięć masowa: użyto {storageUsed} z {storageTotal}"
 msgid "Strikethrough"
 msgstr "Przekreślenie"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "Subagenci: {subagentSteps} kroków ({subagentPercent}%)"
+
 msgid "Subagent"
 msgstr "Subagent"
 

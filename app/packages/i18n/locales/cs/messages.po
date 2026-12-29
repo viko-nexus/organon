@@ -11995,6 +11995,9 @@ msgstr "Úložiště: využito {storageUsed} z {storageTotal}"
 msgid "Strikethrough"
 msgstr "Přeškrtnuté"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "Subagenti: {subagentSteps} kroků ({subagentPercent} %)"
+
 msgid "Subagent"
 msgstr "Subagent"
 

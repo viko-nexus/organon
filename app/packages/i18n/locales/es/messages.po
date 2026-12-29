@@ -11995,6 +11995,9 @@ msgstr "Almacenamiento: {storageUsed} de {storageTotal} en uso"
 msgid "Strikethrough"
 msgstr "Tachado"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "Subagentes: {subagentSteps} pasos ({subagentPercent} %)"
+
 msgid "Subagent"
 msgstr "Subagente"
 

@@ -113,6 +113,11 @@ export function UsageDrilldownPage({
 	const steps =
 		detail?.stepStats && detail.stepStats.steps > 0 ? detail.stepStats : null;
 	const metrics = steps ? contextMetrics(steps) : null;
+	const subagentSteps = steps?.subagentSteps ?? 0;
+	const subagentPercent =
+		metrics?.subagentShare != null
+			? Math.round(100 * metrics.subagentShare)
+			: null;
 	const ticks =
 		data.length >= 3
 			? [
@@ -263,6 +268,13 @@ export function UsageDrilldownPage({
 								<div className="text-sm font-medium tabular-nums">
 									{metrics.stepsPerPrompt ?? "–"}
 								</div>
+								{subagentPercent !== null && (
+									<div className="text-[10px] text-muted-foreground tabular-nums">
+										<Trans>
+											Sub-agents: {subagentSteps} steps ({subagentPercent}%)
+										</Trans>
+									</div>
+								)}
 							</div>
 							<div className="rounded-md border px-2.5 py-1.5">
 								<div className="text-muted-foreground">

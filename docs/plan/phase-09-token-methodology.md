@@ -106,4 +106,7 @@ Of the four baseline workspaces only organon had use in this window.
 - **Cache-write share rose from 17% to 27%.** Not explained yet; a likely cause is the sub-agents,
   each of which writes its own context to the cache from the start (not verified).
 - All workspaces: 7,235M tokens, 97.7% of them read from cache (baseline 98.7%).
+- **The Usage page now splits sub-agents out of steps per prompt** ([#644](https://github.com/viko-nexus/organon/pull/644)):
+  Claude sub-agent sessions (`agent-` session ids) count in a new `subagentSteps`, shown as
+  "Sub-agents: N steps (X%)" under steps per prompt; context per step stays over all steps.
 

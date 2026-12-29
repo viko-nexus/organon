@@ -11995,6 +11995,9 @@ msgstr "Penyimpanan: {storageUsed} dari {storageTotal} terpakai"
 msgid "Strikethrough"
 msgstr "Coret"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "Subagen: {subagentSteps} langkah ({subagentPercent}%)"
+
 msgid "Subagent"
 msgstr "Subagen"
 

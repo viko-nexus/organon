@@ -91,7 +91,8 @@ fn run_case(case: &Value) {
 /// `tests/usage_history_aggregate.json`: scratch homes and host.db rows whose expected output came
 /// from the original `computeUsageHistory` (other agents stubbed out) under Node 22 with the
 /// clock pinned, one Node process per `TZ`. Each zone runs here in a child test process with the
-/// same `TZ`, so the C library reads that zone from the start.
+/// same `TZ`, so the C library reads that zone from the start. The sub-agent case's expected
+/// output came from the same `computeUsageHistory` under Bun.
 #[test]
 fn the_history_matches_the_originals_in_each_zone() {
     let fixture: Value = serde_json::from_str(include_str!(
@@ -145,4 +146,28 @@ fn rates_match_on_the_longest_prefix_and_fall_back_to_the_cheapest() {
     let m = pricing::match_model_rate("claude", "something", 0.0).unwrap();
     assert_eq!((m.rate.input_per_m, m.approximate), (0.8, true));
     assert!(pricing::match_model_rate("nobody", "x", 0.0).is_none());
+}
+
+#[test]
+fn claude_sub_agent_steps_stay_out_of_steps_per_prompt() {
+    let t = Tokens {
+        uncached_input: 1.0,
+        cached_input: 2.0,
+        cache_write_5m: 0.0,
+        cache_write_1h: 0.0,
+        output: 1.0,
+    };
+    let mut s = Steps::default();
+    for (agent, id) in [
+        ("claude", "sess-a"),
+        ("claude", "agent-a215b40e39ac3b7fd"),
+        ("claude", "agent-a1"),
+        ("codex", "agent-x"),
+    ] {
+        s.add(&t, 0.0, 0.0, step_kind(agent, id));
+    }
+    assert_eq!((s.steps, s.prompt_steps, s.subagent_steps), (4.0, 1.0, 2.0));
+    let json = steps_json(&s).unwrap();
+    let keys: Vec<&str> = json.keys().map(String::as_str).collect();
+    assert_eq!(&keys[..3], ["steps", "promptSteps", "subagentSteps"]);
 }

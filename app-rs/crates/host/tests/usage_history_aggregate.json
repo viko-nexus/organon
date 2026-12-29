@@ -1394,6 +1394,7 @@
         "usd": 0.0256025,
         "tokens": 10601,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10001
        },
        {
@@ -1401,6 +1402,7 @@
         "usd": 0.0030107200000000006,
         "tokens": 7150,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806
        },
        {
@@ -1408,6 +1410,7 @@
         "usd": 0.04220075,
         "tokens": 8500,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 8057
        },
        {
@@ -1415,6 +1418,7 @@
         "usd": 0.00449896,
         "tokens": 9850,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9308
        },
        {
@@ -1422,6 +1426,7 @@
         "usd": 0.05944025,
         "tokens": 11200,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10559
        },
        {
@@ -1429,6 +1434,7 @@
         "usd": 0.005987200000000001,
         "tokens": 12550,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11810
        },
        {
@@ -1436,6 +1442,7 @@
         "usd": 0.07667975,
         "tokens": 13900,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 13061
        },
        {
@@ -1443,6 +1450,7 @@
         "usd": 0.00747544,
         "tokens": 15250,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 14312
        },
        {
@@ -1450,6 +1458,7 @@
         "usd": 0.09391924999999998,
         "tokens": 16600,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 15563
        },
        {
@@ -1457,6 +1466,7 @@
         "usd": 0.008963680000000002,
         "tokens": 17950,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 16814
        },
        {
@@ -1464,6 +1474,7 @@
         "usd": 0.11115875,
         "tokens": 19300,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 18065
        },
        {
@@ -1471,6 +1482,7 @@
         "usd": 0.01045192,
         "tokens": 20650,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 19316
        }
       ],
@@ -1499,6 +1511,7 @@
       "stepStats": {
        "steps": 13,
        "promptSteps": 11,
+       "subagentSteps": 0,
        "contextTokens": 153672,
        "cacheWriteUsd": 0.0225365,
        "estimatedUsd": 0.44938916999999995,
@@ -1514,6 +1527,7 @@
         "lastMs": 1799835622000,
         "steps": 11,
         "promptSteps": 11,
+        "subagentSteps": 0,
         "contextTokens": 143671,
         "cacheWriteUsd": 0.0225365,
         "estimatedUsd": 0.42378667,
@@ -1528,6 +1542,7 @@
         "lastMs": 1797490813000,
         "steps": 2,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 10001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0256025,
@@ -1542,6 +1557,7 @@
         "usd": 1.21695,
         "tokens": 306800,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 306200
        },
        {
@@ -1549,6 +1565,7 @@
         "usd": 1.200704,
         "tokens": 300301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300001
        },
        {
@@ -1556,6 +1573,7 @@
         "usd": 2.4056001499999997,
         "tokens": 608455,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 607456
        },
        {
@@ -1563,6 +1581,7 @@
         "usd": 1.200716,
         "tokens": 300304,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300004
        },
        {
@@ -1570,6 +1589,7 @@
         "usd": 1.20072,
         "tokens": 300305,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300005
        },
        {
@@ -1577,6 +1597,7 @@
         "usd": 1.2262754999999999,
         "tokens": 309506,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 308708
        },
        {
@@ -1584,6 +1605,7 @@
         "usd": 1.200728,
         "tokens": 300307,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300007
        },
        {
@@ -1591,6 +1613,7 @@
         "usd": 1.2067724499999999,
         "tokens": 310858,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 309961
        },
        {
@@ -1598,6 +1621,7 @@
         "usd": 1.200736,
         "tokens": 300309,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300009
        },
        {
@@ -1605,6 +1629,7 @@
         "usd": 2.401484,
         "tokens": 600621,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 600021
        },
        {
@@ -1612,6 +1637,7 @@
         "usd": 1.235601,
         "tokens": 312212,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 311216
        },
        {
@@ -1619,6 +1645,7 @@
         "usd": 1.2007519999999998,
         "tokens": 300313,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300013
        },
        {
@@ -1626,6 +1653,7 @@
         "usd": 1.200756,
         "tokens": 300314,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300014
        },
        {
@@ -1633,6 +1661,7 @@
         "usd": 1.2086607499999997,
         "tokens": 313565,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 312470
        },
        {
@@ -1640,6 +1669,7 @@
         "usd": 1.200764,
         "tokens": 300316,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300016
        },
        {
@@ -1647,6 +1677,7 @@
         "usd": 1.2449225,
         "tokens": 314917,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 313723
        },
        {
@@ -1654,6 +1685,7 @@
         "usd": 2.401548,
         "tokens": 600637,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 600037
        },
        {
@@ -1661,6 +1693,7 @@
         "usd": 1.20078,
         "tokens": 300320,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300020
        },
        {
@@ -1668,6 +1701,7 @@
         "usd": 1.21054505,
         "tokens": 316271,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 314978
        },
        {
@@ -1675,6 +1709,7 @@
         "usd": 1.200788,
         "tokens": 300322,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300022
        },
        {
@@ -1682,6 +1717,7 @@
         "usd": 1.2007919999999999,
         "tokens": 300323,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300023
        },
        {
@@ -1689,6 +1725,7 @@
         "usd": 1.254252,
         "tokens": 317624,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 316232
        },
        {
@@ -1696,6 +1733,7 @@
         "usd": 1.2007999999999999,
         "tokens": 300325,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300025
        },
        {
@@ -1703,6 +1741,7 @@
         "usd": 2.4132333499999996,
         "tokens": 619303,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 617512
        },
        {
@@ -1710,6 +1749,7 @@
         "usd": 1.200812,
         "tokens": 300328,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300028
        },
        {
@@ -1717,6 +1757,7 @@
         "usd": 1.2008159999999999,
         "tokens": 300329,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300029
        },
        {
@@ -1724,6 +1765,7 @@
         "usd": 1.2635775,
         "tokens": 320330,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 318740
        },
        {
@@ -1731,6 +1773,7 @@
         "usd": 1.2270819999999998,
         "tokens": 311267,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 310400
        }
       ],
@@ -1759,6 +1802,7 @@
       "stepStats": {
        "steps": 44,
        "promptSteps": 12,
+       "subagentSteps": 0,
        "contextTokens": 9747870,
        "cacheWriteUsd": 0.012181250000000001,
        "estimatedUsd": 38.72716825,
@@ -1774,6 +1818,7 @@
         "lastMs": 1799835622000,
         "steps": 32,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 9600496,
         "cacheWriteUsd": 0,
         "estimatedUsd": 38.424383999999996,
@@ -1788,6 +1833,7 @@
         "lastMs": 1799734770000,
         "steps": 11,
         "promptSteps": 11,
+        "subagentSteps": 0,
         "contextTokens": 137005,
         "cacheWriteUsd": 0.01071875,
         "estimatedUsd": 0.27652625,
@@ -1802,6 +1848,7 @@
         "lastMs": 1799860835000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10369,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.026258,
@@ -1816,6 +1863,7 @@
         "usd": 0.02212175,
         "tokens": 10601,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10001
        },
        {
@@ -1823,6 +1871,7 @@
         "usd": 0.03689475,
         "tokens": 17955,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 17000
        },
        {
@@ -1830,6 +1879,7 @@
         "usd": 0.02213575,
         "tokens": 10609,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10009
        },
        {
@@ -1837,6 +1887,7 @@
         "usd": 0.011070499999999999,
         "tokens": 5306,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5006
        },
        {
@@ -1844,6 +1895,7 @@
         "usd": 0.03683695,
         "tokens": 19315,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 18261
        },
        {
@@ -1851,6 +1903,7 @@
         "usd": 0.02215325,
         "tokens": 10619,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10019
        },
        {
@@ -1858,6 +1911,7 @@
         "usd": 0.032922850000000004,
         "tokens": 15361,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 14508
        },
        {
@@ -1865,6 +1919,7 @@
         "usd": 0.02216375,
         "tokens": 10625,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10025
        },
        {
@@ -1872,6 +1927,7 @@
         "usd": 0.02217075,
         "tokens": 10629,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10029
        },
        {
@@ -1879,6 +1935,7 @@
         "usd": 0.04244935,
         "tokens": 22033,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 20781
        },
        {
@@ -1886,6 +1943,7 @@
         "usd": 0.011091499999999999,
         "tokens": 5318,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5018
        },
        {
@@ -1893,6 +1951,7 @@
         "usd": 0.05110945,
         "tokens": 23389,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 22038
        },
        {
@@ -1900,6 +1959,7 @@
         "usd": 0.02219525,
         "tokens": 10643,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10043
        },
        {
@@ -1907,6 +1967,7 @@
         "usd": 0.01110025,
         "tokens": 5323,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5023
        },
        {
@@ -1914,6 +1975,7 @@
         "usd": 0.048058250000000004,
         "tokens": 24749,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 23299
        },
        {
@@ -1921,6 +1983,7 @@
         "usd": 0.02221275,
         "tokens": 10653,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10053
        },
        {
@@ -1928,6 +1991,7 @@
         "usd": 0.02221975,
         "tokens": 10657,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10057
        },
        {
@@ -1935,6 +1999,7 @@
         "usd": 0.0471113,
         "tokens": 20780,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 19531
        },
        {
@@ -1942,6 +2007,7 @@
         "usd": 0.02223025,
         "tokens": 10663,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10063
        },
        {
@@ -1949,6 +2015,7 @@
         "usd": 0.05367065,
         "tokens": 27467,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 25819
        },
        {
@@ -1956,6 +2023,7 @@
         "usd": 0.011121250000000001,
         "tokens": 5335,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5035
        },
        {
@@ -1963,6 +2031,7 @@
         "usd": 0.02224775,
         "tokens": 10673,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10073
        },
        {
@@ -1970,6 +2039,7 @@
         "usd": 0.06533115,
         "tokens": 28827,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 27080
        },
        {
@@ -1977,6 +2047,7 @@
         "usd": 0.022261749999999997,
         "tokens": 10681,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10081
        },
        {
@@ -1984,6 +2055,7 @@
         "usd": 0.0111335,
         "tokens": 5342,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5042
        },
        {
@@ -1991,6 +2063,7 @@
         "usd": 0.05928655,
         "tokens": 30187,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 28341
        },
        {
@@ -1998,6 +2071,7 @@
         "usd": 0.02227925,
         "tokens": 10691,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10091
        },
        {
@@ -2005,6 +2079,7 @@
         "usd": 0.06129625,
         "tokens": 26197,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 24552
        }
       ],
@@ -2033,6 +2108,7 @@
       "stepStats": {
        "steps": 59,
        "promptSteps": 11,
+       "subagentSteps": 0,
        "contextTokens": 386878,
        "cacheWriteUsd": 0.019987500000000002,
        "estimatedUsd": 0.8568764999999998,
@@ -2048,6 +2124,7 @@
         "lastMs": 1799835622000,
         "steps": 48,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 241128,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.532854,
@@ -2062,6 +2139,7 @@
         "lastMs": 1799860835000,
         "steps": 11,
         "promptSteps": 11,
+        "subagentSteps": 0,
         "contextTokens": 145750,
         "cacheWriteUsd": 0.019987500000000002,
         "estimatedUsd": 0.3240225,
@@ -2076,6 +2154,7 @@
         "usd": 0.03070775,
         "tokens": 6700,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389
        },
        {
@@ -2083,6 +2162,7 @@
         "usd": 0.0035068,
         "tokens": 8050,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7640
        },
        {
@@ -2090,6 +2170,7 @@
         "usd": 0.04794725000000001,
         "tokens": 9400,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 8891
        },
        {
@@ -2097,6 +2178,7 @@
         "usd": 0.00499504,
         "tokens": 10750,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10142
        },
        {
@@ -2104,6 +2186,7 @@
         "usd": 0.06518674999999999,
         "tokens": 12100,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11393
        },
        {
@@ -2111,6 +2194,7 @@
         "usd": 0.00648328,
         "tokens": 13450,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 12644
        },
        {
@@ -2118,6 +2202,7 @@
         "usd": 0.08242624999999999,
         "tokens": 14800,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 13895
        },
        {
@@ -2125,6 +2210,7 @@
         "usd": 0.007971520000000001,
         "tokens": 16150,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 15146
        },
        {
@@ -2132,6 +2218,7 @@
         "usd": 0.09966575000000001,
         "tokens": 17500,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 16397
        },
        {
@@ -2139,6 +2226,7 @@
         "usd": 0.00945976,
         "tokens": 18850,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 17648
        },
        {
@@ -2146,6 +2234,7 @@
         "usd": 0.11690525,
         "tokens": 20200,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 18899
        },
        {
@@ -2153,6 +2242,7 @@
         "usd": 0.078774,
         "tokens": 32808,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107
        }
       ],
@@ -2181,6 +2271,7 @@
       "stepStats": {
        "steps": 14,
        "promptSteps": 14,
+       "subagentSteps": 0,
        "contextTokens": 170191,
        "cacheWriteUsd": 0.030467499999999995,
        "estimatedUsd": 0.5540294,
@@ -2196,6 +2287,7 @@
         "lastMs": 1799759983000,
         "steps": 11,
         "promptSteps": 11,
+        "subagentSteps": 0,
         "contextTokens": 139084,
         "cacheWriteUsd": 0.02608,
         "estimatedUsd": 0.4752554,
@@ -2210,6 +2302,7 @@
         "lastMs": 1799860775000,
         "steps": 3,
         "promptSteps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107,
         "cacheWriteUsd": 0.0043875,
         "estimatedUsd": 0.078774,
@@ -2224,6 +2317,7 @@
         "usd": 0.43339799999999995,
         "tokens": 206052,
         "steps": 21,
+        "subagentSteps": 0,
         "contextTokens": 194145
        }
       ],
@@ -2240,6 +2334,7 @@
       "stepStats": {
        "steps": 21,
        "promptSteps": 21,
+       "subagentSteps": 0,
        "contextTokens": 194145,
        "cacheWriteUsd": 0.030712499999999986,
        "estimatedUsd": 0.43339799999999995,
@@ -2255,6 +2350,7 @@
         "lastMs": 1799834400020,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9345,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.021137999999999997,
@@ -2269,6 +2365,7 @@
         "lastMs": 1799834400019,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9335,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.021088,
@@ -2283,6 +2380,7 @@
         "lastMs": 1799834400018,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9325,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.021037999999999998,
@@ -2297,6 +2395,7 @@
         "lastMs": 1799834400017,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9315,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020988,
@@ -2311,6 +2410,7 @@
         "lastMs": 1799834400016,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9305,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020938,
@@ -2325,6 +2425,7 @@
         "lastMs": 1799834400015,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9295,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020887999999999997,
@@ -2339,6 +2440,7 @@
         "lastMs": 1799834400014,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9285,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020838,
@@ -2353,6 +2455,7 @@
         "lastMs": 1799834400013,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9275,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020787999999999997,
@@ -2367,6 +2470,7 @@
         "lastMs": 1799834400012,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9265,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020738,
@@ -2381,6 +2485,7 @@
         "lastMs": 1799834400011,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9255,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020687999999999998,
@@ -2395,6 +2500,7 @@
         "lastMs": 1799834400010,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9245,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020637999999999997,
@@ -2409,6 +2515,7 @@
         "lastMs": 1799834400009,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9235,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020588,
@@ -2423,6 +2530,7 @@
         "lastMs": 1799834400008,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9225,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020538,
@@ -2437,6 +2545,7 @@
         "lastMs": 1799834400007,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9215,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020488,
@@ -2451,6 +2560,7 @@
         "lastMs": 1799834400006,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9205,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020437999999999998,
@@ -2465,6 +2575,7 @@
         "lastMs": 1799834400005,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9195,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020387999999999996,
@@ -2479,6 +2590,7 @@
         "lastMs": 1799834400004,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9185,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020338,
@@ -2493,6 +2605,7 @@
         "lastMs": 1799834400003,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9175,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020288,
@@ -2507,6 +2620,7 @@
         "lastMs": 1799834400002,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9165,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020238,
@@ -2521,6 +2635,7 @@
         "lastMs": 1799834400001,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9155,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.020187999999999998,
@@ -2535,6 +2650,7 @@
         "usd": 0.036454249999999994,
         "tokens": 7600,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7223
        },
        {
@@ -2542,6 +2658,7 @@
         "usd": 0.00400288,
         "tokens": 8950,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 8474
        },
        {
@@ -2549,6 +2666,7 @@
         "usd": 0.053693750000000005,
         "tokens": 10300,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9725
        },
        {
@@ -2556,6 +2674,7 @@
         "usd": 0.00549112,
         "tokens": 11650,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10976
        },
        {
@@ -2563,6 +2682,7 @@
         "usd": 0.07093325,
         "tokens": 13000,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 12227
        },
        {
@@ -2570,6 +2690,7 @@
         "usd": 0.00697936,
         "tokens": 14350,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 13478
        },
        {
@@ -2577,6 +2698,7 @@
         "usd": 0.08817275,
         "tokens": 15700,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 14729
        },
        {
@@ -2584,6 +2706,7 @@
         "usd": 0.0084676,
         "tokens": 17050,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 15980
        },
        {
@@ -2591,6 +2714,7 @@
         "usd": 0.10541225,
         "tokens": 18400,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 17231
        },
        {
@@ -2598,6 +2722,7 @@
         "usd": 0.00995584,
         "tokens": 19750,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 18482
        }
       ],
@@ -2620,6 +2745,7 @@
       "stepStats": {
        "steps": 10,
        "promptSteps": 10,
+       "subagentSteps": 0,
        "contextTokens": 128525,
        "cacheWriteUsd": 0.0218475,
        "estimatedUsd": 0.38956304999999997,
@@ -2635,6 +2761,7 @@
         "lastMs": 1799684344000,
         "steps": 10,
         "promptSteps": 10,
+        "subagentSteps": 0,
         "contextTokens": 128525,
         "cacheWriteUsd": 0.0218475,
         "estimatedUsd": 0.38956304999999997,
@@ -2649,6 +2776,7 @@
         "usd": 0.0109701,
         "tokens": 6900,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578
        },
        {
@@ -2656,6 +2784,7 @@
         "usd": 0.0171252,
         "tokens": 8250,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7829
        },
        {
@@ -2663,6 +2792,7 @@
         "usd": 0.016551,
         "tokens": 9600,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9080
        },
        {
@@ -2670,6 +2800,7 @@
         "usd": 0.0242028,
         "tokens": 10950,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10331
        },
        {
@@ -2677,6 +2808,7 @@
         "usd": 0.022131900000000003,
         "tokens": 12300,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11582
        },
        {
@@ -2684,6 +2816,7 @@
         "usd": 0.0312804,
         "tokens": 13650,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 12833
        },
        {
@@ -2691,6 +2824,7 @@
         "usd": 0.0277128,
         "tokens": 15000,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 14084
        },
        {
@@ -2698,6 +2832,7 @@
         "usd": 0.03835800000000001,
         "tokens": 16350,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 15335
        },
        {
@@ -2705,6 +2840,7 @@
         "usd": 0.0332937,
         "tokens": 17700,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 16586
        },
        {
@@ -2712,6 +2848,7 @@
         "usd": 0.04543560000000001,
         "tokens": 19050,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 17837
        },
        {
@@ -2719,6 +2856,7 @@
         "usd": 0.0388746,
         "tokens": 20400,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 19088
        }
       ],
@@ -2741,6 +2879,7 @@
       "stepStats": {
        "steps": 11,
        "promptSteps": 11,
+       "subagentSteps": 0,
        "contextTokens": 141163,
        "cacheWriteUsd": 0.0193325,
        "estimatedUsd": 0.3059361,
@@ -2756,6 +2895,7 @@
         "lastMs": 1799785196000,
         "steps": 11,
         "promptSteps": 11,
+        "subagentSteps": 0,
         "contextTokens": 141163,
         "cacheWriteUsd": 0.0193325,
         "estimatedUsd": 0.3059361,
@@ -2770,6 +2910,7 @@
         "usd": 0.00356005,
         "tokens": 6950,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617
        },
        {
@@ -2777,6 +2918,7 @@
         "usd": 0.022451,
         "tokens": 8300,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7868
        },
        {
@@ -2784,6 +2926,7 @@
         "usd": 0.005420350000000001,
         "tokens": 9650,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9119
        },
        {
@@ -2791,6 +2934,7 @@
         "usd": 0.0317525,
         "tokens": 11000,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10370
        },
        {
@@ -2798,6 +2942,7 @@
         "usd": 0.0072806500000000005,
         "tokens": 12350,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11621
        },
        {
@@ -2805,6 +2950,7 @@
         "usd": 0.041054,
         "tokens": 13700,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 12872
        },
        {
@@ -2812,6 +2958,7 @@
         "usd": 0.00914095,
         "tokens": 15050,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 14123
        },
        {
@@ -2819,6 +2966,7 @@
         "usd": 0.05035549999999999,
         "tokens": 16400,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 15374
        },
        {
@@ -2826,6 +2974,7 @@
         "usd": 0.01100125,
         "tokens": 17750,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 16625
        },
        {
@@ -2833,6 +2982,7 @@
         "usd": 0.059657,
         "tokens": 19100,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 17876
        },
        {
@@ -2840,6 +2990,7 @@
         "usd": 0.012861550000000001,
         "tokens": 20450,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 19127
        }
       ],
@@ -2862,6 +3013,7 @@
       "stepStats": {
        "steps": 11,
        "promptSteps": 11,
+       "subagentSteps": 0,
        "contextTokens": 141592,
        "cacheWriteUsd": 0.00961,
        "estimatedUsd": 0.25453479999999995,
@@ -2877,6 +3029,7 @@
         "lastMs": 1799810409000,
         "steps": 11,
         "promptSteps": 11,
+        "subagentSteps": 0,
         "contextTokens": 141592,
         "cacheWriteUsd": 0.00961,
         "estimatedUsd": 0.25453479999999995,
@@ -2891,6 +3044,7 @@
         "usd": 0.0193505,
         "tokens": 7400,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7034
        },
        {
@@ -2898,6 +3052,7 @@
         "usd": 0.00480025,
         "tokens": 8750,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 8285
        },
        {
@@ -2905,6 +3060,7 @@
         "usd": 0.028652,
         "tokens": 10100,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 9536
        },
        {
@@ -2912,6 +3068,7 @@
         "usd": 0.0066605499999999995,
         "tokens": 11450,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10787
        },
        {
@@ -2919,6 +3076,7 @@
         "usd": 0.0379535,
         "tokens": 12800,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 12038
        },
        {
@@ -2926,6 +3084,7 @@
         "usd": 0.00852085,
         "tokens": 14150,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 13289
        },
        {
@@ -2933,6 +3092,7 @@
         "usd": 0.047255,
         "tokens": 15500,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 14540
        },
        {
@@ -2940,6 +3100,7 @@
         "usd": 0.01038115,
         "tokens": 16850,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 15791
        },
        {
@@ -2947,6 +3108,7 @@
         "usd": 0.0565565,
         "tokens": 18200,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 17042
        },
        {
@@ -2954,6 +3116,7 @@
         "usd": 0.01224145,
         "tokens": 19550,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 18293
        }
       ],
@@ -2976,6 +3139,7 @@
       "stepStats": {
        "steps": 10,
        "promptSteps": 10,
+       "subagentSteps": 0,
        "contextTokens": 126635,
        "cacheWriteUsd": 0.009131249999999999,
        "estimatedUsd": 0.23237175,
@@ -2991,6 +3155,7 @@
         "lastMs": 1799659131000,
         "steps": 10,
         "promptSteps": 10,
+        "subagentSteps": 0,
         "contextTokens": 126635,
         "cacheWriteUsd": 0.009131249999999999,
         "estimatedUsd": 0.23237175,
@@ -3005,6 +3170,7 @@
         "usd": 0.033088,
         "tokens": 12302,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11735
        }
       ],
@@ -3021,6 +3187,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11735,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.033088,
@@ -3036,6 +3203,7 @@
         "lastMs": 1799920800025,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11735,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.033088,
@@ -3050,6 +3218,7 @@
         "usd": 0.032588,
         "tokens": 12202,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11635
        }
       ],
@@ -3066,6 +3235,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11635,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.032588,
@@ -3081,6 +3251,7 @@
         "lastMs": 1799920800024,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11635,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.032588,
@@ -3095,6 +3266,7 @@
         "usd": 0.032088,
         "tokens": 12102,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11535
        }
       ],
@@ -3111,6 +3283,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11535,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.032088,
@@ -3126,6 +3299,7 @@
         "lastMs": 1799920800023,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11535,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.032088,
@@ -3140,6 +3314,7 @@
         "usd": 0.031588,
         "tokens": 12002,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11435
        }
       ],
@@ -3156,6 +3331,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11435,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.031588,
@@ -3171,6 +3347,7 @@
         "lastMs": 1799920800022,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11435,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.031588,
@@ -3185,6 +3362,7 @@
         "usd": 0.031088,
         "tokens": 11902,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11335
        }
       ],
@@ -3201,6 +3379,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11335,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.031088,
@@ -3216,6 +3395,7 @@
         "lastMs": 1799920800021,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11335,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.031088,
@@ -3230,6 +3410,7 @@
         "usd": 0.030587999999999997,
         "tokens": 11802,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11235
        }
       ],
@@ -3246,6 +3427,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11235,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.030587999999999997,
@@ -3261,6 +3443,7 @@
         "lastMs": 1799920800020,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11235,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.030587999999999997,
@@ -3275,6 +3458,7 @@
         "usd": 0.030088,
         "tokens": 11702,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11135
        }
       ],
@@ -3291,6 +3475,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11135,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.030088,
@@ -3306,6 +3491,7 @@
         "lastMs": 1799920800019,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11135,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.030088,
@@ -3320,6 +3506,7 @@
         "usd": 0.029588,
         "tokens": 11602,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11035
        }
       ],
@@ -3336,6 +3523,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11035,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.029588,
@@ -3351,6 +3539,7 @@
         "lastMs": 1799920800018,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 11035,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.029588,
@@ -3365,6 +3554,7 @@
         "usd": 0.029088,
         "tokens": 11502,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10935
        }
       ],
@@ -3381,6 +3571,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 10935,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.029088,
@@ -3396,6 +3587,7 @@
         "lastMs": 1799920800017,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10935,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.029088,
@@ -3410,6 +3602,7 @@
         "usd": 0.028588,
         "tokens": 11402,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10835
        }
       ],
@@ -3426,6 +3619,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 10835,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.028588,
@@ -3441,6 +3635,7 @@
         "lastMs": 1799920800016,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10835,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.028588,
@@ -3455,6 +3650,7 @@
         "usd": 0.028088,
         "tokens": 11302,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10735
        }
       ],
@@ -3471,6 +3667,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 10735,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.028088,
@@ -3486,6 +3683,7 @@
         "lastMs": 1799920800015,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10735,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.028088,
@@ -3500,6 +3698,7 @@
         "usd": 0.027587999999999998,
         "tokens": 11202,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10635
        }
       ],
@@ -3516,6 +3715,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 10635,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.027587999999999998,
@@ -3531,6 +3731,7 @@
         "lastMs": 1799920800014,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10635,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.027587999999999998,
@@ -3545,6 +3746,7 @@
         "usd": 0.027087999999999997,
         "tokens": 11102,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10535
        }
       ],
@@ -3561,6 +3763,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 10535,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.027087999999999997,
@@ -3576,6 +3779,7 @@
         "lastMs": 1799920800013,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10535,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.027087999999999997,
@@ -3590,6 +3794,7 @@
         "usd": 0.026587999999999997,
         "tokens": 11002,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10435
        }
       ],
@@ -3606,6 +3811,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 10435,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.026587999999999997,
@@ -3621,6 +3827,7 @@
         "lastMs": 1799920800012,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10435,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.026587999999999997,
@@ -3635,6 +3842,7 @@
         "usd": 0.026087999999999997,
         "tokens": 10902,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10335
        }
       ],
@@ -3651,6 +3859,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 10335,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 0.026087999999999997,
@@ -3666,6 +3875,7 @@
         "lastMs": 1799920800011,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10335,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.026087999999999997,
@@ -4833,6 +5043,211 @@
    }
   },
   {
+   "name": "UTC, a Claude sub-agent kept apart from steps per prompt",
+   "tz": "UTC",
+   "now": 1800000000000,
+   "days": 7,
+   "db": {
+    "projects": [
+     [
+      "p1",
+      "/w/organon",
+      "organon"
+     ]
+    ],
+    "workspaces": []
+   },
+   "files": {
+    ".claude/projects/-w-organon/sess-a.jsonl": {
+     "mtimeMs": 1799990000000,
+     "lines": [
+      "{\"type\":\"user\",\"uuid\":\"s1\",\"timestamp\":\"2027-01-14T10:00:00.000Z\",\"cwd\":\"/w/organon/src\",\"message\":{\"content\":\"Fix the bug\"}}",
+      "{\"type\":\"assistant\",\"requestId\":\"r1\",\"timestamp\":\"2027-01-14T10:00:00.000Z\",\"message\":{\"id\":\"m1\",\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":1000,\"output_tokens\":300,\"cache_read_input_tokens\":5000,\"cache_creation_input_tokens\":200,\"cache_creation\":{\"ephemeral_5m_input_tokens\":200,\"ephemeral_1h_input_tokens\":0}}},\"cwd\":\"/w/organon/src\"}",
+      "{\"type\":\"assistant\",\"requestId\":\"r2\",\"timestamp\":\"2027-01-14T10:00:00.000Z\",\"message\":{\"id\":\"m2\",\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":1000,\"output_tokens\":300,\"cache_read_input_tokens\":5000,\"cache_creation_input_tokens\":200,\"cache_creation\":{\"ephemeral_5m_input_tokens\":200,\"ephemeral_1h_input_tokens\":0}}},\"cwd\":\"/w/organon/src\"}"
+     ]
+    },
+    ".claude/projects/-w-organon/sess-a/subagents/agent-a1b2c3.jsonl": {
+     "mtimeMs": 1799990000000,
+     "lines": [
+      "{\"type\":\"user\",\"uuid\":\"s2\",\"isSidechain\":true,\"timestamp\":\"2027-01-14T10:00:00.000Z\",\"cwd\":\"/w/organon/src\",\"message\":{\"content\":\"Explore the repo\"}}",
+      "{\"type\":\"assistant\",\"requestId\":\"r3\",\"timestamp\":\"2027-01-14T10:00:00.000Z\",\"message\":{\"id\":\"m3\",\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":1000,\"output_tokens\":300,\"cache_read_input_tokens\":5000,\"cache_creation_input_tokens\":200,\"cache_creation\":{\"ephemeral_5m_input_tokens\":200,\"ephemeral_1h_input_tokens\":0}}},\"cwd\":\"/w/organon/src\",\"isSidechain\":true}",
+      "{\"type\":\"assistant\",\"requestId\":\"r4\",\"timestamp\":\"2027-01-14T10:00:00.000Z\",\"message\":{\"id\":\"m4\",\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":1000,\"output_tokens\":300,\"cache_read_input_tokens\":5000,\"cache_creation_input_tokens\":200,\"cache_creation\":{\"ephemeral_5m_input_tokens\":200,\"ephemeral_1h_input_tokens\":0}}},\"cwd\":\"/w/organon/src\",\"isSidechain\":true}",
+      "{\"type\":\"assistant\",\"requestId\":\"r5\",\"timestamp\":\"2027-01-14T10:00:00.000Z\",\"message\":{\"id\":\"m5\",\"model\":\"claude-opus-4-7\",\"usage\":{\"input_tokens\":1000,\"output_tokens\":300,\"cache_read_input_tokens\":5000,\"cache_creation_input_tokens\":200,\"cache_creation\":{\"ephemeral_5m_input_tokens\":200,\"ephemeral_1h_input_tokens\":0}}},\"cwd\":\"/w/organon/src\",\"isSidechain\":true}"
+     ]
+    }
+   },
+   "expected": {
+    "days": 7,
+    "buckets": [
+     {
+      "day": "2027-01-09",
+      "agents": {},
+      "usd": 0,
+      "tokens": 0
+     },
+     {
+      "day": "2027-01-10",
+      "agents": {},
+      "usd": 0,
+      "tokens": 0
+     },
+     {
+      "day": "2027-01-11",
+      "agents": {},
+      "usd": 0,
+      "tokens": 0
+     },
+     {
+      "day": "2027-01-12",
+      "agents": {},
+      "usd": 0,
+      "tokens": 0
+     },
+     {
+      "day": "2027-01-13",
+      "agents": {},
+      "usd": 0,
+      "tokens": 0
+     },
+     {
+      "day": "2027-01-14",
+      "agents": {
+       "claude": {
+        "usd": 0.08125,
+        "tokens": 32500
+       }
+      },
+      "usd": 0.08125,
+      "tokens": 32500
+     },
+     {
+      "day": "2027-01-15",
+      "agents": {},
+      "usd": 0,
+      "tokens": 0
+     }
+    ],
+    "models": [
+     {
+      "agent": "claude",
+      "modelProvider": "anthropic",
+      "model": "claude-opus-4-7",
+      "usd": 0.08125,
+      "tokens": 32500,
+      "approximate": false
+     }
+    ],
+    "projects": [
+     {
+      "project": "organon",
+      "kind": "project",
+      "group": "organon",
+      "usd": 0.08125,
+      "tokens": 32500
+     }
+    ],
+    "projectDetails": {
+     "organon": {
+      "days": [
+       {
+        "day": "2027-01-14",
+        "usd": 0.08125,
+        "tokens": 32500,
+        "steps": 5,
+        "subagentSteps": 3,
+        "contextTokens": 31000
+       }
+      ],
+      "breakdown": [
+       {
+        "label": "claude|claude-opus-4-7",
+        "agent": "claude",
+        "usd": 0.08125,
+        "tokens": 32500
+       }
+      ],
+      "usd": 0.08125,
+      "tokens": 32500,
+      "stepStats": {
+       "steps": 5,
+       "promptSteps": 2,
+       "subagentSteps": 3,
+       "contextTokens": 31000,
+       "cacheWriteUsd": 0.00625,
+       "estimatedUsd": 0.08125,
+       "prompts": 1
+      },
+      "sessions": [
+       {
+        "id": "agent-a1b2c3",
+        "label": "Explore the repo",
+        "agent": "claude",
+        "usd": 0.04875,
+        "tokens": 19500,
+        "lastMs": 1799920800000,
+        "steps": 3,
+        "promptSteps": 0,
+        "subagentSteps": 3,
+        "contextTokens": 18600,
+        "cacheWriteUsd": 0.00375,
+        "estimatedUsd": 0.04875,
+        "prompts": null
+       },
+       {
+        "id": "sess-a",
+        "label": "Fix the bug",
+        "agent": "claude",
+        "usd": 0.0325,
+        "tokens": 13000,
+        "lastMs": 1799920800000,
+        "steps": 2,
+        "promptSteps": 2,
+        "subagentSteps": 0,
+        "contextTokens": 12400,
+        "cacheWriteUsd": 0.0025,
+        "estimatedUsd": 0.0325,
+        "prompts": 1
+       }
+      ]
+     }
+    },
+    "modelDetails": {
+     "claude|claude-opus-4-7": {
+      "days": [
+       {
+        "day": "2027-01-14",
+        "usd": 0.08125,
+        "tokens": 32500
+       }
+      ],
+      "breakdown": [
+       {
+        "label": "organon",
+        "agent": "claude",
+        "usd": 0.08125,
+        "tokens": 32500
+       }
+      ],
+      "usd": 0.08125,
+      "tokens": 32500
+     }
+    },
+    "totals": {
+     "usd": 0.08125,
+     "tokens": 32500,
+     "uncachedInput": 5000,
+     "cachedInput": 25000,
+     "cacheWrite": 1000,
+     "output": 1500,
+     "reasoningOutput": 0,
+     "cacheSavingsUsd": 0.11249999999999999,
+     "approximate": false
+    },
+    "scannedFiles": 2,
+    "pricingTableUpdated": "2026-11-17"
+   }
+  },
+  {
    "name": "New York across spring forward",
    "tz": "America/New_York",
    "now": 1805544000000,
@@ -5243,6 +5658,7 @@
         "usd": 0.0128025,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        },
        {
@@ -5250,6 +5666,7 @@
         "usd": 0.0030107200000000006,
         "tokens": 7150,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806
        }
       ],
@@ -5272,6 +5689,7 @@
       "stepStats": {
        "steps": 2,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11807,
        "cacheWriteUsd": 0.000284,
        "estimatedUsd": 0.01581322,
@@ -5287,6 +5705,7 @@
         "lastMs": 1804395600000,
         "steps": 1,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 5001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0128025,
@@ -5301,6 +5720,7 @@
         "lastMs": 1805007540000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806,
         "cacheWriteUsd": 0.000284,
         "estimatedUsd": 0.0030107200000000006,
@@ -5315,6 +5735,7 @@
         "usd": 1.2006999999999999,
         "tokens": 300300,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300000
        },
        {
@@ -5322,6 +5743,7 @@
         "usd": 1.200704,
         "tokens": 300301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300001
        },
        {
@@ -5329,6 +5751,7 @@
         "usd": 1.2007079999999999,
         "tokens": 300302,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300002
        },
        {
@@ -5336,6 +5759,7 @@
         "usd": 0.026258,
         "tokens": 10936,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10369
        }
       ],
@@ -5358,6 +5782,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 910372,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 3.6283699999999994,
@@ -5373,6 +5798,7 @@
         "lastMs": 1805083200000,
         "steps": 3,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 900003,
         "cacheWriteUsd": 0,
         "estimatedUsd": 3.602112,
@@ -5387,6 +5813,7 @@
         "lastMs": 1805540400000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10369,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.026258,
@@ -5401,6 +5828,7 @@
         "usd": 0.03070775,
         "tokens": 6700,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389
        },
        {
@@ -5408,6 +5836,7 @@
         "usd": 0.078774,
         "tokens": 32808,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107
        }
       ],
@@ -5430,6 +5859,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 4,
+       "subagentSteps": 0,
        "contextTokens": 37496,
        "cacheWriteUsd": 0.0079,
        "estimatedUsd": 0.10948175,
@@ -5445,6 +5875,7 @@
         "lastMs": 1805540340000,
         "steps": 3,
         "promptSteps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107,
         "cacheWriteUsd": 0.0043875,
         "estimatedUsd": 0.078774,
@@ -5459,6 +5890,7 @@
         "lastMs": 1804395600000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389,
         "cacheWriteUsd": 0.0035125,
         "estimatedUsd": 0.03070775,
@@ -5473,6 +5905,7 @@
         "usd": 0.01106175,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        },
        {
@@ -5480,6 +5913,7 @@
         "usd": 0.03689475,
         "tokens": 17955,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 17000
        },
        {
@@ -5487,6 +5921,7 @@
         "usd": 0.011066999999999999,
         "tokens": 5304,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5004
        }
       ],
@@ -5509,6 +5944,7 @@
       "stepStats": {
        "steps": 5,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 27005,
        "cacheWriteUsd": 0.0018249999999999998,
        "estimatedUsd": 0.0590235,
@@ -5524,6 +5960,7 @@
         "lastMs": 1805540400000,
         "steps": 4,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 20010,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0442575,
@@ -5538,6 +5975,7 @@
         "lastMs": 1805007600000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6995,
         "cacheWriteUsd": 0.0018249999999999998,
         "estimatedUsd": 0.014766,
@@ -5552,6 +5990,7 @@
         "usd": 0.036454249999999994,
         "tokens": 7600,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7223
        }
       ],
@@ -5568,6 +6007,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 7223,
        "cacheWriteUsd": 0.0035874999999999995,
        "estimatedUsd": 0.036454249999999994,
@@ -5583,6 +6023,7 @@
         "lastMs": 1805083200000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7223,
         "cacheWriteUsd": 0.0035874999999999995,
         "estimatedUsd": 0.036454249999999994,
@@ -5597,6 +6038,7 @@
         "usd": 0.0193505,
         "tokens": 7400,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7034
        }
       ],
@@ -5613,6 +6055,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 7034,
        "cacheWriteUsd": 0.0012874999999999998,
        "estimatedUsd": 0.0193505,
@@ -5628,6 +6071,7 @@
         "lastMs": 1805083140000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7034,
         "cacheWriteUsd": 0.0012874999999999998,
         "estimatedUsd": 0.0193505,
@@ -5642,6 +6086,7 @@
         "usd": 0.0109701,
         "tokens": 6900,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578
        }
       ],
@@ -5658,6 +6103,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6578,
        "cacheWriteUsd": 0.0013575,
        "estimatedUsd": 0.0109701,
@@ -5673,6 +6119,7 @@
         "lastMs": 1804913940000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578,
         "cacheWriteUsd": 0.0013575,
         "estimatedUsd": 0.0109701,
@@ -5687,6 +6134,7 @@
         "usd": 0.00356005,
         "tokens": 6950,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617
        }
       ],
@@ -5703,6 +6151,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6617,
        "cacheWriteUsd": 0.00025375,
        "estimatedUsd": 0.00356005,
@@ -5718,6 +6167,7 @@
         "lastMs": 1804995000000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617,
         "cacheWriteUsd": 0.00025375,
         "estimatedUsd": 0.00356005,
@@ -6328,6 +6778,7 @@
         "usd": 0.0128025,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        },
        {
@@ -6335,6 +6786,7 @@
         "usd": 0.0030107200000000006,
         "tokens": 7150,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806
        }
       ],
@@ -6357,6 +6809,7 @@
       "stepStats": {
        "steps": 2,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11807,
        "cacheWriteUsd": 0.000284,
        "estimatedUsd": 0.01581322,
@@ -6372,6 +6825,7 @@
         "lastMs": 1825300800000,
         "steps": 1,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 5001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0128025,
@@ -6386,6 +6840,7 @@
         "lastMs": 1825569000000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806,
         "cacheWriteUsd": 0.000284,
         "estimatedUsd": 0.0030107200000000006,
@@ -6400,6 +6855,7 @@
         "usd": 1.2006999999999999,
         "tokens": 300300,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300000
        },
        {
@@ -6407,6 +6863,7 @@
         "usd": 1.200704,
         "tokens": 300301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300001
        },
        {
@@ -6414,6 +6871,7 @@
         "usd": 1.2269659999999998,
         "tokens": 311238,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 310371
        }
       ],
@@ -6436,6 +6894,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 910372,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 3.6283699999999994,
@@ -6451,6 +6910,7 @@
         "lastMs": 1825844400000,
         "steps": 3,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 900003,
         "cacheWriteUsd": 0,
         "estimatedUsd": 3.602112,
@@ -6465,6 +6925,7 @@
         "lastMs": 1825844400000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10369,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.026258,
@@ -6479,6 +6940,7 @@
         "usd": 0.03070775,
         "tokens": 6700,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389
        },
        {
@@ -6486,6 +6948,7 @@
         "usd": 0.078774,
         "tokens": 32808,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107
        }
       ],
@@ -6508,6 +6971,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 4,
+       "subagentSteps": 0,
        "contextTokens": 37496,
        "cacheWriteUsd": 0.0079,
        "estimatedUsd": 0.10948175,
@@ -6523,6 +6987,7 @@
         "lastMs": 1825844340000,
         "steps": 3,
         "promptSteps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107,
         "cacheWriteUsd": 0.0043875,
         "estimatedUsd": 0.078774,
@@ -6537,6 +7002,7 @@
         "lastMs": 1825300800000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389,
         "cacheWriteUsd": 0.0035125,
         "estimatedUsd": 0.03070775,
@@ -6551,6 +7017,7 @@
         "usd": 0.01106175,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        },
        {
@@ -6558,6 +7025,7 @@
         "usd": 0.0258295,
         "tokens": 12652,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 11997
        },
        {
@@ -6565,6 +7033,7 @@
         "usd": 0.01106525,
         "tokens": 5303,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5003
        }
       ],
@@ -6587,6 +7056,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 22001,
        "cacheWriteUsd": 0.0018249999999999998,
        "estimatedUsd": 0.0479565,
@@ -6602,6 +7072,7 @@
         "lastMs": 1825650000000,
         "steps": 3,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 15006,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0331905,
@@ -6616,6 +7087,7 @@
         "lastMs": 1825649940000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6995,
         "cacheWriteUsd": 0.0018249999999999998,
         "estimatedUsd": 0.014766,
@@ -6630,6 +7102,7 @@
         "usd": 0.036454249999999994,
         "tokens": 7600,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7223
        }
       ],
@@ -6646,6 +7119,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 7223,
        "cacheWriteUsd": 0.0035874999999999995,
        "estimatedUsd": 0.036454249999999994,
@@ -6661,6 +7135,7 @@
         "lastMs": 1825844400000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7223,
         "cacheWriteUsd": 0.0035874999999999995,
         "estimatedUsd": 0.036454249999999994,
@@ -6675,6 +7150,7 @@
         "usd": 0.0193505,
         "tokens": 7400,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7034
        }
       ],
@@ -6691,6 +7167,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 7034,
        "cacheWriteUsd": 0.0012874999999999998,
        "estimatedUsd": 0.0193505,
@@ -6706,6 +7183,7 @@
         "lastMs": 1825650000000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7034,
         "cacheWriteUsd": 0.0012874999999999998,
         "estimatedUsd": 0.0193505,
@@ -6720,6 +7198,7 @@
         "usd": 0.0109701,
         "tokens": 6900,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578
        }
       ],
@@ -6736,6 +7215,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6578,
        "cacheWriteUsd": 0.0013575,
        "estimatedUsd": 0.0109701,
@@ -6751,6 +7231,7 @@
         "lastMs": 1825559940000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578,
         "cacheWriteUsd": 0.0013575,
         "estimatedUsd": 0.0109701,
@@ -6765,6 +7246,7 @@
         "usd": 0.00356005,
         "tokens": 6950,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617
        }
       ],
@@ -6781,6 +7263,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6617,
        "cacheWriteUsd": 0.00025375,
        "estimatedUsd": 0.00356005,
@@ -6796,6 +7279,7 @@
         "lastMs": 1825565400000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617,
         "cacheWriteUsd": 0.00025375,
         "estimatedUsd": 0.00356005,
@@ -7361,6 +7845,7 @@
         "usd": 0.0128025,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        },
        {
@@ -7368,6 +7853,7 @@
         "usd": 0.0030107200000000006,
         "tokens": 7150,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806
        }
       ],
@@ -7390,6 +7876,7 @@
       "stepStats": {
        "steps": 2,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11807,
        "cacheWriteUsd": 0.000284,
        "estimatedUsd": 0.01581322,
@@ -7405,6 +7892,7 @@
         "lastMs": 1799424000000,
         "steps": 1,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 5001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0128025,
@@ -7419,6 +7907,7 @@
         "lastMs": 1799996400000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806,
         "cacheWriteUsd": 0.000284,
         "estimatedUsd": 0.0030107200000000006,
@@ -7433,6 +7922,7 @@
         "usd": 1.2006999999999999,
         "tokens": 300300,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300000
        },
        {
@@ -7440,6 +7930,7 @@
         "usd": 1.2269619999999999,
         "tokens": 311237,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 310370
        }
       ],
@@ -7462,6 +7953,7 @@
       "stepStats": {
        "steps": 3,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 610370,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 2.4276619999999998,
@@ -7477,6 +7969,7 @@
         "lastMs": 1799996400000,
         "steps": 2,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 600001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 2.401404,
@@ -7491,6 +7984,7 @@
         "lastMs": 1799996400000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10369,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.026258,
@@ -7505,6 +7999,7 @@
         "usd": 0.03070775,
         "tokens": 6700,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389
        },
        {
@@ -7512,6 +8007,7 @@
         "usd": 0.078774,
         "tokens": 32808,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107
        }
       ],
@@ -7534,6 +8030,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 4,
+       "subagentSteps": 0,
        "contextTokens": 37496,
        "cacheWriteUsd": 0.0079,
        "estimatedUsd": 0.10948175,
@@ -7549,6 +8046,7 @@
         "lastMs": 1799996340000,
         "steps": 3,
         "promptSteps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107,
         "cacheWriteUsd": 0.0043875,
         "estimatedUsd": 0.078774,
@@ -7563,6 +8061,7 @@
         "lastMs": 1799424000000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389,
         "cacheWriteUsd": 0.0035125,
         "estimatedUsd": 0.03070775,
@@ -7577,6 +8076,7 @@
         "usd": 0.01106175,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        },
        {
@@ -7584,6 +8084,7 @@
         "usd": 0.011063499999999999,
         "tokens": 5302,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5002
        }
       ],
@@ -7600,6 +8101,7 @@
       "stepStats": {
        "steps": 2,
        "promptSteps": 0,
+       "subagentSteps": 0,
        "contextTokens": 10003,
        "cacheWriteUsd": 0,
        "estimatedUsd": 0.02212525,
@@ -7615,6 +8117,7 @@
         "lastMs": 1799996400000,
         "steps": 2,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 10003,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.02212525,
@@ -7629,6 +8132,7 @@
         "usd": 0.0109701,
         "tokens": 6900,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578
        }
       ],
@@ -7645,6 +8149,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6578,
        "cacheWriteUsd": 0.0013575,
        "estimatedUsd": 0.0109701,
@@ -7660,6 +8165,7 @@
         "lastMs": 1799769599000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578,
         "cacheWriteUsd": 0.0013575,
         "estimatedUsd": 0.0109701,
@@ -7674,6 +8180,7 @@
         "usd": 0.00356005,
         "tokens": 6950,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617
        }
       ],
@@ -7690,6 +8197,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6617,
        "cacheWriteUsd": 0.00025375,
        "estimatedUsd": 0.00356005,
@@ -7705,6 +8213,7 @@
         "lastMs": 1799769600000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617,
         "cacheWriteUsd": 0.00025375,
         "estimatedUsd": 0.00356005,
@@ -8132,6 +8641,7 @@
         "usd": 0.0128025,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        }
       ],
@@ -8148,6 +8658,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 0,
+       "subagentSteps": 0,
        "contextTokens": 5001,
        "cacheWriteUsd": 0,
        "estimatedUsd": 0.0128025,
@@ -8163,6 +8674,7 @@
         "lastMs": 1820116800000,
         "steps": 1,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 5001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0128025,
@@ -8177,6 +8689,7 @@
         "usd": 1.2269579999999998,
         "tokens": 311236,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 310369
        }
       ],
@@ -8199,6 +8712,7 @@
       "stepStats": {
        "steps": 2,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 310369,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 1.2269579999999998,
@@ -8214,6 +8728,7 @@
         "lastMs": 1820116800000,
         "steps": 1,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 300000,
         "cacheWriteUsd": 0,
         "estimatedUsd": 1.2006999999999999,
@@ -8228,6 +8743,7 @@
         "lastMs": 1820152800000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10369,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.026258,
@@ -8242,6 +8758,7 @@
         "usd": 0.10948175,
         "tokens": 39508,
         "steps": 4,
+        "subagentSteps": 0,
         "contextTokens": 37496
        }
       ],
@@ -8264,6 +8781,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 4,
+       "subagentSteps": 0,
        "contextTokens": 37496,
        "cacheWriteUsd": 0.0079,
        "estimatedUsd": 0.10948175,
@@ -8279,6 +8797,7 @@
         "lastMs": 1820152740000,
         "steps": 3,
         "promptSteps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107,
         "cacheWriteUsd": 0.0043875,
         "estimatedUsd": 0.078774,
@@ -8293,6 +8812,7 @@
         "lastMs": 1820116800000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389,
         "cacheWriteUsd": 0.0035125,
         "estimatedUsd": 0.03070775,
@@ -8307,6 +8827,7 @@
         "usd": 0.01106175,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        }
       ],
@@ -8323,6 +8844,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 0,
+       "subagentSteps": 0,
        "contextTokens": 5001,
        "cacheWriteUsd": 0,
        "estimatedUsd": 0.01106175,
@@ -8338,6 +8860,7 @@
         "lastMs": 1820152800000,
         "steps": 1,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 5001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.01106175,
@@ -8352,6 +8875,7 @@
         "usd": 0.0109701,
         "tokens": 6900,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578
        }
       ],
@@ -8368,6 +8892,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6578,
        "cacheWriteUsd": 0.0013575,
        "estimatedUsd": 0.0109701,
@@ -8383,6 +8908,7 @@
         "lastMs": 1820152800000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578,
         "cacheWriteUsd": 0.0013575,
         "estimatedUsd": 0.0109701,
@@ -8838,6 +9364,7 @@
         "usd": 0.0128025,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        },
        {
@@ -8845,6 +9372,7 @@
         "usd": 0.0030107200000000006,
         "tokens": 7150,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806
        }
       ],
@@ -8867,6 +9395,7 @@
       "stepStats": {
        "steps": 2,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11807,
        "cacheWriteUsd": 0.000284,
        "estimatedUsd": 0.01581322,
@@ -8882,6 +9411,7 @@
         "lastMs": 1820030400000,
         "steps": 1,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 5001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0128025,
@@ -8896,6 +9426,7 @@
         "lastMs": 1820199540000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806,
         "cacheWriteUsd": 0.000284,
         "estimatedUsd": 0.0030107200000000006,
@@ -8910,6 +9441,7 @@
         "usd": 1.2006999999999999,
         "tokens": 300300,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300000
        },
        {
@@ -8917,6 +9449,7 @@
         "usd": 1.200704,
         "tokens": 300301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 300001
        },
        {
@@ -8924,6 +9457,7 @@
         "usd": 0.026258,
         "tokens": 10936,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10369
        }
       ],
@@ -8946,6 +9480,7 @@
       "stepStats": {
        "steps": 3,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 610370,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 2.4276619999999998,
@@ -8961,6 +9496,7 @@
         "lastMs": 1820199540000,
         "steps": 2,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 600001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 2.401404,
@@ -8975,6 +9511,7 @@
         "lastMs": 1820239200000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10369,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.026258,
@@ -8989,6 +9526,7 @@
         "usd": 0.03070775,
         "tokens": 6700,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389
        },
        {
@@ -8996,6 +9534,7 @@
         "usd": 0.078774,
         "tokens": 32808,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107
        }
       ],
@@ -9018,6 +9557,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 4,
+       "subagentSteps": 0,
        "contextTokens": 37496,
        "cacheWriteUsd": 0.0079,
        "estimatedUsd": 0.10948175,
@@ -9033,6 +9573,7 @@
         "lastMs": 1820239140000,
         "steps": 3,
         "promptSteps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107,
         "cacheWriteUsd": 0.0043875,
         "estimatedUsd": 0.078774,
@@ -9047,6 +9588,7 @@
         "lastMs": 1820030400000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389,
         "cacheWriteUsd": 0.0035125,
         "estimatedUsd": 0.03070775,
@@ -9061,6 +9603,7 @@
         "usd": 0.01106175,
         "tokens": 5301,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5001
        },
        {
@@ -9068,6 +9611,7 @@
         "usd": 0.011063499999999999,
         "tokens": 5302,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5002
        },
        {
@@ -9075,6 +9619,7 @@
         "usd": 0.02583125,
         "tokens": 12653,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 11998
        }
       ],
@@ -9097,6 +9642,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 22001,
        "cacheWriteUsd": 0.0018249999999999998,
        "estimatedUsd": 0.0479565,
@@ -9112,6 +9658,7 @@
         "lastMs": 1820239200000,
         "steps": 3,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 15006,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0331905,
@@ -9126,6 +9673,7 @@
         "lastMs": 1820199600000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6995,
         "cacheWriteUsd": 0.0018249999999999998,
         "estimatedUsd": 0.014766,
@@ -9140,6 +9688,7 @@
         "usd": 0.0193505,
         "tokens": 7400,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7034
        }
       ],
@@ -9156,6 +9705,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 7034,
        "cacheWriteUsd": 0.0012874999999999998,
        "estimatedUsd": 0.0193505,
@@ -9171,6 +9721,7 @@
         "lastMs": 1820239200000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7034,
         "cacheWriteUsd": 0.0012874999999999998,
         "estimatedUsd": 0.0193505,
@@ -9185,6 +9736,7 @@
         "usd": 0.0109701,
         "tokens": 6900,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578
        }
       ],
@@ -9201,6 +9753,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6578,
        "cacheWriteUsd": 0.0013575,
        "estimatedUsd": 0.0109701,
@@ -9216,6 +9769,7 @@
         "lastMs": 1820116740000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578,
         "cacheWriteUsd": 0.0013575,
         "estimatedUsd": 0.0109701,
@@ -9230,6 +9784,7 @@
         "usd": 0.00356005,
         "tokens": 6950,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617
        }
       ],
@@ -9246,6 +9801,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6617,
        "cacheWriteUsd": 0.00025375,
        "estimatedUsd": 0.00356005,
@@ -9261,6 +9817,7 @@
         "lastMs": 1820116800000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617,
         "cacheWriteUsd": 0.00025375,
         "estimatedUsd": 0.00356005,
@@ -9806,6 +10363,7 @@
         "usd": 0.01581322,
         "tokens": 12451,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 11807
        }
       ],
@@ -9828,6 +10386,7 @@
       "stepStats": {
        "steps": 2,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 11807,
        "cacheWriteUsd": 0.000284,
        "estimatedUsd": 0.01581322,
@@ -9843,6 +10402,7 @@
         "lastMs": 1806721200000,
         "steps": 1,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 5001,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0128025,
@@ -9857,6 +10417,7 @@
         "lastMs": 1806811140000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6806,
         "cacheWriteUsd": 0.000284,
         "estimatedUsd": 0.0030107200000000006,
@@ -9871,6 +10432,7 @@
         "usd": 2.401404,
         "tokens": 600601,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 600001
        },
        {
@@ -9878,6 +10440,7 @@
         "usd": 1.2269659999999998,
         "tokens": 311238,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 310371
        }
       ],
@@ -9900,6 +10463,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 910372,
        "cacheWriteUsd": 0.0014625,
        "estimatedUsd": 3.6283699999999994,
@@ -9915,6 +10479,7 @@
         "lastMs": 1806897600000,
         "steps": 3,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 900003,
         "cacheWriteUsd": 0,
         "estimatedUsd": 3.602112,
@@ -9929,6 +10494,7 @@
         "lastMs": 1806933600000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 10369,
         "cacheWriteUsd": 0.0014625,
         "estimatedUsd": 0.026258,
@@ -9943,6 +10509,7 @@
         "usd": 0.03070775,
         "tokens": 6700,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389
        },
        {
@@ -9950,6 +10517,7 @@
         "usd": 0.078774,
         "tokens": 32808,
         "steps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107
        }
       ],
@@ -9972,6 +10540,7 @@
       "stepStats": {
        "steps": 4,
        "promptSteps": 4,
+       "subagentSteps": 0,
        "contextTokens": 37496,
        "cacheWriteUsd": 0.0079,
        "estimatedUsd": 0.10948175,
@@ -9987,6 +10556,7 @@
         "lastMs": 1806933540000,
         "steps": 3,
         "promptSteps": 3,
+        "subagentSteps": 0,
         "contextTokens": 31107,
         "cacheWriteUsd": 0.0043875,
         "estimatedUsd": 0.078774,
@@ -10001,6 +10571,7 @@
         "lastMs": 1806721200000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6389,
         "cacheWriteUsd": 0.0035125,
         "estimatedUsd": 0.03070775,
@@ -10015,6 +10586,7 @@
         "usd": 0.02212525,
         "tokens": 10603,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 10003
        },
        {
@@ -10022,6 +10594,7 @@
         "usd": 0.02583125,
         "tokens": 12653,
         "steps": 2,
+        "subagentSteps": 0,
         "contextTokens": 11998
        },
        {
@@ -10029,6 +10602,7 @@
         "usd": 0.011066999999999999,
         "tokens": 5304,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 5004
        }
       ],
@@ -10051,6 +10625,7 @@
       "stepStats": {
        "steps": 5,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 27005,
        "cacheWriteUsd": 0.0018249999999999998,
        "estimatedUsd": 0.0590235,
@@ -10066,6 +10641,7 @@
         "lastMs": 1806933600000,
         "steps": 4,
         "promptSteps": 0,
+        "subagentSteps": 0,
         "contextTokens": 20010,
         "cacheWriteUsd": 0,
         "estimatedUsd": 0.0442575,
@@ -10080,6 +10656,7 @@
         "lastMs": 1806811200000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6995,
         "cacheWriteUsd": 0.0018249999999999998,
         "estimatedUsd": 0.014766,
@@ -10094,6 +10671,7 @@
         "usd": 0.036454249999999994,
         "tokens": 7600,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7223
        }
       ],
@@ -10110,6 +10688,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 7223,
        "cacheWriteUsd": 0.0035874999999999995,
        "estimatedUsd": 0.036454249999999994,
@@ -10125,6 +10704,7 @@
         "lastMs": 1806897600000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7223,
         "cacheWriteUsd": 0.0035874999999999995,
         "estimatedUsd": 0.036454249999999994,
@@ -10139,6 +10719,7 @@
         "usd": 0.0193505,
         "tokens": 7400,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7034
        }
       ],
@@ -10155,6 +10736,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 7034,
        "cacheWriteUsd": 0.0012874999999999998,
        "estimatedUsd": 0.0193505,
@@ -10170,6 +10752,7 @@
         "lastMs": 1806897540000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 7034,
         "cacheWriteUsd": 0.0012874999999999998,
         "estimatedUsd": 0.0193505,
@@ -10184,6 +10767,7 @@
         "usd": 0.0109701,
         "tokens": 6900,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578
        }
       ],
@@ -10200,6 +10784,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6578,
        "cacheWriteUsd": 0.0013575,
        "estimatedUsd": 0.0109701,
@@ -10215,6 +10800,7 @@
         "lastMs": 1806805800000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6578,
         "cacheWriteUsd": 0.0013575,
         "estimatedUsd": 0.0109701,
@@ -10229,6 +10815,7 @@
         "usd": 0.00356005,
         "tokens": 6950,
         "steps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617
        }
       ],
@@ -10245,6 +10832,7 @@
       "stepStats": {
        "steps": 1,
        "promptSteps": 1,
+       "subagentSteps": 0,
        "contextTokens": 6617,
        "cacheWriteUsd": 0.00025375,
        "estimatedUsd": 0.00356005,
@@ -10260,6 +10848,7 @@
         "lastMs": 1806809400000,
         "steps": 1,
         "promptSteps": 1,
+        "subagentSteps": 0,
         "contextTokens": 6617,
         "cacheWriteUsd": 0.00025375,
         "estimatedUsd": 0.00356005,

@@ -11995,6 +11995,9 @@ msgstr "저장 공간: {storageTotal} 중 {storageUsed} 사용 중"
 msgid "Strikethrough"
 msgstr "취소선"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "서브 에이전트: {subagentSteps}단계 ({subagentPercent}%)"
+
 msgid "Subagent"
 msgstr "서브 에이전트"
 

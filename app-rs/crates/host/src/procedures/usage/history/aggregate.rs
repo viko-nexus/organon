@@ -286,11 +286,30 @@ impl Slice {
     }
 }
 
+/// `addStep`'s `countsPrompts` and `subagent`.
+#[derive(Clone, Copy)]
+enum StepKind {
+    Prompted,
+    Subagent,
+    Other,
+}
+
+/// `isClaudeSubagent`: a Claude transcript under `<session>/subagents/agent-<id>.jsonl`, which the
+/// parent agent prompts. Only the session id, the file's basename, reaches here.
+fn step_kind(agent: &str, session_id: &str) -> StepKind {
+    match agent {
+        "claude" if session_id.starts_with("agent-") => StepKind::Subagent,
+        "claude" => StepKind::Prompted,
+        _ => StepKind::Other,
+    }
+}
+
 /// `StepStats` (step-stats.ts).
 #[derive(Default, Clone)]
 struct Steps {
     steps: f64,
     prompt_steps: f64,
+    subagent_steps: f64,
     context_tokens: f64,
     cache_write_usd: f64,
     estimated_usd: f64,
@@ -298,10 +317,12 @@ struct Steps {
 
 impl Steps {
     /// `addStep`.
-    fn add(&mut self, t: &Tokens, cache_write_usd: f64, estimated_usd: f64, counts_prompts: bool) {
+    fn add(&mut self, t: &Tokens, cache_write_usd: f64, estimated_usd: f64, kind: StepKind) {
         self.steps += 1.0;
-        if counts_prompts {
-            self.prompt_steps += 1.0;
+        match kind {
+            StepKind::Prompted => self.prompt_steps += 1.0,
+            StepKind::Subagent => self.subagent_steps += 1.0,
+            StepKind::Other => {}
         }
         self.context_tokens +=
             t.uncached_input + t.cached_input + t.cache_write_5m + t.cache_write_1h;
@@ -362,6 +383,7 @@ fn steps_json(s: &Steps) -> Result<Map<String, Value>, Unreproduced> {
     Ok(json!({
         "steps": n(s.steps)?,
         "promptSteps": n(s.prompt_steps)?,
+        "subagentSteps": n(s.subagent_steps)?,
         "contextTokens": n(s.context_tokens)?,
         "cacheWriteUsd": n(s.cache_write_usd)?,
         "estimatedUsd": n(s.estimated_usd)?,
@@ -484,7 +506,7 @@ fn aggregate(
                 0.0
             };
             let spent = if estimated { usd } else { 0.0 };
-            let prompts = e.agent == "claude";
+            let prompts = step_kind(e.agent, &e.session_id);
             project_steps.at(&label).add(&t, write, spent, prompts);
             project_day_steps
                 .at(&label)
@@ -586,6 +608,7 @@ fn aggregate(
             let mut slice = json!({"day": day, "usd": n(s.usd)?, "tokens": n(s.tokens)?});
             if let Some(stats) = day_steps.and_then(|d| d.get(day)) {
                 slice["steps"] = n(stats.steps)?;
+                slice["subagentSteps"] = n(stats.subagent_steps)?;
                 slice["contextTokens"] = n(stats.context_tokens)?;
             }
             days_json.push(slice);
