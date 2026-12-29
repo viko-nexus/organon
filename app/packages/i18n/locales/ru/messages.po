@@ -11995,6 +11995,9 @@ msgstr "Хранилище: занято {storageUsed} из {storageTotal}"
 msgid "Strikethrough"
 msgstr "Зачёркнутый"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "Субагенты: {subagentSteps} шагов ({subagentPercent}%)"
+
 msgid "Subagent"
 msgstr "Субагент"
 

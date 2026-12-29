@@ -13,7 +13,12 @@ describe("step stats", () => {
 				cacheWrite5m: 2_000,
 				cacheWrite1h: 0,
 			},
-			{ cacheWriteUsd: 0.5, estimatedUsd: 2, countsPrompts: true },
+			{
+				cacheWriteUsd: 0.5,
+				estimatedUsd: 2,
+				countsPrompts: true,
+				subagent: false,
+			},
 		);
 		addStep(
 			stats,
@@ -23,11 +28,17 @@ describe("step stats", () => {
 				cacheWrite5m: 0,
 				cacheWrite1h: 1_000,
 			},
-			{ cacheWriteUsd: 0.25, estimatedUsd: 1, countsPrompts: true },
+			{
+				cacheWriteUsd: 0.25,
+				estimatedUsd: 1,
+				countsPrompts: true,
+				subagent: false,
+			},
 		);
 		expect(stats).toEqual({
 			steps: 2,
 			promptSteps: 2,
+			subagentSteps: 0,
 			contextTokens: 993_010,
 			cacheWriteUsd: 0.75,
 			estimatedUsd: 3,
@@ -46,8 +57,25 @@ describe("step stats", () => {
 			cacheWriteUsd: 0,
 			estimatedUsd: 0,
 			countsPrompts: false,
+			subagent: false,
 		});
 		expect([stats.steps, stats.promptSteps]).toEqual([1, 0]);
+	});
+
+	test("sub-agent steps count apart, never toward steps per prompt", () => {
+		const stats = emptyStepStats();
+		const entry = {
+			uncachedInput: 1,
+			cachedInput: 1,
+			cacheWrite5m: 0,
+			cacheWrite1h: 0,
+		};
+		const cost = { cacheWriteUsd: 0, estimatedUsd: 0, countsPrompts: true };
+		addStep(stats, entry, { ...cost, subagent: true });
+		addStep(stats, entry, { ...cost, subagent: false });
+		expect([stats.steps, stats.promptSteps, stats.subagentSteps]).toEqual([
+			2, 1, 1,
+		]);
 	});
 
 	test("cache writes cost 1.25x input for 5 minutes and 2x for an hour", () => {

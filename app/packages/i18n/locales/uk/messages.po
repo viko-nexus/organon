@@ -11989,6 +11989,9 @@ msgstr "Сховище: зайнято {storageUsed} з {storageTotal}"
 msgid "Strikethrough"
 msgstr "Закреслений"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "Субагенти: {subagentSteps} кроків ({subagentPercent}%)"
+
 msgid "Subagent"
 msgstr "Субагент"
 

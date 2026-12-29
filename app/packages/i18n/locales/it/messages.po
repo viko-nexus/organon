@@ -11995,6 +11995,9 @@ msgstr "Archiviazione: {storageUsed} di {storageTotal} in uso"
 msgid "Strikethrough"
 msgstr "Barrato"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "Sottoagenti: {subagentSteps} passi ({subagentPercent}%)"
+
 msgid "Subagent"
 msgstr "Sottoagente"
 

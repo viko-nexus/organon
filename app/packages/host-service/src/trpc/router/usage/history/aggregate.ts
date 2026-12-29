@@ -67,6 +67,7 @@ export interface UsageDrilldownSlice {
 	tokens: number;
 	/** Workspace cubes only: model calls and context tokens that day. */
 	steps?: number;
+	subagentSteps?: number;
 	contextTokens?: number;
 }
 
@@ -119,6 +120,15 @@ function dayKey(timestampMs: number): string {
 	const month = String(date.getMonth() + 1).padStart(2, "0");
 	const day = String(date.getDate()).padStart(2, "0");
 	return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** A Claude sub-agent transcript (`<session>/subagents/agent-<id>.jsonl`):
+ * the parent agent prompts it, the owner does not. Only the session id, the
+ * file's basename, reaches here. */
+export function isClaudeSubagent(
+	entry: Pick<UsageLogEntry, "agent" | "sessionId">,
+): boolean {
+	return entry.agent === "claude" && entry.sessionId.startsWith("agent-");
 }
 
 function entryTokens(entry: UsageLogEntry): number {
@@ -340,6 +350,7 @@ export async function computeUsageHistory(
 				cacheWriteUsd: estimated ? cacheWriteUsd(rate, entry) : 0,
 				estimatedUsd: estimated ? usd : 0,
 				countsPrompts: entry.agent === "claude",
+				subagent: isClaudeSubagent(entry),
 			};
 			addStep(stepsIn(projectSteps, label), entry, stepCost);
 			addStep(stepsIn(nested(projectDaySteps, label), day), entry, stepCost);
@@ -440,7 +451,12 @@ export async function computeUsageHistory(
 		detail.days = detail.days.map((slice) => {
 			const stats = daySteps?.get(slice.day);
 			return stats
-				? { ...slice, steps: stats.steps, contextTokens: stats.contextTokens }
+				? {
+						...slice,
+						steps: stats.steps,
+						subagentSteps: stats.subagentSteps,
+						contextTokens: stats.contextTokens,
+					}
 				: slice;
 		});
 		const stepsBySession = sessionSteps.get(row.project);

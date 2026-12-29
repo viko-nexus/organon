@@ -11995,6 +11995,9 @@ msgstr "Lưu trữ: đang dùng {storageUsed} / {storageTotal}"
 msgid "Strikethrough"
 msgstr "Gạch ngang"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "Agent con: {subagentSteps} bước ({subagentPercent}%)"
+
 msgid "Subagent"
 msgstr "Agent con"
 

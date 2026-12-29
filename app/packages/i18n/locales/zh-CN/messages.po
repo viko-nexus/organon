@@ -11995,6 +11995,9 @@ msgstr "存储：已使用 {storageUsed}，共 {storageTotal}"
 msgid "Strikethrough"
 msgstr "删除线"
 
+msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
+msgstr "子智能体：{subagentSteps} 步（{subagentPercent}%）"
+
 msgid "Subagent"
 msgstr "子智能体"
 
