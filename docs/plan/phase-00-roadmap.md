@@ -40,7 +40,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       skills dialog is installed ([#378](https://github.com/viko-nexus/organon/pull/378)). Skills can be created and
       keep every version ([#380](https://github.com/viko-nexus/organon/pull/380)). Agents can learn skills from
       their chats ([#381](https://github.com/viko-nexus/organon/pull/381)). Chats can share a provider's
-      accounts ([#383](https://github.com/viko-nexus/organon/pull/383)). What remains comes with phase 20: Antigravity and Codex on the switch).
+      accounts ([#383](https://github.com/viko-nexus/organon/pull/383)). What remained came with phase 20: Antigravity and Codex on the switch, both on since 2026-12-30).
 - [ ] 20 · [The agent runtime moves to the Rust host](phase-20-rust-agent-runtime.md)
       (D-95). State on 2026-12-24; details and evidence are in the phase file.
       - Done: steps 1 and 2. Step 3 for Antigravity and OpenCode ([#317](https://github.com/viko-nexus/organon/pull/317) to
@@ -76,12 +76,12 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - The chat API's types are in the chat package, so the UI no longer needs `chat-runtime` ([#368](https://github.com/viko-nexus/organon/pull/368)).
       - Codex passed its live check on 2026-12-24 (a reply, approval, Stop, steer and resume after a
         restart) and is on the switch since install-503, 2026-12-25 ([D-117](../product/decisions.md#d-117--2026-12-24--codex-goes-on-the-rust-switch)).
-      - Open, in order: the live Antigravity check (its weekly quota is 0 until 2026-12-29 21:23 WITA),
-        then Antigravity on the switch ([#501](https://github.com/viko-nexus/organon/pull/501), draft);
-        the rest of the live checks of steps 5 and 7; the rest of step 7
+      - Antigravity passed its live check on 2026-12-30 (a reply, approval and refusal, Stop and
+        resume after a restart) and goes on the switch with install-646 ([D-116](../product/decisions.md#d-116--2026-12-30--antigravity-goes-on-the-rust-switch)).
+      - Open, in order: the rest of the live checks of steps 5 and 7; the rest of step 7
         ([what still needs `chat-v3`](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)).
       - Pi and Gemini CLI no longer run as chats ([#372](https://github.com/viko-nexus/organon/pull/372), [D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)); installed 2026-12-17.
-      - New Claude, OpenCode and Codex chats run in Rust; Antigravity chats run in Node.
+      - New Claude, OpenCode, Codex and Antigravity chats run in Rust.
 
 ### Awaiting verification
 

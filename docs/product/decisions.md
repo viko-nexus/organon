@@ -2267,6 +2267,28 @@ Layer is the default for all six. Plan: [phase 22](../plan/phase-22-overlay-page
 
 Evidence: owner request with a screenshot and answers in chat on 2026-12-24.
 
+## D-116 · 2026-12-30 · Antigravity goes on the Rust switch
+
+**Accepted 2026-12-30.** The live check passed and the owner said yes to the check, to a dev app
+where only `agy` runs with the real HOME, and to going on to install.
+
+`agy` joins the agents in `~/.organon/rust-chat-on`: `claude 9router opencode codex agy`. The
+number was taken on 2026-12-24 for a draft ([#501](https://github.com/viko-nexus/organon/pull/501)) that waited for quota; Codex went on
+first (D-117). New Antigravity chats now run in the Rust host, and the chats Node made with it go
+on in Rust when a pane opens them (D-105). No code changes for the switch: the host already reads
+`agy` from the file (D-102). The installer writes the new content as it quits the app, checks it
+after the restart, and puts the old content back if it rolls back.
+
+Why now: the Rust host has run Antigravity's turns, cancel, approvals and the Node fallback since
+2026-12-15. What was missing was a real answer on the owner's subscription login and a resume
+after a restart, which waited for quota. Both passed on 2026-12-30.
+
+Undo: remove `agy` from the file and restart the app; new Antigravity chats run in Node again.
+
+Evidence: the owner in chat on 2026-12-30 ("boleh, lanjut cek live Antigravity sampai install",
+"pakai home asli untuk agy, lanjut test dev sampai install"); the live check in
+[phase 20 step 3](../plan/phase-20-rust-agent-runtime.md#how); [#646](https://github.com/viko-nexus/organon/pull/646).
+
 ## D-117 · 2026-12-24 · Codex goes on the Rust switch
 
 **Accepted 2026-12-24.** The live check passed and the owner said yes to the check and to the
@@ -2274,7 +2296,7 @@ switch that day.
 
 `codex` joins the agents in `~/.organon/rust-chat-on`: `claude 9router opencode codex`. Antigravity
 did not go first: its weekly quota reads 0 until 2026-12-29 21:23 WITA, so its own switch (D-116,
-draft in [#501](https://github.com/viko-nexus/organon/pull/501)) waits. New Codex chats then run in the Rust host through
+draft in [#501](https://github.com/viko-nexus/organon/pull/501)) waited; it went on 2026-12-30. New Codex chats then run in the Rust host through
 `codex-acp`, which the Rust host starts with Electron's own Node, and the chats Node made with Codex
 go on in Rust when a pane opens them (D-105). No code changes: the host already reads `codex` from
 the file (D-102), and the next installer checks the new content.
