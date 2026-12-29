@@ -101,7 +101,7 @@ None.
 
 - [ ] 05 · [Servers monitor](phase-05-servers-monitor.md) (MVP, containers and alerts built
       2026-11-21 to 11-22; security checks not started).
-- [ ] 09 · [Token methodology](phase-09-token-methodology.md) — Output trimming stays deferred until measurements justify it. Live cache-guard acceptance is tracked in [14](phase-14-owner-review-2026-12-01.md#item-7-local-handoff-and-cache-guard-2026-12-02).
+- [x] 09 · [Token methodology](phase-09-token-methodology.md) — Done 2026-12-29: targets re-measured ([#643](https://github.com/viko-nexus/organon/pull/643)), the Usage page splits sub-agent steps out of steps per prompt ([#644](https://github.com/viko-nexus/organon/pull/644), install-644), output trimming dropped (D-127). Live cache-guard acceptance is tracked in [14](phase-14-owner-review-2026-12-01.md#item-7-local-handoff-and-cache-guard-2026-12-02).
 - [ ] 11 · [Selling Organon](phase-11-commercial-release.md) (deferred proposal; no go decision).
 - [ ] 21 · [Team chat: an orchestrator agent hands work to other agents](phase-21-team-chat.md)
       (approved 2026-12-12, D-97; Agents page shipped, and the runtime runs Claude,
