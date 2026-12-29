@@ -2519,3 +2519,15 @@ switched on after a dev-app E2E ([phase 25](../plan/phase-25-new-workspace-provi
   lists the provider entries.
 - **Undo:** turn the flag off; the New Workspace picker lists every agent config again.
 
+## D-127 · 2026-12-29 · Output trimming is dropped from phase 09
+
+Organon does not build its own trimming of command output in the Rust host. Phase 09 allowed it
+only if the measurements showed large command output; they do not. The token cost is the chat
+context read again at every step, which phase 09's other steps address.
+
+- **Owner's words:** "oke", to the proposal to drop output trimming and close phase 09.
+- **Evidence:** `rtk gain` on 2026-12-29: 4.1M tokens saved over 58,094 commands in all its use;
+  the 7-day usage history to 2026-12-29: 7,235M tokens, 97.7% of them read from cache
+  ([phase 09 re-measure](../plan/phase-09-token-methodology.md#re-measure-2026-12-29)).
+- **Undo:** reopen the item in phase 09 when the Usage pages show command output as a large share.
+

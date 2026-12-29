@@ -1,6 +1,6 @@
 # Token methodology: measure, slim, guide
 
-Agreed 2026-11-25. Organon saves tokens with its own features, measured on its own data, instead
+**Status: done 2026-12-29** (install-644). Agreed 2026-11-25. Organon saves tokens with its own features, measured on its own data, instead
 of bundling outside tools ([D-64](../product/decisions.md)). Performance comes first: nothing below
 runs unless a page is open or a button is used.
 
@@ -49,8 +49,9 @@ The base of everything else. Without these numbers no saving can be shown.
       cache expiry (2026-12-02, [#184](https://github.com/viko-nexus/organon/pull/184)).
 - [x] **Moved** (2026-12-12): cache guard live verification: both actions and the real idle warning window remain open
       ([phase 14 verification](phase-14-owner-review-2026-12-01.md#item-7-local-handoff-and-cache-guard-2026-12-02)).
-- [ ] **Output trimming** built into the Rust host, only for commands that step 1 shows produce
-      large output. Low priority by today's data.
+- [x] ~~**Output trimming** built into the Rust host, only for commands that step 1 shows produce
+      large output.~~ **Dropped** 2026-12-29 ([D-127](../product/decisions.md)): the data does not
+      justify it.
 
 ## 3. Guide the agents
 
@@ -109,4 +110,5 @@ Of the four baseline workspaces only organon had use in this window.
 - **The Usage page now splits sub-agents out of steps per prompt** ([#644](https://github.com/viko-nexus/organon/pull/644)):
   Claude sub-agent sessions (`agent-` session ids) count in a new `subagentSteps`, shown as
   "Sub-agents: N steps (X%)" under steps per prompt; context per step stays over all steps.
-
+- Installed 2026-12-29 as install-644: the installed host's usage.history (days 7, served by Rust)
+  gives organon 17,540 steps, 15,582 of them sub-agent steps (89%), and 24 steps per prompt.
