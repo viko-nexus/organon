@@ -69,12 +69,25 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
 
 ## New findings (not fixed in this phase)
 
-- After a create, the URL is the new workspace but the main area still shows the New Workspace
-  screen until the workspace is clicked (seen once, about 30 s, during the 26-1 E2E).
-- After `organon sessions close`, chat.db still lists that session as `starting`.
-- Incognito tabs held in renderer memory stay until a reload when their workspace is deleted
-  from another window, the CLI or the host (review note N1 on #641; it leaked the same way
-  before).
+Worked on 2026-12-30 with phase 20 step 7; each fix had a failing test first, one review round, and
+a dev-app E2E on main [`a6709ddfe2`](https://github.com/viko-nexus/organon/commit/a6709ddfe2).
+
+- [ ] After a create, the URL is the new workspace but the main area still shows the New Workspace
+  screen until the workspace is clicked (seen once, about 30 s, during the 26-1 E2E). Not fixed:
+  no cause in the code. In the dev app on 2026-12-30 the router stayed `pending` with no pending
+  matches for 10.9 s and the screen stayed 10.6 s, likely the dev server loading the route; not
+  yet seen in the installed app.
+- [x] After `organon sessions close`, chat.db still lists that session as `starting`. Fixed in Node's
+  chat runtime: a close settles the chat to idle, but not an agent that already stopped, which
+  would mark a resumed chat idle ([#652](https://github.com/viko-nexus/organon/pull/652)). E2E: `idle|closed` within 1 s.
+- [x] Incognito tabs held in renderer memory stay until a reload when their workspace is deleted
+  from another window, the CLI or the host (review note N1 on #641). Freed on the host's
+  `deleted` event, which archive sends too ([#653](https://github.com/viko-nexus/organon/pull/653)). E2E: archive from the CLI closed the page in 2 s.
+- [x] "1 steps" on the Usage page: the sub-agent line ([#648](https://github.com/viko-nexus/organon/pull/648)) and the sessions list ([#657](https://github.com/viko-nexus/organon/pull/657)) use plural forms.
+- [x] An Antigravity chat in accept-edits named the mode "Accept edits" while New Workspace said
+  "Approve edits": the chat now uses the same copy ([#649](https://github.com/viko-nexus/organon/pull/649)).
+- [ ] Seen, not fixed: New Workspace shows no effort control for Antigravity, although its live
+  options carry `thought_level`.
 
 ## Install
 
