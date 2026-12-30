@@ -9,6 +9,9 @@ It is imported here in full and is binding.
 
 - Reply in Indonesian, keep code, identifiers, file names and docs in English, and back every claim
   with command output or a source link.
+- Finish a phase as one package (D-129): survey the code first, fix the step list, put new findings
+  in the next phase's follow-up list, and build and install once at the end. After each E2E run,
+  tick the phase file and roadmap with the result and evidence.
 - Code inside `app/` also comes with upstream's `app/CLAUDE.md`. Where it conflicts with
   `AGENTS.md`, `AGENTS.md` wins.
 - Do not use the Playwright MCP unless the user asks for testing or a browser-only error shows up.
