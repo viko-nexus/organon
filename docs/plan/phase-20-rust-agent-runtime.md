@@ -865,9 +865,27 @@ mid-turn.
        the few days of host log after the install. Seen, not fixed: a failed New Workspace create
        launches the agent twice in the same second (the workspace launch and the pane's own
        `createSession`), and a missing OpenCode binary reads as "below the version chat needs".
-     - [ ] 7-r6 · Moves, no behaviour change: the chat DB migrations to `app-rs/crates/host/`,
+     - [x] 7-r6 · Moves, no behaviour change: the chat DB migrations to `app-rs/crates/host/`,
        `acp-stream` into `agent-harness`, the shared types out of `chat-v3/`, the tests that ran the
-       Node runtime onto a small protocol fake.
+       Node runtime onto a small protocol fake. Done 2026-12-30, one review round each:
+       - [#667](https://github.com/viko-nexus/organon/pull/667): `app-rs/crates/host/chat-migrations/`, 15 files moved byte for byte (sha256 equal);
+         the app still ships them at `resources/chat-migrations` and both hosts read
+         `ORGANON_CHAT_V3_MIGRATIONS` as before. The installer now checks the bundle has them, since
+         the desktop's resource copy skips a missing source without an error.
+       - [#668](https://github.com/viko-nexus/organon/pull/668): `@organon/agent-harness/acp-stream` (with `sessionStream`, `itemMapping`, `wire` and
+         the two filters); `agent-harness` no longer depends on `chat-runtime`.
+       - [#665](https://github.com/viko-nexus/organon/pull/665): `host-service/src/chat-agents/` holds the catalogue, agent env and CLI, installed
+         agents, cwd resolver and the Rust host chat client; `isRustSession` and
+         `attachedFilesBlock` are in `@organon/chat/core`.
+       - [#666](https://github.com/viko-nexus/organon/pull/666): the chat package tests and the desktop's `closeChatForAccountSwitch` test run on
+         `@organon/chat/testing`'s `fakeChatHost`. Its limits: published frames are journaled,
+         deltas are not coalesced, queued prompts never drain, a close writes no event.
+       Left for 7-r7, since they drive the Node runtime: `chat-v3/promptChatSession.ts` (used by
+       `terminal-agents/send-to-agent.ts`), `chat-sync/chatSync.ts`, the `ChatRuntime` types in
+       host-service, and the host-service tests that run the real runtime (`memory/review.test.ts`,
+       `chat-sync/chatSync.test.ts`, `sessions.test.ts`, `test/integration/chat-read-parity.ts`,
+       `scripts/acp-smoke.ts`). A turbo-cached host-service build does not see a new migration now
+       that they sit outside the package; the release build does not use turbo.
      - [ ] 7-r7 · Delete `chat-v3` and `chat-runtime`; the desktop turns 7-r4 on in the same bundle;
        E2E of an old Claude and the old Antigravity chat reopened from a pane, the history picker,
        CLI `sessions create`/`resume`/`send`, an automation, archive and Undo. Rollback is the
