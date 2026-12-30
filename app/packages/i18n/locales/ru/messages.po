@@ -833,6 +833,9 @@ msgstr "Показано: {shownCount} · {0} · {1} токенов"
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Запущена # автоматизация} few {Запущено # автоматизации} many {Запущено # автоматизаций} other {Запущено # автоматизаций}}"
 
+msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
+msgstr "{steps, plural, one {Субагенты: # шаг ({percent}%)} few {Субагенты: # шага ({percent}%)} many {Субагенты: # шагов ({percent}%)} other {Субагенты: # шага ({percent}%)}}"
+
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# субагент выполняется} few {# субагента выполняются} many {# субагентов выполняются} other {# субагента выполняются}}"
 
@@ -11994,9 +11997,6 @@ msgstr "Хранилище: занято {storageUsed} из {storageTotal}"
 
 msgid "Strikethrough"
 msgstr "Зачёркнутый"
-
-msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
-msgstr "Субагенты: {subagentSteps} шагов ({subagentPercent}%)"
 
 msgid "Subagent"
 msgstr "Субагент"

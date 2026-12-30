@@ -833,6 +833,9 @@ msgstr "{shownCount} gösteriliyor · {0} · {1} token"
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# otomasyon başlatıldı} other {# otomasyon başlatıldı}}"
 
+msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
+msgstr "{steps, plural, one {Alt ajanlar: # adım (%{percent})} other {Alt ajanlar: # adım (%{percent})}}"
+
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# alt ajan çalışıyor} other {# alt ajan çalışıyor}}"
 
@@ -11994,9 +11997,6 @@ msgstr "Depolama: {storageTotal} içinden {storageUsed} kullanımda"
 
 msgid "Strikethrough"
 msgstr "Üstü çizili"
-
-msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
-msgstr "Alt ajanlar: {subagentSteps} adım (%{subagentPercent})"
 
 msgid "Subagent"
 msgstr "Alt ajan"

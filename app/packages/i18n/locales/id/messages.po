@@ -833,6 +833,9 @@ msgstr "{shownCount} ditampilkan · {0} · {1} token"
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# otomatisasi dimulai} other {# otomatisasi dimulai}}"
 
+msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
+msgstr "{steps, plural, one {Subagen: # langkah ({percent}%)} other {Subagen: # langkah ({percent}%)}}"
+
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# subagen berjalan}}"
 
@@ -11994,9 +11997,6 @@ msgstr "Penyimpanan: {storageUsed} dari {storageTotal} terpakai"
 
 msgid "Strikethrough"
 msgstr "Coret"
-
-msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
-msgstr "Subagen: {subagentSteps} langkah ({subagentPercent}%)"
 
 msgid "Subagent"
 msgstr "Subagen"

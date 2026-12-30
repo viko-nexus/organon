@@ -833,6 +833,9 @@ msgstr "{shownCount} mostrati · {0} · {1} token"
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# automazione avviata} other {# automazioni avviate}}"
 
+msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
+msgstr "{steps, plural, one {Sottoagenti: # passo ({percent}%)} other {Sottoagenti: # passi ({percent}%)}}"
+
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# sottoagente in esecuzione} other {# sottoagenti in esecuzione}}"
 
@@ -11994,9 +11997,6 @@ msgstr "Archiviazione: {storageUsed} di {storageTotal} in uso"
 
 msgid "Strikethrough"
 msgstr "Barrato"
-
-msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
-msgstr "Sottoagenti: {subagentSteps} passi ({subagentPercent}%)"
 
 msgid "Subagent"
 msgstr "Sottoagente"

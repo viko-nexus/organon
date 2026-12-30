@@ -833,6 +833,9 @@ msgstr "显示{shownCount}个 · {0} · {1}个token"
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {已启动 # 个自动化} other {已启动 # 个自动化}}"
 
+msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
+msgstr "{steps, plural, one {子智能体：# 步（{percent}%）} other {子智能体：# 步（{percent}%）}}"
+
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# 个子智能体运行中}}"
 
@@ -11994,9 +11997,6 @@ msgstr "存储：已使用 {storageUsed}，共 {storageTotal}"
 
 msgid "Strikethrough"
 msgstr "删除线"
-
-msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
-msgstr "子智能体：{subagentSteps} 步（{subagentPercent}%）"
 
 msgid "Subagent"
 msgstr "子智能体"
