@@ -964,6 +964,14 @@ mid-turn.
          restart, with none of the 8 flags in either host's env. Partly: with `next-terminals-off`
          a chat still started through the API, but the window stayed blank for about 2.5 minutes
          and the CLI was not checked (the run stopped at the disk limit).
+         Installed 2026-12-30 22:54 as install-680 (merge [`277a6d3e64`](https://github.com/viko-nexus/organon/commit/277a6d3e64)): signature, bundle hashes,
+         local API, chat sessions and profile migration passed; the host log names Claude,
+         OpenCode, Codex and Antigravity as served with no `rust-chat-on` read; none of the 8 chat
+         flags is in either host's env; `/next/stats` showed 178 calls in Rust and 1 in Node; no
+         `/chat-v3`, `chat-live` or "goes to Node" line in the logs. The installer's idle check
+         now waits when chat.db is busy instead of stopping (the first try stopped with
+         `OperationalError`). The installed UI was not checked. Rollback:
+         `~/.organon/install-680/Organon-prev.app` (install-674).
          Follow-ups for the next phase (D-129): no test covers a move whose chat is closed while
          the next one opens, nor a move to a Codex target; a retried `node` receipt answers "This
          agent's chats cannot start in this host", which reads wrong for an old create; any
