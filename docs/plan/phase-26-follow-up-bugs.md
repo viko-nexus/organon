@@ -72,11 +72,11 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
 Worked on 2026-12-30 with phase 20 step 7; each fix had a failing test first, one review round, and
 a dev-app E2E on main [`a6709ddfe2`](https://github.com/viko-nexus/organon/commit/a6709ddfe2).
 
-- [ ] After a create, the URL is the new workspace but the main area still shows the New Workspace
-  screen until the workspace is clicked (seen once, about 30 s, during the 26-1 E2E). Not fixed:
-  no cause in the code. In the dev app on 2026-12-30 the router stayed `pending` with no pending
-  matches for 10.9 s and the screen stayed 10.6 s, likely the dev server loading the route; not
-  yet seen in the installed app.
+- [x] After a create, the URL is the new workspace but the main area still shows the New Workspace
+  screen until the workspace is clicked (seen once, about 30 s, during the 26-1 E2E). Closed
+  2026-12-30, dev app only, no code change: the router waits for the workspace route's split
+  chunk before it renders, and the dev server compiles that chunk on first use (2,208 modules in
+  36 s cold, 6 s warm). The installed app ships it prebuilt. Not measured in the installed app.
 - [x] After `organon sessions close`, chat.db still lists that session as `starting`. Fixed in Node's
   chat runtime: a close settles the chat to idle, but not an agent that already stopped, which
   would mark a resumed chat idle ([#652](https://github.com/viko-nexus/organon/pull/652)). E2E: `idle|closed` within 1 s.
@@ -86,8 +86,10 @@ a dev-app E2E on main [`a6709ddfe2`](https://github.com/viko-nexus/organon/commi
 - [x] "1 steps" on the Usage page: the sub-agent line ([#648](https://github.com/viko-nexus/organon/pull/648)) and the sessions list ([#657](https://github.com/viko-nexus/organon/pull/657)) use plural forms.
 - [x] An Antigravity chat in accept-edits named the mode "Accept edits" while New Workspace said
   "Approve edits": the chat now uses the same copy ([#649](https://github.com/viko-nexus/organon/pull/649)).
-- [ ] Seen, not fixed: New Workspace shows no effort control for Antigravity, although its live
-  options carry `thought_level`.
+- [x] New Workspace showed no effort control for Antigravity, although its live options carry
+  `thought_level`: for an agent with no `default` model the efforts of its reported model now
+  show, and a picked effort goes with that model when it is a catalog one ([#659](https://github.com/viko-nexus/organon/pull/659)); a live-only
+  model is never sent, since a Rust create that fails goes to Node, which refuses it ([#661](https://github.com/viko-nexus/organon/pull/661)).
 
 ## Install
 
