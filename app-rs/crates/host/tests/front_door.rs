@@ -173,27 +173,13 @@ fn chat_fixture() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let conn = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
     for migration in [
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0000_natural_wolverine.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0001_session_closed_at.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0003_session_closed_by_user.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0004_session_agent_config.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0002_chat_selections.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0005_chat_sync_state.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0006_session_agent_profile.sql"
-        ),
+        include_str!("../chat-migrations/0000_natural_wolverine.sql"),
+        include_str!("../chat-migrations/0001_session_closed_at.sql"),
+        include_str!("../chat-migrations/0003_session_closed_by_user.sql"),
+        include_str!("../chat-migrations/0004_session_agent_config.sql"),
+        include_str!("../chat-migrations/0002_chat_selections.sql"),
+        include_str!("../chat-migrations/0005_chat_sync_state.sql"),
+        include_str!("../chat-migrations/0006_session_agent_profile.sql"),
     ] {
         conn.execute_batch(migration).unwrap();
     }
@@ -13881,8 +13867,7 @@ async fn host_only_answers_503_for_what_only_the_original_answers() {
 async fn host_only_makes_chat_db_and_lists_its_chats() {
     let dir = tempfile::tempdir().unwrap();
     let host_db = dir.path().join("host.db");
-    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/chat-runtime/src/db/drizzle");
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("chat-migrations");
     let migrate = organon_next_host::migrate::migrate_chat_db;
     assert!(migrate(&host_db, &folder).unwrap() >= 7);
     assert_eq!(migrate(&host_db, &folder).unwrap(), 0, "once");
@@ -13937,8 +13922,7 @@ async fn host_only_answers_a_create_it_does_not_start_as_a_failed_start() {
     use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
     let dir = tempfile::tempdir().unwrap();
     let host_db = dir.path().join("host.db");
-    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/chat-runtime/src/db/drizzle");
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("chat-migrations");
     organon_next_host::migrate::migrate_chat_db(&host_db, &folder).unwrap();
     let path = host_db.display().to_string();
     let ctx = || {

@@ -4,14 +4,12 @@ on:
   pull_request:
     paths:
       - 'app-rs/**'
-      - 'app/packages/chat-runtime/src/db/drizzle/**'
       - 'app/packages/host-service/drizzle/**'
       - '.github/workflows/native-chat-fixtures.yml'
   push:
     branches: [main]
     paths:
       - 'app-rs/**'
-      - 'app/packages/chat-runtime/src/db/drizzle/**'
       - 'app/packages/host-service/drizzle/**'
       - '.github/workflows/native-chat-fixtures.yml'
 

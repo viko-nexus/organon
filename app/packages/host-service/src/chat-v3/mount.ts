@@ -63,7 +63,7 @@ export const CHAT_V3_TRPC_PATH = "/chat-v3/trpc";
 export const CHAT_V3_STREAM_PATH = "/chat-v3/sessions/:sessionId/stream";
 
 /**
- * `src/db/drizzle/` is a runtime file dependency no bundle inlines: the desktop
+ * `app-rs/crates/host/chat-migrations/` is a runtime file dependency no bundle inlines: the desktop
  * points here at its copy, and the host-service build emits it next to
  * host-service.js.
  */

@@ -7,27 +7,13 @@ fn fixture() -> (tempfile::TempDir, Connection) {
     let dir = tempfile::tempdir().unwrap();
     let connection = Connection::open(dir.path().join("chat.db")).unwrap();
     for sql in [
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0000_natural_wolverine.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0001_session_closed_at.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0003_session_closed_by_user.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0004_session_agent_config.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0002_chat_selections.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0005_chat_sync_state.sql"
-        ),
-        include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0006_session_agent_profile.sql"
-        ),
+        include_str!("../chat-migrations/0000_natural_wolverine.sql"),
+        include_str!("../chat-migrations/0001_session_closed_at.sql"),
+        include_str!("../chat-migrations/0003_session_closed_by_user.sql"),
+        include_str!("../chat-migrations/0004_session_agent_config.sql"),
+        include_str!("../chat-migrations/0002_chat_selections.sql"),
+        include_str!("../chat-migrations/0005_chat_sync_state.sql"),
+        include_str!("../chat-migrations/0006_session_agent_profile.sql"),
     ] {
         connection.execute_batch(sql).unwrap();
     }
