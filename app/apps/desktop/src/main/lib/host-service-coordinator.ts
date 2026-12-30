@@ -1036,6 +1036,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		delete childEnv.ORGANON_NEXT_PARALLEL_START;
 		delete childEnv.ORGANON_NEXT_CHAT_EVICT;
 		delete childEnv.ORGANON_NEXT_FORK_IMPORT_EVICT;
+		delete childEnv.ORGANON_NEXT_NO_NODE_FALLBACK;
 		delete childEnv.ORGANON_NEXT_BROWSER;
 		delete childEnv.ORGANON_NEXT_AUTH_QUARANTINE;
 		delete childEnv.ORGANON_NEXT_EVENTS_DIRECT;
