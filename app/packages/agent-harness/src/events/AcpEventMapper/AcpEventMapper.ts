@@ -15,10 +15,9 @@ export interface AcpEventMapperOptions {
 }
 
 /**
- * Turns a session's ACP updates into chat-v3 events with chat-runtime's own
- * mapping. It keeps the open turn's tool calls and messages in memory, so it
- * must see every update of a turn in order; replay the stored ACP rows of the
- * open turn to rebuild it.
+ * Turns a session's ACP updates into chat-v3 events. It keeps the open turn's
+ * tool calls and messages in memory, so it must see every update of a turn in
+ * order; replay the stored ACP rows of the open turn to rebuild it.
  */
 export class AcpEventMapper {
 	private readonly now: () => number;

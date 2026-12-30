@@ -1,18 +1,8 @@
-import { Database } from "bun:sqlite";
 import { afterEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-	type DurableEnvelope,
-	isDurableEnvelope,
-} from "@organon/chat/protocol";
-import { createChatRuntime } from "@organon/chat-runtime";
-import { createBunChatDb } from "@organon/chat-runtime/testing";
-import { drizzle } from "drizzle-orm/bun-sqlite";
-import { migrate } from "drizzle-orm/bun-sqlite/migrator";
-import type { HostDb } from "../db";
-import * as schema from "../db/schema";
+import type { DurableEnvelope } from "@organon/chat/protocol";
 import { agyMemoryMeta, codexMemoryEnv } from "./inject";
 import {
 	approvalReason,
@@ -22,7 +12,7 @@ import {
 	parseProposals,
 	transcriptLines,
 } from "./review";
-import { applyProposals, createMemoryReviewer } from "./runner";
+import { applyProposals } from "./runner";
 import { createMemoryStore } from "./store";
 
 let seq = 0;
@@ -473,124 +463,5 @@ describe("chat block", () => {
 		]);
 		expect(text).not.toContain("</chat>");
 		expect(text).toContain("‹/chat›");
-	});
-});
-
-describe("quota", () => {
-	it("skips a review when the chat's provider is at its limit", async () => {
-		const dir = mkdtempSync(join(tmpdir(), "memory-"));
-		try {
-			let ran = 0;
-			const checked: string[] = [];
-			const counter = createMemoryReviewer({
-				db: {} as never,
-				runtime: () =>
-					({
-						sessions: {
-							get: () => ({ harness: "claude-acp", scopeId: "w1" }),
-						},
-					}) as never,
-				enabled: () => true,
-				store: createMemoryStore(dir),
-				run: async () => {
-					ran += 1;
-					return null;
-				},
-				atLimit: async (agent) => {
-					checked.push(agent);
-					return true;
-				},
-			});
-			for (let index = 0; index < 10; index += 1)
-				counter.note(user("q", `q${index}`));
-			await new Promise((resolve) => setTimeout(resolve, 0));
-			expect(checked).toEqual(["claude"]);
-			expect(ran).toBe(0);
-		} finally {
-			rmSync(dir, { recursive: true, force: true });
-		}
-	});
-});
-
-describe("memory update flow", () => {
-	it("skips reviews when off and publishes a durable count-only notice after opt-in", async () => {
-		const dir = mkdtempSync(join(tmpdir(), "memory-flow-"));
-		const sqlite = new Database(":memory:");
-		const db = drizzle(sqlite, { schema });
-		const notices: unknown[] = [];
-		let note = (_event: DurableEnvelope) => {};
-		const runtime = createChatRuntime({
-			dataDir: dir,
-			openDatabase: createBunChatDb,
-			onAppend: (e) => {
-				note(e);
-			},
-		});
-		try {
-			migrate(db, { migrationsFolder: join(import.meta.dir, "../../drizzle") });
-			const sessionId = "00000000-0000-4000-8000-000000000001";
-			runtime.journal.open({ sessionId, scopeId: "w1", harness: "claude-acp" });
-			const store = createMemoryStore(dir);
-			let calls = 0;
-			const counter = createMemoryReviewer({
-				db: db as unknown as HostDb,
-				runtime: () => runtime,
-				store,
-				atLimit: async () => false,
-				run: async () => {
-					calls += 1;
-					return JSON.stringify({
-						proposals: [
-							{
-								action: "add",
-								store: "global",
-								text: "Owner prefers short paragraphs.",
-							},
-						],
-					});
-				},
-			});
-			note = counter.note;
-			runtime.subscribe(
-				sessionId,
-				{ deltas: [] },
-				{
-					send: (envelope) => {
-						if (
-							isDurableEnvelope(envelope) &&
-							envelope.event.type === "item" &&
-							envelope.event.item.kind === "notice"
-						)
-							notices.push(envelope.event);
-					},
-					close: () => {},
-				},
-			);
-			const turns = (start: number) => {
-				for (let i = start; i < start + 10; i++)
-					runtime.journal.append(sessionId, user(sessionId, `p${i}`).event);
-			};
-			turns(0);
-			await new Promise((resolve) => setTimeout(resolve, 0));
-			expect(calls).toBe(0);
-			writeFileSync(join(dir, "auto-update"), "true");
-			turns(10);
-			await new Promise((resolve) => setTimeout(resolve, 0));
-			expect(calls).toBe(1);
-			expect(store.promptBlock(null)).toContain(
-				"Owner prefers short paragraphs.",
-			);
-			const last = notices.at(-1);
-			expect(last).toMatchObject({
-				type: "item",
-				turnId: "t",
-				item: { kind: "notice", memoryUpdates: 1 },
-			});
-			expect(JSON.stringify(last)).not.toContain("short paragraphs");
-		} finally {
-			await runtime.dispose();
-			sqlite.close();
-			rmSync(dir, { recursive: true, force: true });
-		}
 	});
 });

@@ -103,8 +103,6 @@ const chatEventSchema = z.object({
 					backgroundTasks: z.array(backgroundTaskSchema),
 				})
 				.nullable(),
-			/** It takes the terminal from a chat this process runs there. */
-			started: z.boolean().optional(),
 			/** The account the agent signs in with; null for one without accounts. */
 			login: z
 				.object({ agent: id, profile: z.string(), apiKey: z.boolean() })
@@ -133,27 +131,6 @@ const chatEventSchema = z.object({
 		})
 		.nullable(),
 });
-
-/** The worktree snapshots around a turn the Rust host runs, as its own chats take them. */
-const checkpointSchema = z.discriminatedUnion("step", [
-	z.object({ step: z.literal("capture") }),
-	z.object({
-		step: z.literal("turnStarted"),
-		turnId: id,
-		before: id.nullable(),
-	}),
-	z.object({
-		step: z.literal("turnSettled"),
-		turnId: id,
-		/** The turn's first tool call, which finds the turn after a resume. */
-		anchor: z
-			.object({
-				harnessSessionId: z.string().min(1),
-				itemId: z.string().min(1),
-			})
-			.nullish(),
-	}),
-]);
 
 const messageSchema = z.discriminatedUnion("kind", [
 	z.object({
@@ -190,7 +167,6 @@ const messageSchema = z.discriminatedUnion("kind", [
 		kind: z.literal("checkpoint"),
 		sessionId: id,
 		workspaceId: id,
-		checkpoint: checkpointSchema,
 	}),
 	z.object({ kind: z.literal("agentLifecycle"), event: agentLifecycleSchema }),
 	z.object({

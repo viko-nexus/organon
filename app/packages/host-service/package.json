@@ -98,7 +98,6 @@
 		"@octokit/rest": "22.0.1",
 		"@organon/agent-setup": "workspace:*",
 		"@organon/chat": "workspace:*",
-		"@organon/chat-runtime": "workspace:*",
 		"@organon/port-scanner": "workspace:*",
 		"@organon/pty-daemon": "workspace:*",
 		"@organon/shared": "workspace:*",

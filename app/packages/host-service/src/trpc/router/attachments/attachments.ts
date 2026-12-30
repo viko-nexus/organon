@@ -148,10 +148,7 @@ export type AttachmentUploadResult = {
 	sizeBytes: number;
 };
 
-/**
- * Pulls cloud uploads into this host's attachment store. Shared by the
- * procedure above and chat-v3.
- */
+/** Pulls cloud uploads into this host's attachment store. */
 export async function importCloudAttachments(
 	ctx: {
 		api: {

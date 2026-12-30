@@ -83,7 +83,6 @@
         "@organon/agent-setup": "workspace:*",
         "@organon/auth": "workspace:*",
         "@organon/chat": "workspace:*",
-        "@organon/chat-runtime": "workspace:*",
         "@organon/chat-ui": "workspace:*",
         "@organon/cloud-client": "workspace:*",
         "@organon/db": "workspace:*",
@@ -363,27 +362,6 @@
         "react",
       ],
     },
-    "packages/chat-runtime": {
-      "name": "@organon/chat-runtime",
-      "version": "0.0.1",
-      "dependencies": {
-        "@anthropic-ai/claude-agent-sdk": "0.3.323",
-        "@organon/agent-harness": "workspace:*",
-        "@organon/chat": "workspace:*",
-        "@trpc/server": "11.16.0",
-        "better-sqlite3": "12.11.1",
-        "drizzle-orm": "0.45.2",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@organon/typescript": "workspace:*",
-        "@types/better-sqlite3": "7.6.13",
-        "@types/bun": "1.4.3",
-        "@types/node": "24.12.0",
-        "drizzle-kit": "0.31.8",
-        "typescript": "7.0.2",
-      },
-    },
     "packages/chat-ui": {
       "name": "@organon/chat-ui",
       "version": "0.1.0",
@@ -573,7 +551,6 @@
         "@octokit/rest": "22.0.1",
         "@organon/agent-setup": "workspace:*",
         "@organon/chat": "workspace:*",
-        "@organon/chat-runtime": "workspace:*",
         "@organon/port-scanner": "workspace:*",
         "@organon/pty-daemon": "workspace:*",
         "@organon/shared": "workspace:*",
@@ -1745,7 +1722,6 @@
 
     "@organon/chat": ["@organon/chat@workspace:packages/chat"],
 
-    "@organon/chat-runtime": ["@organon/chat-runtime@workspace:packages/chat-runtime"],
 
     "@organon/chat-ui": ["@organon/chat-ui@workspace:packages/chat-ui"],
 
