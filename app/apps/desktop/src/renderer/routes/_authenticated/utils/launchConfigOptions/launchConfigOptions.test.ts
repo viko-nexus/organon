@@ -268,4 +268,108 @@ describe("liveLaunchConfigOptions", () => {
 		// A catalog pick still launches.
 		expect(launch(false, { ...picks, model: "opus" }).model).toBe("opus");
 	});
+
+	test("an agent with no default model of its own shows its efforts for the model it runs", () => {
+		// What Antigravity reported (agy-acp, 2026-12-30): no "default" model id, so a launch
+		// with no model pick runs the reported (and remembered) model.
+		const agy = [
+			{
+				id: "model",
+				label: "Model",
+				category: "model",
+				currentValue: "gemini-4-hydrogen",
+				options: [
+					{ id: "gemini-helium", label: "Gemini Helium" },
+					{ id: "gemini-4-hydrogen", label: "Gemini Hydrogen" },
+				],
+			},
+			{
+				id: "thought_level",
+				label: "Thinking Level",
+				category: "thought_level",
+				currentValue: "medium",
+				options: [
+					{ id: "low", label: "Low" },
+					{ id: "high", label: "High" },
+				],
+			},
+		];
+		const agyPick = (
+			selectedModel: string | null,
+			selectedEffort: string | null = "high",
+		) =>
+			liveLaunchConfigOptions({
+				live: agy,
+				presetId: "agy",
+				selectedModel,
+				selectedEffort,
+				rustChat: true,
+				labels,
+			}) ?? [];
+		const untouched = agyPick(null, null);
+		expect(untouched.map((option) => option.id)).toEqual([
+			LAUNCH_MODEL_OPTION_ID,
+			LAUNCH_EFFORT_OPTION_ID,
+		]);
+		expect(untouched[1]?.label).toBe("Thinking Level");
+		expect(launchPick(untouched, LAUNCH_MODEL_OPTION_ID)).toBeNull();
+		expect(launchPick(untouched, LAUNCH_EFFORT_OPTION_ID)).toBeNull();
+		// Another model's efforts were not reported.
+		expect(agyPick("gemini-helium").map((option) => option.id)).toEqual([
+			LAUNCH_MODEL_OPTION_ID,
+		]);
+	});
+
+	test("an effort picked for the reported model launches with that model", () => {
+		// What Codex reported (codex-acp, 2026-12-30): no "default" model id either.
+		const codex = [
+			{
+				id: "model",
+				label: "Model",
+				category: "model",
+				currentValue: "gpt-5.6-luna",
+				options: [
+					{ id: "gpt-6-luna", label: "GPT-6 Luna" },
+					{ id: "gpt-5.6-luna", label: "GPT-5.6 Luna" },
+				],
+			},
+			{
+				id: "reasoning_effort",
+				label: "Reasoning Effort",
+				category: "thought_level",
+				currentValue: "max",
+				options: [
+					{ id: "low", label: "Low" },
+					{ id: "max", label: "Max" },
+				],
+			},
+		];
+		const codexLaunch = (rustChat: boolean, selectedEffort: string | null) => {
+			const options =
+				liveLaunchConfigOptions({
+					live: codex,
+					presetId: "codex",
+					selectedModel: null,
+					selectedEffort,
+					rustChat,
+					labels,
+				}) ?? [];
+			return {
+				model: launchPick(options, LAUNCH_MODEL_OPTION_ID),
+				effort: launchPick(options, LAUNCH_EFFORT_OPTION_ID),
+			};
+		};
+		// The remembered pick may name another model than the one reported.
+		expect(codexLaunch(true, "max")).toEqual({
+			model: "gpt-5.6-luna",
+			effort: "max",
+		});
+		// No effort pick: the model stays the agent's own.
+		expect(codexLaunch(true, null)).toEqual({ model: null, effort: null });
+		// Node keeps to the catalog, checked against the reported model.
+		expect(codexLaunch(false, "low")).toEqual({
+			model: "gpt-5.6-luna",
+			effort: "low",
+		});
+	});
 });
