@@ -3457,9 +3457,7 @@ async fn run(
             }
         } else {
             // Checked often against the clock, which keeps time while the Mac sleeps.
-            // A second at least, so a way back that cannot start does not spin this loop.
             let back = prompts.back_due().filter(|_| background.idle());
-            let back = back.map(|at| at.max(now() + 1_000));
             let due = (prompts.resumes_at().into_iter().chain(back).min())
                 .map(|at| Duration::from_millis((at - now()).clamp(0, 20_000).unsigned_abs()));
             let work = tokio::select! {
@@ -3479,6 +3477,10 @@ async fn run(
                         && background.idle()
                     {
                         prompts.moving = mover.leave(Why::Back, &prompts);
+                        if !prompts.moving {
+                            // Nobody takes moves any more, so this would be tried each loop.
+                            prompts.hold_back();
+                        }
                     }
                     continue;
                 }

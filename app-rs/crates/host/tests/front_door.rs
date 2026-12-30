@@ -8582,6 +8582,32 @@ async fn native_chats_move_along_their_backups_and_back() {
         assert_eq!((round, &to["key"]), (round, &json!("claude:")));
         home = to["sessionId"].as_str().unwrap().to_owned();
         wait!(says(&home, "pong from claude"));
+        // The prompt that waited runs once, at home; the chat it left lets it go unsent.
+        let text = if round == 0 { "waiting" } else { "and home" };
+        let asked = |id: &str| {
+            let mut items = std::collections::HashMap::new();
+            for event in events(id) {
+                let item = &event["item"];
+                let content = item["content"].as_array();
+                if item["kind"] == "user_message"
+                    && content.is_some_and(|parts| parts.iter().any(|part| part["text"] == text))
+                {
+                    items.insert(item["id"].to_string(), item.clone());
+                }
+            }
+            items.into_values().collect::<Vec<_>>()
+        };
+        let at_home = asked(&home);
+        assert_eq!(at_home.len(), 1, "{at_home:#?}");
+        assert!(at_home[0]["queued"] != true && at_home[0]["discarded"] != true);
+        let left = asked(&on_agy);
+        assert!(left.len() == 1 && left[0]["discarded"] == true, "{left:#?}");
+        let sent = format!("\"text\":\"{text}\"");
+        assert!(
+            !log()
+                .lines()
+                .any(|line| line.starts_with("agy ") && line.contains(&sent))
+        );
     }
     resets_in(3600);
 

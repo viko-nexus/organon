@@ -125,6 +125,13 @@ impl Prompts {
             .filter(|_| self.limit.is_some() && !self.queue.is_empty())
     }
 
+    /// The way back is looked at again only after a while.
+    pub(super) fn hold_back(&mut self) {
+        if let Some(home) = self.home.as_mut() {
+            home["until"] = json!(now() + LIMIT_HOLD);
+        }
+    }
+
     fn back_at(&self) -> Option<i64> {
         let until = self.home.as_ref().and_then(|home| home["until"].as_i64());
         until.filter(|_| !self.moving)
@@ -922,6 +929,28 @@ mod tests {
             .into_iter()
             .map(|backup| backup.key)
             .collect()
+    }
+
+    #[test]
+    fn a_chat_at_its_own_limit_goes_back_with_what_waits() {
+        let mut prompts = Prompts {
+            home: Some(json!({"key":"claude:","until":now() - 1})),
+            ..Prompts::default()
+        };
+        assert!(prompts.goes_back(now()) && prompts.back_due().is_none());
+        let content = vec![json!({"type":"text","text":"waiting"})];
+        let waiting = QueuedPrompt::new("c-1", content, false, now()).unwrap();
+        prompts.queue.push_back(waiting);
+        // A queue the person paused stays here.
+        assert!(!prompts.goes_back(now()));
+        prompts.limit = Some(json!({"resetsAtMs":now() + 3_600_000}));
+        assert!(prompts.goes_back(now()) && prompts.back_due().is_some());
+        prompts.moving = true;
+        assert!(!prompts.goes_back(now()) && prompts.back_due().is_none());
+        prompts.moving = false;
+        // A way back that could not start waits before it is tried again.
+        prompts.hold_back();
+        assert!(!prompts.goes_back(now()) && prompts.back_due() > Some(now()));
     }
 
     #[test]
