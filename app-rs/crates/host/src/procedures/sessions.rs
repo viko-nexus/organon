@@ -18,11 +18,10 @@ pub(super) async fn resume(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     settled(resumed(&ctx, &call, caller).await)
 }
 
-/// `sessions.closedMidTurn`, `resumeClosedMidTurn` and `keepClosedMidTurnPaused` with no
-/// original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-3): only this host's chats a restart cut off, which
-/// the original lists after its own.
+/// `sessions.closedMidTurn`, `resumeClosedMidTurn` and `keepClosedMidTurnPaused`: this host's
+/// chats a restart cut off. A list that cannot be read is empty, as the original's is.
 pub(super) async fn cut_off(_ctx: Ctx, call: Call, caller: Caller) -> Answer {
-    // With no original and no chats run here, none was cut off.
+    // With no chats run here, none was cut off.
     let Some(native) = caller.native else {
         let none = match call.path.as_str() {
             "sessions.closedMidTurn" => json!([]),
@@ -44,6 +43,10 @@ pub(super) async fn cut_off(_ctx: Ctx, call: Call, caller: Caller) -> Answer {
     };
     match result {
         Ok(value) => Answer::Value(Output::json(value)),
+        Err(error) if call.path == "sessions.closedMidTurn" => {
+            eprintln!("[sessions] the Rust host's cut-off chats: {error:#}");
+            Answer::Value(Output::json(json!([])))
+        }
         Err(error) => {
             eprintln!("[sessions] {}: {error:#}", call.path);
             refused("INTERNAL_SERVER_ERROR", "Internal server error", &call)

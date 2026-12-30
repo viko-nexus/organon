@@ -767,15 +767,22 @@ read -r closed || true
         .await,
         (StatusCode::IM_A_TEAPOT, "node".into())
     );
-    assert_eq!(
-        host_call(
+    // Answered here: a saved Codex runs as a chat, Claude has no row in this table.
+    for (agent, supported) in [("saved-codex", true), ("claude", false)] {
+        let (status, body) = host_call(
             "sessions.capabilities",
-            cli(json!({"agent":"claude"})),
-            true
+            cli(json!({ "agent": agent })),
+            true,
         )
-        .await,
-        (StatusCode::IM_A_TEAPOT, "node".into())
-    );
+        .await;
+        assert_eq!(status, StatusCode::OK, "{agent}");
+        let body: Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(
+            body[0]["result"]["data"]["json"],
+            json!({ "supported": supported }),
+            "{agent}"
+        );
+    }
     let unauthorized =
         tokio_tungstenite::connect_async(format!("ws://{addr}/chat-v3/sessions/{id}/stream")).await;
     assert!(
@@ -10451,15 +10458,7 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
         actions("w-clean"),
         // Each held check renews the claim: before the archive, the files and the branch.
         [
-            "claim",
-            "check",
-            "claim",
-            "closeChats",
-            "check",
-            "claim",
-            "check",
-            "claim",
-            "release"
+            "claim", "check", "claim", "check", "claim", "check", "claim", "release"
         ]
     );
     assert_eq!(changes("w-clean"), ["cancelNaming", "workspace:deleted"]);
@@ -10567,7 +10566,7 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
     assert_eq!(changes("w-lost"), ["cancelNaming", "workspace:deleted"]);
     assert_eq!(
         actions("w-lost"),
-        ["claim", "check", "claim", "closeChats", "check", "release"]
+        ["claim", "check", "claim", "check", "release"]
     );
     // An unanswered check: nobody knows who holds it, so the workspace comes back.
     stopped(&destroyed(json!({ "workspaceId": "w-unknown", "force": true })).await);

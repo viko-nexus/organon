@@ -592,6 +592,11 @@ pub fn is_mutation(path: &str) -> bool {
                 | "agentProfiles.create"
                 | "sessions.resume"
                 | "sessions.create"
+                | "sessions.resumeClosedMidTurn"
+                | "sessions.keepClosedMidTurnPaused"
+                | "notifications.show"
+                | "project.setTagSetting"
+                | "project.deleteTagSetting"
                 | "providers.saveKey"
                 | "providers.deleteKey"
                 | "agentProfiles.update"
@@ -1026,20 +1031,21 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             run: |ctx, call, caller| Box::pin(sessions::create(ctx, call, caller)),
         }),
         // `queryProcedure` (5 s) for the list, `protectedProcedure` for its two answers.
-        "sessions.closedMidTurn" if ctx.next_host_only => Some(Procedure {
+        "sessions.closedMidTurn" => Some(Procedure {
             protected: true,
             timeout_ms: Some(5_000),
             run: |ctx, call, caller| Box::pin(sessions::cut_off(ctx, call, caller)),
         }),
-        "sessions.resumeClosedMidTurn" | "sessions.keepClosedMidTurnPaused"
-            if ctx.next_host_only =>
-        {
-            Some(Procedure {
-                protected: true,
-                timeout_ms: None,
-                run: |ctx, call, caller| Box::pin(sessions::cut_off(ctx, call, caller)),
-            })
-        }
+        "sessions.resumeClosedMidTurn" | "sessions.keepClosedMidTurnPaused" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(sessions::cut_off(ctx, call, caller)),
+        }),
+        "sessions.capabilities" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(installed_agents::capabilities(ctx, call, caller)),
+        }),
         "sessions.resume" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
@@ -1356,6 +1362,21 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(tag_folders::delete(ctx, call, caller)),
+        }),
+        "project.setTagSetting" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(tag_folders::set_tag_setting(ctx, call, caller)),
+        }),
+        "project.deleteTagSetting" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(tag_folders::delete_tag_setting(ctx, call, caller)),
+        }),
+        "notifications.show" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(browser::notify(ctx, call)),
         }),
         "workspace.update" if with_db => Some(Procedure {
             protected: true,
@@ -1820,17 +1841,15 @@ mod tests {
         original.database_ready().await;
     }
 
-    /// Only with no original does this host answer its chats cut off by a restart (7-8c-3).
+    /// This host answers its chats cut off by a restart, with or without an original (R1).
     #[tokio::test]
-    async fn cut_off_chats_are_answered_here_only_when_host_only() {
+    async fn cut_off_chats_are_answered_here() {
         let paths = [
             "sessions.closedMidTurn",
             "sessions.resumeClosedMidTurn",
             "sessions.keepClosedMidTurnPaused",
         ];
-        let both = ctx(&[]);
-        assert!(paths.iter().all(|path| lookup(path, &both).is_none()));
-        let only = ctx(&[("ORGANON_NEXT_HOST_ONLY", "1")]);
+        let only = ctx(&[]);
         assert!(paths.iter().all(|path| lookup(path, &only).is_some()));
         let answers = [json!([]), json!({"resumed":0}), json!({"ok":true})];
         for (path, expected) in paths.iter().zip(answers) {

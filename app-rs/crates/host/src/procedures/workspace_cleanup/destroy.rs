@@ -509,11 +509,6 @@ async fn destroy_after_archive(
     if failed > 0 {
         warnings.push(format!("{failed} terminal(s) may still be running"));
     }
-    if let Err(error) = host.bridge.close_chats(id).await {
-        warnings.push(format!("Failed to stop chat sessions: {error}"));
-    }
-    // After the original's close, which also closes the Rust chats it knows: no lock is held
-    // while it calls back into this host.
     if let Some(native) = host.bridge.native_chat() {
         let closed = tokio::time::timeout(NATIVE_CLOSE_TIMEOUT, native.close_workspace(id)).await;
         match closed {

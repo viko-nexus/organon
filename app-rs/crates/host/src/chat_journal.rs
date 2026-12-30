@@ -105,6 +105,19 @@ impl ChatJournal {
     }
 
     /// The workspace a Rust chat belongs to.
+    /// This host's open chats in `scope`, live or not.
+    pub(crate) fn open_in_scope(&self, scope: &str) -> Result<Vec<String>> {
+        let ids: Vec<String> = self
+            .0
+            .prepare(
+                "select session_id from chat_sessions_local
+                  where scope_id = ?1 and coalesce(closed_at, 0) = 0",
+            )?
+            .query_map([scope], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(ids.into_iter().filter(|id| rust_owned(id)).collect())
+    }
+
     pub(crate) fn scope(&self, id: &str) -> Result<Option<String>> {
         if !rust_owned(id) {
             return Ok(None);

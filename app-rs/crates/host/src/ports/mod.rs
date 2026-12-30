@@ -5,8 +5,8 @@
 //! router's `getAll` and `kill`. Nothing starts it yet: the terminal hooks and the routes are
 //! joined at the switch, 6-4d-4.
 //!
-//! shortcut: `ports.subscribe` is not ported (nothing calls it); events go out on
-//! [`Ports::subscribe`] for the event bus. `/fwd` (remote port forward) was removed (2026-12-24).
+//! Events go out on [`Ports::subscribe`] for the event bus; the `ports.subscribe` procedure,
+//! which nothing called, was deleted (R1). `/fwd` (remote port forward) was removed (2026-12-24).
 
 pub mod labels;
 pub mod system;

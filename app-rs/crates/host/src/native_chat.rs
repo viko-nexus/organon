@@ -1209,15 +1209,34 @@ impl NativeChat {
             .flatten()
     }
 
-    /// Node's `closeScope` for the chats this host runs: each live chat in `workspace` stops as
-    /// the host closes it, not the user, as the original's workspace delete does. The first
-    /// failure is the answer; the other chats are still closed.
+    /// Node's `closeScope` for the chats this host runs: each chat in `workspace` stops as the
+    /// host closes it, not the user, as the original's workspace delete does. An open chat that
+    /// is not live is closed too, so a restart does not offer it again. The first failure is the
+    /// answer; the other chats are still closed.
     pub(crate) async fn close_workspace(self: &Arc<Self>, workspace: &str) -> Result<()> {
         let mut failed = None;
+        let mut ids = Vec::new();
         for id in self.live_ids().await {
-            if self.workspace_of(&id).await.as_deref() != Some(workspace) {
-                continue;
+            if self.workspace_of(&id).await.as_deref() == Some(workspace) {
+                ids.push(id);
             }
+        }
+        let scope = workspace.to_owned();
+        match write(self.db.clone(), move |journal| {
+            journal.open_in_scope(&scope)
+        })
+        .await
+        {
+            Ok(open) => {
+                for id in open {
+                    if !ids.contains(&id) {
+                        ids.push(id);
+                    }
+                }
+            }
+            Err(error) => failed = Some(error),
+        }
+        for id in ids {
             let close = json!({ "sessionId": id });
             if let Err(error) = self.command(&id, "closeSession", &close).await {
                 failed.get_or_insert(error);
@@ -5138,6 +5157,59 @@ mod tests {
         drop(first);
         native.command_lock("e");
         assert_eq!(native.commands.lock().unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn a_workspace_delete_closes_its_open_chats_that_are_not_live() {
+        let dir = tempfile::tempdir().unwrap();
+        let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+        for migration in [
+            include_str!("../chat-migrations/0000_natural_wolverine.sql"),
+            include_str!("../chat-migrations/0001_session_closed_at.sql"),
+            include_str!("../chat-migrations/0003_session_closed_by_user.sql"),
+            include_str!("../chat-migrations/0004_session_agent_config.sql"),
+            include_str!("../chat-migrations/0002_chat_selections.sql"),
+            include_str!("../chat-migrations/0005_chat_sync_state.sql"),
+            include_str!("../chat-migrations/0006_session_agent_profile.sql"),
+        ] {
+            chat.execute_batch(migration).unwrap();
+        }
+        let db = dir.path().join("host.db");
+        let mut journal = ChatJournal::open(&db).unwrap();
+        let mut cut_off_in = |scope: &str| {
+            let session = journal.create(scope, "agy-acp", 1).unwrap();
+            let ready = SessionState {
+                status: SessionStatus::Idle,
+                harness_session_id: Some("native".into()),
+            };
+            journal.append(&session, 2, &[ready]).unwrap();
+            journal
+                .begin_text_turn(&session, 3, "client", "hi")
+                .unwrap();
+            session.id
+        };
+        let (gone, kept) = (cut_off_in("gone"), cut_off_in("kept"));
+        journal.settle_stranded(10).unwrap();
+        assert_eq!(journal.cut_off(0, 11).unwrap().len(), 2);
+        let (native, _leaving) = NativeChat::new(db.clone(), vec![], None, None, None, None, None);
+        Arc::new(native).close_workspace("gone").await.unwrap();
+        // Past the window in which a pane that closed its chat opens it again.
+        let later = now() + LOAD.as_millis() as i64 + 1;
+        let offered: Vec<String> = journal
+            .cut_off(0, later)
+            .unwrap()
+            .into_iter()
+            .map(|chat| chat.session)
+            .collect();
+        assert_eq!(offered, [kept]);
+        let closed: i64 = chat
+            .query_row(
+                "select closed_at from chat_sessions_local where session_id = ?1",
+                [&gone],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert!(closed > 0);
     }
 
     enum Step {

@@ -129,10 +129,6 @@ const WORKSPACE_DELETE: &str = "/front-door/workspace-delete";
 /// `/front-door/workspace-create` on the original (front-door-bridge.ts).
 const WORKSPACE_CREATE: &str = "/front-door/workspace-create";
 
-/// The original's `closeChats` waits for its chats to stop, which can take a while. When this
-/// runs out, the original may still be closing them: the destroy goes on with a warning.
-const CLOSE_CHATS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind")]
 pub enum Message {
@@ -596,21 +592,6 @@ impl Bridge {
         });
         let answer = self.call(WORKSPACE_DELETE, &input, TIMEOUT).await?;
         Ok(answer["released"] == true)
-    }
-
-    /// The original's `closeChats`: its own chats in the workspace, and the chats of this host
-    /// that its sidebar shows in a terminal there. The error is the original's message. A timeout
-    /// (`CLOSE_CHATS_TIMEOUT`) is an error too, while the original may still be closing them.
-    pub(crate) async fn close_chats(&self, workspace_id: &str) -> Result<()> {
-        let input = serde_json::json!({ "action": "closeChats", "workspaceId": workspace_id });
-        let answer = self
-            .call(WORKSPACE_DELETE, &input, CLOSE_CHATS_TIMEOUT)
-            .await?;
-        match &answer["error"] {
-            serde_json::Value::Null if answer.get("error").is_some() => Ok(()),
-            serde_json::Value::String(message) => Err(anyhow!("{message}")),
-            _ => Err(anyhow!("closeChats gave no answer: {answer}")),
-        }
     }
 
     /// The first agents a create asks for, run by the original as its `create` runs them
@@ -1942,21 +1923,6 @@ mod tests {
         assert!(bridge.check_destroy("w1", "c1").await.expect("here"));
         assert!(bridge.release_destroy("w1", "c1").await.expect("here"));
         assert!(!bridge.check_destroy("w1", "c1").await.expect("here"));
-        assert!(bridge.close_chats("w1").await.is_err());
-    }
-
-    #[tokio::test]
-    async fn gives_the_message_of_chats_that_did_not_stop() {
-        let (bridge, _) = workspace_delete(serde_json::json!({ "error": null })).await;
-        bridge.close_chats("w1").await.expect("closed");
-        let failed = serde_json::json!({ "error": "agent did not stop" });
-        let (bridge, _) = workspace_delete(failed).await;
-        let error = bridge.close_chats("w1").await.expect_err("failed");
-        assert_eq!(error.to_string(), "agent did not stop");
-        for odd in [serde_json::json!({}), serde_json::json!({ "error": 1 })] {
-            let (bridge, _) = workspace_delete(odd).await;
-            assert!(bridge.close_chats("w1").await.is_err());
-        }
     }
 
     #[tokio::test]

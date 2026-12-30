@@ -446,13 +446,7 @@ fn backfill_plan(rows: &[Row]) -> Result<Vec<(String, String)>, Unheld> {
 fn prepare(conn: &Connection, seed: bool) -> rusqlite::Result<Vec<Row>> {
     let mut rows = list_ordered(conn)?;
     if seed && rows.is_empty() {
-        // `seedDefaultsIfEmpty`; the rows' times are not in any answer.
-        let now = now_ms();
-        let seeds = default_seeds().ok_or(rusqlite::Error::InvalidQuery)?;
-        for (index, preset) in seeds.iter().enumerate() {
-            insert_preset(conn, preset, index as i64, now)?;
-        }
-        rows = list_ordered(conn)?;
+        rows = seed_if_empty(conn)?;
     }
     refuse_empty(&rows)?;
     let backfill = backfill_plan(&rows).map_err(|_| unheld())?;
@@ -466,6 +460,21 @@ fn prepare(conn: &Connection, seed: bool) -> rusqlite::Result<Vec<Row>> {
         rows = list_ordered(conn)?;
     }
     Ok(rows)
+}
+
+/// `seedDefaultsIfEmpty`, in the caller's write transaction: the rows, with the defaults in an
+/// empty table. The rows' times are not in any answer.
+pub(super) fn seed_if_empty(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
+    let rows = list_ordered(conn)?;
+    if !rows.is_empty() {
+        return Ok(rows);
+    }
+    let now = now_ms();
+    let seeds = default_seeds().ok_or(rusqlite::Error::InvalidQuery)?;
+    for (index, preset) in seeds.iter().enumerate() {
+        insert_preset(conn, preset, index as i64, now)?;
+    }
+    list_ordered(conn)
 }
 
 fn value(v: Value) -> Answer {
@@ -917,6 +926,36 @@ mod tests {
         let mut pairs = vec![("HOST_DB_PATH", db.as_str())];
         pairs.extend_from_slice(extra);
         (dir, super::super::tests::ctx(&pairs))
+    }
+
+    #[tokio::test]
+    async fn capabilities_seed_an_empty_table_and_name_the_agents_that_chat() {
+        use super::super::installed_agents::{capabilities, launches_chat};
+        let (_dir, ctx) = agents_db(&[]);
+        let Some(db) = ctx.db_path.clone() else {
+            panic!("no database");
+        };
+        let conn = Connection::open(db).unwrap_or_else(|e| panic!("{e}"));
+        assert!(launches_chat(&conn, "claude").unwrap_or_else(|e| panic!("{e}")));
+        let seeded = list_ordered(&conn).unwrap_or_else(|e| panic!("{e}")).len();
+        assert_eq!(seeded, default_seeds().unwrap_or_default().len());
+        for agent in ["pi", "no-such-agent"] {
+            assert!(
+                !launches_chat(&conn, agent).unwrap_or_else(|e| panic!("{e}")),
+                "{agent}"
+            );
+        }
+        // Without the chat runtime nothing runs as a chat.
+        let call = crate::trpc::Call {
+            path: "sessions.capabilities".into(),
+            input: Some(json!({"json": {"agent": "claude"}})),
+        };
+        let Answer::Value(Output::Value { json, .. }) =
+            capabilities(ctx, call, super::super::Caller::default()).await
+        else {
+            panic!("not answered");
+        };
+        assert_eq!(json, json!({"supported": false}));
     }
 
     #[test]
