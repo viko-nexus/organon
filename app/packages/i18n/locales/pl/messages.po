@@ -833,6 +833,9 @@ msgstr "pokazano: {shownCount} · {0} · {1} tokenów"
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Uruchomiono # automatyzację} few {Uruchomiono # automatyzacje} many {Uruchomiono # automatyzacji} other {Uruchomiono # automatyzacji}}"
 
+msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
+msgstr "{steps, plural, one {Subagenci: # krok ({percent}%)} few {Subagenci: # kroki ({percent}%)} many {Subagenci: # kroków ({percent}%)} other {Subagenci: # kroku ({percent}%)}}"
+
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# subagent działa} few {# subagenty działają} many {# subagentów działa} other {# subagenta działa}}"
 
@@ -11994,9 +11997,6 @@ msgstr "Pamięć masowa: użyto {storageUsed} z {storageTotal}"
 
 msgid "Strikethrough"
 msgstr "Przekreślenie"
-
-msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
-msgstr "Subagenci: {subagentSteps} kroków ({subagentPercent}%)"
 
 msgid "Subagent"
 msgstr "Subagent"

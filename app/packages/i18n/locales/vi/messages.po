@@ -833,6 +833,9 @@ msgstr "Hiện {shownCount} · {0} · {1} token"
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Đã khởi chạy # tự động hóa} other {Đã khởi chạy # tự động hóa}}"
 
+msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
+msgstr "{steps, plural, one {Agent con: # bước ({percent}%)} other {Agent con: # bước ({percent}%)}}"
+
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# agent con đang chạy}}"
 
@@ -11994,9 +11997,6 @@ msgstr "Lưu trữ: đang dùng {storageUsed} / {storageTotal}"
 
 msgid "Strikethrough"
 msgstr "Gạch ngang"
-
-msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
-msgstr "Agent con: {subagentSteps} bước ({subagentPercent}%)"
 
 msgid "Subagent"
 msgstr "Agent con"

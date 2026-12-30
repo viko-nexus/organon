@@ -24,6 +24,7 @@ import {
 	formatTokens,
 	formatUsd,
 } from "../UsageHistorySection/utils/formatUsage";
+import { SubagentStepsLine } from "./components/SubagentStepsLine";
 
 type DrilldownKind = "workspace" | "model";
 /** A workspace page can also chart its average context per model call. */
@@ -269,11 +270,10 @@ export function UsageDrilldownPage({
 									{metrics.stepsPerPrompt ?? "–"}
 								</div>
 								{subagentPercent !== null && (
-									<div className="text-[10px] text-muted-foreground tabular-nums">
-										<Trans>
-											Sub-agents: {subagentSteps} steps ({subagentPercent}%)
-										</Trans>
-									</div>
+									<SubagentStepsLine
+										steps={subagentSteps}
+										percent={subagentPercent}
+									/>
 								)}
 							</div>
 							<div className="rounded-md border px-2.5 py-1.5">

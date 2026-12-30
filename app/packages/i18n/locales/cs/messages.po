@@ -833,6 +833,9 @@ msgstr "zobrazeno {shownCount} · {0} · {1} tokenů"
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Spuštěna # automatizace} few {Spuštěny # automatizace} many {Spuštěno # automatizace} other {Spuštěno # automatizací}}"
 
+msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
+msgstr "{steps, plural, one {Subagenti: # krok ({percent} %)} few {Subagenti: # kroky ({percent} %)} many {Subagenti: # kroku ({percent} %)} other {Subagenti: # kroků ({percent} %)}}"
+
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# subagent běží} few {# subagenti běží} many {# subagenta běží} other {# subagentů běží}}"
 
@@ -11994,9 +11997,6 @@ msgstr "Úložiště: využito {storageUsed} z {storageTotal}"
 
 msgid "Strikethrough"
 msgstr "Přeškrtnuté"
-
-msgid "Sub-agents: {subagentSteps} steps ({subagentPercent}%)"
-msgstr "Subagenti: {subagentSteps} kroků ({subagentPercent} %)"
 
 msgid "Subagent"
 msgstr "Subagent"
