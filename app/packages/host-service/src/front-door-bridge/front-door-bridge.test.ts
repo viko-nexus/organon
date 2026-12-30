@@ -698,7 +698,7 @@ describe("applyBridgeMessages", () => {
 		expect(result).toEqual({ applied: 1, missing: [] });
 	});
 
-	it("counts a turn checkpoint as applied, with no chat here to snapshot", async () => {
+	it("still takes a checkpoint from a Rust host before 7-r8a, as a no-op", async () => {
 		const { messages } = bodySchema.parse({
 			messages: [
 				{

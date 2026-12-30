@@ -4,8 +4,8 @@ import { devtools, persist } from "zustand/middleware";
 interface LiveModelOptionsState {
 	/**
 	 * The new-workspace picker shows the models and efforts an agent last reported live,
-	 * instead of the static catalog (phase 23 step 1b). On since switch B (1d-4c), together with
-	 * the front door's `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS`; a value saved off stays off.
+	 * instead of the static catalog (phase 23 step 1b). On since switch B (1d-4c), and the Rust
+	 * host always checks a live pick since 7-r8b; a value saved off stays off.
 	 */
 	enabled: boolean;
 	setEnabled: (enabled: boolean) => void;

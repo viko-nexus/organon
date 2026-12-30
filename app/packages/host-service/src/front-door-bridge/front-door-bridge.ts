@@ -163,6 +163,7 @@ const messageSchema = z.discriminatedUnion("kind", [
 		userId: id.nullable(),
 	}),
 	z.object({ kind: z.literal("chat"), event: chatEventSchema }),
+	/** Only a Rust host from before 7-r8a sends it; kept so its batch is not refused. */
 	z.object({
 		kind: z.literal("checkpoint"),
 		sessionId: id,
@@ -426,7 +427,7 @@ export async function applyBridgeMessages(
 				}
 				applied++;
 				break;
-			// A turn snapshot is for this process's own chats, and none runs.
+			// Nothing to do: this process runs no chats.
 			case "checkpoint":
 				applied++;
 				break;
