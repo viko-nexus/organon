@@ -2598,3 +2598,26 @@ An import at the cap with no resting chat is refused, as D-119's fallback A alre
 - **Cost:** one install holds more changes, so a bug is harder to place and a rollback undoes the
   whole phase.
 - **Applies to:** `AGENTS.md` (task delivery checklist) and `CLAUDE.md`.
+
+## D-130 · 2026-12-30 · host-service retires in one install
+
+**Accepted 2026-12-30** by the owner in chat, on the phase 13 survey.
+
+1. No Milestone B trial. Host-only becomes the only mode and host-service leaves the bundle in
+   the same install, at the end of phase 13 (steps R0 to R6).
+2. No `next-host-only-off` file. A bug found after the install is fixed in the Rust host. The
+   previous bundle (install-680) stays as the rollback.
+3. `organon start` keeps working without the desktop: the CLI dist ships the Rust host binary for
+   its target. A target without a built binary stops the dist build.
+4. Taken as recommended: host-service stays as the router types package (D-78 A); its drizzle
+   folder moves to `app-rs` byte for byte; the long tail of `Answer::Original` answers one tRPC
+   refusal; a session account Rust does not model reads "Login unverified"; 7-16a is dropped
+   (the sign-in button is dev-only).
+
+- **Why:** phase 20 moved every chat to Rust, and the installed app sends Node one call out of
+  2,221 (`sessions.closedMidTurn`, `/next/stats` read 2026-12-30), which R1 ports.
+- **Evidence:** the [retirement package](../plan/phase-13-rust-host-cleanup.md#retirement-package-d-129-survey-2026-12-30)
+  in phase 13.
+- **Cost:** a flow that only the trial would have found becomes an error after the install, with
+  no switch back short of reinstalling install-680. The dev E2E at the end covers the known
+  hand-backs. The CLI dist needs a Rust build for each target it ships.
