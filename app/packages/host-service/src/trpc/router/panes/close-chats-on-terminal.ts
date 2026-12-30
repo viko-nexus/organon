@@ -1,7 +1,7 @@
 import { isRustSession } from "@organon/chat/core";
 import type { HostServiceContext } from "../../../types";
 
-/** A chat with no terminal of its own is shown under its session id, as `newTab` does. */
+/** Stops the Rust host's chat the closed pane showed. */
 export async function closeChatsOnTerminal(
 	ctx: Pick<HostServiceContext, "runtime" | "terminalAgentStore">,
 	workspaceId: string,
@@ -17,21 +17,4 @@ export async function closeChatsOnTerminal(
 			sessionId: bound.chatSessionId,
 			userClosed: true,
 		});
-	const chat = ctx.runtime.chat?.();
-	if (!chat) return;
-	const onTerminal = chat.commands
-		.listSessions({ scopeId: workspaceId, limit: 200 })
-		.filter(
-			(session) =>
-				session.live &&
-				(session.terminalId ?? session.sessionId) === terminalId,
-		);
-	await Promise.all(
-		onTerminal.map((session) =>
-			chat.commands.closeSession({
-				sessionId: session.sessionId,
-				userClosed: true,
-			}),
-		),
-	);
 }

@@ -269,18 +269,12 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	const runtime = {
 		filesystem,
 		pullRequests: pullRequestRuntime,
-		chat: () => chatV3.runtime(),
 		chatSync,
 		closeChats: async (scopeId: string) => {
 			await Promise.all([
 				chatV3.closeScope(scopeId),
 				rustChats && closeRustChats(rustChats, terminalAgentStore, scopeId),
 			]);
-		},
-		closedMidTurn: {
-			list: () => chatV3.closedMidTurn(),
-			resume: () => chatV3.resumeClosedMidTurn(),
-			keepPaused: () => chatV3.keepClosedMidTurnPaused(),
 		},
 		rustChats,
 	};
@@ -499,7 +493,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		hostAuth: providers.hostAuth,
 		chats: {
 			ctx: chatAgentContext,
-			nodeChats: chatAgents,
 			rustActivity:
 				Boolean(config.frontDoor) && process.env.ORGANON_NEXT_ACTIVITY === "1",
 			// Rust writes into its terminal layer, which runs only with its terminals.
@@ -508,7 +501,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				process.env.ORGANON_NEXT_TERMINALS === "1" &&
 				process.env.ORGANON_NEXT_CHAT_BINDINGS === "1",
 		},
-		checkpoints: chatV3.checkpoints,
 	});
 
 	// tRPC answers a streamed batch before it has read the request body, and

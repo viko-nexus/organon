@@ -13,7 +13,6 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { Hono } from "hono";
-import { createChatAgentBridge } from "../chat-v3";
 import type { HostDb } from "../db";
 import * as schema from "../db/schema";
 import { projects, tagFolderSettings, workspaces } from "../db/schema";
@@ -147,14 +146,13 @@ describe("applyBridgeMessages", () => {
 				eventBus: bus,
 				terminalAgentStore: store,
 			} as unknown as HostServiceContext;
-			const nodeChats = createChatAgentBridge(ctx);
 			const app = new Hono();
 			registerFrontDoorBridge({
 				app,
 				db,
 				eventBus: bus,
 				hostAuth: { validate: async () => true } as never,
-				chats: { ctx, nodeChats, rustChatBindings },
+				chats: { ctx, rustChatBindings },
 			});
 			/** A message as `chat_report.rs` sends it. Returns what it broadcasts. */
 			const show = async (chat: object | null, more: object = {}) => {
@@ -184,16 +182,8 @@ describe("applyBridgeMessages", () => {
 				expect(response.status).toBe(200);
 				return sent.map(({ method }) => method);
 			};
-			const startNodeChat = (harness = "claude-acp") =>
-				nodeChats.started({
-					sessionId: "node-chat",
-					scopeId: "w1",
-					harness,
-					cwd: "",
-					terminalId: "t1",
-				});
 			const shown = () => store.getChat("t1");
-			return { nodeChats, sent, show, shown, startNodeChat, store };
+			return { sent, show, shown, store };
 		}
 
 		it("keeps only this process's copy when the Rust host writes its own (7-11b)", async () => {
@@ -216,50 +206,6 @@ describe("applyBridgeMessages", () => {
 				await show(null);
 				expect(shown()).toBeUndefined();
 				expect(forwarded).toEqual([]);
-			} finally {
-				portManager.upsertSession = upsertSession;
-				portManager.unregisterSession = unregisterSession;
-			}
-		});
-
-		it("writes the Rust host's copy again when a chat of this process gives the terminal back (7-11b)", async () => {
-			const { nodeChats, show, shown, startNodeChat, store } = setup(true);
-			// As `handTerminalsToRust` patches them: this process's copy, then the Rust host's.
-			const forwarded: string[] = [];
-			for (const name of [
-				"recordChatEvent",
-				"updateChat",
-				"endChat",
-			] as const) {
-				const own = TerminalAgentStore.prototype[name].bind(store) as (
-					...args: unknown[]
-				) => void;
-				store[name] = ((...args: unknown[]) => {
-					forwarded.push(name);
-					own(...args);
-				}) as never;
-			}
-			const { upsertSession, unregisterSession } = portManager;
-			portManager.upsertSession = () => forwarded.push("portsUpsert");
-			portManager.unregisterSession = () => forwarded.push("portsUnregister");
-			try {
-				await show({}, { started: true });
-				startNodeChat();
-				await show({ queuedPrompts: 1 });
-				expect(shown()?.chatSessionId).toBe("node-chat");
-				forwarded.length = 0;
-				nodeChats.stopped("node-chat");
-				expect(shown()?.chatSessionId).toBe(RUST_CHAT);
-				expect(forwarded).toEqual(
-					expect.arrayContaining([
-						"portsUpsert",
-						"recordChatEvent",
-						"updateChat",
-					]),
-				);
-				expect(forwarded.lastIndexOf("endChat")).toBeLessThan(
-					forwarded.indexOf("recordChatEvent"),
-				);
 			} finally {
 				portManager.upsertSession = upsertSession;
 				portManager.unregisterSession = unregisterSession;
@@ -300,15 +246,10 @@ describe("applyBridgeMessages", () => {
 			expect(shown()).toBeUndefined();
 		});
 
-		it("keeps the account of its login, also after another chat had its terminal", async () => {
-			const { nodeChats, show, shown, startNodeChat } = setup();
+		it("keeps the account of its login", async () => {
+			const { show, shown } = setup();
 			const login = { agent: "claude", profile: "", apiKey: true };
 			await show({ agentId: "claude" }, { started: true, login });
-			await tick();
-			expect(shown()?.account?.credentialKind).toBe("api_key");
-			startNodeChat("codex-acp");
-			expect(shown()?.account).toBeUndefined();
-			nodeChats.stopped("node-chat");
 			await tick();
 			expect(shown()).toMatchObject({
 				chatSessionId: RUST_CHAT,
@@ -342,31 +283,6 @@ describe("applyBridgeMessages", () => {
 			await show({ agentId: "claude" }, { started: true, login: apiLogin });
 			await tick();
 			expect(shown()?.account?.credentialKind).toBe("api_key");
-		});
-
-		it("gives the terminal to the newest chat of either host, and back when that one ends", async () => {
-			const { nodeChats, show, shown, startNodeChat } = setup();
-			startNodeChat();
-			await show({}, { started: true });
-			expect(shown()?.chatSessionId).toBe(RUST_CHAT);
-			await show(null);
-			expect(shown()?.chatSessionId).toBe("node-chat");
-
-			await show({}, { started: true });
-			startNodeChat();
-			await show({ queuedPrompts: 1 });
-			expect(shown()?.chatSessionId).toBe("node-chat");
-			nodeChats.stopped("node-chat");
-			expect(shown()).toMatchObject({
-				chatSessionId: RUST_CHAT,
-				queuedPrompts: 1,
-			});
-
-			startNodeChat();
-			await show(null);
-			expect(shown()?.chatSessionId).toBe("node-chat");
-			nodeChats.stopped("node-chat");
-			expect(shown()).toBeUndefined();
 		});
 	});
 
@@ -500,7 +416,6 @@ describe("applyBridgeMessages", () => {
 			);
 			const chats = {
 				ctx: { db, eventBus } as unknown as HostServiceContext,
-				nodeChats: {} as never,
 			};
 			const port = {
 				port: 3000,
@@ -593,7 +508,6 @@ describe("applyBridgeMessages", () => {
 				eventBus,
 				chats: {
 					ctx: { db, eventBus } as unknown as HostServiceContext,
-					nodeChats: {} as never,
 					rustActivity: true,
 				},
 			},
@@ -683,7 +597,6 @@ describe("applyBridgeMessages", () => {
 					gitWatcher,
 					chats: {
 						ctx: { db, eventBus } as unknown as HostServiceContext,
-						nodeChats: {} as never,
 					},
 				},
 				parsed.data?.messages ?? [],
@@ -785,61 +698,19 @@ describe("applyBridgeMessages", () => {
 		expect(result).toEqual({ applied: 1, missing: [] });
 	});
 
-	it("snapshots the worktree around a turn the Rust host runs", async () => {
-		const db = createTestDb();
-		seed(db);
-		const calls: unknown[] = [];
-		const ctx = {
-			db,
-			eventBus: recordingBus().bus,
-			checkpoints: {
-				capture: async (chat: unknown) => {
-					calls.push(["capture", chat]);
-					return "abc123";
-				},
-				turnStarted: async (turn: unknown) => {
-					calls.push(["turnStarted", turn]);
-				},
-				turnSettled: async (turn: unknown) => {
-					calls.push(["turnSettled", turn]);
-					throw new Error("git failed");
-				},
-			},
-		};
-		const send = (checkpoint: unknown, workspaceId = "w1") =>
-			applyBridgeMessages(ctx, [
+	it("counts a turn checkpoint as applied, with no chat here to snapshot", async () => {
+		const result = await applyBridgeMessages(
+			{ db: createTestDb(), eventBus: recordingBus().bus },
+			[
 				{
 					kind: "checkpoint",
 					sessionId: "rust:1",
-					workspaceId,
-					checkpoint,
-				} as BridgeMessage,
-			]);
-
-		expect(await send({ step: "capture" })).toEqual({
-			applied: 1,
-			missing: [],
-			snapshot: "abc123",
-		});
-		await send({ step: "turnStarted", turnId: "t1", before: "abc123" });
-		const anchor = { harnessSessionId: "native", itemId: "call" };
-		expect(await send({ step: "turnSettled", turnId: "t1", anchor })).toEqual({
-			applied: 1,
-			missing: [],
-		});
-		expect(await send({ step: "capture" }, "gone")).toEqual({
-			applied: 0,
-			missing: ["gone"],
-		});
-		const chat = {
-			cwd: getLocalWorkspace(db, "w1")?.worktreePath,
-			sessionId: "rust:1",
-		};
-		expect(calls).toEqual([
-			["capture", chat],
-			["turnStarted", { ...chat, turnId: "t1", before: "abc123" }],
-			["turnSettled", { ...chat, turnId: "t1", anchor }],
-		]);
+					workspaceId: "w1",
+					checkpoint: { step: "capture" },
+				},
+			],
+		);
+		expect(result).toEqual({ applied: 1, missing: [] });
 	});
 
 	it("keeps the branch the user chose, as updateLocalWorkspace does", async () => {
@@ -982,7 +853,7 @@ describe("a terminal the Rust host runs", () => {
 			eventBus: bus,
 			terminalAgentStore: store,
 		} as unknown as HostServiceContext;
-		const chats = { ctx, nodeChats: createChatAgentBridge(ctx) };
+		const chats = { ctx };
 		const apply = (messages: BridgeMessage[]) =>
 			applyBridgeMessages({ db, eventBus: bus, chats }, messages);
 		return { apply, sent, store };
@@ -1094,7 +965,7 @@ describe("what a create the Rust host runs asks for", () => {
 			.run();
 		// The job runs against a database without the row, so it names nothing here.
 		const jobCtx = { db: createTestDb() } as unknown as HostServiceContext;
-		const chats = { ctx: jobCtx, nodeChats: createChatAgentBridge(jobCtx) };
+		const chats = { ctx: jobCtx };
 		const start = (workspaceId: string, prompt: string, scheduled = true) =>
 			applyBridgeMessages(
 				{ db, eventBus: bus, ...(scheduled ? { chats } : {}) },
@@ -1210,9 +1081,7 @@ describe("POST /front-door/workspace-create", () => {
 					request.headers.get("authorization") === "Bearer secret",
 				validateToken: () => false,
 			},
-			...(withChats
-				? { chats: { ctx, nodeChats: createChatAgentBridge(ctx) } }
-				: {}),
+			...(withChats ? { chats: { ctx } } : {}),
 		});
 		const call = async (body: unknown, authorization = "Bearer secret") => {
 			const response = await app.request("/front-door/workspace-create", {
@@ -1380,7 +1249,7 @@ describe("POST /front-door/workspace-delete", () => {
 					request.headers.get("authorization") === "Bearer secret",
 				validateToken: () => false,
 			},
-			chats: { ctx, nodeChats: createChatAgentBridge(ctx) },
+			chats: { ctx },
 		});
 		return async (body: unknown, authorization = "Bearer secret") => {
 			const response = await app.request("/front-door/workspace-delete", {

@@ -201,7 +201,6 @@ export const terminalRouter = router({
 					? await sendToAgent({
 							...message,
 							terminalAgentStore: ctx.terminalAgentStore,
-							chatRuntime: () => ctx.runtime.chat?.(),
 							rustChats: ctx.runtime.rustChats,
 						})
 					: await writeFramedInputToSession(message);

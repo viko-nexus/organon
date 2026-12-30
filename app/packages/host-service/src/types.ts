@@ -1,11 +1,7 @@
 import type { Octokit } from "@octokit/rest";
-import type { ChatRuntime } from "@organon/chat-runtime";
 import type { AppRouter } from "@organon/trpc";
 import type { TRPCClient } from "@trpc/client";
-import type {
-	ClosedMidTurnChat,
-	RustHostChats,
-} from "./chat-agents/rustHostChats";
+import type { RustHostChats } from "./chat-agents/rustHostChats";
 import type { ChatSync } from "./chat-sync";
 import type { HostDb } from "./db";
 import type { EventBus } from "./events";
@@ -21,14 +17,8 @@ export type ApiClient = TRPCClient<AppRouter>;
 export interface HostServiceRuntime {
 	filesystem: WorkspaceFilesystemManager;
 	pullRequests: PullRequestRuntimeManager;
-	chat?: () => ChatRuntime;
 	chatSync?: ChatSync;
 	closeChats?: (scopeId: string) => Promise<void>;
-	closedMidTurn?: {
-		list(): ClosedMidTurnChat[];
-		resume(): Promise<number>;
-		keepPaused(): void;
-	};
 	/** The chats the Rust host in front of this one runs; absent without it. */
 	rustChats?: RustHostChats;
 }

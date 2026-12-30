@@ -1,6 +1,4 @@
-import { isRustSession } from "@organon/chat/core";
-import type { PromptInput } from "@organon/chat/protocol";
-import type { ChatRuntime } from "@organon/chat-runtime";
+import { TRPCError } from "@trpc/server";
 import {
 	type RustHostChats,
 	RustHostRefusal,
@@ -20,17 +18,6 @@ type ChatTarget = {
 	attachments: ChatLaunchAttachment[];
 };
 
-/** Prompts a chat in the host that runs it. */
-async function promptChat(
-	chat: ChatRuntime,
-	rustChats: RustHostChats | undefined,
-	input: PromptInput,
-): Promise<void> {
-	if (rustChats && isRustSession(input.sessionId))
-		return rustChats.prompt(input);
-	chat.commands.prompt(input);
-}
-
 const failedBeforeStart = new WeakSet<object>();
 
 /** Whether `error` failed a chat create before any agent started, so it may be started again. */
@@ -40,18 +27,23 @@ export function startedNoChat(error: unknown): boolean {
 	);
 }
 
+function noRustHost(): TRPCError {
+	return new TRPCError({
+		code: "PRECONDITION_FAILED",
+		message: "Chats run in the Rust host, which this host is not behind.",
+	});
+}
+
 function startedNothing(error: unknown): never {
 	if (typeof error === "object" && error !== null) failedBeforeStart.add(error);
 	throw error;
 }
 
-/** Starts a chat in the Rust host when that runs its agent, else in this one. */
+/** Starts a chat in the Rust host, which runs every chat. */
 export async function createChatSession(
-	chat: ChatRuntime,
 	rustChats: RustHostChats | undefined,
 	target: ChatTarget,
 	input: CreateChatSessionInput,
-	cwd: string,
 	terminalId: string = crypto.randomUUID(),
 ): Promise<ChatSessionResult> {
 	const commandId = input.commandId ?? crypto.randomUUID();
@@ -69,25 +61,16 @@ export async function createChatSession(
 			? { resume: { harnessSessionId: input.resumeSessionId } }
 			: {}),
 	};
+	if (!rustChats) startedNothing(noRustHost());
 	// A lost answer from the Rust host may leave a chat running there; its refusal does not.
 	const there = await rustChats
-		?.create({ ...start, workspaceId: input.workspaceId })
+		.create({ ...start, workspaceId: input.workspaceId })
 		.catch((error: unknown) => {
 			if (error instanceof RustHostRefusal) startedNothing(error);
 			throw error;
 		});
-	let sessionId: string;
-	try {
-		({ sessionId } =
-			there ??
-			chat.commands.createSession({
-				...start,
-				scopeId: input.workspaceId,
-				cwd,
-			}));
-	} catch (error) {
-		startedNothing(error);
-	}
+	if (!there) startedNothing(noRustHost());
+	const { sessionId } = there;
 	const content = [
 		...(input.prompt?.trim()
 			? [{ type: "text" as const, text: input.prompt }]
@@ -98,7 +81,7 @@ export async function createChatSession(
 		})),
 	];
 	if (content.length)
-		await promptChat(chat, rustChats, {
+		await rustChats.prompt({
 			commandId,
 			sessionId,
 			clientId: sessionsClientId(commandId),
@@ -107,8 +90,7 @@ export async function createChatSession(
 	return {
 		kind: "chat",
 		sessionId,
-		terminalId:
-			there?.terminalId ?? chat.live.get(sessionId)?.terminalId ?? sessionId,
+		terminalId: there.terminalId ?? sessionId,
 		label: target.label,
 	};
 }
