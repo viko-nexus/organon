@@ -931,6 +931,23 @@ mid-turn.
        `SHARED_TURN_TRAILER`, the workers' checkpoints task).
      - [ ] 7-r8 · Rust cleanup: the Node hand-off code goes (old `node` receipts are still read), the
        flags become the default, and `rust-chat-on` is no longer read or written.
+       Step list fixed 2026-12-30 from a code survey on [`265d297e06`](https://github.com/viko-nexus/organon/commit/265d297e06) (D-129), one install:
+       - [ ] 7-r8a · Rust native chat and front door: delete the Node create hand-off
+         (`forward_node_creates`, `reserve_node_creates`, `keep_node_create`, `send_create_to_node`),
+         `leaves_to_node`, `node_lets_go` and the chat-release call, `chat_live`, `node_chat_answers`
+         and the `/chat-v3` proxy, moves to Node targets and the `checkpoint` bridge message; a
+         pane's takeover of a Node row stays. All five agents are always served; `rust-chat-on`
+         and the resume-only list go. An old `node` create receipt is still read and answers
+         `no_chat_here`.
+       - [ ] 7-r8b · The chat flags leave the Rust host's `Ctx` (`NO_NODE_FALLBACK`, `NODE_CHATLESS`,
+         `CHAT_EVICT`, `FORK_IMPORT_EVICT`, `PARALLEL_START`, `CHAT_DIRECT`, `LIVE_LAUNCH_OPTIONS`,
+         `PANES_CHAT`): their behaviour is the only one.
+       - [ ] 7-r8c · The desktop stops setting those flags; host-service drops the `checkpoint`
+         message (after 7-r8a, since its schema would refuse a batch that still has one); docs and
+         the installer stop reading `rust-chat-on` (the file stays on disk for a rollback).
+       - Kept as they are, until phase 13: `CHAT_BINDINGS` and `SESSION_ACCOUNT` (host-service reads
+         them with the terminals), `next-front-door-off` and the installer's refusal of it, and the
+         standalone `organon start` host with no chats.
      - Live data on 2026-12-30 (read-only): 28 open chats Node made (27 Claude, 1 Antigravity), 968
        closed ones, 2 create receipts with owner `node`.
 
