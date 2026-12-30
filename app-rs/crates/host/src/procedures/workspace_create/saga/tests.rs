@@ -1573,14 +1573,12 @@ fn native_chats(harnesses: &[&str]) -> Arc<NativeChat> {
         .iter()
         .map(|harness| crate::native_chat::NativeAgent {
             harness: (*harness).into(),
-            gateways: false,
             command: "agent".into(),
             args: vec![],
             translator: None,
         })
         .collect();
-    let (native, _leaving) =
-        NativeChat::new("".into(), agents, vec![], None, None, None, None, None);
+    let (native, _leaving) = NativeChat::new("".into(), agents, None, None, None, None, None);
     Arc::new(native)
 }
 

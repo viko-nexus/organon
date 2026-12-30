@@ -177,41 +177,6 @@ impl ChatJournal {
             .is_some())
     }
 
-    pub(crate) fn reserve_node_creates(&mut self, command_ids: &[String], now: i64) -> Result<()> {
-        self.ensure_create_receipts(now)?;
-        let tx = self
-            .0
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        for id in command_ids {
-            if Self::stale_pending(&tx, id, now)? {
-                tx.execute(
-                    "update rust_chat_create_receipts set owner = 'node', created_at = ?2 where command_id = ?1",
-                    params![id, now],
-                )?;
-                continue;
-            }
-            let owner: Option<String> = tx
-                .query_row(
-                    "select owner from rust_chat_create_receipts where command_id = ?1",
-                    [id],
-                    |row| row.get(0),
-                )
-                .optional()?;
-            match owner.as_deref() {
-                None => {
-                    tx.execute(
-                        "insert into rust_chat_create_receipts (command_id, owner, created_at) values (?1, 'node', ?2)",
-                        params![id, now],
-                    )?;
-                }
-                Some("node") => {}
-                _ => anyhow::bail!("Create is already owned by Rust or pending"),
-            }
-        }
-        tx.commit()?;
-        Ok(())
-    }
-
     pub(crate) fn claim_create(&mut self, command_id: &str, now: i64) -> Result<CreateReceipt> {
         self.ensure_create_receipts(now)?;
         let tx = self
@@ -248,48 +213,6 @@ impl ChatJournal {
         };
         tx.commit()?;
         Ok(receipt)
-    }
-
-    pub(crate) fn send_create_to_node(&self, command_id: &str) -> Result<()> {
-        ensure!(
-            self.0.execute(
-                "update rust_chat_create_receipts set owner = 'node' where command_id = ?1 and owner = 'pending'",
-                [command_id],
-            )? == 1,
-            "Native create no longer has a pending receipt"
-        );
-        Ok(())
-    }
-
-    /// Node's chat for a create it ran, kept the first time so a retry after a Node restart gets
-    /// the same chat. Only a Node receipt takes it.
-    pub(crate) fn keep_node_create(&self, command_id: &str, session: &Session) -> Result<()> {
-        self.0.execute(
-            "update rust_chat_create_receipts set session_id = ?2, epoch = ?3
-             where command_id = ?1 and owner = 'node' and session_id is null",
-            params![command_id, session.id, session.epoch],
-        )?;
-        Ok(())
-    }
-
-    pub(crate) fn node_create_answers(
-        &self,
-        command_ids: &[String],
-    ) -> Result<Vec<Option<Session>>> {
-        command_ids
-            .iter()
-            .map(|id| {
-                Ok(self
-                    .0
-                    .query_row(
-                        "select session_id, epoch from rust_chat_create_receipts
-                         where command_id = ?1 and owner = 'node' and session_id is not null and epoch is not null",
-                        [id],
-                        |row| Ok(Session { id: row.get(0)?, epoch: row.get(1)? }),
-                    )
-                    .optional()?)
-            })
-            .collect()
     }
 
     /// `SelectionMemory.get`: the picks a new chat under `scope` starts from.
@@ -728,14 +651,9 @@ impl ChatJournal {
     /// Node's `purgeInactiveSessions` for Rust chats: those with no activity since `before`, but
     /// none in `keep`, go with their whole history. The deleted text is overwritten on disk
     /// instead of rewriting the file as Node does, since Node uses this database meanwhile.
-    /// `node_rows` (7-r4, D-128): Node runs no chats, so its closed ones go by the same rule; an
-    /// open one waits for its pane to open it here.
-    pub fn purge_inactive(
-        &mut self,
-        before: i64,
-        keep: &[String],
-        node_rows: bool,
-    ) -> Result<usize> {
+    /// Node runs no chats (D-128), so its closed ones go by the same rule; an open one waits for
+    /// its pane to open it here.
+    pub fn purge_inactive(&mut self, before: i64, keep: &[String]) -> Result<usize> {
         self.0.pragma_update(None, "secure_delete", "on")?;
         let expired: Vec<(String, bool)> = self
             .0
@@ -748,7 +666,7 @@ impl ChatJournal {
         let mut purged = 0;
         for (id, _) in expired
             .iter()
-            .filter(|(id, closed)| (rust_owned(id) || (node_rows && *closed)) && !keep.contains(id))
+            .filter(|(id, closed)| (rust_owned(id) || *closed) && !keep.contains(id))
         {
             // One chat at a time: Node waits 5 seconds at most to write to this database.
             let tx = self

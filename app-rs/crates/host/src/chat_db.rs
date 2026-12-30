@@ -11,7 +11,6 @@ use serde::Serialize;
 use serde_json::{Map, Value, json};
 
 const CHAT_DB_FILENAME: &str = "chat.db";
-const DEFAULT_BOOTSTRAP_LIMIT: usize = 200;
 const OUTLINE_TITLE_CHARS: usize = 200;
 const MAX_JOURNAL_BYTES: usize = 16 * 1024 * 1024;
 
@@ -819,34 +818,6 @@ pub fn parse_cursor(raw: &str) -> Option<Cursor> {
         epoch: epoch.to_owned(),
         seq,
     })
-}
-
-/// Open sessions and exceptional replay results stay with Node's subscription hub.
-pub fn replay_closed_stream(
-    conn: &Connection,
-    session_id: &str,
-    since: Option<&Cursor>,
-    nested_subagents: bool,
-) -> rusqlite::Result<Option<Vec<Value>>> {
-    let Some(session) = read_session_row(conn, session_id)?.filter(ChatSessionRow::is_closed)
-    else {
-        return Ok(None);
-    };
-    let mut envelopes = match since {
-        Some(cursor) => match read_since(conn, session_id, cursor)? {
-            ReplayResult::Ok(envelopes) => envelopes,
-            ReplayResult::Reset => return Ok(None),
-        },
-        None => match read_page(conn, session_id, None, DEFAULT_BOOTSTRAP_LIMIT)? {
-            PageResult::Ok { envelopes, .. } => envelopes,
-            PageResult::Reset => return Ok(None),
-        },
-    };
-    if !nested_subagents {
-        let tree = SubagentTree::load(conn, session_id, &session.epoch)?;
-        envelopes.retain(|env| !tree.hidden_from_flat_view(env));
-    }
-    Ok(Some(envelopes))
 }
 
 #[cfg(test)]

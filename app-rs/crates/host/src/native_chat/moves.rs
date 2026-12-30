@@ -3,7 +3,6 @@
 //! that one is open again. It runs here for every Rust chat, on screen or not.
 
 use std::sync::{Arc, LazyLock};
-use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use regex::Regex;
@@ -32,7 +31,6 @@ const ERROR_HOLD: i64 = 10 * 60 * 1000;
 const LIMIT_HOLD: i64 = 15 * 60 * 1000;
 /// `TERMINAL_HANDOFF_MAX_CHARS`.
 const HANDOFF_MAX: usize = 36_000;
-const NODE_CHAT: Duration = Duration::from_secs(60);
 /// More logins than anyone has, so that a broken provider cannot be tried without end.
 const MAX_POOLED: usize = 8;
 const SYSTEM_LOGIN: &str = "system-login";
@@ -297,8 +295,6 @@ fn ready(order: &[Backup], expand: bool, logins: &[Login]) -> Vec<Backup> {
 struct Target {
     backup: Backup,
     start: Start,
-    /// host-service runs it: an agent this host does not start yet, or 9Router.
-    node: bool,
 }
 
 /// How a move ended.
@@ -379,7 +375,7 @@ impl NativeChat {
         };
         for target in targets {
             let key = target.backup.key.clone();
-            match self.go_on(&leaving, &like, &title, target, &logins).await {
+            match self.go_on(&leaving, &like, &title, target).await {
                 Ok(true) => return Ok(Left::Moved),
                 // The person went on with the chat, or closed it.
                 Ok(false) => return Ok(Left::Stays(None)),
@@ -430,7 +426,6 @@ impl NativeChat {
                     effort: None,
                 },
                 start,
-                node: false,
             });
         }
         targets
@@ -457,12 +452,7 @@ impl NativeChat {
             return None;
         }
         let key = key.as_str();
-        if !self.serves(&home["harness"], false) {
-            return None;
-        }
-        // A gateway is not the harness's own provider.
-        let own = profile(home["harness"].as_str()?)?.preset == provider_of(key);
-        if !own && !self.takes_gateways() {
+        if !self.serves(&home["harness"]) {
             return None;
         }
         let text = |name: &str| home[name].as_str().map(str::to_owned);
@@ -497,11 +487,7 @@ impl NativeChat {
             model: None,
             effort: None,
         };
-        Some(Target {
-            backup,
-            start,
-            node: false,
-        })
+        Some(Target { backup, start })
     }
 
     /// The chat's backups that can take it now. None when it asks first or has none.
@@ -583,16 +569,11 @@ impl NativeChat {
             start.effort = backup.effort.clone();
             start.fast = None;
         }
-        let node = !self.serves(&json!(harness), false) || router && !self.takes_gateways();
-        if node && self.no_node_fallback {
+        if !self.serves(&json!(harness)) {
             return None;
         }
         start.harness = harness;
-        Some(Target {
-            backup,
-            start,
-            node,
-        })
+        Some(Target { backup, start })
     }
 
     /// Opens the chat on `target`, hands it what waits and ends the old one. `false` when the
@@ -603,51 +584,35 @@ impl NativeChat {
         like: &Start,
         title: &Option<String>,
         mut target: Target,
-        logins: &[Login],
     ) -> Result<bool> {
-        let mut slot = None;
-        let launched = if target.node {
-            let preset = profile(&target.start.harness)
-                .context("Unknown agent")?
-                .preset;
-            let env = crate::git_env::tool_env().await;
-            let home = self.app_home.as_deref();
-            crate::procedures::providers::resolve_agent_cli(preset, home, &env).await?;
-            None
-        } else {
-            // The chat it goes on from closes, so it may go one over.
-            let key = format!("move:{}", leaving.session);
-            slot = self.take_room(&key, MAX_SESSIONS + 1).await?;
-            if provider_of(&target.backup.key) == provider_of(&leaving.key) {
-                // Every login reads the same conversations (`session-share.ts`). A gateway's are
-                // not Claude's to open: the models behind it sign their thinking differently.
-                let live = self.sessions.lock().await;
-                target.start.resume = live.get(&leaving.session).map(|live| Resume {
-                    native_id: live.native_id.clone(),
-                    replaces: None,
-                    default_account: false,
-                });
-            }
-            let key = target.backup.key.as_str();
-            let pooled = login_of(key).is_some() && self.accounts.pools(provider_of(key));
-            if pooled {
-                self.accounts.prepare(key).await?;
-            }
-            let resuming = target.start.resume.is_some();
-            let launched = self.launch(&target.start, resuming).await?;
-            // Else its pool would send the chat there again with its next message.
-            ensure!(
-                !pooled || launched.2.key == key,
-                "the chat came up on {} instead",
-                launched.2.key
-            );
-            ensure!(!launched.2.silent, "9Router does not answer");
-            Some(launched)
-        };
-        let remembers = target.start.resume.is_some()
-            && launched
-                .as_ref()
-                .is_some_and(|(.., launched)| !launched.lost);
+        // The chat it goes on from closes, so it may go one over.
+        let key = format!("move:{}", leaving.session);
+        let slot = self.take_room(&key, MAX_SESSIONS + 1).await?;
+        if provider_of(&target.backup.key) == provider_of(&leaving.key) {
+            // Every login reads the same conversations (`session-share.ts`). A gateway's are
+            // not Claude's to open: the models behind it sign their thinking differently.
+            let live = self.sessions.lock().await;
+            target.start.resume = live.get(&leaving.session).map(|live| Resume {
+                native_id: live.native_id.clone(),
+                replaces: None,
+                default_account: false,
+            });
+        }
+        let key = target.backup.key.as_str();
+        let pooled = login_of(key).is_some() && self.accounts.pools(provider_of(key));
+        if pooled {
+            self.accounts.prepare(key).await?;
+        }
+        let resuming = target.start.resume.is_some();
+        let mut launched = self.launch(&target.start, resuming).await?;
+        // Else its pool would send the chat there again with its next message.
+        ensure!(
+            !pooled || launched.2.key == key,
+            "the chat came up on {} instead",
+            launched.2.key
+        );
+        ensure!(!launched.2.silent, "9Router does not answer");
+        let remembers = target.start.resume.is_some() && !launched.2.lost;
 
         let (reply, waiting) = oneshot::channel();
         let (moved, hears) = oneshot::channel();
@@ -680,40 +645,29 @@ impl NativeChat {
         let prompts = opening(queue, handoff)?;
         let mut to = json!({"key":target.backup.key,"from":leaving.key,
             "agent":profile(&target.start.harness).context("Unknown agent")?.preset,
-            "keepsHistory":!target.node});
+            "keepsHistory":true});
         if matches!(leaving.why, Why::Limit { .. }) {
             to["reason"] = json!("usage_limit");
         }
         if let Some(config) = &target.start.agent_config_id {
             to["configId"] = json!(config);
         }
-        let id = match launched {
-            Some(mut launched) => {
-                launched.2.slot = slot.take();
-                self.open_here(launched, history, target.start, title.clone(), prompts)
-                    .await?
-            }
-            None => self.open_in_node(&target, logins, prompts).await?,
-        };
+        launched.2.slot = slot;
+        let id = self
+            .open_here(launched, history, target.start, title.clone(), prompts)
+            .await?;
         to["sessionId"] = json!(id);
         if moved.send(to).is_err() {
             // The person closed the chat meanwhile, and its work ends with it.
-            self.close_next(&id, target.node).await;
+            self.close_next(&id).await;
             return Ok(false);
         }
         Ok(true)
     }
 
-    async fn close_next(&self, id: &str, node: bool) {
+    async fn close_next(&self, id: &str) {
         let input = json!({"sessionId":id});
-        let closed = match (&self.bridge, node) {
-            (Some(bridge), true) => {
-                let path = "/chat-v3/trpc/closeSession";
-                bridge.call(path, &input, NODE_CHAT).await
-            }
-            _ => self.live_command(id, "closeSession", &input).await,
-        };
-        if let Err(error) = closed {
+        if let Err(error) = self.live_command(id, "closeSession", &input).await {
             eprintln!("[native-chat] {id} could not be closed: {error:#}");
         }
     }
@@ -747,60 +701,7 @@ impl NativeChat {
         for mut prompt in prompts {
             prompt["sessionId"] = json!(id);
             if let Err(error) = self.live_command(&id, "prompt", &prompt).await {
-                self.close_next(&id, false).await;
-                return Err(error);
-            }
-        }
-        Ok(id)
-    }
-
-    /// The calls the pane makes for a chat host-service runs.
-    async fn open_in_node(
-        &self,
-        target: &Target,
-        logins: &[Login],
-        prompts: Vec<Value>,
-    ) -> Result<String> {
-        let bridge = self.bridge.as_ref().context("host-service is not known")?;
-        let start = &target.start;
-        // shortcut: host-service starts a chat on the default login, so that changes for new chats
-        // too, as when the pane moved it; gone once that agent runs here.
-        if let Some(login) = logins
-            .iter()
-            .find(|login| login.key == target.backup.key && has_logins(&login.agent))
-            && !login.is_default
-        {
-            let folder = start.account.as_deref().filter(|folder| !folder.is_empty());
-            let choice = json!({"json":{"agent":login.agent,"selection":folder}});
-            bridge
-                .call("/trpc/usage.setDefaultAccount", &choice, NODE_CHAT)
-                .await?;
-        }
-        let mut create = json!({"commandId":uuid()?,"workspaceId":start.workspace,
-            "harness":start.harness});
-        for (key, value) in [
-            ("terminalId", &start.terminal_id),
-            ("agentConfigId", &start.agent_config_id),
-            ("agentProfileId", &start.agent_profile_id),
-            ("modelId", &start.model),
-            ("effortId", &start.effort),
-            ("modeId", &start.mode),
-        ] {
-            if let Some(value) = value {
-                create[key] = json!(value);
-            }
-        }
-        let chat = bridge
-            .call("/chat-v3/trpc/createSession", &create, NODE_CHAT)
-            .await?;
-        let id = super::string(&chat, "sessionId")?.to_owned();
-        for mut prompt in prompts {
-            prompt["sessionId"] = json!(id);
-            if let Err(error) = bridge
-                .call("/chat-v3/trpc/prompt", &prompt, NODE_CHAT)
-                .await
-            {
-                self.close_next(&id, true).await;
+                self.close_next(&id).await;
                 return Err(error);
             }
         }
@@ -992,13 +893,11 @@ mod tests {
     fn the_way_back_keeps_the_login_and_never_gives_back_access() {
         let agents = vec![NativeAgent {
             harness: "claude-acp".into(),
-            gateways: false,
             command: "claude".into(),
             args: vec![],
             translator: None,
         }];
-        let (native, _leaving) =
-            NativeChat::new("".into(), agents, vec![], None, None, None, None, None);
+        let (native, _leaving) = NativeChat::new("".into(), agents, None, None, None, None, None);
         let like = |harness: &str, mode: &str| Start {
             harness: harness.into(),
             mode: Some(mode.into()),
@@ -1025,18 +924,16 @@ mod tests {
         );
     }
 
-    /// 7-r3: with `no_node_fallback`, a backup on an agent this host does not run is no target.
+    /// 7-r3 (D-128): a backup on an agent this host does not run is no target.
     #[test]
-    fn without_node_a_move_to_an_agent_not_served_here_is_refused() {
+    fn a_move_to_an_agent_not_served_here_is_refused() {
         let agents = vec![NativeAgent {
             harness: "claude-acp".into(),
-            gateways: false,
             command: "claude".into(),
             args: vec![],
             translator: None,
         }];
-        let (mut native, _leaving) =
-            NativeChat::new("".into(), agents, vec![], None, None, None, None, None);
+        let (native, _leaving) = NativeChat::new("".into(), agents, None, None, None, None, None);
         let configs = [
             ("claude".to_owned(), "claude".to_owned()),
             ("codex".to_owned(), "codex".to_owned()),
@@ -1048,12 +945,10 @@ mod tests {
         let to = |native: &NativeChat, key: &str| {
             let backup = order(&[key]).remove(0);
             let target = native.target(backup, "claude:", &like, &Value::Null, &[], &configs);
-            target.map(|target| target.node)
+            target.is_some()
         };
-        assert_eq!(to(&native, "codex:"), Some(true), "Node opens it");
-        native.no_node_fallback = true;
-        assert_eq!(to(&native, "codex:"), None);
-        assert_eq!(to(&native, "claude:/work"), Some(false));
+        assert!(!to(&native, "codex:"));
+        assert!(to(&native, "claude:/work"));
     }
 
     #[test]
@@ -1075,23 +970,17 @@ mod tests {
     }
 
     #[test]
-    fn the_way_back_to_a_gateway_needs_the_owners_switch() {
-        let back = |gateways: bool| {
-            let agent = NativeAgent {
-                gateways,
-                ..NativeAgent::for_preset("claude", Some(("".as_ref(), "".as_ref()))).unwrap()
-            };
-            let (native, _leaving) =
-                NativeChat::new("".into(), vec![agent], vec![], None, None, None, None, None);
-            let like = Start {
-                harness: "claude-acp".into(),
-                home: Some(json!({"key":"9router:codex","harness":"claude-acp",
-                    "agentConfigId":"router","model":"codex"})),
-                ..Start::default()
-            };
-            native.way_back("claude:", &like, &[])
+    fn the_way_back_to_a_gateway_keeps_its_model_and_provider() {
+        let agent = NativeAgent::for_preset("claude", Some(("".as_ref(), "".as_ref()))).unwrap();
+        let (native, _leaving) =
+            NativeChat::new("".into(), vec![agent], None, None, None, None, None);
+        let like = Start {
+            harness: "claude-acp".into(),
+            home: Some(json!({"key":"9router:codex","harness":"claude-acp",
+                "agentConfigId":"router","model":"codex"})),
+            ..Start::default()
         };
-        let start = back(true).unwrap().start;
+        let start = native.way_back("claude:", &like, &[]).unwrap().start;
         assert_eq!(
             (
                 start.account,
@@ -1100,7 +989,6 @@ mod tests {
             ),
             (None, Some("codex"), Some("router"))
         );
-        assert!(back(false).is_none());
     }
 
     #[test]

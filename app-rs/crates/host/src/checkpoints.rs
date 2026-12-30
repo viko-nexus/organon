@@ -1,6 +1,5 @@
 //! Snapshots of the worktree around each turn of a chat this host runs, for the turn's changes
-//! card and its Undo. What ran beside a turn is read from `chat.db`, where both hosts write their
-//! turns; host-service is told of this host's turns, since it marks its own chats' from memory.
+//! card and its Undo. What ran beside a turn is read from `chat.db`.
 
 use std::{
     collections::HashMap,
@@ -12,14 +11,13 @@ use std::{
 
 use anyhow::{Context, Result, ensure};
 use rusqlite::{Connection, OptionalExtension, params};
-use serde_json::{Value, json};
+use serde_json::Value;
 use tokio::{
-    sync::{RwLock, mpsc},
+    sync::RwLock,
     time::{Instant, timeout_at},
 };
 
 use crate::{
-    bridge::{Bridge, Message},
     chat_db::{self, ChatSessionRow},
     chat_journal::rust_owned,
     native_chat::now,
@@ -105,30 +103,15 @@ fn chats(conn: &Connection, workspaces: &[String]) -> rusqlite::Result<Vec<ChatS
     Ok(rows)
 }
 
-/// Whether one of these chats still runs. host-service can leave the row of a chat it stopped as
-/// running, so it is asked about its own.
-async fn any_runs(chats: &[String], bridge: Option<&Bridge>) -> bool {
-    if chats.iter().any(|id| rust_owned(id)) {
-        return true;
-    }
-    match bridge {
-        Some(bridge) if !chats.is_empty() => match bridge.live_chats().await {
-            Some(live) => chats.iter().any(|id| live.contains_key(id)),
-            None => true,
-        },
-        _ => !chats.is_empty(),
-    }
+/// Whether one of these chats still runs. Only this host runs chats: a row host-service left
+/// running is stale (D-128).
+fn any_runs(chats: &[String]) -> bool {
+    chats.iter().any(|id| rust_owned(id))
 }
 
 /// Whether another chat ran a turn in the worktree since `since`. What cannot be read counts as
 /// one, since Undo would then take that chat's edits back too.
-async fn others_worked(
-    db: &Path,
-    bridge: Option<&Bridge>,
-    workspaces: Vec<String>,
-    session: String,
-    since: i64,
-) -> bool {
+async fn others_worked(db: &Path, workspaces: Vec<String>, session: String, since: i64) -> bool {
     let read = chat_db::read_chat_db(Some(db), move |conn| {
         let mut running = Vec::new();
         for row in chats(conn, &workspaces)? {
@@ -145,7 +128,7 @@ async fn others_worked(
         Ok(Some(running))
     });
     match read.await {
-        Some(Some(running)) => any_runs(&running, bridge).await,
+        Some(Some(running)) => any_runs(&running),
         _ => true,
     }
 }
@@ -165,56 +148,17 @@ fn ran_since(conn: &Connection, row: &ChatSessionRow, since: i64) -> rusqlite::R
 /// The snapshots around one chat's turns.
 pub(crate) struct Checkpoints {
     db: PathBuf,
-    bridge: Option<Bridge>,
     session: String,
     workspace: String,
-    /// Turns told to host-service, in order.
-    told: Option<mpsc::UnboundedSender<Value>>,
 }
 
 impl Checkpoints {
-    pub(crate) fn new(
-        db: PathBuf,
-        bridge: Option<Bridge>,
-        session: String,
-        workspace: String,
-    ) -> Self {
-        let told = bridge.clone().filter(Bridge::runs_chats).map(|bridge| {
-            let (send, mut steps) = mpsc::unbounded_channel();
-            let (session_id, workspace_id) = (session.clone(), workspace.clone());
-            tokio::spawn(async move {
-                while let Some(checkpoint) = steps.recv().await {
-                    let message = Message::Checkpoint {
-                        session_id: session_id.clone(),
-                        workspace_id: workspace_id.clone(),
-                        checkpoint,
-                    };
-                    if let Err(error) = bridge.publish(&[message]).await {
-                        failed(&error);
-                    }
-                }
-            });
-            send
-        });
+    pub(crate) fn new(db: PathBuf, session: String, workspace: String) -> Self {
         Self {
             db,
-            bridge,
             session,
             workspace,
-            told,
         }
-    }
-
-    fn tell(&self, step: Value) {
-        if let Some(told) = &self.told {
-            let _ = told.send(step);
-        }
-    }
-
-    /// Told before the prompt's snapshot, and for a turn without one too: it may overlap a turn of
-    /// host-service's. `before` is null, since host-service takes no snapshot for it.
-    pub(crate) fn turn_started(&self, turn: &str) {
-        self.tell(json!({"step":"turnStarted","turnId":turn,"before":null}));
     }
 
     /// Snapshots the worktree before a prompt. Returns when it began, or `None` when there is no
@@ -247,22 +191,20 @@ impl Checkpoints {
         began: Option<i64>,
         anchor: Option<(String, String)>,
     ) {
-        self.tell(json!({"step":"turnSettled","turnId":turn}));
         let Some(began) = began else { return };
         let Some(Place { cwd, workspaces }) = place(&self.db, &self.workspace).await else {
             return;
         };
         let mut in_line = Box::pin(turn_taking(&cwd).write_owned());
         let alone = futures_util::poll!(&mut in_line);
-        let (db, bridge) = (self.db.clone(), self.bridge.clone());
+        let db = self.db.clone();
         let (session, turn) = (self.session.clone(), turn.to_owned());
         tokio::spawn(async move {
             let _alone = match alone {
                 Poll::Ready(alone) => alone,
                 Poll::Pending => in_line.await,
             };
-            let shared =
-                others_worked(&db, bridge.as_ref(), workspaces, session.clone(), began).await;
+            let shared = others_worked(&db, workspaces, session.clone(), began).await;
             if let Err(error) = git::settle(&cwd, &session, &turn, shared, anchor).await {
                 failed(&error);
             }
@@ -316,7 +258,7 @@ fn texts(input: &Value, key: &str) -> Result<Vec<String>> {
 }
 
 /// `getTurnChanges`: null when the turn has no snapshots.
-pub(crate) async fn changes(db: &Path, bridge: Option<&Bridge>, input: &Value) -> Result<Value> {
+pub(crate) async fn changes(db: &Path, input: &Value) -> Result<Value> {
     let live = match input.get("live") {
         Some(live) => live.as_bool().context("Invalid live")?,
         None => false,
@@ -339,20 +281,19 @@ pub(crate) async fn changes(db: &Path, bridge: Option<&Bridge>, input: &Value) -
         return Ok(Value::Null);
     };
     if changes.live && !changes.shared {
-        changes.shared =
-            others_worked(db, bridge, workspaces, session, changes.captured_at_ms).await;
+        changes.shared = others_worked(db, workspaces, session, changes.captured_at_ms).await;
     }
     Ok(serde_json::to_value(changes)?)
 }
 
 /// `undoTurnFiles`: puts `paths` back as the turn found them. Refused while a chat works there.
-pub(crate) async fn undo(db: &Path, bridge: Option<&Bridge>, input: &Value) -> Result<Value> {
+pub(crate) async fn undo(db: &Path, input: &Value) -> Result<Value> {
     let paths = texts(input, "paths")?;
     ensure!(!paths.is_empty(), "Invalid paths");
     let Some((turn, Place { cwd, workspaces })) = asked(db, input).await? else {
         return Ok(serde_json::to_value(git::Undo::refused("missing"))?);
     };
-    let (db, bridge) = (db.to_path_buf(), bridge.cloned());
+    let db = db.to_path_buf();
     // A task: a caller that goes away must not leave the files half put back.
     let undone = tokio::spawn(async move {
         let _alone = turn_taking(&cwd).write_owned().await;
@@ -363,7 +304,7 @@ pub(crate) async fn undo(db: &Path, bridge: Option<&Bridge>, input: &Value) -> R
         })
         .await
         .context("The worktree's chats could not be read")?;
-        if any_runs(&running, bridge.as_ref()).await {
+        if any_runs(&running) {
             return Ok(git::Undo::refused("busy"));
         }
         git::undo(&cwd, &turn, &paths).await
@@ -374,20 +315,16 @@ pub(crate) async fn undo(db: &Path, bridge: Option<&Bridge>, input: &Value) -> R
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     const CHAT: &str = "rust:00000000-1234-4234-8234-123456789abc";
 
-    /// With no original a chat it left running runs nowhere, so a turn beside it is not shared
-    /// and Undo is not refused for it (7-8c-0).
-    #[tokio::test]
-    async fn host_only_counts_no_chat_of_the_original_as_running() {
-        let original = ["node-chat".to_string()];
-        let alone = Bridge::new("http://127.0.0.1:9", "s".into(), reqwest::Client::new());
-        assert!(!any_runs(&original, Some(&alone.clone().host_only())).await);
-        // Its own chats still count.
-        assert!(any_runs(&[CHAT.to_string()], Some(&alone.clone().host_only())).await);
-        // With an original that does not answer, what cannot be read counts as running.
-        assert!(any_runs(&original, Some(&alone)).await);
+    /// A chat host-service left running runs nowhere, so a turn beside it is not shared and Undo
+    /// is not refused for it (D-128).
+    #[test]
+    fn only_this_hosts_chats_count_as_running() {
+        assert!(!any_runs(&["node-chat".to_string()]));
+        assert!(any_runs(&[CHAT.to_string()]));
     }
 
     #[tokio::test]
@@ -419,7 +356,7 @@ mod tests {
              values ('{CHAT}', 'w', 'claude-acp', 'e', 'idle', 1);"
         ))
         .unwrap();
-        let checkpoints = Checkpoints::new(db.clone(), None, CHAT.into(), "w".into());
+        let checkpoints = Checkpoints::new(db.clone(), CHAT.into(), "w".into());
         let began = checkpoints.capture("t").await;
         assert!(began.is_some());
         std::fs::write(cwd.join("a.txt"), "agent").unwrap();
@@ -430,7 +367,7 @@ mod tests {
             .await
             .expect("the turn ends while another chat has the worktree");
         let input = json!({"sessionId":CHAT,"workspaceId":"w","turnId":"t"});
-        let card = changes(&db, None, &input);
+        let card = changes(&db, &input);
         let free = async {
             tokio::time::sleep(Duration::from_millis(100)).await;
             drop(other);

@@ -56,58 +56,22 @@ async fn run(args: Vec<String>) -> Result<()> {
     }
 }
 
-const NATIVE_CHAT_SWITCH: &str = "rust-chat-on";
-/// Its name for Claude on a gateway: 9Router, or a custom provider.
-const GATEWAYS: &str = "9router";
-
-/// The agents whose new chats run in this host instead of host-service, and those it only opens
-/// its own earlier chats for. None of the first unless the owner created
-/// `<app home>/rust-chat-on`, read at start. An empty file means Antigravity; otherwise it names
-/// the agents: `agy`, `opencode`, `claude`, `codex`, and `9router` beside `claude` for its chats on
-/// a gateway. The desktop says where its Node and the translators for Claude and Codex are.
-fn native_agents(ctx: &procedures::Ctx) -> (Vec<NativeAgent>, Vec<NativeAgent>) {
-    let named = ctx
-        .app_home()
-        .map(|home| Path::new(&home).join(NATIVE_CHAT_SWITCH))
-        .filter(|file| file.is_file())
-        .map(|file| match std::fs::read_to_string(&file) {
-            Ok(named) if named.trim().is_empty() => "agy".to_owned(),
-            Ok(named) => named,
-            Err(error) => {
-                eprintln!("[front-door] could not read {NATIVE_CHAT_SWITCH}: {error}");
-                String::new()
-            }
-        })
-        .unwrap_or_default();
-    let named: Vec<&str> = named
-        .split(|c: char| c.is_whitespace() || c == ',')
-        .filter(|preset| !preset.is_empty())
-        .collect();
-    // Claude on a gateway is Claude's own translator, so it takes both names.
-    let gateways = named.contains(&GATEWAYS) && named.contains(&"claude");
+/// The agents whose chats run in this host: all of them (D-128). The desktop says where its Node
+/// and the translators for Claude and Codex are; without them those two cannot run.
+fn native_agents() -> Vec<NativeAgent> {
     let node = env("ORGANON_NEXT_NODE").map(PathBuf::from);
     let modules = env("ORGANON_NEXT_NODE_MODULES").map(PathBuf::from);
     let translators = node.as_deref().zip(modules.as_deref());
-    let new_chats = named
-        .iter()
-        .filter(|preset| **preset != GATEWAYS)
+    ["claude", "opencode", "codex", "agy"]
+        .into_iter()
         .filter_map(|preset| {
-            let mut agent = NativeAgent::for_preset(preset, translators);
-            if let Some(agent) = agent.as_mut().filter(|_| *preset == "claude") {
-                agent.gateways = gateways;
-            }
+            let agent = NativeAgent::for_preset(preset, translators);
             if agent.is_none() {
-                eprintln!("[front-door] {NATIVE_CHAT_SWITCH}: cannot run {preset:?} here");
+                eprintln!("[front-door] cannot run {preset:?} chats here");
             }
             agent
         })
-        .collect();
-    let resume_only = ["agy", "opencode", "claude", "codex"]
-        .into_iter()
-        .filter(|preset| !named.contains(preset))
-        .filter_map(|preset| NativeAgent::for_preset(preset, translators))
-        .collect();
-    (new_chats, resume_only)
+        .collect()
 }
 
 /// An app starts with 256 open files on macOS, and watching takes a tenth of the limit at most:
@@ -160,7 +124,7 @@ async fn serve() -> Result<()> {
     // Before the chats start: they settle and purge `chat.db`, which host-service makes only on
     // its first chat, so a fresh data folder would have none yet (7-8c-5 N3).
     migrate_chat_db().await;
-    let (new_chats, resume_only) = native_agents(&ctx);
+    let new_chats = native_agents();
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
     door.start_pull_requests();
@@ -179,16 +143,14 @@ async fn serve() -> Result<()> {
     if !new_chats.is_empty() {
         let harnesses: Vec<&str> = new_chats
             .iter()
-            .flat_map(|agent| {
-                std::iter::once(agent.harness.as_str()).chain(agent.gateways.then_some(GATEWAYS))
-            })
+            .map(|agent| agent.harness.as_str())
             .collect();
         println!(
-            "[front-door] new chats run in this host for {} ({NATIVE_CHAT_SWITCH})",
+            "[front-door] chats run in this host for {}",
             harnesses.join(", ")
         );
     }
-    let app = front_door::router_with_chats(door.clone(), new_chats, resume_only, None);
+    let app = front_door::router_with_native_agents(door.clone(), new_chats, None);
     let app = if host_only {
         front_door::host_only_cors(app, door.clone())
     } else {
