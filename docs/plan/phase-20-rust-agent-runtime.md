@@ -825,7 +825,7 @@ mid-turn.
        Dev-app E2E on main [`a6709ddfe2`](https://github.com/viko-nexus/organon/commit/a6709ddfe2): an import at the cap with 8 busy chats was refused
        (409, no receipt, no Node row); with the flag off a failing agent still went to Node and the
        host log named why (#646).
-     - [ ] 7-r4 · Node's leftover chats without Node, behind `ORGANON_NEXT_NODE_CHATLESS=1`: Rust takes
+     - [x] 7-r4 · Node's leftover chats without Node, behind `ORGANON_NEXT_NODE_CHATLESS=1`: Rust takes
        over an open Node chat when its pane opens it (D-105, no answer from Node counts as yes),
        closes and streams Node rows from chat.db, answers turn changes and Undo for them, and lets
        retention and archive include them. chat.db is backed up before this is switched on.
@@ -843,6 +843,15 @@ mid-turn.
        hosts' workspace close stops only live agents, and a Node chat has none under the flag.
        Still to Node with the flag: `getQueue` of a Node chat (its answer for a chat not running is
        empty either way), the CLI's `sessions.*` calls on a Node chat, and what 7-r3 leaves.
+       Dev-app E2E on main [`238ae694bc`](https://github.com/viko-nexus/organon/commit/238ae694bc), both flags on in the dev host only: a Node chat opened
+       from its pane was taken over into a `rust:` chat with its history and the old row closed
+       idle; a close of another Node row and of a gone session answered OK; with
+       `NODE_CHATLESS` alone a Node chat stayed Node's. Flag off: Node chats opened, streamed and
+       closed as before. Not verified: turn changes and Undo of a Node turn (Node wrote no turn
+       refs with its snapshot setting off), and Rust's purge of closed Node rows.
+       Found for 7-r7: while host-service runs, its own retention (`retention.ts`) deletes every
+       inactive Node chat past the cutoff, open ones too, whatever the flag says; Rust's rule
+       (closed only) takes over only when Node is gone.
      - [ ] 7-r5 · Switch 7-r3 on, with a dev-app E2E (a missing agent binary shows its error once,
        the cap with every chat shown is refused, an import at the cap is refused); install; a few
        days with no "create goes to Node" line in the host log.
