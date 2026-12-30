@@ -71,17 +71,9 @@ async fn found(ctx: &Ctx, call: &Call, live: Option<LiveSessions>) -> Result<Val
         Value::Object(fields.map(|(k, v)| (k.clone(), v.clone())).collect())
     };
     let query = match call.path.as_str() {
-        "sessions.list" => Query::parse(
-            "listSessions",
-            pick(&["workspaceId", "limit"]),
-            ctx.next_node_chatless,
-        ),
-        "sessions.get" => Query::parse("getSession", pick(&["sessionId"]), ctx.next_node_chatless),
-        _ => Query::parse(
-            "getItems",
-            pick(&["sessionId", "limit", "before"]),
-            ctx.next_node_chatless,
-        ),
+        "sessions.list" => Query::parse("listSessions", pick(&["workspaceId", "limit"])),
+        "sessions.get" => Query::parse("getSession", pick(&["sessionId"])),
+        _ => Query::parse("getItems", pick(&["sessionId", "limit", "before"])),
     };
     let query = query.ok_or(Answer::Original)?;
     let list = call.path == "sessions.list";
@@ -91,14 +83,8 @@ async fn found(ctx: &Ctx, call: &Call, live: Option<LiveSessions>) -> Result<Val
         require_chat(ctx, call).await?;
     }
     let data = async {
-        let answers = chat_reads::answer(
-            ctx.db_path.as_deref(),
-            vec![query],
-            live?,
-            ctx.next_node_chatless,
-        )
-        .await?;
-        let mut data = answers.into_iter().next()??["result"]["data"].take();
+        let answers = chat_reads::answer(ctx.db_path.as_deref(), vec![query], live?).await?;
+        let mut data = answers.into_iter().next()?["result"]["data"].take();
         if list {
             data.as_array_mut()?
                 .retain(|chat| chat["harness"].as_str().is_some_and(is_chat_agent));
@@ -121,10 +107,10 @@ pub(crate) fn name_resume(call: &mut Call) {
 }
 
 /// Opens a stopped chat again, on the agent configuration it ran under when that still runs its
-/// CLI. Node answers for an agent this host does not run, unless Node runs no chats (7-r4).
+/// CLI. One this host cannot open is refused: Node runs no chats (D-128).
 async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer> {
     let here = |answer: Answer| match answer {
-        Answer::Original if ctx.next_node_chatless => refused(
+        Answer::Original => refused(
             "PRECONDITION_FAILED",
             "This chat cannot be opened again here.",
             call,
@@ -146,7 +132,7 @@ async fn resume_here(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, An
         return Err(Answer::Original);
     };
     // Node copies the agent session ID from its journal into the row, as `getSession` does here.
-    if ctx.next_node_chatless && chat.harness_session_id.is_none() {
+    if chat.harness_session_id.is_none() {
         let (id, epoch) = (chat.session_id.clone(), chat.epoch.clone());
         chat.harness_session_id = chat_db::read_chat_db(ctx.db_path.as_deref(), move |conn| {
             chat_db::reduce_journal(conn, &id, &epoch)
@@ -165,7 +151,7 @@ async fn resume_here(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, An
     }
     // Node may still find the agent session of a chat it made in its journal, never of a chat
     // this host made.
-    let own = ctx.next_chat_direct && crate::chat_journal::rust_owned(&chat.session_id);
+    let own = crate::chat_journal::rust_owned(&chat.session_id);
     let agent_session = chat.harness_session_id.ok_or_else(|| {
         if own {
             refused(
@@ -241,9 +227,9 @@ impl From<Answer> for Failed {
 
 /// `launchChatAgent` for a create's first chat launch (7-13b): the create above, with the
 /// launch's fields and a new command ID, answered as `runAgentInWorkspace` answers a chat. A
-/// launch with a field the create does not take (attachments, a mode) is the original's. Behind
-/// the live launch flag it also takes the live model, effort and Fast mode the create's
-/// `check_launches` let through. `Err` when it failed here.
+/// launch with a field the create does not take (attachments, a mode) is the original's. It also
+/// takes the live model, effort and Fast mode the create's `check_launches` let through. `Err`
+/// when it failed here.
 pub(in crate::procedures) async fn launch_chat(
     ctx: Ctx,
     native: std::sync::Arc<crate::native_chat::NativeChat>,
@@ -296,14 +282,13 @@ pub(in crate::procedures) fn launched_chat(chat: &Value, harness: &str) -> Value
 }
 
 /// The created chat, and the harness it runs. `launched` for a create's first chat launch, whose
-/// picks the create checked, live ones too behind the live launch flag.
+/// picks the create checked, live ones too.
 async fn created(
     ctx: &Ctx,
     call: &Call,
     caller: Caller,
     launched: bool,
 ) -> Result<(Value, &'static str), Failed> {
-    let live = launched && ctx.next_live_launch_options;
     let input = object(call).ok_or(Answer::Original)?;
     let known = input.keys().all(|key| {
         matches!(
@@ -326,8 +311,8 @@ async fn created(
         text("agent"),
         text("model"),
         text("effort"),
-        // Without the flag the create's check let `fast` through unread, as zod drops it.
-        if live { text("fast") } else { Some(None) },
+        // Only a launch's check lets `fast` through; a plain create's drops it, as zod does.
+        if launched { text("fast") } else { Some(None) },
         text("commandId"),
     ) else {
         return Err(Answer::Original.into());
@@ -365,7 +350,7 @@ async fn created(
     let preset = chat_preset(&config.preset_id, &config.command);
     let harness = chat_harness(&preset).ok_or(Answer::Original)?;
     // A live model the catalog lacks was checked against the agent's own list already.
-    if !live {
+    if !launched {
         crate::terminal_agents::launch::validate_config_model(&config, &preset, model.as_deref())
             .map_err(|_| Answer::Original)?;
     }

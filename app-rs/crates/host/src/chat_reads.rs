@@ -14,7 +14,7 @@ pub type LiveSessions = HashMap<String, Option<String>>;
 pub enum Query {
     List(ListInput),
     Session(String),
-    /// `getQueue`, for Rust chats, or any with Node chatless: Node's queue is in its memory.
+    /// `getQueue`: a chat Node made has an empty queue, which was in Node's memory.
     Queue(String),
     Items(PageInput),
     Outline(HistoryInput),
@@ -74,8 +74,8 @@ fn page_limit() -> usize {
 }
 
 impl Query {
-    /// With `node_chatless` (7-r4) Node runs no chat, so every chat is read here.
-    pub fn parse(path: &str, input: Value, node_chatless: bool) -> Option<Self> {
+    /// Node runs no chat (D-128), so every chat is read here.
+    pub fn parse(path: &str, input: Value) -> Option<Self> {
         match path {
             "listSessions" => {
                 let input: ListInput = serde_json::from_value(input).ok()?;
@@ -93,7 +93,7 @@ impl Query {
             }
             "getQueue" => {
                 let id = input.get("sessionId")?.as_str()?.to_owned();
-                (node_chatless || crate::chat_journal::rust_owned(&id)).then_some(Self::Queue(id))
+                Some(Self::Queue(id))
             }
             "getItems" => {
                 let input: PageInput = serde_json::from_value(input).ok()?;
@@ -120,24 +120,9 @@ impl Query {
         }
     }
 
-    /// True when the answer says whether one of these chats is running.
-    pub fn asks_if_live<'a>(&self, mut chats: impl Iterator<Item = &'a str>) -> bool {
-        match self {
-            Self::List(_) => chats.next().is_some(),
-            Self::Session(id) | Self::Queue(id) => chats.any(|chat| chat == id),
-            Self::Items(_) | Self::Outline(_) | Self::Bodies(_) => false,
-        }
-    }
-
-    /// `None` leaves the answer to Node, which never happens with `node_chatless`.
-    fn read(
-        &self,
-        conn: &Connection,
-        live: &LiveSessions,
-        node_chatless: bool,
-    ) -> rusqlite::Result<Option<Value>> {
-        let reset = |reason: &str| -> rusqlite::Result<Option<Value>> {
-            Ok(node_chatless.then(|| json!({ "ok": false, "reset": reason })))
+    fn read(&self, conn: &Connection, live: &LiveSessions) -> rusqlite::Result<Value> {
+        let reset = |reason: &str| -> rusqlite::Result<Value> {
+            Ok(json!({ "ok": false, "reset": reason }))
         };
         let result = match self {
             Self::List(input) => {
@@ -162,18 +147,13 @@ impl Query {
             Self::Session(id) => {
                 let is_live = live.contains_key(id);
                 let Some(mut row) = chat_db::read_session_row(conn, id)? else {
-                    return Ok(node_chatless
-                        .then(|| json!({ "live": false, "session": null, "cursor": null })));
+                    return Ok(json!({ "live": false, "session": null, "cursor": null }));
                 };
                 let Some(snapshot) = chat_db::reduce_journal(conn, id, &row.epoch)? else {
-                    return Ok(node_chatless
-                        .then(|| json!({ "live": is_live, "session": row, "cursor": null })));
+                    return Ok(json!({ "live": is_live, "session": row, "cursor": null }));
                 };
-                // Node may backfill this projection while reading its journal cursor.
+                // Node backfilled this projection while reading its journal cursor.
                 if row.harness_session_id.is_none() && snapshot.harness_session_id.is_some() {
-                    if !node_chatless {
-                        return Ok(None);
-                    }
                     row.harness_session_id = snapshot.harness_session_id.clone();
                 }
                 let seq = snapshot.cursor.as_ref().map_or(0, |cursor| cursor.seq);
@@ -244,24 +224,20 @@ impl Query {
                 }
             }
         };
-        Ok(Some(result))
+        Ok(result)
     }
 }
 
-/// One answer per query, `None` where Node must give it.
+/// One answer per query. `None` when `chat.db` cannot be read.
 pub async fn answer(
     host_db_path: Option<&Path>,
     queries: Vec<Query>,
     live: LiveSessions,
-    node_chatless: bool,
-) -> Option<Vec<Option<Value>>> {
+) -> Option<Vec<Value>> {
     chat_db::read_chat_db(host_db_path, move |conn| {
         queries
             .iter()
-            .map(|query| {
-                let data = query.read(conn, &live, node_chatless)?;
-                Ok(data.map(|data| json!({ "result": { "data": data } })))
-            })
+            .map(|query| Ok(json!({ "result": { "data": query.read(conn, &live)? } })))
             .collect()
     })
     .await

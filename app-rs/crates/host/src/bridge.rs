@@ -243,15 +243,6 @@ pub enum Message {
     /// What the sidebar now shows of a chat this host runs (`chat_report.rs`).
     #[serde(rename = "chat")]
     Chat { event: serde_json::Value },
-    /// A turn this host runs, which may overlap one of the original's (`checkpoints.rs`).
-    #[serde(rename = "checkpoint")]
-    Checkpoint {
-        #[serde(rename = "sessionId")]
-        session_id: String,
-        #[serde(rename = "workspaceId")]
-        workspace_id: String,
-        checkpoint: serde_json::Value,
-    },
 }
 
 /// The original answers a bridge call from memory; a stuck one must not hold the procedure.
@@ -306,8 +297,6 @@ pub struct Bridge {
     naming: Arc<OnceLock<Weak<crate::procedures::workspace_naming::Naming>>>,
     /// With `ORGANON_NEXT_HOST_ONLY=1` no original runs: nothing is posted to it (7-8c-2).
     host_only: bool,
-    /// With `ORGANON_NEXT_NODE_CHATLESS=1` the original runs no chats (7-r4).
-    node_chatless: bool,
 }
 
 /// The secret stays out of logs and panics.
@@ -335,19 +324,7 @@ impl Bridge {
             accounts: None,
             naming: Arc::default(),
             host_only: false,
-            node_chatless: false,
         }
-    }
-
-    /// The original runs no chats (7-r4): a row it left running is stale.
-    pub fn node_chatless(mut self) -> Self {
-        self.node_chatless = true;
-        self
-    }
-
-    /// Whether the original runs chats of its own, which a turn here may overlap.
-    pub(crate) fn runs_chats(&self) -> bool {
-        !self.host_only && !self.node_chatless
     }
 
     /// No original runs (7-8c-2): the clients are told here, and nothing is posted to it.
@@ -499,16 +476,6 @@ impl Bridge {
         self.send(messages, timeout, 1).await
     }
 
-    /// The chats the original runs. `None` when it does not say.
-    pub(crate) async fn live_chats(&self) -> Option<crate::chat_reads::LiveSessions> {
-        // With no original, or none of its chats, none runs: a row it left running is stale.
-        if self.host_only || self.node_chatless {
-            return Some(crate::chat_reads::LiveSessions::new());
-        }
-        let upstream = self.url.trim_end_matches("/front-door/bridge");
-        live_chats(&self.client, upstream, &self.secret).await
-    }
-
     /// One of the original's own tRPC calls, sent once. Returns the call's data.
     pub(crate) async fn call(
         &self,
@@ -529,9 +496,6 @@ impl Bridge {
     ) -> Result<serde_json::Value> {
         if self.host_only {
             return Err(anyhow!(crate::front_door::NO_ORIGINAL));
-        }
-        if self.node_chatless && path.starts_with("/chat-v3/") {
-            return Err(anyhow!("The original runs no chats"));
         }
         let upstream = self.url.trim_end_matches("/front-door/bridge");
         let mut request = self
@@ -1100,10 +1064,8 @@ struct RunHere {
 }
 
 /// The kind of a message that only the original acts on, which is lost with no original
-/// (7-8c-2, 7-8c-0). Not one: a `checkpoint`, since this host takes and settles its turns'
-/// snapshots itself and tells the original only so that its own chats see the overlap, and
-/// `agentBindings`, the copy of this host's bindings for the original's own readers. With no
-/// original neither has anyone to serve.
+/// (7-8c-2, 7-8c-0). Not one: `agentBindings`, the copy of this host's bindings for the original's
+/// own readers, which with no original has no one to serve.
 fn original_only(message: &Message, here: RunHere) -> Option<&'static str> {
     Some(match message {
         // `fanOutAgentLifecycle`: the client event is told here, the activity stamped and the
@@ -1264,23 +1226,6 @@ fn plain_event(message: &Message) -> Option<serde_json::Value> {
         }),
         _ => return None,
     })
-}
-
-pub(crate) async fn live_chats(
-    client: &reqwest::Client,
-    upstream: &str,
-    secret: &str,
-) -> Option<crate::chat_reads::LiveSessions> {
-    let response = client
-        .get(format!("{upstream}/front-door/chat-live"))
-        .bearer_auth(secret)
-        .timeout(std::time::Duration::from_secs(2))
-        .send()
-        .await
-        .ok()?
-        .error_for_status()
-        .ok()?;
-    serde_json::from_slice(&response.bytes().await.ok()?).ok()
 }
 
 /// A stand-in for the original's bridge route, which records what it was sent.
@@ -1474,13 +1419,6 @@ mod tests {
             bindings: vec![],
         };
         only.publish(&[bindings]).await.expect("nothing to tell");
-        // A checkpoint is for the original's own chats, and none runs.
-        let checkpoint = Message::Checkpoint {
-            session_id: "c".into(),
-            workspace_id: id(),
-            checkpoint: serde_json::json!({"step":"turnStarted","turnId":"t","before":null}),
-        };
-        only.publish(&[checkpoint]).await.expect("nothing to tell");
         let mut told = events.subscribe();
         let settled = Message::CreateSettled {
             event: serde_json::json!({ "workspaceId": "w", "ok": true, "occurredAt": 7 }),

@@ -6,7 +6,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use anyhow::{Context, Result, anyhow, bail, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use rusqlite::OptionalExtension as _;
 use serde_json::{Value, json};
 use tokio::{
@@ -51,8 +51,6 @@ pub(crate) use stopped::{CutOff, offered, reopening};
 pub(crate) struct NativeChat {
     db: PathBuf,
     agents: Vec<NativeAgent>,
-    /// Agents whose new chats Node runs, but whose Rust chats still open here.
-    resume_only: Vec<NativeAgent>,
     gemini_api_key: Option<std::ffi::OsString>,
     app_home: Option<String>,
     attachments: Option<String>,
@@ -62,26 +60,15 @@ pub(crate) struct NativeChat {
     terminals: Option<crate::chat_report::Terminals>,
     /// Held while a memory review runs, of any chat.
     reviewing: Arc<crate::memory::review::Slots>,
+    /// Held only to take a slot, not while the agent starts.
     creates: Mutex<()>,
-    /// `ORGANON_NEXT_PARALLEL_START=1`: `creates` is held only to take a slot, not while the agent
-    /// starts.
-    pub(crate) parallel_start: bool,
     /// The chats that hold a slot of the cap while their agent starts, by command.
     starting: Arc<std::sync::Mutex<HashSet<String>>>,
     /// Numbers each slot, so that two starts of one command hold two places.
     slots: std::sync::atomic::AtomicU64,
-    /// With `parallel_start`: one create per command at a time, so that a retry sent meanwhile
-    /// waits for the first one's receipt instead of finding it pending.
+    /// One create per command at a time, so that a retry sent meanwhile waits for the first one's
+    /// receipt instead of finding it pending.
     commands: std::sync::Mutex<HashMap<String, std::sync::Weak<Mutex<()>>>>,
-    /// `ORGANON_NEXT_CHAT_EVICT=1`: a start at the cap stops the chat that rested longest.
-    pub(crate) evict: bool,
-    /// `ORGANON_NEXT_FORK_IMPORT_EVICT=1`: with `evict`, forks and imports stop one too.
-    pub(crate) fork_import_evict: bool,
-    /// `ORGANON_NEXT_NO_NODE_FALLBACK=1`: nothing goes to Node; what would is refused (D-128).
-    pub(crate) no_node_fallback: bool,
-    /// `ORGANON_NEXT_NODE_CHATLESS=1`: Node runs no chats, so it is not asked to let go of one,
-    /// and its rows are closed and purged here (7-r4).
-    pub(crate) node_chatless: bool,
     /// The chats a start is stopping for its room, which no other start may pick.
     stopping: std::sync::Mutex<HashSet<String>>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
@@ -470,8 +457,6 @@ const MAX_TEXT: usize = 1024 * 1024;
 #[derive(Clone, Debug)]
 pub struct NativeAgent {
     pub harness: String,
-    /// Whether its new chats on a gateway (`ChatEnv::gateway`) start here too.
-    pub gateways: bool,
     /// The agent's CLI: a bare name is looked up as Node does, a path runs as is.
     pub command: PathBuf,
     pub args: Vec<String>,
@@ -511,7 +496,6 @@ impl NativeAgent {
         };
         Some(Self {
             harness: harness.into(),
-            gateways: false,
             command: preset.into(),
             args,
             translator,
@@ -764,8 +748,7 @@ impl std::fmt::Display for RoomFull {
 
 impl std::error::Error for RoomFull {}
 
-/// A create that started no chat and, with `no_node_fallback`, has nowhere else to go: the pane
-/// shows it as a failed launch, with Start new.
+/// A create that started no chat: the pane shows it as a failed launch, with Start new.
 #[derive(Debug)]
 pub(crate) struct NotStarted(pub(crate) String);
 
@@ -1185,7 +1168,6 @@ impl NativeChat {
     pub(crate) fn new(
         db: PathBuf,
         agents: Vec<NativeAgent>,
-        resume_only: Vec<NativeAgent>,
         gemini_api_key: Option<std::ffi::OsString>,
         app_home: Option<String>,
         attachments: Option<String>,
@@ -1197,7 +1179,6 @@ impl NativeChat {
         let native = Self {
             db,
             agents,
-            resume_only,
             gemini_api_key,
             app_home,
             attachments,
@@ -1205,14 +1186,9 @@ impl NativeChat {
             bridge,
             reviewing: Arc::default(),
             creates: Mutex::default(),
-            parallel_start: false,
             starting: Arc::default(),
             slots: Default::default(),
             commands: Default::default(),
-            evict: false,
-            fork_import_evict: false,
-            no_node_fallback: false,
-            node_chatless: false,
             stopping: std::sync::Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
@@ -1250,41 +1226,10 @@ impl NativeChat {
         failed.map_or(Ok(()), Err)
     }
 
-    /// Whether new Claude chats on a gateway start here.
-    fn takes_gateways(&self) -> bool {
-        self.agents.iter().any(|agent| agent.gateways)
-    }
-
-    /// Whether a new chat is on a gateway this host does not take yet. A configuration that cannot
-    /// be read is the launch's to refuse.
-    async fn leaves_to_node(&self, start: &Start) -> bool {
-        if self.no_node_fallback {
-            return false;
-        }
-        let (Some(config), Some(agent), false) = (
-            start.agent_config_id.clone(),
-            profile(&start.harness),
-            self.takes_gateways(),
-        ) else {
-            return false;
-        };
-        let db = self.db.clone();
-        tokio::task::spawn_blocking(move || {
-            let host = crate::db::open_read_only(&db).ok()?;
-            agent_configs::chat_env(&host, &config, agent.preset)
-                .ok()?
-                .gateway
-        })
-        .await
-        .is_ok_and(|gateway| gateway.is_some())
-    }
-
-    /// Whether this router starts chats for `harness`, or opens its Rust chats again.
-    pub(crate) fn serves(&self, harness: &Value, resuming: bool) -> bool {
+    /// Whether this router runs chats for `harness`.
+    pub(crate) fn serves(&self, harness: &Value) -> bool {
         harness.as_str().is_some_and(|harness| {
-            profile(harness).is_some()
-                && (self.agents.iter().any(|a| a.harness == harness)
-                    || resuming && self.resume_only.iter().any(|a| a.harness == harness))
+            profile(harness).is_some() && self.agents.iter().any(|a| a.harness == harness)
         })
     }
 
@@ -1313,36 +1258,6 @@ impl NativeChat {
         }
     }
 
-    pub(crate) async fn reserve_node_creates(&self, command_ids: Vec<String>) -> Result<()> {
-        // Not behind `creates`: one transaction settles the receipts, and a Rust agent may take a
-        // minute to start while a chat bound for Node waits.
-        write(self.db.clone(), move |journal| {
-            journal.reserve_node_creates(&command_ids, now())
-        })
-        .await
-    }
-
-    pub(crate) async fn keep_node_create(
-        &self,
-        command_id: String,
-        session: Session,
-    ) -> Result<()> {
-        write(self.db.clone(), move |journal| {
-            journal.keep_node_create(&command_id, &session)
-        })
-        .await
-    }
-
-    pub(crate) async fn node_create_answers(
-        &self,
-        command_ids: Vec<String>,
-    ) -> Result<Vec<Option<Session>>> {
-        write(self.db.clone(), move |journal| {
-            journal.node_create_answers(&command_ids)
-        })
-        .await
-    }
-
     pub(crate) async fn create(
         self: Arc<Self>,
         command_id: String,
@@ -1354,14 +1269,13 @@ impl NativeChat {
 
     /// `create` for a caller without a pane: with the terminal the chat is in, which a retried
     /// create, or a chat that already ran, has from before. `fast` is a create's checked Fast mode
-    /// pick, behind the live launch flag. `None` leaves it to Node.
+    /// pick. `None` is a call this host cannot answer.
     pub(crate) async fn create_for_host(
         self: Arc<Self>,
         input: &Value,
         fast: Option<String>,
     ) -> Result<Option<Value>> {
-        let start = Start::parse(input)
-            .filter(|start| self.serves(&input["harness"], start.resume.is_some()));
+        let start = Start::parse(input).filter(|_| self.serves(&input["harness"]));
         let (Some(mut start), Ok(id)) = (start, command_id(input)) else {
             return Ok(None);
         };
@@ -1380,11 +1294,8 @@ impl NativeChat {
     }
 
     async fn create_once(&self, command_id: String, mut start: Start) -> Result<Option<Value>> {
-        let one = self.parallel_start.then(|| self.command_lock(&command_id));
-        let _one = match &one {
-            Some(one) => Some(one.lock().await),
-            None => None,
-        };
+        let one = self.command_lock(&command_id);
+        let _one = one.lock().await;
         let mut serial = Some(self.creates.lock().await);
         let lookup = command_id.clone();
         match write(self.db.clone(), move |journal| {
@@ -1392,6 +1303,7 @@ impl NativeChat {
         })
         .await?
         {
+            // An old receipt of a create Node ran: no second chat is made for it.
             CreateReceipt::Node => return Ok(None),
             CreateReceipt::Rust(session) => {
                 return Ok(Some(json!({"sessionId":session.id,"epoch":session.epoch})));
@@ -1403,20 +1315,12 @@ impl NativeChat {
             serial.take();
             return match self.resume_once(&command_id, start).await {
                 Ok(Some(chat)) => Ok(Some(chat)),
-                Ok(None) if self.no_node_fallback => {
+                Ok(None) => {
                     write(self.db.clone(), move |journal| {
                         journal.drop_create(&command_id)
                     })
                     .await?;
                     Err(NotStarted(CANNOT_OPEN_HERE.into()).into())
-                }
-                // Not a Rust chat's agent session, so it is Node's to resume.
-                Ok(None) => {
-                    write(self.db.clone(), move |journal| {
-                        journal.send_create_to_node(&command_id)
-                    })
-                    .await?;
-                    Ok(None)
                 }
                 Err(error) => {
                     write(self.db.clone(), move |journal| {
@@ -1427,56 +1331,30 @@ impl NativeChat {
                 }
             };
         }
-        let room = match self.room_for(&command_id).await {
-            // Node has no cap, and goes when host-service retires (D-119).
-            Err(full) if self.evict => {
+        let slot = match self.room_for(&command_id).await {
+            Ok(slot) => slot,
+            Err(full) => {
                 write(self.db.clone(), move |journal| {
                     journal.drop_create(&command_id)
                 })
                 .await?;
                 return Err(full);
             }
-            room => room,
         };
-        let launched = match room {
-            Ok(_) if self.leaves_to_node(&start).await => Err(anyhow!("Node runs this gateway")),
-            Ok(slot) => {
-                let holder = slot.as_ref().map(Slot::holder);
-                start.account = self.pool_login(&start, holder.as_deref()).await;
-                if self.parallel_start {
-                    // The slot holds the room and the login; the agent starts beside others.
-                    serial.take();
-                }
-                let launched = self.launch(&start, false).await;
-                launched.map(|launched| (launched, slot))
-            }
-            Err(full) => Err(full),
-        };
+        let holder = slot.as_ref().map(Slot::holder);
+        start.account = self.pool_login(&start, holder.as_deref()).await;
+        // The slot holds the room and the login; the agent starts beside others.
+        serial.take();
         // The slot is let go once the chat is live, or as the start fails.
-        let ((acp, agent_id, mut launched), slot) = match launched {
+        let (acp, agent_id, mut launched) = match self.launch(&start, false).await {
             Ok(launched) => launched,
-            Err(error) if self.no_node_fallback => {
+            Err(error) => {
                 eprintln!("[native-chat] {} create failed: {error:#}", start.harness);
                 write(self.db.clone(), move |journal| {
                     journal.drop_create(&command_id)
                 })
                 .await?;
-                return Err(if error.is::<RoomFull>() {
-                    error
-                } else {
-                    NotStarted(format!("{error:#}")).into()
-                });
-            }
-            Err(error) => {
-                eprintln!(
-                    "[native-chat] {} create goes to Node: {error:#}",
-                    start.harness
-                );
-                write(self.db.clone(), move |journal| {
-                    journal.send_create_to_node(&command_id)
-                })
-                .await?;
-                return Ok(None);
+                return Err(NotStarted(format!("{error:#}")).into());
             }
         };
         launched.slot = slot;
@@ -1530,7 +1408,7 @@ impl NativeChat {
 
     /// `accountPools.get`.
     pub(crate) async fn pools(&self) -> Value {
-        let runs = |provider: &str| self.serves(&json!(format!("{provider}-acp")), false);
+        let runs = |provider: &str| self.serves(&json!(format!("{provider}-acp")));
         self.accounts.shown(runs).await
     }
 
@@ -1602,12 +1480,7 @@ impl NativeChat {
         self.accounts.sits(&session.id, &mover.key);
         let (accounts, sitting) = (self.accounts.clone(), session.id.clone());
         let (events, seen) = broadcast::channel(128);
-        let checkpoints = Checkpoints::new(
-            self.db.clone(),
-            self.bridge.clone(),
-            session.id.clone(),
-            workspace.clone(),
-        );
+        let checkpoints = Checkpoints::new(self.db.clone(), session.id.clone(), workspace.clone());
         let report = self
             .bridge
             .clone()
@@ -1680,13 +1553,12 @@ impl NativeChat {
         result
     }
 
-    /// Node's chats on the agent session `start` opens, when this host takes them over: its agent's
-    /// new chats run here, and Node lets go of them. Empty leaves the chat to Node.
+    /// Node's chats on the agent session `start` opens, which this host takes over (D-128).
     async fn stopped_in_node(&self, start: &Start) -> Result<Vec<ChatSessionRow>> {
         let Some(resume) = &start.resume else {
             return Ok(Vec::new());
         };
-        if !self.serves(&json!(start.harness), false) {
+        if !self.serves(&json!(start.harness)) {
             return Ok(Vec::new());
         }
         let (scope, harness, native_id) = (
@@ -1698,35 +1570,11 @@ impl NativeChat {
             journal.any_on_agent_session(&scope, &harness, &native_id)
         })
         .await?;
-        Ok(if !rows.is_empty() && self.node_lets_go(start).await {
-            rows
-        } else {
-            Vec::new()
-        })
-    }
-
-    /// Whether Node runs no agent on the agent session `start` opens and holds no prompts for it.
-    /// Only Node knows: a chat it is starting has no agent session on its row yet. No answer is a no.
-    async fn node_lets_go(&self, start: &Start) -> bool {
-        if self.node_chatless {
-            return true;
-        }
-        let (Some(bridge), Some(resume)) = (&self.bridge, &start.resume) else {
-            return false;
-        };
-        let chat = json!({
-            "scopeId":start.workspace,"harness":start.harness,
-            "harnessSessionId":resume.native_id,"terminalId":start.terminal_id
-        });
-        bridge
-            .call("/front-door/chat-release", &chat, Duration::from_secs(2))
-            .await
-            .is_ok_and(|answer| answer["released"] == true)
+        Ok(rows)
     }
 
     /// Opens a stopped chat's agent session again, as Node's `createSession` with `resume`: a Rust
-    /// chat's, or one Node made before this host took its agent. `None` leaves it to Node. A
-    /// Rust chat's failure is the caller's to show: Node must never drive its agent session.
+    /// chat's, or one Node made before this host took its agent. `None`: no chat holds the session.
     async fn resume_once(&self, command_id: &str, mut start: Start) -> Result<Option<Value>> {
         let Some(resume) = &start.resume else {
             return Ok(None);
@@ -1845,31 +1693,12 @@ impl NativeChat {
             start.home = state.get("home").cloned();
         }
         // Held until the chat is live, as a create's.
-        let room = self.room_for(command_id).await;
-        let (launched, slot) = match room {
-            Ok(_) if from_node && self.leaves_to_node(&start).await => return Ok(None),
-            Ok(slot) => (self.launch(&start, true).await, slot),
-            Err(full) => (Err(full), None),
-        };
-        let (acp, agent_id, mut launched) = match launched {
-            // Nothing is written yet, so the chat is still Node's, which can open it as before.
-            Err(error) if from_node && !self.no_node_fallback => {
-                eprintln!("[native-chat] Node keeps a chat of its own: {error:#}");
-                return Ok(None);
-            }
-            launched => launched?,
-        };
+        let slot = self.room_for(command_id).await?;
+        let (acp, agent_id, mut launched) = self.launch(&start, true).await?;
         launched.slot = slot;
-        // Node may still find a lost conversation; here the chat would go on without it. And the
-        // agent took a while to open, in which a message may have started Node's. A Node that
-        // runs no chats opens none, so here it goes on with a notice, as a Rust chat does.
-        let lost_to_node = launched.lost && !self.node_chatless;
-        if from_node && (lost_to_node || !self.node_lets_go(&start).await) {
-            return Ok(None);
-        }
         let (command_id, id) = (command_id.to_owned(), agent_id.clone());
         let config = start.agent_config_id.clone();
-        let opened = write(self.db.clone(), move |journal| {
+        let (session, queue, launched) = write(self.db.clone(), move |journal| {
             let (session, queue) = journal.resume_ready(
                 &session,
                 &command_id,
@@ -1887,14 +1716,7 @@ impl NativeChat {
             }
             Ok((session, queue, launched))
         })
-        .await;
-        let (session, queue, launched) = match opened {
-            Err(error) if from_node && !self.no_node_fallback => {
-                eprintln!("[native-chat] Node keeps a chat of its own: {error:#}");
-                return Ok(None);
-            }
-            opened => opened?,
-        };
+        .await?;
         let prompts = Prompts {
             paused: !queue.is_empty(),
             queue,
@@ -1926,7 +1748,7 @@ impl NativeChat {
         // A chat being resumed is closed and old until its successor is written.
         let _serial = self.resumes.lock().await;
         let keep = self.live_ids().await;
-        let (host, node_rows) = (self.db.clone(), self.node_chatless);
+        let host = self.db.clone();
         write(self.db.clone(), move |journal| {
             let days: i64 = crate::db::open_read_only(&host)?
                 .query_row(
@@ -1940,14 +1762,9 @@ impl NativeChat {
             if days <= 0 {
                 return Ok(0);
             }
-            journal.purge_inactive(now() - days * 24 * 60 * 60 * 1000, &keep, node_rows)
+            journal.purge_inactive(now() - days * 24 * 60 * 60 * 1000, &keep)
         })
         .await
-    }
-
-    async fn check_room(&self, limit: usize) -> Result<()> {
-        let sessions = self.sessions.lock().await;
-        self.room(&sessions, limit)
     }
 
     /// Chats whose agent runs, and those whose agent starts, against `limit`.
@@ -1961,30 +1778,23 @@ impl NativeChat {
         Ok(())
     }
 
-    /// A place under the cap for a start: a slot with `parallel_start` or `evict`. With `evict`,
-    /// each time the cap is reached the agent of an unwatched chat that rested longest stops for
-    /// it (D-119).
+    /// A place under the cap for a start: a slot. Each time the cap is reached the agent of an
+    /// unwatched chat that rested longest stops for it (D-119).
     async fn room_for(&self, command: &str) -> Result<Option<Slot>> {
-        self.room_stopping(command, self.evict, None).await
+        self.room_stopping(command, None).await
     }
 
-    /// [`Self::room_for`] for a fork or an import, which stop a chat only with
-    /// `fork_import_evict`; a fork spares its source, whose agent makes its copy.
+    /// [`Self::room_for`] for a fork or an import; a fork spares its source, whose agent makes
+    /// its copy.
     async fn branch_room(&self, command: &str, source: Option<&str>) -> Result<Option<Slot>> {
-        let evict = self.evict && self.fork_import_evict;
-        self.room_stopping(command, evict, source).await
+        self.room_stopping(command, source).await
     }
 
-    async fn room_stopping(
-        &self,
-        command: &str,
-        evict: bool,
-        spare: Option<&str>,
-    ) -> Result<Option<Slot>> {
+    async fn room_stopping(&self, command: &str, spare: Option<&str>) -> Result<Option<Slot>> {
         for _ in 0..MAX_SESSIONS {
             match self.take_room(command, MAX_SESSIONS).await {
                 // Another start may take the room it made; then it looks again.
-                Err(_) if evict && self.stop_longest_resting(spare).await => {}
+                Err(_) if self.stop_longest_resting(spare).await => {}
                 room => return room,
             }
         }
@@ -2049,7 +1859,7 @@ impl NativeChat {
         false
     }
 
-    /// [`Self::check_room`], and a slot taken in the same look, so that starts side by side never
+    /// [`Self::room`], and a slot taken in the same look, so that starts side by side never
     /// pass the cap together. The slot goes when it is dropped.
     async fn reserve(&self, command: &str, limit: usize) -> Result<Slot> {
         let sessions = self.sessions.lock().await;
@@ -2066,15 +1876,11 @@ impl NativeChat {
         })
     }
 
-    /// Every start's look at the cap: [`Self::check_room`], or with `parallel_start` or `evict` a
-    /// slot it keeps until its chat is live. With `evict` a resume, which does not hold `creates`,
-    /// may start while a create stops a chat for its room; only a slot keeps both under the cap.
+    /// Every start's look at the cap: a slot it keeps until its chat is live. A resume, which does
+    /// not hold `creates`, may start while a create stops a chat for its room; only a slot keeps
+    /// both under the cap.
     async fn take_room(&self, command: &str, limit: usize) -> Result<Option<Slot>> {
-        if self.parallel_start || self.evict {
-            self.reserve(command, limit).await.map(Some)
-        } else {
-            self.check_room(limit).await.map(|()| None)
-        }
+        self.reserve(command, limit).await.map(Some)
     }
 
     fn command_lock(&self, command: &str) -> Arc<Mutex<()>> {
@@ -2096,7 +1902,6 @@ impl NativeChat {
         let agent = self
             .agents
             .iter()
-            .chain(&self.resume_only)
             .find(|agent| agent.harness == start.harness)
             .context("Native chat does not start this agent")?;
         let profile = profile(&agent.harness).context("Native chat does not start this agent")?;
@@ -2630,15 +2435,14 @@ impl NativeChat {
         }
         if name == "undoTurnFiles" {
             command_id(input)?;
-            return crate::checkpoints::undo(&self.db, self.bridge.as_ref(), input).await;
+            return crate::checkpoints::undo(&self.db, input).await;
         }
         self.live_command(id, name, input).await
     }
 
-    /// What a turn of a Rust chat changed. `None` leaves the answer to host-service, which reads
-    /// the same snapshots.
+    /// What a turn of a chat changed. `None` when it cannot be read.
     pub(crate) async fn turn_changes(&self, input: &Value) -> Option<Value> {
-        crate::checkpoints::changes(&self.db, self.bridge.as_ref(), input)
+        crate::checkpoints::changes(&self.db, input)
             .await
             .inspect_err(|error| eprintln!("[checkpoints] {error:#}"))
             .ok()
@@ -2780,7 +2584,7 @@ impl NativeChat {
         if name == "closeSession" {
             let id = id.to_owned();
             let user = input["userClosed"] == true;
-            let node_row = self.node_chatless && !crate::chat_journal::rust_owned(&id);
+            let node_row = !crate::chat_journal::rust_owned(&id);
             return write(self.db.clone(), move |j| {
                 if node_row {
                     j.close_node(&id, now(), user)?;
@@ -3732,7 +3536,6 @@ async fn run(
             let Some(prompt) = &prompt else {
                 return std::future::pending().await;
             };
-            checkpoints.turn_started(&turn);
             if prompt.snapshot {
                 snapshot = checkpoints.capture(&turn).await;
             }
@@ -5176,8 +4979,7 @@ mod tests {
 
     #[tokio::test]
     async fn starts_side_by_side_hold_the_cap_together() {
-        let (native, _leaving) =
-            NativeChat::new("".into(), vec![], vec![], None, None, None, None, None);
+        let (native, _leaving) = NativeChat::new("".into(), vec![], None, None, None, None, None);
         let native = Arc::new(native);
         // Creates and resumes take slots the same way; twenty at once leave eight.
         let tries = (0..20).map(|n| {
@@ -5191,7 +4993,7 @@ mod tests {
             }
         }
         assert_eq!(held.len(), MAX_SESSIONS);
-        assert!(native.check_room(MAX_SESSIONS).await.is_err());
+        assert!(native.reserve("full", MAX_SESSIONS).await.is_err());
         // At seven, one of a create and a resume gets the last place.
         held.pop();
         let (create, resume) = tokio::join!(
@@ -5204,7 +5006,7 @@ mod tests {
         assert!(native.reserve("again", MAX_SESSIONS).await.is_ok());
         held.clear();
         assert_eq!(lock_starting(&native.starting).len(), 0);
-        assert!(native.check_room(1).await.is_ok());
+        assert!(native.reserve("one", 1).await.is_ok());
     }
 
     /// A running chat with no agent behind it, and what is sent to it.
@@ -5221,12 +5023,10 @@ mod tests {
         (live, work)
     }
 
-    /// With `evict` alone every start takes a slot too, so twenty at once leave eight (7-4).
+    /// Every start takes a slot, so twenty at once leave eight (7-4).
     #[tokio::test]
-    async fn with_evict_every_start_takes_a_slot() {
-        let (mut native, _leaving) =
-            NativeChat::new("".into(), vec![], vec![], None, None, None, None, None);
-        native.evict = true;
+    async fn every_start_takes_a_slot() {
+        let (native, _leaving) = NativeChat::new("".into(), vec![], None, None, None, None, None);
         let native = Arc::new(native);
         let tries = (0..20).map(|n| {
             let native = native.clone();
@@ -5249,8 +5049,7 @@ mod tests {
     /// The unwatched reaper leaves alone a chat that a start is stopping for its room.
     #[tokio::test]
     async fn the_reaper_skips_a_chat_a_start_stops() {
-        let (native, _leaving) =
-            NativeChat::new("".into(), vec![], vec![], None, None, None, None, None);
+        let (native, _leaving) = NativeChat::new("".into(), vec![], None, None, None, None, None);
         let (live, mut work) = fake_live();
         native.sessions.lock().await.insert("a".into(), live);
         lock_starting(&native.stopping).insert("a".into());
@@ -5300,9 +5099,7 @@ mod tests {
 
     #[tokio::test]
     async fn every_start_takes_a_slot_when_side_by_side() {
-        let (mut native, _leaving) =
-            NativeChat::new("".into(), vec![], vec![], None, None, None, None, None);
-        native.parallel_start = true;
+        let (native, _leaving) = NativeChat::new("".into(), vec![], None, None, None, None, None);
         let native = Arc::new(native);
         let mut held = Vec::new();
         for n in 0..MAX_SESSIONS - 1 {

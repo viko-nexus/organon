@@ -393,7 +393,7 @@ fn retention_deletes_only_stopped_rust_chats_past_the_cutoff() {
         .unwrap();
     assert_eq!(
         journal
-            .purge_inactive(50, std::slice::from_ref(&kept), false)
+            .purge_inactive(50, std::slice::from_ref(&kept))
             .unwrap(),
         1
     );
@@ -413,7 +413,7 @@ fn retention_deletes_only_stopped_rust_chats_past_the_cutoff() {
     assert!(ids("chat_sessions_local").contains(&"node-chat".to_owned()));
 }
 
-/// 7-r4 (D-128): with Node running no chats, a closed chat it made goes by the same rule; an open
+/// 7-r4 (D-128): Node runs no chats, so a closed chat it made goes by the same rule; an open
 /// one stays until its pane opens it here.
 #[test]
 fn retention_deletes_closed_node_chats_past_the_cutoff_when_node_runs_none() {
@@ -451,8 +451,7 @@ fn retention_deletes_closed_node_chats_past_the_cutoff_when_node_runs_none() {
             .unwrap()
     };
     let kept = ["node-kept".to_owned()];
-    assert_eq!(journal.purge_inactive(50, &kept, false).unwrap(), 0);
-    assert_eq!(journal.purge_inactive(50, &kept, true).unwrap(), 1);
+    assert_eq!(journal.purge_inactive(50, &kept).unwrap(), 1);
     for table in ["chat_sessions_local", "chat_journal"] {
         assert_eq!(
             ids(table),

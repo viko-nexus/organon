@@ -96,9 +96,6 @@ impl FrontDoor {
         if ctx.next_host_only {
             bridge = bridge.host_only();
         }
-        if ctx.next_node_chatless {
-            bridge = bridge.node_chatless();
-        }
         ctx.bridge = Some(if ctx.next_events {
             bridge.with_events(events.clone(), ctx.db_path.clone())
         } else {
@@ -159,15 +156,6 @@ impl FrontDoor {
     fn matches_secret(&self, token: &str) -> bool {
         let (a, b) = (self.secret.as_bytes(), token.as_bytes());
         a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
-    }
-
-    // Node owns startup migrations and recovery of interrupted turns.
-    async fn chat_live(&self) -> Option<crate::chat_reads::LiveSessions> {
-        // With no original it runs no chats (7-8c-3), nor with Node chatless (7-r4).
-        if self.ctx.next_host_only || self.ctx.next_node_chatless {
-            return Some(crate::chat_reads::LiveSessions::new());
-        }
-        crate::bridge::live_chats(&self.client, &self.upstream, &self.secret).await
     }
 
     /// Hono's `cors()` as host-service configures it: a list of origins.
@@ -434,7 +422,6 @@ pub fn router_with_native_chat(
 ) -> Router {
     let agent = crate::native_chat::NativeAgent {
         harness: "agy-acp".into(),
-        gateways: false,
         command,
         args,
         translator: None,
@@ -442,22 +429,11 @@ pub fn router_with_native_chat(
     router_with_native_agents(door, vec![agent], gemini_api_key)
 }
 
-/// The front door with new chats for the given native agents (Antigravity, OpenCode) started and
-/// served here, in any registered workspace; every other call is the plain [`router`]'s.
+/// The front door with the chats of the given native agents started and served here, in any
+/// registered workspace; every other call is the plain [`router`]'s.
 pub fn router_with_native_agents(
     door: Arc<FrontDoor>,
     agents: Vec<crate::native_chat::NativeAgent>,
-    gemini_api_key: Option<std::ffi::OsString>,
-) -> Router {
-    router_with_chats(door, agents, Vec::new(), gemini_api_key)
-}
-
-/// New chats run here for `agents`. For `resume_only` this host opens only the chats it already
-/// owns, which Node cannot run. With neither to serve, chat is all Node's.
-pub fn router_with_chats(
-    door: Arc<FrontDoor>,
-    agents: Vec<crate::native_chat::NativeAgent>,
-    resume_only: Vec<crate::native_chat::NativeAgent>,
     gemini_api_key: Option<std::ffi::OsString>,
 ) -> Router {
     let Some(db) = door.ctx.db_path.clone() else {
@@ -472,10 +448,9 @@ pub fn router_with_chats(
     {
         eprintln!("[chat-journal] could not settle stopped Rust chats: {error:#}");
     }
-    let (mut native, leaving) = crate::native_chat::NativeChat::new(
+    let (native, leaving) = crate::native_chat::NativeChat::new(
         db,
         agents,
-        resume_only,
         gemini_api_key,
         door.ctx.app_home(),
         crate::procedures::attachments::root(&door.ctx),
@@ -484,11 +459,6 @@ pub fn router_with_chats(
         // quota cache, which also answers `usage.quota`; otherwise they ask the original.
         door.ctx.next_usage.then(|| door.ctx.clone()),
     );
-    native.parallel_start = door.ctx.next_parallel_start;
-    native.evict = door.ctx.next_chat_evict;
-    native.fork_import_evict = door.ctx.next_fork_import_evict;
-    native.no_node_fallback = door.ctx.next_no_node_fallback;
-    native.node_chatless = door.ctx.next_node_chatless;
     let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());
     tokio::spawn(native.clone().stop_unwatched_agents());
@@ -582,9 +552,7 @@ async fn native_trpc(
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
-    let create_ids = || creates.iter().map(|(_, id)| id.clone()).collect::<Vec<_>>();
-    // Node's schema takes an upper-case UUID, which receipts do not, so such a create would reach
-    // Node with no receipt and run again after a Node restart.
+    // Receipts take only a lower-case UUID.
     let upper_case_create = payload.as_ref().is_some_and(|payload| {
         name.split(',').enumerate().any(|(index, procedure)| {
             let value = if batch {
@@ -598,10 +566,10 @@ async fn native_trpc(
                     .is_some_and(|id| id.bytes().any(|b| b.is_ascii_uppercase()))
         })
     });
-    // 7-r4: with Node running no chats, every call naming a chat Node made is answered here, when
-    // every call of the request names a chat. Only a close or an Undo runs; the rest find the
-    // chat stopped, which its pane opens again here.
-    let node_row = |call: &Value| door.ctx.next_node_chatless && call["sessionId"].is_string();
+    // Node runs no chats (D-128): every call naming a chat Node made is answered here, when every
+    // call of the request names a chat. Only a close or an Undo runs; the rest find the chat
+    // stopped, which its pane opens again here.
+    let node_row = |call: &Value| call["sessionId"].is_string();
     let node_rows = supported
         && (batch || calls == 1)
         && payload.as_ref().is_some_and(|payload| {
@@ -621,7 +589,7 @@ async fn native_trpc(
         && supported
         && name == "createSession"
         && let Some(start) = crate::native_chat::Start::parse(input)
-        && native.serves(&input["harness"], start.resume.is_some())
+        && native.serves(&input["harness"])
     {
         // Ahead of the owned calls below: a resume may name the stopped Rust chat it takes over.
         let resuming = start.resume.is_some();
@@ -644,48 +612,33 @@ async fn native_trpc(
         }
     } else if contains_owned || node_rows {
         // The desktop's batch link sends calls made together in one request; they run in order.
-        // Closing tabs of both hosts' chats at once sends each close to its chat's host. Any other
-        // batch that also names another chat, or none, runs nothing: no part goes to Node.
+        // Any batch with a call that names no chat runs nothing.
         let procedures: Vec<&str> = name.split(',').collect();
         let usable = payload
             .as_ref()
             .filter(|_| supported && (batch || procedures.len() == 1));
-        let calls: Option<Vec<(&Value, &str, bool)>> = usable.and_then(|payload| {
+        let calls: Option<Vec<(&Value, &str)>> = usable.and_then(|payload| {
             (0..procedures.len())
-                .zip(&procedures)
-                .map(|(index, procedure)| {
+                .map(|index| {
                     let call = if batch {
                         payload.get(index.to_string())?
                     } else {
                         payload
                     };
-                    let id = call["sessionId"].as_str()?;
-                    let node_close = *procedure == "closeSession" && !owned(call);
-                    let here = crate::chat_journal::rust_owned(id) || node_row(call);
-                    (here || node_close).then_some((call, id, here))
+                    Some((call, call["sessionId"].as_str()?))
                 })
                 .collect()
         });
         let mut results = Vec::with_capacity(procedures.len());
         match calls {
             Some(calls) => {
-                for ((call, id, here), procedure) in calls.into_iter().zip(&procedures) {
+                for ((call, id), procedure) in calls.into_iter().zip(&procedures) {
                     let runs = crate::chat_journal::rust_owned(id)
                         || matches!(*procedure, "closeSession" | "undoTurnFiles");
-                    results.push(if here && !runs {
-                        Err(anyhow::anyhow!(NODE_CHAT_STOPPED))
-                    } else if here {
+                    results.push(if runs {
                         native.command(id, procedure, call).await
                     } else {
-                        match &door.ctx.bridge {
-                            Some(bridge) => {
-                                let path = format!("/chat-v3/trpc/{procedure}");
-                                bridge.call(&path, call, NODE_CHAT_CALL).await
-                            }
-                            None => Err(anyhow::anyhow!(
-                                "Unsupported request for a Rust-owned session"
-                            )),
-                        }
+                        Err(anyhow::anyhow!(NODE_CHAT_STOPPED))
                     });
                 }
             }
@@ -696,44 +649,17 @@ async fn native_trpc(
             })),
         }
         return native_answers(&door, &parts.headers, batch, &procedures, results);
-    } else if creates.is_empty()
-        || door.ctx.next_host_only
-        || door.ctx.next_node_chatless
-        || native.reserve_node_creates(create_ids()).await.is_ok()
-    {
-        None
     } else {
-        Some(Err(anyhow::anyhow!(
-            "Native create ownership could not be confirmed"
-        )))
+        None
     };
     let result = match result {
         Some(result) => result,
         None if creates.is_empty() => {
             return chat_trpc(State(door), Request::from_parts(parts, Body::from(body))).await;
         }
-        // With no original, or Node chatless, a chat this host does not start has nowhere to
-        // start: a failed start as Node answers it, which the pane shows instead of retrying.
-        None if door.ctx.next_host_only || door.ctx.next_node_chatless => {
-            return no_chat_here(&door, &parts.headers, &name, batch);
-        }
-        None => match native.node_create_answers(create_ids()).await {
-            Ok(answers) => match answers.into_iter().flatten().next() {
-                None => {
-                    // A disconnected caller must not drop the receipt once Node has created the chat.
-                    let forward = forward_node_creates(door, native, parts, body, creates, batch);
-                    return tokio::spawn(forward)
-                        .await
-                        .unwrap_or_else(|_| StatusCode::BAD_GATEWAY.into_response());
-                }
-                Some(chat) if calls == 1 => Ok(json!({"sessionId":chat.id,"epoch":chat.epoch})),
-                // shortcut: a batch is not answered in part; split it if a client retries creates in batches.
-                Some(_) => Err(anyhow::anyhow!("A retried create must be sent on its own")),
-            },
-            Err(_) => Err(anyhow::anyhow!(
-                "Native create ownership could not be confirmed"
-            )),
-        },
+        // A chat this host does not start has nowhere to start: a failed start as Node answers
+        // it, which the pane shows instead of retrying.
+        None => return no_chat_here(&door, &parts.headers, &name, batch),
     };
     native_answers(&door, &parts.headers, batch, &[&name], vec![result])
 }
@@ -794,48 +720,6 @@ fn native_answers(
     door.cors_headers(headers, response.headers_mut());
     response
 }
-
-/// Node dedupes a create only in memory. The chat it returns goes on the create's receipt, so a
-/// retry after a Node restart is answered from there instead of starting a second chat.
-async fn forward_node_creates(
-    door: Arc<FrontDoor>,
-    native: Arc<crate::native_chat::NativeChat>,
-    parts: axum::http::request::Parts,
-    body: Bytes,
-    creates: Vec<(usize, String)>,
-    batch: bool,
-) -> Response {
-    let response = chat_trpc(State(door), Request::from_parts(parts, Body::from(body))).await;
-    let (parts, body) = response.into_parts();
-    // shortcut: an answer cut off or over 2 MiB keeps no receipt; a POST batch holds only
-    // mutations, whose answers are small. Parse the stream if that ever falls back to Node's dedupe.
-    let body = match read_body(body, 2 * 1024 * 1024).await {
-        Ok(Read::Whole(body)) => body,
-        Ok(Read::TooLarge(rest)) => return Response::from_parts(parts, Body::new(rest)),
-        Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
-    };
-    if let Ok(answer) = serde_json::from_slice::<Value>(&body) {
-        for (index, command_id) in creates {
-            let data = &(if batch { &answer[index] } else { &answer })["result"]["data"];
-            if let (Some(id), Some(epoch)) = (data["sessionId"].as_str(), data["epoch"].as_str())
-                && !crate::chat_journal::rust_owned(id)
-            {
-                let session = crate::chat_journal::Session {
-                    id: id.to_owned(),
-                    epoch: epoch.to_owned(),
-                };
-                // A receipt left without its chat only falls back to Node's own dedupe, as before.
-                let _ = native.keep_node_create(command_id, session).await;
-            }
-        }
-    }
-    Response::from_parts(parts, Body::from(body))
-}
-
-/// A close of Node's chat in a batch that also names a Rust one, same as `native_chat::moves`.
-/// shortcut: Node closes in one batch wait one after another, so N closes may take up to N
-/// minutes; run them at once if a stuck Node close is ever seen.
-const NODE_CHAT_CALL: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// Host procedures that take a Rust-owned chat: answered here, or in host-service, which reads the
 /// `chat.db` both hosts share and comes back here to start, resume or prompt the chat.
@@ -1054,10 +938,7 @@ async fn native_ws(
     request: Request,
 ) -> Response {
     use crate::chat_db::{self, PageResult, ReplayResult};
-    // 7-r4: with Node running no chats, its chats' history streams from `chat.db` here too.
-    if !crate::chat_journal::rust_owned(&id) && !door.ctx.next_node_chatless {
-        return fallback(State(door), request).await;
-    }
+    // Node runs no chats (D-128): its chats' history streams from `chat.db` here too.
     let (mut parts, _) = request.into_parts();
     let Ok(url) = reqwest::Url::parse(&format!("http://localhost{}", parts.uri)) else {
         return StatusCode::BAD_REQUEST.into_response();
@@ -1614,9 +1495,9 @@ impl Turn {
 pub(crate) const NO_ORIGINAL: &str = "no original host-service runs";
 /// A create with no original that this host does not start (7-8c-5).
 pub(crate) const NO_CHAT_HERE: &str = "This agent's chats cannot start in this host";
-/// A call to a chat Node made, with Node chatless, before its pane opened it again here.
+/// A call to a chat Node made, before its pane opened it again here.
 const NODE_CHAT_STOPPED: &str = "This chat stopped. Open it again to go on.";
-/// A chat call no host answers, with Node chatless: an unknown procedure or an input this host
+/// A chat call no host answers: an unknown procedure or an input this host
 /// does not read.
 const NO_CHAT_CALL_HERE: &str = "This chat call is not answered here";
 
@@ -1673,7 +1554,7 @@ async fn proxy_http(
     }
 }
 
-/// One call of a chat read request; `query` is None for a call only Node answers.
+/// One call of a chat read request; `query` is None for a call `chat.db` does not answer.
 struct ChatCall {
     path: String,
     input: Value,
@@ -1681,7 +1562,7 @@ struct ChatCall {
 }
 
 /// The calls of a plain chat read request, and whether it is a batch.
-fn chat_queries(uri: &axum::http::Uri, node_chatless: bool) -> Option<(Vec<ChatCall>, bool)> {
+fn chat_queries(uri: &axum::http::Uri) -> Option<(Vec<ChatCall>, bool)> {
     let paths = uri.path().strip_prefix("/chat-v3/trpc/")?;
     let url = reqwest::Url::parse(&format!("http://localhost{uri}")).ok()?;
     let mut batch = false;
@@ -1699,7 +1580,7 @@ fn chat_queries(uri: &axum::http::Uri, node_chatless: bool) -> Option<(Vec<ChatC
     let input: Value = serde_json::from_str(&raw_input?).ok()?;
     let call = |path: &str, input: Value| ChatCall {
         path: path.to_owned(),
-        query: crate::chat_reads::Query::parse(path, input.clone(), node_chatless),
+        query: crate::chat_reads::Query::parse(path, input.clone()),
         input,
     };
     let calls = if batch {
@@ -1714,40 +1595,9 @@ fn chat_queries(uri: &axum::http::Uri, node_chatless: bool) -> Option<(Vec<ChatC
     Some((calls, batch))
 }
 
-/// Node's answers for its own calls of a batch this host answers in part.
-async fn node_chat_answers(
-    door: &FrontDoor,
-    headers: &HeaderMap,
-    calls: &[(usize, String, Value)],
-) -> Option<(StatusCode, Vec<Value>)> {
-    let paths: Vec<&str> = calls.iter().map(|(_, path, _)| path.as_str()).collect();
-    let input: serde_json::Map<String, Value> = calls
-        .iter()
-        .enumerate()
-        .map(|(index, (.., input))| (index.to_string(), input.clone()))
-        .collect();
-    let mut url = reqwest::Url::parse(&format!(
-        "http://localhost/chat-v3/trpc/{}",
-        paths.join(",")
-    ))
-    .ok()?;
-    url.query_pairs_mut()
-        .append_pair("batch", "1")
-        .append_pair("input", &Value::Object(input).to_string());
-    let path = format!("{}?{}", url.path(), url.query()?);
-    let response = proxy_http(door, Method::GET, &path, headers, "").await;
-    let status = response.status();
-    let Ok(Read::Whole(body)) = read_body(response.into_body(), BATCH_BODY_LIMIT).await else {
-        return None;
-    };
-    let answers: Vec<Value> = serde_json::from_slice(&body).ok()?;
-    (answers.len() == calls.len()).then_some((status, answers))
-}
-
 async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
     let path = request.uri().path();
-    if (door.ctx.next_host_only || door.ctx.next_node_chatless)
-        && request.method() == Method::POST
+    if request.method() == Method::POST
         && door.authenticated(request.headers())
         && let Some(name) = path.strip_prefix("/chat-v3/trpc/")
         && name
@@ -1769,89 +1619,53 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
         return fallback(State(door), request).await;
     }
     let uri = request.uri().clone();
-    let headers = request.headers().clone();
     let native = request
         .extensions()
         .get::<Arc<crate::native_chat::NativeChat>>()
         .cloned();
-    let chatless = door.ctx.next_node_chatless;
-    let Some((calls, batch)) = chat_queries(&uri, chatless) else {
+    let Some((calls, batch)) = chat_queries(&uri) else {
         return fallback(State(door), request).await;
     };
-    let native_live = match &native {
-        Some(native) => native.live_terminals().await,
-        None => Vec::new(),
-    };
-    // Node answers that a chat running here is stopped, and the pane then closes and reopens it.
-    let asks: Vec<bool> = calls
-        .iter()
-        .map(|call| {
-            call.query.as_ref().is_some_and(|query| {
-                query.asks_if_live(native_live.iter().map(|(id, _)| id.as_str()))
-            })
-        })
-        .collect();
-    let only_here = asks.contains(&true);
     let answer = async {
         let mut answers: Vec<Option<Value>> = calls.iter().map(|_| None).collect();
         let (mut here, mut queries, mut elsewhere) = (Vec::new(), Vec::new(), Vec::new());
         for (index, call) in calls.into_iter().enumerate() {
             match call.query {
                 Some(query) => {
-                    here.push((index, call.path, call.input));
+                    here.push(index);
                     queries.push(query);
                 }
                 None => elsewhere.push((index, call.path, call.input)),
             }
         }
-        // Answered by the chats' own host: what git or an agent says, not `chat.db`.
+        // Answered by what git or an agent says, not `chat.db`.
         let (asked, mut elsewhere): (Vec<_>, Vec<_>) =
-            elsewhere.into_iter().partition(|(_, path, input)| {
-                let of_rust = || {
-                    let id = input["sessionId"].as_str();
-                    id.is_some_and(crate::chat_journal::rust_owned)
-                };
-                // With no original, a harness not run here cannot list its history.
-                (path == "discoverSessions"
-                    && (native.is_some() || door.ctx.next_host_only || chatless))
-                    || (path == "getTurnChanges"
-                        && native.is_some()
-                        && (of_rust() || door.ctx.next_node_chatless))
+            elsewhere.into_iter().partition(|(_, path, _)| {
+                path == "discoverSessions" || (path == "getTurnChanges" && native.is_some())
             });
-        if !chatless
-            && ((here.is_empty() && asked.is_empty()) || (!elsewhere.is_empty() && !only_here))
-        {
-            return None;
-        }
         if !here.is_empty() {
-            let mut live = door.chat_live().await?;
-            live.extend(native_live);
+            let live = match &native {
+                Some(native) => native.live_terminals().await.into_iter().collect(),
+                None => crate::chat_reads::LiveSessions::new(),
+            };
             let read =
-                crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live, chatless)
-                    .await?;
-            for (call, answer) in here.into_iter().zip(read) {
-                match answer {
-                    Some(_) => {
-                        door.rust_calls.fetch_add(1, Ordering::Relaxed);
-                        answers[call.0] = answer;
-                    }
-                    None if chatless || (only_here && !asks[call.0]) => elsewhere.push(call),
-                    None => return None,
-                }
+                crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live).await?;
+            for (index, answer) in here.into_iter().zip(read) {
+                door.rust_calls.fetch_add(1, Ordering::Relaxed);
+                answers[index] = Some(answer);
             }
         }
         // Last, since each list starts an agent. A chat opens with the changes of all its turns.
-        let no_node = door.ctx.next_host_only || chatless;
         let asked = asked.into_iter().map(|call| {
             let native = native.as_ref();
             async move {
                 let answer = match call.1.as_str() {
                     "getTurnChanges" => native?.turn_changes(&call.2).await,
-                    _ => match native {
+                    _ => Some(match native {
                         Some(native) => native.discover(&call.2).await,
-                        None => None,
-                    }
-                    .or_else(|| no_node.then(|| json!({"supported":false,"sessions":[]}))),
+                        // A harness not run here cannot list its history.
+                        None => json!({"supported":false,"sessions":[]}),
+                    }),
                 };
                 Some((call, answer))
             }
@@ -1863,29 +1677,19 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                     door.rust_calls.fetch_add(1, Ordering::Relaxed);
                     answers[call.0] = Some(json!({"result":{"data":data}}));
                 }
-                (call, None) if chatless || only_here => elsewhere.push(call),
-                _ => return None,
+                (call, None) => elsewhere.push(call),
             }
         }
         let mut status = StatusCode::OK;
-        if chatless && !elsewhere.is_empty() {
+        if !elsewhere.is_empty() {
             status = if elsewhere.len() == answers.len() {
                 StatusCode::NOT_FOUND
             } else {
                 StatusCode::MULTI_STATUS
             };
-            for (index, path, _) in elsewhere.drain(..) {
+            for (index, path, _) in elsewhere {
                 answers[index] = Some(json!({"error":{"message":NO_CHAT_CALL_HERE,"code":-32004,
                     "data":{"code":"NOT_FOUND","httpStatus":404,"path":path}}}));
-            }
-        }
-        if !elsewhere.is_empty() {
-            let (node_status, node) = node_chat_answers(&door, &headers, &elsewhere).await?;
-            if node_status != StatusCode::OK {
-                status = StatusCode::MULTI_STATUS;
-            }
-            for ((index, ..), answer) in elsewhere.into_iter().zip(node) {
-                answers[index] = Some(answer);
             }
         }
         let answers = answers.into_iter().collect::<Option<Vec<Value>>>()?;
@@ -1900,10 +1704,7 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
     }
     .await;
     let Some((status, answer)) = answer else {
-        if only_here || chatless {
-            return StatusCode::SERVICE_UNAVAILABLE.into_response();
-        }
-        return fallback(State(door), request).await;
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
     let mut response = (status, axum::Json(answer)).into_response();
     response.headers_mut().insert(
@@ -2031,15 +1832,16 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
             && (call.path != "sessions.installedAgents"
                 && chats.iter().any(|router| call.path.starts_with(router))
                 // The chats on the terminal a pane's close ends, or a chat tab shows (7-2).
-                || matches!(call.path.as_str(), "panes.close" | "panes.newTab")
-                    && door.ctx.next_panes_chat)
+                || matches!(call.path.as_str(), "panes.close" | "panes.newTab"))
     });
     if reads_chats {
-        caller.chats = door.chat_live().await;
+        // Only this host runs chats (D-128).
         caller.native = door.native.get().cloned();
-        if let (Some(chats), Some(native)) = (&mut caller.chats, &caller.native) {
+        let mut chats = crate::chat_reads::LiveSessions::new();
+        if let Some(native) = &caller.native {
             chats.extend(native.live_terminals().await);
         }
+        caller.chats = Some(chats);
     }
     // A create's first chats start in this host's chats (7-13b).
     let creates = calls
@@ -2255,11 +2057,8 @@ fn is_websocket(headers: &HeaderMap) -> bool {
 }
 
 async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
-    // Node serves no chat route with Node chatless (7-r7); its `cors()` still answers preflights.
-    if door.ctx.next_node_chatless
-        && request.method() != Method::OPTIONS
-        && request.uri().path().starts_with("/chat-v3/")
-    {
+    // Node serves no chat route (7-r7, D-128); its `cors()` still answers preflights.
+    if request.method() != Method::OPTIONS && request.uri().path().starts_with("/chat-v3/") {
         return StatusCode::NOT_FOUND.into_response();
     }
     let is_websocket = is_websocket(request.headers());
@@ -2271,82 +2070,12 @@ async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Respo
         .to_owned();
     if is_websocket {
         return match WebSocketUpgrade::from_request_parts(&mut parts, &door).await {
-            Ok(upgrade) => {
-                if let Some((resume_path, replay)) =
-                    chat_stream_prefix(&door, &parts.uri, &parts.headers).await
-                    && let Ok((upstream, protocol)) =
-                        connect_ws(&door, &resume_path, &parts.headers).await
-                {
-                    return upgrade_ws(
-                        upgrade,
-                        upstream,
-                        protocol,
-                        replay,
-                        Takers::default(),
-                        None,
-                    );
-                }
-                proxy_ws(&door, &path_and_query, &parts.headers, upgrade).await
-            }
+            Ok(upgrade) => proxy_ws(&door, &path_and_query, &parts.headers, upgrade).await,
             Err(rejection) => rejection.into_response(),
         };
     }
     let body = reqwest::Body::wrap_stream(body.into_data_stream());
     proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await
-}
-
-async fn chat_stream_prefix(
-    door: &FrontDoor,
-    uri: &axum::http::Uri,
-    headers: &HeaderMap,
-) -> Option<(String, Vec<serde_json::Value>)> {
-    use crate::chat_db;
-
-    let path = uri.path();
-    let id = path
-        .strip_prefix("/chat-v3/sessions/")?
-        .strip_suffix("/stream")?;
-    if id.is_empty() || id.contains('/') {
-        return None;
-    }
-    let id = percent_encoding::percent_decode_str(id)
-        .decode_utf8()
-        .ok()?
-        .into_owned();
-    let mut url = reqwest::Url::parse(&format!("http://localhost{uri}")).ok()?;
-    let mut params = BTreeMap::new();
-    for (key, value) in url.query_pairs() {
-        if params
-            .insert(key.into_owned(), value.into_owned())
-            .is_some()
-        {
-            return None;
-        }
-    }
-    if !door.authenticated(headers)
-        && !params
-            .get("token")
-            .is_some_and(|token| !token.is_empty() && door.matches_secret(token))
-    {
-        return None;
-    }
-    let since = match params.get("since") {
-        Some(raw) => Some(chat_db::parse_cursor(raw)?),
-        None => None,
-    };
-    let nested = params
-        .get("nestedSubagents")
-        .is_some_and(|value| value == "1");
-    door.chat_live().await?;
-    let replay = chat_db::read_chat_db(door.ctx.db_path.as_deref(), move |conn| {
-        chat_db::replay_closed_stream(conn, &id, since.as_ref(), nested)
-    })
-    .await??;
-    let cursor: chat_db::Cursor =
-        serde_json::from_value(replay.last()?.get("cursor")?.clone()).ok()?;
-    params.insert("since".into(), format!("{}:{}", cursor.epoch, cursor.seq));
-    url.query_pairs_mut().clear().extend_pairs(params);
-    Some((format!("{}?{}", path, url.query()?), replay))
 }
 
 const WS_FORWARDED: [&str; 4] = [
@@ -2388,7 +2117,7 @@ async fn proxy_ws(
                 crate::file_events::Client::new(door.ctx.clone(), door.file_watches.clone())
             });
             let takers = Takers { git, files };
-            upgrade_ws(upgrade, upstream, protocol, Vec::new(), takers, broadcasts)
+            upgrade_ws(upgrade, upstream, protocol, takers, broadcasts)
         }
         Err(tungstenite::Error::Http(response)) => StatusCode::from_u16(response.status().as_u16())
             .unwrap_or(StatusCode::BAD_GATEWAY)
@@ -2437,7 +2166,6 @@ fn upgrade_ws(
     upgrade: WebSocketUpgrade,
     upstream: Upstream,
     protocol: Option<String>,
-    replay: Vec<Value>,
     takers: Takers,
     broadcasts: Option<Broadcasts>,
 ) -> Response {
@@ -2445,19 +2173,7 @@ fn upgrade_ws(
         Some(protocol) => upgrade.protocols([protocol]),
         None => upgrade,
     };
-    // Keep Node subscribed from the last replayed cursor: a closed session can still settle or resume.
-    upgrade.on_upgrade(move |mut client| async move {
-        for envelope in replay {
-            if client
-                .send(ws::Message::Text(envelope.to_string().into()))
-                .await
-                .is_err()
-            {
-                return;
-            }
-        }
-        pump(client, Some(upstream), takers, broadcasts).await;
-    })
+    upgrade.on_upgrade(move |client| pump(client, Some(upstream), takers, broadcasts))
 }
 
 type Broadcasts = tokio::sync::broadcast::Receiver<ws::Utf8Bytes>;

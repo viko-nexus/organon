@@ -12,7 +12,7 @@ use std::sync::Arc;
 use tokio::sync::broadcast;
 
 impl NativeChat {
-    /// Opens an agent session no chat of this workspace holds. `None` leaves it to Node.
+    /// Opens an agent session no chat of this workspace holds. `None` when it cannot open here.
     pub(super) async fn import(&self, command: &str, mut start: Start) -> Result<Option<Value>> {
         let Some(resume) = start.resume.as_ref().filter(|r| r.replaces.is_none()) else {
             return Ok(None);
@@ -22,7 +22,7 @@ impl NativeChat {
             start.harness.clone(),
             resume.native_id.clone(),
         );
-        if !self.serves(&json!(start.harness), false) || !self.node_lets_go(&start).await {
+        if !self.serves(&json!(start.harness)) {
             return Ok(None);
         }
         let serial = self.resumes.lock().await;
@@ -50,21 +50,12 @@ impl NativeChat {
             !elsewhere,
             "This conversation is running in another workspace. Close it there before opening it here."
         );
-        // Node may have opened it during the wait.
-        if !known.is_empty() || !self.node_lets_go(&start).await {
+        // A Node row on it was taken over during the wait.
+        if !known.is_empty() {
             return Ok(None);
         }
-        let slot = match self.branch_room(command, None).await {
-            Ok(slot) => slot,
-            // With no chat to stop, refused as a resume at the cap is (D-119's fallback A).
-            Err(full) if (self.evict && self.fork_import_evict) || self.no_node_fallback => {
-                return Err(full);
-            }
-            Err(_) => return Ok(None),
-        };
-        if self.leaves_to_node(&start).await {
-            return Ok(None);
-        }
+        // With no chat to stop, refused as a resume at the cap is (D-119's fallback A).
+        let slot = self.branch_room(command, None).await?;
         start.keep_replay = true;
         let opened = async {
             let mut ready = self.launch(&start, true).await?;
@@ -72,19 +63,7 @@ impl NativeChat {
             let replay = std::mem::take(&mut ready.2.replay);
             Ok((ready, history(&replay, &native_id).await?))
         };
-        // Nothing is written yet, so Node can open it as before and say what is wrong.
-        let (ready, (history, title)) = match opened.await {
-            Ok(opened) => opened,
-            Err(error) if self.no_node_fallback => return Err(error),
-            Err(error) => {
-                eprintln!("[native-chat] Node opens a conversation instead: {error:#}");
-                return Ok(None);
-            }
-        };
-        if !self.node_lets_go(&start).await {
-            return Ok(None);
-        }
-        let mut ready = ready;
+        let (mut ready, (history, title)) = opened.await?;
         ready.2.slot = slot;
         self.open_chat(ready, history, command, start, title)
             .await
@@ -92,13 +71,10 @@ impl NativeChat {
     }
 
     /// `discoverSessions`: one page of the conversations the agent has in the workspace's folder,
-    /// outside Organon too. `None` leaves the call to Node, which `no_node_fallback` never does.
-    pub(crate) async fn discover(&self, input: &Value) -> Option<Value> {
+    /// outside Organon too; an agent that cannot list them says it has none.
+    pub(crate) async fn discover(&self, input: &Value) -> Value {
         let page = self.discover_page(input).await;
-        page.or_else(|| {
-            self.no_node_fallback
-                .then(|| json!({"supported":false,"sessions":[]}))
-        })
+        page.unwrap_or_else(|| json!({"supported":false,"sessions":[]}))
     }
 
     async fn discover_page(&self, input: &Value) -> Option<Value> {
@@ -116,14 +92,14 @@ impl NativeChat {
             ..Start::default()
         };
         let cursor = text("cursor")?;
-        if !self.serves(&json!(start.harness), false) || self.leaves_to_node(&start).await {
+        if !self.serves(&json!(start.harness)) {
             return None;
         }
         // shortcut: each page starts an agent of its own, as Node's does for a chat it does not
         // run; ask a running one when the picker feels slow.
         let page = async { listed(&self.connect(&start).await?, cursor.as_deref()).await };
         page.await
-            .inspect_err(|error| eprintln!("[native-chat] Node lists conversations: {error:#}"))
+            .inspect_err(|error| eprintln!("[native-chat] could not list conversations: {error:#}"))
             .ok()
     }
 }

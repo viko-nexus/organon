@@ -44,7 +44,7 @@ impl NativeChat {
             .harness_session_id
             .context("This chat has no saved agent session to open again")?;
         ensure!(
-            self.serves(&json!(row.harness), true),
+            self.serves(&json!(row.harness)),
             "This chat's agent is not available here"
         );
         let start = json!({
@@ -144,7 +144,7 @@ impl NativeChat {
         .await?;
         Ok(chats
             .into_iter()
-            .filter(|chat| self.serves(&json!(chat.harness), true))
+            .filter(|chat| self.serves(&json!(chat.harness)))
             .collect())
     }
 

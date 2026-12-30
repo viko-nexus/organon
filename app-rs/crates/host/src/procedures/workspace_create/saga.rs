@@ -1113,7 +1113,7 @@ fn starts_here(
     };
     let preset = super::super::sessions::chat_preset(&config.preset_id, &config.command);
     Ok(super::super::sessions::chat_harness(&preset)
-        .is_some_and(|harness| here.serves(&json!(harness), false)))
+        .is_some_and(|harness| here.serves(&json!(harness))))
 }
 
 /// The refusal for live `picks` on a launch that would not start on this host, in words that
