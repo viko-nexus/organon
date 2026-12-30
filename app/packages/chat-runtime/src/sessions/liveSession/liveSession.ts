@@ -682,7 +682,8 @@ export class LiveSession {
 		this.discardPending();
 		await this.options.adapter.dispose();
 		await this.pump;
-		this.settleStranded();
+		// The agent is gone, so a chat still starting or running would stay listed as active.
+		this.settleStranded(undefined, true);
 	}
 
 	private async run(stream: AsyncIterable<AdapterEvent>): Promise<void> {
@@ -1140,10 +1141,10 @@ export class LiveSession {
 		this.settleCheckpoint(turn.id);
 	}
 
-	private settleStranded(stoppedTurn?: StoppedTurn): void {
+	private settleStranded(stoppedTurn?: StoppedTurn, idle = false): void {
 		for (const envelope of this.options.journal.settleStranded(
 			this.options.sessionId,
-			{ atMs: this.now(), ...(stoppedTurn ? { stoppedTurn } : {}) },
+			{ atMs: this.now(), idle, ...(stoppedTurn ? { stoppedTurn } : {}) },
 		)) {
 			this.options.publish(envelope);
 		}
