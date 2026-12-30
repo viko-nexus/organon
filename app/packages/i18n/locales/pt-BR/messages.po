@@ -412,11 +412,6 @@ msgstr "{0}. Tente pelo menu da bandeja do Organon > Serviço do host > Reinicia
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Os links são removidos."
 
-#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
-#. placeholder {1}: session.steps
-msgid "{0}/step · {1} steps"
-msgstr "{0}/passo · {1} passos"
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -832,6 +827,9 @@ msgstr "{shownCount} exibidas · {0} · {1} tokens"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# automação iniciada} other {# automações iniciadas}}"
+
+msgid "{steps, plural, one {{perStep}/step · # step} other {{perStep}/step · # steps}}"
+msgstr "{steps, plural, one {{perStep}/passo · # passo} other {{perStep}/passo · # passos}}"
 
 msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
 msgstr "{steps, plural, one {Subagentes: # passo ({percent}%)} other {Subagentes: # passos ({percent}%)}}"

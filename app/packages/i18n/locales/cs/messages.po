@@ -412,11 +412,6 @@ msgstr "{0}. Zkuste nabídku Organon v liště > Host Service > Restart."
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Odkazy se odstraňují."
 
-#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
-#. placeholder {1}: session.steps
-msgid "{0}/step · {1} steps"
-msgstr "{0}/krok · {1} kroků"
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -832,6 +827,9 @@ msgstr "zobrazeno {shownCount} · {0} · {1} tokenů"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Spuštěna # automatizace} few {Spuštěny # automatizace} many {Spuštěno # automatizace} other {Spuštěno # automatizací}}"
+
+msgid "{steps, plural, one {{perStep}/step · # step} other {{perStep}/step · # steps}}"
+msgstr "{steps, plural, one {{perStep}/krok · # krok} few {{perStep}/krok · # kroky} many {{perStep}/krok · # kroku} other {{perStep}/krok · # kroků}}"
 
 msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
 msgstr "{steps, plural, one {Subagenti: # krok ({percent} %)} few {Subagenti: # kroky ({percent} %)} many {Subagenti: # kroku ({percent} %)} other {Subagenti: # kroků ({percent} %)}}"

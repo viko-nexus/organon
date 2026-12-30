@@ -24,6 +24,7 @@ import {
 	formatTokens,
 	formatUsd,
 } from "../UsageHistorySection/utils/formatUsage";
+import { SessionStepsLine } from "./components/SessionStepsLine";
 import { SubagentStepsLine } from "./components/SubagentStepsLine";
 
 type DrilldownKind = "workspace" | "model";
@@ -479,16 +480,10 @@ export function UsageDrilldownPage({
 												</span>
 												<span className="flex shrink-0 items-baseline gap-2 tabular-nums">
 													{session.steps > 0 && (
-														<span className="text-muted-foreground">
-															<Trans>
-																{formatTokens(
-																	Math.round(
-																		session.contextTokens / session.steps,
-																	),
-																)}
-																/step · {session.steps} steps
-															</Trans>
-														</span>
+														<SessionStepsLine
+															contextTokens={session.contextTokens}
+															steps={session.steps}
+														/>
 													)}
 													<span className="text-muted-foreground">
 														{formatTokens(session.tokens)}

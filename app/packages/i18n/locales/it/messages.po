@@ -412,11 +412,6 @@ msgstr "{0}. Prova il menu della barra di stato di Organon > Servizio host > Ria
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. I link vengono rimossi."
 
-#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
-#. placeholder {1}: session.steps
-msgid "{0}/step · {1} steps"
-msgstr "{0}/passo · {1} passi"
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -832,6 +827,9 @@ msgstr "{shownCount} mostrati · {0} · {1} token"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# automazione avviata} other {# automazioni avviate}}"
+
+msgid "{steps, plural, one {{perStep}/step · # step} other {{perStep}/step · # steps}}"
+msgstr "{steps, plural, one {{perStep}/passo · # passo} other {{perStep}/passo · # passi}}"
 
 msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
 msgstr "{steps, plural, one {Sottoagenti: # passo ({percent}%)} other {Sottoagenti: # passi ({percent}%)}}"

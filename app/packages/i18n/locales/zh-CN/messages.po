@@ -412,11 +412,6 @@ msgstr "{0}。请尝试Organon托盘菜单 > 主机服务 > 重启。"
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}。链接会被移除。"
 
-#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
-#. placeholder {1}: session.steps
-msgid "{0}/step · {1} steps"
-msgstr "{0}/步 · {1} 步"
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -832,6 +827,9 @@ msgstr "显示{shownCount}个 · {0} · {1}个token"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {已启动 # 个自动化} other {已启动 # 个自动化}}"
+
+msgid "{steps, plural, one {{perStep}/step · # step} other {{perStep}/step · # steps}}"
+msgstr "{steps, plural, one {{perStep}/步 · # 步} other {{perStep}/步 · # 步}}"
 
 msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
 msgstr "{steps, plural, one {子智能体：# 步（{percent}%）} other {子智能体：# 步（{percent}%）}}"
