@@ -699,11 +699,17 @@ read -r closed || true
             "superjson error for {paths}: {body}"
         );
     }
-    for paths in ["sessions.create", "panes.newTab"] {
-        let input = cli(json!({"workspaceId":"fixture","sessionId":id}));
-        let answer = host_call(paths, input, true).await;
-        assert_eq!(answer, (StatusCode::IM_A_TEAPOT, "node".into()), "{paths}");
-    }
+    let input = cli(json!({"workspaceId":"fixture","sessionId":id}));
+    let answer = host_call("panes.newTab", input, true).await;
+    assert_eq!(answer, (StatusCode::IM_A_TEAPOT, "node".into()));
+    // `sessions.create` hands an input it does not take to host-service, and says what it answered.
+    let input = cli(json!({"workspaceId":"fixture","sessionId":id}));
+    let (status, body) = host_call("sessions.create", input, true).await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+    assert!(
+        body.contains("original host-service answered 418"),
+        "{body}"
+    );
     let rejected = client
         .get(format!(
             "http://{addr}/trpc/agents.list?input=%7B%22json%22%3A%7B%22workspaceId%22%3A%22fixture%22%2C%22sessionId%22%3A%22{}%22%7D%7D",
@@ -5667,12 +5673,10 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
     );
 }
 
-/// `ORGANON_NEXT_CHAT_DIRECT=1` (7-3): the CLI's `sessions.create` for an agent this host runs
-/// starts here without host-service, and a resume of a chat of this host with no agent session is
-/// refused here; with the flag off, or for anything else, Node answers as before.
-async fn chat_direct_host(
-    direct: bool,
-) -> (
+/// 7-3: the CLI's `sessions.create` for an agent this host runs starts here without
+/// host-service, and a resume of a chat of this host with no agent session is refused here; for
+/// anything else, host-service answers as before.
+async fn chat_direct_host() -> (
     tempfile::TempDir,
     String,
     std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>>,
@@ -5721,7 +5725,6 @@ async fn chat_direct_host(
     .await;
     let env = move |key: &str| match key {
         "HOST_DB_PATH" => Some(db.display().to_string()),
-        "ORGANON_NEXT_CHAT_DIRECT" if direct => Some("1".into()),
         _ => None,
     };
     let door = FrontDoor::new(
@@ -5757,7 +5760,7 @@ async fn chat_direct_post(host: &str, path: &str, input: Value) -> (StatusCode, 
 
 #[tokio::test]
 async fn chat_direct_creates_a_chat_of_an_agent_it_runs_here() {
-    let (dir, host, asked) = chat_direct_host(true).await;
+    let (dir, host, asked) = chat_direct_host().await;
     let create = |agent: &str, more: Value| {
         let mut input = json!({"workspaceId":CHAT_DIRECT_WORK,"agent":agent,"prompt":"hello there",
             "commandId":"11111111-2222-4333-8444-555555555555"});
@@ -5832,10 +5835,10 @@ async fn chat_direct_creates_a_chat_of_an_agent_it_runs_here() {
     );
 }
 
-/// What `sessions.create` refuses itself, and what it leaves to Node, with the flag on.
+/// What `sessions.create` refuses itself, and what it leaves to host-service.
 #[tokio::test]
 async fn chat_direct_refuses_and_hands_back_as_node_would() {
-    let (dir, host, asked) = chat_direct_host(true).await;
+    let (dir, host, asked) = chat_direct_host().await;
     let db = rusqlite::Connection::open(dir.path().join("host.db")).unwrap();
     let create = |n: u32, more: Value| {
         let mut input = json!({"workspaceId":CHAT_DIRECT_WORK,"agent":"agy-work",
@@ -9068,7 +9071,7 @@ async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
         ("NOT_FOUND".into(), "No pane gone".into())
     );
 
-    // Closing a pane keeps its terminal here; ending it is the original's.
+    // Closing a pane keeps its terminal, or ends it, here.
     let kept = batch(
         &addr,
         "panes.close",
@@ -9086,7 +9089,7 @@ async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
         input(json!({ "workspaceId": "w1", "paneId": "p1" })),
     )
     .await;
-    assert_eq!(json_of(&ends[0])["path"], "panes.close");
+    assert_eq!(json_of(&ends[0])["terminalId"], "t-own");
     let empty = batch(
         &addr,
         "panes.close",
@@ -9167,7 +9170,7 @@ async fn panes_end_and_show_the_rust_chats_this_host_runs() {
         "HOST_DB_PATH" => Some(db_text.clone()),
         "BROWSER_BRIDGE_URL" => Some(format!("http://{desktop}")),
         "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
-        "ORGANON_NEXT_PANES" | "ORGANON_NEXT_PANES_CHAT" => Some("1".into()),
+        "ORGANON_NEXT_PANES" => Some("1".into()),
         _ => None,
     });
     ctx.set_original_version("9.9.9".into());
@@ -9387,9 +9390,6 @@ async fn panes_open_chats_and_end_terminals_here() {
             "BROWSER_BRIDGE_URL" => Some(format!("http://{desktop}")),
             "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
             "ORGANON_NEXT_PANES" => Some("1".into()),
-            "ORGANON_NEXT_PANES_CHAT"
-            | "ORGANON_NEXT_NODE_CHATLESS"
-            | "ORGANON_NEXT_NO_NODE_FALLBACK" => Some("1".into()),
             _ => None,
         });
         ctx.set_original_version("9.9.9".into());

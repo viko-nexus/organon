@@ -1,9 +1,8 @@
 //! `panes` (phase 13, 6-4e-1): pane layout ops for the desktop app over its browser bridge,
 //! with each terminal pane's title and agent state from the terminal layer. Answered only with
-//! `ORGANON_NEXT_PANES=1` and the layer running. A chat's `newTab` and a `close` that ends a
-//! terminal stay the original's, as both reach the chat runtime, unless `ORGANON_NEXT_PANES_CHAT=1`
-//! (7-2, D-108): then a Rust chat's `newTab`, and a `close` whose terminal runs no Node chat, are
-//! answered here. Input zod would refuse goes to the original too, which refuses it the same way.
+//! `ORGANON_NEXT_PANES=1` and the layer running. A chat's `newTab`, and a `close` whose terminal
+//! runs no Node chat, are answered here too (7-2, D-108). Input zod would refuse goes to the
+//! original, which refuses it the same way.
 
 use std::sync::LazyLock;
 
@@ -140,14 +139,7 @@ pub(super) async fn run(ctx: Ctx, call: Call, caller: Caller) -> Answer {
                         "BAD_REQUEST",
                         "Pass a terminalId or a sessionId, not both".into(),
                     ),
-                    (None, Some(session))
-                        if ctx.next_panes_chat
-                            && (ctx.next_node_chatless
-                                || crate::chat_journal::rust_owned(&session)) =>
-                    {
-                        Step::Chat(session, area, focus)
-                    }
-                    (None, Some(_)) => Step::Original,
+                    (None, Some(session)) => Step::Chat(session, area, focus),
                     (Some(terminal), None) => {
                         let op = op(
                             "newTab",
@@ -392,9 +384,6 @@ async fn chat_tab(
 /// What ending `terminal` needs: the Rust chats on it. `None` when Node runs a chat on it, or this
 /// host cannot tell, so the original ends it.
 fn ends_here(ctx: &Ctx, caller: &Caller, workspace: &str, terminal: &str) -> Option<Vec<String>> {
-    if !ctx.next_panes_chat {
-        return None;
-    }
     let bound = layer(ctx)?.store.get_chat(terminal);
     ending(
         caller.chats.as_ref(),
