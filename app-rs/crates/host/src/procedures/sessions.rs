@@ -71,9 +71,17 @@ async fn found(ctx: &Ctx, call: &Call, live: Option<LiveSessions>) -> Result<Val
         Value::Object(fields.map(|(k, v)| (k.clone(), v.clone())).collect())
     };
     let query = match call.path.as_str() {
-        "sessions.list" => Query::parse("listSessions", pick(&["workspaceId", "limit"])),
-        "sessions.get" => Query::parse("getSession", pick(&["sessionId"])),
-        _ => Query::parse("getItems", pick(&["sessionId", "limit", "before"])),
+        "sessions.list" => Query::parse(
+            "listSessions",
+            pick(&["workspaceId", "limit"]),
+            ctx.next_node_chatless,
+        ),
+        "sessions.get" => Query::parse("getSession", pick(&["sessionId"]), ctx.next_node_chatless),
+        _ => Query::parse(
+            "getItems",
+            pick(&["sessionId", "limit", "before"]),
+            ctx.next_node_chatless,
+        ),
     };
     let query = query.ok_or(Answer::Original)?;
     let list = call.path == "sessions.list";
@@ -83,7 +91,13 @@ async fn found(ctx: &Ctx, call: &Call, live: Option<LiveSessions>) -> Result<Val
         require_chat(ctx, call).await?;
     }
     let data = async {
-        let answers = chat_reads::answer(ctx.db_path.as_deref(), vec![query], live?).await?;
+        let answers = chat_reads::answer(
+            ctx.db_path.as_deref(),
+            vec![query],
+            live?,
+            ctx.next_node_chatless,
+        )
+        .await?;
         let mut data = answers.into_iter().next()??["result"]["data"].take();
         if list {
             data.as_array_mut()?

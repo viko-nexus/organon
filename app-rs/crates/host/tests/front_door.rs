@@ -9908,7 +9908,8 @@ async fn panes_open_rust_chats_and_end_terminals_here_when_switched_on() {
         chats
             .execute(
                 "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at)
-                 values (?1, ?3, 'claude-acp', 'e', 'idle', 1), (?2, ?3, 'test', 'e', 'idle', 1)",
+                 values (?1, ?3, 'claude-acp', 'e', 'idle', 1), (?2, ?3, 'test', 'e', 'idle', 1),
+                        ('node-chat', ?3, 'claude-acp', 'e', 'idle', 1)",
                 [CHAT, PLAIN, WS],
             )
             .unwrap();
@@ -9924,7 +9925,7 @@ async fn panes_open_rust_chats_and_end_terminals_here_when_switched_on() {
         }),
     ))
     .await;
-    let start = |chats: bool| {
+    let start = |chats: bool, chatless: bool| {
         let db_text = db.display().to_string();
         let desktop = desktop.clone();
         let ctx = Ctx::from_env(move |key| match key {
@@ -9933,11 +9934,18 @@ async fn panes_open_rust_chats_and_end_terminals_here_when_switched_on() {
             "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
             "ORGANON_NEXT_PANES" => Some("1".into()),
             "ORGANON_NEXT_PANES_CHAT" => chats.then(|| "1".into()),
+            "ORGANON_NEXT_NODE_CHATLESS" | "ORGANON_NEXT_NO_NODE_FALLBACK" => {
+                chatless.then(|| "1".into())
+            }
             _ => None,
         });
         ctx.set_original_version("9.9.9".into());
         let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-        let home = dir.path().join(if chats { "on" } else { "off" });
+        let home = dir.path().join(match (chats, chatless) {
+            (false, _) => "off",
+            (true, false) => "on",
+            (true, true) => "chatless",
+        });
         std::fs::create_dir_all(&home).unwrap();
         door.start_terminals(organon_next_host::terminal_layer::Config {
             db_path: db.clone(),
@@ -9978,13 +9986,13 @@ async fn panes_open_rust_chats_and_end_terminals_here_when_switched_on() {
     let ends = input(json!({ "workspaceId": WS, "paneId": "p1" }));
 
     // Switched off, both stay the original's.
-    let off = spawn(router(start(false))).await;
+    let off = spawn(router(start(false, false))).await;
     let chat = batch(&off, "panes.newTab", tab(CHAT)).await;
     assert_eq!(json_of(&chat[0])["path"], "panes.newTab");
     let closed = batch(&off, "panes.close", ends.clone()).await;
     assert_eq!(json_of(&closed[0])["path"], "panes.close");
 
-    let addr = spawn(router(start(true))).await;
+    let addr = spawn(router(start(true, false))).await;
     let chat = batch(&addr, "panes.newTab", tab(CHAT)).await;
     let op = json_of(&chat[0])["tabId"].clone();
     assert_eq!(
@@ -10004,6 +10012,12 @@ async fn panes_open_rust_chats_and_end_terminals_here_when_switched_on() {
     );
     let node = batch(&addr, "panes.newTab", tab("node-chat")).await;
     assert_eq!(json_of(&node[0])["path"], "panes.newTab", "Node's chat");
+    // 7-r7: with Node chatless its chat opens here too.
+    let chatless = spawn(router(start(true, true))).await;
+    let node = batch(&chatless, "panes.newTab", tab("node-chat")).await;
+    let op = json_of(&node[0])["tabId"].clone();
+    assert_eq!(op["chat"]["sessionId"], "node-chat", "{op}");
+    assert_eq!(op["chat"]["agentId"], "claude");
     assert_eq!(
         refused(&batch(&addr, "panes.newTab", tab(PLAIN)).await[0]),
         (
@@ -14271,4 +14285,126 @@ async fn node_chatless_answers_turn_changes_and_undo_of_a_node_turn() {
         assert_eq!(notes, "mine\n");
         assert!(!node_heard_of_chats(&asked), "{:?}", asked.lock().unwrap());
     }
+}
+
+/// 7-r7: with Node chatless, no chat call reaches Node, whose chat routes are gone: reads of its
+/// chats come from `chat.db`, other calls naming them find them stopped, a create of an agent not
+/// run here fails, and what no host answers is not found.
+#[tokio::test]
+async fn node_chatless_sends_no_chat_call_to_node() {
+    let (dir, host, asked) = chatless_host(CHATLESS_MODES[0].1).await;
+    rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .execute(
+            "update chat_sessions_local set harness_session_id = null where session_id = 'node-closed'",
+            [],
+        )
+        .unwrap();
+    let read = async |path: &str, input: Value| {
+        let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/{path}")).unwrap();
+        url.query_pairs_mut()
+            .append_pair("batch", "1")
+            .append_pair("input", &json!({"0":input}).to_string());
+        let response = reqwest::Client::new()
+            .get(url)
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .unwrap();
+        let status = response.status();
+        let body: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+        (status, body[0].clone())
+    };
+
+    let (status, queue) = read("getQueue", json!({"sessionId":"node-chat"})).await;
+    assert_eq!(status, StatusCode::OK, "{queue}");
+    assert_eq!(
+        queue["result"]["data"],
+        json!({"live":false,"paused":false,"prompts":[]})
+    );
+    // Node would have copied the agent session ID from the journal into the row.
+    let (status, session) = read("getSession", json!({"sessionId":"node-closed"})).await;
+    assert_eq!(status, StatusCode::OK, "{session}");
+    assert_eq!(
+        session["result"]["data"]["session"]["harnessSessionId"],
+        "old"
+    );
+    let (status, gone) = read("getSession", json!({"sessionId":"node-purged"})).await;
+    assert_eq!(status, StatusCode::OK, "{gone}");
+    assert_eq!(
+        gone["result"]["data"],
+        json!({"live":false,"session":null,"cursor":null})
+    );
+    let (status, items) = read("getItems", json!({"sessionId":"node-purged"})).await;
+    assert_eq!(status, StatusCode::OK, "{items}");
+    assert_eq!(
+        items["result"]["data"],
+        json!({"ok":false,"reset":"session_not_found"})
+    );
+    let (status, unknown) = read("getNothing", json!({"sessionId":"node-chat"})).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{unknown}");
+    assert_eq!(unknown["error"]["data"]["path"], "getNothing");
+
+    let command = |more: Value| {
+        let mut input =
+            json!({"sessionId":"node-chat","commandId":"00000007-1234-4234-8234-123456789abc"});
+        input
+            .as_object_mut()
+            .unwrap()
+            .extend(more.as_object().unwrap().clone());
+        input
+    };
+    for (path, input) in [
+        (
+            "prompt",
+            command(json!({"content":[{"type":"text","text":"hi"}]})),
+        ),
+        ("forkSession", command(json!({"workspaceId":"fixture"}))),
+        ("setMode", command(json!({"modeId":"plan"}))),
+    ] {
+        let (status, answer) = evict_post(&host, &format!("/chat-v3/trpc/{path}"), input).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{path}: {answer}");
+        assert_eq!(
+            answer["error"]["message"], "This chat stopped. Open it again to go on.",
+            "{path}"
+        );
+    }
+    let create = json!({"harness":"codex-acp","workspaceId":"fixture","terminalId":"t-9",
+        "commandId":"00000008-1234-4234-8234-123456789abc"});
+    let (status, answer) = evict_post(&host, "/chat-v3/trpc/createSession", create).await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{answer}");
+    assert_eq!(
+        answer["error"]["message"],
+        "This agent's chats cannot start in this host"
+    );
+    // A call this host does not read, such as a streamed answer, is not proxied either.
+    let streamed = reqwest::Client::new()
+        .post(format!("http://{host}/chat-v3/trpc/prompt"))
+        .bearer_auth("s3cret")
+        .header("content-type", "application/json")
+        .header("trpc-accept", "application/jsonl")
+        .body(command(json!({})).to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(streamed.status(), StatusCode::NOT_FOUND);
+
+    let (mut stream, _) = tokio_tungstenite::connect_async(format!(
+        "ws://{host}/chat-v3/sessions/node-chat/stream?token=s3cret"
+    ))
+    .await
+    .unwrap();
+    let first = tokio::time::timeout(std::time::Duration::from_secs(3), stream.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    let first: Value = serde_json::from_str(&first.into_text().unwrap()).unwrap();
+    assert_eq!(first["sessionId"], "node-chat", "{first}");
+
+    let asked = asked.lock().unwrap();
+    assert!(
+        !asked.iter().any(|path| path.starts_with("/chat-v3")),
+        "{asked:?}"
+    );
 }

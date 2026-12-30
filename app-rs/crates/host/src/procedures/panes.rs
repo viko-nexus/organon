@@ -141,7 +141,9 @@ pub(super) async fn run(ctx: Ctx, call: Call, caller: Caller) -> Answer {
                         "Pass a terminalId or a sessionId, not both".into(),
                     ),
                     (None, Some(session))
-                        if ctx.next_panes_chat && crate::chat_journal::rust_owned(&session) =>
+                        if ctx.next_panes_chat
+                            && (ctx.next_node_chatless
+                                || crate::chat_journal::rust_owned(&session)) =>
                     {
                         Step::Chat(session, area, focus)
                     }

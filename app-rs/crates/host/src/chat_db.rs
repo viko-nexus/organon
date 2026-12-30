@@ -63,7 +63,8 @@ pub enum ReplayResult {
 #[derive(Debug)]
 pub struct SessionSnapshot {
     pub session: Option<Value>,
-    pub harness_session_id_seen: bool,
+    /// The last agent session ID the journal names, which Node copies into the row.
+    pub harness_session_id: Option<String>,
     pub turns: Vec<(String, Value)>,
     turn_index: HashMap<String, usize>,
     pub items: Vec<(String, Value)>,
@@ -75,7 +76,7 @@ impl SessionSnapshot {
     fn empty() -> Self {
         Self {
             session: None,
-            harness_session_id_seen: false,
+            harness_session_id: None,
             turns: Vec::new(),
             turn_index: HashMap::new(),
             items: Vec::new(),
@@ -657,9 +658,9 @@ fn reduce_one(snapshot: &mut SessionSnapshot, envelope: &Value) -> bool {
             }
             Some("session") => {
                 if let Some(session) = event.get("session") {
-                    snapshot.harness_session_id_seen |= session
-                        .get("harnessSessionId")
-                        .is_some_and(Value::is_string);
+                    if let Some(id) = session.get("harnessSessionId").and_then(Value::as_str) {
+                        snapshot.harness_session_id = Some(id.to_owned());
+                    }
                     snapshot.session = Some(session.clone());
                 }
             }
