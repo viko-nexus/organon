@@ -1037,6 +1037,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		delete childEnv.ORGANON_NEXT_CHAT_EVICT;
 		delete childEnv.ORGANON_NEXT_FORK_IMPORT_EVICT;
 		delete childEnv.ORGANON_NEXT_NO_NODE_FALLBACK;
+		delete childEnv.ORGANON_NEXT_NODE_CHATLESS;
 		delete childEnv.ORGANON_NEXT_BROWSER;
 		delete childEnv.ORGANON_NEXT_AUTH_QUARANTINE;
 		delete childEnv.ORGANON_NEXT_EVENTS_DIRECT;
@@ -1516,12 +1517,6 @@ export class HostServiceCoordinator extends EventEmitter {
 						app.getAppPath(),
 						"../../../app-rs/crates/host/chat-migrations",
 					),
-			// The Claude Agent SDK's bundled CLI binary is unresolvable from the
-			// bundled host-service (isolated linker + bundling), so its path comes
-			// in as env too. Packaged builds are an open IOU (231MB binary).
-			...(chatV3ClaudeBin()
-				? { ORGANON_CHAT_V3_CLAUDE_BIN: chatV3ClaudeBin() as string }
-				: {}),
 			DESKTOP_VITE_PORT: String(sharedEnv.DESKTOP_VITE_PORT),
 			ORGANON_HOME_DIR: ORGANON_HOME_DIR,
 			ORGANON_LEGACY_WORKTREE_BASE_DIR: row?.worktreeBaseDir ?? "",
@@ -1986,24 +1981,4 @@ export function getHostServiceCoordinator(): HostServiceCoordinator {
 		coordinator = new HostServiceCoordinator();
 	}
 	return coordinator;
-}
-
-function chatV3ClaudeBin(): string | undefined {
-	if (app.isPackaged) return undefined;
-	const arch = process.arch;
-	const platform = process.platform;
-	const store = path.join(app.getAppPath(), "../../node_modules/.bun");
-	const prefix = `@anthropic-ai+claude-agent-sdk-${platform}-${arch}@`;
-	try {
-		const entry = fs.readdirSync(store).find((d) => d.startsWith(prefix));
-		if (!entry) return undefined;
-		const bin = path.join(
-			store,
-			entry,
-			`node_modules/@anthropic-ai/claude-agent-sdk-${platform}-${arch}/claude`,
-		);
-		return fs.existsSync(bin) ? bin : undefined;
-	} catch {
-		return undefined;
-	}
 }

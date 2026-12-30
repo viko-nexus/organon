@@ -699,9 +699,8 @@ describe("applyBridgeMessages", () => {
 	});
 
 	it("counts a turn checkpoint as applied, with no chat here to snapshot", async () => {
-		const result = await applyBridgeMessages(
-			{ db: createTestDb(), eventBus: recordingBus().bus },
-			[
+		const { messages } = bodySchema.parse({
+			messages: [
 				{
 					kind: "checkpoint",
 					sessionId: "rust:1",
@@ -709,6 +708,10 @@ describe("applyBridgeMessages", () => {
 					checkpoint: { step: "capture" },
 				},
 			],
+		});
+		const result = await applyBridgeMessages(
+			{ db: createTestDb(), eventBus: recordingBus().bus },
+			messages,
 		);
 		expect(result).toEqual({ applied: 1, missing: [] });
 	});

@@ -2,7 +2,6 @@ import type { Octokit } from "@octokit/rest";
 import type { AppRouter } from "@organon/trpc";
 import type { TRPCClient } from "@trpc/client";
 import type { RustHostChats } from "./chat-agents/rustHostChats";
-import type { ChatSync } from "./chat-sync";
 import type { HostDb } from "./db";
 import type { EventBus } from "./events";
 import type { ApiAuthProvider } from "./providers/auth/types";
@@ -17,7 +16,6 @@ export type ApiClient = TRPCClient<AppRouter>;
 export interface HostServiceRuntime {
 	filesystem: WorkspaceFilesystemManager;
 	pullRequests: PullRequestRuntimeManager;
-	chatSync?: ChatSync;
 	closeChats?: (scopeId: string) => Promise<void>;
 	/** The chats the Rust host in front of this one runs; absent without it. */
 	rustChats?: RustHostChats;

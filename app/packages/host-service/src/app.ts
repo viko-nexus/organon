@@ -15,15 +15,6 @@ import {
 	createRustHostChats,
 	type FrontDoorConfig,
 } from "./chat-agents";
-import { createChatSync } from "./chat-sync";
-import {
-	createChatAgentBridge,
-	createChatV3Mount,
-	registerChatV3Routes,
-	scheduleChatRetention,
-	scheduleUnwatchedAgentStop,
-	stoppedChatSchema,
-} from "./chat-v3";
 import { createDb, type HostDb } from "./db";
 import {
 	createRustEvents,
@@ -32,7 +23,6 @@ import {
 	registerEventBusRoute,
 } from "./events";
 import { registerFrontDoorBridge } from "./front-door-bridge";
-import { createMemoryReviewer } from "./memory/runner";
 import { chatPortTerminalIds, portManager } from "./ports/port-manager";
 import {
 	PROJECT_PURGE_INTERVAL_MS,
@@ -122,7 +112,6 @@ export interface CreateAppResult {
 	api: ApiClient;
 	db: HostDb;
 	eventBus: EventBus;
-	recordUnfinishedChats: () => void;
 	terminalAgentStore: TerminalAgentStore;
 	dispose: () => Promise<void>;
 }
@@ -262,28 +251,16 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		? createRustHostChats(config.frontDoor)
 		: undefined;
 
-	const chatSync = createChatSync({
-		runtime: () => chatV3.existingRuntime(),
-		api,
-	});
 	const runtime = {
 		filesystem,
 		pullRequests: pullRequestRuntime,
-		chatSync,
 		closeChats: async (scopeId: string) => {
-			await Promise.all([
-				chatV3.closeScope(scopeId),
-				rustChats && closeRustChats(rustChats, terminalAgentStore, scopeId),
-			]);
+			if (rustChats)
+				await closeRustChats(rustChats, terminalAgentStore, scopeId);
 		},
 		rustChats,
 	};
 
-	// Chat v3 runtime (plans/chat-v3-pane-mount.md). Registered unconditionally:
-	// the routes sit behind the same auth as every other host route, and the
-	// runtime is built on first request, so chat.db is never created on a host
-	// nobody chats with. Exposure is a client concern — the renderer gates the
-	// pane on the `chat-v3` PostHog flag.
 	const chatAgentContext: HostServiceContext = {
 		git,
 		credentials: providers.credentials,
@@ -298,45 +275,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		isAuthenticated: true,
 		browserBridge: config.browserBridge,
 	};
-	const memoryReviewer = createMemoryReviewer({
-		db,
-		runtime: () => chatV3.runtime(),
-	});
-	const chatAgents = createChatAgentBridge(chatAgentContext);
-	const chatV3 = createChatV3Mount({
-		db,
-		api,
-		dbPath: config.dbPath,
-		agents: chatAgents,
-		onSessionChanged: ({ sessionId, scopeId, occurredAt }) => {
-			const row = chatV3.existingRuntime()?.sessions.get(sessionId);
-			if (row === null || row?.closedAt) memoryReviewer.forget(sessionId);
-			eventBus.broadcastChatSessionsChanged({
-				workspaceId: scopeId,
-				occurredAt,
-			});
-		},
-		onAppend: (envelope) => {
-			chatSync.noteAppend(envelope);
-			memoryReviewer.note(envelope);
-		},
-	});
-	try {
-		chatV3.resumeAfterUpdate();
-	} catch (error) {
-		console.warn("[host-service] chat resume after update failed:", error);
-	}
-	// Chats with no activity past the owner's retention (default three
-	// months) are deleted from chat.db.
-	const stopChatRetention = scheduleChatRetention(() =>
-		chatV3.purgeExpiredChats(),
-	);
-	// An open chat's agent holds a few hundred MB; one no pane has shown for
-	// ten minutes is stopped, and its pane starts it again when shown.
-	const stopUnwatchedAgents = scheduleUnwatchedAgentStop(() =>
-		chatV3.stopUnwatchedAgents(),
-	);
-
 	// Startup sweeps run in the background so they don't block server
 	// startup.
 	const purgeContext = {
@@ -445,7 +383,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	};
 	app.use("/terminal/*", wsAuth);
 	app.use("/events", wsAuth);
-	app.use("/chat-v3/*", wsAuth);
 	app.use("/browser/*", wsAuth);
 
 	registerEventBusRoute({ app, eventBus, upgradeWebSocket });
@@ -459,31 +396,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		db,
 		eventBus,
 		upgradeWebSocket,
-	});
-	registerChatV3Routes({ app, db, mount: chatV3, upgradeWebSocket });
-	app.get("/front-door/chat-live", async (c) => {
-		if (!(await providers.hostAuth.validate(c.req.raw))) {
-			return c.json({ error: "Unauthorized" }, 401);
-		}
-		const live = chatV3.existingRuntime()?.live.list() ?? [];
-		return c.json(
-			Object.fromEntries(
-				live.map(({ sessionId, terminalId }) => [
-					sessionId,
-					terminalId ?? null,
-				]),
-			),
-		);
-	});
-	app.post("/front-door/chat-release", async (c) => {
-		if (!(await providers.hostAuth.validate(c.req.raw))) {
-			return c.json({ error: "Unauthorized" }, 401);
-		}
-		const chat = stoppedChatSchema.safeParse(await c.req.json());
-		if (!chat.success) return c.json({ error: "Invalid chat" }, 400);
-		return c.json({
-			result: { data: { released: chatV3.releasesChat(chat.data) } },
-		});
 	});
 	registerFrontDoorBridge({
 		app,
@@ -555,8 +467,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 
 	const ownsDb = options.db === undefined;
 	const dispose = async (): Promise<void> => {
-		stopChatRetention();
-		stopUnwatchedAgents();
 		clearInterval(projectPurgeTimer);
 		clearInterval(attachmentSweepTimer);
 		await disposeWorkspaceTitleJobs(db);
@@ -567,11 +477,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			pullRequestRuntime.stop();
 		} catch (err) {
 			console.warn("[host-service] pullRequestRuntime.stop failed:", err);
-		}
-		try {
-			await chatV3.dispose();
-		} catch (err) {
-			console.warn("[host-service] chatV3.dispose failed:", err);
 		}
 		// Retire the host-worker threads (and reap their in-flight git
 		// children) here rather than leaving them to process.exit(): exit joins
@@ -613,16 +518,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		api,
 		db,
 		eventBus,
-		recordUnfinishedChats: () => {
-			try {
-				chatV3.recordUnfinished();
-			} catch (error) {
-				console.warn(
-					"[host-service] could not record unfinished chats:",
-					error,
-				);
-			}
-		},
 		terminalAgentStore,
 		dispose,
 	};

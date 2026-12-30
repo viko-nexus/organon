@@ -107,7 +107,6 @@
 		"@organon/agent-setup": "workspace:*",
 		"@organon/auth": "workspace:*",
 		"@organon/chat": "workspace:*",
-		"@organon/chat-runtime": "workspace:*",
 		"@organon/chat-ui": "workspace:*",
 		"@organon/cloud-client": "workspace:*",
 		"@organon/db": "workspace:*",
