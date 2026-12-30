@@ -929,25 +929,47 @@ mid-turn.
        code that only chat-v3 used (`memory/review.ts` helpers, `claudeInstructionsMeta`,
        `createResolveCwd`, `chatSelectionScope`, `resolveAgentCli`, `cliFloor`, `ClosedMidTurnChat`,
        `SHARED_TURN_TRAILER`, the workers' checkpoints task).
-     - [ ] 7-r8 · Rust cleanup: the Node hand-off code goes (old `node` receipts are still read), the
+     - [x] 7-r8 · Rust cleanup: the Node hand-off code goes (old `node` receipts are still read), the
        flags become the default, and `rust-chat-on` is no longer read or written.
        Step list fixed 2026-12-30 from a code survey on [`265d297e06`](https://github.com/viko-nexus/organon/commit/265d297e06) (D-129), one install:
-       - [ ] 7-r8a · Rust native chat and front door: delete the Node create hand-off
+       - [x] 7-r8a · [#678](https://github.com/viko-nexus/organon/pull/678) · Rust native chat and front door: delete the Node create hand-off
          (`forward_node_creates`, `reserve_node_creates`, `keep_node_create`, `send_create_to_node`),
          `leaves_to_node`, `node_lets_go` and the chat-release call, `chat_live`, `node_chat_answers`
          and the `/chat-v3` proxy, moves to Node targets and the `checkpoint` bridge message; a
          pane's takeover of a Node row stays. All five agents are always served; `rust-chat-on`
          and the resume-only list go. An old `node` create receipt is still read and answers
          `no_chat_here`.
-       - [ ] 7-r8b · The chat flags leave the Rust host's `Ctx` (`NO_NODE_FALLBACK`, `NODE_CHATLESS`,
+       - [x] 7-r8b · [#679](https://github.com/viko-nexus/organon/pull/679) · The chat flags leave the Rust host's `Ctx` (`NO_NODE_FALLBACK`, `NODE_CHATLESS`,
          `CHAT_EVICT`, `FORK_IMPORT_EVICT`, `PARALLEL_START`, `CHAT_DIRECT`, `LIVE_LAUNCH_OPTIONS`,
          `PANES_CHAT`): their behaviour is the only one.
-       - [ ] 7-r8c · The desktop stops setting those flags; host-service drops the `checkpoint`
+       - [x] 7-r8c · [#677](https://github.com/viko-nexus/organon/pull/677) · The desktop stops setting those flags; host-service drops the `checkpoint`
          message (after 7-r8a, since its schema would refuse a batch that still has one); docs and
          the installer stop reading `rust-chat-on` (the file stays on disk for a rollback).
        - Kept as they are, until phase 13: `CHAT_BINDINGS` and `SESSION_ACCOUNT` (host-service reads
          them with the terminals), `next-front-door-off` and the installer's refusal of it, and the
          standalone `organon start` host with no chats.
+       - Done 2026-12-30, one review round (QA2: no blocking finding; every deleted branch was a
+         flags-off or Node path). 7-r8c keeps the bridge's `checkpoint` message as a no-op, since
+         its schema refuses a whole batch with an unknown kind; it goes with the bridge in phase 13.
+         Dev-app E2E on the three together (QA1, 12 of 13 PASS, evidence in
+         `~/.organon/evidence/phase20-7r8-20261230/`): with no `rust-chat-on` file, Claude, 9Router
+         (Claude on the fake gateway), OpenCode, Codex and Antigravity each created a chat, ran a
+         turn and closed it; no `/chat-v3`, `chat-live` or `chat-release` call reached
+         host-service; a Claude and an Antigravity Node row were taken over from their panes with
+         history; Undo and turn changes of a Rust turn; a retried `node` receipt made no second
+         chat; at the cap a create, a fork and an import each stopped a resting chat and an import
+         with none was refused; two creates at once; New Workspace with a live model, effort and
+         Fast; `panes.newTab` and `close`; CLI `sessions` create, send, close, resume; a failed
+         launch shown once with Start new; old Pi and Gemini rows readable and refused to reopen; a
+         restart, with none of the 8 flags in either host's env. Partly: with `next-terminals-off`
+         a chat still started through the API, but the window stayed blank for about 2.5 minutes
+         and the CLI was not checked (the run stopped at the disk limit).
+         Follow-ups for the next phase (D-129): no test covers a move whose chat is closed while
+         the next one opens, nor a move to a Codex target; a retried `node` receipt answers "This
+         agent's chats cannot start in this host", which reads wrong for an old create; any
+         non-`rust:` session ID, malformed ones too, answers "This chat stopped"; the CLI cannot
+         read Pi and Gemini rows; the pane's changes card still does not show for a snapshot turn
+         with the fake agent; the blank window with `next-terminals-off`.
      - Live data on 2026-12-30 (read-only): 28 open chats Node made (27 Claude, 1 Antigravity), 968
        closed ones, 2 create receipts with owner `node`.
 
