@@ -121,11 +121,23 @@ pub(crate) fn name_resume(call: &mut Call) {
 }
 
 /// Opens a stopped chat again, on the agent configuration it ran under when that still runs its
-/// CLI. Node answers for an agent this host does not run.
+/// CLI. Node answers for an agent this host does not run, unless Node runs no chats (7-r4).
 async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer> {
+    let here = |answer: Answer| match answer {
+        Answer::Original if ctx.next_node_chatless => refused(
+            "PRECONDITION_FAILED",
+            "This chat cannot be opened again here.",
+            call,
+        ),
+        answer => answer,
+    };
+    resume_here(ctx, call, caller).await.map_err(here)
+}
+
+async fn resume_here(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer> {
     let command = named(call, "commandId").filter(|id| is_uuid(id));
     let command = command.ok_or(Answer::Original)?;
-    let chat = require_chat(ctx, call).await?;
+    let mut chat = require_chat(ctx, call).await?;
     let (Some(live), Some(native), Some(preset)) = (
         caller.chats,
         caller.native,
@@ -133,6 +145,16 @@ async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
     ) else {
         return Err(Answer::Original);
     };
+    // Node copies the agent session ID from its journal into the row, as `getSession` does here.
+    if ctx.next_node_chatless && chat.harness_session_id.is_none() {
+        let (id, epoch) = (chat.session_id.clone(), chat.epoch.clone());
+        chat.harness_session_id = chat_db::read_chat_db(ctx.db_path.as_deref(), move |conn| {
+            chat_db::reduce_journal(conn, &id, &epoch)
+        })
+        .await
+        .flatten()
+        .and_then(|snapshot| snapshot.harness_session_id);
+    }
     // Node still lists a chat whose agent died.
     let runs = live.get(&chat.session_id).filter(|_| chat.status != "dead");
     if let Some(terminal) = runs {

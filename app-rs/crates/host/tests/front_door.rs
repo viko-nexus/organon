@@ -14377,6 +14377,21 @@ async fn node_chatless_sends_no_chat_call_to_node() {
         answer["error"]["message"],
         "This agent's chats cannot start in this host"
     );
+    // No table means no create here kept a receipt either.
+    let receipts = rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .query_row(
+            "select count(*) from rust_chat_create_receipts
+              where command_id = '00000008-1234-4234-8234-123456789abc'",
+            [],
+            |row| row.get::<_, i64>(0),
+        )
+        .or_else(|error| match error.to_string().contains("no such table") {
+            true => Ok(0),
+            false => Err(error),
+        })
+        .unwrap();
+    assert_eq!(receipts, 0, "no Node create receipt");
     // A call this host does not read, such as a streamed answer, is not proxied either.
     let streamed = reqwest::Client::new()
         .post(format!("http://{host}/chat-v3/trpc/prompt"))
@@ -14420,4 +14435,62 @@ async fn node_chatless_sends_no_chat_call_to_node() {
         .await
         .unwrap();
     assert_eq!(*asked.lock().unwrap(), ["/chat-v3/trpc/prompt"]);
+}
+
+/// 7-r7: with Node chatless the CLI opens a Node chat again here, with the agent session ID its
+/// journal names when its row has none, and refuses one it cannot open instead of asking Node.
+#[tokio::test]
+async fn node_chatless_cli_resumes_a_node_chat_here() {
+    const WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3e";
+    let (dir, host, asked) = chatless_host(CHATLESS_MODES[0].1).await;
+    rusqlite::Connection::open(dir.path().join("host.db"))
+        .unwrap()
+        .execute_batch(&format!(
+            "{AGENT_CONFIGS}
+             alter table workspaces add column archived_at integer;
+             update workspaces set id = '{WORK}';
+             insert into host_agent_configs (id, preset_id, label, command, display_order) values
+                ('agy-first', 'agy', 'Antigravity', 'agy', 1);"
+        ))
+        .unwrap();
+    rusqlite::Connection::open(dir.path().join("chat.db"))
+        .unwrap()
+        .execute_batch(&format!(
+            "update chat_sessions_local set scope_id = '{WORK}', harness_session_id = null;
+             insert into chat_sessions_local
+                (session_id, scope_id, harness, epoch, status, updated_at)
+             values ('node-bare', '{WORK}', 'agy-acp', 'e', 'idle', 1);"
+        ))
+        .unwrap();
+    let resume = async |id: &str| {
+        let input = json!({"json":{"workspaceId":WORK,"sessionId":id}});
+        evict_post(&host, "/trpc/sessions.resume", input).await
+    };
+    let (status, answer) = resume("node-chat").await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let id = answer["result"]["data"]["json"]["sessionId"]
+        .as_str()
+        .unwrap();
+    assert!(id.starts_with("rust:"), "{answer}");
+    // The agent loaded the session the journal named.
+    let log = std::fs::read_to_string(dir.path().join("work/child-log")).unwrap();
+    assert!(
+        log.lines()
+            .any(|line| line.contains("session/load") && line.contains(r#""sessionId":"native""#)),
+        "{log}"
+    );
+    assert!(history_of(dir.path(), id).contains("replayed"));
+    let (status, answer) = resume("node-bare").await;
+    assert_eq!(status, StatusCode::PRECONDITION_FAILED, "{answer}");
+    assert_eq!(
+        answer["error"]["json"]["message"],
+        "This chat cannot be opened again here."
+    );
+    let asked = asked.lock().unwrap();
+    assert!(
+        !asked
+            .iter()
+            .any(|path| path.starts_with("/chat-v3") || path.starts_with("/trpc/sessions")),
+        "{asked:?}"
+    );
 }
