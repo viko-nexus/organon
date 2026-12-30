@@ -14402,9 +14402,22 @@ async fn node_chatless_sends_no_chat_call_to_node() {
     let first: Value = serde_json::from_str(&first.into_text().unwrap()).unwrap();
     assert_eq!(first["sessionId"], "node-chat", "{first}");
 
-    let asked = asked.lock().unwrap();
     assert!(
-        !asked.iter().any(|path| path.starts_with("/chat-v3")),
+        !asked
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|path| path.starts_with("/chat-v3")),
         "{asked:?}"
     );
+    // A preflight is Node's `cors()`, which runs on every path, not a chat call.
+    reqwest::Client::new()
+        .request(
+            reqwest::Method::OPTIONS,
+            format!("http://{host}/chat-v3/trpc/prompt"),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(*asked.lock().unwrap(), ["/chat-v3/trpc/prompt"]);
 }

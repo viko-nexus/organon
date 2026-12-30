@@ -2255,8 +2255,11 @@ fn is_websocket(headers: &HeaderMap) -> bool {
 }
 
 async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
-    // Node serves no chat route with Node chatless (7-r7).
-    if door.ctx.next_node_chatless && request.uri().path().starts_with("/chat-v3/") {
+    // Node serves no chat route with Node chatless (7-r7); its `cors()` still answers preflights.
+    if door.ctx.next_node_chatless
+        && request.method() != Method::OPTIONS
+        && request.uri().path().starts_with("/chat-v3/")
+    {
         return StatusCode::NOT_FOUND.into_response();
     }
     let is_websocket = is_websocket(request.headers());
