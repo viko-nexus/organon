@@ -1514,7 +1514,7 @@ export class HostServiceCoordinator extends EventEmitter {
 				? path.join(process.resourcesPath, "resources/chat-migrations")
 				: path.join(
 						app.getAppPath(),
-						"../../packages/chat-runtime/src/db/drizzle",
+						"../../../app-rs/crates/host/chat-migrations",
 					),
 			// The Claude Agent SDK's bundled CLI binary is unresolvable from the
 			// bundled host-service (isolated linker + bundling), so its path comes

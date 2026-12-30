@@ -9,7 +9,7 @@ import { CHAT_DB_FILENAME } from "../schema";
 
 export const DEFAULT_MIGRATIONS_FOLDER = resolve(
 	fileURLToPath(new URL(".", import.meta.url)),
-	"../drizzle",
+	"../../../../../../app-rs/crates/host/chat-migrations",
 );
 
 export type ChatDbOptions = {

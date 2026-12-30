@@ -56,4 +56,4 @@ The recorder copies only `auth.json` into a throwaway `CODEX_HOME`, so recording
 
 Host-service registers the `/chat-v3/*` routes unconditionally: they carry the same auth as every other host route, and the runtime is built on first request, so a host nobody chats with never creates `chat.db`. Rollout is a client concern — the desktop renderer gates the pane on the `chat-v3` PostHog flag, so flips take effect live rather than waiting for a host restart.
 
-When host-service mounts this package it must pass `migrationsFolder`: the generated `src/db/drizzle/` directory is a runtime file dependency that the bundler will not inline.
+When host-service mounts this package it must pass `migrationsFolder`: the generated `app-rs/crates/host/chat-migrations/` directory (shared with the Rust host) is a runtime file dependency that the bundler will not inline.

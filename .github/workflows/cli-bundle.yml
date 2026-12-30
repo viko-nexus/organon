@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'app/**'
+      - 'app-rs/crates/host/chat-migrations/**'
       - 'app-rs/scripts/agent-launch.ts'
       - 'app-rs/crates/host/src/terminal_agents/agent_launch_*.json'
       - '.github/workflows/cli-bundle.yml'
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths:
       - 'app/**'
+      - 'app-rs/crates/host/chat-migrations/**'
       - 'app-rs/scripts/agent-launch.ts'
       - 'app-rs/crates/host/src/terminal_agents/agent_launch_*.json'
       - '.github/workflows/cli-bundle.yml'

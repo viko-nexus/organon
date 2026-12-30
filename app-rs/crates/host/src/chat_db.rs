@@ -865,7 +865,7 @@ mod profile_tests {
             Some(&Value::Null)
         );
         conn.execute_batch(include_str!(
-            "../../../../app/packages/chat-runtime/src/db/drizzle/0006_session_agent_profile.sql"
+            "../chat-migrations/0006_session_agent_profile.sql"
         ))?;
         conn.execute(
             "update chat_sessions_local set agent_profile_id = 'profile-a'",

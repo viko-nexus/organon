@@ -47,7 +47,7 @@ pub(crate) enum CreateReceipt {
     Rust(Session),
 }
 
-// Keep this namespace in step with chat-runtime/src/ownership.ts.
+// Keep this namespace in step with app/packages/chat/src/core/rustSession/rustSession.ts.
 pub(crate) fn rust_owned(id: &str) -> bool {
     id.strip_prefix("rust:").is_some_and(uuid_shape)
 }

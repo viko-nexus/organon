@@ -65,7 +65,9 @@ if (!workerResult.success) {
 
 const chatMigrations = `${outdir}/chat-migrations`;
 rmSync(chatMigrations, { recursive: true, force: true });
-cpSync("../chat-runtime/src/db/drizzle", chatMigrations, { recursive: true });
+cpSync("../../../app-rs/crates/host/chat-migrations", chatMigrations, {
+	recursive: true,
+});
 
 console.log(
 	`[host-service] bundled to ${outdir}/host-service.js + ${outdir}/host-worker.js + ${chatMigrations}/`,

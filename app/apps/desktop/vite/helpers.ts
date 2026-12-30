@@ -48,7 +48,7 @@ const RESOURCES_TO_COPY = [
 		dest: resolve(__dirname, "..", devPath, "resources/host-migrations"),
 	},
 	{
-		src: resolve(__dirname, "../../../packages/chat-runtime/src/db/drizzle"),
+		src: resolve(__dirname, "../../../../app-rs/crates/host/chat-migrations"),
 		dest: resolve(__dirname, "..", devPath, "resources/chat-migrations"),
 	},
 	{
