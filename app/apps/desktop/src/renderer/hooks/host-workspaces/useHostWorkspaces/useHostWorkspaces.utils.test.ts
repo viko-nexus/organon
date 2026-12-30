@@ -1,9 +1,13 @@
 import { describe, expect, it } from "bun:test";
+import type { WorkspaceState } from "@organon/panes";
 import type { WorkspaceSnapshotPayload } from "@organon/workspace-client";
+import { holdIncognitoPanes } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/utils/withoutIncognitoPanes";
+import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import {
 	applyWorkspaceChangedEvent,
 	isEventBusReopen,
 	mergeHostWorkspaces,
+	releaseDeletedIncognitoPanes,
 	toHostWorkspaceItem,
 } from "./useHostWorkspaces.utils";
 
@@ -239,5 +243,39 @@ describe("toHostWorkspaceItem", () => {
 			lastActivityAt: null,
 			hostReachable: false,
 		});
+	});
+});
+
+describe("releaseDeletedIncognitoPanes", () => {
+	it("frees a workspace's held incognito panes when the host says it was deleted", () => {
+		const incognito = {
+			version: 1,
+			tabs: [
+				{
+					id: "t",
+					createdAt: 1,
+					activePaneId: "i",
+					layout: { type: "pane", paneId: "i" },
+					panes: {
+						i: {
+							id: "i",
+							kind: "browser",
+							data: { url: "http://127.0.0.1/", incognito: true },
+						},
+					},
+				},
+			],
+			activeTabId: "t",
+		} as unknown as WorkspaceState<PaneViewerData>;
+		holdIncognitoPanes("ws-gone:paneLayout", incognito);
+		const destroyed: string[] = [];
+		const destroy = (id: string) => destroyed.push(id);
+
+		releaseDeletedIncognitoPanes("updated", "ws-gone", destroy);
+		expect(destroyed).toEqual([]);
+		releaseDeletedIncognitoPanes("deleted", "ws-gone", destroy);
+		expect(destroyed).toEqual(["i"]);
+		releaseDeletedIncognitoPanes("deleted", "ws-gone", destroy);
+		expect(destroyed).toEqual(["i"]);
 	});
 });
