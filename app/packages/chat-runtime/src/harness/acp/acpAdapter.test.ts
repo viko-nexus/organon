@@ -1,5 +1,6 @@
 import { describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
+import { acpUsageUpdateSchema } from "@organon/agent-harness/acp-stream";
 import type { ChatSelections } from "@organon/chat/core";
 import type { Item } from "@organon/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@organon/chat/protocol";
@@ -12,7 +13,6 @@ import {
 import { AIR_CLIENT_META } from "./air";
 import type { AcpImageSource } from "./imageBlocks";
 import type { AcpTransport, AcpTransportHandlers } from "./rpcClient";
-import { acpUsageUpdateSchema } from "./wire";
 
 /**
  * A scripted ACP agent: auto-responds to initialize/session_new, and for

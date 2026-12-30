@@ -8,6 +8,10 @@
 			"types": "./src/index.ts",
 			"default": "./src/index.ts"
 		},
+		"./acp-stream": {
+			"types": "./src/acp-stream/index.ts",
+			"default": "./src/acp-stream/index.ts"
+		},
 		"./events": {
 			"types": "./src/events/index.ts",
 			"default": "./src/events/index.ts"
@@ -27,9 +31,9 @@
 	},
 	"dependencies": {
 		"@organon/chat": "workspace:*",
-		"@organon/chat-runtime": "workspace:*",
 		"@temporalio/client": "1.24.0",
-		"@temporalio/workflow": "1.24.0"
+		"@temporalio/workflow": "1.24.0",
+		"zod": "4.6.6"
 	},
 	"devDependencies": {
 		"@organon/typescript": "workspace:*",
