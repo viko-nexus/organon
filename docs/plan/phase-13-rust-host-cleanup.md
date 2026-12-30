@@ -13,7 +13,7 @@ Progress: 3-0, the bridge, done 2026-11-26 in [#151](https://github.com/viko-nex
 PR runtime portion of wave 5 remain. `panes.newTab` moves here with the pane bridge
 ([D-108](../product/decisions.md#d-108--2026-12-17--panesnewtab-moves-to-rust-in-phase-13)). Agent runtime work is tracked in [phase 20](phase-20-rust-agent-runtime.md).
 Wave 6 started on 2026-12-18 with four reads that need no Node state ([#385](https://github.com/viko-nexus/organon/pull/385)).
-Milestone B and Node host-service retirement remain open. [D-80](../product/decisions.md#d-80--2026-11-27--telemetry-code-is-removed-in-three-steps)
+**Checkpoint 2026-12-30:** phase 20 is done (install-680), and host-service retirement is one package, steps R0 to R6 in the [retirement package](#retirement-package-d-129-survey-2026-12-30). Milestone B is dropped (D-130). [D-80](../product/decisions.md#d-80--2026-11-27--telemetry-code-is-removed-in-three-steps)
 records legacy Channels/Devs and Tasks removal ([#250](https://github.com/viko-nexus/organon/pull/250),
 [#251](https://github.com/viko-nexus/organon/pull/251)). The earlier wave estimates are historical.
 
@@ -606,7 +606,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             Older than switch 3. Fixed 2026-12-25 in [#571](https://github.com/viko-nexus/organon/pull/571)
             (with F2, the first create seeding `host_settings`); dev-app E2E PASS on main
             `f904dfb87c`; installed as install-574 (20:40 WITA, 107 Rust calls, 1 original call).
-          - [ ] O1: while a Node chat holds a terminal, a Rust chat's turn there overwrites the
+          - [x] O1: while a Node chat holds a terminal, a Rust chat's turn there overwrites the
+            Closed 2026-12-30: overtaken, Antigravity runs in Rust since phase 20 ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
             binding in Rust's layer, where Node kept its newer chat shown (the shortcut noted at
             `show_chat`, [bridge.rs L804](https://github.com/viko-nexus/organon/blob/b6c89ad120/app-rs/crates/host/src/bridge.rs#L804)).
             Goes away with Antigravity's move to Rust.
@@ -705,7 +706,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             ([event-bus.ts L299](https://github.com/viko-nexus/organon/blob/7004b63de7/app/packages/host-service/src/events/event-bus.ts#L299) is the
             only `onTerminalLifecycle` outside `*.test.ts`): nothing to port; they go with 7-7d.
         - [ ] 7-7d: delete Node's `EventBus` and the relay, with 7-8d.
-        - [ ] 7-8a: Rust stops waiting for Node, behind `ORGANON_NEXT_SELF_START=1`. The PR runtime
+        - [x] 7-8a: Rust stops waiting for Node, behind `ORGANON_NEXT_SELF_START=1`. The PR runtime
+          Closed 2026-12-30: built; it becomes the only mode with host-only in R3 ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
           ([front_door.rs L151](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L151)), the terminals ([front_door.rs L166](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L166)), account provisioning, the project purge and
           the delete reconcile wait for Node's `health.check` version
           ([front_door.rs L227](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L227), [mod.rs L554](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/procedures/mod.rs#L554)); they wait for Rust's
@@ -731,7 +733,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           the PR runtime, the terminals, the reconcile, the purge sweep and the account
           provisioning. The attachment sweep and the naming job do not wait for the original.
           `main.rs` has not changed since #531.
-        - [ ] 7-8b: Node's boot work in Rust, or dropped by decision: the attachment sweep
+        - [x] 7-8b: Node's boot work in Rust, or dropped by decision: the attachment sweep
+          Closed 2026-12-30: 7-8b-1, 7-8b-2 and their switch were installed as install-614 ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
           (7-14, [app.ts L362](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L362), no Rust match), the worktrees' Claude context backfill ([app.ts L401](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L401)), the
           project backfill ([app.ts L372](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L372)), the pty-daemon bootstrap and reaper ([serve.ts L53](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L53),
           [serve.ts L131](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L131)), the terminal base env ([serve.ts L39](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/serve.ts#L39)). To drop: the vitals log, the cloud
@@ -898,7 +901,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               hanging (it has no runner until phase 20).
             - [ ] E2E check 8: back to normal mode on the `chat.db` this host made; host-service
               opens it and its migrations are already applied.
-            - [ ] N1 (found in check 1): with host only, a create this host does not start (its
+            - [x] N1 (found in check 1): with host only, a create this host does not start (its
+              Closed 2026-12-30: fixed in #622, and 7-r8a deleted the Node create hand-off ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
               native start leaves it to Node: a gateway agent, the resume of a Node chat, a
               harness it does not run such as Antigravity) was forwarded to no original and got
               503 "no original host-service runs"; the renderer retried it 15 times, the pane
@@ -907,7 +911,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               with tRPC data, which the pane shows without retrying (`createWhenReachable` stops
               on a `TRPCClientError` with data), in the native router and without one. Needs
               the E2E rerun.
-            - [ ] N1-b (found in the 7-8c-5 rerun, also in normal mode): after #622 a create
+            - [x] N1-b (found in the 7-8c-5 rerun, also in normal mode): after #622 a create
+              Closed 2026-12-30: fixed in #623, installed as install-624 ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
               this host does not start still went out again every ~5 s with a new command id.
               The pane's auto-start effect checked no failure
               ([AcpChatPane.tsx L376-L379](https://github.com/viko-nexus/organon/blob/95258d7442/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/AcpChatPane.tsx#L376-L379)),
@@ -941,7 +946,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
                 have committed its chat.
               - Accepted gap (QA2 review): a launch whose chat row was never written because the
                 journal write failed after the agent started may still read as not started.
-            - [ ] N3 (found in the N2 E2E, normal mode, also O3): on a fresh data folder the
+            - [x] N3 (found in the N2 E2E, normal mode, also O3): on a fresh data folder the
+              Closed 2026-12-30: fixed in #626; Rust migrates `chat.db` in every mode ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
               first chat failed with 409 "Native create ownership could not be confirmed", and the
               front door logged "could not open …/chat.db for writing" at start. 7-8c-4 made the
               Rust host create `chat.db` only with host only. Fix ([#626](https://github.com/viko-nexus/organon/pull/626)): the Rust
@@ -1010,7 +1016,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           cap with no resting chat to stop still goes to Node, past the cap
           ([import.rs L57-L59](https://github.com/viko-nexus/organon/blob/a0ea780536/app-rs/crates/host/src/native_chat/import.rs#L57-L59));
           once Node is gone it needs a refusal of its own.
-        - [ ] 7-9: chat checkpoints of Rust chats (capture, turn start, turn end) run in Node's
+        - [x] 7-9: chat checkpoints of Rust chats (capture, turn start, turn end) run in Node's
+          Closed 2026-12-30: nothing was ported; Rust sends no checkpoint since 7-r8a, and the no-op case goes with the bridge in R5 ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
           `applyCheckpoint` ([front-door-bridge.ts L446](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L446), [front-door-bridge.ts L555](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L555)).
           Survey 2026-12-25 on `b6937f4605`: nothing to port. Rust takes its own chats' snapshots
           and Undo since 2026-12-16 ([checkpoints.rs L1-L3](https://github.com/viko-nexus/organon/blob/b6937f4605/app-rs/crates/host/src/checkpoints.rs#L1-L3),
@@ -1023,7 +1030,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           [L146-L171](https://github.com/viko-nexus/organon/blob/b6937f4605/app/packages/host-service/src/chat-v3/gitCheckpoints.ts#L146-L171)). Rust
           never sends the bridge's `capture` step. The tell, and the bridge's `checkpoint` handling,
           go once Node runs no chat (Antigravity, phase 20), with 7-8d.
-        - [ ] 7-10: workspace AI naming jobs: `startNaming`, `cancelNaming`, `branchChosen`,
+        - [x] 7-10: workspace AI naming jobs: `startNaming`, `cancelNaming`, `branchChosen`,
+          Closed 2026-12-30: 7-10a to 7-10e are done and switched (install-609) ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
           `nameChosen` ([front-door-bridge.ts L403](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L403), [front-door-bridge.ts L499](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L499)).
           Survey 2026-12-25 at `a0ea780536`:
           - The job ([workspace-naming-job.ts L146-L245](https://github.com/viko-nexus/organon/blob/a0ea780536/app/packages/host-service/src/trpc/router/workspace-creation/utils/workspace-naming-job.ts#L146-L245))
@@ -1110,7 +1118,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             and a fake GitHub: PASS (title and branch rename, prefix, vague-guess retry on Stop, a
             chosen or pushed branch kept, an issue link in the prompt, a `..` link never asked),
             local evidence `~/.organon/e2e-ui-followup-evidence/phase-13-switch-4-2026-12-26/` (not in git).
-        - [ ] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`
+        - [x] 7-11: `fanOutAgentLifecycle`'s side effects (activity, naming, task start), `showChat`
+          Closed 2026-12-30: 7-11a, 7-11b and 7-11c are switched; the last mirrors go in R4 and R5 ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
           and the bindings and git status mirrors ([front-door-bridge.ts L465](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L465), [front-door-bridge.ts L430](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L430), [front-door-bridge.ts L390](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L390),
           [front-door-bridge.ts L486](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L486)).
           Survey 2026-12-25 at `21bd08fbd7`: a Rust chat's state goes Rust → Node `showChat`
@@ -1257,7 +1266,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           The rollback run with `next-terminals-off` was skipped when the memory-pressure stop
           fired; the unit tests cover it (`nextTerminalsEnv` returns `{}` and `authRespawnOn`
           false with the off file).
-          - [ ] 7-16a: after a quarantine and respawn, the dev "Sign in as Local Admin" answers
+          - [x] 7-16a: after a quarantine and respawn, the dev "Sign in as Local Admin" answers
+            Closed 2026-12-30: dropped, the sign-in button is dev-only (D-130) ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
             Unauthorized, because the local identity token was quarantined too. Recovery likely
             needs an app restart (not verified). Still better than the old endless "no config
             available" loop. Found in switch 4's E2E.
@@ -1276,6 +1286,83 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           retires, Rust quarantines a corrupt `auth-token.enc` as `loadToken` does (renamed to
           `<file>.corrupt-<ms>-<uuid>`, then the boot `AUTH_TOKEN`; `loadToken` takes no auth lock),
           which 6-5g leaves to Node (7-15).
+
+## Retirement package (D-129, survey 2026-12-30)
+
+The code survey of 2026-12-30 on `453fc14416` fixed this step list. It replaces Milestone B and
+the open parts of 7-8c-5 and 7-8d. The owner decided ([D-130](../product/decisions.md#d-130--2026-12-30--host-service-retires-in-one-install)):
+no trial, no off file, and a bug found after the install is fixed in Rust. The phase is built and
+installed once, at the end. Rollback is the previous bundle (install-680).
+
+Measured before the steps: the installed app (install-680) answered 2,220 calls in Rust and 1 in
+Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, read 2026-12-30).
+
+- [ ] R0 (docs): tick or close what the survey found done or overtaken. This PR.
+- [ ] R1 (Rust): the last procedures that reach Node.
+  - `sessions.closedMidTurn` and its two answers without the host-only gate.
+  - Drop the `close_chats` call on workspace delete (Node closes only Rust chats; with host-only
+    every delete logs "Failed to stop chat sessions").
+  - Port `project.setTagSetting` and `project.deleteTagSetting`, `sessions.capabilities`,
+    `notifications.show`, and the provision-account case of a profile with its own `skills/`.
+  - Delete `ports.subscribe` (no caller).
+- [ ] R2 (Rust): the rest of chat create.
+  - `sessions.create` with attachments, a mode, continue or resume, a session workspace (folder
+    trust), or an empty agent table; `agents.run` with `chat: true` or a session workspace; the
+    launches of a workspace create. `/front-door/workspace-create` `launchAgents` goes.
+  - The phase 20 follow-ups that touch the same files: archive and CLI resume leave an open Node
+    row open; `getTurnChanges` without `workspaceId` answers 404; the wording of a retried `node`
+    receipt; a non-`rust:` session id answers "This chat stopped"; tests for a move closed
+    mid-open and a move to Codex.
+- [ ] R3 (desktop and Rust): host-only is the only mode. No `next-host-only-off` file (D-130).
+  A failed Rust migration stops the host with a visible error; today `host_version()` waits for
+  a Node version that never comes.
+- [ ] R4 (Rust): every `ORGANON_NEXT_*` flag in `Ctx` becomes the only behaviour. Delete the
+  upstream proxy, `track_original_version`, the fallback, and the `/next/terminals`,
+  `/next/pull-requests`, `/next/workspace-lock` and `/next/events` endpoints Node called.
+  `Answer::Original` becomes one tRPC refusal with data, not a 503.
+- [ ] R5 (desktop and build): delete the Node spawn, both fallbacks, the off files
+  (`next-front-door-off`, `next-terminals-off`, `next-host-only`) and `nextTerminalsEnv`. Remove
+  the `host-service` entry and its worker from electron-vite and the bundle; keep
+  `pty-daemon.js` at its path. `build-next-host.ts` fails without cargo instead of skipping. The
+  EventBus and relay go (7-7d). This also ends the phase 20 follow-up "the window stays blank with
+  `next-terminals-off`".
+- [ ] R6 (packages and CLI):
+  - Move `app/packages/host-service/drizzle` to `app-rs/crates/host/host-migrations` byte for
+    byte, as 7-r6 did for chat migrations; drizzle-kit writes there.
+  - The CLI dist ships the Rust host binary for its target, and `organon start` runs it
+    (D-130). A target without a built binary stops the dist build with an error.
+  - host-service's runtime entry and wiring (`serve.ts`, the desktop entry, `app.ts`, `EventBus`,
+    the bridge) leave every build. The package stays for its router types (D-78 A).
+- [ ] E2E on the dev app, one run at the end, ticked here with evidence:
+  1. Fresh data folder: the first chat works, Rust migrates both databases and writes the
+     manifest, `organon ws list` works.
+  2. Restart: cut-off chats are offered again.
+  3. A chat works for Claude, 9Router, OpenCode, Codex (fake) and Antigravity.
+  4. The previous bundle (install-680) starts on the databases Rust wrote.
+  5. Create with an attachment, a mode, continue and resume; a session workspace with a chat; an
+     automation; `organon notifications show`; a sidebar tag setting.
+  6. A workspace delete logs no chat warning.
+  7. Terminals survive a SIGTERM to the host and an app restart (7-16b).
+  8. A corrupt `auth-token.enc` is quarantined; respawn and sign-in work.
+  9. An injected bad migration shows the error.
+  10. `/next/stats` shows 0 original calls, and no host-service process runs.
+  11. Smoke: usage, pull requests, naming, the browser CLI, file watch, git status.
+  12. The CLI dist's `organon start` runs the Rust host.
+- [ ] Install: one install. The installer asserts no host-service process and no `host-service.js`
+  in the bundle. Rollback: install-680's bundle.
+
+Order: R0, then R1 and R2 in parallel (R1 merges first; both touch the lookup in
+`procedures/mod.rs` and `sessions.rs`), then R3, then R4 and R5 in parallel (Rust and TypeScript,
+no shared files), then R6.
+
+Other choices, taken as recommended (D-130): host-service stays as the types package; the
+long tail answers one tRPC refusal; a session account Rust does not model reads "Login
+unverified"; 7-16a is dropped.
+
+Next phase follow-ups (D-129 rule 2): the CLI cannot read Pi and Gemini rows; the changes card
+for a snapshot turn; a double launch on a failed New Workspace; the OpenCode "below version"
+message; Stop does not cut a failed chat's recoveries; renderer nits O4 to O6; the AppRouter
+types still come from host-service's implementations.
 
 ## Risks
 

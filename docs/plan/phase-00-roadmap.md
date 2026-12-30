@@ -17,6 +17,8 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 ### Active
 
 - [ ] 13 · [Rust host: finish the port and retire the Node host-service](phase-13-rust-host-cleanup.md)
+      **Next (2026-12-30):** retirement as one package, steps R0 to R6 and one install, no trial
+      ([retirement package](phase-13-rust-host-cleanup.md#retirement-package-d-129-survey-2026-12-30), D-130).
       (waves 3, 5 and 6 shipped: the PR runtime, terminals, panes, agent runs and resume,
       workspace create, restore and delete, the event bus, file watching and `usage` run in Rust,
       the last installed 2026-12-24 ([#474](https://github.com/viko-nexus/organon/pull/474)).
