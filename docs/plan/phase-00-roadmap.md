@@ -79,7 +79,7 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       - Antigravity passed its live check on 2026-12-30 (a reply, approval and refusal, Stop and
         resume after a restart) and goes on the switch with install-646 ([D-116](../product/decisions.md#d-116--2026-12-30--antigravity-goes-on-the-rust-switch)).
       - Step 7's retirement plan (D-128): 7-r1 to 7-r3 done 2026-12-30 ([#650](https://github.com/viko-nexus/organon/pull/650), [#654](https://github.com/viko-nexus/organon/pull/654), [#655](https://github.com/viko-nexus/organon/pull/655), the last off);
-        7-r4 built off ([#660](https://github.com/viko-nexus/organon/pull/660)); step 5's way back past a limited backup fixed ([#656](https://github.com/viko-nexus/organon/pull/656)); the real Codex answer waits for its quota (2027-01-21).
+        7-r4 built off ([#660](https://github.com/viko-nexus/organon/pull/660)); 7-r5 switched on ([#663](https://github.com/viko-nexus/organon/pull/663), host log watch open); step 5's way back past a limited backup fixed ([#656](https://github.com/viko-nexus/organon/pull/656)); the real Codex answer waits for its quota (2027-01-21).
       - Open, in order: the rest of the live checks of steps 5 and 7; the rest of step 7
         ([what still needs `chat-v3`](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)).
       - Pi and Gemini CLI no longer run as chats ([#372](https://github.com/viko-nexus/organon/pull/372), [D-107](../product/decisions.md#d-107--2026-12-17--pi-and-gemini-cli-no-longer-run-as-chats)); installed 2026-12-17.

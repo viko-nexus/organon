@@ -855,6 +855,16 @@ mid-turn.
      - [ ] 7-r5 · Switch 7-r3 on, with a dev-app E2E (a missing agent binary shows its error once,
        the cap with every chat shown is refused, an import at the cap is refused); install; a few
        days with no "create goes to Node" line in the host log.
+       Switched on 2026-12-30 ([#663](https://github.com/viko-nexus/organon/pull/663)): the desktop sets `ORGANON_NEXT_NO_NODE_FALLBACK=1` for host-service and
+       the Rust host. Dev-app E2E on [`bf10d3f857`](https://github.com/viko-nexus/organon/commit/bf10d3f857), 5 of 5 PASS: the flag in both processes and
+       `NODE_CHATLESS` absent; a failing agy launch showed its error once with Start new and no
+       retry; a missing OpenCode binary answered 409 with no receipt and no Node row; with 8 busy
+       chats a new chat and an import were refused; an open Node chat was taken over from its pane
+       into a `rust:` chat with its history; a Claude chat started, answered and closed here. The
+       host log of the installed app had no "create goes to Node" line before the switch. Open:
+       the few days of host log after the install. Seen, not fixed: a failed New Workspace create
+       launches the agent twice in the same second (the workspace launch and the pane's own
+       `createSession`), and a missing OpenCode binary reads as "below the version chat needs".
      - [ ] 7-r6 · Moves, no behaviour change: the chat DB migrations to `app-rs/crates/host/`,
        `acp-stream` into `agent-harness`, the shared types out of `chat-v3/`, the tests that ran the
        Node runtime onto a small protocol fake.
