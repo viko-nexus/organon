@@ -1,8 +1,13 @@
+import { isRustSession } from "@organon/chat/core";
 import type { CreateSessionInput, PromptInput } from "@organon/chat/protocol";
-import { isRustSession } from "@organon/chat-runtime";
 import { z } from "zod";
 import type { TerminalAgentStore } from "../terminal-agents/store";
-import type { ClosedMidTurnChat } from "./closedMidTurn";
+
+export type ClosedMidTurnChat = {
+	sessionId: string;
+	workspaceId: string;
+	title: string | null;
+};
 
 export interface FrontDoorConfig {
 	/** Where the Rust host answers, in front of this one. */

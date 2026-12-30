@@ -1,4 +1,4 @@
-import type { FrontDoorConfig } from "../chat-v3";
+import type { FrontDoorConfig } from "../chat-agents";
 import type { ServerMessage } from "./types.ts";
 
 const POST_LIMIT_MS = 5_000;

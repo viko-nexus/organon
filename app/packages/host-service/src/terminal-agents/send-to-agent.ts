@@ -1,7 +1,7 @@
 import type { ChatRuntime } from "@organon/chat-runtime";
+import { createResolveCwd } from "../chat-agents/resolveCwd";
+import type { RustHostChats } from "../chat-agents/rustHostChats";
 import { promptChatSession } from "../chat-v3/promptChatSession";
-import { createResolveCwd } from "../chat-v3/resolveCwd";
-import type { RustHostChats } from "../chat-v3/rustHostChats";
 import {
 	sendAgentMessage,
 	type TerminalSessionError,

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type ChatRuntime, isRustSession } from "@organon/chat-runtime";
-import type { RustHostChats } from "./rustHostChats";
+import type { RustHostChats } from "../chat-agents/rustHostChats";
 
 export async function promptChatSession({
 	runtime,

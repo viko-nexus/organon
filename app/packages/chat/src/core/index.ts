@@ -1,3 +1,4 @@
+export * from "./attachedFiles/attachedFiles";
 export * from "./attachmentTags/attachmentTags";
 export * from "./bookkeeping/readBookkeeping";
 export * from "./coalesce";
@@ -13,6 +14,7 @@ export * from "./outline";
 export * from "./pastedText/pastedText";
 export * from "./questionPages/questionPages";
 export * from "./reducer/reducer";
+export * from "./rustSession/rustSession";
 export * from "./sessionUsage/sessionUsage";
 export * from "./subagents/subagents";
 export * from "./timeline/deriveTimeline";

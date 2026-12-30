@@ -1,5 +1,4 @@
-import { presetForAcpHarness } from "@organon/chat/core";
-import { isRustSession } from "@organon/chat-runtime";
+import { isRustSession, presetForAcpHarness } from "@organon/chat/core";
 import {
 	allLayoutTabs,
 	PANE_AREAS,

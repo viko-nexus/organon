@@ -8,12 +8,12 @@ import {
 	AGENT_IDENTITY_IDS,
 	type AgentIdentityId,
 } from "@organon/shared/agent-catalog";
+import { ACP_HARNESSES } from "../chat-agents/acpCatalogue";
 import type { AgentLifecycleEventType } from "../events";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager";
 import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
 import type { SessionAccount } from "../trpc/router/usage/session-account/session-account";
 import type { HostServiceContext } from "../types";
-import { ACP_HARNESSES } from "./acpCatalogue";
 import type { ClosedChat } from "./resumeAfterUpdate";
 
 const LIFECYCLE_BY_STATUS: Partial<

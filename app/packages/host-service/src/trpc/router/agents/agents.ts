@@ -1,5 +1,9 @@
-import { acpStartModes, presetForAcpHarness } from "@organon/chat/core";
-import { attachedFilesBlock, isRustSession } from "@organon/chat-runtime";
+import {
+	acpStartModes,
+	attachedFilesBlock,
+	isRustSession,
+	presetForAcpHarness,
+} from "@organon/chat/core";
 import { isBuiltinAgentId } from "@organon/shared/agent-catalog";
 import { FORK_SESSION_ID_TOKEN } from "@organon/shared/agent-definition";
 import {
@@ -29,7 +33,7 @@ import {
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { acpHarnessForPreset } from "../../../chat-v3/acpCatalogue";
+import { acpHarnessForPreset } from "../../../chat-agents/acpCatalogue";
 import type { HostDb } from "../../../db";
 import { workspaces } from "../../../db/schema";
 import { createTerminal } from "../../../terminal/terminal";

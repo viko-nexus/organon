@@ -3,6 +3,9 @@ import { dirname, join } from "node:path";
 import { presetForAcpHarness } from "@organon/chat/core";
 import type { HarnessFactory, ResolveAttachment } from "@organon/chat-runtime";
 import { createAcpAdapter } from "@organon/chat-runtime";
+import { ACP_HARNESSES } from "../chat-agents/acpCatalogue";
+import { resolveAgentCli } from "../chat-agents/agentCli";
+import { buildChatAgentEnv } from "../chat-agents/agentEnv";
 import type { HostDb } from "../db";
 import {
 	agyMemoryMeta,
@@ -14,10 +17,7 @@ import {
 	captureSessionAccount,
 	usesApiCredentials,
 } from "../trpc/router/usage/session-account/session-account";
-import { ACP_HARNESSES } from "./acpCatalogue";
 import { agentBriefing, askingMode, claudeRulesMeta } from "./agentBriefing";
-import { resolveAgentCli } from "./agentCli";
-import { buildChatAgentEnv } from "./agentEnv";
 import { storeAgentImage } from "./agentImages";
 import { agentLoginCommand } from "./agentLogin";
 import type { ChatAgentBridge } from "./chatAgentBridge";

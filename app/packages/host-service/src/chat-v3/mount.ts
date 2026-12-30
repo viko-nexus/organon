@@ -26,6 +26,11 @@ import {
 } from "@organon/chat-runtime";
 import { HOST_CHAT_RESUME_MARKER_FILE } from "@organon/shared/host-version";
 import type { Hono, MiddlewareHandler } from "hono";
+import { cliFloor } from "../chat-agents/acpCatalogue";
+import { resolveAgentCli } from "../chat-agents/agentCli";
+import { buildChatAgentEnv, chatSelectionScope } from "../chat-agents/agentEnv";
+import { createResolveCwd } from "../chat-agents/resolveCwd";
+import type { ClosedMidTurnChat } from "../chat-agents/rustHostChats";
 import type { HostDb } from "../db";
 import { reportAttachmentResolveFailure } from "../error-log";
 import { storedChatConfig } from "../trpc/router/agents/agents";
@@ -35,16 +40,12 @@ import {
 	getChatRetentionDays,
 } from "../trpc/router/settings/chat-retention";
 import type { ApiClient } from "../types";
-import { cliFloor } from "./acpCatalogue";
 import { acpHarnessEntries } from "./acpHarnesses";
-import { resolveAgentCli } from "./agentCli";
-import { buildChatAgentEnv, chatSelectionScope } from "./agentEnv";
 import type { ChatAgentBridge } from "./chatAgentBridge";
-import { type ClosedMidTurnChat, createClosedMidTurn } from "./closedMidTurn";
+import { createClosedMidTurn } from "./closedMidTurn";
 import { createGitCheckpoints } from "./gitCheckpoints";
 import { releasesChat, type StoppedChat } from "./releasesChat";
 import { createAttachmentResolver } from "./resolveAttachment";
-import { createResolveCwd } from "./resolveCwd";
 import {
 	type ClosedChat,
 	closedChatsOf,

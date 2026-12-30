@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { FrontDoorConfig } from "../../../chat-v3";
+import type { FrontDoorConfig } from "../../../chat-agents";
 import type { RustWorkspaceLock } from "./workspace-cleanup";
 
 const LOCK_CALL_MS = 10_000;

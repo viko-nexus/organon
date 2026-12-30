@@ -1,1 +1,1 @@
-export { attachedFilesBlock } from "./attachedFiles";
+export { attachedFilesBlock } from "@organon/chat/core";
