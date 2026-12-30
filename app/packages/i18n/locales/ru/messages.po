@@ -412,11 +412,6 @@ msgstr "{0}. Попробуйте меню Organon в трее > Host Service > 
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Ссылки удаляются."
 
-#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
-#. placeholder {1}: session.steps
-msgid "{0}/step · {1} steps"
-msgstr "{0}/шаг · {1} шагов"
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -832,6 +827,9 @@ msgstr "Показано: {shownCount} · {0} · {1} токенов"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Запущена # автоматизация} few {Запущено # автоматизации} many {Запущено # автоматизаций} other {Запущено # автоматизаций}}"
+
+msgid "{steps, plural, one {{perStep}/step · # step} other {{perStep}/step · # steps}}"
+msgstr "{steps, plural, one {{perStep}/шаг · # шаг} few {{perStep}/шаг · # шага} many {{perStep}/шаг · # шагов} other {{perStep}/шаг · # шага}}"
 
 msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
 msgstr "{steps, plural, one {Субагенты: # шаг ({percent}%)} few {Субагенты: # шага ({percent}%)} many {Субагенты: # шагов ({percent}%)} other {Субагенты: # шага ({percent}%)}}"

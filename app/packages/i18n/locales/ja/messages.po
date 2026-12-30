@@ -412,11 +412,6 @@ msgstr "{0}。Organonのトレイメニュー > ホストサービス > 再起�
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}。リンクは削除されます。"
 
-#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
-#. placeholder {1}: session.steps
-msgid "{0}/step · {1} steps"
-msgstr "{0}/ステップ · {1} ステップ"
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -832,6 +827,9 @@ msgstr "{shownCount}件表示 · {0} · {1}トークン"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {#件のオートメーションを開始しました} other {#件のオートメーションを開始しました}}"
+
+msgid "{steps, plural, one {{perStep}/step · # step} other {{perStep}/step · # steps}}"
+msgstr "{steps, plural, one {{perStep}/ステップ · # ステップ} other {{perStep}/ステップ · # ステップ}}"
 
 msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
 msgstr "{steps, plural, one {サブエージェント: # ステップ ({percent}%)} other {サブエージェント: # ステップ ({percent}%)}}"

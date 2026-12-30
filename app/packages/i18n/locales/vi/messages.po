@@ -412,11 +412,6 @@ msgstr "{0}. Hãy thử menu khay Organon > Dịch vụ host > Khởi động l�
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Liên kết sẽ bị loại bỏ."
 
-#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
-#. placeholder {1}: session.steps
-msgid "{0}/step · {1} steps"
-msgstr "{0}/bước · {1} bước"
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -832,6 +827,9 @@ msgstr "Hiện {shownCount} · {0} · {1} token"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Đã khởi chạy # tự động hóa} other {Đã khởi chạy # tự động hóa}}"
+
+msgid "{steps, plural, one {{perStep}/step · # step} other {{perStep}/step · # steps}}"
+msgstr "{steps, plural, one {{perStep}/bước · # bước} other {{perStep}/bước · # bước}}"
 
 msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
 msgstr "{steps, plural, one {Agent con: # bước ({percent}%)} other {Agent con: # bước ({percent}%)}}"

@@ -412,11 +412,6 @@ msgstr "{0}. Organon 트레이 메뉴 > Host Service > Restart를 사용해 보�
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. 링크는 제거됩니다."
 
-#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
-#. placeholder {1}: session.steps
-msgid "{0}/step · {1} steps"
-msgstr "{0}/단계 · {1}단계"
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -832,6 +827,9 @@ msgstr "{shownCount}개 표시 · {0} · 토큰 {1}개"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {자동화 #개를 시작했습니다} other {자동화 #개를 시작했습니다}}"
+
+msgid "{steps, plural, one {{perStep}/step · # step} other {{perStep}/step · # steps}}"
+msgstr "{steps, plural, one {{perStep}/단계 · #단계} other {{perStep}/단계 · #단계}}"
 
 msgid "{steps, plural, one {Sub-agents: # step ({percent}%)} other {Sub-agents: # steps ({percent}%)}}"
 msgstr "{steps, plural, one {서브 에이전트: #단계 ({percent}%)} other {서브 에이전트: #단계 ({percent}%)}}"
