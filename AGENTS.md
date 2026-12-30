@@ -83,6 +83,12 @@ Instructions and Rules that hold in chats, in phase 20 step 6a. For open work, u
 This checklist applies to all coding agents. For review-only or discussion-only requests, stop at
 findings or recommendations; do not change files or publish anything unless asked.
 
+**One phase, one package (D-129).** A new phase starts with a code survey, and its step list is
+written from that survey and then fixed. A finding made during the phase goes to the follow-up list
+of the next phase, unless it blocks the phase or risks data; it does not become a new step. The
+phase is built and installed once, at its end. A risky switch (a flag that touches chats or data)
+may be installed on its own, but only when the step list named it from the start.
+
 1. **Read first.** Check Git status. Read the [roadmap](docs/plan/phase-00-roadmap.md), the relevant
    phase in [plans](docs/plan/), the applicable [product decisions](docs/product/decisions.md), and
    the relevant guides from the [docs index](docs/README.md). Use the active destination phase for
@@ -92,7 +98,8 @@ findings or recommendations; do not change files or publish anything unless aske
    QA procedure. Record failures and anything not verified; fixture results are not installed-app
    evidence.
 3. **Update docs.** Update the active phase and roadmap as needed. Tick completed tasks with the
-   date and evidence link. Label moved, superseded, and archived items; leave unverified acceptance
+   date and evidence link. After every E2E run, tick what it proved and record the result and
+   evidence in the phase file and roadmap before the next step (D-129). Label moved, superseded, and archived items; leave unverified acceptance
    open. Record new decisions in the [decision log](docs/product/decisions.md).
 4. **Review and merge.** Commit only the intended changes, push to `origin`, and open a PR to `main`
    with an assignee and label. Check review findings, CI and both PR fields, then merge. The owner

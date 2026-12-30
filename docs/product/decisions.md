@@ -2577,3 +2577,24 @@ An import at the cap with no resting chat is refused, as D-119's fallback A alre
   [create_once L1356-L1435](https://github.com/viko-nexus/organon/blob/55fd4b95ea/app-rs/crates/host/src/native_chat.rs#L1356-L1435),
   [main.rs L65-L110](https://github.com/viko-nexus/organon/blob/55fd4b95ea/app-rs/crates/host/src/main.rs#L65-L110).
 - **Undo:** install the previous bundle.
+
+## D-129 · 2026-12-30 · One phase is one package
+
+**Accepted 2026-12-30** by the owner in chat.
+
+1. A phase starts with a code survey. Its step list is written from that survey and then fixed.
+2. A finding made during the phase goes to the next phase's follow-up list. It becomes part of the
+   current phase only when it blocks the phase or risks data.
+3. The phase is built and installed once, at its end. A risky switch (a flag that touches chats or
+   data) may be installed on its own, but only when the step list named it from the start.
+4. After every E2E run, the phase file and roadmap are ticked with the result and evidence before
+   the next step.
+
+- **Why:** phase 20 step 7 grew from one line into 7-r1 to 7-r8 once its code was read, and on
+  2026-12-30 alone the app was installed five times (install-646, -658, -662, -664, -669), each
+  with its own build, idle wait and checks.
+- **Evidence:** [D-128](#d-128--2026-12-30--chat-v3-retires-chats-never-go-to-node), the 7-r list in
+  [phase 20](../plan/phase-20-rust-agent-runtime.md), and the owner's reply in chat on 2026-12-30.
+- **Cost:** one install holds more changes, so a bug is harder to place and a rollback undoes the
+  whole phase.
+- **Applies to:** `AGENTS.md` (task delivery checklist) and `CLAUDE.md`.
