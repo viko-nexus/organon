@@ -13987,3 +13987,282 @@ async fn host_only_answers_a_create_it_does_not_start_as_a_failed_start() {
         );
     }
 }
+
+/// 7-r4: a host with Node's leftover chats in `chat.db` and `ORGANON_NEXT_NODE_CHATLESS` as given.
+/// Its original says it still runs `node-stale`, lets go of nothing and answers every other call
+/// with 418. The third part is every path the original was asked.
+async fn chatless_host(
+    chatless: bool,
+) -> (
+    tempfile::TempDir,
+    String,
+    std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+) {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    register_chat_workspace(&db, &cwd);
+    let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+    for (id, native, status, closed) in [
+        ("node-chat", "native", "idle", 0),
+        ("node-lost", "gone", "idle", 0),
+        ("node-closed", "old", "idle", 5),
+        ("node-stale", "stale", "running", 0),
+    ] {
+        chat.execute(
+            "insert into chat_sessions_local
+                (session_id, scope_id, harness, harness_session_id, epoch, status, title, updated_at, closed_at)
+             values (?1, 'fixture', 'agy-acp', ?2, ?1, ?3, 'Old chat', 10, ?4)",
+            rusqlite::params![id, native, status, closed],
+        )
+        .unwrap();
+        for (seq, event) in [
+            json!({"type":"session","session":{"status":"idle","harness":"agy-acp","harnessSessionId":native}}),
+            json!({"type":"turn","turn":{"id":"t","status":"completed","startedAtMs":1,"completedAtMs":2}}),
+            json!({"type":"item","turnId":"t","item":{"id":"i","kind":"agent_message","text":format!("said in {id}"),"startedAtMs":1,"completedAtMs":2}}),
+        ]
+        .iter()
+        .enumerate()
+        {
+            chat.execute(
+                "insert into chat_journal values (?1, ?1, ?2, 1, ?3)",
+                rusqlite::params![id, seq as i64 + 1, event.to_string()],
+            )
+            .unwrap();
+        }
+    }
+    let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let hears = asked.clone();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/chat-live",
+                get(|| async { axum::Json(json!({"node-stale":null})) }),
+            )
+            .fallback(move |request: Request| {
+                hears.lock().unwrap().push(request.uri().path().to_owned());
+                async { (StatusCode::IM_A_TEAPOT, "node") }
+            }),
+    )
+    .await;
+    let env = move |key: &str| match key {
+        "HOST_DB_PATH" => Some(db.display().to_string()),
+        "ORGANON_NEXT_NODE_CHATLESS" if chatless => Some("1".into()),
+        _ => None,
+    };
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(env),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), RESUMABLE_AGENT.into()],
+        None,
+    ))
+    .await;
+    (dir, host, asked)
+}
+
+/// Whether the original was asked about a chat.
+fn node_heard_of_chats(asked: &std::sync::Mutex<Vec<String>>) -> bool {
+    asked
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|path| path.starts_with("/chat-v3") || path == "/front-door/chat-release")
+}
+
+/// A chat's history, as one text.
+fn history_of(dir: &std::path::Path, id: &str) -> String {
+    rusqlite::Connection::open(dir.join("chat.db"))
+        .unwrap()
+        .query_row(
+            "select group_concat(event_json) from chat_journal where session_id = ?1",
+            [id],
+            |row| row.get(0),
+        )
+        .unwrap()
+}
+
+/// 7-r4: an open chat Node made goes on here when its pane opens it, without asking Node, also
+/// when its agent lost the conversation. Without the flag Node is asked and keeps it.
+#[tokio::test]
+async fn node_chatless_takes_over_a_node_chat_without_asking_node() {
+    for chatless in [true, false] {
+        let (dir, host, asked) = chatless_host(chatless).await;
+        let open = async |n: u32, native: &str, replaces: &str| {
+            let input = json!({"harness":"agy-acp","workspaceId":"fixture","terminalId":format!("t-{n}"),
+                "commandId":format!("{n:08}-1234-4234-8234-123456789abc"),
+                "resume":{"harnessSessionId":native,"replacesSessionId":replaces}});
+            evict_post(&host, "/chat-v3/trpc/createSession", input).await
+        };
+        let (status, answer) = open(1, "native", "node-chat").await;
+        if !chatless {
+            assert_eq!(status, StatusCode::IM_A_TEAPOT, "left to Node: {answer}");
+            assert!(node_heard_of_chats(&asked));
+            continue;
+        }
+        assert_eq!(status, StatusCode::OK, "{answer}");
+        let id = answer["result"]["data"]["sessionId"].as_str().unwrap();
+        assert!(id.starts_with("rust:"), "{id}");
+        assert!(history_of(dir.path(), id).contains("said in node-chat"));
+        std::fs::write(dir.path().join("work/load-mode"), "lost").unwrap();
+        std::fs::write(dir.path().join("work/new-id"), "fresh").unwrap();
+        let (status, answer) = open(2, "gone", "node-lost").await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
+        let id = answer["result"]["data"]["sessionId"].as_str().unwrap();
+        let history = history_of(dir.path(), id);
+        assert!(history.contains("said in node-lost"), "{history}");
+        assert!(
+            history.contains("no longer has this conversation"),
+            "{history}"
+        );
+        let open: i64 = rusqlite::Connection::open(dir.path().join("chat.db"))
+            .unwrap()
+            .query_row(
+                "select count(*) from chat_sessions_local
+                  where session_id in ('node-chat', 'node-lost') and coalesce(closed_at, 0) = 0",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(open, 0, "Node's copies are closed");
+        assert!(!node_heard_of_chats(&asked), "{:?}", asked.lock().unwrap());
+    }
+}
+
+/// 7-r4: a Node chat's tab closes here and its history streams from `chat.db`. Without the flag
+/// both go to Node.
+#[tokio::test]
+async fn node_chatless_closes_and_streams_a_node_chat_here() {
+    for chatless in [true, false] {
+        let (dir, host, asked) = chatless_host(chatless).await;
+        let close = json!({"sessionId":"node-stale","userClosed":true});
+        let (status, answer) = evict_post(&host, "/chat-v3/trpc/closeSession", close).await;
+        let closed: (i64, i64) = rusqlite::Connection::open(dir.path().join("chat.db"))
+            .unwrap()
+            .query_row(
+                "select coalesce(closed_at, 0), closed_by_user from chat_sessions_local
+                  where session_id = 'node-stale'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        let stream = tokio_tungstenite::connect_async(format!(
+            "ws://{host}/chat-v3/sessions/node-closed/stream?token=s3cret"
+        ))
+        .await;
+        if !chatless {
+            assert_eq!(status, StatusCode::IM_A_TEAPOT, "{answer}");
+            assert_eq!(closed, (0, 0));
+            assert!(stream.is_err(), "Node answers the stream");
+            assert!(node_heard_of_chats(&asked));
+            continue;
+        }
+        assert_eq!(status, StatusCode::OK, "{answer}");
+        assert!(closed.0 > 0 && closed.1 == 1, "{closed:?}");
+        let (mut stream, _) = stream.unwrap();
+        let mut texts = Vec::new();
+        for _ in 0..3 {
+            let message = tokio::time::timeout(std::time::Duration::from_secs(3), stream.next())
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap();
+            let event: Value = serde_json::from_str(&message.into_text().unwrap()).unwrap();
+            assert_eq!(event["sessionId"], "node-closed", "{event}");
+            texts.push(event["event"]["item"]["text"].clone());
+        }
+        assert_eq!(texts[2], "said in node-closed");
+        assert!(!node_heard_of_chats(&asked), "{:?}", asked.lock().unwrap());
+    }
+}
+
+/// 7-r4: a turn Node ran shows its changes and is undone here, from the snapshots it left, and a
+/// row Node left as running does not hold Undo back. Without the flag both go to Node.
+#[tokio::test]
+async fn node_chatless_answers_turn_changes_and_undo_of_a_node_turn() {
+    for chatless in [true, false] {
+        let (dir, host, asked) = chatless_host(chatless).await;
+        let cwd = dir.path().join("work");
+        let git = |args: &[&str]| -> String {
+            let done = std::process::Command::new("git")
+                .args(args)
+                .current_dir(&cwd)
+                .output()
+                .unwrap();
+            assert!(done.status.success(), "git {args:?}: {done:?}");
+            String::from_utf8(done.stdout).unwrap().trim().to_owned()
+        };
+        std::fs::write(cwd.join(".gitignore"), "load-mode\nnew-id\nchild-log\n").unwrap();
+        std::fs::write(cwd.join("notes.txt"), "mine\n").unwrap();
+        git(&["init", "-q"]);
+        git(&["config", "user.email", "t@t"]);
+        git(&["config", "user.name", "t"]);
+        git(&["config", "commit.gpgsign", "false"]);
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", "init"]);
+        // The snapshots Node's turn `t` of `node-closed` left around its edit.
+        let before = git(&["commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "before"]);
+        std::fs::write(cwd.join("notes.txt"), "mine\nnode\n").unwrap();
+        git(&["add", "notes.txt"]);
+        let tree = git(&["write-tree"]);
+        let after = git(&["commit-tree", &tree, "-p", "HEAD", "-m", "after"]);
+        git(&["reset", "-q"]);
+        git(&[
+            "update-ref",
+            "refs/organon/chat-turns/node-closed/t/before",
+            &before,
+        ]);
+        git(&[
+            "update-ref",
+            "refs/organon/chat-turns/node-closed/t/after",
+            &after,
+        ]);
+
+        let turn = json!({"sessionId":"node-closed","workspaceId":"fixture","turnId":"t"});
+        let mut url =
+            reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/getTurnChanges")).unwrap();
+        url.query_pairs_mut()
+            .append_pair("batch", "1")
+            .append_pair("input", &json!({"0":turn}).to_string());
+        let changes = reqwest::Client::new()
+            .get(url)
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .unwrap();
+        let changes = (changes.status(), changes.text().await.unwrap());
+        let mut undo = turn.clone();
+        undo["commandId"] = json!("00000009-1234-4234-8234-123456789abc");
+        undo["paths"] = json!(["notes.txt"]);
+        let undone = evict_post(&host, "/chat-v3/trpc/undoTurnFiles", undo).await;
+        let notes = std::fs::read_to_string(cwd.join("notes.txt")).unwrap();
+        if !chatless {
+            assert_eq!(changes.0, StatusCode::IM_A_TEAPOT, "{changes:?}");
+            assert_eq!(undone.0, StatusCode::IM_A_TEAPOT, "{undone:?}");
+            assert_eq!(notes, "mine\nnode\n");
+            assert!(node_heard_of_chats(&asked));
+            continue;
+        }
+        assert_eq!(changes.0, StatusCode::OK, "{changes:?}");
+        let changes: Value = serde_json::from_str(&changes.1).unwrap();
+        assert_eq!(
+            changes[0]["result"]["data"]["files"],
+            json!([{"path":"notes.txt","status":"modified","additions":1,"deletions":0}])
+        );
+        assert_eq!(undone.0, StatusCode::OK, "{undone:?}");
+        assert_eq!(
+            undone.1["result"]["data"],
+            json!({"status":"undone","restored":["notes.txt"],"skipped":[]})
+        );
+        assert_eq!(notes, "mine\n");
+        assert!(!node_heard_of_chats(&asked), "{:?}", asked.lock().unwrap());
+    }
+}

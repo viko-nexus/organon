@@ -96,6 +96,9 @@ impl FrontDoor {
         if ctx.next_host_only {
             bridge = bridge.host_only();
         }
+        if ctx.next_node_chatless {
+            bridge = bridge.node_chatless();
+        }
         ctx.bridge = Some(if ctx.next_events {
             bridge.with_events(events.clone(), ctx.db_path.clone())
         } else {
@@ -160,8 +163,8 @@ impl FrontDoor {
 
     // Node owns startup migrations and recovery of interrupted turns.
     async fn chat_live(&self) -> Option<crate::chat_reads::LiveSessions> {
-        // With no original it runs no chats (7-8c-3).
-        if self.ctx.next_host_only {
+        // With no original it runs no chats (7-8c-3), nor with Node chatless (7-r4).
+        if self.ctx.next_host_only || self.ctx.next_node_chatless {
             return Some(crate::chat_reads::LiveSessions::new());
         }
         crate::bridge::live_chats(&self.client, &self.upstream, &self.secret).await
@@ -485,6 +488,7 @@ pub fn router_with_chats(
     native.evict = door.ctx.next_chat_evict;
     native.fork_import_evict = door.ctx.next_fork_import_evict;
     native.no_node_fallback = door.ctx.next_no_node_fallback;
+    native.node_chatless = door.ctx.next_node_chatless;
     let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());
     tokio::spawn(native.clone().stop_unwatched_agents());
@@ -594,6 +598,31 @@ async fn native_trpc(
                     .is_some_and(|id| id.bytes().any(|b| b.is_ascii_uppercase()))
         })
     });
+    // 7-r4: with Node running no chats, a close or an Undo of a chat Node made runs here, when
+    // every call of the request is one of those or names a Rust chat.
+    let node_row = |procedure: &str, call: &Value| {
+        door.ctx.next_node_chatless
+            && matches!(procedure, "closeSession" | "undoTurnFiles")
+            && call["sessionId"].is_string()
+    };
+    let node_rows = supported
+        && payload.as_ref().is_some_and(|payload| {
+            let mut each = name.split(',').enumerate().map(|(index, procedure)| {
+                let call = if batch {
+                    &payload[index.to_string()]
+                } else {
+                    payload
+                };
+                (procedure, call)
+            });
+            (batch || calls == 1)
+                && each.all(|(procedure, call)| {
+                    node_row(procedure, call)
+                        || call["sessionId"]
+                            .as_str()
+                            .is_some_and(crate::chat_journal::rust_owned)
+                })
+        });
     let result = if upper_case_create {
         Some(Err(anyhow::anyhow!(
             "A create command ID must be a lower-case UUID"
@@ -623,7 +652,7 @@ async fn native_trpc(
             },
             Err(_) => None,
         }
-    } else if contains_owned {
+    } else if contains_owned || node_rows {
         // The desktop's batch link sends calls made together in one request; they run in order.
         // Closing tabs of both hosts' chats at once sends each close to its chat's host. Any other
         // batch that also names another chat, or none, runs nothing: no part goes to Node.
@@ -631,7 +660,7 @@ async fn native_trpc(
         let usable = payload
             .as_ref()
             .filter(|_| supported && (batch || procedures.len() == 1));
-        let calls: Option<Vec<(&Value, &str)>> = usable.and_then(|payload| {
+        let calls: Option<Vec<(&Value, &str, bool)>> = usable.and_then(|payload| {
             (0..procedures.len())
                 .zip(&procedures)
                 .map(|(index, procedure)| {
@@ -642,15 +671,16 @@ async fn native_trpc(
                     };
                     let id = call["sessionId"].as_str()?;
                     let node_close = *procedure == "closeSession" && !owned(call);
-                    (crate::chat_journal::rust_owned(id) || node_close).then_some((call, id))
+                    let here = crate::chat_journal::rust_owned(id) || node_row(procedure, call);
+                    (here || node_close).then_some((call, id, here))
                 })
                 .collect()
         });
         let mut results = Vec::with_capacity(procedures.len());
         match calls {
             Some(calls) => {
-                for ((call, id), procedure) in calls.into_iter().zip(&procedures) {
-                    results.push(if crate::chat_journal::rust_owned(id) {
+                for ((call, id, here), procedure) in calls.into_iter().zip(&procedures) {
+                    results.push(if here {
                         native.command(id, procedure, call).await
                     } else {
                         match &door.ctx.bridge {
@@ -1029,7 +1059,8 @@ async fn native_ws(
     request: Request,
 ) -> Response {
     use crate::chat_db::{self, PageResult, ReplayResult};
-    if !crate::chat_journal::rust_owned(&id) {
+    // 7-r4: with Node running no chats, its chats' history streams from `chat.db` here too.
+    if !crate::chat_journal::rust_owned(&id) && !door.ctx.next_node_chatless {
         return fallback(State(door), request).await;
     }
     let (mut parts, _) = request.into_parts();
@@ -1781,7 +1812,9 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                 };
                 // With no original, a harness not run here cannot list its history.
                 (path == "discoverSessions" && (native.is_some() || door.ctx.next_host_only))
-                    || (path == "getTurnChanges" && native.is_some() && of_rust())
+                    || (path == "getTurnChanges"
+                        && native.is_some()
+                        && (of_rust() || door.ctx.next_node_chatless))
             });
         if (here.is_empty() && asked.is_empty()) || (!elsewhere.is_empty() && !only_here) {
             return None;

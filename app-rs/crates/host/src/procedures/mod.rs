@@ -226,6 +226,9 @@ pub struct Ctx {
     /// `ORGANON_NEXT_NO_NODE_FALLBACK=1`: a chat this host serves is never handed to Node; a start
     /// that fails here is refused with its error (phase 20 7-r3, D-128).
     pub next_no_node_fallback: bool,
+    /// `ORGANON_NEXT_NODE_CHATLESS=1`, or host-only mode: Node runs no chats, so this host takes
+    /// over, closes, streams, undoes and purges the chats Node left (phase 20 7-r4, D-128).
+    pub next_node_chatless: bool,
     /// `ORGANON_NEXT_NAMING=1`: with `next_events`, the workspace AI naming job runs here, and
     /// this host answers the bridge's naming messages itself (7-10a).
     pub next_naming: bool,
@@ -329,6 +332,9 @@ impl Ctx {
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
             next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
             next_no_node_fallback: get("ORGANON_NEXT_NO_NODE_FALLBACK").as_deref() == Some("1"),
+            next_node_chatless: ["ORGANON_NEXT_NODE_CHATLESS", "ORGANON_NEXT_HOST_ONLY"]
+                .iter()
+                .any(|key| get(key).as_deref() == Some("1")),
             next_naming: get("ORGANON_NEXT_NAMING").as_deref() == Some("1"),
             next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),
             legacy_worktree_base_dir: get("ORGANON_LEGACY_WORKTREE_BASE_DIR"),

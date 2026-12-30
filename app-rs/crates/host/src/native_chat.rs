@@ -79,6 +79,9 @@ pub(crate) struct NativeChat {
     pub(crate) fork_import_evict: bool,
     /// `ORGANON_NEXT_NO_NODE_FALLBACK=1`: nothing goes to Node; what would is refused (D-128).
     pub(crate) no_node_fallback: bool,
+    /// `ORGANON_NEXT_NODE_CHATLESS=1`: Node runs no chats, so it is not asked to let go of one,
+    /// and its rows are closed and purged here (7-r4).
+    pub(crate) node_chatless: bool,
     /// The chats a start is stopping for its room, which no other start may pick.
     stopping: std::sync::Mutex<HashSet<String>>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
@@ -1209,6 +1212,7 @@ impl NativeChat {
             evict: false,
             fork_import_evict: false,
             no_node_fallback: false,
+            node_chatless: false,
             stopping: std::sync::Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
@@ -1704,6 +1708,9 @@ impl NativeChat {
     /// Whether Node runs no agent on the agent session `start` opens and holds no prompts for it.
     /// Only Node knows: a chat it is starting has no agent session on its row yet. No answer is a no.
     async fn node_lets_go(&self, start: &Start) -> bool {
+        if self.node_chatless {
+            return true;
+        }
         let (Some(bridge), Some(resume)) = (&self.bridge, &start.resume) else {
             return false;
         };
@@ -1854,8 +1861,10 @@ impl NativeChat {
         };
         launched.slot = slot;
         // Node may still find a lost conversation; here the chat would go on without it. And the
-        // agent took a while to open, in which a message may have started Node's.
-        if from_node && (launched.lost || !self.node_lets_go(&start).await) {
+        // agent took a while to open, in which a message may have started Node's. A Node that
+        // runs no chats opens none, so here it goes on with a notice, as a Rust chat does.
+        let lost_to_node = launched.lost && !self.node_chatless;
+        if from_node && (lost_to_node || !self.node_lets_go(&start).await) {
             return Ok(None);
         }
         let (command_id, id) = (command_id.to_owned(), agent_id.clone());
@@ -1917,7 +1926,7 @@ impl NativeChat {
         // A chat being resumed is closed and old until its successor is written.
         let _serial = self.resumes.lock().await;
         let keep = self.live_ids().await;
-        let host = self.db.clone();
+        let (host, node_rows) = (self.db.clone(), self.node_chatless);
         write(self.db.clone(), move |journal| {
             let days: i64 = crate::db::open_read_only(&host)?
                 .query_row(
@@ -1931,7 +1940,7 @@ impl NativeChat {
             if days <= 0 {
                 return Ok(0);
             }
-            journal.purge_inactive(now() - days * 24 * 60 * 60 * 1000, &keep)
+            journal.purge_inactive(now() - days * 24 * 60 * 60 * 1000, &keep, node_rows)
         })
         .await
     }
@@ -2771,7 +2780,12 @@ impl NativeChat {
         if name == "closeSession" {
             let id = id.to_owned();
             let user = input["userClosed"] == true;
+            let node_row = self.node_chatless && !crate::chat_journal::rust_owned(&id);
             return write(self.db.clone(), move |j| {
+                if node_row {
+                    j.close_node(&id, now(), user)?;
+                    return Ok(Value::Null);
+                }
                 let session = j.session(&id)?.context("Native session not found")?;
                 j.close(&session, now(), user)?;
                 Ok(Value::Null)

@@ -306,6 +306,8 @@ pub struct Bridge {
     naming: Arc<OnceLock<Weak<crate::procedures::workspace_naming::Naming>>>,
     /// With `ORGANON_NEXT_HOST_ONLY=1` no original runs: nothing is posted to it (7-8c-2).
     host_only: bool,
+    /// With `ORGANON_NEXT_NODE_CHATLESS=1` the original runs no chats (7-r4).
+    node_chatless: bool,
 }
 
 /// The secret stays out of logs and panics.
@@ -333,7 +335,14 @@ impl Bridge {
             accounts: None,
             naming: Arc::default(),
             host_only: false,
+            node_chatless: false,
         }
+    }
+
+    /// The original runs no chats (7-r4): a row it left running is stale.
+    pub fn node_chatless(mut self) -> Self {
+        self.node_chatless = true;
+        self
     }
 
     /// No original runs (7-8c-2): the clients are told here, and nothing is posted to it.
@@ -487,8 +496,8 @@ impl Bridge {
 
     /// The chats the original runs. `None` when it does not say.
     pub(crate) async fn live_chats(&self) -> Option<crate::chat_reads::LiveSessions> {
-        // With no original, none of its chats runs: a row it left running is stale.
-        if self.host_only {
+        // With no original, or none of its chats, none runs: a row it left running is stale.
+        if self.host_only || self.node_chatless {
             return Some(crate::chat_reads::LiveSessions::new());
         }
         let upstream = self.url.trim_end_matches("/front-door/bridge");

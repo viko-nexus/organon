@@ -407,7 +407,7 @@ fn retention_deletes_only_stopped_rust_chats_past_the_cutoff() {
         .unwrap();
     assert_eq!(
         journal
-            .purge_inactive(50, std::slice::from_ref(&kept))
+            .purge_inactive(50, std::slice::from_ref(&kept), false)
             .unwrap(),
         1
     );
@@ -425,4 +425,53 @@ fn retention_deletes_only_stopped_rust_chats_past_the_cutoff() {
     }
     assert!(!ids("chat_sessions_local").contains(&old) && !ids("chat_journal").contains(&old));
     assert!(ids("chat_sessions_local").contains(&"node-chat".to_owned()));
+}
+
+/// 7-r4 (D-128): with Node running no chats, a closed chat it made goes by the same rule; an open
+/// one stays until its pane opens it here.
+#[test]
+fn retention_deletes_closed_node_chats_past_the_cutoff_when_node_runs_none() {
+    let (dir, connection) = fixture();
+    let mut journal = ChatJournal::open(&dir.path().join("host.db")).unwrap();
+    for (id, at, closed) in [
+        ("node-closed", 10, Some(20)),
+        ("node-open", 10, None),
+        ("node-recent", 100, Some(100)),
+        ("node-kept", 10, Some(20)),
+    ] {
+        connection
+            .execute(
+                "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at, closed_at)
+                 values (?1, 'workspace', 'claude-acp', 'epoch', 'idle', ?2, ?3)",
+                rusqlite::params![id, at, closed],
+            )
+            .unwrap();
+        connection
+            .execute(
+                "insert into chat_journal values (?1, 'epoch', 1, ?2, '{}')",
+                rusqlite::params![id, at],
+            )
+            .unwrap();
+    }
+    let ids = |table: &str| -> Vec<String> {
+        connection
+            .prepare(&format!(
+                "select distinct session_id from {table} order by session_id"
+            ))
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+    let kept = ["node-kept".to_owned()];
+    assert_eq!(journal.purge_inactive(50, &kept, false).unwrap(), 0);
+    assert_eq!(journal.purge_inactive(50, &kept, true).unwrap(), 1);
+    for table in ["chat_sessions_local", "chat_journal"] {
+        assert_eq!(
+            ids(table),
+            ["node-kept", "node-open", "node-recent"],
+            "{table}"
+        );
+    }
 }
