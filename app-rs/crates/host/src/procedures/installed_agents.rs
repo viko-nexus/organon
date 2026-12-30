@@ -1,6 +1,7 @@
-//! `sessions.installedAgents` (chat-v3/installedChatAgents.ts): the chat presets whose CLI is on
-//! the login shell's `PATH`. Organon's own wrapper folders do not count: they hold a wrapper for
-//! every agent that only forwards to the CLI. Behind `ORGANON_NEXT_HOST_REST=1` (6-5c).
+//! `sessions.installedAgents` (host-service/src/chat-agents/installedChatAgents.ts): the chat
+//! presets whose CLI is on the login shell's `PATH`. Organon's own wrapper folders do not count:
+//! they hold a wrapper for every agent that only forwards to the CLI. Behind
+//! `ORGANON_NEXT_HOST_REST=1` (6-5c).
 
 use serde_json::json;
 

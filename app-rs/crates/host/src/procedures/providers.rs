@@ -16,7 +16,7 @@ use crate::trpc::{Call, Output};
 const VERSION_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// A provider's CLI and the floor chat gates it on. Floors and upgrade commands copy
-/// host-service's `ACP_HARNESSES` (chat-v3/acpCatalogue.ts); keep them in step.
+/// host-service's `ACP_HARNESSES` (chat-agents/acpCatalogue.ts); keep them in step.
 struct Cli {
     binary: &'static str,
     min_version: Option<&'static str>,
