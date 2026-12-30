@@ -1,14 +1,39 @@
 //! `sessions.installedAgents` (host-service/src/chat-agents/installedChatAgents.ts): the chat
 //! presets whose CLI is on the login shell's `PATH`. Organon's own wrapper folders do not count:
 //! they hold a wrapper for every agent that only forwards to the CLI. Behind
-//! `ORGANON_NEXT_HOST_REST=1` (6-5c).
+//! `ORGANON_NEXT_HOST_REST=1` (6-5c). And `sessions.capabilities`: whether `agent` runs as a chat.
 
 use serde_json::json;
 
-use super::{Answer, Ctx};
+use super::{Answer, Caller, Ctx, agent_configs, sessions, write_db};
 use crate::git_env::Env;
 use crate::node_path::{dirname, normalize};
-use crate::trpc::Output;
+use crate::trpc::{Call, Output};
+
+/// `sessions.capabilities`: the defaults seeded into an empty table, then whether
+/// `chatLaunchTarget` finds a chat for `agent` with no attachment, and the chat runtime runs.
+pub async fn capabilities(ctx: Ctx, call: Call, caller: Caller) -> Answer {
+    let Some(agent) = super::input::object(&call)
+        .and_then(|input| input.get("agent")?.as_str().map(str::to_owned))
+        .filter(|agent| !agent.is_empty())
+    else {
+        return Answer::Original;
+    };
+    let Some(chat) = write_db(&ctx, move |tx| launches_chat(tx, &agent)).await else {
+        return Answer::Original;
+    };
+    Answer::Value(Output::json(
+        json!({"supported": chat && caller.native.is_some()}),
+    ))
+}
+
+pub(super) fn launches_chat(conn: &rusqlite::Connection, agent: &str) -> rusqlite::Result<bool> {
+    agent_configs::seed_if_empty(conn)?;
+    let config = crate::terminal_agents::persistence::resolve_agent_config(conn, agent)?;
+    Ok(config.is_some_and(|config| {
+        sessions::chat_harness(&sessions::chat_preset(&config.preset_id, &config.command)).is_some()
+    }))
+}
 
 /// `chatPresetBinaries()` (acpCatalogue.ts): every chat preset with the CLI its harness launches,
 /// in `ACP_HARNESS_BY_PRESET`'s order.

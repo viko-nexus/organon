@@ -11,6 +11,7 @@ use serde_json::{Map, Value, json};
 
 use super::panes::DesktopBridge;
 use super::{Answer, Ctx, input, read_db};
+use crate::js;
 use crate::trpc::{Call, Output, procedure_error};
 
 const PATHS: [&str; 13] = [
@@ -266,11 +267,13 @@ async fn project_of(ctx: &Ctx, workspace: &Value) -> Result<Value, Refused> {
     }
 }
 
-/// `BrowserBridgeClient.request`, with `bridgeFetch`'s errors.
-async fn send(
+/// `bridgeFetch`: the status and the JSON body, `{}` for one that does not parse. `Err` is the
+/// message of a bridge that did not answer, after `unreachable`.
+async fn fetch(
     bridge: &DesktopBridge,
     Request(method, path, body): Request,
-) -> Result<Value, Refused> {
+    unreachable: &str,
+) -> Result<(u16, Value), Refused> {
     static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
         reqwest::Client::builder()
             .no_proxy()
@@ -295,7 +298,7 @@ async fn send(
         .map_err(|_| {
             Refused(
                 "INTERNAL_SERVER_ERROR",
-                "Browser bridge unreachable: fetch failed".into(),
+                format!("{unreachable} unreachable: fetch failed"),
             )
         })?;
     let status = response.status().as_u16();
@@ -305,6 +308,12 @@ async fn send(
         .ok()
         .and_then(|b| serde_json::from_slice(&b).ok())
         .unwrap_or_else(|| Value::Object(Map::new()));
+    Ok((status, body))
+}
+
+/// `BrowserBridgeClient.request`, with `bridgeFetch`'s errors.
+async fn send(bridge: &DesktopBridge, request: Request) -> Result<Value, Refused> {
+    let (status, body) = fetch(bridge, request, "Browser bridge").await?;
     if (200..300).contains(&status) {
         return Ok(body);
     }
@@ -320,6 +329,90 @@ async fn send(
         code,
         detail.unwrap_or_else(|| format!("Browser bridge error ({status})")),
     ))
+}
+
+/// `desktopNotificationSchema`'s output: the title trimmed, `sound` false by default, other
+/// keys dropped. `None` for input zod refuses.
+fn notification(input: &Map<String, Value>) -> Option<Value> {
+    let utf16 = |text: &str| text.encode_utf16().count();
+    let title = js::trim(input.get("title")?.as_str()?);
+    if !(1..=200).contains(&utf16(title)) {
+        return None;
+    }
+    let mut out = Map::new();
+    out.insert("title".into(), json!(title));
+    match input.get("body") {
+        None => {}
+        Some(Value::String(body)) if utf16(body) <= 2000 => {
+            out.insert("body".into(), json!(body));
+        }
+        Some(_) => return None,
+    }
+    let sound = match input.get("sound") {
+        None => false,
+        Some(sound) => sound.as_bool()?,
+    };
+    out.insert("sound".into(), json!(sound));
+    match input.get("target") {
+        None => {}
+        Some(Value::Object(target)) => {
+            let id = |key: &str| {
+                target
+                    .get(key)
+                    .and_then(Value::as_str)
+                    .filter(|id| !id.is_empty())
+            };
+            out.insert(
+                "target".into(),
+                json!({"workspaceId": id("workspaceId")?, "terminalId": id("terminalId")?}),
+            );
+        }
+        Some(_) => return None,
+    }
+    Some(Value::Object(out))
+}
+
+/// `notifications.show` (`showDesktopNotification`): a notification from
+/// `organon notifications show`, shown by the desktop's `/notify`.
+pub(super) async fn notify(ctx: Ctx, call: Call) -> Answer {
+    let Some(body) = input::object(&call).as_ref().and_then(notification) else {
+        return Answer::Original;
+    };
+    let shown = async {
+        let bridge = ctx.desktop_bridge.as_ref().ok_or_else(|| {
+            Refused(
+                "PRECONDITION_FAILED",
+                "No desktop app is attached to this host, so there is nowhere to show a notification.".into(),
+            )
+        })?;
+        let request = Request("POST", "/notify".into(), Some(body));
+        let (status, body) = fetch(bridge, request, "Desktop app").await?;
+        if (200..300).contains(&status) {
+            return Ok(body);
+        }
+        let detail = body["error"].as_str().map(str::to_owned);
+        Err(match (status, detail) {
+            (404, None) => Refused(
+                "PRECONDITION_FAILED",
+                "The desktop app on this host is too old to show CLI notifications. Update it and try again.".into(),
+            ),
+            (400, detail) => Refused(
+                "BAD_REQUEST",
+                detail.unwrap_or_else(|| "Desktop app error (400)".into()),
+            ),
+            (status, detail) => Refused(
+                "INTERNAL_SERVER_ERROR",
+                detail.unwrap_or_else(|| format!("Desktop app error ({status})")),
+            ),
+        })
+    };
+    match shown.await {
+        Ok(value) => Answer::Value(Output::json(value)),
+        Err(Refused(code, message)) => {
+            let (shape, meta) = procedure_error(code, &message, &call.path);
+            Answer::Error(shape, meta)
+        }
+    }
 }
 
 #[cfg(test)]
@@ -381,6 +474,72 @@ mod tests {
         assert!(DesktopBridge::from_env(&env("http://127.0.0.1:1")).is_some());
         assert!(DesktopBridge::from_env(&env("127.0.0.1:1")).is_none());
         assert!(DesktopBridge::from_env(&env("")).is_none());
+    }
+
+    #[tokio::test]
+    async fn a_notification_goes_to_the_desktop_and_is_refused_as_the_original_refuses()
+    -> std::io::Result<()> {
+        use axum::{Json, http::StatusCode};
+        let app = axum::Router::new().route(
+            "/notify",
+            axum::routing::post(|Json(body): Json<Value>| async move {
+                match body["title"].as_str() {
+                    Some("old") => (StatusCode::NOT_FOUND, Json(json!({}))),
+                    Some("bad") => (StatusCode::BAD_REQUEST, Json(json!({"error": "nope"}))),
+                    _ => (StatusCode::OK, Json(json!({"shown": true, "got": body}))),
+                }
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let url = format!("http://{}", listener.local_addr()?);
+        tokio::spawn(async move { axum::serve(listener, app).await });
+        let mut ctx = super::super::tests::ctx(&[]);
+        let show = |ctx: Ctx, input: Value| {
+            notify(
+                ctx,
+                Call {
+                    path: "notifications.show".into(),
+                    input: Some(json!({ "json": input })),
+                },
+            )
+        };
+        let refused = |answer: Answer| match answer {
+            Answer::Error(shape, _) => (
+                shape["data"]["code"].as_str().map(str::to_owned),
+                shape["message"].as_str().map(str::to_owned),
+            ),
+            _ => (None, None),
+        };
+        let (code, _) = refused(show(ctx.clone(), json!({"title": "hi"})).await);
+        assert_eq!(code.as_deref(), Some("PRECONDITION_FAILED"));
+        ctx.desktop_bridge = Some(DesktopBridge {
+            url,
+            secret: "desk".into(),
+        });
+        let Answer::Value(Output::Value { json: shown, .. }) = show(
+            ctx.clone(),
+            json!({"title": " hi ", "extra": 1, "target": {"workspaceId": "w", "terminalId": "t"}}),
+        )
+        .await
+        else {
+            panic!("not shown");
+        };
+        assert_eq!(
+            shown["got"],
+            json!({"title": "hi", "sound": false, "target": {"workspaceId": "w", "terminalId": "t"}})
+        );
+        let (code, message) = refused(show(ctx.clone(), json!({"title": "old"})).await);
+        assert_eq!(code.as_deref(), Some("PRECONDITION_FAILED"));
+        assert!(message.is_some_and(|m| m.contains("too old")));
+        let (code, message) = refused(show(ctx.clone(), json!({"title": "bad"})).await);
+        assert_eq!(
+            (code.as_deref(), message.as_deref()),
+            (Some("BAD_REQUEST"), Some("nope"))
+        );
+        for input in [json!({"title": "  "}), json!({"title": "x", "sound": 1})] {
+            assert!(matches!(show(ctx.clone(), input).await, Answer::Original));
+        }
+        Ok(())
     }
 
     #[tokio::test]
