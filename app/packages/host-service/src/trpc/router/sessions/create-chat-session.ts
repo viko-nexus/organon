@@ -1,9 +1,10 @@
+import { isRustSession } from "@organon/chat/core";
 import type { PromptInput } from "@organon/chat/protocol";
-import { type ChatRuntime, isRustSession } from "@organon/chat-runtime";
+import type { ChatRuntime } from "@organon/chat-runtime";
 import {
 	type RustHostChats,
 	RustHostRefusal,
-} from "../../../chat-v3/rustHostChats";
+} from "../../../chat-agents/rustHostChats";
 import type { ChatLaunchAttachment } from "../agents/agents";
 import type {
 	ChatSessionResult,

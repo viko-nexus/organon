@@ -2,9 +2,11 @@ import type { Octokit } from "@octokit/rest";
 import type { ChatRuntime } from "@organon/chat-runtime";
 import type { AppRouter } from "@organon/trpc";
 import type { TRPCClient } from "@trpc/client";
+import type {
+	ClosedMidTurnChat,
+	RustHostChats,
+} from "./chat-agents/rustHostChats";
 import type { ChatSync } from "./chat-sync";
-import type { ClosedMidTurnChat } from "./chat-v3/closedMidTurn";
-import type { RustHostChats } from "./chat-v3/rustHostChats";
 import type { HostDb } from "./db";
 import type { EventBus } from "./events";
 import type { ApiAuthProvider } from "./providers/auth/types";

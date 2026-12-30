@@ -10,13 +10,15 @@ import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { createApiClient } from "./api";
-import { createChatSync } from "./chat-sync";
 import {
 	closeRustChats,
-	createChatAgentBridge,
-	createChatV3Mount,
 	createRustHostChats,
 	type FrontDoorConfig,
+} from "./chat-agents";
+import { createChatSync } from "./chat-sync";
+import {
+	createChatAgentBridge,
+	createChatV3Mount,
 	registerChatV3Routes,
 	scheduleChatRetention,
 	scheduleUnwatchedAgentStop,

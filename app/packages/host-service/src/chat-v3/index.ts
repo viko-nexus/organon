@@ -10,7 +10,4 @@ export {
 } from "./mount";
 export { promptChatSession } from "./promptChatSession";
 export { stoppedChatSchema } from "./releasesChat";
-export { ChatWorkspaceNotFoundError, createResolveCwd } from "./resolveCwd";
-export type { FrontDoorConfig, RustHostChats } from "./rustHostChats";
-export { closeRustChats, createRustHostChats } from "./rustHostChats";
 export { scheduleUnwatchedAgentStop } from "./unwatchedAgents";

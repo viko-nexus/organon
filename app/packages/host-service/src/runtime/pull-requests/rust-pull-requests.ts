@@ -1,4 +1,4 @@
-import type { FrontDoorConfig } from "../../chat-v3";
+import type { FrontDoorConfig } from "../../chat-agents";
 
 /** The pull request runtime the Rust host runs in front of this one (phase 13 wave 6-4c-2). */
 export interface RustPullRequests {

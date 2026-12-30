@@ -1,4 +1,4 @@
-import type { FrontDoorConfig } from "../chat-v3";
+import type { FrontDoorConfig } from "../chat-agents";
 import type { TerminalAgentBinding } from "../terminal-agents";
 import type { TerminalSessionError } from "./terminal";
 

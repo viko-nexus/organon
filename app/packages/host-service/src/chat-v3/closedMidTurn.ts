@@ -1,14 +1,9 @@
 import { CONTINUE_PROMPT } from "@organon/chat/core";
 import type { ChatRuntime } from "@organon/chat-runtime";
+import type { ClosedMidTurnChat } from "../chat-agents/rustHostChats";
 import type { ClosedChat } from "./resumeAfterUpdate";
 
 const CONTINUE = [{ type: "text" as const, text: CONTINUE_PROMPT }];
-
-export type ClosedMidTurnChat = {
-	sessionId: string;
-	workspaceId: string;
-	title: string | null;
-};
 
 type Paused = { sessionId: string; title: string | null; replaced: boolean };
 

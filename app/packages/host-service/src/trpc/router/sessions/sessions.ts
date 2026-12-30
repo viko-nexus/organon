@@ -2,7 +2,7 @@ import { presetForAcpHarness } from "@organon/chat/core";
 import { cursorSchema } from "@organon/chat/protocol";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { installedChatPresets } from "../../../chat-v3/installedChatAgents";
+import { installedChatPresets } from "../../../chat-agents/installedChatAgents";
 import {
 	getTerminalBaseEnv,
 	waitForTerminalBaseEnv,

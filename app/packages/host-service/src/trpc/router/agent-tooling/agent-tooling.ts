@@ -4,7 +4,7 @@ import type { McpServerEntry } from "@organon/shared/mcp-servers";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { buildChatAgentEnv } from "../../../chat-v3/agentEnv";
+import { buildChatAgentEnv } from "../../../chat-agents/agentEnv";
 import { workspaces } from "../../../db/schema";
 import { resolveHostAgentConfig } from "../../../terminal-agents/agent-config";
 import type { HostServiceContext } from "../../../types";

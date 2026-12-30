@@ -3,7 +3,7 @@ import type { ChatRuntime } from "@organon/chat-runtime";
 import {
 	type RustHostChats,
 	RustHostRefusal,
-} from "../../../chat-v3/rustHostChats";
+} from "../../../chat-agents/rustHostChats";
 import { failedLaunch } from "../workspace-creation/shared/dispatch-agents";
 import { createChatSession, startedNoChat } from "./create-chat-session";
 

@@ -1,4 +1,4 @@
-import { isRustSession } from "@organon/chat-runtime";
+import { isRustSession } from "@organon/chat/core";
 import type { HostServiceContext } from "../../../types";
 
 /** A chat with no terminal of its own is shown under its session id, as `newTab` does. */

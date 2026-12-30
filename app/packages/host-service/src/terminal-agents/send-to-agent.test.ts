@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 import type { ChatRuntime } from "@organon/chat-runtime";
-import type { RustHostChats } from "../chat-v3/rustHostChats";
+import type { RustHostChats } from "../chat-agents/rustHostChats";
 import type { HostDb } from "../db";
 import { sendToAgent } from "./send-to-agent";
 import type { TerminalAgentBinding } from "./types";
