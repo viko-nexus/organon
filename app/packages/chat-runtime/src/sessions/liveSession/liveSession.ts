@@ -675,6 +675,8 @@ export class LiveSession {
 
 	/** `error` says why the agent went away, when the user did not stop it. */
 	async dispose(error?: TurnError): Promise<void> {
+		// An agent that already stopped settled itself; its id may now run a new agent.
+		const settlesIdle = !this.stopped;
 		this.settleStarted(false);
 		this.stopped = true;
 		this.clearResumeTimer();
@@ -682,7 +684,8 @@ export class LiveSession {
 		this.discardPending();
 		await this.options.adapter.dispose();
 		await this.pump;
-		this.settleStranded();
+		// The agent is gone, so a chat still starting or running would stay listed as active.
+		this.settleStranded(undefined, settlesIdle);
 	}
 
 	private async run(stream: AsyncIterable<AdapterEvent>): Promise<void> {
@@ -1140,10 +1143,10 @@ export class LiveSession {
 		this.settleCheckpoint(turn.id);
 	}
 
-	private settleStranded(stoppedTurn?: StoppedTurn): void {
+	private settleStranded(stoppedTurn?: StoppedTurn, idle = false): void {
 		for (const envelope of this.options.journal.settleStranded(
 			this.options.sessionId,
-			{ atMs: this.now(), ...(stoppedTurn ? { stoppedTurn } : {}) },
+			{ atMs: this.now(), idle, ...(stoppedTurn ? { stoppedTurn } : {}) },
 		)) {
 			this.options.publish(envelope);
 		}

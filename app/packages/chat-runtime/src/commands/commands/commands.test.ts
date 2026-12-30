@@ -197,9 +197,12 @@ describe("chat commands", () => {
 		scopes.length = 0;
 
 		await runtime.commands.closeSession({ sessionId: created.sessionId });
+		// The chat settling to idle reports it too.
+		expect(new Set(scopes)).toEqual(new Set(["workspace-2"]));
+		const reported = scopes.length;
 		await runtime.commands.closeSession({ sessionId: created.sessionId });
 
-		expect(scopes).toEqual(["workspace-2"]);
+		expect(scopes).toHaveLength(reported);
 		await runtime.dispose();
 	});
 
@@ -1238,4 +1241,26 @@ describe("setting a session option", () => {
 
 		await runtime.dispose();
 	});
+});
+
+test("closing a chat whose agent is still starting leaves it idle, not starting", async () => {
+	const { harnesses } = fakeHarnessRegistry({
+		start: [{ kind: "session", session: { status: "starting" } }],
+		turns: [],
+	});
+	const runtime = createTestRuntime({ harnesses });
+	const { sessionId } = createSession(runtime);
+	await waitFor(() =>
+		journalEnvelopes(runtime, sessionId).some(
+			(envelope) =>
+				envelope.event.type === "session" &&
+				envelope.event.session.status === "starting",
+		),
+	);
+
+	await runtime.commands.closeSession({ sessionId, userClosed: true });
+
+	expect(runtime.sessions.get(sessionId)).toMatchObject({ status: "idle" });
+	expect(runtime.sessions.get(sessionId)?.closedAt).toBeGreaterThan(0);
+	await runtime.dispose();
 });
