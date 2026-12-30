@@ -2553,3 +2553,27 @@ context read again at every step, which phase 09's other steps address.
   ([phase 09 re-measure](../plan/phase-09-token-methodology.md#re-measure-2026-12-29)).
 - **Undo:** reopen the item in phase 09 when the Usage pages show command output as a large share.
 
+## D-128 · 2026-12-30 · `chat-v3` retires; chats never go to Node
+
+**Accepted 2026-12-30.** The owner picked the recommended answer to all four questions.
+
+1. **A failed Rust launch** shows its error in the pane with Start new, as host-only mode does
+   today. There is no retry and no hand-off to Node.
+2. **`~/.organon/rust-chat-on` is ignored** once Node runs no chats: Rust runs all five agents, and
+   the installer no longer writes or checks the file. The "remove it from the file" undo of D-106,
+   D-116 and D-117 ends; the undo is the previous bundle (D-124).
+3. **Open chats Node made** move to Rust one by one when their pane opens them (D-105). Rust also
+   answers turn changes and Undo for their earlier turns.
+4. **Closed chats Node made** fall under the same retention rule as Rust's, so Rust purges them in
+   time. chat.db is backed up before that switch goes on.
+
+An import at the cap with no resting chat is refused, as D-119's fallback A already says.
+
+- **Why:** all five agents run in Rust since D-116. Every remaining hand-off to Node is a path
+  that stops working when host-service retires (phase 13).
+- **Evidence:** the owner's answers in chat on 2026-12-30; the code survey at
+  [`55fd4b95ea`](https://github.com/viko-nexus/organon/commit/55fd4b95ea), in the
+  [retirement plan of phase 20 step 7](../plan/phase-20-rust-agent-runtime.md#how):
+  [create_once L1356-L1435](https://github.com/viko-nexus/organon/blob/55fd4b95ea/app-rs/crates/host/src/native_chat.rs#L1356-L1435),
+  [main.rs L65-L110](https://github.com/viko-nexus/organon/blob/55fd4b95ea/app-rs/crates/host/src/main.rs#L65-L110).
+- **Undo:** install the previous bundle.

@@ -791,6 +791,34 @@ mid-turn.
    - [ ] What still imports `chat-runtime` outside host-service, and goes with it: the tests of the chat
      package and one of the desktop (they run the real Node runtime as their host), the
      `agent-harness` package (`acp-stream`), and the database migrations the desktop bundles.
+   - **Retirement plan, 2026-12-30** ([D-128](../product/decisions.md#d-128--2026-12-30--chat-v3-retires-chats-never-go-to-node)), from a code survey at
+     [`55fd4b95ea`](https://github.com/viko-nexus/organon/commit/55fd4b95ea). All five agents are on the switch, so what is left is every place
+     that still hands a chat to Node, and Node's own leftovers. One PR each, in this order:
+     - [ ] 7-r1 · `startsInRustChat` names `agy` (it was left out after D-116).
+     - [ ] 7-r2 · Fork and import evict on (`ORGANON_NEXT_FORK_IMPORT_EVICT=1`, built in #552): an
+       import at the cap with no resting chat is refused (D-119's fallback A) instead of going to Node.
+     - [ ] 7-r3 · Rust never hands a chat to Node, behind `ORGANON_NEXT_NO_NODE_FALLBACK=1`: a failed
+       launch, a resume that is not a Rust agent session, a failed import or takeover return an
+       error the pane shows with Start new; `discover` answers unsupported; a move to a provider
+       not served here is refused; `leaves_to_node` is false.
+     - [ ] 7-r4 · Node's leftover chats without Node, behind `ORGANON_NEXT_NODE_CHATLESS=1`: Rust takes
+       over an open Node chat when its pane opens it (D-105, no answer from Node counts as yes),
+       closes and streams Node rows from chat.db, answers turn changes and Undo for them, and lets
+       retention and archive include them. chat.db is backed up before this is switched on.
+     - [ ] 7-r5 · Switch 7-r3 on, with a dev-app E2E (a missing agent binary shows its error once,
+       the cap with every chat shown is refused, an import at the cap is refused); install; a few
+       days with no "create goes to Node" line in the host log.
+     - [ ] 7-r6 · Moves, no behaviour change: the chat DB migrations to `app-rs/crates/host/`,
+       `acp-stream` into `agent-harness`, the shared types out of `chat-v3/`, the tests that ran the
+       Node runtime onto a small protocol fake.
+     - [ ] 7-r7 · Delete `chat-v3` and `chat-runtime`; the desktop turns 7-r4 on in the same bundle;
+       E2E of an old Claude and the old Antigravity chat reopened from a pane, the history picker,
+       CLI `sessions create`/`resume`/`send`, an automation, archive and Undo. Rollback is the
+       previous bundle (D-124).
+     - [ ] 7-r8 · Rust cleanup: the Node hand-off code goes (old `node` receipts are still read), the
+       flags become the default, and `rust-chat-on` is no longer read or written.
+     - Live data on 2026-12-30 (read-only): 28 open chats Node made (27 Claude, 1 Antigravity), 968
+       closed ones, 2 create receipts with owner `node`.
 
 Each step: one PR, its tests, one review round, a check in the installed app, and the resource
 journal compared before and after (D-61's performance rule).
