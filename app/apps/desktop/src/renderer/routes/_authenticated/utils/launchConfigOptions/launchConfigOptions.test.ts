@@ -268,4 +268,52 @@ describe("liveLaunchConfigOptions", () => {
 		// A catalog pick still launches.
 		expect(launch(false, { ...picks, model: "opus" }).model).toBe("opus");
 	});
+
+	test("an agent with no default model of its own shows its efforts for the model it runs", () => {
+		// What Antigravity reported (agy-acp, 2026-12-30): no "default" model id, so a launch
+		// with no model pick runs the reported (and remembered) model.
+		const agy = [
+			{
+				id: "model",
+				label: "Model",
+				category: "model",
+				currentValue: "gemini-4-hydrogen",
+				options: [
+					{ id: "gemini-helium", label: "Gemini Helium" },
+					{ id: "gemini-4-hydrogen", label: "Gemini Hydrogen" },
+				],
+			},
+			{
+				id: "thought_level",
+				label: "Thinking Level",
+				category: "thought_level",
+				currentValue: "medium",
+				options: [
+					{ id: "low", label: "Low" },
+					{ id: "high", label: "High" },
+				],
+			},
+		];
+		const agyPick = (selectedModel: string | null) =>
+			liveLaunchConfigOptions({
+				live: agy,
+				presetId: "agy",
+				selectedModel,
+				selectedEffort: "high",
+				rustChat: true,
+				labels,
+			}) ?? [];
+		const options = agyPick(null);
+		expect(options.map((option) => option.id)).toEqual([
+			LAUNCH_MODEL_OPTION_ID,
+			LAUNCH_EFFORT_OPTION_ID,
+		]);
+		expect(options[1]?.label).toBe("Thinking Level");
+		expect(launchPick(options, LAUNCH_MODEL_OPTION_ID)).toBeNull();
+		expect(launchPick(options, LAUNCH_EFFORT_OPTION_ID)).toBe("high");
+		// Another model's efforts were not reported.
+		expect(agyPick("gemini-helium").map((option) => option.id)).toEqual([
+			LAUNCH_MODEL_OPTION_ID,
+		]);
+	});
 });

@@ -128,9 +128,13 @@ export function liveLaunchConfigOptions(input: {
 			),
 		},
 	];
+	// An agent with no default of its own (Antigravity, Codex) runs the reported model, which
+	// Rust's create restores from the remembered pick.
 	const picked = models.some((choice) => choice.id === input.selectedModel)
 		? (input.selectedModel as string)
-		: LIVE_DEFAULT_MODEL_ID;
+		: agentDefault
+			? LIVE_DEFAULT_MODEL_ID
+			: (model.currentValue ?? LIVE_DEFAULT_MODEL_ID);
 	const effort = live.find((option) => option.category === "thought_level");
 	const catalog = getAgentEfforts(presetId, input.selectedModel ?? undefined);
 	const efforts = (effort?.options ?? []).filter(
