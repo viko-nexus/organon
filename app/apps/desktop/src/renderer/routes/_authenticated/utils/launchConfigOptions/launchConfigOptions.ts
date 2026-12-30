@@ -159,11 +159,13 @@ export function liveLaunchConfigOptions(input: {
 			...effortOption,
 		});
 		// An effort belongs to that model, and a launch with no model pick may run another one
-		// (Rust restores the pick remembered per agent), so the model goes with it.
+		// (Rust restores the pick remembered per agent), so the model goes with it. Only a catalog
+		// model: a Rust create that fails goes to Node, which refuses a live-only one.
 		const [modelOption] = options;
 		if (
 			modelOption &&
 			reported &&
+			isCuratedAgentModel(presetId, reported) &&
 			!userPicked &&
 			effortOption.currentValue !== AGENT_DEFAULT_OPTION_ID
 		) {

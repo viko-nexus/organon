@@ -372,4 +372,68 @@ describe("liveLaunchConfigOptions", () => {
 			effort: "low",
 		});
 	});
+
+	test("a reported model outside the catalog never launches as a pick, so Node never gets it", () => {
+		// The E2E fake agy (2026-12-30): a Rust launch that fails goes to Node, which refused
+		// `Unsupported model "fake-gem-pro" for Antigravity`.
+		const live = (
+			currentValue: string,
+			models: string[],
+			efforts: string[],
+		) => [
+			{
+				id: "model",
+				label: "Model",
+				category: "model",
+				currentValue,
+				options: models.map((id) => ({ id, label: id })),
+			},
+			{
+				id: "thought_level",
+				label: "Effort",
+				category: "thought_level",
+				currentValue: efforts[0] ?? "",
+				options: efforts.map((id) => ({ id, label: id })),
+			},
+		];
+		const sent = (
+			presetId: string,
+			options: ReturnType<typeof live>,
+			rustChat: boolean,
+			selectedModel: string | null = null,
+		) => {
+			const shown =
+				liveLaunchConfigOptions({
+					live: options,
+					presetId,
+					selectedModel,
+					selectedEffort: "high",
+					rustChat,
+					labels,
+				}) ?? [];
+			return {
+				model: launchPick(shown, LAUNCH_MODEL_OPTION_ID),
+				effort: launchPick(shown, LAUNCH_EFFORT_OPTION_ID),
+			};
+		};
+		const agy = live(
+			"fake-gem-pro",
+			["gemini-4-argon", "fake-gem-pro"],
+			["low", "high"],
+		);
+		expect(sent("agy", agy, true)).toEqual({ model: null, effort: "high" });
+		expect(sent("agy", agy, false)).toEqual({ model: null, effort: null });
+		// A remembered live-only pick does not reach Node either.
+		expect(sent("agy", agy, false, "fake-gem-pro").model).toBeNull();
+		// A catalog model reported still goes with its effort.
+		expect(
+			sent("agy", live("gemini-4-argon", ["gemini-4-argon"], ["high"]), true),
+		).toEqual({ model: "gemini-4-argon", effort: "high" });
+		const codex = live(
+			"gpt-live-only",
+			["gpt-5.6-luna", "gpt-live-only"],
+			["low", "high"],
+		);
+		expect(sent("codex", codex, true)).toEqual({ model: null, effort: "high" });
+	});
 });
