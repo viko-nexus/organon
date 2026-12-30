@@ -916,6 +916,13 @@ mid-turn.
        Known since 7-r7: the `next-terminals-off` and `next-front-door-off` files, and the
        standalone host of `organon start`, now leave the app with no chats; the installer refuses
        while either file exists, and the undo is the previous bundle (D-124, D-128).
+       Installed 2026-12-30 19:09 as install-674 (merge [`168d847c2a`](https://github.com/viko-nexus/organon/commit/168d847c2a)): signature, bundle hashes,
+       local API, chat sessions and profile migration passed; both host processes run with
+       `NO_NODE_FALLBACK=1` and `NODE_CHATLESS=1`; `/next/stats` showed 120 calls in Rust and 1 in
+       Node; no "create goes to Node" line and no missing-module error in the host logs. chat.db
+       (6.5 GB, 1,290 sessions) was backed up after the app quit and passed `integrity_check`
+       (`~/.organon/install-674/chat.db.backup`). Rollback: `~/.organon/install-674/Organon-prev.app`
+       with that backup. The installed UI was not checked.
        Follow-ups for the next phase (D-129): archive leaves an open Node row in chat.db open; a CLI
        resume of a Node row leaves its old row open; the pane's changes card did not show for a
        snapshot turn with the fake agent; `getTurnChanges` without `workspaceId` answers 404; Node
