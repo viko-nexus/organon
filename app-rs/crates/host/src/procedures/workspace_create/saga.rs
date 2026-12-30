@@ -63,7 +63,7 @@ struct Launch {
     effort: Option<String>,
     mode: Option<String>,
     chat: bool,
-    /// Not in `agentLaunchSchema`, so zod drops it; checked only behind the live launch flag.
+    /// Not in `agentLaunchSchema`, so zod drops it; checked here.
     fast: Option<Value>,
 }
 
@@ -526,8 +526,8 @@ async fn run_here(
     launch: &Value,
 ) -> Option<Value> {
     if launch["surface"] == "chat" {
-        // `sessions.create` here, with `ORGANON_NEXT_CHAT_DIRECT` (7-3).
-        let native = native.filter(|_| ctx.next_chat_direct)?.clone();
+        // `sessions.create` here (7-3).
+        let native = native?.clone();
         let chat = super::super::sessions::launch_chat(
             ctx.clone(),
             native,
@@ -539,7 +539,7 @@ async fn run_here(
             Ok(Err(failed)) => result_of(failed.answer, !failed.started),
             Err(_) => unknown(&[Value::Null], "the launch stopped").pop(),
         };
-        if ran.is_none() && ctx.next_live_launch_options && launch.get("fast").is_some() {
+        if ran.is_none() && launch.get("fast").is_some() {
             eprintln!(
                 "[workspaces.create] warn: the original starts a chat launch, so it drops its Fast mode"
             );
@@ -996,14 +996,11 @@ fn chat_launches_here(
     ctx: &Ctx,
     native: Option<&Arc<crate::native_chat::NativeChat>>,
 ) -> Option<Arc<crate::native_chat::NativeChat>> {
-    let on = ctx.next_first_agents
-        && ctx.next_chat_direct
-        && super::super::agents::answers("agents.run", ctx);
+    let on = ctx.next_first_agents && super::super::agents::answers("agents.run", ctx);
     native.filter(|_| on).cloned()
 }
 
-/// `validateAgentLaunchOptions` for each launch. Behind the live launch flag, a chat launch
-/// may also take what its agent last reported live (`live_picks`), but only one that starts on
+/// `validateAgentLaunchOptions` for each launch. A chat launch may also take what its agent last reported live (`live_picks`), but only one that starts on
 /// `here`: the original keeps to the catalog and drops Fast mode, so a launch it would take is
 /// refused here, before anything is made. Answers the launches a live pick changed.
 async fn check_launches(
@@ -1168,12 +1165,12 @@ fn strip_live_picks(body: &mut Value, picks: &[LivePicks]) -> bool {
     taken
 }
 
-/// The options a chat launch's agent last reported live on its default login, behind the live
-/// launch flag; `None` for a terminal launch, a launch with no pick, or the flag off. An
-/// unknown agent reads none, so the catalog check names it.
+/// The options a chat launch's agent last reported live on its default login; `None` for a
+/// terminal launch or a launch with no pick. An unknown agent reads none, so the catalog check
+/// names it.
 async fn live_options_of(ctx: &Ctx, launch: &Launch) -> Option<Vec<Value>> {
     let picks = launch.model.is_some() || launch.effort.is_some() || launch.fast.is_some();
-    if !ctx.next_live_launch_options || !launch.chat || !picks {
+    if !launch.chat || !picks {
         return None;
     }
     let agent = launch.agent.clone();

@@ -134,9 +134,6 @@ pub struct Ctx {
     pub desktop_bridge: Option<panes::DesktopBridge>,
     /// `ORGANON_NEXT_PANES=1`: this host answers `panes` (6-4e-1).
     pub next_panes: bool,
-    /// `ORGANON_NEXT_PANES_CHAT=1`: with `next_panes`, a Rust chat's `panes.newTab` and a
-    /// `panes.close` that ends a terminal no Node chat runs on are answered here too (7-2, D-108).
-    pub next_panes_chat: bool,
     /// `ORGANON_NEXT_AGENTS_RUN=1`: this host answers `agents.run` for terminal agents (6-4e-2b).
     pub next_agents_run: bool,
     /// `ORGANON_NEXT_AGENT_RESUME=1`: this host answers `terminalAgents.resume`, `getOrCreate`
@@ -147,9 +144,6 @@ pub struct Ctx {
     /// `ORGANON_NEXT_WORKSPACE_CREATE=1`: this host answers `workspaces.create`,
     /// `workspaces.createLocal` and their `Enqueued` variants (6-4e-4).
     pub next_workspace_create: bool,
-    /// `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS=1`: a create's chat launch may take a model, effort or
-    /// `fast` value its agent reported live (phase 23 step 1d-2).
-    pub next_live_launch_options: bool,
     /// `ORGANON_NEXT_WORKSPACE_SESSION=1`: this host answers `workspaces.createSession`.
     pub next_workspace_session: bool,
     /// `ORGANON_NEXT_WORKSPACE_RESTORE=1`: this host answers `workspaces.restore` (6-4e-6).
@@ -179,9 +173,6 @@ pub struct Ctx {
     /// `searchBranches`' first page (`refresh`), `searchPullRequests` refusing a project it cannot
     /// resolve, and `settings.agentConfigs.list` seeding an empty table.
     pub next_host_rest_2: bool,
-    /// `ORGANON_NEXT_CHAT_DIRECT=1`: this host answers `sessions.create` for an agent it runs, and
-    /// refuses a resume of its own chat that has no agent session, without host-service (7-3).
-    pub next_chat_direct: bool,
     /// `ORGANON_NEXT_AUTH_QUARANTINE=1`: an unusable `auth-token.enc` is moved aside here, as
     /// `loadToken` does, and the mint takes the boot `AUTH_TOKEN`, instead of the call going to
     /// the original (7, after 6-5g).
@@ -213,24 +204,6 @@ pub struct Ctx {
     /// `ORGANON_NEXT_SESSION_ACCOUNT=1` (7-11c): a terminal agent's `Attached` hook captures its
     /// session's account here, not through the original's `/front-door/session-account`.
     pub next_session_account: bool,
-    /// `ORGANON_NEXT_PARALLEL_START=1`: Rust chats start side by side, each holding a slot of the
-    /// chat cap while its agent starts (7-5).
-    pub next_parallel_start: bool,
-    /// `ORGANON_NEXT_CHAT_EVICT=1`: a Rust chat start at the cap stops the agent of the chat that
-    /// rested longest, or is refused when none rests, instead of going to Node (7-4, D-119).
-    pub next_chat_evict: bool,
-    /// `ORGANON_NEXT_FORK_IMPORT_EVICT=1`: with `next_chat_evict`, a fork or an import at the cap
-    /// stops a resting chat too, never the fork's own source, or is refused when none rests
-    /// (7-4 follow-up, phase 20 7-r2).
-    pub next_fork_import_evict: bool,
-    /// `ORGANON_NEXT_NO_NODE_FALLBACK=1`: a chat this host serves is never handed to Node; a start
-    /// that fails here is refused with its error (phase 20 7-r3, D-128).
-    pub next_no_node_fallback: bool,
-    /// `ORGANON_NEXT_NODE_CHATLESS=1` with `ORGANON_NEXT_NO_NODE_FALLBACK=1`, or host-only mode:
-    /// Node runs no chats, so this host takes over, closes, streams, undoes and purges the chats
-    /// Node left (phase 20 7-r4, D-128). Alone the flag counts for nothing, since a chat this host
-    /// cannot start would still start in Node, unseen here.
-    pub next_node_chatless: bool,
     /// `ORGANON_NEXT_NAMING=1`: with `next_events`, the workspace AI naming job runs here, and
     /// this host answers the bridge's naming messages itself (7-10a).
     pub next_naming: bool,
@@ -302,13 +275,10 @@ impl Ctx {
                 .unwrap_or_else(|| "https://api.github.com".into()),
             desktop_bridge: panes::DesktopBridge::from_env(&get),
             next_panes: get("ORGANON_NEXT_PANES").as_deref() == Some("1"),
-            next_panes_chat: get("ORGANON_NEXT_PANES_CHAT").as_deref() == Some("1"),
             next_agents_run: get("ORGANON_NEXT_AGENTS_RUN").as_deref() == Some("1"),
             next_agent_resume: get("ORGANON_NEXT_AGENT_RESUME").as_deref() == Some("1"),
             next_workspace_cleanup: get("ORGANON_NEXT_WORKSPACE_CLEANUP").as_deref() == Some("1"),
             next_workspace_create: get("ORGANON_NEXT_WORKSPACE_CREATE").as_deref() == Some("1"),
-            next_live_launch_options: get("ORGANON_NEXT_LIVE_LAUNCH_OPTIONS").as_deref()
-                == Some("1"),
             next_workspace_session: get("ORGANON_NEXT_WORKSPACE_SESSION").as_deref() == Some("1"),
             next_workspace_restore: get("ORGANON_NEXT_WORKSPACE_RESTORE").as_deref() == Some("1"),
             next_events: get("ORGANON_NEXT_EVENTS").as_deref() == Some("1"),
@@ -319,7 +289,6 @@ impl Ctx {
             next_usage: get("ORGANON_NEXT_USAGE").as_deref() == Some("1"),
             next_host_rest: get("ORGANON_NEXT_HOST_REST").as_deref() == Some("1"),
             next_host_rest_2: get("ORGANON_NEXT_HOST_REST_2").as_deref() == Some("1"),
-            next_chat_direct: get("ORGANON_NEXT_CHAT_DIRECT").as_deref() == Some("1"),
             next_auth_quarantine: get("ORGANON_NEXT_AUTH_QUARANTINE").as_deref() == Some("1"),
             next_auth_undecided: get("ORGANON_NEXT_AUTH_UNDECIDED").as_deref() == Some("1"),
             next_attachment_sweep: get("ORGANON_NEXT_ATTACHMENT_SWEEP").as_deref() == Some("1"),
@@ -330,17 +299,6 @@ impl Ctx {
             next_activity: get("ORGANON_NEXT_ACTIVITY").as_deref() == Some("1"),
             next_chat_bindings: get("ORGANON_NEXT_CHAT_BINDINGS").as_deref() == Some("1"),
             next_session_account: get("ORGANON_NEXT_SESSION_ACCOUNT").as_deref() == Some("1"),
-            next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
-            next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
-            next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
-            next_no_node_fallback: get("ORGANON_NEXT_NO_NODE_FALLBACK").as_deref() == Some("1"),
-            next_node_chatless: [
-                "ORGANON_NEXT_NODE_CHATLESS",
-                "ORGANON_NEXT_NO_NODE_FALLBACK",
-            ]
-            .iter()
-            .all(|key| get(key).as_deref() == Some("1"))
-                || get("ORGANON_NEXT_HOST_ONLY").as_deref() == Some("1"),
             next_naming: get("ORGANON_NEXT_NAMING").as_deref() == Some("1"),
             next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),
             legacy_worktree_base_dir: get("ORGANON_LEGACY_WORKTREE_BASE_DIR"),
@@ -1062,7 +1020,7 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |ctx, _, _| Box::pin(installed_agents::answer(ctx)),
         }),
-        "sessions.create" if with_db && ctx.next_chat_direct => Some(Procedure {
+        "sessions.create" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(sessions::create(ctx, call, caller)),
@@ -1860,21 +1818,6 @@ mod tests {
         assert!(lookup("health.check", &original).is_none());
         original.set_original_version("2.0.9".into());
         original.database_ready().await;
-    }
-
-    /// 7-r4: Node counts as running no chats only where it cannot start one: with no original,
-    /// or with `ORGANON_NEXT_NO_NODE_FALLBACK` beside the flag.
-    #[test]
-    fn node_is_chatless_only_where_it_cannot_start_a_chat() {
-        let chatless = |vars: &[(&str, &str)]| ctx(vars).next_node_chatless;
-        assert!(!chatless(&[]));
-        assert!(!chatless(&[("ORGANON_NEXT_NODE_CHATLESS", "1")]));
-        assert!(!chatless(&[("ORGANON_NEXT_NO_NODE_FALLBACK", "1")]));
-        assert!(chatless(&[
-            ("ORGANON_NEXT_NODE_CHATLESS", "1"),
-            ("ORGANON_NEXT_NO_NODE_FALLBACK", "1")
-        ]));
-        assert!(chatless(&[("ORGANON_NEXT_HOST_ONLY", "1")]));
     }
 
     /// Only with no original does this host answer its chats cut off by a restart (7-8c-3).

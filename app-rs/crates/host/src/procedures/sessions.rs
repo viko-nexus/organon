@@ -196,7 +196,7 @@ async fn resume_here(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, An
     Ok(answer)
 }
 
-/// `sessions.create` for an agent this host runs (`ORGANON_NEXT_CHAT_DIRECT=1`): what
+/// `sessions.create` for an agent this host runs (7-3): what
 /// `createChatSessionInWorkspace` does before it asks this host for the chat, and its prompt.
 /// The original keeps attachments, a continued or resumed chat, a start mode, a session workspace
 /// (it trusts the folder), an empty agent table (it seeds it), an agent this host does not run,

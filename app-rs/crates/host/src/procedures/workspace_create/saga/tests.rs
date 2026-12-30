@@ -1365,15 +1365,14 @@ async fn with_no_original_a_launch_not_started_here_surely_failed() {
     );
 }
 
-/// 7-13b: a chat launch goes to this host's chat create only with its chats and
-/// `ORGANON_NEXT_CHAT_DIRECT`; otherwise it is the original's. Its answer is `launchChatAgent`'s.
+/// 7-13b: a chat launch goes to this host's chat create only with its chats; otherwise it is the
+/// original's. Its answer is `launchChatAgent`'s.
 #[tokio::test]
 async fn a_first_chat_starts_here_only_with_this_hosts_chats() {
     let launch = json!({ "agent": "claude", "prompt": "hi", "surface": "chat" });
     let workspace = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
-    let direct = ctx(&[("ORGANON_NEXT_CHAT_DIRECT", "1")]);
     assert_eq!(
-        super::run_here(&direct, None, workspace, &launch).await,
+        super::run_here(&ctx(&[]), None, workspace, &launch).await,
         None
     );
     let chat =
@@ -1388,7 +1387,7 @@ async fn a_first_chat_starts_here_only_with_this_hosts_chats() {
 }
 
 #[tokio::test]
-async fn a_chat_launch_takes_what_its_agent_reported_live_only_behind_the_flag() {
+async fn a_chat_launch_takes_what_its_agent_reported_live() {
     let host = host().await;
     let config = "claude-cfg";
     rusqlite::Connection::open(&host.db)
@@ -1454,8 +1453,7 @@ async fn a_chat_launch_takes_what_its_agent_reported_live_only_behind_the_flag()
         let here = here.clone();
         async move { check_on(ctx, here, launch).await.0 }
     };
-    let mut on = host.ctx.clone();
-    on.next_live_launch_options = true;
+    let on = host.ctx.clone();
     for (launch, expected) in [
         (json!({"surface":"chat","model":"opus[1m]"}), "ok"),
         (json!({"surface":"chat","effort":"ludicrous"}), "ok"),
@@ -1506,19 +1504,6 @@ async fn a_chat_launch_takes_what_its_agent_reported_live_only_behind_the_flag()
             "{launch}"
         );
     }
-    let off = host.ctx.clone();
-    for (launch, expected) in [
-        (json!({"surface":"chat","model":"opus[1m]"}), "BAD_REQUEST"),
-        // zod drops `fast` without the flag.
-        (json!({"surface":"chat","fast":"maybe"}), "ok"),
-    ] {
-        assert_eq!(
-            check(off.clone(), launch.clone()).await,
-            expected,
-            "{launch}"
-        );
-    }
-
     // A live pick only for a chat this host starts: refused, with what to change, before the
     // create makes anything; a catalog pick goes on as before.
     let attachment = "00000000-0000-4000-8000-000000000001";
@@ -1677,8 +1662,6 @@ async fn a_create_with_live_picks_handed_back_before_it_makes_anything_is_refuse
     host.ctx.bridge.as_ref().unwrap().hand_terminals_to(&layer);
     host.ctx.next_agents_run = true;
     host.ctx.next_first_agents = true;
-    host.ctx.next_chat_direct = true;
-    host.ctx.next_live_launch_options = true;
     let call = |path: &str, launch: Value| {
         let procedure = lookup(path, &host.ctx).expect("Rust's");
         let missing = "33333333-3333-4333-8333-333333333333";
