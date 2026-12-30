@@ -128,25 +128,47 @@ export function liveLaunchConfigOptions(input: {
 			),
 		},
 	];
-	// An agent with no default of its own (Antigravity, Codex) runs the reported model, which
-	// Rust's create restores from the remembered pick.
-	const picked = models.some((choice) => choice.id === input.selectedModel)
+	const userPicked = models.some((choice) => choice.id === input.selectedModel);
+	// An agent with no default of its own (Antigravity, Codex) offers the efforts of the model it
+	// reported.
+	const reported =
+		!agentDefault && models.some((choice) => choice.id === model.currentValue)
+			? model.currentValue
+			: undefined;
+	const picked = userPicked
 		? (input.selectedModel as string)
-		: agentDefault
-			? LIVE_DEFAULT_MODEL_ID
-			: (model.currentValue ?? LIVE_DEFAULT_MODEL_ID);
+		: (reported ?? LIVE_DEFAULT_MODEL_ID);
 	const effort = live.find((option) => option.category === "thought_level");
-	const catalog = getAgentEfforts(presetId, input.selectedModel ?? undefined);
+	const catalog = getAgentEfforts(
+		presetId,
+		picked === LIVE_DEFAULT_MODEL_ID ? undefined : picked,
+	);
 	const efforts = (effort?.options ?? []).filter(
 		(choice) => rustChat || catalog.some((known) => known.id === choice.id),
 	);
 	if (effort && efforts.length > 0 && picked === model.currentValue) {
+		const effortOption = withDefault(
+			labels.defaultEffort,
+			efforts,
+			input.selectedEffort,
+		);
 		options.push({
 			id: LAUNCH_EFFORT_OPTION_ID,
 			label: effort.label,
 			category: "thought_level",
-			...withDefault(labels.defaultEffort, efforts, input.selectedEffort),
+			...effortOption,
 		});
+		// An effort belongs to that model, and a launch with no model pick may run another one
+		// (Rust restores the pick remembered per agent), so the model goes with it.
+		const [modelOption] = options;
+		if (
+			modelOption &&
+			reported &&
+			!userPicked &&
+			effortOption.currentValue !== AGENT_DEFAULT_OPTION_ID
+		) {
+			modelOption.currentValue = reported;
+		}
 	}
 	const fast = rustChat ? liveFastOption(live) : undefined;
 	if (fast) {
