@@ -829,6 +829,20 @@ mid-turn.
        over an open Node chat when its pane opens it (D-105, no answer from Node counts as yes),
        closes and streams Node rows from chat.db, answers turn changes and Undo for them, and lets
        retention and archive include them. chat.db is backed up before this is switched on.
+       Built 2026-12-30, off ([#660](https://github.com/viko-nexus/organon/pull/660)): the flag is read by the Rust host only and counts only
+       together with `ORGANON_NEXT_NO_NODE_FALLBACK` (alone, a create this host does not serve
+       would still start in Node, unseen here); host-only mode implies it. The desktop does not set
+       it until 7-r7. Under it `node_lets_go` answers yes
+       without asking Node, Node's live list counts as empty (reads, Undo's busy check), a takeover
+       whose agent lost the conversation goes on here with the notice instead of going to Node, a
+       `closeSession` or `undoTurnFiles` of a Node chat runs here (no epoch or running-turn
+       check: a turn the row still shows as running is settled first, and a chat already gone
+       closes as nothing, as in Node), its stream replays from chat.db, and `getTurnChanges` reads the same
+       git refs Node wrote. Retention purges a Node chat only once it is closed; an open one
+       waits for its pane (D-128 asked only about closed ones). Archive needs no change: both
+       hosts' workspace close stops only live agents, and a Node chat has none under the flag.
+       Still to Node with the flag: `getQueue` of a Node chat (its answer for a chat not running is
+       empty either way), the CLI's `sessions.*` calls on a Node chat, and what 7-r3 leaves.
      - [ ] 7-r5 · Switch 7-r3 on, with a dev-app E2E (a missing agent binary shows its error once,
        the cap with every chat shown is refused, an import at the cap is refused); install; a few
        days with no "create goes to Node" line in the host log.

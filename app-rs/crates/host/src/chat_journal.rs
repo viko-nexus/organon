@@ -728,17 +728,27 @@ impl ChatJournal {
     /// Node's `purgeInactiveSessions` for Rust chats: those with no activity since `before`, but
     /// none in `keep`, go with their whole history. The deleted text is overwritten on disk
     /// instead of rewriting the file as Node does, since Node uses this database meanwhile.
-    pub fn purge_inactive(&mut self, before: i64, keep: &[String]) -> Result<usize> {
+    /// `node_rows` (7-r4, D-128): Node runs no chats, so its closed ones go by the same rule; an
+    /// open one waits for its pane to open it here.
+    pub fn purge_inactive(
+        &mut self,
+        before: i64,
+        keep: &[String],
+        node_rows: bool,
+    ) -> Result<usize> {
         self.0.pragma_update(None, "secure_delete", "on")?;
-        let expired: Vec<String> = self
+        let expired: Vec<(String, bool)> = self
             .0
-            .prepare("select session_id from chat_sessions_local where updated_at < ?1")?
-            .query_map([before], |row| row.get(0))?
+            .prepare(
+                "select session_id, coalesce(closed_at, 0) != 0 from chat_sessions_local
+                  where updated_at < ?1",
+            )?
+            .query_map([before], |row| Ok((row.get(0)?, row.get(1)?)))?
             .collect::<rusqlite::Result<_>>()?;
         let mut purged = 0;
-        for id in expired
+        for (id, _) in expired
             .iter()
-            .filter(|id| rust_owned(id) && !keep.contains(id))
+            .filter(|(id, closed)| (rust_owned(id) || (node_rows && *closed)) && !keep.contains(id))
         {
             // One chat at a time: Node waits 5 seconds at most to write to this database.
             let tx = self
@@ -1290,6 +1300,31 @@ impl ChatJournal {
         } else {
             append_events(tx, &row, now, settled)?;
         }
+        Ok(())
+    }
+
+    /// Node's `markSessionClosed`, for a chat Node made and no longer runs (7-r4). Nothing runs
+    /// it, so a turn its row still shows as active is settled first instead of holding the close
+    /// back. A chat no longer there closes as nothing, as in Node.
+    pub(crate) fn close_node(&mut self, id: &str, now: i64, by_user: bool) -> Result<()> {
+        ensure!(!rust_owned(id), "session is owned by Rust");
+        ensure!(now > 0, "invalid chat close time");
+        if let Err(error) = self.settle_one(id, now) {
+            eprintln!("[chat-journal] could not settle {id}: {error:#}");
+            // As in `settle_stranded`, a journal that cannot be replayed still leaves it idle.
+            self.0.execute(
+                "update chat_sessions_local set status = 'idle', updated_at = ?1
+                  where session_id = ?2 and status in ('starting', 'running', 'awaiting_input')",
+                params![now, id],
+            )?;
+        }
+        self.0.execute(
+            "update chat_sessions_local
+                set closed_at = case when coalesce(closed_at, 0) = 0 then ?1 else closed_at end,
+                    closed_by_user = closed_by_user or ?2
+              where session_id = ?3",
+            params![now, by_user, id],
+        )?;
         Ok(())
     }
 
