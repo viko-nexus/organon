@@ -35,8 +35,9 @@ ORGANON_RELEASE_DIR=release-candidate bun run build:organon
 - `compile:app` also builds the Rust front door (`organon-next-host`, D-60) from `app-rs/` in
   release mode, with two jobs, and ships it in `Resources/resources/bin`
   ([scripts/build-next-host.ts](../../app/apps/desktop/scripts/build-next-host.ts)). Without
-  `cargo` the build goes on and Organon runs host-service alone. To run without the front door
-  on an installed build, create `~/.organon/next-front-door-off` and restart Organon.
+  `cargo` the build goes on and Organon runs host-service alone, with no chats. Since phase 20
+  step 7-r7 `~/.organon/next-front-door-off` also leaves the app with no chats, so the installer
+  refuses while it exists; the undo for a bad build is the previous bundle.
 - Chats always run in the Rust host (phase 20 step 7-r8). `~/.organon/rust-chat-on`
   ([D-102](../product/decisions.md#d-102--2026-12-16--rust-chats-go-live-per-agent-behind-a-file))
   is no longer read; it stays on disk only for a rollback to an older build.

@@ -47,7 +47,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 3e, third part | `project.restore` | `project_clone::restore` | done 2026-11-27 ([#169](https://github.com/viko-nexus/organon/pull/169)), replay 7/7 |
 | 4-1 | `tagFolders.upsert`, `tagFolders.delete`; the bridge's `tagFolders` | `tag_folders::upsert`, `delete` | done 2026-11-27 ([#171](https://github.com/viko-nexus/organon/pull/171)), replay 17/17 |
 | 4-2 | `workspace.update`; the bridge's `nameChosen` | `workspace_update::update` | done 2026-11-28 ([#173](https://github.com/viko-nexus/organon/pull/173)), replay 15/15 |
-| 4-6 | `panes`, `notifications` | | done 2026-12-19 (6-4e-1, [#411](https://github.com/viko-nexus/organon/pull/411)); a Rust chat's `newTab` and the `close` that ends its terminal with `ORGANON_NEXT_PANES_CHAT=1` (7-2, [#518](https://github.com/viko-nexus/organon/pull/518)), switched on in [#519](https://github.com/viko-nexus/organon/pull/519) |
+| 4-6 | `panes`, `notifications` | | done 2026-12-19 (6-4e-1, [#411](https://github.com/viko-nexus/organon/pull/411)); a Rust chat's `newTab` and the `close` that ends its terminal (7-2, [#518](https://github.com/viko-nexus/organon/pull/518)), switched on in [#519](https://github.com/viko-nexus/organon/pull/519) |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |
 | cloud | `attachments.importFromCloud`, `attachments.materializeIntoWorkspace` | | removed, not ported: `materializeIntoWorkspace` with the cloud sandbox run mode (D-80 step 3), `importFromCloud` and the CLI's unreachable cloud upload on 2026-12-22 ([D-112](../docs/product/decisions.md#d-112--2026-12-22--test-base-urls-for-the-usage-readers-and-the-last-cloud-leftovers-go)) |
 | 5-2 | `settings.branchPrefix.gitInfo` | `settings::branch_prefix_git_info` | done 2026-12-01 ([#178](https://github.com/viko-nexus/organon/pull/178)), replay 27/27 |
@@ -74,7 +74,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 |---|---|---|
 | 0 | every other HTTP route and WebSocket | proxied to the original |
 | 4 | `/events`, `/terminal/*`, `/browser/*` | open (`/fwd` removed on 2026-12-24, D-114) |
-| 20.2 | `/chat-v3/trpc` | Rust reads lists, session metadata, pages, outlines, and item bodies, and runs the chats of the agents named in `~/.organon/rust-chat-on`; Node serves the others |
+| 20.2 | `/chat-v3/trpc` | Rust reads lists, session metadata, pages, outlines, and item bodies, and runs every chat (Node's chat runtime retired in phase 20 step 7-r7; `rust-chat-on` is no longer read since 7-r8) |
 | 20.2 | `/chat-v3/sessions/:sessionId/stream` | Rust replays stored events for closed sessions; Node handles resets and continues the stream of its own chats; Rust streams the chats it runs |
 | 20.3+ | Other `/chat-v3/*` calls | answered by Rust for its own chats ([phase 20](../docs/plan/phase-20-rust-agent-runtime.md)), else proxied to the original |
 | ? | `/desktop/*` (cloud sandboxes only) | check reachability first |
