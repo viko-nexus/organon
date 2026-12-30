@@ -1,11 +1,7 @@
 import { expect, mock, test } from "bun:test";
 import { setImmediate as flush } from "node:timers/promises";
 import type { UserContent } from "@organon/chat/protocol";
-import { createChatRouter } from "@organon/chat-runtime";
-import {
-	createTestRuntime,
-	fakeHarnessRegistry,
-} from "@organon/chat-runtime/testing";
+import { createFakeChatHost } from "@organon/chat/testing";
 import { closeChatForAccountSwitch } from "./closeChatForAccountSwitch";
 
 const prompts: UserContent[][] = [
@@ -26,7 +22,7 @@ const prompts: UserContent[][] = [
 ];
 
 test("an account switch preserves the full queue before disposing the old session", async () => {
-	const { harnesses, adapters } = fakeHarnessRegistry({
+	const host = createFakeChatHost({
 		start: [
 			{
 				kind: "session",
@@ -35,110 +31,96 @@ test("an account switch preserves the full queue before disposing the old sessio
 		],
 		turns: [],
 	});
-	const runtime = createTestRuntime({ harnesses });
-	const transport = createChatRouter(runtime, {
-		resolveCwd: () => "/tmp",
-	}).createCaller({});
-	try {
-		const { sessionId } = await transport.createSession({
-			commandId: crypto.randomUUID(),
-			workspaceId: "workspace-1",
-			harness: "fake",
-		});
-		await flush();
-		for (const content of prompts) {
-			await transport.prompt({
-				commandId: crypto.randomUUID(),
-				sessionId,
-				clientId: crypto.randomUUID(),
-				content,
-			});
-		}
-		const setAccount = mock(async () => {
-			expect(runtime.live.get(sessionId)).toBeNull();
-		});
-		const saved = await closeChatForAccountSwitch({
-			transport,
-			sessionId,
-			setAccount,
-		});
-		expect(setAccount).toHaveBeenCalledTimes(1);
-		expect(runtime.live.get(sessionId)).toBeNull();
-		expect(saved).toEqual(prompts);
-		const { sessionId: replacement } = await transport.createSession({
-			commandId: crypto.randomUUID(),
-			workspaceId: "workspace-1",
-			harness: "fake",
-		});
-		await flush();
-		for (const content of saved) {
-			await transport.prompt({
-				commandId: crypto.randomUUID(),
-				sessionId: replacement,
-				clientId: crypto.randomUUID(),
-				content,
-			});
-		}
-		expect(
-			(await transport.getQueue({ sessionId: replacement })).prompts.map(
-				(p) => p.fullContent,
-			),
-		).toEqual(prompts);
-		expect(adapters).toHaveLength(2);
-	} finally {
-		await runtime.dispose();
-	}
-});
-
-test("runtime account switch retries after account selection fails on a closed session", async () => {
-	const { harnesses } = fakeHarnessRegistry({
-		start: [
-			{
-				kind: "session",
-				session: { status: "idle", usageLimit: { hitAtMs: 1 } },
-			},
-		],
-		turns: [],
+	const { transport } = host;
+	const { sessionId } = await transport.createSession({
+		commandId: crypto.randomUUID(),
+		workspaceId: "workspace-1",
+		harness: "fake",
 	});
-	const runtime = createTestRuntime({ harnesses });
-	const transport = createChatRouter(runtime, {
-		resolveCwd: () => "/tmp",
-	}).createCaller({});
-	try {
-		const { sessionId } = await transport.createSession({
-			commandId: crypto.randomUUID(),
-			workspaceId: "workspace-1",
-			harness: "fake",
-		});
-		await flush();
+	await flush();
+	for (const content of prompts) {
 		await transport.prompt({
 			commandId: crypto.randomUUID(),
 			sessionId,
 			clientId: crypto.randomUUID(),
-			content: prompts[0] ?? [],
+			content,
 		});
-		const closed = {
-			current: null as { sessionId: string; queued: UserContent[][] } | null,
-		};
-		let attempts = 0;
-		const setAccount = async () => {
-			if (++attempts === 1) throw new Error("account failed");
-		};
-		await expect(
-			closeChatForAccountSwitch({ transport, sessionId, setAccount, closed }),
-		).rejects.toThrow("account failed");
-		expect(runtime.live.get(sessionId)).toBeNull();
-		const saved = await closeChatForAccountSwitch({
-			transport,
-			sessionId,
-			setAccount,
-			closed,
-		});
-		expect(saved).toEqual([prompts[0]]);
-		expect(attempts).toBe(2);
-	} finally {
-		await runtime.dispose();
 	}
+	const setAccount = mock(async () => {
+		expect(host.live(sessionId)).toBe(false);
+	});
+	const saved = await closeChatForAccountSwitch({
+		transport,
+		sessionId,
+		setAccount,
+	});
+	expect(setAccount).toHaveBeenCalledTimes(1);
+	expect(host.live(sessionId)).toBe(false);
+	expect(saved).toEqual(prompts);
+	const { sessionId: replacement } = await transport.createSession({
+		commandId: crypto.randomUUID(),
+		workspaceId: "workspace-1",
+		harness: "fake",
+	});
+	await flush();
+	for (const content of saved) {
+		await transport.prompt({
+			commandId: crypto.randomUUID(),
+			sessionId: replacement,
+			clientId: crypto.randomUUID(),
+			content,
+		});
+	}
+	expect(
+		(await transport.getQueue({ sessionId: replacement })).prompts.map(
+			(p) => p.fullContent,
+		),
+	).toEqual(prompts);
+	expect(host.sessionIds()).toHaveLength(2);
+});
+
+test("runtime account switch retries after account selection fails on a closed session", async () => {
+	const host = createFakeChatHost({
+		start: [
+			{
+				kind: "session",
+				session: { status: "idle", usageLimit: { hitAtMs: 1 } },
+			},
+		],
+		turns: [],
+	});
+	const { transport } = host;
+	const { sessionId } = await transport.createSession({
+		commandId: crypto.randomUUID(),
+		workspaceId: "workspace-1",
+		harness: "fake",
+	});
+	await flush();
+	await transport.prompt({
+		commandId: crypto.randomUUID(),
+		sessionId,
+		clientId: crypto.randomUUID(),
+		content: prompts[0] ?? [],
+	});
+	const closed = {
+		current: null as { sessionId: string; queued: UserContent[][] } | null,
+	};
+	let attempts = 0;
+	const setAccount = async () => {
+		if (++attempts === 1) throw new Error("account failed");
+	};
+	await expect(
+		closeChatForAccountSwitch({ transport, sessionId, setAccount, closed }),
+	).rejects.toThrow("account failed");
+	expect(host.live(sessionId)).toBe(false);
+	const saved = await closeChatForAccountSwitch({
+		transport,
+		sessionId,
+		setAccount,
+		closed,
+	});
+	expect(saved).toEqual([prompts[0]]);
+	expect(attempts).toBe(2);
 });
 
 test.each([

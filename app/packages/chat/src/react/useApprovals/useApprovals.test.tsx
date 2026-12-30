@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { approvalRequest, turn } from "@organon/chat-runtime/testing";
 import type { SessionSnapshot } from "../../core";
 import { emptySnapshot, reduceMany } from "../../core";
 import type { DurableEvent } from "../../protocol/envelope";
 import type { ApprovalRequest } from "../../protocol/items";
+import { approvalRequest, turn } from "../../testing/fixtures";
 import { registerDom } from "../../testing/registerDom";
 import { useApprovals } from "./useApprovals";
 

@@ -1,27 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import type { ChatRuntime, FakeHarnessScript } from "@organon/chat-runtime";
-import {
-	createChatCallerFactory,
-	createChatRouter,
-} from "@organon/chat-runtime";
-import {
-	agentMessage,
-	createManualSchedule,
-	createRecordingSink,
-	createTestRuntime,
-	FAKE_HARNESS,
-	fakeHarnessRegistry,
-	turn,
-	waitFor,
-} from "@organon/chat-runtime/testing";
 import type { ChatTransport, SessionClient } from "../../client";
 import { createSessionClient } from "../../client";
 import { emptySnapshot, reduceMany } from "../../core";
+import type { Envelope } from "../../protocol/envelope";
 import type { ToolCall } from "../../protocol/items";
+import type { FakeChatHost, FakeChatScript } from "../../testing/fakeChatHost";
+import { createFakeChatHost } from "../../testing/fakeChatHost";
+import { agentMessage, turn } from "../../testing/fixtures";
 import { createManualWait } from "../../testing/manualWait";
 import { createMemoryStreamServer } from "../../testing/memoryStream";
 import { registerDom } from "../../testing/registerDom";
+import { waitFor } from "../../testing/waitFor";
 import type { ChatSession, FrameScheduler } from "./useChatSession";
 import {
 	DEFAULT_DELTAS,
@@ -40,7 +30,7 @@ const {
 function turnScript(
 	turnId: string,
 	itemId: string,
-): FakeHarnessScript["turns"][number] {
+): FakeChatScript["turns"][number] {
 	return [
 		{ kind: "turn", turn: turn(turnId) },
 		{ kind: "item", item: agentMessage(itemId, "done"), turnId },
@@ -52,12 +42,12 @@ function turnScript(
 	];
 }
 
-const SCRIPT: FakeHarnessScript = {
+const SCRIPT: FakeChatScript = {
 	turns: [turnScript("t1", "a1"), turnScript("t2", "a2")],
 };
 
 type Stack = {
-	runtime: ChatRuntime;
+	host: FakeChatHost;
 	transport: ChatTransport;
 	server: ReturnType<typeof createMemoryStreamServer>;
 	sessionId: string;
@@ -68,20 +58,16 @@ type Stack = {
 };
 
 async function startStack(): Promise<Stack> {
-	const { harnesses } = fakeHarnessRegistry(SCRIPT);
-	const runtime = createTestRuntime({ harnesses });
-	const router = createChatRouter(runtime, {
-		resolveCwd: () => "/tmp/workspace",
-	});
-	const transport: ChatTransport = createChatCallerFactory(router)({});
-	const server = createMemoryStreamServer(runtime);
+	const host = createFakeChatHost(SCRIPT);
+	const { transport } = host;
+	const server = createMemoryStreamServer(host);
 	const created = await transport.createSession({
 		commandId: randomUUID(),
 		workspaceId: "workspace-1",
-		harness: FAKE_HARNESS,
+		harness: "fake",
 	});
 	return {
-		runtime,
+		host,
 		transport,
 		server,
 		sessionId: created.sessionId,
@@ -264,7 +250,6 @@ describe("useChatSession", () => {
 		expect(session().unreachable).toBe(false);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("holds a prompt sent before the host connects and sends it once connected", async () => {
@@ -293,7 +278,6 @@ describe("useChatSession", () => {
 		expect(host.prompts()).toBe(1);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("a held outbox waits for sending permission even after the transcript connects", async () => {
@@ -323,7 +307,6 @@ describe("useChatSession", () => {
 		expect(host.prompts()).toBe(1);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("asks the host to snapshot the worktree for each prompt when told to", async () => {
@@ -349,13 +332,14 @@ describe("useChatSession", () => {
 		await domWaitFor(() => expect(asked).toEqual([true]));
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("seeds, streams a turn, and clears the outbox on clientId echo", async () => {
 		const stack = await startStack();
-		const always = createRecordingSink();
-		stack.runtime.subscribe(stack.sessionId, { deltas: [] }, always.sink);
+		const always: Envelope[] = [];
+		stack.host.subscribe(stack.sessionId, { deltas: [] }, (envelope) =>
+			always.push(envelope),
+		);
 
 		const client = stack.makeClient();
 		const view = render(<Probe client={client} />);
@@ -377,18 +361,17 @@ describe("useChatSession", () => {
 		expect(itemKinds).toContain("user_message");
 		expect(itemKinds).toContain("agent_message");
 
-		expect(session().snapshot).toEqual(
-			reduceMany(emptySnapshot(), always.envelopes),
-		);
+		expect(session().snapshot).toEqual(reduceMany(emptySnapshot(), always));
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("reconnects after a drop and converges with a subscriber that never dropped", async () => {
 		const stack = await startStack();
-		const always = createRecordingSink();
-		stack.runtime.subscribe(stack.sessionId, { deltas: [] }, always.sink);
+		const always: Envelope[] = [];
+		stack.host.subscribe(stack.sessionId, { deltas: [] }, (envelope) =>
+			always.push(envelope),
+		);
 
 		const manual = createManualWait();
 		const client = stack.makeClient({ wait: manual.wait });
@@ -407,29 +390,24 @@ describe("useChatSession", () => {
 		});
 		expect(session().connection).toBe("closed");
 
-		await waitFor(
-			() => stack.runtime.sessions.get(stack.sessionId)?.status === "idle",
-		);
+		await waitFor(() => stack.host.status(stack.sessionId) === "idle");
 		act(() => {
 			manual.flush();
 		});
 		await domWaitFor(() => expect(session().connection).toBe("open"));
 		await domWaitFor(() =>
-			expect(session().snapshot).toEqual(
-				reduceMany(emptySnapshot(), always.envelopes),
-			),
+			expect(session().snapshot).toEqual(reduceMany(emptySnapshot(), always)),
 		);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("coalesces buffered envelopes into one commit per scheduled frame", async () => {
 		const stack = await startStack();
-		const scheduler = createManualSchedule();
+		const scheduler = createManualWait();
 		const client = stack.makeClient();
 		const view = render(
-			<Probe client={client} scheduler={scheduler.schedule} />,
+			<Probe client={client} scheduler={(flush) => scheduler.wait(flush, 0)} />,
 		);
 		await domWaitFor(() => expect(session().status).toBe("ready"));
 
@@ -437,9 +415,7 @@ describe("useChatSession", () => {
 			session().sendPrompt([{ type: "text", text: "hello" }]);
 		});
 		await domWaitFor(() => expect(session().outbox).toHaveLength(1));
-		await waitFor(
-			() => stack.runtime.sessions.get(stack.sessionId)?.status === "idle",
-		);
+		await waitFor(() => stack.host.status(stack.sessionId) === "idle");
 		await waitFor(() => scheduler.pendingCount() === 1);
 		expect(session().snapshot.items.size).toBe(0);
 
@@ -453,7 +429,6 @@ describe("useChatSession", () => {
 		expect(session().outbox).toHaveLength(0);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("loadOlder pages history backwards until exhausted", async () => {
@@ -463,9 +438,7 @@ describe("useChatSession", () => {
 			clientId: "client-1",
 			content: [{ type: "text", text: "hello" }],
 		});
-		await waitFor(
-			() => stack.runtime.sessions.get(stack.sessionId)?.status === "idle",
-		);
+		await waitFor(() => stack.host.status(stack.sessionId) === "idle");
 
 		const client = stack.makeClient({ transport: olderHost(stack.transport) });
 		const view = render(<Probe client={client} pageSize={2} />);
@@ -486,7 +459,6 @@ describe("useChatSession", () => {
 		);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("seeds the whole session from the outline, with nothing left to page", async () => {
@@ -497,9 +469,7 @@ describe("useChatSession", () => {
 				clientId: randomUUID(),
 				content: [{ type: "text", text }],
 			});
-			await waitFor(
-				() => stack.runtime.sessions.get(stack.sessionId)?.status === "idle",
-			);
+			await waitFor(() => stack.host.status(stack.sessionId) === "idle");
 		}
 
 		const client = stack.makeClient();
@@ -513,7 +483,6 @@ describe("useChatSession", () => {
 		]);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("fills an omitted tool call body on request", async () => {
@@ -534,7 +503,6 @@ describe("useChatSession", () => {
 		});
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("keeps events that stream in while a resync fetches the outline", async () => {
@@ -568,7 +536,7 @@ describe("useChatSession", () => {
 			release = resolve;
 		});
 		act(() => {
-			stack.runtime.subscriptions.publish({
+			stack.host.publish({
 				v: 1,
 				sessionId: stack.sessionId,
 				ts: Date.now(),
@@ -588,7 +556,6 @@ describe("useChatSession", () => {
 		expect(session().snapshot.items.has("a2")).toBe(true);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("resyncs again for a reset that arrives during a resync", async () => {
@@ -617,7 +584,7 @@ describe("useChatSession", () => {
 		});
 		const reset = () =>
 			act(() => {
-				stack.runtime.subscriptions.publish({
+				stack.host.publish({
 					v: 1,
 					sessionId: stack.sessionId,
 					ts: Date.now(),
@@ -633,7 +600,6 @@ describe("useChatSession", () => {
 		await domWaitFor(() => expect(session().snapshot.pendingReset).toBeNull());
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("re-requests a body that was in flight across a resync", async () => {
@@ -662,7 +628,7 @@ describe("useChatSession", () => {
 		act(() => session().requestItemBodies(["tool-1"]));
 		await domWaitFor(() => expect(requests).toHaveLength(1));
 		act(() => {
-			stack.runtime.subscriptions.publish({
+			stack.host.publish({
 				v: 1,
 				sessionId: stack.sessionId,
 				ts: Date.now(),
@@ -682,7 +648,6 @@ describe("useChatSession", () => {
 		);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("retries a failed body request after a backoff", async () => {
@@ -714,7 +679,6 @@ describe("useChatSession", () => {
 		});
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("auto-resyncs through getItems when the stream resets", async () => {
@@ -754,7 +718,7 @@ describe("useChatSession", () => {
 		const callsBefore = getItemsCalls;
 
 		act(() => {
-			stack.runtime.subscriptions.publish({
+			stack.host.publish({
 				v: 1,
 				sessionId: stack.sessionId,
 				ts: Date.now(),
@@ -766,7 +730,6 @@ describe("useChatSession", () => {
 		expect(session().snapshot.items.size).toBe(itemsBefore);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("requests the session and its outline together", async () => {
@@ -782,7 +745,6 @@ describe("useChatSession", () => {
 		await domWaitFor(() => expect(session().status).toBe("ready"));
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("shows the last transcript of a session at once when it mounts again", async () => {
@@ -811,7 +773,6 @@ describe("useChatSession", () => {
 		expect([...session().snapshot.items.keys()]).toEqual(shown);
 		view.unmount();
 		again.close();
-		await stack.runtime.dispose();
 	});
 
 	test("seeds from a prefetched transcript without fetching it again, and streams what follows", async () => {
@@ -854,7 +815,6 @@ describe("useChatSession", () => {
 		expect(host.requested).toEqual([]);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("streams what happened between the prefetch and the mount, without fetching", async () => {
@@ -916,7 +876,6 @@ describe("useChatSession", () => {
 		expect(host.requested).toEqual([]);
 		view.unmount();
 		client.close();
-		await stack.runtime.dispose();
 	});
 
 	test("keeps loaded tool bodies when the fresh outline replaces the cached transcript", async () => {
@@ -944,7 +903,6 @@ describe("useChatSession", () => {
 		);
 		view.unmount();
 		again.close();
-		await stack.runtime.dispose();
 	});
 
 	async function cacheAndFailLoad(
@@ -995,7 +953,6 @@ describe("useChatSession", () => {
 		host.release();
 		view.unmount();
 		again.close();
-		await stack.runtime.dispose();
 		expect(cachedItems).toBeGreaterThan(0);
 		return shown;
 	}
