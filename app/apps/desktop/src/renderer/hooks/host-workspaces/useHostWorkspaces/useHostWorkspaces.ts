@@ -10,6 +10,7 @@ import { authClient } from "renderer/lib/auth-client";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import {
 	applyWorkspaceChangedEvent,
@@ -21,6 +22,7 @@ import {
 	loadHostWorkspacesSnapshot,
 	mergeHostWorkspaces,
 	normalizeServedWorkspaceRow,
+	releaseDeletedIncognitoPanes,
 	saveHostWorkspacesSnapshot,
 	toHostWorkspaceItem,
 } from "./useHostWorkspaces.utils";
@@ -254,6 +256,9 @@ export function useHostWorkspacesSource(
 				"workspace:changed",
 				"*",
 				(workspaceId, event) => {
+					releaseDeletedIncognitoPanes(event.eventType, workspaceId, (id) =>
+						browserRuntimeRegistry.destroy(id),
+					);
 					queryClient.setQueryData<HostWorkspaceRow[] | undefined>(
 						getHostWorkspacesQueryKey(target),
 						(rows) => {

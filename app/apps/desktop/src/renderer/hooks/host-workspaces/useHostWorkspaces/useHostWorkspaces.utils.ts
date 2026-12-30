@@ -6,6 +6,7 @@ import type {
 	WorkspaceSnapshotPayload,
 } from "@organon/workspace-client";
 import { get as idbGet, set as idbSet } from "idb-keyval";
+import { releaseIncognitoPanes } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/utils/withoutIncognitoPanes";
 
 /**
  * The frozen cloud row shape, widened for host-only capabilities the cloud
@@ -205,6 +206,20 @@ export function isEventBusReopen(
 	next: HostConnectionState,
 ): boolean {
 	return next === "open" && hasOpenedBefore;
+}
+
+/**
+ * Incognito panes live only in this renderer, so a workspace deleted from another window, the
+ * CLI or the host frees them here, as the in-window delete does.
+ */
+export function releaseDeletedIncognitoPanes(
+	eventType: "created" | "updated" | "deleted",
+	workspaceId: string,
+	destroy: (browserId: string) => void,
+): void {
+	if (eventType !== "deleted") return;
+	for (const browserId of releaseIncognitoPanes(workspaceId))
+		destroy(browserId);
 }
 
 /**
