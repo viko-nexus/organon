@@ -14,7 +14,7 @@ pub type LiveSessions = HashMap<String, Option<String>>;
 pub enum Query {
     List(ListInput),
     Session(String),
-    /// `getQueue`, for Rust chats only: Node's queue is in its memory.
+    /// `getQueue`, for Rust chats, or any with Node chatless: Node's queue is in its memory.
     Queue(String),
     Items(PageInput),
     Outline(HistoryInput),
@@ -74,7 +74,8 @@ fn page_limit() -> usize {
 }
 
 impl Query {
-    pub fn parse(path: &str, input: Value) -> Option<Self> {
+    /// With `node_chatless` (7-r4) Node runs no chat, so every chat is read here.
+    pub fn parse(path: &str, input: Value, node_chatless: bool) -> Option<Self> {
         match path {
             "listSessions" => {
                 let input: ListInput = serde_json::from_value(input).ok()?;
@@ -92,7 +93,7 @@ impl Query {
             }
             "getQueue" => {
                 let id = input.get("sessionId")?.as_str()?.to_owned();
-                crate::chat_journal::rust_owned(&id).then_some(Self::Queue(id))
+                (node_chatless || crate::chat_journal::rust_owned(&id)).then_some(Self::Queue(id))
             }
             "getItems" => {
                 let input: PageInput = serde_json::from_value(input).ok()?;
@@ -128,7 +129,16 @@ impl Query {
         }
     }
 
-    fn read(&self, conn: &Connection, live: &LiveSessions) -> rusqlite::Result<Option<Value>> {
+    /// `None` leaves the answer to Node, which never happens with `node_chatless`.
+    fn read(
+        &self,
+        conn: &Connection,
+        live: &LiveSessions,
+        node_chatless: bool,
+    ) -> rusqlite::Result<Option<Value>> {
+        let reset = |reason: &str| -> rusqlite::Result<Option<Value>> {
+            Ok(node_chatless.then(|| json!({ "ok": false, "reset": reason })))
+        };
         let result = match self {
             Self::List(input) => {
                 let rows = chat_db::list_sessions(
@@ -151,15 +161,20 @@ impl Query {
             }
             Self::Session(id) => {
                 let is_live = live.contains_key(id);
-                let Some(row) = chat_db::read_session_row(conn, id)? else {
-                    return Ok(None);
+                let Some(mut row) = chat_db::read_session_row(conn, id)? else {
+                    return Ok(node_chatless
+                        .then(|| json!({ "live": false, "session": null, "cursor": null })));
                 };
                 let Some(snapshot) = chat_db::reduce_journal(conn, id, &row.epoch)? else {
-                    return Ok(None);
+                    return Ok(node_chatless
+                        .then(|| json!({ "live": is_live, "session": row, "cursor": null })));
                 };
                 // Node may backfill this projection while reading its journal cursor.
-                if row.harness_session_id.is_none() && snapshot.harness_session_id_seen {
-                    return Ok(None);
+                if row.harness_session_id.is_none() && snapshot.harness_session_id.is_some() {
+                    if !node_chatless {
+                        return Ok(None);
+                    }
+                    row.harness_session_id = snapshot.harness_session_id.clone();
                 }
                 let seq = snapshot.cursor.as_ref().map_or(0, |cursor| cursor.seq);
                 let mut result = json!({ "live": is_live, "session": row,
@@ -185,7 +200,13 @@ impl Query {
                     next_before,
                 } = chat_db::read_page(conn, id, input.before.as_ref(), input.limit)?
                 else {
-                    return Ok(None);
+                    let row = chat_db::read_session_row(conn, id)?;
+                    return reset(match (row, &input.before) {
+                        (None, _) => "session_not_found",
+                        (Some(row), Some(before)) if row.epoch != before.epoch => "epoch_changed",
+                        (Some(_), Some(_)) => "invalid_cursor",
+                        (Some(_), None) => "journal_missing",
+                    });
                 };
                 if !input.history.nested_subagents
                     && let Some(row) = chat_db::read_session_row(conn, id)?
@@ -198,7 +219,7 @@ impl Query {
             Self::Outline(input) | Self::Bodies(BodiesInput { history: input, .. }) => {
                 let id = &input.session_id;
                 let Some(row) = chat_db::read_session_row(conn, id)? else {
-                    return Ok(None);
+                    return reset("session_not_found");
                 };
                 let tree = if input.nested_subagents {
                     SubagentTree::default()
@@ -206,7 +227,7 @@ impl Query {
                     SubagentTree::load(conn, id, &row.epoch)?
                 };
                 let Some(snapshot) = chat_db::reduce_journal(conn, id, &row.epoch)? else {
-                    return Ok(None);
+                    return reset("journal_missing");
                 };
                 match self {
                     Self::Bodies(bodies) => {
@@ -216,7 +237,7 @@ impl Query {
                         let Some(outline) =
                             chat_db::outline_snapshot(&snapshot, &tree, input.nested_subagents)
                         else {
-                            return Ok(None);
+                            return reset("journal_missing");
                         };
                         json!({ "ok": true, "outline": outline })
                     }
@@ -232,12 +253,13 @@ pub async fn answer(
     host_db_path: Option<&Path>,
     queries: Vec<Query>,
     live: LiveSessions,
+    node_chatless: bool,
 ) -> Option<Vec<Option<Value>>> {
     chat_db::read_chat_db(host_db_path, move |conn| {
         queries
             .iter()
             .map(|query| {
-                let data = query.read(conn, &live)?;
+                let data = query.read(conn, &live, node_chatless)?;
                 Ok(data.map(|data| json!({ "result": { "data": data } })))
             })
             .collect()

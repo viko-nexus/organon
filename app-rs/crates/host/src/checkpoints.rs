@@ -179,7 +179,7 @@ impl Checkpoints {
         session: String,
         workspace: String,
     ) -> Self {
-        let told = bridge.clone().map(|bridge| {
+        let told = bridge.clone().filter(Bridge::runs_chats).map(|bridge| {
             let (send, mut steps) = mpsc::unbounded_channel();
             let (session_id, workspace_id) = (session.clone(), workspace.clone());
             tokio::spawn(async move {

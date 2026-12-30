@@ -345,6 +345,11 @@ impl Bridge {
         self
     }
 
+    /// Whether the original runs chats of its own, which a turn here may overlap.
+    pub(crate) fn runs_chats(&self) -> bool {
+        !self.host_only && !self.node_chatless
+    }
+
     /// No original runs (7-8c-2): the clients are told here, and nothing is posted to it.
     pub fn host_only(mut self) -> Self {
         self.host_only = true;
@@ -524,6 +529,9 @@ impl Bridge {
     ) -> Result<serde_json::Value> {
         if self.host_only {
             return Err(anyhow!(crate::front_door::NO_ORIGINAL));
+        }
+        if self.node_chatless && path.starts_with("/chat-v3/") {
+            return Err(anyhow!("The original runs no chats"));
         }
         let upstream = self.url.trim_end_matches("/front-door/bridge");
         let mut request = self

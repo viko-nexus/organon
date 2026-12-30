@@ -598,30 +598,20 @@ async fn native_trpc(
                     .is_some_and(|id| id.bytes().any(|b| b.is_ascii_uppercase()))
         })
     });
-    // 7-r4: with Node running no chats, a close or an Undo of a chat Node made runs here, when
-    // every call of the request is one of those or names a Rust chat.
-    let node_row = |procedure: &str, call: &Value| {
-        door.ctx.next_node_chatless
-            && matches!(procedure, "closeSession" | "undoTurnFiles")
-            && call["sessionId"].is_string()
-    };
+    // 7-r4: with Node running no chats, every call naming a chat Node made is answered here, when
+    // every call of the request names a chat. Only a close or an Undo runs; the rest find the
+    // chat stopped, which its pane opens again here.
+    let node_row = |call: &Value| door.ctx.next_node_chatless && call["sessionId"].is_string();
     let node_rows = supported
+        && (batch || calls == 1)
         && payload.as_ref().is_some_and(|payload| {
-            let mut each = name.split(',').enumerate().map(|(index, procedure)| {
-                let call = if batch {
+            (0..calls).all(|index| {
+                node_row(if batch {
                     &payload[index.to_string()]
                 } else {
                     payload
-                };
-                (procedure, call)
-            });
-            (batch || calls == 1)
-                && each.all(|(procedure, call)| {
-                    node_row(procedure, call)
-                        || call["sessionId"]
-                            .as_str()
-                            .is_some_and(crate::chat_journal::rust_owned)
                 })
+            })
         });
     let result = if upper_case_create {
         Some(Err(anyhow::anyhow!(
@@ -671,7 +661,7 @@ async fn native_trpc(
                     };
                     let id = call["sessionId"].as_str()?;
                     let node_close = *procedure == "closeSession" && !owned(call);
-                    let here = crate::chat_journal::rust_owned(id) || node_row(procedure, call);
+                    let here = crate::chat_journal::rust_owned(id) || node_row(call);
                     (here || node_close).then_some((call, id, here))
                 })
                 .collect()
@@ -680,7 +670,11 @@ async fn native_trpc(
         match calls {
             Some(calls) => {
                 for ((call, id, here), procedure) in calls.into_iter().zip(&procedures) {
-                    results.push(if here {
+                    let runs = crate::chat_journal::rust_owned(id)
+                        || matches!(*procedure, "closeSession" | "undoTurnFiles");
+                    results.push(if here && !runs {
+                        Err(anyhow::anyhow!(NODE_CHAT_STOPPED))
+                    } else if here {
                         native.command(id, procedure, call).await
                     } else {
                         match &door.ctx.bridge {
@@ -704,6 +698,7 @@ async fn native_trpc(
         return native_answers(&door, &parts.headers, batch, &procedures, results);
     } else if creates.is_empty()
         || door.ctx.next_host_only
+        || door.ctx.next_node_chatless
         || native.reserve_node_creates(create_ids()).await.is_ok()
     {
         None
@@ -717,9 +712,9 @@ async fn native_trpc(
         None if creates.is_empty() => {
             return chat_trpc(State(door), Request::from_parts(parts, Body::from(body))).await;
         }
-        // With no original, a chat this host does not start has nowhere to start: a failed start
-        // as Node answers it, which the pane shows instead of retrying.
-        None if door.ctx.next_host_only => {
+        // With no original, or Node chatless, a chat this host does not start has nowhere to
+        // start: a failed start as Node answers it, which the pane shows instead of retrying.
+        None if door.ctx.next_host_only || door.ctx.next_node_chatless => {
             return no_chat_here(&door, &parts.headers, &name, batch);
         }
         None => match native.node_create_answers(create_ids()).await {
@@ -1619,6 +1614,11 @@ impl Turn {
 pub(crate) const NO_ORIGINAL: &str = "no original host-service runs";
 /// A create with no original that this host does not start (7-8c-5).
 pub(crate) const NO_CHAT_HERE: &str = "This agent's chats cannot start in this host";
+/// A call to a chat Node made, with Node chatless, before its pane opened it again here.
+const NODE_CHAT_STOPPED: &str = "This chat stopped. Open it again to go on.";
+/// A chat call no host answers, with Node chatless: an unknown procedure or an input this host
+/// does not read.
+const NO_CHAT_CALL_HERE: &str = "This chat call is not answered here";
 
 fn no_original() -> Response {
     (StatusCode::SERVICE_UNAVAILABLE, NO_ORIGINAL).into_response()
@@ -1681,7 +1681,7 @@ struct ChatCall {
 }
 
 /// The calls of a plain chat read request, and whether it is a batch.
-fn chat_queries(uri: &axum::http::Uri) -> Option<(Vec<ChatCall>, bool)> {
+fn chat_queries(uri: &axum::http::Uri, node_chatless: bool) -> Option<(Vec<ChatCall>, bool)> {
     let paths = uri.path().strip_prefix("/chat-v3/trpc/")?;
     let url = reqwest::Url::parse(&format!("http://localhost{uri}")).ok()?;
     let mut batch = false;
@@ -1699,7 +1699,7 @@ fn chat_queries(uri: &axum::http::Uri) -> Option<(Vec<ChatCall>, bool)> {
     let input: Value = serde_json::from_str(&raw_input?).ok()?;
     let call = |path: &str, input: Value| ChatCall {
         path: path.to_owned(),
-        query: crate::chat_reads::Query::parse(path, input.clone()),
+        query: crate::chat_reads::Query::parse(path, input.clone(), node_chatless),
         input,
     };
     let calls = if batch {
@@ -1746,7 +1746,7 @@ async fn node_chat_answers(
 
 async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
     let path = request.uri().path();
-    if door.ctx.next_host_only
+    if (door.ctx.next_host_only || door.ctx.next_node_chatless)
         && request.method() == Method::POST
         && door.authenticated(request.headers())
         && let Some(name) = path.strip_prefix("/chat-v3/trpc/")
@@ -1774,7 +1774,8 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
         .extensions()
         .get::<Arc<crate::native_chat::NativeChat>>()
         .cloned();
-    let Some((calls, batch)) = chat_queries(&uri) else {
+    let chatless = door.ctx.next_node_chatless;
+    let Some((calls, batch)) = chat_queries(&uri, chatless) else {
         return fallback(State(door), request).await;
     };
     let native_live = match &native {
@@ -1811,32 +1812,36 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                     id.is_some_and(crate::chat_journal::rust_owned)
                 };
                 // With no original, a harness not run here cannot list its history.
-                (path == "discoverSessions" && (native.is_some() || door.ctx.next_host_only))
+                (path == "discoverSessions"
+                    && (native.is_some() || door.ctx.next_host_only || chatless))
                     || (path == "getTurnChanges"
                         && native.is_some()
                         && (of_rust() || door.ctx.next_node_chatless))
             });
-        if (here.is_empty() && asked.is_empty()) || (!elsewhere.is_empty() && !only_here) {
+        if !chatless
+            && ((here.is_empty() && asked.is_empty()) || (!elsewhere.is_empty() && !only_here))
+        {
             return None;
         }
         if !here.is_empty() {
             let mut live = door.chat_live().await?;
             live.extend(native_live);
             let read =
-                crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live).await?;
+                crate::chat_reads::answer(door.ctx.db_path.as_deref(), queries, live, chatless)
+                    .await?;
             for (call, answer) in here.into_iter().zip(read) {
                 match answer {
                     Some(_) => {
                         door.rust_calls.fetch_add(1, Ordering::Relaxed);
                         answers[call.0] = answer;
                     }
-                    None if only_here && !asks[call.0] => elsewhere.push(call),
+                    None if chatless || (only_here && !asks[call.0]) => elsewhere.push(call),
                     None => return None,
                 }
             }
         }
         // Last, since each list starts an agent. A chat opens with the changes of all its turns.
-        let host_only = door.ctx.next_host_only;
+        let no_node = door.ctx.next_host_only || chatless;
         let asked = asked.into_iter().map(|call| {
             let native = native.as_ref();
             async move {
@@ -1846,7 +1851,7 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                         Some(native) => native.discover(&call.2).await,
                         None => None,
                     }
-                    .or_else(|| host_only.then(|| json!({"supported":false,"sessions":[]}))),
+                    .or_else(|| no_node.then(|| json!({"supported":false,"sessions":[]}))),
                 };
                 Some((call, answer))
             }
@@ -1858,11 +1863,22 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
                     door.rust_calls.fetch_add(1, Ordering::Relaxed);
                     answers[call.0] = Some(json!({"result":{"data":data}}));
                 }
-                (call, None) if only_here => elsewhere.push(call),
+                (call, None) if chatless || only_here => elsewhere.push(call),
                 _ => return None,
             }
         }
         let mut status = StatusCode::OK;
+        if chatless && !elsewhere.is_empty() {
+            status = if elsewhere.len() == answers.len() {
+                StatusCode::NOT_FOUND
+            } else {
+                StatusCode::MULTI_STATUS
+            };
+            for (index, path, _) in elsewhere.drain(..) {
+                answers[index] = Some(json!({"error":{"message":NO_CHAT_CALL_HERE,"code":-32004,
+                    "data":{"code":"NOT_FOUND","httpStatus":404,"path":path}}}));
+            }
+        }
         if !elsewhere.is_empty() {
             let (node_status, node) = node_chat_answers(&door, &headers, &elsewhere).await?;
             if node_status != StatusCode::OK {
@@ -1884,7 +1900,7 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
     }
     .await;
     let Some((status, answer)) = answer else {
-        if only_here {
+        if only_here || chatless {
             return StatusCode::SERVICE_UNAVAILABLE.into_response();
         }
         return fallback(State(door), request).await;
@@ -2239,6 +2255,13 @@ fn is_websocket(headers: &HeaderMap) -> bool {
 }
 
 async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
+    // Node serves no chat route with Node chatless (7-r7); its `cors()` still answers preflights.
+    if door.ctx.next_node_chatless
+        && request.method() != Method::OPTIONS
+        && request.uri().path().starts_with("/chat-v3/")
+    {
+        return StatusCode::NOT_FOUND.into_response();
+    }
     let is_websocket = is_websocket(request.headers());
     let (mut parts, body) = request.into_parts();
     let path_and_query = parts
