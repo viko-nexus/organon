@@ -886,10 +886,42 @@ mid-turn.
        `chat-sync/chatSync.test.ts`, `sessions.test.ts`, `test/integration/chat-read-parity.ts`,
        `scripts/acp-smoke.ts`). A turbo-cached host-service build does not see a new migration now
        that they sit outside the package; the release build does not use turbo.
-     - [ ] 7-r7 · Delete `chat-v3` and `chat-runtime`; the desktop turns 7-r4 on in the same bundle;
+     - [x] 7-r7 · Delete `chat-v3` and `chat-runtime`; the desktop turns 7-r4 on in the same bundle;
        E2E of an old Claude and the old Antigravity chat reopened from a pane, the history picker,
        CLI `sessions create`/`resume`/`send`, an automation, archive and Undo. Rollback is the
        previous bundle (D-124).
+       Done 2026-12-30 from a code survey, as one package (D-129), one review round:
+       - [#672](https://github.com/viko-nexus/organon/pull/672): under `node_chatless()` the Rust front door sends nothing on `/chat-v3` to Node.
+         Reads of a Node row come from chat.db (`getSession` backfills the agent session from the
+         journal), `closeSession` and `undoTurnFiles` run here, other calls on a Node row that was
+         not taken over answer 409 "This chat stopped. Open it again to go on.", a create of an
+         agent not run here answers `no_chat_here`, `panes.newTab` takes any chat.db ID, and the CLI
+         `sessions resume` of a Node row opens it here (QA2 F-2).
+       - [#671](https://github.com/viko-nexus/organon/pull/671): host-service callers (send-to-agent, `agents.run`, the sessions router,
+         automations' `capabilities`, panes, the bridge's checkpoint message) run without the Node
+         runtime; a chat target with no Rust host is an error, never a terminal.
+       - [#673](https://github.com/viko-nexus/organon/pull/673): `app/packages/chat-runtime`, host-service `chat-v3/` and `chat-sync/` are deleted
+         (39,063 lines), and the desktop sets `ORGANON_NEXT_NODE_CHATLESS=1`. The chat migrations
+         still ship; the Rust host migrates chat.db alone.
+       Dev-app E2E on the combined change (QA1, 11 of 12 PASS and a restart PASS; evidence in
+       `~/.organon/evidence/phase20-7r7-20261230/`): both flags set and no chat code in host-service;
+       an old Claude and an old Antigravity Node chat taken over from their panes with history; a
+       closed Node chat opened from the history picker; CLI `sessions` create, list, read, send,
+       close, resume and import; an automation as a chat and one that continues it, no terminal;
+       New Workspace with a first agent; `agents.run` continuing a chat; archive; fork from a pane;
+       the Usage page; no `/chat-v3` call and no "create goes to Node" line in the host logs.
+       Partly: Undo and turn changes of a Rust turn passed through the API, but the pane showed no
+       changes card; a Node turn's Undo was not tested (the seed had no turn refs). The F-2 fix was
+       covered by a Rust test, not by this E2E.
+       Known since 7-r7: the `next-terminals-off` and `next-front-door-off` files, and the
+       standalone host of `organon start`, now leave the app with no chats; the installer refuses
+       while either file exists, and the undo is the previous bundle (D-124, D-128).
+       Follow-ups for the next phase (D-129): archive leaves an open Node row in chat.db open; a CLI
+       resume of a Node row leaves its old row open; the pane's changes card did not show for a
+       snapshot turn with the fake agent; `getTurnChanges` without `workspaceId` answers 404; Node
+       code that only chat-v3 used (`memory/review.ts` helpers, `claudeInstructionsMeta`,
+       `createResolveCwd`, `chatSelectionScope`, `resolveAgentCli`, `cliFloor`, `ClosedMidTurnChat`,
+       `SHARED_TURN_TRAILER`, the workers' checkpoints task).
      - [ ] 7-r8 · Rust cleanup: the Node hand-off code goes (old `node` receipts are still read), the
        flags become the default, and `rust-chat-on` is no longer read or written.
      - Live data on 2026-12-30 (read-only): 28 open chats Node made (27 Claude, 1 Antigravity), 968
