@@ -225,6 +225,44 @@ describe("commands.continueSession with a dead agent", () => {
 			await runtime.dispose();
 		}
 	});
+
+	test("the dead agent's late settle does not mark the started agent idle", async () => {
+		const { FakeHarness } = await import("../../harness/fake");
+		let starts = 0;
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					"claude-acp",
+					() => {
+						starts += 1;
+						return new FakeHarness({
+							start:
+								starts === 1
+									? [{ kind: "session", session: { status: "dead" } }]
+									: [],
+							turns: [],
+						});
+					},
+				],
+			]),
+		});
+		try {
+			runtime.journal.importSession(moved());
+			const input = {
+				sessionId: SESSION,
+				cwd: "/tmp",
+				harnessSessionId: "claude-session",
+			};
+			runtime.commands.continueSession(input);
+			await Bun.sleep(0);
+			runtime.commands.continueSession(input);
+			await Bun.sleep(20);
+
+			expect(runtime.sessions.get(SESSION)?.status).toBe("starting");
+		} finally {
+			await runtime.dispose();
+		}
+	});
 });
 
 describe("ChatJournal.importSession with replace", () => {
