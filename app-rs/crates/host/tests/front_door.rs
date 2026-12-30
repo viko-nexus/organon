@@ -5252,6 +5252,11 @@ async fn evict_host_with(
                 "/front-door/chat-live",
                 get(|| async { axum::Json(json!({})) }),
             )
+            // Node runs none of the agent sessions an import opens.
+            .route(
+                "/front-door/chat-release",
+                post(|| async { axum::Json(json!({"result":{"data":{"released":true}}})) }),
+            )
             .route(
                 "/front-door/bridge",
                 post(move |body: String| {
@@ -5500,6 +5505,37 @@ async fn fork_evict_never_stops_its_source() {
         live.contains(&ids[0]) && live.contains(&forked) && !live.contains(&ids[1]),
         "{live:?}"
     );
+}
+
+/// With every agent in a turn, an import at the cap is refused with
+/// `ORGANON_NEXT_FORK_IMPORT_EVICT=1` (D-119's fallback A, D-128), and goes to Node without it.
+#[tokio::test]
+async fn import_at_the_cap_with_no_resting_chat_is_refused() {
+    for fork_import in [true, false] {
+        let agent = RESUMABLE_AGENT.into();
+        let (dir, host) = evict_host_with(true, false, fork_import, agent, None).await;
+        let ids = eight_resting(dir.path(), &host, [11, 12, 13, 14, 15, 16, 17, 18]).await;
+        for (n, id) in ids.iter().enumerate() {
+            let prompt = json!({"sessionId":id,"commandId":format!("{n:08}-9999-4999-8999-123456789abc"),
+                "clientId":"test","content":[{"type":"text","text":"hang"}]});
+            let (status, answer) = evict_post(&host, "/chat-v3/trpc/prompt", prompt).await;
+            assert_eq!(status, StatusCode::OK, "{answer}");
+        }
+        let import = json!({"harness":"agy-acp","workspaceId":EVICT_WORK,"terminalId":"t-40",
+            "commandId":"00000040-1234-4234-8234-123456789abc",
+            "resume":{"harnessSessionId":"outside"}});
+        let (status, answer) = evict_post(&host, "/chat-v3/trpc/createSession", import).await;
+        if fork_import {
+            assert_eq!(status, StatusCode::CONFLICT, "{answer}");
+            assert_eq!(
+                answer["error"]["message"],
+                "Too many chats are open. Close one and try again."
+            );
+        } else {
+            assert_eq!(status, StatusCode::IM_A_TEAPOT, "left to Node: {answer}");
+        }
+        assert_eq!(evict_live(&host).await.len(), 8, "no agent was stopped");
+    }
 }
 
 /// Holds the bridge's report that the chat on `terminal` started, which a create waits for after

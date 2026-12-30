@@ -24,7 +24,8 @@ export const NEXT_HOST_ONLY_FILE = "next-host-only";
  * which need its terminals, the `fs:` watches of `/events` (6-4f), the
  * usage accounts and quota (6-3), the last host reads (6-5), a Rust chat's
  * pane tab and the close that ends its terminal (7-2), chats created without
- * host-service (7-3), the eight-chat cap's eviction (7-4), chats started side
+ * host-service (7-3), the eight-chat cap's eviction (7-4), also for forks and
+ * imports (phase 20 7-r2), chats started side
  * by side (7-5), the browser calls (7-6), the auth-token quarantine
  * (7-15), `/events` without host-service (7-7a), a new workspace's pull
  * request sync (7-7c), the attachment sweep (7-14), a create's first
@@ -71,6 +72,7 @@ export function nextTerminalsEnv({
 		ORGANON_NEXT_CHAT_DIRECT: "1",
 		ORGANON_NEXT_PARALLEL_START: "1",
 		ORGANON_NEXT_CHAT_EVICT: "1",
+		ORGANON_NEXT_FORK_IMPORT_EVICT: "1",
 		ORGANON_NEXT_BROWSER: "1",
 		ORGANON_NEXT_AUTH_QUARANTINE: "1",
 		ORGANON_NEXT_EVENTS_DIRECT: "1",
