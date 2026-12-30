@@ -220,7 +220,8 @@ pub struct Ctx {
     /// rested longest, or is refused when none rests, instead of going to Node (7-4, D-119).
     pub next_chat_evict: bool,
     /// `ORGANON_NEXT_FORK_IMPORT_EVICT=1`: with `next_chat_evict`, a fork or an import at the cap
-    /// stops a resting chat too, never the fork's own source (7-4 follow-up).
+    /// stops a resting chat too, never the fork's own source, or is refused when none rests
+    /// (7-4 follow-up, phase 20 7-r2).
     pub next_fork_import_evict: bool,
     /// `ORGANON_NEXT_NAMING=1`: with `next_events`, the workspace AI naming job runs here, and
     /// this host answers the bridge's naming messages itself (7-10a).

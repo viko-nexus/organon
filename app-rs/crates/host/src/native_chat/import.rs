@@ -54,8 +54,11 @@ impl NativeChat {
         if !known.is_empty() || !self.node_lets_go(&start).await {
             return Ok(None);
         }
-        let Ok(slot) = self.branch_room(command, None).await else {
-            return Ok(None);
+        let slot = match self.branch_room(command, None).await {
+            Ok(slot) => slot,
+            // With no chat to stop, refused as a resume at the cap is (D-119's fallback A).
+            Err(full) if self.evict && self.fork_import_evict => return Err(full),
+            Err(_) => return Ok(None),
         };
         if self.leaves_to_node(&start).await {
             return Ok(None);

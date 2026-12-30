@@ -797,6 +797,9 @@ mid-turn.
      - [ ] 7-r1 · `startsInRustChat` names `agy` (it was left out after D-116).
      - [ ] 7-r2 · Fork and import evict on (`ORGANON_NEXT_FORK_IMPORT_EVICT=1`, built in #552): an
        import at the cap with no resting chat is refused (D-119's fallback A) instead of going to Node.
+       Found 2026-12-30: #552 left that import going to Node even with the flag
+       ([import.rs L57-L59](https://github.com/viko-nexus/organon/blob/dac38a6b38/app-rs/crates/host/src/native_chat/import.rs#L57-L59));
+       the 7-r2 PR refuses it and pins both cases in `import_at_the_cap_with_no_resting_chat_is_refused`.
      - [ ] 7-r3 · Rust never hands a chat to Node, behind `ORGANON_NEXT_NO_NODE_FALLBACK=1`: a failed
        launch, a resume that is not a Rust agent session, a failed import or takeover return an
        error the pane shows with Start new; `discover` answers unsupported; a move to a provider
