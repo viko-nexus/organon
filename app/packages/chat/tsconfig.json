@@ -2,11 +2,7 @@
 	"extends": "@organon/typescript/base.json",
 	"compilerOptions": {
 		"lib": ["ES2022"],
-		"jsx": "react-jsx",
-		"paths": {
-			"@organon/chat-runtime": ["../chat-runtime/src/index.ts"],
-			"@organon/chat-runtime/testing": ["../chat-runtime/src/testing/index.ts"]
-		}
+		"jsx": "react-jsx"
 	},
 	"include": ["src/**/*.ts", "src/**/*.tsx"],
 	"exclude": ["node_modules", "dist", "src/**/*.test.ts", "src/**/*.test.tsx"]

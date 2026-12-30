@@ -3,7 +3,6 @@
 	"compilerOptions": {
 		"types": ["bun"],
 		"paths": {
-			"@organon/chat-runtime": ["../../packages/chat-runtime/src/index.ts"],
 			"*": ["./src/*"],
 			"~/*": ["./*"]
 		}

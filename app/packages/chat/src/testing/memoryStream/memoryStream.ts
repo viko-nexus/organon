@@ -1,10 +1,9 @@
-import type { ChatRuntime, WsSinkSocket } from "@organon/chat-runtime";
-import { createWsSink } from "@organon/chat-runtime";
 import type { StreamSocket } from "../../client";
 import type { Cursor } from "../../protocol/cursor";
 import { parseCursor } from "../../protocol/cursor";
 import type { DeltaChannel } from "../../protocol/envelope";
 import { deltaChannelSchema } from "../../protocol/envelope";
+import type { FakeChatHost } from "../fakeChatHost";
 
 type MemorySocket = {
 	onopen: (() => void) | null;
@@ -39,7 +38,7 @@ function parseDeltas(value: string | null): DeltaChannel[] {
 }
 
 export function createMemoryStreamServer(
-	runtime: ChatRuntime,
+	host: Pick<FakeChatHost, "subscribe">,
 ): MemoryStreamServer {
 	const connections: MemoryConnection[] = [];
 
@@ -52,7 +51,7 @@ export function createMemoryStreamServer(
 		const nestedSubagents = parsed.searchParams.get("nestedSubagents") === "1";
 
 		let closed = false;
-		let subscription: { unsubscribe(): void } | null = null;
+		let unsubscribe: (() => void) | null = null;
 
 		const socket: MemorySocket = {
 			onopen: null,
@@ -67,17 +66,9 @@ export function createMemoryStreamServer(
 		const teardown = () => {
 			if (closed) return;
 			closed = true;
-			subscription?.unsubscribe();
-			subscription = null;
+			unsubscribe?.();
+			unsubscribe = null;
 			socket.onclose?.();
-		};
-
-		const serverSocket: WsSinkSocket = {
-			send: (data) => {
-				if (!closed) socket.onmessage?.({ data });
-			},
-			close: () => teardown(),
-			onclose: null,
 		};
 
 		connections.push({
@@ -89,10 +80,12 @@ export function createMemoryStreamServer(
 		queueMicrotask(() => {
 			if (closed) return;
 			socket.onopen?.();
-			subscription = runtime.subscribe(
+			unsubscribe = host.subscribe(
 				sessionId,
 				{ since, deltas, nestedSubagents },
-				createWsSink(serverSocket),
+				(envelope) => {
+					if (!closed) socket.onmessage?.({ data: JSON.stringify(envelope) });
+				},
 			);
 		});
 

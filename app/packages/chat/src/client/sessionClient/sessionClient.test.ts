@@ -1,29 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import type { ChatRuntime, FakeHarnessScript } from "@organon/chat-runtime";
-import {
-	createChatCallerFactory,
-	createChatRouter,
-} from "@organon/chat-runtime";
-import {
-	agentMessage,
-	createTestRuntime,
-	FAKE_HARNESS,
-	fakeHarnessRegistry,
-	toolCall,
-	turn,
-	waitFor,
-} from "@organon/chat-runtime/testing";
 import type { Envelope } from "../../protocol/envelope";
 import { isDurableEnvelope } from "../../protocol/envelope";
+import type { FakeChatHost, FakeChatScript } from "../../testing/fakeChatHost";
+import { createFakeChatHost } from "../../testing/fakeChatHost";
+import { agentMessage, toolCall, turn } from "../../testing/fixtures";
 import { createMemoryStreamServer } from "../../testing/memoryStream";
+import { waitFor } from "../../testing/waitFor";
 import type { ChatTransport } from "./sessionClient";
 import { createSessionClient } from "./sessionClient";
 
 function turnScript(
 	turnId: string,
 	itemId: string,
-): FakeHarnessScript["turns"][number] {
+): FakeChatScript["turns"][number] {
 	return [
 		{ kind: "turn", turn: turn(turnId) },
 		{ kind: "item", item: agentMessage(itemId, "done"), turnId },
@@ -35,32 +25,27 @@ function turnScript(
 	];
 }
 
-const SCRIPT: FakeHarnessScript = {
+const SCRIPT: FakeChatScript = {
 	turns: [turnScript("t1", "a1"), turnScript("t2", "a2")],
 };
 
-function startStack(script: FakeHarnessScript = SCRIPT): {
-	runtime: ChatRuntime;
+function startStack(script: FakeChatScript = SCRIPT): {
+	host: FakeChatHost;
 	transport: ChatTransport;
 	server: ReturnType<typeof createMemoryStreamServer>;
 } {
-	const { harnesses } = fakeHarnessRegistry(script);
-	const runtime = createTestRuntime({ harnesses });
-	const router = createChatRouter(runtime, {
-		resolveCwd: () => "/tmp/workspace",
-	});
-	const transport: ChatTransport = createChatCallerFactory(router)({});
-	const server = createMemoryStreamServer(runtime);
-	return { runtime, transport, server };
+	const host = createFakeChatHost(script);
+	const server = createMemoryStreamServer(host);
+	return { host, transport: host.transport, server };
 }
 
-async function idle(runtime: ChatRuntime, sessionId: string): Promise<void> {
-	await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+async function idle(host: FakeChatHost, sessionId: string): Promise<void> {
+	await waitFor(() => host.status(sessionId) === "idle");
 }
 
 describe("createSessionClient", () => {
 	test("only a client that nests subagents reads a subagent's own items", async () => {
-		const { runtime, transport, server } = startStack({
+		const { host, transport, server } = startStack({
 			turns: [
 				[
 					{ kind: "turn", turn: turn("t1") },
@@ -88,7 +73,7 @@ describe("createSessionClient", () => {
 		const created = await transport.createSession({
 			commandId: randomUUID(),
 			workspaceId: "workspace-1",
-			harness: FAKE_HARNESS,
+			harness: "fake",
 		});
 		const makeClient = (nestedSubagents: boolean) =>
 			createSessionClient({
@@ -104,7 +89,7 @@ describe("createSessionClient", () => {
 			clientId: "c1",
 			content: [{ type: "text", text: "go" }],
 		});
-		await idle(runtime, created.sessionId);
+		await idle(host, created.sessionId);
 
 		const ids = (envelopes: Envelope[]) =>
 			envelopes.flatMap((envelope) =>
@@ -135,15 +120,14 @@ describe("createSessionClient", () => {
 
 		nested.close();
 		flat.close();
-		await runtime.dispose();
 	});
 
 	test("prompt, getSession and getItems pagination round trip", async () => {
-		const { runtime, transport, server } = startStack();
+		const { host, transport, server } = startStack();
 		const created = await transport.createSession({
 			commandId: randomUUID(),
 			workspaceId: "workspace-1",
-			harness: FAKE_HARNESS,
+			harness: "fake",
 		});
 		const client = createSessionClient({
 			sessionId: created.sessionId,
@@ -156,13 +140,13 @@ describe("createSessionClient", () => {
 			clientId: "client-1",
 			content: [{ type: "text", text: "hello" }],
 		});
-		await idle(runtime, created.sessionId);
+		await idle(host, created.sessionId);
 
 		const session = await client.getSession();
 		expect(session.session).toMatchObject({ sessionId: created.sessionId });
 		expect(session.cursor).toEqual({
 			epoch: created.epoch,
-			seq: runtime.journal.cursor(created.sessionId).seq,
+			seq: host.journal(created.sessionId).at(-1)?.cursor.seq,
 		});
 
 		const newest = await client.getItems({ limit: 2 });
@@ -179,15 +163,14 @@ describe("createSessionClient", () => {
 		expect(older.envelopes.at(-1)?.cursor.seq).toBe(
 			(newest.nextBefore?.seq ?? 0) - 1,
 		);
-		await runtime.dispose();
 	});
 
 	test("a retried prompt with the same commandId dedupes through the transport", async () => {
-		const { runtime, transport, server } = startStack();
+		const { host, transport, server } = startStack();
 		const created = await transport.createSession({
 			commandId: randomUUID(),
 			workspaceId: "workspace-1",
-			harness: FAKE_HARNESS,
+			harness: "fake",
 		});
 		const client = createSessionClient({
 			sessionId: created.sessionId,
@@ -208,7 +191,7 @@ describe("createSessionClient", () => {
 			content: [{ type: "text", text: "hello" }],
 		});
 		expect(retried).toEqual(first);
-		await idle(runtime, created.sessionId);
+		await idle(host, created.sessionId);
 
 		const page = await client.getItems({});
 		if (!page.ok) return;
@@ -224,15 +207,14 @@ describe("createSessionClient", () => {
 				),
 			).size,
 		).toBe(1);
-		await runtime.dispose();
 	});
 
 	test("subscribe streams live envelopes and close tears the stream down", async () => {
-		const { runtime, transport, server } = startStack();
+		const { host, transport, server } = startStack();
 		const created = await transport.createSession({
 			commandId: randomUUID(),
 			workspaceId: "workspace-1",
-			harness: FAKE_HARNESS,
+			harness: "fake",
 		});
 		const client = createSessionClient({
 			sessionId: created.sessionId,
@@ -251,7 +233,7 @@ describe("createSessionClient", () => {
 			clientId: "client-1",
 			content: [{ type: "text", text: "hello" }],
 		});
-		await idle(runtime, created.sessionId);
+		await idle(host, created.sessionId);
 		await waitFor(() => received.length >= 4);
 
 		const kinds = received
@@ -266,18 +248,17 @@ describe("createSessionClient", () => {
 		expect(server.openConnections()).toHaveLength(1);
 		client.close();
 		expect(server.openConnections()).toHaveLength(0);
-		await runtime.dispose();
 	});
 
 	test("steerSubagent tells steered, finished and an older host apart", async () => {
-		const { runtime, transport, server } = startStack({
+		const { transport, server } = startStack({
 			...SCRIPT,
 			steerableSubagents: ["subagent:child-1"],
 		});
 		const created = await transport.createSession({
 			commandId: randomUUID(),
 			workspaceId: "workspace-1",
-			harness: FAKE_HARNESS,
+			harness: "fake",
 		});
 		const makeClient = (clientTransport: ChatTransport) =>
 			createSessionClient({
@@ -318,18 +299,17 @@ describe("createSessionClient", () => {
 		).rejects.toThrow("socket closed");
 
 		client.close();
-		await runtime.dispose();
 	});
 
 	test("backgroundSubagent tells moved, refused and an older host apart", async () => {
-		const { runtime, transport, server } = startStack({
+		const { transport, server } = startStack({
 			...SCRIPT,
 			backgroundableSubagents: ["subagent:child-1"],
 		});
 		const created = await transport.createSession({
 			commandId: randomUUID(),
 			workspaceId: "workspace-1",
-			harness: FAKE_HARNESS,
+			harness: "fake",
 		});
 		const makeClient = (clientTransport: ChatTransport) =>
 			createSessionClient({
@@ -364,6 +344,5 @@ describe("createSessionClient", () => {
 		).rejects.toThrow("socket closed");
 
 		client.close();
-		await runtime.dispose();
 	});
 });

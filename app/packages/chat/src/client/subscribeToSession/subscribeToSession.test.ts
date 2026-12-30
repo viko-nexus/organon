@@ -1,23 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import type { ChatRuntime, FakeHarnessScript } from "@organon/chat-runtime";
-import {
-	agentMessage,
-	createRecordingSink,
-	createTestRuntime,
-	FAKE_HARNESS,
-	fakeHarnessRegistry,
-	turn,
-	waitFor,
-} from "@organon/chat-runtime/testing";
 import { emptySnapshot, reduceMany } from "../../core";
 import type { Envelope } from "../../protocol/envelope";
+import type { FakeChatHost, FakeChatScript } from "../../testing/fakeChatHost";
+import { createFakeChatHost } from "../../testing/fakeChatHost";
+import { agentMessage, turn } from "../../testing/fixtures";
 import { createManualWait } from "../../testing/manualWait";
 import { createMemoryStreamServer } from "../../testing/memoryStream";
+import { waitFor } from "../../testing/waitFor";
 import type { StreamSocket, StreamStatus } from "./subscribeToSession";
 import { buildStreamUrl, subscribeToSession } from "./subscribeToSession";
 
-const STREAMING_TURN: FakeHarnessScript = {
+const STREAMING_TURN: FakeChatScript = {
 	turns: [
 		[
 			{ kind: "turn", turn: turn("t1") },
@@ -33,25 +27,23 @@ const STREAMING_TURN: FakeHarnessScript = {
 	],
 };
 
-function startStack(script: FakeHarnessScript): {
-	runtime: ChatRuntime;
+async function startStack(script: FakeChatScript): Promise<{
+	host: FakeChatHost;
 	server: ReturnType<typeof createMemoryStreamServer>;
 	sessionId: string;
-} {
-	const { harnesses } = fakeHarnessRegistry(script);
-	const runtime = createTestRuntime({ harnesses });
-	const server = createMemoryStreamServer(runtime);
-	const created = runtime.commands.createSession({
+}> {
+	const host = createFakeChatHost(script);
+	const server = createMemoryStreamServer(host);
+	const created = await host.transport.createSession({
 		commandId: randomUUID(),
-		scopeId: "workspace-1",
-		harness: FAKE_HARNESS,
-		cwd: "/tmp/workspace",
+		workspaceId: "workspace-1",
+		harness: "fake",
 	});
-	return { runtime, server, sessionId: created.sessionId };
+	return { host, server, sessionId: created.sessionId };
 }
 
-function prompt(runtime: ChatRuntime, sessionId: string): void {
-	runtime.commands.prompt({
+function prompt(host: FakeChatHost, sessionId: string): void {
+	void host.transport.prompt({
 		commandId: randomUUID(),
 		sessionId,
 		clientId: "client-1",
@@ -93,9 +85,11 @@ describe("buildStreamUrl", () => {
 
 describe("subscribeToSession", () => {
 	test("a dropped consumer resumes from its cursor and converges with one that never dropped", async () => {
-		const { runtime, server, sessionId } = startStack(STREAMING_TURN);
-		const always = createRecordingSink();
-		runtime.subscribe(sessionId, { deltas: [] }, always.sink);
+		const { host, server, sessionId } = await startStack(STREAMING_TURN);
+		const always: Envelope[] = [];
+		host.subscribe(sessionId, { deltas: [] }, (envelope) =>
+			always.push(envelope),
+		);
 
 		const manual = createManualWait();
 		const received: Envelope[] = [];
@@ -112,28 +106,27 @@ describe("subscribeToSession", () => {
 			wait: manual.wait,
 		});
 
-		prompt(runtime, sessionId);
+		prompt(host, sessionId);
 		await waitFor(() => received.length >= 3);
 		server.openConnections()[0]?.drop();
 		const droppedAt = received.length;
 
-		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		await waitFor(() => host.status(sessionId) === "idle");
 		expect(received).toHaveLength(droppedAt);
 		expect(manual.pendingCount()).toBe(1);
 
 		manual.flush();
-		await waitFor(() => received.length === always.envelopes.length);
+		await waitFor(() => received.length === always.length);
 
-		expect(received).toEqual(always.envelopes);
+		expect(received).toEqual(always);
 		expect(reduceMany(emptySnapshot(), received)).toEqual(
-			reduceMany(emptySnapshot(), always.envelopes),
+			reduceMany(emptySnapshot(), always),
 		);
 		stream.close();
-		await runtime.dispose();
 	});
 
 	test("a reset frame clears the resume cursor and signals refetch", async () => {
-		const { runtime, server, sessionId } = startStack(STREAMING_TURN);
+		const { host, server, sessionId } = await startStack(STREAMING_TURN);
 		const resets: string[] = [];
 		const received: Envelope[] = [];
 		const stream = subscribeToSession({
@@ -155,12 +148,11 @@ describe("subscribeToSession", () => {
 		expect(received[0]).toMatchObject({ reset: { reason: "epoch_changed" } });
 		expect(stream.cursor()).toBeNull();
 
-		prompt(runtime, sessionId);
-		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		prompt(host, sessionId);
+		await waitFor(() => host.status(sessionId) === "idle");
 		await waitFor(() => received.length > 1);
 		expect(stream.cursor()).not.toBeNull();
 		stream.close();
-		await runtime.dispose();
 	});
 
 	test("reconnect delays grow exponentially, cap, and reset after a successful open", async () => {
@@ -195,7 +187,7 @@ describe("subscribeToSession", () => {
 		expect(manual.delays.slice(0, 5)).toEqual([100, 200, 400, 800, 1000]);
 		stream.close();
 
-		const { runtime, server, sessionId } = startStack(STREAMING_TURN);
+		const { server, sessionId } = await startStack(STREAMING_TURN);
 		const reopening = createManualWait();
 		const statuses: StreamStatus[] = [];
 		const reopened = subscribeToSession({
@@ -225,6 +217,5 @@ describe("subscribeToSession", () => {
 		await waitFor(() => reopening.delays.length === 2);
 		expect(reopening.delays).toEqual([100, 100]);
 		reopened.close();
-		await runtime.dispose();
 	});
 });

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { agentMessage, turn, userMessage } from "@organon/chat-runtime/testing";
 import type { SessionSnapshot, TurnGroup } from "../../core";
 import { emptySnapshot, reduceMany } from "../../core";
 import type { DurableEvent } from "../../protocol/envelope";
+import { agentMessage, turn, userMessage } from "../../testing/fixtures";
 import { registerDom } from "../../testing/registerDom";
 import { useTimeline } from "./useTimeline";
 
