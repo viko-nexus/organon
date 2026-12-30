@@ -1,6 +1,6 @@
 import { isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AcpContentBlock } from "../wire";
+import type { AcpContentBlock } from "@organon/agent-harness/acp-stream";
 
 export type AcpImageSource =
 	| { kind: "bytes"; mimeType: string; bytes: Uint8Array; name?: string }
@@ -79,4 +79,4 @@ export function imageSourceOf(
 	return null;
 }
 
-export { withoutImageData } from "../withoutImageData";
+export { withoutImageData } from "@organon/agent-harness/acp-stream";

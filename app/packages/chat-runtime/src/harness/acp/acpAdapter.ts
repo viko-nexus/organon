@@ -1,4 +1,38 @@
 import { randomUUID } from "node:crypto";
+import type {
+	AcpConfigSelectOption,
+	AcpElicitationProperty,
+	AcpPromptUsage,
+	AcpUsageUpdate,
+} from "@organon/agent-harness/acp-stream";
+import {
+	ACP_STEERING_METHOD,
+	type AcpContentBlock,
+	type AcpSubagentUpdate,
+	acpAvailableCommandsUpdateSchema,
+	acpConfigOptionUpdateSchema,
+	acpContentBlockSchema,
+	acpCreateElicitationParamsSchema,
+	acpInitializeResponseSchema,
+	acpListSessionsResponseSchema,
+	acpNewSessionResponseSchema,
+	acpPromptResponseSchema,
+	acpRequestPermissionParamsSchema,
+	acpSessionInfoUpdateSchema,
+	acpSessionMessageChunkSchema,
+	acpSessionMessageSchema,
+	acpSessionNotificationSchema,
+	acpSessionUpdateSchema,
+	acpStateUpdateSchema,
+	acpSteeringResponseSchema,
+	acpSubagentUpdateSchema,
+	acpToolCallUpdateSchema,
+	acpUsageUpdateSchema,
+	acpUsdCostSchema,
+	messageIdOf,
+	SessionStream,
+	SUBAGENT_BACKGROUND_METHOD,
+} from "@organon/agent-harness/acp-stream";
 import {
 	type ChatSelections,
 	type SelectionCategory,
@@ -69,40 +103,7 @@ import {
 	AcpTimeoutError,
 	spawnAcpTransport,
 } from "./rpcClient";
-import { messageIdOf, SessionStream } from "./sessionStream";
 import { startOptionId } from "./startOption";
-import type {
-	AcpConfigSelectOption,
-	AcpElicitationProperty,
-	AcpPromptUsage,
-	AcpUsageUpdate,
-} from "./wire";
-import {
-	ACP_STEERING_METHOD,
-	type AcpContentBlock,
-	type AcpSubagentUpdate,
-	acpAvailableCommandsUpdateSchema,
-	acpConfigOptionUpdateSchema,
-	acpContentBlockSchema,
-	acpCreateElicitationParamsSchema,
-	acpInitializeResponseSchema,
-	acpListSessionsResponseSchema,
-	acpNewSessionResponseSchema,
-	acpPromptResponseSchema,
-	acpRequestPermissionParamsSchema,
-	acpSessionInfoUpdateSchema,
-	acpSessionMessageChunkSchema,
-	acpSessionMessageSchema,
-	acpSessionNotificationSchema,
-	acpSessionUpdateSchema,
-	acpStateUpdateSchema,
-	acpSteeringResponseSchema,
-	acpSubagentUpdateSchema,
-	acpToolCallUpdateSchema,
-	acpUsageUpdateSchema,
-	acpUsdCostSchema,
-	SUBAGENT_BACKGROUND_METHOD,
-} from "./wire";
 
 /**
  * The newest protocol version this adapter speaks. ACP negotiates: the agent
