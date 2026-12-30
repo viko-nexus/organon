@@ -829,7 +829,7 @@ mid-turn.
        over an open Node chat when its pane opens it (D-105, no answer from Node counts as yes),
        closes and streams Node rows from chat.db, answers turn changes and Undo for them, and lets
        retention and archive include them. chat.db is backed up before this is switched on.
-       Built 2026-12-30, off (PR not merged yet): the flag is read by the Rust host only, and host-only
+       Built 2026-12-30, off ([#660](https://github.com/viko-nexus/organon/pull/660)): the flag is read by the Rust host only, and host-only
        mode implies it; the desktop does not set it until 7-r7. Under it `node_lets_go` answers yes
        without asking Node, Node's live list counts as empty (reads, Undo's busy check), a takeover
        whose agent lost the conversation goes on here with the notice instead of going to Node, a
