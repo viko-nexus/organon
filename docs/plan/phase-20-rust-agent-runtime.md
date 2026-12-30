@@ -585,6 +585,14 @@ mid-turn.
      - Not seen: an answer from the second Claude login, since it was at its limit as well.
    - [ ] Live: a move to the real Codex (after 2026-12-22), and the way back. Nobody has written in a
      moved chat since its reset, and the way back starts with the next message.
+     - 2026-12-30, dev app with a fake Claude at its limit and the real Codex as its only backup
+       (only `codex` on the owner's login): the move to Codex kept the history ("Usage limit
+       reached. Switched to Codex"). The real Codex refused: the owner's Codex account is at its
+       own limit until 2027-01-21 01:53 WITA, so no Codex answer was seen and no quota was spent.
+     - Found and fixed: a chat whose backup is itself at its limit never went home, because the way
+       back waited for no limit and an empty queue and was checked only on a new message. Now it
+       goes home with what waits, on the next message and when the home reset passes ([#656](https://github.com/viko-nexus/organon/pull/656)).
+     - Still open: a real Codex answer and the way back from it, after 2027-01-21.
 6. [ ] **Memory and instruction injection, attachments, retention, resume after an update.**
    Verify resume for each supported provider; this is also the open resume check from [phase 14](phase-14-owner-review-2026-12-01.md).
    - [x] Memory on `session/new` ([#332](https://github.com/viko-nexus/organon/pull/332)) and on
@@ -794,13 +802,13 @@ mid-turn.
    - **Retirement plan, 2026-12-30** ([D-128](../product/decisions.md#d-128--2026-12-30--chat-v3-retires-chats-never-go-to-node)), from a code survey at
      [`55fd4b95ea`](https://github.com/viko-nexus/organon/commit/55fd4b95ea). All five agents are on the switch, so what is left is every place
      that still hands a chat to Node, and Node's own leftovers. One PR each, in this order:
-     - [ ] 7-r1 · `startsInRustChat` names `agy` (it was left out after D-116).
-     - [ ] 7-r2 · Fork and import evict on (`ORGANON_NEXT_FORK_IMPORT_EVICT=1`, built in #552): an
+     - [x] 7-r1 · `startsInRustChat` names `agy` (it was left out after D-116), 2026-12-30 ([#650](https://github.com/viko-nexus/organon/pull/650)).
+     - [x] 7-r2 · 2026-12-30 ([#654](https://github.com/viko-nexus/organon/pull/654)) · Fork and import evict on (`ORGANON_NEXT_FORK_IMPORT_EVICT=1`, built in #552): an
        import at the cap with no resting chat is refused (D-119's fallback A) instead of going to Node.
        Found 2026-12-30: #552 left that import going to Node even with the flag
        ([import.rs L57-L59](https://github.com/viko-nexus/organon/blob/dac38a6b38/app-rs/crates/host/src/native_chat/import.rs#L57-L59));
        the 7-r2 PR refuses it and pins both cases in `import_at_the_cap_with_no_resting_chat_is_refused`.
-     - [ ] 7-r3 · Rust never hands a chat to Node, behind `ORGANON_NEXT_NO_NODE_FALLBACK=1`: a failed
+     - [x] 7-r3 · 2026-12-30 ([#655](https://github.com/viko-nexus/organon/pull/655), off) · Rust never hands a chat to Node, behind `ORGANON_NEXT_NO_NODE_FALLBACK=1`: a failed
        launch, a resume that is not a Rust agent session, a failed import or takeover return an
        error the pane shows with Start new; `discover` answers unsupported; a move to a provider
        not served here is refused; `leaves_to_node` is false.
@@ -809,6 +817,14 @@ mid-turn.
        a resume nothing here can open answers "This conversation cannot be opened here", and
        `discover` answers `supported: false`. Still to Node with the flag: a create of a harness
        this host does not serve at all (no Rust agent for it), which only host-only mode refuses.
+       Review notes for 7-r5 and 7-r7: the flag must not go on before 7-r4, since `node_lets_go`
+       answers no without a bridge and every Node chat would then be refused; under the flag
+       `discover` hides a real agent error as `supported: false`; the per-agent `gateways` gate is
+       bypassed (moot while 9Router takes gateways); with fork/import evict on, an import can stop
+       a resting chat and still go to Node when its agent fails to open.
+       Dev-app E2E on main [`a6709ddfe2`](https://github.com/viko-nexus/organon/commit/a6709ddfe2): an import at the cap with 8 busy chats was refused
+       (409, no receipt, no Node row); with the flag off a failing agent still went to Node and the
+       host log named why (#646).
      - [ ] 7-r4 · Node's leftover chats without Node, behind `ORGANON_NEXT_NODE_CHATLESS=1`: Rust takes
        over an open Node chat when its pane opens it (D-105, no answer from Node counts as yes),
        closes and streams Node rows from chat.db, answers turn changes and Undo for them, and lets
