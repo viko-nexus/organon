@@ -620,7 +620,6 @@ export function continuationTarget(
 export function chatContinuationTarget(
 	db: HostDb,
 	store: Pick<TerminalAgentStore, "getChat">,
-	live: { get(sessionId: string): { state: { status: string } } | null },
 	input: AgentRunInput,
 ): { terminalId: string; chatSessionId: string; label: string } | null {
 	const config = continuationConfig(db, input);
@@ -629,13 +628,14 @@ export function chatContinuationTarget(
 
 	const binding = store.getChat(terminalId);
 	const chatSessionId = binding?.chatSessionId;
-	if (!binding || !chatSessionId || binding.workspaceId !== input.workspaceId) {
+	// The Rust host runs every chat, and its binding goes when it says the chat stopped.
+	if (
+		!binding ||
+		!chatSessionId ||
+		!isRustSession(chatSessionId) ||
+		binding.workspaceId !== input.workspaceId
+	) {
 		return null;
-	}
-	// The Rust host's binding goes when it says the chat stopped.
-	if (!isRustSession(chatSessionId)) {
-		const session = live.get(chatSessionId);
-		if (!session || session.state.status === "dead") return null;
 	}
 	if (!bindingRunsConfig(db, binding, config)) return null;
 
@@ -790,20 +790,15 @@ export function storedChatConfig(
 async function launchChatAgent(
 	ctx: Pick<HostServiceContext, "db" | "runtime">,
 	input: AgentRunInput,
-	cwd: string,
 	terminalId?: string,
 ): Promise<AgentRunResult | null> {
 	const target = chatLaunchTarget(ctx.db, input);
 	if (!target) return null;
-	const chat = ctx.runtime.chat?.();
-	if (!chat?.live.supports(target.harness)) return null;
 
 	const created = await createChatSession(
-		chat,
 		ctx.runtime.rustChats,
 		target,
 		input,
-		cwd,
 		terminalId,
 	);
 	const chatAgentId = presetForAcpHarness(target.harness);
@@ -837,12 +832,8 @@ export async function continueAgent(
 ): Promise<AgentRunResult | null> {
 	const terminalId = input.continueTerminalId;
 	if (!terminalId) return null;
-	// `runtime.chat()` opens chat.db on first use, so only a chat asks for it.
-	const chat = ctx.terminalAgentStore.hasChat(terminalId)
-		? ctx.runtime.chat?.()
-		: undefined;
-	const chatTarget = chat
-		? chatContinuationTarget(ctx.db, ctx.terminalAgentStore, chat.live, input)
+	const chatTarget = ctx.terminalAgentStore.hasChat(terminalId)
+		? chatContinuationTarget(ctx.db, ctx.terminalAgentStore, input)
 		: null;
 	const target =
 		chatTarget ?? continuationTarget(ctx.db, ctx.terminalAgentStore, input);
@@ -853,7 +844,6 @@ export async function continueAgent(
 		workspaceId: input.workspaceId,
 		text: input.prompt,
 		terminalAgentStore: ctx.terminalAgentStore,
-		chatRuntime: () => chat,
 		rustChats: ctx.runtime.rustChats,
 		submit: true,
 		db: ctx.db,
@@ -914,12 +904,8 @@ export async function runAgentInWorkspace(
 		}
 	}
 	return (
-		(await launchChatAgent(
-			ctx,
-			input,
-			workspace.worktreePath,
-			launch.terminalId,
-		)) ?? runTerminalAgent(ctx, input, launch.terminalId)
+		(await launchChatAgent(ctx, input, launch.terminalId)) ??
+		runTerminalAgent(ctx, input, launch.terminalId)
 	);
 }
 

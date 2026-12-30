@@ -11,7 +11,6 @@ import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { HostDb } from "../../../db";
 import * as schema from "../../../db/schema";
 import { TerminalAgentStore } from "../../../terminal-agents";
-import type { HostServiceContext } from "../../../types";
 import { importCloudAttachments } from "../attachments/attachments";
 import {
 	type AttachmentMetadata,
@@ -26,7 +25,6 @@ import {
 	chatContinuationTarget,
 	chatLaunchTarget,
 	continuationTarget,
-	continueAgent,
 	validateAgentEffortSelection,
 	validateAgentForkSelection,
 	validateAgentLaunchOptions,
@@ -1178,30 +1176,6 @@ describe("continuationTarget", () => {
 		});
 	});
 
-	it("continues a terminal agent without opening the chat runtime", async () => {
-		const db = createTestDb();
-		seedClaude(db);
-		let chatOpened = false;
-		const continued = await continueAgent(
-			{
-				db,
-				eventBus: {} as HostServiceContext["eventBus"],
-				terminalAgentStore: boundStore(),
-				runtime: {
-					chat: () => {
-						chatOpened = true;
-						throw new Error("chat runtime opened");
-					},
-				} as unknown as HostServiceContext["runtime"],
-			},
-			run,
-		);
-		expect({ continued, chatOpened }).toEqual({
-			continued: null,
-			chatOpened: false,
-		});
-	});
-
 	it("declines when the caller named no terminal", () => {
 		const db = createTestDb();
 		seedClaude(db);
@@ -1258,7 +1232,7 @@ describe("continuationTarget", () => {
 			}),
 		).toBeNull();
 	});
-	it("continues a chat bound to the terminal while its session is alive", () => {
+	it("does not continue a chat no Rust host runs", () => {
 		const db = createTestDb();
 		seedClaude(db);
 		const store = new TerminalAgentStore();
@@ -1270,14 +1244,8 @@ describe("continuationTarget", () => {
 			chatSessionId: "chat-1",
 			occurredAt: Date.now(),
 		});
-		const live = (status: string) => ({ get: () => ({ state: { status } }) });
 
-		expect(chatContinuationTarget(db, store, live("idle"), run)).toEqual({
-			terminalId,
-			chatSessionId: "chat-1",
-			label: "Claude",
-		});
-		expect(chatContinuationTarget(db, store, live("dead"), run)).toBeNull();
+		expect(chatContinuationTarget(db, store, run)).toBeNull();
 	});
 
 	it("continues a chat the Rust host runs, which this host does not see live", () => {
@@ -1293,10 +1261,9 @@ describe("continuationTarget", () => {
 			chatSessionId,
 			occurredAt: Date.now(),
 		});
-		const target = () =>
-			chatContinuationTarget(db, store, { get: () => null }, run);
+		const target = () => chatContinuationTarget(db, store, run);
 
-		expect(target()).toMatchObject({ terminalId, chatSessionId });
+		expect(target()).toEqual({ terminalId, chatSessionId, label: "Claude" });
 		store.endChat(terminalId);
 		expect(target()).toBeNull();
 	});

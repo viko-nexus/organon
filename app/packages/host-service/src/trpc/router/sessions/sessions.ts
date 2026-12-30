@@ -1,4 +1,10 @@
-import { presetForAcpHarness } from "@organon/chat/core";
+import type {
+	ChatSession,
+	ChatSessionListEntry,
+	GetSessionResult,
+	PageResult,
+	PromptResult,
+} from "@organon/chat/client";
 import { cursorSchema } from "@organon/chat/protocol";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -8,41 +14,35 @@ import {
 	waitForTerminalBaseEnv,
 } from "../../../terminal/env";
 import { protectedProcedure, queryProcedure, router } from "../../index";
-import { chatLaunchTarget, storedChatConfig } from "../agents/agents";
+import { chatLaunchTarget } from "../agents/agents";
 import { seedDefaultsLocked } from "../settings/agent-configs";
 import {
+	type ChatSessionResult,
 	createChatSessionInWorkspace,
 	createChatSessionSchema,
-	requireChatRuntime,
-	requireChatSession,
+	refuseNodeChat,
 	requireSessionWorkspace,
-	runningTerminal,
-	runsInRust,
 } from "./session-service";
-import { sessionsClientId } from "./utils/sessionsClientId";
 
 const sessionInput = z.object({
 	workspaceId: z.string().uuid(),
 	sessionId: z.string().min(1),
 });
 
+// The Rust host in front answers `list`, `get`, `read`, `send` and `resume` for every chat it
+// runs; what it hands on here names a chat no agent runs. The output types are kept for the CLI.
 export const sessionsRouter = router({
-	closedMidTurn: queryProcedure.query(async ({ ctx }) => {
-		const rustChats = await ctx.runtime.rustChats
-			?.cutOff()
-			.catch((error: unknown) => {
+	closedMidTurn: queryProcedure.query(
+		async ({ ctx }) =>
+			(await ctx.runtime.rustChats?.cutOff().catch((error: unknown) => {
 				console.warn("[sessions] the Rust host's cut-off chats:", error);
 				return [];
-			});
-		return [...(ctx.runtime.closedMidTurn?.list() ?? []), ...(rustChats ?? [])];
-	}),
-	resumeClosedMidTurn: protectedProcedure.mutation(async ({ ctx }) => {
-		const here = (await ctx.runtime.closedMidTurn?.resume()) ?? 0;
-		const there = (await ctx.runtime.rustChats?.resumeCutOff()) ?? 0;
-		return { resumed: here + there };
-	}),
+			})) ?? [],
+	),
+	resumeClosedMidTurn: protectedProcedure.mutation(async ({ ctx }) => ({
+		resumed: (await ctx.runtime.rustChats?.resumeCutOff()) ?? 0,
+	})),
 	keepClosedMidTurnPaused: protectedProcedure.mutation(async ({ ctx }) => {
-		ctx.runtime.closedMidTurn?.keepPaused();
 		await ctx.runtime.rustChats?.keepCutOffPaused();
 		return { ok: true };
 	}),
@@ -56,10 +56,7 @@ export const sessionsRouter = router({
 				prompt: "",
 				surface: "chat",
 			});
-			return {
-				supported:
-					!!target && !!ctx.runtime.chat?.()?.live.supports(target.harness),
-			};
+			return { supported: !!target && !!ctx.runtime.rustChats };
 		}),
 	installedAgents: protectedProcedure.query(async () => {
 		await waitForTerminalBaseEnv();
@@ -75,27 +72,14 @@ export const sessionsRouter = router({
 				limit: z.number().int().positive().max(200).default(50),
 			}),
 		)
-		.query(({ ctx, input }) => {
-			requireSessionWorkspace(ctx, input.workspaceId);
-			return requireChatRuntime(ctx)
-				.commands.listSessions({
-					scopeId: input.workspaceId,
-					limit: input.limit,
-				})
-				.filter((session) => presetForAcpHarness(session.harness))
-				.map((session) => ({
-					...session,
-					live: session.live || runsInRust(ctx, session.sessionId),
-				}));
-		}),
-	get: protectedProcedure.input(sessionInput).query(({ ctx, input }) => {
-		const { chat: _chat, ...result } = requireChatSession(
-			ctx,
-			input.workspaceId,
-			input.sessionId,
-		);
-		return result;
-	}),
+		.query(({ ctx, input }): ChatSessionListEntry[] =>
+			refuseNodeChat(ctx, input.workspaceId),
+		),
+	get: protectedProcedure
+		.input(sessionInput)
+		.query(({ ctx, input }): GetSessionResult & { session: ChatSession } =>
+			refuseNodeChat(ctx, input.workspaceId),
+		),
 	read: protectedProcedure
 		.input(
 			sessionInput.extend({
@@ -103,18 +87,9 @@ export const sessionsRouter = router({
 				before: cursorSchema.optional(),
 			}),
 		)
-		.query(({ ctx, input }) => {
-			const { chat } = requireChatSession(
-				ctx,
-				input.workspaceId,
-				input.sessionId,
-			);
-			return chat.commands.getItems({
-				sessionId: input.sessionId,
-				limit: input.limit,
-				before: input.before,
-			});
-		}),
+		.query(
+			({ ctx, input }): PageResult => refuseNodeChat(ctx, input.workspaceId),
+		),
 	send: protectedProcedure
 		.input(
 			sessionInput.extend({
@@ -122,84 +97,25 @@ export const sessionsRouter = router({
 				commandId: z.string().uuid().optional(),
 			}),
 		)
-		.mutation(({ ctx, input }) => {
-			const { chat, live } = requireChatSession(
-				ctx,
-				input.workspaceId,
-				input.sessionId,
-			);
-			if (!live || chat.live.get(input.sessionId)?.state.status === "dead")
-				throw new TRPCError({
-					code: "CONFLICT",
-					message:
-						"This chat session is stopped. Resume it before sending a prompt.",
-				});
-			const commandId = input.commandId ?? crypto.randomUUID();
-			return chat.commands.prompt({
-				commandId,
-				sessionId: input.sessionId,
-				clientId: sessionsClientId(commandId),
-				content: [{ type: "text", text: input.prompt }],
+		.mutation(({ ctx, input }): PromptResult => {
+			requireSessionWorkspace(ctx, input.workspaceId);
+			throw new TRPCError({
+				code: "CONFLICT",
+				message:
+					"This chat session is stopped. Resume it before sending a prompt.",
 			});
 		}),
-	close: protectedProcedure.input(sessionInput).mutation(({ ctx, input }) => {
-		const { chat } = requireChatSession(
-			ctx,
-			input.workspaceId,
-			input.sessionId,
-		);
-		return chat.commands.closeSession({
-			sessionId: input.sessionId,
-			userClosed: true,
-		});
-	}),
+	close: protectedProcedure
+		.input(sessionInput)
+		.mutation(async ({ ctx, input }): Promise<void> => {
+			const rustChats = ctx.runtime.rustChats;
+			if (!rustChats) refuseNodeChat(ctx, input.workspaceId);
+			requireSessionWorkspace(ctx, input.workspaceId);
+			await rustChats.close({ sessionId: input.sessionId, userClosed: true });
+		}),
 	resume: protectedProcedure
 		.input(sessionInput.extend({ commandId: z.string().uuid().optional() }))
-		.mutation(async ({ ctx, input }) => {
-			const { chat, session } = requireChatSession(
-				ctx,
-				input.workspaceId,
-				input.sessionId,
-			);
-			const presetId = presetForAcpHarness(session.harness);
-			if (!presetId)
-				throw new TRPCError({
-					code: "BAD_REQUEST",
-					message: "This provider does not support ACP chat.",
-				});
-			const terminalId = runningTerminal(ctx, chat, session.sessionId);
-			if (terminalId)
-				return {
-					kind: "chat" as const,
-					sessionId: session.sessionId,
-					terminalId,
-					label: presetId,
-				};
-			if (!session.harnessSessionId)
-				throw new TRPCError({
-					code: "PRECONDITION_FAILED",
-					message: "This chat has no saved provider session to resume.",
-				});
-			// Reopen on the agent config it ran under, so it keeps that account.
-			// A config deleted or moved to another CLI since then falls back to
-			// the default account, and the reply says so.
-			const { stored, keeps: keepsConfig } = storedChatConfig(ctx.db, session);
-			const created = await createChatSessionInWorkspace(
-				ctx,
-				{
-					workspaceId: input.workspaceId,
-					agent: keepsConfig && stored ? stored.id : presetId,
-					resumeSessionId: session.harnessSessionId,
-					commandId: input.commandId,
-				},
-				{ withoutAgentConfig: !keepsConfig },
-			);
-			if (!session.agentConfigId || keepsConfig) return created;
-			return {
-				...created,
-				notice: stored
-					? `Agent "${stored.label}" no longer runs this chat's CLI, so the chat resumed on the default ${presetId} account.`
-					: `The agent this chat ran under was deleted, so the chat resumed on the default ${presetId} account.`,
-			};
-		}),
+		.mutation(({ ctx, input }): ChatSessionResult & { notice?: string } =>
+			refuseNodeChat(ctx, input.workspaceId),
+		),
 });

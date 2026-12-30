@@ -1,7 +1,5 @@
-import type { ChatRuntime } from "@organon/chat-runtime";
-import { createResolveCwd } from "../chat-agents/resolveCwd";
+import { isRustSession } from "@organon/chat/core";
 import type { RustHostChats } from "../chat-agents/rustHostChats";
-import { promptChatSession } from "../chat-v3/promptChatSession";
 import {
 	sendAgentMessage,
 	type TerminalSessionError,
@@ -12,12 +10,10 @@ import type { TerminalAgentStore } from "./store";
 type TerminalAgentMessage = Parameters<typeof sendAgentMessage>[0];
 
 export async function sendToAgent({
-	chatRuntime,
 	rustChats,
 	...input
 }: Omit<TerminalAgentMessage, "terminalAgentStore"> & {
 	terminalAgentStore: Pick<TerminalAgentStore, "get" | "getChat">;
-	chatRuntime: () => ChatRuntime | undefined;
 	rustChats?: RustHostChats;
 }): Promise<{ success: true } | TerminalSessionError> {
 	const chat = input.terminalAgentStore.getChat(input.terminalId);
@@ -42,27 +38,27 @@ export async function sendToAgent({
 			error: "A chat takes a message to send, not text to leave in its input",
 		};
 	}
-	const runtime = chatRuntime();
-	if (!runtime) {
+	if (!rustChats || !isRustSession(chatSessionId)) {
 		return {
 			kind: "SESSION_NOT_ACTIVE",
-			error: "Chat sessions are not available on this host",
+			error: "This chat is stopped. Resume it before sending a message",
 		};
 	}
+	const signal = input.signal ?? new AbortController().signal;
 	try {
-		await promptChatSession({
-			runtime,
-			chatSessionId,
-			text: input.text,
-			acquireDelivery:
-				input.acquireDelivery ?? (async () => ({ isValid: () => true })),
-			signal: input.signal ?? new AbortController().signal,
-			resolveCwd: createResolveCwd(input.db),
-			rustChat: rustChats && {
-				chats: rustChats,
-				workspaceId: input.workspaceId,
-			},
+		if (signal.aborted) throw new Error("Delivery was cancelled");
+		const delivery = await (input.acquireDelivery?.() ?? {
+			isValid: () => true,
 		});
+		if (!delivery?.isValid()) throw new Error("Delivery ownership changed");
+		await rustChats.send(
+			{
+				workspaceId: input.workspaceId,
+				sessionId: chatSessionId,
+				prompt: input.text,
+			},
+			signal,
+		);
 	} catch (error) {
 		return {
 			kind: "SESSION_NOT_ACTIVE",

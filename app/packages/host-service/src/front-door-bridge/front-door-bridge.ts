@@ -1,11 +1,8 @@
 import { backgroundTaskSchema } from "@organon/chat/protocol";
-import type { ChatCheckpoints } from "@organon/chat-runtime";
 import { AGENT_IDENTITY_IDS } from "@organon/shared/agent-catalog";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { createResolveCwd } from "../chat-agents";
-import type { ChatAgentBridge } from "../chat-v3";
 import type { HostDb } from "../db";
 import type { EventBus, GitWatcher, ServerMessage } from "../events";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager";
@@ -319,11 +316,6 @@ const settled = doneKeys(1000);
 
 export type BridgeMessage = z.infer<typeof messageSchema>;
 
-type TurnCheckpoints = Pick<
-	ChatCheckpoints,
-	"capture" | "turnStarted" | "turnSettled"
->;
-
 /**
  * Runs, for a write the Rust host made, what the original runs after its own:
  * the same `project:changed` / `workspace:changed` broadcast, and the git
@@ -344,17 +336,14 @@ export async function applyBridgeMessages(
 		eventBus: EventBus;
 		gitWatcher?: Pick<GitWatcher, "report">;
 		chats?: BridgedChats;
-		checkpoints?: TurnCheckpoints;
 	},
 	messages: BridgeMessage[],
 	published = false,
 ): Promise<{
 	applied: number;
 	missing: string[];
-	snapshot?: string;
 }> {
 	let applied = 0;
-	let snapshot: string | null = null;
 	const missing: string[] = [];
 	// What runs here still runs; only the copy for the clients is the Rust host's.
 	const quiet = (type: ServerMessage["type"], apply: () => void) =>
@@ -461,23 +450,10 @@ export async function applyBridgeMessages(
 				}
 				applied++;
 				break;
-			case "checkpoint": {
-				const { workspaceId, sessionId, checkpoint } = message;
-				if (!getLocalWorkspace(ctx.db, workspaceId)) {
-					missing.push(workspaceId);
-					break;
-				}
-				if (ctx.checkpoints) {
-					const cwd = createResolveCwd(ctx.db)(workspaceId);
-					snapshot = await applyCheckpoint(
-						ctx.checkpoints,
-						{ cwd, sessionId },
-						checkpoint,
-					);
-				}
+			// A turn snapshot is for this process's own chats, and none runs.
+			case "checkpoint":
 				applied++;
 				break;
-			}
 			// The Rust host's terminals (6-4d-4b): what this process runs after
 			// its own terminal agents' hooks, exits and ports.
 			case "agentLifecycle":
@@ -558,49 +534,12 @@ export async function applyBridgeMessages(
 				break;
 		}
 	}
-	return {
-		applied,
-		missing,
-		...(snapshot ? { snapshot } : {}),
-	};
-}
-
-/**
- * The calls `sessionCheckpoints` makes for a chat this process runs. Only a
- * snapshot is waited for: the turns' own git work goes on behind the answer.
- */
-async function applyCheckpoint(
-	checkpoints: TurnCheckpoints,
-	chat: { cwd: string; sessionId: string },
-	checkpoint: z.infer<typeof checkpointSchema>,
-): Promise<string | null> {
-	const failed = (error: unknown) =>
-		console.warn("[front-door-bridge] checkpoint failed", error);
-	switch (checkpoint.step) {
-		case "capture":
-			return checkpoints.capture(chat).catch((error: unknown) => {
-				failed(error);
-				return null;
-			});
-		case "turnStarted": {
-			const { turnId, before } = checkpoint;
-			void checkpoints.turnStarted({ ...chat, turnId, before }).catch(failed);
-			return null;
-		}
-		case "turnSettled": {
-			const { turnId, anchor } = checkpoint;
-			void checkpoints
-				.turnSettled({ ...chat, turnId, ...(anchor ? { anchor } : {}) })
-				.catch(failed);
-			return null;
-		}
-	}
+	return { applied, missing };
 }
 
 /** Where the Rust host's chats are shown, next to the ones this process runs. */
 interface BridgedChats {
 	ctx: HostServiceContext;
-	nodeChats: Pick<ChatAgentBridge, "rustChat">;
 	/** `ORGANON_NEXT_ACTIVITY=1`: the Rust host stamps the activity of its own agents (7-11a). */
 	rustActivity?: boolean;
 	/**
@@ -612,31 +551,14 @@ interface BridgedChats {
 
 type ShownTerminal = NonNullable<z.infer<typeof chatEventSchema>["terminal"]>;
 
-/**
- * Puts in the terminal's place what the Rust host says it shows. A `replay`, once a chat of this
- * process gave the terminal back, also writes the Rust host's copy: its own message came while
- * this process held the terminal, and the release ended that copy.
- */
+/** Puts in the terminal's place what the Rust host says it shows. */
 function showChat(
 	chats: BridgedChats,
 	workspaceId: string,
 	terminal: ShownTerminal,
-	replay = false,
 ): void {
-	const { ctx, nodeChats } = chats;
-	const { id: terminalId, chat, started = false, login, lifecycle } = terminal;
-	const again = () =>
-		showChat(
-			chats,
-			workspaceId,
-			{
-				...terminal,
-				started: true,
-				lifecycle: null,
-			},
-			true,
-		);
-	if (nodeChats.rustChat(terminalId, chat && again, started)) return;
+	const { ctx } = chats;
+	const { id: terminalId, chat, login, lifecycle } = terminal;
 	const store = ctx.terminalAgentStore;
 	const shown = store.getChat(terminalId)?.chatSessionId;
 	const changed = () =>
@@ -646,7 +568,7 @@ function showChat(
 		});
 	// `handTerminalsToRust` patches the instance to also write to the Rust host; the class's own
 	// methods write this process's copy only.
-	const rustWritesOwn = chats.rustChatBindings && !replay;
+	const rustWritesOwn = chats.rustChatBindings;
 	const copy = rustWritesOwn
 		? {
 				recordChatEvent:
@@ -723,7 +645,6 @@ export function registerFrontDoorBridge({
 	gitWatcher,
 	hostAuth,
 	chats,
-	checkpoints,
 	provisionAccount = (agent, dir) =>
 		agent === "claude"
 			? provisionClaudeAccount(dir)
@@ -735,7 +656,6 @@ export function registerFrontDoorBridge({
 	gitWatcher?: Pick<GitWatcher, "report">;
 	hostAuth: HostAuthProvider;
 	chats?: BridgedChats;
-	checkpoints?: TurnCheckpoints;
 	provisionAccount?: (agent: "claude" | "codex", dir: string) => Promise<void>;
 }): void {
 	app.post(
@@ -749,7 +669,7 @@ export function registerFrontDoorBridge({
 			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
 			return c.json(
 				await applyBridgeMessages(
-					{ db, eventBus, gitWatcher, chats, checkpoints },
+					{ db, eventBus, gitWatcher, chats },
 					parsed.data.messages,
 					parsed.data.published,
 				),

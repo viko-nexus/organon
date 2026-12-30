@@ -1,4 +1,3 @@
-import { isRustSession, presetForAcpHarness } from "@organon/chat/core";
 import {
 	allLayoutTabs,
 	PANE_AREAS,
@@ -14,10 +13,6 @@ import { listTerminalSessionsAsync } from "../../../terminal/terminal";
 import type { HostServiceContext } from "../../../types";
 import { getLocalWorkspace } from "../../../workspaces/local-workspace-store";
 import { createCallerFactory, protectedProcedure, router } from "../../index";
-import {
-	requireChatSession,
-	runningTerminal,
-} from "../sessions/session-service";
 import { terminalRouter } from "../terminal";
 import { addPaneDetails } from "./add-pane-details";
 import { closeChatsOnTerminal } from "./close-chats-on-terminal";
@@ -65,27 +60,12 @@ async function applyOp(
 	});
 }
 
-function chatTabTarget(
-	ctx: HostServiceContext,
-	workspaceId: string,
-	sessionId: string,
-) {
-	const { chat, session } = requireChatSession(ctx, workspaceId, sessionId);
-	const agentId = presetForAcpHarness(session.harness);
-	if (!agentId) {
-		throw new TRPCError({
-			code: "BAD_REQUEST",
-			message: "This is not an ACP chat session.",
-		});
-	}
-	return {
-		sessionId,
-		terminalId:
-			runningTerminal(ctx, chat, sessionId) ??
-			// The front door refuses other calls that name a Rust chat's ID, as a terminal too.
-			(isRustSession(sessionId) ? crypto.randomUUID() : sessionId),
-		agentId,
-	};
+/** The Rust host in front opens a tab for every chat it runs; what it hands on here no agent runs. */
+function chatTabTarget(workspaceId: string, sessionId: string): never {
+	throw new TRPCError({
+		code: "NOT_FOUND",
+		message: `Chat session ${sessionId} not found in workspace ${workspaceId}.`,
+	});
 }
 
 function requireWorkspaceTerminal(
@@ -150,7 +130,7 @@ export const panesRouter = router({
 			if (input.sessionId) {
 				return applyOp(ctx, input.workspaceId, {
 					type: "newTab",
-					chat: chatTabTarget(ctx, input.workspaceId, input.sessionId),
+					chat: chatTabTarget(input.workspaceId, input.sessionId),
 					area: input.area,
 					focus: input.focus,
 				});

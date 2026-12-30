@@ -1,5 +1,4 @@
-import { expect, test } from "bun:test";
-import type { ChatRuntime } from "@organon/chat-runtime";
+import { expect, mock, test } from "bun:test";
 import {
 	type RustHostChats,
 	RustHostRefusal,
@@ -9,19 +8,13 @@ import { createChatSession, startedNoChat } from "./create-chat-session";
 
 const target = { harness: "claude-acp", label: "Claude", attachments: [] };
 const input = { workspaceId: "ws-1", agent: "claude", prompt: "go" };
+const sessionId = "rust:00000001-1234-4234-8234-123456789abc";
 
-function chatThat(prompt: () => void): ChatRuntime {
-	return {
-		commands: {
-			createSession: () => ({ sessionId: "node:1" }),
-			prompt,
-		},
-		live: { get: () => undefined },
-	} as unknown as ChatRuntime;
-}
-
-function rustThat(create: () => Promise<never>): RustHostChats {
-	return { create } as unknown as RustHostChats;
+function rustThat(
+	create: RustHostChats["create"],
+	prompt: RustHostChats["prompt"] = async () => undefined,
+): RustHostChats {
+	return { create, prompt } as unknown as RustHostChats;
 }
 
 async function failure(run: Promise<unknown>): Promise<unknown> {
@@ -33,16 +26,43 @@ async function failure(run: Promise<unknown>): Promise<unknown> {
 	);
 }
 
+test("starts the chat in the Rust host and prompts it there", async () => {
+	const create = mock(async () => ({ sessionId, terminalId: "t-1" }));
+	const prompt = mock(async (_input: unknown) => undefined);
+	const created = await createChatSession(
+		rustThat(create, prompt),
+		target,
+		{ ...input, commandId: "00000000-0000-4000-8000-000000000001" },
+		"t-1",
+	);
+	expect(created).toEqual({
+		kind: "chat",
+		sessionId,
+		terminalId: "t-1",
+		label: "Claude",
+	});
+	expect(create.mock.calls[0]).toEqual([
+		{
+			commandId: "00000000-0000-4000-8000-000000000001",
+			harness: "claude-acp",
+			terminalId: "t-1",
+			workspaceId: "ws-1",
+		},
+	] as never);
+	expect(prompt.mock.calls[0]?.[0]).toMatchObject({
+		sessionId,
+		content: [{ type: "text", text: "go" }],
+	});
+});
+
 test("a create the Rust host refused started nothing", async () => {
 	const error = await failure(
 		createChatSession(
-			chatThat(() => undefined),
 			rustThat(async () => {
 				throw new RustHostRefusal("This agent's chats cannot start");
 			}),
 			target,
 			input,
-			"/w",
 		),
 	);
 	expect(startedNoChat(error)).toBe(true);
@@ -53,27 +73,34 @@ test("a create the Rust host refused started nothing", async () => {
 	});
 });
 
+test("with no Rust host to run it, no chat starts", async () => {
+	for (const rustChats of [undefined, rustThat(async () => null)]) {
+		const error = await failure(createChatSession(rustChats, target, input));
+		expect(startedNoChat(error)).toBe(true);
+		expect(error).toMatchObject({ code: "PRECONDITION_FAILED" });
+	}
+});
+
 test("a lost answer or a failed prompt may have left a chat running", async () => {
 	const lost = await failure(
 		createChatSession(
-			chatThat(() => undefined),
 			rustThat(async () => {
 				throw new TypeError("fetch failed");
 			}),
 			target,
 			input,
-			"/w",
 		),
 	);
 	const unprompted = await failure(
 		createChatSession(
-			chatThat(() => {
-				throw new Error("no prompt");
-			}),
-			undefined,
+			rustThat(
+				async () => ({ sessionId, terminalId: null }),
+				async () => {
+					throw new Error("no prompt");
+				},
+			),
 			target,
 			input,
-			"/w",
 		),
 	);
 	for (const error of [lost, unprompted]) {
