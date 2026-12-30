@@ -57,7 +57,9 @@ impl NativeChat {
         let slot = match self.branch_room(command, None).await {
             Ok(slot) => slot,
             // With no chat to stop, refused as a resume at the cap is (D-119's fallback A).
-            Err(full) if self.evict && self.fork_import_evict => return Err(full),
+            Err(full) if (self.evict && self.fork_import_evict) || self.no_node_fallback => {
+                return Err(full);
+            }
             Err(_) => return Ok(None),
         };
         if self.leaves_to_node(&start).await {
@@ -73,6 +75,7 @@ impl NativeChat {
         // Nothing is written yet, so Node can open it as before and say what is wrong.
         let (ready, (history, title)) = match opened.await {
             Ok(opened) => opened,
+            Err(error) if self.no_node_fallback => return Err(error),
             Err(error) => {
                 eprintln!("[native-chat] Node opens a conversation instead: {error:#}");
                 return Ok(None);
@@ -89,8 +92,16 @@ impl NativeChat {
     }
 
     /// `discoverSessions`: one page of the conversations the agent has in the workspace's folder,
-    /// outside Organon too. `None` leaves the call to Node.
+    /// outside Organon too. `None` leaves the call to Node, which `no_node_fallback` never does.
     pub(crate) async fn discover(&self, input: &Value) -> Option<Value> {
+        let page = self.discover_page(input).await;
+        page.or_else(|| {
+            self.no_node_fallback
+                .then(|| json!({"supported":false,"sessions":[]}))
+        })
+    }
+
+    async fn discover_page(&self, input: &Value) -> Option<Value> {
         let text = |key: &str| match input.get(key) {
             None => Some(None),
             Some(value) => value

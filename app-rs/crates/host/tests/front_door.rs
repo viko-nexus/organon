@@ -5538,6 +5538,302 @@ async fn import_at_the_cap_with_no_resting_chat_is_refused() {
     }
 }
 
+/// A host with `agent` for Antigravity and `ORGANON_NEXT_NO_NODE_FALLBACK` as given. Its original
+/// answers Node's chat calls with 418, a history list with `"node"`, and whether it lets go of an
+/// agent session with `released`.
+async fn fallback_host(no_node: bool, agent: &str, released: bool) -> (tempfile::TempDir, String) {
+    use organon_next_host::front_door::router_with_native_chat;
+    let dir = chat_fixture();
+    let db = dir.path().join("host.db");
+    let cwd = dir.path().join("work");
+    std::fs::create_dir(&cwd).unwrap();
+    std::fs::write(cwd.join("load-mode"), "ok").unwrap();
+    register_chat_workspace(&db, &cwd);
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch(&format!(
+            "{AGENT_CONFIGS}
+             alter table workspaces add column archived_at integer;
+             update workspaces set id = '{EVICT_WORK}';"
+        ))
+        .unwrap();
+    let original = spawn(
+        Router::new()
+            .route(
+                "/front-door/chat-live",
+                get(|| async { axum::Json(json!({})) }),
+            )
+            .route(
+                "/front-door/chat-release",
+                post(move || async move {
+                    axum::Json(json!({"result":{"data":{"released":released}}}))
+                }),
+            )
+            .route(
+                "/chat-v3/trpc/discoverSessions",
+                get(|| async { axum::Json(json!([{"result":{"data":"node"}}])) }),
+            )
+            .fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") }),
+    )
+    .await;
+    let env = move |key: &str| match key {
+        "HOST_DB_PATH" => Some(db.display().to_string()),
+        "ORGANON_NEXT_NO_NODE_FALLBACK" if no_node => Some("1".into()),
+        _ => None,
+    };
+    let door = FrontDoor::new(
+        format!("http://{original}"),
+        "s3cret".into(),
+        Ctx::from_env(env),
+        vec![],
+    );
+    let host = spawn(router_with_native_chat(
+        door,
+        "/bin/sh".into(),
+        vec!["-c".into(), agent.into()],
+        None,
+    ))
+    .await;
+    (dir, host)
+}
+
+/// A pane's create of an Antigravity chat, opening `resume` when one is given.
+async fn fallback_create(host: &str, n: u32, resume: Option<Value>) -> (StatusCode, Value) {
+    let mut input = json!({"harness":"agy-acp","workspaceId":EVICT_WORK,"terminalId":format!("t-{n}"),
+        "commandId":format!("{n:08}-1234-4234-8234-123456789abc")});
+    if let Some(resume) = resume {
+        input["resume"] = resume;
+    }
+    evict_post(host, "/chat-v3/trpc/createSession", input).await
+}
+
+/// An agent that starts once and exits at once, as a missing or broken CLI does.
+const BROKEN_AGENT: &str = "echo started >> starts; exit 1";
+
+/// 7-r3: a failed launch is shown once with the agent's error, from the pane and from a host
+/// create; without the flag it goes to Node as before.
+#[tokio::test]
+async fn no_node_fallback_shows_a_failed_launch_instead_of_node() {
+    for no_node in [true, false] {
+        let (dir, host) = fallback_host(no_node, BROKEN_AGENT, true).await;
+        let starts = || {
+            std::fs::read_to_string(dir.path().join("work/starts"))
+                .unwrap_or_default()
+                .lines()
+                .count()
+        };
+        let (status, answer) = fallback_create(&host, 1, None).await;
+        let input = json!({"harness":"agy-acp","workspaceId":EVICT_WORK,"terminalId":"t-2",
+            "commandId":"00000002-1234-4234-8234-123456789abc"});
+        let (host_status, host_answer) = evict_post(&host, "/next/chats/create", input).await;
+        if no_node {
+            assert_eq!(status, StatusCode::CONFLICT, "{answer}");
+            let message = answer["error"]["message"].as_str().unwrap();
+            assert!(!message.contains("could not be confirmed"), "{answer}");
+            assert_eq!(host_status, StatusCode::CONFLICT, "{host_answer}");
+        } else {
+            assert_eq!(status, StatusCode::IM_A_TEAPOT, "left to Node: {answer}");
+            assert_eq!((host_status, host_answer), (StatusCode::OK, Value::Null));
+        }
+        assert_eq!(starts(), 2, "one start each, no retry");
+    }
+}
+
+/// 7-r3: a resume that no chat here can open (Node does not let its agent session go) is refused;
+/// without the flag Node resumes it.
+#[tokio::test]
+async fn no_node_fallback_refuses_a_resume_this_host_cannot_open() {
+    for no_node in [true, false] {
+        let (dir, host) = fallback_host(no_node, RESUMABLE_AGENT, false).await;
+        let resume = json!({"harnessSessionId":"outside"});
+        let (status, answer) = fallback_create(&host, 1, Some(resume)).await;
+        if no_node {
+            assert_eq!(status, StatusCode::CONFLICT, "{answer}");
+            assert_eq!(
+                answer["error"]["message"],
+                "This conversation cannot be opened here"
+            );
+        } else {
+            assert_eq!(status, StatusCode::IM_A_TEAPOT, "left to Node: {answer}");
+        }
+        assert!(!dir.path().join("work/child-log").exists(), "no agent ran");
+    }
+}
+
+/// 7-r3: a takeover of a chat Node made that fails is refused with the agent's error, or as one
+/// this host cannot open when the agent lost the conversation; the chat stays Node's.
+#[tokio::test]
+async fn no_node_fallback_refuses_a_failed_takeover() {
+    for no_node in [true, false] {
+        let (dir, host) = fallback_host(no_node, RESUMABLE_AGENT, true).await;
+        let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
+        chat.execute(
+            "insert into chat_sessions_local
+                (session_id, scope_id, harness, harness_session_id, epoch, status, title, updated_at, closed_at)
+             values ('node-chat', ?1, 'agy-acp', 'native', 'node-chat', 'idle', 'Old chat', 20, 0)",
+            [EVICT_WORK],
+        )
+        .unwrap();
+        let session = json!({"type":"session","session":{"status":"idle","harness":"agy-acp","harnessSessionId":"native"}});
+        chat.execute(
+            "insert into chat_journal values ('node-chat', 'node-chat', 1, 1, ?1)",
+            [session.to_string()],
+        )
+        .unwrap();
+        for (n, mode, says) in [
+            (1, "broken", "disk is full"),
+            (2, "lost", "This conversation cannot be opened here"),
+        ] {
+            std::fs::write(dir.path().join("work/load-mode"), mode).unwrap();
+            let resume = json!({"harnessSessionId":"native","replacesSessionId":"node-chat"});
+            let (status, answer) = fallback_create(&host, n, Some(resume)).await;
+            if no_node {
+                assert_eq!(status, StatusCode::CONFLICT, "{mode}: {answer}");
+                let message = answer["error"]["message"].as_str().unwrap();
+                assert!(message.contains(says), "{mode}: {answer}");
+            } else {
+                assert_eq!(
+                    status,
+                    StatusCode::IM_A_TEAPOT,
+                    "{mode}, left to Node: {answer}"
+                );
+            }
+        }
+        let rows: i64 = chat
+            .query_row(
+                "select count(*) from chat_sessions_local where session_id like 'rust:%'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(rows, 0, "the chat stays Node's");
+    }
+}
+
+/// 7-r3: an import of a conversation the agent cannot open is refused with its error; without
+/// the flag Node opens it.
+#[tokio::test]
+async fn no_node_fallback_refuses_a_failed_import() {
+    for no_node in [true, false] {
+        let (dir, host) = fallback_host(no_node, RESUMABLE_AGENT, true).await;
+        for (n, mode, says) in [
+            (1, "broken", "disk is full"),
+            (2, "lost", "the agent has no such conversation"),
+        ] {
+            std::fs::write(dir.path().join("work/load-mode"), mode).unwrap();
+            let resume = json!({"harnessSessionId":"outside"});
+            let (status, answer) = fallback_create(&host, n, Some(resume)).await;
+            if no_node {
+                assert_eq!(status, StatusCode::CONFLICT, "{mode}: {answer}");
+                let message = answer["error"]["message"].as_str().unwrap();
+                assert!(message.contains(says), "{mode}: {answer}");
+            } else {
+                assert_eq!(
+                    status,
+                    StatusCode::IM_A_TEAPOT,
+                    "{mode}, left to Node: {answer}"
+                );
+            }
+        }
+    }
+}
+
+/// 7-r3: the history picker of an agent that cannot list here is told the list is unsupported;
+/// without the flag Node lists it.
+#[tokio::test]
+async fn no_node_fallback_answers_discover_as_unsupported() {
+    for no_node in [true, false] {
+        let (_dir, host) = fallback_host(no_node, BROKEN_AGENT, true).await;
+        let input = json!({"0":{"workspaceId":EVICT_WORK,"harness":"agy-acp"}});
+        let url = reqwest::Url::parse_with_params(
+            &format!("http://{host}/chat-v3/trpc/discoverSessions"),
+            [("batch", "1"), ("input", &input.to_string())],
+        )
+        .unwrap();
+        let response = reqwest::Client::new()
+            .get(url)
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .unwrap();
+        let answer: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+        let data = &answer[0]["result"]["data"];
+        if no_node {
+            assert_eq!(*data, json!({"supported":false,"sessions":[]}), "{answer}");
+        } else {
+            assert_eq!(*data, "node", "{answer}");
+        }
+    }
+}
+
+/// 7-r3: a Claude chat on a gateway runs here even before the owner's gateway switch, instead of
+/// going to Node (`leaves_to_node` is false).
+#[tokio::test]
+async fn no_node_fallback_keeps_a_gateway_chat_here() {
+    use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
+    for no_node in [true, false] {
+        let dir = chat_fixture();
+        let db = dir.path().join("host.db");
+        let cwd = dir.path().join("work");
+        std::fs::create_dir(&cwd).unwrap();
+        register_chat_workspace(&db, &cwd);
+        let gateway = spawn(Router::new().route(
+            "/v1/models",
+            get(|| async { axum::Json(json!({"data":[{"id":"codex"}]})) }),
+        ))
+        .await;
+        let host_db = rusqlite::Connection::open(&db).unwrap();
+        host_db.execute_batch(AGENT_CONFIGS).unwrap();
+        let on_gateway = json!({"ANTHROPIC_BASE_URL":format!("http://{gateway}"),
+            "ANTHROPIC_AUTH_TOKEN":"sk-router"});
+        host_db
+            .execute(
+                "insert into host_agent_configs (id, preset_id, label, command, env_json) values ('router', 'claude', '9Router', 'claude', ?1)",
+                [on_gateway.to_string()],
+            )
+            .unwrap();
+        let original = spawn(Router::new().fallback(|request: Request| async move {
+            let data = match request.uri().path() {
+                "/chat-v3/trpc/createSession" => json!({"sessionId":"node-chat","epoch":"e"}),
+                _ => json!({}),
+            };
+            axum::Json(json!({"result":{"data":data}}))
+        }))
+        .await;
+        let env = move |key: &str| match key {
+            "HOST_DB_PATH" => Some(db.display().to_string()),
+            "ORGANON_NEXT_NO_NODE_FALLBACK" if no_node => Some("1".into()),
+            _ => None,
+        };
+        let door = FrontDoor::new(
+            format!("http://{original}"),
+            "s3cret".into(),
+            Ctx::from_env(env),
+            vec![],
+        );
+        let agent = NativeAgent {
+            harness: "claude-acp".into(),
+            gateways: false,
+            command: "/bin/sh".into(),
+            args: vec!["-c".into(), GATEWAY_AGENT.into()],
+            translator: None,
+        };
+        let host = spawn(router_with_native_agents(door, vec![agent], None)).await;
+        let input = json!({"harness":"claude-acp","workspaceId":"fixture","agentConfigId":"router",
+            "commandId":"00000001-1234-4234-8234-123456789abc"});
+        let (status, answer) = evict_post(&host, "/chat-v3/trpc/createSession", input).await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
+        let id = answer["result"]["data"]["sessionId"].as_str().unwrap();
+        if no_node {
+            assert!(id.starts_with("rust:"), "{answer}");
+            assert!(cwd.join("router-env").exists());
+        } else {
+            assert_eq!(id, "node-chat");
+            assert!(!cwd.join("router-env").exists());
+        }
+    }
+}
+
 /// Holds the bridge's report that the chat on `terminal` started, which a create waits for after
 /// its chat is live: a start in that time sees the chat among the sessions.
 struct ReportGate {

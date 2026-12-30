@@ -223,6 +223,9 @@ pub struct Ctx {
     /// stops a resting chat too, never the fork's own source, or is refused when none rests
     /// (7-4 follow-up, phase 20 7-r2).
     pub next_fork_import_evict: bool,
+    /// `ORGANON_NEXT_NO_NODE_FALLBACK=1`: a chat this host serves is never handed to Node; a start
+    /// that fails here is refused with its error (phase 20 7-r3, D-128).
+    pub next_no_node_fallback: bool,
     /// `ORGANON_NEXT_NAMING=1`: with `next_events`, the workspace AI naming job runs here, and
     /// this host answers the bridge's naming messages itself (7-10a).
     pub next_naming: bool,
@@ -325,6 +328,7 @@ impl Ctx {
             next_parallel_start: get("ORGANON_NEXT_PARALLEL_START").as_deref() == Some("1"),
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
             next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
+            next_no_node_fallback: get("ORGANON_NEXT_NO_NODE_FALLBACK").as_deref() == Some("1"),
             next_naming: get("ORGANON_NEXT_NAMING").as_deref() == Some("1"),
             next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),
             legacy_worktree_base_dir: get("ORGANON_LEGACY_WORKTREE_BASE_DIR"),

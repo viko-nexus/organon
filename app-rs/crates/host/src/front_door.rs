@@ -484,6 +484,7 @@ pub fn router_with_chats(
     native.parallel_start = door.ctx.next_parallel_start;
     native.evict = door.ctx.next_chat_evict;
     native.fork_import_evict = door.ctx.next_fork_import_evict;
+    native.no_node_fallback = door.ctx.next_no_node_fallback;
     let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());
     tokio::spawn(native.clone().stop_unwatched_agents());
@@ -609,7 +610,11 @@ async fn native_trpc(
             Ok(id) => match native.clone().create(id.to_owned(), start).await {
                 Ok(result) => result.map(Ok),
                 // The pane shows why its chat did not reopen.
-                Err(error) if resuming || error.is::<crate::native_chat::RoomFull>() => {
+                Err(error)
+                    if resuming
+                        || error.is::<crate::native_chat::RoomFull>()
+                        || error.is::<crate::native_chat::NotStarted>() =>
+                {
                     Some(Err(error))
                 }
                 Err(_) => Some(Err(anyhow::anyhow!(

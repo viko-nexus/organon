@@ -804,6 +804,11 @@ mid-turn.
        launch, a resume that is not a Rust agent session, a failed import or takeover return an
        error the pane shows with Start new; `discover` answers unsupported; a move to a provider
        not served here is refused; `leaves_to_node` is false.
+       Built 2026-12-30, off: the flag is read by the Rust host only, the desktop does not set it
+       until 7-r5. Under it a failed start answers `CONFLICT` with the agent's error (`NotStarted`),
+       a resume nothing here can open answers "This conversation cannot be opened here", and
+       `discover` answers `supported: false`. Still to Node with the flag: a create of a harness
+       this host does not serve at all (no Rust agent for it), which only host-only mode refuses.
      - [ ] 7-r4 · Node's leftover chats without Node, behind `ORGANON_NEXT_NODE_CHATLESS=1`: Rust takes
        over an open Node chat when its pane opens it (D-105, no answer from Node counts as yes),
        closes and streams Node rows from chat.db, answers turn changes and Undo for them, and lets
