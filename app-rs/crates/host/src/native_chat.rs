@@ -77,6 +77,8 @@ pub(crate) struct NativeChat {
     pub(crate) evict: bool,
     /// `ORGANON_NEXT_FORK_IMPORT_EVICT=1`: with `evict`, forks and imports stop one too.
     pub(crate) fork_import_evict: bool,
+    /// `ORGANON_NEXT_NO_NODE_FALLBACK=1`: nothing goes to Node; what would is refused (D-128).
+    pub(crate) no_node_fallback: bool,
     /// The chats a start is stopping for its room, which no other start may pick.
     stopping: std::sync::Mutex<HashSet<String>>,
     /// One chat is resumed at a time, so two windows cannot start two agents on one session.
@@ -759,6 +761,22 @@ impl std::fmt::Display for RoomFull {
 
 impl std::error::Error for RoomFull {}
 
+/// A create that started no chat and, with `no_node_fallback`, has nowhere else to go: the pane
+/// shows it as a failed launch, with Start new.
+#[derive(Debug)]
+pub(crate) struct NotStarted(pub(crate) String);
+
+impl std::fmt::Display for NotStarted {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for NotStarted {}
+
+/// What a resume answers that no chat of this host can open, with nowhere else to go.
+pub(crate) const CANNOT_OPEN_HERE: &str = "This conversation cannot be opened here";
+
 /// A start's place under the cap, and on its login, until the chat is live or the start fails.
 struct Slot {
     command: String,
@@ -1190,6 +1208,7 @@ impl NativeChat {
             commands: Default::default(),
             evict: false,
             fork_import_evict: false,
+            no_node_fallback: false,
             stopping: std::sync::Mutex::default(),
             resumes: Mutex::default(),
             sessions: Mutex::default(),
@@ -1235,6 +1254,9 @@ impl NativeChat {
     /// Whether a new chat is on a gateway this host does not take yet. A configuration that cannot
     /// be read is the launch's to refuse.
     async fn leaves_to_node(&self, start: &Start) -> bool {
+        if self.no_node_fallback {
+            return false;
+        }
         let (Some(config), Some(agent), false) = (
             start.agent_config_id.clone(),
             profile(&start.harness),
@@ -1377,6 +1399,13 @@ impl NativeChat {
             serial.take();
             return match self.resume_once(&command_id, start).await {
                 Ok(Some(chat)) => Ok(Some(chat)),
+                Ok(None) if self.no_node_fallback => {
+                    write(self.db.clone(), move |journal| {
+                        journal.drop_create(&command_id)
+                    })
+                    .await?;
+                    Err(NotStarted(CANNOT_OPEN_HERE.into()).into())
+                }
                 // Not a Rust chat's agent session, so it is Node's to resume.
                 Ok(None) => {
                     write(self.db.clone(), move |journal| {
@@ -1422,6 +1451,18 @@ impl NativeChat {
         // The slot is let go once the chat is live, or as the start fails.
         let ((acp, agent_id, mut launched), slot) = match launched {
             Ok(launched) => launched,
+            Err(error) if self.no_node_fallback => {
+                eprintln!("[native-chat] {} create failed: {error:#}", start.harness);
+                write(self.db.clone(), move |journal| {
+                    journal.drop_create(&command_id)
+                })
+                .await?;
+                return Err(if error.is::<RoomFull>() {
+                    error
+                } else {
+                    NotStarted(format!("{error:#}")).into()
+                });
+            }
             Err(error) => {
                 eprintln!(
                     "[native-chat] {} create goes to Node: {error:#}",
@@ -1805,7 +1846,7 @@ impl NativeChat {
         };
         let (acp, agent_id, mut launched) = match launched {
             // Nothing is written yet, so the chat is still Node's, which can open it as before.
-            Err(error) if from_node => {
+            Err(error) if from_node && !self.no_node_fallback => {
                 eprintln!("[native-chat] Node keeps a chat of its own: {error:#}");
                 return Ok(None);
             }
@@ -1839,7 +1880,7 @@ impl NativeChat {
         })
         .await;
         let (session, queue, launched) = match opened {
-            Err(error) if from_node => {
+            Err(error) if from_node && !self.no_node_fallback => {
                 eprintln!("[native-chat] Node keeps a chat of its own: {error:#}");
                 return Ok(None);
             }

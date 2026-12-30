@@ -568,6 +568,9 @@ impl NativeChat {
             start.fast = None;
         }
         let node = !self.serves(&json!(harness), false) || router && !self.takes_gateways();
+        if node && self.no_node_fallback {
+            return None;
+        }
         start.harness = harness;
         Some(Target {
             backup,
@@ -982,6 +985,37 @@ mod tests {
                 .way_back("agy", &like("agy-acp", "x"), &spent)
                 .is_none()
         );
+    }
+
+    /// 7-r3: with `no_node_fallback`, a backup on an agent this host does not run is no target.
+    #[test]
+    fn without_node_a_move_to_an_agent_not_served_here_is_refused() {
+        let agents = vec![NativeAgent {
+            harness: "claude-acp".into(),
+            gateways: false,
+            command: "claude".into(),
+            args: vec![],
+            translator: None,
+        }];
+        let (mut native, _leaving) =
+            NativeChat::new("".into(), agents, vec![], None, None, None, None, None);
+        let configs = [
+            ("claude".to_owned(), "claude".to_owned()),
+            ("codex".to_owned(), "codex".to_owned()),
+        ];
+        let like = Start {
+            harness: "claude-acp".into(),
+            ..Start::default()
+        };
+        let to = |native: &NativeChat, key: &str| {
+            let backup = order(&[key]).remove(0);
+            let target = native.target(backup, "claude:", &like, &Value::Null, &[], &configs);
+            target.map(|target| target.node)
+        };
+        assert_eq!(to(&native, "codex:"), Some(true), "Node opens it");
+        native.no_node_fallback = true;
+        assert_eq!(to(&native, "codex:"), None);
+        assert_eq!(to(&native, "claude:/work"), Some(false));
     }
 
     #[test]
