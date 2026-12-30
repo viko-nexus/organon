@@ -1031,6 +1031,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		delete childEnv.ORGANON_NEXT_USAGE;
 		delete childEnv.ORGANON_NEXT_HOST_REST;
 		delete childEnv.ORGANON_NEXT_HOST_REST_2;
+		// No longer set (7-r8c); still cleared so a stale shell copy cannot reach either host.
 		delete childEnv.ORGANON_NEXT_PANES_CHAT;
 		delete childEnv.ORGANON_NEXT_CHAT_DIRECT;
 		delete childEnv.ORGANON_NEXT_PARALLEL_START;
@@ -1038,6 +1039,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		delete childEnv.ORGANON_NEXT_FORK_IMPORT_EVICT;
 		delete childEnv.ORGANON_NEXT_NO_NODE_FALLBACK;
 		delete childEnv.ORGANON_NEXT_NODE_CHATLESS;
+		delete childEnv.ORGANON_NEXT_LIVE_LAUNCH_OPTIONS;
 		delete childEnv.ORGANON_NEXT_BROWSER;
 		delete childEnv.ORGANON_NEXT_AUTH_QUARANTINE;
 		delete childEnv.ORGANON_NEXT_EVENTS_DIRECT;
@@ -1047,7 +1049,6 @@ export class HostServiceCoordinator extends EventEmitter {
 		delete childEnv.ORGANON_NEXT_DESTROY_LOCK;
 		delete childEnv.ORGANON_NEXT_ACTIVITY;
 		delete childEnv.ORGANON_NEXT_CHAT_BINDINGS;
-		delete childEnv.ORGANON_NEXT_LIVE_LAUNCH_OPTIONS;
 		delete childEnv.ORGANON_NEXT_NAMING;
 		delete childEnv.ORGANON_NEXT_SESSION_ACCOUNT;
 		delete childEnv.ORGANON_NEXT_BOOT_BACKFILL;
