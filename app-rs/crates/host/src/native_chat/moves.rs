@@ -112,13 +112,22 @@ impl Mover {
 }
 
 impl Prompts {
-    /// The provider this chat left should take it again, and nothing else waits.
+    /// The provider this chat left should take it again, and nothing else waits. At a limit of
+    /// its own the chat takes what waits along, which would otherwise wait for that reset.
     pub(super) fn goes_back(&self, now: i64) -> bool {
+        self.back_at().is_some_and(|until| until <= now)
+            && (self.limit.is_some() || self.queue.is_empty())
+    }
+
+    /// When a chat whose prompts wait at its own limit can go back by itself.
+    pub(super) fn back_due(&self) -> Option<i64> {
+        self.back_at()
+            .filter(|_| self.limit.is_some() && !self.queue.is_empty())
+    }
+
+    fn back_at(&self) -> Option<i64> {
         let until = self.home.as_ref().and_then(|home| home["until"].as_i64());
-        until.is_some_and(|until| until <= now)
-            && !self.moving
-            && self.limit.is_none()
-            && self.queue.is_empty()
+        until.filter(|_| !self.moving)
     }
 }
 

@@ -8539,6 +8539,52 @@ async fn native_chats_move_along_their_backups_and_back() {
     let back = to["sessionId"].as_str().unwrap().to_owned();
     wait!(says(&back, "pong from claude"));
 
+    // The backup is at its limit too. Once the login the chat left is open again the chat goes
+    // back there, with the prompt that waits behind the backup's limit (round 0, by itself) or
+    // with the next message (round 1).
+    let homebound = json!({"id":"homebound","name":"Homebound","backupModels":{"automatic":true,
+        "order":[{"provider":"claude","model":"default"},{"provider":"agy","model":"default"}]}});
+    host_db
+        .execute(
+            "insert into agent_profiles values ('homebound', 2, ?1, 0)",
+            [homebound.to_string()],
+        )
+        .unwrap();
+    let created = call(
+        "createSession",
+        json!({"harness":"claude-acp","workspaceId":"fixture","commandId":command(20),"agentProfileId":"homebound"}),
+    )
+    .await;
+    let mut home = created["sessionId"].as_str().unwrap().to_owned();
+    for (round, n) in [(0, 21), (1, 31)] {
+        let reset = tokio::time::Instant::now() + std::time::Duration::from_millis(5_500);
+        resets_in(5);
+        prompt(&home, n, "limit claude now").await;
+        let to = moved(&home).await;
+        assert_eq!(to["key"], "agy");
+        let on_agy = to["sessionId"].as_str().unwrap().to_owned();
+        wait!(says(&on_agy, "pong from agy"));
+        prompt(&on_agy, n + 1, "limit agy now").await;
+        wait!(
+            events(&on_agy)
+                .iter()
+                .any(|e| e["session"]["usageLimit"].is_object())
+        );
+        assert!(tokio::time::Instant::now() < reset, "too slow to test");
+        if round == 0 {
+            assert_eq!(prompt(&on_agy, n + 2, "waiting").await["queued"], true);
+        }
+        tokio::time::sleep_until(reset).await;
+        if round == 1 {
+            assert_eq!(prompt(&on_agy, n + 2, "and home").await["queued"], true);
+        }
+        let to = moved(&on_agy).await;
+        assert_eq!((round, &to["key"]), (round, &json!("claude:")));
+        home = to["sessionId"].as_str().unwrap().to_owned();
+        wait!(says(&home, "pong from claude"));
+    }
+    resets_in(3600);
+
     // Both logins fail one message; the next agent is told the conversation.
     prompt(&back, 5, "limit claude or error claudesecond now").await;
     let third = moved(&back).await["sessionId"].as_str().unwrap().to_owned();
@@ -8553,7 +8599,7 @@ async fn native_chats_move_along_their_backups_and_back() {
     let told = log();
     let told = told
         .lines()
-        .find(|line| line.starts_with("agy ") && line.contains("chat-session-context"))
+        .rfind(|line| line.starts_with("agy ") && line.contains("chat-session-context"))
         .unwrap();
     assert!(told.contains("Claude: pong from claude") && told.contains("User: and now"));
     assert!(
