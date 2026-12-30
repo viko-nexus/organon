@@ -13988,11 +13988,25 @@ async fn host_only_answers_a_create_it_does_not_start_as_a_failed_start() {
     }
 }
 
-/// 7-r4: a host with Node's leftover chats in `chat.db` and `ORGANON_NEXT_NODE_CHATLESS` as given.
-/// Its original says it still runs `node-stale`, lets go of nothing and answers every other call
-/// with 418. The third part is every path the original was asked.
+/// 7-r4: the flags each test runs with. `ORGANON_NEXT_NODE_CHATLESS` counts only with
+/// `ORGANON_NEXT_NO_NODE_FALLBACK`, which keeps Node from starting a chat; alone it changes nothing.
+const CHATLESS_MODES: [(bool, &[&str]); 3] = [
+    (
+        true,
+        &[
+            "ORGANON_NEXT_NODE_CHATLESS",
+            "ORGANON_NEXT_NO_NODE_FALLBACK",
+        ],
+    ),
+    (false, &["ORGANON_NEXT_NODE_CHATLESS"]),
+    (false, &[]),
+];
+
+/// 7-r4: a host with Node's leftover chats in `chat.db` and `flags` set. Its original says it
+/// still runs `node-stale`, lets go of nothing and answers every other call with 418. The third
+/// part is every path the original was asked.
 async fn chatless_host(
-    chatless: bool,
+    flags: &'static [&'static str],
 ) -> (
     tempfile::TempDir,
     String,
@@ -14050,7 +14064,7 @@ async fn chatless_host(
     .await;
     let env = move |key: &str| match key {
         "HOST_DB_PATH" => Some(db.display().to_string()),
-        "ORGANON_NEXT_NODE_CHATLESS" if chatless => Some("1".into()),
+        key if flags.contains(&key) => Some("1".into()),
         _ => None,
     };
     let door = FrontDoor::new(
@@ -14094,8 +14108,8 @@ fn history_of(dir: &std::path::Path, id: &str) -> String {
 /// when its agent lost the conversation. Without the flag Node is asked and keeps it.
 #[tokio::test]
 async fn node_chatless_takes_over_a_node_chat_without_asking_node() {
-    for chatless in [true, false] {
-        let (dir, host, asked) = chatless_host(chatless).await;
+    for (chatless, flags) in CHATLESS_MODES {
+        let (dir, host, asked) = chatless_host(flags).await;
         let open = async |n: u32, native: &str, replaces: &str| {
             let input = json!({"harness":"agy-acp","workspaceId":"fixture","terminalId":format!("t-{n}"),
                 "commandId":format!("{n:08}-1234-4234-8234-123456789abc"),
@@ -14141,17 +14155,17 @@ async fn node_chatless_takes_over_a_node_chat_without_asking_node() {
 /// both go to Node.
 #[tokio::test]
 async fn node_chatless_closes_and_streams_a_node_chat_here() {
-    for chatless in [true, false] {
-        let (dir, host, asked) = chatless_host(chatless).await;
+    for (chatless, flags) in CHATLESS_MODES {
+        let (dir, host, asked) = chatless_host(flags).await;
         let close = json!({"sessionId":"node-stale","userClosed":true});
         let (status, answer) = evict_post(&host, "/chat-v3/trpc/closeSession", close).await;
-        let closed: (i64, i64) = rusqlite::Connection::open(dir.path().join("chat.db"))
+        let closed: (i64, i64, String) = rusqlite::Connection::open(dir.path().join("chat.db"))
             .unwrap()
             .query_row(
-                "select coalesce(closed_at, 0), closed_by_user from chat_sessions_local
+                "select coalesce(closed_at, 0), closed_by_user, status from chat_sessions_local
                   where session_id = 'node-stale'",
                 [],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )
             .unwrap();
         let stream = tokio_tungstenite::connect_async(format!(
@@ -14160,13 +14174,21 @@ async fn node_chatless_closes_and_streams_a_node_chat_here() {
         .await;
         if !chatless {
             assert_eq!(status, StatusCode::IM_A_TEAPOT, "{answer}");
-            assert_eq!(closed, (0, 0));
+            assert_eq!(closed, (0, 0, "running".into()));
             assert!(stream.is_err(), "Node answers the stream");
             assert!(node_heard_of_chats(&asked));
             continue;
         }
         assert_eq!(status, StatusCode::OK, "{answer}");
-        assert!(closed.0 > 0 && closed.1 == 1, "{closed:?}");
+        // Nothing runs it, so the turn its row showed as running is settled too.
+        assert!(
+            closed.0 > 0 && closed.1 == 1 && closed.2 == "idle",
+            "{closed:?}"
+        );
+        // A chat already purged closes as nothing, as in Node.
+        let gone = json!({"sessionId":"node-purged"});
+        let (status, answer) = evict_post(&host, "/chat-v3/trpc/closeSession", gone).await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
         let (mut stream, _) = stream.unwrap();
         let mut texts = Vec::new();
         for _ in 0..3 {
@@ -14188,8 +14210,8 @@ async fn node_chatless_closes_and_streams_a_node_chat_here() {
 /// row Node left as running does not hold Undo back. Without the flag both go to Node.
 #[tokio::test]
 async fn node_chatless_answers_turn_changes_and_undo_of_a_node_turn() {
-    for chatless in [true, false] {
-        let (dir, host, asked) = chatless_host(chatless).await;
+    for (chatless, flags) in CHATLESS_MODES {
+        let (dir, host, asked) = chatless_host(flags).await;
         let cwd = dir.path().join("work");
         let git = |args: &[&str]| -> String {
             let done = std::process::Command::new("git")

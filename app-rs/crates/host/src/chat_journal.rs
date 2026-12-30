@@ -1304,18 +1304,27 @@ impl ChatJournal {
     }
 
     /// Node's `markSessionClosed`, for a chat Node made and no longer runs (7-r4). Nothing runs
-    /// it, so a turn its row still shows as active does not hold the close back.
-    pub(crate) fn close_node(&self, id: &str, now: i64, by_user: bool) -> Result<()> {
+    /// it, so a turn its row still shows as active is settled first instead of holding the close
+    /// back. A chat no longer there closes as nothing, as in Node.
+    pub(crate) fn close_node(&mut self, id: &str, now: i64, by_user: bool) -> Result<()> {
         ensure!(!rust_owned(id), "session is owned by Rust");
         ensure!(now > 0, "invalid chat close time");
-        let rows = self.0.execute(
+        if let Err(error) = self.settle_one(id, now) {
+            eprintln!("[chat-journal] could not settle {id}: {error:#}");
+            // As in `settle_stranded`, a journal that cannot be replayed still leaves it idle.
+            self.0.execute(
+                "update chat_sessions_local set status = 'idle', updated_at = ?1
+                  where session_id = ?2 and status in ('starting', 'running', 'awaiting_input')",
+                params![now, id],
+            )?;
+        }
+        self.0.execute(
             "update chat_sessions_local
                 set closed_at = case when coalesce(closed_at, 0) = 0 then ?1 else closed_at end,
                     closed_by_user = closed_by_user or ?2
               where session_id = ?3",
             params![now, by_user, id],
         )?;
-        ensure!(rows == 1, "Native session not found");
         Ok(())
     }
 

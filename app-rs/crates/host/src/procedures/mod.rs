@@ -226,8 +226,10 @@ pub struct Ctx {
     /// `ORGANON_NEXT_NO_NODE_FALLBACK=1`: a chat this host serves is never handed to Node; a start
     /// that fails here is refused with its error (phase 20 7-r3, D-128).
     pub next_no_node_fallback: bool,
-    /// `ORGANON_NEXT_NODE_CHATLESS=1`, or host-only mode: Node runs no chats, so this host takes
-    /// over, closes, streams, undoes and purges the chats Node left (phase 20 7-r4, D-128).
+    /// `ORGANON_NEXT_NODE_CHATLESS=1` with `ORGANON_NEXT_NO_NODE_FALLBACK=1`, or host-only mode:
+    /// Node runs no chats, so this host takes over, closes, streams, undoes and purges the chats
+    /// Node left (phase 20 7-r4, D-128). Alone the flag counts for nothing, since a chat this host
+    /// cannot start would still start in Node, unseen here.
     pub next_node_chatless: bool,
     /// `ORGANON_NEXT_NAMING=1`: with `next_events`, the workspace AI naming job runs here, and
     /// this host answers the bridge's naming messages itself (7-10a).
@@ -332,9 +334,13 @@ impl Ctx {
             next_chat_evict: get("ORGANON_NEXT_CHAT_EVICT").as_deref() == Some("1"),
             next_fork_import_evict: get("ORGANON_NEXT_FORK_IMPORT_EVICT").as_deref() == Some("1"),
             next_no_node_fallback: get("ORGANON_NEXT_NO_NODE_FALLBACK").as_deref() == Some("1"),
-            next_node_chatless: ["ORGANON_NEXT_NODE_CHATLESS", "ORGANON_NEXT_HOST_ONLY"]
-                .iter()
-                .any(|key| get(key).as_deref() == Some("1")),
+            next_node_chatless: [
+                "ORGANON_NEXT_NODE_CHATLESS",
+                "ORGANON_NEXT_NO_NODE_FALLBACK",
+            ]
+            .iter()
+            .all(|key| get(key).as_deref() == Some("1"))
+                || get("ORGANON_NEXT_HOST_ONLY").as_deref() == Some("1"),
             next_naming: get("ORGANON_NEXT_NAMING").as_deref() == Some("1"),
             next_browser: get("ORGANON_NEXT_BROWSER").as_deref() == Some("1"),
             legacy_worktree_base_dir: get("ORGANON_LEGACY_WORKTREE_BASE_DIR"),
@@ -1854,6 +1860,21 @@ mod tests {
         assert!(lookup("health.check", &original).is_none());
         original.set_original_version("2.0.9".into());
         original.database_ready().await;
+    }
+
+    /// 7-r4: Node counts as running no chats only where it cannot start one: with no original,
+    /// or with `ORGANON_NEXT_NO_NODE_FALLBACK` beside the flag.
+    #[test]
+    fn node_is_chatless_only_where_it_cannot_start_a_chat() {
+        let chatless = |vars: &[(&str, &str)]| ctx(vars).next_node_chatless;
+        assert!(!chatless(&[]));
+        assert!(!chatless(&[("ORGANON_NEXT_NODE_CHATLESS", "1")]));
+        assert!(!chatless(&[("ORGANON_NEXT_NO_NODE_FALLBACK", "1")]));
+        assert!(chatless(&[
+            ("ORGANON_NEXT_NODE_CHATLESS", "1"),
+            ("ORGANON_NEXT_NO_NODE_FALLBACK", "1")
+        ]));
+        assert!(chatless(&[("ORGANON_NEXT_HOST_ONLY", "1")]));
     }
 
     /// Only with no original does this host answer its chats cut off by a restart (7-8c-3).
